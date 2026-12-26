@@ -1,5 +1,6 @@
 'use server';
 
+import { readAllRpcRowsParallel } from '@/lib/supabase/rpc-pages';
 import { dbClient } from '@/lib/supabase/scoped';
 import { classifyDomain, normalizeDomain } from '@/lib/citations/classify';
 import { utcDay } from '@/lib/citations/rollup-window';
@@ -102,21 +103,16 @@ async function readBrandPrompts(
   const setIds = ((sets ?? []) as { id: string }[]).map((s) => s.id);
   if (setIds.length === 0) return [];
 
-  const out: { id: string; text: string; topicId: string | null }[] = [];
-  const PAGE = 1000;
-  for (let from = 0; from < 10_000; from += PAGE) {
-    const { data, error } = await supabase
-      .from('prompts')
-      .select('id, text, topic_id')
-      .in('prompt_set_id', setIds)
-      .eq('is_active', true)
-      .not('topic_id', 'is', null)
-      .order('id', { ascending: true })
-      .range(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    const batch = (data ?? []) as { id: string; text: string; topic_id: string | null }[];
-    out.push(...batch.map((p) => ({ id: p.id, text: p.text, topicId: p.topic_id })));
-    if (batch.length < PAGE) break;
-  }
-  return out;
+  const rows = await readAllRpcRowsParallel<{ id: string; text: string; topic_id: string | null }>(
+    (from, to) =>
+      supabase
+        .from('prompts')
+        .select('id, text, topic_id')
+        .in('prompt_set_id', setIds)
+        .eq('is_active', true)
+        .not('topic_id', 'is', null)
+        .order('id', { ascending: true })
+        .range(from, to),
+  );
+  return rows.map((p) => ({ id: p.id, text: p.text, topicId: p.topic_id }));
 }

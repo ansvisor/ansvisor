@@ -25,11 +25,15 @@ const competitorActions = vi.hoisted(() => ({
   getCompetitorTimeline: vi.fn(async () => ({ weeks: [], events: [] })),
 }));
 vi.mock('@/lib/actions/competitor', () => competitorActions);
-vi.mock('@/lib/actions/tracking', () => {
+// The page's reads, sent through /api/visibility/read.
+vi.mock('@/lib/visibility-reads', () => {
   const getCompetitorComparison = vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => ({
     brands: [],
   }));
   return {
+    getCompetitors: competitorActions.getCompetitors,
+    getMergedCompetitors: competitorActions.getMergedCompetitors,
+    getCompetitorTimeline: competitorActions.getCompetitorTimeline,
     getCompetitorComparison,
     // 24h, the default, is the Overview's read: here the same comparison.
     getInsightsSections: vi.fn(async (brandId: string, opts: unknown) => ({
@@ -39,6 +43,7 @@ vi.mock('@/lib/actions/tracking', () => {
     })),
     getHeadToHeadComparison: vi.fn(async () => ({ groups: [] })),
     getHeadToHeadRuns: vi.fn(),
+    getCompetitorSentiment: vi.fn(async () => ({ brand: null, competitors: {} })),
   };
 });
 vi.mock('@/lib/ai-brand-setup', () => ({ suggestCompetitors: vi.fn() }));
@@ -59,7 +64,8 @@ const brand = {
   domains: [{ domain: 'acme.com', isPrimary: true }],
 };
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (state: unknown) => unknown) => select({ getActiveBrand: () => brand }),
+  useBrandStore: (select: (state: unknown) => unknown) =>
+    select({ getActiveBrand: () => brand, brands: [] }),
 }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -74,6 +80,11 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
+// What the page keeps between ranges, a fresh one for each render of it.
+vi.mock('@/components/brand-visibility/read-cache', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/components/brand-visibility/read-cache')>();
+  return { ...real, pageReadCache: () => real.createReadCache() };
+});
 vi.mock('sonner', () => ({ toast }));
 
 const { default: CompetitorsPage } = await import('./page');

@@ -1,5 +1,3 @@
-import messages from '../../messages/en.json';
-
 /**
  * Competitor types (00542): what kind of competitor each one is. A brand
  * picks one of the generic types, stored by its key, or makes up its own
@@ -22,7 +20,19 @@ export const COMPETITOR_TYPE_MAX_LENGTH = 40;
 /** A type filter's value for the competitors without a type. */
 export const NO_COMPETITOR_TYPE = 'none';
 
-const DEFAULT_LABELS: Record<DefaultCompetitorType, string> = messages.competitors.type.defaults;
+/**
+ * The generic types' names as typed and as Chat and the MCP Server give them:
+ * competitors.type in messages/en.json, word for word (the test holds the two
+ * together). Copied, not imported: the Competitors page uses this module, and
+ * would download every text of the app in English beside its own language's.
+ */
+const DEFAULT_LABELS: Record<DefaultCompetitorType, string> = {
+  direct: 'Direct competitor',
+  marketplace: 'Marketplace / aggregator',
+  publisher: 'Publisher / review site',
+  other: 'Other',
+};
+const NO_TYPE_LABEL = 'No type';
 
 /** The generic types' names, quoted, for Chat's and the MCP Server's tool descriptions. */
 export const DEFAULT_COMPETITOR_TYPE_NAMES = DEFAULT_COMPETITOR_TYPES.map(
@@ -90,7 +100,7 @@ export function normalizeCompetitorType(
   if (!tidy) return { ok: true, type: null };
   const key = labelKey(tidy);
   // "none" or "No type" typed in means no type, as the filter reads it.
-  if (key === NO_COMPETITOR_TYPE || key === labelKey(messages.competitors.type.none)) {
+  if (key === NO_COMPETITOR_TYPE || key === labelKey(NO_TYPE_LABEL)) {
     return { ok: true, type: null };
   }
   for (const type of DEFAULT_COMPETITOR_TYPES) {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -19,7 +20,7 @@ import {
   type LeaderboardItem,
   type PlatformTableRow,
 } from '@/lib/insights-summary';
-import { arrowChange, TONE_TEXT } from './kpi-format';
+import { ABOUT_THE_SAME, changeFrom, changeWords, TONE_TEXT } from './kpi-format';
 
 /**
  * The leaderboard (VIS-004), as in the v2 mockup: ranks 1 and 2, the brands
@@ -63,6 +64,7 @@ export function Leaderboard({
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
+  const words = changeWords(useTranslations('metrics.change'));
   const locale = useLocale();
   const f = numberFormat(locale);
   const lowSample = answers !== undefined && answers < LOW_SAMPLE_ANSWERS;
@@ -93,13 +95,17 @@ export function Leaderboard({
               reference={{ type: 'table', id: 'visibility-leaderboard', label: t('title') }}
             />
           </div>
-          <Link
-            href={competitorsHref()}
-            className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('headToHead')}
-            <ArrowRight className="h-3 w-3" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href={competitorsHref()}
+              data-card-image="skip"
+              className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t('headToHead')}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+            <CardImage card="visibility-leaderboard" />
+          </div>
         </div>
         {lowSample && (
           <p className="text-xs text-muted-foreground">{t('lowSample', { count: answers! })}</p>
@@ -113,6 +119,8 @@ export function Leaderboard({
                 <li key={`more-${n}`}>
                   <button
                     type="button"
+                    // Its picture says how many places it leaves out.
+                    data-card-image="keep"
                     onClick={() => setExpandedFor(brands)}
                     aria-label={t('moreLabel', { count: line.count })}
                     className="w-full py-0.5 text-center text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -124,8 +132,14 @@ export function Leaderboard({
             }
 
             const entry = brands[line.index];
+            // "↑ from 11" (#3815); a rival's change under 1 shows nothing, yours "about the same".
             const change =
-              lowSample || stale || firstDays ? null : arrowChange(entry.scoreChange, locale);
+              lowSample ||
+              stale ||
+              firstDays ||
+              (!entry.isOwnBrand && Math.abs(entry.scoreChange ?? 0) < ABOUT_THE_SAME)
+                ? null
+                : changeFrom(entry.score, entry.scoreChange, words, { arrow: true, locale });
             return (
               <li key={`${line.index}-${entry.competitorId ?? entry.name}`}>
                 <div

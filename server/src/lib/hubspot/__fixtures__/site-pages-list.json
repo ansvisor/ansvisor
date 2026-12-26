@@ -1,0 +1,25 @@
+{
+  "total": 5,
+  "results": [
+    {
+      "id": "1",
+      "name": "About",
+      "templatePath": "acme-theme/templates/page.html",
+      "currentState": "PUBLISHED"
+    },
+    {
+      "id": "2",
+      "name": "Pricing",
+      "templatePath": "acme-theme/templates/pricing.html",
+      "currentState": "PUBLISHED"
+    },
+    {
+      "id": "3",
+      "name": "Team",
+      "templatePath": "acme-theme/templates/page.html",
+      "currentState": "DRAFT"
+    },
+    { "id": "4", "name": "Old", "templatePath": "/abs/odd.html", "currentState": "DRAFT" },
+    { "id": "5", "name": "No template", "currentState": "DRAFT" }
+  ]
+}

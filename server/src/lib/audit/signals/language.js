@@ -32,6 +32,7 @@ const COMMON_WORDS = {
   it: 'il la le e è che di un una per con non del della sono gli si anche come al',
   nl: 'de het een en is van dat niet op met voor zijn ook wij ik je te die als aan',
   sv: 'och att det en som är på för med inte den av till har jag vi om ett de så',
+  pl: 'i w na z się nie to że jest do jak ale po od są dla tak czy już może',
 };
 const COMMON = Object.entries(COMMON_WORDS).map(([code, words]) => [
   code,

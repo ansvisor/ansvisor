@@ -188,3 +188,33 @@ describe('recountRow with a merged competitor (00543)', () => {
     expect(next.competitor_mentions[0].mention_count).toBe(1);
   });
 });
+
+describe('recountRow and competitor sentiment (00688)', () => {
+  it('keeps a named competitor’s sentiment and drops it once the answer no longer names it', () => {
+    const row = stored('Acme and Rival.', {
+      competitor_mentions: [
+        {
+          competitor_id: 'c1',
+          name: 'Rival',
+          mention_count: 1,
+          visibility_score: 0,
+          mention_position: 2,
+          sentiment: 'positive',
+        },
+        {
+          competitor_id: 'c2',
+          name: 'Other',
+          mention_count: 1,
+          visibility_score: 0,
+          mention_position: 3,
+          sentiment: 'negative',
+          sentiment_reason: 'x',
+        },
+      ],
+    });
+    const next = recountRow(row, brandInfo, competitors);
+    expect(next.competitor_mentions[0].sentiment).toBe('positive');
+    expect(next.competitor_mentions[1]).not.toHaveProperty('sentiment');
+    expect(next.competitor_mentions[1]).not.toHaveProperty('sentiment_reason');
+  });
+});

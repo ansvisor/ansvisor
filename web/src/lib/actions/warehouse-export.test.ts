@@ -39,6 +39,8 @@ function builder(table: string) {
       return { data: state.exportRow, error: null };
     if (table === 'warehouse_export_files' && q.op === 'select')
       return { data: state.files, error: null };
+    if (table === 'warehouse_exports' && state.exportRow && q.op !== 'insert')
+      return { data: [state.exportRow], error: null };
     return { data: null, error: null };
   };
   Object.assign(chain, {
@@ -75,6 +77,13 @@ vi.mock('@/config/plans', () => ({
   getMinimumPlanForFeature: () => 'enterprise',
 }));
 
+const recordActivity = vi.hoisted(() => vi.fn(async (_: Record<string, unknown>) => true));
+vi.mock('@/lib/activity-log/record', async (original) => ({
+  ...(await original<typeof import('@/lib/activity-log/record')>()),
+  recordActivity,
+}));
+const logged = () => recordActivity.mock.calls.map(([entry]) => [entry.action, entry.details]);
+
 const fetchMock = vi.fn();
 const actions = await import('./warehouse-export');
 
@@ -84,6 +93,12 @@ const S3 = {
   prefix: '/ansvisor/',
   region: 'eu-west-1',
   roleArn: 'arn:aws:iam::555000111222:role/ansvisor-export',
+};
+
+const BQ = {
+  provider: 'bigquery' as const,
+  project: 'acme-data',
+  dataset: 'ansvisor',
 };
 
 const apiCalls = () =>
@@ -187,6 +202,18 @@ describe('testWarehouseExport', () => {
     });
   });
 
+  it('on BigQuery, sends the project and dataset to be checked, no bucket', async () => {
+    await actions.testWarehouseExport(BQ);
+    expect(apiCalls()[0].body).toEqual({
+      organizationId: ORG,
+      connection: { provider: 'bigquery', project: 'acme-data', dataset: 'ansvisor' },
+    });
+    expect(await actions.testWarehouseExport({ ...BQ, dataset: 'my-set' })).toEqual({
+      ok: false,
+      error: 'dataset',
+    });
+  });
+
   it('refuses a field that isn’t right before calling', async () => {
     expect(await actions.testWarehouseExport({ ...S3, roleArn: 'nope' })).toEqual({
       ok: false,
@@ -223,6 +250,21 @@ describe('saveWarehouseExport', () => {
     const start = Date.parse(`${row.start_day}T00:00:00Z`);
     expect(Math.round((Date.now() - start) / 86_400_000)).toBeGreaterThanOrEqual(30);
     expect(apiCalls().map((c) => c.path)).toEqual(['/run']);
+  });
+
+  it('connects a BigQuery dataset: no bucket, the project and dataset kept', async () => {
+    await actions.saveWarehouseExport({ ...BQ, format: 'csv', brandIds: null });
+    const insert = queries.find((q) => q.table === 'warehouse_exports' && q.op === 'insert')!;
+    expect(insert.payload).toMatchObject({
+      provider: 'bigquery',
+      bucket: null,
+      prefix: '',
+      bq_project: 'acme-data',
+      bq_dataset: 'ansvisor',
+      format: 'ndjson',
+      region: null,
+      role_arn: null,
+    });
   });
 
   it('keeps picked brands to the workspace’s own', async () => {
@@ -291,5 +333,36 @@ describe('writeWarehouseExportDay', () => {
     const [again, rest] = queries.filter((q) => q.op === 'upsert');
     expect(again.payload).toEqual([expect.objectContaining({ brand_id: B1, written_keys: [] })]);
     expect((rest.payload as Record<string, unknown>[])[0]).not.toHaveProperty('written_keys');
+  });
+
+  it('loads a BigQuery day again in place: the tables it loaded stay known', async () => {
+    state.exportRow = { id: 'e1', provider: 'bigquery', brand_ids: null };
+    state.files = [{ brand_id: B1, status: 'written' }];
+    expect(await actions.writeWarehouseExportDay({ day: today, brandId: B1 })).toEqual({
+      ok: true,
+      queued: 1,
+    });
+    const upserts = queries.filter((q) => q.op === 'upsert');
+    expect(upserts).toHaveLength(1);
+    expect((upserts[0].payload as Record<string, unknown>[])[0]).not.toHaveProperty('written_keys');
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  it('has the export connected, paused, resumed and disconnected, without its access', async () => {
+    recordActivity.mockClear();
+    state.exportRow = null;
+    await actions.saveWarehouseExport({ ...S3, brandIds: null });
+    state.exportRow = { id: 'e1', provider: 's3', status: 'active' };
+    await actions.setWarehouseExportPaused(true);
+    await actions.setWarehouseExportPaused(false);
+    await actions.disconnectWarehouseExport();
+    expect(logged()).toEqual([
+      ['integration.connected', { provider: 's3', name: 'acme-analytics' }],
+      ['integration.paused', { provider: 's3', name: undefined }],
+      ['integration.resumed', { provider: 's3', name: undefined }],
+      ['integration.disconnected', { provider: 's3', name: undefined }],
+    ]);
+    expect(JSON.stringify(recordActivity.mock.calls)).not.toContain('arn:aws');
   });
 });

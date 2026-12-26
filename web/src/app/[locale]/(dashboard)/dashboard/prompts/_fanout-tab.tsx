@@ -17,6 +17,7 @@ import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import type { PromptRange } from '@/config/prompt-options';
 import { PlatformsCell } from '@/components/citations/source-cells';
 import { cn } from '@/lib/utils';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -76,6 +77,8 @@ type QueryFanoutTabProps = {
   actionsSlot?: HTMLElement | null;
   /** The range preset's name, for the export's file name (24h, 7d, custom…). */
   rangePreset?: string;
+  /** The page's period (24h … Custom), in the card by its views (owner, 24 Dec 2026). */
+  dateRange?: React.ReactNode;
 };
 
 export const FANOUT_EXPORT_HEADERS = [
@@ -156,6 +159,7 @@ export function QueryFanoutTab({
   onAddTopic,
   actionsSlot = null,
   rangePreset = 'range',
+  dateRange = null,
 }: QueryFanoutTabProps) {
   const [data, setData] = useState<QueryFanoutData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -476,32 +480,46 @@ export function QueryFanoutTab({
                 ]}
               />
             </div>
-            {!loading && !isEmpty && (
-              <div className="flex rounded-md border p-0.5">
-                <button
-                  className={cn(
-                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                    view === 'by-prompt'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                  onClick={() => setView('by-prompt')}
-                >
-                  {t('byPrompt')}
-                </button>
-                <button
-                  className={cn(
-                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                    view === 'frequency'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                  onClick={() => setView('frequency')}
-                >
-                  {t('highFrequency')}
-                </button>
+            <div className="flex flex-wrap items-end justify-end gap-2">
+              <div className="contents" data-card-image="skip">
+                {dateRange}
               </div>
-            )}
+              {!loading && !isEmpty && (
+                <div
+                  role="group"
+                  aria-label={tHeader('tabs.fanout')}
+                  className="flex rounded-md border p-0.5"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={view === 'by-prompt'}
+                    className={cn(
+                      'rounded px-3 py-1 text-xs font-medium transition-colors',
+                      view === 'by-prompt'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                    onClick={() => setView('by-prompt')}
+                  >
+                    {t('byPrompt')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={view === 'frequency'}
+                    className={cn(
+                      'rounded px-3 py-1 text-xs font-medium transition-colors',
+                      view === 'frequency'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                    onClick={() => setView('frequency')}
+                  >
+                    {t('highFrequency')}
+                  </button>
+                </div>
+              )}
+              {!loading && !isEmpty && <CardImage card="query-fanouts" />}
+            </div>
           </div>
           <p className="text-xs text-muted-foreground" data-fanout-intro>
             {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
@@ -713,7 +731,7 @@ function FanoutSearchInput({
   placeholder: string;
 }) {
   return (
-    <div className="relative w-60">
+    <div className="relative w-60" data-card-image="skip">
       <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
       <Input
         placeholder={placeholder}

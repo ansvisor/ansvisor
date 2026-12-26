@@ -3,8 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 
-const { buildBrandDay, connectionOf, orgAllowed, ownedPut, verifyOwnership, writeBrandDay } =
-  await import('./warehouse-export-worker.js');
+const {
+  buildBrandDay,
+  connectionOf,
+  dayWriter,
+  orgAllowed,
+  ownedPut,
+  verifyOwnership,
+  writeBrandDay,
+} = await import('./warehouse-export-worker.js');
 const { PAGE_ROWS } = await import('./warehouse-export.js');
 
 const EXP = {
@@ -210,5 +217,55 @@ describe('writeBrandDay', () => {
     });
     expect(put).not.toHaveBeenCalled();
     expect(result.status).toBe('empty');
+  });
+});
+
+describe('dayWriter on BigQuery', () => {
+  const BQ = {
+    id: 'e2',
+    organization_id: 'org-1',
+    provider: 'bigquery',
+    bq_project: 'acme-data',
+    bq_dataset: 'ansvisor',
+  };
+
+  it('gets the dataset ready once a pass, then writes each day into it', async () => {
+    const prepare = vi.fn().mockResolvedValue({ location: 'EU' });
+    const writeBigQuery = vi.fn().mockResolvedValue({ status: 'written' });
+    const put = vi.fn();
+    const write = dayWriter(BQ, { prepare, writeBigQuery });
+    const readPageImpl = pages(1);
+    await write(BRAND, '2026-12-17', {}, { prompts, put, readPageImpl });
+    await write(BRAND, '2026-12-16', {}, { prompts, put, readPageImpl });
+    expect(prepare).toHaveBeenCalledTimes(1);
+    expect(prepare.mock.calls[0].slice(0, 2)).toEqual([
+      { provider: 'bigquery', project: 'acme-data', dataset: 'ansvisor' },
+      'org-1',
+    ]);
+    expect(writeBigQuery).toHaveBeenCalledTimes(2);
+    expect(writeBigQuery.mock.calls[0][4]).toEqual({ location: 'EU' });
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing when the dataset isn’t the workspace’s', async () => {
+    const err = Object.assign(new Error('x'), { code: 'dataset_not_verified' });
+    const writeBigQuery = vi.fn();
+    const write = dayWriter(BQ, { prepare: vi.fn().mockRejectedValue(err), writeBigQuery });
+    await expect(write(BRAND, '2026-12-17', {}, { prompts })).rejects.toBe(err);
+    expect(writeBigQuery).not.toHaveBeenCalled();
+  });
+
+  it('leaves buckets to the file writer', async () => {
+    const put = vi.fn().mockResolvedValue(undefined);
+    const prepare = vi.fn();
+    const write = dayWriter(EXP, { prepare });
+    await write(
+      BRAND,
+      '2026-12-17',
+      { written_keys: [] },
+      { prompts, put, readPageImpl: pages(1) },
+    );
+    expect(put).toHaveBeenCalledTimes(2);
+    expect(prepare).not.toHaveBeenCalled();
   });
 });

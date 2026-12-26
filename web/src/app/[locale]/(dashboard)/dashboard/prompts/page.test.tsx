@@ -63,9 +63,12 @@ type PageDataMock = {
   volumeStatus?: unknown;
 };
 const pageReads = vi.hoisted(() => ({
+  readPromptVolumeStatus: vi.fn(async () => null),
+  readPromptTexts: vi.fn(async () => [] as string[]),
   readPromptsPageData: vi.fn(),
   readPromptVolumes: vi.fn(),
   readPromptTablePage: vi.fn(),
+  readMatchingPrompts: vi.fn(),
   readPromptPlatformFigures: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
@@ -157,12 +160,21 @@ const topicsTab = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }))
 vi.mock('./_topics-tab', () => ({
   TopicsTab: (props: Record<string, unknown>) => {
     topicsTab.props.push(props);
-    return <div data-testid="topics-tab" />;
+    // The page's date range goes in the tab's own card (owner, 24 Dec 2026).
+    return <div data-testid="topics-tab">{props.dateRange as ReactNode}</div>;
   },
 }));
-vi.mock('./_fanout-tab', () => ({ QueryFanoutTab: () => <div data-testid="fanout-tab" /> }));
+vi.mock('./_fanout-tab', () => ({
+  QueryFanoutTab: ({ dateRange }: { dateRange?: ReactNode }) => (
+    <div data-testid="fanout-tab">{dateRange}</div>
+  ),
+}));
+const suggestionsTab = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 vi.mock('./_suggestions-tab', () => ({
-  SuggestionsTab: () => <div data-testid="suggestions-tab" />,
+  SuggestionsTab: (props: Record<string, unknown>) => {
+    suggestionsTab.props.push(props);
+    return <div data-testid="suggestions-tab" />;
+  },
 }));
 // A download's name, without reading the workspace's white-label kit.
 vi.mock('@/lib/white-label/export-name', () => ({
@@ -180,7 +192,8 @@ const brandState = vi.hoisted(() => ({
   },
 }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (state: unknown) => unknown) => select(brandState.current),
+  useBrandStore: (select: (state: unknown) => unknown) =>
+    select({ getActiveBrand: () => null, ...brandState.current }),
 }));
 // The page's query string: empty unless a test says otherwise.
 const query = vi.hoisted(() => ({ search: '' }));
@@ -905,7 +918,7 @@ describe('the Tags filter (#2378)', () => {
       'b1',
       expect.objectContaining({
         values: [
-          expect.arrayContaining(['text', 'topic_id']),
+          expect.arrayContaining(['Prompt', 'Platforms']),
           expect.arrayContaining([coffeeOnly.text]),
         ],
       }),
@@ -1627,19 +1640,6 @@ describe('the header', () => {
   const usagePanel = () => container.querySelector('section[aria-label="Prompt usage"]');
   const exportButton = () =>
     container.querySelector<HTMLButtonElement>('[aria-label="Export CSV"]');
-  const summary = () => container.querySelector<HTMLElement>('[data-prompts-summary]');
-  // The line's parts as read, without the (i) that rides inside the last one.
-  const summaryParts = () =>
-    [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map((el) =>
-      [...el.childNodes]
-        .filter(
-          (node) =>
-            !(node instanceof HTMLElement) ||
-            (!node.hidden && !node.dataset.slot?.startsWith('info-tip')),
-        )
-        .map((node) => node.textContent)
-        .join(''),
-    );
 
   it('keeps Export CSV, "…" and Add prompt at the right of the tabs, in that order', async () => {
     await render(false);
@@ -1648,15 +1648,12 @@ describe('the header', () => {
     expect(exportButton()?.tagName).toBe('BUTTON');
     expect(more()?.tagName).toBe('BUTTON');
     const add = button('Add prompt')!;
-    // One row: the tabs, then the date range, Export CSV, "…" and Add prompt.
+    // One row: the tabs, then Export CSV, "…" and Add prompt; the date range
+    // is in the table's card (owner, 24 Dec 2026).
     const row = container.querySelector('nav[aria-label="Prompts pages"]')!.parentElement!
       .parentElement!;
-    const order = [
-      row.querySelector('[role="group"][aria-label="Date Range"]')!,
-      exportButton()!,
-      more()!,
-      add,
-    ];
+    expect(row.querySelector('[role="group"][aria-label="Date Range"]')).toBeNull();
+    const order = [exportButton()!, more()!, add];
     for (const el of order) expect(row.contains(el)).toBe(true);
     for (let i = 1; i < order.length; i++) {
       expect(
@@ -1668,47 +1665,12 @@ describe('the header', () => {
     expect(usagePanel()).toBeNull();
   });
 
-  it('says under the title how many are tracked, and what is left on the plan, short, with an (i) (owner, 12 Dec 2026)', async () => {
+  it('has no line under the title: the Tracked tab counts the prompts (owner, 23 Dec 2026)', async () => {
     usageReads();
     await render(false);
-    expect(summaryParts()).toEqual(['1 tracked', '·40 left on your plan']);
-    // What it counts, behind the (i): no "prompt locations" in the line itself.
-    const tip = summary()!.querySelector('[data-slot="info-tip"]')!;
-    expect(tip.getAttribute('aria-label')).toBe("What's left on your plan");
-    // The (i) sits with the last words, so a narrow header never leaves it
-    // alone on a line (owner, 24 Dec 2026).
-    expect(tip.closest('[data-prompts-summary] > span')).toBe(
-      summary()!.querySelector(':scope > span:last-of-type'),
-    );
-    expect(summary()!.querySelector('[data-slot="info-tip-text"]')?.textContent).toBe(
-      "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count.",
-    );
-  });
-
-  it('counts every prompt of a paused brand, with tracking paused, never 0 tracked (owner, 11 Dec 2026)', async () => {
-    brandState.current = {
-      activeBrandId: 'b1',
-      brands: [{ id: 'b1', slug: 'acme', name: 'Acme', isActive: false }],
-    };
-    usageReads();
-    await render(false);
-    expect(summaryParts()).toEqual(['1 prompt · tracking paused', '·40 left on your plan']);
-  });
-
-  it('says only how many are tracked with no limit to count against', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => ({
-          ...usageSummary(10),
-          plan: { key: 'self_hosted', name: 'Self-Hosted plan', locationLimit: null, cta: null },
-        }),
-      })),
-    );
-    await render(false);
-    expect(summary()?.textContent).toBe('1 tracked');
-    expect(summary()?.querySelector('[data-slot="info-tip"]')).toBeNull();
+    expect(container.querySelector('[data-prompts-summary]')).toBeNull();
+    expect(container.textContent).not.toContain('left on your plan');
+    expect(container.textContent).not.toContain('1 tracked');
   });
 
   it('holds Plan & usage and Show usage in "…", and no Manage prompts', async () => {
@@ -1815,7 +1777,7 @@ describe('the tabs, in one row', () => {
   const range = () => container.querySelector('[role="group"][aria-label="Date Range"]');
   afterEach(() => window.history.replaceState(null, '', '/dashboard/prompts/tracked'));
 
-  it('links each tab to its route, Tracked with its count, with the date range in the row', async () => {
+  it('links each tab to its route, Tracked with its count, the date range in the card by the views', async () => {
     await render(false);
     expect(links().map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Tracked1', '/dashboard/prompts/tracked'],
@@ -1826,9 +1788,15 @@ describe('the tabs, in one row', () => {
     expect(current()?.textContent).toBe('Tracked1');
     // The tour's mark, around the tabs.
     expect(links()[0].closest('[data-tour="prompts"]')).not.toBeNull();
-    // The date range in the same row, without its label.
+    // The date range in the table's card, right after Table / Locations /
+    // Board (owner, 24 Dec 2026), without its label.
     const row = links()[0].closest('[data-tour="prompts"]')!.parentElement!;
-    expect(row.contains(range())).toBe(true);
+    expect(row.contains(range())).toBe(false);
+    const views = container.querySelector('[data-toolbar-views]')!;
+    expect(views.contains(range())).toBe(true);
+    expect(views.querySelector('[role="group"][aria-label="View"]')!.nextElementSibling).toBe(
+      range()!.closest('[data-date-range]'),
+    );
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Date Range',
     );
@@ -1916,6 +1884,25 @@ describe('the tabs, in one row', () => {
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
   });
 
+  it('reads the table only once the suggestions are in, or when another tab opens', async () => {
+    const reads = () => pageReads.readPromptsPageData.mock.calls.length;
+    nav.pathname = '/dashboard/prompts/suggestions';
+    let before = reads();
+    await render(false);
+    expect(reads()).toBe(before);
+    const { onLoaded } = suggestionsTab.props.at(-1) as { onLoaded: () => void };
+    await act(async () => onLoaded());
+    expect(reads()).toBe(before + 1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    before = reads();
+    await render(false);
+    expect(reads()).toBe(before);
+    await act(async () => links()[0].click());
+    expect(reads()).toBe(before + 1);
+  });
+
   it('keeps the date range on Topics and Fan-outs, and leaves it off Suggestions', async () => {
     for (const [pathname, shown] of [
       ['/dashboard/prompts/topics', true],
@@ -1928,6 +1915,11 @@ describe('the tabs, in one row', () => {
       await render(false);
       expect(links(), pathname).toHaveLength(4);
       expect(range() !== null, pathname).toBe(shown);
+      // In the tab's own card, never in the tabs' row.
+      if (shown) {
+        const tabRow = links()[0].closest('[data-tour="prompts"]')!.parentElement!;
+        expect(tabRow.contains(range()), pathname).toBe(false);
+      }
     }
   });
 });
@@ -3256,7 +3248,6 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
         notable: [],
         unseen: null,
         locations: ['US'],
-        texts: [],
         multipleRuns: false,
         weeklyPrompts: false,
       },
@@ -3281,20 +3272,65 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
     const summary = (await actions.getPromptsPageData('b1')) as Record<string, unknown>;
     actions.getPromptsPageData.mockResolvedValue({
       ...summary,
-      serverPage: tablePage([prompt], 1500),
+      serverPage: { ...tablePage([prompt], 1500), partial: true },
     });
+    let answer: (page: unknown) => void = () => {};
+    pageReads.readPromptTablePage.mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
     await render(false);
     await act(async () => {});
     expect(pageReads.readPromptsPageData).toHaveBeenCalledWith(
       'b1',
       expect.objectContaining({
         serverOver: 1,
-        table: expect.objectContaining({ page: 0, pageSize: 100, volumes: true }),
+        table: expect.objectContaining({ page: 0, pageSize: 100, volumes: false }),
       }),
     );
     expect(container.textContent).toContain('Best coffee subscription?');
-    // Page 0 came with the summary: only the next page is read, ahead.
-    expect(pageReads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([1]);
+    // Page 0's rows came with the summary; its volumes wait in their cells.
+    expect(pageReads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([0]);
+    expect(container.querySelector('[data-volume-pending]')).not.toBeNull();
+    // They come with the page: the whole brand's are never read here.
+    expect(pageReads.readPromptVolumes).not.toHaveBeenCalled();
+    await act(async () => answer(tablePage([prompt], 1500)));
+    expect(container.querySelector('[data-volume-pending]')).toBeNull();
+  });
+
+  it('selects every matching prompt, on every page, and pauses them all', async () => {
+    const all = [1, 2, 3].map((n) => ({ ...prompt, id: `p${n}`, text: `Coffee ${n}?` }));
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([all[0]], 3));
+    pageReads.readMatchingPrompts.mockResolvedValue(all);
+    actions.setPromptsActive.mockResolvedValue({ updated: 3 });
+    await render(false);
+    await act(async () => {});
+    const head = container.querySelector<HTMLElement>(
+      '[aria-label="Select every prompt on this page"]',
+    )!;
+    await act(async () => head.click());
+    await act(async () => button('Select all 3 matching prompts')!.click());
+    expect(pageReads.readMatchingPrompts).toHaveBeenCalledWith(
+      'b1',
+      expect.anything(),
+      expect.objectContaining({ status: 'tracked' }),
+    );
+    expect(container.textContent).toContain('All 3 matching prompts are selected.');
+    await act(async () => button('Pause')!.click());
+    expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(['p1', 'p2', 'p3'], false);
+  });
+
+  it('keeps the page ticked and says so when the matching prompts can’t be read', async () => {
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([prompt], 3));
+    pageReads.readMatchingPrompts.mockRejectedValue(new Error('offline'));
+    await render(false);
+    await act(async () => {});
+    const head = container.querySelector<HTMLElement>(
+      '[aria-label="Select every prompt on this page"]',
+    )!;
+    await act(async () => head.click());
+    await act(async () => button('Select all 3 matching prompts')!.click());
+    expect(button('Select all 3 matching prompts')).toBeDefined();
+    expect(button('Pause')).toBeDefined();
   });
 
   it('asks the server for the search once typing stops', async () => {
@@ -3657,4 +3693,73 @@ describe('select all prompts matching the filters (owner, 23 Dec 2026)', () => {
     },
     SELECT_ALL_TIMEOUT,
   );
+});
+
+describe('focus mode (owner, 24 Dec 2026)', () => {
+  const focusButton = () =>
+    container.querySelector<HTMLButtonElement>('[data-action="prompts.focusMode"]');
+  const card = () => container.querySelector<HTMLElement>('[data-tour="positions"]');
+  const tabs = () => container.querySelector('nav[aria-label="Prompts pages"]');
+  const wide = (matches: boolean) =>
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches,
+      media,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  beforeEach(() => window.localStorage.removeItem('prompts-table-focus'));
+  afterEach(() => window.localStorage.removeItem('prompts-table-focus'));
+
+  it('puts its switch just before the search button, and hides the header and tabs when on', async () => {
+    wide(true);
+    await render(false);
+    const search = container.querySelector('button[aria-label="Search prompts"]')!;
+    expect(focusButton()?.getAttribute('aria-label')).toBe('Focus mode');
+    expect(focusButton()?.nextElementSibling).toBe(search);
+    expect(container.querySelector('h1')?.textContent).toBe('Prompts');
+
+    await act(async () => focusButton()!.click());
+    expect(container.querySelector('h1')).toBeNull();
+    expect(tabs()!.closest('.hidden')).not.toBeNull();
+    expect(card()?.hasAttribute('data-table-focus')).toBe(true);
+    // The way back, named and with its key in sight; the date range stays.
+    expect(focusButton()?.getAttribute('aria-label')).toBe('Exit focus mode');
+    expect(focusButton()?.textContent).toBe('ExitEsc');
+    expect(card()!.querySelector('[role="group"][aria-label="Date Range"]')).not.toBeNull();
+    expect(window.localStorage.getItem('prompts-table-focus')).toBe('1');
+
+    await act(async () => focusButton()!.click());
+    expect(container.querySelector('h1')?.textContent).toBe('Prompts');
+    expect(card()?.hasAttribute('data-table-focus')).toBe(false);
+    expect(window.localStorage.getItem('prompts-table-focus')).toBeNull();
+  });
+
+  it('opens in focus mode once chosen, and Esc leaves it', async () => {
+    wide(true);
+    window.localStorage.setItem('prompts-table-focus', '1');
+    await render(false);
+    expect(card()?.hasAttribute('data-table-focus')).toBe(true);
+
+    await act(async () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(card()?.hasAttribute('data-table-focus')).toBe(false);
+    expect(container.querySelector('h1')?.textContent).toBe('Prompts');
+  });
+
+  it('leaves the page as it is on a narrow window and on the other tabs', async () => {
+    wide(false);
+    window.localStorage.setItem('prompts-table-focus', '1');
+    await render(false);
+    expect(card()?.hasAttribute('data-table-focus')).toBe(false);
+    expect(container.querySelector('h1')?.textContent).toBe('Prompts');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    wide(true);
+    nav.pathname = '/dashboard/prompts/topics';
+    await render(false);
+    expect(container.querySelector('h1')?.textContent).toBe('Prompts');
+    expect(focusButton()).toBeNull();
+  });
 });

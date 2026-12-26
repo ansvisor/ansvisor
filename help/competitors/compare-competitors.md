@@ -1,11 +1,11 @@
 ---
 title: Compare your AI visibility with competitors
 route: /dashboard/competitors
-keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
+keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank, sentiment, competitor sentiment, positive, neutral, negative]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-20
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,13 +15,13 @@ The **Competitors** page, under **Analytics & Data** in the sidebar, right after
 
 ## Your next goal
 
-Above **Tracked Competitors**, a dark card with a gold dot, **Your next goal**, names the competitor ranked right above you, such as **Pass Acme for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.
+Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Acme for #5**, both scores, how much to close (**Close 3.4 to pass them**) and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.
 
 **Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below.
 
 ## Road to #1
 
-**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.
+**Road to #1** lists you, then each brand ranked above you, the nearest first, with how much more it scores, such as **+3.4**. Those within 4 stand out and the farther ones are muted; with two or more within 4, a line says how many places are within reach. On a narrow screen the row scrolls sideways.
 
 When a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.
 
@@ -44,9 +44,17 @@ The **Tracked Competitors** card lists every competitor with its logo (its site'
 - its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.
 - the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.
 
-Grey placeholders show while scores load. **No data** means no answer in the window was measured for that competitor yet.
+- its sentiment bar (see **Sentiment**).
+
+Grey placeholders show while scores load. **No data** means no answer in the window measured that competitor yet.
 
 The **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as "Scores cover the last 7 days." The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations.
+
+## Sentiment
+
+Under each card's domain, a short bar shows how the AI answers that name the brand talk about it: green for positive, grey for neutral and red for negative, with each share, such as 58% 34% 8%. Your own card shows yours. The key, **Sentiment** with **Positive**, **Neutral** and **Negative**, sits under the list's title; point at its (i) for how it's read. Point at a bar for the number of answers behind it.
+
+Each answer's sentiment is read for your brand and every tracked competitor it names, in one analysis. The bars cover the **Date Range**'s days. Answers from before 24 December 2026 have no competitor sentiment, so a competitor's bar appears once new answers name it. When sentiment is turned off for your brand, the page shows no bars.
 
 ## Order and rank
 
@@ -73,7 +81,7 @@ When there's nothing to compare yet, it says **No comparison data**: run trackin
 
 ## Scores and Platform Breakdown
 
-At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives the points between them.
+At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives how much one scores more than the other.
 
 **Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them.
 

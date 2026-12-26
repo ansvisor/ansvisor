@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -60,7 +61,10 @@ export function OpenAiIndexCard({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {!loading && status && <CardImage card="chatgpt-in-the-us" />}
+        </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent>
@@ -85,7 +89,10 @@ export function OpenAiIndexCard({
               {status !== 'direct_feed' && (
                 <dd className="text-xs text-foreground">{t('catalogAdvice')}</dd>
               )}
-              <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1">
+              <dd
+                data-card-image="skip"
+                className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1"
+              >
                 <Checkbox
                   id={feedId}
                   checked={read.directFeed}

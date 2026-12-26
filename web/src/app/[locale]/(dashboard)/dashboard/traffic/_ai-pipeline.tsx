@@ -6,6 +6,7 @@ import { Loader2, Plug, TrendingUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage, CardImageRow } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -241,7 +242,11 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
     native.deals === 0;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <CardImageRow
+        card="ai-pipeline-figures"
+        title={t('title')}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <Kpi
           label={t('kpis.contacts')}
           value={formatNumber(totals.contacts)}
@@ -267,7 +272,7 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
             </>
           }
         />
-      </div>
+      </CardImageRow>
 
       {native.contacts > 0 && (
         <p className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
@@ -285,7 +290,10 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
         <div className="grid grid-cols-1 gap-4">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">{t('byEngine')}</CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('byEngine')}</CardTitle>
+                {result.byEngine.length > 0 && <CardImage card="ai-pipeline-platforms" />}
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               {result.byEngine.length === 0 ? (
@@ -327,7 +335,10 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">{t('byPage')}</CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('byPage')}</CardTitle>
+                {result.byPage.length > 0 && <CardImage card="ai-pipeline-pages" />}
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               {result.byPage.length === 0 ? (

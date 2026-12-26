@@ -103,7 +103,7 @@ describe('Your next goal', () => {
     // The period it's set over, as Visibility's band names it.
     expect(text).toContain('Your next goal · last 30 days');
     expect(container.querySelector('h2')!.textContent).toBe('Pass Peec AI for #5');
-    expect(text).toContain("You're 3.4 pts away · 28.2 → 31.6");
+    expect(text).toContain('Peec AI scores 31.6/100, you 28.2. Close 3.4 to pass them.');
     expect(text).toContain('#6 You · 28.2');
     expect(text).toContain('89% of the way');
     expect(text).toContain('#5 Peec AI · 31.6');
@@ -157,7 +157,7 @@ describe('Your next goal', () => {
     act(() => plan.click());
     const text = fill.mock.lastCall![0] as string;
     expect(text).toContain(
-      "On Competitors Peec AI is #5 with a Visibility score of 31.6; we're on 28.2, 3.4 pts behind.",
+      "On Competitors Peec AI is #5 with a Visibility score of 31.6/100; we're on 28.2, 3.4 behind.",
     );
     expect(text).toContain('On ChatGPT, answers name Peec AI in 38% of our prompts and us in 24%.');
     expect(text).toContain(
@@ -197,7 +197,7 @@ describe('Your next goal', () => {
       gap: 5.9,
     });
     expect(container.querySelector('h2')!.textContent).toBe('Stay #1 and show up in more prompts');
-    expect(goalCard().textContent).toContain('Your nearest follower, Profound, is 5.9 pts behind');
+    expect(goalCard().textContent).toContain('Your nearest follower, Profound, is 5.9 behind');
     const discover = container.querySelector<HTMLAnchorElement>(
       '[data-action="competitors.goalDiscoverPrompts"]',
     )!;
@@ -272,7 +272,7 @@ describe('the Road to #1', () => {
     // Far ones muted and dashed; near ones solid.
     expect(items[3].querySelector('span.border-dashed')).not.toBeNull();
     expect(items[0].querySelector('span.border-dashed')).toBeNull();
-    expect(items[0].getAttribute('aria-label')).toBe('#5 Peec AI, 3.4 pts ahead of you');
+    expect(items[0].getAttribute('aria-label')).toBe('#5 Peec AI, scores 3.4 more than you');
     // One line that scrolls sideways on a narrow screen.
     const list = container.querySelector('ol')!;
     expect(list.className).toContain('overflow-x-auto');
@@ -282,7 +282,7 @@ describe('the Road to #1', () => {
   it('says how many rivals are within reach once there are two or more', () => {
     renderRoad(rungs, 3);
     expect(container.querySelector('[data-slot="road-headline"]')!.textContent).toBe(
-      '3 rivals are within 4 pts — 3 places within reach',
+      '3 rivals score within 4 of you: 3 places within reach',
     );
     renderRoad(rungs.slice(0, 1), 1);
     expect(container.querySelector('[data-slot="road-headline"]')).toBeNull();

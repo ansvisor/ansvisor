@@ -121,6 +121,9 @@ export function BulkSendDialog({
     framer,
     wix,
     hubspot,
+    github,
+    ghost,
+    contentful,
     target,
     pick,
     sent: keepTarget,
@@ -136,7 +139,21 @@ export function BulkSendDialog({
     ? framer.collection || tEditor('send.target.framer.collection')
     : '';
   const wixSite = wix?.ready ? wix.site : '';
-  const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
+  // A blog post on its blog, or a site or landing page on its template (#2380).
+  const hubspotDescription = !hubspot?.ready
+    ? t('descriptionHubspot', { blog: '' })
+    : hubspot.as === 'blog'
+      ? t('descriptionHubspot', { blog: hubspot.blog })
+      : t(
+          hubspot.as === 'site_page'
+            ? 'descriptionHubspotSitePage'
+            : 'descriptionHubspotLandingPage',
+          { template: hubspot.template },
+        );
+  const repository = github?.ready ? github.repository : '';
+  const ghostSite = ghost?.ready ? ghost.site : '';
+  const contentfulSpace = contentful?.ready ? contentful.space : '';
+  const contentfulType = contentful?.ready ? contentful.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -330,7 +347,13 @@ export function BulkSendDialog({
               ? 'inProgressWix'
               : to === 'hubspot'
                 ? 'inProgressHubspot'
-                : 'inProgress',
+                : to === 'github'
+                  ? 'inProgressGitHub'
+                  : to === 'ghost'
+                    ? 'inProgressGhost'
+                    : to === 'contentful'
+                      ? 'inProgressContentful'
+                      : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -340,13 +363,19 @@ export function BulkSendDialog({
       !wordpress?.ready &&
       !framer?.ready &&
       !wix?.ready &&
-      !hubspot?.ready
+      !hubspot?.ready &&
+      !github?.ready &&
+      !ghost?.ready &&
+      !contentful?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
       if (wordpress) return tEditor('send.errors.no_webhookWordPress');
       if (framer) return tEditor('send.errors.no_webhookFramer');
       if (wix) return tEditor('send.errors.no_webhookWix');
       if (hubspot) return tEditor('send.errors.no_webhookHubspot');
+      if (github) return tEditor('send.errors.no_webhookGitHub');
+      if (ghost) return tEditor('send.errors.no_webhookGhost');
+      if (contentful) return tEditor('send.errors.no_webhookContentful');
     }
     return tEditor(`send.errors.${code}`);
   };
@@ -379,27 +408,41 @@ export function BulkSendDialog({
                     : target === 'wix'
                       ? t('descriptionWix', { site: wixSite })
                       : target === 'hubspot'
-                        ? t('descriptionHubspot', { blog: hubspotBlog })
-                        : t('description')}
+                        ? hubspotDescription
+                        : target === 'github'
+                          ? t('descriptionGitHub', { repository })
+                          : target === 'ghost'
+                            ? t('descriptionGhost', { site: ghostSite })
+                            : target === 'contentful'
+                              ? t('descriptionContentful', {
+                                  space: contentfulSpace,
+                                  type: contentfulType,
+                                })
+                              : t('description')}
           </DialogDescription>
         </DialogHeader>
 
         {/* Where the pages go, before they go: a CMS once Settings has it ready. */}
-        {(webflow || wordpress || framer || wix || hubspot) && target && !after && (
-          <CmsTargetPicker
-            value={target}
-            webflow={webflow}
-            wordpress={wordpress}
-            framer={framer}
-            wix={wix}
-            hubspot={hubspot}
-            disabled={phase.kind === 'sending'}
-            onChange={(next) => {
-              pick(next);
-              setFailure(null);
-            }}
-          />
-        )}
+        {(webflow || wordpress || framer || wix || hubspot || github || ghost || contentful) &&
+          target &&
+          !after && (
+            <CmsTargetPicker
+              value={target}
+              webflow={webflow}
+              wordpress={wordpress}
+              framer={framer}
+              wix={wix}
+              hubspot={hubspot}
+              github={github}
+              ghost={ghost}
+              contentful={contentful}
+              disabled={phase.kind === 'sending'}
+              onChange={(next) => {
+                pick(next);
+                setFailure(null);
+              }}
+            />
+          )}
         {targetUnchecked && !after && (
           <CmsTargetUnchecked
             target={targetUnchecked}

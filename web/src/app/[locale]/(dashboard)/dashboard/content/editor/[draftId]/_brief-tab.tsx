@@ -32,7 +32,9 @@ import { pagePath } from '@/lib/content/overlap';
 import { wordsForLength } from '@/lib/content/rules';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { briefDocBlocks } from '@/lib/content/brief-doc';
 import { RunCard } from './_run-card';
+import { SendBriefToDocs } from './_send-brief-docs';
 import { WorkingDots } from './_working-dots';
 
 /**
@@ -94,6 +96,8 @@ export function BriefTab({
   blocked = null,
   given = null,
   onAddInput,
+  brandId = null,
+  title = '',
 }: {
   draftId: string;
   state: BriefState;
@@ -116,9 +120,15 @@ export function BriefTab({
   given?: InputsGiven | null;
   /** Opens Brief › Your input, for a proof to gather. */
   onAddInput?: () => void;
+  /** The draft's brand and title: with them, Send to Google Docs (#2173) and Notion (#2174). */
+  brandId?: string | null;
+  title?: string;
 }) {
   const t = useTranslations('contentEditor.editor.brief');
   const tTypes = useTranslations('contentEditor.pageTypes');
+  const tDocs = useTranslations('docs');
+  // The document's name in Google Docs or Notion.
+  const briefName = tDocs('briefTitle', { title: title.trim() || tDocs('untitled') });
   const [editing, setEditing] = useState(false);
   // A brief edited by hand is rebuilt only once the person says so.
   const [confirming, setConfirming] = useState(false);
@@ -430,6 +440,58 @@ export function BriefTab({
           <Pencil className="h-3.5 w-3.5" />
           {t('edit')}
         </Button>
+        {brief && !empty && brandId && (
+          <>
+            {(['google-docs', 'notion'] as const).map((destination) => (
+              <SendBriefToDocs
+                key={destination}
+                destination={destination}
+                draftId={draftId}
+                brandId={brandId}
+                title={briefName}
+                blocks={() =>
+                  briefDocBlocks({
+                    title: briefName,
+                    rows: [
+                      [t('pageType'), typeLabel || ''],
+                      [t('targetUrl'), sourceUrl ?? t('newPage')],
+                      [t('goal'), brief.goal],
+                      [t('audience'), brief.audience],
+                      [t('tldr'), brief.tldr ?? ''],
+                      [t('angle'), brief.angle ?? ''],
+                      [
+                        t('length'),
+                        t('lengthValue', {
+                          count: formatNumber(length),
+                          words: formatNumber(wordsForLength(length)),
+                        }),
+                      ],
+                    ],
+                    outlineLabel: t('outline'),
+                    sections: brief.outline.map((section) => ({
+                      heading: section.heading,
+                      answer: section.answer ? t('answerFirst', { answer: section.answer }) : null,
+                      points: section.keyPoints,
+                      facts: (section.facts ?? []).map(
+                        (fact) =>
+                          t('fact', {
+                            kind: t(`factSources.${fact.sourceType}`),
+                            claim: fact.claim,
+                          }) +
+                          ' · ' +
+                          (fact.source
+                            ? t('factFrom', { source: fact.source.label })
+                            : t('factToFind')),
+                      ),
+                    })),
+                    keywordsLabel: t('keywords'),
+                    keywords: brief.keywords,
+                  })
+                }
+              />
+            ))}
+          </>
+        )}
       </div>
     </div>
   );

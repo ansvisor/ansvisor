@@ -250,6 +250,8 @@ async function attemptTrackingJob(jobId, io, priority = false) {
 
   try {
     const { brandId, promptId, promptIds, immediate } = jobRow.data;
+    // A same-day catch-up of empty cells (tracking-catch-up.js).
+    const catchUp = jobRow.data.catchUp ?? null;
     trackingSource = immediate ? 'manual' : 'cron';
     if (await skipStopped(jobId, brandId, { paused: true })) {
       metricsRegistry.recordJobOutcome('tracking', 'cancelled');
@@ -263,7 +265,8 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       brandId,
       promptId,
       promptIds,
-      source: immediate ? 'manual' : 'cron',
+      source: catchUp ? 'catch_up' : immediate ? 'manual' : 'cron',
+      catchUp,
       attempt: jobRow.attempts,
       job: proxy,
       // The run's place in the provider's submit queue: the first run after
@@ -287,7 +290,7 @@ async function attemptTrackingJob(jobId, io, priority = false) {
       immediate: !!immediate,
     });
 
-    const fullRun = !promptId && !promptIds?.length;
+    const fullRun = !catchUp && !promptId && !promptIds?.length;
 
     // What a full run's stamp sets off. The run may stamp now, or later once
     // Cloro's late answers arrive (lib/run-settlement) — either way this runs

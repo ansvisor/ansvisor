@@ -282,6 +282,13 @@ describe('ConversionsCard', () => {
     expect(updateBrand).not.toHaveBeenCalled();
   });
 
+  it('says how to get the Shopify code while it is off, and not once it is on', async () => {
+    await render();
+    expect(container.textContent).toContain('On Shopify? Turn this on to get the code');
+    await render({ conversionsEnabled: true });
+    expect(container.textContent).not.toContain('On Shopify?');
+  });
+
   it('scrolls into view once when the Revenue ledger’s set-up list links to it (#conversions)', async () => {
     const scrolled = vi.fn();
     const scrollIntoView = Element.prototype.scrollIntoView;

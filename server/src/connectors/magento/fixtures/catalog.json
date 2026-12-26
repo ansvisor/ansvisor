@@ -1,0 +1,436 @@
+{
+  "storeConfigs": [
+    {
+      "id": 1,
+      "code": "default",
+      "website_id": 1,
+      "locale": "en_US",
+      "base_currency_code": "USD",
+      "default_display_currency_code": "USD",
+      "timezone": "America/Chicago",
+      "weight_unit": "lbs",
+      "base_url": "http://shop.example/",
+      "base_link_url": "http://shop.example/",
+      "base_static_url": "http://shop.example/static/version1766620800/",
+      "base_media_url": "http://shop.example/media/",
+      "secure_base_url": "https://shop.example/",
+      "secure_base_link_url": "https://shop.example/",
+      "secure_base_static_url": "https://shop.example/static/version1766620800/",
+      "secure_base_media_url": "https://shop.example/media/"
+    }
+  ],
+  "categories": {
+    "id": 1,
+    "parent_id": 0,
+    "name": "Root Catalog",
+    "is_active": true,
+    "position": 0,
+    "level": 0,
+    "product_count": 0,
+    "children_data": [
+      {
+        "id": 2,
+        "parent_id": 1,
+        "name": "Default Category",
+        "is_active": true,
+        "position": 1,
+        "level": 1,
+        "product_count": 3,
+        "children_data": [
+          {
+            "id": 3,
+            "parent_id": 2,
+            "name": "Gear",
+            "is_active": true,
+            "position": 1,
+            "level": 2,
+            "product_count": 1,
+            "children_data": [
+              {
+                "id": 4,
+                "parent_id": 3,
+                "name": "Bags",
+                "is_active": true,
+                "position": 1,
+                "level": 3,
+                "product_count": 1,
+                "children_data": []
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "parent_id": 2,
+            "name": "Men",
+            "is_active": true,
+            "position": 2,
+            "level": 2,
+            "product_count": 1,
+            "children_data": [
+              {
+                "id": 12,
+                "parent_id": 11,
+                "name": "Tops",
+                "is_active": true,
+                "position": 1,
+                "level": 3,
+                "product_count": 1,
+                "children_data": [
+                  {
+                    "id": 15,
+                    "parent_id": 12,
+                    "name": "Hoodies & Sweatshirts",
+                    "is_active": true,
+                    "position": 1,
+                    "level": 4,
+                    "product_count": 1,
+                    "children_data": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 40,
+            "parent_id": 2,
+            "name": "Archive",
+            "is_active": false,
+            "position": 3,
+            "level": 2,
+            "product_count": 1,
+            "children_data": [
+              {
+                "id": 41,
+                "parent_id": 40,
+                "name": "Old Bags",
+                "is_active": true,
+                "position": 1,
+                "level": 3,
+                "product_count": 1,
+                "children_data": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "options": {
+    "color": [
+      { "label": " ", "value": "" },
+      { "label": "Black", "value": "49" },
+      { "label": "Blue", "value": "50" }
+    ],
+    "size": [
+      { "label": " ", "value": "" },
+      { "label": "S", "value": "167" },
+      { "label": "M", "value": "168" }
+    ],
+    "material": [
+      { "label": "Nylon", "value": "35" },
+      { "label": "Polyester", "value": "37" }
+    ]
+  },
+  "pages": [
+    {
+      "items": [
+        {
+          "id": 1,
+          "sku": "TB01",
+          "name": "Trail Duffle Bag",
+          "attribute_set_id": 15,
+          "price": 45,
+          "status": 1,
+          "visibility": 4,
+          "type_id": "simple",
+          "created_at": "2026-11-02 10:00:00",
+          "updated_at": "2026-12-01 09:30:00",
+          "weight": 1.2,
+          "extension_attributes": {
+            "website_ids": [1],
+            "category_links": [
+              { "position": 0, "category_id": "4" },
+              { "position": 1, "category_id": "41" }
+            ],
+            "stock_item": {
+              "item_id": 1,
+              "product_id": 1,
+              "stock_id": 1,
+              "qty": 100,
+              "is_in_stock": true
+            }
+          },
+          "product_links": [],
+          "options": [],
+          "media_gallery_entries": [
+            {
+              "id": 2,
+              "media_type": "image",
+              "label": "",
+              "position": 2,
+              "disabled": false,
+              "types": [],
+              "file": "/t/b/tb01-back.jpg"
+            },
+            {
+              "id": 1,
+              "media_type": "image",
+              "label": "",
+              "position": 1,
+              "disabled": false,
+              "types": ["image", "small_image", "thumbnail"],
+              "file": "/t/b/tb01-front.jpg"
+            },
+            {
+              "id": 3,
+              "media_type": "image",
+              "label": "",
+              "position": 3,
+              "disabled": true,
+              "types": [],
+              "file": "/t/b/tb01-hidden.jpg"
+            }
+          ],
+          "tier_prices": [],
+          "custom_attributes": [
+            {
+              "attribute_code": "description",
+              "value": "<p>A roomy duffle for the trail &amp; the gym.</p>"
+            },
+            { "attribute_code": "url_key", "value": "trail-duffle-bag" },
+            { "attribute_code": "special_price", "value": "38.000000" },
+            { "attribute_code": "special_from_date", "value": "2026-12-01 00:00:00" },
+            { "attribute_code": "special_to_date", "value": "2026-12-31 00:00:00" },
+            { "attribute_code": "material", "value": "35,37" },
+            { "attribute_code": "manufacturer", "value": "210" },
+            { "attribute_code": "gtin", "value": "4006381333931" },
+            { "attribute_code": "mpn", "value": "ACM-TB01" },
+            { "attribute_code": "category_ids", "value": ["4", "41"] }
+          ]
+        },
+        {
+          "id": 10,
+          "sku": "RH01",
+          "name": "Ridge Hoodie",
+          "attribute_set_id": 9,
+          "price": 0,
+          "status": 1,
+          "visibility": 4,
+          "type_id": "configurable",
+          "created_at": "2026-11-02 10:00:00",
+          "updated_at": "2026-12-01 09:30:00",
+          "extension_attributes": {
+            "website_ids": [1],
+            "category_links": [{ "position": 0, "category_id": "15" }],
+            "stock_item": {
+              "item_id": 10,
+              "product_id": 10,
+              "stock_id": 1,
+              "qty": 0,
+              "is_in_stock": true
+            },
+            "configurable_product_options": [
+              {
+                "id": 1,
+                "attribute_id": "93",
+                "label": "Color",
+                "position": 1,
+                "values": [{ "value_index": 49 }, { "value_index": 50 }],
+                "product_id": 10
+              },
+              {
+                "id": 2,
+                "attribute_id": "144",
+                "label": "Size",
+                "position": 0,
+                "values": [{ "value_index": 167 }, { "value_index": 168 }],
+                "product_id": 10
+              }
+            ],
+            "configurable_product_links": [11, 12, 13]
+          },
+          "product_links": [],
+          "options": [],
+          "media_gallery_entries": [
+            {
+              "id": 10,
+              "media_type": "image",
+              "label": "",
+              "position": 1,
+              "disabled": false,
+              "types": ["image", "small_image", "thumbnail"],
+              "file": "/r/h/rh01-main.jpg"
+            }
+          ],
+          "tier_prices": [],
+          "custom_attributes": [
+            {
+              "attribute_code": "description",
+              "value": "<p>A warm hoodie for cold mornings.</p>"
+            },
+            { "attribute_code": "url_key", "value": "ridge-hoodie" },
+            { "attribute_code": "category_ids", "value": ["15"] }
+          ]
+        }
+      ],
+      "search_criteria": {
+        "filter_groups": [
+          { "filters": [{ "field": "status", "value": "1", "condition_type": "eq" }] }
+        ],
+        "sort_orders": [{ "field": "entity_id", "direction": "ASC" }],
+        "page_size": 100,
+        "current_page": 1
+      },
+      "total_count": 150
+    },
+    {
+      "items": [
+        {
+          "id": 11,
+          "sku": "RH01-S-Black",
+          "name": "Ridge Hoodie-S-Black",
+          "attribute_set_id": 9,
+          "price": 52,
+          "status": 1,
+          "visibility": 1,
+          "type_id": "simple",
+          "extension_attributes": {
+            "website_ids": [1],
+            "category_links": [],
+            "stock_item": {
+              "item_id": 11,
+              "product_id": 11,
+              "stock_id": 1,
+              "qty": 12,
+              "is_in_stock": true
+            }
+          },
+          "media_gallery_entries": [
+            {
+              "id": 11,
+              "media_type": "image",
+              "label": "",
+              "position": 1,
+              "disabled": false,
+              "types": ["image", "small_image", "thumbnail"],
+              "file": "/r/h/rh01-black.jpg"
+            }
+          ],
+          "custom_attributes": [
+            { "attribute_code": "url_key", "value": "ridge-hoodie-s-black" },
+            { "attribute_code": "color", "value": "49" },
+            { "attribute_code": "size", "value": "167" }
+          ]
+        },
+        {
+          "id": 12,
+          "sku": "RH01-S-Blue",
+          "name": "Ridge Hoodie-S-Blue",
+          "attribute_set_id": 9,
+          "price": 52,
+          "status": 1,
+          "visibility": 1,
+          "type_id": "simple",
+          "extension_attributes": {
+            "website_ids": [1],
+            "category_links": [],
+            "stock_item": {
+              "item_id": 12,
+              "product_id": 12,
+              "stock_id": 1,
+              "qty": 0,
+              "is_in_stock": false
+            }
+          },
+          "media_gallery_entries": [],
+          "custom_attributes": [
+            { "attribute_code": "url_key", "value": "ridge-hoodie-s-blue" },
+            { "attribute_code": "color", "value": "50" },
+            { "attribute_code": "size", "value": "167" }
+          ]
+        },
+        {
+          "id": 13,
+          "sku": "RH01-M-Black",
+          "name": "Ridge Hoodie-M-Black",
+          "attribute_set_id": 9,
+          "price": 54,
+          "status": 1,
+          "visibility": 1,
+          "type_id": "simple",
+          "extension_attributes": {
+            "website_ids": [1],
+            "category_links": [],
+            "stock_item": {
+              "item_id": 13,
+              "product_id": 13,
+              "stock_id": 1,
+              "qty": 4,
+              "is_in_stock": true
+            }
+          },
+          "media_gallery_entries": [],
+          "custom_attributes": [
+            { "attribute_code": "url_key", "value": "ridge-hoodie-m-black" },
+            { "attribute_code": "special_price", "value": "45.000000" },
+            { "attribute_code": "color", "value": "49" },
+            { "attribute_code": "size", "value": "168" }
+          ]
+        },
+        {
+          "id": 20,
+          "sku": "CORD-1",
+          "name": "Spare drawcord",
+          "attribute_set_id": 4,
+          "price": 2,
+          "status": 1,
+          "visibility": 1,
+          "type_id": "simple",
+          "extension_attributes": {
+            "website_ids": [1],
+            "stock_item": {
+              "item_id": 20,
+              "product_id": 20,
+              "stock_id": 1,
+              "qty": 50,
+              "is_in_stock": true
+            }
+          },
+          "custom_attributes": [{ "attribute_code": "url_key", "value": "spare-drawcord" }]
+        },
+        {
+          "id": 30,
+          "sku": "GIFT-WRAP",
+          "name": "Gift Wrap",
+          "attribute_set_id": 4,
+          "price": 5,
+          "status": 1,
+          "visibility": 4,
+          "type_id": "virtual",
+          "extension_attributes": {
+            "website_ids": [1],
+            "category_links": [{ "position": 0, "category_id": "3" }],
+            "stock_item": {
+              "item_id": 30,
+              "product_id": 30,
+              "stock_id": 1,
+              "qty": 0,
+              "is_in_stock": true
+            }
+          },
+          "media_gallery_entries": [],
+          "custom_attributes": []
+        }
+      ],
+      "search_criteria": {
+        "filter_groups": [
+          { "filters": [{ "field": "status", "value": "1", "condition_type": "eq" }] }
+        ],
+        "sort_orders": [{ "field": "entity_id", "direction": "ASC" }],
+        "page_size": 100,
+        "current_page": 2
+      },
+      "total_count": 150
+    }
+  ]
+}

@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { CHAT_AGENTIC_HREF } from '@/lib/dashboard-navigation';
 
 /**
@@ -14,7 +13,6 @@ import { CHAT_AGENTIC_HREF } from '@/lib/dashboard-navigation';
 /** In the order Settings shows them: the default, Last used, first (owner, 2026-12-09). */
 export const OPEN_IN_CHOICES = ['last', 'workspace', 'chat'] as const;
 export type OpenIn = (typeof OPEN_IN_CHOICES)[number];
-export const openInChoice = z.enum(OPEN_IN_CHOICES);
 
 /**
  * Last used (owner, 2026-12-09; 00594): a new person lands in the Workspace
@@ -26,18 +24,15 @@ export const DEFAULT_OPEN_IN: OpenIn = 'last';
 /** The two modes of the app (the sidebar's Chat and Workspace switch). */
 export const APP_MODES = ['chat', 'workspace'] as const;
 export type AppMode = (typeof APP_MODES)[number];
-export const appMode = z.enum(APP_MODES);
 
 /** A choice saved on the person; Last used for none or one this build doesn't know. */
 export function openInOf(value: unknown): OpenIn {
-  const parsed = openInChoice.safeParse(value);
-  return parsed.success ? parsed.data : DEFAULT_OPEN_IN;
+  return OPEN_IN_CHOICES.find((choice) => choice === value) ?? DEFAULT_OPEN_IN;
 }
 
 /** A mode saved on the person, or null for none. */
 export function appModeOf(value: unknown): AppMode | null {
-  const parsed = appMode.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  return APP_MODES.find((mode) => mode === value) ?? null;
 }
 
 /**

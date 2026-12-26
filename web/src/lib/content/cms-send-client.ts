@@ -15,7 +15,16 @@ import type { FirstAiCrawl } from '@/lib/content/first-ai-crawl';
  * Where pages go: the brand's webhook (phase 1), its Webflow collection, its
  * WordPress site, its Framer collection or its Wix site's Blog (phase 2).
  */
-export type CmsTarget = 'webhook' | 'webflow' | 'wordpress' | 'framer' | 'wix' | 'hubspot';
+export type CmsTarget =
+  | 'webhook'
+  | 'webflow'
+  | 'wordpress'
+  | 'framer'
+  | 'wix'
+  | 'hubspot'
+  | 'github'
+  | 'ghost'
+  | 'contentful';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -49,6 +58,19 @@ export type CmsSendError =
   | 'hubspot_refused'
   | 'hubspot_no_consent'
   | 'hubspot_not_ready'
+  // GitHub (#3473, 00695): not on this server, not connected, or its token refused.
+  | 'github_not_configured'
+  | 'no_github'
+  | 'github_refused'
+  // Ghost (#2157, 00698): not on this server, not connected, or its key refused.
+  | 'ghost_not_configured'
+  | 'no_ghost'
+  | 'ghost_refused'
+  // Contentful (#2158, 00699): not on this server, not connected, its token refused, or no content type.
+  | 'contentful_not_configured'
+  | 'no_contentful'
+  | 'contentful_refused'
+  | 'contentful_not_ready'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -86,6 +108,8 @@ export interface CmsDelivery {
    * the site's next publish.
    */
   live?: boolean;
+  /** GitHub: the pull request the page went in (opened, or updated). */
+  link?: string | null;
   /** Where it went live, for a page published from Chat (AUTONOMOUS-GO-LIVE PR 9). */
   published_url?: string | null;
 }
@@ -119,6 +143,16 @@ const KNOWN: readonly CmsSendError[] = [
   'hubspot_refused',
   'hubspot_no_consent',
   'hubspot_not_ready',
+  'github_not_configured',
+  'no_github',
+  'github_refused',
+  'ghost_not_configured',
+  'no_ghost',
+  'ghost_refused',
+  'contentful_not_configured',
+  'no_contentful',
+  'contentful_refused',
+  'contentful_not_ready',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -179,7 +213,15 @@ export async function sendPagesToCms(
  */
 async function refreshPublished(
   brandId: string,
-  route: 'webflow-status' | 'wordpress-status' | 'framer-status' | 'wix-status' | 'hubspot-status',
+  route:
+    | 'webflow-status'
+    | 'wordpress-status'
+    | 'framer-status'
+    | 'wix-status'
+    | 'hubspot-status'
+    | 'github-status'
+    | 'ghost-status'
+    | 'contentful-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -224,6 +266,21 @@ export function refreshHubspotPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to Wix as draft posts, published there since (00372). */
 export function refreshWixPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'wix-status', 'Wix');
+}
+
+/** The brand's pages sent to GitHub, their pull requests merged since (00695). */
+export function refreshGitHubPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'github-status', 'GitHub');
+}
+
+/** The brand's pages sent to Ghost as draft posts, published there since (00698). */
+export function refreshGhostPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'ghost-status', 'Ghost');
+}
+
+/** The brand's pages sent to Contentful as draft entries, published there since (00699). */
+export function refreshContentfulPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'contentful-status', 'Contentful');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */

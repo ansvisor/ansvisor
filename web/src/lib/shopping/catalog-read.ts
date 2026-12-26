@@ -8,12 +8,12 @@ import {
   type CatalogSourceKind,
   type CatalogSyncStatus,
 } from '@/lib/catalog';
-import type { CatalogProductRow } from '@/lib/shopping/products';
+import { listedColors, type CatalogProductRow } from '@/lib/shopping/products';
 
 /**
  * A brand's catalog as Product Visibility reads it (#1263, 00278): its live
  * products with their variants' stock, price and GTIN, first photo and
- * category, in `.range()` pages. Through the client given: the member's
+ * category, and the colors one item lists, in `.range()` pages. Through the client given: the member's
  * session for Product Visibility, the service role for the MCP's
  * list_catalog_products once the brand is the key's.
  */
@@ -95,12 +95,13 @@ export async function readCatalogProducts(
       product_type: string | null;
       product_brand: string | null;
       description: string | null;
+      source: string;
     }>(
       'id',
       () =>
         supabase
           .from('catalog_products')
-          .select('id, title, url, product_type, product_brand, description')
+          .select('id, title, url, product_type, product_brand, description, source')
           .eq('brand_id', brandId)
           .is('removed_at', null)
           .order('id'),
@@ -113,12 +114,16 @@ export async function readCatalogProducts(
       sale_price: number | null;
       currency: string | null;
       availability: string | null;
+      attributes: Record<string, unknown> | null;
+      target_countries: string[] | null;
     }>(
       'product_id',
       () =>
         supabase
           .from('catalog_variants')
-          .select('product_id, gtin, price, sale_price, currency, availability')
+          .select(
+            'product_id, gtin, price, sale_price, currency, availability, attributes, target_countries',
+          )
           .eq('brand_id', brandId)
           .is('removed_at', null)
           .order('id'),
@@ -176,6 +181,21 @@ export async function readCatalogProducts(
       .map((v) => ({ price: v.sale_price ?? v.price, currency: v.currency }))
       .filter((v): v is { price: number; currency: string | null } => v.price !== null)
       .sort((a, b) => a.price - b.price);
+    const colorsInOneItem = own
+      .map((v) => listedColors(v.attributes?.color))
+      .find((colors) => colors.length > 1);
+    const offers = new Map<string, NonNullable<CatalogProductRow['offers']>[number]>();
+    for (const v of own) {
+      const countries = v.target_countries ?? null;
+      const key = JSON.stringify([countries, v.currency]);
+      if (offers.has(key)) continue;
+      const price = v.sale_price ?? v.price;
+      offers.set(key, {
+        countries,
+        currency: v.currency,
+        price: price === null ? null : Number(price),
+      });
+    }
     return {
       id: p.id,
       title: p.title,
@@ -195,6 +215,9 @@ export async function readCatalogProducts(
       ),
       inStock: stocked.length > 0,
       hasGtin: own.some((v) => !!v.gtin),
+      ...(colorsInOneItem ? { colorsInOneItem } : {}),
+      source: p.source,
+      offers: [...offers.values()],
     };
   });
 }

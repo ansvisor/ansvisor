@@ -13,9 +13,14 @@ import { brandOutsiders, brandReaders } from '../access.js';
  *     speaks for them (withoutSavers).
  *   * people: those of them who can see the brand (brand access), each with
  *     their choice for it: the brand's own row, else All my brands.
+ *
+ * A teammate who hasn't saved counts as having chosen Off (owner
+ * 2026-12-25, #3817): every optional e-mail starts off, the brand's list
+ * included, until they turn it on. The brand's list still reaches its
+ * outside recipients (outsideAddresses).
  */
 
-/** A database without 00554 yet: nobody has saved, everyone is carried over. */
+/** A database without 00554 yet: nobody has saved, everyone is carried over (as before 00554). */
 const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
 
 /**
@@ -38,8 +43,6 @@ export async function brandChoices(organizationId, brandId, kind) {
     throw new Error(`notification_preferences: ${error.message}`);
   }
   const rows = data ?? [];
-  if (rows.length === 0) return { savers: new Set(), people: new Map() };
-
   const all = new Map();
   const own = new Map();
   for (const row of rows) {
@@ -53,6 +56,11 @@ export async function brandChoices(organizationId, brandId, kind) {
     if (!readers.has(id)) continue;
     const choice = own.get(id) ?? all.get(id);
     if (choice) people.set(id, choice);
+  }
+  for (const id of readers.keys()) {
+    if (savers.has(id)) continue;
+    savers.add(id);
+    people.set(id, 'off');
   }
   return { savers, people };
 }
@@ -173,8 +181,8 @@ export function carriedOverChoices(settings, email) {
 
 /**
  * Each brand reader's Pulse and AI Traffic choices for the brand: their own
- * (00554; Weekly, the default, when they saved others but none for it), else
- * carriedOverChoices.
+ * (00554), Off while they haven't saved one for it (#3817); carriedOverChoices
+ * only on a database without 00554.
  * @returns {Promise<Map<string, { pulse: string, traffic: string }>>}
  */
 export async function teamChoices(organizationId, brandId, settings) {
@@ -188,8 +196,8 @@ export async function teamChoices(organizationId, brandId, settings) {
     const [email] = await emailsOf([id]);
     const carried = carriedOverChoices(settings, email);
     team.set(id, {
-      pulse: pulse.savers.has(id) ? (pulse.people.get(id) ?? 'weekly') : carried.pulse,
-      traffic: traffic.savers.has(id) ? (traffic.people.get(id) ?? 'weekly') : carried.traffic,
+      pulse: pulse.savers.has(id) ? (pulse.people.get(id) ?? 'off') : carried.pulse,
+      traffic: traffic.savers.has(id) ? (traffic.people.get(id) ?? 'off') : carried.traffic,
     });
   }
   return team;

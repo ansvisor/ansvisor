@@ -191,7 +191,9 @@ async function entriesOf(
         row.details && typeof row.details === 'object' && !Array.isArray(row.details)
           ? (row.details as Record<string, unknown>)
           : {};
-      const loggedName = typeof details.name === 'string' ? details.name : null;
+      // A deleted brand's own rows kept its name; a key's or a role's name isn't a brand.
+      const loggedName =
+        row.action.startsWith('brand.') && typeof details.name === 'string' ? details.name : null;
       return {
         id: row.id,
         createdAt: row.created_at,

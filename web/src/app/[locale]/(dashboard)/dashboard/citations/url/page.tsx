@@ -26,6 +26,7 @@ import {
   getPlatformDisplayLabel,
   type CitationsUIFilters,
 } from '@/components/citations/filter-bar';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { AddCompetitorButton } from '@/components/citations/add-competitor-button';
 import { CategoryBadge, DomainFavicon, PlatformsCell } from '@/components/citations/source-cells';
 import { PositionLabel } from '@/components/position-label';
@@ -54,6 +55,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { formatDate, formatNumber } from '@/lib/format';
+import { formatWindowBound } from '../../(brand-visibility)/insights/kpi-format';
 import { cn } from '@/lib/utils';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useLocale, useTranslations } from 'next-intl';
@@ -232,6 +234,16 @@ export default function CitationUrlDetailPage() {
   const pagePromptGroups =
     data?.promptGroups.slice(promptGroupsPager.start, promptGroupsPager.end) ?? [];
 
+  const pageTitle = data?.title || targetUrl;
+  const imageRange = rangeChipLabel(
+    filters.datePreset,
+    {
+      from: filters.dateFrom && formatWindowBound(filters.dateFrom, locale),
+      to: filters.dateTo && formatWindowBound(filters.dateTo, locale),
+    },
+    (key, values) => tChatPanel(`range.${key}`, values),
+  );
+
   if (!targetUrl) {
     return (
       <div className="space-y-4">
@@ -280,7 +292,7 @@ export default function CitationUrlDetailPage() {
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-bold tracking-tight leading-tight break-all">
-                {data?.title || targetUrl}
+                {pageTitle}
               </h1>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <a
@@ -328,9 +340,15 @@ export default function CitationUrlDetailPage() {
           </CardContent>
         </Card>
       ) : (
-        <>
+        // Every card is about the page: its picture names it beside the dates.
+        <CardImageScope range={`${pageTitle} · ${imageRange}`}>
           {/* KPI strip */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <CardImageRow
+            card="cited-page-figures"
+            title={pageTitle}
+            range={imageRange}
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          >
             <KpiCard
               title={t('kpis.citations')}
               value={formatNumber(data.totals.citations)}
@@ -365,17 +383,22 @@ export default function CitationUrlDetailPage() {
               sub={t('kpis.firstSeen', { date: formatDate(data.totals.firstSeen) })}
               icon={Clock}
             />
-          </div>
+          </CardImageRow>
 
           {/* Owned-URL bridges */}
           {data.owned && (
             <div className="grid gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium flex items-center gap-2">
-                    <Target className="h-4 w-4" />
-                    {t('targeted', { count: data.owned.targetingPrompts.length })}
-                  </CardTitle>
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-sm font-medium flex items-center gap-2">
+                      <Target className="h-4 w-4" />
+                      {t('targeted', { count: data.owned.targetingPrompts.length })}
+                    </CardTitle>
+                    {data.owned.targetingPrompts.length > 0 && (
+                      <CardImage card="cited-page-targeted-prompts" />
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground">{t('targetedSub')}</p>
                 </CardHeader>
                 <CardContent>
@@ -410,10 +433,13 @@ export default function CitationUrlDetailPage() {
               </Card>
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4" />
-                    {t('visits')}
-                  </CardTitle>
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-sm font-medium flex items-center gap-2">
+                      <TrendingUp className="h-4 w-4" />
+                      {t('visits')}
+                    </CardTitle>
+                    {data.owned.traffic.totalVisits > 0 && <CardImage card="cited-page-visits" />}
+                  </div>
                   <p className="text-xs text-muted-foreground">{t('visitsSub')}</p>
                 </CardHeader>
                 <CardContent>
@@ -448,7 +474,10 @@ export default function CitationUrlDetailPage() {
           {/* Cited-in list */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">{t('citedIn')}</CardTitle>
+              <div className="flex items-start justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('citedIn')}</CardTitle>
+                <CardImage card="cited-in" />
+              </div>
               <p className="text-xs text-muted-foreground">{t('citedInSub')}</p>
             </CardHeader>
             <CardContent className="px-0 pb-0">
@@ -517,7 +546,10 @@ export default function CitationUrlDetailPage() {
           {/* Prompts breakdown */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">{t('breakdown')}</CardTitle>
+              <div className="flex items-start justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('breakdown')}</CardTitle>
+                {data.promptGroups.length > 0 && <CardImage card="cited-page-prompts" />}
+              </div>
               <p className="text-xs text-muted-foreground">{t('breakdownSub')}</p>
             </CardHeader>
             <CardContent className="px-0 pb-0">
@@ -573,7 +605,7 @@ export default function CitationUrlDetailPage() {
               )}
             </CardContent>
           </Card>
-        </>
+        </CardImageScope>
       )}
     </div>
   );

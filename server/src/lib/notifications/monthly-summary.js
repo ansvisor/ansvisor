@@ -2,6 +2,7 @@ import { formatLocale, formatNumberIn, formatPercentIn, translator } from '../i1
 import { numbersIn } from '../pulse/email.js';
 import { localClock } from '../tracking-schedule.js';
 import { moneyIn } from './ai-revenue-week.js';
+import { changeLines } from './change-alerts-email.js';
 import { appOrigin } from './email-shell.js';
 import { sectionHtml, summaryHtml, tilesRow } from './summary-html.js';
 
@@ -137,6 +138,7 @@ const pctChange = (now, before) => (before > 0 ? ((now - before) / before) * 100
  *   revenue: { money: { currency: string | null, amount: number }, before: number | null } | null,
  *   proven: Array<{ title: string, effect: number }>,
  *   shipped: { total: number, automatic: number, team: number, pending: number },
+ *   changes?: { total: number, top: object[], competitors: Map<string, string> } | null,
  * }} MonthFigures
  */
 
@@ -157,7 +159,10 @@ function tilesOf(f, t, locale) {
         ? ''
         : tone === 'same'
           ? k('same', { month: prevMonth })
-          : k(tone === 'up' ? 'pointsUp' : 'pointsDown', { change: format(Math.abs(change)) }),
+          : // Where the score came from, never "pts" (#3815).
+            k(tone === 'up' ? 'pointsUp' : 'pointsDown', {
+              before: format(round1(f.score.before)),
+            }),
   });
   if (f.board) {
     const { rank, of, prevRank } = f.board;
@@ -309,12 +314,15 @@ function titleOf(f, t, locale) {
   }
   const change = round1(f.score.now - f.score.before);
   const tone = toneOf(change);
-  if (tone === 'down') return k('titleDown', { brand: f.brand, change: format(-change), month });
+  // Both scores (#3815): "rose to 14/100, up from 12".
+  const now = format(round1(f.score.now));
+  const before = format(round1(f.score.before));
+  if (tone === 'down') return k('titleDown', { brand: f.brand, now, before, month });
   if (tone === 'same') return k('titleSame', { brand: f.brand, month });
   const passed = f.rivals.youPassed.length;
   return passed
-    ? k('titleUpPassed', { brand: f.brand, change: format(change), count: passed, month })
-    : k('titleUp', { brand: f.brand, change: format(change), month });
+    ? k('titleUpPassed', { brand: f.brand, now, before, count: passed, month })
+    : k('titleUp', { brand: f.brand, now, before, month });
 }
 
 /**
@@ -341,6 +349,11 @@ export function renderMonthlySummary(figures, locale, { outside = false } = {}) 
     `<div style="margin-top:14px;">${tilesRow(tilesOf(figures, t, locale))}</div>`,
     sectionHtml(k('moved'), movedOf(figures, t, locale)),
     sectionHtml(k('rivals'), rivalsOf(figures, t)),
+    // The month's sharp changes (change alerts, 00691); no link for an outside reader.
+    sectionHtml(
+      t('notifications.changeAlerts.summaryMonth'),
+      changeLines(figures.changes, locale, { link: !outside }),
+    ),
     sectionHtml(k('nextTitle'), nextOf(figures, t, locale)),
     '<div style="height:18px;"></div>',
   ].join('');

@@ -221,6 +221,9 @@ describe('fetching a document safely', () => {
     ['::ffff:127.0.0.1', false],
     ['fd00::1', false],
     ['fe80::1', false],
+    ['fec0::1', false],
+    ['64:ff9b:1::7f00:1', false],
+    ['64:ff9b:2::1', true],
     ['not an ip', false],
   ])('%s is a public address: %s', (address, ok) => {
     expect(safeFetch.isPublicAddress(address)).toBe(ok);

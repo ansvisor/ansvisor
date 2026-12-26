@@ -59,6 +59,8 @@ export function fakeDb({ maxRows = Infinity } = {}) {
     if (table === 'catalog_category_pages') return `${row.brand_id}|${row.category}`;
     if (table === 'cloro_countries') return `${row.model}|${row.country}`;
     if (table === 'content_shopping_checks') return row.draft_id;
+    if (table === 'shopify_installs') return row.shop;
+    if (table === 'shopify_flow_drops') return `${row.catalog_product_id}|${row.last_seen_at}`;
     return `${row.brand_id}|${row.source}|${row.external_id}`;
   };
   // The unique keys' rows, by table, as the database's unique indexes find them.
@@ -74,6 +76,7 @@ export function fakeDb({ maxRows = Infinity } = {}) {
       range: null,
       op: 'select',
       payload: null,
+      ignoreDuplicates: false,
       returning: null,
       one: null,
       count: null,
@@ -90,6 +93,7 @@ export function fakeDb({ maxRows = Infinity } = {}) {
           if (kind === 'not_is') return value === null ? at != null : at !== value;
           // SQL's: a null is never less.
           if (kind === 'lt') return at != null && at < value;
+          if (kind === 'gte') return at != null && at >= value;
           return value.includes(at);
         });
       if (state.op === 'select') {
@@ -111,6 +115,8 @@ export function fakeDb({ maxRows = Infinity } = {}) {
         for (const values of [state.payload].flat()) {
           const key = uniqueKey(table, values);
           let row = keyed(table).get(key);
+          // `ignoreDuplicates`: a row already there is left, and not returned.
+          if (row && state.ignoreDuplicates) continue;
           if (row) Object.assign(row, values);
           else {
             row = { id: randomUUID(), removed_at: null, ...values };
@@ -138,6 +144,8 @@ export function fakeDb({ maxRows = Infinity } = {}) {
           all.filter((row) => !match(row)),
         );
         const ids = new Set(deleted.map((row) => row.id));
+        // Their unique keys are free again.
+        for (const [key, row] of keyed(table)) if (ids.has(row.id)) keyed(table).delete(key);
         for (const [child, column] of CASCADES[table] ?? []) {
           tables.set(
             child,
@@ -178,6 +186,10 @@ export function fakeDb({ maxRows = Infinity } = {}) {
         state.filters.push(['lt', column, value]);
         return builder;
       },
+      gte: (column, value) => {
+        state.filters.push(['gte', column, value]);
+        return builder;
+      },
       single: () => {
         state.one = 'single';
         return builder;
@@ -204,9 +216,10 @@ export function fakeDb({ maxRows = Infinity } = {}) {
         state.range = [start, end];
         return builder;
       },
-      upsert: (payload) => {
+      upsert: (payload, options) => {
         state.op = 'upsert';
         state.payload = payload;
+        state.ignoreDuplicates = !!options?.ignoreDuplicates;
         return builder;
       },
       insert: (payload) => {

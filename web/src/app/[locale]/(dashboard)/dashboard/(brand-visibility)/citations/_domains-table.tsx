@@ -2,7 +2,8 @@
 
 import { memo } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, ExternalLink, Filter as FilterIcon, Loader2, RotateCw } from 'lucide-react';
+import { AlertCircle, ExternalLink, Filter as FilterIcon, RotateCw } from 'lucide-react';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -79,7 +80,7 @@ export const DomainsTable = memo(function DomainsTable({
             <TableHead className="text-xs">{t('columns.platforms')}</TableHead>
             <TableHead className="text-xs">{t('columns.usage')}</TableHead>
             <TableHead className="text-end text-xs">{t('columns.avgCitations')}</TableHead>
-            <TableHead className="w-[44px]">
+            <TableHead className="w-[44px]" data-card-image="skip">
               <span className="sr-only">{t('columns.addCompetitor')}</span>
             </TableHead>
           </TableRow>
@@ -120,7 +121,7 @@ export const DomainsTable = memo(function DomainsTable({
               <TableCell className="text-end text-xs tabular-nums">
                 {row.avgCitationsPerResult.toFixed(1)}
               </TableCell>
-              <TableCell className="text-end">
+              <TableCell className="text-end" data-card-image="skip">
                 {row.category !== 'you' && row.category !== 'competitor' && brandId ? (
                   <AddCompetitorButton brandId={brandId} domain={row.domain} onAdded={onAdded} />
                 ) : null}
@@ -189,12 +190,7 @@ export function EmptyRows({
 
   // ── 1. Checking ──────────────────────────────────────────────────────────────
   if (hasAnyCitations === null) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/60 mb-3" />
-        <p className="text-xs text-muted-foreground">{t('checking')}</p>
-      </div>
-    );
+    return <RowsLoading label={t('checking')} />;
   }
 
   // ── 2. Period-aware: data exists outside this window ─────────────────────────

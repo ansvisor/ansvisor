@@ -27,9 +27,11 @@ const actions = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 vi.mock('@/lib/actions/topic-suggestions', () => ({
-  getTopicSuggestions: actions.getTopicSuggestions,
   refreshTopicSuggestions: actions.refreshTopicSuggestions,
   dismissTopicSuggestion: actions.dismissTopicSuggestion,
+}));
+vi.mock('@/lib/prompt-tab-reads', () => ({
+  getTopicSuggestions: actions.getTopicSuggestions,
 }));
 vi.mock('@/lib/actions/discover-topics', () => ({
   writeIdeaPrompts: actions.writeIdeaPrompts,
@@ -97,17 +99,17 @@ const FIVE = [
   { text: 'which size school uniform should i choose', buying: false },
 ];
 
-function Harness({ ready = true }: { ready?: boolean }) {
-  const ideas = useTopicIdeas('b1', true, ready);
+function Harness() {
+  const ideas = useTopicIdeas('b1', true);
   return <DiscoverTopicsCard brandId="b1" ideas={ideas} onAdded={onAdded} />;
 }
 
 function NotAllowed() {
-  const ideas = useTopicIdeas('b1', false, true);
+  const ideas = useTopicIdeas('b1', false);
   return <DiscoverTopicsCard brandId="b1" ideas={ideas} />;
 }
 
-async function render(ideas = TEN, ready = true) {
+async function render(ideas = TEN) {
   actions.getTopicSuggestions.mockResolvedValue({ ok: true, suggestions: ideas });
   await act(async () => {
     root.render(
@@ -115,7 +117,7 @@ async function render(ideas = TEN, ready = true) {
         <UpgradeDialogContext.Provider
           value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade: vi.fn() }}
         >
-          <Harness ready={ready} />
+          <Harness />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -220,9 +222,10 @@ describe('DiscoverTopicsCard', () => {
     expect(ga.textContent).toContain('Your page “/guides/latte-art” had 320 visits');
   });
 
-  it('reads the ideas only once the prompt list has its own, its frame in place meanwhile', async () => {
-    await render(TEN, false);
-    expect(actions.getTopicSuggestions).not.toHaveBeenCalled();
+  it('reads the ideas with the tab, its frame in place meanwhile', async () => {
+    actions.getTopicSuggestions.mockReturnValueOnce(new Promise(() => {}));
+    await render();
+    expect(actions.getTopicSuggestions).toHaveBeenCalledWith('b1');
     // The frame holds the card's place, so it never drops in late and moves
     // the list below (owner, 11 Dec 2026).
     expect(card()?.getAttribute('data-state')).toBe('loading');

@@ -28,6 +28,9 @@ const CSV_COLUMNS = [
   'response',
   'citations',
   'competitors',
+  'brand.citation_position',
+  'fan_outs',
+  'follow_up_questions',
 ];
 
 /**
@@ -35,7 +38,8 @@ const CSV_COLUMNS = [
  *
  * Every stored AI answer of a brand in full, cursor-paged oldest first:
  * the prompt, the response text, its citations, the competitors it names,
- * the brand's mentions and position, visibility score and sentiment. For
+ * the brand's mentions and position, visibility score and sentiment, the
+ * web searches the platform ran (fan-outs) and ChatGPT's follow-up questions. For
  * moving the answers into the customer's own systems.
  * Query params: brand_id (required), date_from, date_to, platform,
  * prompt_id, limit (1-500, default 100), cursor (the last page's next_cursor).

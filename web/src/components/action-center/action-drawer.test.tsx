@@ -1120,13 +1120,15 @@ describe('the Proof card (Proof Engine PR 3)', () => {
     await renderDrawer();
     const text = card()!.textContent ?? '';
     expect(text).toContain('Improved · Medium confidence');
-    expect(text).toContain('This change raised visibility by 6.2 points.');
-    expect(text).toContain('90% interval: +3.1 to +9 pts');
+    expect(text).toContain(
+      "Visibility on these prompts rose 6.2 more than on similar prompts you didn't touch.",
+    );
+    expect(text).toContain('90% interval: +3.1 to +9');
     expect(text).toContain('18% → 26%');
     expect(text).toContain('6 prompts');
     expect(text).toContain('21% → 23%');
     expect(text).toContain('34 prompts');
-    expect(text).toContain('+6.2 pts');
+    expect(text).toContain('+6.2');
     expect(text).toContain('High confidence needs at least 10 target prompts.');
     expect(card()!.querySelector('a[href$="/concepts/measuring-impact"]')).not.toBeNull();
     expect(card()!.querySelector('a[href="/dashboard/reports/impact"]')).not.toBeNull();

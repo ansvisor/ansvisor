@@ -1,0 +1,25 @@
+# Kept out of the image build context (web/Dockerfile).
+# Secrets: only web/.env may enter, because Next.js inlines its NEXT_PUBLIC_*
+# values into the browser bundle at build time (the docker compose flow).
+# web/Dockerfile deletes it from the build output, so it never reaches the
+# final image; runtime values come from env_file or the host.
+**/.env*
+!.env
+
+# Installed fresh in the image; rebuilt in the image.
+**/node_modules
+.next
+out
+
+# Tests and local tooling output.
+**/*.test.ts
+**/*.test.tsx
+coverage
+test-results
+playwright-report
+*.log
+.DS_Store
+*.tsbuildinfo
+
+Dockerfile
+.dockerignore

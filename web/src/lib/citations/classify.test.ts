@@ -64,8 +64,50 @@ describe('classifyDomain', () => {
     expect(classifyDomain('agency.gov.xx', emptyContext)).toBe('institutional');
   });
 
-  it('classifies editorial list domains', () => {
-    expect(classifyDomain('nytimes.com', emptyContext)).toBe('editorial');
+  it('classifies news and editorial list domains apart', () => {
+    expect(classifyDomain('nytimes.com', emptyContext)).toBe('news');
+    expect(classifyDomain('www.reuters.com', emptyContext)).toBe('news');
+    expect(classifyDomain('techcrunch.com', emptyContext)).toBe('editorial');
+    expect(classifyDomain('forbes.com', emptyContext)).toBe('editorial');
+  });
+
+  it('reads a company’s news subdomain as corporate, a news portal’s as news', () => {
+    expect(classifyDomain('news.google.com', emptyContext)).toBe('news');
+    expect(classifyDomain('news.microsoft.com', emptyContext)).toBe('corporate');
+    expect(classifyDomain('news.example.com', emptyContext)).toBe('other');
+  });
+
+  it('classifies companies’ own sites as corporate', () => {
+    for (const domain of [
+      'apple.com',
+      'support.apple.com',
+      'www.turkcell.com.tr',
+      'garantibbva.com.tr',
+      'investor.example.com',
+      'ir.example.com',
+      'newsroom.example.com',
+      'kurumsal.example.com.tr',
+    ]) {
+      expect([domain, classifyDomain(domain, emptyContext)]).toEqual([domain, 'corporate']);
+    }
+  });
+
+  it('lets yours and competitors win over corporate and news', () => {
+    expect(
+      classifyDomain('www.turkcell.com.tr', {
+        brandDomains: ['turkcell.com.tr'],
+        competitorDomains: [],
+      }),
+    ).toBe('you');
+    expect(
+      classifyDomain('newsroom.rival.com', { brandDomains: [], competitorDomains: ['rival.com'] }),
+    ).toBe('competitor');
+    expect(
+      classifyDomain('hurriyet.com.tr', {
+        brandDomains: [],
+        competitorDomains: ['hurriyet.com.tr'],
+      }),
+    ).toBe('competitor');
   });
 
   it('falls through to other for unknown domains and empty context lists', () => {
@@ -150,6 +192,14 @@ describe('every market’s own sources (05 · each market’s forums)', () => {
   it('knows each market’s news sites', () => {
     for (const domain of [
       'www.hurriyet.com.tr',
+      'sozcu.com.tr',
+      'ntv.com.tr',
+      'haberturk.com',
+      'milliyet.com.tr',
+      'sabah.com.tr',
+      'cnnturk.com',
+      'www.aa.com.tr',
+      'bbc.com',
       'spiegel.de',
       'lemonde.fr',
       'elpais.com',
@@ -162,17 +212,17 @@ describe('every market’s own sources (05 · each market’s forums)', () => {
       'thepaper.cn',
       'aljazeera.net',
     ]) {
-      expect([domain, kind(domain)]).toEqual([domain, 'editorial']);
+      expect([domain, kind(domain)]).toEqual([domain, 'news']);
     }
   });
 
   it('reads a portal by its subdomain: forum, blog and news apart, the portal itself other', () => {
     expect(kind('cafe.naver.com')).toBe('forum');
     expect(kind('blog.naver.com')).toBe('social');
-    expect(kind('news.naver.com')).toBe('editorial');
+    expect(kind('news.naver.com')).toBe('news');
     expect(kind('naver.com')).toBe('other');
     expect(kind('chiebukuro.yahoo.co.jp')).toBe('forum');
-    expect(kind('news.yahoo.co.jp')).toBe('editorial');
+    expect(kind('news.yahoo.co.jp')).toBe('news');
     expect(kind('yahoo.co.jp')).toBe('other');
     expect(kind('tieba.baidu.com')).toBe('forum');
     expect(kind('baike.baidu.com')).toBe('institutional');
@@ -184,7 +234,7 @@ describe('every market’s own sources (05 · each market’s forums)', () => {
     expect(kind('forum.donanimhaber.com')).toBe('forum');
     expect(kind('donanimhaber.com')).toBe('editorial');
     expect(kind('komachi.yomiuri.co.jp')).toBe('forum');
-    expect(kind('yomiuri.co.jp')).toBe('editorial');
+    expect(kind('yomiuri.co.jp')).toBe('news');
   });
 
   it('knows the governments the domain patterns miss', () => {

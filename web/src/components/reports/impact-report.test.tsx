@@ -208,7 +208,7 @@ describe('ImpactReportView', () => {
     const kpis = $('[data-slot="impact-kpis"]')!.textContent;
     expect(kpis).toContain('Actions shipped3Sep: 10');
     // The proven changes' average net effect (Proof Engine PR 5).
-    expect(kpis).toContain('Improved1 of 1+6.2 pts on average vs untouched prompts · 1 pending');
+    expect(kpis).toContain('Improved1 of 1+6.2 on average vs untouched prompts · 1 pending');
     expect(kpis).toContain('AI traffic to changed pages+20%Google Analytics · vs September');
     // Without purchases in Google Analytics there's no revenue card: three cards, as before.
     expect($('[data-slot="impact-revenue"]')).toBeNull();
@@ -231,7 +231,7 @@ describe('ImpactReportView', () => {
     expect(first.textContent).toContain('Shipped Oct 3 · 6 prompts');
     expect(first.textContent).toContain('33.3% → 83.3%');
     expect(first.textContent).toContain('40% → 40%');
-    expect(first.textContent).toContain('+50 pts');
+    expect(first.textContent).toContain('+50');
     expect(
       [...first.querySelectorAll('[data-checkpoint]')].map((c) => [
         c.getAttribute('data-state'),
@@ -273,7 +273,7 @@ describe('ImpactReportView', () => {
     const drawer = $('[data-slot="impact-evidence"]')!.textContent;
     expect(drawer).toContain('BaselineSep 19 – Oct 2 · 14 days before ship');
     expect(drawer).toContain('Target prompts6 · frozen as it shipped');
-    expect(drawer).toContain('Lift vs control+50 pts');
+    expect(drawer).toContain('Lift vs control+50');
     expect(drawer).toContain('OutcomeImproved · High confidence');
     expect(drawer).toContain('Same windowNo other shipped change on these prompts');
     expect(drawer).toContain('Day 30Confirmeddue Nov 2');
@@ -313,10 +313,10 @@ describe('ImpactReportView', () => {
     expect(box.getAttribute('aria-label')).toBe('Day 90: Improved · Held');
     await click($('[data-row="r1"] [data-action="impact.openEvidence"]')!);
     const drawer = $('[data-slot="impact-evidence"]')!.textContent;
-    expect(drawer).toContain('Day 90Lasting effectImproved · +12.5 pts · Held');
+    expect(drawer).toContain('Day 90Lasting effectImproved · +12.5 · Held');
     // Day 30 has none to keep: only day 90 says whether it lasted.
-    expect(drawer).toContain('Day 30ConfirmedImproved · +14 pts');
-    expect(drawer).not.toContain('+14 pts · ');
+    expect(drawer).toContain('Day 30ConfirmedImproved · +14');
+    expect(drawer).not.toContain('+14 · ');
 
     read.mockResolvedValue({ ok: true, report: report({ rows: [at90('faded')] }) });
     await click($('[data-action="impact.changeMonth"]')!);
@@ -344,12 +344,12 @@ describe('ImpactReportView', () => {
     const first = $('[data-row="r1"]')!.textContent;
     expect(first).toContain('33.3% → 50%');
     expect(first).toContain('40% → 40%');
-    expect(first).toContain('+16.7 pts');
+    expect(first).toContain('+16.7');
     await click($('[data-row="r1"] [data-action="impact.openEvidence"]')!);
     const drawer = $('[data-slot="impact-evidence"]')!.textContent;
     expect(drawer).toContain('Before33.3%');
     expect(drawer).toContain('Latest50%');
-    expect(drawer).toContain('Lift vs control+16.7 pts');
+    expect(drawer).toContain('Lift vs control+16.7');
   });
 
   it('says why a change can’t be measured', async () => {
@@ -521,7 +521,7 @@ describe('ImpactReportView', () => {
       }),
     });
     await render();
-    expect($('[data-row="r1"]')!.textContent).toContain('0 pts');
+    expect($('[data-row="r1"]')!.textContent).toContain('0');
     expect($('[data-row="r1"]')!.textContent).not.toContain('±');
     expect($('[data-slot="impact-kpis"]')!.textContent).toContain('AI traffic to changed pages0%');
   });

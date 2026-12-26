@@ -12,6 +12,8 @@ import {
   type ClientReview,
 } from '@/lib/content/client-approval';
 import { pitchShareLinkExpiry } from '@/lib/pitch-usage';
+import { logShareLink } from '@/lib/activity-log/connections';
+import { sessionActorId } from '@/lib/activity-log/record';
 
 /**
  * Client approval links (00606), made and turned off from a draft in the
@@ -48,11 +50,17 @@ const LIST_LIMIT = 50;
 async function managedDraft(
   supabase: Server,
   id: string,
-): Promise<{ id: string; brandId: string; organizationId: string; archived: boolean } | null> {
+): Promise<{
+  id: string;
+  brandId: string;
+  organizationId: string;
+  archived: boolean;
+  title: string | null;
+} | null> {
   if (!draftId.safeParse(id).success || !(await isManager(supabase))) return null;
   const { data: draft, error } = await supabase
     .from('content_drafts')
-    .select('id, brand_id, archived_at, brands(organization_id)')
+    .select('id, brand_id, title, archived_at, brands(organization_id)')
     .eq('id', id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -68,6 +76,7 @@ async function managedDraft(
     brandId: draft.brand_id,
     organizationId,
     archived: draft.archived_at !== null,
+    title: draft.title,
   };
 }
 
@@ -145,6 +154,14 @@ export async function createDraftShareLink(
     .select('id, created_at, expires_at, revoked_at')
     .single();
   if (error) throw new Error(error.message);
+  await logShareLink('created', {
+    id: data.id,
+    brandId: draft.brandId,
+    actorId: user?.id ?? null,
+    kind: 'content',
+    title: draft.title,
+    days,
+  });
   return { ok: true, path: `${SHARE_CONTENT_PATH}/${token}`, link: linkOf(data) };
 }
 
@@ -164,7 +181,15 @@ export async function revokeDraftShareLink(id: string, linkId: string): Promise<
     .is('revoked_at', null)
     .select('id');
   if (error) throw new Error(error.message);
-  return (data ?? []).length > 0;
+  if (!data?.length) return false;
+  await logShareLink('revoked', {
+    id: linkId,
+    brandId: draft.brandId,
+    actorId: await sessionActorId(supabase),
+    kind: 'content',
+    title: draft.title,
+  });
+  return true;
 }
 
 /**

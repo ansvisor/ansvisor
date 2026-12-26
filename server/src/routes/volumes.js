@@ -17,6 +17,31 @@ const router = Router();
 /** Volumes are bought from DataForSEO per prompt: admins and managers ask for them (2026-11-03). */
 const VOLUMES_REFUSAL = 'Only admins and managers can analyze search volumes.';
 
+/** PostgREST answers an un-ranged select with at most this many rows. */
+const PROMPTS_PAGE = 1000;
+
+/**
+ * Every prompt in these sets, a page at a time. One plain select stopped at
+ * PostgREST's 1000 rows, so a brand past 1000 prompts got no volumes for the
+ * rest and Tracked Prompts showed "Not enough data" for them, newest first.
+ *
+ * @returns {Promise<{ data: object[] | null, error: object | null }>}
+ */
+async function readBrandPrompts(setIds) {
+  const rows = [];
+  for (let from = 0; ; from += PROMPTS_PAGE) {
+    const { data, error } = await supabaseAdmin
+      .from('prompts')
+      .select('id, text, category, prompt_set_id')
+      .in('prompt_set_id', setIds)
+      .order('id', { ascending: true })
+      .range(from, from + PROMPTS_PAGE - 1);
+    if (error) return { data: null, error };
+    rows.push(...(data ?? []));
+    if (!data || data.length < PROMPTS_PAGE) return { data: rows, error: null };
+  }
+}
+
 /**
  * POST /api/volumes/bootstrap
  * The one automatic run a brand gets, at the end of its setup.
@@ -170,10 +195,7 @@ router.get('/brand/:brandId', async (req, res) => {
 
     const setIds = promptSets.map((ps) => ps.id);
 
-    const { data: prompts, error: pError } = await supabaseAdmin
-      .from('prompts')
-      .select('id, text, category, prompt_set_id')
-      .in('prompt_set_id', setIds);
+    const { data: prompts, error: pError } = await readBrandPrompts(setIds);
 
     if (pError) {
       req.log.error({ err: pError, brandId }, 'fetch prompts error');

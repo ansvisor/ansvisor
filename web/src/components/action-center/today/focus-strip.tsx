@@ -38,10 +38,11 @@ export function TodayFocusStrip({
   const titleId = useId();
   if (open === null) {
     return (
-      <GoalCard aria-hidden="true" data-today-strip="loading" className="space-y-3">
-        <Skeleton className="h-6 w-1/3" />
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-2 w-full max-w-md" />
+      <GoalCard aria-hidden="true" data-today-strip="loading" className="space-y-1">
+        <Skeleton className="h-7 w-1/3" />
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="mt-2 h-2 w-full max-w-md" />
+        <Skeleton className="h-4 w-20" />
       </GoalCard>
     );
   }

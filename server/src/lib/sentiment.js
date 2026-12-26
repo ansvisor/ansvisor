@@ -27,7 +27,7 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import { getAvailableProviders, resolveModel } from './ai-provider.js';
 import { decide, deciderProvider, isDeciderConfigured } from './decider.js';
-import { brandMentionRanges } from './response-parser.js';
+import { brandMentionRanges, competitorMentionRanges } from './response-parser.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { logger } from './logger.js';
 import { generationCostUsd } from './improve-cost.js';
@@ -126,8 +126,16 @@ export const SENTIMENT_SYSTEM_PROMPT = [
  */
 export function brandExcerpt(text, brand, budget) {
   if (text.length <= budget) return text;
+  return excerptAround(text, brandMentionRanges(text, brand), budget);
+}
 
-  const ranges = brandMentionRanges(text, brand);
+/**
+ * The opening of `text`, then the text around each of `ranges` ([start, end),
+ * in order), overlaps merged, within `budget` characters; its first `budget`
+ * characters when there are no ranges.
+ */
+function excerptAround(text, ranges, budget) {
+  if (text.length <= budget) return text;
   if (ranges.length === 0) return text.slice(0, budget);
 
   const merged = [];
@@ -431,6 +439,244 @@ export async function analyzeSentimentAI(responseText, brandName, domains = [], 
       failed: true,
       error: err?.steps ? err.message : failureReason(err),
       steps: err?.steps ?? [],
+    };
+  }
+}
+
+// ── One analysis for every brand an answer names ────────────────────────────
+
+/**
+ * Longest excerpt a chat model reads when the answer names competitors too:
+ * the text around every named brand, so wider than MAX_RESPONSE_CHARS.
+ */
+const MAX_ANSWER_CHARS = 6000;
+
+/** Most competitors one analysis reads; an answer rarely names more. */
+export const MAX_RIVALS_PER_ANALYSIS = 15;
+
+/**
+ * The chat models' answer when the answer names competitors: one verdict per
+ * brand, by the key the prompt gives it ("brand" for ours, "r1", "r2"… for
+ * the competitors). Same note on `confidence` as sentimentSchema.
+ */
+export const answerSentimentSchema = z.object({
+  brands: z.array(
+    z.object({
+      key: z.string(),
+      sentiment: z.enum(['positive', 'neutral', 'negative']),
+      confidence: z.number(),
+      reason: z.string(),
+    }),
+  ),
+});
+
+/** The chat models' instructions for answerSentimentSchema, with the same criteria. */
+export const ANSWER_SENTIMENT_SYSTEM_PROMPT = [
+  'You are a brand sentiment analyzer. Given an AI-generated response and the brands it names, each with a key, decide how the response treats each brand.',
+  "Judge each brand on its own: only how the response treats that brand, not the other brands or the response's overall tone. For every brand listed, answer with its key and exactly one of:",
+  ...Object.entries(SENTIMENT_CRITERIA).map(([choice, meaning]) => `- ${choice}: ${meaning}`),
+  'Give each a short reason in English, one sentence of at most 25 words.',
+].join('\n');
+
+/** The keys the brands go by in one analysis: "brand" for ours, "r1"… for competitors. */
+function rivalKey(i) {
+  return `r${i + 1}`;
+}
+
+/** A competitor as the models are told it: its name, and its merged names (00543). */
+function rivalLabel(comp) {
+  const others = (comp.aliases || []).filter(Boolean);
+  const name = `"${comp.name}"`;
+  return others.length ? `${name} (also called ${others.map((n) => `"${n}"`).join(', ')})` : name;
+}
+
+/** The answer's text around our brand (when read) and every competitor read. */
+function answerExcerpt(text, brand, analyseBrand, rivals, budget) {
+  if (text.length <= budget) return text;
+  const ranges = [
+    ...(analyseBrand ? brandMentionRanges(text, brand) : []),
+    ...rivals.flatMap((comp) => competitorMentionRanges(text, comp)),
+  ].sort((a, b) => a[0] - b[0]);
+  return excerptAround(text, ranges, budget);
+}
+
+/**
+ * The analysis's verdicts as answerSentimentStrict gives them: ours (when
+ * asked) and each competitor's by its id. A competitor the model left out is
+ * missing (not analysed); our brand missing when asked is a failure.
+ */
+function verdicts(byKey, analyseBrand, rivals) {
+  const brand = analyseBrand ? byKey.get('brand') : null;
+  if (analyseBrand && !brand) throw new Error('The analysis gave no verdict for the brand');
+  const read = new Map();
+  rivals.forEach((comp, i) => {
+    const verdict = byKey.get(rivalKey(i));
+    if (verdict) read.set(comp.id, verdict);
+  });
+  return { brand: brand ?? null, rivals: read };
+}
+
+async function answerSentimentByDecider(responseText, brand, analyseBrand, rivals) {
+  const question = (label) => ({
+    type: 'choice',
+    instructions: `How does the AI response treat the brand ${label}? Judge only how it treats this brand, not other brands or the response's overall tone.`,
+    criteria: SENTIMENT_CRITERIA,
+  });
+  const questions = {};
+  if (analyseBrand) questions.sentiment = question(brandLabel(brand));
+  rivals.forEach((comp, i) => {
+    questions[`rival_${rivalKey(i)}`] = question(rivalLabel(comp));
+  });
+  const answers = await decide({
+    state: {
+      brand: analyseBrand ? brand.brandName : undefined,
+      competitors: rivals.map((comp) => comp.name),
+      ai_response: answerExcerpt(responseText, brand, analyseBrand, rivals, MAX_DECIDER_CHARS),
+    },
+    questions,
+  });
+
+  const byKey = new Map();
+  const take = (key, answer) => {
+    const { choice, probabilities } = answer ?? {};
+    if (!Object.hasOwn(SENTIMENT_CRITERIA, choice)) return;
+    byKey.set(key, {
+      sentiment: choice,
+      confidence: clampConfidence(probabilities?.[choice]),
+      reason: '',
+    });
+  };
+  if (analyseBrand) take('brand', answers.sentiment);
+  rivals.forEach((_, i) => take(rivalKey(i), answers[`rival_${rivalKey(i)}`]));
+  return verdicts(byKey, analyseBrand, rivals);
+}
+
+async function answerSentimentByChatModel(
+  responseText,
+  brand,
+  analyseBrand,
+  rivals,
+  modelName,
+  onUsage,
+) {
+  const model = resolveModel(modelName);
+  const providerOptions = sentimentProviderOptions(modelName);
+  const listed = [
+    ...(analyseBrand ? [`- brand: ${brandLabel(brand)}`] : []),
+    ...rivals.map((comp, i) => `- ${rivalKey(i)}: ${rivalLabel(comp)}`),
+  ].join('\n');
+
+  const { object, usage } = await generateObject({
+    model,
+    ...objectOptions(modelName, answerSentimentSchema, { maxOutputTokens: CLAUDE_MAX_TOKENS }),
+    system: ANSWER_SENTIMENT_SYSTEM_PROMPT,
+    prompt: `Brands:\n${listed}\n\nAI Response:\n${answerExcerpt(responseText, brand, analyseBrand, rivals, MAX_ANSWER_CHARS)}`,
+    ...(providerOptions ? { providerOptions } : {}),
+  });
+
+  onUsage?.(sentimentUsage(modelName, usage));
+  const byKey = new Map();
+  for (const item of object?.brands ?? []) {
+    if (!item || byKey.has(item.key)) continue;
+    byKey.set(item.key, {
+      sentiment: item.sentiment,
+      confidence: clampConfidence(item.confidence),
+      reason: typeof item.reason === 'string' ? item.reason.trim() : '',
+    });
+  }
+  return verdicts(byKey, analyseBrand, rivals);
+}
+
+/**
+ * How one answer treats our brand (when `analyseBrand`) and each of
+ * `rivals`, the tracked competitors it names, in ONE model call, never one
+ * per competitor: the decision model with one question per brand, else the
+ * chat models in turn, as analyzeSentimentStrict. Throws when every model
+ * fails, with each step in `steps`.
+ *
+ * @param {string} responseText
+ * @param {{ brandName: string, domains?: string[], aliases?: string[] }} brand
+ * @param {{ analyseBrand: boolean, rivals: Array<{ id: string, name: string, domain?: string, aliases?: string[], aliasDomains?: string[] }>, onUsage?: Function }} options
+ * @returns {Promise<{ brand: { sentiment: string, confidence: number, reason: string } | null, rivals: Map<string, { sentiment: string, confidence: number, reason: string }> }>}
+ */
+export async function analyzeAnswerSentimentStrict(
+  responseText,
+  brand,
+  { analyseBrand, rivals, onUsage },
+) {
+  const read = rivals.slice(0, MAX_RIVALS_PER_ANALYSIS);
+  const steps = [];
+  if (!process.env.SENTIMENT_MODEL && isDeciderConfigured()) {
+    try {
+      return await answerSentimentByDecider(responseText, brand, analyseBrand, read);
+    } catch (err) {
+      logger.warn({ err }, '[sentiment-ai] decision model failed, falling back to the chat model');
+      steps.push(failureStep('decider', deciderProvider(), err));
+    }
+  }
+
+  const chatModels = sentimentChatModels();
+  let lastError;
+  for (const [i, chatModel] of chatModels.entries()) {
+    try {
+      return await answerSentimentByChatModel(
+        responseText,
+        brand,
+        analyseBrand,
+        read,
+        chatModel,
+        onUsage,
+      );
+    } catch (err) {
+      lastError = err;
+      steps.push(failureStep('chat', chatModel, err));
+      if (i < chatModels.length - 1) {
+        logger.warn(
+          { err, model: chatModel },
+          '[sentiment-ai] chat model failed, falling back to the default',
+        );
+      }
+    }
+  }
+  const failure = new Error(steps.map(describeFailureStep).join('; '), { cause: lastError });
+  failure.steps = steps;
+  throw failure;
+}
+
+/**
+ * analyzeAnswerSentimentStrict for tracking: never throws. A failure gives
+ * our brand (when asked) the failed neutral analyzeSentimentAI gives, and no
+ * competitor a verdict, with `failed`, `error` and `steps` on the result for
+ * sentiment-failures.js.
+ *
+ * @returns {Promise<{ brand: object | null, rivals: Map<string, object>, failed?: true, error?: string, steps?: object[] }>}
+ */
+export async function analyzeAnswerSentimentAI(responseText, brand, { analyseBrand, rivals }) {
+  try {
+    return await analyzeAnswerSentimentStrict(responseText, brand, {
+      analyseBrand,
+      rivals,
+      onUsage: (usage) => noteSentimentUsage(usage),
+    });
+  } catch (err) {
+    logger.error({ err }, '[sentiment-ai] failed, falling back to neutral');
+    const error = err?.steps ? err.message : failureReason(err);
+    const steps = err?.steps ?? [];
+    return {
+      brand: analyseBrand
+        ? {
+            sentiment: 'neutral',
+            confidence: 0,
+            reason: 'Analysis failed',
+            failed: true,
+            error,
+            steps,
+          }
+        : null,
+      rivals: new Map(),
+      failed: true,
+      error,
+      steps,
     };
   }
 }

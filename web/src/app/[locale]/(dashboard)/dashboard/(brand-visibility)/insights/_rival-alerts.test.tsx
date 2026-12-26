@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import { getRivalSignals, type RivalSignalsResult } from '@/lib/actions/rival-alerts';
+import type { RivalSignalsResult } from '@/lib/actions/rival-alerts';
 import type { RivalSignal } from '@/lib/rival-alerts';
 import { RivalAlerts } from './_rival-alerts';
 
@@ -16,7 +16,6 @@ import { RivalAlerts } from './_rival-alerts';
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
 }));
-vi.mock('@/lib/actions/rival-alerts', () => ({ getRivalSignals: vi.fn() }));
 
 const day = (d: number) => new Date(Date.UTC(2026, 11, d, 3, 30)).toISOString();
 const RUNS = [13, 14, 15, 16, 17, 18, 19, 20].map(day);
@@ -64,11 +63,10 @@ afterEach(() => {
 });
 
 async function render(read: RivalSignalsResult) {
-  vi.mocked(getRivalSignals).mockResolvedValue(read);
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <RivalAlerts brandId="b1" />
+        <RivalAlerts brandId="b1" result={read} />
       </NextIntlClientProvider>,
     );
   });

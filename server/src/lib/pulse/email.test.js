@@ -103,13 +103,13 @@ describe('renderPulseEmail', () => {
 
     const weekly = render(7);
     expect(weekly.subject).toBe(
-      'Acme Weekly Pulse — visibility score 42/100, 7-day average 43/100 (+1.2 pts)',
+      'Acme Weekly Pulse — visibility score 42/100, 7-day average 43/100 (up from 41.8)',
     );
     expect(weekly.html).toContain('Weekly Pulse — Acme</h1>');
 
     const daily = render(1);
     expect(daily.subject).toBe(
-      'Acme Daily Pulse — visibility score 42/100, 7-day average 43/100 (+1.2 pts)',
+      'Acme Daily Pulse — visibility score 42/100, 7-day average 43/100 (up from 41.8)',
     );
     expect(daily.html).toContain('Daily Pulse — Acme</h1>');
   });
@@ -122,7 +122,7 @@ describe('renderPulseEmail', () => {
       settingsUrl: 'https://example.com/settings',
     });
 
-    expect(html).toContain('color:#067647;">▲ 0 pts vs the 7 days before</div>');
+    expect(html).toContain('color:#6E685E;">about the same as the 7 days before</div>');
     expect(html).not.toContain('color:#B42318;">▼ 0');
   });
 
@@ -147,7 +147,7 @@ describe('renderPulseEmail', () => {
     expect(daily).toContain('>28.1/100</div>');
     expect(daily).toContain('>7-day average</div>');
     expect(daily).toContain('>28.3/100</div>');
-    expect(daily).toContain('▲ +0.3 pts vs the 7 days before</div>');
+    expect(daily).toContain('about the same as the 7 days before</div>');
     expect(daily).toContain('>Prompts with a mention</div>');
     expect(daily).toContain('>4 of 10</div>');
     expect(daily).toContain('>10 prompts with answers in the last 24 hours</div>');
@@ -212,7 +212,7 @@ describe('renderPulseEmail', () => {
     });
 
     expect(html).toContain(
-      '“best crm” gained <strong>+19 pts</strong> visibility score in the last 7 days, vs the 7 days before',
+      '“best crm” gained <strong>+19</strong> visibility score in the last 7 days, vs the 7 days before',
     );
     expect(html).toContain(
       'You overtook <strong>Contoso</strong> on the leaderboard in the last 7 days (visibility score 34 vs 30)',
@@ -365,7 +365,7 @@ describe('the Pulse in the reader’s language (LOC-008)', () => {
   it('reads English exactly as before when no language is given', () => {
     const { subject, html } = renderPulseEmail({ brandName: 'Acme', metrics, ...links });
     expect(subject).toBe(
-      'Acme Weekly Pulse — visibility score 42/100, 7-day average 43/100 (+1.2 pts)',
+      'Acme Weekly Pulse — visibility score 42/100, 7-day average 43/100 (up from 41.8)',
     );
     expect(html).toContain('How your brand showed up in AI answers over the last 7 days.');
     expect(html).toContain('>75%<');
@@ -449,7 +449,7 @@ describe('Rivals this week', () => {
     expect(html).toContain("You're #3 of 6 on the leaderboard (#4 the week before).");
     expect(html).toContain('Passed you: <strong>Acme &amp; Co</strong>, 58 vs your 56');
     expect(html).toContain('You passed: <strong>Bravo</strong>, your 56 vs their 51');
-    expect(html).toContain('Next to pass: <strong>Cedar</strong> (#2), 2.1 pts ahead');
+    expect(html).toContain('Next to pass: <strong>Cedar</strong> (#2), 2.1 ahead');
     expect(html).toContain('/dashboard/action-center/actions?action=a1');
     expect(html).toContain('Recover ground lost to Acme &amp; Co →');
     // Worded once: not again under Highlights or Needs attention; the surge stays.
@@ -472,7 +472,7 @@ describe('Rivals this week', () => {
       warnings: [],
     });
     expect(lead).toContain("You're #1 of 2 on the leaderboard, as the week before.");
-    expect(lead).toContain('You lead the leaderboard. <strong>Bravo</strong> is 3.4 pts behind.');
+    expect(lead).toContain('You lead the leaderboard. <strong>Bravo</strong> is 3.4 behind.');
     expect(lead).toContain('See the head-to-head →');
 
     const daily = render({ windowDays: 1, rivals, leaderboard });

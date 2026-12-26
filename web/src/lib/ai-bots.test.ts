@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  botErrorsState,
   botReportState,
   botsCardState,
   lastBotEvent,
   logsPausedUntil,
   rowsPausedUntil,
+  sampleBotErrors,
   sampleBotTypes,
 } from './ai-bots';
 import type { BotConnections, BotUsage } from '@/lib/actions/ai-bots';
@@ -193,5 +195,17 @@ describe('botReportState and sampleBotTypes (AT-011)', () => {
       ['search', 3115, 488, '2026-10-19T11:20:00.000Z'],
       ['user', 1302, 214, '2026-10-19T11:55:00.000Z'],
     ]);
+  });
+});
+
+describe('botErrorsState', () => {
+  it('never reads requests without a status as fine', () => {
+    const sample = sampleBotErrors();
+    const state = (requests: number, noStatus: number) =>
+      botErrorsState({ ...sample, rows: [], requests, noStatus });
+    expect(botErrorsState(sample)).toBe('errors');
+    expect(state(0, 0)).toBe('empty');
+    expect(state(10, 10)).toBe('unknown');
+    expect(state(10, 9)).toBe('clean');
   });
 });

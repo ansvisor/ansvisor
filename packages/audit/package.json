@@ -1,0 +1,34 @@
+{
+  "name": "@ansvisor/audit",
+  "version": "0.1.0",
+  "description": "Run Ansvisor's deterministic AI search readiness checks on a page or saved HTML",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ansvisor/ansvisor.git",
+    "directory": "packages/audit"
+  },
+  "engines": {
+    "node": ">=20.18.1"
+  },
+  "exports": "./dist/index.js",
+  "bin": {
+    "ansvisor-audit": "dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "dist/index.js",
+    "dist/rules.js",
+    "dist/LICENSE",
+    "dist/NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "prepack": "npm run build",
+    "test": "npm --prefix ../../server test -- src/lib/audit/offline-package.test.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  }
+}

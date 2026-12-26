@@ -14,7 +14,6 @@ import {
   type TopicCandidate,
 } from '@/lib/action-center/topic-card';
 import {
-  getTodayTopic,
   openTopicCard,
   trackTopicPrompts,
   writeTopicPrompts,
@@ -31,6 +30,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TodaySkeleton } from './today-parts';
 import { useTodayRead } from './use-today';
+import { getTodayTopic } from '@/lib/action-center-reads';
 
 type Topic = { id: string; name: string };
 type Prompt = { ideaId: string | null; text: string };

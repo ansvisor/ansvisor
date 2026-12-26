@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { timed } from '@/lib/perf/read-timing';
 import { dbClient } from '@/lib/supabase/scoped';
 import { expandDateToEndOfDay } from '@/lib/dates';
 import {
@@ -48,6 +49,15 @@ import {
   type DecayResult,
   type DecayWindow,
 } from '@/lib/citations/decay';
+import {
+  compareGoogleVsAi,
+  googleVsAiTotals,
+  mergeGoogleVsAi,
+  type GoogleVsAiCitedRow,
+  type GoogleVsAiGoogleRow,
+  type GoogleVsAiPage,
+  type GoogleVsAiTotals,
+} from '@/lib/citations/google-vs-ai';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -349,20 +359,18 @@ export async function getCitationsOverview(
   // with the service role, after its own brand check (lib/visibility-cache).
   const supabase = await dbClient();
 
-  const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
-    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
-    // With the merged ones' (00543): the kept competitor's sites too.
-    competitorDomainRows(supabase, brandId),
-    rollupWindow(supabase, brandId, filters),
-  ]);
-
-  const brandDomains = (brandDomainRows ?? [])
-    .map((r) => normalizeDomain((r as { domain: string }).domain))
-    .filter(Boolean);
-  const competitorDomains = (competitorRows ?? [])
-    .map((r) => normalizeDomain((r as { domain: string }).domain))
-    .filter(Boolean);
-  const classifyCtx = { brandDomains, competitorDomains };
+  // The brand's and its competitors' sites are only needed once the figures
+  // are here, so they are read beside them rather than before.
+  const ownSites = timed('ownSites', () =>
+    Promise.all([
+      supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+      // With the merged ones' (00543): the kept competitor's sites too.
+      competitorDomainRows(supabase, brandId),
+    ]),
+  );
+  // Awaited below; an earlier error of another read must not leave it unhandled.
+  ownSites.catch(() => {});
+  const window = await rollupWindow(supabase, brandId, filters);
 
   // Daily rollups unless the filters need the raw rows (see rollupWindow).
   // The raw path resolves a topic to its prompts; the rollups carry topic.
@@ -429,10 +437,11 @@ export async function getCitationsOverview(
   // has to wait for the domain query to land. The unscoped view — the one every
   // page open starts on — keeps all three in flight, because serializing it
   // would double the default load for a filter nobody selected.
-  const [domainRes, statsRes, parallelUrlRes] = await Promise.all([
-    readDomains(),
-    readStats(),
-    scoped ? null : readUrls(),
+  const [domainRes, statsRes, parallelUrlRes, sites] = await Promise.all([
+    timed('domains', readDomains),
+    timed('stats', readStats),
+    scoped ? null : timed('urls', () => readUrls()),
+    ownSites,
   ]);
 
   if (domainRes.error) throw new Error(domainRes.error.message);
@@ -441,6 +450,13 @@ export async function getCitationsOverview(
   const stats = (statsRes.data as { results: number; regions: string[] | null }[] | null)?.[0];
   const totalResults = Number(stats?.results ?? 0);
 
+  const [{ data: brandDomainRows }, { data: competitorRows }] = sites;
+  const normalized = (rows: { domain: string }[] | null) =>
+    (rows ?? []).map((r) => normalizeDomain(r.domain)).filter(Boolean);
+  const classifyCtx = {
+    brandDomains: normalized(brandDomainRows),
+    competitorDomains: normalized(competitorRows),
+  };
   const classifyCache = new Map<string, SourceCategory>();
   const categoryOf = (domain: string): SourceCategory => {
     let category = classifyCache.get(domain);
@@ -473,7 +489,9 @@ export async function getCitationsOverview(
       };
     });
 
-  const urlRes = parallelUrlRes ?? (await readUrls(scopeDomainArgs(filters.sourceScope, rows)));
+  const urlRes =
+    parallelUrlRes ??
+    (await timed('urls', () => readUrls(scopeDomainArgs(filters.sourceScope, rows))));
   if (urlRes.error) throw new Error(urlRes.error.message);
 
   const urlRowsRaw = (urlRes.data as UrlAggRow[] | null) ?? [];
@@ -697,6 +715,18 @@ export async function getCitationGaps(
     answers_feeding: number;
     strength: number;
   }
+  /** citation_gaps_daily_json (00723): both lists, strongest first. */
+  interface GapsJson {
+    total_answers: number;
+    our_answer_count: number;
+    gaps: {
+      domain: string;
+      competitor_answers: number;
+      strength: number;
+      competitor_names: string[];
+    }[];
+    sources: (CompSourceRow & { appears_in_ours: boolean })[];
+  }
 
   // Daily rollups (00203) unless the filters need the raw rows, as on the
   // other tabs (see rollupWindow). The raw path resolves a topic to its
@@ -709,6 +739,56 @@ export async function getCitationGaps(
         ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
         ...domainArgs,
       };
+  const lowVisibilityOf = (ours: number, total: number) =>
+    total > 0 && ours / total < GAP_LOW_VISIBILITY_RATIO;
+  const competitorsWith = (byCompetitor: Record<string, CompetitorSourceDomain[]>) =>
+    competitorList
+      .filter((c) => byCompetitor[c.id]?.length)
+      .map((c) => ({ id: c.id, name: competitorNameById.get(c.id) ?? c.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+  // Both lists in one read (00723), ranked and cut in the database. The row
+  // functions below send every site, which PostgREST cuts at 1000: they stay
+  // for a single prompt, and until 00723 is applied.
+  if (daily) {
+    const { data, error } = await supabase.rpc('citation_gaps_daily_json', {
+      ...daily,
+      p_min_answers: GAP_MIN_COMPETITOR_ANSWERS,
+      p_limit: GAP_MAX_ROWS,
+      p_names: GAP_MAX_COMPETITOR_CHIPS,
+    });
+    if (error && error.code !== 'PGRST202') throw new Error(error.message);
+    if (!error) {
+      const read = data as GapsJson | null;
+      const byCompetitor: Record<string, CompetitorSourceDomain[]> = {};
+      for (const row of read?.sources ?? []) {
+        (byCompetitor[row.competitor_id] ??= []).push({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          answersFeeding: Number(row.answers_feeding),
+          alsoCitesUs: row.appears_in_ours,
+          strength: Number(row.strength),
+        });
+      }
+      const totalAnswers = Number(read?.total_answers ?? 0);
+      const ourAnswerCount = Number(read?.our_answer_count ?? 0);
+      return {
+        gapDomains: (read?.gaps ?? []).map((row) => ({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          competitorAnswers: Number(row.competitor_answers),
+          competitors: row.competitor_names,
+          strength: Number(row.strength),
+        })),
+        byCompetitor,
+        competitors: competitorsWith(byCompetitor),
+        ourAnswerCount,
+        totalAnswers,
+        lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
+      };
+    }
+  }
+
   const [gapRes, compRes] = await Promise.all([
     daily
       ? supabase.rpc('citation_gap_domains_daily', daily)
@@ -773,15 +853,14 @@ export async function getCitationGaps(
       .slice(0, GAP_MAX_ROWS);
   }
 
-  const competitors: CitationGapCompetitor[] = competitorList
-    .filter((c) => byCompetitor[c.id]?.length)
-    .map((c) => ({ id: c.id, name: competitorNameById.get(c.id) ?? c.name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const lowVisibility =
-    totalAnswers > 0 && ourAnswerCount / totalAnswers < GAP_LOW_VISIBILITY_RATIO;
-
-  return { gapDomains, byCompetitor, competitors, ourAnswerCount, totalAnswers, lowVisibility };
+  return {
+    gapDomains,
+    byCompetitor,
+    competitors: competitorsWith(byCompetitor),
+    ourAnswerCount,
+    totalAnswers,
+    lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
+  };
 }
 
 // ─── Outreach list (growth plan items 13–14) ─────────────────────────────────
@@ -1772,6 +1851,75 @@ export async function getCitationDecayDetail(
     prompts: new Set(pairs.map((p) => p.promptId)).size,
     platforms: new Set(pairs.map((p) => p.model)).size,
     stillCited: pairs.filter((p) => p.now > 0).length,
+  };
+}
+
+// ─── Google vs AI (#3481) ─────────────────────────────────────────────────────
+
+export interface CitationGoogleVsAi {
+  /**
+   * 'ok', or why there is nothing to compare: no Search Console property
+   * mapped to the brand, no page data from it yet, or a single-prompt filter
+   * (the daily rollups carry no prompt).
+   */
+  status: 'ok' | 'notConnected' | 'notSynced' | 'promptFilter';
+  /** The 28 days compared, ending on Search Console's latest day; null without data. */
+  window: { dayFrom: string; dayTo: string } | null;
+  /** The pages strong on at least one side, in the default order. */
+  pages: GoogleVsAiPage[];
+  totals: GoogleVsAiTotals;
+}
+
+/**
+ * Citations › Google vs AI (#3481): each of the brand's pages with its Google
+ * position and clicks from Search Console and its citations in tracked AI
+ * answers over the same 28 days, labelled Strong on both, Google only or AI
+ * only. Read through citation_google_vs_ai (00686) as the member: the
+ * function checks the brand is theirs. The page's platform, country and topic
+ * filters narrow the citations; its date range doesn't apply. No fetching and
+ * no model.
+ */
+export async function getCitationGoogleVsAi(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationGoogleVsAi> {
+  const empty = (
+    status: CitationGoogleVsAi['status'],
+    window: CitationGoogleVsAi['window'] = null,
+  ): CitationGoogleVsAi => ({
+    status,
+    window,
+    pages: [],
+    totals: googleVsAiTotals([]),
+  });
+
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('citation_google_vs_ai', {
+    p_brand_id: brandId,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+  });
+  if (error) throw new Error(error.message);
+  const read = (data ?? null) as {
+    connected: boolean;
+    dayFrom: string | null;
+    dayTo: string | null;
+    google: GoogleVsAiGoogleRow[];
+    cited: GoogleVsAiCitedRow[];
+  } | null;
+
+  if (!read?.connected) return empty('notConnected');
+  if (!read.dayFrom || !read.dayTo) return empty('notSynced');
+  const window = { dayFrom: read.dayFrom, dayTo: read.dayTo };
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter', window);
+
+  const all = mergeGoogleVsAi(read.google ?? [], read.cited ?? []);
+  return {
+    status: 'ok',
+    window,
+    pages: all.filter((p) => p.label !== 'neither').sort(compareGoogleVsAi),
+    totals: googleVsAiTotals(all),
   };
 }
 

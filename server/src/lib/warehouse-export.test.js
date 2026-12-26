@@ -104,6 +104,13 @@ const ROW = {
   ],
   visibility_score: '72.5',
   sentiment: 'positive',
+  search_queries: [
+    { query: ' best  tents 2026 ', source_platform: 'chatgpt' },
+    { query: 'Best tents 2026' },
+    { query: 'acme tent review', engine: 'web', source_platform: 'perplexity-web' },
+    { bad: 1 },
+  ],
+  follow_up_questions: ['Which tent is lightest?', 'which tent is lightest?', '', 7],
 };
 const BRAND = { id: 'b1', name: 'Acme' };
 const PROMPT = { text: 'best tents', topic: 'Camping' };
@@ -133,7 +140,23 @@ describe('answerRecord', () => {
         { position: 2, url: 'https://b.com', title: null },
       ],
       response: 'Acme, then Rival.',
+      fan_outs: [
+        { query: 'best tents 2026', engine: null, source_platform: 'chatgpt' },
+        { query: 'acme tent review', engine: 'web', source_platform: 'perplexity-web' },
+      ],
+      follow_up_questions: ['Which tent is lightest?'],
     });
+  });
+
+  it('gives empty lists when the answer has no fan-outs or follow-ups', () => {
+    const r = answerRecord(
+      { ...ROW, search_queries: null, follow_up_questions: null },
+      BRAND,
+      PROMPT,
+      1,
+    );
+    expect(r.fan_outs).toEqual([]);
+    expect(r.follow_up_questions).toEqual([]);
   });
 
   it('leaves sentiment out when the brand’s analysis is off', () => {
@@ -154,6 +177,10 @@ describe('formatLines', () => {
     const line = formatLines('answers', [r], 'csv');
     expect(line).toContain('https://a.com|https://b.com');
     expect(line).toContain(',Rival,2,');
+    // Then competitor_sentiments, empty for a rival the analysis didn't read.
+    expect(line.trim().endsWith(',best tents 2026|acme tent review,Which tent is lightest?,')).toBe(
+      true,
+    );
   });
 });
 
@@ -348,5 +375,37 @@ describe('writeConnection', () => {
   it('stops the connection when the bucket isn’t the workspace’s', () => {
     expect(errorCodeOf({ code: 'bucket_not_verified' })).toBe('bucket_not_verified');
     expect(isConnectionError('bucket_not_verified')).toBe(true);
+  });
+});
+
+describe('competitor sentiment in the files (00688)', () => {
+  const row = {
+    ...ROW,
+    competitor_mentions: [
+      {
+        competitor_id: 'c1',
+        name: 'Rival',
+        mention_count: 1,
+        mention_position: 2,
+        sentiment: 'negative',
+        sentiment_reason: 'Pricey.',
+      },
+      { competitor_id: 'c2', name: 'Other', mention_count: 1, mention_position: 3 },
+    ],
+  };
+
+  it('gives each competitor its sentiment and reason, null when not analysed', () => {
+    const r = answerRecord(row, BRAND, PROMPT, 1);
+    expect(r.competitors[0]).toMatchObject({ sentiment: 'negative', sentiment_reason: 'Pricey.' });
+    expect(r.competitors[1]).toMatchObject({ sentiment: null, sentiment_reason: null });
+  });
+
+  it('leaves them out when the brand’s analysis is off', () => {
+    const r = answerRecord(row, BRAND, PROMPT, 1, false);
+    expect(r.competitors[0]).toMatchObject({ sentiment: null, sentiment_reason: null });
+  });
+
+  it('adds competitor_sentiments as the CSV’s last column', () => {
+    expect(ANSWER_CSV_HEADERS.at(-1)).toBe('competitor_sentiments');
   });
 });

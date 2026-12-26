@@ -28,6 +28,7 @@ const EVENT_LABELS: Record<string, string> = {
   'action_task.sent': 'eventActionTaskSent',
   'content_draft.sent': 'eventContentDraftSent',
   'tracking_run.completed': 'eventTrackingRunCompleted',
+  'change_alert.detected': 'eventChangeAlertDetected',
 };
 
 /** The secret is never kept; the request shows where it went. */

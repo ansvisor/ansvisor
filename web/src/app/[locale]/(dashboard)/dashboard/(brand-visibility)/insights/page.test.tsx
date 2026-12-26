@@ -25,14 +25,37 @@ const actions = vi.hoisted(() => ({
   exportPromptResults: vi.fn(),
   getTopics: vi.fn(async () => []),
 }));
+/** The alerts' reads: nothing to say, unless a test says otherwise. */
+const alerts = vi.hoisted(() => ({ getBrandChanges: vi.fn(), getRivalSignals: vi.fn() }));
 vi.mock('@/lib/visibility-reads', () => ({
   getInsightsData: actions.getInsightsData,
   getInsightsSections: actions.getInsightsSections,
   getBrandFilterOptions: actions.getBrandFilterOptions,
   getInsightsOpportunities: actions.getInsightsOpportunities,
   getTopics: actions.getTopics,
+  // The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
+  getOpenActionCountsByKpi: async () => ({}),
+  readUserBrandState: (...args: unknown[]) => userState.readUserBrandState(...args),
+  // The cards' other reads, each with tests of its own: they answer nothing here.
+  getBrandChanges: () => alerts.getBrandChanges(),
+  getRivalSignals: () => alerts.getRivalSignals(),
+  getThisMonthWork: async () => ({ ok: false }),
+  getBusinessHubCard: vi.fn(),
+  getInsightsAnswers: vi.fn(),
+  getInsightsBreakdown: vi.fn(),
+  getLocationQuota: vi.fn(async () => null),
   // Data health's own read: nothing tracked, so its card shows its empty state.
-  getDataHealth: async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }),
+  getDataHealth: async () => ({
+    rows: [],
+    expected: 0,
+    received: 0,
+    caughtUp: 0,
+    missing: 0,
+    percent: null,
+  }),
+  getRepeatGaps: async () => ({ gaps: [], noOverview: [] }),
+  // The first times in AI have their own tests: none here.
+  getFirstTimes: async () => ({ times: null, closed: false, open: false }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
 // The Export menu's background exports (00633): none here.
@@ -43,10 +66,6 @@ vi.mock('@/lib/actions/answer-exports', () => ({
   cancelAnswerExport: vi.fn(),
   retryAnswerExport: vi.fn(),
   answerExportDownloadUrl: vi.fn(),
-}));
-// The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
-vi.mock('@/lib/actions/open-actions-by-kpi', () => ({
-  getOpenActionCountsByKpi: vi.fn(async () => ({})),
 }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
 // Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
@@ -107,7 +126,6 @@ const userState = vi.hoisted(() => ({
   showCard: vi.fn(),
 }));
 vi.mock('@/lib/actions/user-brand-state', () => ({
-  readUserBrandState: userState.readUserBrandState,
   hideCard: userState.hideCard,
   showCard: userState.showCard,
 }));
@@ -131,7 +149,10 @@ vi.mock('./_leaderboard', () => ({
 }));
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
-vi.mock('./_rival-alerts', () => ({ RivalAlerts: () => null }));
+vi.mock('./_rival-alerts', () => ({
+  RivalAlerts: ({ result }: { result?: { ok: boolean } }) =>
+    result?.ok ? <div>RIVAL ALERTS</div> : null,
+}));
 vi.mock('./_value-cards', () => ({
   ValueCards: () => (
     <div>
@@ -292,6 +313,9 @@ beforeEach(() => {
   chatPanel.current = null;
   opportunitiesCard.props = null;
   useMenuStateStore.setState({ read: null });
+  alerts.getBrandChanges.mockReset().mockResolvedValue({ ok: false });
+  alerts.getRivalSignals.mockReset().mockResolvedValue({ ok: false });
+  window.localStorage.removeItem('ansvisor:room:overview-alerts:b1');
   actions.getInsightsData.mockReset();
   // By default a section read again fails again.
   actions.getInsightsSections.mockReset();
@@ -373,6 +397,41 @@ describe('the Overview tab while it loads', () => {
     expect(actions.getInsightsOpportunities).toHaveBeenCalledWith('b1');
     // The figures' read asks for neither the choices nor the card: they don't depend on the window.
     expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({ anchor24h: true });
+  });
+
+  it('reads the alerts beside the figures, so they come with the page and not after it', async () => {
+    let answer: (data: InsightsData) => void = () => {};
+    actions.getInsightsData.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    alerts.getRivalSignals.mockResolvedValue({ ok: true });
+    await render();
+    expect(alerts.getRivalSignals).toHaveBeenCalledTimes(1);
+    expect(alerts.getBrandChanges).toHaveBeenCalledTimes(1);
+    await act(async () => answer(insights()));
+    expect(container.textContent).toContain('RIVAL ALERTS');
+    expect(alerts.getRivalSignals).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the alerts’ last height free while they are still being read', async () => {
+    const room = () =>
+      container.querySelector<HTMLElement>('[aria-hidden][style*="height: 132px"]');
+    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    let answer: (read: { ok: boolean }) => void = () => {};
+    alerts.getRivalSignals.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(container.textContent).toContain('KPI CARDS');
+    expect(room()).not.toBeNull();
+    await act(async () => answer({ ok: true }));
+    expect(room()).toBeNull();
+    expect(container.textContent).toContain('RIVAL ALERTS');
+  });
+
+  it('keeps no room for alerts whose read failed', async () => {
+    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    alerts.getRivalSignals.mockRejectedValue(new Error('timeout'));
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(container.querySelector('[style*="height: 132px"]')).toBeNull();
   });
 
   it('shows the Opportunities card from its own read', async () => {
@@ -979,7 +1038,7 @@ describe('what to do first', () => {
     const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
     expect(goal.getAttribute('data-goal')).toBe('pass');
     expect(goal.querySelector('h2')!.textContent).toBe('Pass Peec AI for #2');
-    expect(goal.textContent).toContain("You're #3 of 4 · 5.8 pts to go");
+    expect(goal.textContent).toContain("You're #3 of 4 at 27.4/100 · 5.8 more to reach 33.2");
     expect(goal.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('83');
     expect(goal.textContent).toContain('#3 You · 27.4');
     expect(goal.textContent).toContain('#2 Peec AI · 33.2');
@@ -1052,7 +1111,7 @@ describe('what to do first', () => {
     await act(async () => action('firstMovesPlan')!.click());
     const text = fill.mock.lastCall![0] as string;
     expect(text).toContain(
-      "On Competitors Peec AI is #2 with a Visibility score of 33.2; we're on 27.4, 5.8 pts behind.",
+      "On Competitors Peec AI is #2 with a Visibility score of 33.2/100; we're on 27.4, 5.8 behind.",
     );
     expect(text).toContain('On ChatGPT, answers name Peec AI in 40% of our prompts and us in 11%.');
     expect(text).toContain('Build me a plan to pass them');
@@ -1110,7 +1169,7 @@ describe('what to do first', () => {
     const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
     expect(goal.querySelector('h2')!.textContent).toBe('Stay #1');
     expect(goal.textContent).toContain(
-      "You're #1 of 3 · the nearest rival, Profound, is 4.2 pts behind",
+      "You're #1 of 3 · the nearest rival, Profound, is 4.2 behind",
     );
     // Nobody above, and an analyst neither writes content nor tracks: no moves to list.
     expect(container.querySelector('[data-slot="first-moves-list"]')).toBeNull();
@@ -1260,7 +1319,7 @@ describe('the Share of funnel card', () => {
     await render();
     expect(card()).not.toBeNull();
     expect(card()!.querySelector('[data-stage="choose"]')!.textContent).toContain('Northbound');
-    expect(card()!.textContent).toContain('60.0 points behind Northbound');
+    expect(card()!.textContent).toContain('Northbound has 80.0% of answers and you 20.0%');
   });
 
   it('is left out when no answered prompt has a stage, or the read has none', async () => {
@@ -1300,7 +1359,7 @@ describe("a brand's first days", () => {
     const first = container.querySelector('[data-slot="first-measurement"]');
     expect(first).not.toBeNull();
     expect(first!.textContent).toContain('#3 / 4');
-    expect(first!.textContent).toContain('18.5 points behind Profound');
+    expect(first!.textContent).toContain('Profound scores 18.5 more');
     expect(container.textContent).not.toContain('TREND');
     // The comparison row comes before the cards.
     expect(follows(block('LEADERBOARD'), block('KPI CARDS'))).toBe(true);

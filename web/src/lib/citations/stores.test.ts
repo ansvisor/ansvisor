@@ -103,8 +103,20 @@ describe('isStoreSite', () => {
     expect(isStoreSite({ category: 'other', pages: [] })).toBe(false);
   });
 
+  it('reads a company on the Corporate list as any other site: its pages decide', () => {
+    expect(isStoreSite({ category: 'corporate', pages: storePages })).toBe(true);
+    expect(isStoreSite({ category: 'corporate', pages: articles })).toBe(false);
+  });
+
   it('never calls a site the domain lists know a store', () => {
-    for (const category of ['forum', 'social', 'review', 'institutional', 'editorial'] as const) {
+    for (const category of [
+      'forum',
+      'social',
+      'review',
+      'institutional',
+      'news',
+      'editorial',
+    ] as const) {
       expect(isStoreSite({ category, role: 'commerce', pages: storePages }), category).toBe(false);
     }
   });

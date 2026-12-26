@@ -1,11 +1,11 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, chosen first, who does ai name first, prompts where a rival is first, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-21
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -56,7 +56,7 @@ Your next goal names the period it's set over, such as **Your next goal · last 
 
 ## The summary line
 
-Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank.
+Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility and where it came from, such as **Visibility up from 11**, and the platforms that moved most, such as **Google AI Mode 37/100, up from 25**. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank.
 
 ## Rival alerts
 
@@ -67,7 +67,7 @@ Under the summary line, a line names a competitor that passed your 7-day visibil
 Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:
 
 - The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.
-- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how many points you are behind the leader.
+- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.
 - The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.
 - The summary line says **First measurement · trend from day 3**, without what moved most.
 
@@ -92,7 +92,7 @@ All twelve cards sit on one row, each with a filled daily line. A thin line on e
 
 ## Coverage and the rates
 
-**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.
+**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show what the share was before, such as **up from 20%**, so it isn't read as a number of prompts. **Visibility** shows **/100** after its score, and **Mentions** and **Citations** say how many more or fewer, such as **1.7K fewer**.
 
 When answers came in but none names you yet, **Net sentiment**, **Avg. position** and **Named first** say **Not named yet**: they're measured in the answers that name you, and fill in once one does.
 
@@ -120,7 +120,7 @@ The trend also marks the latest three days on which actions were completed, each
 
 ## Leaderboard
 
-The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.
+The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. A score's change says where it came from, such as **↑ from 11**. Under your row it shows how much more you need to pass the brand ahead, such as **4.1 more to pass #2**, and the platform where that brand leads you most.
 
 **Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
 
@@ -132,13 +132,23 @@ Under the trend and the leaderboard, **You vs. rivals** lists every tracked bran
 - **Share of voice**: each brand's mentions out of every tracked brand's mentions.
 - **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.
 
+- **Chosen first**: who AI names first when people choose, described next.
+
 There's no Sentiment tab: AI's tone is measured only for your brand.
+
+## Chosen first
+
+The **Chosen first** tab of **You vs. rivals** shows, of all AI answers to your Choose prompts (best-of and recommendation questions), the share that names each brand before any other tracked brand, under **All** and on each AI platform. **Named first** counts only the answers that already name you; Chosen first also counts the answers that leave you out. A line under the table says how many answers put none of these brands first.
+
+**Prompts where a rival is first** lists the prompts whose answers name one rival first more often than you, as counts of answers, widest gap first. Click one to open it.
+
+It always counts Choose prompts, whatever the **Funnel stage** filter; the other filters apply, and past dates work too. Under 20 answers it says **Low sample** instead of a rate; a platform with fewer than 20 shows a dash.
 
 ## AI share of voice
 
 The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.
 
-Its leaderboard lists every brand with its logo, **Mentions**, **Share**, the change in points against the period just before, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow.
+Its leaderboard lists every brand with its logo, **Mentions**, **Share**, what its share was in the period just before, such as **was 22%**, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow.
 
 ## By AI platform
 
@@ -150,15 +160,31 @@ Each platform has one name everywhere in Ansvisor, in reports and e-mails too: G
 
 ## Data health
 
-Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example "Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received". A prompt tracked in two countries is two prompt locations.
+Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, those **Caught up** the same day, the **Missing** and the **Last answer**. Its header sums it up: "Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received". A prompt tracked in two countries is two prompt locations.
 
 Expected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.
 
 **Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
 
-## What won and lost you points
+## Prompts a platform keeps leaving empty
 
-**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
+Under the Data health table, **Prompts a platform keeps leaving empty** lists each prompt that the same platform gave no answer on 2 or more of the last 7 days, even after Ansvisor asked again. Each row shows the platform, the empty days and why, for example "platform didn't answer", "no answer came back" or "answered from another country". The (i) explains the list. Five show first; **Show all** shows the rest.
+
+**No AI answer shown** lists apart the prompts whose platform showed no AI answer on 2 or more days, such as a Google search with no AI Overview. That is a result, not an error.
+
+The lists follow the region, topic and funnel stage you pick, but always look at the last 7 days. Weekly prompts aren't listed.
+
+## Missing answers are caught up the same day
+
+When a platform fails to answer a prompt, Ansvisor asks it again by itself, with nothing for you to press. A failed answer is asked again about 20 minutes later, at most twice. A couple of hours after the day's run ends, every prompt location still without an answer that day is asked once more.
+
+A prompt is never asked twice on the same day once it has its answer, so catching up doesn't add answers beyond your plan. A Google search that shows no AI Overview is a result, not a failure: it isn't asked again. Paused brands, and workspaces without an active plan, aren't caught up.
+
+In **Data health**, **Caught up** shows per platform the answers that came in this way, and a line under the table sums them up. **Missing** counts only what is still empty after that.
+
+## What moved your score
+
+**What moved your score** lists the platforms, topics and prompts that moved your Visibility most, under **Raised your score** and **Lowered your score**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
 
 Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
@@ -170,7 +196,7 @@ The **Share of funnel** card splits your prompts into three stages by their inte
 - **Compare · MOFU**, the middle: comparisons and X vs Y questions.
 - **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.
 
-Each stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.
+Each stage shows your share of the brand mentions (the Share of voice card's), and the competitor named most there, marked **Behind** when it leads you. Beside your share is what it was in the previous period, such as **was 50%**: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.
 
 Prompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown.
 
@@ -224,13 +250,13 @@ The filters apply to everything on the tab except **Opportunities**, which lists
 
 ## Funnel stage
 
-**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.
+**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them. **Chosen first** always counts Choose.
 
 The stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs.
 
 ## A weekly review
 
-1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What won and lost you points** shows which platforms, topics and prompts moved it.
+1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What moved your score** shows which platforms, topics and prompts moved it.
 2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.
 3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.
 4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**.

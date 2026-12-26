@@ -125,19 +125,22 @@ export function activityRow(entry: ActivityEntry):
 /** How many prompts' texts a bulk change keeps in its details. */
 export const BULK_TEXTS_MAX = 5;
 
+export type PromptChange = 'added' | 'deleted' | 'paused' | 'resumed' | 'frequency_changed';
+
 /**
- * Prompts added or deleted on one brand, as one row: prompt.added or
- * prompt.deleted with its text for one, prompt.bulk_added or
- * prompt.bulk_deleted with the count (and the first few texts) for more.
- * Nothing for none.
+ * Prompts of one brand added, deleted, paused, resumed or asked more or less
+ * often, as one row: prompt.added with its text for one, prompt.bulk_added
+ * with the count (and the first few texts) for more. Nothing for none.
+ * `details`: what they changed to (the frequency).
  */
 export async function recordPromptChange(
-  change: 'added' | 'deleted',
+  change: PromptChange,
   entry: {
     organizationId: string;
     brandId: string;
     actorId: string | null;
     prompts: { id: string; text: string | null }[];
+    details?: Record<string, unknown>;
   },
 ): Promise<boolean> {
   const { prompts } = entry;
@@ -150,8 +153,9 @@ export async function recordPromptChange(
     action: one ? `prompt.${change}` : `prompt.bulk_${change}`,
     target: { type: 'prompt', id: one ? prompts[0].id : null },
     details: one
-      ? { text: detailText(prompts[0].text) }
+      ? { ...entry.details, text: detailText(prompts[0].text) }
       : {
+          ...entry.details,
           count: prompts.length,
           texts: prompts
             .slice(0, BULK_TEXTS_MAX)
@@ -181,7 +185,8 @@ export async function sessionActorId(supabase: {
  * the client as it loads, which a test of an action that logs needn't do.
  */
 let adminClient: Promise<typeof import('@/lib/supabase/admin').supabaseAdmin> | null = null;
-const admin = () => (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
+export const admin = () =>
+  (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
 
 /**
  * Logs one change. Answers whether its row was written; never throws.
@@ -201,6 +206,8 @@ export async function recordActivity(entry: ActivityEntry): Promise<boolean> {
     }
     const { error } = await (await admin()).from('workspace_activity_log').insert(built.row);
     if (error) {
+      // Written already: a session's sign-in is kept once (00714).
+      if (error.code === '23505') return false;
       console.error(`Activity log: could not write ${entry.action}:`, error.message);
       return false;
     }

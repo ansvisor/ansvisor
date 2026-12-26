@@ -758,3 +758,50 @@ describe("the brand's other names (00575)", () => {
     });
   });
 });
+
+describe('competitor sentiment (00688)', () => {
+  const brand = { brandName: 'Acme', domains: [] };
+  const competitors = [
+    { id: 'c1', name: 'Globex', domain: 'globex.com' },
+    { id: 'c2', name: 'Initech', domain: '' },
+  ];
+
+  it('namedCompetitors keeps the competitors the answer names', async () => {
+    const { namedCompetitors } = await import('./response-parser.js');
+    expect(namedCompetitors('Try Globex.', competitors).map((c) => c.id)).toEqual(['c1']);
+    expect(namedCompetitors('', competitors)).toEqual([]);
+  });
+
+  it('puts each analysed competitor’s sentiment on its entry, and none on the rest', async () => {
+    const { parseResponse } = await import('./response-parser.js');
+    const read = new Map([
+      ['c1', { sentiment: 'negative', reason: 'Too pricey.' }],
+      ['c2', { sentiment: 'positive', reason: '' }],
+    ]);
+    const { competitorMentions } = parseResponse(
+      { text: 'Acme over Globex.', citations: [] },
+      brand,
+      'positive',
+      competitors,
+      read,
+    );
+    expect(competitorMentions[0]).toMatchObject({
+      competitor_id: 'c1',
+      sentiment: 'negative',
+      sentiment_reason: 'Too pricey.',
+    });
+    // Initech isn't named: no sentiment, whatever the analysis said.
+    expect(competitorMentions[1]).not.toHaveProperty('sentiment');
+  });
+
+  it('leaves entries as before without an analysis', async () => {
+    const { parseResponse } = await import('./response-parser.js');
+    const { competitorMentions } = parseResponse(
+      { text: 'Globex.', citations: [] },
+      brand,
+      'neutral',
+      competitors,
+    );
+    expect(competitorMentions[0]).not.toHaveProperty('sentiment');
+  });
+});

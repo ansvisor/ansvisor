@@ -7,10 +7,12 @@ import { logger } from '../logger.js';
 import { HubspotError, hubspotClient } from '../hubspot/client.js';
 import { HUBSPOT, hubspotConnection, markSignInRefused } from '../hubspot/connection.js';
 import { liveUrl, readPost } from './hubspot-blog.js';
+import { PAGE_KINDS, isPageKind, pageRemoved, readPage } from './hubspot-pages.js';
 import { brandPlanHasHubspot } from './hubspot-delivery.js';
 
 /**
- * Pages sent to HubSpot as blog posts, published there since (#2140; 00522):
+ * Pages sent to HubSpot as blog posts, or as site pages or landing pages
+ * (#2380), published there since (#2140; 00522):
  * nothing calls back when a post goes live, so Ansvisor reads the posts its
  * sends made, as Wix's are read (wix-status.js). A published post is marked
  * published at its address; one deleted closes its send. Read when the
@@ -44,10 +46,11 @@ async function closeRemoved(send) {
 }
 
 /**
- * Reads the brand's pages sent to its HubSpot blog and not yet seen live
- * (each page's latest such send, newest first, up to `limit`), and marks the
- * published ones published. Nothing without the plan's HubSpot, a live
- * sign-in and a blog picked; a sign-in refused stops the check and is marked.
+ * Reads the brand's pages sent to its HubSpot blog, or as HubSpot site pages
+ * or landing pages, and not yet seen live (each page's latest such send,
+ * newest first, up to `limit`), and marks the published ones published.
+ * Nothing without the plan's HubSpot, a live sign-in and a blog or page kind
+ * picked; a sign-in refused stops the check and is marked.
  *
  * @returns {Promise<{ checked: number, published: { draftId: string|null, url: string }[] }>}
  */
@@ -55,14 +58,17 @@ export async function checkHubspotPublished(brandId, { limit = POSTS_ON_DEMAND, 
   if (!isHubspotConfigured()) return none;
   const connection = await hubspotConnection(brandId);
   const blogId = connection?.settings?.blog?.id ?? null;
-  if (!connection?.connected || !blogId) return none;
+  const pagesAs = connection?.settings?.pagesAs ?? null;
+  if (!connection?.connected || (!blogId && !pagesAs)) return none;
+  // Pages sent as site or landing pages are read whichever kind is picked now.
+  const collections = [...(blogId ? [blogId] : []), ...Object.keys(PAGE_KINDS)];
   if (!(await brandPlanHasHubspot(brandId))) return none;
   const { data: rows, error } = await supabaseAdmin
     .from('content_draft_deliveries')
     .select('id, draft_id, status, published_url, external_id, target_collection, sent_at')
     .eq('brand_id', brandId)
     .eq('target', 'hubspot')
-    .eq('target_collection', blogId)
+    .in('target_collection', collections)
     .eq('status', 'sent')
     .not('external_id', 'is', null)
     .gte('sent_at', new Date(Date.now() - LOOK_BACK_MS).toISOString())
@@ -73,7 +79,8 @@ export async function checkHubspotPublished(brandId, { limit = POSTS_ON_DEMAND, 
   const seen = new Set();
   const sends = [];
   for (const row of rows ?? []) {
-    const key = row.draft_id ?? row.id;
+    // Per kind too: a blog post and a site page of one page are two HubSpot items.
+    const key = `${row.draft_id ?? row.id}:${row.target_collection}`;
     if (seen.has(key)) continue;
     seen.add(key);
     sends.push(row);
@@ -86,9 +93,12 @@ export async function checkHubspotPublished(brandId, { limit = POSTS_ON_DEMAND, 
   let checked = 0;
   let failures = 0;
   for (const send of sends) {
+    const kind = isPageKind(send.target_collection) ? send.target_collection : null;
     let post;
     try {
-      post = await readPost(call, send.external_id);
+      post = kind
+        ? await readPage(call, kind, send.external_id)
+        : await readPost(call, send.external_id);
     } catch (err) {
       if (err instanceof HubspotError && err.code === 'auth') {
         if (connection.accountId) await markSignInRefused(connection.accountId);
@@ -100,7 +110,7 @@ export async function checkHubspotPublished(brandId, { limit = POSTS_ON_DEMAND, 
     }
     failures = 0;
     checked++;
-    if (!post || post.archivedInDashboard === true) {
+    if (kind ? pageRemoved(post) : !post || post.archivedInDashboard === true) {
       await closeRemoved(send);
       continue;
     }

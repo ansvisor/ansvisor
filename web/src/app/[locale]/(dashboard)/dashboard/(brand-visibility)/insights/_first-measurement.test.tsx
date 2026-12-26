@@ -53,7 +53,7 @@ describe('the first measurement', () => {
     expect(text).toContain('First measurement · next to your competitors');
     expect(text).toContain('Visibility score from the first tracking answers');
     expect(text).toContain('#8 / 22');
-    expect(text).toContain('14 points behind Rival 1');
+    expect(text).toContain('Rival 1 scores 14 more');
 
     const rows = [...container.querySelectorAll('li')];
     expect(rows.map((row) => row.querySelector('span[title]')?.getAttribute('title'))).toEqual([
@@ -83,6 +83,6 @@ describe('the first measurement', () => {
   it('at #1 says how far ahead of #2 the brand is', () => {
     render(board(0, 3));
     expect(container.textContent).toContain('#1 / 3');
-    expect(container.textContent).toContain('2 points ahead of Rival 2');
+    expect(container.textContent).toContain('You score 2 more than Rival 2');
   });
 });

@@ -37,6 +37,7 @@ import {
   getGenerationJobStatus,
   type BriefQuota,
 } from '@/lib/actions/content';
+import { AddPackButton, useSellsPacks } from '@/components/ai-usage/add-pack';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import {
   AlternativeDialog,
@@ -191,6 +192,8 @@ export function OpportunityDetail({
   const [generatingBrief, setGeneratingBrief] = useState(false);
   const [brief, setBrief] = useState<ContentBrief | null>(null);
   const [quota, setQuota] = useState<BriefQuota | null>(null);
+  const sellsPacks = useSellsPacks();
+  const tPack = useTranslations('contentPack');
   const [fanoutQueries, setFanoutQueries] = useState<FanoutSubQuery[]>([]);
   const { basket, basketFailed } = useOpportunityBasket(opportunity);
   const router = useRouter();
@@ -992,14 +995,20 @@ export function OpportunityDetail({
                   <Crown className="h-10 w-10 text-amber-500/60 mb-3" />
                   <h3 className="text-sm font-medium mb-1">{t('detail.brief.limitTitle')}</h3>
                   <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                    {t('detail.brief.limitBody', { limit: quota.limit })}
+                    {sellsPacks
+                      ? tPack('briefsUsed', { limit: quota.limit })
+                      : t('detail.brief.limitBody', { limit: quota.limit })}
                   </p>
-                  <Link href="/dashboard/settings?tab=billing">
-                    <Button className="gap-2">
-                      <Crown className="h-4 w-4" />
-                      {t('detail.brief.upgrade')}
-                    </Button>
-                  </Link>
+                  {sellsPacks ? (
+                    <AddPackButton onBought={() => void getBriefQuota().then(setQuota, () => {})} />
+                  ) : (
+                    <Link href="/dashboard/settings?tab=billing">
+                      <Button className="gap-2">
+                        <Crown className="h-4 w-4" />
+                        {t('detail.brief.upgrade')}
+                      </Button>
+                    </Link>
+                  )}
                 </>
               ) : (
                 <>

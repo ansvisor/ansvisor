@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTimeZone, useTranslations } from 'next-intl';
 import { FileSpreadsheet } from 'lucide-react';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
@@ -14,16 +14,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Link } from '@/i18n/navigation';
-import { spreadsheetCell } from '@/lib/csv';
 import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
+import { sheetTable, type SheetsView } from '@/lib/sheets-table';
 
 export interface ExportTable {
   headers: string[];
   rows: Record<string, unknown>[];
 }
-
-/** The reports that export to Sheets: each names its spreadsheet (sheets.titles). */
-export type SheetsView = 'prompts' | 'citations' | 'opportunities';
 
 /** Each person connects their own Google account there (no workspace-wide sign-in). */
 const SHEETS_SETTINGS_HREF = '/dashboard/settings?tab=integrations';
@@ -40,6 +37,9 @@ export function GoogleSheetsExport({
   table: () => ExportTable | Promise<ExportTable>;
 }) {
   const t = useTranslations('sheets');
+  // The columns' and values' names, by their full path (lib/sheets-table.ts).
+  const tAll = useTranslations();
+  const timeZone = useTimeZone() ?? 'UTC';
   const [status, setStatus] = useState<{ configured: boolean; accountId: string | null }>();
   const [open, setOpen] = useState(false);
   const [destination, setDestination] = useState('');
@@ -84,16 +84,17 @@ export function GoogleSheetsExport({
     setBusy(true);
     setError('');
     try {
-      const { headers, rows } = await table();
-      const values = [
-        headers,
-        ...rows.map((row) => headers.map((header) => spreadsheetCell(row[header]))),
-      ];
+      const { values, columns } = sheetTable(view, await table(), {
+        message: (path, words) =>
+          tAll.has(path as never) ? tAll(path as never, words as never) : null,
+        timeZone,
+      });
       const result = await writeGoogleSheet(brandId, {
         accountId: status.accountId,
         // The new spreadsheet's name, in the person's language.
         title: t(`titles.${view}`),
         values,
+        columns,
         spreadsheetId: id,
       });
       if (!result.ok) throw new Error();

@@ -65,6 +65,7 @@ describe('the names the state accepts', () => {
       'this-month-card',
       'earned-card',
       'ledger-setup-card',
+      'invite-teammate',
       'setup',
       'prompts_check',
       FIRST_MOVES_OPEN,

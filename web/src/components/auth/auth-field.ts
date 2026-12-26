@@ -17,6 +17,12 @@ export const AUTH_OAUTH_BUTTON =
 
 export type AuthSubmitState = 'idle' | 'loading' | 'done';
 
+/**
+ * The main button until the form is filled: dim, but still readable (its text
+ * at least 4.5:1 on the card in both themes, #3443).
+ */
+export const AUTH_SUBMIT_DIM = 'opacity-70';
+
 /** The form's main button, for each of its states. */
 export function authSubmitClass(state: AuthSubmitState): string {
   const base =

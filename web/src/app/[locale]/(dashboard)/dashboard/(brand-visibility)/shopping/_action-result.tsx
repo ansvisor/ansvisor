@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, Minus, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate } from '@/lib/format';
 import { resultTrend, type ActionResult } from '@/lib/shopping/recheck';
@@ -55,6 +56,7 @@ export function ActionResultCard({ result }: { result: ActionResult }) {
               {t(`trend.${trend}`)}
             </span>
           )}
+          {trend && <CardImage card="action-result" className="ms-auto" />}
         </div>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
@@ -76,6 +78,7 @@ export function ActionResultCard({ result }: { result: ActionResult }) {
         </p>
         <Link
           href={actionHref(result)}
+          data-card-image="skip"
           className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0 gap-1.5')}
         >
           {t('open')}

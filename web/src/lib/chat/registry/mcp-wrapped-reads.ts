@@ -40,6 +40,8 @@ import { PAGED, listPage, pageInput } from './list-paging';
 export const MCP_ONLY_READS: Readonly<Record<string, string>> = {
   get_content_draft_package:
     "A draft as a CMS-ready package for an outside AI tool's own CMS connector; Chat sends a draft with push_cms_draft and publish_cms instead.",
+  list_answers:
+    'Every answer of a day in full, page by page, for an outside tool or warehouse to copy; Chat reads answers through list_mentions and get_mention instead.',
 };
 
 const brandId = contentUuid.describe('Brand id, from list_brands.');
@@ -300,7 +302,7 @@ export const MCP_WRAPPED_READS = [
     name: 'get_shopping_readiness',
     class: 'read',
     area: 'product_visibility',
-    description: `How ready the brand is for AI shopping, as Product Visibility's Readiness tab checks it: score 0–100 over the checks that can be made (null when its catalog couldn't be read: unread says what). Each check: key (catalog, merchantCenter, googleShopping, openAiIndex and verifiedSeller in the US, firstWords, feedFields, feedLinks, wrongPrice, resellerCheaper, amazonShare), state (pass, warn, fail, or unknown), title and detail as the page writes them, and fix: where it starts (products: the Products tab; settings: Settings › Integrations › Catalog). channels says for each AI channel whether the brand's products are on its shelves (showing), its shelves are read without them (notShowing), or it isn't tracked. ${SHOPPING_PLAN}`,
+    description: `How ready the brand is for AI shopping, as Product Visibility's Readiness tab checks it: score 0–100 over the checks that can be made (null when its catalog couldn't be read: unread says what). Each check: key (catalog, merchantCenter, googleShopping, openAiIndex and verifiedSeller in the US, firstWords, feedFields, feedLinks, colorsSeparate (only when an item lists several colors), wrongPrice, resellerCheaper, amazonShare), state (pass, warn, fail, or unknown), title and detail as the page writes them, and fix: where it starts (products: the Products tab; settings: Settings › Integrations › Catalog). channels says for each AI channel whether the brand's products are on its shelves (showing), its shelves are read without them (notShowing), or it isn't tracked. ${SHOPPING_PLAN}`,
     minRole: 'analyst',
     planGate: { feature: 'shopping_analytics' },
     brandOf: { input: 'brand_id' },

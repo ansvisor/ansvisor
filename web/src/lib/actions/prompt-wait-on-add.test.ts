@@ -214,6 +214,23 @@ describe('savePromptSet (onboarding, a new brand)', () => {
     });
   const byText = (text: string) => prompts().find((p) => p.text === text);
 
+  it("keeps a brought prompt's countries and tags, each country one location (#3841)", async () => {
+    const result = await savePromptSet({
+      brandId: SECOND,
+      name: 'Brand Setup Prompts',
+      prompts: [
+        { text: 'two', platforms: ['chatgpt-web'], regions: ['us', 'TR', 'XX'], tags: ['chai'] },
+        { text: 'none', platforms: ['chatgpt-web'], regions: ['Mars'] },
+        { text: 'past', platforms: ['chatgpt-web'], regions: ['US', 'DE'] },
+      ],
+    });
+    // Three places: two countries and the brand's own; the last one's two don't fit.
+    expect(result).toMatchObject({ waiting: 1 });
+    expect(byText('two')).toMatchObject({ regions: ['US', 'TR'], tags: ['chai'], is_active: true });
+    expect(byText('none')).toMatchObject({ regions: ['US'], tags: [], is_active: true });
+    expect(byText('past')).toMatchObject({ is_active: false });
+  });
+
   it('tracks the ones that fit and keeps the rest waiting, in order', async () => {
     // The first brand already uses one of the organization's three locations.
     prompts().push(tracked('set-1'));

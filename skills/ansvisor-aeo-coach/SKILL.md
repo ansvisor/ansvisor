@@ -201,6 +201,12 @@ answers; no LLM is called.
   `co_mentions`, `negative`), `page`.
 - **`get_mention`** — one response in full by its `id`: text,
   citations, competitors named, sentiment and its latest correction.
+- **`list_answers`** — every tracked answer in full, oldest first, 20
+  a page (`limit` up to 100), with `cursor` paging: text, citations
+  with URLs, competitors, sentiment, `fan_outs` (the searches the
+  platform ran) and ChatGPT's `follow_up_questions`. Filters:
+  `date_from`, `date_to`, `platform`, `prompt_id`. For exports and
+  reading raw answers, not for counts.
 - **`get_mention_competitors`** — each competitor's mentions, share of
   responses, change, and how often it shares a response with the brand
   (`sameResponseAsYou`).

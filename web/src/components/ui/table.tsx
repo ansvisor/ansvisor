@@ -46,6 +46,9 @@ export function scrollEdges({
  * selected tints itself. The first column is pinned from `md` (768px) up
  * only: on a phone a wide first column (the prompt's, 320px and more) fills
  * the screen, so the table scrolled under it and seemed stuck (15 Dec 2026).
+ * The container isolates its stacking: the pinned cells' z-index then only
+ * orders them within the table, so they never paint over a pinned page
+ * toolbar the table scrolls under (23 Dec 2026).
  */
 export function stickyTableClasses({
   stickyHeader = false,
@@ -54,7 +57,7 @@ export function stickyTableClasses({
   const sticky = stickyHeader || stickyFirstColumn;
   return {
     sticky,
-    container: sticky ? 'max-h-[calc(100dvh-12rem)] overflow-auto' : 'overflow-x-auto',
+    container: sticky ? 'isolate max-h-[calc(100dvh-12rem)] overflow-auto' : 'overflow-x-auto',
     table: cn(
       stickyHeader &&
         '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_thead_th]:shadow-[inset_0_-1px_0_var(--border)] data-[scrolled-y]:[&_thead_th]:shadow-[inset_0_-1px_0_var(--border),0_2px_4px_-2px_rgb(0_0_0/0.12)]',

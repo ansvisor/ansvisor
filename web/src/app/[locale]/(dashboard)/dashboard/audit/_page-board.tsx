@@ -292,7 +292,7 @@ function AuditPageCard({
         href={`/dashboard/audit/${page.auditId}`}
         title={page.url}
         data-action="audit.board.open"
-        className="mt-2 block text-sm font-medium leading-snug wrap-anywhere hover:underline focus-visible:underline focus-visible:outline-none"
+        className="mt-2 block text-sm font-medium leading-snug wrap-anywhere rounded-sm hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="line-clamp-2">{label}</span>
       </Link>

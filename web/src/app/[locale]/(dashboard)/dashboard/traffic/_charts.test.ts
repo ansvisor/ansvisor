@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getPlatformName } from '@/lib/traffic-platforms';
-import { formatTrafficBucketDate, getColor, getPlatformFilterItems } from './_charts';
+import { formatTrafficBucketDate, getColor, getPlatformFilterItems } from './_chart-labels';
 
 describe('getColor', () => {
   it('colors each platform as AI Traffic always has, now from the shared palette', () => {

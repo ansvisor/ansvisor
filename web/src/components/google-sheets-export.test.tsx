@@ -16,10 +16,10 @@ vi.mock('@/lib/integrations-client', () => ({
 let container: HTMLDivElement;
 let root: Root;
 const rows = [
-  { title: '=1', count: 2 },
-  { title: 'ACME, Inc.', count: -3 },
+  { title: '=1', score: 2, impact: 'high' },
+  { title: 'ACME, Inc.', score: -3, impact: 'low' },
 ];
-const table = () => ({ rows, headers: ['count', 'title'] });
+const table = () => ({ rows, headers: ['score', 'title', 'impact'] });
 const url = 'https://docs.google.com/spreadsheets/d/fixture/edit#gid=7';
 const view = 'opportunities';
 async function render(disabled = false) {
@@ -76,7 +76,7 @@ it('sends a person without their own sign-in to Settings › Integrations', asyn
   expect(writeGoogleSheet).not.toHaveBeenCalled();
 });
 it.each([false, true])(
-  'sends the same ordered and protected snapshot (reuse=%s)',
+  'sends the ordered and protected rows with readable names (reuse=%s)',
   async (reuse) => {
     const key = ['ansvisor-sheets', 'brand-A', view, 'account-A'].join(':');
     if (reuse) localStorage.setItem(key, url);
@@ -88,9 +88,14 @@ it.each([false, true])(
       title: messages.sheets.titles.opportunities,
       spreadsheetId: reuse ? 'fixture' : undefined,
       values: [
-        ['count', 'title'],
-        [2, "'=1"],
-        [-3, 'ACME, Inc.'],
+        ['Score', 'Title', 'Impact'],
+        [2, "'=1", 'High'],
+        [-3, 'ACME, Inc.', 'Low'],
+      ],
+      columns: [
+        { kind: 'plain', width: 90 },
+        { kind: 'plain', width: 90 },
+        { kind: 'plain', width: 90 },
       ],
     });
     expect(document.querySelector('[role="dialog"] a')?.getAttribute('href')).toBe(url);

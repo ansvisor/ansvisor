@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { CardImageScope } from '@/components/card-image';
 import { readKey } from '@/components/brand-visibility/read-cache';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-context';
@@ -131,27 +132,29 @@ export function MentionsPerceptionTab({
     <div className="flex flex-col gap-3">
       {/* The figures shown are the last filters': a slow read of the new ones says so. */}
       <SlowNote slow={stale && isSlow} />
-      <section
-        aria-label={t('sectionLabel')}
-        aria-busy={stale}
-        className={cn('flex flex-col gap-3 transition-opacity', stale && 'opacity-60')}
-      >
-        {mentions === 0 ? (
-          <Message>{t('noMentions', { brand })}</Message>
-        ) : (
-          <>
-            <div className="grid items-start gap-3 xl:grid-cols-2">
-              <TermsCard perception={perception} brand={brand} />
-              <BrandShapeCard perception={perception} brand={brand} />
-            </div>
-            <div className="grid items-start gap-3 xl:grid-cols-2">
-              <HeatmapCard perception={perception} />
-              <CoMentionsCard perception={perception} />
-            </div>
-            <p className="text-xs text-muted-foreground">{t('method')}</p>
-          </>
-        )}
-      </section>
+      <CardImageScope stale={stale}>
+        <section
+          aria-label={t('sectionLabel')}
+          aria-busy={stale}
+          className={cn('flex flex-col gap-3 transition-opacity', stale && 'opacity-60')}
+        >
+          {mentions === 0 ? (
+            <Message>{t('noMentions', { brand })}</Message>
+          ) : (
+            <>
+              <div className="grid items-start gap-3 xl:grid-cols-2">
+                <TermsCard perception={perception} brand={brand} />
+                <BrandShapeCard perception={perception} brand={brand} />
+              </div>
+              <div className="grid items-start gap-3 xl:grid-cols-2">
+                <HeatmapCard perception={perception} />
+                <CoMentionsCard perception={perception} />
+              </div>
+              <p className="text-xs text-muted-foreground">{t('method')}</p>
+            </>
+          )}
+        </section>
+      </CardImageScope>
     </div>
   );
 }

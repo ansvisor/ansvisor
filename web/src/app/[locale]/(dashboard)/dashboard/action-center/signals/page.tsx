@@ -46,6 +46,7 @@ import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { isSuperseded, SignalTable } from '@/components/action-center/signal-table';
 import { SignalDrawer } from '@/components/action-center/signal-drawer';
 import { Button } from '@/components/ui/button';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -513,11 +514,12 @@ function SignalsContent({ brand }: { brand: Brand }) {
       </HeaderIconAction>
     </>
   );
+  const imageRange = rangeChipLabel(datePreset, {}, (key, values) => tChatRange(key, values));
   const frame = (body: React.ReactNode) => (
-    <>
+    <CardImageScope range={imageRange}>
       <ActionCenterTabs actions={headerActions} />
       {body}
-    </>
+    </CardImageScope>
   );
 
   if (isLoading) {
@@ -562,7 +564,7 @@ function SignalsContent({ brand }: { brand: Brand }) {
   return frame(
     <div className="space-y-4">
       {summary && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <CardImageRow card="signals-figures" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <SummaryCard
             metric="total"
             label={t('cards.total')}
@@ -605,7 +607,7 @@ function SignalsContent({ brand }: { brand: Brand }) {
             note={[t('cards.resolvedNote'), countsNote].filter(Boolean).join(' ')}
           />
           <AvgImpactCard summary={summary} days={windowDays} />
-        </div>
+        </CardImageRow>
       )}
 
       {/* The list's card holds its own controls (owner, 11 Dec 2026), as
@@ -631,10 +633,22 @@ function SignalsContent({ brand }: { brand: Brand }) {
               />
             ))}
             {countsNote && (
-              <span className="flex items-center text-muted-foreground" title={countsNote}>
+              <span
+                data-card-image="skip"
+                className="flex items-center text-muted-foreground"
+                title={countsNote}
+              >
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="sr-only">{countsNote}</span>
               </span>
+            )}
+            {groups.length > 0 && (
+              <CardImage
+                card="signals"
+                title={t('title')}
+                range={[imageRange, ...chatFilters.map((filter) => filter.label)].join(' · ')}
+                className="ms-auto"
+              />
             )}
           </div>
 
@@ -768,7 +782,7 @@ function SummaryCard({
         <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
           {label}
           {note && (
-            <span title={note}>
+            <span data-card-image="skip" title={note}>
               <Info className="h-3 w-3" aria-hidden="true" />
               <span className="sr-only">{note}</span>
             </span>

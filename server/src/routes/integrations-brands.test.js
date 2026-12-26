@@ -28,6 +28,8 @@ const initiateConnection = vi.fn(async () => ({
   connectedAccountId: 'ca_new',
 }));
 
+const logIntegration = vi.hoisted(() => vi.fn());
+vi.mock('../lib/activity-log.js', () => ({ logIntegration }));
 vi.mock('../config/supabase.js', () => ({
   default: {
     from: () => {
@@ -103,6 +105,7 @@ beforeEach(() => {
   for (const fn of Object.values(lib)) fn.mockReset();
   access.mockReset().mockResolvedValue({ brand: brand(), role: 'manager' });
   initiateConnection.mockClear();
+  logIntegration.mockReset();
   allBrands.mockReset().mockResolvedValue({ orgId: 'org-1' });
   everyBrand.mockReset().mockResolvedValue({ orgId: 'org-1' });
   // The target sign-in is used by this brand and another.
@@ -203,6 +206,23 @@ describe('changing a brand’s sign-in', () => {
       expect.objectContaining({ provider: 'google-search-console' }),
       expect.anything(),
     );
+    // Both in the activity log, on the brand (#3891).
+    const entry = {
+      orgId: 'org-1',
+      brandId: BRAND,
+      actorId: 'u1',
+      provider: 'google-search-console',
+    };
+    expect(logIntegration.mock.calls).toEqual([
+      [{ ...entry, change: 'connected' }],
+      [{ ...entry, change: 'disconnected' }],
+    ]);
+  });
+
+  it('logs no connection while the sign-in isn’t finished', async () => {
+    lib.activateBrandAccount.mockResolvedValue('pending');
+    await post(`/google-analytics/brands/${BRAND}/activate`, { accountId: ACCOUNT });
+    expect(logIntegration).not.toHaveBeenCalled();
   });
 
   it('needs every brand on the target sign-in, since reading through it lists theirs', async () => {

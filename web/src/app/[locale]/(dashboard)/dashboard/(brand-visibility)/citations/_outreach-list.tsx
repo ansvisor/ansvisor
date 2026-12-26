@@ -1,7 +1,8 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { ExternalLink, Layers, Loader2 } from 'lucide-react';
+import { ExternalLink, Layers } from 'lucide-react';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import type { CitationOutreach, CitationOutreachRow } from '@/lib/actions/citations';
 import { CategoryBadge, DomainFavicon } from '@/components/citations/source-cells';
 import { ReadError } from '@/components/brand-visibility/read-error';
@@ -154,6 +155,7 @@ export function OutreachListTab({
 }) {
   const t = useTranslations('citations.page');
   const tReadError = useTranslations('brandVisibility.readError');
+  const tLoading = useTranslations('brandVisibility');
 
   if (failed) {
     return (
@@ -167,11 +169,7 @@ export function OutreachListTab({
   }
   // Not read yet (the tab just opened), or read again under new filters.
   if (loading || !outreach) {
-    return (
-      <div className="flex items-center justify-center py-16" role="status">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   const { rows, total, stores } = outreach;

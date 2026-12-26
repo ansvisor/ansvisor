@@ -98,4 +98,24 @@ describe('readSitemap', () => {
     await readSitemap(ORIGIN, null, { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledTimes(SITEMAPS.maxFiles);
   });
+
+  it('says how the read went: whole, in part, none on the site, or no telling', async () => {
+    const state = (files, robots = null) =>
+      createSiteFiles({ fetchImpl: siteOf(files) }).sitemapState(ORIGIN, robots);
+    const page = xml([[`${ORIGIN}/a`, null]]);
+    expect(await state({ [`${ORIGIN}/sitemap.xml`]: page })).toBe('read');
+    expect(await state({})).toBe('missing');
+    const index = xml([], [`${ORIGIN}/a.xml`, `${ORIGIN}/b.xml`]);
+    // One child is a 404: a page not in the other may be in it.
+    expect(await state({ [`${ORIGIN}/sitemap.xml`]: index, [`${ORIGIN}/a.xml`]: page })).toBe(
+      'partial',
+    );
+    expect(await state({}, `Sitemap: ${ORIGIN}/sitemap.xml.gz`)).toBe('unknown');
+    const refused = vi.fn(async () => {
+      throw Object.assign(new Error('403'), { code: 'http_error', status: 403 });
+    });
+    expect(await createSiteFiles({ fetchImpl: refused }).sitemapState(ORIGIN, null)).toBe(
+      'unknown',
+    );
+  });
 });

@@ -7,7 +7,7 @@ import messages from '../../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { trackSuggestions } from '@/lib/actions/prompt-suggestions';
 import { sendTopicOpportunityToActionCenter } from '@/lib/actions/topic';
-import { getLocationQuota } from '@/lib/actions/prompt';
+import { getLocationQuota } from '@/lib/visibility-reads';
 import { Opportunities } from './_opportunities';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -19,7 +19,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => ({ trackSuggestions: vi.fn() }));
 vi.mock('@/lib/actions/topic', () => ({ sendTopicOpportunityToActionCenter: vi.fn() }));
-vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/content', () => ({
   generateOpportunitiesOnDemand: vi.fn(),
   getGenerationJobStatus: vi.fn(),

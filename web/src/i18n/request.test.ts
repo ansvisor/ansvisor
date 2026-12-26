@@ -13,15 +13,18 @@ vi.mock('@/extensions', async () => ({
 vi.mock('@/extensions/server', async () => ({
   default: (await import('@/lib/extensions/testing/fake-extension')).fakeServerRegistry,
 }));
+const asked = vi.hoisted(() => ({ toolLocale: null as string | null }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({ get: () => undefined }),
-  headers: async () => ({ get: () => 'en' }),
+  headers: async () => ({
+    get: (name: string) => (name === 'x-ansvisor-tool-locale' ? asked.toolLocale : 'en'),
+  }),
 }));
 vi.mock('next-intl/server', () => ({ getRequestConfig: (fn: unknown) => fn }));
 vi.mock('@/lib/i18n/preview', () => ({ canPreviewLocales: async () => false }));
 
 const { default: requestConfig } = (await import('./request')) as unknown as {
-  default: () => Promise<{ messages: Record<string, unknown> }>;
+  default: () => Promise<{ locale: string; messages: Record<string, unknown> }>;
 };
 const { FAKE_MESSAGES } = await import('@/lib/extensions/testing/fake-extension');
 
@@ -36,4 +39,13 @@ describe('the request message bundle', () => {
     const bundle = JSON.stringify(messages);
     for (const text of Object.values(FAKE_MESSAGES)) expect(bundle).not.toContain(text);
   });
+});
+
+it("answers in a free tool's language when the address names one, else as ever", async () => {
+  asked.toolLocale = 'tr';
+  expect((await requestConfig()).locale).toBe('tr');
+  asked.toolLocale = 'nonsense';
+  expect((await requestConfig()).locale).toBe('en');
+  asked.toolLocale = null;
+  expect((await requestConfig()).locale).toBe('en');
 });

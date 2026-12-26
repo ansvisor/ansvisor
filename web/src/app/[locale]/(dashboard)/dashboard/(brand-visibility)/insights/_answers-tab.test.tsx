@@ -13,11 +13,11 @@ const actions = vi.hoisted(() => ({
   getInsightsBreakdown: vi.fn(),
   getPromptResultById: vi.fn(),
 }));
-vi.mock('@/lib/actions/insights-answers', () => ({
+vi.mock('@/lib/visibility-reads', () => ({
   getInsightsAnswers: actions.getInsightsAnswers,
+  getInsightsBreakdown: actions.getInsightsBreakdown,
 }));
 vi.mock('@/lib/actions/tracking', () => ({
-  getInsightsBreakdown: actions.getInsightsBreakdown,
   getPromptResultById: actions.getPromptResultById,
 }));
 vi.mock('@/components/results/response-detail', () => ({

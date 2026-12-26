@@ -4,7 +4,7 @@ route: /dashboard/settings/notifications
 keywords: [rivals this week, who passed you, leaderboard rank in the pulse, daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-12-21
+updated: 2026-12-25
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -24,7 +24,7 @@ Open **Settings › Notifications**. Under **Your e-mails**, **Daily Pulse** is 
 
 ## Choose who else gets it
 
-Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. A teammate who hasn't saved their own choices gets the pulse as before: every teammate while the list is empty, else only those on it. The brand's frequency there also sets its webhook and Slack post; **Off** stops both.
+Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. Since 25 December 2026, a teammate who hasn't saved their own choices gets no pulse: each turns it on in **Settings › Notifications**. The list reaches only people outside the workspace. The brand's frequency there also sets its webhook and Slack post; **Off** stops both.
 
 ## AI Traffic weekly digest
 
@@ -36,19 +36,19 @@ A pulse follows a brand's scheduled daily tracking run; manual runs and single-p
 
 ## What's in a pulse
 
-The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-day average** score with its change in points from the 7 days before, **Mentions** and **Citations**, **Positive sentiment**, and **Prompts with a mention**, such as "135 of 227": 227 is the number of prompts with answers in the period. For Daily and Only when notable, the period is the latest completed tracking run, at most 24 hours, compared with the run before it. For Weekly, it is the last 7 days compared with the 7 days before. Lines that cover another period name it. The email subject carries the visibility score and the 7-day average; on Weekly, it says Weekly Pulse.
+The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-day average** score with where it came from, such as **up from 41.8 the 7 days before** (a change under 1 reads **about the same**), **Mentions** and **Citations**, **Positive sentiment**, and **Prompts with a mention**, such as "135 of 227": 227 is the number of prompts with answers in the period. For Daily and Only when notable, the period is the latest completed tracking run, at most 24 hours, compared with the run before it. For Weekly, it is the last 7 days compared with the 7 days before. Lines that cover another period name it. The email subject carries the visibility score and the 7-day average; on Weekly, it says Weekly Pulse.
 
 ## Highlights
 
 - **First citation**: a URL from a prompt's Target URLs list was cited by an AI engine for the first time. Up to 5 are listed.
-- **Prompt gain**: a prompt's visibility score rose by 5 points or more in the last 7 days versus the 7 days before. The top 3 are listed.
+- **Prompt gain**: a prompt's visibility score rose by 5 or more in the last 7 days versus the 7 days before. The top 3 are listed.
 - **Competitor overtaken**: in the 7 days before, a competitor's score was at or above yours; in the last 7 days yours is higher.
 - **New engine**: your brand was mentioned or cited on an AI platform for the first time ever.
 
 ## Warnings
 
-- **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.
-- **Competitor surge**: a competitor's score rose by 15 points or more week over week.
+- **Sharp drop**: your visibility score fell week over week by at least 3 and at least 30% of last week's score, for brands with 10 or more tracked prompts.
+- **Competitor surge**: a competitor's score rose by 15 or more week over week.
 - **Competitor crossed**: a competitor at or below your score last week is above it this week.
 - **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
 

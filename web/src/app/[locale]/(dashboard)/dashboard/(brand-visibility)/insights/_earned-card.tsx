@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,6 +32,7 @@ import { getPlatformColor, PLATFORM_FALLBACK_COLOR } from '@/lib/platform-colors
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { snippetMailto } from '@/lib/traffic-snippet-message';
 import { numberFormat } from '@/lib/number-format';
+import { changeFrom, changeWords } from './kpi-format';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_EARNED_PERIOD,
@@ -463,6 +465,7 @@ export function EarnedCard({
   now?: Date;
 }) {
   const t = useTranslations('insights.earned');
+  const words = changeWords(useTranslations('metrics.change'));
   const locale = useLocale();
   const f = numberFormat(locale);
   const [period, setPeriod] = useState<EarnedPeriod>(DEFAULT_EARNED_PERIOD);
@@ -516,6 +519,9 @@ export function EarnedCard({
         : sinceLabel;
 
   const signed = (n: number) => f.signed(n);
+  // "up from 11" (#3815): the score's change as where it came from, never "pts".
+  const earnedChange = (c: { now: number; change: number }) =>
+    changeFrom(c.now, c.change, words, { locale })!;
   const summary = data ? summaryOf() : null;
 
   function summaryOf() {
@@ -528,7 +534,7 @@ export function EarnedCard({
         t('summary.visibility', {
           start: f.number(data!.change.start, 1),
           now: f.number(data!.change.now, 1),
-          change: t('points', { change: signed(data!.change.change) }),
+          change: earnedChange(data!.change).text,
         }),
       );
     }
@@ -603,6 +609,7 @@ export function EarnedCard({
                 <SelectItem value="month">{t('period.month')}</SelectItem>
               </SelectContent>
             </Select>
+            {data && <CardImage card="what-ai-earned-you" range={pillText} />}
             {onHide && <HideCardButton label={t('hide')} onHide={onHide} />}
           </div>
         </div>
@@ -626,10 +633,7 @@ export function EarnedCard({
                   <span className="text-4xl font-semibold tabular-nums">
                     {f.number(data.change.now, 1)}
                   </span>
-                  <ChangePill
-                    change={data.change.change}
-                    text={t('points', { change: signed(data.change.change) })}
-                  />
+                  <ChangePill change={data.change.change} text={earnedChange(data.change).text} />
                 </div>
                 <p className="flex items-center gap-1 text-[13px] text-muted-foreground">
                   {t('scoreCaption')}

@@ -6,10 +6,7 @@
  * engine and the UI can describe each signal.
  */
 
-import { createRequire } from 'module';
-
-const require = createRequire(import.meta.url);
-const rubric = require('./rubric.json');
+import rubric from './rubric.json' with { type: 'json' };
 
 export const RUBRIC_VERSION = rubric.version;
 

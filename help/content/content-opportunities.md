@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
-updated: 2026-12-20
-last_checked: 2026-12-20
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -129,7 +129,7 @@ When a run writes fewer than you asked for, or none, the message says why:
 
 ## How many you get
 
-New opportunities come from a monthly allowance set by your plan, with a cap on how many one request asks for; on limited plans the page shows what's left. Skipped duplicates and opportunities that couldn't be written don't count; **Another angle** counts as one new opportunity. The opportunities Ansvisor writes by itself come from the same allowance.
+New opportunities come from a monthly allowance set by your plan, with a cap on how many one request asks for; on limited plans the page shows what's left. Skipped duplicates and opportunities that couldn't be written don't count; **Another angle** counts as one new opportunity. The opportunities Ansvisor writes by itself come from the same allowance. On Growth and Enterprise, **Add pack** on **Your content allowance this month** adds more until your plan renews.
 
 ## Automatic suggestions
 

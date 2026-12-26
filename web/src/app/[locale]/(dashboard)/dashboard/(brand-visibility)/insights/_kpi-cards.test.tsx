@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
+import { composePicture } from '@/lib/card-image';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
@@ -36,8 +37,10 @@ const summary = (over: Partial<InsightsSummary> = {}) =>
     positionedResults: 60,
     totalMentions: 340,
     mentionsChange: 12,
+    prevMentions: 303,
     totalCitations: 90,
     citationsChange: -4,
+    prevCitations: 94,
     netSentiment: null,
     netSentimentChange: null,
     positiveSentimentPct: null,
@@ -158,6 +161,10 @@ describe('the rail (owner, 21 Dec 2026)', () => {
       expect(title.className).toContain('line-clamp-2');
       expect(title.className).not.toContain('truncate');
       expect(title.getAttribute('title')).toBe(label(c));
+      // The line under the number wraps too, never cut.
+      const sub = c.querySelector('[data-slot="kpi-sub"]')!;
+      expect(sub.className).toContain('break-words');
+      expect(sub.className).not.toContain('truncate');
     }
     const item = container.querySelector('[data-slot="kpi-rail-item"]')!;
     // Two to a row on a narrow page (sidebar and Chat open), never by the window.
@@ -231,7 +238,7 @@ describe('the rail (owner, 21 Dec 2026)', () => {
   it('keep the plan bar and the Prompts link on the Tracked prompts card', () => {
     render(plan(47, 50));
     const tracked = cards()[0];
-    expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+    expect(tracked.querySelector('[role="img"]:not([tabindex])')?.getAttribute('aria-label')).toBe(
       '47 of 50 active prompt locations used',
     );
     expect(tracked.getAttribute('aria-label')).toBe('Tracked prompts: open Prompts');
@@ -265,6 +272,24 @@ describe('the Tracked prompts card', () => {
   it('says how far over the limit an account is after a downgrade', () => {
     render(plan(52, 50));
     expect(container.textContent).toContain('2 over your plan limit');
+  });
+
+  it('keeps the plan’s quota, line and bar, out of the row’s picture', () => {
+    const picture = { meta: '', footer: false, logo: null, rows: () => '' };
+    for (const [limit, line] of [
+      [50, '3 prompts/locations left to add'],
+      [47, 'Plan limit reached'],
+      [40, '7 over your plan limit'],
+    ] as const) {
+      render(plan(47, limit));
+      expect(container.textContent).toContain(line);
+      const page = composePicture(container, picture);
+      const tracked = page.querySelector('[data-slot="kpi-rail-item"]')!;
+      expect(tracked.textContent).toContain('Tracked prompts');
+      expect(tracked.textContent).toContain('7');
+      expect(page.textContent).not.toContain(line);
+      expect(page.innerHTML).not.toContain('active prompt locations used');
+    }
   });
 });
 
@@ -332,13 +357,15 @@ describe('a first measurement', () => {
   it('shows no change on any card, nor new prompts on Tracked prompts', () => {
     render(plan(47, 50), {}, { comparison: first });
     expect(container.textContent).not.toContain('vs previous period');
-    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+    expect(container.textContent).not.toMatch(/37 more|4 fewer|\+50/);
   });
 
   it('shows them once an earlier period has answers', () => {
     render(plan(47, 50), {}, { comparison: { ...first, samePrompts: 10 } });
     expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
-    expect(container.textContent).toMatch(/\+12/);
+    // Counts as how many were won or lost (#3815), the percent in the tooltip.
+    expect(container.textContent).toMatch(/37 more/);
+    expect(container.textContent).toMatch(/4 fewer/);
     expect(container.textContent).toMatch(/\+50/);
   });
 });
@@ -576,8 +603,8 @@ describe('the Coverage card', () => {
       (c) => c.querySelector('span[title]')?.getAttribute('title') === 'Coverage',
     )!;
     expect(card.textContent).toContain('You appear in 15 of 60 prompts');
-    // Percentage points, never a bare "+5" that reads as five prompts.
-    expect(card.textContent).toContain('+5 pts');
+    // What the share was (#3815), never "+5 pts" or a bare "+5" that reads as five prompts.
+    expect(card.textContent).toContain('up from 20%');
   });
 });
 
@@ -765,7 +792,7 @@ describe('the Named first and Citation share cards', () => {
     const card = (name: string) => more().find((c) => label(c) === name)!;
     const first = card('Named first');
     expect(first.textContent).toContain('42.5%');
-    expect(first.textContent).toContain('3.2 pts');
+    expect(first.textContent).toContain('up from 39.3%');
     expect(first.textContent).toContain('of answers name you first');
     // Eight links is a low sample: the line says links, and no change is shown.
     const share = card('Citation share');

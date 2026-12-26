@@ -156,9 +156,9 @@ describe('EarnedCard', () => {
     const struck = container.querySelector('.line-through');
     expect(struck?.textContent).toBe('14.1');
     expect(text).toContain('19.2');
-    expect(text).toContain('▲ +5.1');
+    expect(text).toContain('▲ up from 14.1');
     expect(text).toContain('Visibility score');
-    expect(text).toContain('▲ +5.1 pts');
+    expect(text).not.toContain('pts');
     // The chart says what it draws, with its axis, its days and its ends.
     const chart = container.querySelector('[data-testid="earned-chart"]')!;
     expect(chart.textContent).toContain('Daily visibility score (0–100)');
@@ -194,7 +194,7 @@ describe('EarnedCard', () => {
     const r = reads({ connected: false });
     await render(r);
     const text = container.textContent ?? '';
-    expect(text).toContain('▲ +5.1');
+    expect(text).toContain('▲ up from 14.1');
     expect(text).toContain(
       'How many visits did this visibility bring? Connect AI traffic, see the proof.',
     );

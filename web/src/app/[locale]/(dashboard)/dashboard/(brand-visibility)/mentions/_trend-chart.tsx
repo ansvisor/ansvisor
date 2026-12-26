@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } 
 import { numberFormat } from '@/lib/number-format';
 import { LOW_SAMPLE_MENTIONS, type MentionTrendDay } from '@/lib/mentions-overview';
 import { dayLabel, signedValue } from '../insights/kpi-format';
+import { axisDays } from '@/lib/chart-axis';
 
 export type TrendMetric = 'mentions' | 'rate' | 'net';
 
@@ -85,6 +86,10 @@ export function MentionTrendChart({
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
           <XAxis
             dataKey="day"
+            ticks={axisDays(
+              days.map((d) => d.day),
+              width,
+            )}
             tickFormatter={(day: string) => dayLabel(day, locale)}
             minTickGap={24}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}

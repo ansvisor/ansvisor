@@ -53,6 +53,15 @@ vi.mock('../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 const checkShoppingDraft = vi.hoisted(() => vi.fn());
 vi.mock('../shopping-check.js', () => ({ checkShoppingDraft }));
 
+// A bot error task's check: the stored bot requests (from-bot-errors.test.js).
+const botReadAgain = vi.hoisted(() => vi.fn());
+const closeBotErrorAction = vi.hoisted(() => vi.fn());
+vi.mock('./from-bot-errors.js', async (original) => ({
+  ...(await original()),
+  botReadAgain,
+  closeBotErrorAction,
+}));
+
 const {
   CHANGED_BELOW,
   MIN_CHANGED_RUNS,
@@ -1374,5 +1383,61 @@ describe('sweepTaskChecks', () => {
     checkShoppingDraft.mockReset();
     expect(await sweepTaskChecks({ fetch: fetchOf({}), now })).toEqual({ checked: 0, passed: 0 });
     expect(checkShoppingDraft).not.toHaveBeenCalled();
+  });
+});
+
+describe('a bot error task (#3834)', () => {
+  const now = new Date('2026-12-25T03:00:00Z');
+  const botError = {
+    page: '/pricing',
+    type: 'user',
+    kind: 'blocked',
+    since: '2026-12-20T10:00:00Z',
+  };
+  const task = (autoCheck) => ({
+    id: 't1',
+    action_id: 'a1',
+    task_key: null,
+    title: 'Let ChatGPT-User read /pricing',
+    status: 'todo',
+    updated_at: '2026-12-20T11:00:00Z',
+    details: { source: 'bot_errors', check: 'auto', url: PAGE, botError, autoCheck },
+  });
+  const done = () => ops.filter((o) => o.payload?.status === 'completed');
+
+  beforeEach(() => {
+    botReadAgain.mockReset();
+    closeBotErrorAction.mockReset();
+  });
+
+  it('completes the task and closes its action once the bot is back, fetching no page', async () => {
+    botReadAgain.mockResolvedValue(true);
+    const fetch = vi.fn();
+    const result = await runTaskCheck(task(), { brand_id: 'b1' }, { fetch, now });
+    expect(botReadAgain).toHaveBeenCalledWith('b1', botError);
+    expect(result.autoCheck).toMatchObject({ passed: true, missing: [] });
+    expect(done()).toHaveLength(1);
+    expect(closeBotErrorAction).toHaveBeenCalledWith('a1', now);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps it open, saying why, while the bot is not', async () => {
+    botReadAgain.mockResolvedValue(false);
+    const result = await runTaskCheck(task(), { brand_id: 'b1' }, { fetch: vi.fn(), now });
+    expect(result.autoCheck).toMatchObject({ passed: false, missing: ['bot_not_back'] });
+    expect(done()).toEqual([]);
+    expect(closeBotErrorAction).not.toHaveBeenCalled();
+  });
+
+  it('leaves one a person reopened after it passed to them', async () => {
+    botReadAgain.mockResolvedValue(true);
+    const result = await runTaskCheck(
+      task({ passed: true }),
+      { brand_id: 'b1' },
+      { fetch: vi.fn(), now },
+    );
+    expect(result.autoCheck).toMatchObject({ passed: true, held: true });
+    expect(done()).toEqual([]);
+    expect(closeBotErrorAction).not.toHaveBeenCalled();
   });
 });

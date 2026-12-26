@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2, Sparkles, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -27,7 +28,7 @@ import type { TrafficDateWindow } from '@/lib/actions/traffic';
 import { getTrafficGoogleGenAi } from '@/lib/traffic-reads';
 import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 
 /** After this many days an upload is old: the card asks for a newer one. */
 const STALE_AFTER_DAYS = 30;
@@ -307,7 +308,10 @@ export function GoogleGenAiCard({
             </CardTitle>
             <span className="text-xs text-muted-foreground">{t('subtitle')}</span>
           </div>
-          {uploadButton}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {uploadButton}
+            {result && result.days.length > 0 && <CardImage card="google-ai-answers" />}
+          </div>
         </div>
         {status && (
           <div role="status" aria-live="polite" className="min-w-0 break-words pt-1 text-xs">

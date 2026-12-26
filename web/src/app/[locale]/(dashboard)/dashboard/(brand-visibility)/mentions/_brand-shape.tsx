@@ -1,7 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { attributeShares, biggestGap, type MentionsPerception } from '@/lib/mentions-perception';
@@ -39,6 +41,7 @@ export function BrandShapeCard({
   className?: string;
 }) {
   const t = useTranslations('mentions.perception.shape');
+  const chartRef = useRef<HTMLDivElement>(null);
   const entities = perception.entities.slice(0, RADAR_COMPETITORS + 1);
   const rows = attributeShares({ ...perception, entities });
   const series: ShapeSeries[] = entities.map((e, i) => ({
@@ -57,12 +60,17 @@ export function BrandShapeCard({
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {drawable && <CardImage card="brand-shape" chartRef={chartRef} />}
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         {drawable ? (
           <figure aria-label={t('chartLabel')}>
-            <BrandShapeChart data={data} series={series} />
+            <div ref={chartRef}>
+              <BrandShapeChart data={data} series={series} />
+            </div>
             <figcaption className="flex flex-wrap justify-center gap-3 text-xs text-muted-foreground">
               {series.map((s) => (
                 <span key={s.key} className="inline-flex items-center gap-1.5">

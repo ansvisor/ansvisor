@@ -6,8 +6,22 @@ services:
       - "3000:3000"
     env_file:
       - ./web/.env
+    # Starts once the API answers (the server's healthcheck below).
     depends_on:
-      - server
+      server:
+        condition: service_healthy
+    # Next.js listens on the container's hostname (HOSTNAME), so ask there.
+    # /favicon.ico is served by Next.js itself: no sign-in, no database.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://'+require('os').hostname()+':3000/favicon.ico').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   server:
@@ -17,4 +31,16 @@ services:
       - "80:80"
     env_file:
       - ./server/.env
+    # GET / is the server's own health route: outside /api, so no sign-in,
+    # subscription check or rate limit. PORT is the port the server listens on.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:'+(process.env.PORT||80)+'/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped

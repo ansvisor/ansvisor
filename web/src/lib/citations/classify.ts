@@ -9,26 +9,30 @@
 export type SourceCategory =
   | 'you'
   | 'competitor'
+  | 'news'
   | 'forum'
   | 'social'
   | 'review'
   | 'institutional'
   | 'editorial'
+  | 'corporate'
   | 'other';
 
 export const SOURCE_CATEGORIES: SourceCategory[] = [
   'you',
   'competitor',
+  'news',
   'editorial',
   'forum',
   'social',
   'review',
   'institutional',
+  'corporate',
   'other',
 ];
 
 // Suffix-based matching (matches the domain or any subdomain of it).
-const FORUM_DOMAINS = [
+const FORUM_DOMAINS = new Set([
   'reddit.com',
   'quora.com',
   'stackexchange.com',
@@ -101,9 +105,9 @@ const FORUM_DOMAINS = [
   'brainly.com.br',
   'brainly.pl',
   'brainly.lat',
-];
+]);
 
-const SOCIAL_DOMAINS = [
+const SOCIAL_DOMAINS = new Set([
   'youtube.com',
   'youtu.be',
   'twitter.com',
@@ -127,9 +131,9 @@ const SOCIAL_DOMAINS = [
   'xiaohongshu.com',
   'bilibili.com',
   'douyin.com',
-];
+]);
 
-const REVIEW_DOMAINS = [
+const REVIEW_DOMAINS = new Set([
   'trustpilot.com',
   'tripadvisor.com',
   'g2.com',
@@ -196,9 +200,9 @@ const REVIEW_DOMAINS = [
   // Chinese
   'dianping.com',
   'smzdm.com',
-];
+]);
 
-const INSTITUTIONAL_DOMAINS = [
+const INSTITUTIONAL_DOMAINS = new Set([
   'wikipedia.org',
   'who.int',
   'europa.eu',
@@ -223,21 +227,282 @@ const INSTITUTIONAL_DOMAINS = [
   'gob.mx',
   'go.jp',
   'go.kr',
-];
+]);
 
-// Curated list of well-known editorial / news / magazine sites, the main ones
-// of every market Ansvisor serves. Anything unknown falls into `other`.
-const EDITORIAL_DOMAINS = [
+// Newspapers, broadcasters, news agencies and news portals, the main ones of
+// every market Ansvisor serves. A portal that also runs other services is
+// listed by its news subdomain. Not every news. subdomain: a company's
+// (news.microsoft.com) is its newsroom, so corporate.
+const NEWS_DOMAINS = new Set([
   'nytimes.com',
   'wsj.com',
   'ft.com',
   'bloomberg.com',
   'reuters.com',
+  'apnews.com',
+  'afp.com',
   'bbc.com',
   'bbc.co.uk',
   'cnn.com',
   'theguardian.com',
   'washingtonpost.com',
+  'usatoday.com',
+  'latimes.com',
+  'independent.co.uk',
+  'telegraph.co.uk',
+  'sky.com',
+  'cnbc.com',
+  'axios.com',
+  'politico.com',
+  'npr.org',
+  'cbsnews.com',
+  'nbcnews.com',
+  'abcnews.go.com',
+  'foxnews.com',
+  'aljazeera.com',
+  'dw.com',
+  'euronews.com',
+  'news.google.com',
+  // Turkish
+  'hurriyet.com.tr',
+  'milliyet.com.tr',
+  'sozcu.com.tr',
+  'sabah.com.tr',
+  'haberturk.com',
+  'ntv.com.tr',
+  'cnnturk.com',
+  'aa.com.tr',
+  'trthaber.com',
+  'trt.net.tr',
+  'cumhuriyet.com.tr',
+  'posta.com.tr',
+  'star.com.tr',
+  'takvim.com.tr',
+  'yenisafak.com',
+  'karar.com',
+  't24.com.tr',
+  'gazeteduvar.com.tr',
+  'dunya.com',
+  'bloomberght.com',
+  'ekonomim.com',
+  'haberler.com',
+  'ensonhaber.com',
+  'internethaber.com',
+  'mynet.com',
+  'iha.com.tr',
+  'dha.com.tr',
+  'tv100.com',
+  'ahaber.com.tr',
+  'showtv.com.tr',
+  'halktv.com.tr',
+  'sondakika.com',
+  // German
+  'spiegel.de',
+  'zeit.de',
+  'faz.net',
+  'sueddeutsche.de',
+  'welt.de',
+  'bild.de',
+  'tagesschau.de',
+  'handelsblatt.com',
+  'n-tv.de',
+  // French
+  'lemonde.fr',
+  'lefigaro.fr',
+  'liberation.fr',
+  'leparisien.fr',
+  'francetvinfo.fr',
+  'bfmtv.com',
+  '20minutes.fr',
+  'lesechos.fr',
+  'ouest-france.fr',
+  // Spanish
+  'elpais.com',
+  'elmundo.es',
+  'abc.es',
+  'lavanguardia.com',
+  '20minutos.es',
+  'rtve.es',
+  'eldiario.es',
+  'elconfidencial.com',
+  'expansion.com',
+  'clarin.com',
+  'infobae.com',
+  'eluniversal.com.mx',
+  'milenio.com',
+  // Italian
+  'corriere.it',
+  'repubblica.it',
+  'lastampa.it',
+  'ilsole24ore.com',
+  'ansa.it',
+  'ilfattoquotidiano.it',
+  // Portuguese
+  'globo.com',
+  'uol.com.br',
+  'estadao.com.br',
+  'terra.com.br',
+  'cnnbrasil.com.br',
+  // Dutch
+  'nos.nl',
+  'nu.nl',
+  'telegraaf.nl',
+  'volkskrant.nl',
+  'nrc.nl',
+  'ad.nl',
+  'rtl.nl',
+  'fd.nl',
+  // Polish
+  'onet.pl',
+  'wp.pl',
+  'interia.pl',
+  'gazeta.pl',
+  'tvn24.pl',
+  'rp.pl',
+  // Japanese
+  'news.yahoo.co.jp',
+  'asahi.com',
+  'yomiuri.co.jp',
+  'mainichi.jp',
+  'nikkei.com',
+  'nhk.or.jp',
+  'sankei.com',
+  // Korean
+  'news.naver.com',
+  'news.daum.net',
+  'chosun.com',
+  'joongang.co.kr',
+  'donga.com',
+  'hani.co.kr',
+  'yna.co.kr',
+  'kbs.co.kr',
+  'mk.co.kr',
+  'hankyung.com',
+  // Chinese
+  'people.com.cn',
+  'xinhuanet.com',
+  'chinadaily.com.cn',
+  'thepaper.cn',
+  'caixin.com',
+  'sina.com.cn',
+  'news.163.com',
+  'news.qq.com',
+  'sohu.com',
+  'ifeng.com',
+  // Arabic
+  'aljazeera.net',
+  'alarabiya.net',
+  'skynewsarabia.com',
+  'cnnarabic.com',
+  'independentarabia.com',
+  'aawsat.com',
+  'youm7.com',
+  'masrawy.com',
+  'alkhaleej.ae',
+]);
+
+// Companies' own sites that aren't yours or a tracked competitor's: large
+// companies AI often cites for their products, reports and press releases.
+// A company's investor, press or careers site is corporate too, whoever the
+// company: CORPORATE_HOST_PATTERN. Nothing is fetched or asked of a model, so
+// a company not on the list stays `other`.
+const CORPORATE_DOMAINS = new Set([
+  // Technology
+  'apple.com',
+  'microsoft.com',
+  'google.com',
+  'blog.google',
+  'about.google',
+  'meta.com',
+  'about.fb.com',
+  'amazon.com',
+  'aboutamazon.com',
+  'aws.amazon.com',
+  'samsung.com',
+  'sony.com',
+  'ibm.com',
+  'oracle.com',
+  'sap.com',
+  'salesforce.com',
+  'adobe.com',
+  'intel.com',
+  'nvidia.com',
+  'amd.com',
+  'qualcomm.com',
+  'cisco.com',
+  'dell.com',
+  'hp.com',
+  'lenovo.com',
+  'huawei.com',
+  'xiaomi.com',
+  'openai.com',
+  'anthropic.com',
+  // Cars
+  'toyota.com',
+  'volkswagen.com',
+  'vw.com',
+  'bmw.com',
+  'mercedes-benz.com',
+  'tesla.com',
+  'ford.com',
+  'gm.com',
+  'hyundai.com',
+  'renault.com',
+  'stellantis.com',
+  // Consumer goods, finance and other large companies
+  'nike.com',
+  'adidas.com',
+  'unilever.com',
+  'pg.com',
+  'nestle.com',
+  'coca-colacompany.com',
+  'pepsico.com',
+  'loreal.com',
+  'siemens.com',
+  'bosch.com',
+  'philips.com',
+  'visa.com',
+  'mastercard.com',
+  'paypal.com',
+  'hsbc.com',
+  'jpmorganchase.com',
+  'shell.com',
+  // Turkish
+  'turkcell.com.tr',
+  'turktelekom.com.tr',
+  'vodafone.com.tr',
+  'garantibbva.com.tr',
+  'isbank.com.tr',
+  'akbank.com',
+  'ziraatbank.com.tr',
+  'yapikredi.com.tr',
+  'qnb.com.tr',
+  'denizbank.com',
+  'turkishairlines.com',
+  'thy.com',
+  'pegasus.com.tr',
+  'koc.com.tr',
+  'sabanci.com',
+  'arcelik.com.tr',
+  'arcelikglobal.com',
+  'vestel.com.tr',
+  'beko.com.tr',
+  'ford.com.tr',
+  'tofas.com.tr',
+  'ulker.com.tr',
+  'eczacibasi.com.tr',
+  'tupras.com.tr',
+  'aselsan.com',
+  'baykartech.com',
+]);
+
+const CORPORATE_HOST_PATTERN =
+  /^(investors?|ir|newsroom|press|pressroom|corporate|careers|kurumsal|yatirimci|basin)\./i;
+
+// Curated list of well-known magazines and business, technology and car
+// publications, the main ones of every market Ansvisor serves. Newspapers,
+// broadcasters and news agencies are `news` (NEWS_DOMAINS).
+const EDITORIAL_DOMAINS = new Set([
   'forbes.com',
   'businessinsider.com',
   'fortune.com',
@@ -255,15 +520,6 @@ const EDITORIAL_DOMAINS = [
   'gizmodo.com',
   'mashable.com',
   'vox.com',
-  'axios.com',
-  'politico.com',
-  'npr.org',
-  'cbsnews.com',
-  'nbcnews.com',
-  'abcnews.go.com',
-  'foxnews.com',
-  'aljazeera.com',
-  'dw.com',
   'reviewgeek.com',
   'motortrend.com',
   'caranddriver.com',
@@ -281,160 +537,59 @@ const EDITORIAL_DOMAINS = [
   'jalopnik.com',
   'insideevs.com',
   'electrek.co',
-  // Every market's main news, business and technology sites. A portal is
-  // listed by its news subdomain.
+  // Every market's main business and technology sites.
   // Turkish
-  'hurriyet.com.tr',
-  'milliyet.com.tr',
-  'sozcu.com.tr',
-  'sabah.com.tr',
-  'haberturk.com',
-  'ntv.com.tr',
-  'cnnturk.com',
   'donanimhaber.com',
   'webtekno.com',
   'shiftdelete.net',
   'chip.com.tr',
   // German
-  'spiegel.de',
-  'zeit.de',
-  'faz.net',
-  'sueddeutsche.de',
-  'welt.de',
-  'bild.de',
-  'tagesschau.de',
-  'handelsblatt.com',
   'focus.de',
   'stern.de',
-  'n-tv.de',
   'heise.de',
   'golem.de',
   'chip.de',
   'computerbild.de',
   't3n.de',
   // French
-  'lemonde.fr',
-  'lefigaro.fr',
-  'liberation.fr',
-  'leparisien.fr',
-  'francetvinfo.fr',
-  'bfmtv.com',
-  '20minutes.fr',
-  'lesechos.fr',
-  'ouest-france.fr',
   'numerama.com',
   '01net.com',
   'lesnumeriques.com',
   'frandroid.com',
   // Spanish
-  'elpais.com',
-  'elmundo.es',
-  'abc.es',
-  'lavanguardia.com',
-  '20minutos.es',
-  'rtve.es',
-  'eldiario.es',
-  'elconfidencial.com',
-  'expansion.com',
   'xataka.com',
-  'clarin.com',
-  'infobae.com',
-  'eluniversal.com.mx',
-  'milenio.com',
   // Italian
-  'corriere.it',
-  'repubblica.it',
-  'lastampa.it',
-  'ilsole24ore.com',
-  'ansa.it',
-  'ilfattoquotidiano.it',
   'wired.it',
   'hwupgrade.it',
   'tomshw.it',
   'punto-informatico.it',
   // Portuguese
-  'globo.com',
-  'uol.com.br',
-  'estadao.com.br',
-  'terra.com.br',
-  'cnnbrasil.com.br',
   'exame.com',
   'tecmundo.com.br',
   'tecnoblog.net',
   'olhardigital.com.br',
   // Dutch
-  'nos.nl',
-  'nu.nl',
-  'telegraaf.nl',
-  'volkskrant.nl',
-  'nrc.nl',
-  'ad.nl',
-  'rtl.nl',
-  'fd.nl',
   'tweakers.net',
   // Polish
-  'onet.pl',
-  'wp.pl',
-  'interia.pl',
-  'gazeta.pl',
-  'tvn24.pl',
-  'rp.pl',
   'money.pl',
   'bankier.pl',
   'spidersweb.pl',
   'benchmark.pl',
   'komputerswiat.pl',
   // Japanese
-  'news.yahoo.co.jp',
-  'asahi.com',
-  'yomiuri.co.jp',
-  'mainichi.jp',
-  'nikkei.com',
-  'nhk.or.jp',
-  'sankei.com',
   'toyokeizai.net',
   'diamond.jp',
   'itmedia.co.jp',
   'impress.co.jp',
   'gizmodo.jp',
   // Korean
-  'news.naver.com',
-  'news.daum.net',
-  'chosun.com',
-  'joongang.co.kr',
-  'donga.com',
-  'hani.co.kr',
-  'yna.co.kr',
-  'kbs.co.kr',
-  'mk.co.kr',
-  'hankyung.com',
   'zdnet.co.kr',
   'etnews.com',
   'bloter.net',
   // Chinese
-  'people.com.cn',
-  'xinhuanet.com',
-  'chinadaily.com.cn',
-  'thepaper.cn',
-  'caixin.com',
-  'sina.com.cn',
-  'news.163.com',
-  'news.qq.com',
-  'sohu.com',
-  'ifeng.com',
   '36kr.com',
   'huxiu.com',
-  // Arabic
-  'aljazeera.net',
-  'alarabiya.net',
-  'skynewsarabia.com',
-  'cnnarabic.com',
-  'independentarabia.com',
-  'aawsat.com',
-  'youm7.com',
-  'masrawy.com',
-  'alkhaleej.ae',
-];
+]);
 
 const INSTITUTIONAL_TLD_PATTERN = /\.(edu|gov|mil)(\.[a-z]{2,3})?$/i;
 const INSTITUTIONAL_GENERIC_PATTERN = /\.(ac|edu|gov)\.[a-z]{2}$/i;
@@ -442,6 +597,20 @@ const INSTITUTIONAL_GENERIC_PATTERN = /\.(ac|edu|gov)\.[a-z]{2}$/i;
 function matchesSuffix(domain: string, list: string[]): boolean {
   const d = domain.toLowerCase();
   return list.some((entry) => d === entry || d.endsWith(`.${entry}`));
+}
+
+/**
+ * matchesSuffix for the lists above: the domain, then what follows each of its
+ * dots, looked up. A range has up to 20,000 cited domains, and the lists hold
+ * hundreds of entries.
+ */
+function onList(domain: string, list: Set<string>): boolean {
+  for (let at = 0; ; ) {
+    if (list.has(domain.slice(at))) return true;
+    const dot = domain.indexOf('.', at);
+    if (dot === -1) return false;
+    at = dot + 1;
+  }
 }
 
 export interface ClassifyContext {
@@ -488,13 +657,15 @@ export function classifyDomain(domain: string, ctx: ClassifyContext): SourceCate
   if (ctx.competitorDomains.length > 0 && matchesSuffix(d, ctx.competitorDomains)) {
     return 'competitor';
   }
-  if (matchesSuffix(d, FORUM_DOMAINS)) return 'forum';
-  if (matchesSuffix(d, SOCIAL_DOMAINS)) return 'social';
-  if (matchesSuffix(d, REVIEW_DOMAINS)) return 'review';
-  if (matchesSuffix(d, INSTITUTIONAL_DOMAINS)) return 'institutional';
+  if (onList(d, FORUM_DOMAINS)) return 'forum';
+  if (onList(d, SOCIAL_DOMAINS)) return 'social';
+  if (onList(d, REVIEW_DOMAINS)) return 'review';
+  if (onList(d, INSTITUTIONAL_DOMAINS)) return 'institutional';
   if (INSTITUTIONAL_TLD_PATTERN.test(d)) return 'institutional';
   if (INSTITUTIONAL_GENERIC_PATTERN.test(d)) return 'institutional';
-  if (matchesSuffix(d, EDITORIAL_DOMAINS)) return 'editorial';
+  if (onList(d, NEWS_DOMAINS)) return 'news';
+  if (onList(d, EDITORIAL_DOMAINS)) return 'editorial';
+  if (onList(d, CORPORATE_DOMAINS) || CORPORATE_HOST_PATTERN.test(d)) return 'corporate';
 
   return 'other';
 }

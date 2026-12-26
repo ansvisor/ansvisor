@@ -1,11 +1,12 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
 import type { FunnelShare, FunnelStageShare } from '@/lib/insights-funnel';
-import { TONE_TEXT, type Change } from './kpi-format';
+import { changeFrom, changeWords, TONE_TEXT, type Change } from './kpi-format';
 
 /**
  * "Share of funnel" (development plan 03), as in the mockup: Learn, Compare
@@ -25,26 +26,24 @@ export function FunnelShareCard({
   className?: string;
 }) {
   const t = useTranslations('insights.funnel');
-  const f = numberFormat(useLocale());
+  const words = changeWords(useTranslations('metrics.change'));
+  const locale = useLocale();
+  const f = numberFormat(locale);
   const nameOf = (id: string) => names[id] ?? t('aCompetitor');
   const choose = share.stages.find((s) => s.stage === 'choose');
   // A column for the change on every bar when any stage has one, so the bars line up.
   const withChange = share.stages.some((s) => s.change !== null);
-  // One decimal, as the shares and the gap are written.
-  const changeOf = (change: number | null): Change | null =>
-    change === null
-      ? null
-      : {
-          text: t('change', { value: change === 0 ? '±0' : f.signed(change, 1) }),
-          tone: change > 0 ? 'good' : change < 0 ? 'bad' : 'neutral',
-        };
+  // What the share was in the previous period (#3815): "was 11%", short for the column.
+  const changeOf = (share: number, change: number | null): Change | null =>
+    changeFrom(share, change, words, { percent: true, short: true, locale });
 
   const status = (s: FunnelStageShare) => {
     switch (s.status) {
       case 'lead':
         return { text: t('lead'), className: TONE_TEXT.good };
       case 'behind':
-        return { text: t('behind', { gap: f.number(s.gap!, 1) }), className: TONE_TEXT.bad };
+        // The two shares are on the bars below: no gap in points here (#3815).
+        return { text: t('behind'), className: TONE_TEXT.bad };
       case 'lowSample':
         return { text: t('lowSample'), className: 'font-normal text-muted-foreground' };
       default:
@@ -55,7 +54,10 @@ export function FunnelShareCard({
   return (
     <Card className={className} data-slot="funnel-share">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          <CardImage card="share-of-funnel" />
+        </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -103,7 +105,7 @@ export function FunnelShareCard({
                       share={s.you}
                       text={f.percent(s.you, 1)}
                       own
-                      change={withChange ? changeOf(s.change) : undefined}
+                      change={withChange ? changeOf(s.you, s.change) : undefined}
                     />
                     {s.leader && (
                       <ShareBar
@@ -122,7 +124,8 @@ export function FunnelShareCard({
         {choose?.status === 'behind' && choose.leader && (
           <p className="text-sm">
             {t('chooseBehind', {
-              gap: f.number(choose.gap!, 1),
+              them: f.percent(choose.leader.share, 1),
+              you: f.percent(choose.you ?? 0, 1),
               leader: nameOf(choose.leader.competitorId),
             })}
           </p>

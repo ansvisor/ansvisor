@@ -44,7 +44,7 @@ const ACTION_TITLES = {
   protect_platform_visibility: (t) => `Protect visibility on ${t}`,
   earn_third_party_citations: (t) => `Target ${t} for citations of your pages`,
   topic_competitor_gap: (_, p) =>
-    `Close the ${p.gap.toFixed(1)}-pt gap with ${p.competitorName} in ${p.topicName}`,
+    `Catch up with ${p.competitorName} in ${p.topicName}: they score ${p.gap.toFixed(1)} more`,
   shopping_product: (_, p) => `Get ${p.title} on the shelf`,
 };
 

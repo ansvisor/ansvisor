@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { useUserRole } from '@/hooks/use-user-role';
 import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
-import { hideCard, readUserBrandState, showCard } from '@/lib/actions/user-brand-state';
+import { hideCard, showCard } from '@/lib/actions/user-brand-state';
+import { readUserBrandState } from '@/lib/visibility-reads';
 import type { ContentUsage } from '@/lib/content-usage';
 import { firstMoves, type FirstMove, type SincePeriod } from '@/lib/insights-first-moves';
 import { contentLeft, type OpportunitySuggestion } from '@/lib/insights-opportunities';
@@ -368,6 +369,8 @@ export function FirstMovesBand({
             rank: f.number(you.rank),
             count: f.number(count),
             gap: f.number(goal.gap, 1),
+            you: f.number(you.score),
+            them: f.number(rival.score),
             b: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
           })}
         </p>

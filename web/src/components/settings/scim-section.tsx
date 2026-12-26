@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AlertTriangle, Check, Copy, KeyRound, Loader2, RefreshCw } from 'lucide-react';
@@ -23,6 +23,12 @@ import {
   type ScimCustomRoleOption,
   type ScimTeamOption,
 } from '@/components/settings/scim-groups';
+import {
+  GoogleConnectDialog,
+  GoogleConnectionCard,
+  GoogleGroupsCard,
+  ProvisioningSourceCard,
+} from '@/components/settings/google-workspace-section';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import {
@@ -31,6 +37,10 @@ import {
   type ScimRefusalCode,
   type ScimSettings,
 } from '@/lib/actions/scim';
+import {
+  getGoogleWorkspaceSettings,
+  type GoogleWorkspaceSettings,
+} from '@/lib/actions/google-workspace';
 import { getScimEndpoint } from '@/lib/scim/endpoint';
 import { cn } from '@/lib/utils';
 
@@ -58,60 +68,125 @@ export function ScimSection({
   customRoles?: ScimCustomRoleOption[];
 }) {
   const t = useTranslations('settings.scim');
+  const { guard } = useUpgradeGate();
+  const tActions = useTranslations('readOnly.actions');
   // Reloads the groups and the log after a change here.
   const [version, setVersion] = useState(0);
+  // Google Workspace (#3701): the other source, when this install has it.
+  const [google, setGoogle] = useState<GoogleWorkspaceSettings | null>(null);
+  const [googleVersion, setGoogleVersion] = useState(0);
+  const [chosen, setChosen] = useState<'scim' | null>(null);
+  const [connecting, setConnecting] = useState(false);
+  useEffect(() => {
+    let live = true;
+    getGoogleWorkspaceSettings()
+      .then((read) => live && setGoogle(read))
+      .catch(() => {
+        // Without it the tab offers SCIM only, as before.
+      });
+    return () => {
+      live = false;
+    };
+  }, [googleVersion]);
+  const googleOffered = Boolean(google?.configured);
+  const connection = google?.connection ?? null;
+  const changedGoogle = () => {
+    setVersion((n) => n + 1);
+    setGoogleVersion((n) => n + 1);
+  };
+  const openConnect = guard(() => setConnecting(true), { action: tActions('changeScim') });
+
+  let body: React.ReactNode;
+  if (!settings.ssoConnected) {
+    body = (
+      <Card data-slot="scim-steps">
+        <CardContent>
+          <ol className="space-y-4">
+            <li className="flex flex-wrap items-start gap-3">
+              <StepNumber n={1} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{t('steps.sso')}</p>
+                <p className="text-sm text-muted-foreground">{t('steps.ssoText')}</p>
+              </div>
+              {onOpenSso && (
+                <Button size="sm" variant="outline" onClick={onOpenSso}>
+                  {t('steps.openSso')}
+                </Button>
+              )}
+            </li>
+            <li className="flex items-start gap-3 opacity-50">
+              <StepNumber n={2} />
+              <p className="text-sm font-medium">
+                {googleOffered ? t('steps.tokenOrGoogle') : t('steps.token')}
+              </p>
+            </li>
+            <li className="flex items-start gap-3 opacity-50">
+              <StepNumber n={3} />
+              <p className="text-sm font-medium">{t('steps.groups')}</p>
+            </li>
+          </ol>
+        </CardContent>
+      </Card>
+    );
+  } else if (connection) {
+    body = (
+      <>
+        <GoogleConnectionCard
+          connection={connection}
+          onChanged={changedGoogle}
+          onOpenConnect={openConnect}
+        />
+        <GoogleGroupsCard
+          pending={connection.status === 'pending'}
+          teams={teams}
+          customRoles={customRoles}
+          version={version}
+          onChanged={changedGoogle}
+        />
+        <ScimSyncLog version={version} />
+      </>
+    );
+  } else if (googleOffered && !settings.token && chosen !== 'scim') {
+    body = <ProvisioningSourceCard onScim={() => setChosen('scim')} onGoogle={openConnect} />;
+  } else {
+    body = (
+      <>
+        <ConnectionCard
+          settings={settings}
+          onChanged={() => {
+            setVersion((n) => n + 1);
+            setGoogleVersion((n) => n + 1);
+            onChanged();
+          }}
+        />
+        {settings.token && (
+          <>
+            <ScimGroupsCard
+              teams={teams}
+              customRoles={customRoles}
+              version={version}
+              onChanged={() => setVersion((n) => n + 1)}
+            />
+            <ScimSyncLog version={version} />
+          </>
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-4" data-slot="scim">
-      <p className="text-sm text-muted-foreground">{t('lead')}</p>
-      {settings.ssoConnected ? (
-        <>
-          <ConnectionCard
-            settings={settings}
-            onChanged={() => {
-              setVersion((n) => n + 1);
-              onChanged();
-            }}
-          />
-          {settings.token && (
-            <>
-              <ScimGroupsCard
-                teams={teams}
-                customRoles={customRoles}
-                version={version}
-                onChanged={() => setVersion((n) => n + 1)}
-              />
-              <ScimSyncLog version={version} />
-            </>
-          )}
-        </>
-      ) : (
-        <Card data-slot="scim-steps">
-          <CardContent>
-            <ol className="space-y-4">
-              <li className="flex flex-wrap items-start gap-3">
-                <StepNumber n={1} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{t('steps.sso')}</p>
-                  <p className="text-sm text-muted-foreground">{t('steps.ssoText')}</p>
-                </div>
-                {onOpenSso && (
-                  <Button size="sm" variant="outline" onClick={onOpenSso}>
-                    {t('steps.openSso')}
-                  </Button>
-                )}
-              </li>
-              <li className="flex items-start gap-3 opacity-50">
-                <StepNumber n={2} />
-                <p className="text-sm font-medium">{t('steps.token')}</p>
-              </li>
-              <li className="flex items-start gap-3 opacity-50">
-                <StepNumber n={3} />
-                <p className="text-sm font-medium">{t('steps.groups')}</p>
-              </li>
-            </ol>
-          </CardContent>
-        </Card>
+      <p className="text-sm text-muted-foreground">{googleOffered ? t('leadGoogle') : t('lead')}</p>
+      {body}
+      {connecting && google?.serviceAccount && (
+        <GoogleConnectDialog
+          serviceAccount={google.serviceAccount}
+          onClose={() => setConnecting(false)}
+          onConnected={() => {
+            setConnecting(false);
+            changedGoogle();
+          }}
+        />
       )}
     </div>
   );

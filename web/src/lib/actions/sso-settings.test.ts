@@ -82,6 +82,12 @@ function from(table: string) {
 }
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
 
+const recordActivity = vi.hoisted(() => vi.fn(async (_: Record<string, unknown>) => true));
+vi.mock('@/lib/activity-log/record', async (original) => ({
+  ...(await original<typeof import('@/lib/activity-log/record')>()),
+  recordActivity,
+}));
+
 const { getSsoSettings, saveSsoSettings } = await import('./sso-settings');
 
 const input = (over: Row = {}) =>
@@ -92,6 +98,7 @@ beforeEach(() => {
   state.sso = true;
   state.updates = [];
   state.writable.mockClear();
+  recordActivity.mockClear();
   state.tables = {
     sso_connections: [
       {
@@ -182,5 +189,25 @@ describe('saveSsoSettings', () => {
   it('says when company sign-in is not connected', async () => {
     state.tables.sso_connections = [];
     expect(await saveSsoSettings(input())).toEqual({ ok: false, reason: 'not_connected' });
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  it('has what the Admin set, once: a save without a change writes nothing', async () => {
+    await saveSsoSettings(input({ brandScope: 'selected', brandIds: [BRAND] }));
+    await saveSsoSettings(input({ brandScope: 'selected', brandIds: [BRAND] }));
+    expect(recordActivity).toHaveBeenCalledExactlyOnceWith({
+      organizationId: ORG,
+      actorId: 'me',
+      action: 'security.sso_settings_changed',
+      target: { type: 'sso_connection', id: 'c1' },
+      details: { enforce: true, role: 'manager', brands: 1 },
+    });
+  });
+
+  it('has nothing for a save that was refused', async () => {
+    state.profile = { role: 'manager', organization_id: ORG };
+    await saveSsoSettings(input());
+    expect(recordActivity).not.toHaveBeenCalled();
   });
 });

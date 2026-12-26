@@ -1,0 +1,7 @@
+{
+  "name": "Ansvisor Catalog",
+  "description": "A read-only product catalog endpoint for Ansvisor's OpenCart connector.",
+  "version": "1.0.0",
+  "author": "Ansvisor",
+  "link": "https://github.com/ansvisor/ansvisor"
+}

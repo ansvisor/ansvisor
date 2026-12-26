@@ -12,10 +12,12 @@ import {
   PAGE_TYPES,
   agentRunOf,
   agentStateOf,
+  bingSubmitOf,
   draftConversationOf,
   draftOriginOf,
   importedAuthor,
   libraryTabCounts,
+  type BingSubmit,
   type ContentDraft,
   type ContentDraftListItem,
   type ContentOverlap,
@@ -210,6 +212,41 @@ const IN_CHUNK = 100;
  * applied yet, or a read that fails): none is then kept, and a draft with a
  * shopping path shows as not checked yet.
  */
+/**
+ * The drafts' Bing Webmaster Tools submissions (#2381, 00694), read on their
+ * own: a read that fails (the columns not there yet) shows none, never the
+ * Library failing.
+ */
+async function readBingSubmits(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  draftIds: string[],
+): Promise<Map<string, BingSubmit>> {
+  const submits = new Map<string, BingSubmit>();
+  const chunks: string[][] = [];
+  for (let i = 0; i < draftIds.length; i += IN_CHUNK) chunks.push(draftIds.slice(i, i + IN_CHUNK));
+  try {
+    const reads = await Promise.all(
+      chunks.map((chunk) =>
+        supabase
+          .from('content_drafts')
+          .select('id, bing_submitted_at, bing_submit_result')
+          .in('id', chunk)
+          .not('bing_submitted_at', 'is', null),
+      ),
+    );
+    if (reads.some((read) => read.error)) return new Map();
+    for (const read of reads) {
+      for (const row of read.data ?? []) {
+        const submit = bingSubmitOf(row.bing_submitted_at, row.bing_submit_result);
+        if (submit) submits.set(row.id, submit);
+      }
+    }
+  } catch {
+    return new Map();
+  }
+  return submits;
+}
+
 async function readShoppingChecks(
   supabase: Awaited<ReturnType<typeof createClient>>,
   draftIds: string[],
@@ -301,7 +338,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
   const rows = draftsRes.data ?? [];
   const me = userRes.data.user?.id ?? null;
 
-  const [people, checks, approvals] = await Promise.all([
+  const [people, checks, approvals, bingSubmits] = await Promise.all([
     // A profile is readable only by its owner, so other members are named
     // through the same reader as Action Center's assignees.
     readAssignees(
@@ -314,6 +351,10 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
       rows.flatMap((row) => (row.shopping_built ? [row.id] : [])),
     ),
     readClientApprovals(supabase, brandId),
+    readBingSubmits(
+      supabase,
+      rows.map((row) => row.id),
+    ),
   ]);
 
   const drafts = rows.map(
@@ -338,6 +379,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
           ? { id: row.action_id, number: draftActionNo(row.actions) }
           : null,
       clientApproval: approvals.get(row.id) ?? null,
+      bingSubmit: bingSubmits.get(row.id) ?? null,
     }),
   );
   // Under the cap the rows are every draft; at it, each tab is counted on its own.

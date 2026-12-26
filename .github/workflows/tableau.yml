@@ -1,0 +1,28 @@
+name: Tableau connector
+
+on:
+  push:
+    paths:
+      - 'integrations/tableau/**'
+      - 'docs/api-reference/openapi.yaml'
+      - 'docs/api-reference/metrics.mdx'
+      - '.github/workflows/tableau.yml'
+  pull_request:
+    paths:
+      - 'integrations/tableau/**'
+      - 'docs/api-reference/openapi.yaml'
+      - 'docs/api-reference/metrics.mdx'
+      - '.github/workflows/tableau.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: node --test integrations/tableau/

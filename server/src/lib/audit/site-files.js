@@ -6,7 +6,8 @@
  *
  * - robots.txt and llms.txt are read as the audit always read them
  *   (fetcher.js fetchText), so every signal that reads them scores the same.
- * - The sitemap is only read for Google's date check (google-eligibility.js):
+ * - The sitemap is read for Google's date check (google-eligibility.js) and
+ *   the agent readiness level (agent-readiness.js):
  *   the robots.txt `Sitemap:` lines on the site's own host, else
  *   /sitemap.xml, following an index's children, at most
  *   SITEMAPS.maxFiles files and SITEMAPS.budgetMs in all. Read with the
@@ -42,7 +43,9 @@ const hostOf = (address) => {
 
 /**
  * The site's sitemap pages, `{ read: true, lastmod: Map<key, string|null> }`,
- * or `{ read: false }` when no sitemap could be read. Never throws.
+ * or `{ read: false }` when no sitemap could be read. `complete` says every
+ * file was read whole, so a page not in it isn't listed; `missing`, that the
+ * site has none (each address asked answered 404 or 410). Never throws.
  *
  * @param {string} origin - scheme and host
  * @param {string|null} robotsTxt
@@ -59,11 +62,22 @@ export async function readSitemap(
   const lastmod = new Map();
   const seen = new Set();
   let read = false;
+  let complete = true;
+  let missing = true;
   while (queue.length && seen.size < SITEMAPS.maxFiles && lastmod.size < SITEMAPS.maxUrls) {
     const next = queue.shift();
-    if (seen.has(next) || /\.gz$/i.test(next) || hostOf(next) !== host) continue;
+    if (seen.has(next)) continue;
+    if (/\.gz$/i.test(next) || hostOf(next) !== host) {
+      complete = false;
+      missing = false;
+      continue;
+    }
     const timeoutMs = Math.min(SITEMAPS.timeoutMs, deadline - now());
-    if (timeoutMs <= 0) break;
+    if (timeoutMs <= 0) {
+      complete = false;
+      missing = false;
+      break;
+    }
     seen.add(next);
     let xml;
     try {
@@ -74,9 +88,13 @@ export async function readSitemap(
         types: /xml|text\/plain/i,
         accept: 'application/xml,text/xml;q=0.9,*/*;q=0.5',
       }));
-    } catch {
+    } catch (err) {
+      complete = false;
+      if (err?.status !== 404 && err?.status !== 410) missing = false;
       continue;
     }
+    missing = false;
+    if ((xml?.length ?? 0) >= SITEMAPS.maxBytes) complete = false;
     const parsed = parseSitemap(xml ?? '');
     if (parsed.urls.length || parsed.sitemaps.length) read = true;
     for (const entry of parsed.urls) {
@@ -86,7 +104,8 @@ export async function readSitemap(
     }
     queue.push(...parsed.sitemaps);
   }
-  return read ? { read: true, lastmod } : { read: false };
+  if (queue.length || lastmod.size >= SITEMAPS.maxUrls) complete = false;
+  return read ? { read: true, complete, lastmod } : { read: false, missing };
 }
 
 /**
@@ -101,6 +120,10 @@ export function createSiteFiles({ fetchTextImpl = fetchText, fetchImpl = fetchPa
     if (!cache.has(key)) cache.set(key, read());
     return cache.get(key);
   };
+  const sitemapOf = (origin, robotsTxt) =>
+    once(sitemaps, origin, () =>
+      readSitemap(origin, robotsTxt, { fetchImpl }).catch(() => ({ read: false })),
+    );
   return {
     /** The site's robots.txt, or null. */
     robotsTxt: (origin) => once(robots, origin, () => fetchTextImpl(`${origin}/robots.txt`)),
@@ -112,13 +135,20 @@ export function createSiteFiles({ fetchTextImpl = fetchText, fetchImpl = fetchPa
      * sitemap could be read. Never throws.
      */
     async sitemapEntry(origin, robotsTxt, pageUrl) {
-      const sitemap = await once(sitemaps, origin, () =>
-        readSitemap(origin, robotsTxt, { fetchImpl }).catch(() => ({ read: false })),
-      );
+      const sitemap = await sitemapOf(origin, robotsTxt);
       if (!sitemap.read) return null;
       const key = canonicalKey(pageUrl);
       if (!key || !sitemap.lastmod.has(key)) return { listed: false };
       return { listed: true, lastmod: sitemap.lastmod.get(key) };
+    },
+    /**
+     * How the site's sitemap read went (agent-readiness.js): 'read' whole,
+     * 'partial', 'missing' (the site has none) or 'unknown'. Never throws.
+     */
+    async sitemapState(origin, robotsTxt) {
+      const sitemap = await sitemapOf(origin, robotsTxt);
+      if (sitemap.read) return sitemap.complete ? 'read' : 'partial';
+      return sitemap.missing ? 'missing' : 'unknown';
     },
   };
 }

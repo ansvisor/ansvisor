@@ -12,6 +12,7 @@ import {
   Sparkles,
   Copy,
 } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +29,7 @@ import {
   type ReadingEvidence,
 } from '@/lib/audit/reading-evidence';
 import { scoreRange, type ScoreRange } from '@/lib/audit/score-range';
+import { AgentReadinessCard } from './agent-readiness';
 import { AUTHORITY_SIGNAL, AuthoritySources } from './authority-sources';
 import { BOT_ACCESS_SIGNAL, BotAccess } from './bot-access';
 import {
@@ -195,6 +197,7 @@ function CitationDropNote({ drop }: { drop: AuditCitationDrop }) {
         })}{' '}
         <Link
           href={`/dashboard/audit/${drop.previousAuditId}`}
+          data-card-image="skip"
           className="font-medium underline underline-offset-2"
         >
           {t('citationDropCompare', { date: from })}
@@ -357,9 +360,11 @@ function SignalRow({
     signal.key === BRAND_ENTITY_SIGNAL ? brandEntityEvidence(signal.evidence ?? {}) : null;
 
   return (
-    <div className="border-b last:border-b-0">
+    <div className="break-inside-avoid border-b last:border-b-0">
       <button
         type="button"
+        data-print-keep
+        data-card-image="keep"
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 py-3 text-start hover:bg-muted/40"
         aria-expanded={open}
@@ -381,58 +386,64 @@ function SignalRow({
           </Badge>
         )}
         <ChevronDown
-          className={cn('h-4 w-4 text-muted-foreground transition-transform', open && 'rotate-180')}
+          data-card-image="skip"
+          className={cn(
+            'h-4 w-4 text-muted-foreground transition-transform print:hidden',
+            open && 'rotate-180',
+          )}
         />
       </button>
-      {open && (
-        <div
-          id={`signal-panel-${signal.key}`}
-          className="space-y-2 pb-4 ps-7 text-sm text-muted-foreground"
-        >
-          <Finding signal={signal} />
-          {signal.key === AUTHORITY_SIGNAL ? (
-            <AuthoritySources signal={signal} />
-          ) : (
-            signal.what && <p>{words('what', signal.what)}</p>
-          )}
-          {signal.why && (
-            <p>
-              <span className="font-medium text-foreground">{t('why')}: </span>
-              {words('why', signal.why)}
-            </p>
-          )}
-          {signal.evidenceNote && (
-            <p>
-              <span className="font-medium text-foreground">{t('evidenceNote')}: </span>
-              {words('evidenceNote', signal.evidenceNote)}
-              {signal.evidenceLevel === 'informational' && ` ${t('notScored')}.`}
-            </p>
-          )}
-          {/* Prefer the page-specific AI recommendation when we have one; fall
+      {/* Closed, it is still there for paper: a printed report shows every check open (#3628). */}
+      <div
+        id={`signal-panel-${signal.key}`}
+        className={cn(
+          'space-y-2 pb-4 ps-7 text-sm text-muted-foreground',
+          !open && 'hidden print:block',
+        )}
+      >
+        <Finding signal={signal} />
+        {signal.key === AUTHORITY_SIGNAL ? (
+          <AuthoritySources signal={signal} />
+        ) : (
+          signal.what && <p>{words('what', signal.what)}</p>
+        )}
+        {signal.why && (
+          <p>
+            <span className="font-medium text-foreground">{t('why')}: </span>
+            {words('why', signal.why)}
+          </p>
+        )}
+        {signal.evidenceNote && (
+          <p>
+            <span className="font-medium text-foreground">{t('evidenceNote')}: </span>
+            {words('evidenceNote', signal.evidenceNote)}
+            {signal.evidenceLevel === 'informational' && ` ${t('notScored')}.`}
+          </p>
+        )}
+        {/* Prefer the page-specific AI recommendation when we have one; fall
               back to the rubric's generic fix otherwise. */}
-          {entity && signal.status !== 'pass' ? (
-            <BrandEntityFix evidence={entity} />
-          ) : recommendation ? (
-            <div className="space-y-2">
-              <p>
-                <span className="inline-flex items-center gap-1 font-medium text-primary">
-                  <Sparkles className="h-3.5 w-3.5" /> {t('recommendedFix')}:
-                </span>{' '}
-                {recommendation.recommendation}
-              </p>
-              <PasteBlocks rec={recommendation} />
-            </div>
-          ) : (
-            signal.status !== 'pass' &&
-            signal.howToFix && (
-              <p>
-                <span className="font-medium text-foreground">{t('fix')}: </span>
-                {words('howToFix', signal.howToFix)}
-              </p>
-            )
-          )}
-        </div>
-      )}
+        {entity && signal.status !== 'pass' ? (
+          <BrandEntityFix evidence={entity} />
+        ) : recommendation ? (
+          <div className="space-y-2">
+            <p>
+              <span className="inline-flex items-center gap-1 font-medium text-primary">
+                <Sparkles className="h-3.5 w-3.5" /> {t('recommendedFix')}:
+              </span>{' '}
+              {recommendation.recommendation}
+            </p>
+            <PasteBlocks rec={recommendation} />
+          </div>
+        ) : (
+          signal.status !== 'pass' &&
+          signal.howToFix && (
+            <p>
+              <span className="font-medium text-foreground">{t('fix')}: </span>
+              {words('howToFix', signal.howToFix)}
+            </p>
+          )
+        )}
+      </div>
     </div>
   );
 }
@@ -464,13 +475,14 @@ export function AuditReport({
   afterHeadline,
 }: {
   audit: AuditResult;
-  /** Shown right under the score card: the page's Target prompts. */
+  /** Shown under the score card and the agent readiness level: the page's Target prompts. */
   afterHeadline?: ReactNode;
   /** Mark fixed on a Google eligibility check: the page read again (none: no button). */
   recheckGoogle?: GoogleRecheck;
   onGoogleEligibilityChange?: (group: GoogleEligibility) => void;
 }) {
   const t = useTranslations('audit');
+  const tPrint = useTranslations('audit.print');
   const rubric = useRubricText();
   const [onlyIssues, setOnlyIssues] = useState(false);
   // Each recommendation's explanation in the reader's language (LOC-010); its
@@ -525,7 +537,12 @@ export function AuditReport({
   return (
     <div className="space-y-6">
       {/* Headline: gauge + grade + pass/warn/fail summary */}
-      <Card>
+      <Card className="relative">
+        <CardImage
+          card="audit-report"
+          title={tPrint('reportTitle')}
+          className="absolute end-3 top-3 z-10"
+        />
         <CardContent className="flex flex-col items-center gap-6 py-6 sm:flex-row sm:items-center">
           <ScoreGauge score={audit.totalScore} range={range} />
           <div className="flex-1 space-y-2 text-center sm:text-start">
@@ -586,6 +603,11 @@ export function AuditReport({
         </CardContent>
       </Card>
 
+      {/* How far an AI agent gets from the page: its own card, never in the score (#3832). */}
+      {audit.agentReadiness && (
+        <AgentReadinessCard key={audit.id} readiness={audit.agentReadiness} />
+      )}
+
       {afterHeadline}
 
       {/* AI fix recommendations */}
@@ -611,12 +633,15 @@ export function AuditReport({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">{t('categoryBreakdown')}</CardTitle>
-          <ScoreFormula
-            categories={CATEGORY_META}
-            notScored={audit.signals
-              .filter((s) => s.evidenceLevel === 'informational')
-              .map((s) => rubric.signal(s.key, 'label', s.label))}
-          />
+          <div className="flex items-center gap-1">
+            <ScoreFormula
+              categories={CATEGORY_META}
+              notScored={audit.signals
+                .filter((s) => s.evidenceLevel === 'informational')
+                .map((s) => rubric.signal(s.key, 'label', s.label))}
+            />
+            <CardImage card="audit-categories" />
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {CATEGORY_META.map((cat) => {
@@ -644,6 +669,7 @@ export function AuditReport({
           {nextGoal && (
             <GoalCard
               data-slot="audit-next-goal"
+              data-card-image="skip"
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3"
             >
               <p className="flex items-center gap-2 text-sm">
@@ -708,7 +734,10 @@ export function AuditReport({
           return (
             <Card key={cat.key} id={`audit-category-${cat.key}`} className="scroll-mt-4">
               <CardHeader>
-                <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
+                  <CardImage card={`audit-${cat.key}`} />
+                </div>
               </CardHeader>
               <CardContent className="pt-0">
                 {sigs.map((s) => (

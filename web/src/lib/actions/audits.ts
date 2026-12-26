@@ -87,6 +87,35 @@ export interface GoogleEligibility {
   info: string[];
 }
 
+/** One rule of the agent readiness level: a code the messages word (auditReadiness.codes), and its values. */
+export interface ReadinessCheck {
+  key: string;
+  status: 'pass' | 'warn' | 'fail' | 'na';
+  code: string;
+  params?: Record<string, string | number>;
+}
+
+export interface ReadinessLevel {
+  key: 'reachable' | 'findable' | 'readable' | 'usable' | 'buyable';
+  /** `na`: the level doesn't apply to the site, for `reason`. */
+  status: 'done' | 'open' | 'na';
+  reason?: 'not_sold' | 'no_product_page';
+  checks: ReadinessCheck[];
+}
+
+/**
+ * How far an AI agent gets from the page (server lib/audit/agent-readiness.js),
+ * beside the score and never in it: `level` of the `of` levels that apply.
+ */
+export interface AgentReadiness {
+  version: number;
+  level: number;
+  of: number;
+  /** The product page a store's last level was read from, when it isn't the audited page. */
+  productUrl: string | null;
+  levels: ReadinessLevel[];
+}
+
 export interface AuditResult {
   id: string;
   brandId: string;
@@ -127,6 +156,8 @@ export interface AuditResult {
   recommendations: AuditRecommendation[];
   /** Google AI Overviews & AI Mode eligibility; null for an audit from before it, absent while running. */
   googleEligibility?: GoogleEligibility | null;
+  /** How far an AI agent gets from the page; null for an audit from before it, absent while running. */
+  agentReadiness?: AgentReadiness | null;
 }
 
 export interface AuditQuota extends NoPlanMark {

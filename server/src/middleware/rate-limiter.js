@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
 import rateLimit from 'express-rate-limit';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
-import { verifiedActingUserId, verifiedBotConnection, verifiedUserId } from './verified-tokens.js';
+import {
+  botSenderCredential,
+  verifiedActingUserId,
+  verifiedBotConnection,
+  verifiedUserId,
+} from './verified-tokens.js';
 
 /**
  * Anonymous bucket key. IPv4 (including v4-mapped IPv6) keys on the exact
@@ -204,6 +209,33 @@ export const catalogLimiter = rateLimit({
 export const botUploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+
+// Content › FAQs (#3867): questions asked for, up to 50 pages at a time, and
+// the pages' own ones counted. The workspace's AI budget bounds the cost.
+export const contentFaqRunLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+
+// Content › FAQs' small changes: a person goes through 50 pages of 15 questions.
+export const contentFaqEditLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 900,
   keyGenerator: apiLimiterKey,
   standardHeaders: true,
   legacyHeaders: false,
@@ -435,7 +467,7 @@ export const journeyEventLimiter = rateLimit({
  * bucket, and a lookup, per request.
  */
 export function botIngestKey(req) {
-  const connectionId = verifiedBotConnection(req.headers.authorization);
+  const connectionId = verifiedBotConnection(botSenderCredential(req.headers));
   if (connectionId) return 'bot:' + connectionId;
   return anonymousIpKey(req.ip);
 }
@@ -459,6 +491,16 @@ export const webhookCallbackLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 1200,
   keyGenerator: webhookCallbackKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'rate_limited' },
+});
+
+// Shopify's webhooks (#1266): a store's bulk edit sends one per product, from
+// Shopify's shared addresses, so the bucket is generous; each is signed.
+export const shopifyWebhookLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 1200,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited' },

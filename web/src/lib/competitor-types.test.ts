@@ -18,6 +18,14 @@ import messages from '../../messages/en.json';
  */
 
 describe('competitorTypeLabel', () => {
+  it('has the same words as en.json', () => {
+    const { defaults, none } = messages.competitors.type;
+    expect(
+      Object.fromEntries(DEFAULT_COMPETITOR_TYPES.map((t) => [t, competitorTypeLabel(t)])),
+    ).toEqual(defaults);
+    expect(normalizeCompetitorType(none)).toEqual({ ok: true, type: null });
+  });
+
   it("names a generic type from en.json, a brand's label as typed, and none as null", () => {
     expect(competitorTypeLabel('direct')).toBe('Direct competitor');
     expect(competitorTypeLabel('marketplace')).toBe(messages.competitors.type.defaults.marketplace);

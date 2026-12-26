@@ -269,7 +269,7 @@ describe('GET /api/traffic/export', () => {
       'Time (UTC),Record,Goal or form,Status,Platform,Page,Amount,Currency,Purchases,Key events,Source,Action,Change on the page,Proof',
     );
     expect(lines[1]).toBe(
-      '2026-12-10 14:32,Order,order,,ChatGPT,/gift-guide,120.5,EUR,,,Tracking snippet,AC-03,Add a comparison table,"Proven, +7.3 pts"',
+      '2026-12-10 14:32,Order,order,,ChatGPT,/gift-guide,120.5,EUR,,,Tracking snippet,AC-03,Add a comparison table,"Proven, +7.3 vs untouched prompts"',
     );
     expect(lines).toHaveLength(6);
     expect(loaders.getTrafficLedger).toHaveBeenCalledWith(

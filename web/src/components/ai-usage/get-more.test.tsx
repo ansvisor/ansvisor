@@ -207,7 +207,7 @@ afterEach(() => {
 });
 
 describe('the Get more window', () => {
-  it('shows the plan, the AI limit and the AI usage top-ups, +10x picked', async () => {
+  it('shows the plan, the AI limit and the content packs, the middle one picked', async () => {
     await openWindow();
     expect(dialog()?.querySelector('h2')?.textContent).toBe('Get more AI credits');
     expect(text()).toContain('Your plan');
@@ -215,12 +215,12 @@ describe('the Get more window', () => {
       'AI usage this month: 18% · Growth · resets Nov 1',
     );
     expect(cards().map((c) => c.textContent)).toEqual([
-      '+5x$395× this month’s AI usage · +50 briefs · +50 opportunities',
-      '+10x$6910× this month’s AI usage · +100 briefs · +100 opportunities',
-      '+20x$12920× this month’s AI usage · +200 briefs · +200 opportunities',
+      'Small$39Roughly, one of these125 new pages250 optimized pages150 pages with FAQsAlso +50 content opportunities and +50 briefs5x AI usage, for Chat too',
+      'Medium$69Roughly, one of these250 new pages500 optimized pages300 pages with FAQsAlso +100 content opportunities and +100 briefs10x AI usage, for Chat too',
+      'Large$129Roughly, one of these500 new pages1,000 optimized pages600 pages with FAQsAlso +200 content opportunities and +200 briefs20x AI usage, for Chat too',
     ]);
     expect(cards()[1].getAttribute('aria-checked')).toBe('true');
-    expect(text()).toContain('until your plan renews on Nov 29, 2026');
+    expect(text()).toContain('One payment · until Nov 29, 2026');
     // The retired credit packs and their estimates are gone.
     expect(dialog()?.querySelector('[data-slot="pack-estimates"]')).toBeNull();
     expect(button('Continue to payment')).toBeUndefined();
@@ -230,7 +230,7 @@ describe('the Get more window', () => {
 
   it('writes the top-ups’ renewal day in the interface language', async () => {
     await openWindow(undefined, 'tr');
-    expect(text()).toContain('until your plan renews on 29 Kas 2026');
+    expect(text()).toContain('One payment · until 29 Kas 2026');
   });
 
   it('buys a top-up at once, the plan’s tracking and brands left as they are', async () => {
@@ -241,7 +241,8 @@ describe('the Get more window', () => {
     });
     await openWindow();
     await click(cards()[2]);
-    await click(button('Buy +20x · $129'));
+    await click(button('Pay $129'));
+    expect(topUps.applyAddOnChange).not.toHaveBeenCalled();
     expect(text()).toContain('Pay $129 now, from the card on file?');
     await click(button('Pay $129'));
     expect(topUps.applyAddOnChange).toHaveBeenCalledWith({
@@ -250,7 +251,7 @@ describe('the Get more window', () => {
       topUp: 20,
       topUpOnly: true,
     });
-    expect(text()).toContain('Top-up bought. It counts as soon as the payment is confirmed.');
+    expect(text()).toContain('Pack bought. It counts as soon as the payment is confirmed.');
   });
 
   it('says why a top-up wasn’t bought', async () => {
@@ -260,9 +261,18 @@ describe('the Get more window', () => {
       message: 'Your card was declined.',
     });
     await openWindow();
-    await click(button('Buy +10x · $69'));
+    await click(button('Pay $69'));
     await click(button('Pay $69'));
     expect(text()).toContain("The payment didn't go through. Your card was declined.");
+  });
+
+  it('never says a payment failed when its answer was lost', async () => {
+    topUps.applyAddOnChange.mockRejectedValue(new TypeError('Failed to fetch'));
+    await openWindow();
+    await click(button('Pay $69'));
+    await click(button('Pay $69'));
+    expect(text()).toContain("We couldn't confirm the payment. Check your invoices");
+    expect(button('Pay $69')).toBeDefined();
   });
 
   it('tells Starter that Growth comes with more AI usage', async () => {
@@ -340,9 +350,9 @@ describe('the Get more window', () => {
     await openWindow();
     expect(cards()).toHaveLength(3);
     expect(cards().every((c) => (c as HTMLButtonElement).disabled)).toBe(true);
-    expect(button('Buy +10x · $69')).toBeUndefined();
+    expect(button('Pay $69')).toBeUndefined();
     expect(button('Ask your Admin')).toBeDefined();
-    expect(asked.text).toBe('Buy an AI usage top-up');
+    expect(asked.text).toBe('Buy a content pack');
   });
 
   it('lets the trial see the top-ups but not buy them', async () => {
@@ -351,7 +361,7 @@ describe('the Get more window', () => {
     );
     topUps.readPlanAddOns.mockResolvedValue(planAddOns('trial'));
     await openWindow();
-    expect(button('Buy +10x · $69')).toBeUndefined();
+    expect(button('Pay $69')).toBeUndefined();
     expect(text()).toContain('Add-ons can be bought once your plan has started.');
     expect(text()).toContain("Trials can't buy packs. Choose a plan to buy them.");
     expect(dialog()?.querySelector('[data-slot="get-more-limit"]')?.textContent).toContain(

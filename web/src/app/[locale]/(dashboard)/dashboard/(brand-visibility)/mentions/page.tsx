@@ -6,6 +6,8 @@ import { TabHeaderActions, useBrandRead } from '@/components/brand-visibility/sh
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import { formatWindowBound } from '../insights/kpi-format';
+import { CardImageScope } from '@/components/card-image';
 import type { ChatPageView } from '@/lib/chat/page-view';
 import {
   DEFAULT_MENTIONS_FILTERS,
@@ -152,81 +154,92 @@ export default function MentionsPage() {
     );
   }
 
+  const imageRange = rangeChipLabel(
+    filters.range,
+    {
+      from: filters.from && formatWindowBound(filters.from, locale),
+      to: filters.to && formatWindowBound(filters.to, locale),
+    },
+    (key, values) => tRange(key, values),
+  );
+
   return (
-    <div className="space-y-6">
-      {urlRead && (
-        <TabHeaderActions>
-          <MentionsHeaderActions tab={tab} exporter={exporter} />
-        </TabHeaderActions>
-      )}
+    <CardImageScope range={imageRange}>
+      <div className="space-y-6">
+        {urlRead && (
+          <TabHeaderActions>
+            <MentionsHeaderActions tab={tab} exporter={exporter} />
+          </TabHeaderActions>
+        )}
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as MentionsTab)}>
-        <TabsList variant="sub" aria-label={t('tabs.label')}>
-          {MENTIONS_TABS.map((id) => (
-            <TabsTrigger key={id} value={id}>
-              {t(`tabs.${id}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as MentionsTab)}>
+          <TabsList variant="sub" aria-label={t('tabs.label')}>
+            {MENTIONS_TABS.map((id) => (
+              <TabsTrigger key={id} value={id}>
+                {t(`tabs.${id}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-        <div className="mt-4">
-          <MentionsFilterBar
-            filters={filters}
-            onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-            regions={regions}
-            topics={topics}
-            searchPlaceholder={
-              tab === 'perception'
-                ? t('filters.searchPlaceholderPerception')
-                : tab === 'overview'
-                  ? t('filters.searchPlaceholderSummary')
-                  : undefined
-            }
-            // Every tab's search is a small icon that opens it (owner, 22 Dec 2026).
-            searchIcon={
-              tab === 'perception'
-                ? t('filters.searchPerception')
-                : tab === 'overview'
-                  ? t('filters.searchSummary')
-                  : t('filters.searchAnswers')
-            }
-          />
-        </div>
-
-        <TabsContent value="overview" className="mt-4">
-          {/* Read once the URL's filters are in, so the first read is the right one. */}
-          {urlRead && (
-            <MentionsOverviewTab
-              brandId={activeBrandId}
-              brand={brandName}
+          <div className="mt-4">
+            <MentionsFilterBar
               filters={filters}
-              // "See all" on What AI says about you: the Mentions tab on that tone.
-              onSeeTone={(sentiment) => {
-                writeUrlParams({ sentiment });
-                setTab('mentions');
-              }}
+              onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+              regions={regions}
+              topics={topics}
+              searchPlaceholder={
+                tab === 'perception'
+                  ? t('filters.searchPlaceholderPerception')
+                  : tab === 'overview'
+                    ? t('filters.searchPlaceholderSummary')
+                    : undefined
+              }
+              // Every tab's search is a small icon that opens it (owner, 22 Dec 2026).
+              searchIcon={
+                tab === 'perception'
+                  ? t('filters.searchPerception')
+                  : tab === 'overview'
+                    ? t('filters.searchSummary')
+                    : t('filters.searchAnswers')
+              }
             />
-          )}
-        </TabsContent>
-        <TabsContent value="mentions" className="mt-4">
-          {urlRead && (
-            <MentionsListTab
-              brandId={activeBrandId}
-              filters={filters}
-              competitors={competitors}
-              brandDomains={brandDomains}
-              showCountry={regions.length > 1}
-              exporter={exporter}
-              onChatView={setTableView}
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="perception" className="mt-4">
-          {urlRead && (
-            <MentionsPerceptionTab brandId={activeBrandId} brand={brandName} filters={filters} />
-          )}
-        </TabsContent>
-      </Tabs>
-    </div>
+          </div>
+
+          <TabsContent value="overview" className="mt-4">
+            {/* Read once the URL's filters are in, so the first read is the right one. */}
+            {urlRead && (
+              <MentionsOverviewTab
+                brandId={activeBrandId}
+                brand={brandName}
+                filters={filters}
+                // "See all" on What AI says about you: the Mentions tab on that tone.
+                onSeeTone={(sentiment) => {
+                  writeUrlParams({ sentiment });
+                  setTab('mentions');
+                }}
+              />
+            )}
+          </TabsContent>
+          <TabsContent value="mentions" className="mt-4">
+            {urlRead && (
+              <MentionsListTab
+                brandId={activeBrandId}
+                filters={filters}
+                competitors={competitors}
+                brandDomains={brandDomains}
+                showCountry={regions.length > 1}
+                exporter={exporter}
+                onChatView={setTableView}
+              />
+            )}
+          </TabsContent>
+          <TabsContent value="perception" className="mt-4">
+            {urlRead && (
+              <MentionsPerceptionTab brandId={activeBrandId} brand={brandName} filters={filters} />
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </CardImageScope>
   );
 }

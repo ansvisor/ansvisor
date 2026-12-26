@@ -345,7 +345,8 @@ export const PAGE_CHECKED_TASKS: readonly string[] = [
  * next audit instead. A shopping links action's task (`actionKind`
  * 'shopping_links') is checked on its draft by the shopping check, with no
  * new text to look for. A bridge links task (AC plan P-10) is checked on
- * its pairs' pages, with none of its own.
+ * its pairs' pages, with none of its own. A bot error action's ('bot_errors',
+ * #3834) is checked in the stored bot requests.
  */
 export function pageCheckable(
   task: {
@@ -360,7 +361,7 @@ export function pageCheckable(
   if (task.taskKey === 'add_internal_links' && d.links?.length) return true;
   if (!d.url?.trim()) return false;
   if (task.taskKey) return PAGE_CHECKED_TASKS.includes(task.taskKey);
-  return actionKind === 'shopping_links' || Boolean(d.change?.after);
+  return actionKind === 'shopping_links' || actionKind === 'bot_errors' || Boolean(d.change?.after);
 }
 
 /**

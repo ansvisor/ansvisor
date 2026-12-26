@@ -5,6 +5,7 @@ import { onBrandDomain } from './audit/host.js';
 import { closeTakenDown, shipCmsPublish } from './impact-ledger/ship.js';
 import { notifyChatAgentsOfPagePublished } from './chat-agents.js';
 import { announcePublishedPage } from './indexnow.js';
+import { submitPublishedPage } from './bing-webmaster.js';
 
 /**
  * A sent page now live at `url` (Send to CMS #1331), as a webhook's
@@ -21,6 +22,8 @@ import { announcePublishedPage } from './indexnow.js';
  * finding it not yet published, does it all again. Then the publish goes
  * into the impact ledger as a shipped change (shipCmsPublish), the page
  * to IndexNow when its brand turned that on (indexnow.js, once per page),
+ * to Bing Webmaster Tools when its brand saved a key there (bing-webmaster.js,
+ * once per page),
  * and to Chat's agents (chat-agents.js, When a page is published).
  *
  * @param {{ id: string, draft_id: string|null, status: string, published_url: string|null }} delivery
@@ -66,6 +69,8 @@ export async function markDeliveryPublished(delivery, url, { externalId = null }
   await shipCmsPublish({ deliveryId: delivery.id, url, publishedAt: now });
   // IndexNow, once per page, when the brand turned it on (#2142). Never throws.
   if (pagePublished) await announcePublishedPage({ draftId: delivery.draft_id, url });
+  // Bing Webmaster Tools, once per page, with the brand's own key (#2381). Never throws.
+  if (pagePublished) await submitPublishedPage({ draftId: delivery.draft_id, url });
   // When a page is published (00558): the agents it fires, once per send.
   // Behind the answer and never throws: an agent never slows a CMS's callback.
   if (pagePublished) {

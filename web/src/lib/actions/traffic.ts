@@ -1291,6 +1291,17 @@ export interface TrafficGoogleTotals {
     clicks: number;
     /** The same-length period before; null for all time. */
     prevClicks: number | null;
+    /**
+     * The range's first day Google is still collecting (00685): its clicks
+     * from that day on can still grow. Null when every day is final.
+     */
+    provisionalFrom: string | null;
+    /**
+     * The 24-hour range's clicks are Google's latest 24 reported hours
+     * (00685), as Search Console's own "24 hours" view counts them, rather
+     * than its latest day; such hours are always provisional.
+     */
+    hourly: boolean;
   } | null;
   /**
    * What AI visits are worth (00570), for the first card and the section
@@ -1343,6 +1354,18 @@ async function readWonDeals(
   return wonDealsOf(data ?? []);
 }
 
+/** Hourly clicks older than this are a sync that stopped: the card reads days instead. */
+const HOURLY_STALE_MS = 2 * 86_400_000;
+
+type HourRow = { since: string; until: string; clicks: number; prev_clicks: number | null };
+
+/** gsc_hourly_totals' row when its latest hour is recent; null otherwise. */
+function freshHours(row: HourRow | null): HourRow | null {
+  if (!row?.until || !row.since) return null;
+  const until = Date.parse(row.until);
+  return Number.isFinite(until) && Date.now() - until <= HOURLY_STALE_MS ? row : null;
+}
+
 export async function getTrafficGoogleTotals(
   brandId: string,
   window: TrafficDateWindow,
@@ -1368,7 +1391,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc, value, wonDeals] = await Promise.all([
+  const [ga, gsc, hourly, value, wonDeals] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1383,6 +1406,10 @@ export async function getTrafficGoogleTotals(
             p_latest: Boolean(opts.gscLatestDays),
           })
           .single()
+      : null,
+    // The 24-hour range reads Google's latest 24 hours when it has them (00685).
+    opts.gsc && opts.gscLatestDays === 1
+      ? supabase.rpc('gsc_hourly_totals', { p_brand_id: brandId }).maybeSingle()
       : null,
     // In the same request as the totals, so the card and the section add no
     // read. Without Analytics too: the snippet's and Shopify's orders count.
@@ -1399,6 +1426,9 @@ export async function getTrafficGoogleTotals(
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
+  // The hours are extra: without them (none read yet, or the read failed)
+  // the card shows the latest day, as before.
+  if (hourly?.error) console.error('[traffic] gsc_hourly_totals read failed', hourly.error.message);
   // The AI value read is extra: if it fails (ga_ai_value not applied yet,
   // 00570, or a slow read), the first card shows "—" and the rest of the
   // Google totals still load.
@@ -1406,6 +1436,7 @@ export async function getTrafficGoogleTotals(
 
   const gaRow = ga?.data;
   const gscRow = gsc?.data;
+  const hourRow = hourly && !hourly.error ? freshHours(hourly.data) : null;
   return {
     ga: gaRow
       ? {
@@ -1423,14 +1454,25 @@ export async function getTrafficGoogleTotals(
           },
         }
       : null,
-    gsc: gscRow
+    gsc: hourRow
       ? {
-          since: gscRow.since,
-          until: gscRow.until ?? until,
-          clicks: Number(gscRow.clicks) || 0,
-          prevClicks: gscRow.prev_clicks === null ? null : Number(gscRow.prev_clicks) || 0,
+          since: hourRow.since.slice(0, 10),
+          until: hourRow.until.slice(0, 10),
+          clicks: Number(hourRow.clicks) || 0,
+          prevClicks: hourRow.prev_clicks === null ? null : Number(hourRow.prev_clicks) || 0,
+          provisionalFrom: hourRow.since.slice(0, 10),
+          hourly: true,
         }
-      : null,
+      : gscRow
+        ? {
+            since: gscRow.since,
+            until: gscRow.until ?? until,
+            clicks: Number(gscRow.clicks) || 0,
+            prevClicks: gscRow.prev_clicks === null ? null : Number(gscRow.prev_clicks) || 0,
+            provisionalFrom: gscRow.provisional_from ?? null,
+            hourly: false,
+          }
+        : null,
     ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
     ...(opts.value ? { wonDeals } : {}),
   };
@@ -1734,4 +1776,155 @@ export async function getTrafficBots(
     alertFrom: str(raw.alert_from),
     since: str(raw.since),
   };
+}
+
+/** What went wrong for a bot (00704): refused, no such page, or the server failing. */
+export type BotErrorKind = 'blocked' | 'missing' | 'server';
+
+/** A page a type of AI bot got an error on, and hasn't read since (#3834). */
+export interface BotErrorRow {
+  page: string;
+  type: BotTypeRow['type'];
+  kind: BotErrorKind;
+  /** The latest error's status. */
+  status: number;
+  hits: number;
+  lastAt: string;
+  /** The last time this type of bot read the page, before the error; null when not in 90 days. */
+  lastOkAt: string | null;
+  /** The bots that got it, by key. */
+  bots: string[];
+  /** The open action made from it, if any. */
+  action: { id: string; actionNo: number; brandNo: number | null } | null;
+}
+
+export interface TrafficBotErrors {
+  /** The days read, UTC: at most the last 90, as long as requests are kept. */
+  since: string;
+  until: string;
+  /** Requests kept in detail in the range, and those sent without a status. */
+  requests: number;
+  noStatus: number;
+  /** Days of the range with requests past the month's cap, kept without a status. */
+  unkeptDays: number;
+  pages: number;
+  hits: number;
+  /** Of the hits, those of bots fetching for a person's question. */
+  userHits: number;
+  counts: Record<BotErrorKind, number>;
+  rows: BotErrorRow[];
+}
+
+/** The most rows the card reads; the counts cover every one. */
+const BOT_ERROR_ROWS = 100;
+
+/**
+ * Where AI bots get stuck (#3834, 00704): the pages a verified AI bot got a
+ * 401, 403, 404, 410, 429 or 5xx on in the range and hasn't read since, each
+ * with its open action. Null for a brand the person can't access.
+ */
+export async function getTrafficBotErrors(
+  brandId: string,
+  window: TrafficDateWindow | undefined,
+): Promise<TrafficBotErrors | null> {
+  const supabase = await dbClient();
+  const { from, to } = resolveTrafficWindow(window);
+  const [errors, actions] = await Promise.all([
+    supabase.rpc('ai_bot_errors', {
+      p_brand_id: brandId,
+      p_since: utcDay(from) ?? null,
+      p_until: utcDay(to) ?? null,
+      p_limit: BOT_ERROR_ROWS,
+    }),
+    supabase
+      .from('actions')
+      .select('id, action_no, brand_no, payload')
+      .eq('brand_id', brandId)
+      .eq('kind', 'bot_errors')
+      .in('status', ['new', 'in_progress', 'on_hold'])
+      .is('deleted_at', null)
+      .limit(500),
+  ]);
+  if (errors.error) throw new Error(errors.error.message);
+  if (actions.error) throw new Error(actions.error.message);
+  if (!errors.data) return null;
+  const raw = errors.data as Record<string, unknown>;
+  const n = (v: unknown) => Number(v) || 0;
+  const str = (v: unknown) => (typeof v === 'string' ? v : null);
+  const counts = (raw.counts ?? {}) as Record<string, unknown>;
+  const keyOf = (page: unknown, type: unknown, kind: unknown) => `${kind}|${type}|${page}`;
+  const open = new Map(
+    (actions.data ?? []).map((a) => {
+      const p = (a.payload ?? {}) as Record<string, unknown>;
+      return [
+        keyOf(p.page, p.botType, p.errorKind),
+        {
+          id: a.id,
+          actionNo: Number(a.action_no),
+          brandNo: a.brand_no == null ? null : Number(a.brand_no),
+        },
+      ];
+    }),
+  );
+  return {
+    since: String(raw.since),
+    until: String(raw.until),
+    requests: n(raw.requests),
+    noStatus: n(raw.no_status),
+    unkeptDays: n(raw.unkept_days),
+    pages: n(raw.pages),
+    hits: n(raw.hits),
+    userHits: n(raw.user_hits),
+    counts: { blocked: n(counts.blocked), missing: n(counts.missing), server: n(counts.server) },
+    rows: (Array.isArray(raw.rows) ? (raw.rows as Record<string, unknown>[]) : []).map((r) => ({
+      page: String(r.page),
+      type: r.type as BotErrorRow['type'],
+      kind: r.kind as BotErrorKind,
+      status: n(r.status),
+      hits: n(r.hits),
+      lastAt: String(r.last_at),
+      lastOkAt: str(r.last_ok_at),
+      bots: Array.isArray(r.bots) ? r.bots.map(String) : [],
+      action: open.get(keyOf(r.page, r.type, r.kind)) ?? null,
+    })),
+  };
+}
+
+/**
+ * "Add" on Where AI bots get stuck: the row as one action. The server reads
+ * the row again, so one that left the list isn't added; the same row added
+ * again returns the open action.
+ */
+export async function sendBotErrorToActionCenter(
+  brandId: string,
+  row: Pick<BotErrorRow, 'page' | 'type' | 'kind'>,
+): Promise<
+  | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
+  | { error: string; code?: string; status?: number }
+> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { error: 'Not authenticated' };
+
+  const res = await fetch(`${API_BASE_URL}/api/action-center/bot-errors`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({ brandId, page: row.page, type: row.type, kind: row.kind }),
+  });
+
+  // Returned, not thrown: a thrown error's message is masked in production.
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    return {
+      error: body.details || body.error || `Server error: ${res.status}`,
+      ...(typeof body.code === 'string' ? { code: body.code } : {}),
+      status: res.status,
+    };
+  }
+  return res.json();
 }

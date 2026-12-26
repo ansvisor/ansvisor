@@ -725,6 +725,51 @@ describe('handing a started run to Chat', () => {
   });
 });
 
+describe('the activity log (#3891)', () => {
+  const logged = () => db.tables.workspace_activity_log ?? [];
+  beforeEach(() => {
+    db.tables.organizations.find((o) => o.id === ORG)!.plan = 'enterprise';
+  });
+
+  it('has a run once it ends, with the skills it loaded, and once however often it is settled', async () => {
+    const id = queueRun();
+    const chat = chatOf(id, 'waiting', { skills: ['winback'] });
+    await driver.settleAgentRun(id, { now: NOW });
+    expect(logged()).toEqual([]);
+    db.tables.chat_runs.find((r) => r.id === chat)!.status = 'done';
+    await driver.settleAgentRun(id, { now: NOW });
+    await driver.settleAgentRun(id, { now: NOW });
+    expect(logged()).toEqual([
+      expect.objectContaining({
+        organization_id: ORG,
+        brand_id: BRAND,
+        actor_id: PEOPLE.manager,
+        action: 'agent.run_ended',
+        target_id: AGENT,
+        details: {
+          name: agentRow().name,
+          trigger: 'schedule',
+          status: 'done',
+          skills: ['Win back lost citations'],
+        },
+      }),
+    ]);
+  });
+
+  it('says a run failed, or stopped and why', async () => {
+    const failed = queueRun();
+    chatOf(failed, 'error');
+    await driver.settleAgentRun(failed, { now: NOW });
+    const capped = queueRun({ trigger_kind: 'manual' });
+    chatOf(capped, 'stopped', { stoppedFor: 'limit' });
+    await driver.settleAgentRun(capped, { now: NOW });
+    expect(logged().map((r) => r.details)).toEqual([
+      { name: agentRow().name, trigger: 'schedule', status: 'failed' },
+      { name: agentRow().name, trigger: 'manual', status: 'stopped', reason: 'run_cap' },
+    ]);
+  });
+});
+
 describe('keeping the agent run in step with its Chat run', () => {
   it('tells its person once it waits, and closes the notice when it goes on', async () => {
     needsYou.tell.mockClear();

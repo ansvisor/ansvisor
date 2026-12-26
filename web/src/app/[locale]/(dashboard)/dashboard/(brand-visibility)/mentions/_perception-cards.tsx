@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { HEAT_SHADES, heatShade } from '@/lib/insights-topics';
@@ -56,7 +57,10 @@ export function TermsCard({
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title', { brand })}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title', { brand })}</CardTitle>
+          {perception.brandTerms.length > 0 && <CardImage card="ai-associations" />}
+        </div>
         <p className="text-xs text-muted-foreground">{t('note')}</p>
       </CardHeader>
       <CardContent>
@@ -119,7 +123,10 @@ export function HeatmapCard({
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {rows.length > 0 && <CardImage card="brand-attributes" />}
+        </div>
         <p className="text-xs text-muted-foreground">{t('note')}</p>
       </CardHeader>
       <CardContent className="overflow-x-auto">
@@ -184,7 +191,10 @@ export function CoMentionsCard({
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {shown.length > 0 && <CardImage card="mentioned-together" />}
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         {shown.length === 0 ? (

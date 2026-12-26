@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { InfoTip } from '@/components/settings/info-tip';
 import { ReadError } from '@/components/brand-visibility/read-error';
@@ -63,10 +64,16 @@ export function SummaryScorecard({
   const shown = result?.key === key ? result : null;
 
   return (
-    <section className="rounded-lg border bg-card p-3" data-slot="summary-scorecard">
+    <section
+      data-card="box"
+      className="rounded-lg border bg-card p-3"
+      data-slot="summary-scorecard"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          <h4 className="text-sm font-medium">{t('title', { days: SCORECARD_DAYS })}</h4>
+          <h4 data-card-image="skip" className="text-sm font-medium">
+            {t('title', { days: SCORECARD_DAYS })}
+          </h4>
           <InfoTip label={t('infoLabel')} text={tHistory('scorecard.note')} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -94,11 +101,19 @@ export function SummaryScorecard({
           <Link
             href={ACTION_CENTER_KPIS}
             data-action="actions.summary.kpis"
+            data-card-image="skip"
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             {t('kpis')}
             <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
           </Link>
+          {!!shown?.rows?.length && (
+            <CardImage
+              card="actions-results"
+              title={t('title', { days: SCORECARD_DAYS })}
+              range=""
+            />
+          )}
         </div>
       </div>
       <div className="mt-3">

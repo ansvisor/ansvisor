@@ -11,8 +11,9 @@ import { pageKey } from '@/lib/content/feed-match';
  * Ansvisor can read is checked: the catalog and its feed, Merchant Center,
  * OpenAI's product index in the US, the prices AI answers show, resellers
  * and Amazon's share. What it can't read yet (product page schema, return
- * policies, AI bots on product pages, colors as separate items) isn't
- * listed rather than guessed.
+ * policies, AI bots on product pages) isn't listed rather than guessed.
+ * Colors as separate items (#1280) is listed only when an item lists
+ * several colors: one per color can't be told from one product per color.
  */
 
 export type CheckState = 'pass' | 'warn' | 'fail' | 'unknown';
@@ -26,6 +27,7 @@ export type ReadinessKey =
   | 'firstWords'
   | 'feedFields'
   | 'feedLinks'
+  | 'colorsSeparate'
   | 'wrongPrice'
   | 'resellerCheaper'
   | 'amazonShare';
@@ -185,6 +187,21 @@ export function readinessChecklist(input: ReadinessInput): {
         key: 'feedLinks',
         state: untagged === 0 ? 'pass' : untagged === linked.length ? 'fail' : 'warn',
         values: { count: untagged },
+      });
+    }
+
+    // Shown only with products to split: the catalog keeps each variant as
+    // its own item already, so none found is no proof either way.
+    const oneItem = products.filter((row) => row.product.colorsInOneItem?.length);
+    if (oneItem.length) {
+      items.push({
+        key: 'colorsSeparate',
+        state: 'warn',
+        values: {
+          count: oneItem.length,
+          product: oneItem[0].product.title,
+          colors: oneItem[0].product.colorsInOneItem!.join(', '),
+        },
       });
     }
 

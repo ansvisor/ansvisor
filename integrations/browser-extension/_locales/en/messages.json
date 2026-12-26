@@ -1,0 +1,278 @@
+{
+  "extName": {
+    "message": "Ansvisor: AI readiness and visibility"
+  },
+  "extDescription": {
+    "message": "Check if AI crawlers can read the open page and if it's built to be cited. Add an API key to see your brand in AI answers."
+  },
+  "actionTitle": {
+    "message": "Check this page's AI readiness"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "tabPage": {
+    "message": "This page"
+  },
+  "tabPageScore": {
+    "message": "This page · $1"
+  },
+  "tabBrand": {
+    "message": "My brand"
+  },
+  "checking": {
+    "message": "Checking this page…"
+  },
+  "checkingBody": {
+    "message": "Reading the page and its robots.txt, in your browser."
+  },
+  "bandGood": {
+    "message": "Good"
+  },
+  "bandNeedsWork": {
+    "message": "Needs work"
+  },
+  "bandPoor": {
+    "message": "Poor"
+  },
+  "noScore": {
+    "message": "Not enough to score"
+  },
+  "scoreSub": {
+    "message": "AI readiness of this page · $1 checks apply"
+  },
+  "countPassed": {
+    "message": "$1 passed"
+  },
+  "countWarnings": {
+    "message": "$1 to check"
+  },
+  "countFailed": {
+    "message": "$1 failed"
+  },
+  "na": {
+    "message": "n/a"
+  },
+  "catStructure": {
+    "message": "Structure"
+  },
+  "catContent": {
+    "message": "Content"
+  },
+  "catAuthority": {
+    "message": "Authority"
+  },
+  "catEeat": {
+    "message": "E-E-A-T"
+  },
+  "catTrust": {
+    "message": "Trust"
+  },
+  "toFix": {
+    "message": "$1 to fix"
+  },
+  "passedList": {
+    "message": "Passed ($1)"
+  },
+  "fullAuditList": {
+    "message": "Need a full audit in Ansvisor ($1)"
+  },
+  "runFullAudit": {
+    "message": "Run a full audit in Ansvisor"
+  },
+  "fixBotsBlocked": {
+    "message": "robots.txt blocks $1. Allow them so AI answers can cite this page."
+  },
+  "fixNoJs": {
+    "message": "$1% of the main text shows only after JavaScript runs. Put it in the HTML the server sends."
+  },
+  "fixMissingTags": {
+    "message": "Missing $1."
+  },
+  "fixMetaDescriptionMissing": {
+    "message": "Missing. Add a 120–160 character summary of the page."
+  },
+  "fixCanonicalMissing": {
+    "message": "No canonical tag. Add one pointing to this page's preferred address."
+  },
+  "fixJsonLdMissing": {
+    "message": "No JSON-LD. Add schema.org markup that says what the page is."
+  },
+  "blockedTitle": {
+    "message": "This page can't be checked"
+  },
+  "blockedBody": {
+    "message": "Ansvisor checks web pages (http and https). Browser pages, extension stores, PDFs and local files are left out."
+  },
+  "errorTitle": {
+    "message": "Something went wrong"
+  },
+  "httpErrorBody": {
+    "message": "The page answered with an error (HTTP $1), so there's nothing to check."
+  },
+  "failedBody": {
+    "message": "The check couldn't finish on this page. Reload it and try again."
+  },
+  "seeBrand": {
+    "message": "Your brand's visibility →"
+  },
+  "connectTitle": {
+    "message": "See your brand in AI answers"
+  },
+  "connectBody": {
+    "message": "How often ChatGPT, Gemini and AI Overviews mention you, and which rivals they pick instead."
+  },
+  "addKey": {
+    "message": "Add API key"
+  },
+  "needsAccessTitle": {
+    "message": "Allow access to your Ansvisor server"
+  },
+  "needsAccessBody": {
+    "message": "Chrome needs your OK before the extension can read your figures from $1."
+  },
+  "allowAccess": {
+    "message": "Allow access"
+  },
+  "noBrands": {
+    "message": "This API key's organization has no brands yet."
+  },
+  "openSettings": {
+    "message": "Open settings"
+  },
+  "brand": {
+    "message": "Brand"
+  },
+  "matchesSite": {
+    "message": "matches this site"
+  },
+  "period": {
+    "message": "Last 30 days vs the 30 days before"
+  },
+  "kpiVisibility": {
+    "message": "Visibility"
+  },
+  "kpiMentions": {
+    "message": "Mentions"
+  },
+  "kpiCitations": {
+    "message": "Citations"
+  },
+  "kpiShareOfVoice": {
+    "message": "Share of voice"
+  },
+  "changePoints": {
+    "message": "$1 $2 pts"
+  },
+  "changePercent": {
+    "message": "$1 $2%"
+  },
+  "noChange": {
+    "message": "No change"
+  },
+  "pageCited": {
+    "message": "This page was cited in AI answers"
+  },
+  "pageCitedBody": {
+    "message": "In $1 answers, last 30 days"
+  },
+  "rivalsTitle": {
+    "message": "Who AI picks"
+  },
+  "you": {
+    "message": "$1 (you)"
+  },
+  "openInAnsvisor": {
+    "message": "Open in Ansvisor"
+  },
+  "apiKey": {
+    "message": "Ansvisor API key"
+  },
+  "savedKey": {
+    "message": "Saved key ending in $1"
+  },
+  "apiKeyHint": {
+    "message": "Create one in Ansvisor under Settings › MCP & API Keys."
+  },
+  "createKey": {
+    "message": "Create a key"
+  },
+  "server": {
+    "message": "Server"
+  },
+  "ownServer": {
+    "message": "Your own server"
+  },
+  "serverHint": {
+    "message": "Self-hosting? Pick \"Your own server\" and enter its address. Chrome asks once to allow it."
+  },
+  "defaultBrand": {
+    "message": "Brand"
+  },
+  "brandAuto": {
+    "message": "Pick by the open site"
+  },
+  "showBadge": {
+    "message": "Show the page score on the icon"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "removeKey": {
+    "message": "Remove key"
+  },
+  "keyRemoved": {
+    "message": "Key removed."
+  },
+  "checkingKey": {
+    "message": "Checking the key…"
+  },
+  "connected": {
+    "message": "Connected. Brands: $1"
+  },
+  "errorServer": {
+    "message": "Enter the server's address, starting with https://."
+  },
+  "errorKeyFormat": {
+    "message": "That doesn't look like an Ansvisor API key. Keys start with ans_."
+  },
+  "errorPermission": {
+    "message": "Without access to $1 the extension can't read your figures."
+  },
+  "errorKeyRejected": {
+    "message": "The API key was rejected. Check it in Settings."
+  },
+  "errorNoAccess": {
+    "message": "This API key can't read that brand."
+  },
+  "errorNetwork": {
+    "message": "Couldn't reach $1. Check your connection or the server address."
+  },
+  "errorGeneric": {
+    "message": "Couldn't read your brand's figures. Try again in a moment."
+  },
+  "footerLocal": {
+    "message": "Checks run in your browser. Nothing is sent anywhere."
+  },
+  "footerBrand": {
+    "message": "Only your API key goes to $1. The page stays here."
+  },
+  "footerKey": {
+    "message": "The key is kept on this computer only and sent only to the server above."
+  },
+  "moreIssues": {
+    "message": "Show $1 more"
+  },
+  "thisPeriod": {
+    "message": "Last 30 days"
+  },
+  "httpErrorTitle": {
+    "message": "Nothing to check here"
+  }
+}

@@ -35,6 +35,37 @@ export interface FirstAnswer {
   rivals: { id: string; name: string; position: number | null; mentioned: boolean }[];
 }
 
+/** An answer's row as read from prompt_results, for firstAnswerOf. */
+export type FirstAnswerRow = {
+  prompt_id: string | null;
+  mention_count: number | null;
+  mention_position: number | null;
+  competitor_mentions: unknown;
+};
+
+const num = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
+/** One answer as summarizeFirstResults reads it, from its row (prompt_id not null). */
+export function firstAnswerOf(row: FirstAnswerRow): FirstAnswer {
+  return {
+    promptId: row.prompt_id as string,
+    brandPosition: num(row.mention_position),
+    brandMentioned: (row.mention_count ?? 0) > 0,
+    rivals: (Array.isArray(row.competitor_mentions) ? row.competitor_mentions : [])
+      .filter((m): m is Record<string, unknown> => Boolean(m) && typeof m === 'object')
+      .filter((m) => typeof m.competitor_id === 'string' && typeof m.name === 'string')
+      .map((m) => ({
+        id: m.competitor_id as string,
+        name: m.name as string,
+        position: num(m.mention_position),
+        mentioned: (num(m.mention_count) ?? 0) > 0,
+      })),
+  };
+}
+
 export interface PromptLeader {
   name: string;
   /** Its best place in the prompt's answers; null when named without one. */

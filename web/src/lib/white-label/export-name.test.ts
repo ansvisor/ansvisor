@@ -7,7 +7,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const getExportBranding = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/white-label', () => ({ getExportBranding }));
+const getReportBranding = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/white-label', () => ({ getExportBranding, getReportBranding }));
+vi.mock('./pdf-image', () => ({ pdfImage: async (logo: string | null) => logo && `png:${logo}` }));
 
 const names = await import('./export-name');
 
@@ -54,5 +56,30 @@ describe('exportFileName', () => {
     expect(await names.exportFileName('acme_prompts.csv')).toBe('acme_prompts.csv');
     getExportBranding.mockResolvedValueOnce({ ok: true, branding: null });
     expect(await names.exportFileName('acme_prompts.csv')).toBe('ansvisor_acme_prompts.csv');
+  });
+});
+
+describe('pictureBranding', () => {
+  it('signs a card’s picture with Ansvisor without a kit in use, read once a brand', async () => {
+    getReportBranding.mockResolvedValue({ ok: true, branding: null });
+    expect(await names.pictureBranding('b1')).toEqual({ footer: true, logo: null });
+    await names.pictureBranding('b1');
+    expect(getReportBranding).toHaveBeenCalledTimes(1);
+    await names.pictureBranding('b2');
+    expect(getReportBranding).toHaveBeenLastCalledWith('b2');
+  });
+
+  it('shows the workspace’s own logo, and Ansvisor nowhere, with a kit', async () => {
+    getReportBranding.mockResolvedValue({ ok: true, branding: { logo: 'logo' } });
+    expect(await names.pictureBranding('b1')).toEqual({ footer: false, logo: 'png:logo' });
+    getReportBranding.mockResolvedValue({ ok: true, branding: { logo: null } });
+    expect(await names.pictureBranding('b2')).toEqual({ footer: false, logo: null });
+  });
+
+  it('signs with neither when the kit can’t be read, and asks again next time', async () => {
+    getReportBranding.mockRejectedValueOnce(new Error('offline'));
+    expect(await names.pictureBranding('b1')).toEqual({ footer: false, logo: null });
+    getReportBranding.mockResolvedValueOnce({ ok: true, branding: null });
+    expect(await names.pictureBranding('b1')).toEqual({ footer: true, logo: null });
   });
 });

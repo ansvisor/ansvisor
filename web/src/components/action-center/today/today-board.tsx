@@ -15,8 +15,8 @@ import { WentLiveDialog, useMarkLive } from '@/components/action-center/went-liv
 import { PRIORITY_BADGE } from '@/components/action-center/priority-tone';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { useAuthStore } from '@/stores/use-auth-store';
-import { getActions, updateActionStatus, type ActionItem } from '@/lib/actions/action-center';
-import { getTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
+import { updateActionStatus, type ActionItem } from '@/lib/actions/action-center';
+import type { FocusCard } from '@/lib/actions/today-focus';
 import type { ActionStatus } from '@/lib/action-center/registry';
 import { actionTexts } from '@/lib/action-center/display';
 import { priorityReasonText } from '@/lib/action-center/priority';
@@ -42,6 +42,7 @@ import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { TodayFocusStrip } from './focus-strip';
 import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
+import { getActions, getTodayFocus } from '@/lib/action-center-reads';
 
 /** Each column's dot: the colour its status has on the Actions board. */
 const COLUMN_DOT: Record<TodayBoardColumn, string> = {

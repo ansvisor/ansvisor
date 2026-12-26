@@ -20,6 +20,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# The runner stage below copies .next/standalone, which next.config.ts only
+# writes when this is set.
+ENV NEXT_OUTPUT=standalone
+
 # Next.js inlines NEXT_PUBLIC_* values into the browser bundle at build time.
 # Hosts that build the image themselves (Render, Railway) pass service env
 # vars as build args, so accept them here. Empty args are dropped so a
@@ -33,6 +37,12 @@ RUN for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_
       if [ -z "$(printenv $v)" ]; then unset $v; fi; \
     done; \
     npm run build
+# Next.js copies .env and .env.production into the standalone output. Drop
+# them so no env file reaches the final image: the container gets its
+# runtime values from env_file or the host instead.
+RUN if [ -d .next/standalone ]; then \
+      find .next/standalone -name '.env*' -not -path '*/node_modules/*' -type f -delete; \
+    fi
 
 # Production
 FROM base AS runner

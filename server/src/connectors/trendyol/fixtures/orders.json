@@ -1,0 +1,110 @@
+{
+  "_comment": "Shaped like the getShipmentPackages sample in Trendyol's seller API docs (buyer fields included, so the tests can prove none is kept); every name, address and id here is made up.",
+  "pages": [
+    {
+      "totalElements": 2,
+      "totalPages": 2,
+      "page": 0,
+      "size": 200,
+      "content": [
+        {
+          "shipmentAddress": {
+            "id": 11111111,
+            "firstName": "PRIVATE",
+            "lastName": "BUYER",
+            "fullName": "PRIVATE BUYER",
+            "address1": "PRIVATE ADDRESS 1",
+            "city": "İstanbul",
+            "district": "Kadıköy",
+            "postalCode": "34000",
+            "countryCode": "TR",
+            "phone": "+900000000000",
+            "fullAddress": "PRIVATE ADDRESS 1 Kadıköy İstanbul"
+          },
+          "orderNumber": "10654411111",
+          "packageGrossAmount": 4999.8,
+          "packageSellerDiscount": 0,
+          "packageTyDiscount": 0,
+          "packageTotalDiscount": 500,
+          "packageTotalPrice": 4499.8,
+          "taxNumber": "PRIVATE-TAX-1",
+          "invoiceAddress": {
+            "fullName": "PRIVATE BUYER",
+            "address1": "PRIVATE INVOICE ADDRESS",
+            "city": "İstanbul"
+          },
+          "customerFirstName": "PRIVATE",
+          "customerEmail": "private@example.invalid",
+          "customerId": 888888888,
+          "customerLastName": "BUYER",
+          "supplierId": 99999999,
+          "shipmentPackageId": 3330111111,
+          "cargoTrackingNumber": 7280027504111111,
+          "cargoProviderName": "Trendyol Express",
+          "lines": [
+            {
+              "quantity": 2,
+              "productSize": "M",
+              "stockCode": "COAT-100-M",
+              "productName": "Acme Wool Coat",
+              "contentId": 12715815,
+              "lineGrossAmount": 4999.8,
+              "lineTotalDiscount": 500,
+              "lineUnitPrice": 2499.9,
+              "currencyCode": "TRY",
+              "lineId": 4765111111,
+              "barcode": "8680000000017",
+              "orderLineItemStatusName": "Delivered"
+            }
+          ],
+          "orderDate": 1798110000000,
+          "identityNumber": "11111111111",
+          "currencyCode": "TRY",
+          "packageHistories": [{ "createdDate": 1798099200000, "status": "Created" }],
+          "shipmentPackageStatus": "Delivered",
+          "status": "Delivered",
+          "lastModifiedDate": 1798113600000
+        }
+      ]
+    },
+    {
+      "totalElements": 2,
+      "totalPages": 2,
+      "page": 1,
+      "size": 200,
+      "content": [
+        {
+          "id": 3330222222,
+          "orderNumber": "10654422222",
+          "totalPrice": 349.5,
+          "customerFirstName": "PRIVATE",
+          "customerLastName": "SECOND",
+          "customerEmail": "second@example.invalid",
+          "shipmentAddress": { "fullName": "PRIVATE SECOND", "address1": "PRIVATE ADDRESS 2" },
+          "invoiceAddress": { "fullName": "PRIVATE SECOND" },
+          "lines": [
+            {
+              "id": 4765222222,
+              "productCode": 22000001,
+              "barcode": "ACME-SCARF-1",
+              "quantity": 1,
+              "amount": 349.5,
+              "discount": 0,
+              "currencyCode": "TRY"
+            }
+          ],
+          "orderDate": 1798117200000,
+          "status": "Created",
+          "lastModifiedDate": 1798120800000
+        },
+        {
+          "orderNumber": "no-package-id",
+          "customerEmail": "third@example.invalid",
+          "orderDate": 1798117200000,
+          "lastModifiedDate": 1798121000000,
+          "lines": []
+        }
+      ]
+    }
+  ]
+}

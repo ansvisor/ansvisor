@@ -24,7 +24,19 @@ vi.mock('@/lib/framer-client', () => ({ readFramer }));
 const readWix = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/wix-client', () => ({ readWix }));
 const readHubspot = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/hubspot-client', () => ({ readHubspot }));
+vi.mock('@/lib/hubspot-client', async (importOriginal) => ({
+  templateName: (await importOriginal<typeof import('@/lib/hubspot-client')>()).templateName,
+  readHubspot,
+}));
+const readGitHub = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/github-client', () => ({ readGitHub }));
+const readGhost = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/ghost-client', () => ({ readGhost }));
+const readContentful = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/contentful-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/contentful-client')>()),
+  readContentful,
+}));
 
 const { SendDialog } = await import('./send-to-cms-dialog');
 
@@ -98,6 +110,9 @@ beforeEach(() => {
     connection: null,
     usable: [],
   });
+  readGitHub.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readGhost.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1025,6 +1040,192 @@ describe('SendDialog', () => {
       expect(toast.success).toHaveBeenCalledWith('Sent to HubSpot as a draft blog post');
     });
 
+    /** HubSpot site pages (#2380): a draft site page on the template picked. */
+    it('sends to HubSpot as a draft site page when that is what the card picked', async () => {
+      readHubspot.mockResolvedValue({
+        ok: true,
+        brandId: 'brand-1',
+        configured: true,
+        allowed: true,
+        connection: {
+          accountId: 'acc-1',
+          label: 'Hub ID 4412893',
+          status: 'connected',
+          connected: true,
+          portal: null,
+          sharedWith: [],
+          consent: { contacts: false, pages: true, by: null, at: null },
+          blog: null,
+          pagesAs: { kind: 'site_page', templatePath: 'acme-theme/templates/page.html' },
+          properties: { ready: false, at: null, error: null },
+        },
+        usable: [],
+      });
+      await render();
+      expect(radios()[0].textContent).toBe('HubSpotA draft site page on the page template');
+      expect(dialog().textContent).toContain(
+        'The page goes to HubSpot as a draft site page on the page template',
+      );
+      sentWith({ updated: true, live: false, changed: {} });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'hubspot');
+      expect(toast.success).toHaveBeenCalledWith('Draft site page updated in HubSpot');
+    });
+
+    /** GitHub (#3473, 00695): a pull request to the repository, once where pages go is saved. */
+    it('sends to GitHub as a pull request, with a link to it', async () => {
+      const githubConnection = {
+        status: 'connected',
+        repository: 'acme/site',
+        repositoryUrl: 'https://github.com/acme/site',
+        account: 'acme-bot',
+        settings: {
+          framework: 'astro',
+          branch: 'main',
+          folder: 'src/content/blog',
+          fileName: '{slug}.md',
+          liveUrl: 'https://acme.example/blog/{slug}',
+          keys: {
+            title: 'title',
+            description: 'description',
+            date: 'pubDate',
+            author: '',
+            slug: '',
+          },
+        },
+        tokenExpiresAt: null,
+        connectedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:00:00Z',
+      };
+      readGitHub.mockResolvedValue({ ok: true, configured: true, connection: githubConnection });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'GitHubA pull request to acme/site',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain('The page goes to acme/site as a Markdown file');
+      sentWith({ updated: false, link: 'https://github.com/acme/site/pull/7' });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'github');
+      expect(toast.success).toHaveBeenCalledWith(
+        'Pull request opened on GitHub',
+        expect.objectContaining({
+          description: 'Review it and merge it on GitHub to publish the page.',
+          action: expect.objectContaining({ label: 'Open' }),
+        }),
+      );
+
+      // Not ready until where pages go is saved: shown, not picked.
+      readGitHub.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...githubConnection, settings: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('GitHub')!.disabled).toBe(true);
+      expect(radio('GitHub')!.textContent).toContain('Not ready: pick where pages go');
+    });
+
+    /** Ghost (#2157, 00698): a draft post on the brand's Ghost site. */
+    it('sends to Ghost as a draft post, and says when its post was live', async () => {
+      const ghostConnection = {
+        status: 'connected',
+        siteUrl: 'https://acme.ghost.io',
+        siteName: 'Acme Journal',
+        connectedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:00:00Z',
+      };
+      readGhost.mockResolvedValue({ ok: true, configured: true, connection: ghostConnection });
+      await render();
+      expect(readGhost).toHaveBeenCalledWith('brand-1');
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'GhostA draft post on Acme Journal',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to Acme Journal in Ghost as a draft post',
+      );
+      sentWith({ updated: false, live: true });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'ghost');
+      expect(toast.success).toHaveBeenCalledWith('Sent to Ghost as a draft post', {
+        description:
+          'Its post was already published or scheduled, so the page went as a new draft. Move the text over in Ghost.',
+      });
+
+      // Its key refused: shown, not picked.
+      readGhost.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...ghostConnection, status: 'auth_failed' },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Ghost')!.disabled).toBe(true);
+      expect(radio('Ghost')!.textContent).toContain('Key refused');
+    });
+
+    /** Contentful (#2158, 00699): a draft entry in the brand's space. */
+    it('sends to Contentful as a draft entry, and says what waits there', async () => {
+      const contentfulConnection = {
+        status: 'connected',
+        spaceId: 'a1b2c3d4e5f6',
+        spaceName: 'Acme Marketing',
+        environment: 'master',
+        region: 'us',
+        contentTypeId: 'blogPost',
+        contentTypeName: 'Blog post',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+        },
+        bodyType: 'RichText',
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:00:00Z',
+      };
+      readContentful.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: contentfulConnection,
+      });
+      await render();
+      expect(readContentful).toHaveBeenCalledWith('brand-1');
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'ContentfulA draft Blog post entry in Acme Marketing',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to Acme Marketing in Contentful as a draft Blog post entry',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 2 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'contentful');
+      expect(toast.success).toHaveBeenCalledWith('Entry updated in Contentful', {
+        description:
+          "The entry is published: the change waits as a draft until you publish it in Contentful. 2 images weren't sent: add them as assets in Contentful.",
+      });
+
+      // No content type picked yet: shown, not picked.
+      readContentful.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...contentfulConnection, contentTypeId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Contentful')!.disabled).toBe(true);
+      expect(radio('Contentful')!.textContent).toContain('Not ready: pick a content type');
+    });
+
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {
       const base = {
         accountId: 'acc-1',
@@ -1047,7 +1248,7 @@ describe('SendDialog', () => {
       });
       await render();
       expect(radio('HubSpot')!.disabled).toBe(true);
-      expect(radio('HubSpot')!.textContent).toContain('Not ready: pick the blog');
+      expect(radio('HubSpot')!.textContent).toContain('Not ready: pick where pages go');
 
       readHubspot.mockResolvedValue({
         ok: true,

@@ -89,7 +89,19 @@ export async function pausePromptsFor(
   params: { brandId: string; promptIds: string[] },
 ) {
   if (!(await allowed(auth, params.brandId))) return null;
-  return answer(await pausePromptsWith(admin, params.brandId, params.promptIds));
+  const result = await pausePromptsWith(admin, params.brandId, params.promptIds);
+  if (!result.ok) return answer(result);
+  const { prompts, ...paused } = result;
+  // The activity log (00602): in the key's own workspace, the brand checked above.
+  if (auth.organizationId) {
+    await recordPromptChange('paused', {
+      organizationId: auth.organizationId,
+      brandId: params.brandId,
+      actorId: auth.userId,
+      prompts,
+    });
+  }
+  return answer(paused);
 }
 
 /**

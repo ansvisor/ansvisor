@@ -2,6 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkedSite, keepCheckedSite } from '@/lib/public-tools/checked-site';
 import messages from '../../../../../../messages/en.json';
 
 /**
@@ -49,6 +50,8 @@ const db = vi.hoisted(() => ({
   profileWriteFails: false,
   // The own brand's tracking code: none unless a test gives it one.
   trackingCode: null as string | null,
+  // The account's from_tool (lib/signup-from.ts).
+  fromTool: null as string | null,
 }));
 vi.mock('@/lib/supabase/client', () => {
   /** A query that answers `data` however it ends (single, limit, or awaited). */
@@ -97,7 +100,11 @@ vi.mock('@/lib/supabase/client', () => {
   };
   return {
     createClient: () => ({
-      auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+      auth: {
+        getUser: async () => ({
+          data: { user: { id: 'u1', app_metadata: { from_tool: db.fromTool } } },
+        }),
+      },
       rpc: async (fn: string) =>
         fn === 'org_brand_count' && db.orgBrandCount !== null
           ? { data: db.orgBrandCount, error: null }
@@ -283,6 +290,8 @@ beforeEach(() => {
   db.log = [];
   db.profileWriteFails = false;
   db.trackingCode = null;
+  db.fromTool = null;
+  window.localStorage.clear();
   exploreDemo.opening = false;
   resetEnsureOrganization();
   container = document.createElement('div');
@@ -582,6 +591,40 @@ describe('going back to Topics', () => {
     expect(prompts).not.toContainEqual(['Beans', 'Beans question 1']);
   });
 
+  it("brings another tool's prompts, topics and competitors to the steps (#3841)", async () => {
+    await render();
+    await act(async () => button('Upload')!.click());
+    const box = document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        box,
+        'Prompt\tTopic\tTags\tCountry\tCompetitor\nBest chai?\tTea\thot\tTR\tRival\nBest oolong?\t\t\t\t',
+      );
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const add = [...document.querySelectorAll('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === 'Add',
+    ) as HTMLButtonElement;
+    await act(async () => add.click());
+    // The file's topics are ticked, the ones before them wait unticked.
+    expect(button(TOPICS_NEXT)?.textContent).toBe('Continue with 2 topics');
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(createTopics).toHaveBeenLastCalledWith('b1', ['Tea', 'Imported']);
+    expect(setup.generatePromptsFromTopics).not.toHaveBeenCalled();
+    expect(text()).toContain('Your file');
+
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    vi.mocked(savePromptSet).mockResolvedValueOnce({ waiting: 0 } as never);
+    setup.suggestCompetitors.mockResolvedValue({ competitors: [] });
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    expect(vi.mocked(savePromptSet).mock.calls.at(-1)![0].prompts).toMatchObject([
+      { text: 'Best chai?', category: 'Tea', tags: ['hot'], regions: ['TR'] },
+      { text: 'Best oolong?', category: 'Imported' },
+    ]);
+    await act(async () => {});
+    expect(text()).toContain('Rival');
+  });
+
   it('drops the prompts of a topic unticked, writing none', async () => {
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
@@ -606,6 +649,86 @@ describe('going back to Topics', () => {
     expect(text()).toContain("Couldn't generate prompt suggestions right now");
     expect(text()).toContain('Gifts0 of 0 ticked');
     expect(await saved()).toHaveLength(10);
+  });
+});
+
+describe('the import, opened for someone from a compare page (#3842)', () => {
+  const TITLE = 'Bring your prompts from Otterly';
+  const paste = async (value: string) => {
+    const box = container.querySelector<HTMLTextAreaElement>('[data-slot="setup-body"] textarea')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        box,
+        value,
+      );
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  beforeEach(() => {
+    db.fromTool = 'otterly';
+    getTopics.mockResolvedValueOnce([]);
+    setup.suggestTopics.mockResolvedValue({ topics: ['Beans', 'Brewing'] });
+    setup.suggestCompetitors.mockResolvedValue({ competitors: [] });
+  });
+
+  it('says the brand comes first, on the Brand step', async () => {
+    getTopics.mockReset();
+    getTopics.mockResolvedValue([{ id: 't1', name: 'Coffee' }] as never);
+    db.ownBrand = false;
+    await render();
+    expect(container.querySelector('[data-slot="from-tool"]')?.textContent).toBe(
+      'Your brand first, then your prompts from Otterly.',
+    );
+  });
+
+  it('opens before the topics with the tool picked, and Skip goes on to them for good', async () => {
+    await render();
+    expect(text()).toContain(TITLE);
+    expect(container.querySelector('[data-slot="import-tool"]')?.textContent).toContain('Otterly');
+    // Nothing to add yet: Skip alone, no main button.
+    expect(button('Add')).toBeUndefined();
+    await act(async () => button('Skip')!.click());
+    expect(text()).toContain('Find the topics your customers ask AI about');
+    expect(button(TOPICS_NEXT)?.textContent).toBe('Continue with 2 topics');
+    expect(track).toHaveBeenCalledWith(
+      'onboarding_import_skipped',
+      expect.objectContaining({ from_tool: 'otterly' }),
+    );
+    // Opened again (a reload): the topics, not the import.
+    act(() => root.unmount());
+    root = createRoot(container);
+    getTopics.mockResolvedValueOnce([]);
+    await render();
+    expect(text()).not.toContain(TITLE);
+  });
+
+  it("adds from the bar, with the file's topics ticked next", async () => {
+    await render();
+    await paste('Prompt\tTopic\nBest chai?\tTea\nBest oolong?\tTea');
+    const bar = container.querySelector('[data-slot="setup-footer"]')!;
+    expect(bar.textContent).toContain('2 prompts from your file');
+    const add = [...container.querySelectorAll('button')].filter(
+      (b) => b.textContent?.trim() === 'Add',
+    );
+    expect(add).toHaveLength(1);
+    expect(bar.contains(add[0])).toBe(true);
+    await act(async () => add[0].click());
+    expect(text()).not.toContain(TITLE);
+    expect(button(TOPICS_NEXT)?.textContent).toBe('Continue with 1 topic');
+  });
+
+  it('stays closed for a value that names no tool', async () => {
+    db.fromTool = 'https://evil.example';
+    await render();
+    expect(text()).toContain('Find the topics your customers ask AI about');
+    expect(container.innerHTML).not.toContain('evil');
+  });
+
+  it('stays closed once topics are saved', async () => {
+    getTopics.mockReset();
+    getTopics.mockResolvedValue([{ id: 't1', name: 'Coffee' }] as never);
+    await render();
+    expect(text()).toContain('Find the topics your customers ask AI about');
   });
 });
 
@@ -853,6 +976,65 @@ describe('competitor suggestions, found early', () => {
     await act(async () => {});
     expect(text()).toContain('Who do you want to beat in AI answers?');
   }
+
+  /**
+   * The fields and buttons a screen reader can't name (#3443): a field needs
+   * a label, aria-label or aria-labelledby; a button its text or aria-label.
+   */
+  function unnamed() {
+    const fields = [...container.querySelectorAll('input, textarea, select')].filter(
+      (el) =>
+        (el as HTMLInputElement).type !== 'hidden' &&
+        !el.closest('[aria-hidden="true"]') &&
+        !el.getAttribute('aria-label') &&
+        !el.getAttribute('aria-labelledby') &&
+        !(el.id && container.querySelector(`label[for="${el.id}"]`)),
+    );
+    const buttons = [...container.querySelectorAll('button, [role="combobox"]')].filter(
+      (el) =>
+        !el.getAttribute('aria-label') &&
+        !el.getAttribute('aria-labelledby') &&
+        !(el.id && container.querySelector(`label[for="${el.id}"]`)) &&
+        !el.textContent?.trim(),
+    );
+    return [...fields, ...buttons].map((el) => el.outerHTML.slice(0, 120));
+  }
+
+  it('names every field and button on each step, for screen readers (#3443)', async () => {
+    setup.suggestCompetitors.mockResolvedValue(rivals);
+    await render();
+    expect(unnamed()).toEqual([]);
+    await type('brandName', 'Acme');
+    await type('website', 'acme.com');
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(unnamed()).toEqual([]);
+    expect(container.querySelector('input[aria-label="Custom topic"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Add topic"]')).not.toBeNull();
+    await toCompetitors();
+    expect(unnamed()).toEqual([]);
+    expect(container.querySelector('input[aria-label="Competitor name"]')).not.toBeNull();
+    expect(container.querySelector('input[aria-label="Competitor website"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Remove Rival One"]')).not.toBeNull();
+  });
+
+  it('lets the keyboard tick and untick a suggested competitor (#3443)', async () => {
+    setup.suggestCompetitors.mockResolvedValue(rivals);
+    await toTopics();
+    await toCompetitors();
+    const toggle = () =>
+      [...container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')].find((b) =>
+        b.textContent?.includes('Rival One'),
+      )!;
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    // Enter or Space on a button is a click: it reaches the row's own toggle once.
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    // Remove stays its own button, outside the toggle.
+    expect(toggle().querySelector('button')).toBeNull();
+  });
 
   it("are asked for at the brand step's Continue, and ready on the last step with no second search", async () => {
     setup.suggestCompetitors.mockResolvedValue(rivals);
@@ -1870,6 +2052,20 @@ describe('setup after purchase', () => {
       step_name: 'brand_setup',
       setup_after_purchase: true,
     });
+  });
+
+  it('fills in the site checked on the free readiness page, until the brand is made (#3833)', async () => {
+    keepCheckedSite('brewline.example');
+    await render();
+    expect(container.querySelector<HTMLInputElement>('#website')!.value).toBe('brewline.example');
+    expect(checkedSite()).toBe('brewline.example');
+    act(() => root.unmount());
+    root = createRoot(container);
+    db.ownBrand = true;
+    db.orgBrandCount = 1;
+    db.promptSets = [{ id: 's1' }];
+    await render();
+    expect(checkedSite()).toBeNull();
   });
 
   it('walks the setup, then starts tracking at once and lands on the dashboard with the run', async () => {

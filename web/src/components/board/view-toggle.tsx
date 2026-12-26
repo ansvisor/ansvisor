@@ -39,6 +39,8 @@ export function BoardViewToggle<V extends keyof typeof ICONS = BoardView>({
     <div
       role="group"
       aria-label={label}
+      // How the page is laid out: not part of a card's picture, nor of its title.
+      data-card-image="skip"
       className="flex h-8 items-center gap-0.5 rounded-md border p-0.5 dark:bg-muted/40"
     >
       {views.map((key) => {

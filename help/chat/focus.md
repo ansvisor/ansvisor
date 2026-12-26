@@ -4,7 +4,7 @@ route: /dashboard/chat
 keywords: [focus, chat focus, focus areas, your focus, choose focus, suggestions for me, start with a question, starter questions, default view, simple start]
 synonyms: [interests, what I work on, tailor chat, personalize chat home, clean chat home, simpler chat home]
 plan: all
-updated: 2026-11-15
+updated: 2026-12-25
 last_checked: 2026-11-15
 owner: Cihan
 app_version: 0.3.0
@@ -39,7 +39,7 @@ The skills in the **/** menu list your areas' skills first.
 
 ## The competitor line
 
-On the Default view, or with **Competitors** picked, the line under the greeting can say when a competitor's mention rate rose this week. It speaks of your primary rivals, the competitors typed **Direct competitor**, or of any competitor while none is typed so. Click the name to see the numbers on **Competitors**.
+On the Default view, or with **Competitors** picked, the line under the greeting can say when a competitor's mention rate rose this week, with both numbers: **named in 22% of AI answers this week, up from 18%**. It speaks of your primary rivals, the competitors typed **Direct competitor**, or of any competitor while none is typed so. Click the name to see the numbers on **Competitors**.
 
 ## Change it later
 

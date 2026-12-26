@@ -1,8 +1,9 @@
 /**
  * POST /bots/ingest — AI-bot requests from a brand's own edge (AT-010, spec
  * §6.1). Public, outside /api: the sender is the customer's Cloudflare,
- * Vercel, Fastly, Netlify or Akamai, authenticated by its connection secret
- * (Authorization: Bearer, or Basic authentication's password for Akamai)
+ * Vercel, Fastly, Netlify, Akamai or AWS (CloudFront through Firehose),
+ * authenticated by its connection secret (Authorization: Bearer, Basic
+ * authentication's password for Akamai, or Firehose's access key header)
  * before its body is read, so a caller without one can't make the server
  * take in 20 MB. The body is read by the connection's kind
  * (bot-log-formats.js): a Worker's JSON batch, a Logpush file, a Vercel
@@ -29,7 +30,7 @@ import {
 import { LogTooLargeError, readSenderBody } from '../lib/bot-log-formats.js';
 import { logger } from '../lib/logger.js';
 import { botIngestLimiter } from '../middleware/rate-limiter.js';
-import { markBotSenderVerified } from '../middleware/verified-tokens.js';
+import { botSenderCredential, markBotSenderVerified } from '../middleware/verified-tokens.js';
 
 const router = Router();
 
@@ -67,13 +68,37 @@ export function senderSecret(authorization) {
   return colon === -1 ? '' : decoded.slice(colon + 1);
 }
 
+/**
+ * Amazon Data Firehose (CloudFront, #2166) sends the connection secret as its
+ * HTTP endpoint's access key, in X-Amz-Firehose-Access-Key, and counts a
+ * delivery as made only when the answer is JSON carrying the request's
+ * requestId and a timestamp (ms); anything else is retried. Every answer to
+ * a Firehose request carries both; other senders' answers are unchanged.
+ */
+export function firehoseAnswer(req, res, next) {
+  const requestId = req.headers['x-amz-firehose-request-id'];
+  if (typeof requestId !== 'string' || !requestId) return next();
+  const json = res.json.bind(res);
+  res.json = (body) =>
+    json({
+      ...(body && typeof body === 'object' ? body : {}),
+      requestId,
+      timestamp: Date.now(),
+      ...(res.statusCode !== 200 && body?.error ? { errorMessage: String(body.error) } : {}),
+    });
+  return next();
+}
+
 async function sender(req, res, next) {
   try {
-    const secret = senderSecret(req.headers.authorization);
+    const firehoseKey = req.headers['x-amz-firehose-access-key'];
+    const secret =
+      senderSecret(req.headers.authorization) ||
+      (typeof firehoseKey === 'string' ? firehoseKey.trim() : '');
     const connection = await connectionForSecret(secret);
     if (!connection) return res.status(401).json({ error: 'unknown_connection' });
     // Its next requests count against the connection's bucket, not the IP's.
-    markBotSenderVerified(req.headers.authorization, connection.id);
+    markBotSenderVerified(botSenderCredential(req.headers), connection.id);
     if (!(await isOrgActiveCached(connection.organizationId))) return res.json(NOT_STORED);
     res.locals.connection = connection;
     return next();
@@ -83,7 +108,7 @@ async function sender(req, res, next) {
   }
 }
 
-router.post('/bots/ingest', botIngestLimiter, sender, body, async (req, res) => {
+router.post('/bots/ingest', firehoseAnswer, botIngestLimiter, sender, body, async (req, res) => {
   const { connection } = res.locals;
   try {
     const worker = connection.kind === 'cloudflare_worker';

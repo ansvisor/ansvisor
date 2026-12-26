@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [product feed, product catalog, feed URL, catalog import]
 synonyms: [import products, add catalog, catalog still loading, feed reading]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-22
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -16,7 +16,9 @@ Add your product feed's address so a brand's catalog has your products, prices, 
 
 ## Add the feed
 
-An admin or a manager with access to the brand can add one. Select the brand, open **Settings › Integrations** and choose **Product catalog**. Paste the feed's address and choose **Add feed**. Google product feeds (XML), Meta catalog files and store CSV exports work.
+An admin or a manager with access to the brand can add one. Select the brand, open **Settings › Integrations** and choose **Product catalog**. Paste the feed's address and choose **Add feed**. Google product feeds (XML), Meta catalog files, OpenAI product feeds (CSV or TSV) and store CSV exports work.
+
+If the feed has a target_countries column, **Visibility › Products › Readiness** checks the countries it names.
 
 ## While it's read
 

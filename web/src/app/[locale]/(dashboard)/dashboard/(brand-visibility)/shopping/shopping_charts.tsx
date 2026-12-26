@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { axisDays } from '@/lib/chart-axis';
 
 // Ink, the theme's primary, as Mentions' trend draws it: black on light,
 // near-white on dark. A second series is grey and dashed, told apart by
@@ -93,6 +94,10 @@ export function ShoppingTrendChartView({ width, data, labels }: ShoppingTrendCha
 
       <XAxis
         dataKey="date"
+        ticks={axisDays(
+          data.map((d) => d.date),
+          width,
+        )}
         stroke="var(--border)"
         tick={AXIS_TICK}
         tickLine={false}

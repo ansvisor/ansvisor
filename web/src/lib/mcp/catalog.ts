@@ -10,6 +10,8 @@ import {
   readForIds,
 } from '@/lib/shopping/catalog-read';
 import { readiness, type ReadinessCheck } from '@/lib/shopping/products';
+import { catalogCountries } from '@/lib/shopping/catalog-countries';
+import type { FeedCountries } from '@/lib/shopping/feed-countries';
 import { feedGaps, type FeedGaps } from '@/lib/shopping/feed-gaps';
 import { brandAllowed, planIncludes } from './data';
 
@@ -242,10 +244,11 @@ export async function listCatalogProductsFor(
 export async function getCatalogFeedGapsFor(
   auth: McpAuthContext,
   brandId: string,
-): Promise<FeedGaps | null> {
+): Promise<(FeedGaps & { countries: FeedCountries }) | null> {
   if (!(await brandAllowed(auth, brandId))) return null;
-  const [products, { count, error }] = await Promise.all([
+  const [products, sources, { count, error }] = await Promise.all([
     readCatalogProducts(supabaseAdmin, brandId, null),
+    readCatalogSources(supabaseAdmin, brandId),
     supabaseAdmin
       .from('catalog_products')
       .select('id', { count: 'exact', head: true })
@@ -254,7 +257,10 @@ export async function getCatalogFeedGapsFor(
   ]);
   if (error) throw new Error(error.message);
   // More live products than one read takes (PRODUCTS_TABLE_MAX): the counts cover those read.
-  return feedGaps(products, (count ?? 0) > products.length);
+  return {
+    ...feedGaps(products, (count ?? 0) > products.length),
+    countries: catalogCountries(products, sources),
+  };
 }
 
 const noIssues = (): McpIssueCounts => ({ disapproved: 0, demoted: 0, not_impacted: 0 });

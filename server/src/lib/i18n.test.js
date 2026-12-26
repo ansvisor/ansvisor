@@ -85,6 +85,13 @@ afterEach(() => {
 });
 
 describe('formatMessage', () => {
+  it('picks a select branch by its value, else other, with placeholders inside', () => {
+    const text = '({direction, select, up {up from {before}} other {down from {before}}})';
+    expect(formatMessage(text, { direction: 'up', before: 11 })).toBe('(up from 11)');
+    expect(formatMessage(text, { direction: 'down', before: 11 })).toBe('(down from 11)');
+    expect(formatMessage(text, { before: 11 })).toBe('(down from 11)');
+  });
+
   it('fills placeholders and leaves unknown ones as written', () => {
     expect(formatMessage('Hi {name}, {other}', { name: 'Ana' })).toBe('Hi Ana, {other}');
   });

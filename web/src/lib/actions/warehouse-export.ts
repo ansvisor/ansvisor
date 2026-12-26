@@ -7,6 +7,7 @@ import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { assertWritable } from '@/lib/subscription-guard';
+import { detailText, recordActivity } from '@/lib/activity-log/record';
 import {
   WAREHOUSE_BACKFILL_DAYS,
   WAREHOUSE_FORMATS,
@@ -17,6 +18,7 @@ import {
   warehouseErrorOf,
   warehouseExternalId,
   type WarehouseConnection,
+  type WarehouseConnectionInput,
   type WarehouseErrorCode,
   type WarehouseExportView,
   type WarehouseFile,
@@ -29,7 +31,8 @@ import {
 /**
  * Settings › Integrations › Data warehouse export (00645, scale plan PR 18):
  * an Admin of a workspace whose plan has `warehouse_export` (Enterprise)
- * connects the workspace's own S3 or GCS bucket, tries it with a test file,
+ * connects the workspace's own S3 or GCS bucket, or a BigQuery dataset
+ * (00690), tries it with a test file (or a check of the dataset),
  * pauses, disconnects, tries again after a failure, and asks for a past day
  * again. The API writes the files (server/src/lib/warehouse-export-worker.js)
  * and the test file, with CRON_SECRET (routes/internal-warehouse-exports.js).
@@ -99,16 +102,35 @@ async function runNow(organizationId: string): Promise<void> {
   await callApi('/run', { organizationId });
 }
 
+/** A change to the daily export in the activity log (00602): where it goes, by its name. */
+async function logExport(
+  admin: { organizationId: string; userId: string },
+  change: 'connected' | 'changed' | 'paused' | 'resumed' | 'disconnected',
+  provider: string,
+  name?: string | null,
+): Promise<void> {
+  await recordActivity({
+    organizationId: admin.organizationId,
+    actorId: admin.userId,
+    action: `integration.${change}`,
+    target: { type: 'integration' },
+    details: { provider, name: detailText(name) },
+  });
+}
+
 const EXPORT_COLUMNS =
-  'id, provider, bucket, prefix, region, role_arn, format, brand_ids, status, last_error, failing_since, last_written_at, start_day';
+  'id, provider, bucket, prefix, region, role_arn, bq_project, bq_dataset, format, brand_ids, status, last_error, failing_since, last_written_at, start_day';
 
 interface ExportRow {
   id: string;
   provider: WarehouseProvider;
-  bucket: string;
+  /** Null on BigQuery. */
+  bucket: string | null;
   prefix: string;
   region: string | null;
   role_arn: string | null;
+  bq_project: string | null;
+  bq_dataset: string | null;
   format: WarehouseFormat;
   brand_ids: string[] | null;
   status: WarehouseStatus;
@@ -149,17 +171,23 @@ export async function getWarehouseExport(): Promise<
     const [row, brands, identity] = await Promise.all([
       exportOf(admin.organizationId),
       brandsOf(admin.organizationId),
-      callApi<{ awsAccountId: string | null; gcsServiceAccount: string | null }>('/identity'),
+      callApi<{
+        awsAccountId: string | null;
+        gcsServiceAccount: string | null;
+        bigqueryServiceAccount?: string | null;
+      }>('/identity'),
     ]);
     let files: WarehouseFile[] = [];
     let connection: WarehouseConnection | null = null;
     if (row) {
       connection = {
         provider: row.provider,
-        bucket: row.bucket,
+        bucket: row.bucket ?? '',
         prefix: row.prefix,
         region: row.region,
         roleArn: row.role_arn,
+        project: row.bq_project,
+        dataset: row.bq_dataset,
         format: row.format,
         brandIds: row.brand_ids,
         status: row.status,
@@ -193,6 +221,7 @@ export async function getWarehouseExport(): Promise<
         externalId: warehouseExternalId(admin.organizationId),
         awsAccountId: identity?.awsAccountId ?? null,
         gcsServiceAccount: identity?.gcsServiceAccount ?? null,
+        bigqueryServiceAccount: identity?.bigqueryServiceAccount ?? null,
         brands,
         connection,
         files,
@@ -206,11 +235,25 @@ export async function getWarehouseExport(): Promise<
 
 const connectionSchema = z.object({
   provider: z.enum(WAREHOUSE_PROVIDERS),
-  bucket: z.string().max(63),
+  bucket: z.string().max(63).default(''),
   prefix: z.string().max(200).default(''),
   region: z.string().max(40).optional(),
   roleArn: z.string().max(600).optional(),
+  project: z.string().max(30).optional(),
+  dataset: z.string().max(1024).optional(),
 });
+
+/** The connection as the API's /test takes it: BigQuery's has no bucket. */
+const apiConnection = (c: WarehouseConnectionInput) =>
+  c.provider === 'bigquery'
+    ? { provider: c.provider, project: c.project, dataset: c.dataset }
+    : {
+        provider: c.provider,
+        bucket: c.bucket,
+        prefix: c.prefix,
+        region: c.region,
+        roleArn: c.roleArn,
+      };
 
 export type WarehouseTestResult =
   | { ok: true; url: string }
@@ -218,7 +261,10 @@ export type WarehouseTestResult =
   | WarehouseFailure
   | WarehouseLocked;
 
-/** Write a small test file to the bucket as typed: the dialog's, or the saved one's. */
+/**
+ * Write a small test file to the bucket as typed (the dialog's, or the saved
+ * one's); on BigQuery, check the dataset and its label, and make its tables.
+ */
 export async function testWarehouseExport(
   input?: z.input<typeof connectionSchema>,
 ): Promise<WarehouseTestResult> {
@@ -226,16 +272,20 @@ export async function testWarehouseExport(
   const admin = await adminOf();
   if (!admin.ok) return admin;
   let raw = input ? connectionSchema.safeParse(input) : null;
-  if (raw && !raw.success) return { ok: false, error: 'bucket' };
+  if (raw && !raw.success) {
+    return { ok: false, error: input?.provider === 'bigquery' ? 'dataset' : 'bucket' };
+  }
   if (!raw) {
     const row = await exportOf(admin.organizationId);
     if (!row) return { ok: false, failure: 'failed' };
     raw = connectionSchema.safeParse({
       provider: row.provider,
-      bucket: row.bucket,
+      bucket: row.bucket ?? '',
       prefix: row.prefix,
       region: row.region ?? undefined,
       roleArn: row.role_arn ?? undefined,
+      project: row.bq_project ?? undefined,
+      dataset: row.bq_dataset ?? undefined,
     });
     if (!raw.success) return { ok: false, failure: 'failed' };
   }
@@ -243,7 +293,7 @@ export async function testWarehouseExport(
   if (!checked.ok) return { ok: false, error: checked.error };
   const res = await callApi<{ ok: boolean; url?: string; error?: string }>('/test', {
     organizationId: admin.organizationId,
-    connection: checked.value,
+    connection: apiConnection(checked.value),
   });
   if (!res) return { ok: false, error: 'unreachable' };
   return res.ok && res.url
@@ -261,7 +311,7 @@ const saveSchema = connectionSchema.extend({
 export type SaveWarehouseExportInput = z.input<typeof saveSchema>;
 
 /**
- * Connect (or change) the workspace's bucket. On connect, the first day
+ * Connect (or change) the workspace's bucket or dataset. On connect, the first day
  * sent is today, or 30 days back when the history box is ticked. A change
  * of bucket keeps the files list: those files are in the old bucket still.
  */
@@ -287,13 +337,17 @@ export async function saveWarehouseExport(
   }
 
   const now = new Date().toISOString();
+  const bq = c.provider === 'bigquery';
   const fields = {
     provider: c.provider,
-    bucket: c.bucket,
-    prefix: c.prefix,
+    bucket: bq ? null : c.bucket,
+    prefix: bq ? '' : c.prefix,
     region: c.provider === 's3' ? c.region! : null,
     role_arn: c.provider === 's3' ? c.roleArn! : null,
-    format: parsed.data.format,
+    bq_project: bq ? c.project! : null,
+    bq_dataset: bq ? c.dataset! : null,
+    // Tables, not files: the format is the files'.
+    format: bq ? 'ndjson' : parsed.data.format,
     brand_ids: brandIds,
     updated_at: now,
   };
@@ -322,6 +376,12 @@ export async function saveWarehouseExport(
     });
     if (error) throw new Error(error.message);
   }
+  await logExport(
+    admin,
+    existing ? 'changed' : 'connected',
+    c.provider,
+    bq ? `${c.project}.${c.dataset}` : c.bucket,
+  );
   await runNow(admin.organizationId);
   return { ok: true };
 }
@@ -333,7 +393,7 @@ export async function setWarehouseExportPaused(
   await assertWritable();
   const admin = await adminOf();
   if (!admin.ok) return admin;
-  const { error } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from('warehouse_exports')
     .update({
       status: paused ? 'paused' : 'active',
@@ -342,8 +402,10 @@ export async function setWarehouseExportPaused(
       retry_at: null,
       updated_at: new Date().toISOString(),
     })
-    .eq('organization_id', admin.organizationId);
+    .eq('organization_id', admin.organizationId)
+    .select('provider');
   if (error) throw new Error(error.message);
+  if (data?.length) await logExport(admin, paused ? 'paused' : 'resumed', data[0].provider);
   if (!paused) await runNow(admin.organizationId);
   return { ok: true };
 }
@@ -355,11 +417,13 @@ export async function disconnectWarehouseExport(): Promise<
   await assertWritable();
   const admin = await adminOf();
   if (!admin.ok) return admin;
-  const { error } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from('warehouse_exports')
     .delete()
-    .eq('organization_id', admin.organizationId);
+    .eq('organization_id', admin.organizationId)
+    .select('provider');
   if (error) throw new Error(error.message);
+  if (data?.length) await logExport(admin, 'disconnected', data[0].provider);
   return { ok: true };
 }
 
@@ -389,7 +453,7 @@ const writeDaySchema = z.object({
  * "Write a past day…", or a failed file's retry: the day's files are asked
  * for again, within the last 30 days. On GCS a written file can't be
  * replaced (Storage Object Creator adds only), so a written day is refused
- * there.
+ * there. On BigQuery a day is replaced in place.
  */
 export async function writeWarehouseExportDay(
   input: z.input<typeof writeDaySchema>,
@@ -441,9 +505,11 @@ export async function writeWarehouseExportDay(
       updated_at: now,
     });
     // A written day (S3) is written whole again; a failed one keeps the files it
-    // already put, which its retry skips.
-    const again = queue.filter((id) => byBrand.get(id) === 'written');
-    const rest = queue.filter((id) => byBrand.get(id) !== 'written');
+    // already put, which its retry skips. On BigQuery the tables it loaded stay
+    // named: a day now empty deletes the rows loaded before.
+    const again =
+      row.provider === 'bigquery' ? [] : queue.filter((id) => byBrand.get(id) === 'written');
+    const rest = queue.filter((id) => !again.includes(id));
     for (const rows of [
       again.map((id) => ({ ...queued(id), written_keys: [], byte_size: 0 })),
       rest.map(queued),

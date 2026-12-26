@@ -1,10 +1,10 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-26
 last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
@@ -12,6 +12,15 @@ approved: true
 sources: [docs/guides/citations.mdx]
 ---
 The **Citations** tab of **Visibility** (it used to be the Citations page) lists the domains and URLs that AI engines cited in their answers to your tracked prompts, for the brand selected in the sidebar. Open it from the tabs under Visibility's header, or from **Visibility › Citations** in the sidebar. It shows which sources AI engines rely on when they answer questions in your category, and sorts them by source type. It reads the answers your tracking already collects.
+
+## Sources and Summary
+
+The tab has two views, at the top:
+
+- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.
+- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.
+
+The filters and the line under them are the same on both, and the view is kept in the page's address.
 
 ## Filters
 
@@ -30,7 +39,7 @@ Under the filters, one line on a dark card, as on Mentions, sums up the tab: the
 
 ## Summary cards
 
-Four cards sit at the top of the tab:
+Four cards sit at the top of **Summary**:
 
 - **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
@@ -39,15 +48,15 @@ Four cards sit at the top of the tab:
 
 ## Source classes
 
-Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:
+Under the summary cards on **Summary**, **Source classes** sorts every citation in the window into five classes, built on the source types:
 
 - **Yours**: your own domains (You).
-- **Earned**: Editorial, Review, Institutional and Other sites.
+- **Earned**: News, Editorial, Review, Institutional, Corporate and Other sites.
 - **Social**: Forum and Social sites.
 - **Competitor**: your competitors' domains.
 - **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.
 
-A bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**.
+A bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to open **Sources** on its sites, on **Domains**; the chip beside the search box clears it. **Gap** opens **Competitor Gaps**.
 
 ## Who AI cites over time
 
@@ -55,11 +64,11 @@ Under the five class cards, **Who AI cites over time** shows the same classes da
 
 ## User content in your markets
 
-This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet.
+At the end of **Summary**, this card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet.
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has seven tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social** and **Decay**. It opens on **URLs**.
+On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -118,6 +127,17 @@ The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. 
 
 It follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube.
 
+## Your own YouTube videos
+
+Mark the videos that are yours to compare them with the rest:
+
+- **Mark as ours**, under a video's title, marks it for the selected brand; **Unmark** takes the mark off.
+- **Add your channel** saves a channel handle, such as @acme; add each channel the brand runs, up to 10. **Edit** adds or removes them. Cited pages of those channels count as yours, and so does a video whose cited address names one of them. Other videos need **Mark as ours**.
+
+**All**, **Ours** and **Others** above the table narrow the videos and pages. **Our videos** and **Other videos** count each side's videos and citations. **Show** on a row lists the prompts citing that video most.
+
+Admins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column.
+
 ## The Decay tab
 
 The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:
@@ -163,24 +183,34 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 
 ## Source types
 
-Ansvisor gives every cited domain one of eight types:
+Ansvisor gives every cited domain one of ten types:
 
 - **You**: your brand's domains and their subdomains.
 - **Competitor**: the domains of the competitors you track, and their subdomains.
-- **Editorial**: a fixed list of well-known news, tech and magazine sites.
+- **News**: newspapers, TV channels, news agencies and news portals.
+- **Editorial**: a fixed list of well-known magazines and business, tech and car publications.
 - **Forum**: forums and question-and-answer sites.
 - **Social**: social networks, video sites and blogging platforms.
 - **Review**: review, rating and complaint sites.
 - **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.
+- **Corporate**: other companies' own sites.
 - **Other**: every site that isn't on one of the lists.
 
 You and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other.
 
+## News and Corporate
+
+**News** is a fixed list of newspapers, TV channels, news agencies and news portals from every market. In Turkey, for example, Hürriyet, Sözcü, NTV, Habertürk, CNN Türk and Anadolu Ajansı are News. A portal's news section, such as news.google.com, is News; a company's own newsroom is Corporate.
+
+**Corporate** is a fixed list of large companies' own sites, such as apple.com or turkcell.com.tr, and any company's investor, press, newsroom or careers site (addresses that start with investor., ir., newsroom., press., careers., kurumsal. and similar). A company that isn't on the list stays Other.
+
+News and Corporate count under **Earned** in Source classes. Your own site and your tracked competitors' sites always stay You and Competitor. Exports and the API name them news and corporate.
+
 ## Sites from every market
 
-The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.
+The News, Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.
 
-A portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum.
+A portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is News and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum.
 
 ## How to use the tab
 

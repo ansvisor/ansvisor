@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { fileTitle, startPageType, summarizeContent } from './start';
 
 describe('summarizeContent', () => {
-  it('names content by its first heading, and counts headings and text', () => {
+  it('names content by its first heading, and counts headings and text', async () => {
     expect(
-      summarizeContent('<p>Intro</p><h2>Returns policy</h2><p>30 days.</p><h3>Refunds</h3>'),
+      await summarizeContent('<p>Intro</p><h2>Returns policy</h2><p>30 days.</p><h3>Refunds</h3>'),
     ).toEqual({
       title: 'Returns policy',
       headings: 2,
@@ -13,26 +13,26 @@ describe('summarizeContent', () => {
     });
   });
 
-  it('falls back to the file’s name, then the first paragraph, cut at a word', () => {
-    expect(summarizeContent('<p>Plans start at $9.</p>', 'Pricing notes').title).toBe(
+  it('falls back to the file’s name, then the first paragraph, cut at a word', async () => {
+    expect((await summarizeContent('<p>Plans start at $9.</p>', 'Pricing notes')).title).toBe(
       'Pricing notes',
     );
-    expect(summarizeContent('<p>Short one</p><p>Next</p>').title).toBe('Short one');
-    const long = summarizeContent(`<p>${'word '.repeat(30)}</p>`).title;
+    expect((await summarizeContent('<p>Short one</p><p>Next</p>')).title).toBe('Short one');
+    const long = (await summarizeContent(`<p>${'word '.repeat(30)}</p>`)).title;
     expect(long.endsWith('word…')).toBe(true);
     expect(long.length).toBeLessThanOrEqual(81);
   });
 
-  it('counts characters as the editor will, its schema JSON-LD as one', () => {
+  it('counts characters as the editor will, its schema JSON-LD as one', async () => {
     const html =
       '<p>One</p><ul><li>two</li><li>three</li></ul>' +
       '<script type="application/ld+json">{"@type":"Organization","name":"Ansvisor"}</script>';
     // The import test of 2026-11-19: 18,075 here where the editor said 11,058.
-    expect(summarizeContent(html).characters).toBe('Onetwothree'.length + 1);
+    expect((await summarizeContent(html)).characters).toBe('Onetwothree'.length + 1);
   });
 
-  it('counts nothing for content with no words', () => {
-    expect(summarizeContent('<p> </p>').characters).toBe(0);
+  it('counts nothing for content with no words', async () => {
+    expect((await summarizeContent('<p> </p>')).characters).toBe(0);
   });
 });
 

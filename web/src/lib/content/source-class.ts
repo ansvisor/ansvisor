@@ -121,6 +121,7 @@ export function sourceClass(
       return pageType && COMPARING.has(pageType) ? 'primary' : 'competitor';
     case 'institutional':
       return 'primary';
+    case 'news':
     case 'editorial':
     case 'review':
       return 'secondary';

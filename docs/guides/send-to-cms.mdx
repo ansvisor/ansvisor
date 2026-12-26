@@ -3,15 +3,18 @@ title: "Send to CMS"
 description: "Send Content Editor pages to Webflow or Framer as draft items, to WordPress or Wix as draft posts, or to your CMS through your workflow tool, and see where they went."
 ---
 
-**Send to CMS** sends a Content Editor page to your CMS in one of five ways:
+**Send to CMS** sends a Content Editor page to your CMS in one of eight ways:
 
 - **Webflow:** the page goes straight into a collection of your brand's Webflow site as a **draft item**. You publish it in Webflow.
 - **WordPress:** the page goes straight to your brand's WordPress site as a **draft post**. You publish it in WordPress.
 - **Framer:** the page goes straight into a CMS collection of your brand's Framer project as a **draft item**. You publish it in Framer.
 - **Wix:** the page goes straight to your brand's Wix site's Blog as a **draft post**. You publish it in Wix.
+- **GitHub:** for a site built from a repository (Astro, Hugo, Next.js, Docusaurus, Jekyll), the page goes to your brand's repository as a **Markdown file in a pull request**. You review and merge it on GitHub.
+- **Ghost:** the page goes straight to your brand's Ghost site as a **draft post**. You publish it in Ghost.
+- **Contentful:** the page goes straight into your brand's Contentful space as a **draft entry** of the content type you pick. You publish it in Contentful.
 - **Your workflow:** the page goes to your brand's webhook as a content package (the page ready to publish, its title, slug, meta title, meta description, author and featured image). Your workflow tool (n8n, Make, Zapier or your own endpoint) turns it into a post or page in your CMS, and decides whether it lands as a draft or goes live.
 
-Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, the draft becomes **Published** and its address shows in the Library.
+Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
 
 ## Connect Webflow
 
@@ -120,6 +123,79 @@ Each brand connects its own site. **Change API key** takes a new key, or another
 **Self-hosting:** Wix API keys are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Wix isn't set up. Changing the key makes saved keys unreadable: the card says **API key refused** until a new one is entered. The API server reaches Wix at `https://www.wixapis.com`.
 </Note>
 
+## Connect GitHub
+
+Pages go to the repository as Markdown files, each in a pull request on a new branch named `ansvisor/<slug>`. Ansvisor never pushes to your main branch, never merges and never force-pushes: you review and merge on GitHub, and your site's build publishes the page.
+
+1. On GitHub, open **Settings → Developer settings → Fine-grained tokens** and click **Generate new token**.
+   - **Repository access:** **Only select repositories**, and pick this repository alone.
+   - **Permissions:** **Contents** and **Pull requests**, both **Read and write**. Nothing else. (**Metadata: Read** is added by GitHub on its own.)
+   - **Expiration:** as your policy says. The card shows when the token expires and warns a week before.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **GitHub** card, enter the **Repository** as `owner/name`, paste the token, and click **Connect**.
+3. Under **Where pages go**, pick the branch pull requests go into, the framework your site is built with (it fills in the folder, the file name and the front matter keys), the **Live address** of a page (filled in from the brand's domain), and the front matter keys. A key left empty leaves that field out. The preview shows the file a page makes. Click **Save**.
+
+The file name and live address take `{slug}`, `{date}` (`2026-12-24`), `{year}` and `{month}`. A file name ends in `.md` or `.mdx` and must hold `{slug}`. The page's HTML becomes Markdown (headings, lists, tables, code, links and image links); scripts and embeds are left out. Images stay as links to where they are: nothing is committed but the page's file.
+
+Before anything is kept, Ansvisor checks the token on the repository. It refuses:
+
+| The toast says | What to do |
+|---|---|
+| That's a classic token | Make a fine-grained token: a classic one reaches every repository you can. |
+| This token reaches other repositories too | Make one limited to this repository alone. |
+| There's no such repository | Check `owner/name`, and that the token was given the repository. |
+| The token can't write to the repository | Give it **Contents** and **Pull requests**, **Read and write**. |
+
+**Sending again** while the pull request is open adds a commit to the same branch and pull request. Once it's merged or closed, the next send opens a new one. Ansvisor stops, and writes nothing, when the file already exists on the base branch and Ansvisor didn't write it, when someone else added commits to its pull request, or when the file changed on GitHub since Ansvisor read it. The send then fails with the reason, and you fix it on GitHub (or change the page's slug) and send again.
+
+When a pull request is **merged**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. A pull request closed without merging marks the send failed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect GitHub, change the token, change where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; delete it on GitHub too. Open pull requests stay on GitHub. Only github.com works for now, not GitHub Enterprise Server.
+
+<Note>
+**Self-hosting:** GitHub tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says GitHub isn't set up. The API server reaches GitHub at `https://api.github.com`.
+</Note>
+
+## Connect Ghost
+
+1. In Ghost, open **Settings → Integrations** and click **Add custom integration**. Name it Ansvisor. Copy its **API URL** and its **Admin API key** (not the Content API key).
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Ghost** card, paste the **API URL** and the **Admin API key**, and click **Connect**.
+
+Before anything is kept, Ansvisor reads the site's Admin API at `<API URL>/ghost/api/admin/` and checks that the key can read its posts. The address must be https, without a port. A staff user's access token works too, but a custom integration is better: it isn't tied to a person.
+
+Pages go as **draft posts**, with the title, slug, meta title, meta description (also as the excerpt) and featured image. The page's HTML goes to Ghost, which turns it into its own editor's format. The page's JSON-LD goes in the post's **Code injection → Site header**, where Ghost keeps it. **Sending again** updates the same draft while it's a draft; a page whose post is already published, scheduled or sent as a newsletter goes as a new draft post. If the post was edited in Ghost while Ansvisor wrote it, the send fails and says so: send again.
+
+When a post is **published**, the page becomes **Published** at the post's address. Ansvisor checks when the Library opens and once a day. A post deleted in Ghost marks the send removed.
+
+The key is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Ghost, change the key or disconnect; members see where the brand's pages go. **Disconnect** removes the key from Ansvisor. Ghost has no way for Ansvisor to revoke it: delete the integration in Ghost too.
+
+<Note>
+**Self-hosting:** Ghost keys are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Ghost isn't set up. The API server reaches your Ghost site at the API URL you entered.
+</Note>
+
+## Connect Contentful
+
+1. In Contentful, open **Settings → CMA tokens** and create a **personal access token**, as a user whose role can create and edit entries in the space. Copy the **Space ID** from **Settings → General settings**.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Contentful** card, enter the Space ID, the environment (`master` unless you use another), the data region (EU only for a space with EU data residency) and the token, and click **Connect**.
+3. Pick the **content type** pages go to, and the field for each part of a page: **title** (Short or Long text) and **body** (Rich Text or Long text) are required; **slug**, **excerpt**, **meta title** and **meta description** are optional. Ansvisor guesses fields by their ids. Enter the **live address**, with `{slug}`, where a published entry shows on your site, and click **Save**.
+
+Before anything is kept, Ansvisor reads the space and its environment's locales with the token. Pages go in the environment's default locale.
+
+Pages go as **draft entries**: Ansvisor never publishes. A Rich Text body gets headings, paragraphs, lists, quotes, tables, links and bold, italic and code text; a Long text body gets Markdown. Images and the page's JSON-LD aren't sent: add images as assets in Contentful. Short text is cut to 256 characters. **Sending again** updates the same entry, keeping the fields Ansvisor doesn't fill. If the entry is published, the change waits as a draft until you publish it; an archived or deleted entry gets a new one.
+
+When an entry is **published**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. An entry archived or deleted in Contentful marks the send removed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Contentful, change the token, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; revoke it in Contentful too.
+
+<Note>
+**Self-hosting:** Contentful tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Contentful isn't set up. The API server reaches Contentful at `https://api.contentful.com` or, for EU data residency, `https://api.eu.contentful.com`.
+</Note>
+
+## HubSpot site pages and landing pages
+
+HubSpot (Growth plan) is connected on its own card under **Alerts & CRM**. With **Send pages to HubSpot as drafts** on, pages go to the blog picked under **Blog posts go to**, as draft posts. To send them as draft **site pages** or **landing pages** instead, pick the kind under **Pages go to HubSpot as**, then a **Template** and **Save**.
+
+HubSpot makes every page from a template, so the card lists the templates the account's pages of that kind already use. The page's HTML goes into the template's drag-and-drop area (`dnd_area`) as one rich text module; its JSON-LD goes into the page's head. Pages are always made as drafts (`state: DRAFT`): you publish them in HubSpot. Sending a page again updates the same page's draft.
+
 ## Set up your workflow
 
 1. Open **Content → Opportunities → Webhook Settings**.
@@ -132,9 +208,9 @@ Only **admins and managers** can send pages.
 
 ## Choose where pages go
 
-Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready or its Wix site is connected, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
+Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved its Ghost site is connected or its Contentful space has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
 
-A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused. If you chose that CMS before, the page goes to your workflow, never to another CMS.
+A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful isn't ready when its token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
 
 If the dialog can't check Webflow, WordPress, Framer or Wix just then, it leaves that one out. If you chose it before, the page goes to your workflow and the dialog says so, with **Try again**.
 

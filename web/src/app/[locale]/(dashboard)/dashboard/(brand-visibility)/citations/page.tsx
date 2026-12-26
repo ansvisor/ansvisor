@@ -17,6 +17,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -25,6 +26,7 @@ import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { viewRows } from '@/lib/chat/page-view';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import { formatWindowBound } from '../insights/kpi-format';
 import { formatRegionDisplay } from '@/lib/region';
 import { Link } from '@/i18n/navigation';
 import {
@@ -52,6 +54,7 @@ import {
   type CitationSocial,
   type CitationDecay,
   type CitationDecayPage,
+  type CitationGoogleVsAi,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
@@ -65,7 +68,10 @@ import {
   getCitationSocial,
   getCitationYoutube,
   getTopics,
+  getYoutubeOwnMarks,
 } from '@/lib/visibility-reads';
+import type { YoutubeOwnState } from '@/lib/actions/youtube-own';
+import { markOwnYoutube, youtubeSide, type YoutubeSide } from '@/lib/citations/youtube';
 import type { CitationPositionSummary } from '@/lib/citation-position';
 import { platformLabel } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-families';
@@ -81,6 +87,7 @@ import {
   sourceClass,
   type ClassTrendDay,
   type SourceClass,
+  type SourceClassShare,
 } from '@/lib/citations/classes';
 import {
   CategoryBadge,
@@ -109,6 +116,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -135,6 +143,7 @@ import {
 } from '@/lib/citations/social-channels';
 import { DecayDrawer } from './_decay-drawer';
 import { DecayTab } from './_decay-tab';
+import { GoogleVsAiTab } from './_google-vs-ai-tab';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -164,6 +173,7 @@ function KpiCard({
   delta,
   deltaTitle,
   hint,
+  pending = false,
 }: {
   title: string;
   value: string;
@@ -174,9 +184,11 @@ function KpiCard({
   deltaTitle?: string;
   /** The card's breakdown, on hover. */
   hint?: string;
+  /** The last filters' figure, while the new ones' is read. */
+  pending?: boolean;
 }) {
   return (
-    <Card title={hint}>
+    <Card title={hint} aria-busy={pending || undefined} className={cn(pending && 'opacity-60')}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
         <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
           {title}
@@ -212,6 +224,7 @@ function KpiCard({
 
 const UrlsTable = memo(function UrlsTable({
   rows,
+  allRows,
   page,
   onPage,
   filters,
@@ -221,6 +234,8 @@ const UrlsTable = memo(function UrlsTable({
   onRetry,
 }: {
   rows: CitationUrlRow[];
+  /** Every cited URL, as the tab counts them: only the most cited are read. */
+  allRows: number;
   page: number;
   onPage: (p: number) => void;
   filters: UIFilters;
@@ -313,6 +328,7 @@ const UrlsTable = memo(function UrlsTable({
         page={clampedPage}
         totalPages={totalPages}
         total={rows.length}
+        allRows={allRows}
         start={start}
         end={end}
         onPage={onPage}
@@ -446,7 +462,7 @@ function ByCompetitorView({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" data-card-image="skip">
         <span className="text-xs text-muted-foreground">{t('competitor')}</span>
         <Select
           value={competitorId}
@@ -542,14 +558,11 @@ function CompetitorGapsTab({
   onSelect: (id: string) => void;
 }) {
   const tBrandVisibility = useTranslations('brandVisibility.readError');
+  const tLoading = useTranslations('brandVisibility');
   const t = useTranslations('citations.page');
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
   if (failed) {
     return (
@@ -563,19 +576,20 @@ function CompetitorGapsTab({
   }
   // Not read yet (the tab just opened): loading, as above.
   if (!gaps) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-md border p-0.5 text-xs">
+        <div
+          className="inline-flex rounded-md border p-0.5 text-xs"
+          role="group"
+          aria-label={t('tabGaps')}
+        >
           <button
             type="button"
+            aria-pressed={view === 'list'}
             onClick={() => onViewChange('list')}
             className={cn(
               'rounded px-2.5 py-1 transition-colors',
@@ -588,6 +602,7 @@ function CompetitorGapsTab({
           </button>
           <button
             type="button"
+            aria-pressed={view === 'byCompetitor'}
             onClick={() => onViewChange('byCompetitor')}
             className={cn(
               'rounded px-2.5 py-1 transition-colors',
@@ -601,6 +616,7 @@ function CompetitorGapsTab({
         </div>
         <span
           className="inline-flex items-center gap-1 text-xs text-muted-foreground cursor-help"
+          data-card-image="skip"
           title={t('gapMethodology')}
         >
           <Info className="h-3.5 w-3.5" /> {t('howItWorks')}
@@ -642,7 +658,19 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube' | 'social' | 'decay';
+type SourceTab =
+  | 'domains'
+  | 'urls'
+  | 'gaps'
+  | 'outreach'
+  | 'youtube'
+  | 'social'
+  | 'decay'
+  | 'googleVsAi';
+
+/** The tab's own tabs (owner, 26 Dec 2026): the sources table first, the figures beside it. */
+const CITATIONS_VIEWS = ['sources', 'summary'] as const;
+type CitationsView = (typeof CITATIONS_VIEWS)[number];
 
 /** One cell's list for the Outreach CSV: an entry a line. */
 const csvList = (values: string[]) => values.join('\n');
@@ -689,7 +717,8 @@ function writeFiltersToUrl(f: UIFilters, query: string) {
  * Brand Visibility's Citations tab (was the Citations page): the domains and
  * URLs AI answers cite, under the tab's filters. Export CSV sits in the
  * shared header, beside Reports. Under the filters, a summary strip with
- * "Ask why in Chat" (the redesign), then the cards and the sources.
+ * "Ask why in Chat" (the redesign), then the open view (?tab=): Sources, the
+ * table, or Summary, the cards, Source classes and the markets' forums.
  */
 export default function CitationsPage() {
   const t = useTranslations('citations');
@@ -705,6 +734,7 @@ export default function CitationsPage() {
   const brand = getActiveBrand();
 
   const [filters, setFilters] = useState<UIFilters>(DEFAULT_FILTERS);
+  const [view, setView] = useState<CitationsView>('sources');
   // Read after mount (window isn't available during the server render); the
   // loads below wait for it so a linked view doesn't load the defaults first.
   const [urlRead, setUrlRead] = useState(false);
@@ -714,12 +744,16 @@ export default function CitationsPage() {
   useEffect(() => {
     setFilters(filtersFromUrl());
     setQuery(readUrlParam('q'));
+    setView(readUrlChoice('tab', CITATIONS_VIEWS, 'sources'));
     setUrlRead(true);
   }, []);
 
   useEffect(() => {
     if (urlRead) writeFiltersToUrl(filters, query);
   }, [urlRead, filters, query]);
+  useEffect(() => {
+    if (urlRead) writeUrlParams({ tab: view }, { tab: 'sources' });
+  }, [urlRead, view]);
   const [data, setData] = useState<CitationsOverview | null>(null);
   // Whether the brand has any citations at all, as last checked.
   const [checked, setChecked] = useState<{ brandId: string; has: boolean } | null>(null);
@@ -746,6 +780,9 @@ export default function CitationsPage() {
     ? pickedCompetitor
     : (gaps?.competitors[0]?.id ?? '');
   const [gapsLoading, setGapsLoading] = useState(false);
+  // The brand and filters the overview and the gaps on screen were read for.
+  const [dataFor, setDataFor] = useState<string | null>(null);
+  const [gapsFor, setGapsFor] = useState<string | null>(null);
   const [gapsFailed, setGapsFailed] = useState(false);
   // Retry on Competitor Gaps or Source classes reads them again.
   const [gapsAttempt, setGapsAttempt] = useState(0);
@@ -903,7 +940,10 @@ export default function CitationsPage() {
     // the range picked, not its dates, which move with the clock.
     const key = readKey('citationsOverview', activeBrandId, pickedOf(overviewFilters));
     const kept = cache.get<CitationsOverview>(key);
-    if (kept) showOverview(kept);
+    if (kept) {
+      showOverview(kept);
+      setDataFor(key);
+    }
     setIsLoading(!kept);
     setLoadFailed(false);
     // A platform from an address can be one model of a family (Chat's link,
@@ -930,6 +970,7 @@ export default function CitationsPage() {
       cache.set(key, overview);
       if (stale()) return;
       showOverview(overview);
+      setDataFor(key);
     } catch (err) {
       // Leaving the page aborts the in-flight request. That rejection is not a
       // failure worth reporting — and the toast is global, so it would surface
@@ -995,22 +1036,36 @@ export default function CitationsPage() {
     }
   }, [loadData, checkFailed]);
 
-  // Competitor Gaps, read beside the overview (Source classes shows their
-  // share), and again when the shared scoping filters change. Uses
+  // Competitor Gaps, read where they show: on Summary (Source classes shows
+  // their share), on their own tab and under a class picked on Domains, and
+  // again when the shared scoping filters change. Uses
   // `gapFilters` (not `apiFilters`) so the domain-list flags don't trigger a
   // no-op refetch.
+  const needsGaps = view === 'summary' || sourceTab === 'gaps' || classFilter !== null;
   useEffect(() => {
-    if (!activeBrandId || !urlRead) return;
+    if (!activeBrandId || !urlRead || !needsGaps) return;
     let cancelled = false;
-    setGapsLoading(true);
+    // Read before for these filters (a range picked again): shown at once,
+    // and read again quietly, as the overview is.
+    const key = readKey('citationGaps', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<CitationGaps>(key);
+    if (kept) {
+      setGaps(kept);
+      setGapsFor(key);
+    }
+    setGapsLoading(!kept);
     setGapsFailed(false);
     getCitationGaps(activeBrandId, gapFilters)
       .then((res) => {
-        if (!cancelled) setGaps(res);
+        cache.set(key, res);
+        if (cancelled) return;
+        setGaps(res);
+        setGapsFor(key);
       })
       .catch(() => {
         // Said as a failed read, with Retry: not an endless "Checking…".
-        if (!cancelled) setGapsFailed(true);
+        // Gaps kept from before stay.
+        if (!cancelled && !kept) setGapsFailed(true);
       })
       .finally(() => {
         if (!cancelled) setGapsLoading(false);
@@ -1018,7 +1073,7 @@ export default function CitationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, gapFilters, urlRead, gapsAttempt]);
+  }, [activeBrandId, gapFilters, urlRead, needsGaps, gapsAttempt, cache]);
 
   // The Outreach list (growth plan items 13–14): read once its tab is first
   // opened, then again when the shared scoping filters change (the source
@@ -1088,8 +1143,44 @@ export default function CitationsPage() {
       cancelled = true;
     };
   }, [activeBrandId, gapFilters, urlRead, youtubeOpened, youtubeAttempt, cache]);
-  const youtubeVideos = youtube?.videos ?? [];
-  const youtubePager = usePagination(youtubeVideos.length, JSON.stringify(gapFilters));
+  // The brand's own videos and channel (00696), read with the tab; a failed
+  // read shows every video as another channel's, with nothing to change.
+  const [youtubeOwn, setYoutubeOwn] = useState<{
+    brandId: string;
+    state: YoutubeOwnState;
+  } | null>(null);
+  const [youtubeSideView, setYoutubeSideView] = useState<YoutubeSide>('all');
+  useEffect(() => {
+    if (!activeBrandId || !youtubeOpened) return;
+    let cancelled = false;
+    getYoutubeOwnMarks(activeBrandId)
+      .then((state) => {
+        if (!cancelled) setYoutubeOwn({ brandId: activeBrandId, state });
+      })
+      .catch(() => {
+        if (!cancelled) setYoutubeOwn(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, youtubeOpened]);
+  const youtubeOwnState = youtubeOwn?.brandId === activeBrandId ? youtubeOwn.state : null;
+  const youtubeOwned = useMemo(
+    () => (youtube ? markOwnYoutube(youtube, youtubeOwnState) : null),
+    [youtube, youtubeOwnState],
+  );
+  const youtubeVideos = useMemo(
+    () => youtubeSide(youtubeOwned?.videos ?? [], youtubeSideView),
+    [youtubeOwned, youtubeSideView],
+  );
+  const youtubePages = useMemo(
+    () => youtubeSide(youtubeOwned?.pages ?? [], youtubeSideView),
+    [youtubeOwned, youtubeSideView],
+  );
+  const youtubePager = usePagination(
+    youtubeVideos.length,
+    JSON.stringify([gapFilters, youtubeSideView]),
+  );
   // Citations › Social (#3647): each channel's figures from the domains the
   // overview read (no read of its own); its posts, trends and shares read
   // once the tab is first opened, then again when the scoping filters or the
@@ -1152,6 +1243,8 @@ export default function CitationsPage() {
   // Citations › Decay (#3648): the tab reads its own list; kept here for the export.
   const [decay, setDecay] = useState<CitationDecay | null>(null);
   const [decayPage, setDecayPage] = useState<CitationDecayPage | null>(null);
+  // Citations › Google vs AI (#3481): read by the tab; kept here for the export and Chat.
+  const [googleVsAi, setGoogleVsAi] = useState<CitationGoogleVsAi | null>(null);
 
   const openSourceTab = (tab: SourceTab) => {
     if (tab === 'outreach') setOutreachOpened(true);
@@ -1163,60 +1256,113 @@ export default function CitationsPage() {
   const totals = data?.totals;
   // Source classes (plan item 05): over every cited domain, whatever the
   // scope, once the gaps their Gap class needs are read for these filters.
+  // Both for the filters picked: one of them alone would class the new
+  // range's sites by the old range's gaps, and read the trend for them.
+  const classesRead =
+    dataFor === readKey('citationsOverview', activeBrandId, pickedOf(overviewFilters)) &&
+    gapsFor === readKey('citationGaps', activeBrandId, pickedOf(gapFilters));
   const shares = useMemo(
-    () => (data && gaps && !gapsLoading ? classShares(data.rows, gapSet) : null),
-    [data, gaps, gapsLoading, gapSet],
+    () => (classesRead && data && gaps ? classShares(data.rows, gapSet) : null),
+    [classesRead, data, gaps, gapSet],
   );
   // Who AI cites over time (00651): the classes' split day by day over the
   // 30 days ending with the range, with the domains classified as above.
+  // Read on Summary, the view that draws it.
   const trendDomains = useMemo(
-    () => (data && gaps && !gapsLoading ? classDomains(data.rows, gapSet) : null),
-    [data, gaps, gapsLoading, gapSet],
+    () =>
+      view === 'summary' && classesRead && data && gaps ? classDomains(data.rows, gapSet) : null,
+    [view, classesRead, data, gaps, gapSet],
   );
   const [classTrendRead, setClassTrendRead] = useState<{
     key: string;
     trend: ClassTrendDay[] | null;
   } | null>(null);
   const classTrendKey = trendDomains
-    ? JSON.stringify([activeBrandId, overviewFilters, trendDomains])
+    ? JSON.stringify([activeBrandId, gapFilters, trendDomains])
     : null;
   useEffect(() => {
     if (!activeBrandId || !trendDomains || !classTrendKey) return;
     let cancelled = false;
-    getCitationClassTrend(activeBrandId, overviewFilters, trendDomains)
+    const key = readKey('citationClassTrend', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<ClassTrendDay[] | null>(key);
+
+    if (kept !== undefined) setClassTrendRead({ key: classTrendKey, trend: kept });
+    getCitationClassTrend(activeBrandId, gapFilters, trendDomains)
       .then((read) => {
-        if (!cancelled)
-          setClassTrendRead({
-            key: classTrendKey,
-            trend: read ? classTrend(read.days, read.dayTo) : null,
-          });
+        const trend = read ? classTrend(read.days, read.dayTo) : null;
+        cache.set(key, trend);
+        if (!cancelled) setClassTrendRead({ key: classTrendKey, trend });
       })
-      // A trend that can't be read leaves the card as it was.
-      .catch(() => !cancelled && setClassTrendRead({ key: classTrendKey, trend: null }));
+      // A trend that can't be read leaves the card without it.
+      .catch(
+        () =>
+          !cancelled &&
+          kept === undefined &&
+          setClassTrendRead({ key: classTrendKey, trend: null }),
+      );
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, overviewFilters, trendDomains, classTrendKey]);
-  const classTrendDays = classTrendRead?.key === classTrendKey ? classTrendRead.trend : null;
+  }, [activeBrandId, gapFilters, trendDomains, classTrendKey, cache]);
+  // Undefined while it is read.
+  const classTrendDays =
+    classTrendKey && classTrendRead?.key === classTrendKey ? classTrendRead.trend : undefined;
+  // What Source classes last showed for the brand. New filters' shares wait
+  // for the overview and then the gaps, and their trend for both: meanwhile
+  // the card keeps the last ones, dimmed. Emptied and filled again, it moved
+  // the sources under it up and down twice.
+  const [lastClasses, setLastClasses] = useState<{
+    brandId: string | null;
+    shares: SourceClassShare[];
+    trend: ClassTrendDay[] | null | undefined;
+  } | null>(null);
+  const keptClasses = lastClasses?.brandId === activeBrandId ? lastClasses : null;
+  const shownShares = shares ?? keptClasses?.shares ?? null;
+  const shownTrend = classTrendDays === undefined ? keptClasses?.trend : classTrendDays;
+  const classesPending =
+    shownShares !== shares || (shares !== null && shownTrend !== classTrendDays);
+  // Adjust-state-during-render: remembered as they are shown.
+  if (
+    shares &&
+    (keptClasses === null || keptClasses.shares !== shares || keptClasses.trend !== shownTrend)
+  ) {
+    setLastClasses({ brandId: activeBrandId, shares, trend: shownTrend });
+  }
   // Citation position (#3646): where the brand's site ranks among the
   // answers' sources, over the same filters; the source scope doesn't apply.
+  // Read on Summary, where its card is.
   const positionKey = JSON.stringify([activeBrandId, gapFilters]);
   const [positionRead, setPositionRead] = useState<{
     key: string;
+    brandId: string;
     summary: CitationPositionSummary | null;
   } | null>(null);
   useEffect(() => {
-    if (!activeBrandId || !urlRead) return;
+    if (!activeBrandId || !urlRead || view !== 'summary') return;
     let cancelled = false;
+    const key = readKey('citationPosition', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<CitationPositionSummary>(key);
+
+    if (kept) setPositionRead({ key: positionKey, brandId: activeBrandId, summary: kept });
     getCitationPositionSummary(activeBrandId, gapFilters)
-      .then((summary) => !cancelled && setPositionRead({ key: positionKey, summary }))
+      .then((summary) => {
+        cache.set(key, summary);
+        if (!cancelled) setPositionRead({ key: positionKey, brandId: activeBrandId, summary });
+      })
       // A position that can't be read shows —, never fails the page.
-      .catch(() => !cancelled && setPositionRead({ key: positionKey, summary: null }));
+      .catch(
+        () =>
+          !cancelled &&
+          !kept &&
+          setPositionRead({ key: positionKey, brandId: activeBrandId, summary: null }),
+      );
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, urlRead, gapFilters, positionKey]);
-  const citationPosition = positionRead?.key === positionKey ? positionRead.summary : null;
+  }, [activeBrandId, urlRead, view, gapFilters, positionKey, cache]);
+  // The last filters' position stays, dimmed, while the new ones' is read.
+  const citationPosition = positionRead?.brandId === activeBrandId ? positionRead.summary : null;
+  const positionPending = citationPosition !== null && positionRead?.key !== positionKey;
   // The forums and review sites of the markets answered from, or the brand's own.
   const markets = useMemo(
     () =>
@@ -1227,15 +1373,13 @@ export default function CitationsPage() {
     [availableRegions, brand?.region, data],
   );
   // A class lists its sites on Domains, in a scope that holds them; Gap opens
-  // Competitor Gaps, which lists them with the competitors they cite.
+  // Competitor Gaps, which lists them with the competitors they cite. Both are
+  // on Sources; the chip beside the search clears the class there.
   const pickClass = (picked: SourceClass) => {
+    setView('sources');
     if (picked === 'gap') {
       setClassFilter(null);
       openSourceTab('gaps');
-      return;
-    }
-    if (classFilter === picked) {
-      setClassFilter(null);
       return;
     }
     setClassFilter(picked);
@@ -1283,6 +1427,7 @@ export default function CitationsPage() {
             ? t('kpiCitationPositionSub', { count: citationPosition.answers })
             : t('kpiCitationPositionNone'),
         icon: ListOrdered,
+        pending: positionPending,
         delta: citationPosition?.delta ?? null,
         deltaTitle:
           citationPosition?.previous !== null && citationPosition?.previous !== undefined
@@ -1300,7 +1445,7 @@ export default function CitationsPage() {
           .join('\n'),
       },
     ],
-    [totals, domainsInScope, citationPosition, t],
+    [totals, domainsInScope, citationPosition, positionPending, t],
   );
 
   // The rows and columns both exports carry: CSV and Google Sheets.
@@ -1399,11 +1544,20 @@ export default function CitationsPage() {
       // or the pages without a video.
       if (youtubeView === 'pages') {
         return {
-          headers: ['url', 'title', 'channel', 'total_citations', 'results_citing', 'models'],
-          rows: youtube.pages.map((p) => ({
+          headers: [
+            'url',
+            'title',
+            'channel',
+            'ours',
+            'total_citations',
+            'results_citing',
+            'models',
+          ],
+          rows: youtubePages.map((p) => ({
             url: p.url,
             title: p.title,
             channel: p.channel ?? '',
+            ours: p.own,
             total_citations: p.citations,
             results_citing: p.answers,
             models: p.models.join(', '),
@@ -1416,16 +1570,18 @@ export default function CitationsPage() {
           'url',
           'title',
           'short',
+          'ours',
           'total_citations',
           'results_citing',
           'models',
           'cited_urls',
         ],
-        rows: youtube.videos.map((v) => ({
+        rows: youtubeVideos.map((v) => ({
           video_id: v.videoId,
           url: v.url,
           title: v.title,
           short: v.isShort,
+          ours: !!v.own,
           total_citations: v.citations,
           results_citing: v.answers,
           models: v.models.join(', '),
@@ -1548,6 +1704,36 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'googleVsAi' && googleVsAi) {
+      return {
+        headers: [
+          'url',
+          'title',
+          'label',
+          'google_position',
+          'google_clicks',
+          'google_impressions',
+          'ai_citations',
+          'ai_answers',
+          'ai_platforms',
+          'day_from',
+          'day_to',
+        ],
+        rows: googleVsAi.pages.map((p) => ({
+          url: p.url,
+          title: p.title ?? '',
+          label: p.label,
+          google_position: p.google?.position ?? '',
+          google_clicks: p.google?.clicks ?? '',
+          google_impressions: p.google?.impressions ?? '',
+          ai_citations: p.ai.citations,
+          ai_answers: p.ai.answers,
+          ai_platforms: p.ai.platforms,
+          day_from: googleVsAi.window?.dayFrom ?? '',
+          day_to: googleVsAi.window?.dayTo ?? '',
+        })),
+      };
+    }
     throw new Error('No export for this tab.');
   }, [
     social,
@@ -1556,8 +1742,11 @@ export default function CitationsPage() {
     socialPosts,
     t,
     decay,
+    googleVsAi,
     youtube,
     youtubeView,
+    youtubeVideos,
+    youtubePages,
     sourceTab,
     data,
     gaps,
@@ -1665,7 +1854,18 @@ export default function CitationsPage() {
                       })),
                       total: socialPosts.length,
                     }
-                : {};
+                : sourceTab === 'googleVsAi' && googleVsAi
+                  ? {
+                      rows: viewRows(googleVsAi.pages.slice(0, 25), (row) => ({
+                        ref: row.url,
+                        // The figures beside the page, so Chat can answer "why not cited?".
+                        label: `${row.title || row.url} · ${row.label} · Google position ${
+                          row.google?.position ?? 'none'
+                        }, ${row.google?.clicks ?? 0} clicks · ${row.ai.citations} AI citations`,
+                      })),
+                      total: googleVsAi.pages.length,
+                    }
+                  : {};
   useChatPageContext(
     brand
       ? {
@@ -1713,20 +1913,22 @@ export default function CitationsPage() {
             tChat('actions'),
           ],
           referenceables: [{ type: 'table', id: 'citations-sources', label: t('sourcesTitle') }],
-          view: { tab: sourceTab, ...tabRows },
+          view: view === 'summary' ? { tab: view } : { tab: sourceTab, ...tabRows },
         }
       : null,
   );
 
-  const exportDisabled =
-    isExporting ||
+  // The open tab has nothing read to export or save as a picture yet.
+  const sourceUnread =
     isLoading ||
     ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
     (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
     (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube)) ||
     (sourceTab === 'social' && (socialLoading || socialFailed || !social)) ||
-    (sourceTab === 'decay' && !decay);
+    (sourceTab === 'decay' && !decay) ||
+    (sourceTab === 'googleVsAi' && !googleVsAi?.pages.length);
+  const exportDisabled = isExporting || sourceUnread;
 
   if (!brand) {
     return (
@@ -1738,278 +1940,381 @@ export default function CitationsPage() {
     );
   }
 
+  // The Sources card's picture: only of a tab that has rows to show.
+  const sourceRows =
+    sourceTab === 'decay'
+      ? decay?.pages.length
+      : sourceTab === 'gaps' && gapView === 'byCompetitor'
+        ? gaps?.byCompetitor[gapCompetitorId]?.length
+        : sourceTab === 'youtube' && youtubeView === 'pages'
+          ? youtubePages.length
+          : tabRows.total;
+  const sourcesShown = !sourceUnread && (sourceRows ?? 0) > 0;
+  const imageRange = rangeChipLabel(
+    filters.datePreset,
+    {
+      from: filters.dateFrom && formatWindowBound(filters.dateFrom, locale),
+      to: filters.dateTo && formatWindowBound(filters.dateTo, locale),
+    },
+    (key, values) => tChatRange(key, values),
+  );
+  // What the tab's own picker or period says beside the page's range: the
+  // competitor, the social channel, Search Console's last 28 days.
+  const channel = socialChannels.find((c) => c.id === socialView.channel) ?? socialChannels[0];
+  const sourcePick =
+    sourceTab === 'gaps' && gapView === 'byCompetitor'
+      ? gaps?.competitors.find((c) => c.id === gapCompetitorId)?.name
+      : sourceTab === 'social' && socialView.view === 'posts' && channel
+        ? channel.id === OTHER_CHANNEL
+          ? t('page.social.otherCommunities')
+          : (channelName(channel.id) ?? channel.id)
+        : null;
+  const sourceRange =
+    sourceTab === 'googleVsAi' && googleVsAi?.window
+      ? `${formatWindowBound(googleVsAi.window.dayFrom, locale)} – ${formatWindowBound(googleVsAi.window.dayTo, locale)}`
+      : [sourcePick, imageRange].filter(Boolean).join(' · ');
+
   return (
-    <div className="space-y-6">
-      {/* This tab's Export CSV, an icon named on hover in the shared header
+    <CardImageScope range={imageRange} stale={isRefetching}>
+      <div className="space-y-6">
+        {/* This tab's Export CSV, an icon named on hover in the shared header
           beside Reports. */}
-      <TabHeaderActions>
-        <GoogleSheetsExport
-          key={brand.id}
-          brandId={brand.id}
-          view="citations"
-          table={exportTable}
-          disabled={exportDisabled}
-        />
-        <HeaderIconAction label={tCommon('exportCsv')}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={tCommon('exportCsv')}
-            aria-busy={isExporting || undefined}
-            className="text-muted-foreground"
-            onClick={handleExportCsv}
+        <TabHeaderActions>
+          <GoogleSheetsExport
+            key={brand.id}
+            brandId={brand.id}
+            view="citations"
+            table={exportTable}
             disabled={exportDisabled}
-          >
-            {isExporting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
-          </Button>
-        </HeaderIconAction>
-      </TabHeaderActions>
+          />
+          <HeaderIconAction label={tCommon('exportCsv')}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={tCommon('exportCsv')}
+              aria-busy={isExporting || undefined}
+              className="text-muted-foreground"
+              onClick={handleExportCsv}
+              disabled={exportDisabled}
+            >
+              {isExporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+            </Button>
+          </HeaderIconAction>
+        </TabHeaderActions>
 
-      <CitationsFilterBar
-        filters={filters}
-        onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
-        topics={topics}
-        prompts={prompts}
-        platforms={platformChoices}
-        regions={availableRegions}
-      />
+        <Tabs value={view} onValueChange={(v) => setView(v as CitationsView)}>
+          <TabsList variant="sub" aria-label={t('tabs.label')}>
+            {CITATIONS_VIEWS.map((id) => (
+              <TabsTrigger key={id} value={id}>
+                {t(`tabs.${id}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-      {/* Until the first read is back the tab is loading, never empty. A
+          <div className="mt-4 space-y-6">
+            <CitationsFilterBar
+              filters={filters}
+              onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+              topics={topics}
+              prompts={prompts}
+              platforms={platformChoices}
+              regions={availableRegions}
+            />
+
+            {/* Until the first read is back the tab is loading, never empty. A
           failed read says so, with Retry: not "—" cards over "(0)" tabs, nor
           the last filters' figures under the new ones. */}
-      {isLoading && data === null ? (
-        <CitationsSkeleton filters={false} />
-      ) : loadFailed || data === null ? (
-        <ReadError title={tBrandVisibility('readError.citations')} onRetry={retry} />
-      ) : (
-        <div className="relative">
-          {isRefetching && (
-            <div className="absolute inset-0 z-10 flex items-start justify-center rounded-lg bg-background/50 pt-32">
-              <div className="flex items-center rounded-md border bg-background p-2.5 shadow-sm">
-                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-              </div>
-            </div>
-          )}
-          <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
-            {/* No citation in the period while a run brings answers in: the
-                zeros under it are on their way, not the brand's figures. */}
-            {arriving && totals && totals.citations === 0 && <AnswersArrivingNote />}
-            {totals && (
-              <CitationsSummaryLine
-                citations={totals.citations}
-                results={totals.results}
-                domains={domainsInScope}
-                topSource={topInScope}
-              />
-            )}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {kpis.map((k) => (
-                <KpiCard key={k.title} {...k} />
-              ))}
-            </div>
-
-            {totals && totals.citations > 0 && (
-              <SourceClassesCard
-                shares={shares}
-                failed={gapsFailed}
-                onRetry={() => setGapsAttempt((n) => n + 1)}
-                selected={classFilter}
-                onSelect={pickClass}
-                trend={classTrendDays}
-              />
-            )}
-
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-1">
-                  <CardTitle className="text-base">{t('sourcesTitle')}</CardTitle>
-                  <AskAboutThis
-                    reference={{ type: 'table', id: 'citations-sources', label: t('sourcesTitle') }}
-                  />
-                </div>
-              </CardHeader>
-              <CardContent>
-                {/* Only Domains and URLs are scoped by it — Competitor Gaps,
-                  the Outreach list and Source Types read the same data
-                  whatever it says — so it appears with those two rather than
-                  standing over all five claiming to narrow them. */}
-                {(sourceTab === 'domains' || sourceTab === 'urls') && (
-                  <div className="mb-4 flex flex-wrap items-center gap-3">
-                    <SourceScopeFilter
-                      value={filters.sourceScope}
-                      onChange={(sourceScope) => setFilters((f) => ({ ...f, sourceScope }))}
-                    />
-                    {sourceTab === 'domains' && classFilter && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        data-class-filter={classFilter}
-                        className="h-9 gap-1.5"
-                        aria-label={t('classes.clear', {
-                          name: t(`classes.names.${classFilter}`),
-                        })}
-                        onClick={() => setClassFilter(null)}
-                      >
-                        {t('classes.showing', { name: t(`classes.names.${classFilter}`) })}
-                        <X className="h-3.5 w-3.5" aria-hidden />
-                      </Button>
-                    )}
-                    <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-                      <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={t('page.searchPlaceholder')}
-                        aria-label={t('page.searchPlaceholder')}
-                        className="h-9 ps-9 text-sm"
-                      />
+            {isLoading && data === null ? (
+              <CitationsSkeleton bars={false} view={view} />
+            ) : loadFailed || data === null ? (
+              <ReadError title={tBrandVisibility('readError.citations')} onRetry={retry} />
+            ) : (
+              <div className="relative">
+                {isRefetching && (
+                  <div className="absolute inset-0 z-10 flex items-start justify-center rounded-lg bg-background/50 pt-32">
+                    <div className="flex items-center rounded-md border bg-background p-2.5 shadow-sm">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     </div>
                   </div>
                 )}
-                <Tabs value={sourceTab} onValueChange={(v) => openSourceTab(v as SourceTab)}>
-                  <TabsList>
-                    <TabsTrigger value="domains">
-                      {/* The scope's domains, as the table lists them; All counts every one. */}
-                      {t('tabDomains')} ({filteredDomainRows.length})
-                    </TabsTrigger>
-                    <TabsTrigger value="urls">
-                      {/* All of them, or under a search the matches among those listed. */}
-                      {t('tabUrls')} ({needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)})
-                    </TabsTrigger>
-                    <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
-                    <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
-                    <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
-                    <TabsTrigger value="social">{t('page.tabSocial')}</TabsTrigger>
-                    <TabsTrigger value="decay">{t('decay.tab')}</TabsTrigger>
-                  </TabsList>
-                  {/* keepMounted: data is already in memory, so mount these panels
+                <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
+                  {/* No citation in the period while a run brings answers in: the
+                zeros under it are on their way, not the brand's figures. */}
+                  {arriving && totals && totals.citations === 0 && <AnswersArrivingNote />}
+                  {totals && (
+                    <CitationsSummaryLine
+                      citations={totals.citations}
+                      results={totals.results}
+                      domains={domainsInScope}
+                      topSource={topInScope}
+                    />
+                  )}
+                  <TabsContent value="summary" className="space-y-6">
+                    <CardImageRow
+                      card="citation-figures"
+                      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+                    >
+                      {kpis.map((k) => (
+                        <KpiCard key={k.title} {...k} />
+                      ))}
+                    </CardImageRow>
+
+                    {totals && totals.citations > 0 && (
+                      <SourceClassesCard
+                        shares={shownShares}
+                        pending={!isRefetching && classesPending}
+                        failed={gapsFailed}
+                        onRetry={() => setGapsAttempt((n) => n + 1)}
+                        selected={classFilter}
+                        onSelect={pickClass}
+                        trend={shownTrend}
+                      />
+                    )}
+
+                    {markets.length > 0 && <MarketUgcCard markets={markets} />}
+                  </TabsContent>
+
+                  <TabsContent value="sources">
+                    <Card>
+                      <CardHeader>
+                        <div className="flex items-center gap-1">
+                          <CardTitle className="text-base">{t('sourcesTitle')}</CardTitle>
+                          <AskAboutThis
+                            reference={{
+                              type: 'table',
+                              id: 'citations-sources',
+                              label: t('sourcesTitle'),
+                            }}
+                          />
+                          {sourcesShown && (
+                            <CardImage
+                              card="citation-sources"
+                              range={sourceRange}
+                              className="ms-auto"
+                            />
+                          )}
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        {/* Only Domains and URLs are scoped by it — Competitor Gaps,
+                  the Outreach list and Source Types read the same data
+                  whatever it says — so it appears with those two rather than
+                  standing over all five claiming to narrow them. */}
+                        {(sourceTab === 'domains' || sourceTab === 'urls') && (
+                          <div className="mb-4 flex flex-wrap items-center gap-3">
+                            <SourceScopeFilter
+                              value={filters.sourceScope}
+                              onChange={(sourceScope) => setFilters((f) => ({ ...f, sourceScope }))}
+                            />
+                            {sourceTab === 'domains' && classFilter && (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                data-class-filter={classFilter}
+                                className="h-9 gap-1.5"
+                                aria-label={t('classes.clear', {
+                                  name: t(`classes.names.${classFilter}`),
+                                })}
+                                onClick={() => setClassFilter(null)}
+                              >
+                                {t('classes.showing', { name: t(`classes.names.${classFilter}`) })}
+                                <X className="h-3.5 w-3.5" aria-hidden />
+                              </Button>
+                            )}
+                            <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+                              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                              <Input
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder={t('page.searchPlaceholder')}
+                                aria-label={t('page.searchPlaceholder')}
+                                className="h-9 ps-9 text-sm"
+                              />
+                            </div>
+                          </div>
+                        )}
+                        <Tabs
+                          value={sourceTab}
+                          onValueChange={(v) => openSourceTab(v as SourceTab)}
+                        >
+                          {/* The tabs wrap onto a second line on a narrow card rather
+                      than run past its edge, where Social was cut and Decay
+                      hidden (owner, 24 Dec 2026). */}
+                          <TabsList
+                            data-slot="source-tabs"
+                            className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto *:h-[25px] *:flex-none"
+                          >
+                            <TabsTrigger value="domains">
+                              {/* The scope's domains, as the table lists them; All counts every one. */}
+                              {t('tabDomains')} ({filteredDomainRows.length})
+                            </TabsTrigger>
+                            <TabsTrigger value="urls">
+                              {/* All of them, or under a search the matches among those listed. */}
+                              {t('tabUrls')} (
+                              {needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)})
+                            </TabsTrigger>
+                            <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
+                            <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
+                            <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
+                            <TabsTrigger value="social">{t('page.tabSocial')}</TabsTrigger>
+                            <TabsTrigger value="decay">{t('decay.tab')}</TabsTrigger>
+                            <TabsTrigger value="googleVsAi">{t('googleVsAi.tab')}</TabsTrigger>
+                          </TabsList>
+                          {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
                     Competitor Gaps mounts when opened; its rows are read with
                     the overview, for Source classes. */}
-                  <TabsContent value="domains" keepMounted className="mt-4">
-                    {needle && filteredDomainRows.length === 0 ? (
-                      <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
-                    ) : (
-                      <DomainsTable
-                        rows={filteredDomainRows}
-                        brandId={activeBrandId ?? ''}
-                        onAdded={loadData}
-                        page={domainPager.page}
-                        onPage={domainPager.setPage}
-                        filters={filters}
-                        onResetFilters={() =>
-                          setFilters({ ...DEFAULT_FILTERS, datePreset: 'all', sourceScope: 'all' })
-                        }
-                        hasAnyCitations={hasAnyCitations}
-                        loadFailed={checkFailed}
-                        onRetry={retry}
-                      />
-                    )}
+                          <TabsContent value="domains" keepMounted className="mt-4">
+                            {needle && filteredDomainRows.length === 0 ? (
+                              <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
+                            ) : (
+                              <DomainsTable
+                                rows={filteredDomainRows}
+                                brandId={activeBrandId ?? ''}
+                                onAdded={loadData}
+                                page={domainPager.page}
+                                onPage={domainPager.setPage}
+                                filters={filters}
+                                onResetFilters={() =>
+                                  setFilters({
+                                    ...DEFAULT_FILTERS,
+                                    datePreset: 'all',
+                                    sourceScope: 'all',
+                                  })
+                                }
+                                hasAnyCitations={hasAnyCitations}
+                                loadFailed={checkFailed}
+                                onRetry={retry}
+                              />
+                            )}
+                          </TabsContent>
+                          <TabsContent value="urls" keepMounted className="mt-4">
+                            {needle && filteredUrlRows.length === 0 ? (
+                              <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
+                            ) : (
+                              <UrlsTable
+                                rows={filteredUrlRows}
+                                allRows={needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)}
+                                page={urlPager.page}
+                                onPage={urlPager.setPage}
+                                filters={filters}
+                                onResetFilters={() =>
+                                  setFilters({
+                                    ...DEFAULT_FILTERS,
+                                    datePreset: 'all',
+                                    sourceScope: 'all',
+                                  })
+                                }
+                                hasAnyCitations={hasAnyCitations}
+                                loadFailed={checkFailed}
+                                onRetry={retry}
+                              />
+                            )}
+                          </TabsContent>
+                          <TabsContent value="gaps" className="mt-4">
+                            <CompetitorGapsTab
+                              loading={gapsLoading}
+                              gaps={gaps}
+                              view={gapView}
+                              onViewChange={setGapView}
+                              competitorId={gapCompetitorId}
+                              onSelect={setPickedCompetitor}
+                              failed={gapsFailed}
+                              onRetry={() => setGapsAttempt((n) => n + 1)}
+                            />
+                          </TabsContent>
+                          <TabsContent value="outreach" className="mt-4">
+                            <OutreachListTab
+                              loading={outreachLoading}
+                              outreach={outreach}
+                              failed={outreachFailed}
+                              onRetry={() => setOutreachAttempt((n) => n + 1)}
+                              page={outreachPager.page}
+                              totalPages={outreachPager.totalPages}
+                              start={outreachPager.start}
+                              end={outreachPager.end}
+                              onPage={outreachPager.setPage}
+                            />
+                          </TabsContent>
+                          <TabsContent value="youtube" className="mt-4">
+                            <YoutubeTab
+                              brandId={activeBrandId ?? ''}
+                              filters={gapFilters}
+                              loading={youtubeLoading}
+                              youtube={youtube}
+                              videos={youtubeVideos}
+                              pages={youtubePages}
+                              allVideos={youtubeOwned?.videos ?? []}
+                              own={youtubeOwnState}
+                              onOwnChange={(state) =>
+                                activeBrandId && setYoutubeOwn({ brandId: activeBrandId, state })
+                              }
+                              side={youtubeSideView}
+                              onSideChange={setYoutubeSideView}
+                              failed={youtubeFailed}
+                              onRetry={() => setYoutubeAttempt((n) => n + 1)}
+                              view={youtubeView}
+                              onViewChange={setYoutubeView}
+                              page={youtubePager.page}
+                              totalPages={youtubePager.totalPages}
+                              start={youtubePager.start}
+                              end={youtubePager.end}
+                              onPage={youtubePager.setPage}
+                            />
+                          </TabsContent>
+                          <TabsContent value="social" className="mt-4">
+                            <SocialTab
+                              brandId={activeBrandId ?? ''}
+                              filters={gapFilters}
+                              loading={socialLoading}
+                              social={social}
+                              failed={socialFailed}
+                              onRetry={() => setSocialAttempt((n) => n + 1)}
+                              channels={socialChannels}
+                              totalCitations={totals?.citations ?? 0}
+                              state={socialView}
+                              onState={setSocialView}
+                              onOpenYoutube={() => openSourceTab('youtube')}
+                              brandName={brand.name}
+                              brandNames={[brand.name, ...(brand.aliases ?? [])]}
+                            />
+                          </TabsContent>
+                          <TabsContent value="decay" className="mt-4">
+                            <DecayTab
+                              brandId={activeBrandId ?? ''}
+                              filters={gapFilters}
+                              onLoaded={setDecay}
+                              onOpenPage={setDecayPage}
+                            />
+                            <DecayDrawer
+                              brandId={activeBrandId ?? ''}
+                              filters={gapFilters}
+                              page={decayPage}
+                              onClose={() => setDecayPage(null)}
+                            />
+                          </TabsContent>
+                          <TabsContent value="googleVsAi" className="mt-4">
+                            <GoogleVsAiTab
+                              brandId={activeBrandId ?? ''}
+                              filters={gapFilters}
+                              onLoaded={setGoogleVsAi}
+                            />
+                          </TabsContent>
+                        </Tabs>
+                      </CardContent>
+                    </Card>
                   </TabsContent>
-                  <TabsContent value="urls" keepMounted className="mt-4">
-                    {needle && filteredUrlRows.length === 0 ? (
-                      <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
-                    ) : (
-                      <UrlsTable
-                        rows={filteredUrlRows}
-                        page={urlPager.page}
-                        onPage={urlPager.setPage}
-                        filters={filters}
-                        onResetFilters={() =>
-                          setFilters({ ...DEFAULT_FILTERS, datePreset: 'all', sourceScope: 'all' })
-                        }
-                        hasAnyCitations={hasAnyCitations}
-                        loadFailed={checkFailed}
-                        onRetry={retry}
-                      />
-                    )}
-                  </TabsContent>
-                  <TabsContent value="gaps" className="mt-4">
-                    <CompetitorGapsTab
-                      loading={gapsLoading}
-                      gaps={gaps}
-                      view={gapView}
-                      onViewChange={setGapView}
-                      competitorId={gapCompetitorId}
-                      onSelect={setPickedCompetitor}
-                      failed={gapsFailed}
-                      onRetry={() => setGapsAttempt((n) => n + 1)}
-                    />
-                  </TabsContent>
-                  <TabsContent value="outreach" className="mt-4">
-                    <OutreachListTab
-                      loading={outreachLoading}
-                      outreach={outreach}
-                      failed={outreachFailed}
-                      onRetry={() => setOutreachAttempt((n) => n + 1)}
-                      page={outreachPager.page}
-                      totalPages={outreachPager.totalPages}
-                      start={outreachPager.start}
-                      end={outreachPager.end}
-                      onPage={outreachPager.setPage}
-                    />
-                  </TabsContent>
-                  <TabsContent value="youtube" className="mt-4">
-                    <YoutubeTab
-                      brandId={activeBrandId ?? ''}
-                      filters={gapFilters}
-                      loading={youtubeLoading}
-                      youtube={youtube}
-                      failed={youtubeFailed}
-                      onRetry={() => setYoutubeAttempt((n) => n + 1)}
-                      view={youtubeView}
-                      onViewChange={setYoutubeView}
-                      page={youtubePager.page}
-                      totalPages={youtubePager.totalPages}
-                      start={youtubePager.start}
-                      end={youtubePager.end}
-                      onPage={youtubePager.setPage}
-                    />
-                  </TabsContent>
-                  <TabsContent value="social" className="mt-4">
-                    <SocialTab
-                      brandId={activeBrandId ?? ''}
-                      filters={gapFilters}
-                      loading={socialLoading}
-                      social={social}
-                      failed={socialFailed}
-                      onRetry={() => setSocialAttempt((n) => n + 1)}
-                      channels={socialChannels}
-                      totalCitations={totals?.citations ?? 0}
-                      state={socialView}
-                      onState={setSocialView}
-                      onOpenYoutube={() => openSourceTab('youtube')}
-                      brandName={brand.name}
-                      brandNames={[brand.name, ...(brand.aliases ?? [])]}
-                    />
-                  </TabsContent>
-                  <TabsContent value="decay" className="mt-4">
-                    <DecayTab
-                      brandId={activeBrandId ?? ''}
-                      filters={gapFilters}
-                      onLoaded={setDecay}
-                      onOpenPage={setDecayPage}
-                    />
-                    <DecayDrawer
-                      brandId={activeBrandId ?? ''}
-                      filters={gapFilters}
-                      page={decayPage}
-                      onClose={() => setDecayPage(null)}
-                    />
-                  </TabsContent>
-                </Tabs>
-              </CardContent>
-            </Card>
-
-            {markets.length > 0 && <MarketUgcCard markets={markets} />}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
+        </Tabs>
+      </div>
+    </CardImageScope>
   );
 }

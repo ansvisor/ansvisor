@@ -91726,3 +91726,9509 @@ create trigger organizations_guard_ip_allowlist_column
   for each row
   execute function public.guard_organization_ip_allowlist_column();
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00685_gsc_fresh_clicks.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00685: Search Console's fresh clicks for the Google clicks card
+-- ============================================================================
+-- The AI Traffic page's Google clicks card summed gsc_query_stats, which the
+-- nightly sync reads with Search Console's final data only. Two things kept
+-- it below Search Console's own report:
+--
+--   * Final data lags about two days, so the 24-hour range showed a day two
+--     days back, while Search Console's "24 hours" view shows fresh hourly
+--     data.
+--   * Rows by query leave out the queries Google keeps private; a property's
+--     totals by date count them.
+--
+-- Two small tables now hold the property's totals, read with
+-- dataState "all" (days) and "hourly_all" (hours), so days Google is still
+-- collecting come in too:
+--
+--   * gsc_daily_clicks: a row per brand per day. is_final is false on days
+--     Google hasn't finished (its first_incomplete_date and after); every
+--     sync rewrites the recent days, so a provisional day becomes final once
+--     Google says it is.
+--   * gsc_hourly_clicks: a row per brand per hour (Pacific Time, as Google
+--     reports it), the last few days only, for the 24-hour range.
+--
+-- gsc_click_totals reads gsc_daily_clicks for a brand that has rows there
+-- and gsc_query_stats otherwise, so a brand reads as before until its first
+-- sync with this change; it also says the first provisional day in the
+-- window. gsc_hourly_totals gives the latest 24 hours and the 24 before.
+-- Schema and functions only: the sync fills the tables.
+
+-- ─── Tables ────────────────────────────────────────────────────────────────
+
+create table if not exists public.gsc_daily_clicks (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  date date not null,
+  clicks integer not null default 0,
+  impressions integer not null default 0,
+  is_final boolean not null default true,
+  synced_at timestamptz not null default now(),
+  primary key (brand_id, date)
+);
+
+create table if not exists public.gsc_hourly_clicks (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  hour timestamptz not null,
+  clicks integer not null default 0,
+  impressions integer not null default 0,
+  synced_at timestamptz not null default now(),
+  primary key (brand_id, hour)
+);
+
+alter table public.gsc_daily_clicks enable row level security;
+alter table public.gsc_hourly_clicks enable row level security;
+
+drop policy if exists "gsc_daily_clicks: member select" on public.gsc_daily_clicks;
+create policy "gsc_daily_clicks: member select" on public.gsc_daily_clicks
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "gsc_hourly_clicks: member select" on public.gsc_hourly_clicks;
+create policy "gsc_hourly_clicks: member select" on public.gsc_hourly_clicks
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+grant select on public.gsc_daily_clicks to authenticated;
+grant select on public.gsc_hourly_clicks to authenticated;
+
+comment on table public.gsc_daily_clicks is
+  'Search Console clicks and impressions for a brand''s property by day (00685), all queries included. is_final false = Google is still collecting that day; the next sync rewrites it.';
+comment on table public.gsc_hourly_clicks is
+  'Search Console clicks and impressions for a brand''s property by hour (00685), the last few days only: the Google clicks card''s 24-hour range.';
+
+-- ─── Totals by day ─────────────────────────────────────────────────────────
+
+-- The return type gains provisional_from, so the function is dropped first.
+drop function if exists public.gsc_click_totals(uuid, date, date, boolean);
+
+create function public.gsc_click_totals(
+  p_brand_id uuid,
+  p_since date,
+  p_until date,
+  p_latest boolean default false
+)
+returns table (
+  since date,
+  until date,
+  clicks bigint,
+  prev_clicks bigint,
+  last_date date,
+  provisional_from date
+)
+language sql
+stable
+security invoker
+set search_path to 'public'
+as $$
+  with src as (
+    -- The property's totals once the brand has them; its query rows before.
+    select exists (
+      select 1 from public.gsc_daily_clicks d where d.brand_id = p_brand_id
+    ) as daily
+  ),
+  days as (
+    select d.date, d.clicks, d.is_final
+    from public.gsc_daily_clicks d, src
+    where src.daily and d.brand_id = p_brand_id
+    union all
+    select g.date, g.clicks, true
+    from public.gsc_query_stats g, src
+    where not src.daily and g.brand_id = p_brand_id
+  ),
+  latest as (
+    select max(days.date) as d from days
+  ),
+  w as (
+    select
+      case
+        when p_latest and l.d < p_until then l.d - (p_until - p_since)
+        else p_since
+      end as since,
+      case when p_latest and l.d < p_until then l.d else p_until end as until,
+      l.d as last_date
+    from latest l
+  )
+  select
+    w.since,
+    w.until,
+    (
+      select coalesce(sum(days.clicks), 0)::bigint
+      from days
+      where days.date >= coalesce(w.since, '-infinity'::date)
+        and days.date <= w.until
+    ),
+    case
+      when w.since is null then null
+      else (
+        select coalesce(sum(days.clicks), 0)::bigint
+        from days
+        where days.date >= w.since - (w.until - w.since) - 1
+          and days.date < w.since
+      )
+    end,
+    w.last_date,
+    (
+      select min(days.date)
+      from days
+      where not days.is_final
+        and days.date >= coalesce(w.since, '-infinity'::date)
+        and days.date <= w.until
+    )
+  from w;
+$$;
+
+revoke all on function public.gsc_click_totals(uuid, date, date, boolean) from public, anon;
+grant execute on function public.gsc_click_totals(uuid, date, date, boolean)
+  to authenticated, service_role;
+
+comment on function public.gsc_click_totals(uuid, date, date, boolean) is
+  'AI Traffic KPIs (AT-017, 00685): Search Console clicks for one brand and the same-length period before, from gsc_daily_clicks once the brand has rows there (gsc_query_stats before). p_latest ends the window on the latest reported day; provisional_from is the window''s first day Google is still collecting. Security invoker: RLS decides the brand.';
+
+-- ─── The latest 24 hours ───────────────────────────────────────────────────
+
+create or replace function public.gsc_hourly_totals(p_brand_id uuid)
+returns table (
+  since timestamptz,
+  until timestamptz,
+  clicks bigint,
+  prev_clicks bigint
+)
+language sql
+stable
+security invoker
+set search_path to 'public'
+as $$
+  with hours as (
+    select h.hour, h.clicks
+    from public.gsc_hourly_clicks h
+    where h.brand_id = p_brand_id
+  ),
+  w as (
+    -- The latest 24 hours Google has reported, as Search Console's
+    -- "24 hours" view shows them: hours start on the hour.
+    select max(hours.hour) - interval '23 hours' as since, max(hours.hour) as until,
+      min(hours.hour) as first_hour
+    from hours
+  )
+  select
+    w.since,
+    w.until,
+    (
+      select coalesce(sum(hours.clicks), 0)::bigint
+      from hours
+      where hours.hour >= w.since and hours.hour <= w.until
+    ),
+    case
+      -- Only when the 24 hours before are all within what was read.
+      when w.first_hour > w.since - interval '24 hours' then null
+      else (
+        select coalesce(sum(hours.clicks), 0)::bigint
+        from hours
+        where hours.hour >= w.since - interval '24 hours' and hours.hour < w.since
+      )
+    end
+  from w
+  where w.until is not null;
+$$;
+
+revoke all on function public.gsc_hourly_totals(uuid) from public, anon;
+grant execute on function public.gsc_hourly_totals(uuid) to authenticated, service_role;
+
+comment on function public.gsc_hourly_totals(uuid) is
+  'AI Traffic KPIs (00685): Search Console clicks in the latest 24 hours Google has reported for one brand, and in the 24 before (null when those weren''t read). No row without hourly data. Security invoker: RLS decides the brand.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00686_citation_google_vs_ai.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00686: Google vs AI, a page's Search Console figures beside its citations (#3481)
+-- ============================================================================
+-- "We rank on Google, so why doesn't ChatGPT cite us?" Citations › Google vs
+-- AI answers it per page: Google's average position and clicks over 28 days,
+-- and the tracked AI answers citing the page over the same days. Both sides
+-- are already stored:
+--
+--   * gsc_page_stats (00181): Search Console by page and day, keyed by
+--     lower(normalize_page_path(page)) in its page_key column;
+--   * citation_url_daily (00118): each cited address's citations and citing
+--     answers per day, platform, region and topic (ChatGPT Shopping left out).
+--
+-- citation_google_vs_ai returns one jsonb value for one brand:
+--
+--   * connected: whether a Search Console property is mapped to the brand;
+--   * dayFrom / dayTo: 28 days ending on the latest day Search Console has
+--     reported for the brand (Google reports about two days late), or null
+--     before its first page rows arrive;
+--   * google: per page key over the window, the address shown (the one with
+--     the most impressions), clicks, impressions and the impression-weighted
+--     average position, most clicks first (at most p_limit);
+--   * cited: every address on the brand's own domains cited over the same
+--     days under the page's filters, with its title, citations, citing
+--     answers and platforms.
+--
+-- Checkout, login, legal and similar pages are left out on both sides, as
+-- the AI Traffic Pages section (00178) and the nightly page detection leave
+-- them out (server/src/lib/page-paths.js; a server test keeps the lists
+-- equal).
+--
+-- The app keys the cited addresses as page_key is keyed, puts the two sides
+-- together and labels each page (web/src/lib/citations/google-vs-ai.ts),
+-- where it is unit-tested; this only reads. Security definer, as its
+-- neighbours (00667): citation_urls has no member select policy.
+--
+-- Function only: no table, column or index, and nothing is filled, so it
+-- applies in seconds. Safe to run twice.
+
+set lock_timeout = '5s';
+
+create or replace function public.citation_google_vs_ai(
+  p_brand_id  uuid,
+  p_models    text[] default null,
+  p_regions   text[] default null,
+  p_topic_ids uuid[] default null,
+  p_limit     integer default 2000
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_connected boolean;
+  v_day_to    date;
+  v_day_from  date;
+  -- The nightly detection's excluded segments (page-paths.js).
+  v_excluded  text[] := array[
+    'checkout', 'cart', 'basket', 'order', 'orders', 'order-confirmation',
+    'confirmation', 'thank-you', 'thanks', 'payment', 'pay', 'login', 'signin',
+    'sign-in', 'signup', 'sign-up', 'register', 'logout', 'account', 'my-account',
+    'profile', 'dashboard', 'admin', 'wishlist', 'favorites', 'search', 'career',
+    'careers', 'jobs', 'job', 'cookie-policy', 'privacy', 'privacy-policy', 'terms',
+    'terms-of-service', 'legal', 'unsubscribe'
+  ];
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  select b.gsc_property is not null into v_connected
+  from public.brands b
+  where b.id = p_brand_id;
+
+  select max(g.date) into v_day_to
+  from public.gsc_page_stats g
+  where g.brand_id = p_brand_id;
+
+  if not coalesce(v_connected, false) or v_day_to is null then
+    return jsonb_build_object(
+      'connected', coalesce(v_connected, false),
+      'dayFrom', null,
+      'dayTo', null,
+      'google', '[]'::jsonb,
+      'cited', '[]'::jsonb
+    );
+  end if;
+
+  v_day_from := v_day_to - 27;
+
+  return jsonb_build_object(
+    'connected', true,
+    'dayFrom', v_day_from,
+    'dayTo', v_day_to,
+    'google', coalesce((
+      with per_page as (
+        select g.page_key,
+               sum(g.clicks)::integer as clicks,
+               sum(g.impressions)::integer as impressions,
+               case when sum(g.impressions) > 0
+                    then round((sum(g.position * g.impressions) / sum(g.impressions))::numeric, 1)
+               end as position,
+               (array_agg(g.page order by g.impressions desc, g.page))[1] as page
+        from public.gsc_page_stats g
+        where g.brand_id = p_brand_id
+          and g.date between v_day_from and v_day_to
+          and not (string_to_array(g.page_key, '/') && v_excluded)
+        group by g.page_key
+        having sum(g.impressions) > 0
+        order by sum(g.clicks) desc, sum(g.impressions) desc, g.page_key
+        limit greatest(least(p_limit, 5000), 1)
+      )
+      select jsonb_agg(jsonb_build_object(
+               'key', p.page_key,
+               'page', p.page,
+               'clicks', p.clicks,
+               'impressions', p.impressions,
+               'position', p.position)
+             order by p.clicks desc, p.impressions desc, p.page_key)
+      from per_page p
+    ), '[]'::jsonb),
+    'cited', coalesce((
+      with own as (
+        select distinct lower(regexp_replace(regexp_replace(trim(bd.domain),
+                 '^[a-z][a-z0-9+.-]*://', '', 'i'), '^www\.|[/:].*$', '', 'g')) as domain
+        from public.brand_domains bd
+        where bd.brand_id = p_brand_id
+      ),
+      per_url as (
+        select u.url_id,
+               sum(u.citations)::integer as citations,
+               sum(u.results)::integer as answers,
+               count(distinct u.platform) filter (where u.citations > 0)::integer as platforms
+        from public.citation_url_daily u
+        where u.brand_id = p_brand_id
+          and u.day between v_day_from and v_day_to
+          and (p_models    is null or u.model_used = any (p_models))
+          and (p_regions   is null or u.region = any (p_regions))
+          and (p_topic_ids is null or u.topic_id = any (p_topic_ids))
+        group by u.url_id
+        having sum(u.citations) > 0
+      )
+      select jsonb_agg(jsonb_build_object(
+               'url', cu.url,
+               'title', cu.title,
+               'citations', pu.citations,
+               'answers', pu.answers,
+               'platforms', pu.platforms)
+             order by pu.citations desc, cu.url)
+      from per_url pu
+      join public.citation_urls cu on cu.id = pu.url_id
+      where exists (
+        select 1 from own o
+        where o.domain <> ''
+          and (cu.domain = o.domain or cu.domain like '%.' || o.domain)
+      )
+        and not (string_to_array(lower(public.normalize_page_path(cu.url)), '/') && v_excluded)
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+comment on function public.citation_google_vs_ai(uuid, text[], text[], uuid[], integer) is
+  'Google vs AI (#3481): over the 28 days ending on the brand''s latest Search Console day, each page''s Google clicks, impressions and impression-weighted position (gsc_page_stats, by page_key) and every own-domain address cited in tracked answers (citation_url_daily), as one jsonb value. The app matches and labels the pages. Security definer, for a person who can access the brand (can_access_brand) and the service role. Anyone else reads null.';
+
+revoke execute on function public.citation_google_vs_ai(uuid, text[], text[], uuid[], integer)
+  from public, anon;
+grant execute on function public.citation_google_vs_ai(uuid, text[], text[], uuid[], integer)
+  to authenticated, service_role;
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00687_directory_sync.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00687: User provisioning from Google Workspace, #3701
+-- ============================================================================
+-- Google Workspace can't push to the SCIM endpoint (00674) the way Okta and
+-- Microsoft Entra ID do, so Ansvisor reads it instead: a super admin gives
+-- Ansvisor's own service account a read-only admin role (Users › Read,
+-- Groups › Read), and an hourly sync reads the members of the groups an
+-- Admin picked and applies them through the SCIM code (lib/scim).
+--
+--   * directory_connections: a workspace's connected directory, one per
+--     workspace. It holds no secret: the workspace's Google customer ID, the
+--     sync's state and its last error as a code. The picked groups are the
+--     workspace's scim_groups whose external_id is 'google:<group id>', and
+--     their people the scim_identities whose external_id is
+--     'google:<user id>'; their mappings are scim_group_mappings (00674).
+--
+-- Schema only, applied in seconds: a new, empty table, written and read by
+-- the server alone (RLS on, no policies).
+
+set lock_timeout = '5s';
+
+create table if not exists public.directory_connections (
+  organization_id uuid primary key references public.organizations (id) on delete cascade,
+  provider text not null default 'google_workspace' check (provider in ('google_workspace')),
+  -- Google's customer ID (Admin console › Account › Account settings), e.g. C01ab2cd3.
+  customer_id text not null check (customer_id ~ '^[A-Za-z0-9]{5,20}$'),
+  -- pending: connected, not synced yet; ok: the last sync worked; failed: it
+  -- stopped and changed nothing; paused: it would remove more people than
+  -- usual and waits for an Admin.
+  status text not null default 'pending'
+    check (status in ('pending', 'ok', 'failed', 'paused')),
+  last_error text check (last_error is null or last_error ~ '^[a-z_]{1,40}$'),
+  -- How many people a paused sync would remove.
+  pending_removals integer check (pending_removals is null or pending_removals >= 0),
+  last_sync_at timestamptz,
+  last_success_at timestamptz,
+  -- Set while a sync runs, so two never overlap; a stale one (15 minutes) is taken over.
+  sync_started_at timestamptz,
+  connected_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.directory_connections enable row level security;
+revoke all on table public.directory_connections from anon, authenticated, service_role;
+grant select, insert, update, delete on table public.directory_connections to service_role;
+
+comment on table public.directory_connections is
+  'Google Workspace provisioning (00687): a workspace''s connected directory and its hourly sync''s state. No secret in it. Server only.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00688_competitor_sentiment.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00688: each competitor's sentiment in the daily rollups
+-- ============================================================================
+-- An answer's one sentiment analysis now reads the tracked competitors it
+-- names too (server/src/lib/answer-sentiment.js), and stores each one's
+-- verdict on its competitor_mentions entry ("sentiment": positive, neutral
+-- or negative; no key when it wasn't analysed). This lets the Competitors
+-- page show a positive / neutral / negative split per brand:
+--
+--   * insights_competitor_daily and insights_competitor_prompt_daily gain
+--     positive_count, neutral_count and negative_count: of the answers in
+--     the row, how many the analysis read each way.
+--   * refresh_insights_daily (00660's) fills them.
+--   * competitor_sentiment_daily(...) reads the split per brand, ours from
+--     insights_brand_daily / insights_prompt_daily (mention_answers,
+--     positive_count, negative_count), the competitors' from the new
+--     columns, with competitor_aggregates_daily's filters.
+--
+-- Answers saved before the change carry no competitor sentiment and can't
+-- get one without a model call each, so nothing is backfilled: the split
+-- starts with the answers tracked from the release on, and older days read
+-- as not analysed (0 / 0 / 0).
+--
+-- Schema and functions only, applied in seconds (CLAUDE.md rule 2): six
+-- columns with a constant default (no table rewrite) and two functions.
+
+set lock_timeout = '5s';
+
+alter table public.insights_competitor_daily
+  add column if not exists positive_count integer not null default 0,
+  add column if not exists neutral_count integer not null default 0,
+  add column if not exists negative_count integer not null default 0;
+alter table public.insights_competitor_prompt_daily
+  add column if not exists positive_count integer not null default 0,
+  add column if not exists neutral_count integer not null default 0,
+  add column if not exists negative_count integer not null default 0;
+
+comment on column public.insights_competitor_daily.positive_count is
+  'Of answer_count, the answers whose sentiment analysis read the competitor as positive (00688).';
+comment on column public.insights_competitor_daily.neutral_count is
+  'Of answer_count, the answers whose sentiment analysis read the competitor as neutral (00688).';
+comment on column public.insights_competitor_daily.negative_count is
+  'Of answer_count, the answers whose sentiment analysis read the competitor as negative (00688).';
+
+-- 00660's refresh, its two competitor rollups counting each sentiment.
+create or replace function public.refresh_insights_daily(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to date
+) returns void
+language plpgsql
+set search_path to 'public'
+as $$
+declare
+  -- The range's bounds as instants, so the answers are found through
+  -- (brand_id, created_at) rather than by reading all of the brand's.
+  v_from timestamptz := p_day_from::timestamp at time zone 'utc';
+  v_to   timestamptz := (p_day_to + 1)::timestamp at time zone 'utc';
+  -- 00609: a day's earlier answers to a prompt on the same engine, model and
+  -- location, which a later one replaced; none are counted.
+  v_superseded uuid[];
+begin
+  -- One refresh per brand at a time; the lock releases at commit.
+  perform pg_advisory_xact_lock(
+    hashtextextended('refresh_insights_daily:' || p_brand_id::text, 0));
+
+  v_superseded := public.prompt_results_superseded(p_brand_id, p_day_from, p_day_to);
+
+  -- 00660: a weekly prompt's latest answer (weekly_carry_days old at most)
+  -- counts on each day of the range it wasn't asked, per engine, model and
+  -- location, so its days carry no gap and no false drop. Kept apart for
+  -- this transaction only; carried_answers says how many a row holds.
+  drop table if exists pg_temp.insights_carried_answers;
+  create temp table insights_carried_answers on commit drop as
+    select c.day, c.result_id
+    from public.weekly_carried_answers(p_brand_id, p_day_from, p_day_to) c;
+
+  delete from public.insights_brand_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.insights_competitor_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.insights_prompt_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.insights_competitor_prompt_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+
+  insert into public.insights_brand_daily (
+    brand_id, day, model_used, platform, region,
+    answer_count, mention_answers, citation_answers, mentioning_answers,
+    sum_visibility, sum_visibility_visible, total_mentions, total_citations,
+    positive_count, sum_inv_position, position_count, max_created_at,
+    negative_count, sum_position, first_place_answers, citation_links, carried_answers)
+  select
+    p_brand_id,
+    pr.day,
+    pr.model_used, pr.platform, pr.region,
+    count(*),
+    count(*) filter (where pr.mention_count > 0),
+    count(*) filter (where pr.citation_count > 0),
+    count(*) filter (where pr.mention_count > 0 or pr.citation_count > 0),
+    coalesce(sum(pr.visibility_score), 0),
+    coalesce(sum(pr.visibility_score)
+      filter (where pr.mention_count > 0 or pr.citation_count > 0), 0),
+    coalesce(sum(pr.mention_count), 0),
+    coalesce(sum(pr.citation_count), 0),
+    count(*) filter (where pr.sentiment = 'positive'),
+    sum(1.0 / pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position > 0),
+    max(pr.created_at),
+    count(*) filter (where pr.sentiment = 'negative'),
+    sum(pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position = 1),
+    -- 00587: every link the answer cites, never fewer than ours.
+    coalesce(sum(greatest(coalesce(jsonb_array_length(case when jsonb_typeof(pr.citations) = 'array' then pr.citations end), 0), coalesce(pr.citation_count, 0))), 0),
+    count(*) filter (where pr.carried)
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr
+  where true
+  group by 2, pr.model_used, pr.platform, pr.region;
+
+  insert into public.insights_prompt_daily (
+    brand_id, day, prompt_id, model_used, platform, region,
+    answer_count, has_mention, has_citation,
+    mention_answers, citation_answers, mentioning_answers, positive_count,
+    total_mentions, total_citations, sum_inv_position, position_count,
+    negative_count, sum_position, first_place_answers, citation_links,
+    sum_visibility, sum_visibility_visible, max_created_at, carried_answers)
+  select
+    p_brand_id,
+    pr.day,
+    pr.prompt_id, pr.model_used, pr.platform, pr.region,
+    count(*),
+    bool_or(pr.mention_count > 0),
+    bool_or(pr.citation_count > 0),
+    count(*) filter (where pr.mention_count > 0),
+    count(*) filter (where pr.citation_count > 0),
+    count(*) filter (where pr.mention_count > 0 or pr.citation_count > 0),
+    count(*) filter (where pr.sentiment = 'positive'),
+    coalesce(sum(pr.mention_count), 0),
+    coalesce(sum(pr.citation_count), 0),
+    sum(1.0 / pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.sentiment = 'negative'),
+    sum(pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position = 1),
+    -- 00587: every link the answer cites, never fewer than ours.
+    coalesce(sum(greatest(coalesce(jsonb_array_length(case when jsonb_typeof(pr.citations) = 'array' then pr.citations end), 0), coalesce(pr.citation_count, 0))), 0),
+    coalesce(sum(pr.visibility_score), 0),
+    coalesce(sum(pr.visibility_score)
+      filter (where pr.mention_count > 0 or pr.citation_count > 0), 0),
+    max(pr.created_at),
+    count(*) filter (where pr.carried)
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr
+  where true
+    and pr.prompt_id is not null
+  group by 2, pr.prompt_id, pr.model_used, pr.platform, pr.region;
+
+  insert into public.insights_competitor_daily (
+    brand_id, day, competitor_id, model_used, platform, region,
+    answer_count, sum_visibility, total_mentions, total_citations,
+    mention_answers, citation_answers, sum_inv_position, position_count,
+    positive_count, neutral_count, negative_count)
+  select
+    p_brand_id,
+    pr.day,
+    cm.value->>'competitor_id',
+    pr.model_used, pr.platform, pr.region,
+    count(*),
+    sum((cm.value->>'visibility_score')::numeric),
+    coalesce(sum(coalesce((cm.value->>'mention_count')::int, 0)), 0),
+    coalesce(sum(coalesce((cm.value->>'citation_count')::int, 0)), 0),
+    count(*) filter (where coalesce((cm.value->>'mention_count')::int, 0) > 0),
+    count(*) filter (where coalesce((cm.value->>'citation_count')::int, 0) > 0),
+    sum(1.0 / (cm.value->>'mention_position')::numeric)
+      filter (where (cm.value->>'mention_position')::numeric > 0),
+    count(*) filter (where (cm.value->>'mention_position')::numeric > 0),
+    -- 00688: how the answers that name it treat it, from the answer's one
+    -- sentiment analysis; an entry without a sentiment wasn't analysed.
+    count(*) filter (where cm.value->>'sentiment' = 'positive'),
+    count(*) filter (where cm.value->>'sentiment' = 'neutral'),
+    count(*) filter (where cm.value->>'sentiment' = 'negative')
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr,
+       lateral jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+  where true
+    and cm.value ? 'competitor_id'
+  group by 2, cm.value->>'competitor_id', pr.model_used, pr.platform, pr.region;
+
+  -- Sightings only, as in 00098; the measures follow insights_competitor_daily.
+  insert into public.insights_competitor_prompt_daily (
+    brand_id, day, competitor_id, prompt_id, model_used, platform, region, mention_count,
+    mention_answers, citation_answers, sum_inv_position, position_count,
+    sum_visibility, total_citations, positive_count, neutral_count, negative_count)
+  select
+    p_brand_id,
+    pr.day,
+    cm.value->>'competitor_id',
+    pr.prompt_id, pr.model_used, pr.platform, pr.region,
+    sum(coalesce((cm.value->>'mention_count')::int, 0)),
+    count(*) filter (where coalesce((cm.value->>'mention_count')::int, 0) > 0),
+    count(*) filter (where coalesce((cm.value->>'citation_count')::int, 0) > 0),
+    sum(1.0 / (cm.value->>'mention_position')::numeric)
+      filter (where (cm.value->>'mention_position')::numeric > 0),
+    count(*) filter (where (cm.value->>'mention_position')::numeric > 0),
+    sum((cm.value->>'visibility_score')::numeric),
+    coalesce(sum(coalesce((cm.value->>'citation_count')::int, 0)), 0),
+    count(*) filter (where cm.value->>'sentiment' = 'positive'),
+    count(*) filter (where cm.value->>'sentiment' = 'neutral'),
+    count(*) filter (where cm.value->>'sentiment' = 'negative')
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr,
+       lateral jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+  where true
+    and pr.prompt_id is not null
+    and cm.value ? 'competitor_id'
+    and (coalesce((cm.value->>'mention_count')::int, 0) > 0
+      or coalesce((cm.value->>'citation_count')::int, 0) > 0
+      or coalesce((cm.value->>'visibility_score')::numeric, 0) > 0)
+  group by 2, cm.value->>'competitor_id', pr.prompt_id, pr.model_used, pr.platform, pr.region;
+
+  -- 00536: the same days at each prompt's grain, every engine and region
+  -- summed, for the Topics tab's longer windows (topics_overview_window).
+  -- Written for every brand, ready or not (fast_rollups_ready).
+  delete from public.topics_prompt_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.topics_competitor_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+
+  insert into public.topics_prompt_daily (
+    brand_id, day, prompt_id, answer_count, mention_answers, citation_answers,
+    mentioning_answers, total_mentions, total_citations, sum_inv_position,
+    position_count, max_created_at)
+  select d.brand_id, d.day, d.prompt_id,
+         sum(d.answer_count), sum(d.mention_answers), sum(d.citation_answers),
+         sum(d.mentioning_answers), sum(d.total_mentions), sum(d.total_citations),
+         sum(d.sum_inv_position), sum(d.position_count), max(d.max_created_at)
+  from public.insights_prompt_daily d
+  where d.brand_id = p_brand_id and d.day between p_day_from and p_day_to
+  group by d.brand_id, d.day, d.prompt_id;
+
+  insert into public.topics_competitor_daily (
+    brand_id, day, prompt_id, competitor_id, mention_count)
+  select d.brand_id, d.day, d.prompt_id, d.competitor_id, sum(d.mention_count)
+  from public.insights_competitor_prompt_daily d
+  where d.brand_id = p_brand_id and d.day between p_day_from and p_day_to
+  group by d.brand_id, d.day, d.prompt_id, d.competitor_id;
+
+  -- 00595: Lost this week's stored view of the brand now counts from older
+  -- rollups: set aside, as 00246 does for Perception's, so the tab reads the
+  -- rollups live until the server stores it again. Last, in the same
+  -- transaction: a store that started before this (and read the old
+  -- rollups) can't write over it, as its computed_at is earlier.
+  update public.visibility_lost_snapshots
+  set as_of = null, computed_at = clock_timestamp()
+  where brand_id = p_brand_id;
+end;
+$$;
+
+revoke execute on function public.refresh_insights_daily(uuid, date, date)
+  from public, anon, authenticated;
+
+-- The positive / neutral / negative split per brand over the window, with
+-- competitor_aggregates_daily's filters: our brand (competitor_id null)
+-- from the answers that name it, each live competitor from its analysed
+-- answers. Security invoker: the rollups' row-level security decides.
+create or replace function public.competitor_sentiment_daily(
+  p_brand_id uuid,
+  p_platform text default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_topic_id uuid default null,
+  p_intents text[] default null
+) returns table (
+  competitor_id text,
+  positive bigint,
+  neutral bigint,
+  negative bigint
+)
+language plpgsql
+stable
+set search_path to 'public'
+set jit to 'off'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+#variable_conflict use_column
+declare
+  v_from date := case when p_day_from is null then '-infinity'::date else p_day_from end;
+  v_to   date := case when p_day_to is null then 'infinity'::date else p_day_to end;
+  v_ids  uuid[];
+begin
+  if p_topic_id is not null or p_intents is not null then
+    v_ids := case when p_intents is null
+      then array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+      else public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+    end;
+  end if;
+
+  return query
+  with ours as (
+    select sum(d.positive_count)::bigint as pos,
+           sum(d.negative_count)::bigint as neg,
+           sum(d.mention_answers)::bigint as analysed
+    from public.insights_brand_daily d
+    where v_ids is null
+      and d.brand_id = p_brand_id
+      and (p_platform is null or d.platform = p_platform)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day >= v_from and d.day <= v_to
+    union all
+    select sum(d.positive_count)::bigint, sum(d.negative_count)::bigint,
+           sum(d.mention_answers)::bigint
+    from public.insights_prompt_daily d
+    where v_ids is not null
+      and d.brand_id = p_brand_id
+      and d.prompt_id = any (v_ids)
+      and (p_platform is null or d.platform = p_platform)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day >= v_from and d.day <= v_to
+  ),
+  rivals as (
+    select d.competitor_id, d.positive_count, d.neutral_count, d.negative_count
+    from public.insights_competitor_daily d
+    where v_ids is null
+      and d.brand_id = p_brand_id
+      and (p_platform is null or d.platform = p_platform)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day >= v_from and d.day <= v_to
+    union all
+    select d.competitor_id, d.positive_count, d.neutral_count, d.negative_count
+    from public.insights_competitor_prompt_daily d
+    where v_ids is not null
+      and d.brand_id = p_brand_id
+      and d.prompt_id = any (v_ids)
+      and (p_platform is null or d.platform = p_platform)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day >= v_from and d.day <= v_to
+  )
+  select null::text,
+         coalesce(sum(o.pos), 0)::bigint,
+         greatest(coalesce(sum(o.analysed), 0) - coalesce(sum(o.pos), 0) - coalesce(sum(o.neg), 0), 0)::bigint,
+         coalesce(sum(o.neg), 0)::bigint
+  from ours o
+  union all
+  select r.competitor_id,
+         sum(r.positive_count)::bigint,
+         sum(r.neutral_count)::bigint,
+         sum(r.negative_count)::bigint
+  from rivals r
+  join public.competitors c on c.id::text = r.competitor_id and c.brand_id = p_brand_id
+  group by r.competitor_id;
+end;
+$$;
+
+comment on function public.competitor_sentiment_daily(uuid, text, text[], text, date, date, uuid, text[]) is
+  'Positive / neutral / negative answers per brand over a window (00688): our brand (competitor_id null) from the answers naming it, each live competitor from its analysed answers. Same filters as competitor_aggregates_daily. Security invoker.';
+
+revoke all on function public.competitor_sentiment_daily(uuid, text, text[], text, date, date, uuid, text[])
+  from public, anon;
+grant execute on function public.competitor_sentiment_daily(uuid, text, text[], text, date, date, uuid, text[])
+  to authenticated, service_role;
+
+reset lock_timeout;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00690_warehouse_export_bigquery.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00690: Warehouse exports straight into the customer's BigQuery dataset
+-- ============================================================================
+-- Enterprise (owner, 2026-12-24): beside the S3 and GCS buckets (00645), a
+-- workspace can send each brand's day straight into a BigQuery dataset of
+-- its own. The customer creates the dataset, gives our service account
+-- BigQuery Data Editor on it, and labels it with the workspace's id; we
+-- create the tables `answers` and `summary` (partitioned by day, clustered
+-- by brand) and load each brand's day after its last run
+-- (warehouse-bigquery.js).
+--
+--   * warehouse_exports.provider: 'bigquery' joins 's3' and 'gcs'.
+--   * warehouse_exports.bq_project, bq_dataset: where the dataset is.
+--   * warehouse_exports.bucket: no longer required, as a dataset has none;
+--     still required for 's3' and 'gcs'.
+--
+-- Schema only. warehouse_exports holds one row per workspace (a few dozen
+-- at most), so the checks are added NOT VALID and validated right away.
+--
+-- Safe to run twice.
+
+alter table public.warehouse_exports
+  add column if not exists bq_project text,
+  add column if not exists bq_dataset text;
+
+alter table public.warehouse_exports alter column bucket drop not null;
+
+alter table public.warehouse_exports drop constraint if exists warehouse_exports_provider_check;
+alter table public.warehouse_exports add constraint warehouse_exports_provider_check
+  check (provider in ('s3', 'gcs', 'bigquery')) not valid;
+alter table public.warehouse_exports validate constraint warehouse_exports_provider_check;
+
+-- A bucket for 's3' and 'gcs'; a project and dataset for 'bigquery'.
+alter table public.warehouse_exports drop constraint if exists warehouse_exports_bucket_needed;
+alter table public.warehouse_exports add constraint warehouse_exports_bucket_needed
+  check (provider = 'bigquery' or bucket is not null) not valid;
+alter table public.warehouse_exports validate constraint warehouse_exports_bucket_needed;
+
+alter table public.warehouse_exports drop constraint if exists warehouse_exports_bigquery_dataset;
+alter table public.warehouse_exports add constraint warehouse_exports_bigquery_dataset
+  check (
+    provider <> 'bigquery'
+    or (
+      bq_project is not null
+      and bq_dataset is not null
+      -- Google Cloud project ids: 6–30 lower-case letters, digits and dashes.
+      and bq_project ~ '^[a-z][a-z0-9-]{4,28}[a-z0-9]$'
+      -- Dataset ids: letters, digits and underscores.
+      and bq_dataset ~ '^[A-Za-z0-9_]+$' and char_length(bq_dataset) <= 1024
+    )
+  ) not valid;
+alter table public.warehouse_exports validate constraint warehouse_exports_bigquery_dataset;
+
+comment on column public.warehouse_exports.bq_project is
+  'BigQuery only (00690): the Google Cloud project that holds the dataset.';
+comment on column public.warehouse_exports.bq_dataset is
+  'BigQuery only (00690): the dataset the tables answers and summary are written to. It must carry the label ansvisor_workspace = the workspace''s id.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00691_change_alerts.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00691: Change alerts (sudden moves, the brand and its rivals)
+-- ============================================================================
+-- An Enterprise team watching thousands of prompts a day wants to hear the
+-- day something moves sharply, not at the end of the week: the brand's
+-- Visibility score, share of voice, negative sentiment, average position or
+-- citation share, per platform, and a tracked competitor's jump ("Rival X
+-- gained 12 pts on Gemini").
+--
+-- Once a brand's day is in (after its last run), the server compares, per
+-- platform, the last three days and the last seven days with the 28 days
+-- before each, from the daily rollups (insights_brand_daily, insights_competitor_daily):
+-- no answer is read again and no model is called. A move past the brand's
+-- threshold, on enough answers, is kept as a change alert, and the brand's
+-- webhooks that subscribe to change_alert.detected hear about it. A single
+-- day is never compared on its own: AI answers swing day to day, so a change
+-- must hold across several runs (owner rule, 12-18).
+--
+--   * brand_change_alert_settings: one row per brand, set by an Admin or a
+--     Manager. A metric's threshold null is that metric off; no row is no
+--     check. last_checked_day: the newest day checked, so each day is
+--     checked once.
+--   * brand_change_alerts: the changes found, one row per day, platform,
+--     subject (the brand, or a competitor) and metric. Members who may see
+--     the brand read them; only the server writes.
+--   * change_alert_sums(brand, day): the sums the check compares, per
+--     subject, platform and window. Service role only.
+--   * notification_preferences gains change_alerts (the e-mail a person may
+--     turn off) and webhook_configs gains change_alert.detected.
+--
+-- Schema and functions only, applied in seconds: two new, empty tables, one
+-- function and two checks replaced on small tables. Nothing is backfilled.
+
+set lock_timeout = '5s';
+
+-- ── Settings ────────────────────────────────────────────────────────────────
+
+create table if not exists public.brand_change_alert_settings (
+  brand_id uuid primary key references public.brands (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  enabled boolean not null default true,
+  -- Points out of 100, either way; null: the metric is off.
+  visibility_points numeric(4, 1) default 10
+    constraint brand_change_alert_settings_visibility check (visibility_points > 0 and visibility_points <= 100),
+  share_of_voice_points numeric(4, 1) default 5
+    constraint brand_change_alert_settings_sov check (share_of_voice_points > 0 and share_of_voice_points <= 100),
+  negative_sentiment_points numeric(4, 1) default 10
+    constraint brand_change_alert_settings_negative check (negative_sentiment_points > 0 and negative_sentiment_points <= 100),
+  citation_share_points numeric(4, 1) default 5
+    constraint brand_change_alert_settings_citation check (citation_share_points > 0 and citation_share_points <= 100),
+  -- Places, either way; null: off.
+  position_places numeric(3, 1) default 1
+    constraint brand_change_alert_settings_position check (position_places > 0 and position_places <= 20),
+  -- Also tell a tracked competitor's moves (visibility, share of voice,
+  -- citation share).
+  competitors boolean not null default true,
+  -- The fewest answers a window needs, on each side, before it is compared.
+  min_answers integer not null default 30
+    constraint brand_change_alert_settings_min_answers check (min_answers between 10 and 100000),
+  last_checked_day date,
+  updated_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists brand_change_alert_settings_org_idx
+  on public.brand_change_alert_settings (organization_id);
+
+drop trigger if exists trg_brand_change_alert_settings_updated_at on public.brand_change_alert_settings;
+create trigger trg_brand_change_alert_settings_updated_at
+  before update on public.brand_change_alert_settings
+  for each row execute function public.handle_updated_at();
+
+alter table public.brand_change_alert_settings enable row level security;
+revoke all on table public.brand_change_alert_settings from anon, authenticated;
+grant select, insert, update, delete on table public.brand_change_alert_settings to authenticated;
+grant all on table public.brand_change_alert_settings to service_role;
+
+drop policy if exists "brand_change_alert_settings: member read" on public.brand_change_alert_settings;
+create policy "brand_change_alert_settings: member read"
+  on public.brand_change_alert_settings
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "brand_change_alert_settings: admin/manager insert" on public.brand_change_alert_settings;
+create policy "brand_change_alert_settings: admin/manager insert"
+  on public.brand_change_alert_settings
+  for insert
+  to authenticated
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role in ('admin', 'manager')
+        and b.organization_id = brand_change_alert_settings.organization_id
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_change_alert_settings: admin/manager update" on public.brand_change_alert_settings;
+create policy "brand_change_alert_settings: admin/manager update"
+  on public.brand_change_alert_settings
+  for update
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  )
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role in ('admin', 'manager')
+        and b.organization_id = brand_change_alert_settings.organization_id
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_change_alert_settings: admin/manager delete" on public.brand_change_alert_settings;
+create policy "brand_change_alert_settings: admin/manager delete"
+  on public.brand_change_alert_settings
+  for delete
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+create or replace trigger brand_change_alert_settings_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_change_alert_settings
+  for each row execute function public.refuse_demo_brand_writes();
+
+comment on table public.brand_change_alert_settings is
+  'Change alerts (00691): a brand''s thresholds for sudden moves, set by an Admin or a Manager. A threshold null is that metric off; no row is no check.';
+comment on column public.brand_change_alert_settings.last_checked_day is
+  'The newest day the daily check compared; each day is checked once.';
+
+-- ── The changes found ───────────────────────────────────────────────────────
+
+create table if not exists public.brand_change_alerts (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  day date not null,
+  platform text not null,
+  -- null: the brand itself.
+  competitor_id uuid references public.competitors (id) on delete cascade,
+  metric text not null
+    constraint brand_change_alerts_metric check (
+      metric in ('visibility', 'share_of_voice', 'negative_sentiment', 'average_position', 'citation_share')
+    ),
+  -- '3d': the last three days against the 28 days before them; '7d': the
+  -- last seven days against the 28 days before them.
+  time_window text not null
+    constraint brand_change_alerts_window check (time_window in ('3d', '7d')),
+  current_value numeric not null,
+  baseline_value numeric not null,
+  change numeric not null,
+  current_answers integer not null,
+  baseline_answers integer not null,
+  -- When the brand's webhooks were sent this change (null: not yet, or none).
+  notified_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists brand_change_alerts_once
+  on public.brand_change_alerts (
+    brand_id, day, platform, metric,
+    coalesce(competitor_id, '00000000-0000-0000-0000-000000000000'::uuid)
+  );
+
+create index if not exists brand_change_alerts_brand_day_idx
+  on public.brand_change_alerts (brand_id, day desc);
+
+alter table public.brand_change_alerts enable row level security;
+revoke all on table public.brand_change_alerts from anon, authenticated;
+grant select on table public.brand_change_alerts to authenticated;
+grant all on table public.brand_change_alerts to service_role;
+
+drop policy if exists "brand_change_alerts: member read" on public.brand_change_alerts;
+create policy "brand_change_alerts: member read"
+  on public.brand_change_alerts
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+comment on table public.brand_change_alerts is
+  'Change alerts (00691): sudden moves found by the daily check, per day, platform, subject (the brand, or competitor_id) and metric. Server only writes.';
+
+-- ── What the check compares ─────────────────────────────────────────────────
+-- Per subject ('brand', or a competitor id as the rollups keep it), platform
+-- and window, the rollups' additive sums over the 35 days up to p_day:
+--   3d       p_day - 2 .. p_day
+--   7d       p_day - 6 .. p_day
+--   base_3d  p_day - 30 .. p_day - 3
+--   base_7d  p_day - 34 .. p_day - 7
+-- complete: no day in the window still lacks the later columns (00131,
+-- 00587), so negative sentiment, average position and citation share are
+-- compared only when it is true.
+
+create or replace function public.change_alert_sums(p_brand_id uuid, p_day date)
+returns table (
+  subject text,
+  platform text,
+  time_window text,
+  answers bigint,
+  mention_answers bigint,
+  citation_answers bigint,
+  sum_inv_position numeric,
+  position_count bigint,
+  total_mentions bigint,
+  total_citations bigint,
+  negative_count bigint,
+  sum_position numeric,
+  citation_links bigint,
+  complete boolean
+)
+language sql
+stable
+set search_path = ''
+as $$
+  with windows (name, day_from, day_to) as (
+    values
+      ('3d', p_day - 2, p_day),
+      ('7d', p_day - 6, p_day),
+      ('base_3d', p_day - 30, p_day - 3),
+      ('base_7d', p_day - 34, p_day - 7)
+  )
+  select
+    'brand'::text,
+    coalesce(d.platform, d.model_used, 'unknown'),
+    w.name,
+    sum(d.answer_count)::bigint,
+    sum(d.mention_answers)::bigint,
+    sum(d.citation_answers)::bigint,
+    sum(d.sum_inv_position),
+    sum(d.position_count)::bigint,
+    sum(d.total_mentions)::bigint,
+    sum(d.total_citations)::bigint,
+    sum(d.negative_count)::bigint,
+    sum(d.sum_position),
+    sum(d.citation_links)::bigint,
+    bool_and(d.negative_count is not null and d.citation_links is not null)
+  from public.insights_brand_daily d
+  join windows w on d.day between w.day_from and w.day_to
+  where d.brand_id = p_brand_id
+    and d.day between p_day - 34 and p_day
+  group by 2, 3
+  union all
+  select
+    c.competitor_id,
+    coalesce(c.platform, c.model_used, 'unknown'),
+    w.name,
+    sum(c.answer_count)::bigint,
+    sum(c.mention_answers)::bigint,
+    sum(c.citation_answers)::bigint,
+    sum(c.sum_inv_position),
+    sum(c.position_count)::bigint,
+    sum(c.total_mentions)::bigint,
+    sum(c.total_citations)::bigint,
+    null::bigint,
+    null::numeric,
+    null::bigint,
+    true
+  from public.insights_competitor_daily c
+  join windows w on c.day between w.day_from and w.day_to
+  where c.brand_id = p_brand_id
+    and c.day between p_day - 34 and p_day
+  group by 1, 2, 3
+$$;
+
+revoke all on function public.change_alert_sums(uuid, date) from public, anon, authenticated;
+grant execute on function public.change_alert_sums(uuid, date) to service_role;
+
+comment on function public.change_alert_sums(uuid, date) is
+  'Change alerts (00691): the rollup sums per subject, platform and window (3d, 7d, base_3d, base_7d) the daily check compares. Service role only.';
+
+-- ── The e-mail a person may turn off ────────────────────────────────────────
+
+alter table public.notification_preferences
+  drop constraint if exists notification_preferences_kind_check;
+
+alter table public.notification_preferences
+  add constraint notification_preferences_kind_check check (
+    kind in (
+      'daily_pulse',
+      'traffic_digest',
+      'visibility_threshold',
+      'critical_action',
+      'due_actions',
+      'weekly_actions',
+      'run_finished',
+      'audit_finished',
+      'score_dropped',
+      'drafts_review',
+      'ai_usage',
+      'trial_tips',
+      'monthly_summary',
+      'change_alerts'
+    )
+  );
+
+-- ── The webhook event ───────────────────────────────────────────────────────
+
+alter table public.webhook_configs
+  drop constraint if exists webhook_configs_events_allowed;
+
+alter table public.webhook_configs
+  add constraint webhook_configs_events_allowed
+  check (
+    events <@ array[
+      'opportunity.sent', 'daily_pulse.created', 'action_task.sent', 'content_draft.sent',
+      'tracking_run.completed', 'change_alert.detected'
+    ]::text[]
+  );
+
+comment on column public.webhook_configs.events is
+  'Event types subscribed to by this webhook (opportunity.sent, daily_pulse.created, action_task.sent, content_draft.sent, tracking_run.completed, change_alert.detected). webhook.test is always sent by the test action and is not stored here.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00692_tracking_catch_up.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00692: Missing answers caught up the same day
+-- ============================================================================
+-- A provider job that failed used to be logged and forgotten: its prompt ×
+-- platform × location stayed empty until the next night. Now each empty
+-- cell is kept here with why, and the server asks it again by itself
+-- (server/src/lib/tracking-catch-up.js):
+--
+--   * a failed job is asked again about 20 minutes later, at most twice
+--     (next_retry_at, retries);
+--   * a later pass the same day asks once more every cell of the day's run
+--     that still has no answer (tracking_runs.catch_up_at marks the run's
+--     pass as done).
+--
+-- Neither touches a cell that already has an answer (one answer a day). A
+-- Google search with no AI Overview is a result, not a failure: it is kept
+-- as `no_overview` and never asked again. Data health reads the rows to
+-- list the prompts a platform keeps leaving empty.
+--
+--   tracking_cell_misses   one row per brand × prompt × platform × location
+--                          × UTC day that had no answer, with its reason:
+--                          failed         the provider couldn't get one
+--                          no_overview    the platform showed none (Google
+--                                         AI Overview, Naver AI Briefing,
+--                                         Meta AI): a result
+--                          wrong_location the platform answered from another
+--                                         country, so it wasn't stored
+--                          no_answer      nothing came back from the run; the
+--                                         day's catch-up asked it again
+--   record_tracking_miss   keeps one (insert or count again), scheduling
+--                          the retry of a failed job
+--   claim_tracking_retries a brand's retries that are due, taken once
+--   tracking_caught_up_by_brand  per brand, platform and day, the kept cells
+--                          that got their answer after all: staff's Tracking
+--                          health counts them as caught up, not missing
+--
+-- Schema and functions only: a new empty table, a nullable column and its
+-- functions. Nothing is filled, so it applies in seconds. Safe to run twice.
+
+set lock_timeout = '5s';
+
+-- ─── Table ─────────────────────────────────────────────────────────────────
+
+create table if not exists public.tracking_cell_misses (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  prompt_id uuid not null references public.prompts(id) on delete cascade,
+  platform text not null,
+  -- '' when the prompt has no location (one untargeted run).
+  region text not null default '',
+  day date not null,
+  reason text not null check (reason in ('failed', 'no_overview', 'wrong_location', 'no_answer')),
+  -- Times the cell came back empty that day.
+  attempts smallint not null default 1,
+  -- Retries the server queued for it (at most two).
+  retries smallint not null default 0,
+  next_retry_at timestamptz,
+  last_failed_at timestamptz not null default now(),
+  primary key (brand_id, prompt_id, platform, region, day)
+);
+
+create index if not exists tracking_cell_misses_brand_day_idx
+  on public.tracking_cell_misses (brand_id, day);
+create index if not exists tracking_cell_misses_retry_idx
+  on public.tracking_cell_misses (next_retry_at)
+  where next_retry_at is not null;
+
+alter table public.tracking_cell_misses enable row level security;
+
+drop policy if exists "tracking_cell_misses: member select" on public.tracking_cell_misses;
+create policy "tracking_cell_misses: member select" on public.tracking_cell_misses
+  for select to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+grant select on public.tracking_cell_misses to authenticated;
+
+comment on table public.tracking_cell_misses is
+  'A tracked prompt × platform × location × UTC day that had no answer, and why (00692): failed (asked again by the server), no_overview (the platform showed none: a result, never asked again), wrong_location, or no_answer (nothing came back; asked again by the day''s catch-up). A row whose cell has an answer that day was caught up. The server writes it; members read it for Data health.';
+
+-- The day's catch-up pass of a run (00692): set once the pass is queued.
+alter table public.tracking_runs add column if not exists catch_up_at timestamptz;
+
+comment on column public.tracking_runs.catch_up_at is
+  'When the same-day catch-up pass for this run was queued (00692); null before.';
+
+-- ─── Functions ─────────────────────────────────────────────────────────────
+
+create or replace function public.record_tracking_miss(
+  p_brand_id uuid,
+  p_prompt_id uuid,
+  p_platform text,
+  p_region text,
+  p_reason text,
+  p_retry_after interval default interval '20 minutes',
+  p_max_retries integer default 2
+)
+returns void
+language sql
+volatile
+security definer
+set search_path to 'public'
+as $$
+  insert into public.tracking_cell_misses as m
+    (brand_id, prompt_id, platform, region, day, reason, next_retry_at)
+  values (
+    p_brand_id, p_prompt_id, p_platform, coalesce(p_region, ''),
+    (now() at time zone 'utc')::date, p_reason,
+    case when p_reason = 'failed' and p_max_retries > 0 then now() + p_retry_after end
+  )
+  on conflict (brand_id, prompt_id, platform, region, day) do update
+    set reason = excluded.reason,
+        attempts = least(m.attempts + 1, 32767),
+        last_failed_at = now(),
+        next_retry_at = case
+          when excluded.reason = 'failed' and m.retries < p_max_retries
+            then now() + p_retry_after
+        end;
+$$;
+
+revoke all on function public.record_tracking_miss(uuid, uuid, text, text, text, interval, integer)
+  from public, anon, authenticated;
+grant execute on function public.record_tracking_miss(uuid, uuid, text, text, text, interval, integer)
+  to service_role;
+
+comment on function public.record_tracking_miss(uuid, uuid, text, text, text, interval, integer) is
+  'Keeps an empty cell of today (UTC) with its reason (00692); a failed one is asked again after p_retry_after while its retries are under p_max_retries. Server only.';
+
+create or replace function public.claim_tracking_retries(
+  p_brand_id uuid,
+  p_now timestamptz default now()
+)
+returns table (prompt_id uuid, platform text, region text)
+language sql
+volatile
+security definer
+set search_path to 'public'
+as $$
+  update public.tracking_cell_misses m
+     set retries = m.retries + 1,
+         next_retry_at = null
+   where m.brand_id = p_brand_id
+     and m.next_retry_at is not null
+     and m.next_retry_at <= p_now
+     and m.day = (p_now at time zone 'utc')::date
+  returning m.prompt_id, m.platform, m.region;
+$$;
+
+revoke all on function public.claim_tracking_retries(uuid, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.claim_tracking_retries(uuid, timestamptz) to service_role;
+
+comment on function public.claim_tracking_retries(uuid, timestamptz) is
+  'A brand''s failed cells of today whose retry is due (00692), taken once: each is counted as retried and leaves the queue. Server only.';
+
+create or replace function public.tracking_caught_up_by_brand(p_since date)
+returns table (brand_id uuid, platform text, day date, caught_up bigint)
+language sql
+stable
+security definer
+set search_path to 'public'
+as $$
+  select m.brand_id, m.platform, m.day, count(*)::bigint as caught_up
+  from public.tracking_cell_misses m
+  where m.day >= p_since
+    and m.reason in ('failed', 'no_answer')
+    and exists (
+      select 1
+      from public.insights_prompt_daily d
+      where d.brand_id = m.brand_id
+        and d.prompt_id = m.prompt_id
+        and d.platform = m.platform
+        and coalesce(d.region, '') = m.region
+        and d.day = m.day
+        and d.answer_count > 0
+    )
+  group by m.brand_id, m.platform, m.day;
+$$;
+
+revoke all on function public.tracking_caught_up_by_brand(date)
+  from public, anon, authenticated;
+grant execute on function public.tracking_caught_up_by_brand(date) to service_role;
+
+comment on function public.tracking_caught_up_by_brand(date) is
+  'Per brand, platform and UTC day, the empty cells kept since p_since (00692) that got their answer the same day after all: the same-day retry and catch-up. Staff''s Tracking health only.';
+
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00693_data_health_repeat_gaps.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00693: Data health lists the prompts a platform keeps leaving empty,
+--        and counts the answers caught up the same day
+-- ============================================================================
+-- Missing answers are caught up the same day (00692). A prompt × platform
+-- still empty on 2 or more of the last 7 days after that is worth a look:
+-- brand_repeat_gaps lists them for Data health on Insights, with why
+-- (tracking_cell_misses.reason), and lists apart the days a platform showed
+-- no answer at all (Google's "no AI Overview"): a result, not an error.
+--
+-- One row per prompt × platform, over the 7 whole UTC days before today
+-- (today may still be catching up), for the active daily prompts there
+-- were on each day, in the cells brand_data_health expects (the same engine
+-- × country and city rules, region, topic and stage filters). A weekly
+-- prompt (00659) is left out: it is asked one day a week.
+--
+--   empty_days        days with a cell that had no answer and wasn't "no
+--                     answer shown"
+--   reason            the commonest reason on those days: failed,
+--                     wrong_location, or no_answer (nothing came back)
+--   no_overview_days  days the platform showed no answer
+--   last_day          the latest of either
+--
+-- A pair with neither an answer nor a kept reason all week isn't being
+-- asked (a platform the plan or provider doesn't run): left out. Only rows
+-- with 2 or more of either, at most p_limit.
+--
+-- brand_data_health also gains caught_up per platform (at the end): the
+-- answers the same-day retry and catch-up brought in.
+--
+-- Functions only, no table or index; safe to run twice. Security invoker:
+-- RLS decides the brand.
+
+set lock_timeout = '5s';
+
+create or replace function public.brand_repeat_gaps(
+  p_brand_id uuid,
+  p_region text default null,
+  p_topic_id uuid default null,
+  p_platform_models jsonb default null,
+  p_known_cities text[] default null,
+  p_intents text[] default null,
+  p_days integer default 7,
+  p_min_days integer default 2,
+  p_limit integer default 50
+)
+returns table (
+  prompt_id uuid,
+  prompt_text text,
+  platform text,
+  empty_days integer,
+  reason text,
+  no_overview_days integer,
+  last_day date
+)
+language sql
+stable
+security invoker
+set search_path to 'public'
+as $$
+  with bounds as (
+    select (now() at time zone 'utc')::date - greatest(p_days, 1) as day_from,
+           (now() at time zone 'utc')::date - 1 as day_to
+  ),
+  active as (
+    select p.id, p.text, p.regions, p.platforms,
+           (p.created_at at time zone 'utc')::date as added_day
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.is_active
+      and coalesce(p.tracking_frequency, 'daily') <> 'weekly'
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+      and (p_intents is null or p.id = any ((select public.insights_prompt_filter(p_brand_id, null, p_intents))::uuid[]))
+  ),
+  listed as (
+    select c.model, array_agg(c.country) as countries
+    from public.cloro_countries c
+    group by c.model
+  ),
+  cells as (
+    -- One per prompt × platform × location, as brand_data_health counts them.
+    select a.id as prompt_id, a.text as prompt_text, pl.platform,
+           coalesce(loc.region, '') as region,
+           greatest(a.added_day + 1, b.day_from) as first_day
+    from active a
+    cross join bounds b
+    cross join lateral unnest(a.platforms) as pl(platform)
+    cross join lateral (
+      select r from unnest(a.regions) as r
+      union all
+      select null::text where coalesce(cardinality(a.regions), 0) = 0
+    ) as loc(region)
+    left join listed l on l.model = p_platform_models ->> pl.platform
+    where pl.platform <> 'chatgpt-shopping'
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or pl.platform in ('google-aio', 'google-aimode'))
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or p_known_cities is null or upper(loc.region) = any (p_known_cities))
+      and (loc.region is null or l.model is null
+           or upper(split_part(split_part(loc.region, '~', 1), '-', 1)) = any (l.countries))
+      and (p_region is null or loc.region = p_region)
+  ),
+  cell_days as (
+    -- Each cell's whole days in the window, from the day after it was added
+    -- (the day a prompt is added may be answered later than the run).
+    select c.prompt_id, c.prompt_text, c.platform, c.region, d::date as day
+    from cells c
+    cross join bounds b
+    cross join lateral generate_series(c.first_day, b.day_to, interval '1 day') as d
+  ),
+  answered as (
+    select d.prompt_id, d.platform, coalesce(d.region, '') as region, d.day
+    from public.insights_prompt_daily d
+    cross join bounds b
+    where d.brand_id = p_brand_id
+      and d.day between b.day_from and b.day_to
+      and d.answer_count > 0
+    group by 1, 2, 3, 4
+  ),
+  empty as (
+    select cd.prompt_id, cd.prompt_text, cd.platform, cd.day,
+           coalesce(m.reason, 'no_answer') as reason
+    from cell_days cd
+    left join answered a
+      on a.prompt_id = cd.prompt_id and a.platform = cd.platform
+     and a.region = cd.region and a.day = cd.day
+    left join public.tracking_cell_misses m
+      on m.brand_id = p_brand_id and m.prompt_id = cd.prompt_id
+     and m.platform = cd.platform and m.region = cd.region and m.day = cd.day
+    where a.prompt_id is null
+  ),
+  per_pair as (
+    select e.prompt_id, e.prompt_text, e.platform,
+           count(distinct e.day) filter (where e.reason <> 'no_overview')::integer as empty_days,
+           count(distinct e.day) filter (where e.reason = 'no_overview')::integer as no_overview_days,
+           max(e.day) as last_day
+    from empty e
+    group by e.prompt_id, e.prompt_text, e.platform
+  ),
+  tracked as (
+    -- A pair with no answer and nothing kept all week isn't being asked (a
+    -- platform the plan or provider doesn't run): not a gap to list.
+    select a.prompt_id, a.platform from answered a
+    union
+    select m.prompt_id, m.platform
+    from public.tracking_cell_misses m
+    cross join bounds b
+    where m.brand_id = p_brand_id and m.day between b.day_from and b.day_to
+  ),
+  top_reason as (
+    select distinct on (e.prompt_id, e.platform) e.prompt_id, e.platform, e.reason
+    from empty e
+    where e.reason <> 'no_overview'
+    group by e.prompt_id, e.platform, e.reason
+    order by e.prompt_id, e.platform, count(*) desc, e.reason
+  )
+  select p.prompt_id, p.prompt_text, p.platform, p.empty_days, r.reason,
+         p.no_overview_days, p.last_day
+  from per_pair p
+  join tracked t on t.prompt_id = p.prompt_id and t.platform = p.platform
+  left join top_reason r on r.prompt_id = p.prompt_id and r.platform = p.platform
+  where p.empty_days >= p_min_days or p.no_overview_days >= p_min_days
+  order by p.empty_days desc, p.no_overview_days desc, p.last_day desc, p.prompt_id, p.platform
+  limit greatest(p_limit, 1);
+$$;
+
+revoke all on function public.brand_repeat_gaps(uuid, text, uuid, jsonb, text[], text[], integer, integer, integer)
+  from public, anon;
+grant execute on function public.brand_repeat_gaps(uuid, text, uuid, jsonb, text[], text[], integer, integer, integer)
+  to authenticated, service_role;
+
+comment on function public.brand_repeat_gaps(uuid, text, uuid, jsonb, text[], text[], integer, integer, integer) is
+  'Data health (00693): the prompt × platform pairs with no answer on p_min_days or more of the p_days whole UTC days before today, with the commonest reason (00692 tracking_cell_misses, or no_answer when none was kept), and apart the days the platform showed no answer (no_overview). Active daily prompts only. Security invoker: RLS decides the brand.';
+
+-- ─── Data health counts what the catch-up brought in ─────────────────────
+-- brand_data_health (00568, 00573, 00592) gains caught_up per platform: the
+-- received answers whose cell was kept empty that day (00692 failed or
+-- no_answer) and came in after all. Received and Missing are unchanged:
+-- a caught-up answer is received, so Missing is only what is still empty.
+-- The return type changes, so the function is dropped first; same body
+-- otherwise, with jit off as 00593 left it.
+
+drop function if exists public.brand_data_health(p_brand_id uuid, p_day_from date, p_day_to date, p_region text, p_topic_id uuid, p_platform_models jsonb, p_known_cities text[], p_complete_to date, p_asked_before timestamp with time zone, p_intents text[]);
+
+CREATE OR REPLACE FUNCTION public.brand_data_health(p_brand_id uuid, p_day_from date DEFAULT NULL::date, p_day_to date DEFAULT NULL::date, p_region text DEFAULT NULL::text, p_topic_id uuid DEFAULT NULL::uuid, p_platform_models jsonb DEFAULT NULL::jsonb, p_known_cities text[] DEFAULT NULL::text[], p_complete_to date DEFAULT NULL::date, p_asked_before timestamp with time zone DEFAULT NULL::timestamp with time zone, p_intents text[] DEFAULT NULL::text[])
+ RETURNS TABLE(platform text, expected bigint, received bigint, last_answer_at timestamp with time zone, prompts bigint, prompt_locations bigint, caught_up bigint)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+ SET jit TO 'off'
+AS $function$
+  with active as (
+    select p.id, p.regions, p.platforms,
+           (p.created_at at time zone 'utc')::date as added_day
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.is_active
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+      and (p_intents is null or p.id = any ((select public.insights_prompt_filter(p_brand_id, null, p_intents))::uuid[]))
+      -- A run's window: only the prompts there were when it ended.
+      and (p_asked_before is null or p.created_at <= p_asked_before)
+  ),
+  bounds as (
+    -- All time starts on the day the oldest active prompt was added. The
+    -- window never runs past today; complete_to is the last finished day:
+    -- yesterday, or the caller's (a finished run's last day, which may be today).
+    select coalesce(p_day_from, (select min(added_day) from active)) as day_from,
+           least(coalesce(p_day_to, today), today) as day_to,
+           case when p_complete_to is null
+                then least(coalesce(p_day_to, today), today - 1)
+                else least(p_complete_to, coalesce(p_day_to, today), today)
+           end as complete_to
+    from (select (now() at time zone 'utc')::date as today) t
+  ),
+  listed as (
+    -- The countries each provider list names (the worker's supportsCountry).
+    select c.model, array_agg(c.country) as countries
+    from public.cloro_countries c
+    group by c.model
+  ),
+  cells as (
+    -- One per prompt × platform × location, as the worker runs them.
+    select a.id as prompt_id, pl.platform, loc.region,
+           greatest(a.added_day, b.day_from) as first_day
+    from active a
+    cross join bounds b
+    cross join lateral unnest(a.platforms) as pl(platform)
+    cross join lateral (
+      select r from unnest(a.regions) as r
+      union all
+      select null::text where coalesce(cardinality(a.regions), 0) = 0
+    ) as loc(region)
+    left join listed l on l.model = p_platform_models ->> pl.platform
+    where pl.platform <> 'chatgpt-shopping'
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or pl.platform in ('google-aio', 'google-aimode'))
+      -- A city no list names is asked by no engine.
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or p_known_cities is null or upper(loc.region) = any (p_known_cities))
+      -- Nor is an engine in a country its list leaves out.
+      and (loc.region is null or l.model is null
+           or upper(split_part(split_part(loc.region, '~', 1), '-', 1)) = any (l.countries))
+      and (p_region is null or loc.region = p_region)
+      and a.added_day <= b.day_to
+  ),
+  answered as (
+    -- One per prompt × platform × location × day with an answer.
+    select d.prompt_id, d.platform, coalesce(d.region, '') as region, d.day,
+           max(d.max_created_at) as last_at
+    from public.insights_prompt_daily d
+    cross join bounds b
+    where d.brand_id = p_brand_id
+      and d.day between b.day_from and b.day_to
+      and (p_region is null or d.region = p_region)
+      and d.answer_count > 0
+    group by d.prompt_id, d.platform, coalesce(d.region, ''), d.day
+  ),
+  hits as (
+    -- caught: the cell was kept empty that day (00692, failed or nothing
+    -- came back) and its answer came in after all: the same-day catch-up.
+    select c.platform, h.day, h.last_at,
+           exists (
+             select 1 from public.tracking_cell_misses m
+             where m.brand_id = p_brand_id
+               and m.prompt_id = c.prompt_id
+               and m.platform = c.platform
+               and m.region = coalesce(c.region, '')
+               and m.day = h.day
+               and m.reason in ('failed', 'no_answer')
+           ) as caught
+    from cells c
+    join answered h
+      on h.prompt_id = c.prompt_id
+     and h.platform = c.platform
+     and h.region = coalesce(c.region, '')
+     and h.day >= c.first_day
+  ),
+  due as (
+    -- Whole days due per platform, up to the last finished day.
+    select c.platform,
+           sum(greatest((select complete_to from bounds) - c.first_day + 1, 0))::bigint as days
+    from cells c
+    group by c.platform
+  ),
+  got as (
+    select h.platform,
+           count(*)::bigint as received,
+           count(*) filter (where h.day > (select complete_to from bounds))::bigint as today,
+           max(h.last_at) as last_at,
+           count(*) filter (where h.caught)::bigint as caught_up
+    from hits h
+    group by h.platform
+  )
+  select d.platform,
+         d.days + coalesce(g.today, 0) as expected,
+         coalesce(g.received, 0) as received,
+         g.last_at as last_answer_at,
+         -- The same on every row: the prompts and prompt × location pairs
+         -- the expected cells come from, so 233 prompts and 474 expected read
+         -- as 233 prompts in 237 locations over two days.
+         (select count(distinct c.prompt_id) from cells c)::bigint as prompts,
+         (select count(distinct c.prompt_id::text || '|' || coalesce(c.region, ''))
+            from cells c)::bigint as prompt_locations,
+         coalesce(g.caught_up, 0) as caught_up
+  from due d
+  left join got g on g.platform = d.platform
+  order by d.platform;
+$function$;
+
+revoke all on function public.brand_data_health(p_brand_id uuid, p_day_from date, p_day_to date, p_region text, p_topic_id uuid, p_platform_models jsonb, p_known_cities text[], p_complete_to date, p_asked_before timestamp with time zone, p_intents text[]) from public, anon;
+grant execute on function public.brand_data_health(p_brand_id uuid, p_day_from date, p_day_to date, p_region text, p_topic_id uuid, p_platform_models jsonb, p_known_cities text[], p_complete_to date, p_asked_before timestamp with time zone, p_intents text[]) to authenticated, service_role;
+comment on function public.brand_data_health(p_brand_id uuid, p_day_from date, p_day_to date, p_region text, p_topic_id uuid, p_platform_models jsonb, p_known_cities text[], p_complete_to date, p_asked_before timestamp with time zone, p_intents text[]) is
+  $c$Data health on Insights (00568, 00573, 00693): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added, less the engine × country pairs and unknown cities the worker skips, days after p_complete_to only once answered, with p_asked_before only prompts there were by then), how many of those cells were answered, how many of those were caught up the same day (00692), the last answer, and the prompts and prompt × location pairs behind them. Security invoker: RLS decides the brand.$c$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00694_bing_webmaster.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00694: Bing Webmaster Tools, submitting live pages with the brand's key (#2381)
+-- ============================================================================
+-- When Send to CMS confirms a page live, Ansvisor pings IndexNow (00491). A
+-- brand can also give its own Bing Webmaster Tools API key: the page is then
+-- submitted to Bing Webmaster Tools once too, on the brand's site there.
+--
+--   * brand_bing_webmaster: one row a brand that set it up. `site_url` is the
+--     site as Bing Webmaster Tools has it (https://<host>/, checked when the
+--     key was saved); `secret` the API key, encrypted by the API as a CMS
+--     sign-in is (AES-256-GCM under CONNECTOR_CREDENTIALS_KEY, bound to the
+--     brand's id). `key_refused_at`: when Bing last refused the key, cleared
+--     when a key is saved. Service role only; removed with its brand.
+--   * content_drafts.bing_submitted_at: when the page was submitted, kept
+--     before the call, so a page is submitted once however often it is read
+--     as live; bing_submit_result what Bing answered (submitted, quota: the
+--     site's daily limit was full, refused: Bing refused the key or the page,
+--     failed: no answer). A failed call is never tried again.
+--
+-- Schema and functions only: no backfill (pages live before it aren't submitted).
+
+create table if not exists public.brand_bing_webmaster (
+  brand_id uuid primary key references public.brands(id) on delete cascade,
+  site_url text not null
+    check (
+      char_length(site_url) <= 262
+      and site_url ~ '^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?/$'
+    ),
+  secret text not null check (char_length(secret) between 1 and 16384),
+  set_at timestamptz not null default now(),
+  set_by uuid references public.profiles(id) on delete set null,
+  key_refused_at timestamptz
+);
+
+alter table public.brand_bing_webmaster enable row level security;
+revoke all on table public.brand_bing_webmaster from public, anon, authenticated;
+grant all on table public.brand_bing_webmaster to service_role;
+
+comment on table public.brand_bing_webmaster is
+  'Bing Webmaster Tools (#2381, 00694): a brand''s site there and its API key, encrypted by the API (AES-256-GCM, bound to the brand id). Service role only.';
+
+alter table public.content_drafts
+  add column if not exists bing_submitted_at timestamptz,
+  add column if not exists bing_submit_result text
+    check (bing_submit_result is null or bing_submit_result in ('submitted', 'quota', 'refused', 'failed'));
+
+comment on column public.content_drafts.bing_submitted_at is
+  'Bing Webmaster Tools (00694): when the live page was submitted; once per page.';
+comment on column public.content_drafts.bing_submit_result is
+  'Bing Webmaster Tools (00694): submitted, quota (daily limit full), refused or failed.';
+
+-- ----------------------------------------------------------------------------
+-- The submission is the server's, as indexnow_pinged_at is: 00491's guard,
+-- with the two Bing columns.
+-- ----------------------------------------------------------------------------
+create or replace function public.guard_content_draft_server_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  -- A role that bypasses RLS is server-side (service role, migrations).
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.score_before is not null or new.score_after is not null then
+      raise exception 'content draft scores are set server-side'
+        using errcode = '42501';
+    end if;
+    if new.action_id is not null then
+      raise exception 'content draft action is set server-side'
+        using errcode = '42501';
+    end if;
+    if new.agent_state is not null or new.agent_state_at is not null
+       or new.agent_run is not null then
+      raise exception 'content draft agent state is set server-side'
+        using errcode = '42501';
+    end if;
+    if new.published_url is not null or new.published_at is not null then
+      raise exception 'content draft live address is set server-side'
+        using errcode = '42501';
+    end if;
+    if new.restored_at is not null then
+      raise exception 'content draft restore time is set server-side'
+        using errcode = '42501';
+    end if;
+    if new.indexnow_pinged_at is not null then
+      raise exception 'content draft IndexNow time is set server-side'
+        using errcode = '42501';
+    end if;
+    if new.bing_submitted_at is not null or new.bing_submit_result is not null then
+      raise exception 'content draft Bing submission is set server-side'
+        using errcode = '42501';
+    end if;
+  elsif new.brand_id is distinct from old.brand_id
+     or new.author is distinct from old.author
+     or new.created_by is distinct from old.created_by
+     or new.created_at is distinct from old.created_at
+     or new.score_before is distinct from old.score_before
+     or new.score_after is distinct from old.score_after
+     or new.action_id is distinct from old.action_id
+     or new.agent_state is distinct from old.agent_state
+     or new.agent_state_at is distinct from old.agent_state_at
+     or new.agent_run is distinct from old.agent_run
+     or new.published_url is distinct from old.published_url
+     or new.published_at is distinct from old.published_at
+     or new.restored_at is distinct from old.restored_at
+     or new.indexnow_pinged_at is distinct from old.indexnow_pinged_at
+     or new.bing_submitted_at is distinct from old.bing_submitted_at
+     or new.bing_submit_result is distinct from old.bing_submit_result
+  then
+    raise exception 'content draft column is managed server-side'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00695_cms_github.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00695: GitHub for Send to CMS (#3473)
+-- ============================================================================
+-- After Webflow (00283), WordPress (00294), Framer (00295), Wix (00372) and
+-- HubSpot (00522), a brand connects one GitHub repository: a page goes there
+-- as a Markdown file with front matter, committed on a new branch, in a pull
+-- request into the branch the brand picked. Nothing is merged: the person
+-- merges it on GitHub. Schema only: nothing to backfill.
+--
+--   * brand_cms_connections takes provider 'github'. A GitHub connection
+--     keeps the repository's address (`site_url`, https://github.com/owner/repo),
+--     its full name (`site_name`, owner/repo), the GitHub user the token acts
+--     as (`account`), and where pages go in `field_map` (branch, folder, file
+--     name, live address, front matter keys, the token's expiry date).
+--   * The fine-grained access token is kept in brand_cms_credentials, sealed
+--     as WordPress's sign-in is (00294); the table itself doesn't change.
+--   * content_draft_deliveries.target takes 'github'. `target_collection`
+--     keeps the repository's full name, and external_id the pull request's
+--     number, so the page's next send updates that pull request while it is
+--     open.
+--   * reserve_content_deliveries: as 00522, a page already queued for the
+--     same CMS (GitHub among them) isn't sent there again meanwhile.
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_check,
+  add constraint brand_cms_connections_provider_check
+    check (provider in ('webflow', 'wordpress', 'framer', 'wix', 'github'));
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_fields,
+  add constraint brand_cms_connections_provider_fields check (
+    case provider
+      when 'webflow' then composio_account_id is not null and composio_entity_id is not null
+      when 'wordpress' then site_url is not null and account is not null
+      when 'framer' then site_id is not null
+      when 'wix' then site_id is not null and account is not null
+      when 'github' then site_url is not null and site_name is not null and account is not null
+      else false
+    end
+  );
+
+comment on table public.brand_cms_credentials is
+  'Send to CMS (#1331, 00294, 00295, 00372, 00695): a CMS connection''s sign-in (WordPress: the user and the Application Password; Framer: the project''s API key; Wix: the site owner''s API key; GitHub: a fine-grained access token limited to one repository), encrypted by the API (AES-256-GCM, bound to the connection id). Service role only; removed with its connection.';
+
+alter table public.content_draft_deliveries
+  drop constraint if exists content_draft_deliveries_target_check,
+  add constraint content_draft_deliveries_target_check
+    check (target in ('webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github'));
+
+comment on column public.content_draft_deliveries.target is
+  'Where the page was sent (00284, 00294, 00295, 00372, 00522, 00695): the brand''s webhook, its Webflow collection, its WordPress site, its Framer collection, its Wix site''s Blog, its HubSpot blog or its GitHub repository.';
+comment on column public.content_draft_deliveries.target_collection is
+  'The Webflow or Framer collection (00284, 00295), the WordPress site''s address (00294), the Wix site''s id (00372), the HubSpot blog''s id (00522) or the GitHub repository''s full name (00695) the page''s item, post or pull request was written to; its id (a GitHub pull request''s number) is external_id.';
+
+-- ----------------------------------------------------------------------------
+-- As 00522, with GitHub among the CMSs a page isn't sent to twice at once.
+-- ----------------------------------------------------------------------------
+create or replace function public.reserve_content_deliveries(
+  p_organization_id uuid,
+  p_brand_id uuid,
+  p_sent_by uuid,
+  p_batch_id uuid,
+  p_items jsonb,
+  p_limit integer,
+  p_target text default 'webhook'
+)
+returns setof public.content_draft_deliveries
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  used integer;
+  room integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('content_deliveries:' || p_organization_id::text));
+
+  -- sent_at stays empty: it was never sent, and its time stays its own.
+  update public.content_draft_deliveries
+  set status = 'failed', error = 'Not sent: interrupted'
+  where organization_id = p_organization_id
+    and status = 'queued'
+    and created_at < now() - interval '30 minutes';
+
+  select count(*) into used
+  from public.content_draft_deliveries
+  where organization_id = p_organization_id
+    and created_at > now() - interval '24 hours';
+
+  room := greatest(0, p_limit - used);
+  if room = 0 or jsonb_typeof(p_items) <> 'array' then
+    return;
+  end if;
+
+  -- Under the lock, so two sends of one page can't both pass: both would
+  -- make an item (Webflow refuses the second on its slug), a post or a pull request.
+  if p_target in ('webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github') and exists (
+    select 1
+    from public.content_draft_deliveries d
+    join jsonb_array_elements(p_items) as items(item)
+      on d.draft_id = (item ->> 'draft_id')::uuid
+    where d.organization_id = p_organization_id
+      and d.target = p_target
+      and d.status = 'queued'
+  ) then
+    raise exception 'delivery_in_progress' using errcode = 'P0001';
+  end if;
+
+  return query
+  insert into public.content_draft_deliveries
+    (organization_id, brand_id, draft_id, sent_by, batch_id, title, slug, target)
+  select p_organization_id, p_brand_id, (item ->> 'draft_id')::uuid, p_sent_by, p_batch_id,
+         left(item ->> 'title', 300), nullif(left(item ->> 'slug', 200), ''),
+         coalesce(p_target, 'webhook')
+  from jsonb_array_elements(p_items) with ordinality as items(item, position)
+  order by position
+  limit room
+  returning *;
+end;
+$$;
+
+revoke all on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  from public, anon, authenticated;
+grant execute on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00696_youtube_own_videos.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00696: YouTube videos marked as the brand's own (#3535)
+-- ============================================================================
+-- Citations › YouTube (#3616) lists the videos AI answers cite. A brand now
+-- tells which are its own, so the tab can show "our videos" against the rest:
+--
+--   * brand_youtube_channels: the brand's YouTube channel handles (`@name`,
+--     lowercased), one row each: a brand may run several channels. Every
+--     cited `youtube.com/@name/...` page is the brand's, and so is a video
+--     whose stored address names one of them.
+--   * brand_youtube_videos: the videos an Admin or a Manager marked as the
+--     brand's own, by their 11-character id.
+--
+-- Members who may see the brand read both; Admins and Managers write; the
+-- demo brand refuses writes. Nothing here calls YouTube or a model: the
+-- marks are matched against the citations already stored, when read.
+--
+-- Schema only, applied in seconds: two new, empty tables. Nothing is
+-- backfilled.
+
+set lock_timeout = '5s';
+
+-- ── The channel handles ─────────────────────────────────────────────────────
+
+create table if not exists public.brand_youtube_channels (
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  -- `@name`, lowercased, as YouTube matches handles.
+  channel_handle text not null
+    constraint brand_youtube_channels_handle check (
+      channel_handle ~ '^@[^/?#[:space:]]{3,30}$' and channel_handle = lower(channel_handle)
+    ),
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (brand_id, channel_handle)
+);
+
+create index if not exists brand_youtube_channels_org_idx
+  on public.brand_youtube_channels (organization_id);
+
+alter table public.brand_youtube_channels enable row level security;
+revoke all on table public.brand_youtube_channels from anon, authenticated;
+grant select, insert, delete on table public.brand_youtube_channels to authenticated;
+grant all on table public.brand_youtube_channels to service_role;
+
+drop policy if exists "brand_youtube_channels: member read" on public.brand_youtube_channels;
+create policy "brand_youtube_channels: member read"
+  on public.brand_youtube_channels
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "brand_youtube_channels: admin/manager insert" on public.brand_youtube_channels;
+create policy "brand_youtube_channels: admin/manager insert"
+  on public.brand_youtube_channels
+  for insert
+  to authenticated
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role in ('admin', 'manager')
+        and b.organization_id = brand_youtube_channels.organization_id
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_youtube_channels: admin/manager delete" on public.brand_youtube_channels;
+create policy "brand_youtube_channels: admin/manager delete"
+  on public.brand_youtube_channels
+  for delete
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+create or replace trigger brand_youtube_channels_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_youtube_channels
+  for each row execute function public.refuse_demo_brand_writes();
+
+comment on table public.brand_youtube_channels is
+  'Citations › YouTube (00696): a brand''s YouTube channel handles, one row each. Cited youtube.com/@handle pages, and videos whose stored address names one of the channels, count as the brand''s own.';
+
+-- ── Videos marked as ours ───────────────────────────────────────────────────
+
+create table if not exists public.brand_youtube_videos (
+  brand_id uuid not null references public.brands (id) on delete cascade,
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  -- The video's 11-character id (lib/citations/youtube.ts).
+  video_id text not null
+    constraint brand_youtube_videos_video_id check (video_id ~ '^[A-Za-z0-9_-]{11}$'),
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (brand_id, video_id)
+);
+
+create index if not exists brand_youtube_videos_org_idx
+  on public.brand_youtube_videos (organization_id);
+
+alter table public.brand_youtube_videos enable row level security;
+revoke all on table public.brand_youtube_videos from anon, authenticated;
+grant select, insert, delete on table public.brand_youtube_videos to authenticated;
+grant all on table public.brand_youtube_videos to service_role;
+
+drop policy if exists "brand_youtube_videos: member read" on public.brand_youtube_videos;
+create policy "brand_youtube_videos: member read"
+  on public.brand_youtube_videos
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+drop policy if exists "brand_youtube_videos: admin/manager insert" on public.brand_youtube_videos;
+create policy "brand_youtube_videos: admin/manager insert"
+  on public.brand_youtube_videos
+  for insert
+  to authenticated
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role in ('admin', 'manager')
+        and b.organization_id = brand_youtube_videos.organization_id
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+drop policy if exists "brand_youtube_videos: admin/manager delete" on public.brand_youtube_videos;
+create policy "brand_youtube_videos: admin/manager delete"
+  on public.brand_youtube_videos
+  for delete
+  to authenticated
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid() and p.role in ('admin', 'manager')
+    )
+    and public.can_access_brand(brand_id)
+  );
+
+create or replace trigger brand_youtube_videos_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_youtube_videos
+  for each row execute function public.refuse_demo_brand_writes();
+
+comment on table public.brand_youtube_videos is
+  'Citations › YouTube (00696): videos an Admin or a Manager marked as the brand''s own, by video id.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00697_shopify_app.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00697: Shopify app install over OAuth, catalog sync and its webhooks (#1266)
+-- ============================================================================
+-- A Shopify store connects to a brand as a catalog source of kind 'shopify'
+-- (00282), its account the shop's myshopify.com domain. The store's grant is
+-- kept like every store's sign-in, in catalog_source_credentials. This adds:
+--
+--   * shopify_installs: one row a shop that installed the app. `source_id` is
+--     the catalog source it feeds; null while an App Store install waits to
+--     be connected to a brand, when `secret` holds its grant, encrypted by the
+--     API (AES-256-GCM under CONNECTOR_CREDENTIALS_KEY, bound to the install's
+--     id). `claim_hash` / `claim_expires_at`: the one-time link that connects a
+--     waiting install (sha-256 of it, 30 minutes). `uninstalled_at`: when the
+--     app/uninstalled webhook came. A shop is connected to one brand only.
+--   * shopify_oauth_states: the OAuth `state` of an install started in
+--     Ansvisor (sha-256 of it), bound to the person, workspace, brand and shop,
+--     used once within 10 minutes.
+--   * catalog_sources.sync_requested_at: a product webhook asks for the
+--     source to be read again; the sweep reads it within minutes.
+--   * catalog_sources.last_status 'disconnected': the app was removed from the
+--     store, so its grant is gone and syncs stop.
+--
+-- Both tables are the service role's alone. Schema only: no backfill.
+
+create table if not exists public.shopify_installs (
+  id uuid primary key default gen_random_uuid(),
+  shop text not null unique
+    check (char_length(shop) <= 255 and shop ~ '^[a-z0-9][a-z0-9-]*\.myshopify\.com$'),
+  source_id uuid unique references public.catalog_sources(id) on delete set null,
+  secret text check (secret is null or char_length(secret) between 1 and 16384),
+  scopes text not null default '' check (char_length(scopes) <= 1000),
+  claim_hash text check (claim_hash is null or claim_hash ~ '^[0-9a-f]{64}$'),
+  claim_expires_at timestamptz,
+  installed_at timestamptz not null default now(),
+  uninstalled_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists shopify_installs_claim_idx
+  on public.shopify_installs (claim_hash)
+  where claim_hash is not null;
+
+alter table public.shopify_installs enable row level security;
+revoke all on table public.shopify_installs from public, anon, authenticated;
+grant all on table public.shopify_installs to service_role;
+
+comment on table public.shopify_installs is
+  'Shopify app (#1266, 00697): a shop that installed the app, the catalog source it feeds, or its encrypted grant while it waits for a brand. Service role only.';
+
+create table if not exists public.shopify_oauth_states (
+  state_hash text primary key check (state_hash ~ '^[0-9a-f]{64}$'),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  shop text not null
+    check (char_length(shop) <= 255 and shop ~ '^[a-z0-9][a-z0-9-]*\.myshopify\.com$'),
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists shopify_oauth_states_expires_idx
+  on public.shopify_oauth_states (expires_at);
+
+alter table public.shopify_oauth_states enable row level security;
+revoke all on table public.shopify_oauth_states from public, anon, authenticated;
+grant all on table public.shopify_oauth_states to service_role;
+
+comment on table public.shopify_oauth_states is
+  'Shopify app (#1266, 00697): an OAuth state started in Ansvisor (sha-256), bound to person, workspace, brand and shop; used once within 10 minutes. Service role only.';
+
+alter table public.catalog_sources
+  add column if not exists sync_requested_at timestamptz;
+
+comment on column public.catalog_sources.sync_requested_at is
+  'Shopify app (00697): a product webhook asked for the source to be read again; cleared when a read starts.';
+
+alter table public.catalog_sources drop constraint if exists catalog_sources_last_status_check;
+alter table public.catalog_sources
+  add constraint catalog_sources_last_status_check check (
+    last_status is null
+    or last_status in ('ok', 'failed', 'format_error', 'auth_failed', 'disconnected')
+  );
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00698_cms_ghost.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00698: Ghost for Send to CMS (#2157)
+-- ============================================================================
+-- After Webflow (00283), WordPress (00294), Framer (00295), Wix (00372),
+-- HubSpot (00522) and GitHub (00695), a brand connects its Ghost site: a page
+-- goes there as a draft post through Ghost's Admin API. Nothing is
+-- published: the person publishes it in Ghost. Schema only: nothing to
+-- backfill.
+--
+--   * brand_cms_connections takes provider 'ghost'. A Ghost connection keeps
+--     the site's Admin API address (`site_url`, Ghost's "API URL") and its
+--     title (`site_name`).
+--   * The Admin API key is kept in brand_cms_credentials, sealed as
+--     WordPress's sign-in is (00294); the table itself doesn't change.
+--   * content_draft_deliveries.target takes 'ghost'. `target_collection`
+--     keeps the site's address, and external_id the post's id, so the page's
+--     next send updates that post while it is a draft.
+--   * reserve_content_deliveries: as 00695, a page already queued for the
+--     same CMS (Ghost among them) isn't sent there again meanwhile.
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_check,
+  add constraint brand_cms_connections_provider_check
+    check (provider in ('webflow', 'wordpress', 'framer', 'wix', 'github', 'ghost'));
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_fields,
+  add constraint brand_cms_connections_provider_fields check (
+    case provider
+      when 'webflow' then composio_account_id is not null and composio_entity_id is not null
+      when 'wordpress' then site_url is not null and account is not null
+      when 'framer' then site_id is not null
+      when 'wix' then site_id is not null and account is not null
+      when 'github' then site_url is not null and site_name is not null and account is not null
+      when 'ghost' then site_url is not null
+      else false
+    end
+  );
+
+comment on table public.brand_cms_credentials is
+  'Send to CMS (#1331, 00294, 00295, 00372, 00695, 00698): a CMS connection''s sign-in (WordPress: the user and the Application Password; Framer: the project''s API key; Wix: the site owner''s API key; GitHub: a fine-grained access token limited to one repository; Ghost: an Admin API key), encrypted by the API (AES-256-GCM, bound to the connection id). Service role only; removed with its connection.';
+
+alter table public.content_draft_deliveries
+  drop constraint if exists content_draft_deliveries_target_check,
+  add constraint content_draft_deliveries_target_check
+    check (target in ('webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost'));
+
+comment on column public.content_draft_deliveries.target is
+  'Where the page was sent (00284, 00294, 00295, 00372, 00522, 00695, 00698): the brand''s webhook, its Webflow collection, its WordPress site, its Framer collection, its Wix site''s Blog, its HubSpot blog, its GitHub repository or its Ghost site.';
+comment on column public.content_draft_deliveries.target_collection is
+  'The Webflow or Framer collection (00284, 00295), the WordPress or Ghost site''s address (00294, 00698), the Wix site''s id (00372), the HubSpot blog''s id (00522) or the GitHub repository''s full name (00695) the page''s item, post or pull request was written to; its id (a GitHub pull request''s number) is external_id.';
+
+-- ----------------------------------------------------------------------------
+-- As 00695, with Ghost among the CMSs a page isn't sent to twice at once.
+-- ----------------------------------------------------------------------------
+create or replace function public.reserve_content_deliveries(
+  p_organization_id uuid,
+  p_brand_id uuid,
+  p_sent_by uuid,
+  p_batch_id uuid,
+  p_items jsonb,
+  p_limit integer,
+  p_target text default 'webhook'
+)
+returns setof public.content_draft_deliveries
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  used integer;
+  room integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('content_deliveries:' || p_organization_id::text));
+
+  -- sent_at stays empty: it was never sent, and its time stays its own.
+  update public.content_draft_deliveries
+  set status = 'failed', error = 'Not sent: interrupted'
+  where organization_id = p_organization_id
+    and status = 'queued'
+    and created_at < now() - interval '30 minutes';
+
+  select count(*) into used
+  from public.content_draft_deliveries
+  where organization_id = p_organization_id
+    and created_at > now() - interval '24 hours';
+
+  room := greatest(0, p_limit - used);
+  if room = 0 or jsonb_typeof(p_items) <> 'array' then
+    return;
+  end if;
+
+  -- Under the lock, so two sends of one page can't both pass: both would
+  -- make an item (Webflow refuses the second on its slug), a post or a pull request.
+  if p_target in ('webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost') and exists (
+    select 1
+    from public.content_draft_deliveries d
+    join jsonb_array_elements(p_items) as items(item)
+      on d.draft_id = (item ->> 'draft_id')::uuid
+    where d.organization_id = p_organization_id
+      and d.target = p_target
+      and d.status = 'queued'
+  ) then
+    raise exception 'delivery_in_progress' using errcode = 'P0001';
+  end if;
+
+  return query
+  insert into public.content_draft_deliveries
+    (organization_id, brand_id, draft_id, sent_by, batch_id, title, slug, target)
+  select p_organization_id, p_brand_id, (item ->> 'draft_id')::uuid, p_sent_by, p_batch_id,
+         left(item ->> 'title', 300), nullif(left(item ->> 'slug', 200), ''),
+         coalesce(p_target, 'webhook')
+  from jsonb_array_elements(p_items) with ordinality as items(item, position)
+  order by position
+  limit room
+  returning *;
+end;
+$$;
+
+revoke all on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  from public, anon, authenticated;
+grant execute on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00699_cms_contentful.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00699: Contentful for Send to CMS (#2158)
+-- ============================================================================
+-- After Webflow (00283), WordPress (00294), Framer (00295), Wix (00372),
+-- HubSpot (00522), GitHub (00695) and Ghost (00698), a brand connects a
+-- Contentful space: a page goes there as a draft entry of the content type
+-- the brand picks, its fields mapped. Nothing is published: the person
+-- publishes it in Contentful. Schema only: nothing to backfill.
+--
+--   * brand_cms_connections takes provider 'contentful'. A Contentful
+--     connection keeps the space's id (`site_id`) and name (`site_name`), the
+--     content type pages go to (`collection_id`, `collection_name`), and in
+--     `field_map` the region, environment, default locale, the fields each
+--     part of a page goes to, and the page's live address pattern.
+--   * The personal access token is kept in brand_cms_credentials, sealed as
+--     WordPress's sign-in is (00294); the table itself doesn't change.
+--   * content_draft_deliveries.target takes 'contentful'. `target_collection`
+--     keeps `<space id>/<environment>`, and external_id the entry's id, so
+--     the page's next send updates that entry.
+--   * reserve_content_deliveries: as 00698, a page already queued for the
+--     same CMS (Contentful among them) isn't sent there again meanwhile.
+--
+-- The lists below keep 'ghost' (00698): this rewrites the same checks.
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_check,
+  add constraint brand_cms_connections_provider_check
+    check (provider in ('webflow', 'wordpress', 'framer', 'wix', 'github', 'ghost', 'contentful'));
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_fields,
+  add constraint brand_cms_connections_provider_fields check (
+    case provider
+      when 'webflow' then composio_account_id is not null and composio_entity_id is not null
+      when 'wordpress' then site_url is not null and account is not null
+      when 'framer' then site_id is not null
+      when 'wix' then site_id is not null and account is not null
+      when 'github' then site_url is not null and site_name is not null and account is not null
+      when 'ghost' then site_url is not null
+      when 'contentful' then site_id is not null
+      else false
+    end
+  );
+
+comment on table public.brand_cms_credentials is
+  'Send to CMS (#1331, 00294, 00295, 00372, 00695, 00698, 00699): a CMS connection''s sign-in (WordPress: the user and the Application Password; Framer: the project''s API key; Wix: the site owner''s API key; GitHub: a fine-grained access token limited to one repository; Ghost: an Admin API key; Contentful: a personal access token), encrypted by the API (AES-256-GCM, bound to the connection id). Service role only; removed with its connection.';
+
+alter table public.content_draft_deliveries
+  drop constraint if exists content_draft_deliveries_target_check,
+  add constraint content_draft_deliveries_target_check
+    check (target in ('webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost', 'contentful'));
+
+comment on column public.content_draft_deliveries.target is
+  'Where the page was sent (00284, 00294, 00295, 00372, 00522, 00695, 00698, 00699): the brand''s webhook, its Webflow collection, its WordPress site, its Framer collection, its Wix site''s Blog, its HubSpot blog, its GitHub repository, its Ghost site or its Contentful space.';
+comment on column public.content_draft_deliveries.target_collection is
+  'The Webflow or Framer collection (00284, 00295), the WordPress or Ghost site''s address (00294, 00698), the Wix site''s id (00372), the HubSpot blog''s id (00522), the GitHub repository''s full name (00695) or the Contentful space and environment (00699) the page''s item, post, entry or pull request was written to; its id (a GitHub pull request''s number) is external_id.';
+
+-- ----------------------------------------------------------------------------
+-- As 00698, with Contentful among the CMSs a page isn't sent to twice at once.
+-- ----------------------------------------------------------------------------
+create or replace function public.reserve_content_deliveries(
+  p_organization_id uuid,
+  p_brand_id uuid,
+  p_sent_by uuid,
+  p_batch_id uuid,
+  p_items jsonb,
+  p_limit integer,
+  p_target text default 'webhook'
+)
+returns setof public.content_draft_deliveries
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  used integer;
+  room integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('content_deliveries:' || p_organization_id::text));
+
+  -- sent_at stays empty: it was never sent, and its time stays its own.
+  update public.content_draft_deliveries
+  set status = 'failed', error = 'Not sent: interrupted'
+  where organization_id = p_organization_id
+    and status = 'queued'
+    and created_at < now() - interval '30 minutes';
+
+  select count(*) into used
+  from public.content_draft_deliveries
+  where organization_id = p_organization_id
+    and created_at > now() - interval '24 hours';
+
+  room := greatest(0, p_limit - used);
+  if room = 0 or jsonb_typeof(p_items) <> 'array' then
+    return;
+  end if;
+
+  -- Under the lock, so two sends of one page can't both pass: both would
+  -- make an item (Webflow refuses the second on its slug), a post or a pull request.
+  if p_target in ('webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost', 'contentful') and exists (
+    select 1
+    from public.content_draft_deliveries d
+    join jsonb_array_elements(p_items) as items(item)
+      on d.draft_id = (item ->> 'draft_id')::uuid
+    where d.organization_id = p_organization_id
+      and d.target = p_target
+      and d.status = 'queued'
+  ) then
+    raise exception 'delivery_in_progress' using errcode = 'P0001';
+  end if;
+
+  return query
+  insert into public.content_draft_deliveries
+    (organization_id, brand_id, draft_id, sent_by, batch_id, title, slug, target)
+  select p_organization_id, p_brand_id, (item ->> 'draft_id')::uuid, p_sent_by, p_batch_id,
+         left(item ->> 'title', 300), nullif(left(item ->> 'slug', 200), ''),
+         coalesce(p_target, 'webhook')
+  from jsonb_array_elements(p_items) with ordinality as items(item, position)
+  order by position
+  limit room
+  returning *;
+end;
+$$;
+
+revoke all on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  from public, anon, authenticated;
+grant execute on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00700_ai_bot_cloudfront_firehose.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00700: AWS CloudFront for AI bot traffic (#2166)
+-- ============================================================================
+-- CloudFront standard logging v2 sends JSON log lines to an Amazon Data
+-- Firehose stream, whose HTTP endpoint destination posts them to /bots/ingest.
+-- Firehose sends the connection's secret as the destination's access key, in
+-- the X-Amz-Firehose-Access-Key header. Its records are read by
+-- server/src/lib/bot-log-formats.js; the existing verification pipeline still
+-- checks the user agent and published source IP ranges before storage.
+-- Schema only: a check constraint swap on a small table.
+
+alter table public.ai_bot_connections
+  drop constraint if exists ai_bot_connections_kind_check;
+alter table public.ai_bot_connections
+  add constraint ai_bot_connections_kind_check check (
+    kind in (
+      'cloudflare_worker', 'cloudflare_logpush', 'vercel_drain',
+      'log_webhook', 'log_upload', 'fastly_log_stream', 'netlify_log_drain',
+      'akamai_datastream', 'cloudfront_firehose'
+    )
+  );
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00701_shopify_product_faqs.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00701: Shopify theme embed, product FAQ (#3811)
+-- ============================================================================
+-- The Shopify app's theme extension (integrations/shopify-app) adds Product
+-- structured data and a FAQ to a store's product pages. The questions and
+-- answers are drafted by Ansvisor and approved by a person; only approved
+-- ones reach the store, as an app-owned metafield the extension reads. The
+-- app never writes the products themselves (no write_products scope).
+--
+--   * shopify_product_faqs: one question and its answer for a catalog
+--     product of a Shopify source. `status` 'draft' (written by Ansvisor or
+--     a person, not on the store) or 'approved' (on the store). `position`
+--     orders a product's questions. A product removed from the catalog takes
+--     its questions with it (on delete cascade), as does its brand.
+--
+-- Members read their brands' rows; only the server writes (service role).
+-- Schema only: a new, empty table.
+
+create table if not exists public.shopify_product_faqs (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  product_id uuid not null references public.catalog_products(id) on delete cascade,
+  question text not null check (char_length(question) between 1 and 300),
+  answer text not null check (char_length(answer) between 1 and 1000),
+  status text not null default 'draft' check (status in ('draft', 'approved')),
+  position smallint not null default 0 check (position between 0 and 99),
+  created_by uuid references public.profiles(id) on delete set null,
+  approved_by uuid references public.profiles(id) on delete set null,
+  approved_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists shopify_product_faqs_product_idx
+  on public.shopify_product_faqs (product_id, position);
+create index if not exists shopify_product_faqs_brand_idx
+  on public.shopify_product_faqs (brand_id);
+
+alter table public.shopify_product_faqs enable row level security;
+revoke all on table public.shopify_product_faqs from anon, authenticated;
+grant select on table public.shopify_product_faqs to authenticated;
+grant all on table public.shopify_product_faqs to service_role;
+
+drop policy if exists "shopify_product_faqs: member select" on public.shopify_product_faqs;
+create policy "shopify_product_faqs: member select"
+  on public.shopify_product_faqs
+  for select
+  using (
+    brand_id in (
+      select b.id from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+comment on table public.shopify_product_faqs is
+  'Shopify theme embed (#3811, 00701): a product FAQ question and answer, drafted by Ansvisor, approved by a person; approved ones are written to the store as an app-owned metafield. Server writes, members read.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00702_shopify_flow_drops.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00702: Shopify Flow trigger "Product dropped from AI shopping cards" (#3812)
+-- ============================================================================
+-- The Shopify app sends a Flow trigger when a product of a connected store
+-- that was on an AI shopping card in the last 7 days left every shelf it was
+-- on (lib/shopify/flow.js, hourly, from prompt_result_shopping_cards). Each
+-- drop is sent once:
+--
+--   * shopify_flow_drops: one row per drop, keyed by the catalog product and
+--     the time it was last seen on a card, written before the trigger is
+--     sent (a failed send deletes it, so the next hour tries again).
+--     `sent_at`: when Shopify took it. Rows go after 30 days. A product that
+--     comes back and drops again has a new last-seen time: a new drop.
+--
+-- The service role's alone. Schema only: one new, empty table, no backfill.
+
+set lock_timeout = '5s';
+
+create table if not exists public.shopify_flow_drops (
+  id uuid primary key default gen_random_uuid(),
+  source_id uuid not null references public.catalog_sources(id) on delete cascade,
+  catalog_product_id uuid not null references public.catalog_products(id) on delete cascade,
+  last_seen_at timestamptz not null,
+  sent_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (catalog_product_id, last_seen_at)
+);
+
+create index if not exists shopify_flow_drops_source_idx
+  on public.shopify_flow_drops (source_id);
+
+create index if not exists shopify_flow_drops_created_idx
+  on public.shopify_flow_drops (created_at);
+
+alter table public.shopify_flow_drops enable row level security;
+revoke all on table public.shopify_flow_drops from public, anon, authenticated;
+grant all on table public.shopify_flow_drops to service_role;
+
+comment on table public.shopify_flow_drops is
+  'Shopify app (#3812, 00702): a product that dropped from AI shopping cards, sent once as the Flow trigger; kept 30 days. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00703_site_audit_agent_readiness.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00703: Site Audit — agent readiness level (#3832)
+-- ============================================================================
+-- How far an AI agent acting for a person gets from an audited page, in five
+-- levels (reachable, findable, readable, usable, buyable). Shown as its own
+-- card of the report and never part of the page's score, so it lives beside
+-- the signals, not in audit_signal_results.
+--
+--   * agent_readiness: the level reached, how many levels apply, and each
+--     level's checks with a status, a code and its values
+--     (server lib/audit/agent-readiness.js). Null for an audit from before
+--     this, or one whose level couldn't be worked out.
+--
+-- Schema only: one nullable column, no default, nothing backfilled; older
+-- audits show no level until the page is audited again. Read and written by
+-- the API (service role); the members' policies on site_audits (00017)
+-- already cover the row.
+
+alter table public.site_audits
+  add column if not exists agent_readiness jsonb;
+
+comment on column public.site_audits.agent_readiness is
+  'Agent readiness (lib/audit/agent-readiness.js): the level reached, how many apply, and each level''s checks as codes and values. Not part of the score. Null before 00703.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00704_ai_bot_errors.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00704: where AI bots get stuck on the brand's site (#3834)
+-- ============================================================================
+-- AI Traffic's AI bots tab counts hits, not the ones that failed. This reads
+-- the pages a verified AI bot got an error on, from the status each request
+-- was stored with (ai_bot_events.status, 00183), kept 90 days.
+--
+-- One row per page, bot type and kind of error:
+--   * blocked: 401, 403, 429 (a firewall, a login or a rate limit);
+--   * missing: 404, 410;
+--   * server: 5xx.
+-- A row leaves the list once a bot of the same type reads the page after its
+-- last error: a 2xx or a 304, and for a missing page a redirect too, which is
+-- its fix. A file bots ask for by habit (robots.txt, llms.txt, a sitemap at
+-- the usual address, /.well-known/) that isn't there is no page to bring back,
+-- so only its other errors count.
+--
+-- Schema and functions only: nothing is backfilled. Both indexes read all of
+-- ai_bot_events once. On a large table, build them by hand first with
+-- `create index concurrently`, which doesn't hold back the ingest's writes;
+-- these statements then find them in place.
+
+-- The errors, and the requests sent without a status, of a brand's range.
+create index if not exists ai_bot_events_error_idx
+  on public.ai_bot_events (brand_id, occurred_at desc)
+  where status is null or status >= 400;
+
+-- A page's last read by a type of bot.
+create index if not exists ai_bot_events_page_idx
+  on public.ai_bot_events (brand_id, page, bot_type, occurred_at desc);
+
+create or replace function public.ai_bot_errors(
+  p_brand_id uuid,
+  p_since date,
+  p_until date,
+  p_limit integer default 100,
+  p_page text default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+as $$
+declare
+  -- Rows are kept 90 days (bot-ingest.js EVENT_RETENTION_DAYS), by UTC day.
+  v_since date := greatest(
+    coalesce(p_since, (now() at time zone 'utc')::date - 89),
+    (now() at time zone 'utc')::date - 89
+  );
+  v_until date := coalesce(p_until, (now() at time zone 'utc')::date);
+  v_from timestamptz := v_since::timestamp at time zone 'utc';
+  v_to timestamptz := (v_until + 1)::timestamp at time zone 'utc';
+  v_requests bigint;
+  v_unkept_days integer;
+  v_no_status bigint;
+  v_result jsonb;
+begin
+  if not public.can_access_brand(p_brand_id)
+    and auth.role() is distinct from 'service_role' then
+    return null;
+  end if;
+
+  -- The day counters hold a page for each request kept in detail, and
+  -- '(other)' for those past the month's cap: no status was kept for them.
+  select
+    coalesce(sum(d.hits) filter (where d.page <> '(other)'), 0),
+    count(distinct d.day) filter (where d.page = '(other)')
+  into v_requests, v_unkept_days
+  from public.ai_bot_daily d
+  where d.brand_id = p_brand_id and d.day between v_since and v_until;
+
+  select count(*) into v_no_status
+  from public.ai_bot_events e
+  where e.brand_id = p_brand_id
+    and e.occurred_at >= v_from and e.occurred_at < v_to
+    and e.status is null;
+
+  with failed as (
+    select
+      e.page,
+      e.bot_type,
+      e.bot,
+      e.status,
+      e.occurred_at,
+      case
+        when e.status in (401, 403, 429) then 'blocked'
+        when e.status in (404, 410) then 'missing'
+        when e.status >= 500 then 'server'
+      end as kind
+    from public.ai_bot_events e
+    where e.brand_id = p_brand_id
+      and e.occurred_at >= v_from and e.occurred_at < v_to
+      and e.status >= 400
+      and (p_page is null or e.page = p_page)
+  ),
+  grouped as (
+    select
+      f.page,
+      f.bot_type,
+      f.kind,
+      count(*)::bigint as hits,
+      max(f.occurred_at) as last_at,
+      (array_agg(f.status order by f.occurred_at desc))[1] as status,
+      array_agg(distinct f.bot order by f.bot) as bots
+    from failed f
+    where f.kind is not null
+      and not (
+        f.kind = 'missing'
+        and (
+          f.page in ('/robots.txt', '/llms.txt', '/llms-full.txt', '/ads.txt',
+                     '/favicon.ico', '/sitemap.xml', '/sitemap_index.xml')
+          or f.page like '/.well-known/%'
+        )
+      )
+    group by f.page, f.bot_type, f.kind
+  ),
+  stuck as (
+    select g.*, ok.last_ok_at
+    from grouped g
+    left join lateral (
+      select e.occurred_at as last_ok_at
+      from public.ai_bot_events e
+      where e.brand_id = p_brand_id
+        and e.page = g.page
+        and e.bot_type = g.bot_type
+        and (
+          e.status between 200 and 299
+          or e.status = 304
+          or (g.kind = 'missing' and e.status between 300 and 399)
+        )
+      order by e.occurred_at desc
+      limit 1
+    ) ok on true
+    where ok.last_ok_at is null or ok.last_ok_at <= g.last_at
+  )
+  select jsonb_build_object(
+    'since', v_since,
+    'until', v_until,
+    'requests', v_requests,
+    'no_status', v_no_status,
+    'unkept_days', v_unkept_days,
+    'pages', (select count(distinct s.page) from stuck s),
+    'hits', (select coalesce(sum(s.hits), 0) from stuck s),
+    'user_hits', (select coalesce(sum(s.hits), 0) from stuck s where s.bot_type = 'user'),
+    'counts', (
+      select jsonb_build_object(
+        'blocked', count(*) filter (where s.kind = 'blocked'),
+        'missing', count(*) filter (where s.kind = 'missing'),
+        'server', count(*) filter (where s.kind = 'server')
+      )
+      from stuck s
+    ),
+    -- User fetch first: a person was asking an AI at that moment.
+    'rows', coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'page', r.page, 'type', r.bot_type, 'kind', r.kind, 'status', r.status,
+          'hits', r.hits, 'last_at', r.last_at, 'last_ok_at', r.last_ok_at,
+          'bots', to_jsonb(r.bots)
+        )
+        order by r.rank, r.hits desc, r.page, r.kind
+      )
+      from (
+        select s.*, array_position(array['user', 'search', 'training'], s.bot_type) as rank
+        from stuck s
+        order by rank, s.hits desc, s.page, s.kind
+        limit greatest(0, least(p_limit, 500))
+      ) r
+    ), '[]'::jsonb)
+  ) into v_result;
+
+  return v_result;
+end;
+$$;
+
+revoke all on function public.ai_bot_errors(uuid, date, date, integer, text) from public, anon;
+grant execute on function public.ai_bot_errors(uuid, date, date, integer, text)
+  to authenticated, service_role;
+
+comment on function public.ai_bot_errors(uuid, date, date, integer, text) is
+  'AI Traffic (#3834): the pages verified AI bots got an error on between two UTC days (at most the last 90), one row per page, bot type and kind (blocked 401/403/429, missing 404/410, server 5xx), user fetch first, without those the same bot type has read since; with how many requests were kept, how many came without a status and the days past the month''s cap. p_page reads one page. Security definer, for a person who can access the brand (can_access_brand) and for the service role; anyone else reads null.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00705_ai_traffic_page_citations_plan.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00705: AI Traffic's page citations no longer time out on a short range
+-- ============================================================================
+-- ai_traffic_page_citations (00178, access check 00435) counts how often AI
+-- answers cite each of the brand's own pages. On the last day or two it could
+-- run into the statement timeout, so AI Traffic's summary and Pages tab
+-- failed to load for 24h.
+--
+-- The newest days of citation_url_daily are often past the table's
+-- statistics, so the planner expects about one row in them. It then looked
+-- the range up again for every page of the brand's domains, and each look-up
+-- read the brand's whole range: pages x rows. 48h and longer reach days the
+-- statistics know, and got a sound plan.
+--
+-- Same rows, same access check. Three changes keep it sound whatever the
+-- statistics say:
+--   * the brand's domains are read first, so its pages come straight from
+--     citation_urls_domain_idx;
+--   * nested loops are off inside this function, so the range is read once
+--     and joined to those pages;
+--   * it runs without parallel workers: normalize_page_path decodes through
+--     url_decode_safe, whose exception block fails inside one ("cannot start
+--     subtransactions during a parallel operation").
+--
+-- Function only: no table is touched and nothing is backfilled.
+
+create or replace function public.ai_traffic_page_citations(
+  p_brand_id uuid,
+  p_since date,
+  p_until date
+)
+returns table (page_key text, page text, citations bigint)
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set enable_nestloop to off
+set max_parallel_workers_per_gather to 0
+as $$
+declare
+  v_domains text[];
+begin
+  if not public.can_access_brand(p_brand_id)
+    and auth.role() is distinct from 'service_role' then
+    return;
+  end if;
+
+  select array_agg(distinct lower(regexp_replace(bd.domain, '^www\.', '')))
+  into v_domains
+  from public.brand_domains bd
+  where bd.brand_id = p_brand_id;
+
+  return query
+  select
+    lower(public.normalize_page_path(cu.url)),
+    min(public.normalize_page_path(cu.url)),
+    sum(d.citations)::bigint
+  from public.citation_url_daily d
+  join public.citation_urls cu on cu.id = d.url_id
+  where d.brand_id = p_brand_id
+    and d.day >= coalesce(p_since, '-infinity'::date)
+    and d.day <= coalesce(p_until, 'infinity'::date)
+    and cu.domain = any (v_domains)
+  group by 1;
+end;
+$$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00706_catalog_variant_target_countries.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00706: the countries a feed says a product is sold in
+-- ============================================================================
+-- OpenAI's product feed schema requires `target_countries` on every product:
+-- the countries it is sold in. The catalog now keeps what a feed says, as it
+-- is written there ("UK" and "us" included), so Product Visibility can show
+-- which products miss a country and which codes are wrong (#3856).
+--
+-- null: the feed names none, it hasn't been read since this change, or the
+-- product comes from a store or Merchant Center, which give no such list.
+-- The source's last_counts.countriesRead says which: true once a read looked
+-- for them. A country is never filled in from a currency or a language.
+--
+-- Schema only: a nullable column with no default, so no row is rewritten.
+-- The next read of a feed fills it.
+
+alter table public.catalog_variants
+  add column if not exists target_countries text[];
+
+comment on column public.catalog_variants.target_countries is
+  'Countries the feed says the item is sold in (target_countries), as written there; null when it names none or was not read for them.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00707_readiness_checks.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00707: the free agent readiness page's checks (#3833)
+-- ============================================================================
+-- /tools/agent-readiness reads a site a visitor names, with no account. This
+-- keeps a day of answers and holds the page's limits in one place, so they
+-- are the same whichever API instance answers:
+--
+--   * readiness_checks: one row per domain, kept 24 hours. A second visitor
+--     gets the answer already there; the site isn't read again, whether it
+--     could be read or not. `reads` counts the reads begun for it, which the
+--     day's total adds up. A row still 'reading' past its lease belonged to
+--     an instance that stopped, and may be taken again.
+--   * readiness_visitors: a line per check asked for, for the hourly limit,
+--     removed after an hour. `visitor` is a code the API makes from the
+--     address with a secret key; the address itself is never here.
+--
+-- readiness_claim() decides, one caller at a time (an advisory lock held for
+-- a few small reads), so two requests at once can't both take the last place.
+--
+-- Server-only: RLS on with no policies, and nothing granted to the browser's
+-- roles. Schema and functions only.
+
+create table if not exists public.readiness_checks (
+  domain text primary key check (
+    char_length(domain) between 3 and 253 and domain = lower(domain)
+  ),
+  status text not null default 'reading' check (status in ('reading', 'done', 'failed')),
+  -- The read in progress: only its holder may store the answer.
+  claim uuid not null default gen_random_uuid(),
+  lease_until timestamptz not null,
+  reads integer not null default 1 check (reads > 0),
+  result jsonb check (result is null or jsonb_typeof(result) = 'object'),
+  created_at timestamptz not null default now(),
+  check ((status = 'reading') = (result is null))
+);
+
+create index if not exists readiness_checks_created_idx
+  on public.readiness_checks (created_at);
+
+create table if not exists public.readiness_visitors (
+  id bigint generated always as identity primary key,
+  visitor text not null check (char_length(visitor) between 16 and 64),
+  asked_at timestamptz not null default now()
+);
+
+create index if not exists readiness_visitors_visitor_idx
+  on public.readiness_visitors (visitor, asked_at);
+create index if not exists readiness_visitors_asked_idx
+  on public.readiness_visitors (asked_at);
+
+alter table public.readiness_checks enable row level security;
+alter table public.readiness_visitors enable row level security;
+revoke all on public.readiness_checks from anon, authenticated;
+revoke all on public.readiness_visitors from anon, authenticated;
+
+comment on table public.readiness_checks is
+  'The free agent readiness page''s answers (00707, #3833): one per domain, kept 24 hours. Server-only.';
+comment on table public.readiness_visitors is
+  'The free agent readiness page''s hourly limit (00707, #3833): a keyed code per check, never an address, kept one hour. Server-only.';
+
+-- Removes what is past its time; the API also runs it every hour.
+create or replace function public.readiness_purge()
+returns void
+language sql
+security definer
+set search_path to ''
+as $$
+  delete from public.readiness_checks where created_at <= now() - interval '24 hours';
+  delete from public.readiness_visitors where asked_at <= now() - interval '1 hour';
+$$;
+
+-- What a visitor's check of a domain is answered with:
+--   {"code": "claimed", "claim": uuid}        read it, then store the answer
+--   {"code": "ready", "status", "result"}     the day's answer
+--   {"code": "reading"}                       another visitor's read is on
+--   {"code": "visitor_limit", "retry_after"}  seconds until one is free
+--   {"code": "daily_limit"} / {"code": "busy"}
+create or replace function public.readiness_claim(
+  p_domain text,
+  p_visitor text,
+  p_hourly integer,
+  p_daily integer,
+  p_at_once integer,
+  p_lease_seconds integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_now timestamptz;
+  v_asked integer;
+  v_oldest timestamptz;
+  v_row public.readiness_checks%rowtype;
+  v_claim uuid := gen_random_uuid();
+begin
+  perform pg_advisory_xact_lock(hashtextextended('readiness_claim', 0));
+  -- The time once the lock is held, not when the call began to wait for it.
+  v_now := clock_timestamp();
+
+  delete from public.readiness_checks where created_at <= v_now - interval '24 hours';
+  delete from public.readiness_visitors where asked_at <= v_now - interval '1 hour';
+
+  -- Every check asked for counts, one answered from the day's rows too.
+  select count(*), min(asked_at) into v_asked, v_oldest
+  from public.readiness_visitors where visitor = p_visitor;
+  if v_asked >= p_hourly then
+    return jsonb_build_object(
+      'code', 'visitor_limit',
+      'retry_after',
+      greatest(1, ceil(extract(epoch from (v_oldest + interval '1 hour' - v_now))))::integer
+    );
+  end if;
+
+  select * into v_row from public.readiness_checks where domain = p_domain;
+  if v_row.domain is not null and v_row.status <> 'reading' then
+    insert into public.readiness_visitors (visitor, asked_at) values (p_visitor, v_now);
+    return jsonb_build_object('code', 'ready', 'status', v_row.status, 'result', v_row.result);
+  end if;
+  if v_row.domain is not null and v_row.lease_until > v_now then
+    insert into public.readiness_visitors (visitor, asked_at) values (p_visitor, v_now);
+    return jsonb_build_object('code', 'reading');
+  end if;
+
+  if (select coalesce(sum(reads), 0) from public.readiness_checks) >= p_daily then
+    return jsonb_build_object('code', 'daily_limit');
+  end if;
+  if (
+    select count(*) from public.readiness_checks
+    where status = 'reading' and lease_until > v_now
+  ) >= p_at_once then
+    return jsonb_build_object('code', 'busy');
+  end if;
+
+  insert into public.readiness_visitors (visitor, asked_at) values (p_visitor, v_now);
+  insert into public.readiness_checks as c (domain, claim, lease_until, created_at)
+  values (p_domain, v_claim, v_now + make_interval(secs => p_lease_seconds), v_now)
+  on conflict (domain) do update
+    set claim = excluded.claim, lease_until = excluded.lease_until, reads = c.reads + 1;
+  return jsonb_build_object('code', 'claimed', 'claim', v_claim);
+end;
+$$;
+
+revoke all on function public.readiness_purge() from public, anon, authenticated;
+revoke all on function public.readiness_claim(text, text, integer, integer, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.readiness_purge() to service_role;
+grant execute on function public.readiness_claim(text, text, integer, integer, integer, integer)
+  to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00708_insights_chosen_first.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00708: "Chosen first", who AI names first on buying questions (#3835)
+-- ============================================================================
+-- Of all answers to the brand's Choose (BOFU) prompts, the share that names a
+-- brand before any other tracked one, for the brand and each live competitor,
+-- per platform, with the prompts where a rival is first more often. Named
+-- first (00587) divides by the answers that already name the brand; this
+-- divides by every answer. Counted from the prompt-grain rollups:
+--
+--   * the brand's firsts: insights_prompt_daily.first_place_answers (00587);
+--   * a competitor's: insights_competitor_prompt_daily.first_place_answers,
+--     new here and filled by refresh_insights_daily (00688's, that one count
+--     added). It is NULL on days not rewritten since; there the count follows
+--     from what the row already holds. sum_inv_position adds up 1/position,
+--     so with one answer placed it is a first when the sum is 1, and with two
+--     the sum is 2 for two firsts, between 1 and 2 for one, and at most 1 for
+--     none. Only a prompt asked three or four times a day leaves it open, and
+--     only those cells are counted from the answers themselves. So past dates
+--     work at once and nothing is backfilled.
+--
+-- The newest days of the rollups are often past the tables' statistics, so
+-- the planner expects about one row in them (see 00705). Nested loops are off
+-- inside the read: each rollup range is read once and joined by hash,
+-- whatever the statistics say.
+--
+-- Schema and functions only, applied in seconds (CLAUDE.md rule 2): one
+-- nullable column (no table rewrite) and two functions.
+
+set lock_timeout = '5s';
+
+alter table public.insights_competitor_prompt_daily
+  add column if not exists first_place_answers integer;
+
+comment on column public.insights_competitor_prompt_daily.first_place_answers is
+  'Answers naming the competitor before every other tracked brand (mention_position = 1) (00708). NULL until refresh_insights_daily rewrites the day.';
+
+-- ─── Refresh: 00688 plus the new column ─────────────────────────────────────
+
+create or replace function public.refresh_insights_daily(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to date
+) returns void
+language plpgsql
+set search_path to 'public'
+as $$
+declare
+  -- The range's bounds as instants, so the answers are found through
+  -- (brand_id, created_at) rather than by reading all of the brand's.
+  v_from timestamptz := p_day_from::timestamp at time zone 'utc';
+  v_to   timestamptz := (p_day_to + 1)::timestamp at time zone 'utc';
+  -- 00609: a day's earlier answers to a prompt on the same engine, model and
+  -- location, which a later one replaced; none are counted.
+  v_superseded uuid[];
+begin
+  -- One refresh per brand at a time; the lock releases at commit.
+  perform pg_advisory_xact_lock(
+    hashtextextended('refresh_insights_daily:' || p_brand_id::text, 0));
+
+  v_superseded := public.prompt_results_superseded(p_brand_id, p_day_from, p_day_to);
+
+  -- 00660: a weekly prompt's latest answer (weekly_carry_days old at most)
+  -- counts on each day of the range it wasn't asked, per engine, model and
+  -- location, so its days carry no gap and no false drop. Kept apart for
+  -- this transaction only; carried_answers says how many a row holds.
+  drop table if exists pg_temp.insights_carried_answers;
+  create temp table insights_carried_answers on commit drop as
+    select c.day, c.result_id
+    from public.weekly_carried_answers(p_brand_id, p_day_from, p_day_to) c;
+
+  delete from public.insights_brand_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.insights_competitor_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.insights_prompt_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.insights_competitor_prompt_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+
+  insert into public.insights_brand_daily (
+    brand_id, day, model_used, platform, region,
+    answer_count, mention_answers, citation_answers, mentioning_answers,
+    sum_visibility, sum_visibility_visible, total_mentions, total_citations,
+    positive_count, sum_inv_position, position_count, max_created_at,
+    negative_count, sum_position, first_place_answers, citation_links, carried_answers)
+  select
+    p_brand_id,
+    pr.day,
+    pr.model_used, pr.platform, pr.region,
+    count(*),
+    count(*) filter (where pr.mention_count > 0),
+    count(*) filter (where pr.citation_count > 0),
+    count(*) filter (where pr.mention_count > 0 or pr.citation_count > 0),
+    coalesce(sum(pr.visibility_score), 0),
+    coalesce(sum(pr.visibility_score)
+      filter (where pr.mention_count > 0 or pr.citation_count > 0), 0),
+    coalesce(sum(pr.mention_count), 0),
+    coalesce(sum(pr.citation_count), 0),
+    count(*) filter (where pr.sentiment = 'positive'),
+    sum(1.0 / pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position > 0),
+    max(pr.created_at),
+    count(*) filter (where pr.sentiment = 'negative'),
+    sum(pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position = 1),
+    -- 00587: every link the answer cites, never fewer than ours.
+    coalesce(sum(greatest(coalesce(jsonb_array_length(case when jsonb_typeof(pr.citations) = 'array' then pr.citations end), 0), coalesce(pr.citation_count, 0))), 0),
+    count(*) filter (where pr.carried)
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr
+  where true
+  group by 2, pr.model_used, pr.platform, pr.region;
+
+  insert into public.insights_prompt_daily (
+    brand_id, day, prompt_id, model_used, platform, region,
+    answer_count, has_mention, has_citation,
+    mention_answers, citation_answers, mentioning_answers, positive_count,
+    total_mentions, total_citations, sum_inv_position, position_count,
+    negative_count, sum_position, first_place_answers, citation_links,
+    sum_visibility, sum_visibility_visible, max_created_at, carried_answers)
+  select
+    p_brand_id,
+    pr.day,
+    pr.prompt_id, pr.model_used, pr.platform, pr.region,
+    count(*),
+    bool_or(pr.mention_count > 0),
+    bool_or(pr.citation_count > 0),
+    count(*) filter (where pr.mention_count > 0),
+    count(*) filter (where pr.citation_count > 0),
+    count(*) filter (where pr.mention_count > 0 or pr.citation_count > 0),
+    count(*) filter (where pr.sentiment = 'positive'),
+    coalesce(sum(pr.mention_count), 0),
+    coalesce(sum(pr.citation_count), 0),
+    sum(1.0 / pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.sentiment = 'negative'),
+    sum(pr.mention_position) filter (where pr.mention_position > 0),
+    count(*) filter (where pr.mention_position = 1),
+    -- 00587: every link the answer cites, never fewer than ours.
+    coalesce(sum(greatest(coalesce(jsonb_array_length(case when jsonb_typeof(pr.citations) = 'array' then pr.citations end), 0), coalesce(pr.citation_count, 0))), 0),
+    coalesce(sum(pr.visibility_score), 0),
+    coalesce(sum(pr.visibility_score)
+      filter (where pr.mention_count > 0 or pr.citation_count > 0), 0),
+    max(pr.created_at),
+    count(*) filter (where pr.carried)
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr
+  where true
+    and pr.prompt_id is not null
+  group by 2, pr.prompt_id, pr.model_used, pr.platform, pr.region;
+
+  insert into public.insights_competitor_daily (
+    brand_id, day, competitor_id, model_used, platform, region,
+    answer_count, sum_visibility, total_mentions, total_citations,
+    mention_answers, citation_answers, sum_inv_position, position_count,
+    positive_count, neutral_count, negative_count)
+  select
+    p_brand_id,
+    pr.day,
+    cm.value->>'competitor_id',
+    pr.model_used, pr.platform, pr.region,
+    count(*),
+    sum((cm.value->>'visibility_score')::numeric),
+    coalesce(sum(coalesce((cm.value->>'mention_count')::int, 0)), 0),
+    coalesce(sum(coalesce((cm.value->>'citation_count')::int, 0)), 0),
+    count(*) filter (where coalesce((cm.value->>'mention_count')::int, 0) > 0),
+    count(*) filter (where coalesce((cm.value->>'citation_count')::int, 0) > 0),
+    sum(1.0 / (cm.value->>'mention_position')::numeric)
+      filter (where (cm.value->>'mention_position')::numeric > 0),
+    count(*) filter (where (cm.value->>'mention_position')::numeric > 0),
+    -- 00688: how the answers that name it treat it, from the answer's one
+    -- sentiment analysis; an entry without a sentiment wasn't analysed.
+    count(*) filter (where cm.value->>'sentiment' = 'positive'),
+    count(*) filter (where cm.value->>'sentiment' = 'neutral'),
+    count(*) filter (where cm.value->>'sentiment' = 'negative')
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr,
+       lateral jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+  where true
+    and cm.value ? 'competitor_id'
+  group by 2, cm.value->>'competitor_id', pr.model_used, pr.platform, pr.region;
+
+  -- Sightings only, as in 00098; the measures follow insights_competitor_daily.
+  insert into public.insights_competitor_prompt_daily (
+    brand_id, day, competitor_id, prompt_id, model_used, platform, region, mention_count,
+    mention_answers, citation_answers, sum_inv_position, position_count,
+    sum_visibility, total_citations, positive_count, neutral_count, negative_count,
+    first_place_answers)
+  select
+    p_brand_id,
+    pr.day,
+    cm.value->>'competitor_id',
+    pr.prompt_id, pr.model_used, pr.platform, pr.region,
+    sum(coalesce((cm.value->>'mention_count')::int, 0)),
+    count(*) filter (where coalesce((cm.value->>'mention_count')::int, 0) > 0),
+    count(*) filter (where coalesce((cm.value->>'citation_count')::int, 0) > 0),
+    sum(1.0 / (cm.value->>'mention_position')::numeric)
+      filter (where (cm.value->>'mention_position')::numeric > 0),
+    count(*) filter (where (cm.value->>'mention_position')::numeric > 0),
+    sum((cm.value->>'visibility_score')::numeric),
+    coalesce(sum(coalesce((cm.value->>'citation_count')::int, 0)), 0),
+    count(*) filter (where cm.value->>'sentiment' = 'positive'),
+    count(*) filter (where cm.value->>'sentiment' = 'neutral'),
+    count(*) filter (where cm.value->>'sentiment' = 'negative'),
+    -- 00708: the answers that name it before every other tracked brand.
+    count(*) filter (where (cm.value->>'mention_position')::numeric = 1)
+  from (
+    -- The day's own answers, and a weekly prompt's latest one carried
+    -- onto a day it wasn't asked (00660).
+    select (pr.created_at at time zone 'utc')::date as day, false as carried,
+           pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'  -- #155 — isolate from Insights
+      and pr.created_at >= v_from
+      and pr.created_at < v_to
+      and pr.id <> all (v_superseded)
+    union all
+    select c.day, true, pr.id, pr.prompt_id, pr.model_used, pr.platform, pr.region, pr.mention_count, pr.citation_count, pr.visibility_score, pr.sentiment, pr.mention_position, pr.citations, pr.competitor_mentions, pr.created_at
+    from pg_temp.insights_carried_answers c
+    join public.prompt_results pr on pr.id = c.result_id
+  ) pr,
+       lateral jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+  where true
+    and pr.prompt_id is not null
+    and cm.value ? 'competitor_id'
+    and (coalesce((cm.value->>'mention_count')::int, 0) > 0
+      or coalesce((cm.value->>'citation_count')::int, 0) > 0
+      or coalesce((cm.value->>'visibility_score')::numeric, 0) > 0)
+  group by 2, cm.value->>'competitor_id', pr.prompt_id, pr.model_used, pr.platform, pr.region;
+
+  -- 00536: the same days at each prompt's grain, every engine and region
+  -- summed, for the Topics tab's longer windows (topics_overview_window).
+  -- Written for every brand, ready or not (fast_rollups_ready).
+  delete from public.topics_prompt_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+  delete from public.topics_competitor_daily
+    where brand_id = p_brand_id and day between p_day_from and p_day_to;
+
+  insert into public.topics_prompt_daily (
+    brand_id, day, prompt_id, answer_count, mention_answers, citation_answers,
+    mentioning_answers, total_mentions, total_citations, sum_inv_position,
+    position_count, max_created_at)
+  select d.brand_id, d.day, d.prompt_id,
+         sum(d.answer_count), sum(d.mention_answers), sum(d.citation_answers),
+         sum(d.mentioning_answers), sum(d.total_mentions), sum(d.total_citations),
+         sum(d.sum_inv_position), sum(d.position_count), max(d.max_created_at)
+  from public.insights_prompt_daily d
+  where d.brand_id = p_brand_id and d.day between p_day_from and p_day_to
+  group by d.brand_id, d.day, d.prompt_id;
+
+  insert into public.topics_competitor_daily (
+    brand_id, day, prompt_id, competitor_id, mention_count)
+  select d.brand_id, d.day, d.prompt_id, d.competitor_id, sum(d.mention_count)
+  from public.insights_competitor_prompt_daily d
+  where d.brand_id = p_brand_id and d.day between p_day_from and p_day_to
+  group by d.brand_id, d.day, d.prompt_id, d.competitor_id;
+
+  -- 00595: Lost this week's stored view of the brand now counts from older
+  -- rollups: set aside, as 00246 does for Perception's, so the tab reads the
+  -- rollups live until the server stores it again. Last, in the same
+  -- transaction: a store that started before this (and read the old
+  -- rollups) can't write over it, as its computed_at is earlier.
+  update public.visibility_lost_snapshots
+  set as_of = null, computed_at = clock_timestamp()
+  where brand_id = p_brand_id;
+end;
+$$;
+
+revoke execute on function public.refresh_insights_daily(uuid, date, date)
+  from public, anon, authenticated;
+
+-- ─── The read ───────────────────────────────────────────────────────────────
+
+create or replace function public.insights_chosen_first_daily(
+  p_brand_id uuid,
+  p_intents text[],
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_topic_id uuid default null,
+  p_prompt_limit integer default 100
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set enable_nestloop to off
+set jit to 'off'
+as $$
+declare
+  v_from date := coalesce(p_day_from, '-infinity'::date);
+  v_to date := coalesce(p_day_to, 'infinity'::date);
+  v_prompts uuid[];
+  v_tracked integer;
+  v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  -- The stage's prompts, as the Overview's stage filter picks them (00592).
+  select coalesce(array_agg(p.id), '{}'), count(*) filter (where p.is_active)
+  into v_prompts, v_tracked
+  from public.prompts p
+  join public.prompt_sets ps on ps.id = p.prompt_set_id
+  join public.prompt_volumes pv on pv.prompt_id = p.id
+  where ps.brand_id = p_brand_id
+    and pv.intent = any (p_intents)
+    and (p_topic_id is null or p.topic_id = p_topic_id);
+
+  with brand_rows as materialized (
+    select d.prompt_id, d.day, d.model_used, d.platform, d.region,
+           d.answer_count as answers, d.first_place_answers as firsts
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and d.prompt_id = any (v_prompts)
+      and d.day >= v_from
+      and d.day <= v_to
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+  ),
+  -- Live competitors only, like the leaderboard. A first adds 1 to the sum
+  -- of 1/position, so a row under 1 holds none.
+  sightings as materialized (
+    select c.id as competitor_id, d.prompt_id, d.day, d.model_used, d.platform, d.region,
+           d.first_place_answers, d.position_count, d.sum_inv_position
+    from public.insights_competitor_prompt_daily d
+    join public.competitors c on c.id::text = d.competitor_id and c.brand_id = p_brand_id
+    where d.brand_id = p_brand_id
+      and d.prompt_id = any (v_prompts)
+      and d.day >= v_from
+      and d.day <= v_to
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.sum_inv_position >= 1
+      and d.first_place_answers is distinct from 0
+  ),
+  -- The rows the sum leaves open: three or more answers placed that day, on
+  -- a day not rewritten since 00708. Their answers are read once, together.
+  open_rows as materialized (
+    select prompt_id, day
+    from sightings
+    where first_place_answers is null and position_count > 2
+  ),
+  open_answers as (
+    select pr.prompt_id, (pr.created_at at time zone 'utc')::date as day,
+           pr.model_used, pr.platform, pr.region, pr.competitor_mentions,
+           row_number() over (
+             partition by pr.prompt_id, pr.platform, pr.model_used, pr.region,
+                          (pr.created_at at time zone 'utc')::date
+             order by pr.created_at desc, pr.id desc) as later
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.prompt_id = any (array(select distinct o.prompt_id from open_rows o))
+      and pr.created_at >= (select min(o.day) from open_rows o)::timestamp at time zone 'utc'
+      and pr.created_at < ((select max(o.day) from open_rows o) + 1)::timestamp at time zone 'utc'
+  ),
+  open_firsts as (
+    select a.prompt_id, a.day, a.model_used, a.platform, a.region,
+           cm.value->>'competitor_id' as competitor_id, count(*)::integer as firsts
+    from open_answers a
+    join public.prompts m on m.id = a.prompt_id
+    cross join lateral jsonb_array_elements(coalesce(a.competitor_mentions, '[]'::jsonb)) cm
+    -- The day's later answers replace its earlier ones (00638).
+    where a.later <= m.daily_runs
+      and (cm.value->>'mention_position')::numeric = 1
+    group by a.prompt_id, a.day, a.model_used, a.platform, a.region, cm.value->>'competitor_id'
+  ),
+  rival_rows as materialized (
+    select s.competitor_id, s.prompt_id, s.day, s.model_used, s.platform, s.region,
+           case
+             when s.first_place_answers is not null then s.first_place_answers
+             when s.position_count = 1 then 1
+             when s.position_count = 2 then
+               case when s.sum_inv_position = 2 then 2
+                    when s.sum_inv_position > 1 then 1
+                    else 0 end
+             else coalesce(o.firsts, 0)
+           end as firsts
+    from sightings s
+    left join open_firsts o
+      on s.first_place_answers is null
+     and o.prompt_id = s.prompt_id
+     and o.day = s.day
+     and o.competitor_id = s.competitor_id::text
+     and coalesce(o.platform, '') = coalesce(s.platform, '')
+     and coalesce(o.model_used, '') = coalesce(s.model_used, '')
+     and coalesce(o.region, '') = coalesce(s.region, '')
+  ),
+  -- The answers that put one of these brands first: two names that start at
+  -- the same word share the place, so a cell never counts past its answers.
+  cells as (
+    select x.model_used, x.platform, least(sum(x.answers), sum(x.firsts)) as placed
+    from (
+      select prompt_id, day, model_used, platform, region, answers, firsts from brand_rows
+      union all
+      select prompt_id, day, model_used, platform, region, 0, firsts from rival_rows
+    ) x
+    group by x.prompt_id, x.day, x.model_used, x.platform, x.region
+  ),
+  engine_brand as (
+    select model_used, platform, sum(answers) as answers, sum(firsts) as firsts
+    from brand_rows
+    group by model_used, platform
+  ),
+  engine_rivals as (
+    select model_used, platform, competitor_id, sum(firsts) as firsts
+    from rival_rows
+    group by model_used, platform, competitor_id
+  ),
+  prompt_brand as (
+    select prompt_id, sum(answers) as answers, sum(firsts) as firsts
+    from brand_rows
+    group by prompt_id
+  ),
+  -- Each prompt's rival with the most firsts; the id settles a tie.
+  prompt_leader as (
+    select distinct on (r.prompt_id) r.prompt_id, r.competitor_id, r.firsts
+    from (
+      select prompt_id, competitor_id, sum(firsts) as firsts
+      from rival_rows
+      group by prompt_id, competitor_id
+    ) r
+    order by r.prompt_id, r.firsts desc, r.competitor_id
+  ),
+  behind as (
+    select l.prompt_id, l.competitor_id, l.firsts as rival_firsts,
+           b.answers, coalesce(b.firsts, 0) as brand_firsts,
+           row_number() over (
+             order by l.firsts - coalesce(b.firsts, 0) desc, l.firsts desc, l.prompt_id) as place
+    from prompt_leader l
+    join prompt_brand b on b.prompt_id = l.prompt_id
+    where l.firsts > coalesce(b.firsts, 0)
+  ),
+  listed as materialized (
+    select * from behind where place <= greatest(p_prompt_limit, 0)
+  ),
+  -- Per engine, the listed prompts' two counts, for the platforms the rival leads on.
+  listed_engines as (
+    select e.prompt_id,
+           jsonb_agg(jsonb_build_object(
+             'model_used', e.model_used,
+             'platform',   e.platform,
+             'rival',      e.rival,
+             'brand',      e.brand)) as engines
+    from (
+      select u.prompt_id, u.model_used, u.platform,
+             sum(u.rival) as rival, sum(u.brand) as brand
+      from (
+        select r.prompt_id, r.model_used, r.platform, r.firsts as rival, 0 as brand
+        from rival_rows r
+        join listed l on l.prompt_id = r.prompt_id and l.competitor_id = r.competitor_id
+        union all
+        select b.prompt_id, b.model_used, b.platform, 0, b.firsts
+        from brand_rows b
+        join listed l on l.prompt_id = b.prompt_id
+      ) u
+      group by u.prompt_id, u.model_used, u.platform
+    ) e
+    where e.rival > 0
+    group by e.prompt_id
+  )
+  select jsonb_build_object(
+    'complete', not exists (select 1 from brand_rows where firsts is null),
+    'tracked',  v_tracked,
+    'prompts',  (select count(*) from prompt_brand),
+    'answers',  coalesce((select sum(answers) from engine_brand), 0),
+    'placed',   coalesce((select sum(placed) from cells), 0),
+    'engines',  coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'model_used', model_used,
+                'platform',   platform,
+                'answers',    answers,
+                'brand',      coalesce(firsts, 0)))
+       from engine_brand), '[]'::jsonb),
+    'rivals', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'competitor_id', competitor_id,
+                'model_used',    model_used,
+                'platform',      platform,
+                'firsts',        firsts))
+       from engine_rivals where firsts > 0), '[]'::jsonb),
+    'behind_total', (select count(*) from behind),
+    'behind', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'prompt_id',     l.prompt_id,
+                'text',          p.text,
+                'competitor_id', l.competitor_id,
+                'answers',       l.answers,
+                'rival',         l.rival_firsts,
+                'brand',         l.brand_firsts,
+                'engines',       coalesce(e.engines, '[]'::jsonb)) order by l.place)
+       from listed l
+       join public.prompts p on p.id = l.prompt_id
+       left join listed_engines e on e.prompt_id = l.prompt_id), '[]'::jsonb)
+  )
+  into v_result;
+
+  return v_result;
+end;
+$$;
+
+revoke all on function public.insights_chosen_first_daily(uuid, text[], date, date, text[], text, uuid, integer)
+  from public, anon;
+grant execute on function public.insights_chosen_first_daily(uuid, text[], date, date, text[], text, uuid, integer)
+  to authenticated, service_role;
+
+comment on function public.insights_chosen_first_daily(uuid, text[], date, date, text[], text, uuid, integer) is
+  'Chosen first (00708): of the answers to the prompts of these intents, how many name the brand, and each live competitor, before every other tracked brand, per engine, with the prompts where a rival is first more often. Null for a brand the caller can''t see.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00709_faq_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00709: FAQs for many pages at once, questions approved first (#3867)
+-- ============================================================================
+-- Content › FAQs suggests buyers' questions for a brand's existing product,
+-- category and service pages, has a person approve them, writes the answers
+-- and sends them to the site as a draft (server/src/lib/faqs).
+--
+--   * faq_pages: a page of the brand's that FAQs were asked for, or whose
+--     questions were counted. `url_key` (host without www, path, no query)
+--     keeps one row a page.
+--   * faq_sets: one set of questions for a page, from asked for to
+--     published. A page has one set in the works and one published at most;
+--     a new one replaces the published one only once it is published itself.
+--       queued     -> the worker reads the page and asks for questions
+--       measuring  -> questions kept, still to rank with the run's others
+--       review     -> waits for a person
+--       approved   -> the worker writes the answers
+--       ready      -> answers written
+--       sending    -> the worker puts them in the site's draft
+--       sent       -> in the site's draft
+--       published  -> found on the live page
+--       replaced / discarded / failed
+--     claimed_at and attempts are the worker's: a run that stops is taken
+--     again, a set tried three times fails.
+--   * faq_items: a set's questions: the ones to publish, the spares and the
+--     removed ones, each with its measured sources, then its answer.
+--   * start_faq_sets(): questions asked for, under a per-organization lock so
+--     that a workspace never has more than p_limit pages waiting for a
+--     person: all the pages asked for or none.
+--   * claim_faq_sets(): the worker's next sets, one brand's at a time, under
+--     SKIP LOCKED so two servers never take the same one.
+--
+-- Server only: no session reads or writes these tables (the API checks the
+-- person's brand). Schema only: new, empty tables.
+
+create table if not exists public.faq_pages (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  url text not null check (char_length(url) <= 2048 and url ~ '^https?://'),
+  url_key text not null check (char_length(url_key) between 1 and 2048),
+  name text not null check (char_length(name) between 1 and 300),
+  page_type text not null check (page_type in ('product', 'category', 'service')),
+  product_id uuid references public.catalog_products(id) on delete set null,
+  -- A person typed the address in ("Add address").
+  added boolean not null default false,
+  -- Questions the live page answers, when it was last read.
+  existing_count integer check (existing_count is null or existing_count >= 0),
+  checked_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique (brand_id, url_key)
+);
+
+create table if not exists public.faq_sets (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  page_id uuid not null references public.faq_pages(id) on delete cascade,
+  status text not null default 'queued' check (status in (
+    'queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent',
+    'published', 'replaced', 'discarded', 'failed')),
+  -- A short code of what went wrong last, never a provider's words.
+  error text check (error is null or char_length(error) <= 100),
+  -- The FAQ's heading on the page, in the brand's language.
+  heading text check (heading is null or char_length(heading) <= 200),
+  claimed_at timestamptz,
+  attempts smallint not null default 0,
+  created_by uuid references public.profiles(id) on delete set null,
+  approved_by uuid references public.profiles(id) on delete set null,
+  approved_at timestamptz,
+  written_at timestamptz,
+  downloaded_at timestamptz,
+  -- Where the draft went: provider, the item's id, its collection, its address there.
+  target text check (target is null or char_length(target) <= 40),
+  external jsonb,
+  sent_at timestamptz,
+  published_at timestamptz,
+  live_checked_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists faq_sets_one_working
+  on public.faq_sets (page_id)
+  where status in ('queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent');
+create unique index if not exists faq_sets_one_published
+  on public.faq_sets (page_id) where status = 'published';
+create index if not exists faq_sets_brand_idx on public.faq_sets (brand_id, created_at desc);
+create index if not exists faq_sets_page_idx on public.faq_sets (page_id, created_at desc);
+create index if not exists faq_sets_work_idx
+  on public.faq_sets (created_at)
+  where status in ('queued', 'measuring', 'approved', 'sending');
+
+create table if not exists public.faq_items (
+  id uuid primary key default gen_random_uuid(),
+  set_id uuid not null references public.faq_sets(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  kind text not null check (kind in ('chosen', 'spare', 'removed')),
+  position smallint not null default 0 check (position between 0 and 99),
+  question text not null check (char_length(question) between 1 and 300),
+  -- [{ type: google|fanout|followup|page|you, volume?, text?, answers? }], measured only.
+  sources jsonb not null default '[]'::jsonb,
+  -- Neither the page nor the brand's facts answer it: the person is asked.
+  needs_info boolean not null default false,
+  pinned boolean not null default false,
+  answer text check (answer is null or char_length(answer) between 1 and 1000),
+  answer_state text not null default 'none' check (answer_state in ('none', 'ready', 'needed')),
+  -- Where the answer's fact is: page, catalog, brand or you (the person wrote it).
+  answer_source text check (answer_source in ('page', 'catalog', 'brand', 'you')),
+  edited boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists faq_items_set_idx on public.faq_items (set_id, position);
+create index if not exists faq_items_brand_idx on public.faq_items (brand_id);
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['faq_pages', 'faq_sets', 'faq_items'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on table public.%I from public, anon, authenticated', t);
+    execute format('grant all on table public.%I to service_role', t);
+  end loop;
+end;
+$$;
+
+create or replace function public.claim_faq_sets(
+  p_statuses text[],
+  p_limit integer default 50,
+  p_stale interval default interval '5 minutes'
+)
+returns setof public.faq_sets
+language sql
+volatile
+security invoker
+set search_path = ''
+as $$
+  with next_brand as (
+    select s.brand_id
+    from public.faq_sets s
+    where s.status = any (p_statuses)
+      and (s.claimed_at is null or s.claimed_at < now() - p_stale)
+    order by s.created_at
+    limit 1
+  ),
+  picked as (
+    select s.id
+    from public.faq_sets s
+    where s.brand_id = (select brand_id from next_brand)
+      and s.status = any (p_statuses)
+      and (s.claimed_at is null or s.claimed_at < now() - p_stale)
+    order by s.created_at, s.id
+    limit least(greatest(coalesce(p_limit, 50), 1), 50)
+    for update skip locked
+  )
+  update public.faq_sets s
+  set claimed_at = now(), attempts = s.attempts + 1, updated_at = now()
+  from picked
+  where s.id = picked.id
+  returning s.*;
+$$;
+
+revoke all on function public.claim_faq_sets(text[], integer, interval) from public, anon, authenticated;
+grant execute on function public.claim_faq_sets(text[], integer, interval) to service_role;
+
+create or replace function public.start_faq_sets(
+  p_brand_id uuid,
+  p_page_ids uuid[],
+  p_user_id uuid,
+  p_limit integer,
+  p_reopen_since timestamptz
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_org uuid;
+  v_asked integer;
+  v_pages uuid[];
+  v_open integer;
+  v_reopened uuid[];
+  v_started integer;
+begin
+  select b.organization_id into v_org from public.brands b where b.id = p_brand_id;
+  perform pg_advisory_xact_lock(hashtext('faq_sets:' || coalesce(v_org, p_brand_id)::text));
+
+  select count(*) into v_asked
+  from public.faq_pages p
+  where p.brand_id = p_brand_id and p.id = any (p_page_ids);
+
+  -- A page with a set in the works keeps it.
+  select coalesce(array_agg(p.id), '{}') into v_pages
+  from public.faq_pages p
+  where p.brand_id = p_brand_id
+    and p.id = any (p_page_ids)
+    and not exists (
+      select 1 from public.faq_sets s
+      where s.page_id = p.id
+        and s.status in ('queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent')
+    );
+
+  select count(*) into v_open
+  from public.faq_sets s
+  join public.brands b on b.id = s.brand_id
+  where (b.organization_id = v_org or b.id = p_brand_id)
+    and s.status in ('queued', 'measuring', 'review');
+  if v_open + cardinality(v_pages) > p_limit and cardinality(v_pages) > 0 then
+    return jsonb_build_object('full', true, 'open', v_open);
+  end if;
+
+  update public.faq_sets s
+  set status = 'discarded', updated_at = now()
+  where s.page_id = any (v_pages) and s.status = 'failed';
+
+  -- Its questions were suggested already, and nothing was published since.
+  with latest as (
+    select distinct on (s.page_id) s.id, s.page_id, s.status, s.written_at, s.created_at
+    from public.faq_sets s
+    where s.page_id = any (v_pages)
+      and exists (select 1 from public.faq_items i where i.set_id = s.id and i.kind = 'chosen')
+    order by s.page_id, s.created_at desc, s.id
+  ),
+  given as (
+    update public.faq_sets s
+    set status = 'review', error = null, attempts = 0, claimed_at = null, updated_at = now()
+    from latest l
+    where s.id = l.id
+      and l.status = 'discarded'
+      and l.written_at is null
+      and l.created_at >= p_reopen_since
+    returning s.page_id
+  )
+  select coalesce(array_agg(page_id), '{}') into v_reopened from given;
+
+  insert into public.faq_sets (brand_id, page_id, created_by)
+  select p_brand_id, page_id, p_user_id
+  from unnest(v_pages) with ordinality as asked (page_id, n)
+  where not page_id = any (v_reopened)
+  order by n;
+  get diagnostics v_started = row_count;
+
+  return jsonb_build_object(
+    'full', false,
+    'open', v_open,
+    'started', v_started,
+    'reopened', cardinality(v_reopened),
+    'busy', v_asked - cardinality(v_pages));
+end;
+$$;
+
+revoke all on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz)
+  to service_role;
+
+comment on table public.faq_pages is
+  'Content › FAQs (#3867, 00709): a brand''s page FAQs were asked for, or whose questions were counted. Server only.';
+comment on table public.faq_sets is
+  'Content › FAQs (#3867, 00709): one set of questions and answers for a page, from asked for to published. Server only.';
+comment on table public.faq_items is
+  'Content › FAQs (#3867, 00709): a set''s questions with their measured sources and answers. Server only.';
+comment on function public.claim_faq_sets(text[], integer, interval) is
+  'Content › FAQs (#3867, 00709): the worker''s next sets, one brand''s at a time, marked claimed. SKIP LOCKED: two servers never take one set. Service role only.';
+
+comment on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz) is
+  'Content › FAQs (#3867, 00709): asks for questions for a brand''s pages, all or none within the workspace''s p_limit pages waiting. A page discarded since p_reopen_since gets its questions back. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00710_faq_page_usage.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00710: FAQs share the month's content allowance (#3867)
+-- ============================================================================
+-- One row per page whose FAQ answers were written, counted per organization
+-- per billing period. Every started group of pages (the server's
+-- FAQ_PAGES_PER_CONTENT) uses one of plan.limits.maxOpportunitiesPerMonth,
+-- beside opportunity_usage (00125): there is no allowance of its own. A
+-- regenerated FAQ is a set of its own, so it counts again; suggesting
+-- questions, editing and a write that failed don't (the server deletes the
+-- row). A row outlives its set, so deleting a page's FAQ never hands it back.
+-- Self-hosted instances aren't limited.
+--
+--   * approve_faq_sets(): a person's approval and what it uses, in one
+--     transaction: all the pages asked for or none, so a page never waits for
+--     its answers uncounted.
+--   * claim_opportunity_usage() (00125) counts the FAQs too. Both hold the
+--     same per-organization lock, so together they never pass the limit. A
+--     server from before this calls it without the new argument, as before.
+--
+-- Schema only: a new, empty table and two functions.
+
+create table if not exists public.faq_page_usage (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  set_id uuid unique references public.faq_sets(id) on delete set null,
+  used_at timestamptz not null default now()
+);
+
+create index if not exists faq_page_usage_org_period_idx
+  on public.faq_page_usage (organization_id, used_at);
+
+alter table public.faq_page_usage enable row level security;
+revoke all on table public.faq_page_usage from public, anon, authenticated;
+grant all on table public.faq_page_usage to service_role;
+
+create or replace function public.approve_faq_sets(
+  p_brand_id uuid,
+  p_set_ids uuid[],
+  p_user_id uuid,
+  p_since timestamptz,
+  p_limit integer,
+  p_pages_per_content integer
+)
+returns integer
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_org uuid;
+  v_ids uuid[];
+  v_used integer;
+  v_pages integer;
+begin
+  select b.organization_id into v_org from public.brands b where b.id = p_brand_id;
+  if v_org is null then
+    return 0;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('opportunity_usage:' || v_org::text));
+
+  select coalesce(array_agg(w.id), '{}') into v_ids
+  from (
+    select s.id
+    from public.faq_sets s
+    where s.id = any (p_set_ids)
+      and s.brand_id = p_brand_id
+      and s.status = 'review'
+      and exists (select 1 from public.faq_items i where i.set_id = s.id and i.kind = 'chosen')
+    for update of s
+  ) w;
+
+  -- -1: unlimited, nothing to count.
+  if p_limit >= 0 then
+    select count(*) into v_used
+    from public.opportunity_usage u
+    where u.organization_id = v_org and u.used_at >= p_since;
+    select count(*) into v_pages
+    from public.faq_page_usage u
+    where u.organization_id = v_org and u.used_at >= p_since;
+    if cardinality(v_ids) > 0
+      and v_used + ceil((v_pages + cardinality(v_ids))::numeric / p_pages_per_content) > p_limit
+    then
+      return -1;
+    end if;
+    insert into public.faq_page_usage (organization_id, set_id)
+    select v_org, id from unnest(v_ids) as id
+    on conflict (set_id) do update set used_at = now();
+  end if;
+
+  update public.faq_sets s
+  set status = 'approved', approved_by = p_user_id, approved_at = now(), error = null,
+      attempts = 0, claimed_at = null, updated_at = now()
+  where s.id = any (v_ids);
+  return cardinality(v_ids);
+end;
+$$;
+
+revoke all on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer)
+  to service_role;
+
+-- One function, not two of a name: a call by argument names must find one.
+drop function if exists public.claim_opportunity_usage(uuid, timestamptz, integer, integer);
+create or replace function public.claim_opportunity_usage(
+  p_organization_id uuid,
+  p_since timestamptz,
+  p_limit integer,
+  p_count integer,
+  p_faq_pages_per_content integer default null
+)
+returns setof uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_used integer;
+  v_faqs integer := 0;
+  v_take integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('opportunity_usage:' || p_organization_id::text));
+
+  select count(*) into v_used
+  from public.opportunity_usage u
+  where u.organization_id = p_organization_id and u.used_at >= p_since;
+
+  if p_faq_pages_per_content > 0 then
+    select ceil(count(*)::numeric / p_faq_pages_per_content) into v_faqs
+    from public.faq_page_usage f
+    where f.organization_id = p_organization_id and f.used_at >= p_since;
+  end if;
+
+  v_take := greatest(0, least(p_count, p_limit - v_used - v_faqs));
+
+  return query
+    insert into public.opportunity_usage (organization_id)
+    select p_organization_id from generate_series(1, v_take)
+    returning id;
+end;
+$$;
+
+revoke all on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer)
+  to service_role;
+
+comment on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer) is
+  'Atomically claims up to p_count of an organization''s monthly content allowance for opportunities (CONTENT-001), what its FAQ pages use of it left out (00710). Returns the claimed opportunity_usage ids.';
+
+comment on table public.faq_page_usage is
+  'Content › FAQs (#3867, 00710): a page whose answers were written, counted toward the month''s content allowance. Server only.';
+comment on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer) is
+  'Content › FAQs (#3867, 00710): approves a brand''s waiting sets and counts them toward the month''s content allowance (opportunity_usage''s), one for every started p_pages_per_content pages, all or none. Returns how many were approved, or -1 when the month hasn''t enough left. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00711_faq_results.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00711: What a page earns after its FAQ was published (#3867)
+-- ============================================================================
+-- Content › FAQs shows a published page's numbers for the 30 days after its
+-- FAQ went live, against the 30 before.
+--
+--   * faq_page_results(): the editor's Live page numbers (content_page_impact,
+--     00209 and 00435: same own domains, page key, answers and visits), but
+--     counted around the day the FAQ was seen live instead of up to
+--     yesterday. That day itself is in neither window. It also says since
+--     when each kind of number is there, so a window without data isn't read
+--     as zero.
+--   * publish_faq_set(): a set found on the live page becomes the published
+--     one, and the one before it 'replaced', in one transaction.
+--
+-- Service role only. Functions only.
+
+create or replace function public.faq_page_results(
+  p_brand_id uuid,
+  p_page text,
+  p_day date,
+  p_days integer default 30
+)
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_key text := lower(public.normalize_page_path(p_page));
+  v_prev_day date := p_day - p_days;
+  v_last_day date := p_day + p_days;
+  v_prev timestamptz := (p_day - p_days)::timestamp at time zone 'utc';
+  v_day timestamptz := p_day::timestamp at time zone 'utc';
+  v_cur timestamptz := (p_day + 1)::timestamp at time zone 'utc';
+  v_until timestamptz := (p_day + p_days + 1)::timestamp at time zone 'utc';
+  v_result jsonb;
+begin
+  if p_page is null or p_day is null or p_days is null or p_days < 1 or p_days > 90 then
+    raise exception 'faq_page_results: a page, a day and 1 to 90 days are needed'
+      using errcode = '22023';
+  end if;
+
+  with own_domains as (
+    select lower(regexp_replace(bd.domain, '^www\.', '')) as domain
+    from public.brand_domains bd
+    where bd.brand_id = p_brand_id
+  ),
+  own_urls as materialized (
+    select cu.id
+    from public.citation_urls cu
+    where cu.domain in (select domain from own_domains)
+      and lower(public.normalize_page_path(cu.url)) = v_key
+  ),
+  answers as materialized (
+    select pr.id, pr.prompt_id, pr.created_at >= v_cur as is_cur
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.created_at >= v_prev
+      and pr.created_at < v_until
+      and not (pr.created_at >= v_day and pr.created_at < v_cur)
+      and pr.platform is distinct from 'chatgpt-shopping'
+  ),
+  cites as (
+    select a.prompt_id, a.is_cur
+    from public.prompt_result_citations prc
+    join answers a on a.id = prc.prompt_result_id
+    where prc.url_id in (select u.id from own_urls u)
+      and prc.brand_id = p_brand_id
+      and prc.created_at >= v_prev
+      and prc.created_at < v_until
+  ),
+  snippet_days as (
+    select distinct (l.created_at at time zone 'utc')::date as day
+    from public.ai_traffic_logs l
+    where l.brand_id = p_brand_id
+      and l.visit_of is null
+      and l.created_at >= v_prev
+      and l.created_at < v_until
+  ),
+  visits as (
+    select (l.created_at at time zone 'utc')::date as day, 1::bigint as n
+    from public.ai_traffic_logs l
+    where l.brand_id = p_brand_id
+      and l.visit_of is null
+      and l.created_at >= v_prev
+      and l.created_at < v_until
+      and lower(public.normalize_page_path(l.url)) = v_key
+    union all
+    select g.date, g.sessions::bigint
+    from public.ga_ai_traffic_stats g
+    where g.brand_id = p_brand_id
+      and g.sessions > 0
+      and g.landing_page <> ''
+      and g.date between v_prev_day and v_last_day
+      and lower(public.normalize_page_path(g.landing_page)) = v_key
+      and not exists (select 1 from snippet_days s where s.day = g.date)
+  ),
+  clicks as (
+    select g.date as day, g.clicks::bigint as n
+    from public.gsc_page_stats g
+    where g.brand_id = p_brand_id
+      and g.page_key = v_key
+      and g.date between v_prev_day and v_last_day
+  )
+  select jsonb_build_object(
+    'citations', (
+      select jsonb_build_object(
+        'cur', count(*) filter (where is_cur), 'prev', count(*) filter (where not is_cur))
+      from cites
+    ),
+    'prompts', (
+      select jsonb_build_object(
+        'cur', count(distinct prompt_id) filter (where is_cur),
+        'prev', count(distinct prompt_id) filter (where not is_cur))
+      from cites
+    ),
+    'aiVisits', (
+      select jsonb_build_object(
+        'cur', coalesce(sum(n) filter (where day > p_day), 0),
+        'prev', coalesce(sum(n) filter (where day < p_day), 0))
+      from visits
+    ),
+    'gscClicks', (
+      select jsonb_build_object(
+        'cur', coalesce(sum(n) filter (where day > p_day), 0),
+        'prev', coalesce(sum(n) filter (where day < p_day), 0))
+      from clicks
+    ),
+    'trackedSince', (
+      select (min(pr.created_at) at time zone 'utc')::date
+      from public.prompt_results pr where pr.brand_id = p_brand_id
+    ),
+    'visitsSince', least(
+      (select (min(l.created_at) at time zone 'utc')::date
+       from public.ai_traffic_logs l where l.brand_id = p_brand_id),
+      (select min(g.date) from public.ga_ai_traffic_stats g where g.brand_id = p_brand_id)
+    ),
+    'gscSince', (select min(g.date) from public.gsc_page_stats g where g.brand_id = p_brand_id),
+    'gscUntil', (select max(g.date) from public.gsc_page_stats g where g.brand_id = p_brand_id)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+
+create or replace function public.publish_faq_set(p_set_id uuid)
+returns boolean
+language plpgsql
+volatile
+security invoker
+set search_path = ''
+as $$
+declare
+  v_page uuid;
+begin
+  select s.page_id into v_page
+  from public.faq_sets s
+  where s.id = p_set_id and s.status in ('ready', 'sent')
+  for update;
+  if v_page is null then
+    return false;
+  end if;
+  update public.faq_sets
+  set status = 'replaced', updated_at = now()
+  where page_id = v_page and status = 'published';
+  update public.faq_sets
+  set status = 'published', published_at = now(), live_checked_at = now(),
+      error = null, claimed_at = null, updated_at = now()
+  where id = p_set_id;
+  return true;
+end;
+$$;
+
+revoke all on function public.faq_page_results(uuid, text, date, integer) from public, anon, authenticated;
+grant execute on function public.faq_page_results(uuid, text, date, integer) to service_role;
+revoke all on function public.publish_faq_set(uuid) from public, anon, authenticated;
+grant execute on function public.publish_faq_set(uuid) to service_role;
+
+comment on function public.faq_page_results(uuid, text, date, integer) is
+  'Content › FAQs (#3867, 00711): a page''s citations, cited prompts, AI visits and Google clicks in the days after its FAQ went live against as many before, and since when each is measured. Service role only.';
+comment on function public.publish_faq_set(uuid) is
+  'Content › FAQs (#3867, 00711): a set found on the live page becomes the page''s published one; the one before it is replaced. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00712_readiness_comparisons.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00712: two sites' agent readiness side by side (#3848)
+-- ============================================================================
+-- /tools/compare-agent-readiness puts two sites' checks (00707) next to each
+-- other. The reads, the day of answers and the limits stay 00707's; this adds
+--
+--   * readiness_comparisons: what a comparison showed, so its link opens the
+--     same thing without reading either site again. Kept 30 days. The id is
+--     random, and nothing says who asked. The same two answers asked for
+--     again get the same row.
+--   * readiness_hidden_sites: sites whose owner asked us not to show their
+--     result. A comparison with one of them, or with a subdomain of one, is
+--     neither made nor opened. To add one:
+--       select public.readiness_hide_site('northbound.example');
+--
+-- readiness_compare_claim() decides for both sites at once: at a limit neither
+-- is read, and none of the visitor's checks is used up. An answer already kept
+-- costs nothing.
+--
+-- Server-only: RLS on with no policies, and nothing granted to the browser's
+-- roles. Schema and functions only.
+
+create table if not exists public.readiness_comparisons (
+  id uuid primary key default gen_random_uuid(),
+  site text not null check (char_length(site) between 3 and 253 and site = lower(site)),
+  rival text not null check (char_length(rival) between 3 and 253 and rival = lower(rival)),
+  -- The two reads it shows (readiness_checks.claim).
+  site_claim uuid not null,
+  rival_claim uuid not null,
+  -- {"site": side, "rival": side}, as the page shows them.
+  result jsonb not null check (jsonb_typeof(result) = 'object'),
+  created_at timestamptz not null default now(),
+  check (site <> rival),
+  unique (site_claim, rival_claim)
+);
+
+create index if not exists readiness_comparisons_created_idx
+  on public.readiness_comparisons (created_at);
+
+create table if not exists public.readiness_hidden_sites (
+  domain text primary key check (
+    char_length(domain) between 3 and 253 and domain = lower(domain) and domain not like 'www.%'
+  ),
+  created_at timestamptz not null default now()
+);
+
+alter table public.readiness_comparisons enable row level security;
+alter table public.readiness_hidden_sites enable row level security;
+revoke all on public.readiness_comparisons from anon, authenticated;
+revoke all on public.readiness_hidden_sites from anon, authenticated;
+
+comment on table public.readiness_comparisons is
+  'What a comparison of two sites'' agent readiness showed (00712, #3848), for its link: kept 30 days, nothing about the visitor. Server-only.';
+comment on table public.readiness_hidden_sites is
+  'Sites left out of agent readiness comparisons at their owner''s request (00712, #3848); add with readiness_hide_site(). Server-only.';
+
+-- Whether a site, or one it is a subdomain of, is on the list.
+create or replace function public.readiness_is_hidden(p_domain text)
+returns boolean
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select exists (
+    select 1 from public.readiness_hidden_sites h
+    where h.domain = p_domain
+       or right(p_domain, char_length(h.domain) + 1) = '.' || h.domain
+  );
+$$;
+
+-- Puts a site on the list and deletes the comparisons that show it.
+create or replace function public.readiness_hide_site(p_domain text)
+returns integer
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_deleted integer;
+begin
+  insert into public.readiness_hidden_sites (domain)
+  values (regexp_replace(lower(trim(p_domain)), '^www\.', ''))
+  on conflict (domain) do nothing;
+  delete from public.readiness_comparisons
+  where public.readiness_is_hidden(site) or public.readiness_is_hidden(rival);
+  get diagnostics v_deleted = row_count;
+  return v_deleted;
+end;
+$$;
+
+-- What a visitor's comparison of two sites is answered with:
+--   {"code": "claims", "claims": [a, b]}  in the sites' order, each one of
+--       {"code": "ready", "claim", "status", "result", "checked_at"}
+--       {"code": "claimed", "claim"}      read it, then store the answer
+--       {"code": "reading"}               another visitor's read is on
+--   {"code": "hidden", "site": n}         which one (0 or 1) is on the list
+--   {"code": "visitor_limit", "retry_after"} / "daily_limit" / "busy"
+create or replace function public.readiness_compare_claim(
+  p_sites text[],
+  p_visitor text,
+  p_hourly integer,
+  p_daily integer,
+  p_at_once integer,
+  p_lease_seconds integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_row public.readiness_checks%rowtype;
+  v_one jsonb;
+  v_claims jsonb := '[]'::jsonb;
+begin
+  if coalesce(array_length(p_sites, 1), 0) <> 2 or p_sites[1] = p_sites[2] then
+    raise exception 'readiness_compare_claim: two different sites are needed';
+  end if;
+  for i in 1..2 loop
+    if public.readiness_is_hidden(p_sites[i]) then
+      return jsonb_build_object('code', 'hidden', 'site', i - 1);
+    end if;
+  end loop;
+
+  -- readiness_claim's own lock, taken first and held for both sites.
+  perform pg_advisory_xact_lock(hashtextextended('readiness_claim', 0));
+
+  begin
+    for i in 1..2 loop
+      select * into v_row from public.readiness_checks
+      where domain = p_sites[i]
+        and status <> 'reading'
+        and created_at > clock_timestamp() - interval '24 hours';
+      if v_row.domain is not null and (v_row.status = 'failed' or v_row.result ? 'checks') then
+        v_claims := v_claims || jsonb_build_object(
+          'code', 'ready',
+          'claim', v_row.claim,
+          'status', v_row.status,
+          'result', v_row.result,
+          'checked_at', v_row.created_at
+        );
+        continue;
+      end if;
+      if v_row.domain is not null then
+        -- Kept by the version before this one, without the list of checks:
+        -- read again, once, as a read whose time ran out.
+        update public.readiness_checks
+        set status = 'reading', result = null, lease_until = clock_timestamp()
+        where domain = p_sites[i];
+      end if;
+      v_one := public.readiness_claim(
+        p_sites[i], p_visitor, p_hourly, p_daily, p_at_once, p_lease_seconds
+      );
+      if v_one ->> 'code' not in ('claimed', 'reading') then
+        -- A limit: undoes what the first site took.
+        raise exception using errcode = 'RDLIM';
+      end if;
+      v_claims := v_claims || v_one;
+    end loop;
+  exception when sqlstate 'RDLIM' then
+    return v_one;
+  end;
+  return jsonb_build_object('code', 'claims', 'claims', v_claims);
+end;
+$$;
+
+-- Keeps what a comparison showed: {"id", "created_at"}, or null when the
+-- day's p_daily comparisons are kept already. A site put on the list while it
+-- was being read is refused.
+create or replace function public.readiness_compare_keep(
+  p_site text,
+  p_rival text,
+  p_site_claim uuid,
+  p_rival_claim uuid,
+  p_result jsonb,
+  p_daily integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_row public.readiness_comparisons%rowtype;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('readiness_compare_keep', 0));
+  if public.readiness_is_hidden(p_site) or public.readiness_is_hidden(p_rival) then
+    return null;
+  end if;
+  select * into v_row from public.readiness_comparisons
+  where site_claim = p_site_claim and rival_claim = p_rival_claim;
+  if v_row.id is null then
+    if (
+      select count(*) from public.readiness_comparisons
+      where created_at > now() - interval '24 hours'
+    ) >= p_daily then
+      return null;
+    end if;
+    insert into public.readiness_comparisons (site, rival, site_claim, rival_claim, result)
+    values (p_site, p_rival, p_site_claim, p_rival_claim, p_result)
+    returning * into v_row;
+  end if;
+  return jsonb_build_object('id', v_row.id, 'created_at', v_row.created_at);
+end;
+$$;
+
+-- A kept comparison by its id; null once its 30 days are over, or when one of
+-- its sites is on the list.
+create or replace function public.readiness_comparison(p_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path to ''
+as $$
+  select jsonb_build_object('id', c.id, 'created_at', c.created_at, 'result', c.result)
+  from public.readiness_comparisons c
+  where c.id = p_id
+    and c.created_at > now() - interval '30 days'
+    and not public.readiness_is_hidden(c.site)
+    and not public.readiness_is_hidden(c.rival);
+$$;
+
+-- 00707's hourly sweep, with the comparisons past their 30 days.
+create or replace function public.readiness_purge()
+returns void
+language sql
+security definer
+set search_path to ''
+as $$
+  delete from public.readiness_checks where created_at <= now() - interval '24 hours';
+  delete from public.readiness_visitors where asked_at <= now() - interval '1 hour';
+  delete from public.readiness_comparisons where created_at <= now() - interval '30 days';
+$$;
+
+revoke all on function public.readiness_is_hidden(text) from public, anon, authenticated;
+revoke all on function public.readiness_hide_site(text) from public, anon, authenticated;
+revoke all on function public.readiness_compare_claim(text[], text, integer, integer, integer, integer)
+  from public, anon, authenticated;
+revoke all on function public.readiness_compare_keep(text, text, uuid, uuid, jsonb, integer)
+  from public, anon, authenticated;
+revoke all on function public.readiness_comparison(uuid) from public, anon, authenticated;
+revoke all on function public.readiness_purge() from public, anon, authenticated;
+grant execute on function public.readiness_is_hidden(text) to service_role;
+grant execute on function public.readiness_hide_site(text) to service_role;
+grant execute on function public.readiness_compare_claim(text[], text, integer, integer, integer, integer)
+  to service_role;
+grant execute on function public.readiness_compare_keep(text, text, uuid, uuid, jsonb, integer)
+  to service_role;
+grant execute on function public.readiness_comparison(uuid) to service_role;
+grant execute on function public.readiness_purge() to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00713_brand_first_times.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00713: a brand's first times in AI (#3849)
+-- ============================================================================
+-- Visibility › Overview shows a new brand four first times, each with its day
+-- and its proof: the first AI bot that read the site, the first answer that
+-- names the brand, the first that cites its site, and the first visit from
+-- an AI answer.
+--
+--   * brand_first_times: one row per first time reached, written once and
+--     never changed. The rows it is found in don't stay: a deleted prompt
+--     takes its answers along, a change of domains counts citations again,
+--     bot visits are kept 90 days (400 as daily counters), and Google
+--     Analytics' first sync brings older days in later. `proof` keeps the
+--     little the card shows of it.
+--   * read_brand_first_times(brand): looks for the ones not reached yet, keeps
+--     what it finds, and returns them all with whether the AI bot logs and the
+--     visit sources are connected. An existing brand is filled at its first
+--     read, from what is still stored; nothing is filled here.
+--
+-- Only what happened since the brand was added counts. A source that keeps
+-- days, not times (the bot counters, Google Analytics), counts from the day
+-- after: on the day itself it can't tell before from after.
+--
+-- Every read is one brand's, on an index it has: insights_brand_daily finds
+-- the day of the first cited answer, so prompt_results is read from there
+-- only; its mentions have a partial index of their own.
+--
+-- Schema and functions only: a new, empty table.
+
+create table if not exists public.brand_first_times (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  kind text not null check (kind in ('bot', 'mention', 'citation', 'visit')),
+  reached_at timestamptz not null,
+  -- Known to the day only (bot counters, Google Analytics).
+  day_only boolean not null default false,
+  proof jsonb not null default '{}'::jsonb check (jsonb_typeof(proof) = 'object'),
+  created_at timestamptz not null default now(),
+  primary key (brand_id, kind)
+);
+
+alter table public.brand_first_times enable row level security;
+revoke all on table public.brand_first_times from anon, authenticated;
+grant select on table public.brand_first_times to authenticated;
+grant all on table public.brand_first_times to service_role;
+
+drop policy if exists "brand_first_times: member select" on public.brand_first_times;
+create policy "brand_first_times: member select"
+  on public.brand_first_times
+  for select
+  to authenticated
+  using (brand_id in (select public.user_brand_ids()));
+
+comment on table public.brand_first_times is
+  'A brand''s first times in AI (#3849, 00713): first AI bot, mention, citation and visit since the brand was added, each written once by read_brand_first_times and never changed.';
+
+create or replace function public.read_brand_first_times(p_brand_id uuid)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path to 'public'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_brand public.brands%rowtype;
+  v_since timestamptz;
+  v_day date;
+  v_have text[];
+  v_from timestamptz;
+  v_at timestamptz;
+  v_other_day date;
+  v_proof jsonb;
+  v_ga boolean;
+begin
+  if not public.can_access_brand(p_brand_id)
+    and auth.role() is distinct from 'service_role' then
+    return null;
+  end if;
+
+  select * into v_brand from public.brands b where b.id = p_brand_id;
+  -- The demo brand's sample data is older than the brand itself.
+  if not found or v_brand.is_demo then
+    return null;
+  end if;
+  v_since := v_brand.created_at;
+  v_day := (v_since at time zone 'utc')::date;
+
+  select coalesce(array_agg(f.kind), '{}') into v_have
+  from public.brand_first_times f
+  where f.brand_id = p_brand_id;
+
+  -- The first AI bot: its request while it is kept, else its day's counter.
+  if not 'bot' = any (v_have) then
+    v_at := null;
+    select e.occurred_at,
+      jsonb_build_object('bot', e.bot, 'type', e.bot_type, 'page', nullif(e.page, '(other)'),
+        'status', e.status)
+    into v_at, v_proof
+    from public.ai_bot_events e
+    where e.brand_id = p_brand_id and e.occurred_at >= v_since
+    order by e.occurred_at
+    limit 1;
+
+    select min(d.day) into v_other_day
+    from public.ai_bot_daily d
+    where d.brand_id = p_brand_id and d.day > v_day;
+
+    if v_other_day is not null
+      and (v_at is null or v_other_day < (v_at at time zone 'utc')::date) then
+      insert into public.brand_first_times (brand_id, kind, reached_at, day_only, proof)
+      select p_brand_id, 'bot', d.day::timestamp at time zone 'utc', true,
+        jsonb_build_object('bot', d.bot, 'type', d.bot_type, 'page', nullif(d.page, '(other)'))
+      from public.ai_bot_daily d
+      where d.brand_id = p_brand_id and d.day = v_other_day
+      order by (d.page = '(other)'), d.hits desc, d.bot, d.page
+      limit 1
+      on conflict do nothing;
+    elsif v_at is not null then
+      insert into public.brand_first_times (brand_id, kind, reached_at, proof)
+      values (p_brand_id, 'bot', v_at, v_proof)
+      on conflict do nothing;
+    end if;
+  end if;
+
+  -- The first answer that names the brand (idx_prompt_results_brand_mentions),
+  -- with the words around the name. ChatGPT Shopping is left out, as in every
+  -- Visibility read.
+  if not 'mention' = any (v_have) then
+    insert into public.brand_first_times (brand_id, kind, reached_at, proof)
+    select p_brand_id, 'mention', r.created_at,
+      jsonb_build_object(
+        'result_id', r.id, 'prompt_id', r.prompt_id, 'prompt', left(p.text, 500),
+        'platform', r.platform, 'model', r.model_used, 'region', r.region,
+        'position', r.mention_position, 'of', r.mentioned_entity_count,
+        'quote', substr(r.response, r.cut, 360),
+        'quote_start', r.cut = 1,
+        'quote_end', char_length(r.response) < r.cut + 360
+      )
+    from (
+      select pr.*,
+        greatest(1, strpos(lower(pr.response), lower(v_brand.name)) - 140) as cut
+      from public.prompt_results pr
+      where pr.brand_id = p_brand_id
+        and pr.mention_count > 0
+        and pr.platform <> 'chatgpt-shopping'
+      order by pr.created_at
+      limit 1
+    ) r
+    join public.prompts p on p.id = r.prompt_id
+    on conflict do nothing;
+  end if;
+
+  -- The first answer that cites the brand's site. Few answers may: the daily
+  -- figures say from which day to read, else from their last one on.
+  if not 'citation' = any (v_have) then
+    select coalesce(
+      min(d.day) filter (where d.citation_answers > 0),
+      max(d.day)
+    )::timestamp at time zone 'utc'
+    into v_from
+    from public.insights_brand_daily d
+    where d.brand_id = p_brand_id;
+
+    insert into public.brand_first_times (brand_id, kind, reached_at, proof)
+    select p_brand_id, 'citation', r.created_at,
+      jsonb_build_object(
+        'result_id', r.id, 'prompt_id', r.prompt_id, 'prompt', left(p.text, 500),
+        'platform', r.platform, 'model', r.model_used, 'region', r.region,
+        'position', r.citation_position,
+        'url', (
+          select left(regexp_replace(c.value ->> 'url', '[?#].*$', ''), 1000)
+          from jsonb_array_elements(
+            case when jsonb_typeof(r.citations) = 'array' then r.citations else '[]'::jsonb end
+          ) with ordinality c(value, n)
+          cross join lateral (
+            select lower(substring(c.value ->> 'url' from '^(?:[a-zA-Z]+://)?(?:www\.)?([^/:?#]+)')) as host
+          ) h
+          join public.brand_domains bd on bd.brand_id = p_brand_id
+          cross join lateral (
+            select lower(substring(bd.domain from '^(?:[a-zA-Z]+://)?(?:www\.)?([^/:?#]+)')) as own
+          ) o
+          where h.host = o.own or right(h.host, char_length(o.own) + 1) = '.' || o.own
+          order by c.n
+          limit 1
+        )
+      )
+    from (
+      select pr.*
+      from public.prompt_results pr
+      where pr.brand_id = p_brand_id
+        and pr.created_at >= coalesce(v_from, v_since)
+        and pr.citation_count > 0
+        and pr.platform <> 'chatgpt-shopping'
+      order by pr.created_at
+      limit 1
+    ) r
+    join public.prompts p on p.id = r.prompt_id
+    on conflict do nothing;
+  end if;
+
+  v_ga := nullif(v_brand.ga_property_id, '') is not null
+    and exists (
+      select 1
+      from public.brand_integrations bi
+      join public.integration_accounts a on a.id = bi.account_id
+      where bi.brand_id = p_brand_id
+        and bi.provider = 'google-analytics'
+        and a.status = 'connected'
+    );
+
+  -- The first visit from an AI answer: the snippet's (the pageviews that
+  -- start a visit), or an earlier day Google Analytics reports one on. The
+  -- page's path only, nothing about the visitor.
+  if not 'visit' = any (v_have) then
+    v_at := null;
+    select l.created_at,
+      jsonb_build_object('source', 'snippet', 'platform', l.source_platform,
+        'page', left(public.normalize_page_path(l.url), 1000))
+    into v_at, v_proof
+    from public.ai_traffic_logs l
+    where l.brand_id = p_brand_id and l.visit_of is null and l.created_at >= v_since
+    order by l.created_at
+    limit 1;
+
+    select min(g.date) into v_other_day
+    from public.ga_ai_traffic_stats g
+    where g.brand_id = p_brand_id and g.date > v_day and g.sessions > 0;
+
+    if v_other_day is not null
+      and (v_at is null or v_other_day < (v_at at time zone 'utc')::date) then
+      insert into public.brand_first_times (brand_id, kind, reached_at, day_only, proof)
+      select p_brand_id, 'visit', g.date::timestamp at time zone 'utc', true,
+        jsonb_build_object('source', 'google_analytics', 'platform', g.platform,
+          'page', case when g.landing_page not in ('', '(not set)')
+            then left(public.normalize_page_path(g.landing_page), 1000) end)
+      from public.ga_ai_traffic_stats g
+      where g.brand_id = p_brand_id and g.date = v_other_day and g.sessions > 0
+      order by g.sessions desc, g.platform nulls last, g.landing_page
+      limit 1
+      on conflict do nothing;
+    elsif v_at is not null then
+      insert into public.brand_first_times (brand_id, kind, reached_at, proof)
+      values (p_brand_id, 'visit', v_at, v_proof)
+      on conflict do nothing;
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'since', v_since,
+    'bots_connected', exists (
+      select 1 from public.ai_bot_connections c
+      where c.brand_id = p_brand_id and c.revoked_at is null
+    ),
+    -- The snippet as AI Traffic finds it: on the home page (00433), or by a
+    -- visit it ever sent.
+    'visits_connected', v_ga or v_brand.snippet_found_at is not null or exists (
+      select 1 from public.ai_traffic_logs l
+      where l.brand_id = p_brand_id and l.visit_of is null
+    ),
+    'first', coalesce((
+      select jsonb_object_agg(f.kind, jsonb_build_object(
+        'at', f.reached_at,
+        'day_only', f.day_only,
+        'proof', case
+          -- A deleted prompt's answer can't be opened: its proof stays, the link goes.
+          when f.proof ? 'result_id' and not exists (
+            select 1 from public.prompt_results pr
+            where pr.id = (f.proof ->> 'result_id')::uuid
+          ) then f.proof - 'result_id' - 'prompt_id'
+          else f.proof
+        end
+      ))
+      from public.brand_first_times f
+      where f.brand_id = p_brand_id
+    ), '{}'::jsonb)
+  );
+end;
+$$;
+
+revoke all on function public.read_brand_first_times(uuid) from public, anon;
+grant execute on function public.read_brand_first_times(uuid) to authenticated, service_role;
+
+comment on function public.read_brand_first_times(uuid) is
+  'A brand''s first times in AI (#3849, 00713): finds and keeps the ones not reached yet, once each, and returns them with whether the AI bot logs and the visit sources are connected; null for a brand the caller can''t see and for the demo brand.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00714_activity_log_sign_ins.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00714: Sign-ins in the workspace's activity log (#3891)
+-- ============================================================================
+-- A sign-in is logged once, from the session's first dashboard page
+-- (web/src/lib/activity-log/sign-in.ts), with the session's id as its
+-- target. Two pages opening at once both find it missing: this index keeps
+-- the first row and refuses the second. No row matches it yet, so it is
+-- empty when made. The log stays append-only.
+
+create unique index if not exists workspace_activity_log_sign_in_session_idx
+  on public.workspace_activity_log (target_id)
+  where action = 'sign_in.signed_in';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00715_log_stream_without_usage.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00715: How the workspace is used stays out of the SIEM stream (#3891)
+-- ============================================================================
+-- The activity log now also has agent runs and skills used in Chat, on the
+-- plans with the log. A stream was set up for security: it gets these only
+-- once an Admin can choose them, as an option of its own that is off at
+-- first. Until then the two functions a stream reads by (00681) leave them
+-- out. Functions only; the rows stay on the page and in its CSV.
+--
+-- The areas are USAGE_AREAS in web/src/lib/activity-log/actions.ts.
+
+create or replace function public.log_stream_activity_rows(
+  p_organization uuid,
+  p_after_at timestamptz,
+  p_after_id uuid,
+  p_until timestamptz,
+  p_limit integer default 500
+)
+returns setof public.workspace_activity_log
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select * from public.workspace_activity_log
+  where organization_id = p_organization
+    and (created_at, id) > (p_after_at, p_after_id)
+    and created_at < p_until
+    and split_part(action, '.', 1) not in ('agent')
+  order by created_at, id
+  limit greatest(1, least(coalesce(p_limit, 500), 1000));
+$$;
+
+create or replace function public.log_stream_waiting(p_stream uuid, p_cap integer default 10000)
+returns integer
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((
+    select
+      (case when 'activity' = any (s.sources) then (
+        select count(*) from (
+          select 1 from public.workspace_activity_log a
+          where a.organization_id = s.organization_id
+            and (a.created_at, a.id) > (s.activity_after_at, s.activity_after_id)
+            and split_part(a.action, '.', 1) not in ('agent')
+          limit greatest(1, least(coalesce(p_cap, 10000), 100000))
+        ) x) else 0 end)
+      +
+      (case when 'scim' = any (s.sources) then (
+        select count(*) from (
+          select 1 from public.scim_events e
+          where e.organization_id = s.organization_id
+            and (e.at, e.id) > (s.scim_after_at, s.scim_after_id)
+          limit greatest(1, least(coalesce(p_cap, 10000), 100000))
+        ) y) else 0 end)
+    from public.log_streams s
+    where s.id = p_stream
+  ), 0)::integer;
+$$;
+
+revoke all on function public.log_stream_activity_rows(uuid, timestamptz, uuid, timestamptz, integer)
+  from public, anon, authenticated;
+grant execute on function public.log_stream_activity_rows(uuid, timestamptz, uuid, timestamptz, integer)
+  to service_role;
+revoke all on function public.log_stream_waiting(uuid, integer) from public, anon, authenticated;
+grant execute on function public.log_stream_waiting(uuid, integer) to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00716_prompts_compact_reads.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00716: a large brand's prompts and stored 30 days, read as columns
+-- ============================================================================
+-- Tracked Prompts reads two things of every prompt before its first row shows:
+--   * the prompts themselves, through PostgREST a page of 1,000 at a time, one
+--     after the other: ten round trips for 10,000 prompts, each sorting the
+--     whole roster again and carrying columns the table never shows
+--     (source_data, up to 4 KB a prompt);
+--   * their stored 30 days (prompt_summaries_30d_read, 00630), one jsonb object
+--     per prompt and platform with its 24 column names spelled out each time:
+--     building it took seconds, longer than everything else on the page.
+--
+-- Both are given here once per brand, as one JSON value with an array per
+-- column, so a name is written once and nothing is parsed to jsonb first:
+--   * brand_prompts_columns(brand): the columns the table shows, oldest first,
+--     with how many target URLs each prompt has and how many were cited.
+--   * prompt_summaries_30d_columns(brand): the rows of
+--     prompt_summaries_30d_read, null in the same cases.
+--
+-- Functions only; it fills and rebuilds nothing. prompt_summaries_30d_read
+-- stays for a web app deployed before this.
+
+create or replace function public.brand_prompts_columns(p_brand_id uuid)
+returns json
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+as $$
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  return (
+    with roster as (
+      select p.*
+      from public.prompt_sets s
+      join public.prompts p on p.prompt_set_id = s.id
+      where s.brand_id = p_brand_id
+    ),
+    targets as (
+      select t.prompt_id,
+             count(*) as urls,
+             count(*) filter (where t.cited_count > 0) as cited
+      from public.prompt_target_urls t
+      where t.prompt_id in (select r.id from roster r)
+      group by t.prompt_id
+    )
+    select json_build_object(
+      'id',                 coalesce(json_agg(o.id), '[]'::json),
+      'prompt_set_id',      coalesce(json_agg(o.prompt_set_id), '[]'::json),
+      'text',               coalesce(json_agg(o.text), '[]'::json),
+      'category',           coalesce(json_agg(o.category), '[]'::json),
+      'topic_id',           coalesce(json_agg(o.topic_id), '[]'::json),
+      'platforms',          coalesce(json_agg(o.platforms), '[]'::json),
+      'regions',            coalesce(json_agg(o.regions), '[]'::json),
+      'models',             coalesce(json_agg(o.models), '[]'::json),
+      'tags',               coalesce(json_agg(o.tags), '[]'::json),
+      'is_active',          coalesce(json_agg(o.is_active), '[]'::json),
+      'work_status',        coalesce(json_agg(o.work_status), '[]'::json),
+      'created_at',         coalesce(json_agg(o.created_at), '[]'::json),
+      'waiting_since',      coalesce(json_agg(o.waiting_since), '[]'::json),
+      'funnel_stage',       coalesce(json_agg(o.funnel_stage), '[]'::json),
+      'daily_runs',         coalesce(json_agg(o.daily_runs), '[]'::json),
+      'tracking_frequency', coalesce(json_agg(o.tracking_frequency), '[]'::json),
+      'weekly_day',         coalesce(json_agg(o.weekly_day), '[]'::json),
+      'target_urls',        coalesce(json_agg(o.target_urls), '[]'::json),
+      'cited_urls',         coalesce(json_agg(o.cited_urls), '[]'::json)
+    )
+    from (
+      select r.*,
+             coalesce(t.urls, 0)  as target_urls,
+             coalesce(t.cited, 0) as cited_urls
+      from roster r
+      left join targets t on t.prompt_id = r.id
+      order by r.created_at, r.id
+    ) o
+  );
+end;
+$$;
+
+create or replace function public.prompt_summaries_30d_columns(p_brand_id uuid)
+returns json
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_brand public.prompt_summaries_30d_brands%rowtype;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  select * into v_brand
+  from public.prompt_summaries_30d_brands b
+  where b.brand_id = p_brand_id
+    and b.computed_at > now() - interval '36 hours';
+  if not found then
+    return null;
+  end if;
+
+  return json_build_object(
+    'computed_at', v_brand.computed_at,
+    'window_from', v_brand.window_from,
+    'window_to',   v_brand.window_to,
+    'columns', (
+      select json_build_object(
+        'prompt_id',               coalesce(json_agg(s.prompt_id), '[]'::json),
+        'platform',                coalesce(json_agg(s.platform), '[]'::json),
+        'runs',                    coalesce(json_agg(s.runs), '[]'::json),
+        'visible_runs',            coalesce(json_agg(s.visible_runs), '[]'::json),
+        'mention_answers',         coalesce(json_agg(s.mention_answers), '[]'::json),
+        'citation_answers',        coalesce(json_agg(s.citation_answers), '[]'::json),
+        'sum_visibility',          coalesce(json_agg(s.sum_visibility), '[]'::json),
+        'sum_visibility_visible',  coalesce(json_agg(s.sum_visibility_visible), '[]'::json),
+        'total_mentions',          coalesce(json_agg(s.total_mentions), '[]'::json),
+        'total_citations',         coalesce(json_agg(s.total_citations), '[]'::json),
+        'sum_inv_position',        coalesce(json_agg(s.sum_inv_position), '[]'::json),
+        'inv_position_count',      coalesce(json_agg(s.inv_position_count), '[]'::json),
+        'last_run_at',             coalesce(json_agg(s.last_run_at), '[]'::json),
+        'position_sum',            coalesce(json_agg(s.position_sum), '[]'::json),
+        'position_count',          coalesce(json_agg(s.position_count), '[]'::json),
+        'entity_sum',              coalesce(json_agg(s.entity_sum), '[]'::json),
+        'entity_count',            coalesce(json_agg(s.entity_count), '[]'::json),
+        'prev_runs',               coalesce(json_agg(s.prev_runs), '[]'::json),
+        'prev_position_sum',       coalesce(json_agg(s.prev_position_sum), '[]'::json),
+        'prev_position_count',     coalesce(json_agg(s.prev_position_count), '[]'::json),
+        'prev_mention_answers',    coalesce(json_agg(s.prev_mention_answers), '[]'::json),
+        'prev_citation_answers',   coalesce(json_agg(s.prev_citation_answers), '[]'::json),
+        'prev_sum_inv_position',   coalesce(json_agg(s.prev_sum_inv_position), '[]'::json),
+        'prev_inv_position_count', coalesce(json_agg(s.prev_inv_position_count), '[]'::json),
+        'prev_visibility_stored',  coalesce(json_agg(s.prev_visibility_stored), '[]'::json)
+      )
+      from public.prompt_summaries_30d s
+      where s.brand_id = p_brand_id
+    )
+  );
+end;
+$$;
+
+comment on function public.brand_prompts_columns(uuid) is
+  'A brand''s prompts for the Tracked Prompts table (00716), oldest first, as one JSON value with an array per column. Security definer, for a person who can access the brand (can_access_brand) and the service role; anyone else reads null.';
+comment on function public.prompt_summaries_30d_columns(uuid) is
+  'prompt_summaries_30d_read''s rows as an array per column (00716), quicker to build and send for a large brand; null without rows from the last 36 hours. Security definer, for a person who can access the brand (can_access_brand) and the service role; anyone else reads null.';
+
+revoke execute on function public.brand_prompts_columns(uuid) from public, anon;
+grant execute on function public.brand_prompts_columns(uuid) to authenticated, service_role;
+revoke execute on function public.prompt_summaries_30d_columns(uuid) from public, anon;
+grant execute on function public.prompt_summaries_30d_columns(uuid) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00717_mentions_overview_one_pass.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Mentions' figures for a brand with 10,000 prompts (Visibility > Mentions).
+--
+-- mentions_overview (00434) kept every rollup row of both windows in a
+-- working list and read that list again for each figure, sorting it by prompt
+-- to count the prompts: a list of prompts times platforms times days. With
+-- 10,000 prompts on two platforms (92 days of synthetic rollups, a local
+-- Postgres 14) it took 1.4 s for 7 days, 11.7 s for 30 and 17.4 s for 90.
+--
+-- It now adds the rows up in one pass, to one row per prompt, window and
+-- platform and one per day, and takes every figure from those: 0.4 s, 1.5 s
+-- and 2.3 s. The brand's prompts are looked up in an array rather than joined
+-- a row at a time, and the competitors' rows are summed before their names
+-- are read. The arguments, the answer and who may call it are unchanged.
+--
+-- A function only: no table, index or data changes.
+
+create or replace function public.mentions_overview(
+  p_brand_id  uuid,
+  p_date_from timestamptz,
+  p_date_to   timestamptz default null,
+  p_platform  text        default null,
+  p_region    text        default null,
+  p_topic_id  uuid        default null,
+  p_search    text        default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  v_to        timestamptz := coalesce(p_date_to, now());
+  v_from      timestamptz := least(p_date_from, coalesce(p_date_to, now()));
+  v_span      interval;
+  -- Whole days the window spans, at least one, with an hour of slack: a
+  -- rolling 7 days ends at now(), a moment after the browser started it.
+  v_days      integer;
+  -- Under two days the answers are read directly.
+  v_raw       boolean;
+  v_day_to    date;
+  v_day_from  date;
+  v_prev_from date;
+  v_search    text := nullif(btrim(lower(coalesce(p_search, ''))), '');
+  -- The brand's prompts (the topic's, the search's), resolved once: the rollups
+  -- keep a deleted prompt's days, which no figure counts. An array is looked
+  -- up in a hash, cheaper than a join a row.
+  v_ids       uuid[];
+  v_result    jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  v_span      := v_to - v_from;
+  v_days      := greatest(1, ceil(extract(epoch from v_span) / 86400.0 - 1.0 / 24)::integer);
+  v_raw       := v_days < 2;
+  v_day_to    := (v_to at time zone 'utc')::date;
+  v_day_from  := v_day_to - (v_days - 1);
+  v_prev_from := v_day_from - v_days;
+
+  v_ids := array(
+    select p.id
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+      and (v_search is null or position(v_search in lower(p.text)) > 0));
+
+  with
+  facts as (
+    select (d.day >= v_day_from)            as cur,
+           d.day,
+           d.prompt_id,
+           d.platform,
+           d.answer_count                    as answers,
+           d.mention_answers                 as mentions,
+           d.mention_occurrences             as occurrences,
+           d.positive_answers                as positive,
+           d.negative_answers                as negative,
+           d.position_sum,
+           d.position_count                  as position_count,
+           d.last_answer_at
+    from public.mentions_prompt_daily d
+    where not v_raw
+      and d.brand_id = p_brand_id
+      and d.prompt_id = any (v_ids)
+      and d.day between v_prev_from and v_day_to
+      and (p_platform is null or d.platform = p_platform)
+      and (p_region is null or d.region = p_region)
+    union all
+    select (pr.created_at >= v_from),
+           (pr.created_at at time zone 'utc')::date,
+           pr.prompt_id,
+           pr.platform,
+           1,
+           (pr.mention_count > 0)::int,
+           coalesce(pr.mention_count, 0),
+           (pr.mention_count > 0 and pr.sentiment = 'positive')::int,
+           (pr.mention_count > 0 and pr.sentiment = 'negative')::int,
+           case when pr.mention_count > 0 then coalesce(pr.mention_position, 0) else 0 end,
+           (pr.mention_count > 0 and pr.mention_position is not null)::int,
+           pr.created_at
+    from public.prompt_results pr
+    where v_raw
+      and pr.brand_id = p_brand_id
+      and pr.prompt_id = any (v_ids)
+      and pr.platform <> 'chatgpt-shopping'
+      and pr.created_at >= v_from - v_span
+      and pr.created_at <= v_to
+      and (p_platform is null or pr.platform = p_platform)
+      and (p_region is null or pr.region = p_region)
+  ),
+  -- One pass over the rows: a row per prompt, window and platform, and one per
+  -- day of the current window. Everything below reads these few rows, so its
+  -- cost follows the prompts, not the prompts times the days.
+  rolled as materialized (
+    select grouping(day) = 0                 as by_day,
+           day, cur, prompt_id, platform,
+           sum(answers)::bigint              as answers,
+           sum(mentions)::bigint             as mentions,
+           sum(occurrences)::bigint          as occurrences,
+           sum(positive)::bigint             as positive,
+           sum(negative)::bigint             as negative,
+           sum(position_sum)::bigint         as position_sum,
+           sum(position_count)::bigint       as position_count,
+           max(last_answer_at)               as last_answer_at
+    from facts
+    group by grouping sets ((cur, prompt_id, platform), (cur, day))
+  ),
+  per_prompt as materialized (
+    select prompt_id, cur,
+           sum(answers)          as answers,
+           sum(mentions)         as mentions,
+           sum(occurrences)      as occurrences,
+           sum(positive)         as positive,
+           sum(negative)         as negative,
+           sum(position_sum)     as position_sum,
+           sum(position_count)   as position_count,
+           max(last_answer_at)   as last_answer_at
+    from rolled
+    where not by_day
+    group by prompt_id, cur
+  ),
+  -- Prompts answered in both windows: every change is taken on them, as
+  -- Insights takes its changes (insights_same_prompt_compare_daily, 00164),
+  -- so adding or removing prompts doesn't read as a rise or a fall.
+  presence as materialized (
+    select prompt_id,
+           coalesce(bool_or(cur and answers > 0), false)     as in_cur,
+           coalesce(bool_or(not cur and answers > 0), false) as in_prev
+    from per_prompt
+    group by prompt_id
+  ),
+  same_totals as (
+    select t.cur,
+           sum(t.answers)::bigint                      as answers,
+           sum(t.mentions)::bigint                     as mentions,
+           sum(t.occurrences)::bigint                  as occurrences,
+           sum(t.positive)::bigint                     as positive,
+           sum(t.negative)::bigint                     as negative,
+           count(*)                                    as prompts,
+           count(*) filter (where t.mentions > 0)      as prompts_with_mentions
+    from per_prompt t
+    join presence p using (prompt_id)
+    where p.in_cur and p.in_prev
+    group by t.cur
+  ),
+  totals as (
+    select cur,
+           sum(answers)::bigint                        as answers,
+           sum(mentions)::bigint                       as mentions,
+           sum(occurrences)::bigint                    as occurrences,
+           sum(positive)::bigint                       as positive,
+           sum(negative)::bigint                       as negative,
+           sum(position_sum)::bigint                   as position_sum,
+           sum(position_count)::bigint                 as position_count,
+           count(*)                                    as prompts,
+           count(*) filter (where mentions > 0)        as prompts_with_mentions,
+           max(last_answer_at)                         as last_answer_at
+    from per_prompt
+    group by cur
+  ),
+  flagged as (
+    select r.*, (p.in_cur and p.in_prev) as shared
+    from rolled r
+    join presence p using (prompt_id)
+    where not r.by_day
+  ),
+  platforms as (
+    select platform,
+           coalesce(sum(answers)  filter (where cur), 0)::bigint      as answers,
+           coalesce(sum(mentions) filter (where cur), 0)::bigint      as mentions,
+           coalesce(sum(occurrences) filter (where cur), 0)::bigint   as occurrences,
+           coalesce(sum(positive) filter (where cur), 0)::bigint      as positive,
+           coalesce(sum(negative) filter (where cur), 0)::bigint      as negative,
+           coalesce(sum(answers)  filter (where not cur), 0)::bigint  as prev_answers,
+           coalesce(sum(mentions) filter (where not cur), 0)::bigint  as prev_mentions,
+           coalesce(sum(positive) filter (where not cur), 0)::bigint  as prev_positive,
+           coalesce(sum(negative) filter (where not cur), 0)::bigint  as prev_negative,
+           -- The same on the shared prompts, for the platform's change.
+           coalesce(sum(answers)  filter (where cur and shared), 0)::bigint      as same_answers,
+           coalesce(sum(mentions) filter (where cur and shared), 0)::bigint      as same_mentions,
+           coalesce(sum(positive) filter (where cur and shared), 0)::bigint      as same_positive,
+           coalesce(sum(negative) filter (where cur and shared), 0)::bigint      as same_negative,
+           coalesce(sum(answers)  filter (where not cur and shared), 0)::bigint  as same_prev_answers,
+           coalesce(sum(mentions) filter (where not cur and shared), 0)::bigint  as same_prev_mentions,
+           coalesce(sum(positive) filter (where not cur and shared), 0)::bigint  as same_prev_positive,
+           coalesce(sum(negative) filter (where not cur and shared), 0)::bigint  as same_prev_negative
+    from flagged
+    group by platform
+  ),
+  daily as (
+    select day, answers, mentions, occurrences, positive, negative
+    from rolled
+    where by_day and cur
+  ),
+  comp_facts as (
+    select (c.day >= v_day_from)              as cur,
+           c.competitor_id,
+           c.mention_answers                    as mentions,
+           c.co_mention_answers                 as co_mentions
+    from public.mentions_competitor_daily c
+    where not v_raw
+      and c.brand_id = p_brand_id
+      and c.prompt_id = any (v_ids)
+      and c.day between v_prev_from and v_day_to
+      and (p_platform is null or c.platform = p_platform)
+      and (p_region is null or c.region = p_region)
+    union all
+    select (pr.created_at >= v_from),
+           cm.value->>'competitor_id',
+           1,
+           (pr.mention_count > 0)::int
+    from public.prompt_results pr
+    cross join lateral jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+    where v_raw
+      and pr.brand_id = p_brand_id
+      and pr.prompt_id = any (v_ids)
+      and pr.platform <> 'chatgpt-shopping'
+      and pr.created_at >= v_from - v_span
+      and pr.created_at <= v_to
+      and (p_platform is null or pr.platform = p_platform)
+      and (p_region is null or pr.region = p_region)
+      and cm.value ? 'competitor_id'
+      and coalesce((cm.value->>'mention_count')::int, 0) > 0
+  ),
+  -- Summed before the names are joined: one row per competitor and window.
+  comp_sums as (
+    select competitor_id, cur,
+           sum(mentions)::bigint    as mentions,
+           sum(co_mentions)::bigint as co_mentions
+    from comp_facts
+    group by competitor_id, cur
+  ),
+  competitors as (
+    select co.id::text                                                 as competitor_id,
+           co.name,
+           coalesce(sum(f.mentions)    filter (where f.cur), 0)::bigint     as mentions,
+           coalesce(sum(f.co_mentions) filter (where f.cur), 0)::bigint     as co_mentions,
+           coalesce(sum(f.mentions)    filter (where not f.cur), 0)::bigint as prev_mentions
+    from public.competitors co
+    left join comp_sums f on f.competitor_id = co.id::text
+    where co.brand_id = p_brand_id
+    group by co.id, co.name
+  )
+  select jsonb_build_object(
+    'window', jsonb_build_object(
+      'from', v_from, 'to', v_to, 'days', v_days,
+      'source', case when v_raw then 'answers' else 'days' end,
+      'day_from', v_day_from, 'day_to', v_day_to),
+    'current',     (select to_jsonb(t) - 'cur' from totals t where t.cur),
+    'previous',    (select to_jsonb(t) - 'cur' from totals t where not t.cur),
+    'same',        jsonb_build_object(
+                     'prompts',         (select count(*) from presence where in_cur and in_prev),
+                     'new_prompts',     (select count(*) from presence where in_cur and not in_prev),
+                     'dropped_prompts', (select count(*) from presence where in_prev and not in_cur),
+                     'current',  (select to_jsonb(t) - 'cur' from same_totals t where t.cur),
+                     'previous', (select to_jsonb(t) - 'cur' from same_totals t where not t.cur)),
+    -- In the order of the column the table shows: occurrences, then responses.
+    'platforms',   coalesce((select jsonb_agg(to_jsonb(p)
+                                              order by p.occurrences desc, p.mentions desc, p.platform)
+                             from platforms p), '[]'::jsonb),
+    'daily',       coalesce((select jsonb_agg(to_jsonb(d) order by d.day) from daily d),
+                            '[]'::jsonb),
+    'competitors', coalesce((select jsonb_agg(to_jsonb(c) order by c.mentions desc, c.name)
+                             from competitors c), '[]'::jsonb)
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00718_overview_reads_one_pass.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Overview's and Competitors' figures for a brand with 10,000 prompts.
+--
+-- Each of these reads counts prompts or adds up what was answered over the
+-- daily rollups. They sorted every row of the window by prompt to count the
+-- prompts, or planned the read without knowing how many prompts it was for,
+-- so 90 days of 10,000 prompts on two platforms (1.8 million rows with the
+-- window before) took up to 17 s a read, and the Overview sends about
+-- seventeen of them together.
+--
+-- Now each one:
+--   * adds its rows up to one per prompt (and engine) first, and counts those;
+--   * or, where it answers a figure per day (visibility_rate_trend_daily,
+--     insights_kpi_series), goes a day at a time through the (brand, day)
+--     index, so a day's prompts are counted in a small hash;
+--   * takes the topic's or the stage's prompts as an array resolved once, in
+--     plpgsql with a plan made for the call (as insights_change_drivers_daily
+--     and others already did), so the planner knows the days and the prompts.
+--
+-- The arguments, the answers, the access checks (security definer or the
+-- caller's own row-level security, each as it was) and the grants are
+-- unchanged. Functions only: no table, index or data changes.
+
+begin;
+
+-- ── The prompts the brand appeared in ───────────────────────────────────────
+
+create or replace function public.visible_prompt_stats_daily(
+  p_brand_id uuid,
+  p_platform text   default null,
+  p_models   text[] default null,
+  p_region   text   default null,
+  p_day_from date   default null,
+  p_day_to   date   default null,
+  p_topic_id uuid   default null,
+  p_intents  text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  -- The stage's prompts (within the topic, if any), or the topic's; null reads every prompt.
+  v_ids  uuid[] := case when p_intents is not null then
+                       public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                     when p_topic_id is not null then
+                       array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                   end;
+  v_from date := coalesce(p_day_from, '-infinity'::date);
+  v_to   date := coalesce(p_day_to, 'infinity'::date);
+begin
+  -- A row per prompt first, so counting the prompts sorts nothing.
+  return (
+    with per_prompt as (
+      select pd.prompt_id,
+             bool_or(pd.has_mention or pd.has_citation) as visible,
+             sum(pd.mentioning_answers)                 as mentioning_answers,
+             sum(pd.sum_visibility_visible)             as sum_visibility_visible
+      from public.insights_prompt_daily pd
+      where pd.brand_id = p_brand_id
+        and (v_ids is null or pd.prompt_id = any (v_ids))
+        and (p_platform is null or pd.platform = p_platform)
+        and (p_models is null or pd.model_used = any (p_models))
+        and (p_region is null or pd.region = p_region)
+        and pd.day between v_from and v_to
+      group by pd.prompt_id
+    ),
+    -- Every prompt: the answers' totals come from the brand's own rows.
+    brand_rows as (
+      select sum(bd.mentioning_answers)     as mentioning_answers,
+             sum(bd.sum_visibility_visible) as sum_visibility_visible
+      from public.insights_brand_daily bd
+      where v_ids is null
+        and bd.brand_id = p_brand_id
+        and (p_platform is null or bd.platform = p_platform)
+        and (p_models is null or bd.model_used = any (p_models))
+        and (p_region is null or bd.region = p_region)
+        and bd.day between v_from and v_to
+    ),
+    totals as (
+      select count(*) filter (where p.visible)    as visible_prompts,
+             sum(p.mentioning_answers)            as mentioning_answers,
+             sum(p.sum_visibility_visible)        as sum_visibility_visible
+      from per_prompt p
+    )
+    select jsonb_build_object(
+      'visible_prompts', t.visible_prompts,
+      'visible_results',
+        coalesce(case when v_ids is null then b.mentioning_answers else t.mentioning_answers end, 0),
+      'sum_visibility_visible',
+        coalesce(case when v_ids is null then b.sum_visibility_visible
+                      else t.sum_visibility_visible end, 0)
+    )
+    from totals t cross join brand_rows b
+  );
+end;
+$function$;
+
+-- ── The prompts answered ────────────────────────────────────────────────────
+
+create or replace function public.tracked_prompt_count_daily(
+  p_brand_id uuid,
+  p_platform text   default null,
+  p_models   text[] default null,
+  p_region   text   default null,
+  p_day_from date   default null,
+  p_day_to   date   default null,
+  p_topic_id uuid   default null,
+  p_intents  text[] default null
+)
+returns integer
+language plpgsql
+stable
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  v_ids  uuid[] := case when p_intents is not null then
+                       public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                     when p_topic_id is not null then
+                       array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                   end;
+  v_from date := coalesce(p_day_from, '-infinity'::date);
+  v_to   date := coalesce(p_day_to, 'infinity'::date);
+begin
+  return (
+    select count(*)::integer
+    from (
+      select pd.prompt_id
+      from public.insights_prompt_daily pd
+      where pd.brand_id = p_brand_id
+        and (v_ids is null or pd.prompt_id = any (v_ids))
+        and (p_platform is null or pd.platform = p_platform)
+        and (p_models is null or pd.model_used = any (p_models))
+        and (p_region is null or pd.region = p_region)
+        and pd.day between v_from and v_to
+      group by pd.prompt_id
+    ) r
+  );
+end;
+$function$;
+
+-- ── Prompts led ─────────────────────────────────────────────────────────────
+
+create or replace function public.share_of_voice_leads_daily(
+  p_brand_id uuid,
+  p_models   text[] default null,
+  p_region   text   default null,
+  p_day_from date   default null,
+  p_day_to   date   default null,
+  p_topic_id uuid   default null,
+  p_intents  text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  v_ids  uuid[] := case when p_intents is not null then
+                       public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                     when p_topic_id is not null then
+                       array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                   end;
+  v_from date := coalesce(p_day_from, '-infinity'::date);
+  v_to   date := coalesce(p_day_to, 'infinity'::date);
+begin
+  return (
+    with
+    -- Live competitors only, looked up in an array.
+    live as (
+      select array_agg(c.id::text) as ids
+      from public.competitors c
+      where c.brand_id = p_brand_id
+    ),
+    entity_prompts as (
+      -- The brand's answers naming it, per prompt ('' stands for the brand).
+      select ''::text as entity, d.prompt_id, sum(d.mention_answers) as named
+      from public.insights_prompt_daily d
+      where d.brand_id = p_brand_id
+        and (v_ids is null or d.prompt_id = any (v_ids))
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and d.day between v_from and v_to
+      group by d.prompt_id
+      union all
+      -- Summed first, then only the live competitors kept.
+      select s.competitor_id, s.prompt_id, s.named
+      from (
+        select cpd.competitor_id, cpd.prompt_id, sum(cpd.mention_answers) as named
+        from public.insights_competitor_prompt_daily cpd
+        where cpd.brand_id = p_brand_id
+          and (v_ids is null or cpd.prompt_id = any (v_ids))
+          and (p_models is null or cpd.model_used = any (p_models))
+          and (p_region is null or cpd.region = p_region)
+          and cpd.day between v_from and v_to
+        group by cpd.competitor_id, cpd.prompt_id
+      ) s
+      where s.competitor_id = any ((select l.ids from live l)::text[])
+    ),
+    ranked as (
+      select ep.entity, ep.named,
+             max(ep.named) over (partition by ep.prompt_id)          as most,
+             count(*) over (partition by ep.prompt_id, ep.named)     as level
+      from entity_prompts ep
+      where ep.named > 0
+    ),
+    leads as (
+      select r.entity, count(*)::integer as prompts
+      from ranked r
+      where r.named = r.most and r.level = 1
+      group by r.entity
+    )
+    select jsonb_build_object(
+      'brand', coalesce((select l.prompts from leads l where l.entity = ''), 0),
+      'competitors', coalesce((
+        select jsonb_object_agg(l.entity, l.prompts)
+        from leads l
+        where l.entity <> ''
+      ), '{}'::jsonb)
+    )
+  );
+end;
+$function$;
+
+-- ── Each platform in both windows ───────────────────────────────────────────
+
+create or replace function public.insights_platform_compare_daily(
+  p_brand_id     uuid,
+  p_cur_from     date    default null,
+  p_cur_to       date    default null,
+  p_prev_from    date    default null,
+  p_prev_to      date    default null,
+  p_models       text[]  default null,
+  p_region       text    default null,
+  p_same_prompts boolean default true,
+  p_topic_id     uuid    default null,
+  p_intents      text[]  default null
+)
+returns jsonb
+language plpgsql
+stable
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  -- The topic's prompts and the stage's; null reads every prompt.
+  v_topic uuid[] := case when p_topic_id is not null then
+                        array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                    end;
+  v_stage uuid[] := case when p_intents is not null then
+                        public.insights_prompt_filter(p_brand_id, null, p_intents)
+                    end;
+  v_from  date := coalesce(p_cur_from, '-infinity'::date);
+  v_to    date := coalesce(p_cur_to, 'infinity'::date);
+begin
+  return (
+    -- One row per prompt, engine and window: nothing below reads the per-day rows.
+    with per_engine as materialized (
+      select d.prompt_id, d.model_used, d.platform,
+             (d.day between v_from and v_to)            as cur,
+             sum(d.answer_count)                        as answers,
+             sum(d.mention_answers)                     as mention_answers,
+             sum(d.citation_answers)                    as citation_answers,
+             sum(d.sum_inv_position)                    as sum_inv_position,
+             sum(d.position_count)                      as position_count,
+             sum(d.sum_position)                        as sum_position,
+             bool_or(d.has_mention or d.has_citation)   as visible,
+             bool_or(d.mention_answers is null or d.negative_count is null) as stale
+      from public.insights_prompt_daily d
+      where d.brand_id = p_brand_id
+        and (v_topic is null or d.prompt_id = any (v_topic))
+        and (v_stage is null or d.prompt_id = any (v_stage))
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and (d.day between v_from and v_to or d.day between p_prev_from and p_prev_to)
+      group by 1, 2, 3, 4
+    ),
+    shared as (
+      select prompt_id
+      from per_engine
+      where p_same_prompts
+      group by prompt_id
+      having bool_or(cur) and bool_or(not cur)
+    ),
+    scoped as (
+      select * from per_engine where not p_same_prompts
+      union all
+      select e.* from per_engine e join shared s using (prompt_id) where p_same_prompts
+    ),
+    platforms as (
+      select model_used, platform, cur,
+             sum(answers)          as answers,
+             sum(mention_answers)  as mention_answers,
+             sum(citation_answers) as citation_answers,
+             sum(sum_inv_position) as sum_inv_position,
+             sum(position_count)   as position_count,
+             sum(sum_position)     as sum_position,
+             case when cur then
+               coalesce(array_agg(prompt_id) filter (where visible), '{}')
+             end                   as visible_prompt_ids,
+             case when cur then array_agg(prompt_id) end
+                                   as active_prompt_ids
+      from scoped
+      group by model_used, platform, cur
+    )
+    select jsonb_build_object(
+      'complete', not exists (select 1 from per_engine where stale),
+      'platforms', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'model_used',         p.model_used,
+                  'platform',           p.platform,
+                  'win',                case when p.cur then 'cur' else 'prev' end,
+                  'answers',            p.answers,
+                  'mention_answers',    p.mention_answers,
+                  'citation_answers',   p.citation_answers,
+                  'sum_inv_position',   p.sum_inv_position,
+                  'position_count',     p.position_count,
+                  'sum_position',       p.sum_position,
+                  'visible_prompt_ids', p.visible_prompt_ids,
+                  'active_prompt_ids',  p.active_prompt_ids))
+         from platforms p),
+        '[]'::jsonb)
+    )
+  );
+end;
+$function$;
+
+-- ── The change on the prompts of both windows ─────────────────────────────────
+
+create or replace function public.insights_same_prompt_compare_daily(
+  p_brand_id uuid,
+  p_cur_from date,
+  p_cur_to date,
+  p_prev_from date,
+  p_prev_to date,
+  p_models text[] default null,
+  p_region text default null,
+  p_topic_id uuid default null,
+  p_intents text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  v_result jsonb;
+  -- The brand's figures by window, and the prompts answered in both.
+  v_brand  jsonb;
+  v_same   uuid[];
+  -- The topic's prompts, resolved once; null reads every prompt.
+  v_topic  uuid[] := case when p_intents is not null then
+                         public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                       when p_topic_id is not null then
+                       array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                     end;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with per_prompt as (
+    -- One row per prompt and window: nothing below reads the per-day rows.
+    select d.prompt_id,
+           (d.day between p_cur_from and p_cur_to) as cur,
+           sum(d.answer_count)                as answers,
+           sum(d.mention_answers)             as mention_answers,
+           sum(d.citation_answers)            as citation_answers,
+           sum(d.sum_inv_position)            as sum_inv_position,
+           sum(d.position_count)              as position_count,
+           sum(d.total_mentions)              as total_mentions,
+           sum(d.total_citations)             as total_citations,
+           sum(d.positive_count)              as positive_count,
+           sum(d.mentioning_answers)          as mentioning_answers,
+           sum(d.negative_count)              as negative_count,
+           sum(d.sum_position)                as sum_position,
+           sum(d.first_place_answers)         as first_place_answers,
+           sum(d.citation_links)              as citation_links,
+           bool_or(d.citation_links is null)  as rank_stale,
+           bool_or(d.has_mention or d.has_citation) as visible,
+           bool_or(d.mention_answers is null or d.negative_count is null) as stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and (v_topic is null or d.prompt_id = any (v_topic))
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and (d.day between p_cur_from and p_cur_to or d.day between p_prev_from and p_prev_to)
+    group by 1, 2
+  ),
+  presence as (
+    select prompt_id,
+           bool_or(cur and answers > 0)     as in_cur,
+           bool_or(not cur and answers > 0) as in_prev
+    from per_prompt
+    group by prompt_id
+  ),
+  same_prompts as (
+    select prompt_id from presence where in_cur and in_prev
+  ),
+  brand_agg as (
+    select case when p.cur then 'cur' else 'prev' end as win,
+           sum(p.answers)            as answers,
+           sum(p.mention_answers)    as mention_answers,
+           sum(p.citation_answers)   as citation_answers,
+           sum(p.sum_inv_position) / nullif(sum(p.position_count), 0) as position_factor,
+           sum(p.total_mentions)     as total_mentions,
+           sum(p.total_citations)    as total_citations,
+           sum(p.positive_count)     as positive_count,
+           sum(p.mentioning_answers) as mentioning_answers,
+           sum(p.negative_count)     as negative_count,
+           sum(p.sum_position)       as sum_position,
+           sum(p.position_count)     as position_count,
+           sum(p.first_place_answers) as first_place_answers,
+           sum(p.citation_links)     as citation_links,
+           count(*) filter (where p.visible) as visible_prompts
+    from per_prompt p
+    join same_prompts s using (prompt_id)
+    group by p.cur
+  )
+  select jsonb_build_object(
+           'complete',        not exists (select 1 from per_prompt where stale),
+           'rank_complete',   not exists (select 1 from per_prompt where rank_stale),
+           'new_prompts',     (select count(*) from presence where in_cur and not in_prev),
+           'dropped_prompts', (select count(*) from presence where in_prev and not in_cur),
+           'windows',         (select jsonb_object_agg(b.win, to_jsonb(b) - 'win') from brand_agg b)),
+         array(select prompt_id from same_prompts)
+  into v_brand, v_same;
+
+  -- The competitors on those prompts, given as an array: the planner sees how
+  -- many there are and reads the window's rows once, rather than looking each
+  -- prompt's rows up.
+  with comp_sums as (
+    select (cd.day between p_cur_from and p_cur_to) as cur,
+           cd.competitor_id,
+           sum(cd.mention_answers)  as mention_answers,
+           sum(cd.citation_answers) as citation_answers,
+           sum(cd.sum_inv_position) / nullif(sum(cd.position_count), 0) as position_factor,
+           sum(cd.mention_count)    as mentions,
+           bool_or(cd.mention_answers is null) as stale
+    from public.insights_competitor_prompt_daily cd
+    where cd.brand_id = p_brand_id
+      and cd.prompt_id = any (v_same)
+      and (p_models is null or cd.model_used = any (p_models))
+      and (p_region is null or cd.region = p_region)
+      and (cd.day between p_cur_from and p_cur_to or cd.day between p_prev_from and p_prev_to)
+    group by 1, 2
+  ),
+  -- Competitors tracked in each window, from the dense day-grain table (see
+  -- 00130): one added during the period then has no previous value.
+  tracked as (
+    select distinct
+           case when cd.day between p_cur_from and p_cur_to then 'cur' else 'prev' end as win,
+           cd.competitor_id
+    from public.insights_competitor_daily cd
+    where cd.brand_id = p_brand_id
+      and (p_models is null or cd.model_used = any (p_models))
+      and (p_region is null or cd.region = p_region)
+      and (cd.day between p_cur_from and p_cur_to or cd.day between p_prev_from and p_prev_to)
+  ),
+  comp_agg as (
+    select t.win,
+           t.competitor_id,
+           c.name,
+           coalesce(cs.mention_answers, 0)  as mention_answers,
+           coalesce(cs.citation_answers, 0) as citation_answers,
+           cs.position_factor
+    from tracked t
+    join public.competitors c
+      on c.id::text = t.competitor_id and c.brand_id = p_brand_id
+    left join comp_sums cs
+      on cs.cur = (t.win = 'cur') and cs.competitor_id = t.competitor_id
+  ),
+  -- Every competitor's mentions on the shared prompts, for share of voice
+  -- (which counts all competitors, as share_of_voice_aggregates does).
+  comp_mentions as (
+    select case when cur then 'cur' else 'prev' end as win, sum(mentions) as mentions
+    from comp_sums
+    group by cur
+  ),
+  windows(win) as (values ('cur'), ('prev'))
+  select jsonb_build_object(
+    'complete', (v_brand->>'complete')::boolean
+                and not exists (select 1 from comp_sums where stale),
+    -- 00587: Named first and Citation share have their own, so the other
+    -- changes don't wait for this backfill.
+    'rank_complete', (v_brand->>'rank_complete')::boolean,
+    'same_prompts',    cardinality(v_same),
+    'new_prompts',     v_brand->'new_prompts',
+    'dropped_prompts', v_brand->'dropped_prompts'
+  ) || (
+    select jsonb_object_agg(w.win, jsonb_build_object(
+      'answers',            coalesce(b.answers, 0),
+      'mention_answers',    coalesce(b.mention_answers, 0),
+      'citation_answers',   coalesce(b.citation_answers, 0),
+      'position_factor',    b.position_factor,
+      'total_mentions',     coalesce(b.total_mentions, 0),
+      'total_citations',    coalesce(b.total_citations, 0),
+      'positive_count',     coalesce(b.positive_count, 0),
+      'mentioning_answers', coalesce(b.mentioning_answers, 0),
+      'negative_count',     coalesce(b.negative_count, 0),
+      'sum_position',       b.sum_position,
+      'position_count',     coalesce(b.position_count, 0),
+      'first_place_answers', coalesce(b.first_place_answers, 0),
+      'citation_links',     coalesce(b.citation_links, 0),
+      'visible_prompts',    coalesce(b.visible_prompts, 0),
+      'competitor_mentions', coalesce((select cm.mentions from comp_mentions cm where cm.win = w.win), 0),
+      'by_competitor', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'competitor_id',    ca.competitor_id,
+                  'name',             ca.name,
+                  'mention_answers',  ca.mention_answers,
+                  'citation_answers', ca.citation_answers,
+                  'position_factor',  ca.position_factor)
+                order by ca.mention_answers desc, ca.competitor_id)
+         from comp_agg ca where ca.win = w.win),
+        '[]'::jsonb)))
+    from windows w
+    left join lateral jsonb_to_record(coalesce(v_brand->'windows'->w.win, '{}'::jsonb)) as b(
+      answers numeric, mention_answers numeric, citation_answers numeric, position_factor numeric,
+      total_mentions numeric, total_citations numeric, positive_count numeric,
+      mentioning_answers numeric, negative_count numeric, sum_position numeric,
+      position_count numeric, first_place_answers numeric, citation_links numeric,
+      visible_prompts bigint) on true
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+-- ── Why it changed ────────────────────────────────────────────────────────────
+
+create or replace function public.insights_change_drivers_daily(
+  p_brand_id uuid,
+  p_cur_from date,
+  p_cur_to date,
+  p_prev_from date,
+  p_prev_to date,
+  p_models text[] default null,
+  p_region text default null,
+  p_same_prompts boolean default true,
+  p_topic_id uuid default null,
+  p_intents text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  v_result jsonb;
+  -- The topic's prompts, resolved once; null reads every prompt.
+  v_topic  uuid[] := case when p_intents is not null then
+                         public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                       when p_topic_id is not null then
+                       array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                     end;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with per_engine as (
+    -- One row per prompt, engine and window: nothing below reads the
+    -- per-day rows.
+    select d.prompt_id, d.model_used, d.platform,
+           (d.day between p_cur_from and p_cur_to) as cur,
+           sum(d.answer_count)                as answers,
+           sum(d.mention_answers)             as mention_answers,
+           sum(d.citation_answers)            as citation_answers,
+           sum(d.sum_inv_position)            as sum_inv_position,
+           sum(d.position_count)              as position_count,
+           bool_or(d.mention_answers is null) as stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and (v_topic is null or d.prompt_id = any (v_topic))
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and (d.day between p_cur_from and p_cur_to or d.day between p_prev_from and p_prev_to)
+    group by 1, 2, 3, 4
+  ),
+  presence as (
+    select prompt_id,
+           bool_or(cur)     as in_cur,
+           bool_or(not cur) as in_prev
+    from per_engine
+    group by prompt_id
+  ),
+  scoped as (
+    select r.* from per_engine r join presence p using (prompt_id)
+    where not p_same_prompts or (p.in_cur and p.in_prev)
+  ),
+  by_prompt as (
+    select prompt_id, cur,
+           sum(answers)          as answers,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) as sum_inv_position,
+           sum(position_count)   as position_count
+    from scoped
+    group by prompt_id, cur
+  ),
+  by_engine as (
+    select model_used, platform, cur,
+           sum(answers)          as answers,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) as sum_inv_position,
+           sum(position_count)   as position_count
+    from scoped
+    group by model_used, platform, cur
+  ),
+  added as (
+    select p.created_at
+    from presence pr
+    join public.prompts p on p.id = pr.prompt_id
+    where pr.in_cur and not pr.in_prev
+  )
+  select jsonb_build_object(
+    'complete', not exists (select 1 from per_engine where stale),
+    'prompts', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'prompt_id',        b.prompt_id,
+                'win',              case when b.cur then 'cur' else 'prev' end,
+                'answers',          b.answers,
+                'mention_answers',  b.mention_answers,
+                'citation_answers', b.citation_answers,
+                'sum_inv_position', b.sum_inv_position,
+                'position_count',   b.position_count))
+       from by_prompt b),
+      '[]'::jsonb),
+    'engines', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'model_used',       e.model_used,
+                'platform',         e.platform,
+                'win',              case when e.cur then 'cur' else 'prev' end,
+                'answers',          e.answers,
+                'mention_answers',  e.mention_answers,
+                'citation_answers', e.citation_answers,
+                'sum_inv_position', e.sum_inv_position,
+                'position_count',   e.position_count))
+       from by_engine e),
+      '[]'::jsonb),
+    'prompt_info', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'id',         p.id,
+                'text',       p.text,
+                'topic_id',   p.topic_id,
+                'topic_name', t.name))
+       from public.prompts p
+       left join public.topics t on t.id = p.topic_id
+       where p.id in (select prompt_id from by_prompt)),
+      '[]'::jsonb),
+    -- Dates only for prompts created this period: one answered again after
+    -- a pause is new to the comparison, not newly added.
+    'new_prompts', (select jsonb_build_object(
+                      'count',       count(*),
+                      'first_added', min(created_at) filter (
+                                       where created_at >= (p_cur_from::timestamp at time zone 'utc')),
+                      'last_added',  max(created_at) filter (
+                                       where created_at >= (p_cur_from::timestamp at time zone 'utc')))
+                    from added)
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+-- ── Topics vs competitors ─────────────────────────────────────────────────────
+
+create or replace function public.insights_topic_competitors_daily(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_intents text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set jit to 'off'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+as $function$
+declare
+  v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with topic_prompts as (
+    select p.id as prompt_id, t.id as topic_id
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    join public.topics t on t.id = p.topic_id
+    where ps.brand_id = p_brand_id
+      and t.is_active
+      and (p_intents is null or exists (
+             select 1 from public.prompt_volumes pv
+             where pv.prompt_id = p.id and pv.intent = any (p_intents)))
+  ),
+  -- A row per prompt first: counting a topic's prompts sorts nothing.
+  brand_prompts as (
+    select d.prompt_id,
+           sum(d.answer_count)     as answers,
+           sum(d.mention_answers)  as mention_answers,
+           sum(d.citation_answers) as citation_answers,
+           sum(d.sum_inv_position) as sum_inv_position,
+           sum(d.position_count)   as position_count,
+           bool_or(d.mention_answers is null) as stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+      and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+    group by d.prompt_id
+  ),
+  brand as materialized (
+    select tp.topic_id,
+           count(*)                as prompts,
+           sum(bp.answers)         as answers,
+           sum(bp.mention_answers)  as mention_answers,
+           sum(bp.citation_answers) as citation_answers,
+           sum(bp.sum_inv_position) as sum_inv_position,
+           sum(bp.position_count)   as position_count,
+           bool_or(bp.stale)        as stale
+    from brand_prompts bp
+    join topic_prompts tp on tp.prompt_id = bp.prompt_id
+    group by tp.topic_id
+  ),
+  competitor_prompts as (
+    select cpd.competitor_id, cpd.prompt_id,
+           sum(cpd.mention_answers)  as mention_answers,
+           sum(cpd.citation_answers) as citation_answers,
+           sum(cpd.sum_inv_position) as sum_inv_position,
+           sum(cpd.position_count)   as position_count,
+           bool_or(cpd.mention_answers is null) as stale
+    from public.insights_competitor_prompt_daily cpd
+    where cpd.brand_id = p_brand_id
+      and cpd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+      and cpd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      and (p_models is null or cpd.model_used = any (p_models))
+      and (p_region is null or cpd.region = p_region)
+    group by cpd.competitor_id, cpd.prompt_id
+  ),
+  competitor as materialized (
+    select tp.topic_id, c.id as competitor_id,
+           sum(cp.mention_answers)  as mention_answers,
+           sum(cp.citation_answers) as citation_answers,
+           sum(cp.sum_inv_position) as sum_inv_position,
+           sum(cp.position_count)   as position_count,
+           bool_or(cp.stale)        as stale
+    from competitor_prompts cp
+    join topic_prompts tp on tp.prompt_id = cp.prompt_id
+    -- Live competitors only, like the leaderboard.
+    join public.competitors c on c.id::text = cp.competitor_id and c.brand_id = p_brand_id
+    group by tp.topic_id, c.id
+  ),
+  -- Each topic's competitors, folded once and joined to its row below.
+  competitor_lists as (
+    select topic_id,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id',    competitor_id,
+             'mention_answers',  mention_answers,
+             'citation_answers', citation_answers,
+             'sum_inv_position', sum_inv_position,
+             'position_count',   position_count)) as competitors
+    from competitor
+    group by topic_id
+  )
+  select jsonb_build_object(
+    'complete', not exists (select 1 from brand where stale)
+                and not exists (select 1 from competitor where stale),
+    'topics', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'topic_id',         b.topic_id,
+                'name',             t.name,
+                'prompts',          b.prompts,
+                'answers',          b.answers,
+                'mention_answers',  b.mention_answers,
+                'citation_answers', b.citation_answers,
+                'sum_inv_position', b.sum_inv_position,
+                'position_count',   b.position_count,
+                'competitors',      coalesce(cl.competitors, '[]'::jsonb)))
+       from brand b
+       join public.topics t on t.id = b.topic_id
+       left join competitor_lists cl on cl.topic_id = b.topic_id),
+      '[]'::jsonb)
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+-- ── Share of funnel ───────────────────────────────────────────────────────────
+
+create or replace function public.insights_funnel_share_daily(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_topic_id uuid default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $function$
+declare
+  v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with brand_prompts as (
+    select p.id as prompt_id, pv.intent
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    left join public.prompt_volumes pv on pv.prompt_id = p.id
+    where ps.brand_id = p_brand_id
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+  ),
+  -- A row per prompt first: counting a stage's prompts sorts nothing.
+  prompt_sums as (
+    select d.prompt_id,
+           sum(d.answer_count)               as answers,
+           sum(d.total_mentions)             as mentions,
+           bool_or(d.total_mentions is null) as stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and (p_day_from is null or d.day >= p_day_from)
+      and (p_day_to is null or d.day <= p_day_to)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+    group by d.prompt_id
+  ),
+  brand as materialized (
+    select bp.intent,
+           count(*)          as prompts,
+           sum(s.answers)    as answers,
+           sum(s.mentions)   as mentions,
+           bool_or(s.stale)  as stale
+    from prompt_sums s
+    join brand_prompts bp on bp.prompt_id = s.prompt_id
+    group by bp.intent
+  ),
+  competitor_prompts as (
+    select cpd.competitor_id, cpd.prompt_id, sum(cpd.mention_count) as mentions
+    from public.insights_competitor_prompt_daily cpd
+    where cpd.brand_id = p_brand_id
+      and (p_day_from is null or cpd.day >= p_day_from)
+      and (p_day_to is null or cpd.day <= p_day_to)
+      and (p_models is null or cpd.model_used = any (p_models))
+      and (p_region is null or cpd.region = p_region)
+    group by cpd.competitor_id, cpd.prompt_id
+  ),
+  competitor as (
+    select bp.intent, c.id as competitor_id, sum(cp.mentions) as mentions
+    from competitor_prompts cp
+    join brand_prompts bp on bp.prompt_id = cp.prompt_id
+    -- Live competitors only, like the leaderboard.
+    join public.competitors c on c.id::text = cp.competitor_id and c.brand_id = p_brand_id
+    group by bp.intent, c.id
+  ),
+  -- Each intent's competitors, folded once and joined to its row below.
+  competitor_lists as (
+    select intent,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id', competitor_id,
+             'mentions',      mentions)) as competitors
+    from competitor
+    group by intent
+  )
+  select jsonb_build_object(
+    'complete', not exists (select 1 from brand where stale),
+    'intents', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'intent',      b.intent,
+                'prompts',     b.prompts,
+                'answers',     b.answers,
+                'mentions',    b.mentions,
+                'competitors', coalesce(cl.competitors, '[]'::jsonb)))
+       from brand b
+       left join competitor_lists cl on cl.intent is not distinct from b.intent),
+      '[]'::jsonb)
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+-- ── You and your competitors ──────────────────────────────────────────────────
+
+create or replace function public.competitor_aggregates_daily(
+  p_brand_id uuid,
+  p_platform text default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_topic_id uuid default null,
+  p_intents text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+set search_path to 'public'
+set jit to 'off'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+as $function$
+declare
+  -- The stage's prompts (within the topic, if any), or the topic's; null reads every prompt.
+  v_ids uuid[] := case when p_intents is not null then
+                      public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                    when p_topic_id is not null then
+                      array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                  end;
+begin
+  return (
+    with brand_days as (
+      select d.model_used, d.platform, d.answer_count, d.sum_visibility,
+             d.total_mentions, d.total_citations
+      from public.insights_brand_daily d
+      where p_topic_id is null and p_intents is null
+        and d.brand_id = p_brand_id
+        and (p_platform is null or d.platform = p_platform)
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      union all
+      select d.model_used, d.platform, d.answer_count, d.sum_visibility,
+             d.total_mentions, d.total_citations
+      from public.insights_prompt_daily d
+      where (p_topic_id is not null or p_intents is not null)
+        and d.brand_id = p_brand_id
+        and d.prompt_id = any (v_ids)
+        and (p_platform is null or d.platform = p_platform)
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+    ),
+    -- One row per engine and prompt: the prompts are counted without sorting the days.
+    prompt_days as materialized (
+      select r.model_used, r.platform, r.prompt_id,
+             bool_or(r.has_mention or r.has_citation) as visible
+      from (
+      select d.model_used, d.platform, d.prompt_id, d.has_mention, d.has_citation
+      from public.insights_prompt_daily d
+      where p_topic_id is null and p_intents is null
+        and d.brand_id = p_brand_id
+        and (p_platform is null or d.platform = p_platform)
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      union all
+      select d.model_used, d.platform, d.prompt_id, d.has_mention, d.has_citation
+      from public.insights_prompt_daily d
+      where (p_topic_id is not null or p_intents is not null)
+        and d.brand_id = p_brand_id
+        and d.prompt_id = any (v_ids)
+        and (p_platform is null or d.platform = p_platform)
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      ) r
+      group by r.model_used, r.platform, r.prompt_id
+    ),
+    -- The topic's sightings, one row per (competitor, engine, prompt, day).
+    topic_sightings as (
+      select cpd.competitor_id, cpd.model_used, cpd.platform, cpd.prompt_id,
+             cpd.sum_visibility, cpd.mention_count, cpd.total_citations
+      from public.insights_competitor_prompt_daily cpd
+      where (p_topic_id is not null or p_intents is not null)
+        and cpd.brand_id = p_brand_id
+        and cpd.prompt_id = any (v_ids)
+        and (p_platform is null or cpd.platform = p_platform)
+        and (p_models is null or cpd.model_used = any (p_models))
+        and (p_region is null or cpd.region = p_region)
+        and cpd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and cpd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+    ),
+    comp_engine as (
+      select cd.competitor_id, cd.model_used, cd.platform,
+             sum(cd.sum_visibility)  as sum_visibility,
+             sum(cd.answer_count)    as row_count,
+             sum(cd.total_mentions)  as total_mentions,
+             sum(cd.total_citations) as total_citations
+      from public.insights_competitor_daily cd
+      where p_topic_id is null and p_intents is null
+        and cd.brand_id = p_brand_id
+        and (p_platform is null or cd.platform = p_platform)
+        and (p_models is null or cd.model_used = any (p_models))
+        and (p_region is null or cd.region = p_region)
+        and cd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and cd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      group by cd.competitor_id, cd.model_used, cd.platform
+      union all
+      select c.id::text, te.model_used, te.platform,
+             coalesce(s.sum_visibility, 0),
+             te.row_count,
+             coalesce(s.total_mentions, 0),
+             coalesce(s.total_citations, 0)
+      from (
+        select model_used, platform, sum(answer_count) as row_count
+        from brand_days
+        where (p_topic_id is not null or p_intents is not null)
+        group by model_used, platform
+      ) te
+      cross join public.competitors c
+      left join (
+        select competitor_id, model_used, platform,
+               sum(sum_visibility)  as sum_visibility,
+               sum(mention_count)   as total_mentions,
+               sum(total_citations) as total_citations
+        from topic_sightings
+        group by competitor_id, model_used, platform
+      ) s on s.competitor_id = c.id::text
+         and s.model_used is not distinct from te.model_used
+         and s.platform is not distinct from te.platform
+      where c.brand_id = p_brand_id
+    ),
+    live_engine as (
+      select ce.*, c.name
+      from comp_engine ce
+      join public.competitors c
+        on c.id::text = ce.competitor_id and c.brand_id = p_brand_id
+    ),
+    comp_sightings as materialized (
+      select distinct s.competitor_id, s.model_used, s.platform, s.prompt_id
+      from (
+        select cpd.competitor_id, cpd.model_used, cpd.platform, cpd.prompt_id
+        from public.insights_competitor_prompt_daily cpd
+        where p_topic_id is null and p_intents is null
+          and cpd.brand_id = p_brand_id
+          and (p_platform is null or cpd.platform = p_platform)
+          and (p_models is null or cpd.model_used = any (p_models))
+          and (p_region is null or cpd.region = p_region)
+          and cpd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+          and cpd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+        union all
+        select ts.competitor_id, ts.model_used, ts.platform, ts.prompt_id
+        from topic_sightings ts
+      ) s
+    ),
+    brand_totals as (
+      select
+        coalesce((select sum(answer_count) from brand_days), 0)    as row_count,
+        coalesce((select sum(sum_visibility) from brand_days), 0)  as sum_visibility,
+        coalesce((select sum(total_mentions) from brand_days), 0)  as total_mentions,
+        coalesce((select sum(total_citations) from brand_days), 0) as total_citations,
+        (select count(distinct prompt_id) from prompt_days)        as prompt_count,
+        (select count(distinct prompt_id) from prompt_days
+          where visible)                       as visible_prompts
+    ),
+    by_brand_provider as (
+      select b.model_used, b.platform, b.sum_visibility, b.row_count,
+             p.prompt_count, p.visible_prompts
+      from (
+        select model_used, platform,
+               sum(sum_visibility) as sum_visibility,
+               sum(answer_count)   as row_count
+        from brand_days group by model_used, platform
+      ) b
+      join (
+        select model_used, platform,
+               count(*) as prompt_count,
+               count(*) filter (where visible) as visible_prompts
+        from prompt_days group by model_used, platform
+      ) p on p.model_used is not distinct from b.model_used
+         and p.platform is not distinct from b.platform
+    ),
+    visible_by_comp as (
+      select competitor_id, count(distinct prompt_id) as visible_prompts
+      from comp_sightings group by competitor_id
+    ),
+    visible_by_comp_engine as (
+      select competitor_id, model_used, platform, count(*) as visible_prompts
+      from comp_sightings group by competitor_id, model_used, platform
+    ),
+    by_competitor as (
+      select
+        le.competitor_id,
+        max(le.name)              as name,
+        sum(le.sum_visibility)    as sum_visibility,
+        sum(le.row_count)         as row_count,
+        coalesce(sum(le.total_mentions), 0)::bigint  as total_mentions,
+        coalesce(sum(le.total_citations), 0)::bigint as total_citations,
+        coalesce(max(v.visible_prompts), 0)          as visible_prompts
+      from live_engine le
+      left join visible_by_comp v on v.competitor_id = le.competitor_id
+      group by le.competitor_id
+    ),
+    by_competitor_provider as (
+      select
+        le.model_used, le.platform, le.competitor_id,
+        le.name                            as competitor_name,
+        le.sum_visibility,
+        le.row_count,
+        coalesce(v.visible_prompts, 0)     as visible_prompts
+      from live_engine le
+      left join visible_by_comp_engine v
+        on v.competitor_id = le.competitor_id
+       and v.model_used is not distinct from le.model_used
+       and v.platform is not distinct from le.platform
+    )
+    select jsonb_build_object(
+      'brand_row_count',       b.row_count,
+      'brand_sum_visibility',  b.sum_visibility,
+      'brand_total_mentions',  b.total_mentions,
+      'brand_total_citations', b.total_citations,
+      'brand_prompt_count',    b.prompt_count,
+      'brand_visible_prompts', b.visible_prompts,
+      'by_competitor', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'competitor_id',   bc.competitor_id,
+                  'name',            bc.name,
+                  'sum_visibility',  bc.sum_visibility,
+                  'row_count',       bc.row_count,
+                  'total_mentions',  bc.total_mentions,
+                  'total_citations', bc.total_citations,
+                  'visible_prompts', bc.visible_prompts)
+                order by bc.row_count desc, bc.competitor_id)
+         from by_competitor bc),
+        '[]'::jsonb),
+      'by_brand_provider', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'model_used',      bbp.model_used,
+                  'platform',        bbp.platform,
+                  'sum_visibility',  bbp.sum_visibility,
+                  'row_count',       bbp.row_count,
+                  'prompt_count',    bbp.prompt_count,
+                  'visible_prompts', bbp.visible_prompts)
+                order by bbp.platform nulls last, bbp.model_used nulls last)
+         from by_brand_provider bbp),
+        '[]'::jsonb),
+      'by_competitor_provider', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'model_used',      bcp.model_used,
+                  'platform',        bcp.platform,
+                  'competitor_id',   bcp.competitor_id,
+                  'competitor_name', bcp.competitor_name,
+                  'sum_visibility',  bcp.sum_visibility,
+                  'row_count',       bcp.row_count,
+                  'visible_prompts', bcp.visible_prompts)
+                order by bcp.platform nulls last, bcp.model_used nulls last, bcp.competitor_id)
+         from by_competitor_provider bcp),
+        '[]'::jsonb)
+    )
+    from brand_totals b
+  );
+end;
+$function$;
+
+-- ── The Visibility trend ──────────────────────────────────────────────────────
+
+create or replace function public.visibility_rate_trend_daily(
+  p_brand_id uuid,
+  p_platform text default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_topic_id uuid default null,
+  p_intents text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+set search_path to 'public'
+set jit to 'off'
+set plan_cache_mode to 'force_custom_plan'
+set work_mem to '64MB'
+as $function$
+declare
+  -- The stage's prompts (within the topic, if any), or the topic's; null reads every prompt.
+  v_ids uuid[] := case when p_intents is not null then
+                      public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                    when p_topic_id is not null then
+                      array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                  end;
+begin
+  return (
+  with brand_rows as (
+    select d.day, d.answer_count, d.mention_answers, d.citation_answers,
+           d.sum_inv_position, d.position_count
+    from public.insights_brand_daily d
+    where p_topic_id is null and p_intents is null
+      and d.brand_id = p_brand_id
+      and (p_platform is null or d.platform = p_platform)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+      and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+    union all
+    select d.day, d.answer_count, d.mention_answers, d.citation_answers,
+           d.sum_inv_position, d.position_count
+    from public.insights_prompt_daily d
+    where (p_topic_id is not null or p_intents is not null)
+      and d.brand_id = p_brand_id
+      and d.prompt_id = any (v_ids)
+      and (p_platform is null or d.platform = p_platform)
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+      and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+  ),
+  brand_daily as materialized (
+    select day,
+           sum(answer_count)     as answers,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) / nullif(sum(position_count), 0) as position_factor,
+           sum(position_count)   as position_n
+    from brand_rows
+    group by day
+  ),
+  -- A day at a time, through the (brand, day) index: each day's prompts are
+  -- counted in a small hash instead of sorting the whole window by prompt.
+  prompt_daily as materialized (
+    select bd.day, x.prompt_count, x.visible_prompts
+    from brand_daily bd
+    cross join lateral (
+      select count(*)                           as prompt_count,
+             count(*) filter (where r.visible)  as visible_prompts
+      from (
+        select d.prompt_id, bool_or(d.has_mention or d.has_citation) as visible
+        from public.insights_prompt_daily d
+        where d.brand_id = p_brand_id
+          and d.day = bd.day
+          and (v_ids is null or d.prompt_id = any (v_ids))
+          and (p_platform is null or d.platform = p_platform)
+          and (p_models is null or d.model_used = any (p_models))
+          and (p_region is null or d.region = p_region)
+        group by d.prompt_id
+      ) r
+    ) x
+  ),
+  comp_totals as (
+    select r.day, r.competitor_id,
+           sum(r.mention_answers)  as mention_answers,
+           sum(r.citation_answers) as citation_answers,
+           sum(r.sum_inv_position) / nullif(sum(r.position_count), 0) as position_factor,
+           sum(r.position_count)   as position_n
+    from (
+      select cd.day, cd.competitor_id, cd.mention_answers, cd.citation_answers,
+             cd.sum_inv_position, cd.position_count
+      from public.insights_competitor_daily cd
+      where p_topic_id is null and p_intents is null
+        and cd.brand_id = p_brand_id
+        and (p_platform is null or cd.platform = p_platform)
+        and (p_models is null or cd.model_used = any (p_models))
+        and (p_region is null or cd.region = p_region)
+        and cd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and cd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      union all
+      select cpd.day, cpd.competitor_id, cpd.mention_answers, cpd.citation_answers,
+             cpd.sum_inv_position, cpd.position_count
+      from public.insights_competitor_prompt_daily cpd
+      where (p_topic_id is not null or p_intents is not null)
+        and cpd.brand_id = p_brand_id
+        and cpd.prompt_id = any (v_ids)
+        and (p_platform is null or cpd.platform = p_platform)
+        and (p_models is null or cpd.model_used = any (p_models))
+        and (p_region is null or cpd.region = p_region)
+        and cpd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and cpd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      union all
+      select td.day, c.id::text, 0, 0, null::numeric, 0
+      from (select distinct day from brand_rows where (p_topic_id is not null or p_intents is not null)) td
+      cross join public.competitors c
+      where c.brand_id = p_brand_id
+    ) r
+    group by r.day, r.competitor_id
+  ),
+  comp_daily as materialized (
+    select ct.*
+    from comp_totals ct
+    join public.competitors c
+      on c.id::text = ct.competitor_id and c.brand_id = p_brand_id
+  ),
+  comp_visible as materialized (
+    select bd.day, x.competitor_id, x.visible_prompts
+    from brand_daily bd
+    cross join lateral (
+      select r.competitor_id, count(*) as visible_prompts
+      from (
+        select cpd.competitor_id, cpd.prompt_id
+        from public.insights_competitor_prompt_daily cpd
+        where cpd.brand_id = p_brand_id
+          and cpd.day = bd.day
+          and (v_ids is null or cpd.prompt_id = any (v_ids))
+          and (p_platform is null or cpd.platform = p_platform)
+          and (p_models is null or cpd.model_used = any (p_models))
+          and (p_region is null or cpd.region = p_region)
+        group by cpd.competitor_id, cpd.prompt_id
+      ) r
+      group by r.competitor_id
+    ) x
+  )
+  select coalesce(
+    jsonb_agg(jsonb_build_object(
+      'day',              bd.day,
+      'prompt_count',     coalesce(pd.prompt_count, 0),
+      'visible_prompts',  coalesce(pd.visible_prompts, 0),
+      'answers',          bd.answers,
+      'mention_answers',  bd.mention_answers,
+      'citation_answers', bd.citation_answers,
+      'position_factor',  bd.position_factor,
+      'position_n',       bd.position_n,
+      'competitors', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'competitor_id',    cd.competitor_id,
+                  'visible_prompts',  coalesce(cv.visible_prompts, 0),
+                  'mention_answers',  cd.mention_answers,
+                  'citation_answers', cd.citation_answers,
+                  'position_factor',  cd.position_factor,
+                  'position_n',       cd.position_n)
+                order by cd.competitor_id)
+         from comp_daily cd
+         left join comp_visible cv
+           on cv.day = cd.day and cv.competitor_id = cd.competitor_id
+         where cd.day = bd.day),
+        '[]'::jsonb)
+    ) order by bd.day),
+    '[]'::jsonb)
+  from brand_daily bd
+  left join prompt_daily pd on pd.day = bd.day
+  );
+end;
+$function$;
+
+-- ── The KPI cards' days ───────────────────────────────────────────────────────
+
+create or replace function public.insights_kpi_series(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_region text default null,
+  p_topic_id uuid default null,
+  p_intents text[] default null
+)
+returns jsonb
+language plpgsql
+stable
+set search_path to 'public'
+set jit to 'off'
+set plan_cache_mode to 'force_custom_plan'
+set work_mem to '64MB'
+as $function$
+declare
+  -- The stage's prompts (within the topic, if any), or the topic's; null reads every prompt.
+  v_ids uuid[] := case when p_intents is not null then
+                      public.insights_prompt_filter(p_brand_id, p_topic_id, p_intents)
+                    when p_topic_id is not null then
+                      array(select p.id from public.prompts p where p.topic_id = p_topic_id)
+                  end;
+begin
+  return (
+  with
+  -- The days with answers, from the brand's own rows.
+  brand_days as (
+    select d.day
+    from public.insights_brand_daily d
+    where d.brand_id = p_brand_id
+      and d.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+      and d.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+    group by d.day
+  ),
+  -- A day at a time, through the (brand, day) index: each day's prompts are
+  -- summed in a small hash instead of sorting the whole window by prompt.
+  days as materialized (
+    select bd.day, x.*
+    from brand_days bd
+    cross join lateral (
+      select sum(r.answers) as answers,
+             sum(r.citation_answers) as citation_answers,
+             sum(r.total_mentions) as total_mentions,
+             sum(r.total_citations) as total_citations,
+             sum(r.positive_count) as positive_count,
+             sum(r.negative_count) as negative_count,
+             sum(r.mentioning_answers) as mentioning_answers,
+             sum(r.mention_answers) as mention_answers,
+             sum(r.sum_position) as sum_position,
+             sum(r.position_count) as position_count,
+             sum(r.first_place_answers) as first_place_answers,
+             sum(r.citation_links) as citation_links,
+             count(*) filter (where r.visible) as visible_prompts,
+             count(*)                          as active_prompts,
+             bool_or(r.stale)                  as stale,
+             bool_or(r.rank_stale)             as rank_stale
+      from (
+        select d.prompt_id,
+               sum(d.answer_count) as answers,
+               sum(d.citation_answers) as citation_answers,
+               sum(d.total_mentions) as total_mentions,
+               sum(d.total_citations) as total_citations,
+               sum(d.positive_count) as positive_count,
+               sum(d.negative_count) as negative_count,
+               sum(d.mentioning_answers) as mentioning_answers,
+               sum(d.mention_answers) as mention_answers,
+               sum(d.sum_position) as sum_position,
+               sum(d.position_count) as position_count,
+               sum(d.first_place_answers) as first_place_answers,
+               sum(d.citation_links) as citation_links,
+               bool_or(d.has_mention or d.has_citation) as visible,
+               bool_or(d.mention_answers is null or d.negative_count is null) as stale,
+               bool_or(d.citation_links is null) as rank_stale
+        from public.insights_prompt_daily d
+        where d.brand_id = p_brand_id
+          and d.day = bd.day
+          and (v_ids is null or d.prompt_id = any (v_ids))
+          and (p_models is null or d.model_used = any (p_models))
+          and (p_region is null or d.region = p_region)
+        group by d.prompt_id
+      ) r
+    ) x
+    where x.active_prompts > 0
+  ),
+  comp_days as (
+    select r.day, sum(r.mentions) as competitor_mentions
+    from (
+      select cd.day, cd.total_mentions as mentions
+      from public.insights_competitor_daily cd
+      where p_topic_id is null and p_intents is null
+        and cd.brand_id = p_brand_id
+        and (p_models is null or cd.model_used = any (p_models))
+        and (p_region is null or cd.region = p_region)
+        and cd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and cd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+      union all
+      select cd.day, cd.mention_count
+      from public.insights_competitor_prompt_daily cd
+      where (p_topic_id is not null or p_intents is not null)
+        and cd.brand_id = p_brand_id
+        and cd.prompt_id = any (v_ids)
+        and (p_models is null or cd.model_used = any (p_models))
+        and (p_region is null or cd.region = p_region)
+        and cd.day >= (case when p_day_from is null then '-infinity'::date else p_day_from end)
+        and cd.day <= (case when p_day_to is null then 'infinity'::date else p_day_to end)
+    ) r
+    group by r.day
+  )
+  select jsonb_build_object(
+    'complete', not exists (select 1 from days where stale),
+    -- 00587: false while a row read predates first_place_answers / citation_links.
+    'rank_complete', not exists (select 1 from days where rank_stale),
+    'days', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'day',                 d.day,
+                'answers',             d.answers,
+                'citation_answers',    d.citation_answers,
+                'total_mentions',      d.total_mentions,
+                'total_citations',     d.total_citations,
+                'positive_count',      d.positive_count,
+                'negative_count',      d.negative_count,
+                'mentioning_answers',  d.mentioning_answers,
+                'mention_answers',     d.mention_answers,
+                'sum_position',        d.sum_position,
+                'position_count',      d.position_count,
+                'first_place_answers', d.first_place_answers,
+                'citation_links',      d.citation_links,
+                'visible_prompts',     d.visible_prompts,
+                'active_prompts',      d.active_prompts,
+                'competitor_mentions', coalesce(c.competitor_mentions, 0))
+              order by d.day)
+       from days d
+       left join comp_days c using (day)),
+      '[]'::jsonb)
+  )
+  );
+end;
+$function$;
+
+commit;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00719_topics_overview_one_pass.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Prompts > Topics for a brand with 10,000 prompts.
+--
+-- topics_overview_window (00156, 00536) kept every rollup row of both windows
+-- in a working list and read it again for each figure, sorting it by prompt to
+-- count the prompts: a list of prompts times platforms times days.
+--
+-- It now adds the rows up in one pass, to one row per prompt and window and
+-- one per topic and day, and takes every figure from those. A competitor's
+-- rows are summed per prompt before the topics and names are joined. A window
+-- under two days still reads the answers, as before. The arguments, the
+-- answer and who may call it are unchanged.
+--
+-- A function only: no table, index or data changes.
+
+CREATE OR REPLACE FUNCTION public.topics_overview_window(p_brand_id uuid, p_date_from timestamp with time zone, p_date_to timestamp with time zone DEFAULT NULL::timestamp with time zone)
+ RETURNS TABLE(topic_id uuid, answers bigint, mention_answers bigint, citation_answers bigint, pos_sum double precision, pos_n bigint, prev_answers bigint, prev_mention_answers bigint, prev_citation_answers bigint, prev_pos_sum double precision, prev_pos_n bigint, total_mentions bigint, total_citations bigint, comp_mentions bigint, active_prompts bigint, visible_prompts bigint, last_run_at timestamp with time zone, competitors jsonb, daily jsonb)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+ SET work_mem TO '64MB'
+ SET plan_cache_mode TO 'force_custom_plan'
+ SET jit TO 'off'
+AS $function$
+#variable_conflict use_column
+declare
+  v_to        timestamptz := coalesce(p_date_to, now());
+  v_from      timestamptz := least(p_date_from, coalesce(p_date_to, now()));
+  -- Whole days the window spans, at least one, with an hour of slack: a
+  -- rolling 7 days starts where the browser put it and ends at now(), a
+  -- moment later, which must not make it 8 (lib/topic-trend.ts counts alike).
+  v_days      integer;
+  -- The rollup days of a longer window, and of the window before it.
+  v_day_to    date;
+  v_day_from  date;
+  v_prev_from date;
+  -- The brand's summed rollups hold its whole history (00536).
+  v_fast      boolean;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return;
+  end if;
+
+  v_days := greatest(1, ceil(extract(epoch from (v_to - v_from)) / 86400.0 - 1.0 / 24)::integer);
+
+  if v_days < 2 then
+    return query
+    with
+    topic_prompts as (
+      select p.id as prompt_id, p.topic_id
+      from public.prompts p
+      join public.prompt_sets ps on ps.id = p.prompt_set_id
+      where ps.brand_id = p_brand_id
+        and p.topic_id is not null
+    ),
+    -- Both windows' answers from idx_prompt_results_brand_created_metrics
+    -- (00232) alone: every column read here is in the index, so the answers'
+    -- rows (and their competitor_mentions) stay unread.
+    rows as materialized (
+      select tp.topic_id,
+             pr.prompt_id,
+             pr.created_at,
+             (pr.created_at >= v_from)                        as in_window,
+             coalesce(pr.mention_count, 0)                    as mentions,
+             coalesce(pr.citation_count, 0)                   as citations,
+             pr.mention_position,
+             (coalesce(pr.mention_count, 0) > 0
+               or coalesce(pr.citation_count, 0) > 0)         as visible
+      from public.prompt_results pr
+      join topic_prompts tp on tp.prompt_id = pr.prompt_id
+      where pr.brand_id = p_brand_id
+        and pr.platform <> 'chatgpt-shopping'
+        and pr.created_at >= v_from - (v_to - v_from)
+        and pr.created_at <= v_to
+    ),
+    -- The competitor share is the window's alone, so only the window's
+    -- answers are read for their competitor_mentions: half the rows 00156
+    -- read, and none of the window before.
+    comps as (
+      select tp.topic_id,
+             cm.value->>'competitor_id'                              as competitor_id,
+             min(c.name)                                             as name,
+             sum(coalesce((cm.value->>'mention_count')::int, 0))::bigint as mentions
+      from public.prompt_results pr
+      join topic_prompts tp on tp.prompt_id = pr.prompt_id
+      cross join lateral jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+      join public.competitors c on c.id::text = cm.value->>'competitor_id' and c.brand_id = p_brand_id
+      where pr.brand_id = p_brand_id
+        and pr.platform <> 'chatgpt-shopping'
+        and pr.created_at >= v_from
+        and pr.created_at <= v_to
+      group by tp.topic_id, cm.value->>'competitor_id'
+      having sum(coalesce((cm.value->>'mention_count')::int, 0)) > 0
+    ),
+    comp_totals as (
+      select topic_id,
+             sum(mentions)::bigint as comp_mentions,
+             jsonb_object_agg(competitor_id, jsonb_build_object('name', name, 'sov', mentions))
+               as competitors
+      from comps
+      group by topic_id
+    ),
+    main as (
+      select r.topic_id,
+             count(*) filter (where r.in_window)::bigint                          as answers,
+             count(*) filter (where r.in_window and r.mentions > 0)::bigint       as mention_answers,
+             count(*) filter (where r.in_window and r.citations > 0)::bigint      as citation_answers,
+             coalesce(sum(1.0 / r.mention_position)
+               filter (where r.in_window and r.mention_position > 0), 0)::double precision
+                                                                                   as pos_sum,
+             count(*) filter (where r.in_window and r.mention_position > 0)::bigint
+                                                                                   as pos_n,
+             count(*) filter (where not r.in_window)::bigint                      as prev_answers,
+             count(*) filter (where not r.in_window and r.mentions > 0)::bigint   as prev_mention_answers,
+             count(*) filter (where not r.in_window and r.citations > 0)::bigint  as prev_citation_answers,
+             coalesce(sum(1.0 / r.mention_position)
+               filter (where not r.in_window and r.mention_position > 0), 0)::double precision
+                                                                                   as prev_pos_sum,
+             count(*) filter (where not r.in_window and r.mention_position > 0)::bigint
+                                                                                   as prev_pos_n,
+             coalesce(sum(r.mentions) filter (where r.in_window), 0)::bigint      as total_mentions,
+             coalesce(sum(r.citations) filter (where r.in_window), 0)::bigint     as total_citations,
+             count(distinct r.prompt_id) filter (where r.in_window)::bigint       as active_prompts,
+             count(distinct r.prompt_id) filter (where r.in_window and r.visible)::bigint
+                                                                                   as visible_prompts,
+             max(r.created_at) filter (where r.in_window)                         as last_run_at
+      from rows r
+      group by r.topic_id
+    )
+    select m.topic_id,
+           m.answers, m.mention_answers, m.citation_answers, m.pos_sum, m.pos_n,
+           m.prev_answers, m.prev_mention_answers, m.prev_citation_answers, m.prev_pos_sum, m.prev_pos_n,
+           m.total_mentions, m.total_citations,
+           coalesce(ct.comp_mentions, 0)::bigint,
+           m.active_prompts, m.visible_prompts, m.last_run_at,
+           coalesce(ct.competitors, '{}'::jsonb),
+           '{}'::jsonb
+    from main m
+    left join comp_totals ct on ct.topic_id = m.topic_id
+    where m.answers > 0;
+    return;
+  end if;
+
+  v_day_to := (v_to at time zone 'UTC')::date;
+  v_day_from := v_day_to - (v_days - 1);
+  v_prev_from := v_day_from - v_days;
+  v_fast := exists (select 1 from public.fast_rollups_ready r where r.brand_id = p_brand_id);
+
+  return query
+  with
+  topic_prompts as not materialized (
+    select p.id as prompt_id, p.topic_id
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.topic_id is not null
+  ),
+  prompt_rows as (
+    select d.prompt_id, d.day, d.answer_count, d.mention_answers, d.citation_answers,
+           d.mentioning_answers, d.total_mentions, d.total_citations,
+           d.sum_inv_position, d.position_count, d.max_created_at
+    from public.insights_prompt_daily d
+    where not v_fast
+      and d.brand_id = p_brand_id
+      and d.day between v_prev_from and v_day_to
+    union all
+    -- A ready brand's (fast_rollups_ready): the same columns, every engine
+    -- and region already summed per prompt and day (00536).
+    select d.prompt_id, d.day, d.answer_count, d.mention_answers, d.citation_answers,
+           d.mentioning_answers, d.total_mentions, d.total_citations,
+           d.sum_inv_position, d.position_count, d.max_created_at
+    from public.topics_prompt_daily d
+    where v_fast
+      and d.brand_id = p_brand_id
+      and d.day between v_prev_from and v_day_to
+  ),
+  -- One pass over the rows: a row per prompt and window, and one per topic
+  -- and day. Everything below reads these few rows, so its cost follows the
+  -- prompts, not the prompts times the days.
+  rolled as materialized (
+    select grouping(r.day) = 0                        as by_day,
+           tp.topic_id, r.prompt_id, r.day,
+           (r.day >= v_day_from)                      as in_window,
+           sum(r.answer_count)::bigint                as answer_count,
+           sum(r.mention_answers)::bigint             as mention_answers,
+           sum(r.citation_answers)::bigint            as citation_answers,
+           sum(r.mentioning_answers)::bigint          as mentioning_answers,
+           sum(r.total_mentions)::bigint              as total_mentions,
+           sum(r.total_citations)::bigint             as total_citations,
+           sum(r.sum_inv_position)                    as sum_inv_position,
+           sum(r.position_count)::bigint              as position_count,
+           max(r.max_created_at)                      as max_created_at,
+           bool_or(r.answer_count > 0)                as answered,
+           bool_or(r.mentioning_answers > 0)          as mentioned
+    from prompt_rows r
+    join topic_prompts tp on tp.prompt_id = r.prompt_id
+    group by grouping sets (
+      (tp.topic_id, r.prompt_id, (r.day >= v_day_from)),
+      (tp.topic_id, r.day)
+    )
+  ),
+  -- Each prompt's competitor mentions over the window, summed before the
+  -- topics and names are joined.
+  sightings as (
+    select x.prompt_id, x.competitor_id, sum(x.mention_count)::bigint as mention_count
+    from (
+      select cpd.prompt_id, cpd.competitor_id, cpd.mention_count
+      from public.insights_competitor_prompt_daily cpd
+      where not v_fast
+        and cpd.brand_id = p_brand_id
+        and cpd.day between v_day_from and v_day_to
+      union all
+      select cpd.prompt_id, cpd.competitor_id, cpd.mention_count
+      from public.topics_competitor_daily cpd
+      where v_fast
+        and cpd.brand_id = p_brand_id
+        and cpd.day between v_day_from and v_day_to
+    ) x
+    group by x.prompt_id, x.competitor_id
+  ),
+  comps as (
+    select tp.topic_id,
+           s.competitor_id,
+           min(c.name)                   as name,
+           sum(s.mention_count)::bigint  as mentions
+    from sightings s
+    join topic_prompts tp     on tp.prompt_id = s.prompt_id
+    join public.competitors c on c.id::text = s.competitor_id and c.brand_id = p_brand_id
+    group by tp.topic_id, s.competitor_id
+    having sum(s.mention_count) > 0
+  ),
+  comp_totals as (
+    select topic_id,
+           sum(mentions)::bigint as comp_mentions,
+           jsonb_object_agg(competitor_id, jsonb_build_object('name', name, 'sov', mentions))
+             as competitors
+    from comps
+    group by topic_id
+  ),
+  -- A point per UTC day, keyed as the client builds its keys
+  -- (Date.toISOString()).
+  daily as (
+    select topic_id,
+           jsonb_object_agg(to_char(day, 'YYYY-MM-DD'),
+             jsonb_build_object('visible', mentioning_answers, 'count', answer_count)) as daily
+    from rolled
+    where by_day and day >= v_day_from
+    group by topic_id
+  ),
+  main as (
+    select topic_id,
+           coalesce(sum(answer_count) filter (where in_window), 0)::bigint         as answers,
+           coalesce(sum(mention_answers) filter (where in_window), 0)::bigint      as mention_answers,
+           coalesce(sum(citation_answers) filter (where in_window), 0)::bigint     as citation_answers,
+           coalesce(sum(sum_inv_position) filter (where in_window), 0)::double precision
+                                                                                   as pos_sum,
+           coalesce(sum(position_count) filter (where in_window), 0)::bigint       as pos_n,
+           coalesce(sum(answer_count) filter (where not in_window), 0)::bigint     as prev_answers,
+           coalesce(sum(mention_answers) filter (where not in_window), 0)::bigint  as prev_mention_answers,
+           coalesce(sum(citation_answers) filter (where not in_window), 0)::bigint as prev_citation_answers,
+           coalesce(sum(sum_inv_position) filter (where not in_window), 0)::double precision
+                                                                                   as prev_pos_sum,
+           coalesce(sum(position_count) filter (where not in_window), 0)::bigint   as prev_pos_n,
+           coalesce(sum(total_mentions) filter (where in_window), 0)::bigint       as total_mentions,
+           coalesce(sum(total_citations) filter (where in_window), 0)::bigint      as total_citations,
+           -- A prompt has one row a window here, so a count is a distinct count.
+           count(*) filter (where in_window and answered)::bigint                  as active_prompts,
+           count(*) filter (where in_window and mentioned)::bigint                 as visible_prompts,
+           max(max_created_at) filter (where in_window)                            as last_run_at
+    from rolled
+    where not by_day
+    group by topic_id
+  )
+  select m.topic_id,
+         m.answers, m.mention_answers, m.citation_answers, m.pos_sum, m.pos_n,
+         m.prev_answers, m.prev_mention_answers, m.prev_citation_answers, m.prev_pos_sum, m.prev_pos_n,
+         m.total_mentions, m.total_citations,
+         coalesce(ct.comp_mentions, 0)::bigint,
+         m.active_prompts, m.visible_prompts, m.last_run_at,
+         coalesce(ct.competitors, '{}'::jsonb),
+         coalesce(dl.daily, '{}'::jsonb)
+  from main m
+  left join comp_totals ct on ct.topic_id = m.topic_id
+  left join daily dl       on dl.topic_id = m.topic_id
+  where m.answers > 0;
+end;
+$function$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00720_prompt_visibility_columns.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Every prompt's Visibility figures in one read, for a chosen date range.
+--
+-- prompt_visibility_summaries (00025, 00434) gives a row per prompt, and
+-- PostgREST returns 1,000 rows a request, each one running the whole sum
+-- again: 11 runs for 10,000 prompts, one after the other. Tracked Prompts on
+-- any range but its stored 30 days, its location columns and the Topics map
+-- all waited for them.
+--
+-- prompt_visibility_summaries_columns gives the same rows as one JSON value,
+-- an array per column (as 00716 does), so the sum runs once. The rows are
+-- prompt_visibility_summaries' own, so the figures and who may read them are
+-- its own too; it stays for a web app deployed before this.
+--
+-- A function only: no table, index or data changes.
+
+create or replace function public.prompt_visibility_summaries_columns(
+  p_brand_id  uuid,
+  p_date_from timestamptz default null,
+  p_date_to   timestamptz default null,
+  p_region    text        default null
+)
+returns json
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set jit to 'off'
+as $$
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  return (
+    select json_build_object(
+      'prompt_id',              coalesce(json_agg(s.prompt_id), '[]'::json),
+      'avg_visibility',         coalesce(json_agg(s.avg_visibility), '[]'::json),
+      'avg_visibility_visible', coalesce(json_agg(s.avg_visibility_visible), '[]'::json),
+      'total_mentions',         coalesce(json_agg(s.total_mentions), '[]'::json),
+      'total_citations',        coalesce(json_agg(s.total_citations), '[]'::json),
+      'runs',                   coalesce(json_agg(s.runs), '[]'::json),
+      'visible_runs',           coalesce(json_agg(s.visible_runs), '[]'::json),
+      'mention_answers',        coalesce(json_agg(s.mention_answers), '[]'::json),
+      'citation_answers',       coalesce(json_agg(s.citation_answers), '[]'::json),
+      'position_factor',        coalesce(json_agg(s.position_factor), '[]'::json),
+      'last_run_at',            coalesce(json_agg(s.last_run_at), '[]'::json)
+    )
+    from public.prompt_visibility_summaries(p_brand_id, p_date_from, p_date_to, p_region) s
+  );
+end;
+$$;
+
+comment on function public.prompt_visibility_summaries_columns(uuid, timestamptz, timestamptz, text) is
+  'prompt_visibility_summaries'' rows as one JSON value with an array per column (00720), so a brand past 1,000 prompts takes one read. Security definer, for a person who can access the brand (can_access_brand) and the service role; anyone else reads null.';
+
+revoke execute on function public.prompt_visibility_summaries_columns(uuid, timestamptz, timestamptz, text) from public, anon;
+grant execute on function public.prompt_visibility_summaries_columns(uuid, timestamptz, timestamptz, text) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00721_citation_classes_one_lookup.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Citations' Source classes over time, for a brand cited from thousands of sites.
+--
+-- citation_classes_by_day_daily (00651) looked each rollup row's site up in
+-- up to four lists of sites, reading each list from its start for every row:
+-- rows times sites. With 5,000 sites in the lists, 30 days took 57 seconds on
+-- synthetic data, past the statement timeout.
+--
+-- It now adds a day's citations up per site first, and finds each site's
+-- class once, through a join. The classes keep their order: a site in two
+-- lists is yours, then a competitor's, then a gap, then social. The
+-- arguments and the answer are unchanged.
+--
+-- A function only: no table, index or data changes.
+
+create or replace function public.citation_classes_by_day_daily(
+  p_brand_id   uuid,
+  p_day_from   date,
+  p_day_to     date,
+  p_models     text[] default null,
+  p_regions    text[] default null,
+  p_topic_ids  uuid[] default null,
+  p_yours      text[] default null,
+  p_competitor text[] default null,
+  p_gap        text[] default null,
+  p_social     text[] default null
+)
+returns jsonb
+language sql
+stable
+set search_path to 'public'
+set work_mem to '64MB'
+set jit to 'off'
+as $function$
+  with classes as materialized (
+    select x.domain, min(x.rank) as rank
+    from (
+      select unnest(p_yours) as domain, 1 as rank
+      union all
+      select unnest(p_competitor), 2
+      union all
+      select unnest(p_gap), 3
+      union all
+      select unnest(p_social), 4
+    ) x
+    group by x.domain
+  ),
+  per_site as materialized (
+    select d.day, d.domain, sum(d.citations)::bigint as citations
+    from public.citation_domain_daily d
+    where d.brand_id = p_brand_id
+      and d.day between p_day_from and p_day_to
+      and (p_models    is null or d.model_used = any (p_models))
+      and (p_regions   is null or d.region = any (p_regions))
+      and (p_topic_ids is null or d.topic_id = any (p_topic_ids))
+    group by d.day, d.domain
+  ),
+  sums as (
+    select s.day,
+           coalesce(sum(s.citations) filter (where c.rank = 1), 0)::bigint     as yours,
+           coalesce(sum(s.citations) filter (where c.rank is null), 0)::bigint as earned,
+           coalesce(sum(s.citations) filter (where c.rank = 4), 0)::bigint     as social,
+           coalesce(sum(s.citations) filter (where c.rank = 2), 0)::bigint     as competitor,
+           coalesce(sum(s.citations) filter (where c.rank = 3), 0)::bigint     as gap
+    from per_site s
+    left join classes c on c.domain = s.domain
+    group by s.day
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'day', s.day, 'yours', s.yours, 'earned', s.earned, 'social', s.social,
+           'competitor', s.competitor, 'gap', s.gap) order by s.day), '[]'::jsonb)
+  from sums s;
+$function$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00723_citations_cold_reads.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Citations' opening read and Competitor Gaps, for a brand cited from thousands
+-- of sites.
+--
+-- citations_domains_daily (00118) and citations_urls_daily (00426) listed each
+-- site's and URL's platforms with array_agg(distinct …), which sorts every
+-- rollup row of the window, by the site's name for the domains. They now add
+-- the rows up per site (or URL) and platform first, by hashing, and list the
+-- platforms from those few rows. The arguments and the answers are unchanged.
+--
+-- Competitor Gaps read citation_gap_competitor_daily twice, once for the gap
+-- list's competitor names and once for each competitor's sources, compared
+-- every site with every one of the brand's and its competitors' domains, and
+-- sent a row for every site, which PostgREST cuts at 1,000: a brand with more
+-- third-party sites got its gap list from whichever 1,000 came first.
+-- citation_gaps_daily_json reads the table once, finds the excluded sites
+-- through a join, and returns only what the tab shows, as one value. The app
+-- reads the row functions as before until it is there; they stay.
+--
+-- Functions only: no table, index or data changes.
+
+create or replace function public.citations_domains_daily(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_topic_ids uuid[] default null
+) returns table(domain text, total_citations bigint, results_citing bigint, models text[])
+language plpgsql
+stable
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $$
+#variable_conflict use_column
+begin
+  return query
+  with per_model as (
+    -- Sorted by byte, which is quicker than by the language's rules; nothing
+    -- shows this order.
+    select d.domain collate "C" as dm,
+           coalesce(d.model_used, d.platform) as m,
+           sum(d.citations) as tc,
+           sum(d.results) as rc
+    from public.citation_domain_daily d
+    where d.brand_id = p_brand_id
+      and (p_day_from  is null or d.day >= p_day_from)
+      and (p_day_to    is null or d.day <= p_day_to)
+      and (p_models    is null or d.model_used = any(p_models))
+      and (p_regions   is null or d.region = any(p_regions))
+      and (p_topic_ids is null or d.topic_id = any(p_topic_ids))
+    group by 1, 2
+  )
+  select p.dm, sum(p.tc)::bigint, sum(p.rc)::bigint, array_agg(p.m order by p.m)
+  from per_model p
+  group by p.dm
+  order by 2 desc;
+end;
+$$;
+
+create or replace function public.citations_urls_daily(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_topic_ids uuid[] default null,
+  p_limit integer default 2000,
+  p_domains text[] default null,
+  p_exclude_domains text[] default null
+) returns table(url text, domain text, title text, total_citations bigint,
+                results_citing bigint, models text[], total_urls bigint)
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $$
+#variable_conflict use_column
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return;
+  end if;
+
+  return query
+  with agg as (
+    select u.url_id as uid,
+           sum(u.citations)::bigint as tc,
+           sum(u.results)::bigint as rc
+    from public.citation_url_daily u
+    where u.brand_id = p_brand_id
+      and (p_day_from  is null or u.day >= p_day_from)
+      and (p_day_to    is null or u.day <= p_day_to)
+      and (p_models    is null or u.model_used = any(p_models))
+      and (p_regions   is null or u.region = any(p_regions))
+      and (p_topic_ids is null or u.topic_id = any(p_topic_ids))
+    group by u.url_id
+  ),
+  include_ids as (
+    select cu.id from public.citation_urls cu
+    where p_domains is not null and cu.domain = any(p_domains)
+  ),
+  exclude_ids as (
+    select cu.id from public.citation_urls cu
+    where p_exclude_domains is not null and cu.domain = any(p_exclude_domains)
+  ),
+  scoped as materialized (
+    select a.*
+    from agg a
+    where (p_domains is null
+           or exists (select 1 from include_ids i where i.id = a.uid))
+      and (p_exclude_domains is null
+           or not exists (select 1 from exclude_ids e where e.id = a.uid))
+  ),
+  top as materialized (
+    select * from scoped order by tc desc, uid limit p_limit
+  ),
+  -- The platforms of the URLs listed, not of every URL in the window.
+  top_models as (
+    select x.uid, array_agg(x.m order by x.m) as ms
+    from (
+      select distinct u.url_id as uid, coalesce(u.model_used, u.platform) as m
+      from public.citation_url_daily u
+      where u.brand_id = p_brand_id
+        and (p_day_from  is null or u.day >= p_day_from)
+        and (p_day_to    is null or u.day <= p_day_to)
+        and (p_models    is null or u.model_used = any(p_models))
+        and (p_regions   is null or u.region = any(p_regions))
+        and (p_topic_ids is null or u.topic_id = any(p_topic_ids))
+        and u.url_id in (select t.uid from top t)
+    ) x
+    group by x.uid
+  )
+  select cu.url, cu.domain, cu.title, t.tc, t.rc, tm.ms,
+         (select count(*)::bigint from scoped)
+  from top t
+  join top_models tm on tm.uid = t.uid
+  join public.citation_urls cu on cu.id = t.uid
+  order by t.tc desc;
+end;
+$$;
+
+create or replace function public.citation_gaps_daily_json(
+  p_brand_id uuid,
+  p_brand_domains text[],
+  p_competitor_domains text[],
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_topic_ids uuid[] default null,
+  p_min_answers integer default 2,
+  p_limit integer default 100,
+  p_names integer default 6
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $$
+#variable_conflict use_column
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  return (
+  with sums as materialized (
+    select d.domain collate "C" as dm,
+           sum(d.gap_answers)::bigint as ga,
+           sum(d.gap_strength) as gs,
+           sum(d.present_answers)::bigint as pa
+    from public.citation_gap_domain_daily d
+    where d.brand_id = p_brand_id
+      and (p_day_from  is null or d.day >= p_day_from)
+      and (p_day_to    is null or d.day <= p_day_to)
+      and (p_models    is null or d.model_used = any(p_models))
+      and (p_regions   is null or d.region = any(p_regions))
+      and (p_topic_ids is null or d.topic_id = any(p_topic_ids))
+    group by d.domain
+  ),
+  -- The brand's and its competitors' own sites, with their subdomains: each
+  -- site's name, and what follows each of its dots, looked up in the lists.
+  own as materialized (
+    select unnest(p_brand_domains) as dm
+    union
+    select unnest(p_competitor_domains)
+  ),
+  excluded as materialized (
+    select s.dm
+    from sums s
+    cross join lateral (select string_to_array(s.dm, '.') as parts) l
+    cross join lateral generate_series(1, cardinality(l.parts)) i
+    where array_to_string(l.parts[i:], '.') in (select o.dm from own o where o.dm is not null)
+    group by s.dm
+  ),
+  -- Third-party sites, numbered: the numbers group faster than the names.
+  sites as materialized (
+    select (row_number() over ())::int as sid, s.*
+    from sums s
+    where not exists (select 1 from excluded e where e.dm = s.dm)
+  ),
+  rivals as materialized (
+    select (row_number() over ())::int as rid, co.id::text as cid,
+           coalesce(nullif(trim(co.name), ''), 'Competitor') as cname
+    from public.competitors co
+    where co.brand_id = p_brand_id
+  ),
+  -- Each competitor's answers per site, read once for both lists below. An
+  -- answer that names a competitor is a gap or has the brand, so each of
+  -- these sites is among the ones above.
+  feeds as materialized (
+    select s.sid, r.rid,
+           -- As the answer gave it, for a competitor no longer the brand's.
+           case when r.rid is null then c.competitor_name end as old_name,
+           sum(c.answers)::bigint as af,
+           sum(c.strength) as st,
+           bool_or(c.gap_answers > 0) as in_gap
+    from public.citation_gap_competitor_daily c
+    -- distinct on tells the planner a name comes once, so it hashes this
+    -- short list and not the rollup.
+    join (select distinct on (t.dm) t.dm, t.sid from sites t) s on s.dm = c.domain
+    left join rivals r on r.cid = c.competitor_id
+    where c.brand_id = p_brand_id
+      and (p_day_from  is null or c.day >= p_day_from)
+      and (p_day_to    is null or c.day <= p_day_to)
+      and (p_models    is null or c.model_used = any(p_models))
+      and (p_regions   is null or c.region = any(p_regions))
+      and (p_topic_ids is null or c.topic_id = any(p_topic_ids))
+    group by 1, 2, 3
+  ),
+  gap_sites as materialized (
+    select s.sid, s.dm, s.ga, floor(s.gs * 1000 + 0.5) / 1000 as strength
+    from sites s
+    where s.pa = 0 and s.ga >= p_min_answers
+    order by 4 desc, 3 desc, 2
+    limit p_limit
+  ),
+  -- The competitors named in the gap answers citing each listed site.
+  gap_names as (
+    select n.sid, array_agg(n.cname order by n.cname) as names
+    from (
+      select distinct f.sid, coalesce(r.cname, f.old_name) as cname
+      from feeds f
+      left join rivals r on r.rid = f.rid
+      where f.in_gap and f.sid in (select g.sid from gap_sites g)
+    ) n
+    group by n.sid
+  ),
+  -- Each current competitor's strongest sites.
+  sources as (
+    select x.*
+    from (
+      select f.rid, f.sid, f.af, floor(f.st * 1000 + 0.5) / 1000 as strength,
+             rank() over (partition by f.rid
+                          order by floor(f.st * 1000 + 0.5) desc, f.af desc) as place
+      from feeds f
+      where f.rid is not null
+    ) x
+    where x.place <= p_limit
+  ),
+  named_sources as (
+    select r.cid, s.dm, s.pa > 0 as in_ours, x.af, x.strength,
+           row_number() over (partition by x.rid order by x.place, s.dm) as place
+    from sources x
+    join rivals r on r.rid = x.rid
+    join sites s on s.sid = x.sid
+  ),
+  totals as (
+    select coalesce(sum(r.answers), 0)::bigint as total_answers,
+           coalesce(sum(r.present_answers), 0)::bigint as our_answer_count
+    from public.citation_result_daily r
+    where r.brand_id = p_brand_id
+      and (p_day_from  is null or r.day >= p_day_from)
+      and (p_day_to    is null or r.day <= p_day_to)
+      and (p_models    is null or r.model_used = any(p_models))
+      and (p_regions   is null or r.region = any(p_regions))
+      and (p_topic_ids is null or r.topic_id = any(p_topic_ids))
+  )
+  select jsonb_build_object(
+    'total_answers', t.total_answers,
+    'our_answer_count', t.our_answer_count,
+    'gaps', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'domain', g.dm, 'competitor_answers', g.ga, 'strength', g.strength,
+               'competitor_names', coalesce(to_jsonb(n.names[1:p_names]), '[]'::jsonb))
+             order by g.strength desc, g.ga desc, g.dm)
+      from gap_sites g
+      left join gap_names n on n.sid = g.sid), '[]'::jsonb),
+    'sources', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'competitor_id', s.cid, 'domain', s.dm, 'answers_feeding', s.af,
+               'strength', s.strength, 'appears_in_ours', s.in_ours)
+             order by s.cid, s.place)
+      from named_sources s
+      where s.place <= p_limit), '[]'::jsonb))
+  from totals t
+  );
+end;
+$$;
+
+revoke execute on function public.citation_gaps_daily_json(
+  uuid, text[], text[], date, date, text[], text[], uuid[], integer, integer, integer) from public, anon;
+grant execute on function public.citation_gaps_daily_json(
+  uuid, text[], text[], date, date, text[], text[], uuid[], integer, integer, integer) to authenticated, service_role;
+
+comment on function public.citation_gaps_daily_json(
+  uuid, text[], text[], date, date, text[], text[], uuid[], integer, integer, integer) is
+  'Citations'' Competitor Gaps from the daily rollups as one JSON value (00723): the answers scanned, the strongest gap sites with the competitors named there, and each current competitor''s strongest sources. Security definer, for a person who can access the brand (can_access_brand) and the service role; anyone else reads null.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00724_data_health_one_pass.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Data health (00693) reads a long range without sorting every row.
+--
+-- It sorted the window's rows to count each prompt x platform x location x
+-- day once, then looked every answered day up in tracking_cell_misses. Now
+-- each cell keeps its answered days as a line of bits, filled in one pass,
+-- and the misses are read once and checked against it. The figures are the
+-- same. The planner takes the prompts' cells for a single row, so loops and
+-- sorts over them are switched off for this function alone.
+--
+-- Function only: no table, index or data is touched.
+
+CREATE OR REPLACE FUNCTION public.brand_data_health(p_brand_id uuid, p_day_from date DEFAULT NULL::date, p_day_to date DEFAULT NULL::date, p_region text DEFAULT NULL::text, p_topic_id uuid DEFAULT NULL::uuid, p_platform_models jsonb DEFAULT NULL::jsonb, p_known_cities text[] DEFAULT NULL::text[], p_complete_to date DEFAULT NULL::date, p_asked_before timestamp with time zone DEFAULT NULL::timestamp with time zone, p_intents text[] DEFAULT NULL::text[])
+ RETURNS TABLE(platform text, expected bigint, received bigint, last_answer_at timestamp with time zone, prompts bigint, prompt_locations bigint, caught_up bigint)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+ SET work_mem TO '64MB'
+ SET enable_nestloop TO 'off'
+ SET enable_sort TO 'off'
+ SET jit TO 'off'
+AS $function$
+  with active as (
+    select p.id, p.regions, p.platforms,
+           (p.created_at at time zone 'utc')::date as added_day
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.is_active
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+      and (p_intents is null or p.id = any ((select public.insights_prompt_filter(p_brand_id, null, p_intents))::uuid[]))
+      -- A run's window: only the prompts there were when it ended.
+      and (p_asked_before is null or p.created_at <= p_asked_before)
+  ),
+  window_days as (
+    -- All time starts on the day the oldest active prompt was added. The
+    -- window never runs past today; complete_to is the last finished day:
+    -- yesterday, or the caller's (a finished run's last day, which may be today).
+    select coalesce(p_day_from, (select min(added_day) from active)) as day_from,
+           least(coalesce(p_day_to, today), today) as day_to,
+           case when p_complete_to is null
+                then least(coalesce(p_day_to, today), today - 1)
+                else least(p_complete_to, coalesce(p_day_to, today), today)
+           end as complete_to
+    from (select (now() at time zone 'utc')::date as today) t
+  ),
+  bounds as (
+    select w.*, repeat('0', greatest(w.day_to - w.day_from + 1, 1))::varbit as no_days
+    from window_days w
+  ),
+  listed as (
+    -- The countries each provider list names (the worker's supportsCountry).
+    select c.model, array_agg(c.country) as countries
+    from public.cloro_countries c
+    group by c.model
+  ),
+  cells as (
+    -- One per prompt × platform × location, as the worker runs them.
+    select row_number() over () as cell, a.id as prompt_id, pl.platform, loc.region,
+           greatest(a.added_day, b.day_from) as first_day
+    from active a
+    cross join bounds b
+    cross join lateral unnest(a.platforms) as pl(platform)
+    cross join lateral (
+      select r from unnest(a.regions) as r
+      union all
+      select null::text where coalesce(cardinality(a.regions), 0) = 0
+    ) as loc(region)
+    left join listed l on l.model = p_platform_models ->> pl.platform
+    where pl.platform <> 'chatgpt-shopping'
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or pl.platform in ('google-aio', 'google-aimode'))
+      -- A city no list names is asked by no engine.
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or p_known_cities is null or upper(loc.region) = any (p_known_cities))
+      -- Nor is an engine in a country its list leaves out.
+      and (loc.region is null or l.model is null
+           or upper(split_part(split_part(loc.region, '~', 1), '-', 1)) = any (l.countries))
+      and (p_region is null or loc.region = p_region)
+      and a.added_day <= b.day_to
+  ),
+  answered as (
+    -- One per cell: the window's days with an answer as a line of bits, the
+    -- first day first. Days that several engine versions answered count once,
+    -- without a row per cell and day to sort.
+    select c.cell, c.platform,
+           bit_or(set_bit((select no_days from bounds), d.day - (select day_from from bounds), 1)) as days,
+           max(d.max_created_at) as last_at
+    from public.insights_prompt_daily d
+    join cells c
+      on c.prompt_id = d.prompt_id
+     and c.platform = d.platform
+     and coalesce(c.region, '') = coalesce(d.region, '')
+     and c.first_day <= d.day
+    where d.brand_id = p_brand_id
+      and d.day between (select day_from from bounds) and (select day_to from bounds)
+      and (p_region is null or d.region = p_region)
+      and d.answer_count > 0
+    group by c.cell, c.platform
+  ),
+  caught as (
+    -- The cell was kept empty that day (00692, failed or nothing came back)
+    -- and its answer came in after all: the same-day catch-up.
+    select a.platform, count(distinct (a.cell, m.day))::bigint as caught_up
+    from public.tracking_cell_misses m
+    cross join bounds b
+    join cells c
+      on c.prompt_id = m.prompt_id
+     and c.platform = m.platform
+     and coalesce(c.region, '') = m.region
+    join answered a on a.cell = c.cell
+    where m.brand_id = p_brand_id
+      and m.day between b.day_from and b.day_to
+      and m.reason in ('failed', 'no_answer')
+      and get_bit(a.days, m.day - b.day_from) = 1
+    group by a.platform
+  ),
+  due as (
+    -- Whole days due per platform, up to the last finished day.
+    select c.platform,
+           sum(greatest((select complete_to from bounds) - c.first_day + 1, 0))::bigint as days
+    from cells c
+    group by c.platform
+  ),
+  got as (
+    select a.platform,
+           sum(length(replace(a.days::text, '0', '')))::bigint as received,
+           -- The days after the last finished one.
+           sum(length(replace(substring(a.days from greatest(b.complete_to - b.day_from + 2, 1))::text, '0', '')))::bigint as today,
+           max(a.last_at) as last_at
+    from answered a
+    cross join bounds b
+    group by a.platform
+  )
+  select d.platform,
+         d.days + coalesce(g.today, 0) as expected,
+         coalesce(g.received, 0) as received,
+         g.last_at as last_answer_at,
+         -- The same on every row: the prompts and prompt × location pairs
+         -- the expected cells come from, so 233 prompts and 474 expected read
+         -- as 233 prompts in 237 locations over two days.
+         (select count(distinct c.prompt_id) from cells c)::bigint as prompts,
+         (select count(distinct c.prompt_id::text || '|' || coalesce(c.region, ''))
+            from cells c)::bigint as prompt_locations,
+         coalesce(k.caught_up, 0) as caught_up
+  from due d
+  left join got g on g.platform = d.platform
+  left join caught k on k.platform = d.platform
+  order by d.platform;
+$function$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00725_new_brands_fast_rollups.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- A new brand reads the summed rollups from its first day.
+--
+-- Topics and Perception read their summed rollups (00536, 00540) only for
+-- the brands listed in fast_rollups_ready and mentions_terms_packed_ready,
+-- and only the backfill scripts, run by hand, list one. The refreshes write
+-- the summed rows for every brand, in the same transaction as the rows they
+-- sum, so a brand added since then has its whole history in them and still
+-- read the slower ones.
+--
+-- A brand added from now on is listed as it is added, as
+-- brand_filter_values_new_brand does for the filters. A demo brand stays out,
+-- as the scripts leave it. Nothing is filled here: the brands added between
+-- the scripts' last run and this migration are listed by running
+-- backfill-fast-rollups.js and then backfill-perception-packed.js again,
+-- which walk only the brands not listed yet.
+
+create or replace function public.fast_rollups_new_brand()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.is_demo then
+    return null;
+  end if;
+  insert into public.fast_rollups_ready (brand_id) values (new.id)
+  on conflict (brand_id) do nothing;
+  insert into public.mentions_terms_packed_ready (brand_id) values (new.id)
+  on conflict (brand_id) do nothing;
+  return null;
+end;
+$$;
+
+revoke all on function public.fast_rollups_new_brand() from public, anon, authenticated;
+
+-- Creating a trigger holds brands for a moment: behind a long transaction
+-- this gives up after 5 s instead of queueing every write to brands.
+set lock_timeout = '5s';
+
+drop trigger if exists brands_fast_rollups_ready on public.brands;
+create trigger brands_fast_rollups_ready
+  after insert on public.brands
+  for each row execute function public.fast_rollups_new_brand();
+
+reset lock_timeout;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00726_overview_window_reads.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Overview reads its window's rows once instead of about twenty times.
+--
+-- A new range sent sixteen reads side by side that each added up the same
+-- two rollups, insights_prompt_daily and insights_competitor_prompt_daily,
+-- over the window, the one before it, or both. On 90 days they took turns on
+-- the database for longer than any of them needs alone.
+--
+-- Two functions now answer fourteen of them: each adds the rows up to one per
+-- prompt (or competitor and prompt), engine and window, and folds every
+-- answer from those. Each key holds exactly what the function named beside
+-- it returns; those functions stay, for a topic, a funnel stage, All time and
+-- the pages that read one of them alone. Sorting millions of rows spilled to
+-- disk, so grouping hashes instead, for these two functions alone.
+--
+-- Functions only: no table, index or data is touched.
+
+-- ── The brand's side: coverage, platforms, why it changed ───────────────────
+
+create or replace function public.insights_window_prompts_daily(
+  p_brand_id  uuid,
+  p_cur_from  date,
+  p_cur_to    date,
+  p_prev_from date,
+  p_prev_to   date,
+  p_models    text[] default null,
+  p_region    text   default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set enable_sort to 'off'
+set jit to 'off'
+as $function$
+declare
+  v_result jsonb;
+  -- Both windows in one range of days, for the (brand, day) indexes.
+  v_from   date := p_prev_from;
+  v_to     date := p_cur_to;
+  -- The usual case: no day between the two, so the range alone picks the rows.
+  v_joined boolean := p_prev_to = p_cur_from - 1;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+  -- The previous window ends before this one starts, as the page asks for it.
+  if p_prev_to >= p_cur_from then
+    raise exception 'insights windows overlap' using errcode = '22023';
+  end if;
+
+  -- One row per prompt, engine and window: everything below reads these.
+  with per_engine as materialized (
+    select d.prompt_id, d.model_used, d.platform,
+           (d.day >= p_cur_from)    as cur,
+           sum(d.answer_count)                        as answers,
+           sum(d.mention_answers)                     as mention_answers,
+           sum(d.citation_answers)                    as citation_answers,
+           sum(d.sum_inv_position)                    as sum_inv_position,
+           sum(d.position_count)                      as position_count,
+           sum(d.sum_position)                        as sum_position,
+           bool_or(d.has_mention or d.has_citation)   as visible,
+           bool_or(d.mention_answers is null)         as mentions_stale,
+           bool_or(d.negative_count is null)          as sentiment_stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day between v_from and v_to
+      and (v_joined or d.day between p_cur_from and p_cur_to or d.day between p_prev_from and p_prev_to)
+    group by 1, 2, 3, 4
+  ),
+  by_prompt as materialized (
+    select prompt_id, cur,
+           sum(answers)          as answers,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) as sum_inv_position,
+           sum(position_count)   as position_count,
+           bool_or(visible)      as visible
+    from per_engine
+    group by prompt_id, cur
+  ),
+  presence as materialized (
+    select prompt_id,
+           bool_or(cur)     as in_cur,
+           bool_or(not cur) as in_prev
+    from by_prompt
+    group by prompt_id
+  ),
+  -- visible_prompt_stats_daily and tracked_prompt_count_daily, per window.
+  brand_rows as (
+    select (bd.day >= p_cur_from) as cur,
+           sum(bd.mentioning_answers)               as mentioning_answers,
+           sum(bd.sum_visibility_visible)           as sum_visibility_visible
+    from public.insights_brand_daily bd
+    where bd.brand_id = p_brand_id
+      and (p_models is null or bd.model_used = any (p_models))
+      and (p_region is null or bd.region = p_region)
+      and bd.day between v_from and v_to
+      and (v_joined or bd.day between p_cur_from and p_cur_to or bd.day between p_prev_from and p_prev_to)
+    group by 1
+  ),
+  coverage as (
+    select w.cur,
+           (select count(*) filter (where p.visible) from by_prompt p where p.cur = w.cur) as visible,
+           (select count(*)::integer from by_prompt p where p.cur = w.cur)                 as tracked,
+           coalesce(b.mentioning_answers, 0)     as mentioning_answers,
+           coalesce(b.sum_visibility_visible, 0) as sum_visibility_visible
+    from (values (true), (false)) w(cur)
+    left join brand_rows b on b.cur = w.cur
+  ),
+  -- insights_platform_compare_daily, over every prompt and over the ones
+  -- answered in both windows.
+  scopes as (
+    select false as same_prompts, e.* from per_engine e
+    union all
+    select true, e.*
+    from per_engine e
+    join presence p using (prompt_id)
+    where p.in_cur and p.in_prev
+  ),
+  platforms as materialized (
+    select same_prompts, model_used, platform, cur,
+           sum(answers)          as answers,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) as sum_inv_position,
+           sum(position_count)   as position_count,
+           sum(sum_position)     as sum_position,
+           case when cur then coalesce(array_agg(prompt_id) filter (where visible), '{}') end
+                                 as visible_prompt_ids,
+           case when cur then array_agg(prompt_id) end
+                                 as active_prompt_ids
+    from scopes
+    group by same_prompts, model_used, platform, cur
+  ),
+  platform_reads as (
+    select s.same_prompts,
+           jsonb_build_object(
+             'complete', not exists (select 1 from per_engine where mentions_stale or sentiment_stale),
+             'platforms', coalesce(
+               (select jsonb_agg(jsonb_build_object(
+                         'model_used',         p.model_used,
+                         'platform',           p.platform,
+                         'win',                case when p.cur then 'cur' else 'prev' end,
+                         'answers',            p.answers,
+                         'mention_answers',    p.mention_answers,
+                         'citation_answers',   p.citation_answers,
+                         'sum_inv_position',   p.sum_inv_position,
+                         'position_count',     p.position_count,
+                         'sum_position',       p.sum_position,
+                         'visible_prompt_ids', p.visible_prompt_ids,
+                         'active_prompt_ids',  p.active_prompt_ids))
+                from platforms p where p.same_prompts = s.same_prompts),
+               '[]'::jsonb)) as read
+    from (values (true), (false)) s(same_prompts)
+  ),
+  -- insights_change_drivers_daily, over the prompts answered in both windows.
+  driver_prompts as (
+    select b.* from by_prompt b join presence p using (prompt_id) where p.in_cur and p.in_prev
+  ),
+  added as (
+    select p.created_at
+    from presence pr
+    join public.prompts p on p.id = pr.prompt_id
+    where pr.in_cur and not pr.in_prev
+  )
+  select jsonb_build_object(
+    'visible', (select jsonb_object_agg(case when c.cur then 'cur' else 'prev' end,
+                         jsonb_build_object(
+                           'visible_prompts',        c.visible,
+                           'visible_results',        c.mentioning_answers,
+                           'sum_visibility_visible', c.sum_visibility_visible))
+                from coverage c),
+    'tracked', (select jsonb_object_agg(case when c.cur then 'cur' else 'prev' end, c.tracked)
+                from coverage c),
+    'platforms',      (select r.read from platform_reads r where not r.same_prompts),
+    'platforms_same', (select r.read from platform_reads r where r.same_prompts),
+    'drivers', jsonb_build_object(
+      'complete', not exists (select 1 from per_engine where mentions_stale),
+      'prompts', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'prompt_id',        b.prompt_id,
+                  'win',              case when b.cur then 'cur' else 'prev' end,
+                  'answers',          b.answers,
+                  'mention_answers',  b.mention_answers,
+                  'citation_answers', b.citation_answers,
+                  'sum_inv_position', b.sum_inv_position,
+                  'position_count',   b.position_count))
+         from driver_prompts b),
+        '[]'::jsonb),
+      'engines', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'model_used',       e.model_used,
+                  'platform',         e.platform,
+                  'win',              case when e.cur then 'cur' else 'prev' end,
+                  'answers',          e.answers,
+                  'mention_answers',  e.mention_answers,
+                  'citation_answers', e.citation_answers,
+                  'sum_inv_position', e.sum_inv_position,
+                  'position_count',   e.position_count))
+         from platforms e where e.same_prompts),
+        '[]'::jsonb),
+      'prompt_info', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'id',         p.id,
+                  'text',       p.text,
+                  'topic_id',   p.topic_id,
+                  'topic_name', t.name))
+         from presence pr
+         join public.prompts p on p.id = pr.prompt_id
+         left join public.topics t on t.id = p.topic_id
+         where pr.in_cur and pr.in_prev),
+        '[]'::jsonb),
+      'new_prompts', (select jsonb_build_object(
+                        'count',       count(*),
+                        'first_added', min(created_at) filter (
+                                         where created_at >= (p_cur_from::timestamp at time zone 'utc')),
+                        'last_added',  max(created_at) filter (
+                                         where created_at >= (p_cur_from::timestamp at time zone 'utc')))
+                      from added))
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+revoke all on function public.insights_window_prompts_daily(uuid, date, date, date, date, text[], text) from public, anon;
+grant execute on function public.insights_window_prompts_daily(uuid, date, date, date, date, text[], text) to authenticated, service_role;
+comment on function public.insights_window_prompts_daily(uuid, date, date, date, date, text[], text) is
+  $c$Overview's reads over the brand's prompt rows, for a window and the one before it, in one pass (00726): visible (visible_prompt_stats_daily) and tracked (tracked_prompt_count_daily) by window, platforms and platforms_same (insights_platform_compare_daily, every prompt and the ones answered in both windows) and drivers (insights_change_drivers_daily, same prompts). Null for a caller without access to the brand.$c$;
+
+-- ── The competitors' side ──────────────────────────────────────────────────
+
+create or replace function public.insights_window_competitors_daily(
+  p_brand_id  uuid,
+  p_cur_from  date,
+  p_cur_to    date,
+  p_prev_from date,
+  p_prev_to   date,
+  p_models    text[] default null,
+  p_region    text   default null
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set enable_sort to 'off'
+set jit to 'off'
+as $function$
+declare
+  v_result jsonb;
+  -- Both windows in one range of days, for the (brand, day) indexes.
+  v_from   date := p_prev_from;
+  v_to     date := p_cur_to;
+  -- The usual case: no day between the two, so the range alone picks the rows.
+  v_joined boolean := p_prev_to = p_cur_from - 1;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+  -- The previous window ends before this one starts, as the page asks for it.
+  if p_prev_to >= p_cur_from then
+    raise exception 'insights windows overlap' using errcode = '22023';
+  end if;
+
+  with windows(win, cur) as (values ('cur', true), ('prev', false)),
+  live as materialized (
+    select c.id, c.id::text as competitor_id, c.name
+    from public.competitors c
+    where c.brand_id = p_brand_id
+  ),
+  -- One row per prompt, engine and window, and one per competitor beside:
+  -- everything below reads these, never the per-day rows again.
+  prompt_engine as materialized (
+    select d.prompt_id, d.model_used, d.platform,
+           (d.day >= p_cur_from)    as cur,
+           sum(d.answer_count)                        as answers,
+           sum(d.mention_answers)                     as mention_answers,
+           sum(d.citation_answers)                    as citation_answers,
+           sum(d.sum_inv_position)                    as sum_inv_position,
+           sum(d.position_count)                      as position_count,
+           sum(d.total_mentions)                      as total_mentions,
+           sum(d.total_citations)                     as total_citations,
+           sum(d.positive_count)                      as positive_count,
+           sum(d.mentioning_answers)                  as mentioning_answers,
+           sum(d.negative_count)                      as negative_count,
+           sum(d.sum_position)                        as sum_position,
+           sum(d.first_place_answers)                 as first_place_answers,
+           sum(d.citation_links)                      as citation_links,
+           bool_or(d.has_mention or d.has_citation)   as visible,
+           bool_or(d.mention_answers is null)         as mentions_stale,
+           bool_or(d.negative_count is null)          as sentiment_stale,
+           bool_or(d.total_mentions is null)          as totals_stale,
+           bool_or(d.citation_links is null)          as rank_stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day between v_from and v_to
+      and (v_joined or d.day between p_cur_from and p_cur_to or d.day between p_prev_from and p_prev_to)
+    group by 1, 2, 3, 4
+  ),
+  competitor_engine as materialized (
+    select cpd.competitor_id, cpd.prompt_id, cpd.model_used, cpd.platform,
+           (cpd.day >= p_cur_from) as cur,
+           sum(cpd.mention_count)                    as mentions,
+           sum(cpd.mention_answers)                  as mention_answers,
+           sum(cpd.citation_answers)                 as citation_answers,
+           sum(cpd.sum_inv_position)                 as sum_inv_position,
+           sum(cpd.position_count)                   as position_count,
+           bool_or(cpd.mention_answers is null)      as stale
+    from public.insights_competitor_prompt_daily cpd
+    where cpd.brand_id = p_brand_id
+      and (p_models is null or cpd.model_used = any (p_models))
+      and (p_region is null or cpd.region = p_region)
+      and cpd.day between v_from and v_to
+      and (v_joined or cpd.day between p_cur_from and p_cur_to or cpd.day between p_prev_from and p_prev_to)
+    group by 1, 2, 3, 4, 5
+  ),
+  prompt_sums as materialized (
+    select prompt_id, cur,
+           sum(answers)             as answers,
+           sum(mention_answers)     as mention_answers,
+           sum(citation_answers)    as citation_answers,
+           sum(sum_inv_position)    as sum_inv_position,
+           sum(position_count)      as position_count,
+           sum(total_mentions)      as total_mentions,
+           sum(total_citations)     as total_citations,
+           sum(positive_count)      as positive_count,
+           sum(mentioning_answers)  as mentioning_answers,
+           sum(negative_count)      as negative_count,
+           sum(sum_position)        as sum_position,
+           sum(first_place_answers) as first_place_answers,
+           sum(citation_links)      as citation_links,
+           bool_or(visible)         as visible,
+           bool_or(mentions_stale)  as mentions_stale,
+           bool_or(sentiment_stale) as sentiment_stale,
+           bool_or(totals_stale)    as totals_stale,
+           bool_or(rank_stale)      as rank_stale
+    from prompt_engine
+    group by prompt_id, cur
+  ),
+  competitor_sums as materialized (
+    select competitor_id, prompt_id, cur,
+           sum(mentions)         as mentions,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) as sum_inv_position,
+           sum(position_count)   as position_count,
+           bool_or(stale)        as stale
+    from competitor_engine
+    group by competitor_id, prompt_id, cur
+  ),
+  prompt_info as materialized (
+    select p.id as prompt_id, pv.intent, t.id as topic_id
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    left join public.prompt_volumes pv on pv.prompt_id = p.id
+    left join public.topics t on t.id = p.topic_id and t.is_active
+    where ps.brand_id = p_brand_id
+  ),
+
+  -- ── competitor_aggregates_daily, per window ─────────────────────────────
+  brand_engine as materialized (
+    select (d.day >= p_cur_from) as cur, d.model_used, d.platform,
+           sum(d.answer_count)    as row_count,
+           sum(d.sum_visibility)  as sum_visibility,
+           sum(d.total_mentions)  as total_mentions,
+           sum(d.total_citations) as total_citations
+    from public.insights_brand_daily d
+    where d.brand_id = p_brand_id
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day between v_from and v_to
+      and (v_joined or d.day between p_cur_from and p_cur_to or d.day between p_prev_from and p_prev_to)
+    group by 1, 2, 3
+  ),
+  prompt_engine_counts as (
+    select cur, model_used, platform,
+           count(*)                        as prompt_count,
+           count(*) filter (where visible) as visible_prompts
+    from prompt_engine
+    group by cur, model_used, platform
+  ),
+  live_engine as materialized (
+    select (cd.day >= p_cur_from) as cur,
+           cd.competitor_id, c.name, cd.model_used, cd.platform,
+           sum(cd.sum_visibility)  as sum_visibility,
+           sum(cd.answer_count)    as row_count,
+           sum(cd.total_mentions)  as total_mentions,
+           sum(cd.total_citations) as total_citations
+    from public.insights_competitor_daily cd
+    join live c on c.competitor_id = cd.competitor_id
+    where cd.brand_id = p_brand_id
+      and (p_models is null or cd.model_used = any (p_models))
+      and (p_region is null or cd.region = p_region)
+      and cd.day between v_from and v_to
+      and (v_joined or cd.day between p_cur_from and p_cur_to or cd.day between p_prev_from and p_prev_to)
+    group by 1, 2, 3, 4, 5
+  ),
+  competitor_engine_counts as (
+    select cur, competitor_id, model_used, platform, count(*) as visible_prompts
+    from competitor_engine
+    group by cur, competitor_id, model_used, platform
+  ),
+  competitor_counts as (
+    select cur, competitor_id, count(*) as visible_prompts
+    from competitor_sums
+    group by cur, competitor_id
+  ),
+  aggregates as (
+    select w.win, jsonb_build_object(
+      'brand_row_count',       coalesce(b.row_count, 0),
+      'brand_sum_visibility',  coalesce(b.sum_visibility, 0),
+      'brand_total_mentions',  coalesce(b.total_mentions, 0),
+      'brand_total_citations', coalesce(b.total_citations, 0),
+      'brand_prompt_count',    coalesce(p.prompt_count, 0),
+      'brand_visible_prompts', coalesce(p.visible_prompts, 0),
+      'by_competitor', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'competitor_id',   bc.competitor_id,
+                  'name',            bc.name,
+                  'sum_visibility',  bc.sum_visibility,
+                  'row_count',       bc.row_count,
+                  'total_mentions',  bc.total_mentions,
+                  'total_citations', bc.total_citations,
+                  'visible_prompts', bc.visible_prompts)
+                order by bc.row_count desc, bc.competitor_id)
+         from (
+           select le.competitor_id, max(le.name) as name,
+                  sum(le.sum_visibility) as sum_visibility,
+                  sum(le.row_count)      as row_count,
+                  coalesce(sum(le.total_mentions), 0)::bigint  as total_mentions,
+                  coalesce(sum(le.total_citations), 0)::bigint as total_citations,
+                  coalesce(max(v.visible_prompts), 0)          as visible_prompts
+           from live_engine le
+           left join competitor_counts v on v.cur = le.cur and v.competitor_id = le.competitor_id
+           where le.cur = w.cur
+           group by le.competitor_id
+         ) bc),
+        '[]'::jsonb),
+      'by_brand_provider', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'model_used',      be.model_used,
+                  'platform',        be.platform,
+                  'sum_visibility',  be.sum_visibility,
+                  'row_count',       be.row_count,
+                  'prompt_count',    pc.prompt_count,
+                  'visible_prompts', pc.visible_prompts)
+                order by be.platform nulls last, be.model_used nulls last)
+         from brand_engine be
+         join prompt_engine_counts pc
+           on pc.cur = be.cur
+          and pc.model_used is not distinct from be.model_used
+          and pc.platform is not distinct from be.platform
+         where be.cur = w.cur),
+        '[]'::jsonb),
+      'by_competitor_provider', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'model_used',      le.model_used,
+                  'platform',        le.platform,
+                  'competitor_id',   le.competitor_id,
+                  'competitor_name', le.name,
+                  'sum_visibility',  le.sum_visibility,
+                  'row_count',       le.row_count,
+                  'visible_prompts', coalesce(v.visible_prompts, 0))
+                order by le.platform nulls last, le.model_used nulls last, le.competitor_id)
+         from live_engine le
+         left join competitor_engine_counts v
+           on v.cur = le.cur
+          and v.competitor_id = le.competitor_id
+          and v.model_used is not distinct from le.model_used
+          and v.platform is not distinct from le.platform
+         where le.cur = w.cur),
+        '[]'::jsonb)) as read
+    from windows w
+    left join (
+      select cur, sum(row_count) as row_count, sum(sum_visibility) as sum_visibility,
+             sum(total_mentions) as total_mentions, sum(total_citations) as total_citations
+      from brand_engine group by cur
+    ) b on b.cur = w.cur
+    left join (
+      select cur, count(*) as prompt_count, count(*) filter (where visible) as visible_prompts
+      from prompt_sums group by cur
+    ) p on p.cur = w.cur
+  ),
+
+  -- ── share_of_voice_leads_daily, this window ─────────────────────────────
+  ranked as (
+    select ep.entity, ep.named,
+           max(ep.named) over (partition by ep.prompt_id)      as most,
+           count(*) over (partition by ep.prompt_id, ep.named) as level
+    from (
+      select ''::text as entity, s.prompt_id, s.mention_answers as named
+      from prompt_sums s where s.cur
+      union all
+      select s.competitor_id, s.prompt_id, s.mention_answers
+      from competitor_sums s join live l using (competitor_id) where s.cur
+    ) ep
+    where ep.named > 0
+  ),
+  leads as materialized (
+    select entity, count(*)::integer as prompts
+    from ranked
+    where named = most and level = 1
+    group by entity
+  ),
+
+  -- ── insights_topic_competitors_daily, this window ───────────────────────
+  topic_brand as materialized (
+    select i.topic_id,
+           count(*)                as prompts,
+           sum(s.answers)          as answers,
+           sum(s.mention_answers)  as mention_answers,
+           sum(s.citation_answers) as citation_answers,
+           sum(s.sum_inv_position) as sum_inv_position,
+           sum(s.position_count)   as position_count,
+           bool_or(s.mentions_stale) as stale
+    from prompt_sums s
+    join prompt_info i using (prompt_id)
+    where s.cur and i.topic_id is not null
+    group by i.topic_id
+  ),
+  -- Live competitors only, like the leaderboard.
+  topic_competitor as materialized (
+    select i.topic_id, l.id as competitor_id,
+           sum(s.mention_answers)  as mention_answers,
+           sum(s.citation_answers) as citation_answers,
+           sum(s.sum_inv_position) as sum_inv_position,
+           sum(s.position_count)   as position_count,
+           bool_or(s.stale)        as stale
+    from competitor_sums s
+    join prompt_info i using (prompt_id)
+    join live l using (competitor_id)
+    where s.cur and i.topic_id is not null
+    group by i.topic_id, l.id
+  ),
+  topic_lists as (
+    select topic_id,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id',    competitor_id,
+             'mention_answers',  mention_answers,
+             'citation_answers', citation_answers,
+             'sum_inv_position', sum_inv_position,
+             'position_count',   position_count)) as competitors
+    from topic_competitor
+    group by topic_id
+  ),
+
+  -- ── insights_funnel_share_daily, per window ─────────────────────────────
+  intent_brand as materialized (
+    select s.cur, i.intent,
+           count(*)                as prompts,
+           sum(s.answers)          as answers,
+           sum(s.total_mentions)   as mentions,
+           bool_or(s.totals_stale) as stale
+    from prompt_sums s
+    join prompt_info i using (prompt_id)
+    group by s.cur, i.intent
+  ),
+  intent_lists as (
+    select x.cur, x.intent,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id', x.competitor_id,
+             'mentions',      x.mentions)) as competitors
+    from (
+      select s.cur, i.intent, l.id as competitor_id, sum(s.mentions) as mentions
+      from competitor_sums s
+      join prompt_info i using (prompt_id)
+      join live l using (competitor_id)
+      group by s.cur, i.intent, l.id
+    ) x
+    group by x.cur, x.intent
+  ),
+  funnel as (
+    select w.win, jsonb_build_object(
+      'complete', not exists (select 1 from intent_brand b where b.cur = w.cur and b.stale),
+      'intents', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'intent',      b.intent,
+                  'prompts',     b.prompts,
+                  'answers',     b.answers,
+                  'mentions',    b.mentions,
+                  'competitors', coalesce(cl.competitors, '[]'::jsonb)))
+         from intent_brand b
+         left join intent_lists cl on cl.cur = b.cur and cl.intent is not distinct from b.intent
+         where b.cur = w.cur),
+        '[]'::jsonb)) as read
+    from windows w
+  ),
+
+  -- ── insights_same_prompt_compare_daily ──────────────────────────────────
+  presence as materialized (
+    select prompt_id,
+           bool_or(cur and answers > 0)     as in_cur,
+           bool_or(not cur and answers > 0) as in_prev
+    from prompt_sums
+    group by prompt_id
+  ),
+  same_brand as (
+    select s.cur,
+           sum(s.answers)            as answers,
+           sum(s.mention_answers)    as mention_answers,
+           sum(s.citation_answers)   as citation_answers,
+           sum(s.sum_inv_position) / nullif(sum(s.position_count), 0) as position_factor,
+           sum(s.total_mentions)     as total_mentions,
+           sum(s.total_citations)    as total_citations,
+           sum(s.positive_count)     as positive_count,
+           sum(s.mentioning_answers) as mentioning_answers,
+           sum(s.negative_count)     as negative_count,
+           sum(s.sum_position)       as sum_position,
+           sum(s.position_count)     as position_count,
+           sum(s.first_place_answers) as first_place_answers,
+           sum(s.citation_links)     as citation_links,
+           count(*) filter (where s.visible) as visible_prompts
+    from prompt_sums s
+    join presence p using (prompt_id)
+    where p.in_cur and p.in_prev
+    group by s.cur
+  ),
+  same_competitor as materialized (
+    select s.cur, s.competitor_id,
+           sum(s.mention_answers)  as mention_answers,
+           sum(s.citation_answers) as citation_answers,
+           sum(s.sum_inv_position) / nullif(sum(s.position_count), 0) as position_factor,
+           sum(s.mentions)         as mentions,
+           bool_or(s.stale)        as stale
+    from competitor_sums s
+    join presence p using (prompt_id)
+    where p.in_cur and p.in_prev
+    group by s.cur, s.competitor_id
+  ),
+  -- Competitors tracked in each window, from the dense day-grain table: one
+  -- added during the period then has no previous value.
+  same_lists as (
+    select t.cur,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id',    t.competitor_id,
+             'name',             t.name,
+             'mention_answers',  coalesce(s.mention_answers, 0),
+             'citation_answers', coalesce(s.citation_answers, 0),
+             'position_factor',  s.position_factor)
+           order by coalesce(s.mention_answers, 0) desc, t.competitor_id) as competitors
+    from (select distinct cur, competitor_id, name from live_engine) t
+    left join same_competitor s on s.cur = t.cur and s.competitor_id = t.competitor_id
+    group by t.cur
+  )
+  select jsonb_build_object(
+    'competitors', (select jsonb_object_agg(a.win, a.read) from aggregates a),
+    'leads', jsonb_build_object(
+      'brand', coalesce((select l.prompts from leads l where l.entity = ''), 0),
+      'competitors', coalesce(
+        (select jsonb_object_agg(l.entity, l.prompts) from leads l where l.entity <> ''),
+        '{}'::jsonb)),
+    'topics', jsonb_build_object(
+      'complete', not exists (select 1 from topic_brand where stale)
+                  and not exists (select 1 from topic_competitor where stale),
+      'topics', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'topic_id',         b.topic_id,
+                  'name',             t.name,
+                  'prompts',          b.prompts,
+                  'answers',          b.answers,
+                  'mention_answers',  b.mention_answers,
+                  'citation_answers', b.citation_answers,
+                  'sum_inv_position', b.sum_inv_position,
+                  'position_count',   b.position_count,
+                  'competitors',      coalesce(cl.competitors, '[]'::jsonb)))
+         from topic_brand b
+         join public.topics t on t.id = b.topic_id
+         left join topic_lists cl on cl.topic_id = b.topic_id),
+        '[]'::jsonb)),
+    'funnel', (select jsonb_object_agg(f.win, f.read) from funnel f),
+    'same_prompts', jsonb_build_object(
+      'complete', not exists (select 1 from prompt_sums where mentions_stale or sentiment_stale)
+                  and not exists (select 1 from same_competitor where stale),
+      'rank_complete',   not exists (select 1 from prompt_sums where rank_stale),
+      'same_prompts',    (select count(*) from presence where in_cur and in_prev),
+      'new_prompts',     (select count(*) from presence where in_cur and not in_prev),
+      'dropped_prompts', (select count(*) from presence where in_prev and not in_cur)
+    ) || (
+      select jsonb_object_agg(w.win, jsonb_build_object(
+        'answers',            coalesce(b.answers, 0),
+        'mention_answers',    coalesce(b.mention_answers, 0),
+        'citation_answers',   coalesce(b.citation_answers, 0),
+        'position_factor',    b.position_factor,
+        'total_mentions',     coalesce(b.total_mentions, 0),
+        'total_citations',    coalesce(b.total_citations, 0),
+        'positive_count',     coalesce(b.positive_count, 0),
+        'mentioning_answers', coalesce(b.mentioning_answers, 0),
+        'negative_count',     coalesce(b.negative_count, 0),
+        'sum_position',       b.sum_position,
+        'position_count',     coalesce(b.position_count, 0),
+        'first_place_answers', coalesce(b.first_place_answers, 0),
+        'citation_links',     coalesce(b.citation_links, 0),
+        'visible_prompts',    coalesce(b.visible_prompts, 0),
+        -- Every competitor's, live or not, as share of voice counts them.
+        'competitor_mentions', coalesce(
+          (select sum(s.mentions) from same_competitor s where s.cur = w.cur), 0),
+        'by_competitor',      coalesce(
+          (select l.competitors from same_lists l where l.cur = w.cur), '[]'::jsonb)))
+      from windows w
+      left join same_brand b on b.cur = w.cur
+    )
+  )
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+revoke all on function public.insights_window_competitors_daily(uuid, date, date, date, date, text[], text) from public, anon;
+grant execute on function public.insights_window_competitors_daily(uuid, date, date, date, date, text[], text) to authenticated, service_role;
+comment on function public.insights_window_competitors_daily(uuid, date, date, date, date, text[], text) is
+  $c$Overview's reads that set the brand beside its competitors, for a window and the one before it, in one pass (00726): competitors (competitor_aggregates_daily) and funnel (insights_funnel_share_daily) by window, leads (share_of_voice_leads_daily) and topics (insights_topic_competitors_daily) for the window, and same_prompts (insights_same_prompt_compare_daily). Null for a caller without access to the brand.$c$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00727_overview_competitor_sides.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Overview's competitors read, one window at a time.
+--
+-- insights_window_competitors_daily (00726) adds up the competitors' rows of
+-- the window and the one before it in one pass. That pass is now the read the
+-- page waits for, and most of its time goes to grouping the rows, which a
+-- single connection does one row after another.
+--
+-- insights_window_competitors_side_daily answers one window. The page asks for
+-- both at once, so each groups half the rows. Only the same-prompt comparison
+-- looks across: each side says which of its prompts the other window answered
+-- too, from one index probe a prompt, and the page puts the halves together
+-- (web/src/lib/insights-window-reads.ts). The figures are the same.
+--
+-- 00726's function stays: the page falls back to it until this one is there.
+-- Function only: no table, index or data is touched.
+
+create or replace function public.insights_window_competitors_side_daily(
+  p_brand_id   uuid,
+  p_day_from   date,
+  p_day_to     date,
+  p_other_from date,
+  p_other_to   date,
+  p_models     text[]  default null,
+  p_region     text    default null,
+  p_current    boolean default true
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set enable_sort to 'off'
+set jit to 'off'
+as $function$
+declare
+  v_result jsonb;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  with live as materialized (
+    select c.id, c.id::text as competitor_id, c.name
+    from public.competitors c
+    where c.brand_id = p_brand_id
+  ),
+  -- One row per prompt and engine, and one per competitor beside:
+  -- everything below reads these, never the per-day rows again.
+  prompt_engine as materialized (
+    select d.prompt_id, d.model_used, d.platform,
+           sum(d.answer_count)                        as answers,
+           sum(d.mention_answers)                     as mention_answers,
+           sum(d.citation_answers)                    as citation_answers,
+           sum(d.sum_inv_position)                    as sum_inv_position,
+           sum(d.position_count)                      as position_count,
+           sum(d.total_mentions)                      as total_mentions,
+           sum(d.total_citations)                     as total_citations,
+           sum(d.positive_count)                      as positive_count,
+           sum(d.mentioning_answers)                  as mentioning_answers,
+           sum(d.negative_count)                      as negative_count,
+           sum(d.sum_position)                        as sum_position,
+           sum(d.first_place_answers)                 as first_place_answers,
+           sum(d.citation_links)                      as citation_links,
+           bool_or(d.has_mention or d.has_citation)   as visible,
+           bool_or(d.mention_answers is null)         as mentions_stale,
+           bool_or(d.negative_count is null)          as sentiment_stale,
+           bool_or(d.total_mentions is null)          as totals_stale,
+           bool_or(d.citation_links is null)          as rank_stale
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day between p_day_from and p_day_to
+    group by 1, 2, 3
+  ),
+  competitor_engine as materialized (
+    select cpd.competitor_id, cpd.prompt_id, cpd.model_used, cpd.platform,
+           sum(cpd.mention_count)                    as mentions,
+           sum(cpd.mention_answers)                  as mention_answers,
+           sum(cpd.citation_answers)                 as citation_answers,
+           sum(cpd.sum_inv_position)                 as sum_inv_position,
+           sum(cpd.position_count)                   as position_count,
+           bool_or(cpd.mention_answers is null)      as stale
+    from public.insights_competitor_prompt_daily cpd
+    where cpd.brand_id = p_brand_id
+      and (p_models is null or cpd.model_used = any (p_models))
+      and (p_region is null or cpd.region = p_region)
+      and cpd.day between p_day_from and p_day_to
+    group by 1, 2, 3, 4
+  ),
+  prompt_sums as materialized (
+    select prompt_id,
+           sum(answers)             as answers,
+           sum(mention_answers)     as mention_answers,
+           sum(citation_answers)    as citation_answers,
+           sum(sum_inv_position)    as sum_inv_position,
+           sum(position_count)      as position_count,
+           sum(total_mentions)      as total_mentions,
+           sum(total_citations)     as total_citations,
+           sum(positive_count)      as positive_count,
+           sum(mentioning_answers)  as mentioning_answers,
+           sum(negative_count)      as negative_count,
+           sum(sum_position)        as sum_position,
+           sum(first_place_answers) as first_place_answers,
+           sum(citation_links)      as citation_links,
+           bool_or(visible)         as visible,
+           bool_or(mentions_stale)  as mentions_stale,
+           bool_or(sentiment_stale) as sentiment_stale,
+           bool_or(totals_stale)    as totals_stale,
+           bool_or(rank_stale)      as rank_stale
+    from prompt_engine
+    group by prompt_id
+  ),
+  competitor_sums as materialized (
+    select competitor_id, prompt_id,
+           sum(mentions)         as mentions,
+           sum(mention_answers)  as mention_answers,
+           sum(citation_answers) as citation_answers,
+           sum(sum_inv_position) as sum_inv_position,
+           sum(position_count)   as position_count,
+           bool_or(stale)        as stale
+    from competitor_engine
+    group by competitor_id, prompt_id
+  ),
+  prompt_info as materialized (
+    select p.id as prompt_id, pv.intent, t.id as topic_id
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    left join public.prompt_volumes pv on pv.prompt_id = p.id
+    left join public.topics t on t.id = p.topic_id and t.is_active
+    where ps.brand_id = p_brand_id
+  ),
+
+  -- ── competitor_aggregates_daily ────────────────────────────────────────
+  brand_engine as materialized (
+    select d.model_used, d.platform,
+           sum(d.answer_count)    as row_count,
+           sum(d.sum_visibility)  as sum_visibility,
+           sum(d.total_mentions)  as total_mentions,
+           sum(d.total_citations) as total_citations
+    from public.insights_brand_daily d
+    where d.brand_id = p_brand_id
+      and (p_models is null or d.model_used = any (p_models))
+      and (p_region is null or d.region = p_region)
+      and d.day between p_day_from and p_day_to
+    group by 1, 2
+  ),
+  prompt_engine_counts as (
+    select model_used, platform,
+           count(*)                        as prompt_count,
+           count(*) filter (where visible) as visible_prompts
+    from prompt_engine
+    group by model_used, platform
+  ),
+  live_engine as materialized (
+    select cd.competitor_id, c.name, cd.model_used, cd.platform,
+           sum(cd.sum_visibility)  as sum_visibility,
+           sum(cd.answer_count)    as row_count,
+           sum(cd.total_mentions)  as total_mentions,
+           sum(cd.total_citations) as total_citations
+    from public.insights_competitor_daily cd
+    join live c on c.competitor_id = cd.competitor_id
+    where cd.brand_id = p_brand_id
+      and (p_models is null or cd.model_used = any (p_models))
+      and (p_region is null or cd.region = p_region)
+      and cd.day between p_day_from and p_day_to
+    group by 1, 2, 3, 4
+  ),
+  competitor_engine_counts as (
+    select competitor_id, model_used, platform, count(*) as visible_prompts
+    from competitor_engine
+    group by competitor_id, model_used, platform
+  ),
+  competitor_counts as (
+    select competitor_id, count(*) as visible_prompts
+    from competitor_sums
+    group by competitor_id
+  ),
+
+  -- ── share_of_voice_leads_daily, the current window ─────────────────────
+  ranked as (
+    select ep.entity, ep.named,
+           max(ep.named) over (partition by ep.prompt_id)      as most,
+           count(*) over (partition by ep.prompt_id, ep.named) as level
+    from (
+      select ''::text as entity, s.prompt_id, s.mention_answers as named
+      from prompt_sums s where p_current
+      union all
+      select s.competitor_id, s.prompt_id, s.mention_answers
+      from competitor_sums s join live l using (competitor_id) where p_current
+    ) ep
+    where ep.named > 0
+  ),
+  leads as materialized (
+    select entity, count(*)::integer as prompts
+    from ranked
+    where named = most and level = 1
+    group by entity
+  ),
+
+  -- ── insights_topic_competitors_daily, the current window ───────────────
+  topic_brand as materialized (
+    select i.topic_id,
+           count(*)                as prompts,
+           sum(s.answers)          as answers,
+           sum(s.mention_answers)  as mention_answers,
+           sum(s.citation_answers) as citation_answers,
+           sum(s.sum_inv_position) as sum_inv_position,
+           sum(s.position_count)   as position_count,
+           bool_or(s.mentions_stale) as stale
+    from prompt_sums s
+    join prompt_info i using (prompt_id)
+    where p_current and i.topic_id is not null
+    group by i.topic_id
+  ),
+  -- Live competitors only, like the leaderboard.
+  topic_competitor as materialized (
+    select i.topic_id, l.id as competitor_id,
+           sum(s.mention_answers)  as mention_answers,
+           sum(s.citation_answers) as citation_answers,
+           sum(s.sum_inv_position) as sum_inv_position,
+           sum(s.position_count)   as position_count,
+           bool_or(s.stale)        as stale
+    from competitor_sums s
+    join prompt_info i using (prompt_id)
+    join live l using (competitor_id)
+    where p_current and i.topic_id is not null
+    group by i.topic_id, l.id
+  ),
+  topic_lists as (
+    select topic_id,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id',    competitor_id,
+             'mention_answers',  mention_answers,
+             'citation_answers', citation_answers,
+             'sum_inv_position', sum_inv_position,
+             'position_count',   position_count)) as competitors
+    from topic_competitor
+    group by topic_id
+  ),
+
+  -- ── insights_funnel_share_daily ────────────────────────────────────────
+  intent_brand as materialized (
+    select i.intent,
+           count(*)                as prompts,
+           sum(s.answers)          as answers,
+           sum(s.total_mentions)   as mentions,
+           bool_or(s.totals_stale) as stale
+    from prompt_sums s
+    join prompt_info i using (prompt_id)
+    group by i.intent
+  ),
+  intent_lists as (
+    select x.intent,
+           jsonb_agg(jsonb_build_object(
+             'competitor_id', x.competitor_id,
+             'mentions',      x.mentions)) as competitors
+    from (
+      select i.intent, l.id as competitor_id, sum(s.mentions) as mentions
+      from competitor_sums s
+      join prompt_info i using (prompt_id)
+      join live l using (competitor_id)
+      group by i.intent, l.id
+    ) x
+    group by x.intent
+  ),
+
+  -- ── insights_same_prompt_compare_daily, this window's side ─────────────
+  -- Each answered prompt, and whether it was answered in the other window
+  -- too: one probe of the (brand, prompt, day) index a prompt, not a second
+  -- pass over the other window's rows.
+  presence as materialized (
+    select s.prompt_id, o.found is not null as in_both
+    from prompt_sums s
+    left join lateral (
+      select true as found
+      from public.insights_prompt_daily d
+      where d.brand_id = p_brand_id
+        and (p_models is null or d.model_used = any (p_models))
+        and (p_region is null or d.region = p_region)
+        and d.day between p_other_from and p_other_to
+        and d.prompt_id = s.prompt_id
+        and d.answer_count > 0
+      limit 1
+    ) o on true
+    where s.answers > 0
+  ),
+  same_brand as (
+    select sum(s.answers)            as answers,
+           sum(s.mention_answers)    as mention_answers,
+           sum(s.citation_answers)   as citation_answers,
+           sum(s.sum_inv_position) / nullif(sum(s.position_count), 0) as position_factor,
+           sum(s.total_mentions)     as total_mentions,
+           sum(s.total_citations)    as total_citations,
+           sum(s.positive_count)     as positive_count,
+           sum(s.mentioning_answers) as mentioning_answers,
+           sum(s.negative_count)     as negative_count,
+           sum(s.sum_position)       as sum_position,
+           sum(s.position_count)     as position_count,
+           sum(s.first_place_answers) as first_place_answers,
+           sum(s.citation_links)     as citation_links,
+           count(*) filter (where s.visible) as visible_prompts
+    from prompt_sums s
+    join presence p using (prompt_id)
+    where p.in_both
+  ),
+  same_competitor as materialized (
+    select s.competitor_id,
+           sum(s.mention_answers)  as mention_answers,
+           sum(s.citation_answers) as citation_answers,
+           sum(s.sum_inv_position) / nullif(sum(s.position_count), 0) as position_factor,
+           sum(s.mentions)         as mentions,
+           bool_or(s.stale)        as stale
+    from competitor_sums s
+    join presence p using (prompt_id)
+    where p.in_both
+    group by s.competitor_id
+  )
+  select jsonb_build_object(
+    'competitors', (
+      select jsonb_build_object(
+        'brand_row_count',       coalesce(b.row_count, 0),
+        'brand_sum_visibility',  coalesce(b.sum_visibility, 0),
+        'brand_total_mentions',  coalesce(b.total_mentions, 0),
+        'brand_total_citations', coalesce(b.total_citations, 0),
+        'brand_prompt_count',    p.prompt_count,
+        'brand_visible_prompts', p.visible_prompts,
+        'by_competitor', coalesce(
+          (select jsonb_agg(jsonb_build_object(
+                    'competitor_id',   bc.competitor_id,
+                    'name',            bc.name,
+                    'sum_visibility',  bc.sum_visibility,
+                    'row_count',       bc.row_count,
+                    'total_mentions',  bc.total_mentions,
+                    'total_citations', bc.total_citations,
+                    'visible_prompts', bc.visible_prompts)
+                  order by bc.row_count desc, bc.competitor_id)
+           from (
+             select le.competitor_id, max(le.name) as name,
+                    sum(le.sum_visibility) as sum_visibility,
+                    sum(le.row_count)      as row_count,
+                    coalesce(sum(le.total_mentions), 0)::bigint  as total_mentions,
+                    coalesce(sum(le.total_citations), 0)::bigint as total_citations,
+                    coalesce(max(v.visible_prompts), 0)          as visible_prompts
+             from live_engine le
+             left join competitor_counts v on v.competitor_id = le.competitor_id
+             group by le.competitor_id
+           ) bc),
+          '[]'::jsonb),
+        'by_brand_provider', coalesce(
+          (select jsonb_agg(jsonb_build_object(
+                    'model_used',      be.model_used,
+                    'platform',        be.platform,
+                    'sum_visibility',  be.sum_visibility,
+                    'row_count',       be.row_count,
+                    'prompt_count',    pc.prompt_count,
+                    'visible_prompts', pc.visible_prompts)
+                  order by be.platform nulls last, be.model_used nulls last)
+           from brand_engine be
+           join prompt_engine_counts pc
+             on pc.model_used is not distinct from be.model_used
+            and pc.platform is not distinct from be.platform),
+          '[]'::jsonb),
+        'by_competitor_provider', coalesce(
+          (select jsonb_agg(jsonb_build_object(
+                    'model_used',      le.model_used,
+                    'platform',        le.platform,
+                    'competitor_id',   le.competitor_id,
+                    'competitor_name', le.name,
+                    'sum_visibility',  le.sum_visibility,
+                    'row_count',       le.row_count,
+                    'visible_prompts', coalesce(v.visible_prompts, 0))
+                  order by le.platform nulls last, le.model_used nulls last, le.competitor_id)
+           from live_engine le
+           left join competitor_engine_counts v
+             on v.competitor_id = le.competitor_id
+            and v.model_used is not distinct from le.model_used
+            and v.platform is not distinct from le.platform),
+          '[]'::jsonb))
+      from (
+        select sum(row_count) as row_count, sum(sum_visibility) as sum_visibility,
+               sum(total_mentions) as total_mentions, sum(total_citations) as total_citations
+        from brand_engine
+      ) b
+      cross join (
+        select count(*) as prompt_count, count(*) filter (where visible) as visible_prompts
+        from prompt_sums
+      ) p),
+    'funnel', jsonb_build_object(
+      'complete', not exists (select 1 from intent_brand b where b.stale),
+      'intents', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'intent',      b.intent,
+                  'prompts',     b.prompts,
+                  'answers',     b.answers,
+                  'mentions',    b.mentions,
+                  'competitors', coalesce(cl.competitors, '[]'::jsonb)))
+         from intent_brand b
+         left join intent_lists cl on cl.intent is not distinct from b.intent),
+        '[]'::jsonb)),
+    'same_prompts', jsonb_build_object(
+      'complete', not exists (select 1 from prompt_sums where mentions_stale or sentiment_stale)
+                  and not exists (select 1 from same_competitor where stale),
+      'rank_complete', not exists (select 1 from prompt_sums where rank_stale),
+      'both', (select count(*) from presence where in_both),
+      'only', (select count(*) from presence where not in_both),
+      'side', (
+        select jsonb_build_object(
+          'answers',            coalesce(b.answers, 0),
+          'mention_answers',    coalesce(b.mention_answers, 0),
+          'citation_answers',   coalesce(b.citation_answers, 0),
+          'position_factor',    b.position_factor,
+          'total_mentions',     coalesce(b.total_mentions, 0),
+          'total_citations',    coalesce(b.total_citations, 0),
+          'positive_count',     coalesce(b.positive_count, 0),
+          'mentioning_answers', coalesce(b.mentioning_answers, 0),
+          'negative_count',     coalesce(b.negative_count, 0),
+          'sum_position',       b.sum_position,
+          'position_count',     coalesce(b.position_count, 0),
+          'first_place_answers', coalesce(b.first_place_answers, 0),
+          'citation_links',     coalesce(b.citation_links, 0),
+          'visible_prompts',    coalesce(b.visible_prompts, 0),
+          -- Every competitor's, live or not, as share of voice counts them.
+          'competitor_mentions', coalesce((select sum(s.mentions) from same_competitor s), 0),
+          -- Competitors tracked in this window, from the dense day-grain
+          -- table: one added during the period then has no previous value.
+          'by_competitor', coalesce(
+            (select jsonb_agg(jsonb_build_object(
+                      'competitor_id',    t.competitor_id,
+                      'name',             t.name,
+                      'mention_answers',  coalesce(s.mention_answers, 0),
+                      'citation_answers', coalesce(s.citation_answers, 0),
+                      'position_factor',  s.position_factor)
+                    order by coalesce(s.mention_answers, 0) desc, t.competitor_id)
+             from (select distinct competitor_id, name from live_engine) t
+             left join same_competitor s using (competitor_id)),
+            '[]'::jsonb))
+        from same_brand b))
+  ) || case when p_current then jsonb_build_object(
+    'leads', jsonb_build_object(
+      'brand', coalesce((select l.prompts from leads l where l.entity = ''), 0),
+      'competitors', coalesce(
+        (select jsonb_object_agg(l.entity, l.prompts) from leads l where l.entity <> ''),
+        '{}'::jsonb)),
+    'topics', jsonb_build_object(
+      'complete', not exists (select 1 from topic_brand where stale)
+                  and not exists (select 1 from topic_competitor where stale),
+      'topics', coalesce(
+        (select jsonb_agg(jsonb_build_object(
+                  'topic_id',         b.topic_id,
+                  'name',             t.name,
+                  'prompts',          b.prompts,
+                  'answers',          b.answers,
+                  'mention_answers',  b.mention_answers,
+                  'citation_answers', b.citation_answers,
+                  'sum_inv_position', b.sum_inv_position,
+                  'position_count',   b.position_count,
+                  'competitors',      coalesce(cl.competitors, '[]'::jsonb)))
+         from topic_brand b
+         join public.topics t on t.id = b.topic_id
+         left join topic_lists cl on cl.topic_id = b.topic_id),
+        '[]'::jsonb))
+  ) else '{}'::jsonb end
+  into v_result;
+
+  return v_result;
+end;
+$function$;
+
+revoke all on function public.insights_window_competitors_side_daily(uuid, date, date, date, date, text[], text, boolean) from public, anon;
+grant execute on function public.insights_window_competitors_side_daily(uuid, date, date, date, date, text[], text, boolean) to authenticated, service_role;
+comment on function public.insights_window_competitors_side_daily(uuid, date, date, date, date, text[], text, boolean) is
+  $c$Overview's reads that set the brand beside its competitors, for one window (00727): competitors (competitor_aggregates_daily), funnel (insights_funnel_share_daily) and same_prompts, this window's side of insights_same_prompt_compare_daily (both: prompts the other window answered too, only: the rest); with p_current also leads (share_of_voice_leads_daily) and topics (insights_topic_competitors_daily). Null for a caller without access to the brand.$c$;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00728_topics_overview_day.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Prompts > Topics opened on its default range, the last 24 hours.
+--
+-- Under two days topics_overview_window (00719) reads the answers themselves,
+-- and opened every answer of the window for its competitor_mentions, a large
+-- column stored apart from the row: thousands of reads on a big brand, only
+-- for the competitors' totals.
+--
+-- Those totals are in the daily rollups (00536) from the moment a run is
+-- stamped. A prompt's day now takes them from there when the rollup counted
+-- exactly the answers the window holds; the answers of any other day (a run
+-- under way, a window that starts mid-run, a day asked more than once) are
+-- read as before. Everything else, a window of two days or more, the
+-- arguments, the answer and who may call it are unchanged.
+--
+-- A function only: no table, index or data changes.
+
+CREATE OR REPLACE FUNCTION public.topics_overview_window(p_brand_id uuid, p_date_from timestamp with time zone, p_date_to timestamp with time zone DEFAULT NULL::timestamp with time zone)
+ RETURNS TABLE(topic_id uuid, answers bigint, mention_answers bigint, citation_answers bigint, pos_sum double precision, pos_n bigint, prev_answers bigint, prev_mention_answers bigint, prev_citation_answers bigint, prev_pos_sum double precision, prev_pos_n bigint, total_mentions bigint, total_citations bigint, comp_mentions bigint, active_prompts bigint, visible_prompts bigint, last_run_at timestamp with time zone, competitors jsonb, daily jsonb)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+ SET work_mem TO '64MB'
+ SET plan_cache_mode TO 'force_custom_plan'
+ SET jit TO 'off'
+AS $function$
+#variable_conflict use_column
+declare
+  v_to        timestamptz := coalesce(p_date_to, now());
+  v_from      timestamptz := least(p_date_from, coalesce(p_date_to, now()));
+  -- Whole days the window spans, at least one, with an hour of slack: a
+  -- rolling 7 days starts where the browser put it and ends at now(), a
+  -- moment later, which must not make it 8 (lib/topic-trend.ts counts alike).
+  v_days      integer;
+  -- The rollup days of a longer window, and of the window before it.
+  v_day_to    date;
+  v_day_from  date;
+  v_prev_from date;
+  -- The brand's summed rollups hold its whole history (00536).
+  v_fast      boolean;
+  -- The whole UTC days a window under two days touches.
+  v_days_from timestamptz;
+  v_days_to   timestamptz;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return;
+  end if;
+
+  v_days := greatest(1, ceil(extract(epoch from (v_to - v_from)) / 86400.0 - 1.0 / 24)::integer);
+
+  if v_days < 2 then
+    v_days_from := date_trunc('day', v_from at time zone 'UTC') at time zone 'UTC';
+    v_days_to := (date_trunc('day', v_to at time zone 'UTC') + interval '1 day') at time zone 'UTC';
+    return query
+    with
+    topic_prompts as (
+      select p.id as prompt_id, p.topic_id
+      from public.prompts p
+      join public.prompt_sets ps on ps.id = p.prompt_set_id
+      where ps.brand_id = p_brand_id
+        and p.topic_id is not null
+    ),
+    -- Both windows' answers, and the rest of the window's own UTC days, from
+    -- idx_prompt_results_brand_created_metrics (00232) alone: every column
+    -- read here is in the index, so competitor_mentions stay unread.
+    seen as materialized (
+      select tp.topic_id,
+             pr.id,
+             pr.prompt_id,
+             pr.platform,
+             pr.model_used,
+             pr.region,
+             pr.created_at,
+             (pr.created_at at time zone 'UTC')::date         as day,
+             (pr.created_at >= v_from and pr.created_at <= v_to) as in_window,
+             coalesce(pr.mention_count, 0)                    as mentions,
+             coalesce(pr.citation_count, 0)                   as citations,
+             pr.mention_position,
+             (coalesce(pr.mention_count, 0) > 0
+               or coalesce(pr.citation_count, 0) > 0)         as visible
+      from public.prompt_results pr
+      join topic_prompts tp on tp.prompt_id = pr.prompt_id
+      where pr.brand_id = p_brand_id
+        and pr.platform <> 'chatgpt-shopping'
+        and pr.created_at >= least(v_from - (v_to - v_from), v_days_from)
+        and pr.created_at < v_days_to
+    ),
+    rows as (
+      select *
+      from seen
+      where created_at >= v_from - (v_to - v_from)
+        and created_at <= v_to
+    ),
+    -- A prompt's day the rollups hold exactly as the window does: all of the
+    -- day's answers are in the window, one per engine, model and location
+    -- (so none was replaced by a later one, 00609), and the rollup counted
+    -- as many, up to the same last answer, with the same totals (so none is
+    -- missing, and none was carried over from an earlier day, 00660).
+    settled as materialized (
+      select s.topic_id, s.prompt_id, s.day
+      from (
+        select topic_id, prompt_id, day,
+               sum(n)::bigint         as answers,
+               bool_and(n = 1 and within) as whole,
+               sum(mentions)::bigint  as mentions,
+               sum(citations)::bigint as citations,
+               max(last_at)           as last_at
+        from (
+          select topic_id, prompt_id, day,
+                 count(*)           as n,
+                 bool_and(in_window) as within,
+                 sum(mentions)      as mentions,
+                 sum(citations)     as citations,
+                 max(created_at)    as last_at
+          from seen
+          where created_at >= v_days_from
+          group by topic_id, prompt_id, day, platform, model_used, region
+        ) engines
+        group by topic_id, prompt_id, day
+      ) s
+      join public.topics_prompt_daily d
+        on d.brand_id = p_brand_id
+       and d.day = s.day
+       and d.prompt_id = s.prompt_id
+      where s.whole
+        and d.day between (v_days_from at time zone 'UTC')::date
+                      and (v_to at time zone 'UTC')::date
+        and d.answer_count = s.answers
+        and d.max_created_at = s.last_at
+        and d.total_mentions = s.mentions
+        and d.total_citations = s.citations
+    ),
+    -- The competitor share is the window's alone. A settled day's comes from
+    -- the rollup; only the other answers are opened for their
+    -- competitor_mentions, a large column kept apart from the row, one by
+    -- one through the primary key.
+    sightings as (
+      select s.topic_id, cd.competitor_id, sum(cd.mention_count)::bigint as mentions
+      from settled s
+      join public.topics_competitor_daily cd
+        on cd.brand_id = p_brand_id
+       and cd.day = s.day
+       and cd.prompt_id = s.prompt_id
+      where cd.day between (v_days_from at time zone 'UTC')::date
+                       and (v_to at time zone 'UTC')::date
+      group by s.topic_id, cd.competitor_id
+      union all
+      select o.topic_id,
+             cm.value->>'competitor_id',
+             sum(coalesce((cm.value->>'mention_count')::int, 0))::bigint
+      from (
+        select r.topic_id, r.id
+        from rows r
+        where r.in_window
+          -- NOT IN, so the days are looked up in one hash whatever the
+          -- planner expects of them; neither column is ever null here.
+          and (r.prompt_id, r.day) not in (select s.prompt_id, s.day from settled s)
+      ) o
+      cross join lateral (
+        select pr.competitor_mentions from public.prompt_results pr where pr.id = o.id offset 0
+      ) a
+      cross join lateral jsonb_array_elements(coalesce(a.competitor_mentions, '[]'::jsonb)) cm
+      group by o.topic_id, cm.value->>'competitor_id'
+    ),
+    comps as (
+      select s.topic_id,
+             s.competitor_id,
+             min(c.name)              as name,
+             sum(s.mentions)::bigint  as mentions
+      from sightings s
+      join public.competitors c on c.id::text = s.competitor_id and c.brand_id = p_brand_id
+      group by s.topic_id, s.competitor_id
+      having sum(s.mentions) > 0
+    ),
+    comp_totals as (
+      select topic_id,
+             sum(mentions)::bigint as comp_mentions,
+             jsonb_object_agg(competitor_id, jsonb_build_object('name', name, 'sov', mentions))
+               as competitors
+      from comps
+      group by topic_id
+    ),
+    main as (
+      select r.topic_id,
+             count(*) filter (where r.in_window)::bigint                          as answers,
+             count(*) filter (where r.in_window and r.mentions > 0)::bigint       as mention_answers,
+             count(*) filter (where r.in_window and r.citations > 0)::bigint      as citation_answers,
+             coalesce(sum(1.0 / r.mention_position)
+               filter (where r.in_window and r.mention_position > 0), 0)::double precision
+                                                                                   as pos_sum,
+             count(*) filter (where r.in_window and r.mention_position > 0)::bigint
+                                                                                   as pos_n,
+             count(*) filter (where not r.in_window)::bigint                      as prev_answers,
+             count(*) filter (where not r.in_window and r.mentions > 0)::bigint   as prev_mention_answers,
+             count(*) filter (where not r.in_window and r.citations > 0)::bigint  as prev_citation_answers,
+             coalesce(sum(1.0 / r.mention_position)
+               filter (where not r.in_window and r.mention_position > 0), 0)::double precision
+                                                                                   as prev_pos_sum,
+             count(*) filter (where not r.in_window and r.mention_position > 0)::bigint
+                                                                                   as prev_pos_n,
+             coalesce(sum(r.mentions) filter (where r.in_window), 0)::bigint      as total_mentions,
+             coalesce(sum(r.citations) filter (where r.in_window), 0)::bigint     as total_citations,
+             count(distinct r.prompt_id) filter (where r.in_window)::bigint       as active_prompts,
+             count(distinct r.prompt_id) filter (where r.in_window and r.visible)::bigint
+                                                                                   as visible_prompts,
+             max(r.created_at) filter (where r.in_window)                         as last_run_at
+      from rows r
+      group by r.topic_id
+    )
+    select m.topic_id,
+           m.answers, m.mention_answers, m.citation_answers, m.pos_sum, m.pos_n,
+           m.prev_answers, m.prev_mention_answers, m.prev_citation_answers, m.prev_pos_sum, m.prev_pos_n,
+           m.total_mentions, m.total_citations,
+           coalesce(ct.comp_mentions, 0)::bigint,
+           m.active_prompts, m.visible_prompts, m.last_run_at,
+           coalesce(ct.competitors, '{}'::jsonb),
+           '{}'::jsonb
+    from main m
+    left join comp_totals ct on ct.topic_id = m.topic_id
+    where m.answers > 0;
+    return;
+  end if;
+
+  v_day_to := (v_to at time zone 'UTC')::date;
+  v_day_from := v_day_to - (v_days - 1);
+  v_prev_from := v_day_from - v_days;
+  v_fast := exists (select 1 from public.fast_rollups_ready r where r.brand_id = p_brand_id);
+
+  return query
+  with
+  topic_prompts as not materialized (
+    select p.id as prompt_id, p.topic_id
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.topic_id is not null
+  ),
+  prompt_rows as (
+    select d.prompt_id, d.day, d.answer_count, d.mention_answers, d.citation_answers,
+           d.mentioning_answers, d.total_mentions, d.total_citations,
+           d.sum_inv_position, d.position_count, d.max_created_at
+    from public.insights_prompt_daily d
+    where not v_fast
+      and d.brand_id = p_brand_id
+      and d.day between v_prev_from and v_day_to
+    union all
+    -- A ready brand's (fast_rollups_ready): the same columns, every engine
+    -- and region already summed per prompt and day (00536).
+    select d.prompt_id, d.day, d.answer_count, d.mention_answers, d.citation_answers,
+           d.mentioning_answers, d.total_mentions, d.total_citations,
+           d.sum_inv_position, d.position_count, d.max_created_at
+    from public.topics_prompt_daily d
+    where v_fast
+      and d.brand_id = p_brand_id
+      and d.day between v_prev_from and v_day_to
+  ),
+  -- One pass over the rows: a row per prompt and window, and one per topic
+  -- and day. Everything below reads these few rows, so its cost follows the
+  -- prompts, not the prompts times the days.
+  rolled as materialized (
+    select grouping(r.day) = 0                        as by_day,
+           tp.topic_id, r.prompt_id, r.day,
+           (r.day >= v_day_from)                      as in_window,
+           sum(r.answer_count)::bigint                as answer_count,
+           sum(r.mention_answers)::bigint             as mention_answers,
+           sum(r.citation_answers)::bigint            as citation_answers,
+           sum(r.mentioning_answers)::bigint          as mentioning_answers,
+           sum(r.total_mentions)::bigint              as total_mentions,
+           sum(r.total_citations)::bigint             as total_citations,
+           sum(r.sum_inv_position)                    as sum_inv_position,
+           sum(r.position_count)::bigint              as position_count,
+           max(r.max_created_at)                      as max_created_at,
+           bool_or(r.answer_count > 0)                as answered,
+           bool_or(r.mentioning_answers > 0)          as mentioned
+    from prompt_rows r
+    join topic_prompts tp on tp.prompt_id = r.prompt_id
+    group by grouping sets (
+      (tp.topic_id, r.prompt_id, (r.day >= v_day_from)),
+      (tp.topic_id, r.day)
+    )
+  ),
+  -- Each prompt's competitor mentions over the window, summed before the
+  -- topics and names are joined.
+  sightings as (
+    select x.prompt_id, x.competitor_id, sum(x.mention_count)::bigint as mention_count
+    from (
+      select cpd.prompt_id, cpd.competitor_id, cpd.mention_count
+      from public.insights_competitor_prompt_daily cpd
+      where not v_fast
+        and cpd.brand_id = p_brand_id
+        and cpd.day between v_day_from and v_day_to
+      union all
+      select cpd.prompt_id, cpd.competitor_id, cpd.mention_count
+      from public.topics_competitor_daily cpd
+      where v_fast
+        and cpd.brand_id = p_brand_id
+        and cpd.day between v_day_from and v_day_to
+    ) x
+    group by x.prompt_id, x.competitor_id
+  ),
+  comps as (
+    select tp.topic_id,
+           s.competitor_id,
+           min(c.name)                   as name,
+           sum(s.mention_count)::bigint  as mentions
+    from sightings s
+    join topic_prompts tp     on tp.prompt_id = s.prompt_id
+    join public.competitors c on c.id::text = s.competitor_id and c.brand_id = p_brand_id
+    group by tp.topic_id, s.competitor_id
+    having sum(s.mention_count) > 0
+  ),
+  comp_totals as (
+    select topic_id,
+           sum(mentions)::bigint as comp_mentions,
+           jsonb_object_agg(competitor_id, jsonb_build_object('name', name, 'sov', mentions))
+             as competitors
+    from comps
+    group by topic_id
+  ),
+  -- A point per UTC day, keyed as the client builds its keys
+  -- (Date.toISOString()).
+  daily as (
+    select topic_id,
+           jsonb_object_agg(to_char(day, 'YYYY-MM-DD'),
+             jsonb_build_object('visible', mentioning_answers, 'count', answer_count)) as daily
+    from rolled
+    where by_day and day >= v_day_from
+    group by topic_id
+  ),
+  main as (
+    select topic_id,
+           coalesce(sum(answer_count) filter (where in_window), 0)::bigint         as answers,
+           coalesce(sum(mention_answers) filter (where in_window), 0)::bigint      as mention_answers,
+           coalesce(sum(citation_answers) filter (where in_window), 0)::bigint     as citation_answers,
+           coalesce(sum(sum_inv_position) filter (where in_window), 0)::double precision
+                                                                                   as pos_sum,
+           coalesce(sum(position_count) filter (where in_window), 0)::bigint       as pos_n,
+           coalesce(sum(answer_count) filter (where not in_window), 0)::bigint     as prev_answers,
+           coalesce(sum(mention_answers) filter (where not in_window), 0)::bigint  as prev_mention_answers,
+           coalesce(sum(citation_answers) filter (where not in_window), 0)::bigint as prev_citation_answers,
+           coalesce(sum(sum_inv_position) filter (where not in_window), 0)::double precision
+                                                                                   as prev_pos_sum,
+           coalesce(sum(position_count) filter (where not in_window), 0)::bigint   as prev_pos_n,
+           coalesce(sum(total_mentions) filter (where in_window), 0)::bigint       as total_mentions,
+           coalesce(sum(total_citations) filter (where in_window), 0)::bigint      as total_citations,
+           -- A prompt has one row a window here, so a count is a distinct count.
+           count(*) filter (where in_window and answered)::bigint                  as active_prompts,
+           count(*) filter (where in_window and mentioned)::bigint                 as visible_prompts,
+           max(max_created_at) filter (where in_window)                            as last_run_at
+    from rolled
+    where not by_day
+    group by topic_id
+  )
+  select m.topic_id,
+         m.answers, m.mention_answers, m.citation_answers, m.pos_sum, m.pos_n,
+         m.prev_answers, m.prev_mention_answers, m.prev_citation_answers, m.prev_pos_sum, m.prev_pos_n,
+         m.total_mentions, m.total_citations,
+         coalesce(ct.comp_mentions, 0)::bigint,
+         m.active_prompts, m.visible_prompts, m.last_run_at,
+         coalesce(ct.competitors, '{}'::jsonb),
+         coalesce(dl.daily, '{}'::jsonb)
+  from main m
+  left join comp_totals ct on ct.topic_id = m.topic_id
+  left join daily dl       on dl.topic_id = m.topic_id
+  where m.answers > 0;
+end;
+$function$;
+

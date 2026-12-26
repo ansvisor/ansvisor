@@ -34,6 +34,7 @@ import {
 } from '../lib/slack/connection.js';
 import { CHANNEL_CODES, REFUSED_CODES, SlackError } from '../lib/slack/api.js';
 import { assertBrandAccess, assertEveryBrand, brandAccessOf, brandReaders } from '../lib/access.js';
+import { logIntegration } from '../lib/activity-log.js';
 import { PlanLimitError, enforceFeature } from '../lib/plan-guard.js';
 import { slackLimiter } from '../middleware/rate-limiter.js';
 
@@ -286,6 +287,18 @@ router.get('/brands/:brandId', async (req, res) => {
   }
 });
 
+/** The brand's Slack connected, posting elsewhere or disconnected, in the activity log (00602). */
+function logSlack(brand, userId, change, channel) {
+  return logIntegration({
+    orgId: brand.organization_id,
+    brandId: brand.id,
+    actorId: userId,
+    provider: PROVIDER,
+    change,
+    name: channel,
+  });
+}
+
 // POST — start Slack's install of the app, as one more sign-in of the Account.
 router.post('/brands/:brandId/connect', slackLimiter, async (req, res) => {
   try {
@@ -334,6 +347,7 @@ router.post('/brands/:brandId/activate', slackLimiter, async (req, res) => {
         req.log.warn({ code: err?.code ?? null }, 'slack workspace not named');
       }
     }
+    if (status === 'connected') await logSlack(brand, req.user.id, 'connected');
     return res.json({ status });
   } catch (err) {
     return fail(req, res, err, 'slack activate error');
@@ -374,6 +388,7 @@ router.post('/brands/:brandId/use', slackLimiter, async (req, res) => {
       },
       { deleteRemote: deleteConnection },
     );
+    await logSlack(brand, req.user.id, 'connected');
     return res.json(await cardOf(brand, req.user.id));
   } catch (err) {
     return fail(req, res, err, 'slack use error');
@@ -416,6 +431,15 @@ router.put('/brands/:brandId', slackLimiter, async (req, res) => {
       next.channel = { id: channel.id, name: channel.name, private: channel.private };
     }
     await saveSettings(brand.id, next);
+    // Where the brand's posts go: another channel, or none.
+    if (next.channel?.id !== slack.settings.channel?.id) {
+      await logSlack(
+        brand,
+        req.user.id,
+        'changed',
+        next.channel ? `#${next.channel.name}` : undefined,
+      );
+    }
     return res.json(await cardOf(brand, req.user.id));
   } catch (err) {
     if (err instanceof SlackError)
@@ -461,6 +485,7 @@ router.delete('/brands/:brandId', async (req, res) => {
   try {
     const brand = await writableBrand(req);
     await removeBrandAccount({ brand, provider: PROVIDER }, { deleteRemote: deleteConnection });
+    await logSlack(brand, req.user.id, 'disconnected');
     return res.json({ success: true });
   } catch (err) {
     return fail(req, res, err, 'slack disconnect error');

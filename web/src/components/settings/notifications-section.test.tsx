@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
-import { carryOverChoices, defaultChoices } from '@/lib/notification-preferences';
+import { defaultChoices } from '@/lib/notification-preferences';
 import type { NotificationPreferencesState } from '@/lib/actions/notification-preferences';
 
 /**
@@ -59,6 +59,28 @@ vi.mock('@/lib/actions/visibility-alerts', () => ({
     throw new Error('not in these tests');
   },
 }));
+
+vi.mock('@/lib/actions/change-alerts', async () => {
+  const { DEFAULT_CHANGE_ALERTS } = await import('@/lib/change-alerts');
+  return {
+    getChangeAlerts: async () => ({
+      canEdit: true,
+      brands: [
+        {
+          brandId: 'b1',
+          brandName: 'Acme',
+          competitorCount: 2,
+          settings: DEFAULT_CHANGE_ALERTS,
+          lastCheckedDay: null,
+          recentChanges: 0,
+        },
+      ],
+    }),
+    saveChangeAlerts: async () => {
+      throw new Error('not in these tests');
+    },
+  };
+});
 
 const { NotificationsSection } = await import('./notifications-section');
 
@@ -154,10 +176,11 @@ describe('NotificationsSection', () => {
     ]);
     expect(container.textContent).toContain('Your e-mails');
     expect(container.textContent).toContain('Visibility score alerts');
+    expect(container.querySelector('#change-alerts')).not.toBeNull();
     expect(container.textContent).toContain('Send to people outside the workspace');
-    // The alert's own e-mail sits under Brand Visibility, on until turned off.
+    // The alert's own e-mail sits under Brand Visibility, off until turned on (#3817).
     expect(container.querySelector('[aria-label="Visibility score alert"]')?.textContent).toContain(
-      'On',
+      'Off',
     );
     expect(container.textContent).toContain('Always on');
     // Approvals and scheduled jobs link to where they're set.
@@ -177,6 +200,7 @@ describe('NotificationsSection', () => {
     expect(groupHeadings()).toContain('Free trial');
     expect(container.textContent).not.toContain('Send to people outside the workspace');
     expect(container.textContent).not.toContain('Visibility score alerts');
+    expect(container.querySelector('#change-alerts')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -184,6 +208,7 @@ describe('NotificationsSection', () => {
     role = 'manager';
     await render();
     expect(container.textContent).toContain('Visibility score alerts');
+    expect(container.querySelector('#change-alerts')).not.toBeNull();
     expect(container.textContent).not.toContain('Send to people outside the workspace');
   });
 
@@ -193,16 +218,11 @@ describe('NotificationsSection', () => {
     expect(container.querySelectorAll('a')).toHaveLength(0);
   });
 
-  it('says the choices are carried over until the person saves', async () => {
-    actions.state = {
-      choices: carryOverChoices(['b1', 'b2'], new Map(), 'ana@acme.test'),
-      saved: false,
-      brands: BRANDS,
-    };
+  it('shows the defaults, every optional e-mail off, until the person saves (#3817)', async () => {
+    actions.state = { choices: defaultChoices(), saved: false, brands: BRANDS };
     await render();
     expect(container.textContent).toContain('These are the e-mails you get today.');
-    // A brand's default, Only when notable, comes in the weekly e-mail.
-    expect(container.querySelector('[aria-label="Daily Pulse"]')?.textContent).toContain('Weekly');
+    expect(container.querySelector('[aria-label="Daily Pulse"]')?.textContent).toContain('Off');
   });
 
   it('saves the choices, Turn off all optional e-mails included', async () => {

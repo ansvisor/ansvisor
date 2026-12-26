@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "data": {
+    "replies": [{}, {}, {}],
+    "writeControl": { "requiredRevisionId": "ALBJ4Lv_fixture2" },
+    "documentId": "1Fixture-Doc_Id0123456789abcdefghijklmnopq"
+  }
+}

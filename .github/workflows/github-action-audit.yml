@@ -1,0 +1,96 @@
+name: AI readiness action
+
+# Tests integrations/github-action-audit: its Node tests, and the action itself
+# run against the fixture pages, from files and from a local URL.
+on:
+  push:
+    paths:
+      - "integrations/github-action-audit/**"
+      - "packages/audit/**"
+      - "server/src/lib/audit/**"
+      - "server/package-lock.json"
+      - ".github/workflows/github-action-audit.yml"
+  pull_request:
+    paths:
+      - "integrations/github-action-audit/**"
+      - "packages/audit/**"
+      - "server/src/lib/audit/**"
+      - "server/package-lock.json"
+      - ".github/workflows/github-action-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: node --test integrations/github-action-audit/action.test.mjs
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: A good page passes from a built file
+        id: file
+        uses: ./integrations/github-action-audit
+        with:
+          files: integrations/github-action-audit/fixtures/site/guide.html
+          min-score: 50
+      - name: Check the outputs
+        env:
+          LOWEST: ${{ steps.file.outputs.lowest-score }}
+          PROBLEMS: ${{ steps.file.outputs.problems }}
+          RESULTS: ${{ steps.file.outputs.results }}
+        run: |
+          set -euo pipefail
+          echo "lowest-score=$LOWEST problems=$PROBLEMS"
+          test "$PROBLEMS" = 0
+          node -e 'if (!(Number(process.argv[1]) >= 50)) process.exit(1)' "$LOWEST"
+          node -e '
+            const r = require(process.argv[1]);
+            if (r.pages.length !== 1 || r.pages[0].key !== "integrations/github-action-audit/fixtures/site/guide.html") process.exit(1);
+          ' "$RESULTS"
+
+      - name: A thin page fails the minimum
+        id: thin
+        continue-on-error: true
+        uses: ./integrations/github-action-audit
+        with:
+          files: integrations/github-action-audit/fixtures/site/*.html
+          min-score: 50
+      - name: Check that it failed
+        env:
+          OUTCOME: ${{ steps.thin.outcome }}
+          PROBLEMS: ${{ steps.thin.outputs.problems }}
+        run: |
+          echo "outcome=$OUTCOME problems=$PROBLEMS"
+          test "$OUTCOME" = failure
+          test "$PROBLEMS" = 1
+
+      - name: Serve the fixture pages
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory integrations/github-action-audit/fixtures/site > /dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8765/guide.html && exit 0; sleep 0.5; done
+          exit 1
+      - name: A good page passes from a URL
+        id: url
+        uses: ./integrations/github-action-audit
+        with:
+          urls: http://127.0.0.1:8765/guide.html
+          min-score: 50
+      - name: Check the URL result
+        env:
+          PROBLEMS: ${{ steps.url.outputs.problems }}
+        run: test "$PROBLEMS" = 0

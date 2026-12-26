@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { CardImage } from '@/components/card-image';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -161,35 +162,38 @@ export function ProductsTable({
   const counts = viewCounts(products.rows, products.total);
 
   return (
-    <section className="space-y-3" aria-label={t('label')}>
-      <div
-        className="flex flex-wrap items-center gap-1.5"
-        role="group"
-        aria-label={t('viewsLabel')}
-      >
-        {PRODUCT_VIEWS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={view === id}
-            onClick={() => {
-              setView(id);
-              setShown(ROWS_SHOWN);
-            }}
-            className={cn(
-              'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-              view === id
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
-            )}
-          >
-            {t(`views.${id}`)}
-            <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
-          </button>
-        ))}
+    <section data-card="box" className="space-y-3" aria-label={t('label')}>
+      <div className="flex items-start justify-between gap-2">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label={t('viewsLabel')}
+        >
+          {PRODUCT_VIEWS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => {
+                setView(id);
+                setShown(ROWS_SHOWN);
+              }}
+              className={cn(
+                'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                view === id
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              {t(`views.${id}`)}
+              <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
+            </button>
+          ))}
+        </div>
+        {rows.length > 0 && <CardImage card="shopping-products" title={t('label')} />}
       </div>
       {products.total > products.rows.length && (
-        <p className="text-xs text-muted-foreground">
+        <p data-card-image="skip" className="text-xs text-muted-foreground">
           {t('capped', {
             shown: formatNumber(products.rows.length),
             total: formatNumber(products.total),
@@ -251,7 +255,11 @@ export function ProductsTable({
         )}
       </Card>
       {rows.length > shown && (
-        <div className="flex justify-center">
+        <div
+          data-slot="table-count"
+          data-total={counts[view]}
+          className="flex justify-center text-xs text-muted-foreground"
+        >
           <Button variant="outline" size="sm" onClick={() => setShown((n) => n + ROWS_SHOWN)}>
             {t('more', { count: rows.length - shown })}
           </Button>

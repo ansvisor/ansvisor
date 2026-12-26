@@ -70,6 +70,112 @@ export function upIsGood(
   return { text, tone: change > 0 ? 'good' : change < 0 ? 'bad' : 'neutral' };
 }
 
+/** A change under this, either way, reads "about the same" (#3815). */
+export const ABOUT_THE_SAME = 1;
+
+/**
+ * The words a change is written in (#3815), from the `metrics.change`
+ * messages (changeWords), so every page says it the same way.
+ */
+export interface ChangeWords {
+  /** "up from 11", "down from 11%": `value` comes formatted. */
+  from: (direction: 'up' | 'down', value: string) => string;
+  /** The leaderboard's short form: "↑ from 11". */
+  arrow: (direction: 'up' | 'down', value: string) => string;
+  /** Where room is tight (a table's change column): "was 11%". */
+  was: (value: string) => string;
+  /** "1.7K more" / "1.7K fewer": a count's change. */
+  more: (value: string) => string;
+  fewer: (value: string) => string;
+  same: string;
+}
+
+/** The `metrics.change` messages as ChangeWords; `t` is next-intl's for that namespace. */
+export function changeWords(
+  t: (key: string, values?: Record<string, string>) => string,
+): ChangeWords {
+  return {
+    from: (direction, value) => t('from', { direction, value }),
+    arrow: (direction, value) => t('arrow', { direction, value }),
+    was: (value) => t('was', { value }),
+    more: (value) => t('more', { value }),
+    fewer: (value) => t('fewer', { value }),
+    same: t('same'),
+  };
+}
+
+/** What a score or share was before a change, to one decimal. */
+export function valueBefore(current: number, change: number): number {
+  return Math.round((current - change) * 10) / 10;
+}
+
+/**
+ * A score or a share's change as where it came from (#3815): "up from 11",
+ * "down from 11%" (`percent`), and "about the same" under 1 either way.
+ * Never "pts": a reader sees both numbers instead of a difference.
+ * `arrow` gives the leaderboard's short form, "↑ from 11"; `short`, for a
+ * narrow column, always "was 11%" (a change under 1 then has no colour).
+ */
+export function changeFrom(
+  current: number | null,
+  change: number | null,
+  words: ChangeWords,
+  {
+    percent = false,
+    arrow = false,
+    short = false,
+    locale = 'en',
+  }: { percent?: boolean; arrow?: boolean; short?: boolean; locale?: string } = {},
+): Change | null {
+  if (current === null || change === null) return null;
+  const f = numberFormat(locale);
+  const before = valueBefore(current, change);
+  const value = percent ? f.percent(before) : f.number(before);
+  const same = Math.abs(change) < ABOUT_THE_SAME;
+  const tone: Tone = same ? 'neutral' : change > 0 ? 'good' : 'bad';
+  if (short) return { text: words.was(value), tone };
+  if (same) return { text: words.same, tone };
+  const direction = change > 0 ? 'up' : 'down';
+  return { text: arrow ? words.arrow(direction, value) : words.from(direction, value), tone };
+}
+
+/**
+ * A count's change as how many were won or lost (#3815): "1.7K fewer",
+ * "120 more", short as the card's value; "about the same" under 1.
+ */
+export function countChange(
+  current: number | null,
+  previous: number | null,
+  words: ChangeWords,
+  locale = 'en',
+): Change | null {
+  if (current == null || previous == null) return null;
+  const diff = current - previous;
+  if (Math.abs(diff) < ABOUT_THE_SAME) return { text: words.same, tone: 'neutral' };
+  const value = numberFormat(locale).compact(Math.abs(diff));
+  return diff > 0
+    ? { text: words.more(value), tone: 'good' }
+    : { text: words.fewer(value), tone: 'bad' };
+}
+
+/**
+ * How often AI answers name the brand, in words (#3815): "1 in 5" up to
+ * half the answers, then the share ("64%"). Null with no answers or none
+ * that name it.
+ */
+export function namedRate(
+  named: number,
+  answers: number,
+  locale = 'en',
+): { kind: 'oneIn'; n: string } | { kind: 'share'; share: string } | null {
+  if (answers <= 0 || named <= 0) return null;
+  const rate = named / answers;
+  const f = numberFormat(locale);
+  return rate <= 0.5
+    ? { kind: 'oneIn', n: f.number(Math.round(1 / rate)) }
+    : { kind: 'share', share: f.percent(Math.round(rate * 100)) };
+}
+
 /** Avg. position: a lower number is better, shown as an arrow up when it improves. */
 export function lowerIsGood(change: number | null, locale = 'en'): Change | null {
   if (change === null) return null;

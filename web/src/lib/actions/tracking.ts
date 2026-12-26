@@ -24,7 +24,8 @@ import {
   type SamePromptComparison,
 } from '@/lib/insights-same-prompts';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
-import { visibilityFigures } from '@/lib/prompt-summaries';
+import { rowsFromColumns, type ColumnRows } from '@/lib/column-rows';
+import { visibilityFigures, type VisibilitySummaryRow } from '@/lib/prompt-summaries';
 import type {
   PromptResult,
   AIPlatform,
@@ -94,9 +95,13 @@ import {
 } from '@/lib/insights-breakdown';
 import { competitorDomainRows } from '@/lib/competitor-merge';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
+import { resolveProvider } from '@/lib/resolve-provider';
 import { timed } from '@/lib/perf/read-timing';
 import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { insightsWindowClient } from '@/lib/insights-window-reads';
 import { insightsWindowKey } from '@/lib/visibility-cache/keys';
+import { trailingTopics, type TopicLever } from '@/lib/competitors/next-goal';
+import type { ToneCounts } from '@/lib/competitors/sentiment';
 import {
   answerScore,
   competitorScoreIn,
@@ -735,8 +740,9 @@ export async function getInsightsOpportunities(brandId: string): Promise<Insight
       return { suggestions: [], trackedTopicIds: [], contentUsage: null, firstListPending: false };
     // ChatGPT Business Hub's (00527) aren't rated for fit, which the card
     // ranks by: they stay in Prompts › Suggestions, and the card's states
-    // read as they did without them.
-    const suggestions = read.suggestions.filter((s) => s.source !== 'business_hub');
+    // read as they did without them. Rows locked at the plan's limit (#3810)
+    // have no text to show.
+    const suggestions = read.suggestions.filter((s) => s.source !== 'business_hub' && !s.locked);
     const topicIds = [...new Set(suggestions.flatMap((s) => (s.topicId ? [s.topicId] : [])))];
     const readTrackedTopics = async (): Promise<string[] | null> => {
       if (topicIds.length === 0) return [];
@@ -1223,10 +1229,22 @@ async function loadWindowedInsights(
   filterOpts: InsightsFilterArgs,
   { strict }: { strict: boolean },
 ): Promise<WindowedInsights> {
-  const [summary, { values, failedSections }] = await Promise.all([
-    timed('summary', () => getInsightsSummary(brandId, filterOpts)),
-    readSections(brandId, filterOpts, INSIGHTS_SECTIONS, { strict }),
-  ]);
+  // The sections' reads of the same rollup rows, answered by two passes (00726).
+  const client = await dbClient();
+  const [summary, { values, failedSections }] = await withDbClient(
+    insightsWindowClient(client, brandId, {
+      windows: comparisonWindows(filterOpts),
+      models: modelFilterArray(filterOpts.model),
+      region: filterOpts.region,
+      topicId: filterOpts.topicId,
+      stage: filterOpts.stage,
+    }),
+    () =>
+      Promise.all([
+        timed('summary', () => getInsightsSummary(brandId, filterOpts)),
+        readSections(brandId, filterOpts, INSIGHTS_SECTIONS, { strict }),
+      ]),
+  );
   const v = values as SectionValues;
   const same = v.comparison;
   const samePrompts = filterOpts.samePrompts !== false;
@@ -2943,20 +2961,25 @@ export async function getPromptVisibilitySummaries(
   // 1000 rows (wrong health columns on busy brands — the #430/#464 defect
   // family) and its transfer cost slowed the Prompts page's first load.
   // The RPC excludes chatgpt-shopping (#155) like every analytical surface.
-  // One row per prompt, read a page at a time so a brand past 1000 prompts
-  // keeps them all.
-  const data = await readAllRpcRows((from, to) =>
-    supabase
-      .rpc('prompt_visibility_summaries', {
-        p_brand_id: brandId,
-        p_date_from: since,
-        p_date_to: opts?.to ?? undefined,
-        // One tracked location, or every location blended when absent (#691).
-        p_region: opts?.region ?? undefined,
-      })
-      .order('prompt_id')
-      .range(from, to),
-  );
+  const args = {
+    p_brand_id: brandId,
+    p_date_from: since,
+    p_date_to: opts?.to ?? undefined,
+    // One tracked location, or every location blended when absent (#691).
+    p_region: opts?.region ?? undefined,
+  };
+  // Every prompt in one read (00720): a page of 1000 runs the whole sum again.
+  // On a database before it, the rows come a page at a time, as they did.
+  const all = await supabase.rpc('prompt_visibility_summaries_columns', args);
+  if (all.error && all.error.code !== 'PGRST202') throw new Error(all.error.message);
+  const data = all.error
+    ? await readAllRpcRows<VisibilitySummaryRow>((from, to) =>
+        supabase.rpc('prompt_visibility_summaries', args).order('prompt_id').range(from, to),
+      )
+    : // Null when the caller can't read the brand.
+      rowsFromColumns<VisibilitySummaryRow>(
+        (all.data ?? {}) as unknown as Partial<ColumnRows<VisibilitySummaryRow>>,
+      );
 
   const result: Record<string, PromptVisibilitySummary> = {};
   // The same reading as the stored 30 days' (lib/prompt-summaries.ts, 00630).
@@ -3171,43 +3194,6 @@ export interface ProviderComparisonRow {
 export interface CompetitorComparisonData {
   brands: CompetitorComparisonEntry[];
   providerRows: ProviderComparisonRow[];
-}
-
-const MODEL_TO_PROVIDER: Record<string, string> = {
-  'gpt-5-chat-latest': 'ChatGPT',
-  'gpt-5-mini': 'ChatGPT',
-  'gpt-4o': 'ChatGPT',
-  'claude-sonnet-5': 'Claude',
-  'claude-sonnet-4-6': 'Claude',
-  'claude-opus-4-6': 'Claude',
-  'gemini-2.5-pro': 'Gemini',
-  'gemini-2.5-flash': 'Gemini',
-};
-
-// The scrapers by their engine's name; the OpenAI API platform groups with ChatGPT.
-const SCRAPER_PROVIDER: Record<string, string> = {
-  chatgpt: 'ChatGPT',
-  'chatgpt-web': PLATFORM_LABELS['chatgpt-web'],
-  'google-aio': PLATFORM_LABELS['google-aio'],
-  'google-aimode': PLATFORM_LABELS['google-aimode'],
-  'copilot-web': PLATFORM_LABELS['copilot-web'],
-  'grok-web': PLATFORM_LABELS['grok-web'],
-  'perplexity-web': PLATFORM_LABELS['perplexity-web'],
-  'gemini-web': PLATFORM_LABELS['gemini-web'],
-  'meta-ai-web': PLATFORM_LABELS['meta-ai-web'],
-};
-
-function resolveProvider(modelUsed: string | null | undefined, platform?: string | null): string {
-  if (platform && SCRAPER_PROVIDER[platform]) return SCRAPER_PROVIDER[platform];
-  if (!modelUsed) return 'Unknown';
-  const mapped = MODEL_TO_PROVIDER[modelUsed];
-  if (mapped) return mapped;
-  if (modelUsed.startsWith('gpt-')) return 'ChatGPT';
-  if (modelUsed.startsWith('claude-')) return 'Claude';
-  if (modelUsed.startsWith('gemini-')) return 'Gemini';
-  if (modelUsed.startsWith('sonar')) return 'Perplexity';
-  if (modelUsed.startsWith('grok')) return 'Grok';
-  return modelUsed;
 }
 
 /**
@@ -3569,6 +3555,38 @@ export async function getCompetitorComparison(
   });
 
   return { brands: entries, providerRows };
+}
+
+/**
+ * The tone of the answers naming the brand and each tracked competitor over
+ * whole days (competitor_sentiment_daily, 00688), read in the answer's one
+ * sentiment analysis. The brand's from the answers naming it; a competitor's
+ * from its analysed answers, so one never read has none. Security invoker:
+ * row-level security keeps it to the brands the person can open.
+ */
+export async function getCompetitorSentiment(
+  brandId: string,
+  days: DayWindow,
+): Promise<{ brand: ToneCounts | null; competitors: Record<string, ToneCounts> }> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('competitor_sentiment_daily', {
+    p_brand_id: brandId,
+    p_day_from: days.dayFrom,
+    p_day_to: days.dayTo,
+  });
+  if (error) throw new Error(error.message);
+  let brand: ToneCounts | null = null;
+  const competitors: Record<string, ToneCounts> = {};
+  for (const row of data ?? []) {
+    const counts = {
+      positive: Number(row.positive) || 0,
+      neutral: Number(row.neutral) || 0,
+      negative: Number(row.negative) || 0,
+    };
+    if (row.competitor_id === null) brand = counts;
+    else competitors[row.competitor_id] = counts;
+  }
+  return { brand, competitors };
 }
 
 // ─── Share of Voice ─────────────────────────────────────────────────────────
@@ -4116,6 +4134,19 @@ export async function getHeadToHeadComparison(
   if (!rollups || rollups.groups.length === 0) return emptyHeadToHead();
 
   return headToHeadFromRollups(rollups, resolveProvider);
+}
+
+/**
+ * The topics where a rival scores higher, for the Competitors page's next
+ * goal: worked out here from the head-to-head, so the browser gets the few
+ * topics rather than a row for every prompt on every engine.
+ */
+export async function getCompetitorGoalTopics(
+  brandId: string,
+  competitorId: string,
+  days: { dayFrom?: string; dayTo?: string } = {},
+): Promise<TopicLever[]> {
+  return trailingTopics((await getHeadToHeadComparison(brandId, competitorId, days)).groups);
 }
 
 /**

@@ -792,7 +792,7 @@ describe('PlaybookPage', () => {
       expect(row()?.getAttribute('data-playbook-target')).toBe('pass');
       expect(row()?.textContent).toContain('Now · last 7 days18%');
       expect(row()?.textContent).toMatch(/Target.*26%/);
-      expect(row()?.textContent).toContain("Northwind's level · 8 pts to go");
+      expect(row()?.textContent).toContain("Northwind's level · 8 to go");
       const tip = row()!.querySelector('[data-slot="info-tip-text"]')!.textContent!;
       expect(tip).toContain("Northwind's level, the next brand above you");
       expect(tip).toContain('A target to aim for, not a forecast.');
@@ -825,7 +825,7 @@ describe('PlaybookPage', () => {
       expect(row()?.getAttribute('data-playbook-target')).toBe('team');
       expect(row()?.textContent).toContain('Set by Ada Park');
       expect(row()?.textContent).toContain('30%');
-      expect(row()?.textContent).toContain("12 pts to go · Northwind's level is 26%");
+      expect(row()?.textContent).toContain("12 to go · Northwind's level is 26%");
       await click(row()!.querySelector('[data-action="playbook.targetReset"]'));
       expect(actions.setPlaybookTarget).toHaveBeenCalledWith('b1', null);
     });
@@ -845,7 +845,7 @@ describe('PlaybookPage', () => {
       );
       await render();
       expect(row()?.textContent).toContain('Stay first');
-      expect(row()?.textContent).toContain('5 pts ahead of Northwind');
+      expect(row()?.textContent).toContain('5 ahead of Northwind');
       expect(row()!.querySelector('[data-action^="playbook.target"]')).toBeNull();
     });
 

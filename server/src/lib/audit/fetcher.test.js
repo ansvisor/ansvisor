@@ -1,6 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import http from 'node:http';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PageFetchError, fetchPage, publicOnlyLookup } from '../safe-fetch.js';
 import {
+  TEXT_FILES,
   fetchText,
   fetchViaFirecrawl,
   fetchViaScrapeDo,
@@ -230,11 +233,117 @@ describe('AUDIT_FETCHER', () => {
   it('retries a blocked robots.txt through Firecrawl', async () => {
     vi.stubEnv('AUDIT_FETCHER', 'firecrawl');
     vi.stubEnv('FIRECRAWL_API_KEY', 'fc_test');
-    fetchMock
-      .mockResolvedValueOnce({ ok: false, status: 403, text: async () => '' })
-      .mockResolvedValueOnce(firecrawl('User-agent: *\nAllow: /', 200, 'text/plain'));
+    const fetchImpl = async () => {
+      throw new PageFetchError('http_error', 'The page answered 403', { status: 403 });
+    };
+    fetchMock.mockResolvedValueOnce(firecrawl('User-agent: *\nAllow: /', 200, 'text/plain'));
 
-    expect(await fetchText('https://acme.com/robots.txt')).toBe('User-agent: *\nAllow: /');
-    expect(fetchMock.mock.calls[1][0]).toBe(FIRECRAWL_SCRAPE);
+    expect(await fetchText('https://acme.com/robots.txt', { fetchImpl })).toBe(
+      'User-agent: *\nAllow: /',
+    );
+    expect(fetchMock.mock.calls[0][0]).toBe(FIRECRAWL_SCRAPE);
+  });
+});
+
+describe('fetchText', () => {
+  const ROBOTS = 'User-agent: *\nDisallow: /cart\n';
+  let server;
+  let port;
+  let asked;
+
+  const answer = (status, body = '', headers = { 'content-type': 'text/plain' }) => [
+    status,
+    headers,
+    body,
+  ];
+  const routes = {
+    '/robots.txt': () => answer(200, ROBOTS),
+    '/untyped.txt': () => answer(200, ROBOTS, {}),
+    '/latin.txt': () => answer(200, '# ünd\n', { 'content-type': 'text/plain; charset=latin1' }),
+    '/empty.txt': () => answer(200),
+    '/moved.txt': () => answer(301, '', { location: '/robots.txt' }),
+    '/to-private-ip': () => answer(302, '', { location: `http://127.0.0.1:${port}/internal` }),
+    '/to-private-name': () => answer(302, '', { location: `http://localhost:${port}/internal` }),
+    '/to-private-port': () => answer(302, '', { location: 'http://10.0.0.1:8080/internal' }),
+    '/internal': () => answer(200, 'internal'),
+    '/large.txt': () => answer(200, 'Disallow: /cart\n'.repeat(TEXT_FILES.maxBytes / 10)),
+  };
+
+  beforeAll(async () => {
+    server = http.createServer((req, res) => {
+      asked.push(req.url);
+      const status = /^\/status\/(\d+)$/.exec(req.url)?.[1];
+      const [code, headers, body] = status ? answer(Number(status)) : routes[req.url]();
+      res.writeHead(code, headers);
+      res.end(body);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    port = server.address().port;
+  });
+  afterAll(() => new Promise((resolve) => server.close(resolve)));
+  beforeEach(() => {
+    asked = [];
+    vi.stubEnv('SCRAPEDO_API_KEY', 'sd_test');
+    fetchMock.mockResolvedValue(scrapeDo('via proxy'));
+  });
+
+  // site.test is the local server; any other name goes through the real check.
+  const lookup = (hostname, options, callback) =>
+    hostname === 'site.test'
+      ? callback(null, options.all ? [{ address: '127.0.0.1', family: 4 }] : '127.0.0.1', 4)
+      : publicOnlyLookup(hostname, options, callback);
+  const read = (path) =>
+    fetchText(`http://site.test:${port}${path}`, {
+      fetchImpl: (url, opts) => fetchPage(url, { ...opts, lookup }),
+    });
+
+  it('reads the file directly, whatever its type, and follows a redirect', async () => {
+    expect(await read('/robots.txt')).toBe(ROBOTS);
+    expect(await read('/untyped.txt')).toBe(ROBOTS);
+    expect(await read('/latin.txt')).toBe('# ünd\n');
+    expect(await read('/moved.txt')).toBe(ROBOTS);
+    expect(await read('/empty.txt')).toBe('');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['/to-private-ip', '/to-private-name', '/to-private-port'])(
+    'refuses a redirect to a private address, without the proxy (%s)',
+    async (path) => {
+      expect(await read(path)).toBeNull();
+      expect(asked).toEqual([path]);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('refuses a private address asked for directly', async () => {
+    expect(await fetchText(`http://127.0.0.1:${port}/internal`)).toBeNull();
+    expect(await fetchText(`http://localhost:${port}/internal`)).toBeNull();
+    expect(asked).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('reads a too large file up to the limit, to its last whole line', async () => {
+    const text = await read('/large.txt');
+    expect(text.length).toBeLessThanOrEqual(TEXT_FILES.maxBytes);
+    expect(text.length).toBeGreaterThan(TEXT_FILES.maxBytes - 100);
+    expect(text.endsWith('\nDisallow: /cart\n')).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([404, 410, 500])('takes a %i as absent, without the proxy', async (status) => {
+    expect(await read(`/status/${status}`)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([401, 403, 405, 406, 429, 503])('asks the proxy after a %i', async (status) => {
+    expect(await read(`/status/${status}`)).toBe('via proxy');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks the proxy when the site could not be reached', async () => {
+    const fetchImpl = async () => {
+      throw new PageFetchError('timeout', 'The page took too long to answer');
+    };
+    expect(await fetchText('https://acme.com/robots.txt', { fetchImpl })).toBe('via proxy');
   });
 });

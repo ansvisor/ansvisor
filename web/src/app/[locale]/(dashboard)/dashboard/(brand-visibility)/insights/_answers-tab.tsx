@@ -12,7 +12,7 @@ import { ResponseDetail } from '@/components/results/response-detail';
 import { platformLabel } from '@/config/platform-labels';
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
-import { getInsightsAnswers } from '@/lib/actions/insights-answers';
+import { getInsightsAnswers } from '@/lib/visibility-reads';
 import { getPromptResultById, type PromptResultWithText } from '@/lib/actions/tracking';
 import type { BreakdownFilters, BreakdownMetric } from '@/lib/insights-breakdown';
 import type { InsightsAnswer, InsightsAnswersPage } from '@/lib/insights-answers';

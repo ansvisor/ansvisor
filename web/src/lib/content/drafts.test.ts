@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
 import {
+  BING_SUBMIT_RESULTS,
+  bingSubmitOf,
   DRAFT_STATUSES,
   PAGE_TYPES,
   WRITING_STALE_MS,
@@ -215,5 +217,23 @@ describe('where a draft was made (00463, W4-10)', () => {
     expect(draftsOfAction(drafts, null)).toBe(drafts);
     expect(actionLibraryPath('ac1')).toBe('/dashboard/content/library?action=ac1');
     expect(startedDraftPath('d1')).toBe('/dashboard/content/editor/d1?brief=build');
+  });
+});
+
+describe('bingSubmitOf (#2381, 00694)', () => {
+  it('reads a kept submission, and none for a row without one or an unknown result', () => {
+    expect(bingSubmitOf('2026-12-24T10:00:00Z', 'quota')).toEqual({
+      result: 'quota',
+      at: '2026-12-24T10:00:00Z',
+    });
+    expect(bingSubmitOf(null, null)).toBeNull();
+    expect(bingSubmitOf('2026-12-24T10:00:00Z', null)).toBeNull();
+    expect(bingSubmitOf('2026-12-24T10:00:00Z', 'pinged')).toBeNull();
+  });
+
+  it('has the Library’s words for every result', () => {
+    for (const result of BING_SUBMIT_RESULTS) {
+      expect(messages.contentEditor.library.cms.bing[result]).toBeTruthy();
+    }
   });
 });

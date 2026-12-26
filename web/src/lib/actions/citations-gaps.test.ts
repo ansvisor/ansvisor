@@ -76,10 +76,18 @@ vi.mock('@/lib/supabase/server', () => ({
     from: (table: string) => fakeQueryBuilder(table),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       rpcCalls.push({ fn, args });
+      if (fn === 'citation_gaps_daily_json') return gapsJson();
       return { data: rpcResult(fn), error: null };
     },
   }),
 }));
+
+/** citation_gaps_daily_json's answer: not in the database (00723) unless a test puts it there. */
+const NOT_APPLIED = {
+  data: null as unknown,
+  error: { code: 'PGRST202', message: 'no function' } as { code: string; message: string } | null,
+};
+let gapsJson = () => NOT_APPLIED;
 
 import { getCitationGaps } from './citations';
 
@@ -87,12 +95,106 @@ beforeEach(() => {
   rpcCalls = [];
   tablesRead = [];
   latestRun = null;
+  gapsJson = () => NOT_APPLIED;
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-10-20T12:00:00Z'));
 });
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('getCitationGaps, in one read (00723)', () => {
+  it('takes both lists, ranked and cut, from one function', async () => {
+    gapsJson = () => ({
+      data: {
+        total_answers: 50,
+        our_answer_count: 4,
+        gaps: [
+          {
+            domain: 'reviews.example',
+            competitor_answers: 3,
+            strength: 0.75,
+            competitor_names: ['Rival'],
+          },
+        ],
+        sources: [
+          {
+            competitor_id: 'c1',
+            domain: 'news.example',
+            answers_feeding: 6,
+            strength: 1.5,
+            appears_in_ours: true,
+          },
+          {
+            competitor_id: 'c1',
+            domain: 'reviews.example',
+            answers_feeding: 3,
+            strength: 0.75,
+            appears_in_ours: false,
+          },
+        ],
+      },
+      error: null,
+    });
+    const gaps = await getCitationGaps('b1', { datePreset: '30d', topicIds: ['t1'] });
+
+    expect(rpcCalls).toEqual([
+      {
+        fn: 'citation_gaps_daily_json',
+        args: {
+          p_brand_id: 'b1',
+          p_day_from: '2026-09-21',
+          p_day_to: '2026-10-20',
+          p_topic_ids: ['t1'],
+          p_brand_domains: ['acme.example'],
+          p_competitor_domains: ['rival.example'],
+          p_min_answers: 2,
+          p_limit: 100,
+          p_names: 6,
+        },
+      },
+    ]);
+    expect(gaps).toEqual({
+      totalAnswers: 50,
+      ourAnswerCount: 4,
+      lowVisibility: true,
+      gapDomains: [
+        {
+          domain: 'reviews.example',
+          category: 'other',
+          competitorAnswers: 3,
+          competitors: ['Rival'],
+          strength: 0.75,
+        },
+      ],
+      byCompetitor: {
+        c1: [
+          {
+            domain: 'news.example',
+            category: 'other',
+            answersFeeding: 6,
+            alsoCitesUs: true,
+            strength: 1.5,
+          },
+          {
+            domain: 'reviews.example',
+            category: 'other',
+            answersFeeding: 3,
+            alsoCitesUs: false,
+            strength: 0.75,
+          },
+        ],
+      },
+      competitors: [{ id: 'c1', name: 'Rival' }],
+    });
+  });
+
+  it('throws any other failure rather than reading again', async () => {
+    gapsJson = () => ({ data: null, error: { code: '57014', message: 'statement timeout' } });
+    await expect(getCitationGaps('b1', { datePreset: '30d' })).rejects.toThrow('statement timeout');
+    expect(rpcCalls).toHaveLength(1);
+  });
 });
 
 describe('getCitationGaps', () => {
@@ -102,6 +204,8 @@ describe('getCitationGaps', () => {
     expect(rpcCalls.map((c) => c.fn).sort()).toEqual([
       'citation_competitor_sources_daily',
       'citation_gap_domains_daily',
+      // Asked first; not in the database here.
+      'citation_gaps_daily_json',
     ]);
     for (const { args } of rpcCalls) {
       expect(args).toMatchObject({
@@ -130,7 +234,7 @@ describe('getCitationGaps', () => {
     await getCitationGaps('b1', { datePreset: '7d', topicIds: ['t1'] });
 
     expect(tablesRead).not.toContain('prompts');
-    expect(rpcCalls.every((c) => c.fn.endsWith('_daily'))).toBe(true);
+    expect(rpcCalls.every((c) => c.fn.includes('_daily'))).toBe(true);
     expect(rpcCalls[0].args).toMatchObject({ p_topic_ids: ['t1'], p_day_from: '2026-10-14' });
   });
 
@@ -149,13 +253,13 @@ describe('getCitationGaps', () => {
     latestRun = { started_at: '2026-10-19T23:30:00Z', completed_at: '2026-10-20T01:10:00Z' };
     await getCitationGaps('b1', { datePreset: '24h' });
 
-    expect(rpcCalls.every((c) => c.fn.endsWith('_daily'))).toBe(true);
+    expect(rpcCalls.every((c) => c.fn.includes('_daily'))).toBe(true);
     expect(rpcCalls[0].args).toMatchObject({ p_day_from: '2026-10-19', p_day_to: '2026-10-20' });
   });
 
   it('stays on the raw functions for 24h before the first completed run', async () => {
     await getCitationGaps('b1', { datePreset: '24h' });
 
-    expect(rpcCalls.some((c) => c.fn.endsWith('_daily'))).toBe(false);
+    expect(rpcCalls.some((c) => c.fn.includes('_daily'))).toBe(false);
   });
 });

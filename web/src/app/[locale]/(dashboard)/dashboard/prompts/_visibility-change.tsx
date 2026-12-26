@@ -30,8 +30,9 @@ export function VisibilityChange({
             'inline-flex items-center text-[10px] font-medium tabular-nums',
             delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
           )}
-          title={t(delta > 0 ? 'up' : 'down', { points: Math.abs(delta) })}
-          aria-label={t(delta > 0 ? 'up' : 'down', { points: Math.abs(delta) })}
+          // Both scores, never a change in points (#3815).
+          title={t(delta > 0 ? 'up' : 'down', { now: score!, before: previous! })}
+          aria-label={t(delta > 0 ? 'up' : 'down', { now: score!, before: previous! })}
           role="img"
         >
           {delta > 0 ? (

@@ -24,6 +24,17 @@ const scim = vi.hoisted(() => ({
   removeScimGroupMapping: vi.fn(),
 }));
 vi.mock('@/lib/actions/scim', () => scim);
+// Google Workspace (#3701): not set up on this install unless a test says so.
+const google = vi.hoisted(() => ({
+  getGoogleWorkspaceSettings: vi.fn(async (): Promise<unknown> => null),
+  connectGoogleWorkspace: vi.fn(),
+  disconnectGoogleWorkspace: vi.fn(),
+  getGoogleWorkspaceGroups: vi.fn(async () => ({ groups: [] })),
+  pickGoogleGroup: vi.fn(),
+  unpickGoogleGroup: vi.fn(),
+  syncGoogleWorkspaceNow: vi.fn(),
+}));
+vi.mock('@/lib/actions/google-workspace', () => google);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { ScimSection } = await import('./scim-section');
@@ -325,5 +336,82 @@ describe('ScimSection', () => {
     expect(rows()).toEqual([
       expect.stringContaining('E-mail outside your company sign-in domains'),
     ]);
+  });
+
+  describe('with Google Workspace set up on this install (#3701)', () => {
+    const offered = (over: Record<string, unknown> = {}) => ({
+      configured: true,
+      serviceAccount: 'sync@ansvisor.iam.gserviceaccount.com',
+      scimTokenInUse: false,
+      connection: null,
+      ...over,
+    });
+
+    it('asks where people come from, and opens the Google steps or the SCIM token', async () => {
+      google.getGoogleWorkspaceSettings.mockResolvedValue(offered());
+      await render(settings());
+      expect(container.querySelector('[data-slot="provisioning-source"]')).not.toBeNull();
+      expect(container.querySelector('[data-slot="scim-connection"]')).toBeNull();
+      await click(byText('Connect'));
+      expect(dialog()?.textContent).toContain('Connect Google Workspace');
+      expect(dialog()?.textContent).toContain('sync@ansvisor.iam.gserviceaccount.com');
+      await click(byText('Cancel'));
+      await click(byText('Create token'));
+      expect(container.querySelector('[data-slot="provisioning-source"]')).toBeNull();
+      expect(container.querySelector('[data-slot="scim-connection"]')).not.toBeNull();
+    });
+
+    it('shows the token, not the choice, once a SCIM token is in use', async () => {
+      google.getGoogleWorkspaceSettings.mockResolvedValue(offered({ scimTokenInUse: true }));
+      await render(settings({ token: inUse }));
+      expect(container.querySelector('[data-slot="provisioning-source"]')).toBeNull();
+      expect(container.querySelector('[data-slot="scim-connection"]')).not.toBeNull();
+    });
+
+    it('shows the connected directory with its sync, and a sync in the log', async () => {
+      const at = new Date().toISOString();
+      google.getGoogleWorkspaceSettings.mockResolvedValue(
+        offered({
+          connection: {
+            customerId: 'C01ab2cd3',
+            status: 'ok',
+            lastError: null,
+            pendingRemovals: null,
+            lastSyncAt: at,
+            lastSuccessAt: at,
+            connectedAt: at,
+            connectedByName: 'Elif Kaya',
+            people: 12,
+          },
+        }),
+      );
+      scim.getScimLog.mockResolvedValue({
+        problems: 0,
+        entries: [
+          {
+            id: '1',
+            at,
+            event: 'sync_finished',
+            outcome: 'ok',
+            who: null,
+            reason: null,
+            count: null,
+            lastFour: null,
+            role: null,
+            roleName: null,
+            teamName: null,
+            sync: { added: 2, removed: 1, changed: 0, skipped: 0 },
+          },
+        ],
+      });
+      await render(settings());
+      const card = container.querySelector('[data-slot="google-connection"]');
+      expect(card?.textContent).toContain('C01ab2cd3');
+      expect(card?.textContent).toContain('Elif Kaya');
+      expect(card?.textContent).toContain('12');
+      expect(container.querySelector('[data-slot="scim-log"]')?.textContent).toContain(
+        '2 added · 1 removed · 0 changed',
+      );
+    });
   });
 });

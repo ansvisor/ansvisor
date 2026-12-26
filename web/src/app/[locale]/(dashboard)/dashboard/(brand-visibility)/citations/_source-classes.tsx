@@ -1,12 +1,14 @@
 'use client';
 
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   SOURCE_CLASSES,
   classTrendChange,
+  classTrendEnds,
   type ClassTrendDay,
   type MarketUgc,
   type SourceClass,
@@ -29,6 +31,13 @@ export const CLASS_COLORS: Record<SourceClass, string> = {
 };
 
 /**
+ * The five class cards: by the card's own width, not the window's, so a page
+ * narrowed by the sidebar and Chat shows them three and two rather than five
+ * with a word or two a line (owner, 24 Dec 2026).
+ */
+const CLASS_GRID = 'grid gap-3 @sm:grid-cols-2 @lg:grid-cols-3 @3xl:grid-cols-5';
+
+/**
  * Source classes (development plan, item 05): the share of the period's
  * citations each of the five classes holds, as a bar and a card each.
  * Clicking a class lists its sites on Domains; Gap opens Competitor Gaps.
@@ -40,6 +49,7 @@ export function SourceClassesCard({
   selected,
   onSelect,
   trend,
+  pending = false,
 }: {
   /** Null while the competitor gaps the Gap class needs are read. */
   shares: SourceClassShare[] | null;
@@ -47,8 +57,10 @@ export function SourceClassesCard({
   onRetry: () => void;
   selected: SourceClass | null;
   onSelect: (sourceClass: SourceClass) => void;
-  /** The last 30 days by class; null while read, or before 00651 (no trend then). */
+  /** The last 30 days by class; undefined while read, null without one (before 00651). */
   trend?: ClassTrendDay[] | null;
+  /** The last filters' figures, while the new ones' are read. */
+  pending?: boolean;
 }) {
   const t = useTranslations('citations.classes');
   const format = useFormatter();
@@ -63,14 +75,21 @@ export function SourceClassesCard({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle className="text-base">{t('title')}</CardTitle>
           {shares && (
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
               {t('total', { citations, domains })}
+              {!failed && <CardImage card="source-classes" />}
             </span>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
+        {/* It says where to click, which a saved picture can't answer. */}
+        <p className="text-sm text-muted-foreground" data-card-image="skip">
+          {t('description')}
+        </p>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent
+        aria-busy={(pending && shares !== null) || undefined}
+        className={cn('@container space-y-4', pending && shares && !failed && 'opacity-60')}
+      >
         {failed ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             {t('gapsFailed')}
@@ -81,11 +100,12 @@ export function SourceClassesCard({
         ) : !shares ? (
           <div className="space-y-4" data-testid="source-classes-loading">
             <Skeleton className="h-2 w-full" />
-            <div className="grid gap-3 sm:grid-cols-5">
+            <div className={CLASS_GRID}>
               {Array.from({ length: 5 }, (_, i) => (
                 <Skeleton key={i} className="h-28" />
               ))}
             </div>
+            <ClassTrendLoading />
           </div>
         ) : (
           <>
@@ -111,7 +131,7 @@ export function SourceClassesCard({
                   />
                 ))}
             </div>
-            <div className="grid gap-3 sm:grid-cols-5">
+            <div className={CLASS_GRID} data-card-image="keep">
               {shares.map((share) => (
                 <button
                   key={share.sourceClass}
@@ -144,11 +164,24 @@ export function SourceClassesCard({
                 </button>
               ))}
             </div>
+            {trend === undefined && <ClassTrendLoading />}
             {trend && trend.some((d) => d.total > 0) && <ClassTrend trend={trend} />}
           </>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** The trend's place while it is read, at its height: the sources below stay where they are. */
+function ClassTrendLoading() {
+  return (
+    <div data-testid="source-classes-trend-loading" className="space-y-2 border-t pt-4">
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-28 w-full" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
+    </div>
   );
 }
 
@@ -170,6 +203,7 @@ function ClassTrend({ trend }: { trend: ClassTrendDay[] }) {
       timeZone: 'UTC',
     });
   const yours = classTrendChange(trend, 'yours');
+  const yoursEnds = classTrendEnds(trend, 'yours');
 
   return (
     <section data-slot="source-classes-trend" className="space-y-2 border-t pt-4">
@@ -189,7 +223,11 @@ function ClassTrend({ trend }: { trend: ClassTrendDay[] }) {
           >
             {yours === 0
               ? t('yoursFlat')
-              : t('yoursChange', { points: format.number(yours, { signDisplay: 'exceptZero' }) })}
+              : // Both shares, never a change in points (#3815).
+                t('yoursChange', {
+                  now: format.number(yoursEnds!.last / 100, { style: 'percent' }),
+                  before: format.number(yoursEnds!.first / 100, { style: 'percent' }),
+                })}
           </span>
         )}
       </div>
@@ -236,7 +274,10 @@ export function MarketUgcCard({ markets }: { markets: MarketUgc[] }) {
   return (
     <Card data-slot="market-ugc">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-base">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-base">{t('title')}</CardTitle>
+          <CardImage card="forums-and-reviews" />
+        </div>
         <p className="text-sm text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-2">

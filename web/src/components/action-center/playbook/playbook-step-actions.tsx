@@ -102,7 +102,11 @@ export function usePromptSuggestionIds(
         brandId,
         getPromptSuggestions(brandId)
           .then((read) =>
-            setSuggestionIds(brandId, read.ok ? read.suggestions.map((s) => s.id) : []),
+            // Rows locked at the plan's limit (#3810) stay out of Track all.
+            setSuggestionIds(
+              brandId,
+              read.ok ? read.suggestions.filter((s) => !s.locked).map((s) => s.id) : [],
+            ),
           )
           .catch(() => setSuggestionIds(brandId, [])),
       );

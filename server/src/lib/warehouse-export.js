@@ -95,7 +95,7 @@ export function writeConnection(conn, organizationId) {
 
 /** The answer columns read from prompt_results. */
 export const RESULT_COLUMNS =
-  'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, citation_position, competitor_mentions, visibility_score, sentiment';
+  'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, citation_position, competitor_mentions, visibility_score, sentiment, search_queries, follow_up_questions';
 
 /** YYYY-MM-DD of an instant (UTC). */
 export const dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -117,6 +117,11 @@ export const cleanPrefix = (prefix) =>
     .filter(Boolean)
     .join('/');
 
+/** A Google Cloud project id: 6–30 lower-case letters, digits and dashes (00690). */
+export const BQ_PROJECT = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
+/** A BigQuery dataset id: letters, digits and underscores (00690). */
+export const BQ_DATASET = /^[A-Za-z0-9_]{1,1024}$/;
+
 const BUCKET = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
 const REGION = /^[a-z]{2}(-[a-z]+)+-[0-9]$/;
 const ROLE_ARN = /^arn:aws[a-z-]*:iam::[0-9]{12}:role\/[A-Za-z0-9+=,.@_/-]{1,512}$/;
@@ -132,6 +137,13 @@ const PREFIX = /^[A-Za-z0-9._=/-]{0,200}$/;
  */
 export function checkConnection(raw) {
   const provider = raw?.provider;
+  if (provider === 'bigquery') {
+    const project = String(raw?.project ?? '').trim();
+    if (!BQ_PROJECT.test(project)) return { ok: false, error: 'project' };
+    const dataset = String(raw?.dataset ?? '').trim();
+    if (!BQ_DATASET.test(dataset)) return { ok: false, error: 'dataset' };
+    return { ok: true, value: { provider, project, dataset } };
+  }
   if (provider !== 's3' && provider !== 'gcs') return { ok: false, error: 'provider' };
   const bucket = String(raw?.bucket ?? '').trim();
   if (!BUCKET.test(bucket) || bucket.includes('..')) return { ok: false, error: 'bucket' };
@@ -191,10 +203,78 @@ const count = (value) => {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
 };
+/** The sentiments an analysis gives (00688). */
+const SENTIMENTS = ['positive', 'neutral', 'negative'];
+
+/**
+ * A competitor_mentions entry's sentiment and reason as the files give them:
+ * null when it wasn't analysed or the brand's sentiment analysis is off.
+ */
+export function competitorSentiment(entry, sentimentOn = true) {
+  const read = sentimentOn && SENTIMENTS.includes(entry?.sentiment);
+  return {
+    sentiment: read ? entry.sentiment : null,
+    sentiment_reason:
+      read && typeof entry.sentiment_reason === 'string' ? entry.sentiment_reason : null,
+  };
+}
+
 const positionOf = (value) => {
   const n = Number(value);
   return value === null || value === undefined || !Number.isFinite(n) || n <= 0 ? null : n;
 };
+
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The searches an engine ran to build an answer (prompt_results.search_queries,
+ * 00021): each once, in the order the engine ran them, with the engine's own
+ * label where it gives one (Perplexity) and the engine that ran it.
+ *
+ * @param {unknown} stored
+ * @returns {{ query: string, engine: string | null, source_platform: string | null }[]}
+ */
+export function fanOutsOf(stored) {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of stored) {
+    const query = typeof item?.query === 'string' ? oneLine(item.query) : '';
+    const key = query.toLowerCase();
+    if (!query || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      query,
+      engine: typeof item.engine === 'string' && item.engine ? item.engine : null,
+      source_platform:
+        typeof item.source_platform === 'string' && item.source_platform
+          ? item.source_platform
+          : null,
+    });
+  }
+  return out;
+}
+
+/**
+ * The follow-up questions ChatGPT suggested after an answer
+ * (prompt_results.follow_up_questions, 00652): each once, in its order.
+ *
+ * @param {unknown} stored
+ * @returns {string[]}
+ */
+export function followUpsOf(stored) {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const text of stored) {
+    const question = typeof text === 'string' ? oneLine(text) : '';
+    const key = question.toLowerCase();
+    if (!question || seen.has(key)) continue;
+    seen.add(key);
+    out.push(question);
+  }
+  return out;
+}
 
 /**
  * Which of its UTC day's answers to the same prompt, engine, model and
@@ -256,6 +336,8 @@ export function answerRecord(row, brand, prompt, run, sentimentOn = true) {
         mention_count: count(c.mention_count),
         citation_count: count(c.citation_count),
         position: positionOf(c.mention_position),
+        // How the answer treats it (00688); null when not analysed.
+        ...competitorSentiment(c, sentimentOn),
       })),
     citations: citations
       .filter((c) => c && typeof c.url === 'string')
@@ -265,6 +347,10 @@ export function answerRecord(row, brand, prompt, run, sentimentOn = true) {
         title: typeof c.title === 'string' ? c.title : null,
       })),
     response: row.response ?? '',
+    // The searches the engine ran for this answer; empty where it shows none.
+    fan_outs: fanOutsOf(row.search_queries),
+    // ChatGPT's suggested next questions; empty for other platforms.
+    follow_up_questions: followUpsOf(row.follow_up_questions),
   };
 }
 
@@ -294,6 +380,9 @@ export const ANSWER_CSV_HEADERS = [
   'citation_urls',
   'response',
   'citation_position',
+  'fan_out_queries',
+  'follow_up_questions',
+  'competitor_sentiments',
 ];
 
 /** The CSV's list separator (owner, 2026-12-17). */
@@ -304,7 +393,10 @@ const csvAnswer = (r) => ({
   mentioned: r.mentioned ? 'true' : 'false',
   competitors: r.competitors.map((c) => c.name).join(LIST_SEPARATOR),
   competitor_positions: r.competitors.map((c) => c.position ?? '').join(LIST_SEPARATOR),
+  competitor_sentiments: r.competitors.map((c) => c.sentiment ?? '').join(LIST_SEPARATOR),
   citation_urls: r.citations.map((c) => c.url).join(LIST_SEPARATOR),
+  fan_out_queries: r.fan_outs.map((f) => f.query).join(LIST_SEPARATOR),
+  follow_up_questions: r.follow_up_questions.join(LIST_SEPARATOR),
 });
 
 /** The summary's columns, in order. */
@@ -513,10 +605,17 @@ export const ERROR_CODES = [
   'write_failed',
   'read_failed',
   'bucket_not_verified',
+  // BigQuery (00690): the dataset isn't there or its label isn't this
+  // workspace's; a load job refused the day's rows.
+  'dataset_not_found',
+  'dataset_not_verified',
+  'load_failed',
 ];
 
 const CONNECTION_ERRORS = new Set([
   'bucket_not_verified',
+  'dataset_not_found',
+  'dataset_not_verified',
   'not_configured',
   'server_credentials',
   'role_denied',

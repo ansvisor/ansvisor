@@ -35,7 +35,6 @@ import {
 import {
   createKeywordImport,
   getKeywordImport,
-  getLatestKeywordImport,
   sendKeywordImportChunk,
   startKeywordImport,
   stopKeywordImport,
@@ -43,6 +42,7 @@ import {
   type KeywordImport,
   type KeywordImportResult,
 } from '@/lib/actions/keyword-imports';
+import { getLatestKeywordImport } from '@/lib/prompt-tab-reads';
 import { ROUNDS_PER_DAY, ROUNDS_PER_DAY_USED } from '@/lib/prompts/keyword-import-rounds';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
@@ -419,8 +419,9 @@ export function KeywordImportCard({
   const wasRunning = useRef(false);
 
   const load = useCallback(async () => {
-    const result = await getLatestKeywordImport(brandId);
-    if (!result.ok) return;
+    // Unread, the card stays as it is: the list doesn't need it.
+    const result = await getLatestKeywordImport(brandId).catch(() => null);
+    if (!result?.ok) return;
     const latest = result.import;
     if (latest && window.localStorage.getItem(dismissedKey(brandId)) === latest.id) {
       setCurrent(latest.running ? latest : null);

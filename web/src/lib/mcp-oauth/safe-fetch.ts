@@ -70,12 +70,16 @@ for (const [address, prefix] of [
   ['::', 96],
   ['::ffff:0:0:0', 96],
   ['64:ff9b::', 96],
+  // NAT64 inside one network (RFC 8215): carries an IPv4 address too.
+  ['64:ff9b:1::', 48],
   ['100::', 64],
   ['2001::', 32],
   ['2001:db8::', 32],
   ['2002::', 16],
   ['fc00::', 7],
   ['fe80::', 10],
+  // Site-local: replaced by fc00::/7, still routed inside older networks.
+  ['fec0::', 10],
   ['ff00::', 8],
 ] as const) {
   BLOCKED.addSubnet(address, prefix, 'ipv6');

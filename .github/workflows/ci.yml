@@ -44,6 +44,11 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Prettier format check
         run: yarn format:check
+      # A report, never a failure: UI strings only in en.json show in English
+      # for the other languages until they are translated.
+      - name: Missing translations (report only)
+        continue-on-error: true
+        run: yarn i18n:missing
       # ESLint keeps a cache of the files it already passed; a run restores the
       # newest one and re-lints only what changed since.
       - uses: actions/cache@v6

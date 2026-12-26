@@ -31,6 +31,7 @@ import {
   redact,
   sourceKey,
   sweepCatalogSources,
+  sweepRequestedSources,
   syncSource,
 } from './sources.js';
 
@@ -291,6 +292,7 @@ describe('syncSource for a store (00282)', () => {
     expect(acme.readCatalog).toHaveBeenCalledWith(store, {
       request: expect.any(Function),
       credentials: { apiKey: KEY },
+      saveCredentials: expect.any(Function),
     });
     // Every call the read makes carries its deadline.
     expect(request).toHaveBeenCalledWith('https://shop.example/api/products', {
@@ -614,6 +616,29 @@ describe('redact', () => {
       redact('key abcd1234 and secret s3cr3t!', { a: 'abcd1234', b: 's3cr3t!', c: 'ab' }),
     ).toBe('key [redacted] and secret [redacted]');
     expect(redact(undefined, null)).toBe('');
+  });
+});
+
+describe('sweepRequestedSources (#1266)', () => {
+  it('reads the sources that asked to be read again, clearing the ask first', async () => {
+    const [first] = fake.rows('catalog_sources');
+    first.sync_requested_at = '2026-12-24T11:58:00Z';
+    first.brands = { is_demo: false, is_active: true };
+    fake.rows('catalog_sources').push({
+      id: '1b8d6a1e-2a3c-4d5e-8f90-123456789abc',
+      brand_id: 'brand-1',
+      kind: 'feed_url',
+      format: 'auto',
+      url: 'https://other.example/feed.xml',
+      last_synced_at: null,
+      sync_requested_at: null,
+      brands: { is_demo: false, is_active: true },
+    });
+    const fetch = vi.fn().mockResolvedValue({ html: fixture('google-feed.xml') });
+    const result = await sweepRequestedSources({ db: fake.db, now: NOW, fetch });
+    expect(result).toEqual({ due: 1, synced: 1 });
+    expect(first).toMatchObject({ sync_requested_at: null, last_status: 'ok' });
+    expect(fake.rows('catalog_sources')[1].last_synced_at).toBeNull();
   });
 });
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, ExternalLink } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import {
@@ -114,67 +115,72 @@ export function ImpactTab({
   const impact = current?.impact ?? null;
 
   return (
-    <div className="space-y-5 text-sm">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0">
-          <h3 className="font-medium">{t('thisPage')}</h3>
-          {/* gkhngyk read the numbers as what the draft would get: they are the live page's. */}
-          <p className="text-xs text-muted-foreground">{t('notForecast')}</p>
-        </div>
-        <div
-          role="group"
-          aria-label={t('periodLabel')}
-          className="ms-auto flex rounded-lg border p-0.5"
-        >
-          {IMPACT_PERIODS.map((days) => (
-            <button
-              key={days}
-              type="button"
-              aria-pressed={period === days}
-              onClick={() => setPeriod(days)}
-              className={cn(
-                'rounded-md px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground',
-                period === days && 'bg-muted font-medium text-foreground',
-              )}
-            >
-              {t(`periods.${days}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {!current ? (
-        <div className="flex justify-center py-8" aria-busy="true">
-          <LoadingDots className="text-muted-foreground" />
-        </div>
-      ) : current.failed || !impact ? (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          {t('loadError')}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => {
-              setRead(null);
-              setAttempt((n) => n + 1);
-            }}
+    <CardImageScope range={pagePath(pageUrl)}>
+      <div data-card="box" className="space-y-5 text-sm">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <h3 data-card-image="skip" className="font-medium">
+              {t('thisPage')}
+            </h3>
+            {/* gkhngyk read the numbers as what the draft would get: they are the live page's. */}
+            <p className="text-xs text-muted-foreground">{t('notForecast')}</p>
+          </div>
+          <div
+            role="group"
+            aria-label={t('periodLabel')}
+            className="ms-auto flex rounded-lg border p-0.5"
           >
-            {t('retry')}
-          </button>
-        </p>
-      ) : (
-        <ImpactBody
-          impact={impact}
-          results={current.results}
-          conversions={current.conversions}
-          brandId={brandId}
-          period={period}
-          pageUrl={pageUrl}
-          rebuilding={rebuilding}
-          blocked={blocked}
-          onUseLostPrompts={onUseLostPrompts}
-        />
-      )}
-    </div>
+            {IMPACT_PERIODS.map((days) => (
+              <button
+                key={days}
+                type="button"
+                aria-pressed={period === days}
+                onClick={() => setPeriod(days)}
+                className={cn(
+                  'rounded-md px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground',
+                  period === days && 'bg-muted font-medium text-foreground',
+                )}
+              >
+                {t(`periods.${days}`)}
+              </button>
+            ))}
+          </div>
+          {impact && <CardImage card="page-results" title={t('thisPage')} />}
+        </div>
+
+        {!current ? (
+          <div className="flex justify-center py-8" aria-busy="true">
+            <LoadingDots className="text-muted-foreground" />
+          </div>
+        ) : current.failed || !impact ? (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            {t('loadError')}
+            <button
+              type="button"
+              className="font-medium underline"
+              onClick={() => {
+                setRead(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {t('retry')}
+            </button>
+          </p>
+        ) : (
+          <ImpactBody
+            impact={impact}
+            results={current.results}
+            conversions={current.conversions}
+            brandId={brandId}
+            period={period}
+            pageUrl={pageUrl}
+            rebuilding={rebuilding}
+            blocked={blocked}
+            onUseLostPrompts={onUseLostPrompts}
+          />
+        )}
+      </div>
+    </CardImageScope>
   );
 }
 
@@ -305,7 +311,7 @@ function ImpactBody({
             })}
           </ul>
         )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div data-card-image="skip" className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             href={`/dashboard/citations/url?u=${encodeURIComponent(pageUrl)}`}
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
@@ -326,7 +332,9 @@ function ImpactBody({
           )}
         </div>
         {lostPrompts.length > 0 && onUseLostPrompts && !rebuilding && blocked && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">{blocked}</p>
+          <p data-card-image="skip" className="text-xs text-amber-700 dark:text-amber-400">
+            {blocked}
+          </p>
         )}
       </section>
 

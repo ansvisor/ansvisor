@@ -417,11 +417,12 @@ async function readRivals(
       rival = { name, mentions: weeks.mentions };
     }
     if (weeks.thisAnswers < MIN_WEEK_ANSWERS || weeks.lastAnswers < MIN_WEEK_ANSWERS) continue;
-    const points = Math.round(
-      (100 * weeks.thisMentions) / weeks.thisAnswers -
-        (100 * weeks.lastMentions) / weeks.lastAnswers,
-    );
-    if (points > 0 && (!rivalMove || points > rivalMove.points)) rivalMove = { name, points };
+    const now = Math.round((100 * weeks.thisMentions) / weeks.thisAnswers);
+    const before = Math.round((100 * weeks.lastMentions) / weeks.lastAnswers);
+    const points = now - before;
+    if (points > 0 && (!rivalMove || points > rivalMove.points)) {
+      rivalMove = { name, points, now, before };
+    }
   }
   return { rival: rival?.name ?? null, rivalMove };
 }

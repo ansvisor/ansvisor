@@ -26,7 +26,10 @@
  *    page of the same site (fix_canonical, AC plan P-11; audit/canonical.js);
  *  - a shopping links task's page links no product that no longer sells,
  *    read as the catalog sync's shopping check reads it (shopping-check.js;
- *    Check now only: the sync checks it, not the sweep).
+ *    Check now only: the sync checks it, not the sweep);
+ *  - a bot error task's page was read again by the type of AI bot that got
+ *    the error, from the brand's stored bot requests, no page fetched
+ *    (from-bot-errors.js); its action closes with it.
  *
  * A task that passes is completed, with the check kept on it and a line in
  * the action's History; one that doesn't keeps what is missing, for its
@@ -54,6 +57,12 @@ import {
   jsonLdRelevance,
   jsonLdValidity,
 } from '../audit/signals/structure.js';
+import {
+  BOT_ERRORS_SOURCE,
+  botErrorOf,
+  botReadAgain,
+  closeBotErrorAction,
+} from './from-bot-errors.js';
 import { MAX_LINK_PAIRS } from './tasks/templates.js';
 
 /** What each library task's check reads. */
@@ -183,6 +192,7 @@ export function checkKind(task) {
   if (d.check !== 'auto') return null;
   // A bridge links action's pairs: each source page read for its link (AC plan P-10).
   if (task.task_key === 'add_internal_links' && linkPairs(d).length) return 'linkPlan';
+  if (botErrorOf(d)) return 'botRead';
   if (!text(d.url)) return null;
   if (d.source === SHOPPING_SOURCE) return 'shoppingLinks';
   if (task.task_key) return CHECKS[task.task_key] ?? null;
@@ -812,6 +822,28 @@ export async function runTaskCheck(read, action, { fetch = fetchPage, now = new 
   const claim = { ...d, autoCheck: { ...(previous ?? {}), triedAt: now.toISOString() } };
   if (!(await writeCheck(read, claim, { now }))) return { reason: 'changed' };
   const task = { ...read, details: claim, updated_at: now.toISOString() };
+  if (kind === 'botRead') {
+    const passed = await botReadAgain(action.brand_id, botErrorOf(d));
+    // Reopened after it passed: held, as a page's check is.
+    const held = previous?.held === true || previous?.passed === true;
+    const completes = passed && !held;
+    const autoCheck = {
+      at: now.toISOString(),
+      triedAt: now.toISOString(),
+      url: d.url ?? null,
+      passed,
+      missing: passed ? [] : ['bot_not_back'],
+      ...(held ? { held: true } : {}),
+    };
+    if (!(await writeCheck(task, { ...d, autoCheck }, { completes, now }))) {
+      return { reason: 'changed' };
+    }
+    if (completes) {
+      await recordCompleted(task, now);
+      await closeBotErrorAction(task.action_id, now);
+    }
+    return { autoCheck };
+  }
   const domains = await brandDomains(action.brand_id);
   if (kind === 'linkPlan') {
     const plan = await checkLinkPlan(d, domains, { fetch });
@@ -929,9 +961,10 @@ export async function sweepTaskChecks({
       .in('status', OPEN)
       .eq('details->>check', 'auto')
       // A library task with a check, or a written one with its new text, on
-      // its page; or a bridge links task with its pairs (AC plan P-10).
+      // its page; or a bridge links task with its pairs (AC plan P-10); or a
+      // bot error's, read from the stored bot requests.
       .or(
-        `and(details->>url.not.is.null,or(task_key.in.(${Object.keys(CHECKS).join(',')}),and(task_key.is.null,details->change->>after.not.is.null))),and(task_key.eq.add_internal_links,details->links.not.is.null)`,
+        `and(details->>url.not.is.null,or(task_key.in.(${Object.keys(CHECKS).join(',')}),and(task_key.is.null,details->change->>after.not.is.null))),details->>source.eq.${BOT_ERRORS_SOURCE},and(task_key.eq.add_internal_links,details->links.not.is.null)`,
       )
       // A task reopened after it passed is the person's call: Check now still reads it.
       .is('details->autoCheck->>held', null)

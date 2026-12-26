@@ -19,7 +19,7 @@ const row = (domain: string, category: SourceCategory, totalCitations: number) =
 });
 
 describe('sourceClass (development plan, item 05)', () => {
-  it('groups the eight source types under five classes', () => {
+  it('groups the ten source types under five classes', () => {
     expect(
       (
         [
@@ -27,13 +27,26 @@ describe('sourceClass (development plan, item 05)', () => {
           'competitor',
           'forum',
           'social',
+          'news',
           'editorial',
           'review',
           'institutional',
+          'corporate',
           'other',
         ] as const
       ).map((category) => sourceClass(category, false)),
-    ).toEqual(['yours', 'competitor', 'social', 'social', 'earned', 'earned', 'earned', 'earned']);
+    ).toEqual([
+      'yours',
+      'competitor',
+      'social',
+      'social',
+      'earned',
+      'earned',
+      'earned',
+      'earned',
+      'earned',
+      'earned',
+    ]);
   });
 
   it('puts a site on Competitor Gaps under Gap, a forum too, as that tab counts it', () => {

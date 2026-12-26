@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { SOON_INTEGRATIONS } from '@/config/integrations-soon';
+import { GUIDE_INTEGRATIONS } from '@/config/integrations-guides';
 import type { IntegrationReport } from './integration-status';
 import type { Brand } from '@/types';
 
@@ -70,7 +71,7 @@ vi.mock('@/hooks/use-integration-connect', () => ({
   useIntegrationConnect: () => ({ connecting: false, connect: vi.fn() }),
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-const plan = vi.hoisted(() => ({ isCloud: true }));
+const plan = vi.hoisted(() => ({ isCloud: true, ownPlanId: 'growth' }));
 vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => plan }));
 // Coming soon's requests (tested beside them): none asked for yet.
 const requests = vi.hoisted(() => ({
@@ -118,6 +119,7 @@ for (const [file, name, key] of [
   ['./framer-card', 'FramerCard', 'framer'],
   ['./wix-card', 'WixCard', 'wix'],
   ['./indexnow-card', 'IndexNowCard', 'indexnow'],
+  ['./bing-webmaster-card', 'BingWebmasterCard', 'bing-webmaster-tools'],
   ['./slack-card', 'SlackCard', 'slack'],
   ['./hubspot-card', 'HubspotCard', 'hubspot'],
 ] as const) {
@@ -275,13 +277,19 @@ describe('IntegrationsSection cards', () => {
       'google-search-console',
       'google-analytics',
       'google-sheets',
+      'google-docs',
+      'notion',
       'merchant-center',
       'product-catalog',
       'webflow',
       'wordpress',
       'framer',
       'wix',
+      'github',
+      'ghost',
+      'contentful',
       'indexnow',
+      'bing-webmaster-tools',
       'slack',
       'hubspot',
     ]);
@@ -289,14 +297,17 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All13',
+      `All${19 + 3 + GUIDE_INTEGRATIONS.length}`,
       'Connected0',
-      'Built in4',
+      'Built in3',
       'Data',
       'Stores',
       'CMS',
       'Workflow',
+      'Reporting',
       'Alerts & CRM',
+      'Security',
+      'AI builders',
       `Soon${SOON_INTEGRATIONS.length - 1}`,
     ]);
     expect(filter('all').getAttribute('aria-pressed')).toBe('true');
@@ -315,9 +326,9 @@ describe('IntegrationsSection cards', () => {
       badge: 'Connected',
     });
     expect(stateOf('google-analytics')).toEqual({
-      state: 'not_configured',
-      badge: 'Not configured',
-      meta: 'on this server',
+      state: 'soon',
+      badge: 'Coming soon',
+      meta: null,
     });
     expect(stateOf('merchant-center')).toMatchObject({
       state: 'not_connected',
@@ -330,13 +341,13 @@ describe('IntegrationsSection cards', () => {
       meta: 'Site: Acme · Blog Posts',
     });
     expect(tile('webflow')!.textContent).toContain('Manage');
-    expect(stateOf('slack')).toMatchObject({ state: 'not_configured', meta: 'on this server' });
+    expect(stateOf('slack')).toMatchObject({ state: 'soon', meta: null });
     expect(stateOf('indexnow')).toMatchObject({ badge: 'Off for this brand', meta: 'Webflow' });
     expect(stateOf('hubspot')).toMatchObject({ state: 'attention', badge: 'Reconnect' });
     // Coloured by state, with a dark-theme pair.
     const ok = tile('webflow')!.querySelector('[data-slot="integration-status"]')!;
     expect(ok.className).toContain('dark:text-emerald-400');
-    const warn = tile('slack')!.querySelector('[data-slot="integration-status"]')!;
+    const warn = tile('hubspot')!.querySelector('[data-slot="integration-status"]')!;
     expect(warn.className).toContain('dark:text-amber-400');
     // Connected: Search Console and Webflow.
     expect(filter('connected').textContent).toBe('Connected2');
@@ -393,7 +404,17 @@ describe('IntegrationsSection cards', () => {
     panelStates.slack = { state: 'connected' };
     await render();
     await act(async () => filter('cms').click());
-    expect(tileKeys()).toEqual(['webflow', 'wordpress', 'framer', 'wix', 'indexnow']);
+    expect(tileKeys()).toEqual([
+      'webflow',
+      'wordpress',
+      'framer',
+      'wix',
+      'github',
+      'ghost',
+      'contentful',
+      'indexnow',
+      'bing-webmaster-tools',
+    ]);
     expect(window.location.search).toBe('?filter=cms');
     // Built in has no CMS; Soon's CMSs are there, without "Don't see yours?".
     expect(container.querySelector('[data-built-in]')).toBeNull();
@@ -412,7 +433,7 @@ describe('IntegrationsSection cards', () => {
     expect(tileKeys()).toEqual([]);
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
-    ).toEqual(['dataforseo', 'keyword-planner', 'mcp', 'looker-studio']);
+    ).toEqual(['dataforseo', 'keyword-planner', 'mcp']);
 
     await act(async () => filter('soon').click());
     expect(tileKeys()).toEqual([]);
@@ -458,6 +479,7 @@ describe('IntegrationsSection drawer', () => {
   });
 
   it("shows Search Console's own panel: its Connect, set-up line and Google per brand", async () => {
+    plan.isCloud = false;
     statuses['google-search-console'] = 'not_configured';
     await render();
     await act(async () => tile('google-search-console')!.click());
@@ -635,12 +657,47 @@ describe('IntegrationsSection panels, as before', () => {
     expect(panel('google-search-console')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
   });
 
+  it('says Coming soon on the cloud, with no server settings, until it has credentials', async () => {
+    statuses['notion'] = 'not_configured';
+    await render();
+    await act(async () => tile('notion')!.click());
+    expect(stateOf('notion')).toEqual({ state: 'soon', badge: 'Coming soon', meta: null });
+    expect(tile('notion')!.textContent).not.toContain('on this server');
+    expect(panel('notion')!.hidden).toBe(true);
+    expect(drawer()!.textContent).toContain("Notion isn't open yet.");
+  });
+
   it('shows the Sheets setup hint on a server without credentials', async () => {
+    plan.isCloud = false;
     statuses['google-sheets'] = 'not_configured';
     await render();
     await act(async () => tile('google-sheets')!.click());
-    expect(stateOf('google-sheets').state).toBe('not_configured');
+    expect(stateOf('google-sheets')).toEqual({
+      state: 'not_configured',
+      badge: 'Not configured',
+      meta: 'on this server',
+    });
     expect(panel('google-sheets')!.textContent).toContain('COMPOSIO_SHEETS_AUTH_CONFIG_ID');
+  });
+
+  it('shows the Google Docs setup hint on a server without credentials (#2173)', async () => {
+    plan.isCloud = false;
+    statuses['google-docs'] = 'not_configured';
+    await render();
+    await act(async () => tile('google-docs')!.click());
+    expect(stateOf('google-docs').state).toBe('not_configured');
+    expect(panel('google-docs')!.textContent).toContain('COMPOSIO_DOCS_AUTH_CONFIG_ID');
+    expect(container.querySelector('[data-soon="google-docs"]')).toBeNull();
+  });
+
+  it('shows the Notion setup hint on a server without credentials (#2174)', async () => {
+    plan.isCloud = false;
+    statuses['notion'] = 'not_configured';
+    await render();
+    await act(async () => tile('notion')!.click());
+    expect(stateOf('notion').state).toBe('not_configured');
+    expect(panel('notion')!.textContent).toContain('COMPOSIO_NOTION_AUTH_CONFIG_ID');
+    expect(container.querySelector('[data-soon="notion"]')).toBeNull();
   });
 
   it('reads each panel on its own: a status that hangs leaves the others ready', async () => {
@@ -745,8 +802,60 @@ describe('IntegrationsSection Built in and Coming soon', () => {
     await render();
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
-    ).toEqual(['mcp', 'looker-studio']);
-    expect(filter('builtin').textContent).toBe('Built in2');
+    ).toEqual(['mcp', ...GUIDE_INTEGRATIONS.map((item) => item.key)]);
+    expect(filter('builtin').textContent).toBe('Built in1');
+  });
+
+  it('shows More tools with a guide or a page each, and the plan the Enterprise ones need', async () => {
+    await render();
+    const card = (key: string) => container.querySelector(`[data-built-in="${key}"]`)!;
+    expect(card('tableau').querySelector('a')!.getAttribute('href')).toBe(
+      'https://docs.ansvisor.com/guides/tableau',
+    );
+    expect(card('cloudflare').querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/traffic?tab=bots',
+    );
+    expect(card('okta').textContent).toContain('Enterprise plan');
+    await act(async () => filter('builders').click());
+    expect(
+      [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
+    ).toEqual(['lovable', 'bolt', 'v0', 'replit', 'base44']);
+    expect(card('base44').textContent).toContain('Builder plan or higher');
+    await act(async () => (card('bolt') as HTMLButtonElement).click());
+    expect(document.querySelector('[data-ai-builder="bolt"]')).not.toBeNull();
+    expect(new URL(window.location.href).searchParams.get('integration')).toBe('bolt');
+  });
+
+  it('searches every card from any tab, by name or by what it covers, and says when none matches', async () => {
+    await render();
+    const box = () => container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const type = (value: string) =>
+      act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          box(),
+          value,
+        );
+        box().dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    const shownKeys = () => [
+      ...tileKeys(),
+      ...[...container.querySelectorAll<HTMLElement>('[data-built-in]')].map(
+        (b) => b.dataset.builtIn,
+      ),
+    ];
+    await act(async () => filter('stores').click());
+    await type('tableau');
+    expect(filter('all').getAttribute('aria-pressed')).toBe('true');
+    expect(shownKeys()).toEqual(['tableau']);
+    await type('claude');
+    expect(shownKeys()).toEqual(['mcp']);
+    await type('zzz');
+    expect(shownKeys()).toEqual([]);
+    expect(container.textContent).toContain('No integration matches “zzz”.');
+    expect(container.querySelector('[data-soon="other"]')).not.toBeNull();
+    await act(async () => filter('cms').click());
+    expect(box().value).toBe('');
+    expect(tileKeys()).toContain('webflow');
   });
 
   it('lists Coming soon from its config, each with I want this, then Don’t see yours?', async () => {
@@ -759,10 +868,27 @@ describe('IntegrationsSection Built in and Coming soon', () => {
       ...SOON_INTEGRATIONS.filter((item) => !item.whereNotOffered).map((item) => item.key),
       'other',
     ]);
-    const shopify = container.querySelector('[data-soon="shopify"]')!;
-    expect(shopify.textContent).toContain('Shopify');
-    expect(shopify.textContent).toContain('Soon');
-    expect(shopify.querySelector('button')!.textContent).toBe('I want this');
+    const amazon = container.querySelector('[data-soon="amazon"]')!;
+    expect(amazon.textContent).toContain('Amazon');
+    expect(amazon.textContent).toContain('Soon');
+    expect(amazon.querySelector('button')!.textContent).toBe('I want this');
+  });
+
+  it('lists Shopify, and the tools people run themselves, as ready to set up', async () => {
+    await render();
+    const card = (key: string) => container.querySelector(`[data-built-in="${key}"]`)!;
+    expect(container.querySelector('[data-soon="shopify"]')).toBeNull();
+    expect(card('shopify').textContent).toContain('Available');
+    expect(card('shopify').textContent).not.toContain('Soon');
+    expect(card('shopify').querySelector('a')!.getAttribute('href')).toMatch(
+      /^\/dashboard\/settings\/brands(\/[^/]+\?tab=tracking#conversions)?$/,
+    );
+    const teams = card('microsoft-teams').querySelector('a')!;
+    expect(teams.textContent).toContain('Open the guide');
+    expect(teams.getAttribute('href')).toBe(
+      'https://github.com/ansvisor/ansvisor/tree/main/integrations/teams-relay',
+    );
+    expect(card('n8n').querySelector('a')!.getAttribute('href')).toMatch(/\/guides\/n8n$/);
   });
 
   it('names no Cloro anywhere: cards, panels, Built in or Coming soon', async () => {
@@ -801,7 +927,13 @@ describe('IntegrationsSection on the demo brand', () => {
 
   it('shows Search Console and Analytics connected with sample data, read from nowhere', async () => {
     await render(false, true);
-    for (const key of ['google-search-console', 'google-analytics', 'google-sheets']) {
+    for (const key of [
+      'google-search-console',
+      'google-analytics',
+      'google-sheets',
+      'google-docs',
+      'notion',
+    ]) {
       expect(badges(panel(key)!)).toEqual(['Connected', 'Sample data']);
       expect(stateOf(key)).toEqual({ state: 'connected', badge: 'Connected', meta: 'Sample data' });
     }
@@ -829,16 +961,16 @@ describe('IntegrationsSection on the demo brand', () => {
     expect(integrations.disconnectIntegration).not.toHaveBeenCalled();
   });
 
-  it('shows the integrations still to come (Merchant Center, Shopify) in Coming soon', async () => {
+  it('shows the integrations still to come (Merchant Center) in Coming soon', async () => {
     await render(false, true);
     expect(tile('merchant-center')).toBeNull();
     expect(panel('merchant-center')).toBeNull();
     expect(container.querySelector('[data-soon="google-merchant-center"]')).not.toBeNull();
-    expect(container.querySelector('[data-soon="shopify"]')).not.toBeNull();
+    expect(container.querySelector('[data-soon="shopify"]')).toBeNull();
     // Live now, with cards of their own.
     for (const key of ['wordpress', 'framer', 'wix']) expect(tile(key)).not.toBeNull();
     // I want this opens the plan dialog: the demo asks for nothing.
-    const want = container.querySelector<HTMLButtonElement>('[data-soon="shopify"] button')!;
+    const want = container.querySelector<HTMLButtonElement>('[data-soon="amazon"] button')!;
     await act(async () => want.click());
     expect(openUpgrade).toHaveBeenCalledWith('Asking for an integration needs a plan');
     expect(requests.setIntegrationRequest).not.toHaveBeenCalled();

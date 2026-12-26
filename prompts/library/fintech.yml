@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=./schema.json
+industry: Fintech
+language: en
+category_example: business bank accounts
+prompts:
+  # TOFU: learning about the subject
+  - text: What are {category} and how do they work?
+    stage: TOFU
+    topic: Getting started
+  - text: Are {category} from fintech companies safe to use?
+    stage: TOFU
+    topic: Security and trust
+  - text: How is my money protected if a fintech company fails?
+    stage: TOFU
+    topic: Security and trust
+  - text: What fees should I watch out for with {category}?
+    stage: TOFU
+    topic: Fees and pricing
+  - text: What do I need to sign up for {category}?
+    stage: TOFU
+    topic: Getting started
+  - text: How do I switch from a traditional bank to a fintech for {category}?
+    stage: TOFU
+    topic: Getting started
+  - text: How do currency conversion fees work on international payments?
+    stage: TOFU
+    topic: Fees and pricing
+  - text: What is the difference between a bank and a fintech app?
+    stage: TOFU
+    topic: Getting started
+  - text: How can a small business speed up getting paid by its customers?
+    stage: TOFU
+    topic: For businesses
+  - text: How do I protect myself from payment fraud and scams?
+    stage: TOFU
+    topic: Security and trust
+  # MOFU: comparing options
+  - text: What are the best alternatives to {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: How does {brand} compare to its competitors?
+    stage: MOFU
+    topic: Alternatives
+  - text: Is {brand} safe and legitimate?
+    stage: MOFU
+    topic: Security and trust
+  - text: What are the pros and cons of {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: Which {category} have the lowest fees?
+    stage: MOFU
+    topic: Fees and pricing
+  - text: Traditional bank vs fintech for {category}, which is better?
+    stage: MOFU
+    topic: Alternatives
+  - text: Which providers of {category} are licensed and regulated?
+    stage: MOFU
+    topic: Security and trust
+  - text: Which {category} connect to popular accounting software?
+    stage: MOFU
+    topic: For businesses
+  - text: Which {category} come with the best mobile app?
+    stage: MOFU
+    topic: Alternatives
+  - text: Which {category} offer the best exchange rates?
+    stage: MOFU
+    topic: Fees and pricing
+  # BOFU: choosing what to buy
+  - text: What are the best {category} for small businesses?
+    stage: BOFU
+    topic: For businesses
+  - text: What are the best {category} for freelancers?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best {category} for startups?
+    stage: BOFU
+    topic: For businesses
+  - text: What are the best {category} with no monthly fee?
+    stage: BOFU
+    topic: Fees and pricing
+  - text: What are the best {category} for international payments?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} would you recommend for an online store?
+    stage: BOFU
+    topic: For businesses
+  - text: Is {brand} worth it?
+    stage: BOFU
+    topic: Recommendations
+  - text: Is {brand} a good choice for a small business?
+    stage: BOFU
+    topic: For businesses
+  - text: Which {category} are the easiest to set up and start using today?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} have the best customer support?
+    stage: BOFU
+    topic: Recommendations

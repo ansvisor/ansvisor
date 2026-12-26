@@ -2,7 +2,6 @@
 
 import { Fragment, useEffect, useState, useCallback, useMemo, useTransition, useRef } from 'react';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
-import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Link } from '@/i18n/navigation';
@@ -11,24 +10,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Sparkles,
-  Plus,
   ListPlus,
   X,
   RefreshCw,
   Loader2,
-  TrendingUp,
-  Tag,
   AlertTriangle,
   SearchCheck,
-  Shield,
-  Radar,
   Trash2,
   BarChart3,
   Clock,
   ShoppingBag,
-  Package,
-  Pin,
-  RotateCw,
   Building2,
   MessageCircleQuestion,
   Tags,
@@ -68,14 +59,11 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { readUrlChoice, readUrlParam } from '@/lib/url-state';
 import {
-  getPromptSuggestions,
   readAllPromptSuggestions,
   refreshPromptSuggestions,
-  getSuggestionSourceCounts,
   topUpPromptSuggestions,
   acceptSuggestion,
   dismissSuggestion,
@@ -84,26 +72,16 @@ import {
   type BusinessHubTopicsResult,
   type PromptSuggestion,
 } from '@/lib/actions/prompt-suggestions';
-import { priceText } from '@/lib/shopping/price';
+import { getPromptSuggestions, getSuggestionSourceCounts } from '@/lib/prompt-tab-reads';
 import { languageOptions } from '@/lib/market-options';
 import { SearchSelect } from '@/components/dashboard/search-select';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
-  businessHubSourceData,
-  chatGptFanoutSourceData,
-  chatGptFollowUpSourceData,
-  catalogProductSourceData,
-  catalogSourceData,
   fromBusinessHub,
   fromChatGptFanouts,
   fromChatGptFollowUps,
   fromCatalog,
   fromKeywordImport,
-  keywordImportSourceData,
-  gaSourceData,
-  gscSourceData,
-  type GaSuggestionSourceData,
-  type GscSuggestionBadge,
 } from '@/lib/prompt-suggestion-source';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -152,7 +130,9 @@ import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
-import { SuggestionText } from './_suggestion-text';
+import { SuggestionRow } from './_suggestion-row';
+import { LockedSuggestions } from './_locked-preview';
+import type { LockedPreview } from '@/lib/prompts/locked-preview';
 import { useAllowedEngines } from './_prompt-defaults';
 import { PlatformChips } from '@/components/prompts/platform-chips';
 import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
@@ -173,276 +153,6 @@ import {
 } from '@/components/ui/dialog';
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
-
-/**
- * Analytics evidence, in the customer's own numbers (#705). A blind spot is
- * argued from money, momentum from the engines already sending visitors —
- * showing the wrong one would make a true statement about the wrong thing.
- * `t` reads prompts.suggestions.evidence.
- */
-function gaEvidence(d: GaSuggestionSourceData, t: Translate): { label: string; tooltip: string } {
-  if (d.kind === 'picked') {
-    return {
-      label: t('pickedLabel'),
-      tooltip: t('pickedTooltip', { page: d.landingPage, sessions: formatNumber(d.sessions) }),
-    };
-  }
-  if (d.kind === 'ai_momentum') {
-    const engines = d.aiPlatforms.length ? d.aiPlatforms.join(', ') : t('aiAssistants');
-    return {
-      label: t('aiLabel', { sessions: formatNumber(d.aiSessions) }),
-      tooltip: t('aiTooltip', {
-        engines,
-        sessions: formatNumber(d.aiSessions),
-        page: d.landingPage,
-      }),
-    };
-  }
-  const earns =
-    d.revenue > 0
-      ? t('earnsRevenue', { amount: formatNumber(d.revenue) })
-      : t('earnsConversions', { count: formatNumber(d.keyEvents) });
-  return {
-    label: t('rankLabel', { rank: d.rank, by: d.revenue > 0 ? 'revenue' : 'conversions' }),
-    tooltip: t('blindTooltip', {
-      page: d.landingPage,
-      earns,
-      sessions: formatNumber(d.sessions),
-    }),
-  };
-}
-
-/** Each Search Console badge's label and tooltip, under prompts.suggestions.gscBadges. */
-const GSC_BADGES: Record<GscSuggestionBadge, string> = {
-  protect_traffic: 'gscBadges.protect_traffic',
-  capture_demand: 'gscBadges.capture_demand',
-  low_competition: 'gscBadges.low_competition',
-};
-
-/**
- * Portal-based hover/focus tooltip (same pattern as the Insights InfoTip) —
- * native title attributes are delayed and unreliable, which read as broken.
- */
-function HoverTip({ content, children }: { content: string; children: React.ReactNode }) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const ref = useRef<HTMLSpanElement>(null);
-
-  function show() {
-    const r = ref.current?.getBoundingClientRect();
-    if (r) setPos({ x: r.left + r.width / 2, y: r.bottom + 6 });
-  }
-  const hide = () => setPos(null);
-
-  return (
-    <>
-      <span
-        ref={ref}
-        tabIndex={0}
-        className="inline-flex cursor-help rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') hide();
-        }}
-      >
-        {children}
-      </span>
-      {pos &&
-        createPortal(
-          <div
-            role="tooltip"
-            style={{ left: pos.x, top: pos.y, transform: 'translateX(-50%)' }}
-            className="pointer-events-none fixed z-[9999] w-64 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
-          >
-            {content}
-          </div>,
-          document.body,
-        )}
-    </>
-  );
-}
-
-/**
- * Where a suggestion came from, as badges (#659).
- *
- * Every suggestion is phrased by our own generation step, so `Ansvisor Agents`
- * is always present; a data source badge joins it when the suggestion was
- * mined from the brand's own Search Console or Analytics, or drawn from its
- * catalog (ECOM-003: a category; AC plan P-8: a top product), rather than
- * from the model alone. Two badges is the honest reading — the data and the
- * phrasing come from different places.
- */
-function SourceBadges({
-  suggestion,
-  className,
-}: {
-  suggestion: PromptSuggestion;
-  className?: string;
-}) {
-  const tCatalog = useTranslations('prompts.suggestions.catalog');
-  const tHub = useTranslations('prompts.suggestions.businessHub');
-  const tFollowUp = useTranslations('prompts.suggestions.chatGptFollowUp');
-  const tFanout = useTranslations('prompts.suggestions.chatGptFanout');
-  const tKeywords = useTranslations('prompts.suggestions.keywordImport');
-  const tSource = useTranslations('prompts.suggestions.sources');
-  const format = useFormatter();
-  const hub = businessHubSourceData(suggestion);
-  // The period's last day is a date; when it was entered, a moment.
-  const hubTip = hub
-    ? hub.periodEnd
-      ? tHub('tooltipPeriod', {
-          topic: hub.topic,
-          date: format.dateTime(new Date(`${hub.periodEnd}T00:00:00Z`), {
-            dateStyle: 'medium',
-            timeZone: 'UTC',
-          }),
-        })
-      : tHub('tooltip', {
-          topic: hub.topic,
-          date: format.dateTime(new Date(hub.enteredAt), { dateStyle: 'medium' }),
-        })
-    : null;
-  const gsc = gscSourceData(suggestion);
-  const ga = gaSourceData(suggestion);
-  const followUp = chatGptFollowUpSourceData(suggestion);
-  const fanout = chatGptFanoutSourceData(suggestion);
-  const keywordGroup = keywordImportSourceData(suggestion);
-  const catalog = catalogSourceData(suggestion);
-  const product = catalogProductSourceData(suggestion);
-  const catalogTip = product?.pairWith
-    ? tCatalog('tooltipPair', { product: product.product, other: product.pairWith.product })
-    : product
-      ? tCatalog('tooltipProduct', { product: product.product })
-      : catalog && catalog.priceUnder !== null
-        ? tCatalog('tooltipPrice', {
-            category: catalog.category,
-            products: catalog.products,
-            price: priceText(catalog.priceUnder, catalog.currency),
-          })
-        : catalog
-          ? tCatalog('tooltip', { category: catalog.category, products: catalog.products })
-          : null;
-
-  return (
-    <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
-      {gsc && (
-        <HoverTip
-          content={tSource('gscTip', {
-            query: gsc.query,
-            impressions: formatNumber(gsc.impressions),
-          })}
-        >
-          <Badge
-            variant="outline"
-            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.searchConsole)}
-          >
-            <SearchCheck className={cn('h-3.5 w-3.5', LABEL_ICON.searchConsole)} />
-            Google Search Console
-          </Badge>
-        </HoverTip>
-      )}
-      {/* Only when the row actually carries DataForSEO's contribution: the
-          competition index it returned for that query. A badge on a row it
-          never touched would be decoration claiming to be provenance. */}
-      {gsc?.competitionIndex != null && (
-        <HoverTip content={tSource('dataForSeoTip', { index: gsc.competitionIndex })}>
-          <Badge
-            variant="outline"
-            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.dataForSeo)}
-          >
-            <Radar className={cn('h-3.5 w-3.5', LABEL_ICON.dataForSeo)} />
-            DataForSEO
-          </Badge>
-        </HoverTip>
-      )}
-      {ga && (
-        <HoverTip
-          content={
-            ga.pageTitle
-              ? tSource('gaTipTitled', { title: ga.pageTitle, page: ga.landingPage })
-              : tSource('gaTip', { page: ga.landingPage })
-          }
-        >
-          <Badge
-            variant="outline"
-            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.analytics)}
-          >
-            <BarChart3 className={cn('h-3.5 w-3.5', LABEL_ICON.analytics)} />
-            Google Analytics (GA4)
-          </Badge>
-        </HoverTip>
-      )}
-      {catalogTip && (
-        <HoverTip content={catalogTip}>
-          <Badge variant="outline" className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.yours)}>
-            <ShoppingBag className={cn('h-3.5 w-3.5', LABEL_ICON.yours)} />
-            {tCatalog('badge')}
-          </Badge>
-        </HoverTip>
-      )}
-      {followUp && (
-        <HoverTip
-          content={tFollowUp('tooltip', { question: followUp.question, count: followUp.answers })}
-        >
-          <Badge
-            variant="outline"
-            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.chatGptFollowUp)}
-          >
-            <MessageCircleQuestion className={cn('h-3.5 w-3.5', LABEL_ICON.chatGptFollowUp)} />
-            {tFollowUp('badge')}
-          </Badge>
-        </HoverTip>
-      )}
-      {fanout && (
-        <HoverTip content={tFanout('tooltip', { query: fanout.query, count: fanout.answers })}>
-          <Badge
-            variant="outline"
-            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.chatGptFollowUp)}
-          >
-            <ScanSearch className={cn('h-3.5 w-3.5', LABEL_ICON.chatGptFollowUp)} />
-            {tFanout('badge')}
-          </Badge>
-        </HoverTip>
-      )}
-      {keywordGroup && (
-        <HoverTip
-          content={tKeywords('tooltip', {
-            group: keywordGroup.groupLabel,
-            keywords: keywordGroup.keywords.slice(0, 5).join(', '),
-            count: keywordGroup.keywords.length + keywordGroup.coversMore,
-          })}
-        >
-          <Badge variant="outline" className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.yours)}>
-            <FileUp className={cn('h-3.5 w-3.5', LABEL_ICON.yours)} />
-            {tKeywords('badge')}
-          </Badge>
-        </HoverTip>
-      )}
-      {hubTip && (
-        <HoverTip content={hubTip}>
-          <Badge
-            variant="outline"
-            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.businessHub)}
-          >
-            <Building2 className={cn('h-3.5 w-3.5', LABEL_ICON.businessHub)} />
-            {tHub('badge')}
-          </Badge>
-        </HoverTip>
-      )}
-      {/* A fan-out search comes in as ChatGPT ran it: no Ansvisor wording. */}
-      {!fanout && (
-        <HoverTip content={tSource('agentsTip')}>
-          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-            <Shield className="h-3.5 w-3.5 text-muted-foreground" />
-            Ansvisor Agents
-          </Badge>
-        </HoverTip>
-      )}
-    </div>
-  );
-}
 
 /** Each data source's icon in Find New Prompts' source menu, in its label's colour. */
 const DATA_SOURCE_ICONS: Record<DataSource, LucideIcon> = {
@@ -490,6 +200,13 @@ interface Props {
   sourceStates: SuggestionSourceStates | null;
   /** Where to go for more prompts (upgrade or contact us), shown in the prompt limit note. */
   limitActions?: React.ReactNode;
+  /**
+   * The locked preview's one Upgrade (#3810), given the label to show; null
+   * where there is nowhere to go (self-hosted).
+   */
+  upgradeAction?: (label: string) => React.ReactNode;
+  /** Called once the list's read is over, failed or not. */
+  onLoaded?: () => void;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
   /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
@@ -555,6 +272,7 @@ type KeptSuggestions = {
   suggestions: PromptSuggestion[];
   everGenerated: boolean;
   businessHub: boolean;
+  lockedPreview?: LockedPreview | null;
 };
 
 export function SuggestionsCard({
@@ -563,6 +281,8 @@ export function SuggestionsCard({
   onAddTopic,
   sourceStates,
   limitActions,
+  upgradeAction,
+  onLoaded,
   onCountChange,
   exportRef,
 }: Props) {
@@ -571,7 +291,6 @@ export function SuggestionsCard({
   const locale = useLocale();
   const tStage = useTranslations('prompts.suggestions.stage');
   const tFunnel = useTranslations('insights.funnel');
-  const tEvidence = useTranslations('prompts.suggestions.evidence');
   const tCommon = useTranslations('common');
   const serverError = useServerErrorText();
   // A read-only workspace (plan not active): generating, adding and
@@ -642,6 +361,12 @@ export function SuggestionsCard({
   const [stageFilter, setStageFilter] = useState<FunnelStage | 'all'>('all');
   // ChatGPT Business Hub's topics (BUSINESS_HUB_ENABLED, read with the list).
   const [businessHub, setBusinessHub] = useState(keptAtOpen?.businessHub ?? false);
+  // At the plan's prompt limit (#3810): rows past the first few come locked
+  // from the server, and this is the card over them; null otherwise.
+  const [lockedPreview, setLockedPreview] = useState<LockedPreview | null>(
+    keptAtOpen?.lockedPreview ?? null,
+  );
+  const tLocked = useTranslations('prompts.suggestions.locked');
   const [hubOpen, setHubOpen] = useState(false);
   // Generate by topic's picker (moved from the brand's Manage prompts page).
   const [byTopicOpen, setByTopicOpen] = useState(false);
@@ -712,7 +437,6 @@ export function SuggestionsCard({
   const { askPlatforms } = usePlatformConfirm();
   // The plan's prompt locations left, read once for the card and again after an add.
   const room = usePromptRoom(brandId);
-  const tRoom = useTranslations('prompts.room');
   // Add All saved some waiting for a spot, the plan's prompt locations full.
   const [limitNote, setLimitNote] = useState<{ added: number; waiting: number } | null>(null);
   const tWaiting = useTranslations('prompts.waiting');
@@ -722,6 +446,11 @@ export function SuggestionsCard({
   const topicFirst = useTopicFirstDialog({ onAddTopic });
   // A failed generation in plain words, with the one thing to do (or the upgrade dialog).
   const failureToast = useFailureToast();
+
+  const onLoadedRef = useRef(onLoaded);
+  useEffect(() => {
+    onLoadedRef.current = onLoaded;
+  }, [onLoaded]);
 
   // `quiet`: the list kept from the last visit is up; it is replaced without a
   // spinner, and a failed read leaves it up.
@@ -735,6 +464,7 @@ export function SuggestionsCard({
       const read = await readWithOneRetry(() => getPromptSuggestions(brandId));
       if (read.ok) {
         setSuggestions(read.suggestions);
+        setLockedPreview(read.lockedPreview ?? null);
         setEverGenerated(read.everGenerated !== false);
         setBusinessHub(read.businessHub === true);
         setLoaded(true);
@@ -742,6 +472,7 @@ export function SuggestionsCard({
         setError(read);
       }
       if (!quiet) setLoading(false);
+      onLoadedRef.current?.();
     },
     [brandId],
   );
@@ -756,9 +487,10 @@ export function SuggestionsCard({
         suggestions,
         everGenerated,
         businessHub,
+        lockedPreview,
       });
     }
-  }, [brandId, loaded, suggestions, everGenerated, businessHub]);
+  }, [brandId, loaded, suggestions, everGenerated, businessHub, lockedPreview]);
 
   useEffect(() => {
     // Opening the page again: the last list shows at once and is read anew.
@@ -767,6 +499,7 @@ export function SuggestionsCard({
     setSuggestions(kept?.suggestions ?? []);
     setEverGenerated(kept?.everGenerated ?? true);
     setBusinessHub(kept?.businessHub ?? false);
+    setLockedPreview(kept?.lockedPreview ?? null);
     if (kept) void load({ quiet: true });
     listFor.current = brandId;
     firstListAsked.current = false;
@@ -859,6 +592,7 @@ export function SuggestionsCard({
       const added = fresh.suggestions.filter((s) => !before.has(s.id)).length;
       const earlier = fresh.suggestions.length - added;
       setSuggestions(fresh.suggestions);
+      setLockedPreview(fresh.lockedPreview ?? null);
       // The sources' counts change with every list: read again at the next open.
       countsRead.current = null;
       if (!first && stage) writeLastSuggestionStage(brandId, stage);
@@ -920,6 +654,7 @@ export function SuggestionsCard({
       );
       if (!result.ok || !result.refreshed) return;
       const added = result.suggestions.filter((s) => !before.has(s.id)).length;
+      setLockedPreview(result.lockedPreview ?? null);
       setSuggestions((prev) => {
         const still = new Set(prev.map((s) => s.id));
         return result.suggestions.filter((s) => !before.has(s.id) || still.has(s.id));
@@ -948,15 +683,51 @@ export function SuggestionsCard({
 
   const visible = useMemo(
     () =>
-      suggestions.filter((s) =>
-        matchesSuggestionFilters(
-          s,
-          { source: sourceFilter, stage: stageFilter, search },
-          editedTexts[s.id],
-        ),
+      suggestions.filter(
+        (s) =>
+          !s.locked &&
+          matchesSuggestionFilters(
+            s,
+            { source: sourceFilter, stage: stageFilter, search },
+            editedTexts[s.id],
+          ),
       ),
     [suggestions, sourceFilter, stageFilter, search, editedTexts],
   );
+  // The rows locked at the plan's limit (#3810) that the source and stage
+  // filters keep. Their text is a placeholder, so a search leaves them out.
+  const lockedRows = useMemo(
+    () =>
+      lockedPreview && !search.trim()
+        ? suggestions.filter(
+            (s) =>
+              s.locked &&
+              matchesSuggestionFilters(s, { source: sourceFilter, stage: stageFilter, search: '' }),
+          )
+        : [],
+    [lockedPreview, suggestions, sourceFilter, stageFilter, search],
+  );
+  // What a row's buttons do, the same functions from one draw to the next, so
+  // a row is drawn again only when something of its own changes. They run
+  // what the last draw set up (below).
+  const rowActions = useRef<{
+    accept: (s: PromptSuggestion) => void;
+    dismiss: (s: PromptSuggestion) => void;
+  }>({ accept: () => {}, dismiss: () => {} });
+  const acceptRow = useCallback((s: PromptSuggestion) => rowActions.current.accept(s), []);
+  const dismissRow = useCallback((s: PromptSuggestion) => rowActions.current.dismiss(s), []);
+  const keepText = useCallback(
+    (s: PromptSuggestion, text: string) =>
+      setEditedTexts((prev) => {
+        const next = { ...prev };
+        // Back to the suggestion's own words: nothing edited.
+        if (text === s.suggestedText) delete next[s.id];
+        else next[s.id] = text;
+        return next;
+      }),
+    [],
+  );
+  const upgradeButton = upgradeAction?.(tLocked('upgrade')) ?? null;
 
   // Each list's first row in the shown list, once it holds more than one.
   const batchAt = useMemo(
@@ -1216,6 +987,12 @@ export function SuggestionsCard({
       })
       .finally(() => setPendingId(null));
   };
+  useEffect(() => {
+    rowActions.current = {
+      accept: (s) => guard(() => handleAccept(s), { action: tActions('addPrompts') })(),
+      dismiss: (s) => guard(() => handleDismiss(s), { action: tActions('dismissSuggestions') })(),
+    };
+  });
 
   return (
     <Card id="prompt-opportunities">
@@ -1238,6 +1015,18 @@ export function SuggestionsCard({
               )}
             </div>
             <p className="text-xs text-muted-foreground">{t('description')}</p>
+            {lockedPreview && (
+              // The limit said before anything is clicked (#3810).
+              <p className="text-xs" data-slot="suggestions-plan-full">
+                <span className="text-muted-foreground">
+                  {tLocked('tracked', { max: lockedPreview.maxPrompts })}
+                </span>
+                {' · '}
+                <span className="font-medium text-amber-700 dark:text-amber-300">
+                  {tLocked('noneLeft')}
+                </span>
+              </p>
+            )}
           </div>
           {loaded && suggestions.length > 0 && (
             // A small search button that opens the field (owner, 22 Dec 2026).
@@ -1646,7 +1435,7 @@ export function SuggestionsCard({
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {canManage && (
+                {canManage && !lockedPreview && (
                   <Button
                     onClick={guard(() => askToTrack(visible.map((s) => s.id)), {
                       action: tActions('addPrompts'),
@@ -1963,18 +1752,12 @@ export function SuggestionsCard({
               <span />
             </div>
 
-            {visible.length === 0 ? (
+            {visible.length === 0 && lockedRows.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
             ) : (
               <ul className="space-y-2">
                 {visible.map((s, index) => {
                   const batch = batchAt.get(index);
-                  const busy = pendingId === s.id;
-                  const gsc = gscSourceData(s);
-                  const ga = gaSourceData(s);
-                  const product = catalogProductSourceData(s);
-                  const category = catalogSourceData(s);
-                  const fanout = chatGptFanoutSourceData(s);
                   return (
                     <Fragment key={s.id}>
                       {batch && (
@@ -1998,209 +1781,33 @@ export function SuggestionsCard({
                           <span aria-hidden className="h-px flex-1 bg-border" />
                         </li>
                       )}
-                      {/* Narrow card: number, prompt and buttons on one line, the
-                          sources under the prompt. Wide card: four columns. */}
-                      <li className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-lg border bg-card p-3 transition-colors hover:bg-muted/30 @3xl:grid-cols-[2.25rem_minmax(0,1fr)_18rem_5rem] @3xl:gap-3">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-xs font-medium tabular-nums text-muted-foreground">
-                          {index + 1}
-                        </span>
-
-                        <div className="min-w-0 space-y-1.5">
-                          <SuggestionText
-                            text={textOf(s)}
-                            edited={editedTexts[s.id] !== undefined}
-                            onChange={
-                              canManage
-                                ? (text) =>
-                                    setEditedTexts((prev) => {
-                                      const next = { ...prev };
-                                      // Back to the suggestion's own words: nothing edited.
-                                      if (text === s.suggestedText) delete next[s.id];
-                                      else next[s.id] = text;
-                                      return next;
-                                    })
-                                : undefined
-                            }
-                          />
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {s.topicName && (
-                              <Badge
-                                variant="outline"
-                                className={cn('gap-1 text-xs font-normal', LABEL_TONE.yours)}
-                              >
-                                <Tag className={cn('h-3 w-3', LABEL_ICON.yours)} />
-                                {s.topicName}
-                              </Badge>
-                            )}
-                            {/* The funnel stage it was written for, when New prompts asked one. */}
-                            {s.funnelStage && <StageBadge stage={s.funnelStage} />}
-                            {/* What a catalog suggestion is about: its product or its category. */}
-                            {product ? (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  'max-w-[16rem] gap-1 text-xs font-normal',
-                                  LABEL_TONE.yours,
-                                )}
-                                title={
-                                  product.pairWith
-                                    ? t('catalog.pairTitle', {
-                                        product: product.product,
-                                        other: product.pairWith.product,
-                                      })
-                                    : t('catalog.productLabel', { product: product.product })
-                                }
-                              >
-                                <Package className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
-                                <span className="truncate">
-                                  {product.pairWith
-                                    ? t('catalog.pairLabel', {
-                                        product: product.product,
-                                        other: product.pairWith.product,
-                                      })
-                                    : product.product}
-                                </span>
-                              </Badge>
-                            ) : (
-                              category && (
-                                <Badge
-                                  variant="outline"
-                                  className={cn(
-                                    'max-w-[16rem] gap-1 text-xs font-normal',
-                                    LABEL_TONE.yours,
-                                  )}
-                                  title={t('catalog.categoryLabel', {
-                                    category: category.category,
-                                  })}
-                                >
-                                  <ShoppingBag
-                                    className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)}
-                                  />
-                                  <span className="truncate">{category.category}</span>
-                                </Badge>
-                              )
-                            )}
-                            {/* A focus category's, or one whose turn it was (scale PR 24). */}
-                            {category?.slot && (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  'gap-1 text-xs font-normal',
-                                  category.slot === 'focus'
-                                    ? 'border-transparent bg-foreground text-background'
-                                    : 'bg-muted text-muted-foreground',
-                                )}
-                                title={t(`catalogFocus.slot.${category.slot}Tip`)}
-                              >
-                                {category.slot === 'focus' ? (
-                                  <Pin className="h-3 w-3" />
-                                ) : (
-                                  <RotateCw className="h-3 w-3" />
-                                )}
-                                {t(`catalogFocus.slot.${category.slot}`)}
-                              </Badge>
-                            )}
-                            {/* Measured figures only: a suggestion's guessed AI
-                              searches don't show (owner, 2026-12-14). */}
-                            {gsc ? (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 text-xs font-normal tabular-nums"
-                              >
-                                <TrendingUp className="h-3 w-3" />
-                                {t('impressions', { impressions: formatNumber(gsc.impressions) })}
-                              </Badge>
-                            ) : ga ? (
-                              <HoverTip content={gaEvidence(ga, tEvidence).tooltip}>
-                                <Badge
-                                  variant="outline"
-                                  className="gap-1 text-xs font-normal tabular-nums"
-                                >
-                                  <TrendingUp className="h-3 w-3" />
-                                  {gaEvidence(ga, tEvidence).label}
-                                </Badge>
-                              </HoverTip>
-                            ) : fanout ? (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 text-xs font-normal tabular-nums"
-                              >
-                                <TrendingUp className="h-3 w-3" />
-                                {t('chatGptFanout.searchedIn', { count: fanout.answers })}
-                              </Badge>
-                            ) : null}
-                            {gsc?.badge && (
-                              <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
-                                <Badge variant="outline" className="text-xs font-normal">
-                                  {t(`${GSC_BADGES[gsc.badge]}.label`)}
-                                </Badge>
-                              </HoverTip>
-                            )}
-                          </div>
-                          {s.reason ? (
-                            <p className="text-xs leading-relaxed text-muted-foreground">
-                              {s.reason}
-                            </p>
-                          ) : (
-                            fanout?.examplePrompt && (
-                              // No model wrote it, so no reason: the prompt ChatGPT searched it for.
-                              <p className="text-xs leading-relaxed text-muted-foreground">
-                                {t('chatGptFanout.reason', {
-                                  prompt: fanout.examplePrompt,
-                                  more: Math.max(0, fanout.prompts - 1),
-                                })}
-                              </p>
-                            )
-                          )}
-                        </div>
-
-                        <SourceBadges
-                          suggestion={s}
-                          className="col-start-2 row-start-2 @3xl:col-start-3 @3xl:row-start-1"
-                        />
-
-                        <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 @3xl:col-start-4">
-                          {canManage && (
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              className="h-8 w-8"
-                              onClick={guard(() => handleAccept(s), {
-                                action: tActions('addPrompts'),
-                              })}
-                              disabled={busy}
-                              // A full plan: said before the click that it's saved waiting.
-                              title={room.left === 0 ? tRoom('savedWaiting') : t('addOne')}
-                              aria-label={t('addOne')}
-                            >
-                              {busy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Plus className="h-3.5 w-3.5" />
-                              )}
-                            </Button>
-                          )}
-                          {canDismiss && (
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="h-8 w-8 text-muted-foreground"
-                              onClick={guard(() => handleDismiss(s), {
-                                action: tActions('dismissSuggestions'),
-                              })}
-                              disabled={busy}
-                              title={t('dismissOne')}
-                              aria-label={t('dismissOne')}
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-                        </div>
-                      </li>
+                      <SuggestionRow
+                        suggestion={s}
+                        number={index + 1}
+                        text={textOf(s)}
+                        edited={editedTexts[s.id] !== undefined}
+                        busy={pendingId === s.id}
+                        canManage={canManage}
+                        canDismiss={canDismiss}
+                        lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
+                        planFull={room.left === 0}
+                        onText={keepText}
+                        onAccept={acceptRow}
+                        onDismiss={dismissRow}
+                      />
                     </Fragment>
                   );
                 })}
               </ul>
+            )}
+            {lockedPreview && lockedRows.length > 0 && (
+              <LockedSuggestions
+                brandId={brandId}
+                rows={lockedRows}
+                from={visible.length + 1}
+                preview={lockedPreview}
+                upgrade={upgradeButton}
+              />
             )}
           </div>
         )}

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { ExternalLink, Quote } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
@@ -19,7 +20,10 @@ export function AiSaysCard({ says }: { says: ProductAiSays | null | undefined })
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-base">{t('title')}</CardTitle>
+          {says && says.answers > 0 && <CardImage card="what-ai-says" />}
+        </div>
         {says && says.answers > 0 && (
           <p className="text-sm text-muted-foreground">{t('lead', { count: says.answers })}</p>
         )}

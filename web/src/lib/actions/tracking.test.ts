@@ -803,9 +803,53 @@ describe('analyzeNewPrompt', () => {
 describe('getPromptVisibilitySummaries', () => {
   afterEach(() => {
     rpcMock = vi.fn(async () => ({ data: insightsAggregatesRow, error: null }));
+    rpcErrors = {};
+    rpcErrorCodes = {};
+    rpcCalls = [];
   });
 
-  it('keeps every prompt of a brand past 1000, reading the summaries a page at a time', async () => {
+  it('reads every prompt at once, from an array per column (00720)', async () => {
+    rpcCalls = [];
+    const ids = Array.from({ length: 1200 }, (_, i) => `p-${i}`);
+    const each = <T>(value: T) => ids.map(() => value);
+    rpcMock = vi.fn(async () => ({
+      data: {
+        prompt_id: ids,
+        runs: each(5),
+        visible_runs: each(1),
+        mention_answers: each(1),
+        citation_answers: each(0),
+        total_mentions: ids.map((_, i) => i),
+        total_citations: each(0),
+        avg_visibility: each(10),
+        avg_visibility_visible: each(null),
+        position_factor: each(0.5),
+        last_run_at: each('2026-10-16T00:00:00.000Z'),
+      },
+      error: null,
+    })) as unknown as typeof rpcMock;
+    const { getPromptVisibilitySummaries } = await import('./tracking');
+
+    const summaries = await getPromptVisibilitySummaries('brand-id', { days: 90, region: 'US' });
+
+    expect(Object.keys(summaries)).toHaveLength(1200);
+    expect(summaries['p-1199']).toMatchObject({ totalMentions: 1199, visibilityRate: 20 });
+    expect(rpcCalls).toHaveLength(1);
+    expect(rpcCalls[0]).toMatchObject({
+      name: 'prompt_visibility_summaries_columns',
+      args: { p_brand_id: 'brand-id', p_region: 'US' },
+    });
+  });
+
+  it("reads nothing for a brand the person can't open", async () => {
+    rpcMock = vi.fn(async () => ({ data: null, error: null })) as unknown as typeof rpcMock;
+    const { getPromptVisibilitySummaries } = await import('./tracking');
+    expect(await getPromptVisibilitySummaries('brand-id')).toEqual({});
+  });
+
+  it('keeps every prompt of a brand past 1000 on a database before 00720, a page at a time', async () => {
+    rpcErrors = { prompt_visibility_summaries_columns: 'Could not find the function' };
+    rpcErrorCodes = { prompt_visibility_summaries_columns: 'PGRST202' };
     const rows = Array.from({ length: 1200 }, (_, i) => ({
       prompt_id: `p-${i}`,
       runs: 5,

@@ -56,8 +56,8 @@ describe('actionTexts', () => {
     expect(() => actionGoal(kind, t)).not.toThrow();
   });
 
-  it("holds copy for the library's definitions less the three retired (F08, G11, G13), the AC plan's and Ads', the eleven person-sent kinds, the catalog check's and Business Hub's two", () => {
-    expect(ACTION_KINDS).toHaveLength(77);
+  it("holds copy for the library's definitions less the three retired (F08, G11, G13), the AC plan's and Ads', the twelve person-sent kinds, the catalog check's and Business Hub's two", () => {
+    expect(ACTION_KINDS).toHaveLength(78);
   });
 
   it('names the weekly Business Hub reminder after the last entry’s days, with no signals tag', () => {
@@ -302,7 +302,7 @@ describe('actionTexts', () => {
   it('names a topic gap after its topic, competitor and gap (VIS-010)', () => {
     const payload = { topicName: 'AI Rank Tracker', competitorName: 'Peec AI', gap: 26.5 };
     expect(actionTexts(action({ kind: 'topic_competitor_gap', payload }), t).title).toBe(
-      'Close the 26.5-pt gap with Peec AI in AI Rank Tracker',
+      'Catch up with Peec AI in AI Rank Tracker: they score 26.5 more',
     );
     // Sent by a person: no "0 signals" chip.
     const tags = actionContextTags(
@@ -363,6 +363,15 @@ describe('actionTexts', () => {
         t,
       ).title,
     ).not.toBe('');
+  });
+
+  it('names a page AI bots get an error on by its fix (#3834)', () => {
+    const title = (payload: Record<string, unknown>) =>
+      actionTexts(action({ kind: 'bot_errors', payload }), t).title;
+    expect(title({ page: '/pricing', errorKind: 'blocked' })).toBe('Let AI bots read /pricing');
+    expect(title({ page: '/old', errorKind: 'missing' })).toBe('Redirect /old to a live page');
+    expect(title({ page: '/a', errorKind: 'server' })).toBe('Fix the server error on /a');
+    expect(title({})).not.toBe('');
   });
 
   it('names a live page linking products that no longer sell after it (shopping path, part 7)', () => {

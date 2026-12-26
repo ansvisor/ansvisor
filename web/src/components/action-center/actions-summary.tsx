@@ -1,5 +1,6 @@
 'use client';
 
+import { CardImageRow } from '@/components/card-image';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
@@ -58,7 +59,10 @@ export function ActionsSummary({
   const width = (count: number) => `${open > 0 ? (count / open) * 100 : 0}%`;
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+    <CardImageRow
+      card="actions-figures"
+      className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]"
+    >
       {/* Where the actions went: the open count stays level as new ones come
           and others close, so the card says both. */}
       <div
@@ -171,7 +175,7 @@ export function ActionsSummary({
         unit={t('cards.share', { percent: share(opportunities) })}
         sub={t('cards.opportunitiesSub')}
       />
-    </div>
+    </CardImageRow>
   );
 }
 
@@ -192,6 +196,7 @@ function LineButton({
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
+      data-card-image="keep"
       title={title}
       className={cn(
         'rounded-sm underline-offset-2 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
@@ -234,6 +239,7 @@ function SummaryCard({
       type="button"
       data-summary-card={card}
       aria-pressed={pressed}
+      data-card-image="keep"
       onClick={onClick}
       className={cn(
         'flex flex-col gap-1.5 rounded-xl bg-card px-4 py-3.5 text-start text-sm ring-1 transition-colors hover:ring-foreground/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',

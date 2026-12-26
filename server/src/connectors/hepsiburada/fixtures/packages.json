@@ -1,0 +1,66 @@
+{
+  "_comment": "Shaped like the packages schema in Hepsiburada's seller API docs (buyer fields included, so the tests can prove none is kept); every name, address and id here is made up.",
+  "pages": [
+    [
+      {
+        "id": "8b1a0000-0000-4000-8000-000000000001",
+        "status": "Packaged",
+        "orderDate": "2026-12-24T08:40:14Z",
+        "packageNumber": "3300000001",
+        "barcode": "PKG-1",
+        "totalPrice": { "amount": 3999.8, "currency": "TRY" },
+        "customerId": "PRIVATE-CUSTOMER-ID",
+        "customerName": "PRIVATE BUYER",
+        "recipientName": "PRIVATE RECIPIENT",
+        "email": "private@example.invalid",
+        "phoneNumber": "+900000000000",
+        "shippingAddressDetail": "PRIVATE ADDRESS 1",
+        "shippingCity": "İstanbul",
+        "shippingDistrict": "Kadıköy",
+        "billingAddress": "PRIVATE INVOICE ADDRESS",
+        "companyName": "PRIVATE COMPANY",
+        "taxNumber": "PRIVATE-TAX-1",
+        "identityNo": "11111111111",
+        "items": [
+          {
+            "lineItemId": "6ad9e608-0000-4000-8000-000000000001",
+            "listingId": "0d3c3a5e-0000-4000-8000-000000000001",
+            "hbSku": "HBCV00000ABC12",
+            "merchantSku": "COAT-100-M",
+            "productName": "Acme Yün Kaban Siyah",
+            "quantity": 2,
+            "orderNumber": "PRIVATE-ORDER-1",
+            "orderDate": "2026-12-24T08:40:14Z",
+            "price": { "amount": 1999.9, "currency": "TRY" },
+            "totalPrice": { "amount": 3999.8, "currency": "TRY" }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": "8b1a0000-0000-4000-8000-000000000002",
+        "status": "Delivered",
+        "packageNumber": "3300000002",
+        "totalPrice": { "amount": 349.5, "currency": "TRY" },
+        "customerName": "PRIVATE SECOND",
+        "email": "second@example.invalid",
+        "items": [
+          {
+            "lineItemId": "6ad9e608-0000-4000-8000-000000000002",
+            "hbSku": "HBV0000058C3H",
+            "quantity": 1,
+            "orderDate": "2026-12-24T09:00:00Z",
+            "price": { "amount": 349.5, "currency": "TRY" }
+          }
+        ]
+      },
+      {
+        "status": "Packaged",
+        "customerName": "PRIVATE THIRD",
+        "email": "third@example.invalid",
+        "items": []
+      }
+    ]
+  ]
+}

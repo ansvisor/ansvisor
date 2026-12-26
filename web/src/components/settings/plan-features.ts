@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { PLANS, type PlanId } from '@/config/plans';
+import { contentEstimate } from '@/lib/billing/content-estimate';
 
 export interface PlanFeature {
   text: string;
@@ -72,16 +73,8 @@ export function usePlanLines(): (lines: readonly PlanLine[]) => PlanFeature[] {
   return (lines) => lines.map((id) => ({ id, text: t(id) }));
 }
 
-/**
- * About how many pages a plan's AI allowance writes or optimizes in a month,
- * as the pricing page says it (owner's decision, 2026-11-20): kept low on
- * purpose, as the allowance is shared with Chat and agents (about $0.10–0.15
- * a new page, $0.04–0.08 an optimization, on Auto).
- */
-export const CONTENT_ESTIMATE: Partial<Record<PlanId, { pages: number; optimizations: number }>> = {
-  starter: { pages: 25, optimizations: 50 },
-  growth: { pages: 125, optimizations: 250 },
-};
+/** The plans whose card says about how many pages its AI usage writes or optimizes. */
+const ESTIMATED_PLANS: readonly PlanId[] = ['starter', 'growth'];
 
 /** The plans whose brands, prompts and AI usage can be grown with add-ons. */
 const EXPANDABLE_PLANS: readonly PlanId[] = ['growth'];
@@ -153,10 +146,10 @@ export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
             },
           ]
         : []),
-      ...(CONTENT_ESTIMATE[planId]
+      ...(aiUsage && ESTIMATED_PLANS.includes(planId)
         ? [
             {
-              text: tCards('contentEstimate', CONTENT_ESTIMATE[planId]),
+              text: tCards('contentEstimate', { ...contentEstimate(aiUsage) }),
               hint: tCards('contentEstimateHint'),
             },
           ]

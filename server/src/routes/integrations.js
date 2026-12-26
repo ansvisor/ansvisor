@@ -31,9 +31,12 @@ import { runGscSync } from '../lib/gsc-sync.js';
 import { runGaSync } from '../lib/ga-sync.js';
 import { detectPageOpportunitiesInWindow } from '../lib/page-opportunities.js';
 import { assertBrandAccess, assertAllBrands } from '../lib/access.js';
+import { logIntegration } from '../lib/activity-log.js';
 import { assertSignInReach, reachableBrandIds } from '../lib/brand-integration-reach.js';
 
 import { exportSheet, sheetExportBody } from '../lib/sheets-export.js';
+import { docExportBody, exportDoc } from '../lib/docs-export.js';
+import { exportNotionPage, notionExportBody } from '../lib/notion-export.js';
 
 const router = Router();
 
@@ -44,16 +47,22 @@ const GOOGLE_ADS = 'google-ads';
 const WRITE_ROLES = ['admin', 'manager'];
 
 const SHEETS = 'google-sheets';
+const DOCS = 'google-docs';
+const NOTION = 'notion';
 
 /**
- * Google Sheets is a person's own sign-in, never the workspace's (#2172): it
- * lives under the person's own Composio entity, with no
- * integration_connections row, so Settings › Integrations shows each person
- * their own, exports write only to their Drive, and no one else (an admin
- * included) can use or remove it.
+ * Google Sheets (#2172), Google Docs (#2173) and Notion (#2174) are a person's own sign-in,
+ * never the workspace's: each lives under the person's own Composio entity,
+ * with no integration_connections row, so Settings › Integrations shows each
+ * person their own, exports write only to their Drive (or Notion workspace), and no one else (an
+ * admin included) can use or remove it. The value is the entity's prefix.
  */
-function personalSheetsEntity(organizationId, userId) {
-  return `sheets_${organizationId}_${userId}`;
+const PERSONAL = { [SHEETS]: 'sheets', [DOCS]: 'docs', [NOTION]: 'notion' };
+
+const isPersonal = (provider) => Object.hasOwn(PERSONAL, provider);
+
+function personalEntity(provider, organizationId, userId) {
+  return `${PERSONAL[provider]}_${organizationId}_${userId}`;
 }
 
 async function getProfile(userId) {
@@ -82,6 +91,33 @@ async function upsertConnectionRow(organizationId, provider, fields) {
     { onConflict: 'organization_id,provider' },
   );
   if (error) throw new Error(`Failed to save connection: ${error.message}`);
+}
+
+/**
+ * The workspace's sign-in was just finished: in the activity log, once, by
+ * whoever started it. The row leaves 'pending' for one caller only, so two
+ * tabs asking for the status log it once. Never fails the status read.
+ */
+async function logFinishedSignIn(req, organizationId, provider) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('integration_connections')
+      .update({ status: 'connected' })
+      .eq('organization_id', organizationId)
+      .eq('provider', provider)
+      .eq('status', 'pending')
+      .select('connected_by');
+    if (error) throw new Error(error.message);
+    if (!data?.length) return;
+    await logIntegration({
+      orgId: organizationId,
+      actorId: data[0].connected_by,
+      provider,
+      change: 'connected',
+    });
+  } catch (err) {
+    req.log.error({ err }, 'integration sign-in not logged');
+  }
 }
 
 /** Postgres' code for a missing table, PostgREST's for one not in its cache (before 00470). */
@@ -190,11 +226,11 @@ router.get('/:provider/status', async (req, res) => {
 
     const profile = await getProfile(req.user.id);
 
-    // The caller's own Sheets sign-in: nothing is written for the workspace.
-    if (provider === SHEETS) {
+    // The caller's own Sheets or Docs sign-in: nothing is written for the workspace.
+    if (isPersonal(provider)) {
       const own = await getActiveConnection(
         provider,
-        personalSheetsEntity(profile.organization_id, req.user.id),
+        personalEntity(provider, profile.organization_id, req.user.id),
       );
       return res.json(
         own
@@ -206,6 +242,7 @@ router.get('/:provider/status', async (req, res) => {
     const entityId = entityIdFor(profile.organization_id);
     const active = await workspaceActiveConnection(profile.organization_id, provider, entityId);
     if (active) {
+      await logFinishedSignIn(req, profile.organization_id, provider);
       await upsertConnectionRow(profile.organization_id, provider, {
         composio_account_id: active.id,
         composio_entity_id: entityId,
@@ -251,8 +288,8 @@ router.post('/:provider/connect', async (req, res) => {
     if (!isComposioConfigured(provider)) return notConfigured(res, provider);
 
     const profile = await getProfile(req.user.id);
-    // Anyone connects their own Sheets sign-in; the workspace's need a manager.
-    if (provider !== SHEETS && !WRITE_ROLES.includes(profile.role)) {
+    // Anyone connects their own Sheets or Docs sign-in; the workspace's need a manager.
+    if (!isPersonal(provider) && !WRITE_ROLES.includes(profile.role)) {
       return res.status(403).json({ error: 'Only admins and managers can connect integrations.' });
     }
 
@@ -273,10 +310,10 @@ router.post('/:provider/connect', async (req, res) => {
       }
     }
 
-    if (provider === SHEETS) {
+    if (isPersonal(provider)) {
       const { redirectUrl } = await initiateConnection(
         provider,
-        personalSheetsEntity(profile.organization_id, req.user.id),
+        personalEntity(provider, profile.organization_id, req.user.id),
         callbackUrl,
       );
       return res.json({ redirectUrl });
@@ -316,11 +353,11 @@ router.delete('/:provider', async (req, res) => {
 
     const profile = await getProfile(req.user.id);
 
-    // Only the caller's own Sheets sign-in: there is no one else's to reach.
-    if (provider === SHEETS) {
+    // Only the caller's own Sheets or Docs sign-in: there is no one else's to reach.
+    if (isPersonal(provider)) {
       const own = await listActiveConnections(
         provider,
-        personalSheetsEntity(profile.organization_id, req.user.id),
+        personalEntity(provider, profile.organization_id, req.user.id),
       );
       for (const account of own) await deleteConnection(account.id);
       return res.json({ success: true });
@@ -344,6 +381,14 @@ router.delete('/:provider', async (req, res) => {
       .eq('organization_id', profile.organization_id)
       .eq('provider', provider);
     if (error) throw new Error(`Failed to clear connection: ${error.message}`);
+    if (active) {
+      await logIntegration({
+        orgId: profile.organization_id,
+        actorId: req.user.id,
+        provider,
+        change: 'disconnected',
+      });
+    }
 
     return res.json({ success: true });
   } catch (err) {
@@ -702,13 +747,13 @@ function brandProvider(req, res) {
 }
 
 /**
- * The caller's own live Sheets account, or null: `accountId` when it is named
- * (the one the export dialog was opened for), else the first.
+ * The caller's own live Sheets, Docs or Notion account, or null: `accountId` when it
+ * is named (the one the export dialog was opened for), else the first.
  */
-function ownSheetsAccount(brand, userId, accountId = null) {
+function ownAccount(provider, brand, userId, accountId = null) {
   return getActiveConnection(
-    SHEETS,
-    personalSheetsEntity(brand.organization_id, userId),
+    provider,
+    personalEntity(provider, brand.organization_id, userId),
     accountId,
   );
 }
@@ -723,7 +768,7 @@ router.get('/google-sheets/brands/:brandId/status', async (req, res) => {
   try {
     const brand = await brandFor(req);
     const configured = !brand.is_demo && isComposioConfigured(SHEETS);
-    const own = configured ? await ownSheetsAccount(brand, req.user.id) : null;
+    const own = configured ? await ownAccount(SHEETS, brand, req.user.id) : null;
     return res.json({ configured, accountId: own?.id ?? null });
   } catch (err) {
     return res.status(err.status || 500).json({ error: 'Sheet status unavailable.' });
@@ -744,7 +789,7 @@ router.post('/google-sheets/brands/:brandId/export', async (req, res) => {
     const input = sheetExportBody.safeParse(req.body);
     if (!input.success) return res.status(400).json({ error: 'Invalid export.' });
     // Only the caller's own account: another one's id finds nothing here.
-    const own = await ownSheetsAccount(brand, req.user.id, input.data.accountId);
+    const own = await ownAccount(SHEETS, brand, req.user.id, input.data.accountId);
     if (!own) {
       return res.status(409).json({ error: 'Connect your own Google Sheets account first.' });
     }
@@ -753,6 +798,92 @@ router.post('/google-sheets/brands/:brandId/export', async (req, res) => {
   } catch (err) {
     // Provider errors may include request data. Never echo or log their payload.
     return res.status(err.status || 502).json({ error: 'Sheet export failed.' });
+  }
+});
+
+/**
+ * GET /api/integrations/google-docs/brands/:brandId/status
+ * Whether this brand's briefs and drafts can go to Google Docs, and the
+ * caller's own account to send them with. Any member of the brand: a Doc
+ * carries only what they can already download as Word.
+ */
+router.get('/google-docs/brands/:brandId/status', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    const configured = !brand.is_demo && isComposioConfigured(DOCS);
+    const own = configured ? await ownAccount(DOCS, brand, req.user.id) : null;
+    return res.json({ configured, accountId: own?.id ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: 'Doc status unavailable.' });
+  }
+});
+
+/**
+ * POST /api/integrations/google-docs/brands/:brandId/doc
+ * Body: { accountId, title, blocks }. Creates a new Doc in the caller's own
+ * Drive, every time: none is ever written over.
+ */
+router.post('/google-docs/brands/:brandId/doc', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    if (brand.is_demo || !isComposioConfigured(DOCS)) {
+      return res.status(409).json({ error: 'Google Docs is unavailable.' });
+    }
+    const input = docExportBody.safeParse(req.body);
+    if (!input.success) return res.status(400).json({ error: 'Invalid document.' });
+    // Only the caller's own account: another one's id finds nothing here.
+    const own = await ownAccount(DOCS, brand, req.user.id, input.data.accountId);
+    if (!own) {
+      return res.status(409).json({ error: 'Connect your own Google Docs account first.' });
+    }
+    const url = await exportDoc(own.id, input.data);
+    return res.json({ url });
+  } catch (err) {
+    // Provider errors may include the document's text. Never echo or log their payload.
+    return res.status(err.status || 502).json({ error: 'Doc export failed.' });
+  }
+});
+
+/**
+ * GET /api/integrations/notion/brands/:brandId/status
+ * Whether this brand's briefs and drafts can go to Notion, and the caller's
+ * own account to send them with. Any member of the brand: a page carries
+ * only what they can already download as Word.
+ */
+router.get('/notion/brands/:brandId/status', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    const configured = !brand.is_demo && isComposioConfigured(NOTION);
+    const own = configured ? await ownAccount(NOTION, brand, req.user.id) : null;
+    return res.json({ configured, accountId: own?.id ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: 'Notion status unavailable.' });
+  }
+});
+
+/**
+ * POST /api/integrations/notion/brands/:brandId/page
+ * Body: { accountId, title, blocks }. Creates a new private page in the
+ * caller's own Notion workspace, every time: none is ever written over.
+ */
+router.post('/notion/brands/:brandId/page', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    if (brand.is_demo || !isComposioConfigured(NOTION)) {
+      return res.status(409).json({ error: 'Notion is unavailable.' });
+    }
+    const input = notionExportBody.safeParse(req.body);
+    if (!input.success) return res.status(400).json({ error: 'Invalid page.' });
+    // Only the caller's own account: another one's id finds nothing here.
+    const own = await ownAccount(NOTION, brand, req.user.id, input.data.accountId);
+    if (!own) {
+      return res.status(409).json({ error: 'Connect your own Notion account first.' });
+    }
+    const url = await exportNotionPage(own.id, input.data);
+    return res.json({ url });
+  } catch (err) {
+    // Provider errors may include the page's text. Never echo or log their payload.
+    return res.status(err.status || 502).json({ error: 'Notion export failed.' });
   }
 });
 
@@ -815,6 +946,17 @@ router.get('/brands/:brandId', async (req, res) => {
   }
 });
 
+/** A brand's Google sign-in, in the activity log (00602). */
+function logBrandSignIn(brand, userId, provider, change) {
+  return logIntegration({
+    orgId: brand.organization_id,
+    brandId: brand.id,
+    actorId: userId,
+    provider,
+    change,
+  });
+}
+
 /**
  * POST /api/integrations/:provider/brands/:brandId/use  { accountId }
  * "Use the same account as {brand}" (D6): the brand uses another brand's
@@ -835,6 +977,7 @@ router.post('/:provider/brands/:brandId/use', async (req, res) => {
       { brand, provider, accountId: body.data.accountId, brandIds },
       { deleteRemote: deleteConnection },
     );
+    await logBrandSignIn(brand, req.user.id, provider, 'connected');
     return res.json({ success: true });
   } catch (err) {
     return sendError(req, res, err, 'brand integration use error');
@@ -903,6 +1046,7 @@ router.post('/:provider/brands/:brandId/activate', async (req, res) => {
       { brand, provider, accountId: body.data.accountId, userId: req.user.id },
       { status: connectedAccountStatus, deleteRemote: deleteConnection },
     );
+    if (status === 'connected') await logBrandSignIn(brand, req.user.id, provider, 'connected');
     return res.json({ status });
   } catch (err) {
     return sendError(req, res, err, 'brand integration activate error');
@@ -921,6 +1065,7 @@ router.delete('/:provider/brands/:brandId', async (req, res) => {
     if (!provider) return;
     const brand = await brandFor(req, { write: true });
     await removeBrandAccount({ brand, provider }, { deleteRemote: deleteConnection });
+    await logBrandSignIn(brand, req.user.id, provider, 'disconnected');
     return res.json({ success: true });
   } catch (err) {
     return sendError(req, res, err, 'brand integration disconnect error');

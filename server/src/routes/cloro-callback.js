@@ -23,8 +23,22 @@ import {
 import { handleScraperResult } from '../lib/cloro-result-handler.js';
 import { verifyCloroWebhook } from '../lib/cloro-webhook-verify.js';
 import { isBrandActive, isBrandActiveCached } from '../lib/active-subscriptions.js';
+import { missReasonOf, recordMiss } from '../lib/tracking-misses.js';
 
 const router = Router();
+
+/** Keep the task's cell as empty today, with why (tracking-misses.js). */
+const missed = (pending, reason, log) =>
+  recordMiss(
+    {
+      brandId: pending.brand_id,
+      promptId: pending.prompt_id,
+      platform: pending.scraper_id,
+      region: pending.region,
+      reason,
+    },
+    { log },
+  );
 
 /**
  * Whether a brand's answer is dropped because its plan has ended. A kept
@@ -161,12 +175,16 @@ router.post('/', async (req, res) => {
           { taskId, scraperId: pending.scraper_id, reason: task?.failedReason ?? null },
           'cloro callback: no answer for this prompt',
         );
+        await missed(pending, 'no_overview', req.log);
         await supabaseAdmin.from('cloro_pending_tasks').delete().eq('task_id', taskId);
         return;
       }
       req.log.error({ taskId, scraperId: pending.scraper_id }, 'cloro callback: task failed');
       if (isLegacyChatgptTask({ scraperId: pending.scraper_id, legacy: pending.legacy })) {
         await resubmitWithoutLegacy(pending, req.log);
+      } else {
+        // Asked again about 20 minutes later, at most twice (tracking-catch-up.js).
+        await missed(pending, 'failed', req.log);
       }
       await supabaseAdmin.from('cloro_pending_tasks').delete().eq('task_id', taskId);
       return;
@@ -240,6 +258,8 @@ router.post('/', async (req, res) => {
         { taskId, scraperId: pending.scraper_id, reason: err.message },
         'cloro callback: task completed with no answer to store',
       );
+      // No AI Overview is the platform's result, never asked again.
+      await missed(pending, missReasonOf(err), req.log);
       await supabaseAdmin.from('cloro_pending_tasks').delete().eq('task_id', taskId);
       return;
     }

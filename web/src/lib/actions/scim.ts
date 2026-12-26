@@ -35,7 +35,7 @@ export interface ScimSettings {
 }
 
 /** A refusal's stable code, for the browser to say it in the person's language. */
-export type ScimRefusalCode = 'plan' | 'no_sso';
+export type ScimRefusalCode = 'plan' | 'no_sso' | 'google_connected';
 
 export type CreateScimTokenResult =
   | { token: string; lastFour: string }
@@ -91,6 +91,8 @@ export interface ScimLogEntry {
   role: ScimMappedRole | null;
   roleName: string | null;
   teamName: string | null;
+  /** For a Google Workspace sync (#3701): what it did. */
+  sync: { added: number; removed: number; changed: number; skipped: number } | null;
 }
 
 export interface ScimLog {
@@ -101,6 +103,10 @@ export interface ScimLog {
 
 const NO_PLAN = { error: 'SCIM comes with the Enterprise plan', code: 'plan' } as const;
 const NO_SSO = { error: 'Connect company sign-in first', code: 'no_sso' } as const;
+const GOOGLE_CONNECTED = {
+  error: 'Disconnect Google Workspace first',
+  code: 'google_connected',
+} as const;
 
 async function currentProfile() {
   const supabase = await createClient();
@@ -138,6 +144,16 @@ async function ssoConnected(organizationId: string): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from('sso_connections')
     .select('id')
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return Boolean(data);
+}
+
+async function googleConnected(organizationId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from('directory_connections')
+    .select('organization_id')
     .eq('organization_id', organizationId)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -211,6 +227,8 @@ export async function createScimToken(): Promise<CreateScimTokenResult> {
   const me = await requireAdmin();
   if (!(await scimAllowed(me.organizationId))) return NO_PLAN;
   if (!(await ssoConnected(me.organizationId))) return NO_SSO;
+  // One source per workspace (#3701): never a token beside Google Workspace.
+  if (await googleConnected(me.organizationId)) return GOOGLE_CONNECTED;
   const replacing = Boolean(await activeToken(me.organizationId));
 
   const { token, hash, lastFour } = generateScimToken();
@@ -592,6 +610,15 @@ export async function getScimLog(): Promise<ScimLog | null> {
       role,
       roleName: roles.get(detail.custom_role_id as string) ?? null,
       teamName: teams.get(detail.team_id as string) ?? null,
+      sync:
+        r.event === 'sync_finished'
+          ? {
+              added: Number(detail.added) || 0,
+              removed: Number(detail.removed) || 0,
+              changed: Number(detail.changed) || 0,
+              skipped: Number(detail.skipped) || 0,
+            }
+          : null,
     };
   });
   return { entries, problems: problems ?? 0 };

@@ -7,6 +7,11 @@ import { demandTiers } from '@/lib/action-center/first-day';
 import { readPromptDemand } from '@/lib/action-center/prompt-demand';
 import { setPromptActive } from '@/lib/actions/prompt';
 import { getPromptVisibilitySummaries } from '@/lib/actions/tracking';
+import {
+  CHANGED_PROMPT,
+  logChangedPrompts,
+  type ChangedPromptRow,
+} from '@/lib/activity-log/prompts';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import {
   getOrgLocationUsage,
@@ -311,8 +316,9 @@ export async function swapPrompts(waitingId: string, pauseIds: string[]): Promis
       .update({ is_active: false })
       .in('id', ids)
       .eq('is_active', true)
-      .select('id');
+      .select(CHANGED_PROMPT);
     paused = (data ?? []).map((row) => row.id as string);
+    await logChangedPrompts(supabase, 'paused', (data ?? []) as ChangedPromptRow[]);
     if (error || paused.length !== ids.length) {
       return {
         ok: false,

@@ -31,11 +31,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  AppWindow,
   BarChart3,
+  CodeXml,
   Database,
+  GitPullRequest,
   Globe,
   LayoutTemplate,
   Loader2,
+  MessagesSquare,
   Newspaper,
   Package,
   Plug,
@@ -44,8 +48,11 @@ import {
   ShoppingBag,
   Slack,
   Store,
+  Terminal,
   Unplug,
   Users,
+  Workflow,
+  type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
@@ -93,8 +100,12 @@ import {
 import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
+import { GhostCard } from './ghost-card';
+import { ContentfulCard } from './contentful-card';
+import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
+import { BingWebmasterCard } from './bing-webmaster-card';
 import { GoogleAccountsOverview } from '@/components/settings/google-accounts-overview';
 import { MerchantCenterAccounts } from './merchant-center-accounts';
 import { WebflowCard } from './webflow-card';
@@ -109,13 +120,27 @@ import {
   IntegrationReportContext,
   IntegrationStatusBadge,
   isConnectedReport,
+  reportForInstall,
   useReportIntegration,
   useReportIntegrationMeta,
   type IntegrationReport,
   type IntegrationReporter,
 } from './integration-status';
-import { BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
+import { AiBuilderPanel } from './ai-builder-panel';
+import { AiBuilderTile, BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
 import { integrationLogo } from '@/config/integration-logos';
+import { PLANS } from '@/config/plans';
+import { AI_BUILDERS, aiBuilder } from '@/config/ai-builders';
+import {
+  GUIDE_INTEGRATIONS,
+  REPO_TOOLS_URL,
+  SEARCH_WORDS,
+  type GuideIntegration,
+  type GuideLine,
+} from '@/config/integrations-guides';
+import { BRANDS_SETTINGS_PATH, conversionsSettingsPath } from '@/lib/brand-path';
+import { matchesSearch } from '@/lib/integration-search';
+import { Input } from '@/components/ui/input';
 import { SoonIntegrations } from './integrations-soon';
 import { useIntegrationConnect } from '@/hooks/use-integration-connect';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -166,7 +191,7 @@ import {
  *
  * On the demo brand, the panels show the demo's states (lib/demo/integrations):
  * the live ones connected with sample data, the ones still to come (Merchant
- * Center, Shopify) in Coming soon.
+ * Center) in Coming soon.
  */
 
 /** A live integration's card, and the panel its drawer shows. */
@@ -188,7 +213,7 @@ interface BuiltInIntegration {
   category: IntegrationCategory;
   mark: ReactNode;
   badge: 'included' | 'available';
-  action: 'learnMore' | 'setUp' | 'openGuide';
+  action: 'learnMore' | 'setUp';
   href: string;
   external?: true;
   /** Only on Ansvisor Cloud: a self-hosted server brings its own DataForSEO key. */
@@ -196,6 +221,15 @@ interface BuiltInIntegration {
 }
 
 const ICON = 'h-4 w-4';
+
+/** A More tools card's icon while its product has no logo here; else a globe. */
+const GUIDE_ICONS: Partial<Record<GuideLine, LucideIcon>> = {
+  channelRelay: MessagesSquare,
+  workflowNodes: Workflow,
+  editorCheck: CodeXml,
+  browserCheck: AppWindow,
+  terminal: Terminal,
+};
 
 /** Keys whose panel is a part of the catalog's: the catalog, Merchant Center, the stores. */
 const CATALOG_PART = 'product-catalog';
@@ -232,16 +266,6 @@ const BUILT_IN: readonly BuiltInIntegration[] = [
     action: 'setUp',
     href: '/dashboard/settings/api-keys',
   },
-  {
-    key: 'looker-studio',
-    name: 'Looker Studio',
-    category: 'workflow',
-    mark: <IntegrationMark name="Looker Studio" {...integrationLogo('looker-studio')} />,
-    badge: 'available',
-    action: 'openGuide',
-    href: `${siteConfig.links.docs}/guides/looker-studio`,
-    external: true,
-  },
 ];
 
 /** The keys a card never takes from a store connector: the panels' own. */
@@ -249,6 +273,8 @@ const STATIC_KEYS = new Set([
   'google-search-console',
   'google-analytics',
   'google-sheets',
+  'google-docs',
+  'notion',
   'chatgpt-business-hub',
   'merchant-center',
   CATALOG_PART,
@@ -256,7 +282,11 @@ const STATIC_KEYS = new Set([
   'wordpress',
   'framer',
   'wix',
+  'github',
+  'ghost',
+  'contentful',
   'indexnow',
+  'bing-webmaster-tools',
   'slack',
   'hubspot',
 ]);
@@ -265,10 +295,12 @@ export function IntegrationsSection() {
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.integrationCards');
   const sheets = useTranslations('sheets');
+  const docs = useTranslations('docs');
+  const notion = useTranslations('notion');
   const tWarehouse = useTranslations('settings.warehouseExport');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
-  const { isCloud } = usePlanContext();
+  const { isCloud, ownPlanId } = usePlanContext();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   // Merchant Center's card shows only where this server offers it (its Composio auth config),
   // as the API's config says: env only, read at once and never behind a status. Until it
@@ -378,6 +410,9 @@ export function IntegrationsSection() {
     if (own.some((source) => source.lastStatus === 'auth_failed')) {
       return { state: 'attention', label: tCatalog('status.auth_failed') };
     }
+    if (own.some((source) => source.lastStatus === 'disconnected')) {
+      return { state: 'attention', label: tCatalog('status.disconnected') };
+    }
     if (own.length > 0) {
       return {
         state: 'connected',
@@ -434,6 +469,20 @@ export function IntegrationsSection() {
       category: 'workflow',
       description: sheets('description'),
       mark: <IntegrationMark name={sheets('name')} {...integrationLogo('google-sheets')} />,
+    },
+    {
+      key: 'google-docs',
+      name: docs('name'),
+      category: 'workflow',
+      description: docs('description'),
+      mark: <IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />,
+    },
+    {
+      key: 'notion',
+      name: notion('name'),
+      category: 'workflow',
+      description: notion('description'),
+      mark: <IntegrationMark name={notion('name')} {...integrationLogo('notion')} />,
     },
     ...(businessHub.enabled
       ? [
@@ -540,6 +589,45 @@ export function IntegrationsSection() {
       ),
     },
     {
+      key: 'github',
+      name: 'GitHub',
+      category: 'cms',
+      description: tCards('items.github'),
+      mark: (
+        <IntegrationMark
+          name="GitHub"
+          {...integrationLogo('github')}
+          icon={<GitPullRequest className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'ghost',
+      name: 'Ghost',
+      category: 'cms',
+      description: tCards('items.ghost'),
+      mark: (
+        <IntegrationMark
+          name="Ghost"
+          {...integrationLogo('ghost')}
+          icon={<Newspaper className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'contentful',
+      name: 'Contentful',
+      category: 'cms',
+      description: tCards('items.contentful'),
+      mark: (
+        <IntegrationMark
+          name="Contentful"
+          {...integrationLogo('contentful')}
+          icon={<LayoutTemplate className={ICON} />}
+        />
+      ),
+    },
+    {
       key: 'indexnow',
       name: 'IndexNow',
       category: 'cms',
@@ -549,6 +637,19 @@ export function IntegrationsSection() {
           name="IndexNow"
           {...integrationLogo('indexnow')}
           icon={<Radar className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'bing-webmaster-tools',
+      name: 'Bing Webmaster Tools',
+      category: 'cms',
+      description: tCards('items.bing-webmaster-tools'),
+      mark: (
+        <IntegrationMark
+          name="Bing Webmaster Tools"
+          {...integrationLogo('bing-webmaster-tools')}
+          icon={<Search className={ICON} />}
         />
       ),
     },
@@ -581,12 +682,13 @@ export function IntegrationsSection() {
   ];
 
   /** A card's state: the catalog's and the stores' from its reads, the rest as each panel reports. */
-  const reportOf = (item: LiveIntegration): IntegrationReport | null => {
+  const readReport = (item: LiveIntegration): IntegrationReport | null => {
     if (item.key === CATALOG_PART) return catalogReport;
     if (item.store) return storeReport(item.key);
     if (item.key === 'chatgpt-business-hub') return { state: 'manual' };
     return reports[item.key] ?? null;
   };
+  const reportOf = (item: LiveIntegration) => reportForInstall(readReport(item), isCloud);
 
   const builtIn = BUILT_IN.filter((item) => isCloud || !item.cloudOnly);
   // Merchant Center is in Coming soon on the demo brand, and on Ansvisor Cloud where the
@@ -601,7 +703,11 @@ export function IntegrationsSection() {
 
   // The filter tab, kept in the address (?filter=).
   const [filter, setFilter] = useState<IntegrationFilter>('all');
+  // The search looks through every card, so typing goes back to All, and a tab clears it.
+  const [query, setQuery] = useState('');
+  const searching = query.trim() !== '';
   const pickFilter = (next: IntegrationFilter) => {
+    setQuery('');
     setFilter(next);
     window.history.replaceState(
       window.history.state,
@@ -672,7 +778,8 @@ export function IntegrationsSection() {
   const liveKeys = live.map((item) => item.key).join('|');
   useEffect(() => {
     if (!requested) return;
-    const key = resolveIntegrationRequest(requested, new Set(liveKeys.split('|')), stores.read);
+    const withPanel = [...liveKeys.split('|'), ...AI_BUILDERS.map((builder) => builder.key)];
+    const key = resolveIntegrationRequest(requested, new Set(withPanel), stores.read);
     if (!key) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- an address's integration opens once its card is there
     setRequested(null);
@@ -680,35 +787,63 @@ export function IntegrationsSection() {
   }, [requested, liveKeys, stores.read, openPanel]);
 
   const shownItem = live.find((item) => item.key === shown) ?? null;
+  const shownBuilder = aiBuilder(shown);
+  // On its way (cloud): a line in place of its panel, which would name the server's settings.
+  // A store's panel is the whole product catalog, so it stays.
+  const shownSoon = shownItem !== null && !shownItem.store && reportOf(shownItem)?.state === 'soon';
   /** Whether the drawer shows a part: the panel open is one of its keys. */
-  const showing = (...keys: string[]) => shown !== null && keys.includes(shown);
+  const showing = (...keys: string[]) => shown !== null && !shownSoon && keys.includes(shown);
   const storeKeys = live.filter((item) => item.store).map((item) => item.key);
 
-  // What each filter shows.
-  const visibleLive =
+  const found = (key: string, name: string, category: IntegrationCategory, line: string) =>
+    matchesSearch(query.trim(), [name, line, tCards(`categories.${category}`), SEARCH_WORDS[key]]);
+
+  // What each filter shows, of what the search holds.
+  const visibleLive = (
     filter === 'all'
       ? live
       : filter === 'connected'
         ? live.filter((item) => isConnectedReport(reportOf(item)))
         : isCategoryFilter(filter)
           ? live.filter((item) => item.category === filter)
-          : [];
-  const visibleBuiltIn =
+          : []
+  ).filter((item) => found(item.key, item.name, item.category, item.description));
+  const visibleBuiltIn = (
     filter === 'all' || filter === 'builtin'
       ? builtIn
       : isCategoryFilter(filter)
         ? builtIn.filter((item) => item.category === filter)
-        : [];
-  const visibleSoon =
+        : []
+  ).filter((item) =>
+    found(item.key, item.name, item.category, tCards(`builtIn.items.${item.key}`)),
+  );
+  // One with a live card of its own (Shopify, where the server has its app) isn't listed twice.
+  const guides = GUIDE_INTEGRATIONS.filter((item) => !live.some((card) => card.key === item.key));
+  /** Where a More tools card leads: the docs, the repository, or a page of the app. */
+  const guideHref = (item: GuideIntegration) => {
+    if (item.guide) return `${siteConfig.links.docs}${item.guide}`;
+    if (item.repo) return `${REPO_TOOLS_URL}/${item.repo}`;
+    if (item.conversions) {
+      return activeBrandId ? conversionsSettingsPath(activeBrandId) : BRANDS_SETTINGS_PATH;
+    }
+    return item.href ?? '';
+  };
+  const visibleGuides = guides.filter(
+    (item) =>
+      (filter === 'all' || item.category === filter) &&
+      found(item.key, item.name, item.category, tCards(`guides.items.${item.line}`)),
+  );
+  const visibleSoon = (
     filter === 'all' || filter === 'soon'
       ? soon
       : isCategoryFilter(filter)
         ? soon.filter((item) => item.category === filter)
-        : [];
+        : []
+  ).filter((item) => found(item.key, item.name, item.category, tCards(`soon.items.${item.key}`)));
   // "Don't see yours?": under All and Soon, after the Coming soon cards.
   const showOther = filter === 'all' || filter === 'soon';
   const counts: Partial<Record<IntegrationFilter, number>> = {
-    all: live.length,
+    all: live.length + builtIn.length + guides.length,
     connected: live.filter((item) => isConnectedReport(reportOf(item))).length,
     builtin: builtIn.length,
     soon: soon.length,
@@ -716,24 +851,45 @@ export function IntegrationsSection() {
   const nothing =
     visibleLive.length === 0 &&
     visibleBuiltIn.length === 0 &&
+    visibleGuides.length === 0 &&
     visibleSoon.length === 0 &&
-    !showOther;
+    (searching || !showOther);
 
   const builtInHeading = useId();
+  const guidesHeading = useId();
   const soonHeading = useId();
 
   return (
     <IntegrationReportContext.Provider value={reporter}>
       <div className="space-y-6">
-        <div className="space-y-1.5">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Plug className="h-4 w-4" aria-hidden />
-            {t('integrations')}
-          </h2>
-          <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-            <span>{t('integrations_description')}</span>
-            <InfoTip label={tCards('howItWorks')} text={tCards('about')} />
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0 space-y-1.5">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Plug className="h-4 w-4" aria-hidden />
+              {t('integrations')}
+            </h2>
+            <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+              <span>{t('integrations_description')}</span>
+              <InfoTip label={tCards('howItWorks')} text={tCards('about')} />
+            </p>
+          </div>
+          <div className="relative w-full sm:w-60">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                if (filter !== 'all') pickFilter('all');
+                setQuery(e.target.value);
+              }}
+              placeholder={tCards('search.placeholder')}
+              aria-label={tCards('search.placeholder')}
+              className="h-8 ps-8 text-sm"
+            />
+          </div>
         </div>
 
         <div role="group" aria-label={tCards('filters.label')} className={AREA_TABS}>
@@ -780,7 +936,9 @@ export function IntegrationsSection() {
           <p className="text-sm text-muted-foreground">{tCards('emptyConnected')}</p>
         )}
         {filter !== 'connected' && nothing && (
-          <p className="text-sm text-muted-foreground">{tCards('empty')}</p>
+          <p role={searching ? 'status' : undefined} className="text-sm text-muted-foreground">
+            {searching ? tCards('search.none', { query: query.trim() }) : tCards('empty')}
+          </p>
         )}
 
         {visibleBuiltIn.length > 0 && (
@@ -806,6 +964,71 @@ export function IntegrationsSection() {
                   external={item.external}
                 />
               ))}
+            </div>
+          </section>
+        )}
+
+        {visibleGuides.length > 0 && (
+          <section aria-labelledby={guidesHeading} className="space-y-3">
+            <SectionHeading
+              id={guidesHeading}
+              title={tCards('guides.title')}
+              tag={tCards('guides.tag')}
+              line={tCards('guides.line')}
+            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {visibleGuides.map((item) => {
+                const GuideIcon = GUIDE_ICONS[item.line] ?? Globe;
+                const external = item.guide !== undefined || item.repo !== undefined;
+                const needsPlan = item.enterprise === true && isCloud && ownPlanId !== 'enterprise';
+                const mark = (
+                  <IntegrationMark
+                    name={item.name}
+                    icon={<GuideIcon className={ICON} />}
+                    {...integrationLogo(item.key)}
+                  />
+                );
+                const builder = item.panel && aiBuilder(item.key);
+                if (builder) {
+                  return (
+                    <AiBuilderTile
+                      key={item.key}
+                      id={item.key}
+                      name={item.name}
+                      category={item.category}
+                      description={tCards(`guides.items.${item.line}`)}
+                      mark={mark}
+                      badge={
+                        builder.plan.kind === 'from'
+                          ? tCards('builder.plan.from', { plan: builder.plan.plan })
+                          : tCards(`builder.plan.${builder.plan.kind}`)
+                      }
+                      action={tCards('builtIn.setUp')}
+                      selected={drawerOpen && shown === item.key}
+                      onOpen={() => openPanel(item.key)}
+                    />
+                  );
+                }
+                return (
+                  <BuiltInTile
+                    key={item.key}
+                    id={item.key}
+                    name={item.name}
+                    category={item.category}
+                    description={tCards(`guides.items.${item.line}`)}
+                    mark={mark}
+                    badge={
+                      needsPlan
+                        ? tCards('status.planNeeded', { plan: PLANS.enterprise.name })
+                        : tCards('builtIn.available')
+                    }
+                    quiet={needsPlan}
+                    action={tCards(external ? 'builtIn.openGuide' : 'builtIn.setUp')}
+                    href={guideHref(item)}
+                    external={external}
+                  />
+                );
+              })}
             </div>
           </section>
         )}
@@ -842,12 +1065,19 @@ export function IntegrationsSection() {
           <SheetHeader className="border-b px-5 py-4 pe-12">
             <div className="flex items-center gap-3">
               {shownItem?.mark}
+              {shownBuilder && (
+                <IntegrationMark name={shownBuilder.name} {...integrationLogo(shownBuilder.key)} />
+              )}
               <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <SheetTitle>{shownItem?.name ?? t('integrations')}</SheetTitle>
+                  <SheetTitle>
+                    {shownItem?.name ?? shownBuilder?.name ?? t('integrations')}
+                  </SheetTitle>
                   {shownItem && <IntegrationStatusBadge report={reportOf(shownItem)} />}
                 </div>
-                <SheetDescription className="text-xs">{shownItem?.description}</SheetDescription>
+                <SheetDescription className="text-xs">
+                  {shownBuilder ? tCards('guides.items.builder') : shownItem?.description}
+                </SheetDescription>
               </div>
             </div>
           </SheetHeader>
@@ -856,6 +1086,14 @@ export function IntegrationsSection() {
             className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
             data-slot="integration-panels"
           >
+            {shownItem && shownSoon && (
+              <p className="text-sm text-muted-foreground">
+                {tCards('soonHere', { name: shownItem.name })}
+              </p>
+            )}
+            {shownBuilder && drawerOpen && (
+              <AiBuilderPanel key={shownBuilder.key} builder={shownBuilder} cloud={isCloud} />
+            )}
             {shownItem?.store && (
               <p className="text-sm text-muted-foreground">
                 {tCards('storeHint', { store: shownItem.name })}
@@ -905,6 +1143,34 @@ export function IntegrationsSection() {
                 authConfigEnv="COMPOSIO_SHEETS_AUTH_CONFIG_ID"
                 disconnectDescription={sheets('disconnectDescription')}
               />
+            </Panel>
+
+            <Panel keys={['google-docs']} showing={showing}>
+              <IntegrationCard
+                reportKey="google-docs"
+                provider="google-docs"
+                label={docs('name')}
+                description={docs('description')}
+                icon={<IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />}
+                authConfigEnv="COMPOSIO_DOCS_AUTH_CONFIG_ID"
+                disconnectDescription={docs('disconnectDescription')}
+              >
+                <p className="text-xs text-muted-foreground">{docs('access')}</p>
+              </IntegrationCard>
+            </Panel>
+
+            <Panel keys={['notion']} showing={showing}>
+              <IntegrationCard
+                reportKey="notion"
+                provider="notion"
+                label={notion('name')}
+                description={notion('description')}
+                icon={<IntegrationMark name={notion('name')} {...integrationLogo('notion')} />}
+                authConfigEnv="COMPOSIO_NOTION_AUTH_CONFIG_ID"
+                disconnectDescription={notion('disconnectDescription')}
+              >
+                <p className="text-xs text-muted-foreground">{notion('access')}</p>
+              </IntegrationCard>
             </Panel>
 
             {/* Which Google account each brand uses: changed in the brand's own settings. */}
@@ -961,12 +1227,25 @@ export function IntegrationsSection() {
             <Panel keys={['framer']} showing={showing}>
               <FramerCard />
             </Panel>
+            <Panel keys={['github']} showing={showing}>
+              <GitHubCard />
+            </Panel>
+            <Panel keys={['ghost']} showing={showing}>
+              <GhostCard />
+            </Panel>
+            <Panel keys={['contentful']} showing={showing}>
+              <ContentfulCard />
+            </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />
             </Panel>
             {/* Pages that go live through Send to CMS, announced to search engines (#2142). */}
             <Panel keys={['indexnow']} showing={showing}>
               <IndexNowCard />
+            </Panel>
+            {/* The same pages submitted to Bing Webmaster Tools with the brand's own key (#2381). */}
+            <Panel keys={['bing-webmaster-tools']} showing={showing}>
+              <BingWebmasterCard />
             </Panel>
 
             {/* Where a brand's alerts go (#2139). */}

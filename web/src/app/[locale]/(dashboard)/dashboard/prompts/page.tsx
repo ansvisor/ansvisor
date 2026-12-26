@@ -1,10 +1,19 @@
 'use client';
 
-import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import {
+  Fragment,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+  type CSSProperties,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useElementHeight } from '@/hooks/use-element-height';
 import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -23,7 +32,6 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
-  locationsLeftOnPlan,
   locationsWarning,
   planEnded,
   planUsageHref,
@@ -38,19 +46,20 @@ import {
   PlanEndedLine,
   PromptsExportButton,
   PromptsMoreMenu,
-  PromptsSummaryLine,
   PromptsTabs,
   usePromptListCounts,
 } from './_prompts-header';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
+import { FocusModeButton } from '@/components/prompts/focus-mode-button';
+import { useFocusWide, useTableFocus } from '@/lib/prompts/table-focus';
 import { Label } from '@/components/ui/label';
 import {
   Table,
-  TableBody,
   TableCaption,
   TableCell,
   TableHead,
@@ -85,7 +94,15 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
-import { MapPin, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
+import {
+  FileUp,
+  Library,
+  MapPin,
+  MessageSquarePlus,
+  SquareKanban,
+  Table2,
+  type LucideIcon,
+} from 'lucide-react';
 
 /** Each view's icon on the Table · Locations · Board switch. */
 const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
@@ -93,7 +110,15 @@ const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
   locations: MapPin,
   board: SquareKanban,
 };
+
+/** The ways to add prompts in the Add prompt window, each with its icon. */
+const ADD_MODES = [
+  { value: 'single', icon: MessageSquarePlus },
+  { value: 'bulk', icon: FileUp },
+  { value: 'library', icon: Library },
+] as const;
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
+import { LibraryImportPrompts } from '@/components/prompts/library-import-prompts';
 import { createPromptSimilarityIndex } from '@/lib/prompt-similarity';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
@@ -164,6 +189,7 @@ import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import { formatWindowBound } from '../(brand-visibility)/insights/kpi-format';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
 import { getVolumeAnalysisStatus, type VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import {
@@ -183,14 +209,21 @@ import {
   readPromptPlatformFigures,
   readPromptsPageData,
   readPromptVolumes,
+  readPromptVolumeStatus,
   SERVER_PAGING_OVER,
   VOLUME_READ_RETRIES,
 } from '@/lib/prompts-reads';
-import type { PromptRosterSummary, PromptTableQuery } from '@/lib/prompt-table-page';
+import {
+  needsVolumes,
+  type PromptRosterSummary,
+  type PromptTableQuery,
+} from '@/lib/prompt-table-page';
 import {
   expectsServerPaging,
   rememberServerPaging,
   tableQueryKey,
+  useServerMatching,
+  useServerPromptTexts,
   useServerTablePage,
   type Query as ServerTableQuery,
   type ServerTableSource,
@@ -254,7 +287,7 @@ import { PlatformFilter } from './_platform-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { FilterChips, type FilterChip } from './_filter-chips';
 import { VisibilityChange } from './_visibility-change';
-import { PlanLimitButtons } from './_plan-limit-buttons';
+import { PlanLimitButtons, PlanUpgradeButton } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
 import { WaitingBanner, oldestWaiting } from './_waiting-banner';
@@ -267,6 +300,9 @@ import {
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { FindReplaceDialog } from './_find-replace-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
+import { WhileOpen } from '@/components/ui/while-open';
+import { WindowedTableBody } from '@/components/ui/windowed-table-body';
+import { PromptsTableLoading } from './_table-loading';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
@@ -514,6 +550,8 @@ const NO_TABLE_VIEWS: PromptTableViews = { mine: null, brand: null };
 /** No Improve action tracked for any prompt (PROMPT-008). */
 const NO_IMPROVING: Record<string, ImprovingAction> = {};
 const NO_PROMPTS: Prompt[] = [];
+const NO_TEXTS: string[] = [];
+const promptId = (prompt: Prompt) => prompt.id;
 const NO_FIGURES: Record<string, PromptVisibilitySummary> = {};
 const NO_POSITIONS: Record<string, PromptPositionCell> = {};
 /** A large brand's Board shows this many prompts at most; a note says to narrow them. */
@@ -761,6 +799,7 @@ const PROMPT_ADD = frictionFlow('prompt_add');
  */
 function AddPromptDialog({
   brandId,
+  brandName,
   shoppingEnabled,
   locationQuota,
   existingTexts,
@@ -771,6 +810,8 @@ function AddPromptDialog({
   onAddTopic,
 }: {
   brandId: string;
+  /** The brand's name, which fills a library prompt's {brand}. */
+  brandName: string;
   shoppingEnabled: boolean;
   /** Texts the brand already tracks, for Bulk import's duplicate check. */
   existingTexts: string[];
@@ -807,7 +848,7 @@ function AddPromptDialog({
   const [error, setError] = useState<string | null>(null);
   const [dismissedNearKey, setDismissedNearKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [mode, setMode] = useState<'single' | 'bulk'>('single');
+  const [mode, setMode] = useState<'single' | 'bulk' | 'library'>('single');
   // Prompts queued with "Add to list", not saved yet: each keeps the topic and
   // engines chosen when it was queued.
   const [staged, setStaged] = useState<
@@ -860,13 +901,16 @@ function AddPromptDialog({
   };
 
   const enginesChosen = scrapers.length > 0 || models.length > 0;
+  // The brand's prompts are gone through once the dialog is open, not as the
+  // page draws: thousands of them held its first rows up.
+  const known = open ? existingTexts : NO_TEXTS;
   const takenKeys = useMemo(
-    () => new Set([...existingTexts, ...staged.map((s) => s.text)].map(promptKey)),
-    [existingTexts, staged],
+    () => new Set([...known, ...staged.map((s) => s.text)].map(promptKey)),
+    [known, staged],
   );
   const similarityIndex = useMemo(
-    () => createPromptSimilarityIndex([...existingTexts, ...staged.map((s) => s.text)]),
-    [existingTexts, staged],
+    () => createPromptSimilarityIndex([...known, ...staged.map((s) => s.text)]),
+    [known, staged],
   );
 
   /** Queue the typed prompt below the form and clear the field for the next one. */
@@ -964,7 +1008,7 @@ function AddPromptDialog({
       <DialogContent
         className={cn(
           'max-h-[85vh] overflow-y-auto',
-          mode === 'bulk' ? 'sm:max-w-3xl' : 'sm:max-w-md',
+          mode === 'single' ? 'sm:max-w-lg' : 'sm:max-w-3xl',
         )}
       >
         <DialogHeader>
@@ -985,10 +1029,15 @@ function AddPromptDialog({
             </DialogFooter>
           </>
         ) : (
-          <Tabs value={mode} onValueChange={(v) => setMode(v as 'single' | 'bulk')}>
-            <TabsList>
-              <TabsTrigger value="single">{t('single')}</TabsTrigger>
-              <TabsTrigger value="bulk">{t('bulk')}</TabsTrigger>
+          <Tabs value={mode} onValueChange={(v) => setMode(v as 'single' | 'bulk' | 'library')}>
+            {/* Wraps where the three don't fit: a phone, or a longer language. */}
+            <TabsList variant="sub" className="h-auto! max-w-full flex-wrap justify-start">
+              {ADD_MODES.map(({ value, icon: Icon }) => (
+                <TabsTrigger key={value} value={value} className="h-8 px-2.5!">
+                  <Icon aria-hidden />
+                  {t(value)}
+                </TabsTrigger>
+              ))}
             </TabsList>
             <TabsContent value="single" className="mt-3 space-y-4">
               {planFull && (
@@ -1127,6 +1176,29 @@ function AddPromptDialog({
             <TabsContent value="bulk" className="mt-3">
               <BulkImportPrompts
                 brandId={brandId}
+                brandName={brandName}
+                existingTexts={existingTexts}
+                topics={topics}
+                platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}
+                modelChoices={visibleModels}
+                defaultRegion={defaultRegion}
+                quota={locationQuota}
+                limitActions={
+                  locationQuota ? (
+                    <PlanLimitButtons planId={locationQuota.planId} source="import" size="sm" />
+                  ) : null
+                }
+                onImported={() => {
+                  PROMPT_ADD.completed();
+                  onAdded();
+                }}
+                onDone={onClose}
+              />
+            </TabsContent>
+            <TabsContent value="library" className="mt-3">
+              <LibraryImportPrompts
+                brandId={brandId}
+                brandName={brandName}
                 existingTexts={existingTexts}
                 topics={topics}
                 platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}
@@ -1487,10 +1559,6 @@ export default function PromptsPage() {
   const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
-  // A paused brand tracks none of its prompts: the line under the title counts them all.
-  const brandPaused = useBrandStore(
-    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
-  );
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
   const tPrompts = useTranslations('prompts');
@@ -1536,12 +1604,6 @@ export default function PromptsPage() {
     return 'all';
   })();
   const [tab, setTab] = useState<TabId>(initialTab);
-  // Opened on Topics, the page holds back what only the other tabs show (the
-  // table, its locations, the volume run's status) until the topics are in or
-  // another tab is opened: server actions queue one behind another, and the
-  // table's read would otherwise make the topics wait. Once wanted, it stays.
-  const [promptDataWanted, setPromptDataWanted] = useState(initialTab !== 'topics');
-
   // The Prompts tab holds two views of the same roster: what is tracked, and
   // what could be. A sub-tab rather than a fourth top-level tab, because the
   // date range, the Add prompt action and the export all belong to both.
@@ -1556,6 +1618,13 @@ export default function PromptsPage() {
     return 'tracked';
   })();
   const [view, setView] = useState<PromptsView>(initialView);
+  // Opened on Topics or Suggestions, the page holds back what only the other
+  // views show (the table, its volumes, Lost and Won, the locations) until
+  // that list is in or another view is opened: a big brand's whole roster
+  // would otherwise be read beside it. Once wanted, it stays.
+  const [promptDataWanted, setPromptDataWanted] = useState(
+    initialTab !== 'topics' && !(initialTab === 'all' && initialView === 'suggestions'),
+  );
   // What Chat's side panel sees of the Tracked table, which keeps its own sort and search.
   const [tableView, setTableView] = useState<ChatPageView | null>(null);
   // And the Topics table's (step 9).
@@ -1594,6 +1663,15 @@ export default function PromptsPage() {
   );
   // The window in words, in the viewer's language ("last 24 hours", "son 24 saat").
   const rangeLabel = rangePresetPhrase(rangePreset, tCommon);
+  // The same on the cards' pictures, as the page's own control names it.
+  const imageRange = rangeChipLabel(
+    rangePreset,
+    {
+      from: customFrom && formatWindowBound(customFrom, locale),
+      to: customTo && formatWindowBound(customTo, locale),
+    },
+    (key, values) => tChatRange(key, values),
+  );
   // The Positions panel reads the window the table's columns were computed
   // over. An empty custom range loads the table's 30-day default, so the
   // panel follows it there too.
@@ -1678,7 +1756,9 @@ export default function PromptsPage() {
       setRangePreset(nextRange);
       setView(nextView);
       setTab(nextTab);
-      if (nextTab !== 'topics') setPromptDataWanted(true);
+      if (nextTab !== 'topics' && !(nextTab === 'all' && nextView === 'suggestions')) {
+        setPromptDataWanted(true);
+      }
     },
     [tab, rangePreset, customFrom, customTo, regionFilter, writeUrl],
   );
@@ -1730,6 +1810,15 @@ export default function PromptsPage() {
   // `quiet`: a read while a first run fills the table in. The rows stay up
   // (no spinner) and a failed or degraded read says nothing: the next one, or
   // the read at the run's end, brings them.
+  // Reaches loadVolumes, below: for a watch that doesn't restart when it changes.
+  const loadVolumesRef = useRef<(options?: { roster?: boolean }) => Promise<void>>(async () => {});
+  // A brand expected to page on the server: `?paging=server`, or one that did
+  // when this browser last read it. Its volumes come with its table's pages.
+  const expectsServer = useCallback(
+    (brandId: string) =>
+      serverPagingOver !== undefined && (serverPagingOver === 1 || expectsServerPaging(brandId)),
+    [serverPagingOver],
+  );
   const loadData = useCallback(
     async (
       isCancelled?: () => boolean,
@@ -1758,11 +1847,11 @@ export default function PromptsPage() {
       };
       const key = readKey(brandId, 'promptsPage', args);
       // A brand expected to page on the server sends its table's query, and
-      // the first page comes back with the summary.
-      const table =
-        serverPagingOver !== undefined && (serverPagingOver === 1 || expectsServerPaging(brandId))
-          ? tableQueryRef.current
-          : null;
+      // the first page comes back with the summary: without its volumes,
+      // which follow, unless the rows depend on them.
+      const large = expectsServer(brandId);
+      const query = large ? tableQueryRef.current : null;
+      const table = query ? { ...query, volumes: needsVolumes(query) } : null;
       const apply = (
         page: Awaited<ReturnType<typeof readPromptsPageData>>,
         isFirst: boolean,
@@ -1830,6 +1919,8 @@ export default function PromptsPage() {
         if (!page.visibilityDegraded) rememberRead(key, page);
         setLoadedExportKey(exportKey);
         apply(page, first, table);
+        // It isn't large after all: its volumes are read as any brand's.
+        if (large && !page.server) void loadVolumesRef.current({ roster: true });
         if (page.visibilityDegraded && !silent) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
         if (stale()) return;
@@ -1841,7 +1932,16 @@ export default function PromptsPage() {
         if (!stale()) setLoading(false);
       }
     },
-    [activeBrandId, range, regionFilter, tPrompts, canManage, serverPagingOver, exportKey],
+    [
+      activeBrandId,
+      range,
+      regionFilter,
+      tPrompts,
+      canManage,
+      serverPagingOver,
+      expectsServer,
+      exportKey,
+    ],
   );
 
   useEffect(() => {
@@ -1872,58 +1972,69 @@ export default function PromptsPage() {
   // running, the one the API starts for new prompts (lib/new-prompt-volumes.ts)
   // included, so their stages and Demand fill in without a reload.
   const watchNextReadRef = useRef(false);
-  const loadVolumes = useCallback(async () => {
-    const seq = ++volumesSeq.current;
-    const watch = watchNextReadRef.current;
-    watchNextReadRef.current = false;
-    const stale = () => seq !== volumesSeq.current;
-    if (!activeBrandId) return;
-    const brandId = activeBrandId;
-    const volumesKey = readKey(brandId, 'promptVolumes');
-    let shown = volumesFor.current === brandId;
-    // Opening the page again: the last volumes show while they're read anew.
-    const keptVolumes = shown ? undefined : peekRead<PromptVolume[]>(volumesKey);
-    if (keptVolumes) {
-      volumesFor.current = brandId;
-      setVolumes(keptVolumes);
-      setVolumesState('ready');
-      shown = true;
-    }
-    if (!shown) setVolumesState('loading');
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        const read = await readPromptVolumes(brandId);
-        if (stale()) return;
-        volumesFor.current = brandId;
-        rememberRead(volumesKey, read.volumes);
-        setVolumes(read.volumes);
-        setVolumesState('ready');
+  const loadVolumes = useCallback(
+    async ({ roster = false }: { roster?: boolean } = {}) => {
+      const seq = ++volumesSeq.current;
+      const watch = watchNextReadRef.current;
+      watchNextReadRef.current = false;
+      const stale = () => seq !== volumesSeq.current;
+      if (!activeBrandId) return;
+      const brandId = activeBrandId;
+      const arrived = (status: VolumeAnalysisStatus | null) =>
         setArrivalStatus((prev) =>
-          prev?.brandId === brandId && !(watch && read.status?.running)
-            ? prev
-            : { brandId, status: read.status ?? null },
+          prev?.brandId === brandId && !(watch && status?.running) ? prev : { brandId, status },
         );
-        return;
-      } catch (err) {
-        if (stale()) return;
-        if (isLocked) {
-          volumesFor.current = brandId;
-          setVolumes([]);
-          setVolumesState('ready');
-          return;
-        }
-        if (attempt < VOLUME_READ_RETRIES) continue;
-        console.error('Failed to load volumes:', err);
-        toast.warning(tPrompts('page.volumesUnavailable'));
-        // A failed re-read keeps the volumes already shown.
-        if (!shown) {
-          setVolumes([]);
-          setVolumesState('failed');
-        }
+      // A large brand's volumes come with its table's pages, each page's own:
+      // only whether an analysis is running is read here.
+      if (!roster && expectsServer(brandId)) {
+        setVolumesState('ready');
+        const status = await readPromptVolumeStatus(brandId).catch(() => null);
+        if (!stale()) arrived(status);
         return;
       }
-    }
-  }, [activeBrandId, isLocked, tPrompts]);
+      const volumesKey = readKey(brandId, 'promptVolumes');
+      let shown = volumesFor.current === brandId;
+      // Opening the page again: the last volumes show while they're read anew.
+      const keptVolumes = shown ? undefined : peekRead<PromptVolume[]>(volumesKey);
+      if (keptVolumes) {
+        volumesFor.current = brandId;
+        setVolumes(keptVolumes);
+        setVolumesState('ready');
+        shown = true;
+      }
+      if (!shown) setVolumesState('loading');
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          const read = await readPromptVolumes(brandId);
+          if (stale()) return;
+          volumesFor.current = brandId;
+          rememberRead(volumesKey, read.volumes);
+          setVolumes(read.volumes);
+          setVolumesState('ready');
+          arrived(read.status ?? null);
+          return;
+        } catch (err) {
+          if (stale()) return;
+          if (isLocked) {
+            volumesFor.current = brandId;
+            setVolumes([]);
+            setVolumesState('ready');
+            return;
+          }
+          if (attempt < VOLUME_READ_RETRIES) continue;
+          console.error('Failed to load volumes:', err);
+          toast.warning(tPrompts('page.volumesUnavailable'));
+          // A failed re-read keeps the volumes already shown.
+          if (!shown) {
+            setVolumes([]);
+            setVolumesState('failed');
+          }
+          return;
+        }
+      }
+    },
+    [activeBrandId, isLocked, tPrompts, expectsServer],
+  );
 
   useEffect(() => {
     if (!promptDataWanted) return undefined;
@@ -1959,11 +2070,32 @@ export default function PromptsPage() {
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
   const server = serverRead?.brandId === activeBrandId ? serverRead : null;
+  // What a large brand's table reads its pages with.
+  const serverSource = useMemo(
+    () =>
+      server
+        ? {
+            brandId: server.brandId,
+            summary: server.summary,
+            version: server.version,
+            seed: server.seed,
+            options: {
+              days: range?.days,
+              from: range?.from,
+              to: range?.to,
+              region: regionFilter || undefined,
+              withoutAnswers: canManage,
+            },
+          }
+        : null,
+    [server, range, regionFilter, canManage],
+  );
   // One array per change, so the add dialog's similarity index isn't rebuilt
-  // on every render of the page.
+  // on every render of the page. A large brand's are read once it opens.
+  const serverTexts = useServerPromptTexts(serverSource, addPromptOpen);
   const existingPromptTexts = useMemo(
-    () => (server ? server.summary.texts : allPrompts.map((p) => p.text)),
-    [server, allPrompts],
+    () => (server ? serverTexts : allPrompts.map((p) => p.text)),
+    [server, serverTexts, allPrompts],
   );
 
   // Performance › Lost and Won: the prompts lost and won over the period
@@ -2049,12 +2181,13 @@ export default function PromptsPage() {
     }
   }, [availableRegions, regionFilter]);
 
-  // The watch below reaches the current loadVolumes through a ref, so it
-  // doesn't restart when that changes.
-  const loadVolumesRef = useRef(loadVolumes);
+  // The watch below reaches the current reads through refs, so it doesn't
+  // restart when they change.
+  const loadDataRef = useRef(loadData);
   useEffect(() => {
     loadVolumesRef.current = loadVolumes;
-  }, [loadVolumes]);
+    loadDataRef.current = loadData;
+  }, [loadVolumes, loadData]);
 
   /**
    * Follow a run that is already going.
@@ -2114,7 +2247,9 @@ export default function PromptsPage() {
 
       setAnalyzing(false);
       if (finished) {
-        await loadVolumesRef.current();
+        // A large brand's come with its table's page: read anew, quietly.
+        if (expectsServer(brandId)) await loadDataRef.current(undefined, { quiet: true });
+        else await loadVolumesRef.current();
         toast.success(tVolumeOutcome('finished'));
       }
     })();
@@ -2123,7 +2258,7 @@ export default function PromptsPage() {
       analysisGenRef.current += 1;
       setAnalyzing(false);
     };
-  }, [arrival, watchVolumeAnalysis, tVolumeOutcome]);
+  }, [arrival, watchVolumeAnalysis, tVolumeOutcome, expectsServer]);
 
   // Another brand ends any watch of this one's run, the page's own included.
   useEffect(
@@ -2209,9 +2344,34 @@ export default function PromptsPage() {
     action: tActions('trackPrompts'),
   });
 
-  // The period beside the tabs: on Tracked, Topics and Query Fan-out, the
-  // tabs whose figures are read over it.
+  // The period, on Tracked, Topics and Query Fan-out, the tabs whose figures
+  // are read over it: in each tab's own card, by its views (owner, 24 Dec
+  // 2026), so it stays in sight in focus mode. Not on Suggestions, which
+  // aren't read over a period.
   const showsRange = tab === 'topics' || tab === 'fanout' || (tab === 'all' && view === 'tracked');
+  const dateRange = showsRange ? (
+    // Its own group, so a custom range's From and To (labelled above) keep
+    // their room, the buttons level with their fields.
+    <div className="flex shrink-0 items-end gap-2" data-date-range>
+      <DateRangeFilter
+        value={rangePreset}
+        presets={PROMPT_RANGE_PRESETS}
+        onChange={setRangePreset}
+        from={customFrom}
+        to={customTo}
+        onFromChange={setCustomFrom}
+        onToChange={setCustomTo}
+        labelHidden
+      />
+    </div>
+  ) : null;
+
+  // Focus mode (owner, 24 Dec 2026): on Tracked, from md up, the menu and
+  // this header step aside and the table's card fills the window. Kept in
+  // this browser; the other tabs and a phone show the page as it is.
+  const [focusChosen, setFocusChosen] = useTableFocus();
+  const focusWide = useFocusWide();
+  const focus = focusChosen && focusWide && tab === 'all' && view === 'tracked';
 
   // The export carries the volumes: it waits for them, as the table's cells do.
   const promptCount = server ? server.summary.promptCount : allPrompts.length;
@@ -2276,18 +2436,27 @@ export default function PromptsPage() {
     // A large brand's table holds one page: the export reads every prompt.
     let prompts = view === 'tracked' ? (currentPromptRows.current ?? allPrompts) : allPrompts;
     let figures = visibility;
+    let volumeOf = volumeByPromptId;
     let demand = demandByPromptId;
     if (server && activeBrandId) {
-      const page = await readPromptsPageData(activeBrandId, {
-        days: range?.days,
-        from: range?.from,
-        to: range?.to,
-        region: regionFilter || undefined,
-        volumes: false,
-      });
+      const [page, volumesRead] = await Promise.all([
+        readPromptsPageData(activeBrandId, {
+          days: range?.days,
+          from: range?.from,
+          to: range?.to,
+          region: regionFilter || undefined,
+          volumes: false,
+        }),
+        readPromptVolumes(activeBrandId).catch((err) => {
+          console.error('Failed to load volumes for the export:', err);
+          if (!isLocked) toast.warning(tPrompts('page.volumesUnavailable'));
+          return null;
+        }),
+      ]);
       prompts = page.promptSets.flatMap((ps) => ps.prompts);
       figures = page.visibility;
-      demand = promptDemandDetails(prompts, volumeByPromptId);
+      volumeOf = new Map((volumesRead?.volumes ?? []).map((v) => [v.promptId, v]));
+      demand = promptDemandDetails(prompts, volumeOf);
     }
     // Citation position (#3646) over the same window: empty when it can't be read.
     const citationPositions = activeBrandId
@@ -2311,7 +2480,7 @@ export default function PromptsPage() {
       is_active: p.isActive,
       created_at: p.createdAt,
       demand: demand.get(p.id)?.level ?? '',
-      intent: volumeByPromptId.get(p.id)?.intent ?? '',
+      intent: volumeOf.get(p.id)?.intent ?? '',
       [`ai_visibility_score_${rangeSuffix}`]: figures[p.id]?.score ?? '',
       [`visibility_rate_${rangeSuffix}`]: figures[p.id]?.visibilityRate ?? '',
       [`visible_runs_${rangeSuffix}`]: figures[p.id]?.visibleRuns ?? '',
@@ -2334,6 +2503,8 @@ export default function PromptsPage() {
     range,
     regionFilter,
     view,
+    isLocked,
+    tPrompts,
   ]);
 
   // Suggestions' Export CSV: the Suggestions card sets it, with the list's
@@ -2434,30 +2605,30 @@ export default function PromptsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header: the title and its line, with the AI meter and Ask Chat at the right.
+      {/* Header: the title, with the AI meter and Ask Chat at the right. No line
+          under it (owner, 23 Dec 2026): the Tracked tab counts the prompts, the
+          table's status line warns near the plan's limit, so the table starts higher.
           The meter keeps its room on every tab, read or not, so the row never moves. */}
-      <HeaderWithAiUsage reserveMeter>
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
-          <PromptsInfo brandId={activeBrandId} />
-        </div>
-        <PromptsSummaryLine
-          tracked={trackedCount}
-          // Every prompt, paused ones too, as Visibility counts them for a paused brand.
-          pausedBrandPrompts={brandPaused && trackedCount !== undefined ? promptCount : undefined}
-          locationsLeft={locationsLeftOnPlan(usageState)}
-        />
-      </HeaderWithAiUsage>
+      {!focus && (
+        <HeaderWithAiUsage reserveMeter>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
+            <PromptsInfo brandId={activeBrandId} />
+          </div>
+        </HeaderWithAiUsage>
+      )}
 
       <div className="flex flex-col gap-2">
-        {/* One row (the owner's mockup, 2026-11-30): the five tabs on the left;
-            on the right the period, then the tab's actions. The range governs
-            Tracked, Topics and Query Fan-out. It is left off Suggestions and
-            Volumes: suggestions aren't read over a period, and Volumes shows
-            keyword volume estimates, which carry no date dimension, so a range
-            there would be a control that changes nothing. Location, which
-            only the table reads, is in the table's own filter row. */}
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        {/* One row (the owner's mockup, 2026-11-30): the tabs on the left, the
+            tab's actions on the right. The period moved into each tab's card
+            (dateRange); Location, which only the table reads, is in the
+            table's own filter row. Hidden in focus mode, with the title. */}
+        <div
+          className={cn(
+            'flex flex-wrap items-end justify-between gap-x-4 gap-y-2',
+            focus && 'hidden',
+          )}
+        >
           <div data-tour="prompts" className="min-w-0 max-w-full">
             <PromptsTabs
               current={sectionFor(tab, view).slug}
@@ -2470,24 +2641,6 @@ export default function PromptsPage() {
             />
           </div>
           <div className="ms-auto flex flex-wrap items-end justify-end gap-x-1 gap-y-2">
-            {showsRange && (
-              // Its own group, so a custom range's From and To keep their room.
-              <div className="flex flex-wrap items-end gap-3">
-                <DateRangeFilter
-                  value={rangePreset}
-                  presets={PROMPT_RANGE_PRESETS}
-                  onChange={setRangePreset}
-                  from={customFrom}
-                  to={customTo}
-                  onFromChange={setCustomFrom}
-                  onToChange={setCustomTo}
-                  labelHidden
-                />
-              </div>
-            )}
-            {showsRange && (tab === 'all' || tab === 'topics' || tab === 'fanout') && (
-              <span aria-hidden className="mx-2 mb-1.5 h-5 w-px bg-border" />
-            )}
             {/* A tab's own buttons, portalled in (Topics). `contents` keeps
                 them in this row's flex and gap. */}
             <div ref={setHeaderActions} className="contents" />
@@ -2538,7 +2691,7 @@ export default function PromptsPage() {
         </div>
 
         {/* ─── All Prompts tab ─────────────────────────────────────────── */}
-        <TabPanel open={tab === 'all'} className="mt-4 space-y-4">
+        <TabPanel open={tab === 'all'} className={cn('space-y-4', !focus && 'mt-4')}>
           {view === 'suggestions' ? (
             activeBrandId && (
               <>
@@ -2546,6 +2699,7 @@ export default function PromptsPage() {
                   brandId={activeBrandId}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
+                  onLoaded={() => setPromptDataWanted(true)}
                   onCountChange={(count) => listCounts.report('suggestions', count)}
                   exportRef={suggestionsExport}
                   limitActions={
@@ -2557,12 +2711,17 @@ export default function PromptsPage() {
                       />
                     ) : null
                   }
+                  upgradeAction={
+                    locationQuota
+                      ? (label) => <PlanUpgradeButton planId={locationQuota.planId} label={label} />
+                      : undefined
+                  }
                 />
               </>
             )
           ) : (
             <>
-              {usageOpen && (
+              {usageOpen && !focus && (
                 <PromptUsageCards
                   state={usageState}
                   brandName={activeBrand?.name}
@@ -2573,7 +2732,7 @@ export default function PromptsPage() {
                   onHide={() => setUsageOpen(false)}
                 />
               )}
-              {!loading && waitingFirst && (
+              {!loading && waitingFirst && !focus && (
                 <WaitingBanner
                   prompts={notablePrompts}
                   quota={locationQuota}
@@ -2582,10 +2741,10 @@ export default function PromptsPage() {
                   addMore={canSwap && locationQuota?.planId === 'growth'}
                 />
               )}
-              {firstRun && promptCount > 0 && (
+              {firstRun && promptCount > 0 && !focus && (
                 <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
               )}
-              {newAnswersPlatforms && (
+              {newAnswersPlatforms && !focus && (
                 <FirstRunEmptyState
                   run={{
                     queued: false,
@@ -2597,7 +2756,7 @@ export default function PromptsPage() {
                   platforms={newAnswersPlatforms}
                 />
               )}
-              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && (
+              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && !focus && (
                 <FirstResultsLine
                   results={shownFirstResults}
                   showing={onlyPromptIds !== null}
@@ -2606,6 +2765,9 @@ export default function PromptsPage() {
                 />
               )}
               <AllPromptsTab
+                dateRange={dateRange}
+                focus={focus}
+                onFocusChange={setFocusChosen}
                 exportRows={currentPromptRows}
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}
@@ -2616,29 +2778,14 @@ export default function PromptsPage() {
                 onRetry={() => void loadData()}
                 prompts={allPrompts}
                 tableQueryRef={tableQueryRef}
-                server={
-                  server
-                    ? {
-                        brandId: server.brandId,
-                        summary: server.summary,
-                        version: server.version,
-                        seed: server.seed,
-                        options: {
-                          days: range?.days,
-                          from: range?.from,
-                          to: range?.to,
-                          region: regionFilter || undefined,
-                          withoutAnswers: canManage,
-                        },
-                      }
-                    : null
-                }
+                server={serverSource}
                 activeBrandId={activeBrandId}
                 volumeByPromptId={volumeByPromptId}
                 demandByPromptId={demandByPromptId}
                 visibility={visibility}
                 positions={positions}
                 rangeLabel={rangeLabel}
+                imageRange={imageRange}
                 positionsWindow={positionsWindow}
                 positionsPreset={range ? rangePreset : '30d'}
                 regionFilter={regionFilter}
@@ -2725,33 +2872,39 @@ export default function PromptsPage() {
         {/* ─── Topics tab ───────────────────────────────────────────────── */}
         <TabPanel open={tab === 'topics'} className="mt-4">
           {tab === 'topics' && (
-            <TopicsTab
-              actionsSlot={headerActions}
-              range={range}
-              rangePreset={rangePreset}
-              customFrom={customFrom}
-              customTo={customTo}
-              onLoaded={() => setPromptDataWanted(true)}
-              onCountChange={(count) => listCounts.report('topics', count)}
-              openAddTopic={addTopicPending}
-              onAddTopicOpened={() => setAddTopicPending(false)}
-              onChatView={setTopicsView}
-            />
+            <CardImageScope range={imageRange}>
+              <TopicsTab
+                actionsSlot={headerActions}
+                dateRange={dateRange}
+                range={range}
+                rangePreset={rangePreset}
+                customFrom={customFrom}
+                customTo={customTo}
+                onLoaded={() => setPromptDataWanted(true)}
+                onCountChange={(count) => listCounts.report('topics', count)}
+                openAddTopic={addTopicPending}
+                onAddTopicOpened={() => setAddTopicPending(false)}
+                onChatView={setTopicsView}
+              />
+            </CardImageScope>
           )}
         </TabPanel>
 
         {/* ─── Query Fan-out tab ───────────────────────────────────────── */}
         <TabPanel open={tab === 'fanout'} className="mt-4">
           {activeBrandId && (
-            <QueryFanoutTab
-              brandId={activeBrandId}
-              range={range}
-              rangeLabel={rangeLabel}
-              onTracked={reloadAfterChange}
-              onAddTopic={addTopicInPlace}
-              actionsSlot={headerActions}
-              rangePreset={rangePreset}
-            />
+            <CardImageScope range={imageRange}>
+              <QueryFanoutTab
+                brandId={activeBrandId}
+                dateRange={dateRange}
+                range={range}
+                rangeLabel={rangeLabel}
+                onTracked={reloadAfterChange}
+                onAddTopic={addTopicInPlace}
+                actionsSlot={headerActions}
+                rangePreset={rangePreset}
+              />
+            </CardImageScope>
           )}
         </TabPanel>
       </div>
@@ -2759,6 +2912,7 @@ export default function PromptsPage() {
       {activeBrandId && (
         <AddPromptDialog
           brandId={activeBrandId}
+          brandName={activeBrand?.name ?? ''}
           shoppingEnabled={!!activeBrand?.shoppingModeEnabled}
           locationQuota={locationQuota}
           existingTexts={existingPromptTexts}
@@ -3277,6 +3431,21 @@ const WORK_FILTER_LABELS: Record<string, string> = {
 };
 
 /**
+ * The table's card in focus mode (owner, 24 Dec 2026): it is the main column
+ * (100cqh: the column is a size container then, globals.css), with no frame.
+ * Its body takes what the toolbar leaves; the table scrolls in it, its header
+ * row pinned, the pager under it. Rows are compact, so more show at a
+ * glance: the prompt on one line, its whole text on hover.
+ */
+const FOCUS_CARD_CLASSES = [
+  'h-[100cqh] gap-0 rounded-none pb-0 ring-0',
+  '[&>[data-slot=card-content]]:flex [&>[data-slot=card-content]]:min-h-0 [&>[data-slot=card-content]]:flex-1 [&>[data-slot=card-content]]:flex-col [&>[data-slot=card-content]]:overflow-auto',
+  '[&_[data-slot=table-frame]]:min-h-0 [&_[data-slot=table-frame]]:flex-1',
+  '[&_[data-slot=table-container]]:h-full [&_[data-slot=table-container]]:max-h-none',
+  '[&_tbody_td]:py-1 [&_[data-prompt-text]]:max-w-[28rem] [&_[data-prompt-text]]:truncate',
+].join(' ');
+
+/**
  * The prompt cell's text: the link keeps its navigation. Full text (the
  * default) wraps it onto as many lines as it needs, so it reads without a
  * hover; Compact cuts it at two lines. When the cell cuts the text a "Show
@@ -3315,6 +3484,9 @@ function PromptCellText({
 }
 
 function AllPromptsTab({
+  dateRange = null,
+  focus = false,
+  onFocusChange,
   exportRows,
   loading,
   failed,
@@ -3326,13 +3498,14 @@ function AllPromptsTab({
   visibility: rosterVisibility,
   positions: rosterPositions,
   rangeLabel,
+  imageRange,
   positionsWindow,
   positionsPreset,
   regionFilter,
   tableViews,
   onTableViewsChange,
   improvingSeed,
-  volumesPending,
+  volumesPending: rosterVolumesPending,
   volumesAnalyzing = false,
   locationFilter,
   locationFilterActive = false,
@@ -3358,6 +3531,15 @@ function AllPromptsTab({
   server = null,
   tableQueryRef,
 }: {
+  /** The page's period (24h … Custom), by the views (owner, 24 Dec 2026). */
+  dateRange?: React.ReactNode;
+  /**
+   * Focus mode: the card is the page, edge to edge, and only the table
+   * scrolls, its rows compact (owner, 24 Dec 2026). The page hides the rest.
+   */
+  focus?: boolean;
+  /** The focus mode switch by the search button; none, no switch. */
+  onFocusChange?: (on: boolean) => void;
   /** Set to the rows the table shows after its filters, for the exports. */
   exportRows: React.RefObject<Prompt[] | null>;
   /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
@@ -3378,6 +3560,8 @@ function AllPromptsTab({
   positions: Record<string, PromptPositionCell>;
   /** Selected window, so the column tooltips describe the data on screen. */
   rangeLabel: string;
+  /** The dates on the table's picture. */
+  imageRange: string;
   /** Bounds the table's columns were computed over, for the Positions panel. */
   positionsWindow: { from: string; to?: string };
   positionsPreset: PromptRangePreset;
@@ -3481,6 +3665,8 @@ function AllPromptsTab({
   );
   const serverTable = useServerTablePage(server, server ? serverQuery : null);
   const serverPage = serverTable.page;
+  // A large brand's volumes come with its page, a moment after its rows.
+  const volumesPending = server ? serverPage?.partial === true : rosterVolumesPending;
   const allRows = server ? (serverPage?.rows ?? NO_PROMPTS) : rosterRows;
   // The platform filter (owner, 22 Dec 2026): one AI platform's prompts, kept
   // in the URL as `?platform=chatgpt-web`; an unknown one is All.
@@ -3566,6 +3752,9 @@ function AllPromptsTab({
   );
   const volumeByPromptId = server ? serverVolumes : rosterVolumes;
   const demandByPromptId = server ? serverDemand : rosterDemand;
+  // The volumes couldn't be read with the page: said once a brand, as for a small one.
+  const volumesDegraded =
+    server !== null && serverPage?.volumesDegraded === true && !volumesPending;
   // The active prompts a running analysis is filling in: their Volume and
   // Competition cells say the figures are on their way, not a dash.
   const volumeOnItsWay = (p: Prompt) =>
@@ -3605,6 +3794,12 @@ function AllPromptsTab({
   // A read-only workspace (plan not active): the row menu's and the bulk
   // bar's actions open the upgrade dialog instead.
   const { guard, isLocked } = useUpgradeGate();
+  const degradedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!volumesDegraded || isLocked || degradedFor.current === activeBrandId) return;
+    degradedFor.current = activeBrandId;
+    toast.warning(tPrompts('page.volumesUnavailable'));
+  }, [volumesDegraded, isLocked, activeBrandId, tPrompts]);
   const tActions = useTranslations('readOnly.actions');
   const { canManage } = useUserRole();
   const brandName = useBrandStore(
@@ -4128,6 +4323,9 @@ function AllPromptsTab({
   const [search, setSearch] = useState('');
   // Whether the card's header is pinned at the top of the page (from md up).
   const { markerRef: toolbarMarker, stuck: toolbarStuck } = useStuck();
+  // The pinned header's height: the table's own scroller is that much shorter,
+  // so its pinned header row shows under the toolbar, never behind it.
+  const { ref: toolbarRef, height: toolbarHeight } = useElementHeight();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
@@ -4196,6 +4394,7 @@ function AllPromptsTab({
   // Add or remove custom tags on the selected prompts (#2378), from the bulk
   // bar; each opener is guarded, as the locations dialog's.
   const [replacing, setReplacing] = useState(false);
+  const serverTexts = useServerPromptTexts(server, replacing);
   const [bulkTags, setBulkTags] = useState<{
     open: boolean;
     preset: BulkTagsPreset | null;
@@ -4445,7 +4644,9 @@ function AllPromptsTab({
   // Won has none for 30 days of a brand too large to read them.
   const moveCountShown = (value: PerformanceFilter) =>
     !isMoveFilter(value) ||
-    (server ? serverPage !== null : moves !== null && !(value === 'won' && moves.wonUnavailable));
+    (server
+      ? serverPage !== null && !serverPage.partial
+      : moves !== null && !(value === 'won' && moves.wonUnavailable));
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -4623,6 +4824,19 @@ function AllPromptsTab({
     setPrevSelectionKey(`${filterKey}::all`);
     setSelectedIds(new Set(ids));
   };
+  // A large brand's browser has one page of the matching rows: the rest are
+  // read when they are selected.
+  const matching = useServerMatching(server, serverQuery, filterKey, allMatching);
+  const selectAll = async () => {
+    if (!server) return selectAllMatching(filtered.map((p) => p.id));
+    try {
+      const rows = await matching.read();
+      if (rows) selectAllMatching(rows.map((p) => p.id));
+    } catch (err) {
+      console.error('Failed to read the matching prompts:', err);
+      toast.error(tPrompts('loadError'));
+    }
+  };
   const clearSelection = () => {
     setMatchingKey(null);
     setSelectedIds(new Set());
@@ -4645,6 +4859,58 @@ function AllPromptsTab({
     improvingSeed,
   );
 
+  // The toolbar's first line: the views, the period, focus mode and the
+  // search. It stays while the rows load or fail to (the card's other
+  // states), so a range just picked, or focus mode, never blinks away.
+  const toolbarViews = (
+    <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
+      <div
+        role="group"
+        aria-label={tLocations('view')}
+        // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
+        className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
+      >
+        {PROMPT_LAYOUTS.map((l) => {
+          const Icon = LAYOUT_ICONS[l];
+          return (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={layout === l}
+              onClick={() => changeLayout(l)}
+              // Read ahead, so the Locations view opens on its data.
+              onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+              onFocus={l === 'locations' ? prefetchLocations : undefined}
+              className={cn(
+                'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+              )}
+            >
+              <Icon className="h-4 w-4" aria-hidden />
+              {l === 'board' ? tBoard('layout') : tLocations(l)}
+            </button>
+          );
+        })}
+      </div>
+      {dateRange}
+      {/* A small search button at the right that opens the field (owner,
+          22 Dec 2026), with focus mode's switch just before it. */}
+      <div data-search className="ms-auto flex min-w-0 shrink items-center justify-end gap-1.5">
+        {onFocusChange && <FocusModeButton on={focus} onChange={onFocusChange} />}
+        <CollapsedSearch
+          label={tCommon('searchPromptsLabel')}
+          closeLabel={tCommon('closeSearch')}
+          placeholder={tCommon('searchPrompts')}
+          value={search}
+          onChange={setSearch}
+        />
+      </div>
+    </div>
+  );
+  // The card in focus mode, in every state, so the menu doesn't come back
+  // for a moment while the rows reload.
+  const focusCard = focus ? { 'data-table-focus': true, className: FOCUS_CARD_CLASSES } : {};
+
   // Sorted by volume, the rows wait for the volumes rather than move when they come.
   const state = promptsTableState({
     loading:
@@ -4657,15 +4923,19 @@ function AllPromptsTab({
   });
   if (state === 'loading') {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
+      <Card data-tour="positions" {...focusCard}>
+        <CardHeader className="gap-2 pb-2">{toolbarViews}</CardHeader>
+        <CardContent className="p-0">
+          <PromptsTableLoading board={board} label={tCommon('loading')} />
+        </CardContent>
+      </Card>
     );
   }
 
   if (state === 'failed') {
     return (
-      <Card>
+      <Card data-tour="positions" {...focusCard}>
+        <CardHeader className="gap-2 pb-2">{toolbarViews}</CardHeader>
         <CardContent className="py-14 text-center text-sm">
           <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
           <p className="mt-2 font-medium">{tPrompts('loadError')}</p>
@@ -4708,13 +4978,15 @@ function AllPromptsTab({
   const pageRows = shownRows;
   const pageIds = pageRows.map((p) => p.id);
   // From every matching row: a selection may reach past this page.
-  const selectedPrompts = filtered.filter((p) => selectedIds.has(p.id));
-  // The page is ticked and more rows match: offer them all (not while the server pages).
+  const bulkRows = matching.rows
+    ? matching.rows.filter((p) => !pendingDeletes.has(p.id))
+    : filtered;
+  const selectedPrompts = bulkRows.filter((p) => selectedIds.has(p.id));
+  // The page is ticked and more rows match: offer them all.
   const offerAllMatching =
-    !server &&
     layout === 'table' &&
     pageIds.length > 0 &&
-    filtered.length > pageIds.length &&
+    matchCount > pageIds.length &&
     allSelected(pageIds, selectedIds);
   const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
   // The selected prompts Track now can start: active, with no answers yet.
@@ -4946,6 +5218,16 @@ function AllPromptsTab({
         ]
       : []),
   ];
+  /** The table or the location matrix as a picture; the Board is a place to work, not a chart. */
+  const picture = (card: string) => (
+    <CardImageScope
+      range={[imageRange, regionFilter && regionLabel(regionFilter, locale)]
+        .filter(Boolean)
+        .join(' · ')}
+    >
+      <CardImage card={card} />
+    </CardImageScope>
+  );
   const clearFilters = () => {
     onStatusFilterChange('all');
     changePerformance('all');
@@ -4961,63 +5243,38 @@ function AllPromptsTab({
     // header can pin to the page's scroller. From md up the header (the
     // toolbar and the count) stays at the top while the page scrolls (owner,
     // 22 Dec 2026); the table's own header pins under it, in its scroller.
+    // That scroller is capped to the screen less the pinned header and what
+    // sits around the table (the page's 1.5rem top and bottom padding, the
+    // pager, the card's 1rem bottom padding: 7.5rem, plus 0.5rem slack), so
+    // with the page scrolled to the end its header row sits just under the
+    // toolbar instead of behind it (23 Dec 2026).
     <Card
       data-tour="positions"
-      data-toolbar-stuck={toolbarStuck || undefined}
-      className="overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+      data-toolbar-stuck={(!focus && toolbarStuck) || undefined}
+      // The page's shell reads it (globals.css): the menu steps aside, the
+      // main column loses its padding and its scroll.
+      data-table-focus={focus || undefined}
+      style={{ '--toolbar-h': `${toolbarHeight}px` } as CSSProperties}
+      className={cn(
+        'overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4',
+        focus
+          ? FOCUS_CARD_CLASSES
+          : 'md:[&_[data-slot=table-container]]:max-h-[calc(100dvh_-_var(--toolbar-h,0px)_-_8rem)] md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]',
+      )}
     >
       {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
       <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
       {/* The filters first, then what they show: the count, the status
           filter's note and, at the right, the quiet notes. The line sits
           apart from the filters, with the table. */}
-      <CardHeader className="gap-2 pb-2">
+      <CardHeader ref={toolbarRef} className="gap-2 pb-2">
         {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
             search, then Columns, the filters and, pinned at the right,
             Suggest prompts. Filters that don't fit move, from the end, into More. */}
         {/* min-w-0: at 1024px the row shrinks inside the card instead of
             pushing Suggest prompts past its edge. */}
-        <div className="flex min-w-0 flex-col gap-2" data-filter-row>
-          <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
-            <div
-              role="group"
-              aria-label={tLocations('view')}
-              // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
-              className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
-            >
-              {PROMPT_LAYOUTS.map((l) => {
-                const Icon = LAYOUT_ICONS[l];
-                return (
-                  <button
-                    key={l}
-                    type="button"
-                    aria-pressed={layout === l}
-                    onClick={() => changeLayout(l)}
-                    // Read ahead, so the Locations view opens on its data.
-                    onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-                    onFocus={l === 'locations' ? prefetchLocations : undefined}
-                    className={cn(
-                      'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
-                      layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                    {l === 'board' ? tBoard('layout') : tLocations(l)}
-                  </button>
-                );
-              })}
-            </div>
-            {/* A small search button at the right that opens the field (owner, 22 Dec 2026). */}
-            <div data-search className="ms-auto flex min-w-0 shrink justify-end">
-              <CollapsedSearch
-                label={tCommon('searchPromptsLabel')}
-                closeLabel={tCommon('closeSearch')}
-                placeholder={tCommon('searchPrompts')}
-                value={search}
-                onChange={setSearch}
-              />
-            </div>
-          </div>
+        <div className="flex min-w-0 flex-col gap-2" data-filter-row data-card-image="skip">
+          {toolbarViews}
           <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
             {layout === 'table' && (
               <ColumnsPanel
@@ -5276,8 +5533,15 @@ function AllPromptsTab({
             )}
             <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
-            {notices}
+          <div className="ms-auto flex items-center gap-1.5">
+            <div
+              className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1"
+              data-notices
+              data-card-image="skip"
+            >
+              {notices}
+            </div>
+            {layout === 'table' && pageRows.length > 0 && picture('prompts')}
           </div>
         </div>
       </CardHeader>
@@ -5362,22 +5626,24 @@ function AllPromptsTab({
         {onEditPrompt && offerAllMatching && (
           <div
             data-slot="select-all-matching"
+            data-card-image="skip"
             className="flex flex-wrap items-center justify-center gap-x-2 border-b bg-muted/40 px-6 py-2 text-xs text-muted-foreground"
           >
-            {selectedPrompts.length < filtered.length ? (
+            {selectedPrompts.length < (allMatching ? bulkRows.length : matchCount) ? (
               <>
                 <span>{tPrompts('table.pageSelected', { count: pageIds.length })}</span>
                 <button
                   type="button"
                   className="font-medium text-foreground underline-offset-2 hover:underline"
-                  onClick={() => selectAllMatching(filtered.map((p) => p.id))}
+                  disabled={matching.reading}
+                  onClick={() => void selectAll()}
                 >
-                  {tPrompts('table.selectAllMatching', { count: filtered.length })}
+                  {tPrompts('table.selectAllMatching', { count: matchCount })}
                 </button>
               </>
             ) : (
               <>
-                <span>{tPrompts('table.allMatchingSelected', { count: filtered.length })}</span>
+                <span>{tPrompts('table.allMatchingSelected', { count: bulkRows.length })}</span>
                 <button
                   type="button"
                   className="font-medium text-foreground underline-offset-2 hover:underline"
@@ -5395,6 +5661,7 @@ function AllPromptsTab({
             rows={filtered}
             pageRows={pageRows}
             window={positionsWindow}
+            picture={pageRows.length > 0 && picture('prompt-locations')}
             onOpenCell={(promptId, region) => openPositionsPanel(promptId, 'platforms', region)}
             onTrack={
               onEditPrompt
@@ -5457,7 +5724,7 @@ function AllPromptsTab({
             </div>
           )
         ) : (
-          <Table stickyHeader stickyFirstColumn scrollHint>
+          <Table stickyHeader stickyFirstColumn scrollHint aria-rowcount={pageRows.length + 1}>
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}
@@ -5514,8 +5781,14 @@ function AllPromptsTab({
                 </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {pageRows.map((p) => {
+            {/* Only the rows in sight are drawn: a page of 1,000 costs what a screenful does. */}
+            <WindowedTableBody
+              items={pageRows}
+              itemKey={promptId}
+              layoutKey={`${focus}|${columns.join(',')}`}
+              colSpan={columns.length + 2}
+            >
+              {(p) => {
                 const vol = volumeByPromptId.get(p.id);
                 const demand = demandByPromptId.get(p.id);
                 const stage = stageOf(p);
@@ -5952,6 +6225,7 @@ function AllPromptsTab({
                       {fixFirstId === p.id && (
                         <button
                           type="button"
+                          data-card-image="skip"
                           className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-semibold text-gold-foreground hover:bg-gold/30"
                           title={tFirstResults('fixFirstTip')}
                           onClick={() => openPositionsPanel(p.id, 'improve')}
@@ -6054,8 +6328,8 @@ function AllPromptsTab({
                     )}
                   </TableRow>
                 );
-              })}
-            </TableBody>
+              }}
+            </WindowedTableBody>
           </Table>
         )}
         <ClampedTextTooltip handle={fullText} />
@@ -6116,63 +6390,72 @@ function AllPromptsTab({
             </div>
           ))}
       </CardContent>
+      {/* Each reads every row the table shows: mounted only while open. */}
       {onEditPrompt && (
         <>
-          <AddLocationsDialog
-            open={addLocations.open}
-            onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
-            brandId={activeBrandId}
-            prompts={filtered}
-            selectedIds={selectedIds}
-            preset={addLocations.preset}
-            onDone={() => {
-              // The prompts' locations changed: read the matrix again.
-              clearLocationMatrixCache();
-              onChanged();
-            }}
-          />
+          <WhileOpen open={addLocations.open}>
+            <AddLocationsDialog
+              open={addLocations.open}
+              onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
+              brandId={activeBrandId}
+              prompts={bulkRows}
+              selectedIds={selectedIds}
+              preset={addLocations.preset}
+              onDone={() => {
+                // The prompts' locations changed: read the matrix again.
+                clearLocationMatrixCache();
+                onChanged();
+              }}
+            />
+          </WhileOpen>
           {replacing && (
             <FindReplaceDialog
               selected={selectedPrompts}
-              existing={server ? server.summary.texts : rosterRows.map((p) => p.text)}
+              existing={server ? serverTexts : rosterRows.map((p) => p.text)}
               onClose={() => setReplacing(false)}
               onDone={onChanged}
             />
           )}
-          <BulkTagsDialog
-            open={bulkTags.open}
-            onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}
-            prompts={filtered}
-            selectedIds={selectedIds}
-            preset={bulkTags.preset}
-            onDone={onChanged}
-          />
-          {frequencyChoices && (
-            <FrequencyDialog
-              open={frequencyFor !== null}
-              onOpenChange={(open) => {
-                if (!open) setFrequencyFor(null);
-              }}
-              prompts={filtered}
-              selectedIds={frequencyFor ?? selectedIds}
-              maxRuns={maxDailyRuns}
-              weekly={weeklyTracking}
-              zone={brandZone}
-              quota={locationQuota}
+          <WhileOpen open={bulkTags.open}>
+            <BulkTagsDialog
+              open={bulkTags.open}
+              onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}
+              prompts={bulkRows}
+              selectedIds={selectedIds}
+              preset={bulkTags.preset}
               onDone={onChanged}
             />
+          </WhileOpen>
+          {frequencyChoices && (
+            <WhileOpen open={frequencyFor !== null}>
+              <FrequencyDialog
+                open={frequencyFor !== null}
+                onOpenChange={(open) => {
+                  if (!open) setFrequencyFor(null);
+                }}
+                prompts={bulkRows}
+                selectedIds={frequencyFor ?? selectedIds}
+                maxRuns={maxDailyRuns}
+                weekly={weeklyTracking}
+                zone={brandZone}
+                quota={locationQuota}
+                onDone={onChanged}
+              />
+            </WhileOpen>
           )}
           {slots && (
-            <BulkPlatformsDialog
-              open={bulkPlatforms.open}
-              onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
-              prompts={filtered}
-              selectedIds={selectedIds}
-              preset={bulkPlatforms.preset}
-              platforms={platformChoices}
-              slots={slots}
-              onDone={onChanged}
-            />
+            <WhileOpen open={bulkPlatforms.open}>
+              <BulkPlatformsDialog
+                open={bulkPlatforms.open}
+                onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
+                prompts={bulkRows}
+                selectedIds={selectedIds}
+                preset={bulkPlatforms.preset}
+                platforms={platformChoices}
+                slots={slots}
+                onDone={onChanged}
+              />
+            </WhileOpen>
           )}
         </>
       )}

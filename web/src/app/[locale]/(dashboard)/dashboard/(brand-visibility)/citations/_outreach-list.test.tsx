@@ -164,8 +164,9 @@ describe('OutreachListTab', () => {
     expect(container.querySelector('[data-outreach-stores]')).toBeNull();
   });
 
-  it('spins while it reads, and says a failed read with Retry', async () => {
+  it('shows its rows’ outline while it reads, and says a failed read with Retry', async () => {
     await render({ outreach: null, loading: true });
+    expect(container.querySelector('[data-slot="rows-loading"]')).not.toBeNull();
     expect(container.querySelector('[role="status"]')).not.toBeNull();
 
     await render({ outreach: null, failed: true });

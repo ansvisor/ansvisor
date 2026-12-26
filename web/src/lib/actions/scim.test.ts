@@ -213,6 +213,17 @@ describe('createScimToken', () => {
     expect(db.rpcs).toEqual([]);
   });
 
+  it('refuses a token while Google Workspace is connected: one source per workspace', async () => {
+    db.tables.directory_connections = [
+      { organization_id: OTHER_ORG },
+      { organization_id: ORG, customer_id: 'C01ab2cd3' },
+    ];
+    expect(await createScimToken()).toMatchObject({ code: 'google_connected' });
+    expect(db.rpcs).toEqual([]);
+    db.tables.directory_connections = [{ organization_id: OTHER_ORG }];
+    expect(await createScimToken()).toHaveProperty('token');
+  });
+
   it('is for Admins', async () => {
     db.role = 'manager';
     await expect(createScimToken()).rejects.toMatchObject({ digest: 'admin_required' });

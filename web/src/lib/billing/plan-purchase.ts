@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import {
   FIRST_MONTH_OFFER,
   PLANS,
@@ -6,6 +5,7 @@ import {
   firstMonthOfferOn,
   type PlanId,
 } from '@/config/plans';
+import type { PlanRequest } from './plan-request';
 import { discountedPrice, type PromoOffer } from './promo-code';
 
 /** How often a subscription bills, as Stripe's `recurring.interval` names it. */
@@ -125,18 +125,6 @@ export function annualSaving(planId: PlanId): number | null {
   if (!pricing?.annual) return null;
   return Math.round((1 - pricing.annual / (pricing.monthly * 12)) * 100);
 }
-
-/** PATCH /api/stripe/subscription's body. */
-export const planRequestSchema = z.object({
-  newPlanId: z.enum(['starter', 'growth']).optional(),
-  interval: z.enum(['month', 'year']).optional(),
-  reactivate: z.boolean().optional(),
-  /** End a free trial today on the chosen plan and period; the card on file pays at once. */
-  buyNow: z.boolean().optional(),
-  promoCode: z.string().trim().max(64).optional(),
-});
-
-export type PlanRequest = z.infer<typeof planRequestSchema>;
 
 export type PlanChange =
   | { kind: 'buy_now'; planId: PlanId; interval: BillingInterval; promoCode: string | null }

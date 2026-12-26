@@ -207,7 +207,7 @@ export function isStoreSite({
   role?: string | null;
   pages: readonly { url: string; title?: string | null }[];
 }): boolean {
-  if (category !== 'other') return false;
+  if (category !== 'other' && category !== 'corporate') return false;
   if (role && role !== 'unknown') return role === STORE_ROLE;
   const telling = pages.filter(looksLikeStorePage).length;
   return telling > 0 && telling * 2 >= pages.length;

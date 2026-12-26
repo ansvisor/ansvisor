@@ -32,12 +32,12 @@ const reads = vi.hoisted(() => ({
   skipTodayFocus: vi.fn(),
   getTodayQueue: vi.fn(),
 }));
+vi.mock('@/lib/action-center-reads', () => reads);
 vi.mock('@/lib/actions/action-center', () => ({ getActions: reads.getActions }));
 vi.mock('@/lib/actions/today-focus', () => ({
   getTodayFocus: reads.getTodayFocus,
   skipTodayFocus: reads.skipTodayFocus,
 }));
-vi.mock('@/lib/actions/today-queue', () => ({ getTodayQueue: reads.getTodayQueue }));
 
 let container: HTMLDivElement;
 let root: Root;

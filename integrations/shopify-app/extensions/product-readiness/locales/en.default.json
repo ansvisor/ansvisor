@@ -1,0 +1,82 @@
+{
+  "name": "AI shopping readiness",
+  "heading": "AI shopping readiness",
+  "loading": "Reading the product’s readiness",
+  "score": "{{score}} / 100",
+  "lead": "How ready this product is for AI shopping results in ChatGPT, Google and Gemini, from your catalog, its page and the AI answers Ansvisor tracks.",
+  "tone": {
+    "success": "Ready",
+    "warning": "Some gaps",
+    "critical": "Not ready"
+  },
+  "points": "−{{points}} pts",
+  "missingHeading": "Fix these",
+  "unknownHeading": "Not checked yet",
+  "passHeading": "Done",
+  "open": "Open in Ansvisor",
+  "status": {
+    "not_connected": "This store isn’t connected to an Ansvisor brand yet. Open the Ansvisor app to connect it.",
+    "no_plan": "AI shopping readiness comes with Product Visibility. An admin can upgrade in Ansvisor, in Settings › Billing.",
+    "not_found": "Ansvisor hasn’t read this product yet. Active products are read within minutes of a change; draft and archived products aren’t read.",
+    "failed": "Couldn’t read the readiness right now. Try again in a minute."
+  },
+  "platforms": {
+    "chatgpt-shopping": "ChatGPT Shopping",
+    "chatgpt-web": "ChatGPT",
+    "google-aio": "Google AI Overviews",
+    "google-aimode": "Google AI Mode",
+    "gemini-web": "Gemini",
+    "copilot-web": "Bing AI Mode",
+    "perplexity-web": "Perplexity"
+  },
+  "checks": {
+    "aiCards": {
+      "title": "On AI shopping cards",
+      "pass": {
+        "one": "Shown on {{count}} AI shopping card in the last 30 days ({{platforms}}), last on {{date}}.",
+        "other": "Shown on {{count}} AI shopping cards in the last 30 days ({{platforms}}), last on {{date}}."
+      },
+      "missing": "Not on any tracked AI shopping card in the last 30 days. Fix the points here, then check its questions in Ansvisor’s Product Visibility.",
+      "unknown": "Ansvisor tracks no shopping questions for this brand yet. Turn on Shopping mode for the brand in Ansvisor and add the questions your buyers ask."
+    },
+    "gtin": {
+      "title": "Barcode (GTIN)",
+      "missing": "Add a barcode (GTIN, UPC or EAN) to each variant. AI shopping results match products by it."
+    },
+    "image": {
+      "title": "Product photo",
+      "missing": "Add a product photo. AI shopping cards rarely show a product without one."
+    },
+    "inStock": {
+      "title": "In stock",
+      "missing": "No variant is available to buy. AI shopping results leave out products you can’t buy."
+    },
+    "price": {
+      "title": "Price",
+      "missing": "Set a price on the product’s variants."
+    },
+    "description": {
+      "title": "Description says enough",
+      "missing": "Write a description of at least 25 words: what it is, who it’s for and what it’s made of."
+    },
+    "typeFirst": {
+      "title": "Says what it is in the first 40 words",
+      "missing": "Name the product’s type in the description’s first 40 words. ChatGPT reads about that many.",
+      "unknown": "Set a product type (or a collection) so Ansvisor can check the description’s first 40 words."
+    },
+    "category": {
+      "title": "Category",
+      "missing": "Add the product to a collection that names its category, such as Trail running shoes."
+    },
+    "brand": {
+      "title": "Brand (vendor)",
+      "missing": "Set the product’s vendor. AI answers name products by their brand."
+    },
+    "structuredData": {
+      "title": "Product structured data on its page",
+      "missing": "The product page’s Product schema leaves out: {{fields}}. Turn on Ansvisor product data in Online Store › Themes › Customize › App embeds, or add them in your theme.",
+      "noSchema": "The product page has no Product schema. Turn on Ansvisor product data in Online Store › Themes › Customize › App embeds.",
+      "unknown": "Run a Site Audit of this product page in Ansvisor to check its structured data."
+    }
+  }
+}

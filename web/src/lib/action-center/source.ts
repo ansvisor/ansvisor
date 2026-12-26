@@ -26,6 +26,7 @@ const SOURCE_BY_KIND: Record<string, ActionSource> = {
   prompt_improve: 'prompts',
   topic_competitor_gap: 'prompts',
   traffic_pages: 'traffic',
+  bot_errors: 'traffic',
   mention_review: 'mentions',
   shopping_product: 'products',
   shopping_category: 'products',

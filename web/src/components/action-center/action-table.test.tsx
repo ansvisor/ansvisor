@@ -464,7 +464,7 @@ describe('ActionTable proof tags (Proof Engine PR 3)', () => {
       proofs: { a1: { kind: 'proven', effect: 6.2 }, a2: { kind: 'measuring' } },
     });
     const tags = [...container.querySelectorAll<HTMLElement>('[data-proof-tag]')];
-    expect(tags.map((tag) => tag.textContent)).toEqual(['Proven +6.2 pts', 'Measuring']);
+    expect(tags.map((tag) => tag.textContent)).toEqual(['Proven +6.2', 'Measuring']);
     expect(tags[0].title).toBe(
       'Measured against similar untouched prompts, with Medium or High confidence.',
     );

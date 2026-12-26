@@ -213,6 +213,63 @@ describe('Export a brand’s report to Sheets', () => {
     expect(update.updateCells.rows).toHaveLength(2);
   });
 
+  it('lays the report out: a bold header in view, dates as dates, columns as wide as asked', async () => {
+    const values = [
+      ['Prompt', 'Added', 'Last run'],
+      ['a long prompt', '2026-12-26', '2026-12-26 12:00'],
+      ['another', '', 'soon'],
+    ];
+    const columns = [
+      { kind: 'text', width: 420 },
+      { kind: 'date', width: 100 },
+      { kind: 'datetime', width: 140 },
+    ];
+    proxy.mockResolvedValue({ status: 200, data: { spreadsheetId: 'fixture' } });
+    expect((await post(path + '/export', { ...body, values, columns })).status).toBe(200);
+    const [sheet] = proxy.mock.calls[0][1].body.sheets;
+    expect(sheet.properties.gridProperties.frozenRowCount).toBe(1);
+    expect(sheet.data[0].columnMetadata).toEqual([
+      { pixelSize: 420 },
+      { pixelSize: 100 },
+      { pixelSize: 140 },
+    ]);
+    const [header, first, second] = sheet.data[0].rowData;
+    expect(header.values[1]).toEqual({
+      userEnteredValue: { stringValue: 'Added' },
+      userEnteredFormat: { textFormat: { bold: true } },
+    });
+    expect(first.values).toEqual([
+      {
+        userEnteredValue: { stringValue: 'a long prompt' },
+        userEnteredFormat: { wrapStrategy: 'WRAP' },
+      },
+      {
+        userEnteredValue: { numberValue: 46382 },
+        userEnteredFormat: { numberFormat: { type: 'DATE' } },
+      },
+      {
+        userEnteredValue: { numberValue: 46382.5 },
+        userEnteredFormat: { numberFormat: { type: 'DATE_TIME' } },
+      },
+    ]);
+    // Not a date: the text stays.
+    expect(second.values[2]).toEqual({ userEnteredValue: { stringValue: 'soon' } });
+
+    proxy.mockResolvedValue(batchResponse);
+    await post(path + '/export', { ...body, values, columns, spreadsheetId: 'existing' });
+    const [, update, ...widths] = proxy.mock.calls[1][1].body.requests;
+    expect(update.updateCells.fields).toBe('userEnteredValue,userEnteredFormat');
+    expect(widths.map((w) => w.updateDimensionProperties.properties.pixelSize)).toEqual([
+      420, 100, 140,
+    ]);
+  });
+
+  it('refuses columns that don’t match the rows', async () => {
+    const columns = [{ kind: 'plain', width: 100 }];
+    expect((await post(path + '/export', { ...body, columns })).status).toBe(400);
+    expect(proxy).not.toHaveBeenCalled();
+  });
+
   it('refuses another person’s account id, with nothing sent to Google', async () => {
     const res = await post(path + '/export', { ...body, accountId: 'ca_someone_else' });
     expect(res.status).toBe(409);

@@ -4,10 +4,10 @@ import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, History } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ChartDownload } from '@/components/chart-download';
 import { OWN_BRAND_COLOR } from '@/lib/insights-trend';
 import { formatDate } from '@/lib/format';
 import {
@@ -94,7 +94,8 @@ export function CompetitorTimelineCard({
             {t('title', { competitor: competitorName })}
           </CardTitle>
           {timeline && timeline !== 'failed' && (
-            <ChartDownload chart={`timeline-${competitorName}`} targetRef={chartRef} />
+            // Its own weeks, along the chart.
+            <CardImage card={`timeline-${competitorName}`} range="" chartRef={chartRef} />
           )}
         </div>
         <p className="text-xs text-muted-foreground">

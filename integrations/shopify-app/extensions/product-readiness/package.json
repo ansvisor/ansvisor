@@ -1,0 +1,10 @@
+{
+  "name": "product-readiness",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "dependencies": {
+    "@shopify/ui-extensions": "2026.10.x",
+    "preact": "^10.26.0"
+  }
+}

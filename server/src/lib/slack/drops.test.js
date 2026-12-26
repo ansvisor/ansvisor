@@ -194,7 +194,7 @@ describe('runSlackDrops', () => {
     ]);
     const message = deliver.mock.calls[0][0].message();
     expect(message.text).toBe(
-      'Northwind’s visibility fell more than usual: 60% → 20% (−40 pts), the last 7 days against the 7 before',
+      'Northwind’s visibility fell more than usual: 60% → 20%, the last 7 days against the 7 before',
     );
     expect(JSON.stringify(message.blocks)).toContain('Ask Chat why');
     expect(JSON.stringify(message.blocks)).toContain('before Nov 17');

@@ -32,8 +32,30 @@ const FORMULAS = {
   de: { formula: 'amstad', target: 60 },
   fr: { formula: 'kandelMoles', target: 60 },
   es: { formula: 'fernandezHuerta', target: 60 },
+  // Gulpease: over 60 reads easily for a reader with lower secondary school
+  // (Lucisano & Piemontese 1988).
+  it: { formula: 'gulpease', target: 60 },
+  // Martins et al. keep Flesch's bands: "easy" from 50.
+  pt: { formula: 'fleschMartins', target: 50 },
+  // Douma keeps Flesch's bands: "standard" from 60.
+  nl: { formula: 'fleschDouma', target: 60 },
+  // Pisarek reads as years of schooling, lower easier: at most 9, about the end
+  // of primary school, reads easily for a general reader.
+  pl: { formula: 'pisarek', target: 9 },
 };
 const TARGET_SPAN = 30;
+
+/**
+ * Formulas whose lower score reads easier, and how far past the target the
+ * editor's points run out: Pisarek counts years of schooling, not 0–100.
+ */
+const LOWER_IS_EASIER = { pisarek: 6 };
+
+/** Formulas that read letters, not syllables: no syllables counted for them. */
+const NO_SYLLABLES = new Set(['gulpease']);
+
+/** Pisarek's hard words: four syllables or more. */
+const HARD_WORD_SYLLABLES = 4;
 
 /** Without a formula, sentence and word length: an average sentence and word at most this long reads short. */
 const SHORT_SENTENCE_WORDS = 20;
@@ -219,6 +241,7 @@ const ABBREVIATIONS = {
   it: ['ad es', 'ecc', 'Sig', 'Sig.ra', 'Dott', 'Dott.ssa'],
   nl: ['bijv', 'bv', 'o.a', 'd.w.z', 'enz', 'm.b.t', 'i.p.v', 'Dhr', 'Mevr'],
   sv: ['t.ex', 'bl.a', 'm.m', 'osv', 'dvs', 'ca', 's.k'],
+  pl: ['np', 'tzn', 'tj', 'm.in', 'ul'],
 };
 /** These end no sentence before a number only ("No. 5", "S. 12"), so "Say no." still does. */
 const BEFORE_NUMBER = {
@@ -231,6 +254,7 @@ const BEFORE_NUMBER = {
   it: ['pag', 'n', 'art', 'cap'],
   nl: ['nr', 'blz', 'art'],
   sv: ['nr', 's'],
+  pl: ['nr', 's', 'str', 'godz', 'ok'],
 };
 /** Languages whose ordinals are a number and a dot ("am 3. Oktober", "3. Kat"). */
 const DOT_ORDINALS = new Set(['de', 'tr']);
@@ -292,11 +316,17 @@ const VOWELS = {
   de: /[aeiouäöüy]+/g,
   fr: /[aeiouyàâäéèêëîïôöùûüœæ]+/g,
   es: /[aeiouáéíóúü]+/g,
+  pt: /[aeiouáàâãéêíóôõúü]+/g,
+  // A vowel with a diaeresis starts a syllable of its own ("Bel-gi-ë").
+  nl: /[aeiouyàáâèéêìíîòóôùúû]+|[äëïöü][aeiouyàáâèéêìíîòóôùúû]*/g,
+  // Each vowel, but an i before a vowel only softens the consonant ("nie", "się").
+  pl: /i(?![aąeęioóuy])|[aąeęoóuy]/g,
 };
 
 /**
  * A word's syllables, as each formula counts them: vowel groups (each
- * vowel in Turkish), an English silent final e left out. Never under one.
+ * vowel in Turkish and Polish), an English silent final e left out. Never
+ * under one.
  */
 export function syllablesOf(word, language = 'en') {
   let w = word.toLocaleLowerCase(language).replace(/[^\p{L}]/gu, '');
@@ -311,8 +341,12 @@ export function syllablesOf(word, language = 'en') {
   return Math.max(1, groups);
 }
 
-/** A formula's score from the average sentence length and syllables per word. */
-function formulaScore(formula, asl, asw) {
+/**
+ * A formula's score from the text's averages: words a sentence (asl),
+ * syllables a word (asw), letters a word (lpw) and the share of hard words
+ * (hard, 0–1).
+ */
+export function formulaScore(formula, { asl, asw, lpw, hard }) {
   switch (formula) {
     case 'flesch':
       return 206.835 - 1.015 * asl - 84.6 * asw;
@@ -325,6 +359,26 @@ function formulaScore(formula, asl, asw) {
     case 'fernandezHuerta':
       // Syllables per 100 words, and words per sentence: the corrected form.
       return 206.84 - 0.6 * (asw * 100) - 1.02 * asl;
+    case 'gulpease':
+      // Lucisano & Piemontese, "GULPEASE: una formula per la predizione della
+      // difficoltà dei testi in lingua italiana", Scuola e Città 3 (1988):
+      // 89 + (300 × sentences − 10 × letters) / words.
+      return 89 + 300 / asl - 10 * lpw;
+    case 'fleschMartins':
+      // Martins, Ghiraldelo, Nunes & Oliveira Jr., "Readability formulas
+      // applied to textbooks in Brazilian Portuguese", ICMSC-USP Notas do
+      // ICMSC 28 (1996): Flesch plus 42, Portuguese words running longer.
+      return 248.835 - 1.015 * asl - 84.6 * asw;
+    case 'fleschDouma':
+      // Douma, "De leesbaarheid van landbouwbladen" (1960): Flesch for Dutch,
+      // 0.77 a syllable per 100 words.
+      return 206.84 - 0.93 * asl - 77 * asw;
+    case 'pisarek':
+      // Pisarek, "Jak mierzyć zrozumiałość tekstu?", Zeszyty Prasoznawcze 4
+      // (1969), as Jasnopis reads it (Gruszczyński et al. 2015): half the
+      // root of words a sentence squared plus the percentage of words of four
+      // syllables or more squared.
+      return Math.sqrt(asl ** 2 + (hard * 100) ** 2) / 2;
     default:
       return null;
   }
@@ -346,24 +400,34 @@ export function readingLevel(blocks, language = 'en') {
   const sentences = prose.flatMap((b) => sentencesOf(b.text, language));
   const words = sentences.reduce((sum, s) => sum + countWords(s), 0);
   if (words < MIN_WORDS || sentences.length === 0) return null;
-  const syllables = sentences
-    .flatMap((s) => s.match(WORD) ?? [])
-    .reduce((sum, w) => sum + syllablesOf(w, language), 0);
+  const known = FORMULAS[language] ?? null;
+  // Syllables count only for a formula that reads them: they're counted its way.
+  const counted = known && !NO_SYLLABLES.has(known.formula);
+  const perWord = counted
+    ? sentences.flatMap((s) => s.match(WORD) ?? []).map((w) => syllablesOf(w, language))
+    : [];
+  const syllables = perWord.reduce((sum, n) => sum + n, 0);
+  const hard = perWord.filter((n) => n >= HARD_WORD_SYLLABLES).length;
   const letters = sentences
     .flatMap((s) => s.match(/[\p{L}\p{M}]+/gu) ?? [])
     .reduce((sum, w) => sum + w.length, 0);
   const asl = words / sentences.length;
-  const known = FORMULAS[language] ?? null;
   const paragraphs = prose.filter((b) => b.tag === 'p');
   const average = (list, of) => list.reduce((sum, item) => sum + of(item), 0) / list.length;
   return {
     language,
     formula: known?.formula ?? null,
-    score: known ? formulaScore(known.formula, asl, syllables / words) : null,
+    score: known
+      ? formulaScore(known.formula, {
+          asl,
+          asw: syllables / words,
+          lpw: letters / words,
+          hard: hard / words,
+        })
+      : null,
     target: known?.target ?? null,
     wordsPerSentence: asl,
-    // Syllables count only for a formula: they're counted its way.
-    syllablesPerWord: known ? syllables / words : null,
+    syllablesPerWord: counted ? syllables / words : null,
     lettersPerWord: letters / words,
     wordsPerParagraph: paragraphs.length ? average(paragraphs, (b) => countWords(b.text)) : null,
     mobileLinesPerParagraph: paragraphs.length
@@ -375,8 +439,9 @@ export function readingLevel(blocks, language = 'en') {
 /**
  * Where a reading level passes, as the editor gives it points, so a pass
  * there is a pass here: English by its band (as the score shows, rounded);
- * another formula from its target up; a language without one by sentence
- * and word length, both short to pass. Pass (1), warn (0.5) or fail (0).
+ * another formula from its target up (Pisarek's from it down); a language
+ * without one by sentence and word length, both short to pass. Pass (1),
+ * warn (0.5) or fail (0).
  * @param {{ formula: string|null, score: number|null, target: number|null,
  *   wordsPerSentence: number, lettersPerWord: number }} level
  */
@@ -395,6 +460,11 @@ export function readingBand(level) {
     const [passFrom, passTo] = FLESCH_BAND.pass;
     if (shown >= passFrom && shown <= passTo) return PASS;
     return shown >= FLESCH_BAND.warnFrom ? WARN : FAIL;
+  }
+  const lowerSpan = LOWER_IS_EASIER[level.formula];
+  if (lowerSpan) {
+    if (shown <= level.target) return PASS;
+    return shown < level.target + lowerSpan ? WARN : FAIL;
   }
   if (shown >= level.target) return PASS;
   return shown > level.target - TARGET_SPAN ? WARN : FAIL;
@@ -423,6 +493,10 @@ const FORMULA_NAMES = {
   amstad: 'Amstad',
   kandelMoles: 'Kandel–Moles',
   fernandezHuerta: 'Fernández-Huerta',
+  gulpease: 'Gulpease',
+  fleschMartins: 'Flesch (Martins et al.)',
+  fleschDouma: 'Flesch–Douma',
+  pisarek: 'Pisarek',
 };
 
 /**
@@ -435,7 +509,9 @@ export function readingFinding(evidence) {
     const aim =
       formula === 'flesch'
         ? `${FLESCH_BAND.pass[0]}–${FLESCH_BAND.pass[1]}`
-        : `${FORMULAS[language]?.target ?? 60} or more`;
+        : LOWER_IS_EASIER[formula]
+          ? `${FORMULAS[language]?.target ?? 9} or less`
+          : `${FORMULAS[language]?.target ?? 60} or more`;
     return `${FORMULA_NAMES[formula]} ${readingScore} (language ${language}; aim for ${aim})`;
   }
   if (typeof wordsPerSentence === 'number') {

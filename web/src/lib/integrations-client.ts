@@ -1,6 +1,8 @@
 import { BROWSER_API_BASE_URL } from '@/config/api';
 import { isSubscriptionInactive } from '@/lib/api-failure';
 import { createClient } from '@/lib/supabase/client';
+import type { DocBlock } from '@/lib/content/draft-export';
+import type { SheetColumn } from '@/lib/sheets-table';
 import type {
   GaProperty,
   GscProperty,
@@ -283,6 +285,8 @@ export interface SheetExportBody {
   accountId: string;
   title: string;
   values: (string | number | boolean)[][];
+  /** Each column's kind and width, in the values' order. */
+  columns: SheetColumn[];
   spreadsheetId?: string;
 }
 
@@ -310,4 +314,58 @@ export function readSheetStatus(brandId: string) {
       accountId: typeof body.accountId === 'string' ? body.accountId : null,
     }),
   );
+}
+
+/** What a send to Google Docs carries: the caller's own account, the Doc's name and its blocks. */
+export interface DocExportBody {
+  accountId: string;
+  title: string;
+  blocks: DocBlock[];
+}
+
+/** Creates a new Doc in the caller's own Drive; its address. */
+export function writeGoogleDoc(
+  brandId: string,
+  body: DocExportBody,
+): Promise<IntegrationResult<string>> {
+  return call(
+    '/google-docs/brands/' + brandId + '/doc',
+    { method: 'POST', body: JSON.stringify(body) },
+    120_000,
+    (data) => (typeof data.url === 'string' ? data.url : undefined),
+  );
+}
+
+/** Whether this brand's briefs and drafts can go to Google Docs, and the caller's own account. */
+export function readDocsStatus(brandId: string) {
+  return call(
+    '/google-docs/brands/' + brandId + '/status',
+    {},
+    INTEGRATION_READ_TIMEOUT_MS,
+    (body) => ({
+      configured: body.configured === true,
+      accountId: typeof body.accountId === 'string' ? body.accountId : null,
+    }),
+  );
+}
+
+/** Creates a new private page in the caller's own Notion workspace (#2174); its address. */
+export function writeNotionPage(
+  brandId: string,
+  body: DocExportBody,
+): Promise<IntegrationResult<string>> {
+  return call(
+    '/notion/brands/' + brandId + '/page',
+    { method: 'POST', body: JSON.stringify(body) },
+    120_000,
+    (data) => (typeof data.url === 'string' ? data.url : undefined),
+  );
+}
+
+/** Whether this brand's briefs and drafts can go to Notion, and the caller's own account. */
+export function readNotionStatus(brandId: string) {
+  return call('/notion/brands/' + brandId + '/status', {}, INTEGRATION_READ_TIMEOUT_MS, (body) => ({
+    configured: body.configured === true,
+    accountId: typeof body.accountId === 'string' ? body.accountId : null,
+  }));
 }

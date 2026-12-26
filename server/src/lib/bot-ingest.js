@@ -36,6 +36,8 @@ export const CONNECTION_KINDS = [
   'netlify_log_drain',
   // Akamai DataStream 2 to a custom HTTPS destination (#2165, 00643).
   'akamai_datastream',
+  // AWS CloudFront standard logs v2 through Amazon Data Firehose (#2166, 00700).
+  'cloudfront_firehose',
   // A generic sender of JSON lines (#2170, 00492).
   'log_webhook',
 ];

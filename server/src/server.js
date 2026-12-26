@@ -37,11 +37,13 @@ import {
 import routes from './routes/index.js';
 import trafficRoutes from './routes/traffic.js';
 import publicReportCardRoutes from './routes/public-report-card.js';
+import shopifyAdminRoutes from './routes/shopify-admin.js';
 import botIngestRoutes from './routes/bot-ingest.js';
 import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import internalAgentReadinessRoutes from './routes/internal-agent-readiness.js';
 import internalInviteEmailRoutes from './routes/internal-invite-email.js';
 import internalTrialEmailRoutes from './routes/internal-trial-email.js';
 import accountExportsRoutes from './routes/account-exports.js';
@@ -71,6 +73,14 @@ import { runTrackingJob, recoverWaitingJobs, trackingSlotCounts } from './lib/jo
 import { joinPersonRoom } from './lib/socket-rooms.js';
 import { dailyRunEligible, listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
+import {
+  CATCH_UP_SCHEDULE,
+  RETRY_SCHEDULE,
+  catchUpEnabled,
+  cleanupOldMisses,
+  runCatchUpPass,
+  runRetryPass,
+} from './lib/tracking-catch-up.js';
 import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
@@ -83,6 +93,8 @@ import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
+import { sweepLivePages } from './lib/faqs/live.js';
+import { wakeFaqWorker } from './lib/faqs/worker.js';
 import { runWarehouseExports } from './lib/warehouse-export-worker.js';
 import { purgeLogStreamDeliveries, runLogStreams } from './lib/log-stream-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
@@ -91,17 +103,22 @@ import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
 import { sweepIdleDemoBrands } from './lib/demo/idle-sweep.js';
 import { sweepPitchProjects } from './lib/pitch-sweep.js';
-import { sweepCatalogSources } from './lib/catalog/sources.js';
+import { sweepCatalogSources, sweepRequestedSources } from './lib/catalog/sources.js';
+import { sweepFlowDrops } from './lib/shopify/flow.js';
 import { sweepShoppingCardMatches } from './lib/catalog/card-match.js';
 import { sweepFramerPublished } from './lib/cms/framer-status.js';
 import { sweepWebflowPublished } from './lib/cms/webflow-status.js';
 import { sweepWordPressPublished } from './lib/cms/wordpress-status.js';
+import { sweepGitHubPublished } from './lib/cms/github-status.js';
+import { sweepGhostPublished } from './lib/cms/ghost-status.js';
+import { sweepContentfulPublished } from './lib/cms/contentful-status.js';
 import { sweepWixPublished } from './lib/cms/wix-status.js';
 import { sweepHubspotPublished } from './lib/cms/hubspot-status.js';
 import { generateBriefForOpportunity } from './routes/content.js';
 import webhookContentCallbackRoutes from './routes/webhook-content-callback.js';
 import webhookContentDraftCallbackRoutes from './routes/webhook-content-draft-callback.js';
 import slackInteractivityRoutes from './routes/slack-interactivity.js';
+import shopifyRoutes from './routes/shopify.js';
 import { sendImproveActionForKeyUser } from './routes/prompts.js';
 import { liveAddress, publishDraftForKeyUser } from './lib/content-published.js';
 import {
@@ -115,7 +132,7 @@ import { PlanLimitError, getAiUsage, getSiteAuditQuotaStatus } from './lib/plan-
 import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
 import { isCloud } from './config/plans.js';
-import { runGscSync } from './lib/gsc-sync.js';
+import { runGscFreshSync, runGscSync } from './lib/gsc-sync.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
 import { runHubspotPipelineSync } from './lib/hubspot/pipeline-sync.js';
@@ -130,6 +147,7 @@ import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
 import { sendMonthlySummaries } from './lib/notifications/monthly-summary-send.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
 import { sendVisibilityThresholdAlerts } from './lib/notifications/visibility-threshold.js';
+import { runChangeAlerts } from './lib/notifications/change-alerts-send.js';
 import {
   sendRunAlerts,
   sendRunSummaries,
@@ -156,6 +174,7 @@ import { startDailySuggestions } from './lib/chat-suggestions/job.js';
 import { startImpactLedger } from './lib/impact-ledger/job.js';
 import { startFollowUpChecks } from './lib/impact-ledger/follow-up.js';
 import { startReportCardQueue } from './lib/report-card/queue.js';
+import { readinessStore } from './lib/public-readiness/store.js';
 import { startAdsSync } from './lib/ads/sync.js';
 import { refuseOutsideIpAllowlist } from './middleware/ip-allowlist.js';
 import { adsSyncers } from './lib/ads/syncers.js';
@@ -176,6 +195,8 @@ app.use('/cloro/callback', express.raw({ type: 'application/json', limit: '50mb'
 app.use('/anakin/callback', express.raw({ type: 'application/json', limit: '50mb' }));
 // Slack's clicks (/webhooks/slack/interactivity) are signed over the raw form body too.
 app.use('/webhooks/slack', express.raw({ type: () => true, limit: '256kb' }));
+// Shopify's webhooks (#1266): signed over the raw body too (X-Shopify-Hmac-Sha256).
+app.use('/shopify/webhooks', express.raw({ type: () => true, limit: '1mb' }));
 // AI-bot requests from brands' Cloudflare / Vercel / Fastly (AT-010): authenticated by
 // each connection's secret, server to server. Mounted before the JSON and form
 // parsers: the route checks the secret first, then reads the Worker's JSON,
@@ -192,6 +213,16 @@ app.use('/', trafficRoutes);
 // Public like /track: its own CORS (REPORT_CARD_ORIGINS), limiter and 16 KB
 // body, before the dashboard's CORS and the 50 MB parsers below.
 app.use('/public/report-card', publicReportCardRoutes);
+
+// --- The free agent readiness page's checks (routes/internal-agent-readiness.js, #3833) ---
+// Asked by the web app with the internal secret; outside /api, whose
+// per-address limit would count every visitor as the web app's own address.
+app.use('/internal/agent-readiness', internalAgentReadinessRoutes);
+
+// --- The Shopify app's admin extensions (routes/shopify-admin.js, #3812) ---
+// Shopify's admin calls with its session token from its own origin: its own
+// CORS, before the dashboard's, which would refuse that origin.
+app.use('/shopify/admin', shopifyAdminRoutes);
 
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
@@ -286,12 +317,29 @@ async function queueExtraRun(brandId, promptIds) {
   runTrackingJob(job.id, io);
 }
 
+/**
+ * A same-day catch-up of a brand's empty cells (lib/tracking-catch-up.js):
+ * a retry of failed jobs (`promptIds` their prompts), or the day's run once
+ * more. Not a full run: it stamps no tracking_runs row.
+ */
+async function queueCatchUpRun(brandId, catchUp, promptIds) {
+  const job = await createJob({
+    type: 'tracking',
+    brandId,
+    data: { brandId, ...(promptIds ? { promptIds } : {}), catchUp, immediate: false },
+    maxAttempts: 2,
+  });
+  runTrackingJob(job.id, io);
+}
+
 async function runDailyTracking() {
   const isCloudMode = isCloud();
 
   // Sweep orphaned Cloro pending tasks daily (runs in both cloud and
   // self-hosted, since both paths funnel through here).
   await cleanupStalePendingTasks();
+  // And the empty answer cells kept past their days (00692).
+  await cleanupOldMisses();
 
   // Read the countries each engine answers from (PROMPT-015e) before
   // tracking, so today's runs skip what an engine doesn't support and the
@@ -522,6 +570,19 @@ async function runDailyTracking() {
   // And to Wix (00372), once a day too.
   sweepWixPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[wix-status] daily sweep failed');
+  });
+  // And to GitHub (00695): pull requests merged since, once a day too.
+  sweepGitHubPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[github-status] daily sweep failed');
+  });
+  // And to Ghost (00698): draft posts published since, once a day too.
+  sweepGhostPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[ghost-status] daily sweep failed');
+  });
+
+  // And to Contentful (00699): draft entries published since, once a day too.
+  sweepContentfulPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[contentful-status] daily sweep failed');
   });
 
   // The AI-sourced pipeline from HubSpot (#2140, 00520): each brand's
@@ -1036,6 +1097,9 @@ app.use('/webhooks/content-drafts', webhookContentDraftCallbackRoutes);
 // The Slack app's Interactivity Request URL: Approve and Reject on an agent's card (#2139),
 // each request checked against SLACK_SIGNING_SECRET, its body raw from the top.
 app.use('/webhooks/slack', slackInteractivityRoutes);
+// The Shopify app (#1266): the person back from approving it on Shopify, and
+// Shopify's webhooks. Each request checked with Shopify's signature.
+app.use('/shopify', shopifyRoutes);
 
 // --- Authenticated API routes ---
 // A workspace's IP allowlist (middleware/ip-allowlist.js, 00684) is checked
@@ -1177,10 +1241,35 @@ server.listen(PORT, async () => {
   cron.schedule('25 * * * *', () => {
     expireAccountExports().catch((err) => logger.error({ err }, '[account-export] sweep crashed'));
   });
+  // FAQs for many pages (00709, #3867): what someone asked for runs at once;
+  // every minute takes up what a stopped server left.
+  cron.schedule('* * * * *', wakeFaqWorker);
+  // The live pages of FAQs sent or downloaded, each read once a day until
+  // its FAQ is seen there: that day its results start (00711).
+  cron.schedule('50 * * * *', () => {
+    sweepLivePages().catch((err) =>
+      logger.error({ err: { name: err?.name, message: err?.message } }, '[faqs] sweep crashed'),
+    );
+  });
   // Warehouse exports (00645, scale plan PR 18, Enterprise): every five
   // minutes, each brand's days that are due go to the workspace's own bucket.
   cron.schedule('*/5 * * * *', () => {
     runWarehouseExports().catch((err) => logger.error({ err }, '[warehouse-export] pass crashed'));
+  });
+  // Stores that asked to be read again (Shopify's product webhooks, #1266):
+  // every five minutes, each read at most once in that time.
+  cron.schedule('*/5 * * * *', () => {
+    sweepRequestedSources().catch((err) =>
+      logger.error({ err: { name: err?.name } }, '[catalog] requested reads crashed'),
+    );
+  });
+  // Shopify Flow's "Product dropped from AI shopping cards" (#3812): hourly,
+  // each connected store's products that left every AI shopping shelf they
+  // were on in the last 7 days, each drop sent once (lib/shopify/flow.js).
+  cron.schedule('50 * * * *', () => {
+    sweepFlowDrops().catch((err) =>
+      logger.error({ err: { name: err?.name } }, '[shopify] flow drops crashed'),
+    );
   });
   // Stream to your SIEM (00681, #3488, Enterprise): every minute, the new
   // activity and SCIM log rows go to each workspace's SIEM in batches; the
@@ -1201,6 +1290,13 @@ server.listen(PORT, async () => {
     sendTrackingAlerts().catch((err) => logger.error({ err }, '[tracking-health] alerts crashed'));
   });
 
+  // Change alerts (00691): every hour, each brand's newest day once it is in
+  // (after its last run), compared with the 28 days before; sharp moves are
+  // kept and sent to the brand's change_alert.detected webhooks.
+  cron.schedule('40 * * * *', () => {
+    runChangeAlerts().catch((err) => logger.error({ err }, '[change-alerts] pass crashed'));
+  });
+
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.
   cron.schedule('5 * * * *', () => {
     sendUsageAlerts().catch((err) => logger.error({ err }, '[notifications] usage alerts crashed'));
@@ -1211,6 +1307,13 @@ server.listen(PORT, async () => {
     sendMonthlySummaries().catch((err) =>
       logger.error({ err }, '[notifications] monthly summaries crashed'),
     );
+  });
+
+  // Search Console's fresh clicks (00685): every three hours, each brand's
+  // last week by day and last days by hour, two requests a brand, so the
+  // Google clicks card's short ranges follow Search Console's own report.
+  cron.schedule('40 */3 * * *', () => {
+    runGscFreshSync().catch((err) => logger.error({ err }, '[gsc-sync] fresh clicks crashed'));
   });
 
   // Pitch projects (00677, Cloud): hourly, the ended ones stop, their three
@@ -1256,9 +1359,52 @@ server.listen(PORT, async () => {
   // due cards start within the day's cap and the month's budget.
   if (isCloud()) startReportCardQueue();
 
+  // The free agent readiness page's answers past their day, and its hourly
+  // counts past their hour (00707), removed every hour with or without visitors.
+  if (isCloud()) {
+    cron.schedule('35 * * * *', () => {
+      readinessStore()
+        .purge()
+        .catch((err) => logger.error({ err }, '[agent-readiness] sweep crashed'));
+    });
+  }
+
   // Ads' connected ad accounts (Ads Phase 1, lib/ads/sync.js): daily, with
   // ADS_ENABLED on, each account's campaign days from its platform.
   startAdsSync({ syncers: adsSyncers() });
+
+  // Missing answers caught up the same day (00692, lib/tracking-catch-up.js):
+  // a failed provider job is asked again about 20 minutes later, at most
+  // twice, and a day's run once more a couple of hours after it finished.
+  // Cloud and self-hosted alike; TRACKING_CATCH_UP=off turns it off.
+  if (catchUpEnabled()) {
+    let retrying = false;
+    cron.schedule(RETRY_SCHEDULE, async () => {
+      if (retrying) return;
+      retrying = true;
+      try {
+        const stats = await runRetryPass({ queue: queueCatchUpRun });
+        if (stats.brands > 0) logger.info(stats, '[catch-up] retry pass done');
+      } catch (err) {
+        logger.error({ err }, '[catch-up] retry pass crashed');
+      } finally {
+        retrying = false;
+      }
+    });
+    let catchingUp = false;
+    cron.schedule(CATCH_UP_SCHEDULE, async () => {
+      if (catchingUp) return;
+      catchingUp = true;
+      try {
+        const stats = await runCatchUpPass({ queue: queueCatchUpRun });
+        if (stats.runs > 0) logger.info(stats, '[catch-up] day pass done');
+      } catch (err) {
+        logger.error({ err }, '[catch-up] day pass crashed');
+      } finally {
+        catchingUp = false;
+      }
+    });
+  }
 
   // Each brand with a tracking time zone (00627): its daily run at about
   // 03:00 there, checked every hour. And in the same pass, prompts on more

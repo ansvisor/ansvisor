@@ -4,8 +4,8 @@ route: /dashboard/action-center/kpis
 keywords: [kpis, goals, targets, edit kpis, kpi status, goal reached, visibility score, out of 100, ai conversions, ai revenue, key events]
 synonyms: [key metrics, objectives, set goals, performance targets]
 plan: all
-updated: 2026-12-18
-last_checked: 2026-12-18
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -17,7 +17,7 @@ sources: [docs/guides/action-center.mdx]
 
 AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic, AI Conversions, AI Revenue and Positive Sentiment.
 
-AI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as "29.9/100", not a percentage of prompts. Its goal is out of 100 too, and its change, here and in History results, is in points. Share of Voice and Positive Sentiment are percentages.
+AI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as "29.9/100", not a percentage of prompts. Its goal is out of 100 too, and its change says what it was before, such as **was 28.7/100**. Share of Voice and Positive Sentiment are percentages.
 
 A brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs.
 

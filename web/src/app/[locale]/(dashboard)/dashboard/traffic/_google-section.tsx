@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -23,7 +24,7 @@ import { googleSourceStatus } from '@/lib/traffic-sources';
 import type { SourceState } from '@/lib/actions/integrations';
 import { GOOGLE_PAGES_MIN_IMPRESSIONS, ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
 import { type TrafficDateWindow, type TrafficGooglePages } from '@/lib/actions/traffic';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 import { PagePromptsDialog } from './_page-prompts-dialog';
 import { NeedsTag, SourceUnavailable } from './_source-gate';
 import { UntrackedQueriesCard } from './_untracked-queries';
@@ -279,13 +280,20 @@ export function GoogleSection({
                     </span>
                   )}
                 </div>
-                {pagesActions}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {pagesActions}
+                  {result && result.rows.length > 0 && <CardImage card="google-clicks-taken" />}
+                </div>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               {body}
               {result && result.count > result.rows.length && (
-                <p className="px-6 pt-3 text-xs text-muted-foreground">
+                <p
+                  data-slot="table-count"
+                  data-total={result.count}
+                  className="px-6 pt-3 text-xs text-muted-foreground"
+                >
                   {t('taking.more', {
                     shown: formatNumber(result.rows.length),
                     count: formatNumber(result.count),

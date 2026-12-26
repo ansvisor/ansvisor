@@ -135,6 +135,12 @@ export function catalogRecords(items) {
         condition: clip(item.condition, 50),
         attributes,
         images: [...new Set(images)],
+        // Only when the connector gives one, so other sources' rows keep their hash.
+        ...(item.marketplaceItemId
+          ? { marketplace_item_id: clip(item.marketplaceItemId, 300) }
+          : {}),
+        // Only when the feed says them, for the same reason.
+        ...(item.targetCountries?.length ? { target_countries: item.targetCountries } : {}),
       });
     }
   }
@@ -320,6 +326,8 @@ export async function syncCatalog(
       source,
       product_id: productIds.get(product_external_id),
       ...columns,
+      // Written even when the feed no longer says any, so an old answer doesn't stay.
+      target_countries: columns.target_countries ?? null,
       content_hash,
       removed_at: null,
       updated_at: at,

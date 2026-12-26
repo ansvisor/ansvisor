@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
@@ -33,7 +34,7 @@ export function FirstMeasurementCard({
     <Card data-slot="first-measurement" className={className}>
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
             <p className="mt-0.5 text-xs text-muted-foreground">{t('subtitle')}</p>
           </div>
@@ -52,6 +53,7 @@ export function FirstMeasurementCard({
               </div>
             </div>
           )}
+          <CardImage card="first-measurement" />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">

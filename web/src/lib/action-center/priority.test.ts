@@ -403,7 +403,7 @@ describe('priorityReasonText', () => {
     });
     expect(stored?.competitorGap).toEqual({ points: 23.4, competitor: 'Northbound Roasters' });
     expect(priorityReasonText(stored!, t)).toBe(
-      'A 23.4-pt gap with Northbound Roasters on 12 prompts — commercial intent.',
+      'Northbound Roasters scores 23.4 more on 12 prompts — commercial intent.',
     );
     // One decimal, as its title; high demand in the subject, as any gap's.
     expect(
@@ -418,7 +418,7 @@ describe('priorityReasonText', () => {
         }),
         t,
       ),
-    ).toBe('A 20.0-pt gap with Peec AI on 1 high-demand prompt.');
+    ).toBe('Peec AI scores 20.0 more on 1 high-demand prompt.');
     // No count to name: the gap and rival alone.
     expect(
       priorityReasonText(
@@ -433,33 +433,7 @@ describe('priorityReasonText', () => {
         }),
         t,
       ),
-    ).toBe('An 8.5-pt gap with Peec AI.');
-    // "An" where the number is said with a vowel first.
-    const lead = (points: number) =>
-      priorityReasonText(
-        reason({
-          change: 'gap',
-          subject: { entity: null, count: null },
-          competitorGap: { points, competitor: 'Peec AI' },
-          demand: null,
-          commercial: false,
-          heldBefore: false,
-          days: null,
-        }),
-        t,
-      ).split(' ')[0];
-    expect([8, 11, 18, 80, 86.2, 1, 12, 28, 81 / 10, 100].map(lead)).toEqual([
-      'An',
-      'An',
-      'An',
-      'An',
-      'An',
-      'A',
-      'A',
-      'A',
-      'An',
-      'A',
-    ]);
+    ).toBe('Peec AI scores 8.5 more.');
   });
 
   it('reads a stored topic gap defensively, and reads any other gap as before', () => {

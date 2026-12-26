@@ -3,15 +3,30 @@
  * (proxy + JS render), so we get the same HTML an AI render bot would, or
  * through Firecrawl when `AUDIT_FETCHER=firecrawl` and `FIRECRAWL_API_KEY` are
  * set. Small auxiliary files (robots.txt, llms.txt) are fetched directly —
- * they're public by convention and not worth a proxy credit each.
+ * they're public by convention and not worth a proxy credit each — with the
+ * safe reader (safe-fetch.js: public addresses only, on every redirect too).
  */
 
+import { TextDecoder } from 'node:util';
+
 import { nestsTooDeep } from '../html-depth.js';
+import { fetchPage } from '../safe-fetch.js';
 
 const SCRAPEDO_API = 'https://api.scrape.do';
 const FIRECRAWL_SCRAPE_API = 'https://api.firecrawl.dev/v2/scrape';
 /** Firecrawl gives a scrape up to 60s on its side; a hung connection must not hold the audit longer. */
 const FIRECRAWL_TIMEOUT_MS = 75_000;
+
+export const TEXT_FILES = Object.freeze({
+  /** Bytes of one file read; the rest is left out (Google reads 500 KiB of a robots.txt). */
+  maxBytes: 1024 * 1024,
+  /** The whole read's time limit, redirects included. */
+  timeoutMs: 8_000,
+  /** As many as a plain fetch follows. */
+  maxRedirects: 20,
+});
+/** Answers that smell like an anti-bot block, worth a retry through the proxy. */
+const BLOCKED_STATUSES = [401, 403, 405, 406, 429, 503];
 
 /** Firecrawl fetches the pages only when asked for and its key is set; Scrape.do is the default. */
 function usesFirecrawl() {
@@ -131,34 +146,47 @@ export async function fetchViaFirecrawl(targetUrl, { retries = 1 } = {}) {
 }
 
 /**
- * Direct fetch of a small text resource (robots.txt / llms.txt). Returns null
- * on any failure or non-2xx so the caller can decide whether to fall back.
+ * Direct fetch of a small text resource (robots.txt / llms.txt), whatever its
+ * content type. `body` is null on any failure or non-2xx, and `blocked` says
+ * whether the proxy is worth a try.
  *
  * @param {string} url
- * @param {{ timeoutMs?: number }} [opts]
- * @returns {Promise<string|null>}
+ * @param {typeof fetchPage} fetchImpl
+ * @returns {Promise<{ body: string|null, blocked: boolean }>}
  */
-async function fetchTextDirect(url, { timeoutMs = 8000 } = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+async function fetchTextDirect(url, fetchImpl) {
+  const { maxBytes, timeoutMs, maxRedirects } = TEXT_FILES;
   try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        'user-agent': 'AnsvisorSiteAudit/1.0 (+https://docs.ansvisor.com/guides/ansvisor-bot)',
-      },
-      redirect: 'follow',
+    const { body } = await fetchImpl(url, {
+      timeoutMs,
+      maxBytes,
+      truncate: true,
+      maxRedirects,
+      // Bytes, decoded here as UTF-8 whatever charset the answer names.
+      raw: true,
+      types: /^/,
+      accept: '*/*',
+      userAgent: 'AnsvisorSiteAudit/1.0 (+https://docs.ansvisor.com/guides/ansvisor-bot)',
+      // A site audited on a port of its own has its files there too.
+      ports: ['', '80', '443', new URL(url).port],
     });
-    if (res.ok) return { body: await res.text(), blocked: false };
+    const text = new TextDecoder().decode(body);
+    // A file cut off at the limit ends at its last whole line: half a rule
+    // ("Disallow: /" of "Disallow: /cart") would say something else.
+    const end = body.length >= maxBytes ? text.lastIndexOf('\n') : -1;
+    return { body: end === -1 ? text : text.slice(0, end + 1), blocked: false };
+  } catch (err) {
+    // An address that isn't public, or isn't a web address: never asked again
+    // through the proxy.
+    if (err?.code === 'blocked' || err?.code === 'invalid_url') {
+      return { body: null, blocked: false };
+    }
     // 404 / 410 → the file genuinely isn't there (don't waste a proxy credit).
-    // 401/403/405/406/429/503 → smells like an anti-bot block, worth a retry.
-    const blocked = [401, 403, 405, 406, 429, 503].includes(res.status);
-    return { body: null, blocked };
-  } catch {
+    if (err?.code === 'http_error') {
+      return { body: null, blocked: BLOCKED_STATUSES.includes(err.status) };
+    }
     // Timeout / TLS / network error — could be a block; let the caller retry.
     return { body: null, blocked: true };
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -166,15 +194,17 @@ async function fetchTextDirect(url, { timeoutMs = 8000 } = {}) {
  * Fetch a small text resource (robots.txt / llms.txt), trying a cheap direct
  * request first and falling back to Scrape.do when the site blocks us (so
  * Cloudflare-style anti-bot doesn't produce a false "absent" reading). Returns
- * null only when both paths fail.
+ * null when both paths fail, the file is absent or its address isn't public.
  *
  * @param {string} url
+ * @param {{ fetchImpl?: typeof fetchPage }} [deps]
  * @returns {Promise<string|null>}
  */
-export async function fetchText(url) {
-  const direct = await fetchTextDirect(url);
+export async function fetchText(url, { fetchImpl = fetchPage } = {}) {
+  const direct = await fetchTextDirect(url, fetchImpl);
   if (direct.body !== null) return direct.body;
   // Clean 404 → the file is genuinely absent; no point spending a proxy credit.
+  // A refused address stops here too.
   if (!direct.blocked) return null;
 
   // Direct request looked blocked — retry through the proxy (no JS render

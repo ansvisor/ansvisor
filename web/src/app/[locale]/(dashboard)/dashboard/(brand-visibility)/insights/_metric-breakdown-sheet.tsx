@@ -11,6 +11,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
+import { CardImage } from '@/components/card-image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,7 +19,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { numberFormat, type NumberFormat } from '@/lib/number-format';
 import { LOW_SAMPLE_ANSWERS } from '@/lib/insights-summary';
-import { getInsightsBreakdown } from '@/lib/actions/tracking';
+import { getInsightsBreakdown } from '@/lib/visibility-reads';
 import {
   pickDriver,
   type BreakdownFilters,
@@ -27,6 +28,7 @@ import {
   type InsightsBreakdown,
 } from '@/lib/insights-breakdown';
 import { sortBreakdownRowsForDisplay } from './breakdown-display';
+import { ABOUT_THE_SAME } from './kpi-format';
 import { AnswersTab } from './_answers-tab';
 
 /** The panel's tabs: each kind of slice it lists, and the answers behind the number. */
@@ -34,9 +36,9 @@ export type BreakdownTab = 'prompts' | 'platforms' | 'topics' | 'answers';
 
 type SheetT = ReturnType<typeof useTranslations<'insights.breakdownSheet'>>;
 
-/** The unit after a metric's value: " pts" for Visibility, none for counts. */
+/** The unit after a metric's value: "/100" for Visibility (#3815), none for counts. */
 const unitOf = (metric: BreakdownMetric, t: SheetT) =>
-  metric === 'visibility' ? ` ${t('pts')}` : '';
+  metric === 'visibility' ? t('outOf100') : '';
 
 interface Props {
   brandId: string | null;
@@ -67,6 +69,7 @@ export function MetricBreakdownSheet({
   // stable cache key so the fetch effect doesn't re-run needlessly.
   const filtersKey = useMemo(() => JSON.stringify(filters ?? {}), [filters]);
 
+  const [pictured, setPictured] = useState(false);
   useEffect(() => {
     if (!open || !brandId || !metric) {
       setData(null);
@@ -98,39 +101,49 @@ export function MetricBreakdownSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, brandId, metric, filtersKey, locale, caughtError, t]);
 
+  const title = metric ? t('title', { metric }) : '';
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="text-base">{metric ? t('title', { metric }) : ''}</SheetTitle>
-          <SheetDescription className="text-xs">
-            {!data
-              ? t('compareHint')
-              : data.windowDays === null
-                ? t('allTimeHint')
-                : t('lastVsPrevious', { days: data.windowDays })}
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          {loading && <BreakdownSkeleton />}
-
-          {error && !loading && (
-            <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-              <div>{error}</div>
+        <div data-card="" className="flex min-h-0 flex-1 flex-col">
+          <SheetHeader className="border-b px-5 py-4 pe-12">
+            <div className="flex items-start justify-between gap-2">
+              <SheetTitle className="text-base" data-card-image="skip">
+                {title}
+              </SheetTitle>
+              {pictured && <CardImage card={`${metric}-breakdown`} title={title} />}
             </div>
-          )}
+            <SheetDescription className="text-xs">
+              {!data
+                ? t('compareHint')
+                : data.windowDays === null
+                  ? t('allTimeHint')
+                  : t('lastVsPrevious', { days: data.windowDays })}
+            </SheetDescription>
+          </SheetHeader>
 
-          {!loading && !error && data && metric && (
-            <BreakdownBody
-              data={data}
-              metric={metric}
-              initialTab={initialTab}
-              brandId={brandId!}
-              filters={filters}
-            />
-          )}
+          <div className="flex-1 overflow-y-auto px-5 py-4">
+            {loading && <BreakdownSkeleton />}
+
+            {error && !loading && (
+              <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                <div>{error}</div>
+              </div>
+            )}
+
+            {!loading && !error && data && metric && (
+              <BreakdownBody
+                data={data}
+                metric={metric}
+                initialTab={initialTab}
+                brandId={brandId!}
+                filters={filters}
+                onPictured={setPictured}
+              />
+            )}
+          </div>
         </div>
       </SheetContent>
     </Sheet>
@@ -156,12 +169,15 @@ function BreakdownBody({
   initialTab,
   brandId,
   filters,
+  onPictured,
 }: {
   data: InsightsBreakdown;
   metric: BreakdownMetric;
   initialTab?: BreakdownTab;
   brandId: string;
   filters?: BreakdownFilters;
+  /** Whether the tab open is a table to save as a picture: not the answers, nor an empty one. */
+  onPictured: (pictured: boolean) => void;
 }) {
   const [tab, setTab] = useState<BreakdownTab>(initialTab ?? 'prompts');
   const t = useTranslations('insights.breakdownSheet');
@@ -172,6 +188,11 @@ function BreakdownBody({
   const pickRows = () =>
     tab === 'prompts' ? data.byPrompt : tab === 'platforms' ? data.byPlatform : data.byTopic;
   const sliceKind = tab === 'answers' ? 'prompts' : tab;
+  const pictured = tab !== 'answers' && pickRows().length > 0;
+  useEffect(() => {
+    onPictured(pictured);
+    return () => onPictured(false);
+  }, [pictured, onPictured]);
 
   return (
     <div className="space-y-4">
@@ -415,9 +436,11 @@ function DeltaPill({
   metric: BreakdownMetric;
   big?: boolean;
 }) {
-  const t = useTranslations('insights.breakdownSheet');
+  const tChange = useTranslations('metrics.change');
   const f = numberFormat(useLocale());
-  if (delta === 0) {
+  // A score that moved under 1 either way reads "about the same" (#3815).
+  const same = metric === 'visibility' && Math.abs(delta) < ABOUT_THE_SAME;
+  if (delta === 0 || same) {
     return (
       <span
         className={cn(
@@ -426,7 +449,7 @@ function DeltaPill({
         )}
       >
         <Minus className={big ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
-        {f.number(0)}
+        {same ? tChange('same') : f.number(0)}
       </span>
     );
   }
@@ -435,21 +458,21 @@ function DeltaPill({
   const Icon = positive ? TrendingUp : TrendingDown;
   const color = positive ? 'text-green-600 dark:text-green-400' : 'text-red-500';
 
-  // Prefer percentage display for count metrics when available; fall back to
-  // absolute delta for visibility (pts) or when previous was zero.
-  const showPct = metric !== 'visibility' && deltaPct !== null;
+  // Counts lead with how many were won or lost, the percent beside it
+  // (#3815: "120 fewer (−43%)"); Visibility's change is a plain number
+  // beside the before and after, never "pts".
   const sign = positive ? '+' : '−';
-  const primary = showPct
-    ? `${sign}${f.percent(Math.abs(deltaPct))}`
-    : metric === 'visibility'
-      ? t('signedPts', { value: `${sign}${f.number(Math.abs(delta))}` })
-      : `${sign}${f.number(Math.abs(delta))}`;
-  const secondary = showPct ? `${sign}${f.number(Math.abs(delta))}` : null;
+  const primary =
+    metric === 'visibility'
+      ? `${sign}${f.number(Math.abs(delta))}`
+      : tChange(positive ? 'more' : 'fewer', { value: f.number(Math.abs(delta)) });
+  const secondary =
+    metric !== 'visibility' && deltaPct !== null ? `${sign}${f.percent(Math.abs(deltaPct))}` : null;
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 font-medium tabular-nums',
+        'inline-flex items-center gap-1 font-medium whitespace-nowrap tabular-nums',
         big ? 'text-sm' : 'text-xs',
         color,
       )}

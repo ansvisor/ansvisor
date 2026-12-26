@@ -39,6 +39,7 @@ const reads = vi.hoisted(() => ({
   updateActionStatus: vi.fn(),
   getTodayFocus: vi.fn(),
 }));
+vi.mock('@/lib/action-center-reads', () => reads);
 vi.mock('@/lib/actions/action-center', () => ({
   getActions: reads.getActions,
   updateActionStatus: reads.updateActionStatus,

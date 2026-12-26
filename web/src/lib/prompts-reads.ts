@@ -3,6 +3,7 @@ import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
+import type { Prompt } from '@/types';
 
 /**
  * Tracked Prompts' reads, from the browser, through one route
@@ -22,7 +23,10 @@ import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page'
 type PromptsRead =
   | 'pageData'
   | 'volumes'
+  | 'volumeStatus'
+  | 'texts'
   | 'tablePage'
+  | 'matching'
   | 'moves'
   | 'platformFigures'
   | 'citationPositions';
@@ -61,6 +65,13 @@ export const readPromptTablePage = (
   query: PromptTableQuery & { volumes: boolean },
 ): Promise<PromptTablePage> => read('tablePage', [brandId, options, query]);
 
+/** Every prompt a large brand's search and filters match, for "Select all matching". */
+export const readMatchingPrompts = (
+  brandId: string,
+  options: PromptsReadOptions,
+  query: PromptTableQuery & { volumes: boolean },
+): Promise<Prompt[]> => read('matching', [brandId, options, { ...query, volumes: false }]);
+
 /**
  * Above this many prompts a brand's table pages on the server (Scale PR 5);
  * undefined: never, every brand reads its whole roster, as before. Set by
@@ -80,6 +91,14 @@ export type PromptVolumesRead = Awaited<ReturnType<typeof volumes.getPromptVolum
 export const readPromptVolumes = (
   ...args: Parameters<typeof volumes.getPromptVolumes>
 ): Promise<PromptVolumesRead> => read('volumes', args);
+
+/** Whether a volume analysis is running: a large brand's volumes come with its table's pages. */
+export const readPromptVolumeStatus = (brandId: string): Promise<VolumeAnalysisStatus | null> =>
+  read('volumeStatus', [brandId]);
+
+/** Every prompt's text, for a large brand's duplicate checks. */
+export const readPromptTexts = (brandId: string, options: PromptsReadOptions): Promise<string[]> =>
+  read('texts', [brandId, options]);
 
 /** Performance › Lost and Won: the prompts lost and won over the period. */
 export const readPromptMoves = (

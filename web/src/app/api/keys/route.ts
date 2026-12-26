@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { logApiKey } from '@/lib/activity-log/connections';
 import { generateApiKey } from '@/lib/mcp-auth';
 
 export async function GET() {
@@ -60,6 +61,8 @@ export async function POST(req: Request) {
   if (error || !data) {
     return NextResponse.json({ error: error?.message ?? 'Could not create key' }, { status: 500 });
   }
+
+  await logApiKey('created', { id: data.id, name: data.name, userId: user.id });
 
   return NextResponse.json({
     key: { ...data, token },

@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [opportunity details, source data, est. ai volume, ai searches, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this, page couldn't be read, new page on the topic]
 synonyms: [opportunity panel, opportunity page, act on an opportunity, follow an opportunity]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ On **Opportunities**, click an opportunity's title to open it in a panel beside 
 
 ## What it rests on
 
-**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.
+**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** (the strongest competitor's Visibility score minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.
 
 An opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.
 

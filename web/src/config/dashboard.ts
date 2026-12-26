@@ -275,6 +275,8 @@ export const dashboardNav: NavGroup[] = [
           { title: 'Calendar', href: '/dashboard/content/calendar' },
           // A draft open in the editor (CE-004) is under it.
           { title: 'Editor', href: '/dashboard/content/editor', keepsPage: true },
+          // Buyers' questions answered on many pages at once (#3867).
+          { title: 'FAQs', href: '/dashboard/content/faqs' },
           { title: 'Library', href: '/dashboard/content/library' },
         ],
       },

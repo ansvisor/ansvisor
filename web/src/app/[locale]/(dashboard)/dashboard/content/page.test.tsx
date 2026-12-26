@@ -112,6 +112,10 @@ vi.mock('@/components/content/opportunity-detail', () => ({
 const toast = vi.hoisted(() =>
   Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 );
+// The Add pack window (#3872) has its own test, with the usage card's.
+vi.mock('@/lib/actions/plan-add-ons', () => ({}));
+vi.mock('@/lib/actions/add-ons', () => ({}));
+vi.mock('@/lib/actions/chat-access-requests', () => ({}));
 vi.mock('sonner', () => ({
   toast,
 }));
@@ -456,12 +460,12 @@ describe('the usage card and New without an active plan', () => {
     expect(container.textContent).not.toContain('used up');
     // The usage card: the counts used, no red bar or line.
     const card = [...container.querySelectorAll('[data-slot="card"]')].find((el) =>
-      el.textContent?.includes('This billing period'),
+      el.textContent?.includes('Your content allowance this month'),
     )!;
     expect(card.textContent).toContain('New opportunities2');
     expect(card.querySelector('.text-red-600, .bg-red-500')).toBeNull();
     // Nothing renews without a plan: the hint says what counts, not when it resets.
-    const hint = card.querySelector('[title]')!.getAttribute('title');
+    const hint = card.querySelector('[data-slot="info-tip-text"]')!.textContent;
     expect(hint).toContain('Every new opportunity counts once');
     expect(hint).not.toContain('when your subscription renews');
     expect(buttonNamed('New opportunities').disabled).toBe(false);
@@ -481,9 +485,9 @@ describe('the usage card and New without an active plan', () => {
     expect(container.textContent).toContain('Growth plan');
     expect(container.textContent).not.toContain('No active plan');
     const card = [...container.querySelectorAll('[data-slot="card"]')].find((el) =>
-      el.textContent?.includes('This billing period'),
+      el.textContent?.includes('Your content allowance this month'),
     )!;
-    expect(card.querySelector('[title]')!.getAttribute('title')).toContain(
+    expect(card.querySelector('[data-slot="info-tip-text"]')!.textContent).toContain(
       "Unused allowance doesn't carry over. Both reset on Nov 1, when your subscription renews.",
     );
     expect(buttonNamed('New opportunities').disabled).toBe(true);

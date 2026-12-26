@@ -149,6 +149,18 @@ describe('refuseDemoBrandWrites', () => {
     expectPassed(await exportFrom(REAL), 'real brand');
   });
 
+  it('allows a Google Docs send only for a non-demo brand', async () => {
+    const send = (brandId) => run({ path: `/integrations/google-docs/brands/${brandId}/doc` });
+    expectRefused(await send(DEMO), 'demo brand');
+    expectPassed(await send(REAL), 'real brand');
+  });
+
+  it('allows a Notion send only for a non-demo brand', async () => {
+    const send = (brandId) => run({ path: `/integrations/notion/brands/${brandId}/page` });
+    expectRefused(await send(DEMO), 'demo brand');
+    expectPassed(await send(REAL), 'real brand');
+  });
+
   it("refuses a write on a demo brand's row, through its brand", async () => {
     expectRefused(
       await run({ path: `/content-drafts/${DEMO_DRAFT}/publish` }),
@@ -250,6 +262,27 @@ describe('refuseDemoBrandWrites', () => {
     expectRefused(await notify(DEMO), 'notify, demo brand');
     expectPassed(await notify(REAL), 'notify, real brand');
     expectPassed(await run({ method: 'PATCH', path: '/ads/settings' }), 'settings');
+  });
+
+  it('refuses connecting, changing or disconnecting GitHub on a demo brand', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/github` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/github` }), method);
+    }
+  });
+
+  it('refuses connecting or disconnecting Ghost on a demo brand', async () => {
+    for (const method of ['POST', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/ghost` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/ghost` }), method);
+    }
+  });
+
+  it('refuses connecting, changing or disconnecting Contentful on a demo brand', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/contentful` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/contentful` }), method);
+    }
   });
 
   it("lets a real brand's writes through", async () => {
@@ -567,6 +600,8 @@ describe('coverage of the write routes', () => {
       'cloro-callback.js',
       // A person's Today ranking for the AEO Operator (CRON_SECRET, called by the web): a read.
       'internal-action-center.js',
+      // The free agent readiness page's checks (CRON_SECRET, called by the web): a public site, no brand.
+      'internal-agent-readiness.js',
       // Chat's budget holds (CRON_SECRET, called by the web's engine): keyed by run, no brand.
       'internal-chat-budget.js',
       // An agent's go-live step (CRON_SECRET, called by the web's engine): refuses a demo brand itself.
@@ -607,6 +642,11 @@ describe('coverage of the write routes', () => {
       'internal-warehouse-exports.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).
       'public-report-card.js',
+      // The Shopify app's admin extensions (Shopify's session token): reads only, no write.
+      'shopify-admin.js',
+      // The Shopify app's callback (Shopify's signature): it keeps a store for the brand a
+      // state names, made only by POST /api/catalog/shopify/start, which refuses a demo brand.
+      'shopify.js',
       // The Slack app's clicks (SLACK_SIGNING_SECRET): its post's demo brand is refused before
       // anything, and the web decides with the app's own demo check.
       'slack-interactivity.js',

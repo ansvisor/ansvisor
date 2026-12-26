@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataHealthArgs, parseDataHealth, receivedPercent } from './data-health';
+import { dataHealthArgs, parseDataHealth, parseRepeatGaps, receivedPercent } from './data-health';
 
 const NOW = new Date('2026-11-28T10:00:00Z');
 const base = { datePreset: '7d' as const, dateFrom: '', dateTo: '', region: '', topic: '' };
@@ -124,6 +124,7 @@ describe('parseDataHealth', () => {
         platform: 'chatgpt-web',
         expected: 9,
         received: 8,
+        caughtUp: 0,
         missing: 1,
         percent: 89,
         lastAnswerAt: '2026-11-28T09:00:00Z',
@@ -132,6 +133,7 @@ describe('parseDataHealth', () => {
         platform: 'google-aio',
         expected: 12,
         received: 3,
+        caughtUp: 0,
         missing: 9,
         percent: 25,
         lastAnswerAt: null,
@@ -156,6 +158,27 @@ describe('parseDataHealth', () => {
     expect(health).toMatchObject({ prompts: 233, promptLocations: 237 });
   });
 
+  it('counts the answers caught up the same day, never more than came in', () => {
+    const health = parseDataHealth([
+      {
+        platform: 'chatgpt-web',
+        expected: 100,
+        received: 98,
+        last_answer_at: null,
+        caught_up: '6',
+      },
+      { platform: 'gemini-web', expected: 10, received: 3, last_answer_at: null, caught_up: 5 },
+      { platform: 'google-aio', expected: 10, received: 10, last_answer_at: null },
+    ]);
+    expect(health.rows.map((r) => [r.platform, r.caughtUp, r.missing])).toEqual([
+      ['chatgpt-web', 6, 2],
+      ['gemini-web', 3, 7],
+      ['google-aio', 0, 0],
+    ]);
+    // Missing is only what is still empty: caught-up answers are received.
+    expect(health).toMatchObject({ caughtUp: 9, missing: 9 });
+  });
+
   it('caps received at expected and drops platforms with nothing expected', () => {
     const health = parseDataHealth([
       { platform: 'chatgpt-web', expected: 5, received: 7, last_answer_at: null },
@@ -170,10 +193,56 @@ describe('parseDataHealth', () => {
       rows: [],
       expected: 0,
       received: 0,
+      caughtUp: 0,
       missing: 0,
       percent: null,
       prompts: 0,
       promptLocations: 0,
     });
+  });
+});
+
+describe('parseRepeatGaps (00693)', () => {
+  it('splits repeated gaps from days with no answer shown, most days first', () => {
+    const { gaps, noOverview } = parseRepeatGaps([
+      {
+        prompt_id: 'p1',
+        prompt_text: 'a',
+        platform: 'gemini-web',
+        empty_days: '2',
+        reason: 'failed',
+        no_overview_days: 0,
+        last_day: '2026-12-22',
+      },
+      {
+        prompt_id: 'p2',
+        prompt_text: 'b',
+        platform: 'chatgpt-web',
+        empty_days: 4,
+        reason: null,
+        no_overview_days: null,
+        last_day: '2026-12-23',
+      },
+      {
+        prompt_id: 'p3',
+        prompt_text: null,
+        platform: 'google-aio',
+        empty_days: 1,
+        reason: 'failed',
+        no_overview_days: 3,
+        last_day: '2026-12-23',
+      },
+    ]);
+    expect(gaps.map((g) => [g.promptId, g.emptyDays, g.reason])).toEqual([
+      ['p2', 4, 'no_answer'],
+      ['p1', 2, 'failed'],
+    ]);
+    expect(noOverview.map((g) => [g.promptId, g.noOverviewDays, g.promptText])).toEqual([
+      ['p3', 3, ''],
+    ]);
+  });
+
+  it('reads nothing as empty lists', () => {
+    expect(parseRepeatGaps(null)).toEqual({ gaps: [], noOverview: [] });
   });
 });

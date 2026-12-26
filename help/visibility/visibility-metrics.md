@@ -1,11 +1,11 @@
 ---
 title: What visibility, position, mentions and citations mean
 route: /dashboard/insights
-keywords: [visibility score, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
-synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, share of cited links]
+keywords: [visibility score, how changes are written, pts, points, up from, about the same, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, chosen first, citation share, win rate]
+synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, who does AI recommend first, share of cited links]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-26
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -28,7 +28,17 @@ The right threshold depends on how competitive the category is: in a crowded cat
 
 Don't fixate on the absolute number; watch how it moves. A brand growing from 18 to 24 in a quarter is healthier than one stuck at 50.
 
-Every change compares the selected range with the period of the same length just before it, over only the prompts answered in both. Visibility changes are in points; Mentions and Citations change in percent.
+Every change compares the selected range with the period of the same length just before it, over only the prompts answered in both.
+
+## How changes are written
+
+Ansvisor shows both numbers rather than a difference in points:
+
+- **Visibility**, a score from 0 to 100: **12/100, up from 11**. Its card's (i) adds how often AI names you, such as **Named in 1 in 5 AI answers**.
+- **Shares** (Share of voice, Citation rate, Named first, Citation share, Coverage): **18%, up from 11%**; in a narrow column, **was 11%**.
+- **Counts** (Mentions, Citations): how many more or fewer, short on the card (**1.7K fewer**); the (i) gives the exact numbers and the percent.
+- **Rank**: **#11 of 22**.
+- A change under 1 either way reads **about the same**.
 
 ## A score of 0
 
@@ -47,6 +57,15 @@ The key metric cards on the **Visibility** page also show:
 - **Net sentiment**: the positive minus the negative share of the answers that name you.
 
 A rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change.
+
+## Named first and Chosen first
+
+Both count the answers that name you before any other tracked brand; they differ in what they divide by:
+
+- **Named first** looks only at the answers that already name you, on every prompt: once AI names you, how often are you first?
+- **Chosen first** looks at all answers to your Choose prompts (best-of and recommendation questions), so an answer that leaves you out lowers it: when people choose, how often does AI put you first?
+
+If 25 of 100 answers name you and 20 of them name you first, Named first is 80% and, on Choose prompts, Chosen first is 20%. Find Named first among the key metric cards, and Chosen first as a tab of **You vs. rivals**, beside every rival's rate. Under 20 answers, both say **Low sample**.
 
 ## One platform at a time
 
@@ -73,7 +92,7 @@ A citation is a source page that comes with an AI answer. The **Citations** card
 
 Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.
 
-It shows as the **Citation position** card on the **Citations** tab and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure.
+It shows as the **Citation position** card on the **Citations** tab's **Summary** and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure.
 
 ## Prompts that skew your metrics
 

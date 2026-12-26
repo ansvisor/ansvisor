@@ -1,6 +1,7 @@
 import { isWithinLimit } from '@/config/plans';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { recordActivity } from '@/lib/activity-log/record';
 
 /**
  * After a person's SSO sign-in (auth callback): put them in the workspace
@@ -102,7 +103,15 @@ export async function joinSsoWorkspace(
   const result = joined as { joined?: boolean; reason?: string } | null;
   if (result?.joined || result?.reason === 'already_member') {
     await scimIdentity(organizationId, userId, true);
-    return result.joined ? 'joined' : 'member';
+    if (!result.joined) return 'member';
+    await recordActivity({
+      organizationId,
+      actorId: userId,
+      action: 'team.member_joined',
+      target: { type: 'member', id: userId },
+      details: { via: 'sso' },
+    });
+    return 'joined';
   }
   if (result?.reason === 'other_workspace') return 'other_workspace';
   return 'no_connection';

@@ -4,6 +4,11 @@ export const siteConfig = {
     "Monitor, analyze, and optimize your brand's visibility in AI-powered search engines like ChatGPT, Gemini, Google AI, and more.",
   url: 'https://ansvisor.com',
   ogImage: 'https://app.ansvisor.com/opengraph-image',
+  /** What the share image says (app/opengraph-image.tsx): ansvisor.com's headline. */
+  shareImage: {
+    headline: 'Win customers & drive growth from AI answers',
+    platforms: 'ChatGPT, Gemini, Google AI, Claude and more',
+  },
   links: {
     github: 'https://github.com/ansvisor/ansvisor',
     docs: 'https://docs.ansvisor.com',

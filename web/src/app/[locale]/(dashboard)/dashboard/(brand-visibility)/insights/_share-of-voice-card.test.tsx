@@ -62,8 +62,8 @@ describe('ShareOfVoiceCard', () => {
     );
     // The name cell starts with the logo's initials, its fallback while the image loads.
     expect(rows).toEqual([
-      ['1', 'NNike', '75', '75%', '−2.5 pts', '11 prompts'],
-      ['2', 'HHokaYou', '25', '25%', '+3 pts', '4 prompts'],
+      ['1', 'NNike', '75', '75%', 'was 77.5%', '11 prompts'],
+      ['2', 'HHokaYou', '25', '25%', 'was 22%', '4 prompts'],
     ]);
     expect(container.querySelector('[data-slot="sov-next-step"]')?.textContent).toBe(
       'Nike leads on 11 prompts, more than any brand: its answers are where your share can grow.',

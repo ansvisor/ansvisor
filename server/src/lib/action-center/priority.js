@@ -498,6 +498,18 @@ function sentByHand(action) {
       subject: { entity: 'pages', count: 1 },
     };
   }
+  // A page AI bots get an error on (from-bot-errors.js): the site's own
+  // requests say so, and a rule, a redirect or a server fix ends it. Worse
+  // when a person was waiting for the answer.
+  if (action.kind === 'bot_errors') {
+    return {
+      change: 'issue',
+      severity: p.botType === 'user' ? 0.7 : p.botType === 'search' ? 0.6 : 0.45,
+      confidence: 0.9,
+      recoverability: 0.9,
+      subject: { entity: 'pages', count: 1 },
+    };
+  }
   // Setting up a ChatGPT Business Hub profile (from-business-hub.js): room to
   // grow on one platform, raised once from its tracked answers, and work a
   // person can finish in a few sittings.
@@ -758,7 +770,7 @@ export function scorePriority(
       version: 1,
       change,
       subject,
-      // A topic gap's lead and rival ("A 23.4-pt gap with Northbound Roasters
+      // A topic gap's lead and rival ("Northbound Roasters scores 23.4 more
       // on 12 prompts"); only a topic gap sent from Visibility carries one.
       ...(byHand?.competitorGap ? { competitorGap: byHand.competitorGap } : {}),
       // Measured demand only: an unmeasured one is not called low.

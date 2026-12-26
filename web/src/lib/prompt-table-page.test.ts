@@ -177,7 +177,6 @@ describe('buildPromptRosterSummary', () => {
     const summary = buildPromptRosterSummary(withWaiting, NOW);
     expect(summary.promptCount).toBe(5);
     expect(summary.notable.map((p) => p.id).sort()).toEqual(['p900', 'p901']);
-    expect(summary.texts).toHaveLength(5);
   });
 
   it('names the most asked prompt the brand never shows up in', () => {

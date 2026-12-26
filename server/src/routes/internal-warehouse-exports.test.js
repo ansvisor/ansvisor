@@ -15,6 +15,12 @@ vi.mock('../lib/warehouse-export-worker.js', () => ({
   verifyOwnership: (...args) => verifyOwnership(...args),
 }));
 
+const prepareDataset = vi.fn();
+vi.mock('../lib/warehouse-bigquery.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  prepareDataset: (...args) => prepareDataset(...args),
+}));
+
 const { default: router } = await import('./internal-warehouse-exports.js');
 const { BucketError } = await import('../lib/bucket-s3.js');
 
@@ -69,6 +75,7 @@ describe('internal warehouse exports', () => {
       success: true,
       awsAccountId: null,
       gcsServiceAccount: null,
+      bigqueryServiceAccount: null,
     });
     vi.stubEnv('WAREHOUSE_EXPORT_AWS_ACCESS_KEY_ID', 'AKID');
     vi.stubEnv('WAREHOUSE_EXPORT_AWS_SECRET_ACCESS_KEY', 's');
@@ -80,7 +87,13 @@ describe('internal warehouse exports', () => {
     expect(await (await call('/identity')).json()).toMatchObject({
       awsAccountId: '123456789012',
       gcsServiceAccount: 'sa@x.iam.gserviceaccount.com',
+      // No project for BigQuery's jobs: not set up for BigQuery.
+      bigqueryServiceAccount: null,
     });
+    vi.stubEnv('WAREHOUSE_EXPORT_BQ_JOB_PROJECT', 'ansvisor-jobs');
+    expect((await (await call('/identity')).json()).bigqueryServiceAccount).toBe(
+      'sa@x.iam.gserviceaccount.com',
+    );
   });
 
   it('writes a test file with the workspace’s External ID', async () => {
@@ -148,6 +161,27 @@ describe('internal warehouse exports', () => {
     ).json();
     expect(body).toEqual({ success: true, ok: false, error: 'role_arn' });
     expect(putObject).not.toHaveBeenCalled();
+  });
+
+  it('checks a BigQuery dataset and makes its tables, with no file', async () => {
+    prepareDataset.mockResolvedValueOnce({ location: 'EU' });
+    const connection = { provider: 'bigquery', project: 'acme-data', dataset: 'ansvisor' };
+    const body = await (
+      await call('/test', { method: 'POST', body: { organizationId: ORG, connection } })
+    ).json();
+    expect(body).toMatchObject({ success: true, ok: true });
+    expect(body.url).toContain('console.cloud.google.com/bigquery?project=acme-data');
+    expect(prepareDataset).toHaveBeenCalledWith(connection, ORG);
+    expect(putObject).not.toHaveBeenCalled();
+  });
+
+  it('answers why a BigQuery dataset was refused', async () => {
+    prepareDataset.mockRejectedValueOnce(new BucketError('dataset_not_verified'));
+    const connection = { provider: 'bigquery', project: 'acme-data', dataset: 'ansvisor' };
+    const body = await (
+      await call('/test', { method: 'POST', body: { organizationId: ORG, connection } })
+    ).json();
+    expect(body).toEqual({ success: true, ok: false, error: 'dataset_not_verified' });
   });
 
   it('starts a pass for the workspace', async () => {

@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { snoozeUntil } from '@/lib/action-center/topic-card';
-import { getTodayNewAreas } from '@/lib/actions/today-new-areas';
 import { hideCard } from '@/lib/actions/user-brand-state';
 import { DISCOVER_TOPICS_HREF } from '@/lib/topic-ideas';
 import { NEW_AREAS_CARD } from '@/lib/user-brand-state';
@@ -17,6 +16,7 @@ import { useHiddenMenuSections } from '@/components/providers/menu-access-provid
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { useTodayRead } from './use-today';
+import { getTodayNewAreas } from '@/lib/action-center-reads';
 
 /**
  * "Next step: open a new area" on Action Center › Today in a brand's first

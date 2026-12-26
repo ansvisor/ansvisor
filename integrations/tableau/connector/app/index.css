@@ -1,0 +1,100 @@
+body {
+  margin: 0;
+  font:
+    14px/1.4 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: #1f1d1a;
+  background: #faf9f7;
+}
+
+.box {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+label.inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+input[type='url'],
+input[type='password'],
+select {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 8px;
+  border: 1px solid #d6d2cc;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+input[type='number'] {
+  width: 64px;
+}
+
+fieldset {
+  margin: 16px 0 0;
+  padding: 8px 12px 12px;
+  border: 1px solid #d6d2cc;
+  border-radius: 6px;
+}
+
+legend {
+  font-weight: 600;
+}
+
+.hint {
+  margin: 4px 0 0;
+  color: #6b665f;
+  font-size: 12px;
+}
+
+button {
+  margin-top: 14px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: #1f1d1a;
+  cursor: pointer;
+}
+
+button#loadBrands {
+  color: #1f1d1a;
+  background: #ebe8e3;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#status {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+}
+
+#status.error {
+  color: #b42318;
+}

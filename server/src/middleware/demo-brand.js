@@ -93,6 +93,7 @@ export const DEMO_GUARDED = [
   guard('POST /action-center/tasks/:id/send', rowIn('action_tasks', 'path')),
   guard('POST /action-center/tasks/:id/check', rowIn('action_tasks', 'path')),
   guard('POST /action-center/pages', brandIn('body')),
+  guard('POST /action-center/bot-errors', brandIn('body')),
   guard('POST /action-center/audits', brandIn('body')),
   guard('POST /action-center/products', brandIn('body')),
   guard('POST /action-center/content-drafts', brandIn('body')),
@@ -167,6 +168,8 @@ export const DEMO_GUARDED = [
   // Product catalog (catalog.js): the demo's stores are samples, so neither
   // connecting, syncing nor removing one may reach a store.
   guard('POST /catalog/sources', brandIn('body')),
+  guard('POST /catalog/shopify/start', brandIn('body')),
+  guard('POST /catalog/shopify/claim', brandIn('body')),
   guard('PUT /catalog/sources/:id/credentials', rowIn('catalog_sources', 'path')),
   guard('DELETE /catalog/sources/:id', rowIn('catalog_sources', 'path')),
   guard('POST /catalog/sources/:id/sync', rowIn('catalog_sources', 'path')),
@@ -176,6 +179,29 @@ export const DEMO_GUARDED = [
   guard('DELETE /catalog/topic-categories', brandIn('query')),
   guard('PUT /catalog/suggestion-focus', brandIn('body')),
   guard('POST /catalog/upload', brandIn('query')),
+  // A Shopify store's product FAQ (shopify-faq.js, #3811): drafting costs AI,
+  // and an approved question is written to the store.
+  guard('POST /catalog/shopify/faq/draft', brandIn('body')),
+  guard('POST /catalog/shopify/faq/publish', brandIn('body')),
+  guard('PATCH /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
+  guard('DELETE /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
+
+  // FAQs for many pages (content-faqs.js, #3867): suggesting and writing cost
+  // AI, and sending reaches a real site.
+  guard('POST /content-faqs/pages', brandIn('body')),
+  guard('POST /content-faqs/pages/check', brandIn('body')),
+  guard('POST /content-faqs/sets', brandIn('body')),
+  guard('POST /content-faqs/sets/approve', brandIn('body')),
+  guard('POST /content-faqs/sets/download', brandIn('body')),
+  guard('POST /content-faqs/sets/send', brandIn('body')),
+  guard('POST /content-faqs/sets/check', brandIn('body')),
+  guard('PATCH /content-faqs/answers/:id', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/answers/:id/write', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/sets/:id/discard', brandIn('body')),
+  guard('PATCH /content-faqs/questions/:id', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/remove', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/add', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/pin', rowIn('faq_items', 'path')),
 
   // Webflow (cms.js): the demo's connection is a sample.
   guard('POST /cms/brands/:brandId/webflow', brandIn('path')),
@@ -191,12 +217,27 @@ export const DEMO_GUARDED = [
   guard('DELETE /cms/brands/:brandId/framer', brandIn('path')),
   guard('POST /cms/brands/:brandId/wix', brandIn('path')),
   guard('DELETE /cms/brands/:brandId/wix', brandIn('path')),
+  // GitHub (cms-github.js, #3473): a connection would reach a real repository.
+  guard('POST /cms/brands/:brandId/github', brandIn('path')),
+  guard('PUT /cms/brands/:brandId/github', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/github', brandIn('path')),
+  // Ghost (cms-ghost.js, #2157): a connection would reach a real site.
+  guard('POST /cms/brands/:brandId/ghost', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/ghost', brandIn('path')),
+  // Contentful (cms-contentful.js, #2158): a connection would reach a real space.
+  guard('POST /cms/brands/:brandId/contentful', brandIn('path')),
+  guard('PUT /cms/brands/:brandId/contentful', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/contentful', brandIn('path')),
   // IndexNow (cms-indexnow.js, #2142): the demo brand's site isn't anyone's to announce.
   guard('POST /cms/brands/:brandId/indexnow', brandIn('path')),
   guard('POST /cms/brands/:brandId/indexnow/check', brandIn('path')),
   guard('DELETE /cms/brands/:brandId/indexnow', brandIn('path')),
+  // Bing Webmaster Tools (cms-bing-webmaster.js, #2381): the same, with the brand's own key.
+  guard('PUT /cms/brands/:brandId/bing-webmaster', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/bing-webmaster', brandIn('path')),
   // HubSpot (hubspot.js, #2140): connecting, the account used, what Ansvisor may write, disconnecting.
   guard('PUT /hubspot/brands/:brandId/blog', brandIn('path')),
+  guard('PUT /hubspot/brands/:brandId/pages-as', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/connect', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/activate', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/use', brandIn('path')),
@@ -215,6 +256,9 @@ export const DEMO_GUARDED = [
   guard('POST /content-drafts/wordpress-status', brandIn('body')),
   guard('POST /content-drafts/framer-status', brandIn('body')),
   guard('POST /content-drafts/wix-status', brandIn('body')),
+  guard('POST /content-drafts/github-status', brandIn('body')),
+  guard('POST /content-drafts/ghost-status', brandIn('body')),
+  guard('POST /content-drafts/contentful-status', brandIn('body')),
   guard('POST /content-drafts/hubspot-status', brandIn('body')),
   guard(
     'POST /content-drafts/:draftId/brief',
@@ -280,6 +324,8 @@ export const DEMO_GUARDED = [
   guard('PUT /integrations/google-search-console/brands/:brandId/property', brandIn('path')),
   guard('PUT /integrations/google-analytics/brands/:brandId/property', brandIn('path')),
   guard('POST /integrations/google-sheets/brands/:brandId/export', brandIn('path')),
+  guard('POST /integrations/google-docs/brands/:brandId/doc', brandIn('path')),
+  guard('POST /integrations/notion/brands/:brandId/page', brandIn('path')),
   // A brand's own Google sign-in (BRAND-ACCESS PR 15): the demo brand connects nothing.
   guard('POST /integrations/:provider/brands/:brandId/use', brandIn('path')),
   guard('POST /integrations/:provider/brands/:brandId/connect', brandIn('path')),

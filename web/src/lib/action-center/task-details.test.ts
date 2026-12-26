@@ -370,6 +370,7 @@ describe('pageCheckable', () => {
 
   it('keeps Check now on a shopping links task, which has no new text (#1616)', () => {
     expect(pageCheckable({ taskKey: null, details: auto() }, 'shopping_links')).toBe(true);
+    expect(pageCheckable({ taskKey: null, details: auto() }, 'bot_errors')).toBe(true);
     expect(pageCheckable({ taskKey: null, details: auto() }, 'content_draft')).toBe(false);
     expect(
       pageCheckable({ taskKey: null, details: auto({ check: 'manual' }) }, 'shopping_links'),

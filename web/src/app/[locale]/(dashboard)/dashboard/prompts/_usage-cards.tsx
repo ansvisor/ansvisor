@@ -131,6 +131,7 @@ export function locationQuotaFromUsage(usage: PromptUsageSummary): LocationQuota
     planId: usage.plan.key,
     planName: isKnownPlan(usage.plan.key) ? PLANS[usage.plan.key].name : usage.plan.name,
     maxDailyRuns: usage.plan.maxDailyRuns ?? 1,
+    weeklyTracking: usage.plan.weeklyTracking ?? false,
   };
 }
 
@@ -174,19 +175,6 @@ export function locationsWarning(state: PromptUsageState): LocationsWarning | nu
   const tone = usageTone(state.usage);
   if (limit === null || tone === 'normal') return null;
   return { used: state.usage.account.locationsUsed, limit, tone };
-}
-
-/**
- * The prompt locations still free on the plan, for the line under the
- * Prompts title ("709 prompt locations left on your plan"): 0 when full or
- * over. Null with no limit (self-hosted, unlimited Enterprise), once the
- * plan ended (that line says so instead), or before the counts are read.
- */
-export function locationsLeftOnPlan(state: PromptUsageState): number | null {
-  if (state.status !== 'ready' || state.usage.plan.ended) return null;
-  const limit = state.usage.plan.locationLimit;
-  if (limit === null) return null;
-  return Math.max(0, limit - state.usage.account.locationsUsed);
 }
 
 const TONE_TEXT: Record<Tone, string> = {

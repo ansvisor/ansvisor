@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [tracking snippet, connect google analytics, connect search console, data sources, install snippet, check again, tracking code not detected]
 synonyms: [set up ai traffic, add tracking code, link analytics, ga4, gsc, send the snippet to my developer]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -78,6 +78,14 @@ On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose
 In Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.
 
 DataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+## Connect AWS CloudFront AI bot logs
+
+On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **AWS CloudFront**. Create the connection and copy its endpoint, access key and log fields. The access key is the secret and is shown once.
+
+In the AWS console, switch to **US East (N. Virginia)** and create an **Amazon Data Firehose** stream: source **Direct PUT**, destination **HTTP endpoint**. Paste the endpoint and access key, set content encoding to **GZIP** and the buffer hints Ansvisor shows. Then open your CloudFront distribution's **Logging** tab, add an **Amazon Data Firehose** destination with that stream, and pick the output format and fields Ansvisor shows.
+
+CloudFront sends every request log, usually within an hour; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
 
 ## Connect a WordPress site's AI bot requests
 

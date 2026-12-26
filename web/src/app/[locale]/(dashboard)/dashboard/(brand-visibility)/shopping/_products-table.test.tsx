@@ -108,6 +108,21 @@ describe('ProductsTable', () => {
     expect(bodyRows().map((row) => row[0])).toEqual(['Ridge 30L BackpackBackpacks · $119']);
   });
 
+  it('counts a long list for its picture as its view does, past the cap (#3892)', () => {
+    const many = productRows(
+      Array.from({ length: 60 }, (_, i) => product(`p${i}`, `Backpack ${i}`)),
+      [],
+      [],
+    );
+    render(<ProductsTable products={{ rows: many, total: 2400 }} loading={false} />);
+    expect(container.querySelector('[data-slot="table-count"]')?.getAttribute('data-total')).toBe(
+      '2400',
+    );
+    expect(container.querySelector('p[data-card-image="skip"]')?.textContent).toContain(
+      'Showing 60 of 2,400',
+    );
+  });
+
   it('links each product to its page', () => {
     render(<ProductsTable products={{ rows, total: 2 }} loading={false} />);
     expect(container.querySelector('a[href="/dashboard/shopping/products/p2"]')?.textContent).toBe(

@@ -20,7 +20,11 @@ const openUpgrade = vi.fn();
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage }) }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: unknown) => unknown) =>
-    select({ activeBrandId: 'b1', brands: [{ id: 'b1', slug: 'acme' }] }),
+    select({
+      activeBrandId: 'b1',
+      brands: [{ id: 'b1', slug: 'acme' }],
+      getActiveBrand: () => null,
+    }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
@@ -34,7 +38,6 @@ const getTopicMap = vi.fn(async () => ({
   links: [{ topicId: 't1', domain: 'acme.example', citations: 6 }],
   siteKinds: { 'acme.example': 'you' },
 }));
-vi.mock('@/lib/actions/topic-map', () => ({ getTopicMap }));
 // The leaderboard's rows: none unless a test gives some.
 let topicRows: Record<string, unknown>[] = [];
 const getTopicsOverview = vi.fn(async () => ({ topics: topicRows, unassignedPromptCount: 0 }));
@@ -59,8 +62,8 @@ const updateTopic = vi.fn(async (id: string, name: string) => ({
   isActive: true,
   createdAt: '',
 }));
+vi.mock('@/lib/prompt-tab-reads', () => ({ getTopicMap, getTopicsOverview }));
 vi.mock('@/lib/actions/topic', () => ({
-  getTopicsOverview,
   getPromptCountByTopic,
   deleteTopic,
   getTopics,
@@ -123,6 +126,8 @@ async function render(
     openAddTopic?: boolean;
     onAddTopicOpened?: () => void;
     onCountChange?: (count: number) => void;
+    range?: { from: string; days: number };
+    rangePreset?: '7d' | '30d';
   } = {},
 ) {
   await act(async () => {
@@ -227,23 +232,24 @@ describe('TopicsTab buttons', () => {
   });
 });
 
-describe('the count beside the Topics tab', () => {
-  const row = (id: string, name: string) => ({
-    id,
-    name,
-    promptCount: 1,
-    visibilityRate: 50,
-    visiblePrompts: 1,
-    activePrompts: 1,
-    visibilityChange: null,
-    totalMentions: 0,
-    totalCitations: 0,
-    shareOfVoice: 0,
-    topCompetitor: null,
-    lastRunAt: null,
-    trendSparkline: [],
-  });
+/** A topic as the leaderboard reads it. */
+const row = (id: string, name: string) => ({
+  id,
+  name,
+  promptCount: 1,
+  visibilityRate: 50,
+  visiblePrompts: 1,
+  activePrompts: 1,
+  visibilityChange: null,
+  totalMentions: 0,
+  totalCitations: 0,
+  shareOfVoice: 0,
+  topCompetitor: null,
+  lastRunAt: null,
+  trendSparkline: [],
+});
 
+describe('the count beside the Topics tab', () => {
   it("tells the page how many topics the brand has once they're read", async () => {
     topicRows = [row('t1', 'Espresso'), row('t2', 'Cold brew')];
     const onCountChange = vi.fn();
@@ -266,6 +272,40 @@ describe('the count beside the Topics tab', () => {
     const onCountChange = vi.fn();
     await render({ onCountChange });
     expect(onCountChange).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+});
+
+describe('a period picked again', () => {
+  const week = { range: { from: '2026-10-11T00:00:00.000Z', days: 7 }, rangePreset: '7d' as const };
+  const month = {
+    range: { from: '2026-09-18T00:00:00.000Z', days: 30 },
+    rangePreset: '30d' as const,
+  };
+  const pending = () => getTopicsOverview.mockImplementationOnce(() => new Promise(() => {}));
+
+  it('shows its topics at once while they are read again', async () => {
+    topicRows = [row('t1', 'Espresso')];
+    await render(week);
+    pending();
+    await render(month);
+    // A period not read yet: skeletons, never the other period's figures.
+    expect(container.querySelector('tbody tr')).toBeNull();
+    pending();
+    await render(week);
+    expect(container.querySelector('tbody')?.textContent).toContain('Espresso');
+    expect(getTopicsOverview).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps them when the second read fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    topicRows = [row('t1', 'Espresso')];
+    await render(week);
+    await render(month);
+    getTopicsOverview.mockRejectedValueOnce(new Error('down'));
+    await render(week);
+    expect(container.querySelector('tbody')?.textContent).toContain('Espresso');
+    expect(toast.error).not.toHaveBeenCalled();
     error.mockRestore();
   });
 });

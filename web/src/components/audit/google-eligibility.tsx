@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ChevronDown, Copy, Info, Loader2, Minus } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { GoogleCheck, GoogleEligibility } from '@/lib/actions/audits';
@@ -77,6 +78,7 @@ function CheckRow({
     <div className="border-b last:border-b-0">
       <button
         type="button"
+        data-card-image="keep"
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 py-3 text-start hover:bg-muted/40"
         aria-expanded={open}
@@ -93,6 +95,7 @@ function CheckRow({
           </span>
         )}
         <ChevronDown
+          data-card-image="skip"
           className={cn('h-4 w-4 text-muted-foreground transition-transform', open && 'rotate-180')}
         />
       </button>
@@ -197,10 +200,15 @@ export function GoogleEligibilitySection({
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base">
-          {t('title')}
-          <span className="text-xs font-normal text-muted-foreground">{t('notScored')}</span>
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base">
+            {t('title')}
+            <span data-card-image="skip" className="text-xs font-normal text-muted-foreground">
+              {t('notScored')}
+            </span>
+          </CardTitle>
+          <CardImage card="google-eligibility" />
+        </div>
         <p className="text-sm text-muted-foreground">{t('intro')}</p>
         {current.info.includes('search_console') && (
           <p className="flex items-start gap-1.5 text-sm text-muted-foreground">

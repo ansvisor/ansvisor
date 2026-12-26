@@ -4,7 +4,7 @@ route: /dashboard/settings/api-keys
 keywords: [mcp, rate limit, download ai answers, export answers, answers api, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions, mcp prompts, ready-made prompts, slash command, weekly review, competitor check, content gaps]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-24
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -116,7 +116,7 @@ Apps connected by signing in stay connected, but Ansvisor answers every request,
 
 ## Download every AI answer
 
-Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites, the competitors it names, where it names your brand, its visibility score and its sentiment. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how.
+Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites with their links, the competitors it names, where it names your brand, its visibility score and its sentiment, the web searches the AI ran for it (fan-outs) and, for ChatGPT, the follow-up questions it suggested. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. Your assistant can read the same answers, 20 at a time, when you ask it for the answers themselves. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how.
 
 ## Too many requests
 

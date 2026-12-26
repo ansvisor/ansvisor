@@ -52,6 +52,8 @@ const SERVER_ONLY = [
   'ads_opportunity_snapshots',
   // Ads Phase 1's ad accounts (00560): spend and keys are served by the API to the roles and plans that read them.
   'ads_accounts',
+  // A brand's Bing Webmaster Tools site and sealed API key (00694): the API only.
+  'brand_bing_webmaster',
   'brand_fact_pages',
   // Pitch projects (00677): one row per pitch started, read and written by the server.
   'brand_pitches',
@@ -65,6 +67,10 @@ const SERVER_ONLY = [
   // A Content draft's client approval links (00606): the web's server reads them by
   // their token's hash, or after the member's own draft read and brand access.
   'content_share_links',
+  // Bulk FAQs (00709): read and changed through the API, which checks the brand.
+  'faq_items',
+  'faq_pages',
+  'faq_sets',
   // The brands whose Topics and Perception reads use the summed rollups (00536).
   'fast_rollups_ready',
   'insights_rollup_rebuilds',
@@ -72,6 +78,8 @@ const SERVER_ONLY = [
   // A brand's keyword import rounds a day (00666): the API counts them.
   'keyword_import_rounds',
   'mentions_entities_daily',
+  // A Shopify connection started in Ansvisor (00697, #1266): its state's hash, for the callback.
+  'shopify_oauth_states',
   'mentions_perception_snapshots',
   'mentions_terms_daily',
   // Perception's terms over every platform (00536), as mentions_terms_daily.

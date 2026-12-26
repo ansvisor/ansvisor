@@ -109,3 +109,53 @@ export function PlanLimitButtons({
     </a>
   );
 }
+
+/**
+ * One "Upgrade" for the locked preview at the plan's prompt limit (#3810):
+ * the same way on as PlanLimitButtons, under one verb (owner, 2026-12-18:
+ * a card's button stays one verb). A trial without a card opens its Start
+ * plan popup for an admin; Starter goes to billing, where Growth is offered;
+ * Growth adds tracking; a custom plan contacts us. Nothing on self-hosted.
+ */
+export function PlanUpgradeButton({ planId, label }: { planId: string; label: string }) {
+  const { noCardTrial } = usePlanContext();
+  const { canAdmin } = useUserRole();
+  const source = 'locked_preview';
+  if (planId === 'self_hosted') return null;
+  if (noCardTrial && canAdmin) {
+    return (
+      <Button
+        size="sm"
+        onClick={() => {
+          track('prompt_limit_start_plan', { source });
+          window.dispatchEvent(new CustomEvent(START_PLAN_EVENT, { detail: 'now' }));
+        }}
+      >
+        {label}
+      </Button>
+    );
+  }
+  if (planId === 'starter' || planId === 'growth') {
+    const growth = planId === 'growth';
+    return (
+      <Link
+        href={growth ? ADD_TRACKING_HREF : BILLING}
+        onClick={() => track(growth ? 'add_on_entry' : 'prompt_limit_see_growth', { source })}
+        className={buttonVariants({ size: 'sm' })}
+      >
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={CONTACT_SALES_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={buttonVariants({ size: 'sm' })}
+    >
+      {label}
+      <ExternalLink />
+    </a>
+  );
+}

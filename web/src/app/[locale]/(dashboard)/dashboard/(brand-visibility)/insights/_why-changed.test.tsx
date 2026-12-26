@@ -56,4 +56,28 @@ describe('Why it changed', () => {
     expect(container.textContent).toContain('50 new prompts · own baseline, not counted');
     expect(container.textContent).not.toContain('First measurement');
   });
+
+  it("wraps a long prompt's name instead of cutting it (owner, 24 Dec 2026)", () => {
+    const prompt =
+      'How can I check my website ranking in Google AI Overviews for specific queries?';
+    render({
+      ...data({ cur: 400, prev: 380 }),
+      status: 'ok',
+      drops: [
+        {
+          kind: 'prompt',
+          id: 'p1',
+          name: prompt,
+          prev: 13.9,
+          cur: 7.4,
+          answers: { prev: 40, cur: 40 },
+          impact: -0.4,
+        },
+      ],
+    });
+    const name = container.querySelector<HTMLElement>('[data-slot="why-changed-name"]')!;
+    expect(name.textContent).toBe(prompt);
+    expect(name.className).toContain('break-words');
+    expect(name.className).not.toContain('truncate');
+  });
 });

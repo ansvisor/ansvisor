@@ -440,7 +440,7 @@
       "key": "readability",
       "category": "content",
       "label": "Readability",
-      "what": "Reading-ease score in the page's language: Flesch Reading Ease for English (target 50–70), Ateşman for Turkish (50 or more), Amstad, Kandel–Moles or Fernández-Huerta for German, French or Spanish (60 or more); other languages by sentence and word length.",
+      "what": "Reading-ease score in the page's language: Flesch Reading Ease for English (target 50–70), Ateşman for Turkish and Flesch (Martins et al.) for Portuguese (50 or more), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease or Flesch–Douma for German, French, Spanish, Italian or Dutch (60 or more), Pisarek for Polish (9 or less); other languages by sentence and word length.",
       "why": "Engines extract from content humans can read. Dense, academic text underperforms; in English, very simple text (over 70) can leave out the detail readers expect.",
       "howToFix": "Under the target: shorten sentences and use plainer words, about 16 words a sentence. English over 70: write fuller sentences with the detail readers expect.",
       "source": "Flesch (1948), Ateşman (1997) + adapted by SGE",

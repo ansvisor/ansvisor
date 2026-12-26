@@ -7,18 +7,20 @@ import {
   summaryText,
   type SummaryInput,
 } from './summary-format';
+import { changeWords } from './kpi-format';
 
 // en.json's insights.summary / insights.compare, enough to read the output.
 const messages: Record<string, string> = {
-  visibility: 'visibility',
+  visibility: 'Visibility',
+  score: '{value}/100',
+  platformScore: '{value}/100',
   rank: '#{rank}',
   ofCount: 'of {count}',
-  pts: '{value} pts',
-  behind: 'behind {name}',
-  ahead: 'ahead of {name}',
+  behind: '{gap} behind {name}',
+  ahead: '{gap} ahead of {name}',
   tied: 'tied with {name}',
-  upMost: 'You gained most on:',
-  downMost: 'You lost most on:',
+  upMost: 'Gained most on:',
+  downMost: 'Lost most on:',
   vs: 'vs {from} – {to}',
   lowSample: '(low sample · {count} answers)',
   newExcluded: '{count} new prompts excluded',
@@ -30,6 +32,18 @@ const messages: Record<string, string> = {
 };
 const t = (key: string, values: Record<string, string | number> = {}) =>
   messages[key].replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
+// metrics.change, as en.json words it.
+const words = changeWords(
+  (key, v = {}) =>
+    ({
+      from: `${v.direction} from ${v.value}`,
+      arrow: `${v.direction === 'up' ? '↑' : '↓'} from ${v.value}`,
+      was: `was ${v.value}`,
+      more: `${v.value} more`,
+      fewer: `${v.value} fewer`,
+      same: 'about the same',
+    })[key]!,
+);
 
 const trend = (rate: number, change: number | null) =>
   ({
@@ -61,29 +75,37 @@ const input = (over: Partial<SummaryInput> = {}): SummaryInput => ({
 
 describe('summary line', () => {
   it('reads like the mockup, on screen and when copied', () => {
-    const facts = summaryFacts(input(), t);
+    const facts = summaryFacts(input(), t, words);
     const context = summaryContext(input(), t, t);
 
     expect(summaryText(facts, context)).toBe(
-      '17.4 visibility +1.5 · #3 of 3 · 0.9 pts behind Peec AI · You gained most on: Google AI Mode +16.1 · ' +
-        'You lost most on: ChatGPT −3.2 · vs Aug 14, 2026 – Sep 12, 2026 · 509 new prompts excluded',
+      'Visibility 17.4/100 up from 15.9 · #3 of 3 · 0.9 behind Peec AI · ' +
+        'Gained most on: Google AI Mode 21/100, up from 4.9 · ' +
+        'Lost most on: ChatGPT 8.1/100, down from 11.3 · vs Aug 14, 2026 – Sep 12, 2026 · 509 new prompts excluded',
     );
-    // The change and the movers carry their tone for the screen.
-    expect(facts[0].parts[2]).toEqual({ text: '+1.5', tone: 'good' });
-    expect(facts[3].parts[2]).toEqual({ text: '−3.2', tone: 'bad' });
+    // The change and the movers carry their tone for the screen; never "pts" (#3815).
+    expect(facts[0].parts[2]).toEqual({ text: 'up from 15.9', tone: 'good' });
+    expect(facts[3].parts[3]).toEqual({ text: 'down from 11.3', tone: 'bad' });
+  });
+
+  it('reads a change under 1 as about the same (#3815)', () => {
+    const facts = summaryFacts(input({ trend: trend(17.4, 0.4) }), t, words);
+    expect(facts[0].parts[2]).toEqual({ text: 'about the same', tone: 'neutral' });
   });
 
   it('says ahead when first and tied when level', () => {
     const first = summaryFacts(
       input({ competitors: leaderboard(['Ansvisor', 20, true], ['B', 18.5]) }),
       t,
+      words,
     );
     const tied = summaryFacts(
       input({ competitors: leaderboard(['Ansvisor', 20, true], ['B', 20]) }),
       t,
+      words,
     );
 
-    expect(summaryText([first[1]], null)).toBe('#1 of 2 · 1.5 pts ahead of B');
+    expect(summaryText([first[1]], null)).toBe('#1 of 2 · 1.5 ahead of B');
     expect(summaryText([tied[1]], null)).toBe('#1 of 2 · tied with B');
   });
 
@@ -91,6 +113,7 @@ describe('summary line', () => {
     const facts = summaryFacts(
       input({ trend: null, competitors: null, platformChanges: null, comparison: null }),
       t,
+      words,
     );
 
     expect(facts).toEqual([]);
@@ -108,25 +131,25 @@ describe('summary line', () => {
   });
 
   it('marks a score on under 20 answers and reads no change into it (VIS-005)', () => {
-    const facts = summaryFacts(input({ answers: 14 }), t);
+    const facts = summaryFacts(input({ answers: 14 }), t, words);
     expect(facts[0].parts.map((p) => p.text)).toEqual([
-      '17.4',
-      'visibility',
+      'Visibility',
+      '17.4/100',
       '(low sample · 14 answers)',
     ]);
     // 20 or more is a full sample: the change shows, no mark.
-    expect(summaryFacts(input({ answers: 20 }), t)[0].parts.map((p) => p.text)).toEqual([
-      '17.4',
-      'visibility',
-      '+1.5',
+    expect(summaryFacts(input({ answers: 20 }), t, words)[0].parts.map((p) => p.text)).toEqual([
+      'Visibility',
+      '17.4/100',
+      'up from 15.9',
     ]);
   });
 
   it('writes every number in the UI’s locale (VIS-005)', () => {
     const tr = input({ locale: 'tr', trend: trend(1234.5, -3.2) });
-    const text = summaryText(summaryFacts(tr, t), summaryContext(tr, t, t));
-    expect(text).toContain('1.234,5 visibility −3,2');
-    expect(text).toContain('0,9 pts behind Peec AI');
+    const text = summaryText(summaryFacts(tr, t, words), summaryContext(tr, t, t));
+    expect(text).toContain('Visibility 1.234,5/100 down from 1.237,7');
+    expect(text).toContain('0,9 behind Peec AI');
     expect(text).toContain('vs 14 Ağu 2026 – 12 Eyl 2026');
   });
 });
@@ -151,10 +174,10 @@ describe('a first measurement', () => {
 
   it('says so instead of the prompts left out, with no change and no movers', () => {
     const day1 = input({ comparison: first });
-    const facts = summaryFacts(day1, t);
+    const facts = summaryFacts(day1, t, words);
     expect(summaryContext(day1, t, t)).toBe('First measurement · no earlier period to compare');
     expect(summaryText(facts, summaryContext(day1, t, t))).toBe(
-      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
+      'Visibility 17.4/100 · #3 of 3 · 0.9 behind Peec AI · ' +
         'First measurement · no earlier period to compare',
     );
   });
@@ -173,9 +196,9 @@ describe("a brand's first days", () => {
 
   it('drop the change, the movers and the compared dates, and say the trend comes from day 3', () => {
     const day2 = input({ firstDays: true });
-    const facts = summaryFacts(day2, tSummary);
+    const facts = summaryFacts(day2, tSummary, words);
     expect(summaryText(facts, summaryContext(day2, tSummary, t))).toBe(
-      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · First measurement · trend from day 3',
+      'Visibility 17.4/100 · #3 of 3 · 0.9 behind Peec AI · First measurement · trend from day 3',
     );
   });
 
@@ -194,9 +217,9 @@ describe("a brand's first days", () => {
 describe('figures that are old', () => {
   it('drop the change and the movers, and say the day they are as of', () => {
     const paused = input({ stale: { day: 'Oct 8', paused: true } });
-    const facts = summaryFacts(paused, t);
+    const facts = summaryFacts(paused, t, words);
     expect(summaryText(facts, summaryContext(paused, t, t))).toBe(
-      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
+      'Visibility 17.4/100 · #3 of 3 · 0.9 behind Peec AI · ' +
         'As of Oct 8 · Tracking is paused, so no change is shown.',
     );
   });

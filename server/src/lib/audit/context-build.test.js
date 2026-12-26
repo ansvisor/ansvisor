@@ -142,6 +142,7 @@ describe('buildAuditContext', () => {
     expect(ctx.googlebot).toEqual(googlebot);
     expect(ctx.botAccess).toEqual(tested);
     expect(ctx.sitemapEntry).toEqual({ listed: true, lastmod: '2026-03-05' });
+    expect(ctx.sitemapState).toBe('read');
   });
 
   it('reads each site’s files once for the pages of one run', async () => {

@@ -1,0 +1,10 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "t:name"
+handle = "product-readiness"
+type = "ui_extension"
+
+[[extensions.targeting]]
+module = "./src/BlockExtension.jsx"
+target = "admin.product-details.block.render"

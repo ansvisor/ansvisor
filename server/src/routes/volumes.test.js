@@ -37,11 +37,21 @@ const requireFeature = (_feature, options) => (req, res, next) =>
 let rows = {};
 function from(table) {
   if (!(table in rows)) return { insert };
+  let kept = rows[table];
   const chain = {
     select: () => chain,
     eq: () => chain,
-    in: () => chain,
-    then: (resolve) => resolve({ data: rows[table], error: null }),
+    in: (column, values) => {
+      kept = kept.filter((row) => !(column in row) || values.includes(row[column]));
+      return chain;
+    },
+    order: () => chain,
+    // A ranged read answers that slice, as PostgREST pages.
+    range: (start, end) => ({
+      then: (resolve) => resolve({ data: kept.slice(start, end + 1), error: null }),
+    }),
+    // An un-ranged read stops at 1000 rows, as PostgREST's does.
+    then: (resolve) => resolve({ data: kept.slice(0, 1000), error: null }),
   };
   return chain;
 }
@@ -324,6 +334,21 @@ describe('GET /brand/:brandId', () => {
     expect(body.quota).toEqual(quota);
     // Read-only once the plan has ended: no 402 for a read.
     expect(getVolumeQuotaStatus).toHaveBeenCalledWith('u1', { readOnly: true });
+  });
+
+  it('returns the volumes of prompts past the first 1000', async () => {
+    getVolumeQuotaStatus.mockResolvedValue({ used: 0, limit: 4, remaining: 4 });
+    rows.prompts = Array.from({ length: 2500 }, (_, i) => ({
+      id: `p${i}`,
+      text: `prompt ${i}`,
+      category: '',
+      prompt_set_id: 'ps1',
+    }));
+    rows.prompt_volumes = [{ prompt_id: 'p2400', est_ai_volume: 7 }];
+    const body = await (await fetch(`${baseUrl}/brand/b1`)).json();
+    expect(body.volumes).toEqual([
+      { prompt_id: 'p2400', est_ai_volume: 7, promptText: 'prompt 2400', promptCategory: '' },
+    ]);
   });
 
   it('still returns the volumes once the plan has ended', async () => {

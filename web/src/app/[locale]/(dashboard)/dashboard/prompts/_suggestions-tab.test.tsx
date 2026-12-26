@@ -26,7 +26,8 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const integrations = vi.hoisted(() => ({ getSuggestionSourceStates: vi.fn() }));
-vi.mock('@/lib/actions/integrations', () => integrations);
+vi.mock('@/lib/actions/integrations', () => ({}));
+vi.mock('@/lib/prompt-tab-reads', () => integrations);
 // The list has tests of its own; here, where it sits and when it can load.
 const card = vi.hoisted(() => ({ mounts: 0 }));
 vi.mock('./_suggestions-card', async () => {

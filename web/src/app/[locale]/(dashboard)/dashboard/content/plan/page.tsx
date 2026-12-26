@@ -6,6 +6,7 @@ import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -209,16 +210,19 @@ export default function ContentPlanPage() {
     };
   }, [activeBrandId, days]);
 
-  // A read for another brand or period (just switched) counts as still loading.
-  const current = read?.brandId === activeBrandId && read.days === days ? read : null;
+  // Another brand's read counts as still loading. Another period's stays, faded,
+  // until the picked one is in, so the card with the period's buttons never goes.
+  const current = read?.brandId === activeBrandId ? read : null;
+  const listStale = current !== null && current.days !== days;
   const plan = useMemo(
     () => (current?.data ? buildPlan({ ...current.data, siteType }) : null),
     [current, siteType],
   );
   // Preview → Firm (maturity.ts), read with the plan: said when its rows come from such opportunities.
   const maturity = plan ? planMaturity(current?.data?.maturity, plan.rows) : null;
-  const insightsRead = insights?.brandId === activeBrandId && insights.days === days;
-  const shown = insightsRead ? insights.data : null;
+  const insightsRead = insights?.brandId === activeBrandId ? insights : null;
+  const insightsStale = insightsRead !== null && insightsRead.days !== days;
+  const shown = insightsRead?.data ?? null;
   // One spinner until both reads are in, so the page opens in its final
   // layout rather than the list first and the sections above it after. A
   // list that failed says so at once.
@@ -338,7 +342,8 @@ export default function ContentPlanPage() {
   // page's address), in the plan's order, with how many.
   const tChatRange = useTranslations('chatPanel.range');
   const tPageTypes = useTranslations('contentEditor.pageTypes');
-  const chatRows = plan && !loading ? rowsFor(plan.rows, card, typeFilter) : null;
+  const chatRows =
+    plan && !loading && !listStale && !insightsStale ? rowsFor(plan.rows, card, typeFilter) : null;
   useChatPageContext(
     activeBrandId && days !== null
       ? {
@@ -401,37 +406,19 @@ export default function ContentPlanPage() {
   const filtered = card !== null || typeFilter !== null;
 
   return (
-    <div className="space-y-6">
-      {/* At the tabs' right: the period, then New content, the one word button. */}
-      {header(
-        <>
-          <div
-            role="group"
-            aria-label={t('period')}
-            className="inline-flex h-8 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
-          >
-            {/* "Last" once, then the lengths: the full name stays each button's label. */}
-            <span aria-hidden className="self-center px-2 text-sm text-muted-foreground">
-              {t('periodLast')}
-            </span>
-            {PLAN_PERIODS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={t('periods', { days: value })}
-                aria-pressed={days === value}
-                onClick={() => changeDays(value)}
-                className={cn(
-                  'rounded-md px-3 text-sm transition-colors',
-                  days === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                )}
-              >
-                {t('periodDays', { days: value })}
-              </button>
-            ))}
-          </div>
+    <CardImageScope
+      range={
+        days === null
+          ? ''
+          : rangeChipLabel(`${days}d`, {}, (key, values) => tChatRange(key, values))
+      }
+      stale={listStale}
+    >
+      <div className="space-y-6">
+        {/* At the tabs' right: New content, the one word button. */}
+        {header(
           <Button
-            className="ms-1 gap-2"
+            className="gap-2"
             onClick={guard(
               () => {
                 setPreset(null);
@@ -442,258 +429,321 @@ export default function ContentPlanPage() {
           >
             <Plus className="h-4 w-4" />
             {t('newContent')}
-          </Button>
-        </>,
-      )}
-      <NewContentDialog
-        open={starting}
-        onOpenChange={(open) => {
-          setStarting(open);
-          if (!open) setPreset(null);
-        }}
-        brandId={activeBrandId}
-        siteType={siteType}
-        preset={preset}
-        onSent={() => setAttempt((n) => n + 1)}
-      />
+          </Button>,
+        )}
+        <NewContentDialog
+          open={starting}
+          onOpenChange={(open) => {
+            setStarting(open);
+            if (!open) setPreset(null);
+          }}
+          brandId={activeBrandId}
+          siteType={siteType}
+          preset={preset}
+          onSent={() => setAttempt((n) => n + 1)}
+        />
 
-      {loading ? (
-        <div className="flex items-center justify-center py-16" aria-busy="true">
-          <LoadingDots size="md" className="text-muted-foreground" />
-        </div>
-      ) : (
-        <>
-          {shown && current && (
-            <AiResultsStrip
-              results={shown.results}
-              conversions={shown.conversions}
-              days={current.days}
-            />
-          )}
-          {mix && (
-            <PageTypeMix
-              rows={mix.rows}
-              covered={mix.covered}
-              selected={typeFilter}
-              onSelect={(type) => {
-                setMixType(type);
-                showPriority();
-              }}
-            />
-          )}
-        </>
-      )}
-      {!loading && (
-        <>
-          <div className="space-y-2">
-            {/* The list's card holds its own controls (owner, 11 Dec 2026): the
+        {loading ? (
+          <div className="flex items-center justify-center py-16" aria-busy="true">
+            <LoadingDots size="md" className="text-muted-foreground" />
+          </div>
+        ) : (
+          <>
+            {shown && insightsRead && (
+              <div className={cn('empty:hidden', insightsStale && 'opacity-60')}>
+                <AiResultsStrip
+                  results={shown.results}
+                  conversions={shown.conversions}
+                  days={insightsRead.days}
+                />
+              </div>
+            )}
+            {mix && (
+              <div className={cn('empty:hidden', insightsStale && 'opacity-60')}>
+                <PageTypeMix
+                  rows={mix.rows}
+                  covered={mix.covered}
+                  selected={typeFilter}
+                  onSelect={(type) => {
+                    setMixType(type);
+                    showPriority();
+                  }}
+                />
+              </div>
+            )}
+          </>
+        )}
+        {!loading && (
+          <>
+            <div className="space-y-2">
+              {/* The list's card holds its own controls (owner, 11 Dec 2026): the
                 tabs and List / Board, then the preview and the What-to-do chips,
                 as Actions has them. The rows scroll inside the card, as Tracked
                 Prompts' do, so the controls stay in view all the way down. */}
-            <Card data-slot="plan-list" className="gap-0 py-0">
-              <div data-slot="plan-toolbar" className="space-y-3 border-b px-4 py-3">
-                <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    {/* A shop's Shopping opportunities are a second tab; without
+              <Card data-slot="plan-list" className="gap-0 py-0">
+                <div data-slot="plan-toolbar" className="space-y-3 border-b px-4 py-3">
+                  <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      {/* A shop's Shopping opportunities are a second tab; without
                         them the Priority list is the only list, with its title. */}
-                    {shopping.read ? (
-                      <Tabs value={listTab} onValueChange={(v) => changeTab(v as PlanTab)}>
-                        <TabsList aria-label={tNav('contentPlan')}>
-                          <TabsTrigger value="priority" data-action="plan.tab.priority">
-                            {t('listTitle')}
-                          </TabsTrigger>
-                          <TabsTrigger value="shopping" data-action="plan.tab.shopping">
-                            {tShopping('title')}
-                          </TabsTrigger>
-                        </TabsList>
-                      </Tabs>
-                    ) : (
-                      <h2 className="text-sm font-medium">{t('listTitle')}</h2>
-                    )}
-                    {listTab === 'priority' ? (
-                      <BoardViewToggle
-                        view={view}
-                        onChange={changeView}
-                        label={t('board.viewLabel')}
-                        labels={{ list: t('board.view.list'), board: t('board.view.board') }}
-                        actionPrefix="plan.view"
-                      />
-                    ) : (
-                      <InfoTip label={tShopping('title')} text={tShopping('lead')} />
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {shopping.read && listTab === 'shopping'
-                      ? tShopping('catalog', {
-                          products: shopping.read.products,
-                          categories: shopping.read.categories,
-                        })
-                      : filtered
-                        ? t('filtered')
-                        : t('ranked')}
-                  </p>
-                </div>
-                {!(shopping.read && listTab === 'shopping') && (
-                  <>
-                    <MaturityNotice maturity={maturity} siteType={activeBrand?.siteType} />
-                    {/* What to do, as filters with their counts: small, so the list
-                        comes first; what each means is behind the (i). */}
-                    <div
-                      role="group"
-                      aria-label={t('cardsLabel')}
-                      className="flex flex-wrap items-center gap-2"
-                    >
-                      {PLAN_CARDS.map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          aria-pressed={card === value}
-                          disabled={!plan}
-                          data-action={`plan.card.${value}`}
-                          onClick={() => setCard((c) => (c === value ? null : value))}
-                          className={cn(
-                            'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-sm transition-colors disabled:cursor-default',
-                            card === value
-                              ? SEGMENT_ON +
-                                  ' border-transparent font-medium dark:border-foreground/30 dark:bg-muted'
-                              : SEGMENT_OFF,
-                          )}
+                      {shopping.read ? (
+                        <Tabs value={listTab} onValueChange={(v) => changeTab(v as PlanTab)}>
+                          <TabsList aria-label={tNav('contentPlan')} data-card-image="skip">
+                            <TabsTrigger value="priority" data-action="plan.tab.priority">
+                              {t('listTitle')}
+                            </TabsTrigger>
+                            <TabsTrigger value="shopping" data-action="plan.tab.shopping">
+                              {tShopping('title')}
+                            </TabsTrigger>
+                          </TabsList>
+                        </Tabs>
+                      ) : (
+                        <h2 data-card-image="skip" className="text-sm font-medium">
+                          {t('listTitle')}
+                        </h2>
+                      )}
+                      {listTab === 'priority' ? (
+                        <BoardViewToggle
+                          view={view}
+                          onChange={changeView}
+                          label={t('board.viewLabel')}
+                          labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+                          actionPrefix="plan.view"
+                        />
+                      ) : (
+                        <InfoTip label={tShopping('title')} text={tShopping('lead')} />
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <p className="text-xs text-muted-foreground">
+                        {shopping.read && listTab === 'shopping'
+                          ? tShopping('catalog', {
+                              products: shopping.read.products,
+                              categories: shopping.read.categories,
+                            })
+                          : filtered
+                            ? t('filtered')
+                            : t('ranked')}
+                      </p>
+                      {/* The period the list covers (owner, 26 Dec 2026); a shop's Shopping tab has none. */}
+                      {!(shopping.read && listTab === 'shopping') && (
+                        <div
+                          role="group"
+                          aria-label={t('period')}
+                          data-card-image="skip"
+                          className="inline-flex h-8 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
                         >
+                          {/* "Last" once, then the lengths: the full name stays each button's label. */}
                           <span
                             aria-hidden
-                            className={cn('h-2 w-2 rounded-full', CARD_DOT[value])}
-                          />
-                          {t(`cards.${value}.title`)}
-                          <span className="tabular-nums text-muted-foreground">
-                            {plan ? formatNumber(plan.counts[value]) : '—'}
-                          </span>
-                        </button>
-                      ))}
-                      <InfoTip
-                        label={t('cardsLabel')}
-                        text={PLAN_CARDS.map((value) =>
-                          t('cardTip', {
-                            title: t(`cards.${value}.title`),
-                            hint: t(`cards.${value}.hint`),
-                          }),
-                        )}
-                      />
-                    </div>
-                    {current?.data && earlier !== 'full' && earlier !== null && (
-                      <p className="text-xs text-muted-foreground">
-                        {t(earlier === 'none' ? 'earlier.none' : 'earlier.partial', {
-                          days: current.days,
-                          since: current.data.tracking.trackedSince
-                            ? format.dateTime(
-                                new Date(`${current.data.tracking.trackedSince}T00:00:00Z`),
-                                {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  timeZone: 'UTC',
-                                },
-                              )
-                            : '—',
-                        })}
-                      </p>
-                    )}
-                  </>
-                )}
-              </div>
-              {shopping.read && listTab === 'shopping' ? (
-                <ShoppingOpportunitiesView
-                  rows={shopping.read.rows}
-                  creating={shopping.creating}
-                  onCreate={(row) => void shopping.create(row)}
-                />
-              ) : (
-                <>
-                  {current?.failed ? (
-                    <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-                      <p className="text-sm text-muted-foreground">{t('loadError')}</p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setRead(null);
-                          setAttempt((n) => n + 1);
-                        }}
-                      >
-                        {t('retry')}
-                      </Button>
-                    </div>
-                  ) : !plan ? (
-                    <div className="flex items-center justify-center py-12" aria-busy="true">
-                      <LoadingDots size="md" className="text-muted-foreground" />
-                    </div>
-                  ) : rows.length === 0 ? (
-                    <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-                      {filtered ? t('emptyFiltered') : t('empty')}
-                    </p>
-                  ) : view === 'board' ? (
-                    <div className="p-4">
-                      <PlanBoard rows={rows} canManage={canManage} {...rowHandlers} />
-                    </div>
-                  ) : (
-                    <PlanTable
-                      rows={rows}
-                      days={current?.days ?? 30}
-                      canManage={canManage}
-                      {...rowHandlers}
-                    />
-                  )}
-                </>
-              )}
-            </Card>
-            {!(shopping.read && listTab === 'shopping') && plan && plan.hidden.length > 0 && (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  aria-expanded={showHidden}
-                  onClick={() => setShowHidden((v) => !v)}
-                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  {t('hidden.toggle', { count: plan.hidden.length, open: String(showHidden) })}
-                </button>
-                {showHidden && (
-                  <ul className="divide-y rounded-xl border">
-                    {plan.hidden.map((row) => (
-                      <li
-                        key={row.key}
-                        className="flex items-center justify-between gap-3 px-4 py-2 text-sm"
-                      >
-                        <span className="min-w-0 truncate text-muted-foreground" title={row.title}>
-                          {row.title}
-                        </span>
-                        {canManage && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={guard(() => void showRow(row), {
-                              action: tActions('showPlanRows'),
-                            })}
+                            className="self-center px-2 text-sm text-muted-foreground"
                           >
-                            {t('hidden.show')}
-                          </Button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                            {t('periodLast')}
+                          </span>
+                          {PLAN_PERIODS.map((value) => (
+                            <button
+                              key={value}
+                              type="button"
+                              aria-label={t('periods', { days: value })}
+                              aria-pressed={days === value}
+                              onClick={() => changeDays(value)}
+                              className={cn(
+                                'rounded-md px-3 text-sm transition-colors',
+                                days === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                              )}
+                            >
+                              {t('periodDays', { days: value })}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {shopping.read && listTab === 'shopping'
+                        ? shopping.read.rows.length > 0 && (
+                            <CardImage
+                              card="shopping-opportunities"
+                              title={tShopping('title')}
+                              range=""
+                            />
+                          )
+                        : view === 'list' &&
+                          rows.length > 0 && (
+                            <CardImage card="content-plan" title={t('listTitle')} />
+                          )}
+                    </div>
+                  </div>
+                  {!(shopping.read && listTab === 'shopping') && (
+                    <>
+                      <div data-card-image="skip" className="empty:hidden">
+                        <MaturityNotice maturity={maturity} siteType={activeBrand?.siteType} />
+                      </div>
+                      {/* What to do, as filters with their counts: small, so the list
+                        comes first; what each means is behind the (i). */}
+                      <div
+                        role="group"
+                        aria-label={t('cardsLabel')}
+                        className="flex flex-wrap items-center gap-2"
+                      >
+                        {PLAN_CARDS.map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={card === value}
+                            disabled={!plan}
+                            data-action={`plan.card.${value}`}
+                            onClick={() => setCard((c) => (c === value ? null : value))}
+                            className={cn(
+                              'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-sm transition-colors disabled:cursor-default',
+                              card === value
+                                ? SEGMENT_ON +
+                                    ' border-transparent font-medium dark:border-foreground/30 dark:bg-muted'
+                                : SEGMENT_OFF,
+                            )}
+                          >
+                            <span
+                              aria-hidden
+                              className={cn('h-2 w-2 rounded-full', CARD_DOT[value])}
+                            />
+                            {t(`cards.${value}.title`)}
+                            <span className="tabular-nums text-muted-foreground">
+                              {plan ? formatNumber(plan.counts[value]) : '—'}
+                            </span>
+                          </button>
+                        ))}
+                        <InfoTip
+                          label={t('cardsLabel')}
+                          text={PLAN_CARDS.map((value) =>
+                            t('cardTip', {
+                              title: t(`cards.${value}.title`),
+                              hint: t(`cards.${value}.hint`),
+                            }),
+                          )}
+                        />
+                      </div>
+                      {current?.data && earlier !== 'full' && earlier !== null && (
+                        <p className="text-xs text-muted-foreground">
+                          {t(earlier === 'none' ? 'earlier.none' : 'earlier.partial', {
+                            days: current.days,
+                            since: current.data.tracking.trackedSince
+                              ? format.dateTime(
+                                  new Date(`${current.data.tracking.trackedSince}T00:00:00Z`),
+                                  {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    timeZone: 'UTC',
+                                  },
+                                )
+                              : '—',
+                          })}
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+                {shopping.read && listTab === 'shopping' ? (
+                  <ShoppingOpportunitiesView
+                    rows={shopping.read.rows}
+                    creating={shopping.creating}
+                    onCreate={(row) => void shopping.create(row)}
+                  />
+                ) : (
+                  <div
+                    aria-busy={listStale}
+                    className={cn(
+                      'flex min-h-0 flex-col',
+                      listStale && 'pointer-events-none opacity-60',
+                    )}
+                  >
+                    {current?.failed ? (
+                      <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+                        <p className="text-sm text-muted-foreground">{t('loadError')}</p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setRead(null);
+                            setAttempt((n) => n + 1);
+                          }}
+                        >
+                          {t('retry')}
+                        </Button>
+                      </div>
+                    ) : !plan ? (
+                      <div className="flex items-center justify-center py-12" aria-busy="true">
+                        <LoadingDots size="md" className="text-muted-foreground" />
+                      </div>
+                    ) : rows.length === 0 ? (
+                      <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+                        {filtered ? t('emptyFiltered') : t('empty')}
+                      </p>
+                    ) : view === 'board' ? (
+                      <div className="p-4">
+                        <PlanBoard rows={rows} canManage={canManage} {...rowHandlers} />
+                      </div>
+                    ) : (
+                      <PlanTable
+                        rows={rows}
+                        days={current?.days ?? 30}
+                        canManage={canManage}
+                        {...rowHandlers}
+                      />
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
-          </div>
-        </>
-      )}
-      <AssignDialog
-        brandId={activeBrandId}
-        row={assigning}
-        members={members}
-        onClose={() => setAssigning(null)}
-        onAssigned={() => {
-          setAssigning(null);
-          reload();
-        }}
-      />
-    </div>
+              </Card>
+              {!(shopping.read && listTab === 'shopping') && plan && plan.hidden.length > 0 && (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    aria-expanded={showHidden}
+                    onClick={() => setShowHidden((v) => !v)}
+                    className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                  >
+                    {t('hidden.toggle', { count: plan.hidden.length, open: String(showHidden) })}
+                  </button>
+                  {showHidden && (
+                    <ul className="divide-y rounded-xl border">
+                      {plan.hidden.map((row) => (
+                        <li
+                          key={row.key}
+                          className="flex items-center justify-between gap-3 px-4 py-2 text-sm"
+                        >
+                          <span
+                            className="min-w-0 truncate text-muted-foreground"
+                            title={row.title}
+                          >
+                            {row.title}
+                          </span>
+                          {canManage && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={guard(() => void showRow(row), {
+                                action: tActions('showPlanRows'),
+                              })}
+                            >
+                              {t('hidden.show')}
+                            </Button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+        <AssignDialog
+          brandId={activeBrandId}
+          row={assigning}
+          members={members}
+          onClose={() => setAssigning(null)}
+          onAssigned={() => {
+            setAssigning(null);
+            reload();
+          }}
+        />
+      </div>
+    </CardImageScope>
   );
 }

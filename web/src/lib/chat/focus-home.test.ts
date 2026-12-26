@@ -97,10 +97,10 @@ describe('focusNews', () => {
 
 describe('focusGreeting', () => {
   it('says a competitor’s rise from the first area with something to say, 3 points or more', () => {
-    const rivalMove = { name: 'Kestrel CRM', points: 4 };
+    const rivalMove = { name: 'Kestrel CRM', points: 4, now: 22, before: 18 };
     expect(focusGreeting(['pd', 'comp'], { rivalMove })).toEqual({
       key: 'rivalRose',
-      values: { rival: 'Kestrel CRM', points: 4 },
+      values: { rival: 'Kestrel CRM', now: 22, before: 18 },
     });
     expect(focusGreeting(['comp'], { rivalMove: { ...rivalMove, points: 2 } })).toBeNull();
     expect(focusGreeting(['pd', 'brand'], { rivalMove })).toBeNull();

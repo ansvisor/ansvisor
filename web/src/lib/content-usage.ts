@@ -22,9 +22,20 @@ export interface ContentUsage extends NoPlanMark {
   opportunities: UsageCounter & {
     /** Most one "+ New" request may ask for: Starter 3, Growth 5. */
     perRequest: number;
+    /** What Content › FAQs used of it, and for how many pages (#3867). */
+    faqs?: { used: number; pages: number };
+    /** Pages whose FAQ is written for one of it; absent while the API is older than the app. */
+    faqPagesPerContent?: number;
   };
   briefs: UsageCounter;
 }
+
+/**
+ * Pages whose FAQ is written for one of the month's content allowance, as
+ * server/src/config/faqs.js has it (content-estimate.test.ts compares the two).
+ * For what a content pack covers; the usage read brings its own.
+ */
+export const FAQ_PAGES_PER_CONTENT = 3;
 
 /**
  * How many one "+ New" request may ask for (CONTENT-003): the plan's
@@ -34,6 +45,15 @@ export function onDemandMax(usage: ContentUsage | null): number {
   if (!usage) return 0;
   const { perRequest, remaining, limit } = usage.opportunities;
   return limit === -1 ? perRequest : Math.max(0, Math.min(perRequest, remaining));
+}
+
+/** What writing the FAQs of `count` more pages uses of the month's content allowance. */
+export function faqContentUse(
+  { faqs, faqPagesPerContent }: ContentUsage['opportunities'],
+  count: number,
+) {
+  if (!faqPagesPerContent) return 0;
+  return Math.ceil(((faqs?.pages ?? 0) + count) / faqPagesPerContent) - (faqs?.used ?? 0);
 }
 
 export type UsageTone = 'normal' | 'warning' | 'exhausted' | 'unlimited';

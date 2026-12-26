@@ -169,6 +169,28 @@ function listingIdFor(marketplace, pathname) {
     return index >= 0 && /^\d+$/.test(id ?? '') ? id : null;
   }
 
+  // Trendyol and Hepsiburada end a product page's path with `-p-<id>`:
+  // Trendyol's content id (`/brand/name-p-123456`), Hepsiburada's SKU
+  // (`/name-p-HBCV00000ABC12`). Category, store and search pages don't.
+  if (marketplace === 'trendyol') {
+    const match = segments.at(-1)?.match(/(?:^|-)p-(\d{1,20})$/i);
+    return match ? match[1] : null;
+  }
+
+  if (marketplace === 'hepsiburada') {
+    const match = segments.at(-1)?.match(/(?:^|-)p-([a-z\d]{1,40})$/i);
+    return match ? match[1].toUpperCase() : null;
+  }
+
+  // n11's product pages are `/urun/<name>-<id>`, the id its product group's
+  // (the slug is ignored). Its old `urun.n11.com/…-P<id>` pages don't open
+  // the product any more, so their number isn't read.
+  if (marketplace === 'n11') {
+    const index = segmentIndex('urun');
+    const match = index === 0 && segments.length === 2 ? segments[1].match(/-(\d{5,20})$/) : null;
+    return match ? match[1] : null;
+  }
+
   return null;
 }
 

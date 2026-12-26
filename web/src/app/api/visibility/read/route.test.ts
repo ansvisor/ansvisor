@@ -21,14 +21,24 @@ const reads = vi.hoisted(() => ({
   getCitationOutreach: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
+  getYoutubeOwnMarks: vi.fn(),
   getCitationSocial: vi.fn(),
   getCitationSocialPrompts: vi.fn(),
   getCitationRedditCommunities: vi.fn(),
   getTopics: vi.fn(),
+  getHeadToHeadRuns: vi.fn(),
+  getMergedCompetitors: vi.fn(),
+  getBrandChanges: vi.fn(),
 }));
 vi.mock('@/lib/actions/tracking', () => ({
   getBrandFilterOptions: vi.fn(),
   getBrandPrompts: vi.fn(),
+  getCompetitorComparison: vi.fn(),
+  getCompetitorSentiment: vi.fn(),
+  getHeadToHeadComparison: vi.fn(),
+  getHeadToHeadRuns: reads.getHeadToHeadRuns,
+  getCompetitorGoalTopics: vi.fn(),
+  getInsightsBreakdown: vi.fn(),
   getInsightsData: reads.getInsightsData,
   getInsightsOpportunities: vi.fn(),
   getInsightsSections: reads.getInsightsSections,
@@ -46,6 +56,7 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationPositionSummary: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationDecayDetail: vi.fn(),
+  getCitationGoogleVsAi: vi.fn(),
   getCitationOutreach: reads.getCitationOutreach,
   getCitationYoutube: reads.getCitationYoutube,
   getCitationYoutubePrompts: reads.getCitationYoutubePrompts,
@@ -54,9 +65,24 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationRedditCommunities: reads.getCitationRedditCommunities,
   getCitationsOverview: reads.getCitationsOverview,
 }));
+vi.mock('@/lib/actions/youtube-own', () => ({ getYoutubeOwnMarks: reads.getYoutubeOwnMarks }));
 vi.mock('@/lib/actions/topic', () => ({ getTopics: reads.getTopics }));
-vi.mock('@/lib/actions/competitor', () => ({ getCompetitors: vi.fn() }));
-vi.mock('@/lib/actions/data-health', () => ({ getDataHealth: vi.fn() }));
+vi.mock('@/lib/actions/competitor', () => ({
+  getCompetitors: vi.fn(),
+  getCompetitorTimeline: vi.fn(),
+  getMergedCompetitors: reads.getMergedCompetitors,
+}));
+vi.mock('@/lib/actions/insights-answers', () => ({ getInsightsAnswers: vi.fn() }));
+vi.mock('@/lib/actions/change-alerts', () => ({ getBrandChanges: reads.getBrandChanges }));
+vi.mock('@/lib/actions/rival-alerts', () => ({ getRivalSignals: vi.fn() }));
+vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
+vi.mock('@/lib/actions/open-actions-by-kpi', () => ({ getOpenActionCountsByKpi: vi.fn() }));
+vi.mock('@/lib/actions/business-hub', () => ({ getBusinessHubCard: vi.fn() }));
+vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
+vi.mock('@/lib/actions/user-brand-state', () => ({ readUserBrandState: vi.fn() }));
+vi.mock('@/lib/actions/chosen-first', () => ({ getChosenFirst: vi.fn() }));
+vi.mock('@/lib/actions/dashboards', () => ({ openDashboards: vi.fn() }));
+vi.mock('@/lib/actions/data-health', () => ({ getDataHealth: vi.fn(), getRepeatGaps: vi.fn() }));
 const shopping = vi.hoisted(() => ({
   getCompetitorProducts: vi.fn(),
   getCompetitorSummary: vi.fn(),
@@ -117,6 +143,26 @@ describe('POST /api/visibility/read', () => {
     expect(reads.listMentions).toHaveBeenCalledWith(BRAND, WEEK, table, 2);
   });
 
+  it("runs the Competitors page's reads, a run history with its five arguments", async () => {
+    reads.getMergedCompetitors.mockResolvedValue([]);
+    expect((await post({ read: 'mergedCompetitors', args: [BRAND] })).status).toBe(200);
+    expect(reads.getMergedCompetitors).toHaveBeenCalledWith(BRAND);
+
+    reads.getHeadToHeadRuns.mockResolvedValue([]);
+    const group = { promptId: 'p1', rawPlatform: null, rawModelUsed: null, region: null };
+    const args = [BRAND, 'c1', group, 20, { dateFrom: '2026-12-01' }];
+    expect((await post({ read: 'headToHeadRuns', args })).status).toBe(200);
+    expect(reads.getHeadToHeadRuns).toHaveBeenCalledWith(...args);
+    expect((await post({ read: 'headToHeadRuns', args: [...args, 'more'] })).status).toBe(400);
+  });
+
+  it("runs the reads of the Overview's cards", async () => {
+    reads.getBrandChanges.mockResolvedValue({ ok: true, changes: [] });
+    const res = await post({ read: 'insightsBrandChanges', args: [BRAND] });
+    expect(await res.json()).toEqual({ data: { ok: true, changes: [] } });
+    expect(reads.getBrandChanges).toHaveBeenCalledWith(BRAND);
+  });
+
   it("reads only the Overview's failed sections again, signed in", async () => {
     reads.getInsightsSections.mockResolvedValue({ sections: {}, failedSections: [] });
     const opts = { anchor24h: true, samePrompts: true };
@@ -148,7 +194,7 @@ describe('POST /api/visibility/read', () => {
     expect((await post({ read: 'triggerTrackingCheck', args: [BRAND] })).status).toBe(400);
     expect((await post({ read: 'topics', args: ['not-a-brand'] })).status).toBe(400);
     expect((await post({ read: 'topics', args: [] })).status).toBe(400);
-    expect((await post({ read: 'topics', args: [BRAND, 1, 2, 3, 4] })).status).toBe(400);
+    expect((await post({ read: 'topics', args: [BRAND, 1, 2, 3, 4, 5] })).status).toBe(400);
     user = null;
     expect((await post({ read: 'insights', args: [BRAND, {}] })).status).toBe(401);
     expect(reads.getInsightsData).not.toHaveBeenCalled();
@@ -182,6 +228,15 @@ describe('POST /api/visibility/read', () => {
     });
     expect(res.status).toBe(200);
     expect(reads.getCitationYoutubePrompts).toHaveBeenCalledWith(BRAND, 'dQw4w9WgXcQ', filters);
+  });
+
+  it("runs Citations' YouTube marks: the brand's own videos and channel", async () => {
+    const marks = { handles: ['@acme', '@acmetr'], videoIds: ['dQw4w9WgXcQ'], canEdit: true };
+    reads.getYoutubeOwnMarks.mockResolvedValue(marks);
+    const res = await post({ read: 'citationYoutubeOwn', args: [BRAND] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ data: marks });
+    expect(reads.getYoutubeOwnMarks).toHaveBeenCalledWith(BRAND);
   });
 
   it("runs Citations' Social reads: the channels, a post's prompts, Reddit's communities", async () => {

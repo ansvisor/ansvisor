@@ -99,6 +99,24 @@ export function formatMonthDay(
   return new Date(iso).toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone });
 }
 
+/** "2:05:09 PM": a time to the second, for a log. */
+export function formatTimeSeconds(iso: string, locale: string = formatLocale): string {
+  return new Date(iso).toLocaleTimeString(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+/** "GMT+3": the person's time zone, as its offset now. */
+export function timeZoneOffsetLabel(locale: string = formatLocale, at: Date = new Date()): string {
+  return (
+    new Intl.DateTimeFormat(locale, { timeZoneName: 'shortOffset' })
+      .formatToParts(at)
+      .find((part) => part.type === 'timeZoneName')?.value ?? 'GMT'
+  );
+}
+
 /** "Oct 17, 2026, 2:05 PM": a date with its time, for runs on the same day. */
 export function formatDateTime(iso: string, locale: string = formatLocale): string {
   return new Date(iso).toLocaleString(locale, {

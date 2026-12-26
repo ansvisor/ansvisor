@@ -421,6 +421,8 @@ describe('listCatalogProductsFor', () => {
 });
 
 describe('getCatalogFeedGapsFor', () => {
+  beforeEach(() => read.readCatalogSources.mockResolvedValue([]));
+
   it("reads the brand's whole live catalog and gives its gaps, the most readiness lost first", async () => {
     read.readCatalogProducts.mockResolvedValue([
       product('a', { hasGtin: false }),
@@ -438,6 +440,27 @@ describe('getCatalogFeedGapsFor', () => {
       ['gtin', 2, 40],
       ['image', 1, 15],
     ]);
+  });
+
+  it('gives the countries of the products whose feed was read for them (#3856)', async () => {
+    const offers = [{ countries: null, currency: 'USD', price: 79 }];
+    read.readCatalogProducts.mockResolvedValue([
+      product('a', { source: 'src_f1', offers }),
+      product('b', { source: 'src_f1', offers: [{ ...offers[0], countries: ['UK'] }] }),
+      product('c', { source: 'src_s1', offers }),
+    ]);
+    read.readCatalogSources.mockResolvedValue([
+      { id: 'f-1', kind: 'feed_url', lastCounts: { countriesRead: true } },
+      { id: 's-1', kind: 'shopify', lastCounts: null },
+    ]);
+    const gaps = await getCatalogFeedGapsFor(auth, 'brand-1');
+    expect(read.readCatalogSources).toHaveBeenCalledWith(expect.anything(), 'brand-1');
+    expect(gaps?.countries).toMatchObject({
+      checked: 2,
+      notGiven: 1,
+      missing: { products: 1 },
+      invalid: { products: 1, codes: [{ code: 'UK', meant: 'GB' }] },
+    });
   });
 
   it('says when the catalog has more live products than one read takes', async () => {

@@ -37,6 +37,7 @@ const seenActions = vi.hoisted(() => ({ readPageSeen: vi.fn(), markPageSeen: vi.
 vi.mock('@/lib/actions/user-brand-state', () => seenActions);
 type TestBrand = { id: string; name: string; domains: { domain: string; isPrimary: boolean }[] };
 const brandState = vi.hoisted(() => ({
+  getActiveBrand: () => undefined,
   activeBrandId: 'b1' as string | null,
   brands: [] as TestBrand[],
 }));

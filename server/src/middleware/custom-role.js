@@ -33,7 +33,7 @@ export const OPEN_WRITES = [
   // Asking a CMS whether a page went live: nothing written but the status it reports.
   {
     method: 'POST',
-    path: /^\/content-drafts\/(?:webflow|wordpress|framer|wix|hubspot)-status\/?$/,
+    path: /^\/content-drafts\/(?:webflow|wordpress|framer|wix|hubspot|ghost|contentful)-status\/?$/,
   },
   // Checking the brand's tracking snippet: nothing kept.
   { method: 'POST', path: /^\/brands\/[^/]+\/tracking-snippet\/check\/?$/ },
@@ -54,6 +54,9 @@ export const WRITE_RULES = [
   { path: /^\/content-drafts(?:\/|$)/, any: ['daily'] },
   { path: /^\/content-pages(?:\/|$)/, any: ['daily'] },
   { method: 'POST', path: /^\/content\/[^/]+\/action\/?$/, any: ['daily'] },
+  // FAQs for many pages: suggested and written by AI, sent to the site as drafts.
+  { method: 'POST', path: /^\/content-faqs\/sets\/send\/?$/, any: ['publish'] },
+  { path: /^\/content-faqs(?:\/|$)/, any: ['drafts', 'ai'] },
   { path: /^\/content(?:\/|$)/, any: ['drafts', 'ai', 'publish'] },
   // Tracking.
   { path: /^\/tracking(?:\/|$)/, any: ['tracking'] },

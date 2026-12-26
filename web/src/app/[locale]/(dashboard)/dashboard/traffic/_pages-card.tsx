@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { FileSearch, Lightbulb, ListPlus, Loader2, MoreHorizontal, Send } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { useRecentAudit } from '@/components/audit/use-recent-audit';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -409,6 +410,7 @@ export function PagesCard({
               {rangeLabel}
             </Badge>
             {tab === 'brokenAiLinks' ? brokenActions : actions}
+            {!loading && result && shown > 0 && <CardImage card="ai-traffic-pages" stale={stale} />}
           </div>
         </div>
         <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
@@ -610,7 +612,10 @@ export function PagesCard({
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-muted-foreground">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                {t('shown', { shown, total })} · {t('sameWindow')}
+                <span data-slot="table-count" data-total={total}>
+                  {t('shown', { shown, total })}
+                </span>{' '}
+                · {t('sameWindow')}
               </span>
               {shown < total && (
                 <button

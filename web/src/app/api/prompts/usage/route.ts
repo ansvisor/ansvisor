@@ -1,4 +1,5 @@
 import { effectiveMaxDailyRuns } from '@/lib/daily-runs';
+import { weeklyTrackingAllowed } from '@/lib/weekly-tracking';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -50,10 +51,11 @@ export async function GET(req: Request) {
         .eq('id', brandId)
         .maybeSingle(),
       fetchPromptUsageRow(supabase, brandId),
-      // Runs per day (00638): what Ansvisor staff allowed the organization.
+      // Runs per day (00638) and weekly tracking (00659): what Ansvisor staff
+      // set for the organization.
       supabase
         .from('brands')
-        .select('organizations(max_daily_runs)')
+        .select('pitch_expires_at, organizations(max_daily_runs, weekly_tracking)')
         .eq('id', brandId)
         .maybeSingle(),
     ]);
@@ -72,14 +74,21 @@ export async function GET(req: Request) {
         console.error('[prompts/usage] Slot usage not read:', err);
       }
     }
-    // Runs per day (00638): what staff allowed, on a plan that has it.
-    const maxDailyRuns = effectiveMaxDailyRuns(
-      plan.id,
-      (runsRow as { organizations?: { max_daily_runs?: unknown } | null } | null)?.organizations
-        ?.max_daily_runs,
-    );
+    // Runs per day (00638): what staff allowed, on a plan that has it. Weekly
+    // (00659): the plan's, or staff's own choice.
+    const staffSet = runsRow as {
+      pitch_expires_at?: string | null;
+      organizations?: { max_daily_runs?: unknown; weekly_tracking?: unknown } | null;
+    } | null;
+    // A pitch tracks once a day, never weekly (the 00677 guard).
+    const pitch = !!staffSet?.pitch_expires_at;
+    const maxDailyRuns = pitch
+      ? 1
+      : effectiveMaxDailyRuns(plan.id, staffSet?.organizations?.max_daily_runs);
+    const weeklyTracking =
+      !pitch && weeklyTrackingAllowed(plan, staffSet?.organizations?.weekly_tracking);
     return NextResponse.json(
-      toPromptUsageSummary(row, plan, new Date(), { ended, slots, maxDailyRuns }),
+      toPromptUsageSummary(row, plan, new Date(), { ended, slots, maxDailyRuns, weeklyTracking }),
       {
         headers: { 'Cache-Control': 'private, no-store' },
       },

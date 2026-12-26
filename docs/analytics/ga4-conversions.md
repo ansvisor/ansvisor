@@ -25,6 +25,7 @@ Google Ads learns which ad click became a customer from GA4 conversions. On the 
   - A kept click with a click id is never replaced by one without.
   - The app's address (`/`) keeps its query on the way to sign-in.
   - An e-mail sign-up also sends the click with the account (`user_metadata.signup_ad_click`), for a confirmation link opened in another browser. It is checked again when read.
+- **The compare page's tool:** `?from=<tool>` on a sign-up link, checked against the list in `web/src/lib/import-tools.ts`; anything else is dropped. It travels the same way (the `ans_from_tool` cookie, `user_metadata.signup_from_tool`), is stored as `app_metadata.from_tool`, and goes to PostHog's `signed_up` as `from_tool`. Self-hosted installs keep it too; it only opens setup's import.
 - **What the first signed-in page does with it:**
   - stores the ad click in the account's `app_metadata` (`ad_click`), together with the GA client id from `_ga` (`ga_client_id`);
   - adds the ad click to PostHog's `signed_up` as `ft_*` properties.

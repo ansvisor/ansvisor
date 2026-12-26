@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { AI_BOTS } from './ai-bots.js';
 import {
   AKAMAI_DATASTREAM_FIELDS,
+  CLOUDFRONT_LOG_FIELDS,
   FASTLY_LOG_FORMAT,
   LOGPUSH_FIELDS,
   akamaiDataStream,
+  cloudFrontFirehose,
   logpushJob,
   vercelDrain,
 } from './bot-sender-setup.js';
-import { readFastlyBody, readLogpushBody } from './bot-log-formats.js';
+import { readCloudFrontBody, readFastlyBody, readLogpushBody } from './bot-log-formats.js';
 
 /** What a person copies into Cloudflare or Vercel (AT-010, spec §6.1 options B and C). */
 
@@ -94,5 +96,46 @@ describe('akamaiDataStream (#2165)', () => {
     expect(AKAMAI_DATASTREAM_FIELDS).toEqual(
       expect.arrayContaining(['reqTimeSec', 'cliIP', 'UA', 'reqHost', 'reqPath', 'statusCode']),
     );
+  });
+});
+
+describe('cloudFrontFirehose (#2166)', () => {
+  it('sends the secret as the Firehose access key, from a us-east-1 stream, with the fields the reader uses', () => {
+    expect(cloudFrontFirehose(sender)).toEqual({
+      endpoint: 'https://api.example/bots/ingest',
+      accessKey: 'abot_s3cret',
+      region: 'us-east-1',
+      contentEncoding: 'GZIP',
+      bufferSizeMiB: 1,
+      bufferIntervalSeconds: 60,
+      outputFormat: 'JSON',
+      fields: CLOUDFRONT_LOG_FIELDS,
+    });
+  });
+
+  it('lists every field the reader reads, by its CloudFront JSON name', async () => {
+    const line = Object.fromEntries(CLOUDFRONT_LOG_FIELDS.map((field) => [field, '-']));
+    Object.assign(line, {
+      'timestamp(ms)': '1794990000000',
+      'c-ip': '20.171.206.9',
+      'cs(User-Agent)': 'GPTBot/1.2',
+      'x-host-header': 'acme.example',
+      'cs-uri-stem': '/menu',
+      'cs-uri-query': 'x=1',
+      'sc-status': '200',
+      'c-country': 'US',
+    });
+    const body = { records: [{ data: Buffer.from(JSON.stringify(line)).toString('base64') }] };
+    const parsed = await readCloudFrontBody(JSON.stringify(body));
+    expect(parsed.requests).toEqual([
+      {
+        userAgent: 'GPTBot/1.2',
+        ip: '20.171.206.9',
+        url: 'https://acme.example/menu?x=1',
+        status: 200,
+        at: '2026-11-18T08:20:00.000Z',
+        country: 'US',
+      },
+    ]);
   });
 });

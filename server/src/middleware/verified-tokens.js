@@ -82,6 +82,18 @@ export function verifiedActingUserId(authorizationHeader, actingHeader) {
  */
 const botSenders = verifiedCache();
 
+/**
+ * The header a bot sender's secret came in: Authorization, or Amazon Data
+ * Firehose's X-Amz-Firehose-Access-Key (CloudFront, #2166), which sends no
+ * Authorization header. Both marking and the limiter key read it here.
+ */
+export function botSenderCredential(headers) {
+  const authorization = headers?.authorization;
+  if (typeof authorization === 'string' && authorization) return authorization;
+  const firehose = headers?.['x-amz-firehose-access-key'];
+  return typeof firehose === 'string' && firehose ? `firehose:${firehose}` : undefined;
+}
+
 export function markBotSenderVerified(authorizationHeader, connectionId) {
   botSenders.mark(authorizationHeader, connectionId);
 }

@@ -10,6 +10,9 @@
  */
 
 import type { CaptureResult, CapturedNetworkRequest, SessionRecordingOptions } from 'posthog-js';
+import { isPublicDemoPath } from '@/lib/public-demo/path';
+import { FROM_PARAM, importToolById } from '@/lib/signup-from';
+import { isPublicToolPath } from '@/lib/public-tools/tools';
 
 /** Query parameters that carry a secret or a person's address. */
 const SECRET_PARAMS = [
@@ -51,7 +54,8 @@ function dropSecretParams(params: URLSearchParams): boolean {
 /**
  * A URL or path without its secrets: the parameters above are dropped, from
  * the query and from a `#a=b` fragment, and an invite's token in the path
- * becomes `[token]`. Anything else comes back as it was.
+ * becomes `[token]`. On sign-up, a `from` that names no tool is dropped too.
+ * Anything else comes back as it was.
  */
 export function scrubUrl(value: string): string {
   if (!/[?#]|\/invite\//.test(value)) return value;
@@ -70,7 +74,13 @@ export function scrubUrl(value: string): string {
     changed = true;
   }
   const query = new URLSearchParams(url.search);
-  if (dropSecretParams(query)) {
+  const dropped = dropSecretParams(query);
+  // Sign-up's `from` names a tool on our list, or it isn't sent (#3842).
+  const unknownFrom =
+    /\/sign-(up|in)\/?$/.test(url.pathname) &&
+    !query.getAll(FROM_PARAM).every((id) => importToolById(id));
+  if (unknownFrom) query.delete(FROM_PARAM);
+  if (dropped || unknownFrom) {
     url.search = query.toString();
     changed = true;
   }
@@ -110,9 +120,17 @@ function scrubHeatmapData(properties: Record<string, unknown> | undefined): void
   properties.$heatmap_data = scrubbed;
 }
 
-/** PostHog's before_send: each event's URLs, and the person's, without secrets. */
+/**
+ * PostHog's before_send: each event's URLs, and the person's, without
+ * secrets. Nothing at all, replays and heatmaps included, is sent from the
+ * public demo (/demo) or a free tool (/tools).
+ */
 export function scrubEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event) return event;
+  if (typeof window !== 'undefined') {
+    const { pathname } = window.location;
+    if (isPublicDemoPath(pathname) || isPublicToolPath(pathname)) return null;
+  }
   scrubProperties(event.properties);
   scrubHeatmapData(event.properties);
   scrubProperties(event.properties?.$set);

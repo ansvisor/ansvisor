@@ -29,8 +29,8 @@ const CONNECT_ERRORS = {
  * and never leaves the page. A blocked popup falls back to the same tab,
  * and `callbackUrl` is where Composio sends them back.
  *
- * `onStatus` hears the outcome: 'connected', or whatever the final check
- * said once the user closed the popup. An unmounted caller stops polling.
+ * `onStatus` hears the outcome: 'connected', and what the check said once
+ * the popup read as closed (it may be open still, so the checks go on). An unmounted caller stops polling.
  * On a read-only workspace (plan not active) `connect` opens the upgrade
  * dialog instead. The calls go from the browser (lib/integrations-client.ts),
  * so Connect never waits behind a page's server actions, and one that can't
@@ -82,6 +82,7 @@ export function useIntegrationConnect(
       }
 
       const deadline = Date.now() + CONNECT_DEADLINE_MS;
+      let closed = false;
       while (Date.now() < deadline && pollGen.current === gen) {
         await new Promise((r) => setTimeout(r, CONNECT_POLL_MS));
         if (pollGen.current !== gen) return;
@@ -93,19 +94,17 @@ export function useIntegrationConnect(
           popup.close();
           return;
         }
-        if (popup.closed) {
-          // User closed the window — one final check, then give up quietly.
-          const final = await readIntegrationStatus(provider);
-          if (pollGen.current !== gen) return;
-          const status = final.ok ? final.value : 'not_connected';
-          onStatus(status);
-          if (status === 'connected') {
-            toast.success(t('integrations_connectedToast', { label }));
-          }
-          return;
+        if (pollGen.current !== gen) return;
+        if (popup.closed && !closed) {
+          // Closed, or a page sent with Cross-Origin-Opener-Policy, which
+          // reads as closed while it is open: the button is given back, and
+          // the checks go on quietly.
+          closed = true;
+          onStatus(result.ok ? result.value : 'not_connected');
+          setConnecting(false);
         }
       }
-      if (pollGen.current === gen) {
+      if (pollGen.current === gen && !closed) {
         toast.error(t('integrations_timedOut'));
       }
     } catch (err) {

@@ -11,6 +11,9 @@
  * brand's page sync reads a week at a time, and reads its property's
  * PAGE_BACKFILL_DAYS once, resuming where a sync stopped, so a 90-day range
  * has a period before it (pagesSyncPlan).
+ * The property's clicks by day and by hour (00685) are read with Google's
+ * fresh data too, every night and every few hours (runGscFreshSync), so the
+ * Google clicks card is near Search Console's own report (syncFreshClicks).
  * Parameters are fully deterministic — no LLM anywhere in
  * this path. Per-brand failures are logged and skipped; one broken property
  * never aborts the run.
@@ -20,7 +23,11 @@ import supabaseAdmin from '../config/supabase.js';
 import { activeOrgFilter } from './active-subscriptions.js';
 import { composioTarget, connectedBrands } from './brand-integrations.js';
 import { selectInChunks } from './chunked-in.js';
-import { isComposioConfigured, queryGscSearchAnalytics } from './composio.js';
+import {
+  isComposioConfigured,
+  queryGscSearchAnalytics,
+  queryGscSearchAnalyticsWithMetadata,
+} from './composio.js';
 import { logger } from './logger.js';
 
 const GSC = 'google-search-console';
@@ -248,6 +255,152 @@ async function syncBrandShopping(brand, now = Date.now()) {
   return total;
 }
 
+// ─── Fresh clicks by day and by hour (00685) ─────────────────────────────────
+
+/** The nightly sync's days of property totals: as many as the page stats keep. */
+export const DAILY_TOTALS_DAYS = PAGE_BACKFILL_DAYS;
+/** The days the sync every few hours reads: the week, as the 7-day range shows it. */
+export const FRESH_DAYS = 7;
+/** Hourly days read: today and the two before, so the 24 hours before the latest 24 are in. */
+export const HOURLY_DAYS = 2;
+/** Hourly rows are kept this long: Google's hourly data covers only the last days. */
+const HOURLY_KEEP_DAYS = 10;
+/**
+ * When a response doesn't say where Google's incomplete days start, days
+ * this recent are taken as provisional: final data lags about two days.
+ */
+export const PROVISIONAL_FALLBACK_DAYS = 3;
+
+/** YYYY-MM-DD in UTC, `daysAgo` days before `now`. */
+function dayBefore(now, daysAgo) {
+  return new Date(now - daysAgo * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * The first day Google is still collecting, from a dataState "all"
+ * response's metadata (first_incomplete_date); without one, the last
+ * PROVISIONAL_FALLBACK_DAYS. Days from it on are stored as provisional.
+ */
+export function provisionalFrom(metadata, now = Date.now()) {
+  const date = metadata?.first_incomplete_date ?? metadata?.firstIncompleteDate;
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  return dayBefore(now, PROVISIONAL_FALLBACK_DAYS - 1);
+}
+
+/**
+ * Map GSC rows by date ({keys:[date],...}) to gsc_daily_clicks rows: days
+ * from `firstProvisional` on are provisional, the rest final. Google leaves
+ * out days without data, so the days between `from` and the latest day it
+ * returned that it left out are written with no clicks, replacing whatever
+ * an earlier read stored for them. The days after its latest are left out.
+ */
+export function mapDailyTotals(brandId, rows, { from, firstProvisional, syncedAt }) {
+  const byDate = new Map();
+  for (const r of rows || []) {
+    const date = r.keys?.[0];
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    byDate.set(date, r);
+  }
+  if (byDate.size === 0) return [];
+  const last = [...byDate.keys()].sort().at(-1);
+  const mapped = [];
+  for (let t = Date.parse(from); t <= Date.parse(last); t += DAY_MS) {
+    const date = new Date(t).toISOString().slice(0, 10);
+    const r = byDate.get(date);
+    mapped.push({
+      brand_id: brandId,
+      date,
+      clicks: Math.round(r?.clicks || 0),
+      impressions: Math.round(r?.impressions || 0),
+      is_final: date < firstProvisional,
+      synced_at: syncedAt,
+    });
+  }
+  return mapped;
+}
+
+/** Map GSC rows by hour ({keys:['2026-12-23T10:00:00-08:00'],...}) to gsc_hourly_clicks rows. */
+export function mapHourlyTotals(brandId, rows, syncedAt) {
+  const mapped = [];
+  for (const r of rows || []) {
+    const t = Date.parse(r.keys?.[0] ?? '');
+    if (Number.isNaN(t)) continue;
+    mapped.push({
+      brand_id: brandId,
+      hour: new Date(t).toISOString(),
+      clicks: Math.round(r.clicks || 0),
+      impressions: Math.round(r.impressions || 0),
+      synced_at: syncedAt,
+    });
+  }
+  return mapped;
+}
+
+async function upsertRows(table, rows, onConflict) {
+  for (let i = 0; i < rows.length; i += UPSERT_CHUNK) {
+    const { error } = await supabaseAdmin
+      .from(table)
+      .upsert(rows.slice(i, i + UPSERT_CHUNK), { onConflict });
+    if (error) throw new Error(`Upsert failed: ${error.message}`);
+  }
+}
+
+/**
+ * The property's clicks by day for the last `days` days, and by hour for the
+ * last HOURLY_DAYS (00685): two requests. Read by date alone, without the
+ * query, so the searches Google keeps private count as in its own report,
+ * and with dataState "all", so the days it is still collecting come in as
+ * provisional; a later read rewrites them, final once Google says so. The
+ * hourly read is a step of its own: failing there keeps the days. Returns
+ * the rows written.
+ */
+export async function syncFreshClicks(brand, days, now = Date.now()) {
+  const target = composioTarget(brand.connection);
+  const syncedAt = new Date(now).toISOString();
+  const from = dayBefore(now, days);
+  const { rows, metadata } = await queryGscSearchAnalyticsWithMetadata(target, {
+    site_url: brand.gsc_property,
+    start_date: from,
+    end_date: dayBefore(now, 0),
+    dimensions: ['date'],
+    search_type: 'web',
+    row_limit: days + 5,
+    start_row: 0,
+    aggregation_type: 'auto',
+    data_state: 'all',
+    dimension_filter_groups: [],
+  });
+  const daily = mapDailyTotals(brand.id, rows, {
+    from,
+    firstProvisional: provisionalFrom(metadata, now),
+    syncedAt,
+  });
+  await upsertRows('gsc_daily_clicks', daily, 'brand_id,date');
+
+  let hourly = null;
+  try {
+    const { rows: hours } = await queryGscSearchAnalyticsWithMetadata(target, {
+      site_url: brand.gsc_property,
+      start_date: dayBefore(now, HOURLY_DAYS),
+      end_date: dayBefore(now, 0),
+      // Google's hour dimension needs hourly_all and can't be beside date.
+      dimensions: ['hour'],
+      search_type: 'web',
+      row_limit: (HOURLY_DAYS + 2) * 24,
+      start_row: 0,
+      aggregation_type: 'auto',
+      data_state: 'hourly_all',
+      dimension_filter_groups: [],
+    });
+    const mapped = mapHourlyTotals(brand.id, hours, syncedAt);
+    await upsertRows('gsc_hourly_clicks', mapped, 'brand_id,hour');
+    hourly = mapped.length;
+  } catch (err) {
+    logger.error({ err, brandId: brand.id }, '[gsc-sync] hourly clicks sync failed');
+  }
+  return { daily: daily.length, hourly };
+}
+
 const QUERIES = {
   dimension: 'query',
   table: 'gsc_query_stats',
@@ -330,13 +483,11 @@ async function syncBrandPages(brand) {
 }
 
 /**
- * Sync every eligible brand; optionally scoped to one organization (the
- * manual trigger) or to one brand (right after its property is mapped).
- * Returns per-brand counts.
+ * The brands to sync: active, not a demo, with a mapped property, whose
+ * Google sign-in is live, in an organization on an active subscription;
+ * optionally one organization's or one brand's.
  */
-export async function runGscSync({ organizationId, brandId } = {}) {
-  if (!isComposioConfigured(GSC)) return { synced: 0, skipped: 0, results: [] };
-
+async function syncableBrands({ organizationId, brandId } = {}) {
   // Brands whose Google sign-in is live (00470)…
   const connections = await connectedBrands(GSC, { organizationId, brandId });
   // …in organizations on an active subscription: once the plan has ended,
@@ -346,7 +497,7 @@ export async function runGscSync({ organizationId, brandId } = {}) {
   const live = new Map(
     connections.filter((c) => isActive(c.organizationId)).map((c) => [c.brandId, c]),
   );
-  if (live.size === 0) return { synced: 0, skipped: 0, results: [] };
+  if (live.size === 0) return [];
 
   // …that are active and have a mapped property.
   const { data: rows, error: brandError } = await selectInChunks([...live.keys()], (ids) =>
@@ -362,7 +513,18 @@ export async function runGscSync({ organizationId, brandId } = {}) {
       .in('id', ids),
   );
   if (brandError) throw new Error(brandError.message);
-  const brands = (rows || []).map((brand) => ({ ...brand, connection: live.get(brand.id) }));
+  return (rows || []).map((brand) => ({ ...brand, connection: live.get(brand.id) }));
+}
+
+/**
+ * Sync every eligible brand; optionally scoped to one organization (the
+ * manual trigger) or to one brand (right after its property is mapped).
+ * Returns per-brand counts.
+ */
+export async function runGscSync({ organizationId, brandId } = {}) {
+  if (!isComposioConfigured(GSC)) return { synced: 0, skipped: 0, results: [] };
+  const brands = await syncableBrands({ organizationId, brandId });
+  if (brands.length === 0) return { synced: 0, skipped: 0, results: [] };
 
   const results = [];
   let synced = 0;
@@ -385,7 +547,14 @@ export async function runGscSync({ organizationId, brandId } = {}) {
       } catch (err) {
         logger.error({ err, brandId: brand.id }, '[gsc-sync] shopping sync failed');
       }
-      results.push({ brandId: brand.id, rows: count, pages, shopping });
+      // So are the property's clicks by day and hour (00685).
+      let fresh = null;
+      try {
+        fresh = await syncFreshClicks(brand, DAILY_TOTALS_DAYS);
+      } catch (err) {
+        logger.error({ err, brandId: brand.id }, '[gsc-sync] fresh clicks sync failed');
+      }
+      results.push({ brandId: brand.id, rows: count, pages, shopping, fresh });
       synced++;
     } catch (err) {
       logger.error({ err, brandId: brand.id }, '[gsc-sync] brand sync failed');
@@ -419,8 +588,46 @@ export async function runGscSync({ organizationId, brandId } = {}) {
     if (shoppingPruneError) {
       logger.warn({ err: shoppingPruneError }, '[gsc-sync] shopping retention prune failed');
     }
+    const { error: dailyPruneError } = await supabaseAdmin
+      .from('gsc_daily_clicks')
+      .delete()
+      .lt('date', utcDateString(DAILY_TOTALS_DAYS));
+    if (dailyPruneError) {
+      logger.warn({ err: dailyPruneError }, '[gsc-sync] daily clicks retention prune failed');
+    }
+    const { error: hourlyPruneError } = await supabaseAdmin
+      .from('gsc_hourly_clicks')
+      .delete()
+      .lt('hour', new Date(Date.now() - HOURLY_KEEP_DAYS * DAY_MS).toISOString());
+    if (hourlyPruneError) {
+      logger.warn({ err: hourlyPruneError }, '[gsc-sync] hourly clicks retention prune failed');
+    }
   }
 
   logger.info({ synced, skipped, total: (brands || []).length }, '[gsc-sync] completed');
   return { synced, skipped, results };
+}
+
+/**
+ * Every few hours (00685): each eligible brand's clicks for the last
+ * FRESH_DAYS days and by hour, so the Google clicks card's short ranges show
+ * what Google has collected so far, not only its final days. Two requests a
+ * brand; per-brand failures are logged and skipped.
+ */
+export async function runGscFreshSync() {
+  if (!isComposioConfigured(GSC)) return { synced: 0, skipped: 0 };
+  const brands = await syncableBrands();
+  let synced = 0;
+  let skipped = 0;
+  for (const brand of brands) {
+    try {
+      await syncFreshClicks(brand, FRESH_DAYS);
+      synced++;
+    } catch (err) {
+      logger.error({ err, brandId: brand.id }, '[gsc-sync] fresh clicks sync failed');
+      skipped++;
+    }
+  }
+  logger.info({ synced, skipped }, '[gsc-sync] fresh clicks completed');
+  return { synced, skipped };
 }

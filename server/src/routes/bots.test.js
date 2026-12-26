@@ -84,6 +84,8 @@ function table(name) {
   return chain;
 }
 
+const logIntegration = vi.hoisted(() => vi.fn());
+vi.mock('../lib/activity-log.js', () => ({ logIntegration }));
 vi.mock('../config/supabase.js', () => ({ default: { from: (name) => table(name) } }));
 vi.mock('../lib/plan-guard.js', async () => {
   class PlanLimitError extends Error {
@@ -113,6 +115,7 @@ beforeEach(async () => {
   role = 'admin';
   cap = 2_000_000;
   noPlan = false;
+  logIntegration.mockReset();
   capReads.length = 0;
   inserted.length = 0;
   updates.length = 0;
@@ -162,6 +165,16 @@ describe('AI bot connections', () => {
     });
     expect(inserted[0].secret_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(JSON.stringify(inserted[0])).not.toContain(body.secret);
+    // In the activity log by its kind, without the secret (#3891).
+    expect(logIntegration).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        brandId: 'b1',
+        actorId: 'u1',
+        provider: 'cloudflare_worker',
+        change: 'connected',
+      }),
+    );
+    expect(JSON.stringify(logIntegration.mock.calls)).not.toContain(body.secret);
 
     const drain = await (await create({ kind: 'vercel_drain' })).json();
     expect(drain.workerScript).toBeNull();
@@ -264,5 +277,8 @@ describe('AI bot connections', () => {
     expect(ok.status).toBe(204);
     expect(updates[0].revoked_at).toBeTruthy();
     expect((await fetch(`${baseUrl}/connections/b1/gone`, { method: 'DELETE' })).status).toBe(404);
+    expect(logIntegration).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ brandId: 'b1', actorId: 'u1', change: 'disconnected' }),
+    );
   });
 });

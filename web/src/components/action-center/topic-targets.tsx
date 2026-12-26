@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowUpRight, BarChart3 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import {
   Table,
   TableBody,
@@ -148,6 +149,7 @@ export function TopicTargets({ targets }: { targets: ActionTargets }) {
           topic={topic}
           index={index + 1}
           platforms={targets.platforms}
+          windowLabel={windowLabel}
         />
       ))}
       {targets.otherPages.length > 0 && (
@@ -164,10 +166,12 @@ function TopicSection({
   topic,
   index,
   platforms,
+  windowLabel,
 }: {
   topic: TopicTarget;
   index: number;
   platforms: string[];
+  windowLabel: string;
 }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.targets');
   const [open, setOpen] = useState(false);
@@ -176,18 +180,23 @@ function TopicSection({
   const cited = topic.prompts.some((row) => row.citedInstead.length > 0);
 
   return (
-    <section>
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <p className="text-sm font-medium">
-          {index} · {topic.name ?? t('noTopic')}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {t('topicLine', {
-            prompts: topic.prompts.length,
-            answers: topic.answers,
-            seen: topic.seen,
-          })}
-        </p>
+    <section data-card="box">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <p data-card-image="skip" className="text-sm font-medium">
+            {index} · {topic.name ?? t('noTopic')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t('topicLine', {
+              prompts: topic.prompts.length,
+              answers: topic.answers,
+              seen: topic.seen,
+            })}
+          </p>
+        </div>
+        {rows.length > 0 && (
+          <CardImage card="topic-prompts" title={topic.name ?? t('noTopic')} range={windowLabel} />
+        )}
       </div>
       <div className="mt-2 overflow-x-auto rounded-md border">
         <Table>
@@ -260,13 +269,19 @@ function TopicSection({
         </Table>
       </div>
       {(hidden > 0 || open) && topic.prompts.length > TOPIC_PROMPTS_SHOWN && (
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          className="mt-1.5 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+        <div
+          data-slot="table-count"
+          data-total={topic.prompts.length}
+          className="mt-1.5 text-xs text-muted-foreground"
         >
-          {open ? t('fewerPrompts') : t('morePrompts', { count: hidden })}
-        </button>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {open ? t('fewerPrompts') : t('morePrompts', { count: hidden })}
+          </button>
+        </div>
       )}
       <div className="mt-3">
         <p className="text-xs font-medium text-muted-foreground">{t('pages')}</p>

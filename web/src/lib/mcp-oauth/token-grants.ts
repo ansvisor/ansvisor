@@ -1,3 +1,4 @@
+import { logMcpConnection } from '@/lib/activity-log/connections';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { OAuthClient } from './clients';
 import { markClientUsed } from './clients';
@@ -130,6 +131,7 @@ export async function redeemCode(
         clientId: row.client_id,
         req,
       });
+      await logMcpConnection(row.grant_id, { connected: false, ended: 'reuse' });
     }
     return fail('invalid_grant', 'The code is unknown or was used already');
   }
@@ -168,6 +170,7 @@ export async function redeemCode(
   if (link.error) console.error('[mcp-oauth] Could not link the code to its connection');
   const pair = await issueTokenPair(grant.id, grant.scopes);
   markClientUsed(client.client_id);
+  await logMcpConnection(grant.id, { connected: true });
   return tokenResponse(pair);
 }
 
@@ -229,6 +232,7 @@ export async function refreshTokens(
         clientId: grant.client_id,
         req,
       });
+      await logMcpConnection(grant.id, { connected: false, ended: 'reuse' });
     }
     return fail('invalid_grant', 'The refresh token was used already');
   }
@@ -297,6 +301,7 @@ export async function revokeTokenByClient(
       clientId: grant.client_id,
       req,
     });
+    await logMcpConnection(grant.id, { connected: false, ended: 'app' });
   }
   return 'revoked';
 }

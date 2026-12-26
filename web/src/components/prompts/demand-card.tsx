@@ -27,6 +27,7 @@ import {
   type PaidDemandSignal,
   type PromptDemand,
 } from '@/lib/prompt-demand';
+import { CardImage } from '@/components/card-image';
 import { INTEGRATIONS_SETTINGS_PATH, type GoogleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
 
@@ -423,13 +424,20 @@ export function DemandSection({
   // Cards that would only say "not read on this server" are left out.
   const paid = demand ? shownPaidSignals(demand) : [];
   return (
-    <section className="space-y-3" aria-label={t('title')}>
+    <section className="space-y-3" aria-label={t('title')} data-card="box">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-sm font-medium">{t('title')}</h2>
-        {demand?.keyword && (
-          <span className="min-w-0 break-words text-xs text-muted-foreground">
-            {t('keyword', { keyword: demand.keyword })}
-          </span>
+        <h2 className="text-sm font-medium" data-card-image="skip">
+          {t('title')}
+        </h2>
+        {demand && !failed && (
+          <div className="flex min-w-0 items-center gap-1.5">
+            {demand.keyword && (
+              <span className="min-w-0 break-words text-xs text-muted-foreground">
+                {t('keyword', { keyword: demand.keyword })}
+              </span>
+            )}
+            <CardImage card="prompt-demand" title={t('title')} />
+          </div>
         )}
       </div>
       {failed ? (

@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "data": {
+    "object": "page",
+    "id": "59833787-2cf9-4fdf-8782-e53db20768a5",
+    "created_time": "2026-12-24T10:00:00.000Z",
+    "last_edited_time": "2026-12-24T10:00:00.000Z",
+    "created_by": { "object": "user", "id": "ee5f0f84-409a-440f-983a-a5315961c6e4" },
+    "last_edited_by": { "object": "user", "id": "ee5f0f84-409a-440f-983a-a5315961c6e4" },
+    "cover": null,
+    "icon": null,
+    "parent": { "type": "workspace", "workspace": true },
+    "archived": false,
+    "in_trash": false,
+    "properties": {
+      "title": {
+        "id": "title",
+        "type": "title",
+        "title": [
+          {
+            "type": "text",
+            "text": { "content": "Best running shoes", "link": null },
+            "plain_text": "Best running shoes",
+            "href": null
+          }
+        ]
+      }
+    },
+    "url": "https://www.notion.so/Best-running-shoes-598337872cf94fdf8782e53db20768a5",
+    "public_url": null
+  }
+}

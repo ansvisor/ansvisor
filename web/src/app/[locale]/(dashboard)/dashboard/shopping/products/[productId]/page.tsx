@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImageScope } from '@/components/card-image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import {
@@ -135,11 +136,15 @@ export default function ShoppingProductPage() {
   return (
     <div className="space-y-6">
       {back}
-      <ProductDetailView
-        detail={detail}
-        brandId={activeBrandId ?? undefined}
-        aiSays={says?.key === saysKey ? says.says : undefined}
-      />
+      <CardImageScope
+        range={`${detail.product.title} · ${rangeChipLabel('30d', {}, (key, values) => tChatRange(key, values))}`}
+      >
+        <ProductDetailView
+          detail={detail}
+          brandId={activeBrandId ?? undefined}
+          aiSays={says?.key === saysKey ? says.says : undefined}
+        />
+      </CardImageScope>
     </div>
   );
 }

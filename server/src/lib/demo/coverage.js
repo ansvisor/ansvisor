@@ -10,9 +10,23 @@
 /** Tables a demo brand never has rows in, and why. */
 export const SKIPPED = {
   cloro_pending_tasks: "Tracking's queue of scraper tasks: a demo brand is never tracked.",
+  tracking_cell_misses:
+    "Tracking's empty answer cells, kept for the same-day catch-up (00692): a demo brand is never tracked.",
   answer_exports:
     'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
+  shopify_oauth_states:
+    'A Shopify connection started in Settings (00697): the demo brand’s writes are refused, so it starts none.',
+  shopify_product_faqs:
+    'Product FAQ questions for a connected Shopify store (00701): the demo brand has no Shopify store, and its writes are refused.',
+  brand_first_times:
+    'First times in AI (00713): found in a real brand’s own data since it was added; a demo brand’s sample data is older than it, and the card isn’t shown there.',
+  faq_pages:
+    'Content › FAQs pages (00709): asked for by a person; the demo brand’s writes are refused.',
+  faq_sets: 'Content › FAQs question sets (00709): the demo brand’s writes are refused.',
+  faq_items: 'Content › FAQs questions (00709): the demo brand’s writes are refused.',
+  brand_bing_webmaster:
+    "A brand's Bing Webmaster Tools key (00694): a person's own secret; the demo brand's writes are refused.",
   brand_pitches:
     'Pitch projects (00677): a row per pitch an agency started; the demo brand is never one.',
   keyword_imports:
@@ -39,11 +53,11 @@ export const SKIPPED = {
   prompt_summaries_30d_brands:
     "When each brand's Tracked Prompts 30 days were stored (00630): never for a demo brand, which is smaller than 1,000 prompts and left out of the nightly sweep.",
   fast_rollups_ready:
-    'The brands whose Topics and Perception reads use the summed rollups (00536), listed by the backfill script (src/scripts/backfill-fast-rollups.js), which leaves demo brands out: a demo brand is small, and reads the rollups it always has.',
+    'The brands whose Topics and Perception reads use the summed rollups (00536), listed as a brand is added (00725) and, for older ones, by the backfill script (src/scripts/backfill-fast-rollups.js); both leave demo brands out: a demo brand is small, and reads the rollups it always has.',
   brand_number_counters:
     "Each brand's last action and signal number (00534), kept by the insert trigger as the demo's rows are written: nothing is built for it.",
   mentions_terms_packed_ready:
-    'The brands whose live Perception read sums the packed terms (00540), listed by the backfill script (src/scripts/backfill-perception-packed.js), which walks only brands in fast_rollups_ready: never a demo brand, which reads the rollups it always has.',
+    'The brands whose live Perception read sums the packed terms (00540), listed as a brand is added (00725) and, for older ones, by the backfill script (src/scripts/backfill-perception-packed.js): never a demo brand, which reads the rollups it always has.',
   brand_filter_values:
     "The region and model filter options' counts (00544), kept by the triggers on prompt_results as the demo's answers are written: nothing is built for it, and a write of its own would make its counts wrong.",
   brand_filter_values_backfill:
@@ -59,6 +73,14 @@ export const SKIPPED = {
     'Which notification e-mail went to whom (00556): written as an e-mail goes, and nobody is mailed about a demo brand.',
   brand_visibility_alerts:
     "A brand's Visibility score alert line (00607), set by an Admin or a Manager: nobody is mailed about a demo brand, and Settings › Notifications doesn't list it.",
+  brand_change_alerts:
+    'Sharp changes found by the hourly check (00691): it leaves demo brands out, so none is ever kept for one.',
+  brand_change_alert_settings:
+    "A brand's Change alert thresholds (00691), set by an Admin or a Manager: the hourly check leaves demo brands out, and demo writes are refused.",
+  brand_youtube_channels:
+    "A brand's own YouTube channel handles (00696), added by an Admin or a Manager: demo writes are refused, so the demo's cited videos all show as other channels'.",
+  brand_youtube_videos:
+    "YouTube videos an Admin or a Manager marked as the brand's own (00696): a mark is a person's click, refused on a demo brand.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
   sentiment_overrides:
@@ -150,6 +172,10 @@ export const SKIPPED = {
     "What Chat remembers (00459): saved only with a person's click, never sample data, and Chat's precedence refuses saving on a demo brand.",
   gsc_shopping_page_stats:
     "Search Console's shopping results by page (00377): the sync that reads them never runs for a demo brand, and with the brand's gsc_shopping_synced_at left empty, Readiness shows that item as not read yet and leaves it out of the score.",
+  gsc_daily_clicks:
+    "Search Console's property clicks by day (00685): the sync that reads them never runs for a demo brand, so its Google clicks card reads the sample query rows (gsc_query_stats), as every brand did before its first sync with them.",
+  gsc_hourly_clicks:
+    "Search Console's clicks by hour (00685): never read for a demo brand, so its 24-hour Google clicks show the latest sample day.",
   gsc_gen_ai_daily:
     "Search Console's Generative AI report by day (00583): uploaded by hand from a CSV, and import_gsc_gen_ai refuses a demo brand's rows, so the demo brand shows the upload prompt.",
   gsc_gen_ai_pages:

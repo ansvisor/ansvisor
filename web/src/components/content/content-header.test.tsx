@@ -100,6 +100,7 @@ describe('ContentHeader', () => {
       ['Plan', 'page'],
       ['Calendar', null],
       ['Editor', null],
+      ['FAQs', null],
       ['Library', null],
     ]);
     expect(right.getAttribute('data-slot')).toBe('content-actions');

@@ -52,6 +52,11 @@ describe('tabs speak the menu’s language (owner, 5 Dec 2026)', () => {
     },
   );
 
+  it('area: no hidden underline past the row, which Windows gave an up-down scrollbar', () => {
+    const { trigger } = tabs('area');
+    expect(trigger.className).toContain('group-data-[variant=area]/tabs-list:after:hidden');
+  });
+
   it('area: the page’s tab is a white card with the gold under it, in light mode only (owner, 6 Dec 2026)', () => {
     const { trigger } = tabs('area');
     expect(trigger.className).toContain('group-data-[variant=area]/tabs-list:data-active:bg-card');

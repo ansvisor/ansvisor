@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { logAgentRun } from '@/lib/activity-log/usage';
 import { MAX_QUEUED_PER_BRAND, RUN_NOW_REPEAT_MS, agentPlanLimits } from './agent-rules';
 import { idempotencyKey, requestHash, sweepExpiredKeys, withIdempotencyKey } from './idempotency';
 import { actionCodeNo } from '@/lib/action-center/action-ref';
@@ -86,11 +87,13 @@ export async function startQueuedAgentRuns(
       await driver({ id: data, organizationId, sessionUserId });
     } catch (err) {
       console.error('[chat/agents] the driver could not take a run:', err);
-      await supabaseAdmin
+      const { data: failed } = await supabaseAdmin
         .from('chat_agent_runs')
         .update({ status: 'failed', finished_at: new Date().toISOString() })
         .eq('id', data)
-        .eq('status', 'running');
+        .eq('status', 'running')
+        .select('organization_id, brand_id, agent_id, acting_user_id, trigger_kind');
+      for (const run of failed ?? []) await logAgentRun(run, { status: 'failed' });
     }
   }
   return started;

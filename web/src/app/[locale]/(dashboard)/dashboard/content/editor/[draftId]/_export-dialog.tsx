@@ -7,7 +7,7 @@ import { useServerErrorText } from '@/hooks/use-server-error';
 import { useHowMadeBlocks } from '@/hooks/use-how-made';
 import { toast } from 'sonner';
 import { AlertTriangle, Check, ChevronDown, Globe } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -19,6 +19,7 @@ import {
 import type { ContentAuthor } from '@/lib/content/authors';
 import {
   DRAFT_EXPORT_FORMATS,
+  draftDocBlocks,
   draftExportBlob,
   exportImages,
   draftExportFileName,
@@ -38,6 +39,15 @@ import {
   type PasteChecks,
 } from '@/lib/content/ready-to-publish';
 import { ExportFormatIcon } from '@/components/content/export-format-icon';
+import { Link } from '@/i18n/navigation';
+import {
+  DOC_SETTINGS_HREF,
+  lastSentDoc,
+  rememberSentDoc,
+  useDocDestination,
+  type DocDestination,
+} from '@/lib/content/send-to-docs';
+import { formatDateTime } from '@/lib/format';
 import { saveBlob } from '@/lib/download';
 import { getFaviconUrl } from '@/lib/favicon';
 import { exportAuthor, exportFileWord } from '@/lib/white-label/export-name';
@@ -50,7 +60,7 @@ import { copyToClipboard } from './_html-block';
  * platform's editor. The platforms fold away under the files: more come as
  * integrations land.
  */
-const PLATFORMS = ['webflow', 'wordpress', 'shopify', 'docs'] as const;
+const PLATFORMS = ['webflow', 'wordpress', 'shopify', 'docs', 'notion'] as const;
 type Platform = (typeof PLATFORMS)[number];
 const DESTINATIONS = [...DRAFT_EXPORT_FORMATS, ...PLATFORMS] as const;
 export type ExportDestination = (typeof DESTINATIONS)[number];
@@ -66,6 +76,12 @@ const PLATFORM_SITES: Record<Platform, string> = {
   wordpress: 'wordpress.org',
   shopify: 'shopify.com',
   docs: 'docs.google.com',
+  notion: 'notion.so',
+};
+/** The platforms a page is sent to as a new document, with the person's own account there. */
+const SENT_TO: Partial<Record<Platform, DocDestination>> = {
+  docs: 'google-docs',
+  notion: 'notion',
 };
 const isPlatform = (d: ExportDestination): d is Platform =>
   (PLATFORMS as readonly string[]).includes(d);
@@ -165,6 +181,7 @@ type RowState = 'ok' | 'missing' | 'check';
 export function ExportDialog({
   onClose,
   draftId,
+  brandId = null,
   title,
   html,
   isNew,
@@ -183,6 +200,11 @@ export function ExportDialog({
   onClose: () => void;
   /** The draft, for the last page on how it was made (Word and HTML files). */
   draftId?: string;
+  /**
+   * The draft's brand: with Google Docs connected, Google Docs sends a new Doc
+   * (#2173); with Notion, Notion a new page (#2174).
+   */
+  brandId?: string | null;
   title: string;
   /** The page as Copy HTML gives it (publishableHtml). */
   html: string;
@@ -225,10 +247,24 @@ export function ExportDialog({
   } | null;
 }) {
   const t = useTranslations('contentEditor.editor.exportDialog');
+  const tGoogleDocs = useTranslations('docs');
+  const tNotion = useTranslations('notion');
   const serverError = useServerErrorText();
+  // Google Docs and Notion, where the server offers them: Send makes a new Doc in
+  // the person's own Drive, or a new page in their Notion; Copy stays for anyone
+  // who'd rather paste.
+  const googleDocs = useDocDestination('google-docs', brandId);
+  const notion = useDocDestination('notion', brandId);
+  const [sentDoc, setSentDoc] = useState<string | null>(null);
+  const [sendingDoc, setSendingDoc] = useState(false);
   const [destination, setDestination] = useState<ExportDestination>(
     () => initialDestination ?? storedDestination(),
   );
+  const sendTo = isPlatform(destination) ? (SENT_TO[destination] ?? null) : null;
+  const docs = sendTo === 'notion' ? notion : googleDocs;
+  const tDocs = sendTo === 'notion' ? tNotion : tGoogleDocs;
+  // Read on each render: a send just made shows once the dialog moves on.
+  const lastDoc = draftId && sendTo ? lastSentDoc(sendTo, draftId, 'draft') : null;
   const [skipPlaceholders, setSkipPlaceholders] = useState(false);
   // Word and HTML files end with the page on how the content was made.
   const [addHowMade, setAddHowMade] = useState(true);
@@ -271,9 +307,12 @@ export function ExportDialog({
     [byline, content, reviewer, title],
   );
   const out = TITLE_FIELD.has(destination) ? withoutLeadingH1(withLine) : withLine;
+  const docsLive = sendTo !== null && docs.status?.configured === true;
+  const docsConnected = docsLive && Boolean(docs.status?.accountId);
 
   const pick = (next: ExportDestination) => {
     setDestination(next);
+    setSentDoc(null);
     try {
       localStorage.setItem(DESTINATION_KEY, next);
     } catch {
@@ -374,6 +413,23 @@ export function ExportDialog({
     } catch (err) {
       console.error('Failed to export the page:', err);
       toast.error(serverError(err, t('failed')));
+    }
+  };
+  // A new Doc or page each time, with what the Word file holds: never one written over.
+  const sendDoc = async () => {
+    if (sendingDoc) return;
+    setSendingDoc(true);
+    setSentDoc(null);
+    try {
+      const name = title.trim() || t('untitled');
+      const url = await docs.send(name, draftDocBlocks(name, withLine, exportFields));
+      if (!url || !sendTo) throw new Error('Send failed');
+      setSentDoc(url);
+      if (draftId) rememberSentDoc(sendTo, draftId, 'draft', url);
+    } catch {
+      toast.error(tDocs('failed'));
+    } finally {
+      setSendingDoc(false);
     }
   };
   const act = async () => {
@@ -533,7 +589,42 @@ export function ExportDialog({
               {radioRow(PLATFORMS, t('platforms'))}
             </div>
           </section>
-          <DialogDescription className="text-xs">{t(`hints.${destination}`)}</DialogDescription>
+          <DialogDescription className="text-xs">
+            {docsLive
+              ? tDocs(docsConnected ? 'hintConnected' : 'hintConnect')
+              : t(`hints.${destination}`)}
+          </DialogDescription>
+          {docsConnected && !sentDoc && lastDoc && (
+            <p className="flex flex-wrap items-center gap-x-2 rounded-xl border px-3 py-2 text-xs text-muted-foreground">
+              <span className="min-w-0 flex-1">
+                {tDocs('lastSent', { date: formatDateTime(lastDoc.at) })}
+              </span>
+              <a
+                href={lastDoc.url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-foreground underline-offset-2 hover:underline"
+              >
+                {tDocs('open')}
+              </a>
+            </p>
+          )}
+          {docsLive && sentDoc && (
+            <p
+              role="status"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+            >
+              {tDocs('sent', { title: title.trim() || t('untitled') })}{' '}
+              <a
+                href={sentDoc}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium underline underline-offset-2"
+              >
+                {tDocs('openInDocs')}
+              </a>
+            </p>
+          )}
           {draftId && (destination === 'docx' || destination === 'html') && (
             <label className="flex items-start gap-2 text-xs">
               <input
@@ -674,18 +765,41 @@ export function ExportDialog({
           </dl>
         </section>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="flex-wrap gap-2">
           <Button variant="outline" onClick={onClose}>
-            {t('cancel')}
+            {docsLive && sentDoc ? tDocs('close') : t('cancel')}
           </Button>
           {destination === 'html' && (
             <Button variant="outline" disabled={!ready} onClick={() => void download('html')}>
               {t('actions.downloadHtml')}
             </Button>
           )}
-          <Button disabled={!ready} onClick={() => void act()}>
-            {t(`actions.${destination}`)}
-          </Button>
+          {docsLive ? (
+            sentDoc ? (
+              <Button variant="outline" disabled={!ready} onClick={() => void sendDoc()}>
+                {tDocs('sendAgain')}
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" disabled={!ready} onClick={() => void act()}>
+                  {docsConnected ? tDocs('copyInstead') : t(`actions.${destination}`)}
+                </Button>
+                {docsConnected ? (
+                  <Button disabled={!ready || sendingDoc} onClick={() => void sendDoc()}>
+                    {tDocs(sendingDoc ? 'sending' : 'send')}
+                  </Button>
+                ) : (
+                  <Link href={DOC_SETTINGS_HREF} className={buttonVariants()}>
+                    {tDocs('connect')}
+                  </Link>
+                )}
+              </>
+            )
+          ) : (
+            <Button disabled={!ready} onClick={() => void act()}>
+              {t(`actions.${destination}`)}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

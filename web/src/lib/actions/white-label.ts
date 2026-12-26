@@ -17,13 +17,12 @@ import {
   isLogoPathIn,
   kitInUse,
   kitLogoFolder,
-  kitTextSchema,
   logoBytesOk,
   logoExtension,
   logoTypeOf,
-  type KitTextInput,
   type ReportBranding,
 } from '@/lib/white-label/kit';
+import { kitTextSchema, type KitTextInput } from '@/lib/white-label/kit-text';
 import { readReportBranding } from '@/lib/white-label/report-branding';
 
 /**

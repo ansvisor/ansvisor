@@ -63,6 +63,9 @@ const OPEN_ACTIONS: Record<string, string> = {
     "the person's own record of an analytics event handed out (sign_up, trial_start), nothing that runs or costs",
   'organization.ts:updateAccountTimeZone':
     "the person's own profile: the time zone their own times are read in, nothing that costs",
+  // Overview's first times in AI (00713, #3849): a read that keeps each date it finds, once.
+  'first-times.ts:getFirstTimes':
+    "a read: the database keeps the day of each first time it finds in the brand's own stored data; nothing that runs or costs",
   'kpi-pins.ts:saveKpiPins':
     "the person's own profile: the metric cards they keep in Visibility's row (00586), nothing that costs",
   'ui-language.ts:setUiLanguage':
@@ -136,6 +139,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   'team.ts:removeMember': 'takes back access, never gives it',
   'teams.ts:deleteTeam': 'takes away the brands a team gave, never gives any',
   'scim.ts:revokeScimToken': 'stops the SCIM token, so the identity provider can change no one',
+  'google-workspace.ts:disconnectGoogleWorkspace':
+    'stops reading the Google directory, so nobody is added or removed from then on',
   'account.ts:deleteMyAccount':
     "deletes the person's own account and what they gave us: leaving needs no purchase",
   'getting-started.ts:markGettingStartedPageOpened': 'a trace of reading a page',
@@ -252,6 +257,15 @@ const OPEN_ROUTES: Record<string, string> = {
     'an app redeems a code or refreshes its tokens; the MCP calls check the plan (oauthMcpAccess)',
   'oauth/revoke:POST': 'an app ends its own connection: takes back access',
   'settings/ai-providers:DELETE': 'removing a key takes back access',
+  // The free agent readiness page (#3833): no one is signed in, and no
+  // workspace is known. Its own limits hold (readiness_claim, 00707).
+  'public/agent-readiness:POST': 'a free check of a public site, before any account',
+  'public/agent-readiness/compare:POST': 'the same check of two sites (#3848), before any account',
+  // The demo MCP server (#3840): made-up sample data from a file, no one signed
+  // in and no workspace. public-demo/mcp/safety.test.ts keeps the database out.
+  'public/demo-mcp:POST':
+    'reads only: the sample brand, from a file; no workspace, nothing written',
+  'public/demo-mcp:DELETE': 'answers 405: the demo keeps no session to end',
   'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',
@@ -261,10 +275,13 @@ const OPEN_ROUTES: Record<string, string> = {
   'stripe/subscription:DELETE': 'billing: canceling the plan',
   'stripe/trial:POST': 'billing: starting the free trial without a card',
   'stripe/webhook:POST': "Stripe's own calls",
+  'action-center/read:POST': 'reads only',
   'content/read:POST': 'reads only',
   'traffic/read:POST': 'reads only',
   'visibility/read:POST': 'reads only',
   'prompts/read:POST': 'reads only (Tracked Prompts: the table and its volumes)',
+  'menu-state:POST': 'reads only: what the menu’s dots compare',
+  'prompts/tabs:POST': 'reads only (Suggestions and Topics)',
   'content/drafts/[id]/export-images:POST':
     "reads only: a draft's public images for its export, nothing stored or charged",
   // Settings › Connected apps (MCP over OAuth, #2141): Disconnect ends one of

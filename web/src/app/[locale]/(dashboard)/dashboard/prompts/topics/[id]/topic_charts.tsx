@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 
 import type { VisibilityTrendPoint } from '@/lib/actions/tracking';
+import { axisDays } from '@/lib/chart-axis';
 
 export function VisibilityTrendChartView({
   width,
@@ -36,6 +37,10 @@ export function VisibilityTrendChartView({
 
       <XAxis
         dataKey="date"
+        ticks={axisDays(
+          data.map((d) => d.date),
+          width,
+        )}
         tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
         tickLine={false}
         axisLine={false}

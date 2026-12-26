@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { auditContextOf } from '../lib/audit/html-context.js';
 
 /**
  * An audit's run, from its `running` row to the monthly quota: a completed
@@ -13,6 +14,8 @@ let fetchedUrls;
 let knownFinalUrls;
 /** A database without 00574's column yet: the completion that writes it is refused. */
 let noGoogleColumn;
+/** …one without 00703's agent readiness. */
+let noReadinessColumn;
 /** …and one without 00604's page outline. */
 let noOutlineColumn;
 
@@ -48,6 +51,12 @@ function query(table) {
             return {
               data: null,
               error: { code: 'PGRST204', message: "Could not find the 'page_outline' column" },
+            };
+          }
+          if (op === 'update' && noReadinessColumn && 'agent_readiness' in values) {
+            return {
+              data: null,
+              error: { code: 'PGRST204', message: "Could not find the 'agent_readiness' column" },
             };
           }
           if (op === 'update' && noGoogleColumn && 'google_eligibility' in values) {
@@ -87,10 +96,13 @@ async function loadAudits() {
     ...(await importOriginal()),
     buildAuditContext: async (url) => (
       fetchedUrls.push(url),
-      {
+      auditContextOf({
         url,
+        statusCode: 200,
+        robotsTxt: null,
+        llmsTxt: null,
         html: '<html><head><title>Pricing</title></head><body><main><article><h1>Pricing</h1><p>Plans for small teams and large companies, billed monthly or yearly.</p><h2>Enterprise plan</h2><p>Single sign-on and a dedicated manager.</p></article></main><footer>Careers</footer></body></html>',
-      }
+      })
     ),
   }));
   vi.doMock('../lib/audit/engine.js', () => ({ runSignals: async () => [] }));
@@ -135,6 +147,7 @@ beforeEach(() => {
   knownFinalUrls = [];
   noGoogleColumn = false;
   noOutlineColumn = false;
+  noReadinessColumn = false;
 });
 
 describe('an audit run and the monthly quota', () => {
@@ -195,6 +208,32 @@ describe('Google’s AI Overviews & AI Mode eligibility', () => {
     noGoogleColumn = true;
     const { completed, charged } = await runAudit();
     expect(completed).not.toHaveProperty('google_eligibility');
+    expect(completed.status).toBe('completed');
+    expect(charged).toHaveLength(1);
+  });
+});
+
+describe('the agent readiness level', () => {
+  it('is kept beside the score, never in it', async () => {
+    llm = { results: [], partial: false };
+    const { completed } = await runAudit();
+    expect(completed.agent_readiness).toMatchObject({ level: 1, of: 4 });
+    expect(completed.agent_readiness.levels.map((l) => l.key)).toEqual([
+      'reachable',
+      'findable',
+      'readable',
+      'usable',
+      'buyable',
+    ]);
+    // The score has the signals alone: none ran here.
+    expect(completed.signals_evaluated).toBe(0);
+  });
+
+  it('leaves the audit to complete without it on a database not migrated yet', async () => {
+    llm = { results: [], partial: false };
+    noReadinessColumn = true;
+    const { completed, charged } = await runAudit();
+    expect(completed).not.toHaveProperty('agent_readiness');
     expect(completed.status).toBe('completed');
     expect(charged).toHaveLength(1);
   });

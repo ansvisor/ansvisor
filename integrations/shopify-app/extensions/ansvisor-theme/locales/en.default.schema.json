@@ -1,0 +1,22 @@
+{
+  "embed": {
+    "name": "Ansvisor product data",
+    "settings": {
+      "product_data": {
+        "label": "Add product structured data",
+        "info": "Adds price, availability, brand and ratings that AI assistants and search engines read. Turn off if your theme already adds product structured data."
+      }
+    }
+  },
+  "faq": {
+    "name": "Ansvisor product FAQ",
+    "settings": {
+      "heading": {
+        "label": "Heading"
+      },
+      "open_first": {
+        "label": "Open the first question"
+      }
+    }
+  }
+}

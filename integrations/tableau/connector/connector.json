@@ -1,0 +1,25 @@
+{
+  "name": "ansvisor",
+  "displayName": "Ansvisor AI Visibility",
+  "version": "1.0.0",
+  "tableau-version": {
+    "min": "2023.3"
+  },
+  "vendor": {
+    "name": "Ansvisor",
+    "support-link": "https://github.com/ansvisor/ansvisor/tree/main/integrations/tableau",
+    "email": "support@ansvisor.com"
+  },
+  "permission": {
+    "api": {
+      "https://app.ansvisor.com/": ["GET"]
+    }
+  },
+  "auth": {
+    "type": "custom"
+  },
+  "window": {
+    "height": 720,
+    "width": 560
+  }
+}

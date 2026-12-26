@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Clock, Lock, MoreHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,14 +13,8 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useFirstRun } from '@/hooks/use-first-run';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { WindowedTableBody } from '@/components/ui/windowed-table-body';
 import {
   getLocationQuota,
   getPromptLocationMatrix,
@@ -248,6 +242,7 @@ export function LocationMatrix({
   rows,
   pageRows,
   window,
+  picture,
   onOpenCell,
   onTrack,
   onStopTracking,
@@ -260,6 +255,8 @@ export function LocationMatrix({
   pageRows: Prompt[];
   /** The table's window. */
   window: { from: string; to?: string };
+  /** Saves the matrix as a picture (CardImage); shown once it is read. */
+  picture?: ReactNode;
   onOpenCell: (promptId: string, region: string) => void;
   /** Adds the location to the prompt; undefined for members who can't edit. */
   onTrack?: (prompt: Prompt, region: string) => void;
@@ -389,6 +386,7 @@ export function LocationMatrix({
         )}
         <span className="flex-1" />
         {addButton}
+        {picture}
       </div>
 
       <div className="grid gap-3 px-6 sm:grid-cols-3">
@@ -478,25 +476,32 @@ export function LocationMatrix({
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
-          <TableRow className="bg-muted/30 hover:bg-muted/30">
-            <TableCell className="ps-6 text-sm font-medium">{t('average')}</TableCell>
-            <TableCell className="text-xs text-muted-foreground">—</TableCell>
-            {averages.map((v, i) => (
-              <TableCell key={regions[i]} className="px-1 py-1.5">
-                <div
-                  className={cn(
-                    'rounded-md py-1.5 text-center text-sm font-semibold tabular-nums',
-                    HEAT_SHADES[cellShade(v, inView, metric)],
-                  )}
-                >
-                  {v === null ? '—' : shown(v)}
-                </div>
-              </TableCell>
-            ))}
-            <TableCell className="pe-6 text-end text-xs text-muted-foreground">—</TableCell>
-          </TableRow>
-          {pageRows.map((p) => {
+        <WindowedTableBody
+          items={pageRows}
+          itemKey={(p) => p.id}
+          layoutKey={regions.join(',')}
+          colSpan={regions.length + 3}
+          lead={
+            <TableRow className="bg-muted/30 hover:bg-muted/30">
+              <TableCell className="ps-6 text-sm font-medium">{t('average')}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">—</TableCell>
+              {averages.map((v, i) => (
+                <TableCell key={regions[i]} className="px-1 py-1.5">
+                  <div
+                    className={cn(
+                      'rounded-md py-1.5 text-center text-sm font-semibold tabular-nums',
+                      HEAT_SHADES[cellShade(v, inView, metric)],
+                    )}
+                  >
+                    {v === null ? '—' : shown(v)}
+                  </div>
+                </TableCell>
+              ))}
+              <TableCell className="pe-6 text-end text-xs text-muted-foreground">—</TableCell>
+            </TableRow>
+          }
+        >
+          {(p) => {
             const values = valuesOf(p);
             const gap = rowGap(values);
             // Its empty locations wait for their first answers only while it's
@@ -506,7 +511,7 @@ export function LocationMatrix({
               Object.values(matrix[p.id] ?? {}).some((c) => c.runs > 0),
             );
             return (
-              <TableRow key={p.id}>
+              <TableRow>
                 {/* Pinned on the left (stickyFirstColumn), never narrower than 320px. */}
                 <TableCell className="ps-6 text-sm font-medium" data-prompt-cell>
                   <span
@@ -539,6 +544,7 @@ export function LocationMatrix({
                               max: quota!.maxPrompts,
                             })}
                             title={t('limitTip', { used: quota!.used, max: quota!.maxPrompts })}
+                            data-card-image="skip"
                             onClick={() => onTrack(p, r)}
                             className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed py-1.5 text-[11px] text-amber-700 transition-colors hover:border-amber-500/60 dark:text-amber-400"
                           >
@@ -549,6 +555,7 @@ export function LocationMatrix({
                           <button
                             type="button"
                             aria-label={t('trackLabel', { prompt: p.text, location: where })}
+                            data-card-image="skip"
                             onClick={() => onTrack(p, r)}
                             className="block w-full rounded-md border border-dashed py-1.5 text-center text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
                           >
@@ -616,8 +623,8 @@ export function LocationMatrix({
                 </TableCell>
               </TableRow>
             );
-          })}
-        </TableBody>
+          }}
+        </WindowedTableBody>
       </Table>
 
       <div className="flex flex-wrap items-center gap-4 px-6 pb-4 text-xs text-muted-foreground">

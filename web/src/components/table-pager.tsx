@@ -81,6 +81,7 @@ export function TablePager({
   page,
   totalPages,
   total,
+  allRows = total,
   start,
   end,
   onPage,
@@ -90,6 +91,8 @@ export function TablePager({
   page: number;
   totalPages: number;
   total: number;
+  /** Every row there is, where only the first ones are read; for the card's picture. */
+  allRows?: number;
   start: number;
   end: number;
   onPage: (p: number) => void;
@@ -104,7 +107,13 @@ export function TablePager({
   if (totalPages <= 1 && !(sizes && total > PAGE_SIZE_OPTIONS[0])) return null;
 
   return (
-    <div className="flex items-center justify-between border-t px-4 py-3">
+    // Which rows these are, for the card's picture (lib/card-image.ts).
+    <div
+      data-slot="table-pager"
+      data-start={start}
+      data-total={allRows}
+      className="flex items-center justify-between border-t px-4 py-3"
+    >
       <span className="text-xs text-muted-foreground tabular-nums">
         {/* Strings, so the numbers read exactly as before (no grouping). */}
         {t('range', { start: String(start + 1), end: String(end), total: String(total) })}

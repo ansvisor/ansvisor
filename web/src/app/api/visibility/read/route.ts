@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { getChosenFirst } from '@/lib/actions/chosen-first';
 import {
   brandHasCitations,
   getCitationClassTrend,
@@ -14,9 +15,24 @@ import {
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationGoogleVsAi,
 } from '@/lib/actions/citations';
-import { getCompetitors } from '@/lib/actions/competitor';
-import { getDataHealth } from '@/lib/actions/data-health';
+import {
+  getCompetitors,
+  getCompetitorTimeline,
+  getMergedCompetitors,
+} from '@/lib/actions/competitor';
+import { getInsightsAnswers } from '@/lib/actions/insights-answers';
+import { getBrandChanges } from '@/lib/actions/change-alerts';
+import { getRivalSignals } from '@/lib/actions/rival-alerts';
+import { getThisMonthWork } from '@/lib/actions/insights-this-month';
+import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
+import { getBusinessHubCard } from '@/lib/actions/business-hub';
+import { getLocationQuota } from '@/lib/actions/prompt';
+import { readUserBrandState } from '@/lib/actions/user-brand-state';
+import { openDashboards } from '@/lib/actions/dashboards';
+import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
+import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
 import {
@@ -39,11 +55,18 @@ import { getTopics } from '@/lib/actions/topic';
 import {
   getBrandFilterOptions,
   getBrandPrompts,
+  getCompetitorComparison,
+  getCompetitorGoalTopics,
+  getCompetitorSentiment,
+  getHeadToHeadComparison,
+  getHeadToHeadRuns,
+  getInsightsBreakdown,
   getInsightsData,
   getInsightsOpportunities,
   getInsightsSections,
   getTrackingWindow,
 } from '@/lib/actions/tracking';
+import { getYoutubeOwnMarks } from '@/lib/actions/youtube-own';
 import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
 import { logVisibilityTiming } from '@/lib/perf/visibility-timing';
 import { getProductSources, getShoppingDestinations } from '@/lib/shopping/page-reads';
@@ -72,6 +95,18 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   lostPrompts: getLostPrompts,
   lostAnswers: getLostAnswers,
   dataHealth: getDataHealth,
+  repeatGaps: getRepeatGaps,
+  chosenFirst: getChosenFirst,
+  firstTimes: getFirstTimes,
+  insightsAnswers: getInsightsAnswers,
+  insightsBreakdown: getInsightsBreakdown,
+  insightsBrandChanges: getBrandChanges,
+  insightsRivalSignals: getRivalSignals,
+  insightsThisMonth: getThisMonthWork,
+  insightsOpenActions: getOpenActionCountsByKpi,
+  insightsBusinessHub: getBusinessHubCard,
+  insightsLocationQuota: getLocationQuota,
+  insightsUserState: readUserBrandState,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,
@@ -87,11 +122,13 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationOutreach: getCitationOutreach,
   citationYoutube: getCitationYoutube,
   citationYoutubePrompts: getCitationYoutubePrompts,
+  citationYoutubeOwn: getYoutubeOwnMarks,
   citationSocial: getCitationSocial,
   citationSocialPrompts: getCitationSocialPrompts,
   citationRedditCommunities: getCitationRedditCommunities,
   citationDecay: getCitationDecay,
   citationDecayDetail: getCitationDecayDetail,
+  citationGoogleVsAi: getCitationGoogleVsAi,
   hasCitations: brandHasCitations,
   shoppingMarket: getBrandMarketCountries,
   shoppingFilterOptions: getShoppingFilterOptions,
@@ -109,6 +146,14 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   shoppingOpenAiIndex: getOpenAiIndexRead,
   shoppingCompetitorSummary: getCompetitorSummary,
   shoppingCompetitorProducts: getCompetitorProducts,
+  mergedCompetitors: getMergedCompetitors,
+  competitorComparison: getCompetitorComparison,
+  competitorSentiment: getCompetitorSentiment,
+  headToHead: getHeadToHeadComparison,
+  competitorGoalTopics: getCompetitorGoalTopics,
+  headToHeadRuns: getHeadToHeadRuns,
+  competitorTimeline: getCompetitorTimeline,
+  openDashboards,
 };
 
 const body = z.object({
@@ -116,7 +161,7 @@ const body = z.object({
   args: z
     .tuple([z.guid()])
     .rest(z.unknown())
-    .refine((args) => args.length <= 4),
+    .refine((args) => args.length <= 5),
 });
 
 export async function POST(req: Request) {

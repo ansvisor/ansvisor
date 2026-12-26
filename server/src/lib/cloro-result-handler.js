@@ -7,7 +7,8 @@
  *
  * Given a parsed Cloro AI response and the prompt/brand context, this:
  *   1. Counts brand mentions in the response text
- *   2. Runs sentiment analysis (only if brand was mentioned)
+ *   2. Runs sentiment analysis: one call for the brand and the competitors
+ *      the answer names (answer-sentiment.js)
  *   3. Computes visibility metrics + competitor mentions via parseResponse
  *   4. Inserts a `prompt_results` row
  *   5. Normalizes any captured shopping_cards, then ChatGPT's inline products,
@@ -17,8 +18,8 @@
  */
 
 import supabaseAdmin from '../config/supabase.js';
-import { analyzeSentimentAI } from './ai-tracker.js';
-import { parseResponse, countBrandMentions, unanalysedSentiment } from './response-parser.js';
+import { parseResponse, countBrandMentions } from './response-parser.js';
+import { answerSentiment } from './answer-sentiment.js';
 import {
   normalizeShoppingCards,
   normalizeInlineProducts,
@@ -31,7 +32,6 @@ import { queueFanoutIntents } from './fanout-intent-cache.js';
 import { classifyMerchant } from './merchant-detection.js';
 import { catalogIndexFor, matchCard } from './catalog/card-match.js';
 import { noteAnswerOutsideRun } from './out-of-run-rollups.js';
-import { noteSentimentResult } from './sentiment-failures.js';
 
 /**
  * @param {object} args
@@ -56,22 +56,25 @@ export async function handleScraperResult({
   competitors,
 }) {
   const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-  // Neutral, with no model asked, when the answer doesn't name the brand or
-  // staff turned its sentiment off (response-parser.js).
-  const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
-  const sentimentResult =
-    unanalysed ??
-    (await analyzeSentimentAI(
-      aiResponse.text,
-      brandInfo.brandName,
-      brandInfo.domains,
-      brandInfo.aliases,
-    ));
-  // A failed analysis is saved neutral, and counted: the brand's run reports
-  // it when it settles (sentiment-failures.js).
-  if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+  // Our brand's sentiment and each named competitor's, in one model call;
+  // neutral with no model asked when the answer names none of them or staff
+  // turned the brand's sentiment off. A failed analysis is saved neutral, and
+  // counted (answer-sentiment.js).
+  const { sentimentResult, rivalSentiments } = await answerSentiment({
+    text: aiResponse.text,
+    brandId,
+    brandInfo,
+    competitors,
+    mentionCount,
+  });
 
-  const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
+  const metrics = parseResponse(
+    aiResponse,
+    brandInfo,
+    sentimentResult.sentiment,
+    competitors,
+    rivalSentiments,
+  );
 
   const { data: inserted, error } = await supabaseAdmin
     .from('prompt_results')

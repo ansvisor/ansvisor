@@ -201,3 +201,128 @@ export function groupYoutubeUrls(rows: YoutubeUrlInput[]): YoutubeGroups {
     pages: pages.sort(byCitations((p) => p.url)),
   };
 }
+
+// ─── The brand's own videos (#3535, 00696) ────────────────────────────────────
+
+/** A handle as brand_youtube_channels keeps it: `@` and 3–30 characters, no `/`, `?`, `#` or space. */
+const HANDLE = /^@[^/?#\s]{3,30}$/u;
+
+/**
+ * The channel handle a person typed, as stored: `@name`, lowercased. Takes
+ * `@name`, `name`, or a channel address (`https://www.youtube.com/@name/videos`).
+ * Null when it isn't a handle (a `channel/UC…` address names no handle).
+ */
+export function normalizeYoutubeHandle(input: string): string | null {
+  let value = input.trim();
+  if (!value) return null;
+  if (/^(https?:\/\/|www\.|m\.)?([a-z]+\.)?youtube\.com\//i.test(value)) {
+    const channel = youtubeChannel(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    if (!channel?.startsWith('@')) return null;
+    value = channel;
+  }
+  if (!value.startsWith('@')) value = `@${value}`;
+  value = value.toLowerCase();
+  return HANDLE.test(value) ? value : null;
+}
+
+/** Letters and digits only, lowercased: how a channel's name is compared with a handle. */
+function channelKey(value: string): string {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+/**
+ * The channel name a watch address carries in its `ab_channel` parameter
+ * (YouTube adds it to shared links), as written. Null when it has none.
+ */
+export function youtubeAddressChannel(raw: string): string | null {
+  const parsed = parse(raw);
+  if (!parsed) return null;
+  const name = parsed.url.searchParams.get('ab_channel')?.trim();
+  return name ? name : null;
+}
+
+/** The most channels a brand keeps. */
+export const YOUTUBE_CHANNELS_MAX = 10;
+
+/** The brand's marks, as the tab reads them. */
+export interface YoutubeOwnMarks {
+  /** The brand's channel handles, `@name`; a brand may run several. */
+  handles: string[];
+  /** The videos marked as ours, by id. */
+  videoIds: string[];
+}
+
+/** Why a video is ours: marked by hand, or its address names one of our channels. */
+export type YoutubeOwnReason = 'marked' | 'channel';
+
+/**
+ * Whether a cited video is the brand's: marked by hand, or one of its stored
+ * addresses names one of the brand's channels (`ab_channel`, compared on
+ * letters and digits, so `ab_channel=Acme Studio` is `@acmestudio`). A watch address
+ * without that parameter can't tell its channel: such a video is ours only
+ * when marked.
+ */
+export function youtubeVideoOwnReason(
+  video: Pick<YoutubeVideo, 'videoId' | 'urls'>,
+  marks: YoutubeOwnMarks,
+): YoutubeOwnReason | null {
+  if (marks.videoIds.includes(video.videoId)) return 'marked';
+  const keys = new Set(marks.handles.map(channelKey).filter(Boolean));
+  if (keys.size === 0) return null;
+  for (const url of video.urls) {
+    const name = youtubeAddressChannel(url);
+    if (name && keys.has(channelKey(name))) return 'channel';
+  }
+  return null;
+}
+
+/** Whether a cited channel, playlist or other page is on one of the brand's channels (`youtube.com/@name/…`). */
+export function isOwnYoutubePage(page: Pick<YoutubePage, 'channel'>, handles: string[]): boolean {
+  return !!page.channel && handles.includes(page.channel);
+}
+
+export interface OwnedYoutubeVideo extends YoutubeVideo {
+  /** Why it is the brand's, or null for another channel's video. */
+  own: YoutubeOwnReason | null;
+}
+
+export interface OwnedYoutubePage extends YoutubePage {
+  /** On one of the brand's channels. */
+  own: boolean;
+}
+
+/** The tab's segment: every video, the brand's own, or the others. */
+export type YoutubeSide = 'all' | 'ours' | 'others';
+
+/** The cited videos and pages, each told as the brand's or not. No marks: none is. */
+export function markOwnYoutube(
+  groups: YoutubeGroups,
+  marks: YoutubeOwnMarks | null,
+): { videos: OwnedYoutubeVideo[]; pages: OwnedYoutubePage[] } {
+  const none: YoutubeOwnMarks = { handles: [], videoIds: [] };
+  const used = marks ?? none;
+  return {
+    videos: groups.videos.map((video) => ({ ...video, own: youtubeVideoOwnReason(video, used) })),
+    pages: groups.pages.map((page) => ({ ...page, own: isOwnYoutubePage(page, used.handles) })),
+  };
+}
+
+/** The rows of one side: ours, the others, or all. */
+export function youtubeSide<T extends { own: unknown }>(rows: T[], side: YoutubeSide): T[] {
+  if (side === 'all') return rows;
+  return rows.filter((row) => (side === 'ours' ? !!row.own : !row.own));
+}
+
+/** Videos and citations on each side, for "our videos vs other videos". */
+export function youtubeSideTotals(videos: OwnedYoutubeVideo[]): {
+  ours: { videos: number; citations: number };
+  others: { videos: number; citations: number };
+} {
+  const totals = { ours: { videos: 0, citations: 0 }, others: { videos: 0, citations: 0 } };
+  for (const video of videos) {
+    const side = video.own ? totals.ours : totals.others;
+    side.videos += 1;
+    side.citations += video.citations;
+  }
+  return totals;
+}

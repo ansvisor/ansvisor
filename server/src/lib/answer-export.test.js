@@ -96,7 +96,7 @@ describe('records', () => {
       model: 'gpt-5',
       response: ROW.response,
       citations: [{ url: 'https://a.example/x', title: 'A' }],
-      competitor_mentions: [{ name: 'Rival', mention_count: 3 }],
+      competitor_mentions: [{ name: 'Rival', mention_count: 3, sentiment: null }],
     });
   });
 

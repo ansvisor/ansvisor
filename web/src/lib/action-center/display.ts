@@ -307,6 +307,17 @@ export function actionTexts(
           : t(`${action.kind}.descriptionCounts`, { count: p.mentionCount }),
     };
   }
+  // A page AI bots get an error on (#3834), named by what stops them.
+  if (
+    action.kind === 'bot_errors' &&
+    typeof p.page === 'string' &&
+    (p.errorKind === 'blocked' || p.errorKind === 'missing' || p.errorKind === 'server')
+  ) {
+    return {
+      title: t(`bot_errors.${p.errorKind}Title`, { page: p.page }),
+      description: t('bot_errors.description'),
+    };
+  }
   // Pages sent from AI Traffic (AT-006) name their list and the page, or how many.
   if (
     action.kind === 'traffic_pages' &&
@@ -515,6 +526,7 @@ const PERSON_SENT_KINDS: string[] = [
   'topic_opportunity',
   'mention_review',
   'traffic_pages',
+  'bot_errors',
   'audit_page',
   'content_draft',
   'shopping_product',

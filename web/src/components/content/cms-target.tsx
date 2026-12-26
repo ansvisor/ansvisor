@@ -7,7 +7,10 @@ import { LoadingDots } from '@/components/ui/loading-dots';
 import { cn } from '@/lib/utils';
 import type { CmsTarget } from '@/lib/content/cms-send-client';
 import { readFramer } from '@/lib/framer-client';
-import { readHubspot } from '@/lib/hubspot-client';
+import { readGhost } from '@/lib/ghost-client';
+import { contentfulReady, readContentful } from '@/lib/contentful-client';
+import { readGitHub } from '@/lib/github-client';
+import { readHubspot, templateName, type HubspotPageKind } from '@/lib/hubspot-client';
 import { readWebflow } from '@/lib/webflow-client';
 import { readWix } from '@/lib/wix-client';
 import { readWordPress } from '@/lib/wordpress-client';
@@ -46,7 +49,10 @@ function remembered(brandId: string): CmsTarget | null {
       value === 'wordpress' ||
       value === 'framer' ||
       value === 'wix' ||
-      value === 'hubspot'
+      value === 'hubspot' ||
+      value === 'github' ||
+      value === 'ghost' ||
+      value === 'contentful'
       ? value
       : null;
   } catch {
@@ -101,18 +107,83 @@ export type CmsWix =
 /** The brand's HubSpot, as Send to CMS reads it (00522). */
 export type CmsHubspot =
   /** Ready: pages go to this blog as draft posts (its name). */
-  | { ready: true; blog: string }
+  | { ready: true; as: 'blog'; blog: string }
+  /** Ready: pages go as draft site pages or landing pages on this template (its name; #2380). */
+  | { ready: true; as: HubspotPageKind; template: string }
   /** Connected, but its sign-in refused, its plan without HubSpot, or no blog picked. */
   | { ready: false }
   /** Not connected, not set up on this server, sending pages not allowed, or not read. */
   | null;
 
+/** The brand's GitHub repository, as Send to CMS reads it (00695). */
+export type CmsGitHub =
+  /** Ready: pages go to this repository in pull requests (owner/name). */
+  | { ready: true; repository: string }
+  /** Connected, but its token refused, or where pages go not saved yet. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+/** The brand's Ghost site, as Send to CMS reads it (00698). */
+export type CmsGhost =
+  /** Ready: pages go to this site as draft posts (its name, else its address). */
+  | { ready: true; site: string }
+  /** Connected, but its Admin API key refused. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function ghostOf(result: Awaited<ReturnType<typeof readGhost>>): CmsGhost {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return connection.status === 'connected'
+    ? { ready: true, site: connection.siteName || connection.siteUrl }
+    : { ready: false };
+}
+
+/** The brand's Contentful space, as Send to CMS reads it (00699). */
+export type CmsContentful =
+  /** Ready: pages go to this space as draft entries of this content type. */
+  | { ready: true; space: string; type: string }
+  /** Connected, but its token refused, or no content type and fields picked yet. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function contentfulOf(result: Awaited<ReturnType<typeof readContentful>>): CmsContentful {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return contentfulReady(connection)
+    ? {
+        ready: true,
+        space: connection.spaceName || connection.spaceId,
+        type: connection.contentTypeName || connection.contentTypeId || '',
+      }
+    : { ready: false };
+}
+
+function githubOf(result: Awaited<ReturnType<typeof readGitHub>>): CmsGitHub {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return connection.status === 'connected' && connection.settings
+    ? { ready: true, repository: connection.repository }
+    : { ready: false };
+}
+
 function hubspotOf(result: Awaited<ReturnType<typeof readHubspot>>): CmsHubspot {
   const connection = result.ok && result.configured ? result.connection : null;
   // Sending pages is the person's own choice on the card: off, HubSpot isn't offered here.
   if (!connection || !connection.consent.pages) return null;
-  return result.ok && result.allowed && connection.connected && connection.blog
-    ? { ready: true, blog: connection.blog.name ?? connection.blog.id }
+  if (!result.ok || !result.allowed || !connection.connected) return { ready: false };
+  if (connection.pagesAs) {
+    return {
+      ready: true,
+      as: connection.pagesAs.kind,
+      template: templateName(connection.pagesAs.templatePath),
+    };
+  }
+  return connection.blog
+    ? { ready: true, as: 'blog', blog: connection.blog.name ?? connection.blog.id }
     : { ready: false };
 }
 
@@ -165,6 +236,9 @@ export function useCmsTarget(brandId: string) {
     framer: CmsFramer;
     wix: CmsWix;
     hubspot: CmsHubspot;
+    github: CmsGitHub;
+    ghost: CmsGhost;
+    contentful: CmsContentful;
     /** The connections that couldn't be read. */
     failed: CmsLocal[];
   } | null>(null);
@@ -180,7 +254,10 @@ export function useCmsTarget(brandId: string) {
       readFramer(brandId),
       readWix(brandId),
       readHubspot(brandId),
-    ]).then(([webflow, wordpress, framer, wix, hubspot]) => {
+      readGitHub(brandId),
+      readGhost(brandId),
+      readContentful(brandId),
+    ]).then(([webflow, wordpress, framer, wix, hubspot, github, ghost, contentful]) => {
       if (cancelled) return;
       setRead({
         key,
@@ -189,12 +266,18 @@ export function useCmsTarget(brandId: string) {
         framer: framerOf(framer),
         wix: wixOf(wix),
         hubspot: hubspotOf(hubspot),
+        github: githubOf(github),
+        ghost: ghostOf(ghost),
+        contentful: contentfulOf(contentful),
         failed: [
           ...(webflow.ok ? [] : ['webflow' as const]),
           ...(wordpress.ok ? [] : ['wordpress' as const]),
           ...(framer.ok ? [] : ['framer' as const]),
           ...(wix.ok ? [] : ['wix' as const]),
           ...(hubspot.ok ? [] : ['hubspot' as const]),
+          ...(github.ok ? [] : ['github' as const]),
+          ...(ghost.ok ? [] : ['ghost' as const]),
+          ...(contentful.ok ? [] : ['contentful' as const]),
         ],
       });
     });
@@ -209,11 +292,15 @@ export function useCmsTarget(brandId: string) {
   const framer = current ? current.framer : undefined;
   const wix = current ? current.wix : undefined;
   const hubspot = current ? current.hubspot : undefined;
+  const github = current ? current.github : undefined;
+  const ghost = current ? current.ghost : undefined;
+  const contentful = current ? current.contentful : undefined;
   const chosen = picked?.brandId === brandId ? picked.target : remembered(brandId);
   // Read again after a failure: the note stays, as trying, until the answer.
   const failed = current ? current.failed : read?.key.startsWith(`${brandId}:`) ? read.failed : [];
   const unchecked = chosen && chosen !== 'webhook' && failed.includes(chosen) ? chosen : null;
-  const connectionOf = (to: CmsLocal) => ({ webflow, wordpress, framer, wix, hubspot })[to];
+  const connectionOf = (to: CmsLocal) =>
+    ({ webflow, wordpress, framer, wix, hubspot, github, ghost, contentful })[to];
   // The choice stands while it's still connected; ready or not, it's never swapped for another CMS.
   const kept = chosen && (chosen === 'webhook' || connectionOf(chosen)) ? chosen : null;
   const target: CmsTarget | undefined = !current
@@ -234,7 +321,13 @@ export function useCmsTarget(brandId: string) {
                 ? 'wix'
                 : hubspot?.ready
                   ? 'hubspot'
-                  : 'webhook';
+                  : github?.ready
+                    ? 'github'
+                    : ghost?.ready
+                      ? 'ghost'
+                      : contentful?.ready
+                        ? 'contentful'
+                        : 'webhook';
 
   return {
     /** The brand's Webflow; undefined while read; null without one, or when it couldn't be read. */
@@ -247,6 +340,12 @@ export function useCmsTarget(brandId: string) {
     wix,
     /** The brand's HubSpot blog, as `webflow`. */
     hubspot,
+    /** The brand's GitHub repository, as `webflow`. */
+    github,
+    /** The brand's Ghost site, as `webflow`. */
+    ghost,
+    /** The brand's Contentful space, as `webflow`. */
+    contentful,
     target,
     /**
      * The target the person picked before that couldn't be read: the page
@@ -265,7 +364,17 @@ export function useCmsTarget(brandId: string) {
   };
 }
 
-const TARGETS = ['webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'webhook'] as const;
+const TARGETS = [
+  'webflow',
+  'wordpress',
+  'framer',
+  'wix',
+  'hubspot',
+  'github',
+  'ghost',
+  'contentful',
+  'webhook',
+] as const;
 
 /**
  * The targets the brand has, when it has Webflow, WordPress, Framer or Wix:
@@ -281,6 +390,9 @@ export function CmsTargetPicker({
   framer,
   wix,
   hubspot,
+  github,
+  ghost,
+  contentful,
   onChange,
   disabled,
 }: {
@@ -290,12 +402,15 @@ export function CmsTargetPicker({
   framer: CmsFramer | undefined;
   wix?: CmsWix | undefined;
   hubspot?: CmsHubspot | undefined;
+  github?: CmsGitHub | undefined;
+  ghost?: CmsGhost | undefined;
+  contentful?: CmsContentful | undefined;
   onChange: (target: CmsTarget) => void;
   disabled?: boolean;
 }) {
   const t = useTranslations('contentEditor.editor.send.target');
   const cards = useRef<Partial<Record<CmsTarget, HTMLButtonElement | null>>>({});
-  const connections = { webflow, wordpress, framer, wix, hubspot };
+  const connections = { webflow, wordpress, framer, wix, hubspot, github, ghost, contentful };
   const shown = TARGETS.filter((target) => target === 'webhook' || connections[target]);
   const off = (target: CmsTarget) =>
     disabled || (target !== 'webhook' && !connections[target]?.ready);
@@ -330,7 +445,26 @@ export function CmsTargetPicker({
       return wix?.ready ? t('wix.hint', { site: wix.site }) : t('wix.notReady');
     }
     if (target === 'hubspot') {
-      return hubspot?.ready ? t('hubspot.hint', { blog: hubspot.blog }) : t('hubspot.notReady');
+      if (!hubspot?.ready) return t('hubspot.notReady');
+      return hubspot.as === 'blog'
+        ? t('hubspot.hint', { blog: hubspot.blog })
+        : t(hubspot.as === 'site_page' ? 'hubspot.hintSitePage' : 'hubspot.hintLandingPage', {
+            template: hubspot.template,
+          });
+    }
+    if (target === 'ghost') {
+      return ghost?.ready ? t('ghost.hint', { site: ghost.site }) : t('ghost.notReady');
+    }
+
+    if (target === 'contentful') {
+      return contentful?.ready
+        ? t('contentful.hint', { type: contentful.type, space: contentful.space })
+        : t('contentful.notReady');
+    }
+    if (target === 'github') {
+      return github?.ready
+        ? t('github.hint', { repository: github.repository })
+        : t('github.notReady');
     }
     return framer?.ready
       ? t('framer.hint', { collection: framer.collection || t('framer.collection') })
@@ -408,7 +542,13 @@ export function CmsTargetUnchecked({
                 ? 'uncheckedWix'
                 : target === 'hubspot'
                   ? 'uncheckedHubspot'
-                  : 'unchecked',
+                  : target === 'github'
+                    ? 'uncheckedGitHub'
+                    : target === 'ghost'
+                      ? 'uncheckedGhost'
+                      : target === 'contentful'
+                        ? 'uncheckedContentful'
+                        : 'unchecked',
         )}
       </span>
       <Button

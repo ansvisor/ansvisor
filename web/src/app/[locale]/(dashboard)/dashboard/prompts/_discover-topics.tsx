@@ -21,10 +21,10 @@ import { cn } from '@/lib/utils';
 import { DISCOVER_TOPICS_ID, byIdeaStrength } from '@/lib/topic-ideas';
 import {
   dismissTopicSuggestion,
-  getTopicSuggestions,
   refreshTopicSuggestions,
   type TopicSuggestion,
 } from '@/lib/actions/topic-suggestions';
+import { getTopicSuggestions } from '@/lib/prompt-tab-reads';
 import {
   addIdeaWithPrompts,
   writeIdeaPrompts,
@@ -77,11 +77,10 @@ export interface TopicIdeas {
 }
 
 /**
- * The brand's open topic ideas, read once `ready` (after the prompt list's
- * own read, so it never waits behind this one in Next's server-action
- * queue) and only for a person the card is for (`allowed`).
+ * The brand's open topic ideas, read only for a person the card is for
+ * (`allowed`).
  */
-export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean): TopicIdeas {
+export function useTopicIdeas(brandId: string, allowed: boolean): TopicIdeas {
   const t = useTranslations('prompts.discover');
   const [state, setState] = useState<{ brandId: string; ideas: TopicSuggestion[] } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -110,7 +109,7 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
     if (state) rememberRead(readKey(state.brandId, 'topicIdeas'), state.ideas);
   }, [state]);
   useEffect(() => {
-    if (!allowed || !ready || fresh) return;
+    if (!allowed || fresh) return;
     let cancelled = false;
     getTopicSuggestions(brandId)
       .then((read) => {
@@ -121,7 +120,7 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
     return () => {
       cancelled = true;
     };
-  }, [allowed, ready, fresh, brandId]);
+  }, [allowed, fresh, brandId]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);

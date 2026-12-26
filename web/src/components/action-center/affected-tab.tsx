@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, BarChart3 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -104,8 +105,13 @@ function PromptsTable({
   };
 
   return (
-    <section>
-      <Heading title={t('prompts', { count: total })} shown={rows.length} total={total} />
+    <section data-card="box">
+      <Heading
+        card="affected-prompts"
+        title={t('prompts', { count: total })}
+        shown={rows.length}
+        total={total}
+      />
       <div className="mt-2 overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
@@ -219,8 +225,13 @@ function PagesTable({ rows, total }: { rows: AffectedPage[]; total: number }) {
   };
 
   return (
-    <section>
-      <Heading title={t('pages', { count: total })} shown={rows.length} total={total} />
+    <section data-card="box">
+      <Heading
+        card="affected-pages"
+        title={t('pages', { count: total })}
+        shown={rows.length}
+        total={total}
+      />
       <div className="mt-2 overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
@@ -265,14 +276,29 @@ function PagesTable({ rows, total }: { rows: AffectedPage[]; total: number }) {
   );
 }
 
-function Heading({ title, shown, total }: { title: string; shown: number; total: number }) {
+function Heading({
+  card,
+  title,
+  shown,
+  total,
+}: {
+  card: string;
+  title: string;
+  shown: number;
+  total: number;
+}) {
   const t = useTranslations('actionCenter.actionsPage.drawer.affected');
   return (
-    <div className="flex items-baseline justify-between gap-2">
-      <p className="text-xs font-medium text-muted-foreground">{title}</p>
+    <div className="flex items-center gap-2">
+      <p data-card-image="skip" className="me-auto text-xs font-medium text-muted-foreground">
+        {title}
+      </p>
       {total > shown && (
-        <p className="text-[11px] text-muted-foreground">{t('more', { shown, total })}</p>
+        <p data-slot="table-count" data-total={total} className="text-[11px] text-muted-foreground">
+          {t('more', { shown, total })}
+        </p>
       )}
+      <CardImage card={card} title={title} />
     </div>
   );
 }

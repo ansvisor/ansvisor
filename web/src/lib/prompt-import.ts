@@ -50,6 +50,8 @@ export interface ImportRow {
   topic: string | null;
   /** The row's Tags cell, split and cleaned (at most 10). */
   tags: string[];
+  /** Countries another tool's file asks it in (lib/tool-import); none: the brand's location. */
+  regions?: string[];
   status: ImportRowStatus;
   /** Why a row is skipped; null for valid rows. */
   reason: string | null;
@@ -69,15 +71,16 @@ export interface ImportPreview {
 // ─── Reading ──────────────────────────────────────────────────────────────────
 
 /**
- * CSV with the delimiter detected from the first line (comma or semicolon —
- * Excel in many European locales saves with semicolons), quoted fields with
+ * CSV with the delimiter detected from the first line (comma, semicolon —
+ * Excel in many European locales saves with semicolons — or tab), quoted fields with
  * doubled quotes, CRLF, and a UTF-8 BOM.
  */
 export function parseCsv(input: string): string[][] {
   const text = input.replace(/^﻿/, '');
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
   const count = (ch: string) => firstLine.split(ch).length - 1;
-  const delimiter = count(';') > count(',') ? ';' : ',';
+  let delimiter = count(';') > count(',') ? ';' : ',';
+  if (count('\t') > count(delimiter)) delimiter = '\t';
 
   const rows: string[][] = [];
   let row: string[] = [];
@@ -186,41 +189,31 @@ export interface PreviewContext {
   freeSlots: number;
 }
 
+/** A row as read, before its fate is known. */
+export type ReadRow = Omit<ImportRow, 'status' | 'reason'>;
+
 /**
  * Every row's fate. Duplicates and errors are skipped and use no slot. Valid
  * rows are taken in file order until the limit is reached; from there on
  * every valid row is "over limit".
  */
-export function buildPreview(sheet: string[][], ctx: PreviewContext): ImportPreview {
-  const columns = importColumns(sheet);
-  const { column, hasHeader } = columns;
-  const body = hasHeader ? sheet.slice(1) : sheet;
-  const truncated = Math.max(0, body.length - MAX_IMPORT_ROWS);
-  const data = body.slice(0, MAX_IMPORT_ROWS);
-  const read = new Set([column, columns.topic, columns.tags]);
-  const extraColumns = sheet.some((r) => r.some((c, i) => !read.has(i) && c.trim() !== ''));
-
+export function previewRows(
+  read: readonly ReadRow[],
+  ctx: PreviewContext,
+  file: { truncated: number; extraColumns: boolean },
+): ImportPreview {
   const seen = new Set(ctx.existingTexts.map(promptKey));
   let used = 0;
-  const rows: ImportRow[] = data.map((r, i) => {
-    const text = (r[column] ?? '').trim().replace(/\s+/g, ' ');
-    const topicCell =
-      columns.topic === null ? '' : (r[columns.topic] ?? '').trim().replace(/\s+/g, ' ');
-    const cells = {
-      row: i + 1,
-      text,
-      topic: topicCell ? topicCell.slice(0, MAX_TOPIC_LENGTH) : null,
-      tags: columns.tags === null ? [] : parseTagCell(r[columns.tags] ?? ''),
-    };
-    if (!text) return { ...cells, status: 'error', reason: 'Empty prompt' };
-    if (text.length > MAX_PROMPT_LENGTH) {
+  const rows: ImportRow[] = read.map((cells) => {
+    if (!cells.text) return { ...cells, status: 'error', reason: 'Empty prompt' };
+    if (cells.text.length > MAX_PROMPT_LENGTH) {
       return {
         ...cells,
         status: 'error',
         reason: `Longer than ${MAX_PROMPT_LENGTH} characters`,
       };
     }
-    const key = promptKey(text);
+    const key = promptKey(cells.text);
     if (seen.has(key)) {
       return { ...cells, status: 'duplicate', reason: 'Already tracked or repeated in the file' };
     }
@@ -242,9 +235,42 @@ export function buildPreview(sheet: string[][], ctx: PreviewContext): ImportPrev
       errors: rows.filter((r) => r.status === 'error').length,
       overLimit: rows.filter((r) => r.status === 'over_limit').length,
     },
-    truncated,
-    extraColumns,
+    ...file,
   };
+}
+
+/** A file's or the paste box's rows, read by its Prompt, Topic and Tags columns, each with its fate. */
+export function buildPreview(sheet: string[][], ctx: PreviewContext): ImportPreview {
+  const columns = importColumns(sheet);
+  const { column, hasHeader } = columns;
+  const body = hasHeader ? sheet.slice(1) : sheet;
+  const truncated = Math.max(0, body.length - MAX_IMPORT_ROWS);
+  const read = new Set([column, columns.topic, columns.tags]);
+  const extraColumns = sheet.some((r) => r.some((c, i) => !read.has(i) && c.trim() !== ''));
+
+  const rows = body.slice(0, MAX_IMPORT_ROWS).map((r, i): ReadRow => {
+    const topicCell =
+      columns.topic === null ? '' : (r[columns.topic] ?? '').trim().replace(/\s+/g, ' ');
+    return {
+      row: i + 1,
+      text: (r[column] ?? '').trim().replace(/\s+/g, ' '),
+      topic: topicCell ? topicCell.slice(0, MAX_TOPIC_LENGTH) : null,
+      tags: columns.tags === null ? [] : parseTagCell(r[columns.tags] ?? ''),
+    };
+  });
+  return previewRows(rows, ctx, { truncated, extraColumns });
+}
+
+/**
+ * The rows that will wait for a spot, by their row number: each takes one
+ * location per country (one without any), and once one doesn't fit, it and
+ * every one after it wait, as import_prompts saves them.
+ */
+export function waitingRowsOf(rows: readonly ImportRow[], freeSlots: number): Set<number> {
+  if (freeSlots === -1) return new Set();
+  let used = 0;
+  const first = rows.findIndex((r) => (used += Math.max(1, r.regions?.length ?? 0)) > freeSlots);
+  return new Set(first === -1 ? [] : rows.slice(first).map((r) => r.row));
 }
 
 /** The columns a file of prompts is written with: the template's, and the downloads'. */

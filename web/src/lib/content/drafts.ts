@@ -167,6 +167,27 @@ export interface ContentDraftListItem {
   action?: { id: string; number: number | string } | null;
   /** Its client's latest answer through an approval link (00606); null for none. */
   clientApproval?: ClientApproval | null;
+  /** What came of submitting it to Bing Webmaster Tools once it went live (#2381, 00694); null for none. */
+  bingSubmit?: BingSubmit | null;
+}
+
+/**
+ * A live page's submission to Bing Webmaster Tools (#2381, 00694): submitted,
+ * quota (the site's daily limit was full), refused or failed (no answer).
+ */
+export const BING_SUBMIT_RESULTS = ['submitted', 'quota', 'refused', 'failed'] as const;
+export type BingSubmitResult = (typeof BING_SUBMIT_RESULTS)[number];
+export interface BingSubmit {
+  result: BingSubmitResult;
+  at: string;
+}
+
+/** A draft's Bing submission as its row keeps it, or null when it has none (or one not known). */
+export function bingSubmitOf(at: unknown, result: unknown): BingSubmit | null {
+  if (typeof at !== 'string' || !(BING_SUBMIT_RESULTS as readonly unknown[]).includes(result)) {
+    return null;
+  }
+  return { result: result as BingSubmitResult, at };
 }
 
 /**

@@ -1,0 +1,10 @@
+{
+  "status": 429,
+  "headers": { "retry-after": "1" },
+  "data": {
+    "object": "error",
+    "status": 429,
+    "code": "rate_limited",
+    "message": "You have been rate limited. Please try again in a few minutes."
+  }
+}

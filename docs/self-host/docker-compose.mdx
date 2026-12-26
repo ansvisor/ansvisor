@@ -52,11 +52,25 @@ Plus an external dependency:
     docker compose logs -f
     ```
     Web is now on `http://localhost:3000`, API on `http://localhost`.
+    `docker compose ps` shows both services as `healthy` once they answer (see [Healthchecks](#healthchecks)).
   </Step>
   <Step title="Create your first user">
     Open `http://localhost:3000/sign-up` and register. The first user becomes org admin automatically.
   </Step>
 </Steps>
+
+## Healthchecks
+
+Both services have a Docker healthcheck, so `docker compose ps` shows whether each one actually answers:
+
+- **server** asks its own `GET /` health route every 15 seconds. The route is outside `/api`, so it needs no sign-in and doesn't count against the API rate limit. It uses the port in `PORT` (default `80`).
+- **web** asks Next.js for `/favicon.ico` every 15 seconds. It doesn't sign in or read the database.
+
+Each service gets 30 seconds to start. After three failed checks in a row (about a minute) it shows as `unhealthy`. The web app starts only once the server is `healthy`, so it never comes up before the API answers.
+
+The checks run `node`, which both images already have; nothing extra is installed. If the server stays `starting` or turns `unhealthy`, read its logs with `docker compose logs server`: a missing env variable usually stops it from starting.
+
+Running the apps without Docker is unchanged.
 
 ## Production hardening
 
@@ -70,6 +84,12 @@ For a real deployment behind a domain (e.g. `app.example.com` + `api.example.com
 <Tip>
 For solo deploys we recommend **Cloudflare proxied + Flexible SSL** for the API hostname. Zero certificate management, HTTPS works in 2 minutes.
 </Tip>
+
+## What's in the images
+
+- **No env files.** `server/.dockerignore` and `web/.dockerignore` keep `.env` files, `node_modules` and tests out of the build. The web build still reads `web/.env` for its `NEXT_PUBLIC_*` values, then deletes it before the final image. Both containers get their values from `env_file` at run time, so keep `web/.env` and `server/.env` next to `docker-compose.yml`.
+- **Non-root.** The server runs as the `node` user (uid 1000) on `node:24-slim`, with production dependencies only. The web app runs as `nextjs` (uid 1001).
+- **Port 80.** The server still listens on port `80` inside the container. Docker 20.10 and later lets non-root processes in a container use low ports, so nothing changes with Docker Compose. On a runtime that doesn't (some Kubernetes or `network_mode: host` setups), set `PORT=8080` in `server/.env` and map the host port to it, e.g. `"80:8080"`.
 
 ## Updating to a new release
 

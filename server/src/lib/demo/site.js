@@ -20,6 +20,7 @@ import supabaseAdmin from '../../config/supabase.js';
 import { auditContextOf } from '../audit/context.js';
 import { runSignals } from '../audit/engine.js';
 import { evaluateGoogleEligibility } from '../audit/google-eligibility.js';
+import { evaluateAgentReadiness } from '../audit/agent-readiness.js';
 import { DEFAULT_MODEL as AUDIT_MODEL, LLM_SIGNAL_KEYS } from '../audit/llm-signals.js';
 import { opportunityKey } from '../audit/opportunities.js';
 import { RECOMMENDABLE_SIGNALS } from '../audit/recommendations.js';
@@ -412,6 +413,8 @@ async function auditPage(page, round, { brandId, id, at }) {
   const results = [...deterministic, ...llm, BRAND_ENTITY];
   const { totalScore, categoryScores } = scoreAudit(results);
 
+  const google = evaluateGoogleEligibility(ctx, { now: at });
+
   const auditId = id(`audit:${round}:${page.path}`);
   const createdAt = new Date(at).toISOString();
   return {
@@ -430,7 +433,9 @@ async function auditPage(page, round, { brandId, id, at }) {
       recommendations: recommendationsOf(page, results),
       // Google's AI Overviews & AI Mode eligibility, read from the page alone:
       // the demo site isn't asked as Googlebot.
-      google_eligibility: evaluateGoogleEligibility(ctx, { now: at }),
+      google_eligibility: google,
+      // Neither asked as the AI bots nor its sitemap fetched: those checks say so.
+      agent_readiness: evaluateAgentReadiness(ctx, { signals: deterministic, google }),
       source: AUDIT_ROUNDS[round].source,
       created_at: createdAt,
       completed_at: new Date(at + AUDIT_TAKES_MS).toISOString(),

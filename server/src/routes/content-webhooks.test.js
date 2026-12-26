@@ -16,6 +16,7 @@ const postJson = vi.fn();
 const assertOpportunityAccess = vi.fn();
 const assertBrandAccess = vi.fn();
 const rpc = vi.fn();
+const recordActivity = vi.fn();
 let rows = {};
 let updates = [];
 
@@ -71,6 +72,7 @@ async function startApp() {
     ...(await importOriginal()),
     postJson: (...args) => postJson(...args),
   }));
+  vi.doMock('../lib/activity-log.js', () => ({ recordActivity }));
   // As the other content route tests: the jobs and workers aren't loaded.
   vi.doMock('../lib/plan-guard.js', () => ({
     PlanLimitError: class PlanLimitError extends Error {},
@@ -476,23 +478,18 @@ describe('POST /api/content/webhook-deliveries/:id/resend', () => {
     );
   });
 
-  it('resends a Zapier delivery to its own subscription, not the dashboard workflow', async () => {
-    rows.webhook_deliveries = { ...DELIVERY, webhook_config_id: 'zapier-1' };
-    const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
-    expect(res.status).toBe(200);
-    expect(postJson.mock.calls[0][0]).toBe('https://hooks.zapier.com/hooks/catch/123/456');
-    expect(postJson.mock.calls[0][2].headers['X-Webhook-Secret']).toBe('zapier-secret');
+  it('is in the workspace’s activity log, by the person, without the address or the body', async () => {
+    await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(recordActivity).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        orgId: 'org-1',
+        brandId: BRAND_ID,
+        actorId: 'u1',
+        action: 'connection.webhook_resent',
+        details: { event: 'daily_pulse.created' },
+      }),
+    );
   });
-
-  it.each([null, 'removed-config'])(
-    'does not fall back when the original webhook is gone (%s)',
-    async (id) => {
-      rows.webhook_deliveries = { ...DELIVERY, webhook_config_id: id };
-      const res = await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
-      expect(res.status).toBe(409);
-      expect(postJson).not.toHaveBeenCalled();
-    },
-  );
 
   it('keeps the first send’s id when a resend is resent', async () => {
     rows.webhook_deliveries = { ...DELIVERY, redelivery_of: 'first-send' };

@@ -10,6 +10,8 @@ const client = vi.hoisted(() => ({
   readHubspot: vi.fn(),
   listHubspotBlogs: vi.fn(),
   saveHubspotBlog: vi.fn(),
+  listHubspotPageTemplates: vi.fn(),
+  saveHubspotPagesAs: vi.fn(),
   startHubspotConnect: vi.fn(),
   activateHubspot: vi.fn(),
   chooseHubspotAccount: vi.fn(),
@@ -92,6 +94,7 @@ const CONNECTION: HubspotConnection = {
   sharedWith: ['b2', 'b3'],
   consent: { contacts: true, pages: false, by: 'Ayşe Demir', at: '2026-11-09T10:00:00.000Z' },
   blog: null,
+  pagesAs: null,
   properties: { ready: true, at: '2026-11-09T10:00:01.000Z', error: null },
   sync: null,
   syncing: false,
@@ -439,6 +442,56 @@ describe('HubspotCard', () => {
     expect(text()).toContain('Send to CMS writes draft posts to Acme news.');
   });
 
+  /** HubSpot site pages and landing pages (#2380). */
+  it('makes pages go as draft site pages, on a template the account’s pages use', async () => {
+    const pages = { ...CONNECTION, consent: { ...CONNECTION.consent, pages: true } };
+    client.readHubspot.mockResolvedValue(read({ connection: pages }));
+    client.listHubspotBlogs.mockResolvedValue({ ok: true, blogs: [], picked: null });
+    client.listHubspotPageTemplates.mockResolvedValue({
+      ok: true,
+      templates: [
+        { path: 'acme-theme/templates/page.html', label: 'page', pages: 3 },
+        { path: 'acme-theme/templates/pricing.html', label: 'pricing', pages: 1 },
+      ],
+      picked: null,
+    });
+    const pagesAs = { kind: 'site_page' as const, templatePath: 'acme-theme/templates/page.html' };
+    client.saveHubspotPagesAs.mockResolvedValue(read({ connection: { ...pages, pagesAs } }));
+    await render();
+    const pick = async (label: string, option: string) => {
+      await click(document.getElementById(labelFor(label)));
+      const item = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => o.textContent === option,
+      )!;
+      await act(async () => {
+        item.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await click(item);
+    };
+    await pick('Pages go to HubSpot as', 'Site pages');
+    expect(client.listHubspotPageTemplates).toHaveBeenCalledWith('b1', 'site_page');
+    expect(text()).toContain("No template picked yet: pages can't go to HubSpot until one is.");
+    await pick('Template', 'page (3 pages)');
+    await click(button('Save'));
+    expect(client.saveHubspotPagesAs).toHaveBeenCalledWith('b1', pagesAs);
+    expect(toast.success).toHaveBeenCalledWith('Saved');
+    expect(text()).toContain('Send to CMS makes draft site pages on the page template.');
+  });
+
+  it('says when the account has no landing page to take a template from', async () => {
+    const pages = {
+      ...CONNECTION,
+      consent: { ...CONNECTION.consent, pages: true },
+      pagesAs: { kind: 'landing_page' as const, templatePath: 'x/landing.html' },
+    };
+    client.readHubspot.mockResolvedValue(read({ connection: pages }));
+    client.listHubspotPageTemplates.mockResolvedValue({ ok: true, templates: [], picked: null });
+    await render();
+    expect(client.listHubspotPageTemplates).toHaveBeenCalledWith('b1', 'landing_page');
+    expect(text()).toContain('This HubSpot account has no landing page yet');
+    expect(client.listHubspotBlogs).not.toHaveBeenCalled();
+  });
+
   it('asks to connect again when HubSpot gave no access to its blogs', async () => {
     const pages = { ...CONNECTION, consent: { ...CONNECTION.consent, pages: true } };
     client.readHubspot.mockResolvedValue(read({ connection: pages }));
@@ -504,7 +557,7 @@ describe('HubspotCard', () => {
     ]);
   });
 
-  it('fails a sign-in the window was closed on, unfinished', async () => {
+  it('gives the button back when the window reads as closed, and goes on checking', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const popup = { closed: false, close: vi.fn() };
     vi.stubGlobal(
@@ -521,11 +574,18 @@ describe('HubspotCard', () => {
     await click(button('Connect HubSpot'));
     await click(checkbox('Mark contacts who came from an AI answer'));
     await click(button('Continue to HubSpot'));
+    // HubSpot's page may read as closed while it is open.
     popup.closed = true;
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
-    expect(toast.error).toHaveBeenCalledWith(messages.settings.hubspot.connectUnfinished);
+    expect(button('Connect HubSpot')!.disabled).toBe(false);
+    expect(client.activateHubspot).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(121_000);
+    });
+    expect(client.activateHubspot.mock.calls.length).toBeGreaterThan(30);
+    expect(toast.error).not.toHaveBeenCalled();
     expect(flows()).toEqual([
       ['flow_started', { flow: 'cms_connect', target: 'hubspot' }],
       ['flow_failed', { flow: 'cms_connect', target: 'hubspot', error_code: 'unfinished' }],

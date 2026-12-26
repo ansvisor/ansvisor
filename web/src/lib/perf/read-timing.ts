@@ -49,6 +49,14 @@ export function withReadTiming<T>(timing: ReadTiming, fn: () => Promise<T>): Pro
   return store.run(timing, fn);
 }
 
+/**
+ * Record a section that isn't one function's run, from `started`
+ * (performance.now()) to now. Never throws.
+ */
+export function recordSection(label: string, started: number): void {
+  record(label, started, true);
+}
+
 function record(label: string, started: number, ok: boolean): void {
   try {
     const timing = store.getStore();

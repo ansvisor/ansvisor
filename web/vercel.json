@@ -11,11 +11,15 @@
     {
       "path": "/api/cron/no-card-trials",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/google-workspace-sync",
+      "schedule": "15 * * * *"
     }
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!tools/).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

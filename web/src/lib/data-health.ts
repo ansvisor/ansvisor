@@ -53,7 +53,12 @@ export interface DataHealthRow {
   platform: string;
   expected: number;
   received: number;
-  /** expected − received, never below 0. */
+  /**
+   * Of received, the answers that came in the same day after the run left
+   * their cell empty: the retry and catch-up (00692, 00693).
+   */
+  caughtUp: number;
+  /** expected − received, never below 0: what is still empty after the catch-up. */
   missing: number;
   /** Received as a whole percent of expected; null when nothing was expected. */
   percent: number | null;
@@ -65,6 +70,7 @@ export interface DataHealth {
   rows: DataHealthRow[];
   expected: number;
   received: number;
+  caughtUp: number;
   missing: number;
   percent: number | null;
   /** The prompts behind the expected answers (00573); 0 from an older read. */
@@ -82,6 +88,8 @@ export interface DataHealthRpcRow {
   /** The same on every row (00573); absent before it. */
   prompts?: number | string | null;
   prompt_locations?: number | string | null;
+  /** Answers caught up the same day (00693); absent before it. */
+  caught_up?: number | string | null;
 }
 
 /**
@@ -162,6 +170,7 @@ export function parseDataHealth(data: readonly DataHealthRpcRow[] | null | undef
         platform: r.platform,
         expected,
         received,
+        caughtUp: Math.min(count(r.caught_up), received),
         missing: Math.max(expected - received, 0),
         percent: receivedPercent(received, expected),
         lastAnswerAt: r.last_answer_at ?? null,
@@ -175,9 +184,81 @@ export function parseDataHealth(data: readonly DataHealthRpcRow[] | null | undef
     rows,
     expected,
     received,
+    caughtUp: rows.reduce((s, r) => s + r.caughtUp, 0),
     missing: Math.max(expected - received, 0),
     percent: receivedPercent(received, expected),
     prompts: count(first?.prompts),
     promptLocations: count(first?.prompt_locations),
+  };
+}
+
+/**
+ * Why a prompt × platform kept no answer (00692, 00693): the provider
+ * couldn't get one, the platform answered from another country, or nothing
+ * came back.
+ */
+export type RepeatGapReason = 'failed' | 'wrong_location' | 'no_answer';
+
+/** A prompt × platform empty on 2 or more of the last 7 days, after the same-day catch-up. */
+export interface RepeatGap {
+  promptId: string;
+  promptText: string;
+  platform: string;
+  /** Empty days, the days the platform showed no answer left out. */
+  emptyDays: number;
+  /** The commonest reason on those days; null when there were none. */
+  reason: RepeatGapReason | null;
+  /** Days the platform showed no answer (Google's "no AI Overview"): a result. */
+  noOverviewDays: number;
+  /** The latest of those days (YYYY-MM-DD). */
+  lastDay: string | null;
+}
+
+export interface RepeatGaps {
+  /** Pairs with 2 or more empty days, most first. */
+  gaps: RepeatGap[];
+  /** Pairs with 2 or more days of no answer shown, most first. */
+  noOverview: RepeatGap[];
+}
+
+/** The RPC's own row (brand_repeat_gaps, 00693). */
+export interface RepeatGapRpcRow {
+  prompt_id: string;
+  prompt_text: string | null;
+  platform: string;
+  empty_days: number | string | null;
+  reason: string | null;
+  no_overview_days: number | string | null;
+  last_day: string | null;
+}
+
+/** Days a pair must be empty, of the last seven, to be listed. */
+export const REPEAT_GAP_MIN_DAYS = 2;
+
+const GAP_REASONS: readonly RepeatGapReason[] = ['failed', 'wrong_location', 'no_answer'];
+
+/** The RPC's rows as the two lists: repeated gaps, and days with no answer shown. */
+export function parseRepeatGaps(data: readonly RepeatGapRpcRow[] | null | undefined): RepeatGaps {
+  const rows: RepeatGap[] = (data ?? []).map((r) => ({
+    promptId: r.prompt_id,
+    promptText: r.prompt_text ?? '',
+    platform: r.platform,
+    emptyDays: count(r.empty_days),
+    reason: GAP_REASONS.includes(r.reason as RepeatGapReason)
+      ? (r.reason as RepeatGapReason)
+      : null,
+    noOverviewDays: count(r.no_overview_days),
+    lastDay: r.last_day ?? null,
+  }));
+  const byMost = (key: 'emptyDays' | 'noOverviewDays') => (a: RepeatGap, b: RepeatGap) =>
+    b[key] - a[key] || (b.lastDay ?? '').localeCompare(a.lastDay ?? '');
+  return {
+    gaps: rows
+      .filter((r) => r.emptyDays >= REPEAT_GAP_MIN_DAYS)
+      .map((r) => ({ ...r, reason: r.reason ?? 'no_answer' }))
+      .sort(byMost('emptyDays')),
+    noOverview: rows
+      .filter((r) => r.noOverviewDays >= REPEAT_GAP_MIN_DAYS)
+      .sort(byMost('noOverviewDays')),
   };
 }

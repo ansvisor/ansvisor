@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import posthog from 'posthog-js';
 import { REPLAY_OPTIONS, scrubEvent } from '@/lib/analytics-privacy';
 import { isAutomatedBrowser } from '@/lib/automated-browser';
+import { isPublicDemoPath } from '@/lib/public-demo/path';
+import { isPublicToolPath } from '@/lib/public-tools/tools';
 
 /**
  * Initialise PostHog once on mount when the env key is configured.
@@ -26,12 +29,17 @@ import { isAutomatedBrowser } from '@/lib/automated-browser';
  *  - A browser a program drives (a crawler, a headless browser, an
  *    automation tool: lib/automated-browser.ts) starts no PostHog at all,
  *    so its page views, replays and heatmaps never reach the funnels.
+ *  - The public demo (/demo, #3839) and the free tools (/tools) start no PostHog: it starts on the next
+ *    page, sign-up say. For someone who comes back to one from there,
+ *    scrubEvent drops what the page would send.
  */
 export function PostHogProvider() {
   const initialised = useRef(false);
+  const pathname = usePathname();
+  const untracked = isPublicDemoPath(pathname) || isPublicToolPath(pathname);
 
   useEffect(() => {
-    if (initialised.current) return;
+    if (initialised.current || untracked) return;
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
     if (!key) return;
     if (isAutomatedBrowser()) return;
@@ -54,7 +62,7 @@ export function PostHogProvider() {
     });
 
     initialised.current = true;
-  }, []);
+  }, [untracked]);
 
   return null;
 }

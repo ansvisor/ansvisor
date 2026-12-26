@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { useBrandShine } from '@/hooks/use-brand-shine';
@@ -37,7 +37,19 @@ import { ensureOrganization, nameWorkspaceFromBrand } from '@/lib/onboarding/org
 import { ensureMyOrganization, markMyOnboardingCompleted } from '@/lib/actions/organization';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { getFaviconUrl } from '@/lib/favicon';
-import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
+import {
+  addCompetitorChoice,
+  bringCompetitors,
+  mergeCompetitorSuggestions,
+  type CompetitorChoice,
+} from '@/lib/competitor-list';
+import { BringPrompts } from '@/components/onboarding/bring-prompts';
+import { BringStep } from '@/components/onboarding/bring-step';
+import { FromToolLine } from '@/components/onboarding/from-tool-line';
+import { fromToolOf, importSkipped, rememberImportSkipped } from '@/lib/signup-from';
+import type { ImportTool } from '@/lib/import-tools';
+import { bringPrompts, waitingPicks } from '@/lib/onboarding/brought-prompts';
+import type { CollectedImport } from '@/components/prompts/bulk-import-prompts';
 import { regionLabel } from '@/lib/region';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
@@ -123,6 +135,7 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Check, Info, Loader2, Plus, X } from 'lucide-react';
+import { checkedSite, forgetCheckedSite } from '@/lib/public-tools/checked-site';
 import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
@@ -250,6 +263,10 @@ export default function OnboardingPage() {
   // Step 3
   const [suggestedTopics, setSuggestedTopics] = useState<string[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set());
+  // The tool whose compare page they came from (#3842): its import opens once,
+  // before the topics, until it is used or skipped.
+  const [fromTool, setFromTool] = useState<ImportTool | null>(null);
+  const [importAsked, setImportAsked] = useState(false);
   const [customTopic, setCustomTopic] = useState('');
   const [loadingTopics, setLoadingTopics] = useState(false);
   // #379 — suggestions can fail even after the server's retries; each step
@@ -259,6 +276,8 @@ export default function OnboardingPage() {
   const [topicSuggestError, setTopicSuggestError] = useState<SuggestFailure | null>(null);
   const [topicLoadingMsg, setTopicLoadingMsg] = useState('');
   const topicMsgIdx = useRef(0);
+  // Topics from another tool's file: they stay when suggestions come after them.
+  const broughtTopics = useRef<string[]>([]);
 
   useEffect(() => {
     if (!loadingTopics) {
@@ -276,6 +295,19 @@ export default function OnboardingPage() {
     return () => clearInterval(interval);
   }, [loadingTopics, tSetup]);
 
+  // The site checked on the free agent readiness page before signing up
+  // (#3833), once the resume check has found no brand of theirs. It stays kept
+  // until the brand is made: Checkout, in between, loads this page anew.
+  useEffect(() => {
+    if (initialLoading) return;
+    if (createdBrand) {
+      forgetCheckedSite();
+      return;
+    }
+    const site = checkedSite();
+    if (site) setWebsite((typed) => typed || site);
+  }, [initialLoading, createdBrand]);
+
   // Step 4
   const [topicPrompts, setTopicPrompts] = useState<TopicPromptsData[]>([]);
   const [loadingPrompts, setLoadingPrompts] = useState(false);
@@ -291,12 +323,7 @@ export default function OnboardingPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   // Step 5
-  interface CompetitorItem {
-    name: string;
-    domain: string;
-    selected: boolean;
-  }
-  const [suggestedCompetitors, setSuggestedCompetitors] = useState<CompetitorItem[]>([]);
+  const [suggestedCompetitors, setSuggestedCompetitors] = useState<CompetitorChoice[]>([]);
   const [loadingCompetitors, setLoadingCompetitors] = useState(false);
   const [competitorSuggestError, setCompetitorSuggestError] = useState<SuggestFailure | null>(null);
   const [ecommerceDetected, setEcommerceDetected] = useState(false);
@@ -656,6 +683,7 @@ export default function OnboardingPage() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
+        setFromTool(fromToolOf(user, document.cookie));
 
         const { data: profile } = await supabase
           .from('profiles')
@@ -821,6 +849,7 @@ export default function OnboardingPage() {
             setLanguage(mapped.language || 'en');
 
             const topics = await getTopics(mapped.id);
+            if (topics.length > 0 || importSkipped(mapped.id)) setImportAsked(true);
             if (topics.length > 0) {
               const { data: promptSets } = await supabase
                 .from('prompt_sets')
@@ -990,9 +1019,14 @@ export default function OnboardingPage() {
           brand = { ...brand, domains };
         }
         if (brand.language !== createdBrand.language || brand.region !== createdBrand.region) {
-          setSuggestedTopics([]);
+          // What came from another tool's file is the person's own: it stays, in any language.
+          const own = topicPrompts
+            .map((g) => ({ ...g, prompts: g.prompts.filter((p) => p.fromFile) }))
+            .filter((g) => g.prompts.length > 0);
+          broughtTopics.current = own.map((g) => g.topic);
+          setSuggestedTopics(broughtTopics.current);
           // The prompts made already go too: they are written again, in the new language.
-          setTopicPrompts([]);
+          setTopicPrompts(own);
           askTopics = true;
         }
         setCreatedBrand(brand);
@@ -1010,7 +1044,7 @@ export default function OnboardingPage() {
       if (competitorsAskedFor.current !== competitorsKey()) {
         // Another market's suggestions go; competitors typed in stay.
         const old = competitorsSuggested.current;
-        setSuggestedCompetitors((prev) => prev.filter((c) => !old.has(c.domain)));
+        setSuggestedCompetitors((prev) => prev.filter((c) => c.fromFile || !old.has(c.domain)));
         fetchCompetitorSuggestions();
       }
     } catch (err) {
@@ -1032,15 +1066,57 @@ export default function OnboardingPage() {
         website: domain,
         language,
       });
-      setSuggestedTopics(topics);
-      // All six come ticked: untick the ones you don't want.
-      setSelectedTopics(new Set(topics));
+      const own = broughtTopics.current;
+      const names = new Set(own.map((name) => name.toLowerCase()));
+      setSuggestedTopics([...own, ...topics.filter((name) => !names.has(name.toLowerCase()))]);
+      // All six come ticked: untick the ones you don't want. With topics from
+      // another tool's file, those are ticked and the suggestions wait below.
+      setSelectedTopics(new Set(own.length > 0 ? own : topics));
     } catch (err) {
       console.error('Topic suggestion error:', err);
       setTopicSuggestError(suggestFailure(err));
     } finally {
       setLoadingTopics(false);
     }
+  };
+
+  /** Another tool's file (#3841): its topics, prompts and competitors, ticked on their steps. */
+  const bringFromTool = ({ prompts, competitors }: CollectedImport) => {
+    if (prompts.length > 0) {
+      const { groups, topics } = bringPrompts(
+        topicPrompts,
+        prompts,
+        suggestedTopics,
+        tSetup('bring.noTopic'),
+      );
+      // The first file's topics replace the ticks on the suggestions; a second one adds its own.
+      const own = [...new Set([...broughtTopics.current, ...topics])];
+      const keep = broughtTopics.current.length > 0 ? [...selectedTopics] : [];
+      broughtTopics.current = own;
+      setTopicPrompts(groups);
+      setSuggestedTopics((prev) => [...own, ...prev.filter((name) => !own.includes(name))]);
+      setSelectedTopics(new Set([...keep, ...topics]));
+    }
+    setSuggestedCompetitors((prev) => bringCompetitors(prev, competitors));
+    track('onboarding_brought_from_tool', {
+      prompts: prompts.length,
+      competitors: competitors.length,
+      ...setupFlowProps(afterPurchase),
+    });
+    toast.success(
+      tSetup('bring.added', { prompts: prompts.length, competitors: competitors.length }),
+    );
+  };
+
+  /** The import before the topics, done with: used, or skipped. */
+  const leaveImport = (how: 'brought' | 'skipped') => {
+    setImportAsked(true);
+    if (how === 'brought' || !createdBrand) return;
+    rememberImportSkipped(createdBrand.id);
+    track('onboarding_import_skipped', {
+      from_tool: fromTool?.id,
+      ...setupFlowProps(afterPurchase),
+    });
   };
 
   const toggleTopic = (topic: string) => {
@@ -1165,7 +1241,7 @@ export default function OnboardingPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text, stage }) => ({
+          .map(({ text, stage, tags, regions }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
@@ -1173,6 +1249,8 @@ export default function OnboardingPage() {
             isActive: true,
             // The stage it was written for, kept on the prompt (00610).
             funnelStage: stage ?? null,
+            ...(tags ? { tags } : {}),
+            ...(regions ? { regions } : {}),
           })),
       );
 
@@ -1623,13 +1701,17 @@ export default function OnboardingPage() {
     );
   };
 
+  const broughtTexts = useMemo(
+    () => topicPrompts.flatMap((g) => g.prompts.map((p) => p.text)),
+    [topicPrompts],
+  );
   // The ticked prompts: only those are saved, and they count toward the plan.
   const totalPrompts = pickedCount(topicPrompts);
   // Prompts this brand may track before hitting the org's plan cap (null =
   // unknown or unlimited); past it, the rest are saved waiting for a spot
   // (savePromptSet), as on a new brand's wizard, and a note says how many.
   const promptLimit = promptRoom(promptCapacity);
-  const overPrompts = promptLimit !== null ? Math.max(0, totalPrompts - promptLimit) : 0;
+  const overPrompts = waitingPicks(topicPrompts, promptLimit);
 
   async function loadResumedPreview(orgId: string) {
     try {
@@ -1744,6 +1826,15 @@ export default function OnboardingPage() {
               <p className="text-sm text-muted-foreground">{tSetup('setup.brandIntro')}</p>
             </div>
 
+            {fromTool && !importAsked && (
+              <FromToolLine className="bg-card shadow-xs">
+                {tSetup.rich('bring.brandFirst', {
+                  tool: fromTool.name,
+                  b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                })}
+              </FromToolLine>
+            )}
+
             {/* White, numbered fields, the first empty one saying "Start here":
                 people missed the faint fields on the card (owner, 14 Dec 2026).
                 The market sits between the website and the description, one
@@ -1833,13 +1924,13 @@ export default function OnboardingPage() {
 
               {region === 'US' && (
                 <div className="space-y-2">
-                  <Label>{tNewBrand('step2.state')}</Label>
+                  <Label htmlFor="usState">{tNewBrand('step2.state')}</Label>
                   <Select
                     items={stateItems}
                     value={usState || 'nationwide'}
                     onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
                   >
-                    <SelectTrigger className={cn(SETUP_FIELD_CLASS, 'w-full')}>
+                    <SelectTrigger id="usState" className={cn(SETUP_FIELD_CLASS, 'w-full')}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1883,13 +1974,36 @@ export default function OnboardingPage() {
 
     // ── Step 3: Topic Selection ──
 
+    if (step === 3 && fromTool && !importAsked && createdBrand) {
+      return (
+        <BringStep
+          tool={fromTool}
+          brandId={createdBrand.id}
+          brandName={brandName}
+          region={region}
+          room={promptCapacity}
+          onBack={() => setStep(1)}
+          onSkip={() => leaveImport('skipped')}
+          onBring={(collected) => {
+            bringFromTool(collected);
+            leaveImport('brought');
+          }}
+        />
+      );
+    }
+
     if (step === 3) {
       return (
         <SetupStep
           onBack={() => setStep(1)}
           summary={
             <span data-slot="setup-topic-count">
-              {tBar.rich('topicsSelected', { count: selectedTopics.size, max: 10, b: bold })}
+              {tBar.rich('topicsSelected', {
+                count: selectedTopics.size,
+                // A file may bring more than setup's own ten.
+                max: Math.max(10, selectedTopics.size),
+                b: bold,
+              })}
             </span>
           }
           action={
@@ -1936,12 +2050,24 @@ export default function OnboardingPage() {
                   <div
                     className="h-full bg-primary rounded-full transition-all"
                     style={{
-                      width: `${(selectedTopics.size / 10) * 100}%`,
+                      width: `${Math.min(1, selectedTopics.size / 10) * 100}%`,
                     }}
                   />
                 </div>
               </div>
             </div>
+
+            {createdBrand && (
+              <BringPrompts
+                brandId={createdBrand.id}
+                brandName={brandName}
+                existingTexts={broughtTexts}
+                region={region}
+                room={promptCapacity}
+                initialTool={fromTool?.id}
+                onBring={bringFromTool}
+              />
+            )}
 
             {loadingTopics ? (
               <SuggestionSkeleton message={topicLoadingMsg} />
@@ -1998,6 +2124,7 @@ export default function OnboardingPage() {
 
                 <div className="flex items-center gap-2 pt-2">
                   <Input
+                    aria-label={tSetup('setup.customTopicLabel')}
                     placeholder={tSetup('setup.customTopicPlaceholder')}
                     maxLength={BRAND_SETUP_LIMITS.topic}
                     value={customTopic}
@@ -2011,8 +2138,9 @@ export default function OnboardingPage() {
                     className="h-9"
                     onClick={addCustomTopic}
                     disabled={!customTopic.trim()}
+                    aria-label={tSetup('setup.addTopic')}
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -2243,6 +2371,7 @@ export default function OnboardingPage() {
               </p>
               <div className="flex items-center gap-2">
                 <Input
+                  aria-label={tSetup('setup.competitorNameLabel')}
                   placeholder={tSetup('setup.companyName')}
                   value={competitorName}
                   onChange={(e) => setCompetitorName(e.target.value)}
@@ -2250,6 +2379,7 @@ export default function OnboardingPage() {
                   className={cn(SETUP_FIELD_CLASS, 'h-9 text-sm')}
                 />
                 <Input
+                  aria-label={tSetup('setup.competitorDomainLabel')}
                   placeholder={tNewBrand('step5.domainPlaceholder')}
                   value={competitorDomain}
                   onChange={(e) => setCompetitorDomain(e.target.value)}
@@ -2305,41 +2435,58 @@ export default function OnboardingPage() {
                           )}
                           onClick={() => toggleCompetitor(idx)}
                         >
-                          <div
-                            className={cn(
-                              'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
-                              c.selected
-                                ? 'bg-primary border-primary text-primary-foreground'
-                                : 'border-muted-foreground/30',
-                            )}
-                          >
-                            {c.selected && <Check className="h-3 w-3" />}
-                          </div>
-                          {c.domain && (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={getFaviconUrl(c.domain)}
-                              alt=""
-                              className="h-5 w-5 rounded-sm"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none';
-                              }}
-                            />
-                          )}
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium truncate">{c.name}</p>
-                            {c.domain && (
-                              <p className="text-xs text-muted-foreground truncate">{c.domain}</p>
-                            )}
-                          </div>
+                          {/* The row's toggle for the keyboard and screen readers
+                              (#3443); its click reaches the row's onClick. */}
                           <button
+                            type="button"
+                            aria-pressed={c.selected}
+                            className="flex min-w-0 flex-1 items-center gap-3 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            <span
+                              className={cn(
+                                'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
+                                c.selected
+                                  ? 'bg-primary border-primary text-primary-foreground'
+                                  : 'border-muted-foreground/30',
+                              )}
+                            >
+                              {c.selected && <Check className="h-3 w-3" aria-hidden />}
+                            </span>
+                            {c.domain && (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={getFaviconUrl(c.domain)}
+                                alt=""
+                                className="h-5 w-5 rounded-sm"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).style.display = 'none';
+                                }}
+                              />
+                            )}
+                            <span className="block flex-1 min-w-0">
+                              <span className="block text-sm font-medium truncate">{c.name}</span>
+                              {c.domain && (
+                                <span className="block text-xs text-muted-foreground truncate">
+                                  {c.domain}
+                                </span>
+                              )}
+                              {c.fromFile && (
+                                <span className="block text-xs text-muted-foreground">
+                                  {tPrompts('fromFile')}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               removeCompetitor(idx);
                             }}
+                            aria-label={tSetup('setup.removeCompetitor', { name: c.name })}
                             className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-3.5 w-3.5" aria-hidden />
                           </button>
                         </div>
                       ))}

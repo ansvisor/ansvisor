@@ -28,6 +28,7 @@ const OPEN = {
   'POST /api/action-center/signals/:id/rescore': 'Scores a signal again, no model.',
   'POST /api/action-center/tasks/:id/check': 'Check now on a task.',
   'POST /api/action-center/pages': 'Send to Action Center from AI Traffic.',
+  'POST /api/action-center/bot-errors': 'Add from Where AI bots get stuck, no model.',
   'POST /api/action-center/audits': 'Send to Action Center from Site Audit.',
   'POST /api/action-center/content-drafts': 'Send to Action Center from a draft.',
   'POST /api/action-center/products': 'Send to Action Center from Product Visibility.',
@@ -55,6 +56,10 @@ const OPEN = {
   'POST /api/content-drafts/wordpress-status': 'Reads where a page stands in WordPress.',
   'POST /api/content-drafts/framer-status': 'Reads where a page stands in Framer.',
   'POST /api/content-drafts/wix-status': 'Reads where a page stands in Wix.',
+  'POST /api/content-drafts/github-status':
+    'Reads whether a page’s GitHub pull request was merged.',
+  'POST /api/content-drafts/ghost-status': 'Reads where a page stands in Ghost.',
+  'POST /api/content-drafts/contentful-status': 'Reads where a page stands in Contentful.',
   'POST /api/content-drafts/hubspot-status': 'Reads where a page stands in HubSpot.',
   'POST /api/content-pages/import': 'Imports a page into the editor.',
   'POST /api/ai-text/translate':

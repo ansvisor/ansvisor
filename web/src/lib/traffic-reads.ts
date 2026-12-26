@@ -35,6 +35,8 @@ export const TRAFFIC_READS = [
   'googleGenAi',
   'untrackedQueries',
   'bots',
+  // Not kept: Add changes its rows.
+  'botErrors',
   'botConnections',
 ] as const;
 export type TrafficRead = (typeof TRAFFIC_READS)[number];
@@ -111,6 +113,7 @@ export const getTrafficGoogleGenAi = via<typeof gscGenAi.getTrafficGoogleGenAi>(
 const readUntrackedGoogleQueries =
   via<typeof traffic.getUntrackedGoogleQueries>('untrackedQueries');
 export const getTrafficBots = via<typeof traffic.getTrafficBots>('bots');
+export const getTrafficBotErrors = via<typeof traffic.getTrafficBotErrors>('botErrors');
 export const getBotConnections = via<typeof aiBots.getBotConnections>('botConnections');
 export const getTrafficSurvey = via<typeof trafficSurvey.getTrafficSurvey>('survey');
 

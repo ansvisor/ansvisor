@@ -24,12 +24,18 @@ function change(value, suffix = '') {
   return ` ${rounded >= 0 ? '▲' : '▼'} ${signed(rounded)}${suffix}`;
 }
 
+/** Where a score came from (#3815): "up from 11", never "+1.2 pts". */
+function fromWords(now, change) {
+  const before = Math.round((now - change) * 10) / 10;
+  return `${change >= 0 ? 'up' : 'down'} from ${before}`;
+}
+
 function highlightLine(h) {
   switch (h.type) {
     case 'first_citation':
       return `First citation for ${h.url ? link(h.url, h.label || h.url) : mrkdwn(h.label)}${h.promptText ? ` — “${mrkdwn(h.promptText)}”` : ''}`;
     case 'prompt_gain':
-      return `“${mrkdwn(h.promptText)}” gained *${mrkdwn(signed(h.gain, ' pts'))}* visibility score in the last 7 days, vs the 7 days before`;
+      return `“${mrkdwn(h.promptText)}” gained *${mrkdwn(signed(h.gain, ''))}* visibility score in the last 7 days, vs the 7 days before`;
     case 'competitor_overtaken':
       return `You overtook *${mrkdwn(h.competitorName)}* on the leaderboard in the last 7 days (visibility score ${mrkdwn(h.brandRate)} vs ${mrkdwn(h.competitorRate)})`;
     case 'new_engine':
@@ -132,11 +138,11 @@ function rivalsSection(metrics, insightsUrl) {
   }
   if (board?.next) {
     lines.push(
-      `• Next to pass: *${mrkdwn(board.next.name)}* (#${board.next.rank}), ${mrkdwn(board.next.gap)} pts ahead`,
+      `• Next to pass: *${mrkdwn(board.next.name)}* (#${board.next.rank}), ${mrkdwn(board.next.gap)} ahead`,
     );
   } else if (board?.behind) {
     lines.push(
-      `• You lead the leaderboard. *${mrkdwn(board.behind.name)}* is ${mrkdwn(board.behind.gap)} pts behind.`,
+      `• You lead the leaderboard. *${mrkdwn(board.behind.name)}* is ${mrkdwn(board.behind.gap)} behind.`,
     );
   }
   const target = rivalLink(insightsUrl, rivals, board);
@@ -165,11 +171,14 @@ export function pulseMessage({ brandName, metrics, insightsUrl, settingsUrl }) {
   const weekly = windowDays === 7;
   const title = weekly ? 'Weekly Pulse' : 'Daily Pulse';
   const period = weekly ? 'last 7 days' : 'last 24 hours';
-  const text = `${mrkdwn(brandName)} ${title}: visibility score ${kpis.visibilityRate}/100, 7-day average ${kpis.weekRate}/100 (${signed(kpis.weekTrend)} pts)`;
+  const text = `${mrkdwn(brandName)} ${title}: visibility score ${kpis.visibilityRate}/100, 7-day average ${kpis.weekRate}/100 (${fromWords(kpis.weekRate, kpis.weekTrend)})`;
 
   const fields = [
     ['Visibility score', `${kpis.visibilityRate}/100`],
-    ['7-day average', `${kpis.weekRate}/100${change(kpis.weekTrend, ' pts vs the 7 days before')}`],
+    [
+      '7-day average',
+      `${kpis.weekRate}/100${kpis.weekTrend == null ? '' : ` ${kpis.weekTrend >= 0 ? '▲' : '▼'} ${fromWords(kpis.weekRate, kpis.weekTrend)} the 7 days before`}`,
+    ],
     ['Mentions', `${kpis.mentions}${change(kpis.mentionsChange)}`],
     ['Citations', `${kpis.citations}${change(kpis.citationsChange)}`],
     // None when staff turned the brand's sentiment off (00622).

@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [export answers, download answers, answer text, export all answers, my exports, csv export, ndjson]
 synonyms: [download ai responses, full answer text, bulk export, raw data export, export to data warehouse, answers file]
 plan: growth
-updated: 2026-12-17
+updated: 2026-12-24
 last_checked: 2026-12-17
 owner: Cihan
 app_version: 0.4.0
@@ -27,7 +27,7 @@ The dialog shows about how many answers and how large the file will be. A worksp
 
 ## What each row holds
 
-Each row is one AI answer: when it came, the prompt and its topic, the platform, model and region, and the **run** column. Then its mention and citation counts, visibility score, sentiment, sources, the competitors it names, and the full answer.
+Each row is one AI answer: when it came, the prompt and its topic, the platform, model and region, and the **run** column. Then its mention and citation counts, visibility score, sentiment, sources, the competitors it names, and the full answer. The last column, **competitor_sentiments**, says how the answer treats each competitor it names: positive, neutral or negative. It is read in the same analysis as your own sentiment, and is empty for answers tracked before it was added.
 
 **Run** is 1 for a prompt's first answer of a day (UTC) on that platform, model and region. A prompt asked more than once a day has 2, 3 or 4 for the day's later answers. Visibility averages a day's answers.
 

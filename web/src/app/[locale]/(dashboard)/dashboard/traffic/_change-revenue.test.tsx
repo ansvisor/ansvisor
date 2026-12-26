@@ -85,7 +85,7 @@ describe('ChangeRevenueCard', () => {
     const [change, proof, before, after] = cells('ship-1');
     expect(change).toBe('FAQ block on the gift guide' + 'AC-112·/gift-guide');
     expect(row('ship-1')!.querySelector('a')?.getAttribute('href')).toContain('action-112');
-    expect(proof).toBe('Proven +7.3 pts' + 'High confidence');
+    expect(proof).toBe('Proven +7.3' + 'High confidence');
     expect(before).toBe('9 orders' + 'TRY 18,400');
     expect(after).toBe('17 orders' + 'TRY 33,700');
     // A full window says no days.

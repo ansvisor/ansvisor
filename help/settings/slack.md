@@ -17,7 +17,7 @@ Each brand can post to one Slack channel: its **Daily Pulse**, with the same num
 
 In **Settings › Integrations**, click the **Slack** card, under **Alerts & CRM**, for the brand open now: its panel opens on the side. Admins and managers can connect it.
 
-1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.
+1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app. If the card still says **Not connected** afterwards, open it again: it finishes the connection.
 2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.
 3. Click **Send a test message** to check it arrives.
 

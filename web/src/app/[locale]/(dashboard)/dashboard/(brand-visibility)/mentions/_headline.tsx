@@ -139,7 +139,9 @@ export function Headline({
     <GoalCard
       aria-label={t('label')}
       data-slot="mentions-headline"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm sm:px-4 sm:py-3"
+      // As tall as with two lines: a range whose summary is shorter or longer
+      // doesn't move the page under it.
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm sm:px-4 sm:py-3 lg:min-h-[86px]"
     >
       <div className="min-w-0 flex-1 basis-72">
         <p>

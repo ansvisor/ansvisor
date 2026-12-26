@@ -46,6 +46,7 @@ import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-app
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
 import { getPlan, hasFeature, isCloud, toPlanId } from '@/config/plans';
+import { logSignInOnce, sessionToken } from '@/lib/activity-log/sign-in';
 import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
 import {
   isSetupDeferred,
@@ -63,16 +64,19 @@ import { NoCardTrialBanner } from '@/components/billing/no-card-trial-banner';
 import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
 import { PausedBrandBanner } from '@/components/layout/paused-brand-banner';
 import { PitchBrandBanner } from '@/components/layout/pitch-brand-banner';
+import { PickEmailsCard } from '@/components/layout/pick-emails-card';
 import { TrackingStoppedGate } from '@/components/billing/tracking-stopped';
 import { BrandFreshnessProvider } from '@/components/providers/brand-freshness-provider';
 import { planEndOf } from '@/lib/billing/tracking-stopped';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
+import { InviteNudge } from '@/components/team/invite-nudge';
 import { CatalogReadFinished } from '@/components/layout/catalog-read-finished';
 import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
 import { Ga4Events } from '@/components/analytics/ga4-events';
 import { ga4MeasurementId } from '@/lib/ga4/config';
 import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
+import { isSidebarCollapsedValue, SIDEBAR_COOKIE } from '@/lib/sidebar-cookie';
 import { mustUseSso } from '@/lib/sso-enforce';
 import { IdleSignOut } from '@/components/auth/idle-sign-out';
 import { isIdleTimeoutMinutes } from '@/lib/idle-sign-out';
@@ -100,6 +104,27 @@ async function readIdleTimeout(
 }
 
 /**
+ * Whether the person has saved no e-mail choice yet (00554): every optional
+ * e-mail is off for them (#3817), so the Pick the e-mails card shows. A
+ * failed read says no: the card stays away rather than nag.
+ */
+async function readNoEmailChoices(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+): Promise<boolean> {
+  try {
+    const { data, error } = await supabase
+      .from('notification_preferences')
+      .select('kind')
+      .eq('user_id', userId)
+      .limit(1);
+    return !error && Array.isArray(data) && data.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Whether the organization's plan lapsed after a subscription (planLapsed),
  * for someone whose onboarding isn't finished: one small read before the
  * redirect to onboarding. Unread, it hasn't (onboarding, as before).
@@ -119,6 +144,15 @@ async function lapsedPlan(
     subscriptionStatus: data.subscription_status as string | null,
     everSubscribed: Boolean(data.stripe_subscription_id),
   });
+}
+
+/**
+ * Whether Chat runs on the workspace's own key and, only then, whether that
+ * key is failing (AGENT-OWN-KEY §5.2 item 5). Unread, it doesn't.
+ */
+async function readOwnKey(organizationId: string) {
+  const onOwnKey = await chatRunsOnOwnKey(organizationId).catch(() => false);
+  return { onOwnKey, keyFailure: onOwnKey ? await failingKeyFor(organizationId) : null };
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -145,6 +179,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // account goes.
   if (profile) sendSignupEventOnce(user, signupAttributionFrom(await cookies()));
 
+  // The menu's width on the first draw: the person's own, never moved after.
+  const sidebarCollapsed = isSidebarCollapsedValue((await cookies()).get(SIDEBAR_COOKIE)?.value);
+
   // Setup after purchase put off by its admin ("Manage your plan" on the
   // setup screens, for half an hour): checked against the plan and the role
   // once the organization is read (isSetupDeferred). Without the cookie,
@@ -161,6 +198,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     await supabase.auth.signOut();
     redirect('/sign-in?error=sso_required');
   }
+  // The session's sign-in in the activity log, once, after the page is sent.
+  logSignInOnce({
+    organizationId: profile.organization_id,
+    userId: user.id,
+    accessToken: await sessionToken(supabase),
+  });
   // Onboarding not finished goes back to it, unless setup is put off, or,
   // on the cloud, the plan lapsed after a subscription (a trial canceled or a
   // payment failed before setup's Finish): then the dashboard opens
@@ -189,6 +232,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Sign-out after inactivity (00678, #3486): the workspace's limit, read on
   // its own so a database without the column yet leaves the page as it was.
   const idleTimeoutRead = readIdleTimeout(supabase, profile.organization_id);
+  // No e-mail choice saved yet (#3817): the Pick the e-mails card.
+  const noEmailChoicesRead = readNoEmailChoices(supabase, user.id);
 
   const [
     { data: org, error: orgError },
@@ -196,9 +241,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     roleHidden,
     chatPrefsRead,
     chatSettingsRead,
-    chatOnOwnKey,
+    { onOwnKey: chatOnOwnKey, keyFailure: chatKeyFailure },
     tourRead,
     openInRead,
+    chatSkills,
   ] = await Promise.all([
     supabase
       .from('organizations')
@@ -231,12 +277,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
           .eq('organization_id', profile.organization_id)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
-    chatOn ? chatRunsOnOwnKey(profile.organization_id).catch(() => false) : false,
+    chatOn ? readOwnKey(profile.organization_id) : { onOwnKey: false, keyFailure: null },
     // Where the person's product tour stands (00486), read on its own: a
     // database without those columns yet keeps the panel's choices above.
     chatOn ? readTourPrefs(supabase, user.id) : Promise.resolve(null),
     // Open Ansvisor in's last mode (00572), read on its own for the same reason.
     chatOn ? readOpenInPrefs(supabase, user.id) : Promise.resolve(null),
+    // The composer's / menu; a failed read gives the built-in skills.
+    skillMenuFor(profile.organization_id, user.id),
   ]);
   // Onboarding not finished opens the dashboard only while its admin has put
   // setup off with a plan active, or read-only once the plan lapsed after a
@@ -382,9 +430,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...composerModes,
     usageNoticeSeen: chatPrefs?.usage_notice_period ?? null,
     onOwnKey: chatOnOwnKey,
-    // Read only where Chat runs on the own key (AGENT-OWN-KEY §5.2 item 5).
-    keyFailure: chatOnOwnKey ? await failingKeyFor(profile.organization_id) : null,
-    skills: await skillMenuFor(profile.organization_id, user.id),
+    keyFailure: chatKeyFailure,
+    skills: chatSkills,
     // Where a page Chat writes opens (W4-11), as Chat's pages read it.
     pageOpen: pageOpenOf(chatPrefs?.page_open),
   };
@@ -392,6 +439,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Only where the plan has it (Enterprise, the agency plans, self-host); a
   // plan that lost it leaves the stored limit unused.
   const idleTimeoutStored = await idleTimeoutRead;
+  const noEmailChoices = await noEmailChoicesRead;
   const idleTimeout =
     idleTimeoutStored !== null && org && hasFeature(planFromOrgRow(org), 'idle_sign_out')
       ? idleTimeoutStored
@@ -491,7 +539,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                 finished: Boolean(tour?.tour_finished_at),
                               }}
                             >
-                              <div className="flex h-screen overflow-hidden">
+                              <div
+                                data-slot="dashboard-shell"
+                                className="flex h-screen overflow-hidden"
+                              >
                                 {/* Desktop sidebar */}
                                 <div className="relative hidden md:flex md:flex-shrink-0">
                                   <SidebarErrorBoundary>
@@ -501,7 +552,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     >
                                       {/* Ansvisor staff: the account menu links the staff pages. */}
                                       <StaffProvider staff={staff}>
-                                        <Sidebar />
+                                        <Sidebar initialCollapsed={sidebarCollapsed} />
                                       </StaffProvider>
                                     </ExtensionsProvider>
                                   </SidebarErrorBoundary>
@@ -526,6 +577,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                   <DemoBanner />
                                   <PausedBrandBanner />
                                   <PitchBrandBanner />
+                                  {/* No e-mail choice saved: their optional e-mails are off (#3817). */}
+                                  <PickEmailsCard userId={user.id} show={noEmailChoices} />
                                   {/* The only scroll of a page. Relative: what a page places
                                   absolutely with nothing positioned around it (a
                                   screen-reader label, sr-only) is placed and clipped here.
@@ -547,6 +600,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                   </main>
                                   <TrackingJobHandoff />
                                   <FirstRunReady />
+                                  {/* Share the first finding with a teammate (#3809). */}
+                                  <InviteNudge />
                                   {/* A catalog read this browser started, said when it's done. */}
                                   <CatalogReadFinished />
                                 </ChatPanelPage>

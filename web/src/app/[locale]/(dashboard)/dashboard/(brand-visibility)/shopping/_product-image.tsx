@@ -50,6 +50,8 @@ export function ProductImage({
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
+          // For a card's picture, when only the photo's own site may read it (lib/card-image.ts).
+          data-photo-initial={initial}
           // An error before hydration is caught by the check on mount.
           ref={(img) => {
             if (img?.complete && img.naturalWidth === 0 && img.currentSrc) setFailed(shown);

@@ -1,16 +1,23 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { intlLocaleOf } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatTrafficBucketDate, GoogleTrendChart } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 import { googleTrend, googleTrendDays } from '@/lib/traffic-google-trend';
 import { type TrafficGoogleTrend, type TrafficTrendPoint } from '@/lib/actions/traffic';
 import { getTrafficGoogleTrend } from '@/lib/traffic-reads';
 import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
+
+// The chart library comes with the chart, not with the page.
+const GoogleTrendChart = dynamic(() => import('./_charts').then((m) => m.GoogleTrendChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[220px] w-full" />,
+});
 
 /** Search Console's part when it isn't connected: no clicks, no days. */
 const NO_GOOGLE = { clicks: [], firstDay: null, lastDay: null };

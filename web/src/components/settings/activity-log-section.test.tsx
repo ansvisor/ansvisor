@@ -132,6 +132,158 @@ describe('ActivityLogSection', () => {
     expect(button('Older')).toBeUndefined();
   });
 
+  it('says which prompts were paused, and how often they run now', async () => {
+    const change = (id: string, action: ActivityLogEntry['action'], details: object) =>
+      entry({
+        id,
+        action,
+        brandName: null,
+        targetType: 'prompt',
+        targetName: null,
+        details: { ...details },
+      });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          change('p1', 'prompt.bulk_paused', { count: 2, texts: ['a', 'b'] }),
+          change('p2', 'prompt.resumed', { text: 'a' }),
+          change('p3', 'prompt.bulk_frequency_changed', {
+            frequency: 'weekly',
+            day: 3,
+            count: 2,
+            texts: ['a', 'b'],
+          }),
+          change('p4', 'prompt.frequency_changed', { frequency: 'daily', runs: 1, text: 'a' }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((row) => row[1])).toEqual([
+      'Paused 2 promptsa · b',
+      'Resumed a prompta',
+      'Changed the frequency of 2 prompts: Weekly · Weda · b',
+      'Changed a prompt’s frequency: Dailya',
+    ]);
+  });
+
+  it('gives the date, the time to the second and the time zone', async () => {
+    await render();
+    const time = container.querySelector('tbody time')!;
+    expect(time.getAttribute('datetime')).toBe('2026-12-10T09:00:00Z');
+    expect(time.textContent).toMatch(/Dec \d+, 2026\d+:\d{2}:00/);
+    expect(container.querySelector('th')?.textContent).toMatch(/^When \((GMT|UTC)/);
+  });
+
+  it('says how someone signed in, and names keys, apps and webhooks', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'sign_in.signed_in', { method: 'password', twoFactor: true }),
+          row('b', 'sign_in.signed_in'),
+          row('c', 'api_key.created', { name: 'Reporting script' }),
+          row('d', 'connection.mcp_connected', { app: 'Claude', canChange: true }),
+          row('e', 'connection.mcp_disconnected', { app: 'Claude', ended: 'person' }),
+          row('f', 'connection.webhook_changed', {
+            host: 'hooks.example',
+            events: 2,
+            active: false,
+          }),
+          row('g', 'connection.webhook_resent', { event: 'opportunity.sent' }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Signed in with a passwordWith two-factor authentication',
+      'Signed in',
+      'Created an API keyReporting script',
+      'Connected Claude through MCPCan read and make changes',
+      'Disconnected Claude from MCP',
+      'Changed the webhookhooks.example · 2 events · Paused',
+      'Sent a webhook delivery againopportunity.sent',
+    ]);
+  });
+
+  it('names integrations, share links, company sign-in and e-mail choices', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'integration.connected', { provider: 'google-search-console' }),
+          row('b', 'integration.changed', { provider: 'slack', name: '#growth' }),
+          row('c', 'integration.disconnected', { provider: 'feed_url', name: 'shop.example' }),
+          row('d', 'integration.paused', { provider: 's3' }),
+          row('e', 'share.link_created', {
+            kind: 'dashboard',
+            title: 'Board',
+            days: 30,
+            csv: true,
+          }),
+          row('f', 'share.link_revoked', { kind: 'content', title: 'Guide' }),
+          row('g', 'security.sso_settings_changed', { enforce: true, role: 'analyst', brands: 2 }),
+          {
+            ...row('h', 'security.sso_connected', { domains: 'acme.example', byAnsvisor: true }),
+            actorId: null,
+            actorName: null,
+          },
+          row('i', 'notification.choices_changed', { on: ['change_alerts'], off: [], changed: [] }),
+          row('j', 'notification.choices_changed', {
+            on: ['change_alerts'],
+            off: ['daily_pulse'],
+            changed: [],
+          }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Connected Google Search Console',
+      'Changed the Slack connection#growth',
+      'Disconnected a product feedshop.example',
+      'Paused the export to Amazon S3',
+      'Made a share link to a dashboardBoard · Works for 30 days · CSV download allowed',
+      'Turned off a share link to a draftGuide',
+      'Changed the company sign-in (SSO) settingsOnly company sign-in · New people: Analyst, 2 brands',
+      'Connected company sign-in (SSO)acme.example',
+      'Turned on e-mail notificationsChange alerts',
+      'Changed their e-mail notificationsOn: Change alerts · Off: Daily Pulse',
+    ]);
+    // Ansvisor connects it: not someone who left the workspace.
+    expect(rows()[7][0]).toBe('Ansvisor team');
+  });
+
+  it('names agent runs and the skills used', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'agent.run_ended', {
+            name: 'Weekly refresh',
+            trigger: 'manual',
+            status: 'done',
+            skills: ['Refresh for this year', 'FAQ from fan-outs'],
+          }),
+          row('b', 'agent.run_ended', { name: 'Watch', trigger: 'signal', status: 'failed' }),
+          row('c', 'agent.run_ended', { trigger: 'schedule', status: 'stopped', skills: ['FAQ'] }),
+          row('d', 'agent.skill_used', { name: 'Team brief' }),
+          row('e', 'agent.skill_used', { name: 'Team brief', pickedByChat: true, scheduled: true }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Ran the agent Weekly refreshSkills: Refresh for this year, FAQ from fan-outs',
+      'Ran the agent WatchFailed · After a change in your data',
+      'Ran an agent since deletedStopped before the end · On a schedule · Skill: FAQ',
+      'Used the skill Team brief',
+      'Used the skill Team briefPicked by Chat · On a schedule',
+    ]);
+  });
+
   it('pages 50 at a time', async () => {
     actions.getActivityLog.mockResolvedValue(read({ total: 120 }));
     await render();

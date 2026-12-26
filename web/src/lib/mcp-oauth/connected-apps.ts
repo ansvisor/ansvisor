@@ -1,3 +1,4 @@
+import { logMcpConnection } from '@/lib/activity-log/connections';
 import { readAccessProfile } from '@/lib/brand-access';
 import { oauthMcpAccess } from '@/lib/mcp/subscription-gate';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -96,5 +97,6 @@ export async function disconnectApp(userId: string, grantId: string, req: Reques
     clientId: grant.client_id,
     req,
   });
+  await logMcpConnection(grant.id, { connected: false, ended: 'person' });
   return true;
 }

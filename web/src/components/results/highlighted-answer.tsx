@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Markdown } from '@/components/ui/markdown';
+import { Markdown } from '@/components/ui/markdown-lazy';
 import { Checkbox } from '@/components/ui/checkbox';
 import { InfoTip } from '@/components/settings/info-tip';
 import {

@@ -664,6 +664,40 @@ export function docxDocument(
   });
 }
 
+/** The page fields as Word's page 1 has them: the line above, then a table of label and value. */
+function fieldsBlocks(fields?: ExportFields): DraftBlock[] {
+  return fields
+    ? [
+        { kind: 'paragraph', runs: [{ text: fields.table.note, italics: true }] },
+        {
+          kind: 'table',
+          rows: fields.table.rows.map(([label, value]) => ({
+            header: false,
+            cells: [[{ text: label, bold: true }], [{ text: value }]],
+          })),
+        },
+      ]
+    : [];
+}
+
+/** A block a Google Doc takes (#2173): any but an HTML block, which gives its own. */
+export type DocBlock = Exclude<DraftBlock, { kind: 'html' }>;
+
+/** The blocks with each HTML block's own in its place (a product grid's cards as their table), as Word writes them. */
+export function flatBlocks(blocks: DraftBlock[]): DocBlock[] {
+  return blocks.flatMap((block) =>
+    block.kind === 'html' ? flatBlocks(block.cards ? [block.cards] : block.blocks) : [block],
+  );
+}
+
+/**
+ * Send to Google Docs (#2173): what the Word file holds, as blocks: the page
+ * fields' table first, if any, then the page.
+ */
+export function draftDocBlocks(title: string, html: string, fields?: ExportFields): DocBlock[] {
+  return flatBlocks([...fieldsBlocks(fields), ...draftBlocks(title, html)]);
+}
+
 /**
  * Export Word: the blocks as a document, the lists numbered and bulleted as
  * on the page; the page fields, if any, as a table on page 1 to delete or
@@ -681,18 +715,7 @@ export async function draftDocx(
   const m = await import('docx');
   const blocks = draftBlocks(title, html);
   const name = title.trim() || text(blocks.find((b) => b.kind === 'heading')?.runs ?? []);
-  const table: DraftBlock[] = fields
-    ? [
-        { kind: 'paragraph', runs: [{ text: fields.table.note, italics: true }] },
-        {
-          kind: 'table',
-          rows: fields.table.rows.map(([label, value]) => ({
-            header: false,
-            cells: [[{ text: label, bold: true }], [{ text: value }]],
-          })),
-        },
-      ]
-    : [];
+  const table = fieldsBlocks(fields);
   const sections = [
     ...(table.length ? [docxBlocks(m, table)] : []),
     docxBlocks(m, blocks, images),

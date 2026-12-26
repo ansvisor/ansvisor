@@ -101,7 +101,7 @@ describe('runFollowUpChecks', () => {
     ]);
     const message = db.tables.chat_messages[0].content_md;
     expect(message).toContain(
-      'Follow-up check · Citations check for /pricing: Improved · Visibility 25% → 45% (+20 pts)',
+      'Follow-up check · Citations check for /pricing: Improved · Visibility 25% → 45%',
     );
     expect(message).toContain('The Nov 16 tracking run against the 14 days before Nov 2.');
     expect(message).toContain('Correlation, not causation.');
@@ -116,7 +116,7 @@ describe('runFollowUpChecks', () => {
         payload: {
           scheduleId: 'job-1',
           title: 'Citations check for /pricing',
-          reason: 'Improved · Visibility 25% → 45% (+20 pts)',
+          reason: 'Improved · Visibility 25% → 45%',
           conversationId: CHAT,
         },
       }),
@@ -140,7 +140,7 @@ describe('runFollowUpChecks', () => {
     ];
     await runFollowUpChecks({ db, now: NOW });
     expect(db.tables.chat_notices[0].payload.reason).toBe(
-      'No meaningful change · Citations 25% → 25% (0 pts)',
+      'No meaningful change · Citations 25% → 25%',
     );
   });
 
@@ -192,9 +192,7 @@ describe('runFollowUpChecks', () => {
       },
     ];
     await runFollowUpChecks({ db, now: NOW });
-    expect(db.tables.chat_notices[0].payload.reason).toBe(
-      'Improved · Visibility 30% → 42% (+12 pts)',
-    );
+    expect(db.tables.chat_notices[0].payload.reason).toBe('Improved · Visibility 30% → 42%');
     expect(db.tables.chat_messages[0].content_md).toContain(
       'From the impact measurement of the change, day 14',
     );
@@ -293,7 +291,7 @@ describe('runFollowUpChecks', () => {
     ];
     await runFollowUpChecks({ db, now: NOW });
     expect(db.tables.chat_notices[0].payload.reason).toBe(
-      'No meaningful change · Visibility 50% → 50% (0 pts)',
+      'No meaningful change · Visibility 50% → 50%',
     );
   });
 
@@ -312,7 +310,7 @@ describe('resultLine and the schedule', () => {
   it('says the outcome alone when there are no numbers', () => {
     expect(resultLine({ outcome: 'not_measurable' })).toBe('Not measurable');
     expect(resultLine({ outcome: 'declined', metric: 'citations', before: 40, after: 31.5 })).toBe(
-      'Declined · Citations 40% → 31.5% (-8.5 pts)',
+      'Declined · Citations 40% → 31.5%',
     );
   });
 

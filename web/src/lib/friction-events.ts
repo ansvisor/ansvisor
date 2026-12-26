@@ -49,7 +49,15 @@ export const FRICTION_FLOWS = {
 export type FrictionFlow = (typeof FRICTION_FLOWS)[keyof typeof FRICTION_FLOWS];
 
 /** The CMS a cms_connect is for. */
-export type CmsTarget = 'webflow' | 'wordpress' | 'wix' | 'framer' | 'hubspot';
+export type CmsTarget =
+  | 'webflow'
+  | 'wordpress'
+  | 'wix'
+  | 'framer'
+  | 'hubspot'
+  | 'github'
+  | 'ghost'
+  | 'contentful';
 
 /**
  * Why a wall stood in the way: the plan lacks the feature ('plan') or is at

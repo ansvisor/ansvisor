@@ -28,6 +28,7 @@ import {
   Globe,
   type LucideIcon,
 } from 'lucide-react';
+import { CardImageRow } from '@/components/card-image';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -61,7 +62,11 @@ import {
 } from '@/lib/insights-kpi-actions';
 import {
   atLeastCount,
+  changeFrom,
+  changeWords,
+  countChange,
   lowerIsGood,
+  namedRate,
   signedChange,
   signedValue,
   TONE_TEXT,
@@ -106,6 +111,8 @@ export function InfoTip({ content }: { content: string }) {
       <span
         ref={ref}
         tabIndex={0}
+        role="img"
+        data-card-image="skip"
         aria-label={t('moreInfo')}
         aria-describedby={pos ? tooltipId : undefined}
         onMouseEnter={show}
@@ -284,6 +291,7 @@ function QuotaBar({ used, limit, label }: { used: number; limit: number; label: 
     <div
       role="img"
       aria-label={label}
+      data-card-image="skip"
       className="my-[9px] h-1.5 overflow-hidden rounded-full bg-muted"
     >
       <div
@@ -306,6 +314,8 @@ interface MetricCardProps {
   /** Beside the value, smaller: "of 36 site pages". */
   unit?: React.ReactNode;
   sub?: React.ReactNode;
+  /** The line is about the plan, not the brand: the row's picture, often sent to clients, leaves it out. */
+  subAboutPlan?: boolean;
   spark?: (number | null)[] | null;
   quota?: { used: number; limit: number; label: string } | null;
   /** In place of the sparkline, like Mentions' sentiment split. */
@@ -354,6 +364,7 @@ export function MetricCard({
   unit,
   sub,
   spark,
+  subAboutPlan = false,
   quota,
   footer,
   onClick,
@@ -500,8 +511,13 @@ export function MetricCard({
           </span>
         )}
       </div>
+      {/* The card's lines wrap between words, never cut: on a page narrowed by
+          the sidebar and Chat they read "You appear in 247 of 2,3…" (owner,
+          24 Dec 2026). */}
       <div
-        className="truncate text-xs text-muted-foreground"
+        data-slot="kpi-sub"
+        data-card-image={subAboutPlan ? 'skip' : undefined}
+        className="break-words text-xs text-muted-foreground"
         title={typeof sub === 'string' ? sub : undefined}
       >
         {sub}
@@ -514,9 +530,13 @@ export function MetricCard({
         <Sparkline values={spark ?? []} bad={delta?.tone === 'bad'} tint={tint} />
       )}
       {answers && (
-        <div className="-mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
-          <span className="truncate">{answers.text}</span>
-          <span aria-hidden>·</span>
+        <div className="-mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-[11px] text-muted-foreground">
+          <span data-slot="kpi-answers-text" className="min-w-0 break-words">
+            {answers.text}
+          </span>
+          <span aria-hidden data-card-image="skip">
+            ·
+          </span>
           <button
             type="button"
             aria-label={answers.label}
@@ -551,7 +571,12 @@ export function MetricCard({
             compact ? '-mb-2 py-1.5' : '-mb-2.5 py-2',
           )}
         >
-          <span className="truncate text-muted-foreground">{openActions.text}</span>
+          <span
+            data-slot="kpi-open-actions-text"
+            className="min-w-0 break-words text-muted-foreground"
+          >
+            {openActions.text}
+          </span>
           <span className="ms-auto inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
             {openActions.action}
             <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />
@@ -646,6 +671,7 @@ export function KpiRail({ children }: { children: React.ReactNode }) {
         ref={ref}
         id={railId}
         data-slot="kpi-row-main"
+        data-card-image="wrap"
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {children}
@@ -731,6 +757,8 @@ export function KpiRows({
   only = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
+  const tChange = useTranslations('metrics.change');
+  const words = changeWords(tChange);
   const locale = useLocale();
   const f = numberFormat(locale);
   const none = t('noData');
@@ -762,10 +790,36 @@ export function KpiRows({
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
   const neutral = (delta: Change | null): Change | null => delta && { ...delta, tone: 'neutral' };
-  // A rate's change is in percentage points: "+5 pts", never a bare "+5"
-  // that could be read as five prompts.
-  const points = (delta: Change | null): Change | null =>
-    delta && { ...delta, text: t('pointsChange', { value: delta.text }) };
+  // A share's change as what it was (#3815): "up from 11%", never "+5 pts".
+  const share = (current: number | null, change: number | null): Change | null =>
+    changeFrom(current, change, words, { percent: true, locale });
+  // A count's change as how many were won or lost (#3815): "1.7K fewer";
+  // the exact numbers and the percent go in the tooltip.
+  const countTip = (
+    tip: string,
+    current: number,
+    previous: number | null,
+    pctChange: number | null,
+  ) =>
+    previous === null || pctChange === null || first
+      ? tip
+      : `${tip} ${t('countTip', {
+          previous: f.number(previous),
+          current: f.number(current),
+          percent: upIsGood(pctChange, { percent: true, locale })!.text,
+        })}`;
+  // How often AI answers name the brand, beside the score (#3815): "Named in 1 in 5 AI answers."
+  const namedLine = (() => {
+    const rate = namedRate(summary.mentioningResults, summary.totalResults, locale);
+    return rate
+      ? tChange(
+          'namedIn',
+          rate.kind === 'oneIn'
+            ? { kind: 'oneIn', n: rate.n }
+            : { kind: 'share', share: rate.share },
+        )
+      : null;
+  })();
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -933,7 +987,9 @@ export function KpiRows({
       <MetricCard
         main
         label={t('visibility')}
-        tooltip={rateTip(t('visibilityTip'), samples.visibility)}
+        tooltip={[namedLine, rateTip(t('visibilityTip'), samples.visibility)]
+          .filter(Boolean)
+          .join(' ')}
         icon={Eye}
         // No trend read: "No data", never a 0 that reads as a score.
         value={
@@ -945,7 +1001,11 @@ export function KpiRows({
             none
           )
         }
-        delta={rateDelta(samples.visibility, upIsGood(trend?.summary.change ?? null, { locale }))}
+        unit={trend ? tChange('outOf100') : undefined}
+        delta={rateDelta(
+          samples.visibility,
+          changeFrom(trend?.summary.rate ?? null, trend?.summary.change ?? null, words, { locale }),
+        )}
         // The rank stays beside a short mark (the count is in the tooltip):
         // the card is narrow, and the leaderboard is marked too.
         sub={
@@ -973,10 +1033,19 @@ export function KpiRows({
     mentions: (extra) => (
       <MetricCard
         label={t('mentions')}
-        tooltip={t('mentionsTip')}
+        tooltip={countTip(
+          t('mentionsTip'),
+          summary.totalMentions,
+          summary.prevMentions,
+          summary.mentionsChange,
+        )}
         icon={MessageCircle}
         value={f.compact(summary.totalMentions)}
-        delta={changeOf(upIsGood(summary.mentionsChange, { percent: true, locale }))}
+        delta={changeOf(
+          summary.mentionsChange === null
+            ? null
+            : countChange(summary.totalMentions, summary.prevMentions, words, locale),
+        )}
         sub={vsPrevious(summary.mentionsChange)}
         spark={daily('mentions')}
         onClick={() => onNavigate(mentionsHref)}
@@ -993,10 +1062,19 @@ export function KpiRows({
     citations: (extra) => (
       <MetricCard
         label={t('citations')}
-        tooltip={t('citationsTip')}
+        tooltip={countTip(
+          t('citationsTip'),
+          summary.totalCitations,
+          summary.prevCitations,
+          summary.citationsChange,
+        )}
         icon={Quote}
         value={f.compact(summary.totalCitations)}
-        delta={changeOf(upIsGood(summary.citationsChange, { percent: true, locale }))}
+        delta={changeOf(
+          summary.citationsChange === null
+            ? null
+            : countChange(summary.totalCitations, summary.prevCitations, words, locale),
+        )}
         sub={vsPrevious(summary.citationsChange)}
         spark={daily('citations')}
         // The card counts the brand's own citations: Citations on Brand.
@@ -1024,7 +1102,10 @@ export function KpiRows({
             summary.netSentiment !== null,
           ),
         )}
-        delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
+        delta={rateDelta(
+          samples.netSentiment,
+          changeFrom(summary.netSentiment, summary.netSentimentChange, words, { locale }),
+        )}
         spark={daily('netSentiment')}
         onClick={() => onNavigate(mentionsHref)}
         clickLabel={t('openSentiment')}
@@ -1051,6 +1132,7 @@ export function KpiRows({
             : null
         }
         sub={trackedSub}
+        subAboutPlan={!stale?.paused}
         quota={
           quota
             ? {
@@ -1097,7 +1179,7 @@ export function KpiRows({
         tooltip={t('coverageTip')}
         icon={Target}
         value={pct(coverage?.value ?? null)}
-        delta={changeOf(points(upIsGood(coverage?.change ?? null, { locale })))}
+        delta={changeOf(share(coverage?.value ?? null, coverage?.change ?? null))}
         // Coverage counts prompts, and its line already gives them.
         sub={
           coverage
@@ -1120,7 +1202,7 @@ export function KpiRows({
         value={pct(sov ? sov.overallSov : null)}
         delta={rateDelta(
           samples.shareOfVoice,
-          points(upIsGood(sov?.overallSovChange ?? null, { locale })),
+          share(sov ? sov.overallSov : null, sov?.overallSovChange ?? null),
         )}
         sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
         spark={daily('shareOfVoice')}
@@ -1151,7 +1233,7 @@ export function KpiRows({
         value={pct(summary.citationRate)}
         delta={rateDelta(
           samples.citationRate,
-          points(upIsGood(summary.citationRateChange, { locale })),
+          share(summary.citationRate, summary.citationRateChange),
         )}
         sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
         spark={daily('citationRate')}
@@ -1168,10 +1250,7 @@ export function KpiRows({
           pct(summary.firstPlace),
           rateSub(samples.firstPlace, t('firstPlaceSub'), summary.firstPlace !== null),
         )}
-        delta={rateDelta(
-          samples.firstPlace,
-          points(upIsGood(summary.firstPlaceChange, { locale })),
-        )}
+        delta={rateDelta(samples.firstPlace, share(summary.firstPlace, summary.firstPlaceChange))}
         spark={daily('firstPlace')}
         {...formulaFor('firstPlace', t('firstPlace'))}
         {...extra}
@@ -1185,7 +1264,7 @@ export function KpiRows({
         value={pct(summary.citationShare)}
         delta={rateDelta(
           samples.citationShare,
-          points(upIsGood(summary.citationShareChange, { locale })),
+          share(summary.citationShare, summary.citationShareChange),
         )}
         sub={rateSub(samples.citationShare, t('citationShareSub'), summary.citationShare !== null)}
         spark={daily('citationShare')}
@@ -1216,43 +1295,45 @@ export function KpiRows({
   }
 
   return (
-    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      {platform && (
-        <div
-          data-slot="kpi-platform-note"
-          className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
-        >
-          <Filter className="h-3 w-3 shrink-0" aria-hidden />
-          <span>
-            <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
-            {' · '}
-            {t('platformNote', { platform })}
-          </span>
-          {onAllPlatforms && (
-            <button
-              type="button"
-              data-slot="kpi-all-platforms"
-              onClick={onAllPlatforms}
-              className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t('showAllPlatforms')}
-            </button>
-          )}
-        </div>
-      )}
-      <KpiRail>
-        {rail.map((key) => (
-          <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
-            {CARDS[key]({
-              // Net sentiment stays last, so it has no pin to move it forward.
-              pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
-              openActions: actionsFor(key),
-              // Its group's tone; only the change pill is green or red.
-              tint: tintOf(key),
-            })}
+    <section aria-label={t('sectionLabel')}>
+      <CardImageRow card="overview-figures" className="flex flex-col gap-3">
+        {platform && (
+          <div
+            data-slot="kpi-platform-note"
+            className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+          >
+            <Filter className="h-3 w-3 shrink-0" aria-hidden />
+            <span>
+              <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
+              {' · '}
+              {t('platformNote', { platform })}
+            </span>
+            {onAllPlatforms && (
+              <button
+                type="button"
+                data-slot="kpi-all-platforms"
+                onClick={onAllPlatforms}
+                className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t('showAllPlatforms')}
+              </button>
+            )}
           </div>
-        ))}
-      </KpiRail>
+        )}
+        <KpiRail>
+          {rail.map((key) => (
+            <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
+              {CARDS[key]({
+                // Net sentiment stays last, so it has no pin to move it forward.
+                pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
+                openActions: actionsFor(key),
+                // Its group's tone; only the change pill is green or red.
+                tint: tintOf(key),
+              })}
+            </div>
+          ))}
+        </KpiRail>
+      </CardImageRow>
 
       <FormulaDialog
         open={formula !== null}

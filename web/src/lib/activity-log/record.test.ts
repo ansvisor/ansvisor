@@ -197,6 +197,26 @@ describe('recordPromptChange', () => {
     ]);
   });
 
+  it('keeps what paused or rescheduled prompts changed to', async () => {
+    await recordPromptChange('paused', { ...change, prompts: [{ id: P1, text: 'a' }] });
+    await recordPromptChange('frequency_changed', {
+      ...change,
+      prompts: [
+        { id: P1, text: 'a' },
+        { id: P2, text: 'b' },
+      ],
+      details: { frequency: 'weekly', day: 3 },
+    });
+    expect(inserted.map((r) => (r as [string, Record<string, unknown>])[1])).toEqual([
+      expect.objectContaining({ action: 'prompt.paused', target_id: P1, details: { text: 'a' } }),
+      expect.objectContaining({
+        action: 'prompt.bulk_frequency_changed',
+        target_id: null,
+        details: { frequency: 'weekly', day: 3, count: 2, texts: ['a', 'b'] },
+      }),
+    ]);
+  });
+
   it('logs nothing for no prompts', async () => {
     expect(await recordPromptChange('added', { ...change, prompts: [] })).toBe(false);
     expect(inserted).toEqual([]);
@@ -270,5 +290,13 @@ describe('the page’s plan (owner, 2026-12-10)', () => {
         hasFeature(PLANS[id], 'audit_log'),
       );
     }
+  });
+});
+
+describe('the filter by type', () => {
+  it('lists every area once', async () => {
+    const { ACTIVITY_AREA_GROUPS } = await import('./actions');
+    const listed = Object.values(ACTIVITY_AREA_GROUPS).flat();
+    expect([...listed].sort()).toEqual(Object.keys(ACTIVITY_AREAS).sort());
   });
 });

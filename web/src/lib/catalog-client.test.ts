@@ -22,6 +22,9 @@ const {
   syncCatalogSource,
   updateStoreSignIn,
   uploadCatalogFile,
+  startShopifyConnect,
+  readShopifyClaim,
+  claimShopifyStore,
 } = await import('./catalog-client');
 
 const fetchMock = vi.fn();
@@ -227,6 +230,46 @@ describe('sign-in platforms (#1270)', () => {
       message: null,
     });
     quiet.mockRestore();
+  });
+});
+
+describe('Shopify (#1266)', () => {
+  it('returns the address on Shopify to go to, or why it can’t start', async () => {
+    answer(200, { url: 'https://acme.myshopify.com/admin/oauth/authorize?x' });
+    expect(await startShopifyConnect('b1', 'acme')).toEqual({
+      ok: true,
+      url: 'https://acme.myshopify.com/admin/oauth/authorize?x',
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/aeo/api/catalog/shopify/start');
+    expect(JSON.parse(init.body)).toEqual({ brandId: 'b1', shop: 'acme' });
+    answer(409, { code: 'shop_taken', error: 'x' });
+    expect(await startShopifyConnect('b1', 'acme')).toEqual({ ok: false, code: 'shop_taken' });
+    answer(403, { error: 'Only admins and managers can connect a store.' });
+    expect(await startShopifyConnect('b1', 'acme')).toEqual({ ok: false, code: 'forbidden' });
+  });
+
+  it('reads a claim link’s store and connects it to a brand', async () => {
+    answer(200, { shop: 'acme.myshopify.com', name: 'Acme', domain: 'acme.com' });
+    expect(await readShopifyClaim('tok-1')).toEqual({
+      ok: true,
+      claim: { shop: 'acme.myshopify.com', name: 'Acme', domain: 'acme.com' },
+    });
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/aeo/api/catalog/shopify/claim?claim=tok-1');
+    answer(200, { ok: true, brandId: 'b1' });
+    expect(await claimShopifyStore('tok-1', 'b1')).toEqual({ ok: true });
+    answer(410, { code: 'expired', error: 'x' });
+    expect(await claimShopifyStore('tok-1', 'b1')).toEqual({ ok: false, code: 'expired' });
+  });
+
+  it('has a message for every reason', () => {
+    const shopify = messages.settings.catalog.stores.shopify;
+    for (const code of ['invalid_shop', 'shop_taken', 'not_allowed', 'not_configured']) {
+      expect(shopify.errors).toHaveProperty(code);
+    }
+    for (const code of ['expired', 'shop_taken', 'too_many', 'forbidden', 'invalid', 'failed']) {
+      expect(shopify.claim.errors).toHaveProperty(code);
+    }
   });
 });
 

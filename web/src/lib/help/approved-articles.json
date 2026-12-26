@@ -130,7 +130,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -214,7 +214,7 @@
         },
         {
           "heading": "Proof: what the change did",
-          "text": "Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as \"This change raised visibility by 6.2 points\", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.\n\nWhen a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.\n\nOn the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict."
+          "text": "Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as \"Visibility on these prompts rose 6.2 more than on similar prompts you didn't touch\", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.\n\nWhen a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.\n\nOn the list, a row says **Proven +6.2** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict."
         },
         {
           "heading": "Proof: revenue on the changed page",
@@ -310,7 +310,7 @@
         "performance targets"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -318,7 +318,7 @@
         },
         {
           "heading": "KPIs you can track",
-          "text": "AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic, AI Conversions, AI Revenue and Positive Sentiment.\n\nAI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as \"29.9/100\", not a percentage of prompts. Its goal is out of 100 too, and its change, here and in History results, is in points. Share of Voice and Positive Sentiment are percentages.\n\nA brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs."
+          "text": "AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic, AI Conversions, AI Revenue and Positive Sentiment.\n\nAI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as \"29.9/100\", not a percentage of prompts. Its goal is out of 100 too, and its change says what it was before, such as **was 28.7/100**. Share of Voice and Positive Sentiment are percentages.\n\nA brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs."
         },
         {
           "heading": "AI Conversions and AI Revenue",
@@ -1134,6 +1134,9 @@
         "caddy"
       ],
       "synonyms": [
+        "bot errors",
+        "blocked bots",
+        "bot 403",
         "bot logs",
         "ai crawlers",
         "who crawls my site",
@@ -1142,15 +1145,23 @@
         "log shipper"
       ],
       "plan": "growth",
-      "updated": "2026-11-30",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
-          "text": "The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic & Revenue**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
+          "text": "The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic & Revenue**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic, Perplexity, DuckDuckGo and Mistral."
         },
         {
           "heading": "What the section shows",
-          "text": "- **By bot type**: hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.\n- **Pages AI bots read**: hits per page, and when each type last read it.\n- **The search-bot alert**: pages AI answers cited in the last 30 days that no AI search bot read in that time. It starts 30 days after the first AI-bot request, and pauses when the bot data doesn't cover the last 30 days or the month's cap was reached."
+          "text": "- **Where AI bots get stuck**: pages where a bot got an error instead of your page.\n- **By bot type**: hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.\n- **Pages AI bots read**: hits per page, and when each type last read it.\n- **The search-bot alert**: pages AI answers cited in the last 30 days that no AI search bot read in that time. It starts 30 days after the first AI-bot request, and pauses when the bot data doesn't cover the last 30 days or the month's cap was reached."
+        },
+        {
+          "heading": "Where AI bots get stuck",
+          "text": "Each row is a page, a bot type and an error: **Blocked** (401, 403, 429), **Not found** (404, 410) or **Server error** (5xx). User fetch comes first, because a person was asking an AI at that moment. Click a row to see what the error means and how to fix it.\n\n**Add** creates an action in the Action Center. A page leaves the list when a bot of the same type reads it again; for a missing page, following your redirect counts too. The action then closes by itself at the next nightly check, or with **Check now** on its task."
+        },
+        {
+          "heading": "When errors can't show",
+          "text": "The list needs the status code of each request. When some or all requests come without one, the card says so; add the status field to the log your server sends. Requests past the monthly limit are only counted, so their errors aren't listed. With the Cloudflare Worker, bots your Cloudflare firewall stops never reach it, so they aren't listed either. Detailed requests are kept for 90 days."
         },
         {
           "heading": "Connect AI bots",
@@ -1179,6 +1190,8 @@
       "title": "AI Traffic & Revenue page",
       "route": "/dashboard/traffic",
       "keywords": [
+        "provisional google clicks",
+        "search console 24 hours",
         "hubspot deals won",
         "deals on the revenue card",
         "ai traffic and revenue",
@@ -1203,7 +1216,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -1223,7 +1236,7 @@
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, from Search Console: 24h shows Google's latest 24 hours, 7d its latest days. Ones Google is still counting say **provisional** and refresh every three hours.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
         },
         {
           "heading": "AI revenue or Demand from AI",
@@ -1513,7 +1526,7 @@
         "send the snippet to my developer"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -1554,6 +1567,10 @@
         {
           "heading": "Connect Akamai AI bot logs",
           "text": "On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **Akamai DataStream 2**. Create the connection and copy its endpoint, username and password. The password is the secret and is shown once.\n\nIn Akamai Control Center, create a DataStream 2 stream for your site's property. Tick the data set fields, and pick the log format and the **Custom HTTPS** destination, as the setup steps in Ansvisor show. Set the endpoint, and set **Authentication** to **Basic** with the username and password.\n\nDataStream sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
+        },
+        {
+          "heading": "Connect AWS CloudFront AI bot logs",
+          "text": "On **AI Traffic & Revenue**, open **Connect** on the **AI bots** card and choose **AWS CloudFront**. Create the connection and copy its endpoint, access key and log fields. The access key is the secret and is shown once.\n\nIn the AWS console, switch to **US East (N. Virginia)** and create an **Amazon Data Firehose** stream: source **Direct PUT**, destination **HTTP endpoint**. Paste the endpoint and access key, set content encoding to **GZIP** and the buffer hints Ansvisor shows. Then open your CloudFront distribution's **Logging** tab, add an **Amazon Data Firehose** destination with that stream, and pick the output format and fields Ansvisor shows.\n\nCloudFront sends every request log, usually within an hour; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
         },
         {
           "heading": "Connect a WordPress site's AI bot requests",
@@ -2226,7 +2243,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -2394,7 +2411,7 @@
         },
         {
           "heading": "What explains the change",
-          "text": "Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or its points when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**."
+          "text": "Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or how much it took off, such as **about 3.7**, when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**."
         },
         {
           "heading": "Close a task from what Chat made",
@@ -2450,7 +2467,7 @@
         },
         {
           "heading": "AI usage",
-          "text": "Chat draws on your workspace's monthly AI usage, shared by every seat. The model button's menu ends with **AI usage this month**: a bar, the share used and when it resets. From 80% a dot on the model button turns amber (red once used up), and a line above the box says so once a month, on whichever device you are on; **×** closes it.\n\nOnce the usage is used up, Chat pauses: the box is off, and a red line above it says until when. **Get more AI credits** there opens a window with your plan and, on Growth, AI usage top-ups; it opens once by itself the first time Chat stops. Admins buy one; others can **Ask your Admin**. On Enterprise, admins can also use their own AI key. In the free trial, starting the plan gives its full monthly AI usage."
+          "text": "Chat draws on your workspace's monthly AI usage, shared by every seat. The model button's menu ends with **AI usage this month**: a bar, the share used and when it resets. From 80% a dot on the model button turns amber (red once used up), and a line above the box says so once a month, on whichever device you are on; **×** closes it.\n\nOnce the usage is used up, Chat pauses: the box is off, and a red line above it says until when. **Get more AI credits** there opens a window with your plan and, on Growth and Enterprise, content packs, which add AI usage; it opens once by itself the first time Chat stops. Admins buy one; others can **Ask your Admin**. On Enterprise, admins can also use their own AI key. In the free trial, starting the plan gives its full monthly AI usage."
         },
         {
           "heading": "When only part of a job fits",
@@ -2782,7 +2799,7 @@
         "simpler chat home"
       ],
       "plan": "all",
-      "updated": "2026-11-15",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -2802,7 +2819,7 @@
         },
         {
           "heading": "The competitor line",
-          "text": "On the Default view, or with **Competitors** picked, the line under the greeting can say when a competitor's mention rate rose this week. It speaks of your primary rivals, the competitors typed **Direct competitor**, or of any competitor while none is typed so. Click the name to see the numbers on **Competitors**."
+          "text": "On the Default view, or with **Competitors** picked, the line under the greeting can say when a competitor's mention rate rose this week, with both numbers: **named in 22% of AI answers this week, up from 18%**. It speaks of your primary rivals, the competitors typed **Direct competitor**, or of any competitor while none is typed so. Click the name to see the numbers on **Competitors**."
         },
         {
           "heading": "Change it later",
@@ -2834,7 +2851,7 @@
         "follow up on a fix"
       ],
       "plan": "all",
-      "updated": "2026-11-02",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -2846,7 +2863,7 @@
         },
         {
           "heading": "What a check reads",
-          "text": "A check reads your scheduled tracking data only, so it costs nothing extra. On its day it reads the first tracking run on or after that day and compares it with the two weeks before you set it. For a change that went live, it uses the change's own impact measurement instead.\n\nThe result is one of **Improved**, **No meaningful change**, **Declined** or **Not measurable**. A change of under 3 points is **No meaningful change**. If the tracking data isn't in yet, the check waits up to 3 days."
+          "text": "A check reads your scheduled tracking data only, so it costs nothing extra. On its day it reads the first tracking run on or after that day and compares it with the two weeks before you set it. For a change that went live, it uses the change's own impact measurement instead.\n\nThe result is one of **Improved**, **No meaningful change**, **Declined** or **Not measurable**. The result shows both numbers, such as **Visibility 32% → 41%**. A change of under 3 is **No meaningful change**. If the tracking data isn't in yet, the check waits up to 3 days."
         },
         {
           "heading": "Where the result goes",
@@ -3479,11 +3496,19 @@
         "third-party sources",
         "local forums",
         "local news sites",
+        "news sites",
+        "corporate sites",
+        "company sites",
+        "source types news corporate",
         "youtube",
         "youtube videos",
         "cited videos",
         "youtube shorts",
         "video citations",
+        "mark as ours",
+        "our videos",
+        "youtube channel",
+        "own videos",
         "citation decay",
         "stopped being cited",
         "lost citations",
@@ -3511,6 +3536,8 @@
         "cited pages",
         "citations page",
         "which videos AI cites",
+        "which of our videos AI cites",
+        "our youtube channel",
         "videos in AI answers",
         "citations dropping",
         "page no longer cited",
@@ -3520,11 +3547,15 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
           "text": "The **Citations** tab of **Visibility** (it used to be the Citations page) lists the domains and URLs that AI engines cited in their answers to your tracked prompts, for the brand selected in the sidebar. Open it from the tabs under Visibility's header, or from **Visibility › Citations** in the sidebar. It shows which sources AI engines rely on when they answer questions in your category, and sorts them by source type. It reads the answers your tracking already collects."
+        },
+        {
+          "heading": "Sources and Summary",
+          "text": "The tab has two views, at the top:\n\n- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.\n- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.\n\nThe filters and the line under them are the same on both, and the view is kept in the page's address."
         },
         {
           "heading": "Filters",
@@ -3536,11 +3567,11 @@
         },
         {
           "heading": "Summary cards",
-          "text": "Four cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer.\n- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice."
+          "text": "Four cards sit at the top of **Summary**:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer.\n- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice."
         },
         {
           "heading": "Source classes",
-          "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: Editorial, Review, Institutional and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+          "text": "Under the summary cards on **Summary**, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: News, Editorial, Review, Institutional, Corporate and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to open **Sources** on its sites, on **Domains**; the chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
         },
         {
           "heading": "Who AI cites over time",
@@ -3548,11 +3579,11 @@
         },
         {
           "heading": "User content in your markets",
-          "text": "This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet."
+          "text": "At the end of **Summary**, this card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet."
         },
         {
           "heading": "Top Sources and the source choice",
-          "text": "The **Top Sources** card has seven tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social** and **Decay**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**."
+          "text": "On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**."
         },
         {
           "heading": "The Domains tab",
@@ -3573,6 +3604,10 @@
         {
           "heading": "The YouTube tab",
           "text": "The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:\n\n- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.\n- **Platforms**: the AI platforms whose answers cited it.\n- **Citations** and **Answers**: how often it was cited, and in how many answers.\n- **Prompts**: **Show** lists the prompts citing it most.\n\n**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.\n\nIt follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube."
+        },
+        {
+          "heading": "Your own YouTube videos",
+          "text": "Mark the videos that are yours to compare them with the rest:\n\n- **Mark as ours**, under a video's title, marks it for the selected brand; **Unmark** takes the mark off.\n- **Add your channel** saves a channel handle, such as @acme; add each channel the brand runs, up to 10. **Edit** adds or removes them. Cited pages of those channels count as yours, and so does a video whose cited address names one of them. Other videos need **Mark as ours**.\n\n**All**, **Ours** and **Others** above the table narrow the videos and pages. **Our videos** and **Other videos** count each side's videos and citations. **Show** on a row lists the prompts citing that video most.\n\nAdmins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column."
         },
         {
           "heading": "The Decay tab",
@@ -3596,11 +3631,15 @@
         },
         {
           "heading": "Source types",
-          "text": "Ansvisor gives every cited domain one of eight types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **Editorial**: a fixed list of well-known news, tech and magazine sites.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review, rating and complaint sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+          "text": "Ansvisor gives every cited domain one of ten types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **News**: newspapers, TV channels, news agencies and news portals.\n- **Editorial**: a fixed list of well-known magazines and business, tech and car publications.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review, rating and complaint sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Corporate**: other companies' own sites.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+        },
+        {
+          "heading": "News and Corporate",
+          "text": "**News** is a fixed list of newspapers, TV channels, news agencies and news portals from every market. In Turkey, for example, Hürriyet, Sözcü, NTV, Habertürk, CNN Türk and Anadolu Ajansı are News. A portal's news section, such as news.google.com, is News; a company's own newsroom is Corporate.\n\n**Corporate** is a fixed list of large companies' own sites, such as apple.com or turkcell.com.tr, and any company's investor, press, newsroom or careers site (addresses that start with investor., ir., newsroom., press., careers., kurumsal. and similar). A company that isn't on the list stays Other.\n\nNews and Corporate count under **Earned** in Source classes. Your own site and your tracked competitors' sites always stay You and Competitor. Exports and the API name them news and corporate."
         },
         {
           "heading": "Sites from every market",
-          "text": "The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
+          "text": "The News, Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is News and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
         },
         {
           "heading": "How to use the tab",
@@ -3797,7 +3836,12 @@
         "competitor types",
         "next goal",
         "road to #1",
-        "rank"
+        "rank",
+        "sentiment",
+        "competitor sentiment",
+        "positive",
+        "neutral",
+        "negative"
       ],
       "synonyms": [
         "benchmark competitors",
@@ -3812,7 +3856,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -3820,11 +3864,11 @@
         },
         {
           "heading": "Your next goal",
-          "text": "Above **Tracked Competitors**, a dark card with a gold dot, **Your next goal**, names the competitor ranked right above you, such as **Pass Acme for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
+          "text": "Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Acme for #5**, both scores, how much to close (**Close 3.4 to pass them**) and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
         },
         {
           "heading": "Road to #1",
-          "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
+          "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with how much more it scores, such as **+3.4**. Those within 4 stand out and the farther ones are muted; with two or more within 4, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
         },
         {
           "heading": "A paused brand, or no new run",
@@ -3836,7 +3880,11 @@
         },
         {
           "heading": "Tracked Competitors",
-          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\nGrey placeholders show while scores load. **No data** means no answer in the window was measured for that competitor yet.\n\nThe **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations."
+          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n- its sentiment bar (see **Sentiment**).\n\nGrey placeholders show while scores load. **No data** means no answer in the window measured that competitor yet.\n\nThe **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations."
+        },
+        {
+          "heading": "Sentiment",
+          "text": "Under each card's domain, a short bar shows how the AI answers that name the brand talk about it: green for positive, grey for neutral and red for negative, with each share, such as 58% 34% 8%. Your own card shows yours. The key, **Sentiment** with **Positive**, **Neutral** and **Negative**, sits under the list's title; point at its (i) for how it's read. Point at a bar for the number of answers behind it.\n\nEach answer's sentiment is read for your brand and every tracked competitor it names, in one analysis. The bars cover the **Date Range**'s days. Answers from before 24 December 2026 have no competitor sentiment, so a competitor's bar appears once new answers name it. When sentiment is turned off for your brand, the page shows no bars."
         },
         {
           "heading": "Order and rank",
@@ -3852,7 +3900,7 @@
         },
         {
           "heading": "Scores and Platform Breakdown",
-          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives the points between them.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
+          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives how much one scores more than the other.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
         },
         {
           "heading": "Where they win and where you win",
@@ -4358,7 +4406,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -4434,7 +4482,7 @@
         },
         {
           "heading": "How many you get",
-          "text": "New opportunities come from a monthly allowance set by your plan, with a cap on how many one request asks for; on limited plans the page shows what's left. Skipped duplicates and opportunities that couldn't be written don't count; **Another angle** counts as one new opportunity. The opportunities Ansvisor writes by itself come from the same allowance."
+          "text": "New opportunities come from a monthly allowance set by your plan, with a cap on how many one request asks for; on limited plans the page shows what's left. Skipped duplicates and opportunities that couldn't be written don't count; **Another angle** counts as one new opportunity. The opportunities Ansvisor writes by itself come from the same allowance. On Growth and Enterprise, **Add pack** on **Your content allowance this month** adds more until your plan renews."
         },
         {
           "heading": "Automatic suggestions",
@@ -4482,15 +4530,15 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
-          "text": "The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the right of Content's tabs, beside **New content**."
+          "text": "The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the top right of the list's white card."
         },
         {
           "heading": "Filter by what to do",
-          "text": "At the top of the list's white card, under **Priority list** and the **List | Board** switch, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch and these filters stay in view as you go down the list."
+          "text": "At the top of the list's white card, under **Priority list** and the **List | Board** switch, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch, the days and these filters stay in view as you go down the list."
         },
         {
           "heading": "When a page is losing ground",
@@ -4656,7 +4704,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -4664,7 +4712,7 @@
         },
         {
           "heading": "What it rests on",
-          "text": "**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
+          "text": "**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** (the strongest competitor's Visibility score minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
         },
         {
           "heading": "For a group of prompts",
@@ -4810,7 +4858,7 @@
         "reviewer field"
       ],
       "plan": "all",
-      "updated": "2026-11-10",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -4822,7 +4870,7 @@
         },
         {
           "heading": "Choose where it goes",
-          "text": "The dialog offers each CMS that is connected and ready, Webflow, WordPress, Framer, Wix, then HubSpot, beside **Your workflow**. HubSpot shows once its card allows **Send pages to HubSpot as drafts** and has a blog picked; it comes with the Growth plan. Tags and the author don't go to HubSpot: set them there. Your choice is remembered for the brand in your browser.\n\nA CMS that is connected but not ready shows what to fix and can't be picked, for example when its sign-in is refused or no collection is picked. If the dialog can't check a CMS you chose just then, the page goes to your workflow, and the dialog says so with **Try again**."
+          "text": "The dialog offers each CMS that is connected and ready, Webflow, WordPress, Framer, Wix, then HubSpot, beside **Your workflow**. HubSpot shows once its card allows **Send pages to HubSpot as drafts** and has a blog picked, or site pages or landing pages and their template; it comes with the Growth plan. Tags and the author don't go to HubSpot: set them there. Your choice is remembered for the brand in your browser.\n\nA CMS that is connected but not ready shows what to fix and can't be picked, for example when its sign-in is refused or no collection is picked. If the dialog can't check a CMS you chose just then, the page goes to your workflow, and the dialog says so with **Try again**."
         },
         {
           "heading": "What holds a send",
@@ -4846,7 +4894,7 @@
         },
         {
           "heading": "Sending a page again",
-          "text": "Sending a page again updates the same Webflow or Framer item, the same WordPress draft post, the same Wix post (a published one gets a new draft version in Wix), or the same HubSpot post (a published one keeps what people read until you publish its changes in HubSpot). Changes to a published Webflow or Framer item go live with your next publish there. WordPress has no draft of a published post, so a page whose post is published, scheduled or private goes as a new draft post: move the text over in WordPress."
+          "text": "Sending a page again updates the same Webflow or Framer item, the same WordPress draft post, the same Wix post (a published one gets a new draft version in Wix), or the same HubSpot post or page (a published one keeps what people read until you publish its changes in HubSpot). Changes to a published Webflow or Framer item go live with your next publish there. WordPress has no draft of a published post, so a page whose post is published, scheduled or private goes as a new draft post: move the text over in WordPress."
         },
         {
           "heading": "What each CMS leaves out",
@@ -4929,6 +4977,12 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
+        "compare page",
+        "skip import",
+        "bring prompts",
+        "another tool",
+        "switch tools",
+        "import during setup",
         "back to topics",
         "funnel stage",
         "tofu",
@@ -4964,7 +5018,9 @@
         "how do you want to start",
         "sample brand",
         "tracking snippet after setup",
-        "trial starts by itself"
+        "trial starts by itself",
+        "demo without signing up",
+        "public demo"
       ],
       "synonyms": [
         "get started",
@@ -4981,7 +5037,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -4998,6 +5054,10 @@
         {
           "heading": "The first-month offer, with the trial too",
           "text": "While the first-month offer is on, your first paid month is 50% off either way, then the plan's usual price each month:\n\n- With **Buy now** on **Monthly**, you pay the offer price today: $24.50 for Starter, $124.50 for Growth.\n- With the free trial, nothing is due today. The trial's card shows the offer, such as **Free until Dec 8, then $24.50 for your first month (SAVE50), then $49/month**, and the offer is charged when the trial ends.\n\nStripe's checkout page for the trial shows the plan's usual price; the offer is added to your subscription right after."
+        },
+        {
+          "heading": "Look around before you sign up",
+          "text": "On the cloud, anyone can open the demo at **app.ansvisor.com/demo**: no account, no card. It shows a made-up brand, Brewline Coffee, on five pages: **Visibility**, **Prompts**, **Competitors**, **Citations** and **Action Center**. You can switch between **24h**, **7d** and **30d**, and between light and dark.\n\nPages with a lock, and buttons such as **Add prompt** or **Export**, open a small window instead: **Start free** takes you to sign-up, **Keep looking** goes back to the demo. Nothing you do there is saved.\n\nAfter you sign up, the sample brand below opens more pages."
         },
         {
           "heading": "Explore the sample brand",
@@ -5022,6 +5082,14 @@
         {
           "heading": "Step 2: Topics",
           "text": "On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.\n\nUncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 6 topics** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.\n\nWith six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
+        },
+        {
+          "heading": "Coming from another tool",
+          "text": "On **Topics**, click **Upload** beside **Coming from another tool?** to bring your prompts and competitors from the tool you use today. Upload the CSV or Excel file you exported there, up to 500 rows, and check what each column holds.\n\nThe file's topics come ticked, and other suggestions wait unticked. Its prompts are on the next step, marked **Your file**, and its competitors on the last one. Prompts without a topic go under **Imported**. Nothing is saved until you continue from those steps. Past scores aren't brought: each tool counts differently."
+        },
+        {
+          "heading": "Coming from one of our compare pages",
+          "text": "If you signed up from an Ansvisor compare page, setup already knows your tool. **Brand** comes first, then **Bring your prompts from** your tool opens by itself, with the tool picked. Upload your file and click **Add**, or click **Skip** to go on to **Topics**. You can still bring the file there later, with **Upload**.\n\nWhen Ansvisor doesn't know your tool's file, it matches the columns by their names, and you check them. If you were invited to a workspace, or your setup is done, you don't see this step."
         },
         {
           "heading": "Step 3: Prompts",
@@ -5580,6 +5648,16 @@
       "title": "Add prompts to track",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "another tool",
+        "switch tools",
+        "import from another tool",
+        "match columns",
+        "bring competitors",
+        "countries in a file",
+        "prompt library",
+        "from the library",
+        "industry prompts",
+        "ready-made prompts",
         "pick platforms",
         "which platforms",
         "every add asks",
@@ -5603,11 +5681,11 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
-          "text": "A prompt is a question Ansvisor asks the AI engines for your brand every day, such as \"best project management tool for agencies\". Its answers show where your brand is named and cited. You can add prompts one at a time, many at once, or from suggestions. Admins and managers can add prompts."
+          "text": "A prompt is a question Ansvisor asks the AI engines for your brand every day, such as \"best project management tool for agencies\". Its answers show where your brand is named and cited. You can add prompts one at a time, many at once, from the prompt library, or from suggestions. Admins and managers can add prompts."
         },
         {
           "heading": "Add a topic first",
@@ -5619,7 +5697,15 @@
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**."
+          "text": "In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **New**, **Duplicate**, **Over the limit** or **Can't bring**; click a status to see only its rows. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. A summary then counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**."
+        },
+        {
+          "heading": "Bring prompts from another tool",
+          "text": "In **Bulk import**, pick your tool under **Coming from another tool?**, or **Another tool**, then upload the CSV or Excel file you exported there. Ansvisor reads prompts, topics, tags, countries and competitors. Files it knows are matched for you; for any other, pick what each column holds under **Match the columns**.\n\nA prompt listed for several countries becomes one, tracked in each, and each country counts on your plan. Rows without a country use your brand's location. Competitors in the file come ticked: untick any you don't want. Platforms come from **Track on**, not the file.\n\nPast scores aren't brought. Each tool counts differently, so mixing them would show a change that never happened. To bring a separate file of competitors, click **Upload another** at the end."
+        },
+        {
+          "heading": "Add from the library",
+          "text": "In the same dialog, open **From the library** for ready-made prompts by industry, such as SaaS, travel or fintech. Pick an **Industry** to preview its prompts, each marked Learn, Compare or Choose; the stage buttons show one stage at a time. Your brand's name is filled in. Type a **Category**, what you sell in a few words, to fill the prompts that name one: until then they say **Needs a category**. Prompts you already track say **Already tracked** and can't be picked.\n\nTick the prompts that fit, or the box at the top for every prompt shown. **Topic** keeps the library's topics, adding any your brand lacks, or puts every prompt under one of yours. Drop platforms under **Track on**, then click **Add**. Nothing is added before that. Past your plan's limit, prompts save as **Waiting · plan full**. The library is open: anyone can add an industry on GitHub."
         },
         {
           "heading": "Pick the platforms before importing",
@@ -5627,7 +5713,7 @@
         },
         {
           "heading": "Add from suggestions",
-          "text": "Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
+          "text": "Switch the list to **Suggestions**, beside **Tracked**. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
         },
         {
           "heading": "You pick the platforms every time",
@@ -5912,6 +5998,12 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "locked suggestions",
+        "0 left on your plan",
+        "plan limit reached",
+        "more questions your buyers ask",
+        "upgrade to see suggestions",
+        "not now",
         "track on",
         "pick platforms for suggestions",
         "add all platforms",
@@ -6001,7 +6093,7 @@
         "chatgpt web searches as prompts"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6113,7 +6205,11 @@
         },
         {
           "heading": "When your plan's prompts are full",
-          "text": "When your plan's prompt locations run out, **Track All** and **+** still add: the suggestions past the limit become prompts **Waiting · plan full**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+          "text": "When **Track All** reaches your plan's limit, the suggestions past it become prompts **Waiting · plan full**, kept but not tracked. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+        },
+        {
+          "heading": "Locked suggestions at your plan's limit",
+          "text": "Once you track every prompt your plan allows, the card's title line says **0 left on your plan** in amber. The first 3 suggestions stay readable, with a lock in place of **+**: hover it to see that you can remove a tracked prompt or upgrade to track it. **Track All** is hidden.\n\nThe other suggestions are locked: their text is hidden and only their funnel stage shows. A card over them says how many more questions your buyers ask AI, with figures from your own data: how many are **Choose · BOFU**, the Google searches a month behind them, and how many name one of your competitors. **Upgrade** takes you to the next step for your plan. **Not now** folds the card to one line for 7 days. **Export CSV** then holds only the readable suggestions.\n\nRead-only workspaces don't show this."
         },
         {
           "heading": "How AI suggestions are written",
@@ -6192,7 +6288,7 @@
         },
         {
           "heading": "Pick the date range",
-          "text": "The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track."
+          "text": "The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom, at the top of the tab's table, beside its views. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track."
         }
       ]
     },
@@ -6264,23 +6360,23 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
-          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
+          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom), at the top of the leaderboard beside its views, and opens on the last 24 hours. It sets the cards at the top too. It has no Location selector, because topics aren't split by location."
         },
         {
           "heading": "The cards at the top",
-          "text": "Four cards sum up your topics:\n\n- **Tracked topics**: how many topics you have, and how many prompts have no topic yet.\n- **Best performer**: the topic with the highest Visibility score.\n- **Biggest gap**: the topic with the lowest score, among those above 0.\n- **Top mover**: the topic whose score rose most, in points; when every topic fell, the one that fell least."
+          "text": "Four cards sum up your topics:\n\n- **Tracked topics**: how many topics you have, and how many prompts have no topic yet.\n- **Best performer**: the topic with the highest Visibility score.\n- **Biggest gap**: the topic with the lowest score, among those above 0.\n- **Top mover**: the topic whose score rose most; when every topic fell, the one that fell least."
         },
         {
           "heading": "The Topic leaderboard",
-          "text": "The **Topic leaderboard** has a row per topic:\n\n- the topic's name and how many prompts it has;\n- **Visibility**: the 0 to 100 score over the topic's answers, the same score as on the **Visibility** page;\n- **SoV**, **Mentions** and **Citations**;\n- **Trend**: a small line and the change in points against the window of the same length just before;\n- **Top competitor**: the competitor with the largest share of voice in the topic;\n- **Last run**.\n\nClick **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Last run** to sort by it; the table opens sorted by Visibility. Click a topic to open its page."
+          "text": "The **Topic leaderboard** has a row per topic:\n\n- the topic's name and how many prompts it has;\n- **Visibility**: the 0 to 100 score over the topic's answers, the same score as on the **Visibility** page;\n- **SoV**, **Mentions** and **Citations**;\n- **Trend**: a small line and how much the score moved against the window of the same length just before;\n- **Top competitor**: the competitor with the largest share of voice in the topic;\n- **Last run**.\n\nClick **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Last run** to sort by it; the table opens sorted by Visibility. Click a topic to open its page."
         },
         {
           "heading": "The buttons beside the tabs",
-          "text": "At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.\n- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.\n- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.\n\nThe two icons show their names when you point at them or move to them with the keyboard."
+          "text": "At the right of the tabs:\n\n- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.\n- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.\n- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.\n\nThe two icons show their names when you point at them or move to them with the keyboard."
         },
         {
           "heading": "A topic's page",
@@ -6325,6 +6421,13 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "focus mode",
+        "full screen",
+        "fullscreen",
+        "hide the menu",
+        "bigger table",
+        "more rows",
+        "exit focus mode",
         "select all matching",
         "select all prompts",
         "every page",
@@ -6466,11 +6569,11 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
-          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**, with the date range at their right. A range you pick carries over to Topics and Fan-outs."
+          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Locations** and **Board**. A range you pick carries over to Topics and Fan-outs."
         },
         {
           "heading": "What a prompt is, and the guide",
@@ -6481,16 +6584,16 @@
           "text": "Each step's button opens its page in one tab beside the Prompts page, the same tab for every step, so the guide stays open. Steps your brand's data already shows are ticked.\n\nA step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done**, since the data can't show it. Skips and marks are kept for the brand, for everyone in it. A skipped step can still be done later. The two **Coming soon** steps don't count.\n\nOnce every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time."
         },
         {
-          "heading": "The line under the title, and the counts",
-          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. For a paused brand, the line counts all its prompts instead, with **tracking paused**. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
+          "heading": "The counts, and what's left on your plan",
+          "text": "The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics. Nothing sits under the **Prompts** title, so the table starts higher and shows more rows.\n\nWhen your plan's prompt locations are nearly or fully used, a line above the table says so, such as **2,495 / 2,600 prompt locations used**, with **Plan & usage** beside it. Each prompt uses one location for every location it tracks; paused prompts use none. To see what's left at any time, open **…** beside **Add prompt** and choose **Show usage**. For a paused brand, the band across the top of the page says tracking is paused."
         },
         {
           "heading": "Where the page's actions are",
-          "text": "You manage the brand's prompts on this page. At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after the platform filter."
+          "text": "You manage the brand's prompts on this page. At the right of the tabs:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after the platform filter."
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and the search button (**Search prompts**) at the right, which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
+          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
         },
         {
           "heading": "Prompt statuses",
@@ -6537,8 +6640,12 @@
           "text": "On a computer, the toolbar above the table (the views, the search, the filters and the count) stays at the top of the window while you scroll down the page (sticky toolbar). Under it, the table's column headers stay pinned while its rows scroll, so you always see what each figure is and which filters are on. On a phone, the toolbar scrolls away with the page to leave room for the rows."
         },
         {
+          "heading": "Focus mode",
+          "text": "On a computer, **Focus mode** (the arrows icon just before the search button) gives the table the whole window. The menu, the page title, the tabs and the buttons beside them step aside. The toolbar, the date range, the count and the table stay, edge to edge.\n\nIn focus mode only the table scrolls: its column headers stay at the top and the pages bar at the bottom. Rows are compact, with each prompt on one line, so more show at a glance; hover a prompt to read it in full.\n\nTo leave, click **Exit** in the same place or press **Esc**. Esc first closes an open menu or the search box. Ansvisor remembers your choice in this browser, so the table opens in focus mode until you leave it. Topics, Fan-outs and Suggestions keep the usual page."
+        },
+        {
           "heading": "Rows per page",
-          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show."
+          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Rows are drawn as you scroll, so a long page opens as fast as a short one. To find a prompt, use the table's search button: the browser's own find sees only the rows on screen."
         },
         {
           "heading": "Choose your columns",
@@ -6656,7 +6763,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6668,7 +6775,7 @@
         },
         {
           "heading": "Choose who else gets it",
-          "text": "Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. A teammate who hasn't saved their own choices gets the pulse as before: every teammate while the list is empty, else only those on it. The brand's frequency there also sets its webhook and Slack post; **Off** stops both."
+          "text": "Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. Since 25 December 2026, a teammate who hasn't saved their own choices gets no pulse: each turns it on in **Settings › Notifications**. The list reaches only people outside the workspace. The brand's frequency there also sets its webhook and Slack post; **Off** stops both."
         },
         {
           "heading": "AI Traffic weekly digest",
@@ -6680,15 +6787,15 @@
         },
         {
           "heading": "What's in a pulse",
-          "text": "The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-day average** score with its change in points from the 7 days before, **Mentions** and **Citations**, **Positive sentiment**, and **Prompts with a mention**, such as \"135 of 227\": 227 is the number of prompts with answers in the period. For Daily and Only when notable, the period is the latest completed tracking run, at most 24 hours, compared with the run before it. For Weekly, it is the last 7 days compared with the 7 days before. Lines that cover another period name it. The email subject carries the visibility score and the 7-day average; on Weekly, it says Weekly Pulse."
+          "text": "The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-day average** score with where it came from, such as **up from 41.8 the 7 days before** (a change under 1 reads **about the same**), **Mentions** and **Citations**, **Positive sentiment**, and **Prompts with a mention**, such as \"135 of 227\": 227 is the number of prompts with answers in the period. For Daily and Only when notable, the period is the latest completed tracking run, at most 24 hours, compared with the run before it. For Weekly, it is the last 7 days compared with the 7 days before. Lines that cover another period name it. The email subject carries the visibility score and the 7-day average; on Weekly, it says Weekly Pulse."
         },
         {
           "heading": "Highlights",
-          "text": "- **First citation**: a URL from a prompt's Target URLs list was cited by an AI engine for the first time. Up to 5 are listed.\n- **Prompt gain**: a prompt's visibility score rose by 5 points or more in the last 7 days versus the 7 days before. The top 3 are listed.\n- **Competitor overtaken**: in the 7 days before, a competitor's score was at or above yours; in the last 7 days yours is higher.\n- **New engine**: your brand was mentioned or cited on an AI platform for the first time ever."
+          "text": "- **First citation**: a URL from a prompt's Target URLs list was cited by an AI engine for the first time. Up to 5 are listed.\n- **Prompt gain**: a prompt's visibility score rose by 5 or more in the last 7 days versus the 7 days before. The top 3 are listed.\n- **Competitor overtaken**: in the 7 days before, a competitor's score was at or above yours; in the last 7 days yours is higher.\n- **New engine**: your brand was mentioned or cited on an AI platform for the first time ever."
         },
         {
           "heading": "Warnings",
-          "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 points or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
+          "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
         },
         {
           "heading": "Rivals this week, on Weekly",
@@ -6969,7 +7076,7 @@
         "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-12-13",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6981,7 +7088,7 @@
         },
         {
           "heading": "How a change is measured",
-          "text": "The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control, in points. A change counts as **Improved** or **Declined** only with a lift of at least 3 points, a p-value below 0.2 and at least 3 target prompts.\n\nIt all comes from your tracking data, scheduled runs and any you start by hand, each day counted once, so it costs nothing extra. A result shows that things moved together, not that the change alone made them move."
+          "text": "The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control. A change counts as **Improved** or **Declined** only with a lift of at least 3, a p-value below 0.2 and at least 3 target prompts.\n\nIt all comes from your tracking data, scheduled runs and any you start by hand, each day counted once, so it costs nothing extra. A result shows that things moved together, not that the change alone made them move."
         },
         {
           "heading": "Checkpoints",
@@ -7007,7 +7114,7 @@
     },
     {
       "id": "settings/add-ons",
-      "title": "Add-ons: slots, brands, AI top-ups and packs",
+      "title": "Add-ons: slots, brands and content packs",
       "route": "/dashboard/settings/billing",
       "keywords": [
         "add-ons",
@@ -7016,6 +7123,8 @@
         "volume discount",
         "extra tracking",
         "extra brands",
+        "content pack",
+        "add pack",
         "AI top-up",
         "more prompts",
         "AI credits",
@@ -7027,6 +7136,10 @@
         "storage full"
       ],
       "synonyms": [
+        "buy more content",
+        "more content briefs",
+        "more opportunities",
+        "content limit reached",
         "buy slots",
         "track on more platforms",
         "add Claude",
@@ -7042,11 +7155,11 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-12-11",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
-          "text": "**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
+          "text": "**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys the same slots, extra brands and content packs, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
         },
         {
           "heading": "Slots",
@@ -7062,15 +7175,23 @@
         },
         {
           "heading": "Add more to your plan (Growth)",
-          "text": "- **Extra tracking:** no longer sold; slots replace it. A workspace that has a tier keeps it, and can remove it.\n- **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.\n- **AI usage top-up:** one payment that adds AI usage, briefs and opportunities until your plan renews. It doesn't renew, and you can buy another any time.\n\nOn a yearly plan, slots and brands show yearly prices, with 2 months free."
+          "text": "- **Extra tracking:** no longer sold; slots replace it. A workspace that has a tier keeps it, and can remove it.\n- **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.\n- **Content pack:** one payment for more content until your plan renews, as below.\n\nOn a yearly plan, slots and brands show yearly prices, with 2 months free."
+        },
+        {
+          "heading": "Content packs",
+          "text": "A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities and briefs.\n\nEach size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this.\n\nIt is one payment, lasts until your plan renews and doesn't renew itself. You can buy another any time."
+        },
+        {
+          "heading": "Add a content pack from the Content page",
+          "text": "1. On **Content**, click **Add pack** on **Your content allowance this month**. It's there before and after a limit is reached, and where an opportunity's brief says the monthly limit is reached.\n2. Pick **Small**, **Medium** or **Large**.\n3. Click **Pay**, then **Pay** again to charge the card on file.\n\nThe pack counts as soon as the payment is confirmed. Or buy it in **Settings › Plans & billing**, under **Add-ons**, with your other add-ons: click a size to put it in the cart, and again to take it out.\n\nGrowth and Enterprise have **Add pack**; Starter gets more by moving to Growth, and a free trial by starting its plan. Only admins pay: others see the packs and can **Ask your Admin**."
         },
         {
           "heading": "Review and pay",
-          "text": "Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first."
+          "text": "Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a content pack in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first."
         },
         {
           "heading": "AI credit packs (no longer sold)",
-          "text": "AI credit packs have been replaced by AI usage top-ups. Packs you already bought stay valid until they expire, 12 months from the payment. Their credits are used only once the month's included AI usage is spent, the oldest pack first, so the monthly reset never wipes them. Usage on your own AI keys never touches them. The line **AI credit: … left · expires …** shows what is left and when the oldest pack ends."
+          "text": "AI credit packs have been replaced by content packs. Packs you already bought stay valid until they expire, 12 months from the payment. Their credits are used only once the month's included AI usage is spent, the oldest pack first, so the monthly reset never wipes them. Usage on your own AI keys never touches them. The line **AI credit: … left · expires …** shows what is left and when the oldest pack ends."
         },
         {
           "heading": "Storage packs",
@@ -7082,7 +7203,7 @@
         },
         {
           "heading": "What the Get more window shows",
-          "text": "The window shows your plan and what the next plan would add, and where the limit stands (for example \"AI usage this month: 100% · Growth · resets Nov 1\" or \"Storage 24.6 of 25 GB\"). It has two tabs. On **AI credits**, Growth admins pick a top-up (+5x, +10x or +20x), click **Buy**, then **Pay** to charge the card on file at once; Starter is offered Growth. On **Storage**, pick a pack and click **Continue to payment**, as below.\n\nOn Enterprise, the window also has **Use your own key**: on the other plans, Chat runs on the plan's AI limit and credit packs."
+          "text": "The window shows your plan and what the next plan would add, and where the limit stands (for example \"AI usage this month: 100% · Growth · resets Nov 1\" or \"Storage 24.6 of 25 GB\"). It has two tabs. On **AI credits**, Growth and Enterprise admins pick a content pack, which also adds AI usage for Chat, click **Pay**, then **Pay** again to charge the card on file at once; Starter is offered Growth. On **Storage**, pick a pack and click **Continue to payment**, as below.\n\nOn Enterprise, the window also has **Use your own key**: on the other plans, Chat runs on the plan's AI limit and credit packs."
         },
         {
           "heading": "Buy a pack",
@@ -7353,7 +7474,7 @@
         "disconnect hubspot"
       ],
       "plan": "growth",
-      "updated": "2026-11-30",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -7365,7 +7486,7 @@
         },
         {
           "heading": "Send pages to your HubSpot blog",
-          "text": "With **Send pages to HubSpot as drafts** on, the card has **Blog posts go to**: pick one of the HubSpot account's blogs and click **Save**. **Send to CMS** then offers HubSpot, and each page goes to that blog as a draft post. You publish it in HubSpot. If HubSpot didn't give Ansvisor access to its blogs, the card asks you to connect HubSpot again."
+          "text": "With **Send pages to HubSpot as drafts** on, the card has **Blog posts go to**: pick one of the HubSpot account's blogs and click **Save**. **Send to CMS** then offers HubSpot, and each page goes to that blog as a draft post. You publish it in HubSpot. If HubSpot didn't give Ansvisor access to its blogs, the card asks you to connect HubSpot again.\n\nTo send pages as draft site pages or landing pages instead, pick one under **Pages go to HubSpot as**, then a **Template**, and click **Save** (see **Send pages to HubSpot as site pages or landing pages**)."
         },
         {
           "heading": "What Ansvisor never does",
@@ -7464,7 +7585,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -7532,7 +7653,7 @@
         },
         {
           "heading": "Download every AI answer",
-          "text": "Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites, the competitors it names, where it names your brand, its visibility score and its sentiment. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how."
+          "text": "Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites with their links, the competitors it names, where it names your brand, its visibility score and its sentiment, the web searches the AI ran for it (fan-outs) and, for ChatGPT, the follow-up questions it suggested. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. Your assistant can read the same answers, 20 at a time, when you ask it for the answers themselves. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how."
         },
         {
           "heading": "Too many requests",
@@ -7612,6 +7733,11 @@
       "route": "/dashboard/settings/notifications",
       "keywords": [
         "notifications",
+        "pick the e-mails you want",
+        "e-mails start off",
+        "stopped getting e-mails",
+        "no more weekly e-mail",
+        "sharp changes in the summary",
         "lost this week e-mail",
         "e-mails",
         "trial tips",
@@ -7639,7 +7765,8 @@
         "monthly summary",
         "monthly e-mail",
         "your month in ai",
-        "executive summary"
+        "executive summary",
+        "change alerts"
       ],
       "synonyms": [
         "stop the emails",
@@ -7649,7 +7776,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -7657,19 +7784,23 @@
         },
         {
           "heading": "Pick your e-mails",
-          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary and the Visibility score alert), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.\n\nUntil you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.\n\n**Billing and security** e-mails are always sent."
+          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary, the Visibility score alert and Change alerts), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it."
+        },
+        {
+          "heading": "Your e-mails start off",
+          "text": "Until you save your own choices, every optional e-mail is **Off**, except **AI usage** and **Trial tips**: you turn on only what you want. A card at the top of the dashboard, **Pick the e-mails you want**, brings you here; its **X** hides it. Once you save, your choices win.\n\n**Since 25 December 2026** this is true for everyone, existing teammates included: if you never saved here, e-mails such as the Daily Pulse, the weekly summary and the Monthly summary have stopped. Turn them back on here and press **Save changes**. Choices you saved before are kept.\n\n**Billing and security** e-mails are always sent."
         },
         {
           "heading": "Critical actions and drafts in review",
-          "text": "**A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.\n\n**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.\n\nEach e-mail comes once, only for brands you can open."
+          "text": "**A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.\n\n**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**. It's **Off** until you pick it. Nothing comes when no draft waits.\n\nEach e-mail comes once, only for brands you can open."
         },
         {
           "heading": "Due actions and the weekly summary",
-          "text": "**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.\n\n**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. Everyone starts with it on; set it to **Off** to stop it."
+          "text": "**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**. It's **Off** until you pick it. Nothing comes when nothing is due.\n\n**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. It's **Off** until you turn it on."
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change, the spots lost in AI answers, and **Rivals**: who passed you and whom you passed. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Reports for paying workspaces",
@@ -7677,7 +7808,7 @@
         },
         {
           "heading": "The monthly summary",
-          "text": "On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:\n\n- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.\n- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.\n- **Rivals**: whom you passed and who passed you that month.\n- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.\n\nEvery figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. It goes to paying workspaces only, not during a free trial. A month without tracking results sends nothing."
+          "text": "On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:\n\n- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.\n- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.\n- **Rivals**: whom you passed and who passed you that month.\n- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.\n- **Sharp changes**: the month's three biggest Change alerts, the rest counted.\n\nEvery figure is measured. It's **Off** until you turn it on, per brand. Paying workspaces only. A month without tracking results sends nothing."
         },
         {
           "heading": "What AI visitors brought",
@@ -7721,7 +7852,7 @@
         },
         {
           "heading": "Teammates who haven't chosen yet",
-          "text": "A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly summary; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks."
+          "text": "A teammate who hasn't saved their own choices gets no optional e-mail, whatever a brand's list says: the list now reaches only people outside the workspace. Each teammate turns on what they want here. The brand's frequency still sets its Slack channel and webhooks."
         }
       ]
     },
@@ -7731,6 +7862,8 @@
       "route": "/dashboard/settings/roles-access",
       "keywords": [
         "roles",
+        "invite a teammate",
+        "share with a teammate",
         "who can do what",
         "admin",
         "manager",
@@ -7755,7 +7888,7 @@
         "change someone's role"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -7764,6 +7897,10 @@
         {
           "heading": "Team & access",
           "text": "The page has three tabs: **Members**, **Roles & permissions** and **Requests**. Admins invite people with **Invite member** at the top. The invite e-mail reaches existing accounts too; if none can be sent, you get a link.\n\n**Members** says how many seats are used and on which plan; point at its **(i)** for what the plan includes and how much of the AI limit is used. Each person's row shows their role, brands, what the role does through Chat (point at it for the full words) and when they last signed in. An admin changes someone's role from the picker in their row; **Remove**, the bin icon, shows when you point at a row. Nobody changes or removes themselves. Pending invitations are listed below.\n\n**Requests** lists the Ask your Admin requests from Chat and Settings, with how many wait for an admin; its **(i)** explains how they work."
+        },
+        {
+          "heading": "Share a finding with a teammate",
+          "text": "The first time your brand has something worth showing a colleague, a small window says what was found: a competitor ahead of you on prompts, prompts you lost in AI answers this week, or a visitor an AI assistant sent to your site. Type a teammate's email and click **Invite**: they join as an Analyst, with the same invitation as **Invite member**, and you can change their role later.\n\nIt shows once, never on the first page you open, and only to people who can invite, never on the demo brand or while the workspace is read-only. **Not now** brings it back after 14 days; closing it with the cross, **Don't show again** or sending an invitation hides it for good."
         },
         {
           "heading": "Roles & permissions",
@@ -7819,7 +7956,7 @@
         },
         {
           "heading": "Connect Slack",
-          "text": "In **Settings › Integrations**, click the **Slack** card, under **Alerts & CRM**, for the brand open now: its panel opens on the side. Admins and managers can connect it.\n\n1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.\n2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.\n3. Click **Send a test message** to check it arrives.\n\nA public channel works right away. A private channel shows in the list once the Ansvisor app is in it: in Slack, type /invite @Ansvisor in that channel.\n\nIf another brand already posts to a Slack workspace, **Use the same workspace as…** uses it without connecting again."
+          "text": "In **Settings › Integrations**, click the **Slack** card, under **Alerts & CRM**, for the brand open now: its panel opens on the side. Admins and managers can connect it.\n\n1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app. If the card still says **Not connected** afterwards, open it again: it finishes the connection.\n2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.\n3. Click **Send a test message** to check it arrives.\n\nA public channel works right away. A private channel shows in the list once the Ansvisor app is in it: in Slack, type /invite @Ansvisor in that channel.\n\nIf another brand already posts to a Slack workspace, **Use the same workspace as…** uses it without connecting again."
         },
         {
           "heading": "When the Pulse is posted",
@@ -8186,6 +8323,13 @@
       "route": "/dashboard/audit",
       "keywords": [
         "audit report",
+        "agent readiness",
+        "AI agents",
+        "Reachable",
+        "Findable",
+        "Readable",
+        "Usable",
+        "Buyable",
         "robots.txt builder",
         "block AI training",
         "allow AI search bots",
@@ -8236,6 +8380,10 @@
       ],
       "synonyms": [
         "audit results",
+        "agent readiness level",
+        "can AI agents use my site",
+        "can AI agents buy from my store",
+        "agentic commerce",
         "robots.txt generator",
         "block GPTBot",
         "block AI crawlers",
@@ -8253,6 +8401,9 @@
         "E-E-A-T score",
         "Flesch",
         "Ateşman",
+        "Gulpease",
+        "Flesch–Douma",
+        "Pisarek",
         "reading score",
         "score changed",
         "plus or minus",
@@ -8334,7 +8485,7 @@
         "show notes"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -8359,6 +8510,14 @@
         {
           "heading": "Your next goal",
           "text": "Under the category bars, a dark card names the fixes that would lift your score most, such as **Fix 3 E-E-A-T issues to reach 60**: up to three issues in one category, the biggest first, and the total score once they're fixed. **See the fixes** shows only the issues and scrolls to that category. A partial audit, or one with nothing left to fix, has no goal."
+        },
+        {
+          "heading": "Agent readiness",
+          "text": "The **Agent readiness** card, under the score, shows how far an AI agent acting for one of your customers gets from this page. Reaching a level needs every level below it:\n\n- **Reachable**: robots.txt and the page let AI assistants in.\n- **Findable**: the sitemap, search settings and links lead to the page and on from it.\n- **Readable**: the main text is there without JavaScript, a sign-in or an image.\n- **Usable**: form fields, buttons, the next step and a contact path are clear.\n- **Buyable**: price, stock, delivery, returns and the buy button can be read.\n\n**See** opens the next level. A red check holds it; an amber one doesn't. Each has its fix."
+        },
+        {
+          "heading": "How agent readiness is checked",
+          "text": "The level never changes the audit score, and blocking bots that only train AI models doesn't lower it. A level that doesn't apply is skipped: a site that sells no products is rated on four levels, not five.\n\nWhen a store's page isn't a product page, Ansvisor reads one product page linked from it to check **Buyable**, and names that page. It never adds to a cart or places an order.\n\nAn audit from before this card has no level: run it again to get one. A rule Ansvisor couldn't test says so and doesn't hold the level."
         },
         {
           "heading": "Target prompts",
@@ -8418,7 +8577,7 @@
         },
         {
           "heading": "Readability",
-          "text": "**Readability** reads the page in its own language: the language the page declares, else the one its words are in. English is scored with Flesch Reading Ease: 50 to 70 passes, 30 to 49 and anything over 70 raise a warning, and under 30 fails, so a plain page is never failed for reading easily. Turkish is scored with Ateşman, and German, French and Spanish with their own formulas: their easy score or more passes. Other languages are read by sentence and word length, and Japanese, Chinese and Thai show n/a for now. The Content Editor scores a page the same way.\n\nThe finding shows the score with its formula and language, then its parts: words a sentence, syllables and letters a word, and words a paragraph, with about how many lines a paragraph takes on a phone."
+          "text": "**Readability** reads the page in its own language: the language the page declares, else the one its words are in. English is scored with Flesch Reading Ease: 50 to 70 passes, 30 to 49 and anything over 70 raise a warning, and under 30 fails, so a plain page is never failed for reading easily. Turkish, German, French, Spanish, Italian, Portuguese and Dutch have their own formulas, such as Ateşman or Gulpease; their easy score or more passes. Polish uses Pisarek, where lower is easier: 9 or less passes. Other languages are read by sentence and word length; Japanese, Chinese and Thai show n/a. The Content Editor scores a page the same way.\n\nThe finding shows the score with its formula and language, then its parts: words a sentence, syllables and letters a word, and words a paragraph, with about how many lines a paragraph takes on a phone."
         },
         {
           "heading": "First-person evidence",
@@ -8691,6 +8850,9 @@
         "leads on prompts",
         "you vs rivals",
         "rivals by platform",
+        "chosen first",
+        "who does ai name first",
+        "prompts where a rival is first",
         "rival alerts",
         "competitor passed you",
         "you overtook",
@@ -8733,6 +8895,14 @@
         "by AI platform",
         "data health",
         "missing answers",
+        "retried answers",
+        "failed answers asked again",
+        "catch up",
+        "caught up answers",
+        "prompts a platform keeps leaving empty",
+        "repeated gaps",
+        "no ai overview",
+        "no ai answer shown",
         "topics vs competitors",
         "completed actions on the trend",
         "action markers",
@@ -8767,7 +8937,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -8803,7 +8973,7 @@
         },
         {
           "heading": "The summary line",
-          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
+          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility and where it came from, such as **Visibility up from 11**, and the platforms that moved most, such as **Google AI Mode 37/100, up from 25**. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
         },
         {
           "heading": "Rival alerts",
@@ -8811,7 +8981,7 @@
         },
         {
           "heading": "A brand's first days",
-          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how many points you are behind the leader.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",
@@ -8823,7 +8993,7 @@
         },
         {
           "heading": "Coverage and the rates",
-          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.\n\nWhen answers came in but none names you yet, **Net sentiment**, **Avg. position** and **Named first** say **Not named yet**: they're measured in the answers that name you, and fill in once one does."
+          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show what the share was before, such as **up from 20%**, so it isn't read as a number of prompts. **Visibility** shows **/100** after its score, and **Mentions** and **Citations** say how many more or fewer, such as **1.7K fewer**.\n\nWhen answers came in but none names you yet, **Net sentiment**, **Avg. position** and **Named first** say **Not named yet**: they're measured in the answers that name you, and fill in once one does."
         },
         {
           "heading": "The answers behind a card",
@@ -8847,15 +9017,19 @@
         },
         {
           "heading": "Leaderboard",
-          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
+          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. A score's change says where it came from, such as **↑ from 11**. Under your row it shows how much more you need to pass the brand ahead, such as **4.1 more to pass #2**, and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
         },
         {
           "heading": "You vs. rivals",
-          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
+          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\n- **Chosen first**: who AI names first when people choose, described next.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
+        },
+        {
+          "heading": "Chosen first",
+          "text": "The **Chosen first** tab of **You vs. rivals** shows, of all AI answers to your Choose prompts (best-of and recommendation questions), the share that names each brand before any other tracked brand, under **All** and on each AI platform. **Named first** counts only the answers that already name you; Chosen first also counts the answers that leave you out. A line under the table says how many answers put none of these brands first.\n\n**Prompts where a rival is first** lists the prompts whose answers name one rival first more often than you, as counts of answers, widest gap first. Click one to open it.\n\nIt always counts Choose prompts, whatever the **Funnel stage** filter; the other filters apply, and past dates work too. Under 20 answers it says **Low sample** instead of a rate; a platform with fewer than 20 shows a dash."
         },
         {
           "heading": "AI share of voice",
-          "text": "The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.\n\nIts leaderboard lists every brand with its logo, **Mentions**, **Share**, the change in points against the period just before, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow."
+          "text": "The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.\n\nIts leaderboard lists every brand with its logo, **Mentions**, **Share**, what its share was in the period just before, such as **was 22%**, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow."
         },
         {
           "heading": "By AI platform",
@@ -8863,15 +9037,23 @@
         },
         {
           "heading": "Data health",
-          "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick."
+          "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, those **Caught up** the same day, the **Missing** and the **Last answer**. Its header sums it up: \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick."
         },
         {
-          "heading": "What won and lost you points",
-          "text": "**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "heading": "Prompts a platform keeps leaving empty",
+          "text": "Under the Data health table, **Prompts a platform keeps leaving empty** lists each prompt that the same platform gave no answer on 2 or more of the last 7 days, even after Ansvisor asked again. Each row shows the platform, the empty days and why, for example \"platform didn't answer\", \"no answer came back\" or \"answered from another country\". The (i) explains the list. Five show first; **Show all** shows the rest.\n\n**No AI answer shown** lists apart the prompts whose platform showed no AI answer on 2 or more days, such as a Google search with no AI Overview. That is a result, not an error.\n\nThe lists follow the region, topic and funnel stage you pick, but always look at the last 7 days. Weekly prompts aren't listed."
+        },
+        {
+          "heading": "Missing answers are caught up the same day",
+          "text": "When a platform fails to answer a prompt, Ansvisor asks it again by itself, with nothing for you to press. A failed answer is asked again about 20 minutes later, at most twice. A couple of hours after the day's run ends, every prompt location still without an answer that day is asked once more.\n\nA prompt is never asked twice on the same day once it has its answer, so catching up doesn't add answers beyond your plan. A Google search that shows no AI Overview is a result, not a failure: it isn't asked again. Paused brands, and workspaces without an active plan, aren't caught up.\n\nIn **Data health**, **Caught up** shows per platform the answers that came in this way, and a line under the table sums them up. **Missing** counts only what is still empty after that."
+        },
+        {
+          "heading": "What moved your score",
+          "text": "**What moved your score** lists the platforms, topics and prompts that moved your Visibility most, under **Raised your score** and **Lowered your score**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "Share of funnel",
-          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
+          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), and the competitor named most there, marked **Behind** when it leads you. Beside your share is what it was in the previous period, such as **was 50%**: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
         },
         {
           "heading": "Topics you win and lose",
@@ -8903,11 +9085,11 @@
         },
         {
           "heading": "Funnel stage",
-          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
+          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them. **Chosen first** always counts Choose.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
         },
         {
           "heading": "A weekly review",
-          "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What won and lost you points** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
+          "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What moved your score** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
         },
         {
           "heading": "While answers arrive",
@@ -8921,6 +9103,7 @@
       "route": "/dashboard/shopping",
       "keywords": [
         "product visibility",
+        "target countries",
         "ai shelf",
         "shopping",
         "products tab",
@@ -8939,7 +9122,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-12-04",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -8952,6 +9135,14 @@
         {
           "heading": "Its views",
           "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
+        },
+        {
+          "heading": "Colors listed separately",
+          "text": "On **Readiness**, **Colors and models listed separately** shows when one product in your catalog lists several colors in one item, such as \"Red, Blue, Green\". It names one such product and counts them all. Google's product data asks for each color as its own item, so give each color its own item in your feed, under the product's shared item group, with its sizes kept inside it. A color written with a slash, such as \"Black/White\", is read as one multicolored product, not as a list. The check counts as a warning in your score, and doesn't show when no item lists several colors. Ansvisor doesn't change your feed or store for you."
+        },
+        {
+          "heading": "Countries in your feed",
+          "text": "On **Readiness**, **Countries your products are sold in** reads your feed's target_countries column, which OpenAI requires for every product. It counts:\n\n- **No country**: products that name none.\n- **Wrong country code**: anything that isn't a two-letter code in capitals, such as UK or us. The right code shows beside it when only one country can be meant.\n- **Currency doesn't match the country**: a price in USD for Germany, for example. This may be fine: check it.\n\nAnsvisor never guesses a country, and your score doesn't change. Products from a store or Google Merchant Center say **Not checked**, since those don't tell us the countries. OpenAI's standard feed upload targets only the US for now; other countries need OpenAI's approval first. A feed is checked each time it's read. For an uploaded file, choose **Update** and upload it again."
         },
         {
           "heading": "Reading a shelf",
@@ -8981,6 +9172,11 @@
       "route": "/dashboard/insights",
       "keywords": [
         "visibility score",
+        "how changes are written",
+        "pts",
+        "points",
+        "up from",
+        "about the same",
         "citation position",
         "rank among sources",
         "platform filter",
@@ -8993,6 +9189,7 @@
         "net sentiment",
         "performance",
         "named first",
+        "chosen first",
         "citation share",
         "win rate"
       ],
@@ -9006,10 +9203,11 @@
         "what is coverage",
         "what is share of voice",
         "how often am I named first",
+        "who does AI recommend first",
         "share of cited links"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -9021,7 +9219,11 @@
         },
         {
           "heading": "Watch the change, not the number",
-          "text": "Don't fixate on the absolute number; watch how it moves. A brand growing from 18 to 24 in a quarter is healthier than one stuck at 50.\n\nEvery change compares the selected range with the period of the same length just before it, over only the prompts answered in both. Visibility changes are in points; Mentions and Citations change in percent."
+          "text": "Don't fixate on the absolute number; watch how it moves. A brand growing from 18 to 24 in a quarter is healthier than one stuck at 50.\n\nEvery change compares the selected range with the period of the same length just before it, over only the prompts answered in both."
+        },
+        {
+          "heading": "How changes are written",
+          "text": "Ansvisor shows both numbers rather than a difference in points:\n\n- **Visibility**, a score from 0 to 100: **12/100, up from 11**. Its card's (i) adds how often AI names you, such as **Named in 1 in 5 AI answers**.\n- **Shares** (Share of voice, Citation rate, Named first, Citation share, Coverage): **18%, up from 11%**; in a narrow column, **was 11%**.\n- **Counts** (Mentions, Citations): how many more or fewer, short on the card (**1.7K fewer**); the (i) gives the exact numbers and the percent.\n- **Rank**: **#11 of 22**.\n- A change under 1 either way reads **about the same**."
         },
         {
           "heading": "A score of 0",
@@ -9030,6 +9232,10 @@
         {
           "heading": "Coverage, share of voice and the other rates",
           "text": "The key metric cards on the **Visibility** page also show:\n\n- **Coverage**: the share of answered prompts where you appear at least once.\n- **Share of voice**: your mentions out of all mentions of tracked brands.\n- **Avg. position**: where you're named in the answers that name you. Lower is better.\n- **Citation rate**: the share of answers that cite your domain.\n- **Named first**: of the answers that name you, the share that name you before any other brand.\n- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.\n- **Net sentiment**: the positive minus the negative share of the answers that name you.\n\nA rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change."
+        },
+        {
+          "heading": "Named first and Chosen first",
+          "text": "Both count the answers that name you before any other tracked brand; they differ in what they divide by:\n\n- **Named first** looks only at the answers that already name you, on every prompt: once AI names you, how often are you first?\n- **Chosen first** looks at all answers to your Choose prompts (best-of and recommendation questions), so an answer that leaves you out lowers it: when people choose, how often does AI put you first?\n\nIf 25 of 100 answers name you and 20 of them name you first, Named first is 80% and, on Choose prompts, Chosen first is 20%. Find Named first among the key metric cards, and Chosen first as a tab of **You vs. rivals**, beside every rival's rate. Under 20 answers, both say **Low sample**."
         },
         {
           "heading": "One platform at a time",
@@ -9045,7 +9251,7 @@
         },
         {
           "heading": "Citation position",
-          "text": "Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.\n\nIt shows as the **Citation position** card on the **Citations** tab and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure."
+          "text": "Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.\n\nIt shows as the **Citation position** card on the **Citations** tab's **Summary** and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure."
         },
         {
           "heading": "Prompts that skew your metrics",
@@ -9117,9 +9323,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "why it changed",
-        "what won and lost you points",
-        "won you points",
-        "lost you points",
+        "what moved your score",
+        "raised your score",
+        "lowered your score",
         "visibility breakdown",
         "see answers",
         "answers tab",
@@ -9137,23 +9343,23 @@
         "score change explained"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
-          "text": "When your Visibility goes up or down on the **Visibility** page, two parts of the page explain it: the **What won and lost you points** card and the **Visibility Breakdown** panel. Both compare the date range you picked with the period of the same length just before it."
+          "text": "When your Visibility goes up or down on the **Visibility** page, two parts of the page explain it: the **What moved your score** card and the **Visibility Breakdown** panel. Both compare the date range you picked with the period of the same length just before it."
         },
         {
           "heading": "How a change is measured",
-          "text": "Every change compares the selected range with the period of the same length just before it, **vs previous period**, over only the prompts answered in both periods. Adding prompts doesn't inflate it.\n\nVisibility changes are in points; Mentions and Citations change in percent. With **All** selected there is no earlier period, so no change is shown. A rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "Every change compares the selected range with the period of the same length just before it, **vs previous period**, over only the prompts answered in both periods. Adding prompts doesn't inflate it.\n\nA change says where the number came from, such as **up from 11**, and under 1 either way **about the same**; Mentions and Citations say how many more or fewer, such as **1.7K fewer**. With **All** selected there is no earlier period, so no change is shown. A rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
-          "heading": "The What won and lost you points card",
-          "text": "**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "heading": "The What moved your score card",
+          "text": "**What moved your score** lists the platforms, topics and prompts that moved your Visibility most, under **Raised your score** and **Lowered your score**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "The Visibility Breakdown panel",
-          "text": "The **Visibility** card, a row of **What won and lost you points** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
+          "text": "The **Visibility** card, a row of **What moved your score** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
         },
         {
           "heading": "The Answers tab",
@@ -9161,7 +9367,7 @@
         },
         {
           "heading": "Investigate a sharp drop",
-          "text": "1. Click the **Visibility** card, or the dropped row in **What won and lost you points**. The panel names the prompt and platform behind the biggest drop.\n2. Click the prompt to open its page and read the answers under **Platform Results**. Is your brand still mentioned but named later, or completely absent?\n3. Check the competition: the **Leaderboard** and **Topics you win and lose** show who leads where. A competitor surge is often the cause; **Head-to-Head** opens the Competitors page for a closer look.\n4. Check the sources each answer cited; the **Citations** card opens the **Citations** tab. A retracted article or a new competitor post is often the trigger."
+          "text": "1. Click the **Visibility** card, or the dropped row in **What moved your score**. The panel names the prompt and platform behind the biggest drop.\n2. Click the prompt to open its page and read the answers under **Platform Results**. Is your brand still mentioned but named later, or completely absent?\n3. Check the competition: the **Leaderboard** and **Topics you win and lose** show who leads where. A competitor surge is often the cause; **Head-to-Head** opens the Competitors page for a closer look.\n4. Check the sources each answer cited; the **Citations** card opens the **Citations** tab. A retracted article or a new competitor post is often the trigger."
         },
         {
           "heading": "Decide what to do",

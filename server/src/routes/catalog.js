@@ -3,6 +3,7 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { connectorFor, isSignIn, signInConnectors, storeConnectors } from '../connectors/index.js';
 import { assertBrandAccess } from '../lib/access.js';
+import { logStore } from '../lib/activity-log.js';
 import { isComposioConfigured } from '../lib/composio.js';
 import {
   CategoryPageError,
@@ -32,6 +33,10 @@ import {
   reconnectStore,
 } from '../lib/catalog/stores.js';
 import { catalogCategoryLimiter, catalogLimiter } from '../middleware/rate-limiter.js';
+import { shopifyAllowedFor, shopifyConfig } from '../lib/shopify/config.js';
+import { ShopifyConnectError, startConnect } from '../lib/shopify/connect.js';
+import { claimInstall, readClaim } from '../lib/shopify/install.js';
+import shopify from '../connectors/shopify/index.js';
 
 /**
  * A brand's catalog sources (#1263, 00279, 00282). Members see them through
@@ -47,6 +52,16 @@ import { catalogCategoryLimiter, catalogLimiter } from '../middleware/rate-limit
  *     their fields; and the platforms read with the workspace's own
  *     sign-in (Google Merchant Center, #1270), and whether this server has
  *     that sign-in set up;
+ *     Shopify (#1266) is listed among them, with `oauth: true` and no
+ *     fields, when this server has it set up and the person's workspace may
+ *     connect it;
+ *   - POST /api/catalog/shopify/start { brandId, shop }: the address on
+ *     Shopify where the person approves the app for the brand
+ *     (lib/shopify/connect.js); Shopify sends them back to /shopify/callback;
+ *   - GET /api/catalog/shopify/claim?claim=…: the store a claim link from
+ *     an install made in Shopify is for; POST /api/catalog/shopify/claim
+ *     { claim, brandId } connects it to a brand the person may change
+ *     (lib/shopify/install.js);
  *   - GET /api/catalog/accounts?brandId=…&kind=…: the accounts the
  *     workspace's sign-in opens on such a platform, to pick one;
  *   - POST /api/catalog/sources { brandId, kind, input }: a store connected,
@@ -89,8 +104,8 @@ const RESYNC_AFTER_MS = 2 * 60 * 1000;
 const FORMATS = ['auto', 'google_xml', 'csv', 'meta_csv'];
 
 /** Throws a 403 unless the person is an admin or a manager of the brand's workspace; `may` says what for. */
-async function assertWriter(brandId, userId, may = 'sync the catalog') {
-  await assertBrandAccess(brandId, userId);
+export async function assertWriter(brandId, userId, may = 'sync the catalog') {
+  const access = await assertBrandAccess(brandId, userId);
   const { data: profile } = await supabaseAdmin
     .from('profiles')
     .select('role')
@@ -101,6 +116,7 @@ async function assertWriter(brandId, userId, may = 'sync the catalog') {
     err.status = 403;
     throw err;
   }
+  return access;
 }
 
 /** The response to a route's error; `failed` is what a 500 says. */
@@ -179,15 +195,97 @@ function syncLater(req, source) {
 }
 
 // GET /api/catalog/connectors — the stores a person can connect, and the sign-in platforms.
-router.get('/connectors', (req, res) => {
+router.get('/connectors', async (req, res) => {
+  let connectors = storeConnectors();
+  try {
+    if (await shopifyOpenTo(req.user.id)) {
+      connectors = [
+        { kind: shopify.kind, label: shopify.label, oauth: true, fields: [] },
+        ...connectors,
+      ];
+    }
+  } catch (err) {
+    req.log.warn({ err: { name: err?.name } }, 'catalog connectors: Shopify check failed');
+  }
   res.json({
-    connectors: storeConnectors(),
+    connectors,
     ready: credentialsConfigured(),
     signIns: signInConnectors().map((c) => ({
       ...c,
       configured: isComposioConfigured(c.provider),
     })),
   });
+});
+
+/** Whether this server offers Shopify to the person's workspace. */
+async function shopifyOpenTo(userId) {
+  const config = shopifyConfig();
+  if (!config) return false;
+  if (config.allowedOrgs.length === 0) return true;
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('organization_id')
+    .eq('id', userId)
+    .maybeSingle();
+  return shopifyAllowedFor(config, profile?.organization_id);
+}
+
+// POST /api/catalog/shopify/start — where the person approves the app on Shopify.
+router.post('/shopify/start', catalogLimiter, async (req, res) => {
+  const parsed = z.object({ brandId: z.guid(), shop: z.string().max(300) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    const { orgId } = await assertWriter(parsed.data.brandId, req.user.id, 'connect a store');
+    const { url } = await startConnect(
+      {
+        brandId: parsed.data.brandId,
+        organizationId: orgId,
+        userId: req.user.id,
+        shop: parsed.data.shop,
+      },
+      { config: shopifyConfig() },
+    );
+    return res.json({ url });
+  } catch (err) {
+    if (err instanceof ShopifyConnectError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    return fail(req, res, err, 'catalog shopify start error');
+  }
+});
+
+const CLAIM = z.string().min(20).max(100);
+
+// GET /api/catalog/shopify/claim — the store a claim link is for.
+router.get('/shopify/claim', catalogLimiter, async (req, res) => {
+  const parsed = CLAIM.safeParse(req.query.claim);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    return res.json(await readClaim(parsed.data));
+  } catch (err) {
+    if (err instanceof ShopifyConnectError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    return fail(req, res, err, 'catalog shopify claim read error');
+  }
+});
+
+// POST /api/catalog/shopify/claim — connects the store to a brand.
+router.post('/shopify/claim', catalogLimiter, async (req, res) => {
+  const parsed = z.object({ claim: CLAIM, brandId: z.guid() }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    const { orgId } = await assertWriter(parsed.data.brandId, req.user.id, 'connect a store');
+    const source = await claimInstall({ ...parsed.data, userId: req.user.id });
+    await logStore(source, { orgId, actorId: req.user.id, change: 'connected' });
+    syncLater(req, source);
+    return res.json({ ok: true, brandId: parsed.data.brandId });
+  } catch (err) {
+    if (err instanceof ShopifyConnectError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    return fail(req, res, err, 'catalog shopify claim error');
+  }
 });
 
 const KIND = z.string().regex(/^[a-z][a-z0-9_]{1,39}$/);
@@ -216,9 +314,10 @@ router.post('/sources', catalogLimiter, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
   const { brandId, kind, input } = parsed.data;
   try {
-    await assertWriter(brandId, req.user.id);
+    const { orgId } = await assertWriter(brandId, req.user.id);
     const connect = isSignIn(connectorFor(kind)) ? connectSignInSource : connectStore;
     const source = await connect({ brandId, kind, input, userId: req.user.id });
+    await logStore(source, { orgId, actorId: req.user.id, change: 'connected' });
     syncLater(req, source);
     return res.status(201).json({ id: source.id, account: source.account });
   } catch (err) {
@@ -235,8 +334,9 @@ router.put('/sources/:id/credentials', catalogLimiter, async (req, res) => {
     if (!source || OWN_KINDS.includes(source.kind)) {
       return res.status(404).json({ error: 'Not found', code: 'not_found' });
     }
-    await assertWriter(source.brand_id, req.user.id);
+    const { orgId } = await assertWriter(source.brand_id, req.user.id);
     await reconnectStore({ source, input: parsed.data.input, userId: req.user.id });
+    await logStore(source, { orgId, actorId: req.user.id, change: 'changed' });
     syncLater(req, source);
     return res.json({ ok: true });
   } catch (err) {
@@ -251,8 +351,9 @@ router.delete('/sources/:id', catalogLimiter, async (req, res) => {
     if (!source || OWN_KINDS.includes(source.kind)) {
       return res.status(404).json({ error: 'Not found', code: 'not_found' });
     }
-    await assertWriter(source.brand_id, req.user.id);
+    const { orgId } = await assertWriter(source.brand_id, req.user.id);
     await disconnectStore(source);
+    await logStore(source, { orgId, actorId: req.user.id, change: 'disconnected' });
     return res.json({ ok: true });
   } catch (err) {
     return fail(req, res, err, 'catalog store disconnect error');

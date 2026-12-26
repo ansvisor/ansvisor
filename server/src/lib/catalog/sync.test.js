@@ -309,3 +309,27 @@ describe("syncCatalog within the plan's product cap (ECOM-019)", () => {
     expect(fake.rows('catalog_products').every((p) => p.removed_at === null)).toBe(true);
   });
 });
+
+describe('the countries a feed names (#3856)', () => {
+  const HEADER = 'id,title,link,price,availability,target_countries';
+  const row = (countries) =>
+    parseCsvFeed(`${HEADER}\nB-1,Boot,https://shop.example/b,79.00 USD,in stock,${countries}`)
+      .items;
+
+  it('keeps them as written, and clears them when the feed no longer names any', async () => {
+    await syncCatalog(BRAND, 'feed', row('UK;us'), { db: fake.db });
+    expect(fake.rows('catalog_variants')[0].target_countries).toEqual(['UK', 'us']);
+    await syncCatalog(BRAND, 'feed', row(''), { db: fake.db });
+    expect(fake.rows('catalog_variants')[0].target_countries).toBeNull();
+  });
+
+  it("doesn't change a feed's rows that name none, so the first read after this rewrites nothing", () => {
+    expect(catalogRecords(row(''))).toEqual(
+      catalogRecords(
+        parseCsvFeed(
+          'id,title,link,price,availability\nB-1,Boot,https://shop.example/b,79.00 USD,in stock',
+        ).items,
+      ),
+    );
+  });
+});

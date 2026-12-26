@@ -133,7 +133,7 @@ export function buildAgentTools(auth: McpAuthContext) {
 
     list_citations: tool({
       description:
-        'URLs and domains AI engines cite alongside a brand, classified by source type (news / review / owned / social / forum / competitor / you). Returns totals, source_type_breakdown, top_domains, top_urls. Pass source_filter: "owned" to isolate the brand\'s own cited URLs (e.g. "which of OUR URLs did AI cite?"), "competitor" for competitor domains, "external" for everything else.',
+        'URLs and domains AI engines cite alongside a brand, classified by source type (you / competitor / news / editorial / forum / social / review / institutional / corporate / other). Returns totals, source_type_breakdown, top_domains, top_urls. Pass source_filter: "owned" to isolate the brand\'s own cited URLs (e.g. "which of OUR URLs did AI cite?"), "competitor" for competitor domains, "external" for everything else.',
       inputSchema: z.object({
         brand_id: z.string().uuid(),
         date_from: z.string().optional(),

@@ -23,6 +23,8 @@ export type BotConnectionKind =
   | 'netlify_log_drain'
   // Akamai DataStream 2 (#2165, 00643).
   | 'akamai_datastream'
+  // AWS CloudFront standard logs v2 through Amazon Data Firehose (#2166, 00700).
+  | 'cloudfront_firehose'
   // A generic sender of JSON lines (#2170, 00492).
   | 'log_webhook';
 
@@ -81,6 +83,16 @@ export interface NewBotConnection {
     authentication: string;
     username: string;
     password: string;
+    fields: string[];
+  } | null;
+  cloudFrontFirehose: {
+    endpoint: string;
+    accessKey: string;
+    region: string;
+    contentEncoding: string;
+    bufferSizeMiB: number;
+    bufferIntervalSeconds: number;
+    outputFormat: string;
     fields: string[];
   } | null;
 }
@@ -172,6 +184,7 @@ export async function createBotConnection(
     fastlyLogFormat: typeof b.fastlyLogFormat === 'string' ? b.fastlyLogFormat : null,
     netlifyDrain: (b.netlifyDrain as NewBotConnection['netlifyDrain']) ?? null,
     akamaiStream: (b.akamaiStream as NewBotConnection['akamaiStream']) ?? null,
+    cloudFrontFirehose: (b.cloudFrontFirehose as NewBotConnection['cloudFrontFirehose']) ?? null,
   };
 }
 

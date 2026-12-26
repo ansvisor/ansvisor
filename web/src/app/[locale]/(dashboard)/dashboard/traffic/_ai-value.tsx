@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { Banknote, Target } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -60,7 +61,7 @@ import {
   type KpiTint,
 } from '../(brand-visibility)/insights/_kpi-cards';
 import type { Change } from '../(brand-visibility)/insights/kpi-format';
-import { assistantColor } from './_ai-value-chart';
+import { assistantColor } from './_chart-labels';
 
 const AiValueBars = dynamic(() => import('./_ai-value-chart').then((m) => m.AiValueBars), {
   ssr: false,
@@ -114,9 +115,11 @@ function CardFooter({
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       {lines?.filter(Boolean).map((line, i) => (
+        // Wrapped between words, never cut on a narrow page (owner, 24 Dec 2026).
         <div
           key={i}
-          className="truncate text-xs text-muted-foreground"
+          data-slot="ai-value-line"
+          className="break-words text-xs text-muted-foreground"
           title={typeof line === 'string' ? line : undefined}
         >
           {line}
@@ -683,6 +686,7 @@ export function AiValueSection({
               </Tabs>
             )}
             {actions}
+            <CardImage card="ai-value" />
           </div>
         </div>
       </CardHeader>

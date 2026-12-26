@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useDeferredValue, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import {
   ArrowLeft,
@@ -33,7 +34,6 @@ import { Leaderboard } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibil
 import { PlatformTable } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_platform-table';
 import { TrendCard as MentionsTrendCard } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/mentions/_trend-card';
 import { DomainsTable } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/citations/_domains-table';
-import { ReferralTrendChart } from '@/app/[locale]/(dashboard)/dashboard/traffic/_charts';
 import { inSourceScope } from '@/lib/citations/scope';
 import { DEFAULT_DASHBOARD_RANGE, hasOwnFilters, widgetFilters } from '@/lib/dashboards/reads';
 import {
@@ -47,6 +47,18 @@ import type { TrafficTrendPoint } from '@/lib/actions/traffic';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import type { ReadState } from './use-dashboard-reads';
 
+// The chart library comes with the chart, not with the page.
+const ReferralTrendChart = dynamic(
+  () =>
+    import('@/app/[locale]/(dashboard)/dashboard/traffic/_charts').then(
+      (m) => m.ReferralTrendChart,
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[220px] w-full" />,
+  },
+);
+
 /** What the editor can do to a widget; absent when the dashboard is only viewed. */
 export interface WidgetEditing {
   first: boolean;
@@ -57,6 +69,40 @@ export interface WidgetEditing {
   onRemove: () => void;
   /** The widget with settings changed on its card (the trend's pins). */
   onChange: (next: DashboardWidget) => void;
+}
+
+/**
+ * About as tall as each card is with its figures in, so the ones under it
+ * stay where they are when they come.
+ */
+export function widgetPlace(widget: Pick<DashboardWidget, 'type' | 'settings'>): string {
+  switch (widget.type) {
+    case 'kpi':
+      return 'min-h-[174px]';
+    case 'visibility-trend':
+      return 'min-h-[464px]';
+    case 'share-of-voice':
+      return 'min-h-[400px]';
+    case 'platform-breakdown':
+      return 'min-h-[333px]';
+    case 'cited-domains':
+      return 'rows' in widget.settings && widget.settings.rows === 5
+        ? 'min-h-[411px]'
+        : 'min-h-[706px]';
+    case 'mentions-trend':
+      return 'min-h-[306px]';
+    case 'ai-traffic':
+      return 'min-h-[296px]';
+    case 'note':
+      return '';
+  }
+}
+
+/** What a widget last showed: the read, and the filters it was read for. */
+interface WidgetFigures {
+  brandId: string;
+  read: ReadState;
+  filters: DashboardFilters;
 }
 
 /** Widths offered, as a share of the row. */
@@ -99,13 +145,31 @@ export function DashboardWidgetView({
 }) {
   const t = useTranslations('dashboards');
   const own = hasOwnFilters(widget);
-  const f = widgetFilters(widget, bar);
+  const f = useMemo(() => widgetFilters(widget, bar), [widget, bar]);
+  // A new range's figures are on their way: the last ones stay, dimmed, with
+  // the range they were read for. A placeholder in their place is another
+  // height, and every widget under it jumped.
+  const waiting = !read || read.status === 'loading';
+  const [last, setLast] = useState<WidgetFigures | null>(null);
+  const kept = last?.brandId === brandId ? last : null;
+  // Adjust-state-during-render: remembered as they are shown.
+  if (read?.status === 'ok' && (kept?.read !== read || kept.filters !== f)) {
+    setLast({ brandId, read, filters: f });
+  }
+  const held = waiting && kept !== null;
+  const heldRead = held ? kept.read : read;
+  const heldFilters = held ? kept.filters : f;
+  // Every widget on the bar's range gets its figures in one answer: the cards
+  // are drawn a piece at a time, so the page still scrolls and clicks meanwhile.
+  const shownRead = useDeferredValue(heldRead);
+  const shownFilters = useDeferredValue(heldFilters);
+  const pending = held || (shownRead !== heldRead && shownRead?.status === 'ok');
   const name = widget.settings.title || t(`widgets.${widget.type}`);
   const caption = [
     widget.settings.title,
     own ? t(`ranges.${f.range ?? DEFAULT_DASHBOARD_RANGE}`) : null,
   ].filter(Boolean);
-  const data = read?.status === 'ok' ? read.data : null;
+  const data = shownRead?.status === 'ok' ? shownRead.data : null;
   const csv = widget.type !== 'note' && data !== null && (!shared || shared.allowCsv);
 
   const download = () => {
@@ -118,7 +182,9 @@ export function DashboardWidgetView({
     );
   };
 
-  const showLine = editing || caption.length > 0 || csv;
+  // The line's place is held for the download that comes with the figures.
+  const csvLater = widget.type !== 'note' && waiting && (!shared || shared.allowCsv);
+  const showLine = editing || caption.length > 0 || csv || csvLater;
 
   return (
     <div
@@ -203,6 +269,8 @@ export function DashboardWidgetView({
               <button
                 type="button"
                 className={ICON_BUTTON}
+                // Not the last range's figures under the new range's name.
+                disabled={pending}
                 aria-label={t('csv.download', { widget: name })}
                 title={t('csv.download', { widget: name })}
                 onClick={download}
@@ -214,12 +282,19 @@ export function DashboardWidgetView({
           )}
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col [&>*]:flex-1">
+      <div
+        data-slot="widget-body"
+        aria-busy={pending || undefined}
+        className={cn(
+          'flex min-w-0 flex-1 flex-col [&>*]:flex-1',
+          pending && 'pointer-events-none opacity-60',
+        )}
+      >
         <WidgetBody
           brandId={brandId}
           widget={widget}
-          filters={f}
-          read={read}
+          filters={shownFilters}
+          read={shownRead}
           onRetry={onRetry}
           onChange={editing?.onChange}
           shared={Boolean(shared)}
@@ -229,7 +304,12 @@ export function DashboardWidgetView({
   );
 }
 
-function WidgetBody({
+/**
+ * The widget's card. Drawn again only when its own read, settings or filters
+ * change: a dashboard's charts are heavy, and dragging a widget or another
+ * card's read arriving would otherwise draw every one of them.
+ */
+const WidgetBody = memo(function WidgetBody({
   brandId,
   widget,
   filters,
@@ -268,7 +348,9 @@ function WidgetBody({
   }
 
   if (!read || read.status === 'loading') {
-    return <Skeleton data-slot="widget-loading" className="min-h-[140px] rounded-xl" />;
+    return (
+      <Skeleton data-slot="widget-loading" className={cn('rounded-xl', widgetPlace(widget))} />
+    );
   }
   if (read.status === 'error') {
     return (
@@ -405,7 +487,7 @@ function WidgetBody({
       );
     }
   }
-}
+});
 
 function EmptyCard({ text }: { text: string }) {
   return (

@@ -6,6 +6,8 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { hashShareToken, newShareToken } from '@/lib/reports/share-link';
 import { isShareLinkDays, shareLinkExpiry, SHARE_REPORT_PATH } from '@/lib/reports/share-link-days';
 import { pitchShareLinkExpiry } from '@/lib/pitch-usage';
+import { logShareLink } from '@/lib/activity-log/connections';
+import { sessionActorId } from '@/lib/activity-log/record';
 
 /**
  * Report share links (00599), made and turned off from a saved report's
@@ -28,11 +30,11 @@ type Server = Awaited<ReturnType<typeof createClient>>;
 async function managedReport(
   supabase: Server,
   reportId: string,
-): Promise<{ id: string; brandId: string } | null> {
+): Promise<{ id: string; brandId: string; title: string | null } | null> {
   if (!reportId || !(await isManager(supabase))) return null;
   const { data: report, error } = await supabase
     .from('reports')
-    .select('id, brand_id')
+    .select('id, brand_id, title')
     .eq('id', reportId)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -41,7 +43,12 @@ async function managedReport(
     p_brand_id: report.brand_id,
   });
   if (accessError) throw new Error(accessError.message);
-  return allowed === true ? { id: report.id as string, brandId: report.brand_id as string } : null;
+  if (allowed !== true) return null;
+  return {
+    id: report.id as string,
+    brandId: report.brand_id as string,
+    title: report.title as string | null,
+  };
 }
 
 const admin = async () => (await import('@/lib/supabase/admin')).supabaseAdmin;
@@ -109,6 +116,14 @@ export async function createReportShareLink(
     .select('id, created_at, expires_at, revoked_at')
     .single();
   if (error) throw new Error(error.message);
+  await logShareLink('created', {
+    id: data.id as string,
+    brandId: report.brandId,
+    actorId: user?.id ?? null,
+    kind: 'report',
+    title: report.title,
+    days,
+  });
   return {
     ok: true,
     path: `${SHARE_REPORT_PATH}/${token}`,
@@ -137,5 +152,13 @@ export async function revokeReportShareLink(reportId: string, linkId: string): P
     .is('revoked_at', null)
     .select('id');
   if (error) throw new Error(error.message);
-  return (data ?? []).length > 0;
+  if (!data?.length) return false;
+  await logShareLink('revoked', {
+    id: linkId,
+    brandId: report.brandId,
+    actorId: await sessionActorId(supabase),
+    kind: 'report',
+    title: report.title,
+  });
+  return true;
 }

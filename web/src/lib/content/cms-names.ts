@@ -7,6 +7,9 @@ export const CMS_NAMES: Record<CmsTarget, string> = {
   framer: 'Framer',
   wix: 'Wix',
   hubspot: 'HubSpot',
+  github: 'GitHub',
+  ghost: 'Ghost',
+  contentful: 'Contentful',
   webhook: 'Webhook',
 };
 

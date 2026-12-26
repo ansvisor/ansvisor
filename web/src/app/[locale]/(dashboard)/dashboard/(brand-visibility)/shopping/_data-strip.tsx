@@ -71,6 +71,7 @@ const MARKETPLACES = [
   { id: 'etsy', name: 'Etsy', mark: 'E' },
   { id: 'trendyol', name: 'Trendyol', mark: 'T' },
   { id: 'hepsiburada', name: 'Hepsiburada', mark: 'H' },
+  { id: 'n11', name: 'n11', mark: 'n' },
 ] as const;
 
 type ChipState = 'connected' | 'connect' | 'soon';

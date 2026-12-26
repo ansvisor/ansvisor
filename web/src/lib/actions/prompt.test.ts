@@ -100,8 +100,16 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: (fn: string, args?: { p_date_to?: string; p_updates?: unknown[] }) => {
       const call = { fn, ranged: false };
       if (fn.startsWith('prompt_position_summaries')) positionCalls.push(call);
-      if (fn.startsWith('prompt_summaries_')) summaryCalls.push({ fn, args });
+      if (fn.startsWith('prompt_summaries_') && fn !== 'prompt_summaries_30d_columns')
+        summaryCalls.push({ fn, args });
       const result = () => {
+        // A database before 00716: the rows come from the reads it replaces.
+        if (fn === 'prompt_summaries_30d_columns' || fn === 'brand_prompts_columns') {
+          return {
+            data: null,
+            error: { code: 'PGRST202', message: 'Could not find the function' },
+          };
+        }
         if (fn === 'prompt_summaries_30d_read') return { data: storedSummaries, error: null };
         if (fn === 'prompt_summaries_live') return { data: liveSummaryRows, error: null };
         if (fn === 'prompt_position_summaries_json' && jsonRpcMissing) {

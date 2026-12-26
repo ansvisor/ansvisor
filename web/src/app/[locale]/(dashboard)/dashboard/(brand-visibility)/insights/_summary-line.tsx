@@ -8,7 +8,7 @@ import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TONE_TEXT } from './kpi-format';
+import { changeWords, TONE_TEXT } from './kpi-format';
 import {
   isFirstMeasurement,
   summaryContext,
@@ -53,22 +53,25 @@ export function SummaryLine({
 }) {
   const t = useTranslations('insights.summary');
   const tCompare = useTranslations('insights.compare');
+  const words = changeWords(useTranslations('metrics.change'));
   const input = { ...props, locale: useLocale() };
 
-  const facts = summaryFacts(input, t);
+  const facts = summaryFacts(input, t, words);
   const context = summaryContext(input, t, tCompare);
   if (facts.length === 0 && !context) return null;
 
   const text = summaryText(facts, context);
-  // What the line shows: the score and its label, and the rank, are left
-  // out (the change and a low sample stay); a mover's "You gained most on:" is read out
-  // to a screen reader, its sign and colour say it on screen.
+  // What the line shows: the score and the rank are left out (the label,
+  // the change and a low sample stay: "Visibility up from 11"); a mover's
+  // "Gained most on:" is read out to a screen reader, its colour says it on screen.
   const shown = facts.flatMap((fact) => {
     if (full) return [{ ...fact, labelled: false }];
     if (fact.key === 'rank') return [];
     if (fact.key === 'visibility') {
       const moved = fact.parts.slice(2);
-      return moved.length > 0 ? [{ ...fact, parts: moved, labelled: false }] : [];
+      return moved.length > 0
+        ? [{ ...fact, parts: [fact.parts[0], ...moved], labelled: false }]
+        : [];
     }
     return [{ ...fact, labelled: true }];
   });
@@ -160,7 +163,13 @@ export function SummaryLine({
       <section
         aria-label={t('label')}
         data-slot="since-line"
-        className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]', className)}
+        className={cn(
+          'flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]',
+          // Room for two rows of facts: a range whose line is shorter or
+          // longer doesn't move the page under it.
+          !input.stale && !firstDays && 'lg:min-h-[79px]',
+          className,
+        )}
       >
         <div data-slot="since-text" className="min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">

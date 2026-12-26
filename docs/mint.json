@@ -31,6 +31,10 @@
   },
   "topbarLinks": [
     {
+      "name": "Live demo",
+      "url": "https://app.ansvisor.com/demo"
+    },
+    {
       "name": "Pricing",
       "url": "https://www.ansvisor.com/pricing"
     },
@@ -124,11 +128,32 @@
         "guides/mcp-server",
         "guides/looker-studio",
         "guides/power-bi",
+        "guides/tableau",
         "guides/google-sheets",
         "guides/n8n",
         "guides/github-actions",
+        "guides/ai-readiness-github-action",
         "guides/grafana",
+        "guides/screaming-frog",
         "guides/warehouse-export"
+      ]
+    },
+    {
+      "group": "AI search kit",
+      "pages": [
+        "guides/ai-search-kit/overview",
+        "guides/ai-search-kit/lovable",
+        "guides/ai-search-kit/v0",
+        "guides/ai-search-kit/bolt",
+        "guides/ai-search-kit/replit",
+        "guides/ai-search-kit/base44",
+        "guides/ai-search-kit/coding-agents",
+        "guides/ai-search-kit/webflow",
+        "guides/ai-search-kit/framer",
+        "guides/ai-search-kit/wix",
+        "guides/ai-search-kit/squarespace",
+        "guides/ai-search-kit/wordpress",
+        "guides/ai-search-kit/shopify"
       ]
     },
     {

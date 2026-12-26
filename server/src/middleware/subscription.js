@@ -72,6 +72,12 @@ export const COST_STOPPING = [
   { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/framer\/?$/ },
   // Disconnects a brand's Wix site (cms-wix.js): its API key is deleted.
   { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/wix\/?$/ },
+  // Disconnects a brand's GitHub repository (cms-github.js): its token is deleted.
+  { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/github\/?$/ },
+  // Disconnects a brand's Ghost site (cms-ghost.js): its Admin API key is deleted.
+  { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/ghost\/?$/ },
+  // Disconnects a brand's Contentful space (cms-contentful.js): its token is deleted.
+  { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/contentful\/?$/ },
   // Disconnects a brand's Slack workspace (slack.js, #2139): nothing more is posted.
   { method: 'DELETE', path: /^\/slack\/brands\/[^/]+\/?$/ },
   // Disconnects a brand's HubSpot account (hubspot.js, #2140): nothing is read

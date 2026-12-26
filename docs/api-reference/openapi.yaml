@@ -478,7 +478,10 @@ paths:
       summary: AI answers
       description: |
         Every stored AI answer of the brand in full, oldest first, for moving them into your own
-        systems. Pages are cursor-based in a stable order (`created_at`, then `id`): pass the
+        systems: the text, its citations with URLs, sentiment, the web searches the platform ran
+        (`fan_outs`) and ChatGPT's follow-up questions. At 500 a page, a day of 30,000 answers is
+        60 requests; walk one day at a time with `date_from` and `date_to`. The same answers
+        reach your warehouse every morning with the Data warehouse export (Enterprise). Pages are cursor-based in a stable order (`created_at`, then `id`): pass the
         `next_cursor` of a page as `cursor`, with the same filters, until `next_cursor` is `null`.
 
         To pick up new answers later, start again with `date_from` set to the `created_at` of the
@@ -1095,7 +1098,7 @@ components:
 
     CompetitorComparison:
       type: object
-      required: [brand, competitors, share_of_voice]
+      required: [brand, competitors, share_of_voice, chosen_first]
       properties:
         brand:
           type: object
@@ -1238,6 +1241,90 @@ components:
                   type: integer
                 total_competitor_mentions:
                   type: integer
+        chosen_first:
+          type: [object, "null"]
+          description: >-
+            Of all AI answers to the brand's Choose (BOFU) prompts, the share
+            that names each brand before any other tracked brand. Answers that
+            leave a brand out count too. Counted over whole UTC days. `null`
+            when it can't be read.
+          required:
+            [
+              answers,
+              prompts,
+              low_sample,
+              brand,
+              competitors,
+              none_first_answers,
+              prompts_rival_first,
+              by_platform,
+            ]
+          properties:
+            answers:
+              type: integer
+              description: AI answers to the Choose prompts; the shared denominator.
+            prompts:
+              type: integer
+              description: Choose prompts with an answer in the window.
+            low_sample:
+              type: boolean
+              description: True under 20 answers; every rate is then `null`.
+            brand:
+              type: object
+              required: [first_answers, rate_pct]
+              properties:
+                first_answers:
+                  type: integer
+                rate_pct:
+                  type: [number, "null"]
+            competitors:
+              type: array
+              items:
+                type: object
+                required: [competitor_id, name, first_answers, rate_pct]
+                properties:
+                  competitor_id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  first_answers:
+                    type: integer
+                  rate_pct:
+                    type: [number, "null"]
+            none_first_answers:
+              type: integer
+              description: Answers that put neither the brand nor a tracked competitor first.
+            prompts_rival_first:
+              type: integer
+              description: Prompts where one competitor is first in more answers than the brand.
+            by_platform:
+              type: array
+              items:
+                type: object
+                required:
+                  [platform, answers, low_sample, brand_rate_pct, competitors]
+                properties:
+                  platform:
+                    type: string
+                  answers:
+                    type: integer
+                  low_sample:
+                    type: boolean
+                    description: True under 20 answers on this platform; its rates are then `null`.
+                  brand_rate_pct:
+                    type: [number, "null"]
+                  competitors:
+                    type: array
+                    items:
+                      type: object
+                      required: [competitor_id, rate_pct]
+                      properties:
+                        competitor_id:
+                          type: string
+                          format: uuid
+                        rate_pct:
+                          type: [number, "null"]
 
     SourceCategory:
       type: string
@@ -1245,11 +1332,13 @@ components:
         [
           you,
           competitor,
+          news,
           forum,
           social,
           review,
           institutional,
           editorial,
+          corporate,
           other,
         ]
       description: "`you` is the brand's own domain."
@@ -1644,6 +1733,8 @@ components:
         - competitors
         - visibility_score
         - sentiment
+        - fan_outs
+        - follow_up_questions
       properties:
         id:
           type: string
@@ -1691,7 +1782,7 @@ components:
                 type: [string, "null"]
         brand:
           type: object
-          required: [mention_count, position, brands_named]
+          required: [mention_count, position, brands_named, citation_position]
           properties:
             mention_count:
               type: integer
@@ -1701,6 +1792,11 @@ components:
             brands_named:
               type: [integer, "null"]
               description: How many brands the answer names, the brand and competitors included.
+            citation_position:
+              type: [integer, "null"]
+              description: >-
+                Where the brand's site first appears among the answer's sources (1 is the first
+                source); `null` when the answer doesn't cite it.
         competitors:
           type: array
           description: The competitors the answer names or cites, by their current name.
@@ -1720,12 +1816,40 @@ components:
                 type: integer
               position:
                 type: [integer, "null"]
+              sentiment:
+                type: [string, "null"]
+                enum: [positive, neutral, negative, null]
+                description: "How the answer treats the competitor, from the answer's one sentiment analysis. `null` when it wasn't analysed (answers tracked before this was added, an answer that only cites it) or sentiment analysis is off for the brand."
+              sentiment_reason:
+                type: [string, "null"]
+                description: The analysis's short reason for that sentiment, in English; `null` without one.
         visibility_score:
           type: number
         sentiment:
           type: [string, "null"]
           enum: [positive, neutral, negative, null]
           description: "`null` when sentiment analysis is off for the brand."
+        fan_outs:
+          type: array
+          description: >-
+            The web searches the platform ran to build the answer, each once, in order. Empty
+            where the platform shows none.
+          items:
+            type: object
+            required: [query, engine, source_platform]
+            properties:
+              query:
+                type: string
+              engine:
+                type: [string, "null"]
+                description: The platform's own label for the search, where it gives one.
+              source_platform:
+                type: [string, "null"]
+        follow_up_questions:
+          type: array
+          description: The follow-up questions ChatGPT suggested after the answer; empty for other platforms.
+          items:
+            type: string
 
     AnswersPage:
       type: object

@@ -381,6 +381,19 @@ describe('evidence levels (SA-010)', () => {
     );
   });
 
+  it('keeps a closed check’s details on paper only, so a printed report shows them all (#3628)', () => {
+    render([], { signals: [llms] });
+    const row = container.querySelector<HTMLButtonElement>(
+      'button[aria-controls="signal-panel-llms-txt-presence"]',
+    )!;
+    const panel = () => container.querySelector('#signal-panel-llms-txt-presence')!;
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(panel().className).toContain('hidden print:block');
+    expect(panel().textContent).toContain('Evidence: Weak evidence');
+    act(() => row.click());
+    expect(panel().className).not.toContain('hidden');
+  });
+
   it('shows an older payload without evidence levels with no badge', () => {
     render([], { signals: [signal({ evidenceLevel: undefined })] });
     expect(container.querySelector('button[aria-controls]')?.textContent).toBe('Readability');
@@ -582,7 +595,7 @@ describe('AI bot access (SA-008)', () => {
     expect(output().startsWith('User-agent: *\nDisallow: /admin\n\nSitemap:')).toBe(true);
     expect(output()).toContain('User-agent: OAI-SearchBot');
     // The bots the file lets in follow its * rules, now by name.
-    expect(output()).toContain('User-agent: Perplexity-User\nDisallow: /admin');
+    expect(output()).toContain('User-agent: MistralAI-User\nDisallow: /admin');
     // The cells above stay the audit's.
     expect(cells()).toHaveLength(6);
   });
@@ -729,6 +742,48 @@ describe('Google AI Overviews & AI Mode eligibility', () => {
   it('shows nothing for an audit from before the group', () => {
     render([]);
     expect(container.textContent).not.toContain('Google AI Overviews & AI Mode eligibility');
+  });
+});
+
+describe('the agent readiness level on a report (#3832)', () => {
+  const agentReadiness = {
+    version: 1,
+    level: 0,
+    of: 1,
+    productUrl: null,
+    levels: [
+      {
+        key: 'reachable' as const,
+        status: 'open' as const,
+        checks: [
+          {
+            key: 'robots',
+            status: 'fail' as const,
+            code: 'robots_blocked',
+            params: { bots: 'ChatGPT-User' },
+          },
+        ],
+      },
+    ],
+  };
+
+  it('is its own card, out of the signals’ summary', () => {
+    const signals = [signal({ key: 'readability', status: 'pass' })];
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <AuditReport audit={{ ...audit([], { signals }), agentReadiness }} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(container.querySelector('[data-slot="agent-readiness"]')).not.toBeNull();
+    expect(container.textContent).toContain('1 passed');
+    expect(container.textContent).toContain('0 failed');
+  });
+
+  it('shows nothing for an audit from before it', () => {
+    render([]);
+    expect(container.querySelector('[data-slot="agent-readiness"]')).toBeNull();
   });
 });
 

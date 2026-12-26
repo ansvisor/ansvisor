@@ -9,7 +9,6 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
-  locationsLeftOnPlan,
   locationsWarning,
   planEnded,
   matchesStatusFilter,
@@ -345,45 +344,6 @@ describe("the menu's Plan & usage and Show usage", () => {
   });
 });
 
-describe('the prompt locations left on the plan, under the title', () => {
-  it("counts what the plan's limit leaves, and 0 when full or over", () => {
-    expect(locationsLeftOnPlan({ status: 'ready', usage: summary() })).toBe(4);
-    expect(
-      locationsLeftOnPlan({
-        status: 'ready',
-        usage: summary({ account: { activePrompts: 50, brands: 1, locationsUsed: 52 } }),
-      }),
-    ).toBe(0);
-  });
-
-  it('says nothing with no limit, once the plan ended, or before the counts are read', () => {
-    expect(
-      locationsLeftOnPlan({
-        status: 'ready',
-        usage: summary({
-          plan: { key: 'self_hosted', name: 'Self-Hosted', locationLimit: null, cta: null },
-        }),
-      }),
-    ).toBeNull();
-    expect(
-      locationsLeftOnPlan({
-        status: 'ready',
-        usage: summary({
-          plan: {
-            key: 'starter',
-            name: 'Starter plan',
-            locationLimit: 50,
-            cta: 'choose_plan',
-            ended: true,
-          },
-        }),
-      }),
-    ).toBeNull();
-    expect(locationsLeftOnPlan({ status: 'loading' })).toBeNull();
-    expect(locationsLeftOnPlan({ status: 'error' })).toBeNull();
-  });
-});
-
 describe('locationQuotaFromUsage', () => {
   it('gives the Add Prompt dialog the same limit and usage as the cards', () => {
     expect(locationQuotaFromUsage(summary())).toEqual({
@@ -392,6 +352,7 @@ describe('locationQuotaFromUsage', () => {
       planId: 'starter',
       planName: 'Starter',
       maxDailyRuns: 1,
+      weeklyTracking: false,
     });
     expect(
       locationQuotaFromUsage(
@@ -400,6 +361,21 @@ describe('locationQuotaFromUsage', () => {
         }),
       ).maxPrompts,
     ).toBe(-1);
+  });
+
+  it('passes on weekly tracking, which the Frequency button and column wait for', () => {
+    const quota = locationQuotaFromUsage(
+      summary({
+        plan: {
+          key: 'growth',
+          name: 'Growth plan',
+          locationLimit: 250,
+          cta: null,
+          weeklyTracking: true,
+        },
+      }),
+    );
+    expect(quota.weeklyTracking).toBe(true);
   });
 
   it('leaves no slot to the Add Prompt dialog and bulk import once the plan has ended', () => {

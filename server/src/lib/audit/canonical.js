@@ -1,5 +1,8 @@
+import { canonicalKey } from './canonical-key.js';
 import * as cheerio from 'cheerio';
 import { PageFetchError, fetchPage } from '../safe-fetch.js';
+
+export { canonicalKey };
 
 /**
  * Whether a page's canonical tag points where it should (AC plan P-11,
@@ -41,18 +44,6 @@ export const CANONICAL_ISSUES = Object.freeze([
 export function canonicalHref($) {
   const href = $('link[rel="canonical"]').first().attr('href');
   return typeof href === 'string' && href.trim() ? href.trim() : null;
-}
-
-/** An address as compared: its host without www, its path without a trailing slash, its query. */
-export function canonicalKey(address) {
-  try {
-    const u = new URL(address);
-    if (!/^https?:$/.test(u.protocol)) return null;
-    const path = u.pathname.replace(/\/+$/, '') || '/';
-    return `${u.hostname.replace(/^www\./, '').toLowerCase()}${path}${u.search}`;
-  } catch {
-    return null;
-  }
 }
 
 const hostOf = (address) => new URL(address).hostname.replace(/^www\./, '').toLowerCase();

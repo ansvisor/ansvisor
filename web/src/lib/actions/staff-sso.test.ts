@@ -89,6 +89,11 @@ function from(table: string) {
   return builder;
 }
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
+const recordActivity = vi.hoisted(() => vi.fn(async (_: Record<string, unknown>) => true));
+vi.mock('@/lib/activity-log/record', async (original) => ({
+  ...(await original<typeof import('@/lib/activity-log/record')>()),
+  recordActivity,
+}));
 
 const { saveSsoConnection, removeSsoConnection } = await import('./staff-sso');
 
@@ -232,6 +237,15 @@ describe('removeSsoConnection', () => {
     expect(state.tables.staff_account_changes.at(-1)).toMatchObject({
       action: 'sso_disconnected',
     });
+    // The workspace's own log says Ansvisor did it, without the staff member (#3891).
+    expect(recordActivity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        actorId: null,
+        action: 'security.sso_disconnected',
+        details: expect.objectContaining({ byAnsvisor: true }),
+      }),
+    );
+    expect(JSON.stringify(recordActivity.mock.calls).toLowerCase()).not.toContain('staff@');
   });
 
   it('says there is nothing to remove', async () => {

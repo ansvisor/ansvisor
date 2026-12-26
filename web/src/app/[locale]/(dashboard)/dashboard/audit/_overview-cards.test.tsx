@@ -149,6 +149,13 @@ describe('Pages audited, once the site’s pages are read (customer priorities i
 });
 
 describe('AuditOverviewCards', () => {
+  it('leaves the plan’s audits out of the cards’ picture (#3892)', () => {
+    render(overview());
+    const out = [...container.querySelectorAll('[data-card-image="skip"] [data-slot=card]')];
+    expect(out.map((card) => card.textContent)).toEqual([cards()[3]]);
+    expect(cards()[3]).toContain('Audits this month');
+  });
+
   it('shows the four cards of the mockup', () => {
     render(overview());
     const [site, pages, authority, audits] = cards();
@@ -174,9 +181,9 @@ describe('AuditOverviewCards', () => {
     expect(audits).toContain('Audits this month');
     expect(audits).toContain('250of 500 left');
     // Running audits count as used; without auto-audit, all of it is the user's.
-    expect(container.querySelector('[role=img][aria-label]')?.getAttribute('aria-label')).toBe(
-      'Auto used 0 · Auto scheduled 0 · You used 250 · Free 250',
-    );
+    expect(
+      container.querySelector('[role=img][aria-label]:not([tabindex])')?.getAttribute('aria-label'),
+    ).toBe('Auto used 0 · Auto scheduled 0 · You used 250 · Free 250');
     expect(audits).toContain('Auto-audit off · How it works');
   });
 
@@ -195,7 +202,7 @@ describe('AuditOverviewCards', () => {
     expect(audits).toContain('No active plan');
     expect(audits).not.toContain('of 0 left');
     expect(audits).not.toContain('How it works');
-    expect(container.querySelector('[role=img][aria-label]')).toBeNull();
+    expect(container.querySelector('[role=img][aria-label]:not([tabindex])')).toBeNull();
     expect(container.querySelector('.text-destructive')).toBeNull();
   });
 
@@ -226,7 +233,7 @@ describe('AuditOverviewCards', () => {
     const audits = cards()[3];
     // What's left counts the runs' scheduled share.
     expect(audits).toContain('250of 500 left');
-    const bar = container.querySelector('[role=img][aria-label]')!;
+    const bar = container.querySelector('[role=img][aria-label]:not([tabindex])')!;
     expect(bar.getAttribute('aria-label')).toBe(
       'Auto used 100 · Auto scheduled 25 · You used 150 · Free 225',
     );
@@ -274,9 +281,9 @@ describe('AuditOverviewCards', () => {
       running: 10,
       auto: auto({ used: 90, running: 10 }),
     });
-    expect(container.querySelector('[role=img][aria-label]')?.getAttribute('aria-label')).toBe(
-      'Auto used 100 · Auto scheduled 25 · You used 150 · Free 225',
-    );
+    expect(
+      container.querySelector('[role=img][aria-label]:not([tabindex])')?.getAttribute('aria-label'),
+    ).toBe('Auto used 100 · Auto scheduled 25 · You used 150 · Free 225');
   });
 
   it('opens How it works under the cards, with Settings opening the settings', () => {
@@ -328,7 +335,7 @@ describe('AuditOverviewCards', () => {
       remaining: -1,
       auto: auto({ reserved: 0 }),
     });
-    expect(container.querySelector('[role=img][aria-label]')).toBeNull();
+    expect(container.querySelector('[role=img][aria-label]:not([tabindex])')).toBeNull();
     expect(container.querySelectorAll('ol[aria-label] li')).toHaveLength(5);
     expect(cards()[3]).toContain('Auto · 25 pages a run');
   });

@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
+import { siteConfig } from '@/config/site';
 
 /**
  * A signed-out visitor of a dashboard page goes to sign-in with the page as
@@ -8,7 +11,14 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 
 // The locale routing isn't what's tested here (and its ESM build doesn't load in Vitest).
-vi.mock('next-intl/middleware', () => ({ default: () => () => NextResponse.next() }));
+// It keeps the request it is given, for the headers the page would read.
+const seen = vi.hoisted(() => ({ headers: null as Headers | null }));
+vi.mock('next-intl/middleware', () => ({
+  default: () => (request: NextRequest) => {
+    seen.headers = new Headers(request.headers);
+    return NextResponse.next();
+  },
+}));
 const session = vi.hoisted(() => ({
   user: null as { id: string; factors?: { factor_type: string; status: string }[] } | null,
   aal: 'aal1',
@@ -52,6 +62,123 @@ vi.mock('@/lib/ip-allowlist/access', () => ({
 }));
 
 const { proxy } = await import('./proxy');
+
+describe('the public demo (#3839)', () => {
+  it('opens for a signed-out visitor, with and without the locale prefix', async () => {
+    for (const path of ['/demo', '/en/demo', '/demo?utm_source=www']) {
+      const res = await proxy(new NextRequest(`https://app.example.com${path}`));
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+    }
+  });
+
+  it('opens nothing else: the dashboard still asks for sign-in, one named after the demo too', async () => {
+    for (const path of [
+      '/dashboard',
+      '/dashboard/demo',
+      '/dashboard/insights',
+      '/dashboard/prompts',
+      '/dashboard/competitors',
+      '/dashboard/citations',
+      '/dashboard/action-center',
+      '/en/dashboard/settings',
+    ]) {
+      const res = await proxy(new NextRequest(`https://app.example.com${path}`));
+      expect(res.status, path).toBe(307);
+      expect(new URL(res.headers.get('location')!).pathname, path).toBe('/sign-in');
+    }
+  });
+});
+
+/**
+ * The picture a shared link shows: app/opengraph-image.tsx, outside [locale].
+ * The locale routing would rewrite it to a page that doesn't exist (a 404).
+ */
+describe('the share image', () => {
+  const image = 'https://app.example.com/opengraph-image';
+  const passesUntouched = async (request: NextRequest) => {
+    seen.headers = null;
+    const res = await proxy(request);
+    return res.headers.get('x-middleware-next') === '1' && seen.headers === null;
+  };
+  afterEach(() => {
+    session.user = null;
+    ip.allowed = true;
+    ip.refusals = [];
+  });
+
+  it('is at the address the site config names', () => {
+    expect(new URL(siteConfig.ogImage).pathname).toBe('/opengraph-image');
+    expect(existsSync(path.join(__dirname, 'app/opengraph-image.tsx'))).toBe(true);
+  });
+
+  it('skips the locale routing, with the hash the pages name too, signed in or out', async () => {
+    for (const url of [image, `${image}?67a94f60810e3df0`]) {
+      expect(await passesUntouched(new NextRequest(url)), url).toBe(true);
+      expect(await passesUntouched(new NextRequest(url, { method: 'HEAD' })), url).toBe(true);
+    }
+    session.user = { id: 'user-1', factors: [{ factor_type: 'totp', status: 'verified' }] };
+    ip.allowed = false;
+    expect(await passesUntouched(new NextRequest(image))).toBe(true);
+  });
+
+  it('lets no other address skip the checks', async () => {
+    for (const other of [
+      '/opengraph-image/',
+      '/opengraph-image/dashboard',
+      '/opengraph-image-2',
+      '/en/opengraph-image',
+      '/demo',
+    ]) {
+      const request = new NextRequest(`https://app.example.com${other}`);
+      expect(await passesUntouched(request), other).toBe(false);
+    }
+    for (const page of ['/dashboard', '/dashboard/opengraph-image', '/en/dashboard']) {
+      const res = await proxy(new NextRequest(`https://app.example.com${page}`));
+      expect(res.status, page).toBe(307);
+      expect(new URL(res.headers.get('location')!).pathname, page).toBe('/sign-in');
+    }
+  });
+
+  it('is read only: a server action sent to it meets two-factor and the IP allowlist', async () => {
+    const action = () =>
+      new NextRequest(image, { method: 'POST', headers: { 'next-action': 'abc' } });
+    session.user = { id: 'user-1', factors: [{ factor_type: 'totp', status: 'verified' }] };
+    expect((await proxy(action())).status).toBe(401);
+    session.user = { id: 'user-2' };
+    ip.allowed = false;
+    expect((await proxy(action())).status).toBe(403);
+  });
+});
+
+describe('the free public tools (#3838)', () => {
+  const header = 'x-ansvisor-tool-locale';
+
+  it('open for a signed-out visitor, in the language of the address', async () => {
+    for (const [path, locale] of [
+      ['/tools/robots-txt-builder', 'en'],
+      ['/tools/robots-txt-builder/tr', 'tr'],
+      ['/en/tools/robots-txt-builder/pt-br', 'pt-BR'],
+    ]) {
+      const res = await proxy(
+        new NextRequest(`https://app.example.com${path}`, { headers: { [header]: 'de' } }),
+      );
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+      expect(seen.headers?.get(header), path).toBe(locale);
+    }
+  });
+
+  it('change no other page: its language is not the address’s, and the dashboard asks for sign-in', async () => {
+    await proxy(new NextRequest('https://app.example.com/demo', { headers: { [header]: 'de' } }));
+    expect(seen.headers?.get(header)).toBeNull();
+    for (const path of ['/dashboard', '/dashboard/tools/robots-txt-builder', '/en/dashboard']) {
+      const res = await proxy(new NextRequest(`https://app.example.com${path}`));
+      expect(res.status, path).toBe(307);
+      expect(new URL(res.headers.get('location')!).pathname, path).toBe('/sign-in');
+    }
+  });
+});
 
 describe('proxy', () => {
   it('sends a signed-out visitor to sign-in with the page they asked for', async () => {

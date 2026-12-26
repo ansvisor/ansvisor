@@ -139,6 +139,7 @@ const readText = (blob: Blob) =>
     reader.readAsText(blob);
   });
 const brandState = vi.hoisted(() => ({
+  getActiveBrand: () => undefined,
   activeBrandId: 'brand-1' as string | null,
   brands: [{ id: 'brand-1', industry: 'Travel & Hospitality', shoppingModeEnabled: false }],
 }));

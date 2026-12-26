@@ -2,7 +2,9 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { getJobStatus, getTrackingWindow, type TrackingJobStatus } from '@/lib/actions/tracking';
+import { getJobStatus, type TrackingJobStatus } from '@/lib/actions/tracking';
+// Through /api/visibility/read: a fetch, which no server action waits behind.
+import { getTrackingWindow } from '@/lib/visibility-reads';
 import { loadTrackingJob } from '@/lib/tracking-job-store';
 import { etaParts, minutesLeft, withSample, type ProgressSample } from '@/lib/tracking-eta';
 

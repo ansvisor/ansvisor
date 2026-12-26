@@ -11,6 +11,9 @@ import { INTEGRATION_READ_TIMEOUT_MS } from '@/lib/integrations-client';
  * connecting.
  */
 
+/** The HubSpot pages Send to CMS can make instead of blog posts (#2380). */
+export type HubspotPageKind = 'site_page' | 'landing_page';
+
 /** What Ansvisor may write in HubSpot: mark contacts, and draft pages. */
 export interface HubspotConsent {
   contacts: boolean;
@@ -32,6 +35,11 @@ export interface HubspotConnection {
   consent: HubspotConsent & { by: string | null; at: string | null };
   /** The blog Send to CMS writes draft posts to (00522), or none picked yet. */
   blog: { id: string; name: string | null } | null;
+  /**
+   * Draft site pages or landing pages instead of blog posts (#2380), and the
+   * template they're made from; none: blog posts.
+   */
+  pagesAs: { kind: HubspotPageKind; templatePath: string } | null;
   /** The "Ansvisor" property group and its properties in HubSpot. */
   properties: { ready: boolean; at: string | null; error: string | null };
   /** The AI-sourced pipeline's last read of HubSpot (00520), or none yet. */
@@ -75,6 +83,8 @@ export type HubspotError =
   /** HubSpot answered another error. */
   | 'hubspot_failed'
   | 'blog_not_found'
+  /** The template picked isn't used by the account's pages any more. */
+  | 'template_not_found'
   | 'session'
   | 'workspace'
   | 'busy'
@@ -95,6 +105,7 @@ const KNOWN: readonly HubspotError[] = [
   'refused',
   'hubspot_failed',
   'blog_not_found',
+  'template_not_found',
 ];
 
 export type HubspotResult<T> = ({ ok: true } & T) | { ok: false; code: HubspotError };
@@ -205,6 +216,35 @@ export function listHubspotBlogs(brandId: string) {
 /** The blog Send to CMS writes the brand's pages to. */
 export function saveHubspotBlog(brandId: string, blogId: string) {
   return call<HubspotRead>(brandId, '/blog', json('PUT', { blogId }));
+}
+
+/** A template the HubSpot account's pages of a kind use, and how many of them do. */
+export interface HubspotPageTemplate {
+  path: string;
+  label: string;
+  pages: number;
+}
+
+/** The templates the HubSpot account's pages of this kind use, and the one picked. */
+export function listHubspotPageTemplates(brandId: string, kind: HubspotPageKind) {
+  return call<{ templates: HubspotPageTemplate[]; picked: string | null }>(
+    brandId,
+    `/page-templates?kind=${kind}`,
+    { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
+  );
+}
+
+/** Send to CMS makes blog posts, or draft pages of a kind from a template. */
+export function saveHubspotPagesAs(
+  brandId: string,
+  pagesAs: { kind: 'blog' } | { kind: HubspotPageKind; templatePath: string },
+) {
+  return call<HubspotRead>(brandId, '/pages-as', json('PUT', pagesAs));
+}
+
+/** A template's name as the card and Send to CMS show it: its file name, without ".html". */
+export function templateName(path: string) {
+  return (path.split('/').pop() || path).replace(/\.html?$/i, '');
 }
 
 /** Changes what Ansvisor may write in HubSpot. */

@@ -7,6 +7,7 @@ import { ProofTagBadge } from '@/components/action-center/action-table';
 import { CHANGE_REVENUE_ANCHOR, WindowCell } from '@/components/ledger/change-revenue';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { Badge } from '@/components/ui/badge';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -93,13 +94,17 @@ export function ChangeRevenueCard({ brandId }: { brandId: string }) {
   return (
     <Card data-slot="change-revenue" ref={cardRef} className="scroll-mt-24">
       <CardHeader className="pb-2">
-        <CardTitle
-          id={CHANGE_REVENUE_ANCHOR}
-          className="flex items-center gap-1.5 text-sm font-medium"
-        >
-          {t('title')}
-          <InfoTip content={t('info')} />
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle
+            id={CHANGE_REVENUE_ANCHOR}
+            className="flex items-center gap-1.5 text-sm font-medium"
+          >
+            {t('title')}
+            <InfoTip content={t('info')} />
+          </CardTitle>
+          {/* The dates are each change's own. */}
+          <CardImage card="revenue-by-change" range="" />
+        </div>
       </CardHeader>
       <CardContent className="p-0">
         <Table>

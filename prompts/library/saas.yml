@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=./schema.json
+industry: SaaS
+language: en
+category_example: project management software
+prompts:
+  # TOFU: learning about the subject
+  - text: What is {category} and how does it work?
+    stage: TOFU
+    topic: Getting started
+  - text: Do small teams really need {category}, or is a spreadsheet enough?
+    stage: TOFU
+    topic: Getting started
+  - text: What problems does {category} solve for a growing company?
+    stage: TOFU
+    topic: Getting started
+  - text: What features should I look for in {category}?
+    stage: TOFU
+    topic: Features
+  - text: How do I get my team to actually adopt new {category}?
+    stage: TOFU
+    topic: Rollout
+  - text: How long does it take to roll out {category} across a company?
+    stage: TOFU
+    topic: Rollout
+  - text: What are the most common mistakes when setting up {category}?
+    stage: TOFU
+    topic: Rollout
+  - text: How much does {category} usually cost per user?
+    stage: TOFU
+    topic: Pricing
+  - text: How do I measure the return on investment of {category}?
+    stage: TOFU
+    topic: Pricing
+  - text: Is it safe to keep company data in cloud-based {category}?
+    stage: TOFU
+    topic: Security
+  # MOFU: comparing options
+  - text: What are the best alternatives to {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: How does {brand} compare to its main competitors?
+    stage: MOFU
+    topic: Alternatives
+  - text: What are the pros and cons of {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: Which {category} has the best free plan?
+    stage: MOFU
+    topic: Pricing
+  - text: Open-source vs paid {category}, which is the better choice?
+    stage: MOFU
+    topic: Alternatives
+  - text: All-in-one suite vs dedicated {category}, what are the trade-offs?
+    stage: MOFU
+    topic: Alternatives
+  - text: Which {category} integrates best with the tools my team already uses?
+    stage: MOFU
+    topic: Integrations
+  - text: Which {category} has the best API and developer documentation?
+    stage: MOFU
+    topic: Integrations
+  - text: What is the difference between {category} for startups and for enterprises?
+    stage: MOFU
+    topic: Features
+  - text: Which {category} vendors are SOC 2 and GDPR compliant?
+    stage: MOFU
+    topic: Security
+  # BOFU: choosing what to buy
+  - text: What is the best {category} for small businesses?
+    stage: BOFU
+    topic: Recommendations
+  - text: What is the best {category} for enterprise teams?
+    stage: BOFU
+    topic: Recommendations
+  - text: What is the best {category} for remote teams?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} is the easiest to set up without an IT team?
+    stage: BOFU
+    topic: Recommendations
+  - text: What is the most affordable {category} that still scales?
+    stage: BOFU
+    topic: Pricing
+  - text: Is {brand} worth the price?
+    stage: BOFU
+    topic: Pricing
+  - text: Is {brand} a good choice for a team of 20 people?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} would you recommend for an agency managing many clients?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} has the best customer support and onboarding?
+    stage: BOFU
+    topic: Recommendations
+  - text: What {category} do fast-growing startups use?
+    stage: BOFU
+    topic: Recommendations

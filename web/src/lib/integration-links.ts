@@ -19,7 +19,10 @@ export const INTEGRATION_FILTERS = [
   'stores',
   'cms',
   'workflow',
+  'reporting',
   'alerts',
+  'security',
+  'builders',
   'soon',
 ] as const satisfies readonly (string | IntegrationCategory)[];
 export type IntegrationFilter = (typeof INTEGRATION_FILTERS)[number];
@@ -59,7 +62,16 @@ const ALIASES: Readonly<Record<string, string>> = {
  * Stores a link names that open the product catalog when they have no card
  * of their own here (the API doesn't offer them): their sign-in form is in it.
  */
-const CATALOG_STORES = new Set(['woocommerce', 'bigcommerce', 'squarespace']);
+const CATALOG_STORES = new Set([
+  'woocommerce',
+  'bigcommerce',
+  'squarespace',
+  'opencart',
+  'magento',
+  'trendyol',
+  'hepsiburada',
+  'n11',
+]);
 
 /**
  * The panel to open for an address's integration: its card's key once the

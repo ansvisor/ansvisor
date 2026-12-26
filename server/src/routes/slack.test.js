@@ -46,6 +46,8 @@ const slackLib = {
 const initiateSlackConnection = vi.fn();
 const deleteConnection = vi.fn();
 
+const logIntegration = vi.hoisted(() => vi.fn());
+vi.mock('../lib/activity-log.js', () => ({ logIntegration }));
 vi.mock('../config/supabase.js', () => ({
   default: {
     from: (table) => {
@@ -151,6 +153,7 @@ beforeEach(() => {
     brands: [{ id: BRAND }, { id: OTHER }],
     integration_accounts: [{ connected_by: 'u1' }],
   };
+  logIntegration.mockReset();
   h.access.mockReset().mockResolvedValue({ brand: brand(), role: 'manager' });
   h.everyBrand.mockReset().mockResolvedValue({ orgId: 'org-1' });
   h.brandAccess.mockReset().mockResolvedValue({ all: true, brandIds: new Set() });
@@ -464,6 +467,26 @@ describe('channels', () => {
       expect((await send('PUT', `/brands/${BRAND}`, body)).status).toBe(400);
     }
     expect(slackLib.saveSettings).not.toHaveBeenCalled();
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  const entry = { orgId: 'org-1', brandId: BRAND, actorId: 'u1', provider: 'slack' };
+
+  it('has another channel by its name, and a disconnect', async () => {
+    slackLib.readChannel.mockResolvedValue({ id: 'C00000002', name: 'growth', private: false });
+    await send('PUT', `/brands/${BRAND}`, { channelId: 'C00000002' });
+    await send('DELETE', `/brands/${BRAND}`);
+    expect(logIntegration.mock.calls).toEqual([
+      [{ ...entry, change: 'changed', name: '#growth' }],
+      [{ ...entry, change: 'disconnected', name: undefined }],
+    ]);
+  });
+
+  it('has nothing for a kind turned off: the posts still go to the same channel', async () => {
+    const res = await send('PUT', `/brands/${BRAND}`, { send: { drops: false } });
+    expect(res.status).toBe(200);
+    expect(logIntegration).not.toHaveBeenCalled();
   });
 });
 

@@ -6,6 +6,7 @@ import messages from '../../../../../../messages/en.json';
 import type { AuditedPage, AuditTemplate } from '@/lib/actions/audits';
 import { AuditPagesTable, groupPagesByTemplate, pageLabel } from './_pages-table';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { emptyHeaders, unnamedControls } from '@/lib/a11y-checks';
 
 (
   globalThis as typeof globalThis & {
@@ -146,7 +147,7 @@ describe('AuditPagesTable', () => {
     expect(container.querySelector('[data-slot=card-title]')?.textContent).toBe('Pages');
     expect([...container.querySelectorAll('th')].map((th) => th.textContent)).toEqual([
       '',
-      '',
+      'Earlier audits',
       'Page',
       'First score',
       'Current score',
@@ -172,6 +173,9 @@ describe('AuditPagesTable', () => {
     ]);
     // The score alone: no trend line next to it.
     expect(container.querySelectorAll('tbody svg[role=img]')).toHaveLength(0);
+    // Every header and control has a name a screen reader can read (#3780).
+    expect(emptyHeaders(container)).toEqual([]);
+    expect(unnamedControls(container)).toEqual([]);
   });
 
   it('colours the change since the first audit: up green, down red, unchanged "0"', () => {

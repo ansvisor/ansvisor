@@ -11,6 +11,7 @@
  * Pure on purpose: the server action reads the rows (lib/actions/prompt.ts).
  */
 
+import type { ColumnRows } from '@/lib/column-rows';
 import type { PlatformPositionRow } from '@/lib/prompt-position-summary';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
@@ -52,6 +53,11 @@ export interface StoredPromptSummaries {
   window_from: string;
   window_to: string;
   rows: PromptSummaryRow[];
+}
+
+/** The same as prompt_summaries_30d_columns returns it (00716): an array per column. */
+export interface StoredPromptSummaryColumns extends Omit<StoredPromptSummaries, 'rows'> {
+  columns: ColumnRows<PromptSummaryRow>;
 }
 
 /** One prompt's figures, as prompt_visibility_summaries returns a row. */

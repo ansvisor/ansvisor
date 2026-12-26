@@ -53,7 +53,10 @@ export function ImpactResults({ results }: { results: ContentResults }) {
           )}
         </div>
       ) : (
-        <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+        <p
+          data-card-image="skip"
+          className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground"
+        >
           {t('needsAnalytics')}{' '}
           <Link
             href="/dashboard/traffic"

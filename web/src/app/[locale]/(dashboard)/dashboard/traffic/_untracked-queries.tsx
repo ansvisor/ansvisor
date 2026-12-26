@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DisabledReason } from '@/components/ui/disabled-reason';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -23,7 +24,7 @@ import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { getLocationQuota } from '@/lib/actions/prompt';
 import { trackPagePrompts } from '@/lib/actions/prompt-suggestions';
 import { type TrafficDateWindow, type TrafficUntrackedQueries } from '@/lib/actions/traffic';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 import { getUntrackedGoogleQueries } from '@/lib/traffic-reads';
 import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
@@ -243,14 +244,23 @@ export function UntrackedQueriesCard({
               </span>
             )}
           </div>
-          {actions}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {actions}
+            {result && result.rows.length > 0 && (
+              <CardImage card="untracked-google-queries" range="" />
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
         {body}
         {result && result.rows.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-3">
-            <span className="text-xs text-muted-foreground">
+            <span
+              data-slot="table-count"
+              data-total={result.capped ? `${formatNumber(result.count)}+` : result.count}
+              className="text-xs text-muted-foreground"
+            >
               {t('count', {
                 shown: formatNumber(result.rows.length),
                 count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,

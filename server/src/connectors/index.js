@@ -1,7 +1,13 @@
 import bigCommerce from './bigcommerce/index.js';
 import feedUrl from './feed-url/index.js';
+import hepsiburada from './hepsiburada/index.js';
+import magento from './magento/index.js';
 import merchantCenter from './merchant-center/index.js';
+import n11 from './n11/index.js';
+import openCart from './opencart/index.js';
+import shopify from './shopify/index.js';
 import squarespace from './squarespace/index.js';
+import trendyol from './trendyol/index.js';
 import wooCommerce from './woocommerce/index.js';
 
 /**
@@ -32,6 +38,11 @@ import wooCommerce from './woocommerce/index.js';
  *     ConnectError (./errors.js) with words the person can act on;
  *   - optionally `disconnect(source, ctx)`: revokes the sign-in at the
  *     platform when the person removes the store, best effort.
+ *   - optionally `oauth: true` and `refusedWords`: connected over OAuth in
+ *     its own routes (Shopify, routes/shopify.js), with no fields; its
+ *     `connect` only refuses. `ctx.saveCredentials(next)` keeps a grant
+ *     that rotates as `readCatalog` refreshes it; `refusedWords` is what a
+ *     refused grant tells the person;
  *   - optionally `syncOrders(source, ctx)`: normalized orders for the shared
  *     persistence path (lib/catalog/orders.js), which strips buyer fields;
  *   - optionally `handleWebhook(event)`: connector-level verification and
@@ -62,6 +73,12 @@ export const CONNECTORS = {
   [wooCommerce.kind]: wooCommerce,
   [bigCommerce.kind]: bigCommerce,
   [squarespace.kind]: squarespace,
+  [openCart.kind]: openCart,
+  [magento.kind]: magento,
+  [trendyol.kind]: trendyol,
+  [hepsiburada.kind]: hepsiburada,
+  [n11.kind]: n11,
+  [shopify.kind]: shopify,
 };
 
 /** The connector for a source's kind, or null. */
@@ -88,17 +105,21 @@ export function signInConnectors(connectors = CONNECTORS) {
 
 /** The stores a person can connect, as the Settings card lists them. */
 export function storeConnectors(connectors = CONNECTORS) {
-  return Object.values(connectors)
-    .filter(isStore)
-    .map(({ kind, label, fields }) => ({
-      kind,
-      label,
-      fields: (fields ?? []).map(({ name, label: fieldLabel, secret, placeholder, help }) => ({
-        name,
-        label: fieldLabel,
-        secret: !!secret,
-        placeholder: placeholder ?? null,
-        help: help ?? null,
-      })),
-    }));
+  return (
+    Object.values(connectors)
+      // One connected over OAuth (Shopify) has no fields to type: the web
+      // offers it on its own, when this server has it set up (routes/shopify.js).
+      .filter((connector) => isStore(connector) && !connector.oauth)
+      .map(({ kind, label, fields }) => ({
+        kind,
+        label,
+        fields: (fields ?? []).map(({ name, label: fieldLabel, secret, placeholder, help }) => ({
+          name,
+          label: fieldLabel,
+          secret: !!secret,
+          placeholder: placeholder ?? null,
+          help: help ?? null,
+        })),
+      }))
+  );
 }

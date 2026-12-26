@@ -4,7 +4,7 @@ route: /dashboard/chat
 keywords: [follow-up check, set check, check later, re-check citations, did it work, after a change, impact]
 synonyms: [check back, remind me to check, measure a change, follow up on a fix]
 plan: all
-updated: 2026-11-02
+updated: 2026-12-25
 last_checked: 2026-11-02
 owner: Cihan
 app_version: 0.3.0
@@ -25,7 +25,7 @@ A run sets at most 3 checks. Only Admins and Managers can set them, and they don
 
 A check reads your scheduled tracking data only, so it costs nothing extra. On its day it reads the first tracking run on or after that day and compares it with the two weeks before you set it. For a change that went live, it uses the change's own impact measurement instead.
 
-The result is one of **Improved**, **No meaningful change**, **Declined** or **Not measurable**. A change of under 3 points is **No meaningful change**. If the tracking data isn't in yet, the check waits up to 3 days.
+The result is one of **Improved**, **No meaningful change**, **Declined** or **Not measurable**. The result shows both numbers, such as **Visibility 32% → 41%**. A change of under 3 is **No meaningful change**. If the tracking data isn't in yet, the check waits up to 3 days.
 
 ## Where the result goes
 

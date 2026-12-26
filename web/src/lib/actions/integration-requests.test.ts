@@ -105,7 +105,7 @@ const scopedToMe = (query: { filters: [string, unknown][] }) => {
 
 describe('setIntegrationRequest', () => {
   it('checks the plan first, then adds the request as the person, in their organization', async () => {
-    expect(await setIntegrationRequest('shopify', true, BRAND)).toEqual({
+    expect(await setIntegrationRequest('amazon', true, BRAND)).toEqual({
       ok: true,
       requested: true,
     });
@@ -115,36 +115,39 @@ describe('setIntegrationRequest', () => {
     expect(insert).toMatchObject({
       table: 'integration_requests',
       op: 'insert',
-      row: { organization_id: ORG, brand_id: BRAND, user_id: ME, integration_key: 'shopify' },
+      row: { organization_id: ORG, brand_id: BRAND, user_id: ME, integration_key: 'amazon' },
     });
   });
 
   it('keeps one request when it was asked already (another tab)', async () => {
     insertError = { code: '23505', message: 'duplicate key' };
-    expect(await setIntegrationRequest('ghost', true, null)).toEqual({ ok: true, requested: true });
+    expect(await setIntegrationRequest('strapi', true, null)).toEqual({
+      ok: true,
+      requested: true,
+    });
     insertError = { code: '42501', message: 'denied' };
-    expect(await setIntegrationRequest('ghost', true, null)).toEqual({
+    expect(await setIntegrationRequest('strapi', true, null)).toEqual({
       ok: false,
       error: 'server',
     });
   });
 
   it("takes it back: deletes only the person's own row for that key, in their organization", async () => {
-    expect(await setIntegrationRequest('notion', false, BRAND)).toEqual({
+    expect(await setIntegrationRequest('zapier', false, BRAND)).toEqual({
       ok: true,
       requested: false,
     });
     const [del] = writes();
     expect(del.op).toBe('delete');
     scopedToMe(del);
-    expect(del.filters).toContainEqual(['integration_key', 'notion']);
+    expect(del.filters).toContainEqual(['integration_key', 'zapier']);
   });
 
   it.each([
     ['a key the list has no card for', 'cloro', BRAND],
     ['a "Don\'t see yours?" key', 'other', BRAND],
     ["a key that isn't text", 42, BRAND],
-    ["a brand id that isn't one", 'shopify', 'b1; drop table'],
+    ["a brand id that isn't one", 'amazon', 'b1; drop table'],
   ])('refuses %s, before anything is checked or written', async (_, key, brandId) => {
     expect(await setIntegrationRequest(key as string, true, brandId)).toEqual({
       ok: false,
@@ -155,18 +158,18 @@ describe('setIntegrationRequest', () => {
 
   it('writes nothing on a read-only workspace or the demo brand', async () => {
     gate.refuse = Object.assign(new Error('read-only'), { digest: 'subscription_inactive' });
-    await expect(setIntegrationRequest('shopify', true, BRAND)).rejects.toThrow('read-only');
+    await expect(setIntegrationRequest('amazon', true, BRAND)).rejects.toThrow('read-only');
     expect(queries).toEqual([]);
   });
 
   it('says server when the organization is missing, and refuses no one signed in', async () => {
     org = null;
-    expect(await setIntegrationRequest('shopify', true, null)).toEqual({
+    expect(await setIntegrationRequest('amazon', true, null)).toEqual({
       ok: false,
       error: 'server',
     });
     signedIn = false;
-    await expect(setIntegrationRequest('shopify', true, null)).rejects.toThrow('Unauthorized');
+    await expect(setIntegrationRequest('amazon', true, null)).rejects.toThrow('Unauthorized');
   });
 });
 
@@ -211,13 +214,13 @@ describe('readIntegrationRequests', () => {
   it("reads the person's own keys, in their organization, and their notes sent today", async () => {
     const now = Date.now();
     rows = [
-      { integration_key: 'shopify', created_at: new Date(now - 1000).toISOString() },
+      { integration_key: 'amazon', created_at: new Date(now - 1000).toISOString() },
       { integration_key: 'other', created_at: new Date(now - 2000).toISOString() },
       { integration_key: 'other', created_at: new Date(now - 2 * 86_400_000).toISOString() },
       // A key the list no longer has (it shipped): not shown.
       { integration_key: 'retired-tool', created_at: new Date(now).toISOString() },
     ];
-    expect(await readIntegrationRequests()).toEqual({ ok: true, keys: ['shopify'], sentToday: 1 });
+    expect(await readIntegrationRequests()).toEqual({ ok: true, keys: ['amazon'], sentToday: 1 });
     const read = queries.find((q) => q.table === 'integration_requests')!;
     scopedToMe(read);
     // A read needs no plan.

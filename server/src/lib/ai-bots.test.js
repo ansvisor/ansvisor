@@ -208,4 +208,50 @@ describe('verifyBotRequest', () => {
       ),
     ).toEqual({ reason: 'unknown_agent' });
   });
+
+  // Each bot added in version 2: its user agent as its operator documents it,
+  // an address from its published list, and one outside it (#3455).
+  const added = [
+    {
+      key: 'duckassistbot',
+      ua: 'DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)',
+      ranges: 'https://duckduckgo.com/duckassistbot.json',
+      prefix: '20.191.44.16/32',
+      inside: '20.191.44.16',
+      outside: '20.191.44.17',
+    },
+    {
+      key: 'mistralai-index',
+      ua: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/1.0; +https://docs.mistral.ai/robots)',
+      ranges: 'https://mistral.ai/mistralai-index-ips.json',
+      prefix: '135.225.57.92/32',
+      inside: '135.225.57.92',
+      outside: '135.225.57.93',
+    },
+    {
+      key: 'mistralai-user',
+      ua: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)',
+      ranges: 'https://mistral.ai/mistralai-user-ips.json',
+      prefix: '51.12.243.114/32',
+      inside: '51.12.243.114',
+      outside: '51.12.243.115',
+    },
+  ];
+
+  for (const bot of added) {
+    it(`counts ${bot.key} from its own published list only`, async () => {
+      expect(AI_BOTS.find((b) => b.key === bot.key)?.ranges).toBe(bot.ranges);
+      const fetchFor = vi.fn(async (url) =>
+        json({ prefixes: url === bot.ranges ? [{ ipv4Prefix: bot.prefix }] : [] }),
+      );
+      expect(
+        (await verifyBotRequest({ userAgent: bot.ua, ip: bot.inside }, { fetchImpl: fetchFor })).bot
+          .key,
+      ).toBe(bot.key);
+      expect(fetchFor).toHaveBeenCalledWith(bot.ranges, expect.anything());
+      expect(
+        await verifyBotRequest({ userAgent: bot.ua, ip: bot.outside }, { fetchImpl: fetchFor }),
+      ).toEqual({ reason: 'unverified_ip' });
+    });
+  }
 });

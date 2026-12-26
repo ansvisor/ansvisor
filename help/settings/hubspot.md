@@ -4,7 +4,7 @@ route: /dashboard/settings/integrations
 keywords: [hubspot, connect hubspot, crm, ai-sourced contacts, ansvisor properties, hubspot consent]
 synonyms: [link hubspot, hubspot integration, crm integration, mark ai contacts in hubspot, disconnect hubspot]
 plan: growth
-updated: 2026-11-30
+updated: 2026-12-25
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -25,6 +25,8 @@ Tick at least one, click **Continue to HubSpot**, then sign in to HubSpot and ap
 ## Send pages to your HubSpot blog
 
 With **Send pages to HubSpot as drafts** on, the card has **Blog posts go to**: pick one of the HubSpot account's blogs and click **Save**. **Send to CMS** then offers HubSpot, and each page goes to that blog as a draft post. You publish it in HubSpot. If HubSpot didn't give Ansvisor access to its blogs, the card asks you to connect HubSpot again.
+
+To send pages as draft site pages or landing pages instead, pick one under **Pages go to HubSpot as**, then a **Template**, and click **Save** (see **Send pages to HubSpot as site pages or landing pages**).
 
 ## What Ansvisor never does
 

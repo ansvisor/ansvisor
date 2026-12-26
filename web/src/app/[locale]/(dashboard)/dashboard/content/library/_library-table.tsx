@@ -55,6 +55,7 @@ import {
   DRAFT_STATUSES,
   contentEditorPath,
   isPageType,
+  type BingSubmit,
   type ContentDraftListItem,
   type DraftStatus,
   type LibraryTab,
@@ -242,7 +243,7 @@ export function LibraryTable({
                   )}
                   {/* The client's latest answer (00606), beside the status it never changes. */}
                   {draft.clientApproval && <ClientApprovalBadge approval={draft.clientApproval} />}
-                  {sent && <CmsStatusMark status={sent} />}
+                  {sent && <CmsStatusMark status={sent} bingSubmit={draft.bingSubmit ?? null} />}
                 </span>
                 {shopping && <ShoppingPathMark shopping={draft.shopping} />}
               </TableCell>
@@ -432,9 +433,16 @@ function ShoppingPathMark({ shopping }: { shopping: DraftShopping | undefined })
 
 /**
  * A draft's last send to the CMS, as an icon whose tip says when and how it
- * went, and on wide screens its word: "In Webflow · draft", "Live"…
+ * went, and on wide screens its word: "In Webflow · draft", "Live"… Live, the
+ * tip also says what came of its Bing Webmaster Tools submission (#2381).
  */
-function CmsStatusMark({ status }: { status: CmsStatus }) {
+function CmsStatusMark({
+  status,
+  bingSubmit = null,
+}: {
+  status: CmsStatus;
+  bingSubmit?: BingSubmit | null;
+}) {
   const t = useTranslations('contentEditor.library.cms');
   const tShort = useTranslations('contentEditor.editor.sentChip');
   const format = useFormatter();
@@ -465,7 +473,10 @@ function CmsStatusMark({ status }: { status: CmsStatus }) {
       status.target === 'wordpress' ||
       status.target === 'framer' ||
       status.target === 'wix' ||
-      status.target === 'hubspot'
+      status.target === 'hubspot' ||
+      status.target === 'github' ||
+      status.target === 'ghost' ||
+      status.target === 'contentful'
       ? `${status.target}.${status.status}`
       : status.status,
     { when },
@@ -520,6 +531,11 @@ function CmsStatusMark({ status }: { status: CmsStatus }) {
           </p>
         )}
         {live && <p className="opacity-80 [overflow-wrap:anywhere]">{live}</p>}
+        {live && bingSubmit && (
+          <p data-slot="bing-submit" className="opacity-80">
+            {t(`bing.${bingSubmit.result}`)}
+          </p>
+        )}
         {live && status.firstAiCrawl && (
           <p data-slot="first-ai-crawl" className="opacity-80">
             {firstCrawlLine(status.at, status.firstAiCrawl)}

@@ -27,6 +27,18 @@ const HEADER_ALIASES = {
   product_name: 'title',
 };
 
+/**
+ * OpenAI's own names for a feed's fields, where they differ. Read only when
+ * the file has no column by the usual name, so no other feed reads
+ * differently; and `group_id` only beside `item_id`, since another file's
+ * may mean something else.
+ */
+const OPENAI_ID = 'item_id';
+const OPENAI_FALLBACKS = {
+  item_group_id: 'group_id',
+  additional_image_link: 'additional_image_urls',
+};
+
 /** "Image Link", "g:image_link", "image-link" → "image_link". */
 function headerKey(header) {
   return header
@@ -47,7 +59,9 @@ function columnsOf(header, mapping = {}, fallbacks = {}) {
     const attribute = key in FEED_ATTRIBUTES ? key : HEADER_ALIASES[key];
     if (attribute && !(attribute in columns)) columns[attribute] = index;
   }
-  for (const [attribute, fallback] of Object.entries(fallbacks)) {
+  const openAi = !('id' in columns) && keys.includes(OPENAI_ID);
+  const others = { ...fallbacks, ...(openAi ? { id: OPENAI_ID, ...OPENAI_FALLBACKS } : {}) };
+  for (const [attribute, fallback] of Object.entries(others)) {
     const index = keys.indexOf(fallback);
     if (!(attribute in columns) && index >= 0) columns[attribute] = index;
   }
@@ -159,7 +173,9 @@ export function detectFormat(text) {
  *
  * @param {string} text
  * @param {'auto' | 'google_xml' | 'csv' | 'meta_csv'} [format]
- * @returns {import('./item.js').FeedResult & { format: string }}
+ * @returns {import('./item.js').FeedResult & { format: string, countriesRead: true }}
+ *   `countriesRead`: the feed was looked at for the countries its products are
+ *   sold in, so an item with none has none in the feed
  */
 export function parseFeed(text, format = 'auto') {
   if (typeof text !== 'string' || !text.trim()) throw new FeedFormatError('The file is empty.');
@@ -170,7 +186,7 @@ export function parseFeed(text, format = 'auto') {
       : read === 'meta_csv'
         ? parseFacebookCatalogCsv(text)
         : parseCsvFeed(text);
-  return { ...result, format: read };
+  return { ...result, format: read, countriesRead: true };
 }
 
 const ITEM = /<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/g;
@@ -195,7 +211,7 @@ function xmlAttrs(block) {
             : undefined
           : node.text();
       if (value === undefined || !value.trim()) return;
-      if (attribute === 'additional_image_link') {
+      if (attribute === 'additional_image_link' || attribute === 'target_countries') {
         attrs[attribute] = [...(attrs[attribute] ?? []), value];
       } else if (attrs[attribute] === undefined) {
         attrs[attribute] = value;

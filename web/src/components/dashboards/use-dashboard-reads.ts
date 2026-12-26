@@ -30,10 +30,16 @@ function run(brandId: string, read: DashboardRead): Promise<unknown> {
   }
 }
 
+/** One object for every read on its way, so a card waiting isn't drawn again. */
+const LOADING: ReadState = { status: 'loading' };
+
 /**
- * The reads a dashboard's widgets need, each sent once: widgets that read
- * the same thing with the same filters share it. `attempt` reads them all
- * again (Retry). Returns each widget's read state by widget id.
+ * The reads a dashboard's widgets need, side by side and each sent once:
+ * widgets that read the same thing with the same filters share it, and a
+ * filter changed while reads are on their way doesn't send them again when
+ * it comes back. What was read stays while the brand is open, so a range
+ * picked again shows at once. A new `attempt` (Retry) reads again only what
+ * failed. Returns each widget's read state by widget id.
  */
 export function useDashboardReads(
   brandId: string,
@@ -57,53 +63,51 @@ export function useDashboardReads(
   }, [reads]);
   const keys = [...unique.keys()].sort().join('|');
 
-  const [results, setResults] = useState<{ scope: string; byKey: Record<string, ReadState> }>({
-    scope: '',
+  const [results, setResults] = useState<{ brandId: string; byKey: Record<string, ReadState> }>({
+    brandId,
     byKey: {},
   });
-  const scope = `${brandId}#${attempt}`;
-  // What has been read for this scope: a widget added while editing reads
-  // only what no other widget already read.
-  const done = useRef(results);
-  useEffect(() => {
-    done.current = results;
-  }, [results]);
+  // What was asked for this brand, and how it ended: read by the effect
+  // below without waiting for a render.
+  const asked = useRef({ brandId, attempt, byKey: new Map<string, ReadState['status']>() });
 
   useEffect(() => {
-    let live = true;
+    if (asked.current.brandId !== brandId) {
+      asked.current = { brandId, attempt, byKey: new Map() };
+    }
+    const mine = asked.current;
+    const again = mine.attempt !== attempt;
+    mine.attempt = attempt;
+    const settle = (key: string, state: ReadState) => {
+      // Another brand is open by now.
+      if (asked.current !== mine) return;
+      mine.byKey.set(key, state.status);
+      setResults((r) => ({
+        brandId,
+        byKey: { ...(r.brandId === brandId ? r.byKey : {}), [key]: state },
+      }));
+    };
     for (const [key, read] of unique) {
-      const had = done.current.scope === scope ? done.current.byKey[key] : undefined;
-      if (had && had.status !== 'loading') continue;
+      const status = mine.byKey.get(key);
+      if (status && !(again && status === 'error')) continue;
+      if (status) settle(key, LOADING);
+      mine.byKey.set(key, 'loading');
       run(brandId, read).then(
-        (data) => {
-          if (live)
-            setResults((r) => ({
-              scope,
-              byKey: { ...(r.scope === scope ? r.byKey : {}), [key]: { status: 'ok', data } },
-            }));
-        },
+        (data) => settle(key, { status: 'ok', data }),
         (err: unknown) => {
           console.warn('[dashboards] a widget read failed', err);
-          if (live)
-            setResults((r) => ({
-              scope,
-              byKey: { ...(r.scope === scope ? r.byKey : {}), [key]: { status: 'error' } },
-            }));
+          settle(key, { status: 'error' });
         },
       );
     }
-    return () => {
-      live = false;
-    };
     // `keys` stands for `unique`: the same reads, the same requests.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandId, keys, scope]);
+  }, [brandId, keys, attempt]);
 
   const byWidget: Record<string, ReadState> = {};
   for (const [widgetId, read] of reads) {
-    byWidget[widgetId] = (results.scope === scope ? results.byKey[read.key] : undefined) ?? {
-      status: 'loading',
-    };
+    byWidget[widgetId] =
+      (results.brandId === brandId ? results.byKey[read.key] : undefined) ?? LOADING;
   }
   return byWidget;
 }

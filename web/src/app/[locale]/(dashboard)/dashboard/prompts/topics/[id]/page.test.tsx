@@ -14,8 +14,8 @@ const getTopicDetail = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/tracking', () => ({ getTopicDetail }));
 vi.mock('@/stores/use-brand-store', () => ({
   // No brand listed: sentiment counts as on (useSentimentShown).
-  useBrandStore: (select: (s: { activeBrandId: string; brands: unknown[] }) => unknown) =>
-    select({ activeBrandId: 'b1', brands: [] }),
+  useBrandStore: (select: (s: object) => unknown) =>
+    select({ activeBrandId: 'b1', brands: [], getActiveBrand: () => null }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,

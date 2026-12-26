@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ExternalLink, Loader2, Pin } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -155,7 +156,7 @@ function ExcludedList({
   const [open, setOpen] = useState(false);
   if (excluded.length === 0) return null;
   return (
-    <div className="pt-3 text-xs text-muted-foreground">
+    <div data-card-image="skip" className="pt-3 text-xs text-muted-foreground">
       <span>{t('excluded', { count: excluded.length })}</span>
       {' · '}
       <button
@@ -221,6 +222,7 @@ export function OpportunitiesTable({
   toolbar?: ReactNode;
 }) {
   const t = useTranslations('audit.opportunities');
+  const tLists = useTranslations('audit.lists');
   const [shown, setShown] = useState(OPPORTUNITIES_STEP);
   const rows = opportunities.slice(0, shown);
   const selectable = rows.filter((r) => !r.running).map((r) => r.key);
@@ -235,8 +237,14 @@ export function OpportunitiesTable({
           </p>
         ) : (
           <>
-            {filters}
-            {toolbar}
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">{filters}</div>
+              {/* The pages to audit now: no dates. */}
+              {rows.length > 0 && (
+                <CardImage card="audit-issues" title={tLists('issues')} range="" />
+              )}
+            </div>
+            {toolbar && <div data-card-image="skip">{toolbar}</div>}
             <Table>
               <TableHeader>
                 <TableRow>
@@ -342,7 +350,11 @@ export function OpportunitiesTable({
               </TableBody>
             </Table>
             {opportunities.length > shown && (
-              <div className="flex justify-center pt-3">
+              <div
+                data-slot="table-count"
+                data-total={opportunities.length}
+                className="flex justify-center pt-3 text-xs text-muted-foreground"
+              >
                 <Button
                   variant="outline"
                   size="sm"

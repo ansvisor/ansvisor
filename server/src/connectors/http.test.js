@@ -61,6 +61,27 @@ describe('requestJson against a fake API', () => {
     });
   });
 
+  it('sends a form, as an OAuth token endpoint takes it', async () => {
+    api = await startFakeApi({
+      'POST /token': (req) => ({ json: { got: req.body, type: req.headers['content-type'] } }),
+    });
+    await expect(
+      api.request(`${api.origin}/token`, {
+        method: 'POST',
+        form: { code: 'a b&c', expiring: '1' },
+      }),
+    ).resolves.toMatchObject({
+      data: { got: 'code=a+b%26c&expiring=1', type: 'application/x-www-form-urlencoded' },
+    });
+  });
+
+  it('returns the answer as text when asked, as a JSONL export is', async () => {
+    api = await startFakeApi({ 'GET /export.jsonl': () => ({ text: '{"a":1}\n{"b":2}\n' }) });
+    await expect(api.request(`${api.origin}/export.jsonl`, { text: true })).resolves.toMatchObject({
+      data: '{"a":1}\n{"b":2}\n',
+    });
+  });
+
   it('adds the query, and never names it in an error', async () => {
     api = await startFakeApi({
       'GET /items': (req) => ({ status: 500, json: { query: req.query } }),

@@ -11,7 +11,16 @@
  */
 
 /** The filter tabs' groups an integration can be in. */
-export const INTEGRATION_CATEGORIES = ['data', 'stores', 'cms', 'workflow', 'alerts'] as const;
+export const INTEGRATION_CATEGORIES = [
+  'data',
+  'stores',
+  'cms',
+  'workflow',
+  'reporting',
+  'alerts',
+  'security',
+  'builders',
+] as const;
 export type IntegrationCategory = (typeof INTEGRATION_CATEGORIES)[number];
 
 export interface SoonIntegration {
@@ -38,30 +47,17 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
     issue: 1270,
     whereNotOffered: true,
   },
-  // #1266 (install, catalog sync) and #1267 (orders) are this epic's parts.
-  { key: 'shopify', name: 'Shopify', category: 'stores', issue: 1265 },
   { key: 'amazon', name: 'Amazon', category: 'stores', issue: 1271 },
   { key: 'ebay', name: 'eBay', category: 'stores', issue: 1272 },
   { key: 'walmart', name: 'Walmart', category: 'stores', issue: 1273 },
   { key: 'etsy', name: 'Etsy', category: 'stores', issue: 1274 },
-  { key: 'trendyol', name: 'Trendyol', category: 'stores', issue: 1276 },
-  { key: 'hepsiburada', name: 'Hepsiburada', category: 'stores', issue: 1276 },
-  { key: 'ghost', name: 'Ghost', category: 'cms', issue: 2157 },
-  { key: 'contentful', name: 'Contentful', category: 'cms', issue: 2158 },
   { key: 'strapi', name: 'Strapi', category: 'cms', issue: 2159 },
   { key: 'sanity', name: 'Sanity', category: 'cms', issue: 2160 },
   { key: 'drupal', name: 'Drupal', category: 'cms', issue: 2161 },
   { key: 'payload', name: 'Payload', category: 'cms', issue: 2162 },
   { key: 'directus', name: 'Directus', category: 'cms', issue: 2163 },
-  { key: 'hubspot-pages', name: 'HubSpot pages', category: 'cms', issue: 2380 },
-  { key: 'bing-webmaster-tools', name: 'Bing Webmaster Tools', category: 'cms', issue: 2381 },
   { key: 'posthog', name: 'PostHog', category: 'data', issue: null },
-  { key: 'akamai', name: 'Akamai', category: 'data', issue: 2165 },
-  { key: 'aws-cloudfront', name: 'AWS CloudFront', category: 'data', issue: 2166 },
   { key: 'google-cloud-cdn', name: 'Google Cloud CDN', category: 'data', issue: 2168 },
-  { key: 'wordpress-plugin', name: 'WordPress plugin', category: 'data', issue: 2169 },
-  { key: 'google-docs', name: 'Google Docs', category: 'workflow', issue: 2173 },
-  { key: 'notion', name: 'Notion', category: 'workflow', issue: 2174 },
   { key: 'zapier', name: 'Zapier', category: 'workflow', issue: 2177 },
 ];
 

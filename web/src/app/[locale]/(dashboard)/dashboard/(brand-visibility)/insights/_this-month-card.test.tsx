@@ -16,7 +16,7 @@ import { ThisMonthCard } from './_this-month-card';
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
 }));
-vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({ getThisMonthWork: vi.fn() }));
 
 const NOW = new Date(2026, 11, 18, 12, 0);
 

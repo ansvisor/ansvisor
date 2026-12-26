@@ -76,6 +76,7 @@ vi.mock('@/components/layout/section-tabs', () => ({
   ),
 }));
 const brandState = vi.hoisted(() => ({
+  getActiveBrand: () => undefined,
   activeBrandId: 'brand-1' as string | null,
   brands: [
     { id: 'brand-1', siteType: 'b2b' },
@@ -323,6 +324,22 @@ describe('the Content plan', () => {
     expect(getContentPlanInsights).toHaveBeenLastCalledWith('brand-1', 90);
     expect(window.location.search).toBe('?days=90');
     expect(container.textContent).toContain('From AI visits · 90 full days to yesterday (UTC):');
+  });
+
+  it('keeps the card and its rows, faded, while another period is read', async () => {
+    await renderPage();
+    const before = rowTexts();
+    let finish: (plan: unknown) => void = () => {};
+    getContentPlan.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    await act(async () => button('7 days').click());
+    expect(button('7 days').getAttribute('aria-pressed')).toBe('true');
+    expect(rowTexts()).toEqual(before);
+    expect(container.querySelector('[data-slot="plan-list"] [aria-busy="true"]')).not.toBeNull();
+    expect(container.querySelector('thead')!.textContent).toContain('Why · last 30 days');
+
+    await act(async () => finish(PLAN));
+    expect(container.querySelector('[data-slot="plan-list"] [aria-busy="true"]')).toBeNull();
+    expect(container.querySelector('thead')!.textContent).toContain('Why · last 7 days');
   });
 
   it('opens on the period in the URL, read once', async () => {
@@ -985,12 +1002,14 @@ describe('the header', () => {
     expect(container.textContent).not.toContain('Content plan');
   });
 
-  it('puts the tabs, the period and New content in one row, New content last', async () => {
+  it('puts the tabs and New content in one row, the period in the list card', async () => {
     await renderPage();
     expect(row().querySelector('[data-testid="content-tabs"]')?.getAttribute('data-section')).toBe(
       '/dashboard/content',
     );
-    const period = actions().querySelector('[role="group"][aria-label="Period"]')!;
+    const PERIOD = '[role="group"][aria-label="Period"]';
+    expect(row().querySelector(PERIOD)).toBeNull();
+    const period = container.querySelector(`[data-slot="plan-toolbar"] ${PERIOD}`)!;
     expect(
       [...period.querySelectorAll('button')].map((b) => [
         b.getAttribute('aria-label'),

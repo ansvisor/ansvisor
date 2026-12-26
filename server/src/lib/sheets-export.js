@@ -20,24 +20,81 @@ export const sheetExportBody = z
       )
       .min(1)
       .max(10_001), // A header and up to 10,000 report rows.
+    // Each column's kind and its width in pixels (web/src/lib/sheets-table.ts);
+    // `text` is a long column, whose cells wrap.
+    // A web app deployed before this sends none: plain cells, Google's own width.
+    columns: z
+      .array(
+        z.object({
+          kind: z.enum(['plain', 'text', 'date', 'datetime']),
+          width: z.number().int().min(20).max(1000),
+        }),
+      )
+      .max(100)
+      .optional(),
   })
-  .refine(({ values }) => values.every((row) => row.length === values[0].length));
+  .refine(({ values }) => values.every((row) => row.length === values[0].length))
+  .refine(({ values, columns }) => !columns || columns.length === values[0].length);
 
 const api = 'https://sheets.googleapis.com/v4/spreadsheets';
 
-function cell(value) {
-  if (typeof value === 'number') return { userEnteredValue: { numberValue: value } };
-  if (typeof value === 'boolean') return { userEnteredValue: { boolValue: value } };
-  return { userEnteredValue: { stringValue: value } };
+const DAY_MS = 86_400_000;
+/** Day 0 of a spreadsheet's dates. */
+const EPOCH = Date.UTC(1899, 11, 30);
+const DATE = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/;
+
+/**
+ * `2026-12-26` or `2026-12-26 14:05` as a date cell, which Google shows the way
+ * the spreadsheet's language writes dates; null for anything else.
+ */
+function dateCell(value, kind) {
+  const parts = typeof value === 'string' && DATE.exec(value);
+  if (!parts) return null;
+  const [year, month, day, hour = 0, minute = 0] = parts.slice(1).map((part) => Number(part ?? 0));
+  const at = Date.UTC(year, month - 1, day, hour, minute);
+  return {
+    userEnteredValue: { numberValue: (at - EPOCH) / DAY_MS },
+    userEnteredFormat: { numberFormat: { type: kind === 'datetime' ? 'DATE_TIME' : 'DATE' } },
+  };
 }
 
-export async function exportSheet(accountId, { title, values, spreadsheetId: existing }) {
+const headerCell = (value) => ({
+  ...cell(value),
+  userEnteredFormat: { textFormat: { bold: true } },
+});
+
+function cell(value, kind = 'plain') {
+  const date = kind === 'date' || kind === 'datetime' ? dateCell(value, kind) : null;
+  if (date) return date;
+  if (typeof value === 'number') return { userEnteredValue: { numberValue: value } };
+  if (typeof value === 'boolean') return { userEnteredValue: { boolValue: value } };
+  return {
+    userEnteredValue: { stringValue: value },
+    ...(kind === 'text' ? { userEnteredFormat: { wrapStrategy: 'WRAP' } } : {}),
+  };
+}
+
+/**
+ * Writes a report to a new spreadsheet, or a new tab of one: its column names
+ * in bold and kept in view, dates as dates, each column as wide as asked.
+ */
+export async function exportSheet(accountId, { title, values, columns, spreadsheetId: existing }) {
   const sheetId = randomInt(1, 2147483647);
   const properties = {
     sheetId,
-    gridProperties: { rowCount: values.length, columnCount: values[0].length },
+    gridProperties: {
+      rowCount: values.length,
+      columnCount: values[0].length,
+      // Google refuses a tab with every row frozen.
+      ...(values.length > 1 ? { frozenRowCount: 1 } : {}),
+    },
   };
-  const rows = values.map((row) => ({ values: row.map(cell) }));
+  const rows = values.map((row, index) => ({
+    values: row.map((value, column) =>
+      index === 0 ? headerCell(value) : cell(value, columns?.[column].kind),
+    ),
+  }));
+  const widths = columns?.map(({ width }) => ({ pixelSize: width }));
   // Both forms write the entire snapshot atomically. Google names the new tab
   // in an existing file, so repeated exports cannot overwrite someone's work.
   const body = existing
@@ -48,14 +105,26 @@ export async function exportSheet(accountId, { title, values, spreadsheetId: exi
             updateCells: {
               start: { sheetId, rowIndex: 0, columnIndex: 0 },
               rows,
-              fields: 'userEnteredValue',
+              fields: 'userEnteredValue,userEnteredFormat',
             },
           },
+          ...(widths ?? []).map((size, index) => ({
+            updateDimensionProperties: {
+              range: { sheetId, dimension: 'COLUMNS', startIndex: index, endIndex: index + 1 },
+              properties: size,
+              fields: 'pixelSize',
+            },
+          })),
         ],
       }
     : {
         properties: { title },
-        sheets: [{ properties: { ...properties, title }, data: [{ rowData: rows }] }],
+        sheets: [
+          {
+            properties: { ...properties, title },
+            data: [{ rowData: rows, ...(widths ? { columnMetadata: widths } : {}) }],
+          },
+        ],
       };
   const result = await proxyRequest(accountId, {
     method: 'POST',

@@ -5,10 +5,14 @@
  */
 
 export const ACTIVITY_AREAS = {
+  // The first dashboard page of a session (00714, lib/activity-log/sign-in.ts).
+  sign_in: ['sign_in.signed_in'],
   team: [
     'team.member_invited',
     'team.invite_revoked',
     'team.member_removed',
+    // Joined at their first company sign-in (SSO, 00639).
+    'team.member_joined',
     'team.role_changed',
     'team.brand_access_changed',
     // Custom roles (00670): made, changed, deleted.
@@ -29,6 +33,10 @@ export const ACTIVITY_AREAS = {
     'team.scim_group_unmapped',
     // Sign-out after inactivity (00678): the limit set, changed or turned off.
     'team.idle_sign_out_changed',
+    // Google Workspace provisioning (00687): connected, disconnected, a big removal confirmed.
+    'team.google_workspace_connected',
+    'team.google_workspace_disconnected',
+    'team.google_workspace_removals_confirmed',
   ],
   brand: [
     'brand.created',
@@ -37,7 +45,19 @@ export const ACTIVITY_AREAS = {
     'brand.resumed',
     'brand.settings_saved',
   ],
-  prompt: ['prompt.added', 'prompt.deleted', 'prompt.bulk_added', 'prompt.bulk_deleted'],
+  // Added or deleted, paused or resumed, and how often they run: daily or weekly.
+  prompt: [
+    'prompt.added',
+    'prompt.deleted',
+    'prompt.bulk_added',
+    'prompt.bulk_deleted',
+    'prompt.paused',
+    'prompt.resumed',
+    'prompt.bulk_paused',
+    'prompt.bulk_resumed',
+    'prompt.frequency_changed',
+    'prompt.bulk_frequency_changed',
+  ],
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
   // Settings › Organization › Export your data (00642): a package started, and taken.
   data: ['data.export_started', 'data.export_downloaded'],
@@ -49,13 +69,59 @@ export const ACTIVITY_AREAS = {
     'security.ip_rule_added',
     'security.ip_rule_removed',
     'security.ip_refused',
+    // Company sign-in (SSO, 00639): what an Admin set, and what Ansvisor connected for them.
+    'security.sso_settings_changed',
+    'security.sso_connected',
+    'security.sso_changed',
+    'security.sso_disconnected',
   ],
+  // Settings › MCP & API Keys: a person's key made or revoked.
+  api_key: ['api_key.created', 'api_key.revoked'],
+  // An app connected through MCP or its connection ended, and the brand's
+  // webhook set up, changed, or one of its deliveries sent again (the API).
+  connection: [
+    'connection.mcp_connected',
+    'connection.mcp_disconnected',
+    'connection.webhook_added',
+    'connection.webhook_changed',
+    'connection.webhook_resent',
+  ],
+  // Settings › Integrations and the like: a Google product, Slack, a store, a
+  // log source, the daily bucket export. A CMS is `cms`, a webhook `connection`.
+  integration: [
+    'integration.connected',
+    'integration.changed',
+    'integration.paused',
+    'integration.resumed',
+    'integration.disconnected',
+  ],
+  // A public link to a report, a dashboard or a draft, made or turned off.
+  share: ['share.link_created', 'share.link_revoked'],
+  // Settings › Notifications: which e-mails a person gets, never one opened.
+  notification: ['notification.choices_changed'],
+  // An agent's run when it ends, with its skills, and a skill used in Chat (usage.ts).
+  agent: ['agent.run_ended', 'agent.skill_used'],
   // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
   stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
 
 export type ActivityArea = keyof typeof ACTIVITY_AREAS;
 export type ActivityAction = (typeof ACTIVITY_AREAS)[ActivityArea][number];
+
+/** The page's filter by type: the areas in groups, in the order it lists them. */
+export const ACTIVITY_AREA_GROUPS = {
+  access: ['sign_in', 'team', 'api_key', 'security', 'stream'],
+  data: ['data', 'share', 'cms', 'integration', 'connection'],
+  brands: ['brand', 'prompt', 'notification'],
+  usage: ['agent'],
+} as const satisfies Record<string, readonly ActivityArea[]>;
+export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
+
+/**
+ * The areas that say how the workspace is used, not what was changed: only
+ * on the plans with the log, and left out of the SIEM stream (00715).
+ */
+export const USAGE_AREAS = ACTIVITY_AREA_GROUPS.usage;
 
 export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVITY_AREAS).flat();
 
@@ -67,13 +133,24 @@ export type ActivityTargetType =
   | 'team'
   | 'scim_token'
   | 'scim_group'
+  | 'directory_connection'
   | 'brand'
   | 'prompt'
   | 'draft'
   | 'cms'
   | 'export'
   | 'ip_rule'
-  | 'log_stream';
+  | 'log_stream'
+  | 'session'
+  | 'api_key'
+  | 'mcp_connection'
+  | 'webhook'
+  | 'integration'
+  | 'share_link'
+  | 'sso_connection'
+  | 'notification_choices'
+  | 'agent'
+  | 'skill';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

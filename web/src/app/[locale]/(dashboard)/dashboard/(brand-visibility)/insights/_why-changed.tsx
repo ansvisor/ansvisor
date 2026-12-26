@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
@@ -57,7 +58,7 @@ export function WhyChanged({
         <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
           {label}
         </h3>
-        <ul className="space-y-0.5">
+        <ul className="space-y-0.5" data-card-image="keep">
           {drivers.map((d) => {
             const name = nameOf(d);
             return (
@@ -71,7 +72,13 @@ export function WhyChanged({
                   <span className="w-[58px] shrink-0 rounded bg-muted py-0.5 text-center text-[10.5px] font-medium text-muted-foreground">
                     {t(`kind.${d.kind}`)}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px]" title={name}>
+                  {/* A prompt's whole text, wrapped between words, never cut
+                      (owner, 24 Dec 2026). */}
+                  <span
+                    data-slot="why-changed-name"
+                    className="min-w-0 flex-1 break-words text-[13px]"
+                    title={name}
+                  >
                     {name}
                   </span>
                   {/* A slice's own score on a handful of answers says little (VIS-005). */}
@@ -101,14 +108,19 @@ export function WhyChanged({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-3">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
-          <button
-            type="button"
-            onClick={() => onOpenBreakdown()}
-            className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('fullBreakdown')}
-            <ArrowRight className="h-3 w-3" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onOpenBreakdown()}
+              className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t('fullBreakdown')}
+              <ArrowRight className="h-3 w-3" />
+            </button>
+            {!first && data.gains.length + data.drops.length > 0 && (
+              <CardImage card="why-visibility-changed" />
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as cheerio from 'cheerio';
 import {
   pageProse,
+  formulaScore,
   readingBand,
   readingBlocks,
   readingEvidence,
@@ -26,6 +27,10 @@ const SAMPLES = {
   fr: `<h1>Notre voyage en Cappadoce</h1><p>Au printemps dernier, nous avons visité la Cappadoce en trois jours. Nous avons préparé le voyage deux mois à l'avance. Nous avons acheté nos billets d'avion tôt et nous avons dormi dans un petit hôtel en pierre. Le premier matin, nous nous sommes levés tôt. Nous sommes montés sur une colline pour voir les ballons. Le ciel était plein de ballons colorés. Nous étions très heureux.</p>`,
   es: `<h1>Nuestro viaje a Capadocia</h1><p>La primavera pasada visitamos Capadocia en tres días. Planeamos el viaje con dos meses de antelación. Compramos los billetes de avión pronto y nos alojamos en un pequeño hotel de piedra. La primera mañana nos levantamos temprano. Subimos a una colina para ver los globos. El cielo se llenó de cientos de globos de colores. En ese momento fuimos muy felices.</p>`,
   it: `<h1>Il nostro viaggio in Cappadocia</h1><p>La scorsa primavera abbiamo visitato la Cappadocia in tre giorni. Abbiamo programmato il viaggio con due mesi di anticipo. Abbiamo comprato presto i biglietti aereo e abbiamo dormito in un piccolo albergo di pietra. La prima mattina ci siamo alzati presto. Siamo saliti su una collina per vedere le mongolfiere. Il cielo era pieno di palloni colorati. In quel momento eravamo molto felici.</p>`,
+  pt: `<h1>Nossa viagem à Capadócia</h1><p>Na primavera passada visitamos a Capadócia em três dias. Planejamos a viagem com dois meses de antecedência. Compramos as passagens de avião cedo e ficamos num pequeno hotel de pedra. Na primeira manhã acordamos cedo. Subimos uma colina para ver os balões. O céu ficou cheio de balões coloridos. Naquele momento ficamos muito felizes.</p>`,
+  nl: `<h1>Onze reis naar Cappadocië</h1><p>Vorig voorjaar bezochten we Cappadocië in drie dagen. We plannen de reis twee maanden van tevoren. We kochten de vliegtickets vroeg en sliepen in een klein stenen hotel. Op de eerste ochtend stonden we vroeg op. We klommen een heuvel op om de ballonnen te zien. De lucht was vol gekleurde ballonnen. Op dat moment waren we heel gelukkig.</p>`,
+  pl: `<h1>Nasza podróż do Kapadocji</h1><p>Zeszłej wiosny zwiedziliśmy Kapadocję w trzy dni. Zaplanowaliśmy podróż dwa miesiące wcześniej. Kupiliśmy bilety lotnicze wcześnie i spaliśmy w małym kamiennym hotelu. Pierwszego ranka wstaliśmy wcześnie. Weszliśmy na wzgórze, żeby zobaczyć balony. Niebo było pełne kolorowych balonów. W tej chwili byliśmy bardzo szczęśliwi. Wieczorem zjedliśmy kolację w małej restauracji i wróciliśmy do hotelu.</p>`,
+  sv: `<h1>Vår resa till Kappadokien</h1><p>I våras besökte vi Kappadokien på tre dagar. Vi planerade resan två månader i förväg. Vi köpte flygbiljetterna tidigt och bodde på ett litet stenhotell. Den första morgonen gick vi upp tidigt. Vi klättrade upp på en kulle för att se ballongerna. Himlen var full av färgglada ballonger. I det ögonblicket var vi mycket lyckliga.</p>`,
 };
 
 describe('readability in the page’s language, as the editor reads it', () => {
@@ -46,13 +51,53 @@ describe('readability in the page’s language, as the editor reads it', () => {
       readingScore: 80,
       status: 'pass',
     });
-    // No formula for Italian yet: sentence and word length, both short.
-    expect(read('it')).toMatchObject({
-      formula: null,
-      readingScore: null,
-      lettersPerWord: 5.1,
+    expect(read('it')).toMatchObject({ formula: 'gulpease', readingScore: 72, status: 'pass' });
+    expect(read('pt')).toMatchObject({
+      formula: 'fleschMartins',
+      readingScore: 62,
       status: 'pass',
     });
+    expect(read('nl')).toMatchObject({ formula: 'fleschDouma', readingScore: 78, status: 'pass' });
+    // Pisarek reads lower as easier: 7 is under its 9.
+    expect(read('pl')).toMatchObject({ formula: 'pisarek', readingScore: 7, status: 'pass' });
+    // No formula for Swedish yet: sentence and word length, both short.
+    expect(read('sv')).toMatchObject({
+      formula: null,
+      readingScore: null,
+      lettersPerWord: 4.8,
+      status: 'pass',
+    });
+  });
+
+  it('computes each new formula as its source writes it', () => {
+    // Gulpease: 89 + (300 × sentences − 10 × letters) / words. 100 words in
+    // 5 sentences with 500 letters: 89 + (1500 − 5000) / 100 = 54.
+    expect(formulaScore('gulpease', { asl: 20, asw: 0, lpw: 5, hard: 0 })).toBeCloseTo(54, 6);
+    // Martins et al.: 248.835 − 1.015 × 15 − 84.6 × 2 = 64.41.
+    expect(formulaScore('fleschMartins', { asl: 15, asw: 2, lpw: 0, hard: 0 })).toBeCloseTo(
+      64.41,
+      6,
+    );
+    // Flesch–Douma: 206.84 − 0.93 × 15 − 0.77 × 150 syllables per 100 words = 77.39.
+    expect(formulaScore('fleschDouma', { asl: 15, asw: 1.5, lpw: 0, hard: 0 })).toBeCloseTo(
+      77.39,
+      6,
+    );
+    // Pisarek: √(16² + 12²) / 2 = √400 / 2 = 10.
+    expect(formulaScore('pisarek', { asl: 16, asw: 0, lpw: 0, hard: 0.12 })).toBeCloseTo(10, 6);
+  });
+
+  it('reads Italian by letters, not syllables, and Polish hard words from four syllables', () => {
+    const italian = readingLevel(readingBlocks(SAMPLES.it), 'it');
+    expect(italian.syllablesPerWord).toBeNull();
+    // 63 words, 7 sentences: 89 + (300 × 7 − 10 × letters) / 63.
+    expect(italian.score).toBeCloseTo(
+      89 + 300 / italian.wordsPerSentence - 10 * italian.lettersPerWord,
+      6,
+    );
+    expect(readingFinding(readingEvidence(readingLevel(readingBlocks(SAMPLES.pl), 'pl')))).toBe(
+      'Pisarek 7 (language pl; aim for 9 or less)',
+    );
   });
 
   it('scores a plain Turkish text as easy, as its English version reads', () => {
@@ -140,6 +185,15 @@ describe('readability in the page’s language, as the editor reads it', () => {
     // "-ted" and "-ded" keep their syllable; a silent final e doesn't count.
     expect(syllablesOf('wanted')).toBe(2);
     expect(syllablesOf('makes')).toBe(1);
+    // Portuguese and Dutch by vowel groups; a Dutch diaeresis starts a syllable.
+    expect(syllablesOf('coloridos', 'pt')).toBe(4);
+    expect(syllablesOf('huis', 'nl')).toBe(1);
+    expect(syllablesOf('België', 'nl')).toBe(3);
+    expect(syllablesOf('geïnteresseerd', 'nl')).toBe(5);
+    // Each Polish vowel, but an i before a vowel only softens the consonant.
+    expect(syllablesOf('nie', 'pl')).toBe(1);
+    expect(syllablesOf('nauka', 'pl')).toBe(3);
+    expect(syllablesOf('zrozumiałość', 'pl')).toBe(4);
   });
 
   it('reads text left loose in a div, a caption or a definition list as a paragraph', () => {
@@ -180,6 +234,15 @@ describe('readability in the page’s language, as the editor reads it', () => {
     expect(atesman(49)).toEqual({ status: 'warn', score: 0.5 });
     expect(atesman(21)).toEqual({ status: 'warn', score: 0.5 });
     expect(atesman(20)).toEqual({ status: 'fail', score: 0 });
+  });
+
+  it('passes Pisarek at its target or under, and fails 6 over it', () => {
+    const pisarek = (score) => readingBand({ formula: 'pisarek', score, target: 9 });
+    expect(pisarek(4)).toEqual({ status: 'pass', score: 1 });
+    expect(pisarek(9.4)).toEqual({ status: 'pass', score: 1 });
+    expect(pisarek(10)).toEqual({ status: 'warn', score: 0.5 });
+    expect(pisarek(14)).toEqual({ status: 'warn', score: 0.5 });
+    expect(pisarek(15)).toEqual({ status: 'fail', score: 0 });
   });
 
   it('reads a language without a formula by sentence and word length', () => {

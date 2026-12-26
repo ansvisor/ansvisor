@@ -399,7 +399,7 @@ describe('RevenueLedgerSection', () => {
     const action = rows[0].querySelector('[data-action="traffic.ledger.openAction"]');
     expect(action?.textContent).toBe('AC-03');
     expect(action?.getAttribute('href')).toBe('/dashboard/action-center/actions?action=action-1');
-    expect(rows[0].querySelector('[data-proof-tag="proven"]')?.textContent).toBe('Proven +7.3 pts');
+    expect(rows[0].querySelector('[data-proof-tag="proven"]')?.textContent).toBe('Proven +7.3');
     expect(rows[1].querySelector('[data-proof-tag="measuring"]')).not.toBeNull();
     expect(rows[2].textContent).toContain('—');
 

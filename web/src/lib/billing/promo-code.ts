@@ -1,5 +1,4 @@
 import type Stripe from 'stripe';
-import { z } from 'zod';
 
 /**
  * What a promotion code takes off, as the plan dialog shows it: a percentage
@@ -17,12 +16,7 @@ export interface PromoOffer {
 }
 
 /** A promotion code as typed: Stripe's own characters, letters, digits and dashes. */
-export const promoCodeSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(64)
-  .regex(/^[A-Za-z0-9-]+$/);
+const PROMO_CODE = /^[A-Za-z0-9-]{1,64}$/;
 
 /**
  * A plan's price for its first discounted period with the offer, rounded to
@@ -48,10 +42,10 @@ export async function findPromotionCode(
   code: string,
   customerId: string | null | undefined,
 ): Promise<{ id: string; offer: PromoOffer } | null> {
-  const typed = promoCodeSchema.safeParse(code);
-  if (!typed.success) return null;
+  const typed = code.trim();
+  if (!PROMO_CODE.test(typed)) return null;
   const { data } = await client.promotionCodes.list({
-    code: typed.data,
+    code: typed,
     active: true,
     limit: 1,
     expand: ['data.promotion.coupon'],

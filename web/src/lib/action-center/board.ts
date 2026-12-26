@@ -30,6 +30,7 @@ export type BoardColumn = (typeof BOARD_COLUMNS)[number];
  */
 export const SENT_BY_A_PERSON: readonly string[] = [
   'audit_page',
+  'bot_errors',
   'chat_finding',
   'content_draft',
   'content_opportunity',

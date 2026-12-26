@@ -1,0 +1,61 @@
+{%- comment -%}
+  Ansvisor product FAQ (app block, #3811). Added to the product template in
+  the theme editor (Add block › Apps). It shows the product's questions and
+  answers that were approved in Ansvisor, with their FAQPage structured
+  data, so the data always matches what shoppers see. Ansvisor keeps the
+  approved questions in an app-owned metafield (namespace ansvisor, key
+  faq_<product id>; server/src/lib/shopify/faq.js), never in the product
+  itself. A product with no approved question shows nothing; removing the
+  block, or the app, removes it all.
+{%- endcomment -%}
+{%- liquid
+  assign faq = null
+  if product
+    assign faq_key = 'faq_' | append: product.id
+    assign faq = app.metafields.ansvisor[faq_key].value
+  endif
+-%}
+{%- if faq and faq.items.size > 0 -%}
+  <section class="ansvisor-faq" data-ansvisor="faq">
+    <style>
+      .ansvisor-faq { margin: 2rem 0; }
+      .ansvisor-faq__heading { margin: 0 0 1rem; }
+      .ansvisor-faq__item { border-top: 1px solid rgba(var(--color-foreground, 0, 0, 0), 0.15); padding: 0.75rem 0; }
+      .ansvisor-faq__item:last-of-type { border-bottom: 1px solid rgba(var(--color-foreground, 0, 0, 0), 0.15); }
+      .ansvisor-faq__item summary { cursor: pointer; font-weight: 600; }
+      .ansvisor-faq__answer { margin-top: 0.5rem; }
+    </style>
+    {%- if block.settings.heading != blank -%}
+      <h2 class="ansvisor-faq__heading">{{ block.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- for item in faq.items -%}
+      <details class="ansvisor-faq__item"{% if forloop.first and block.settings.open_first %} open{% endif %}>
+        <summary>{{ item.q | escape }}</summary>
+        <div class="ansvisor-faq__answer">{{ item.a | escape | newline_to_br }}</div>
+      </details>
+    {%- endfor -%}
+    <script type="application/ld+json">{{ faq.jsonld | json }}</script>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:faq.name",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:faq.settings.heading.label",
+      "default": "Frequently asked questions"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "t:faq.settings.open_first.label",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

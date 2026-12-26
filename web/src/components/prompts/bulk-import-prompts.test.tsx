@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,12 @@ import type { Topic } from '@/types';
 
 const { importPrompts } = vi.hoisted(() => ({ importPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => ({ importPrompts }));
+const { addCompetitors, getCompetitors } = vi.hoisted(() => ({
+  addCompetitors: vi.fn(),
+  getCompetitors: vi.fn(),
+}));
+vi.mock('@/lib/actions/competitor', () => ({ addCompetitors, getCompetitors }));
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
 }));
@@ -39,7 +45,7 @@ let root: Root;
 const onImported = vi.fn();
 const onDone = vi.fn();
 
-async function render() {
+async function render(props: Partial<ComponentProps<typeof BulkImportPrompts>> = {}) {
   await act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -54,6 +60,7 @@ async function render() {
           limitActions={null}
           onImported={onImported}
           onDone={onDone}
+          {...props}
         />
       </NextIntlClientProvider>,
     ),
@@ -89,6 +96,12 @@ async function pickTopic(name: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   PLATFORMS = [{ id: 'chatgpt-web', label: 'ChatGPT' }];
+  getCompetitors.mockResolvedValue([]);
+  addCompetitors.mockImplementation(async (_brand: string, items: unknown[]) => ({
+    ok: true,
+    added: items,
+    skipped: [],
+  }));
   importPrompts.mockResolvedValue({ importedIdx: [0, 1], promptIds: ['p1', 'p2'] });
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -110,18 +123,18 @@ describe('BulkImportPrompts', () => {
     await paste('Best espresso beans?\n\nAlready tracked?\n  Best green tea?  \n');
     const rows = [...container.querySelectorAll('tbody tr')].map((r) => r.textContent);
     expect(rows).toEqual([
-      expect.stringContaining('Best espresso beans?Valid'),
+      expect.stringContaining('Best espresso beans?New'),
       expect.stringContaining('Already tracked?Duplicate'),
-      expect.stringContaining('Best green tea?Valid'),
+      expect.stringContaining('Best green tea?New'),
     ]);
-    expect(button('Import 2 prompts')).toBeDefined();
+    expect(container.textContent).toContain('2 prompts will be saved.');
   });
 
   it('imports pasted prompts with no topic by default, through the same action', async () => {
     await render();
     expect(container.querySelector('[aria-label="Topic"]')?.textContent).toContain('No topic');
     await paste('Best espresso beans?\nBest green tea?');
-    await act(async () => button('Import 2 prompts')!.click());
+    await act(async () => button('Import')!.click());
     expect(importPrompts).toHaveBeenCalledWith('b1', [
       {
         idx: 0,
@@ -151,7 +164,7 @@ describe('BulkImportPrompts', () => {
     await pickTopic('Tea');
     expect(container.querySelector('[aria-label="Topic"]')?.textContent).toContain('Tea');
     await paste('Best green tea?\nBest oolong?');
-    await act(async () => button('Import 2 prompts')!.click());
+    await act(async () => button('Import')!.click());
     const rows = importPrompts.mock.calls[0][1] as { topic: string; topicId: string }[];
     expect(rows.map((r) => [r.topic, r.topicId])).toEqual([
       ['Tea', 't2'],
@@ -167,7 +180,7 @@ describe('BulkImportPrompts', () => {
     );
     expect(container.querySelectorAll('tbody tr')).toHaveLength(500);
     expect(container.textContent).toContain('Showing the first 500 of 10,000 rows.');
-    expect(button('Import 10,000 prompts')).toBeDefined();
+    expect(container.textContent).toContain('10,000 prompts will be saved.');
   });
 
   it('sends a long list in chunks of 500 and sums them up when it is done', async () => {
@@ -193,7 +206,7 @@ describe('BulkImportPrompts', () => {
         '',
       ].join('\n'),
     );
-    await act(async () => button('Import 1,200 prompts')!.click());
+    await act(async () => button('Import')!.click());
 
     expect(importPrompts.mock.calls.map((call) => (call[1] as unknown[]).length)).toEqual([
       500, 500, 200,
@@ -220,7 +233,7 @@ describe('BulkImportPrompts', () => {
       .mockResolvedValueOnce({ error: 'Something broke.' });
     await render();
     await paste(Array.from({ length: 1_500 }, (_, i) => `Prompt number ${i}`).join('\n'));
-    await act(async () => button('Import 1,500 prompts')!.click());
+    await act(async () => button('Import')!.click());
 
     expect(importPrompts).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain('Import stopped');
@@ -234,7 +247,7 @@ describe('BulkImportPrompts', () => {
     await pickTopic('Tea');
     await paste('Prompt\tTopic\tTags\nBest chai?\tSpiced\tchai, india\nBest oolong?\t\t');
     expect(container.textContent).toContain('Spiced · chai, india');
-    await act(async () => button('Import 2 prompts')!.click());
+    await act(async () => button('Import')!.click());
     const rows = importPrompts.mock.calls[0][1] as {
       topic: string;
       topicId?: string;
@@ -289,19 +302,19 @@ describe('BulkImportPrompts', () => {
 
     expect(container.textContent).toContain('Looks like: "best running shoes for women"');
     expect(container.textContent).toContain('Looks like: "Top yoga mat brands"');
-    expect(button('Import 3 prompts')).toBeDefined();
+    expect(container.textContent).toContain('3 prompts will be saved.');
 
     // Skip the first near-duplicate, then undo via Add anyway.
     await act(async () => button('Skip')!.click());
-    expect(button('Import 2 prompts')).toBeDefined();
+    expect(container.textContent).toContain('2 prompts will be saved.');
     expect(container.textContent).toContain('Skipped');
 
     await act(async () => button('Add anyway')!.click());
-    expect(button('Import 3 prompts')).toBeDefined();
+    expect(container.textContent).toContain('3 prompts will be saved.');
 
     // Skip again and import only the remaining two prompts.
     await act(async () => button('Skip')!.click());
-    await act(async () => button('Import 2 prompts')!.click());
+    await act(async () => button('Import')!.click());
     const sent = importPrompts.mock.calls[0][1] as { text: string }[];
     expect(sent.map((r) => r.text)).toEqual(['Top yoga mat brands', 'Top yoga mat brand?']);
   });
@@ -329,12 +342,12 @@ describe('BulkImportPrompts', () => {
     const filler = Array.from({ length: 500 }, (_, i) => `Question number ${i} about topic ${i}`);
     await paste([...filler, "Best women's running shoes?"].join('\n'));
     expect(container.textContent).not.toContain('Looks like: "best running shoes for women"');
-    expect(button('Import 501 prompts')).toBeDefined();
+    expect(container.textContent).toContain('501 prompts will be saved.');
 
     await act(async () => button('Skip all similar')!.click());
-    expect(button('Import 500 prompts')).toBeDefined();
+    expect(container.textContent).toContain('500 prompts will be saved.');
     await act(async () => button('Add all similar')!.click());
-    expect(button('Import 501 prompts')).toBeDefined();
+    expect(container.textContent).toContain('501 prompts will be saved.');
   });
 });
 
@@ -354,16 +367,131 @@ describe('BulkImportPrompts: the platforms, shown before importing (owner, 23 De
     await act(async () => remove('Google AI Mode')!.click());
     expect(container.querySelector('[aria-label="Add Google AI Mode"]')).not.toBeNull();
     await act(async () => remove('ChatGPT')!.click());
-    expect(button('Import 2 prompts')!.disabled).toBe(true);
+    expect(button('Import')!.disabled).toBe(true);
     expect(container.textContent).toContain('Pick at least one platform to track on.');
 
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[aria-label="Add ChatGPT"]')!.click(),
     );
-    await act(async () => button('Import 2 prompts')!.click());
+    await act(async () => button('Import')!.click());
     expect(importPrompts.mock.calls[0][1][0]).toMatchObject({
       platforms: ['chatgpt-web'],
       models: [],
     });
+  });
+});
+
+/** #3841: any AI visibility tool's file, by its columns. */
+describe('BulkImportPrompts: coming from another tool', () => {
+  const OTTERLY = [
+    'Prompt\tCountry\tTags\tIntent Volume\tTotal Citations',
+    'Best chai?\tUS\tchai\t90\t4',
+    'Best chai?\tTurkey\tchai\t90\t2',
+    'Best matcha?\t\t\t40\t1',
+  ].join('\n');
+  const UNKNOWN = [
+    'Soru\tCompetitor\tCompetitor website\tScore',
+    'Best chai?\tRival\trival.com\t12',
+    'Best matcha?\tOther\tother.com\t40',
+  ].join('\n');
+  const quota = { maxPrompts: 10, used: 8, planName: 'Growth', planId: 'growth' };
+  const matchPanel = () => container.querySelector('[data-slot="import-match"]');
+
+  it("knows the picked tool's file, joins a prompt's countries and says past scores stay out", async () => {
+    await render({ initialTool: 'otterly' });
+    await paste(OTTERLY);
+    expect(matchPanel()).toBeNull();
+    expect(container.textContent).toContain("Otterly's file, columns matched.");
+    expect(container.textContent).toContain("Past scores aren't brought.");
+    expect(container.textContent).toContain('1 repeated row was joined');
+    await act(async () => button('Import')!.click());
+    const rows = importPrompts.mock.calls[0][1] as { text: string; regions: string[] }[];
+    expect(rows.map((r) => [r.text, r.regions])).toEqual([
+      ['Best chai?', ['US', 'TR']],
+      ['Best matcha?', ['US']],
+    ]);
+  });
+
+  it('counts a prompt once per country against the plan, and filters by status', async () => {
+    await render({ initialTool: 'otterly', quota: { ...quota, used: 8 } });
+    await paste(OTTERLY);
+    // Two places are free: the first prompt's two countries take both.
+    expect(container.textContent).toContain('2 prompts will be saved: 1 tracked, 1 waiting.');
+    await act(async () => button('Over the limit 1')!.click());
+    const rows = [...container.querySelectorAll('tbody tr')].map((r) => r.textContent);
+    expect(rows).toEqual([expect.stringContaining('Best matcha?')]);
+  });
+
+  it('asks which column holds the prompts when no name says so', async () => {
+    await render({ initialTool: 'semrush' });
+    await paste('Soru\tScore\nBest chai?\t12');
+    expect(matchPanel()).not.toBeNull();
+    expect(container.textContent).toContain('Pick the column that holds your prompts');
+    expect(button('Import')).toBeUndefined();
+
+    const trigger = container.querySelector<HTMLElement>('[aria-label="What Soru holds"]')!;
+    await act(async () => trigger.click());
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (el) => el.textContent === 'Prompt',
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    await act(async () => button('Import')!.click());
+    expect(importPrompts.mock.calls[0][1]).toMatchObject([{ text: 'Best chai?' }]);
+  });
+
+  it('adds the ticked competitors after the prompts, not the ones tracked already', async () => {
+    getCompetitors.mockResolvedValue([{ name: 'Rival', domain: 'rival.com' }]);
+    await render({ initialTool: 'semrush' });
+    await paste(UNKNOWN.replace('Soru', 'Prompt'));
+    await act(async () => {});
+    expect(container.textContent).toContain('Already tracked');
+    expect(container.textContent).toContain('1 competitor will be added.');
+    await act(async () => button('Import')!.click());
+    expect(addCompetitors).toHaveBeenCalledWith('b1', [{ name: 'Other', domain: 'other.com' }]);
+    expect(container.textContent).toContain('Competitors added1');
+    await act(async () => button('Upload another')!.click());
+    expect(pasteBox().value).toBe('');
+  });
+
+  it('still asks for the prompts when only the competitors were matched', async () => {
+    await render({ initialTool: 'semrush' });
+    await paste('Soru\tTopic\tCompetitor\nBest chai?\tTea\tRival');
+    expect(container.textContent).toContain('Pick the column that holds your prompts');
+    expect(container.textContent).toContain('1 competitor will be added.');
+  });
+
+  it('adds no competitor when the prompts stopped half-way', async () => {
+    importPrompts.mockResolvedValue({ error: 'Something broke.' });
+    await render({ initialTool: 'semrush' });
+    await paste(UNKNOWN.replace('Soru', 'Prompt'));
+    await act(async () => button('Import')!.click());
+    expect(addCompetitors).not.toHaveBeenCalled();
+  });
+
+  it('brings a file of competitors alone', async () => {
+    await render({ initialTool: 'semrush' });
+    await paste('Brand\tDomain\nRival\trival.com');
+    await act(async () => button('Import')!.click());
+    expect(importPrompts).not.toHaveBeenCalled();
+    expect(addCompetitors).toHaveBeenCalledWith('b1', [{ name: 'Rival', domain: 'rival.com' }]);
+  });
+
+  it('hands the rows to setup without saving any', async () => {
+    const onCollect = vi.fn();
+    await render({ initialTool: 'otterly', onCollect, platformChoices: [] });
+    expect(container.textContent).not.toContain('Track on');
+    await paste(OTTERLY);
+    await act(async () => button('Add')!.click());
+    expect(onCollect).toHaveBeenCalledWith({
+      prompts: [
+        { text: 'Best chai?', topic: null, tags: ['chai'], regions: ['US', 'TR'] },
+        { text: 'Best matcha?', topic: null, tags: [], regions: [] },
+      ],
+      competitors: [],
+    });
+    expect(importPrompts).not.toHaveBeenCalled();
   });
 });

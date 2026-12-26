@@ -60,7 +60,7 @@ describe('pulseMessage', () => {
   it("says the day's numbers, highlights and warnings, with its links", () => {
     const { text, blocks } = pulseMessage({ brandName: 'Northwind', metrics: METRICS, ...URLS });
     expect(text).toBe(
-      'Northwind Daily Pulse: visibility score 34/100, 7-day average 31.2/100 (-2.1 pts)',
+      'Northwind Daily Pulse: visibility score 34/100, 7-day average 31.2/100 (down from 33.3)',
     );
     expect(blocks[0]).toEqual({
       type: 'header',
@@ -71,7 +71,7 @@ describe('pulseMessage', () => {
     );
     expect(blocks[2].fields.map((f) => f.text)).toEqual([
       '*Visibility score*\n34/100',
-      '*7-day average*\n31.2/100 ▼ -2.1 pts vs the 7 days before',
+      '*7-day average*\n31.2/100 ▼ down from 33.3 the 7 days before',
       '*Mentions*\n182 ▲ +6',
       '*Citations*\n47 ▼ -4',
       '*Positive sentiment*\n71%',
@@ -81,7 +81,7 @@ describe('pulseMessage', () => {
       [
         '*Highlights*',
         '• First citation for <https://northwind.test/pricing|northwind.test/pricing> — “best crm for &lt;startups&gt;”',
-        '• “crm &amp; invoicing” gained *+3 pts* visibility score in the last 7 days, vs the 7 days before',
+        '• “crm &amp; invoicing” gained *+3* visibility score in the last 7 days, vs the 7 days before',
         '• You overtook *Contoso* on the leaderboard in the last 7 days (visibility score 34 vs 30)',
         '• First appearance on *Perplexity*',
       ].join('\n'),
@@ -239,7 +239,7 @@ describe('Rivals this week in Slack', () => {
     expect(text).toContain("You're #2 of 4 on the leaderboard, as the week before.");
     expect(text).toContain('Passed you: *Acme*, 58 vs your 56');
     expect(text).toContain('You passed: *Contoso*, your 34 vs their 30');
-    expect(text).toContain('Next to pass: *Acme* (#1), 2 pts ahead');
+    expect(text).toContain('Next to pass: *Acme* (#1), 2 ahead');
     expect(text).toContain(
       'https://app.test/dashboard/competitors?competitor=c1|Recover ground lost to Acme',
     );

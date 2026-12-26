@@ -1,5 +1,6 @@
 'use client';
 
+import { CardImage } from '@/components/card-image';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRubricText } from '@/hooks/use-rubric-text';
@@ -84,7 +85,13 @@ export function SignalComparison({
       <summary className="cursor-pointer text-sm font-semibold">
         {t('title')} {date && <span className="text-muted-foreground font-normal">({date})</span>}
       </summary>
-      <div className="mt-4 space-y-4">
+      <div data-card="box" className="mt-4 space-y-4">
+        <div data-card-image="skip" className="-mb-3 flex justify-end">
+          <CardImage
+            card="audit-comparison"
+            title={[t('title'), date].filter(Boolean).join(' · ')}
+          />
+        </div>
         {!changes && <p className="text-muted-foreground text-sm">{t('none')}</p>}
         {section('improved')}
         {section('worse')}

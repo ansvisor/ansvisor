@@ -3,6 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -23,6 +24,9 @@ import {
 /** How the picker's window reads in "this week / this month / this period". */
 export type PeriodKind = 'week' | 'month' | 'other';
 
+/** The topics' place, loading or read: their title and two rows of them. */
+const TOPICS_PLACE = 'mt-3 lg:min-h-[72px]';
+
 /**
  * "Your next goal" above the Tracked Competitors grid (the owner's mockup,
  * 1 Dec 2026): the rival right above you and the points between you, then
@@ -42,6 +46,7 @@ export function NextGoalCard({
   period,
   platform,
   topics,
+  topicsPending = false,
   onCompare,
 }: {
   goal: NextGoal;
@@ -49,6 +54,8 @@ export function NextGoalCard({
   period: string;
   platform: PlatformLever | null;
   topics: TopicLever[] | 'loading' | null;
+  /** The topics are the last range's, while the new one's are read: dimmed. */
+  topicsPending?: boolean;
   onCompare: (competitorId: string) => void;
 }) {
   const t = useTranslations('competitors.goal');
@@ -152,7 +159,9 @@ export function NextGoalCard({
     <GoalCard
       data-slot="next-goal"
       data-goal={goal.kind}
-      className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6"
+      // As tall as with two rows of topics: another rival's, read after the
+      // card shows, don't move the road and the list under it.
+      className="grid gap-4 lg:min-h-[186px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6"
     >
       <div className="min-w-0">
         {eyebrow}
@@ -165,6 +174,7 @@ export function NextGoalCard({
           <>
             <p className="mt-1 text-sm text-muted-foreground">
               {t('away', {
+                competitor: rival.name,
                 gap: f.number(goal.gap, 1),
                 you: f.number(you.score),
                 them: f.number(rival.score),
@@ -230,9 +240,13 @@ export function NextGoalCard({
             </p>
           )}
           {topics === 'loading' ? (
-            <div data-slot="goal-topics-loading" className="mt-3 space-y-1.5" aria-busy="true">
+            <div
+              data-slot="goal-topics-loading"
+              className={cn(TOPICS_PLACE, 'space-y-1.5')}
+              aria-busy="true"
+            >
               <span className="sr-only">{t('topicsLoading')}</span>
-              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-4 w-40" />
               <div className="flex gap-1.5">
                 <Skeleton className="h-5 w-24 rounded-full" />
                 <Skeleton className="h-5 w-20 rounded-full" />
@@ -241,8 +255,11 @@ export function NextGoalCard({
             </div>
           ) : (
             topicList.length > 0 && (
-              <>
-                <p className="mt-3 text-xs text-muted-foreground">{t('topics')}</p>
+              <div
+                aria-busy={topicsPending || undefined}
+                className={cn(TOPICS_PLACE, 'transition-opacity', topicsPending && 'opacity-60')}
+              >
+                <p className="text-xs text-muted-foreground">{t('topics')}</p>
                 <ul data-slot="goal-topics" className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                   {topicList.map((topic) => (
                     <li
@@ -259,7 +276,7 @@ export function NextGoalCard({
                     </li>
                   ))}
                 </ul>
-              </>
+              </div>
             )
           )}
         </div>
@@ -281,6 +298,16 @@ export function NextGoalCard({
         {compare(rival)}
       </div>
     </GoalCard>
+  );
+}
+
+/** The goal's and the road's places while the first ranking is read, so the list under them doesn't move down. */
+export function NextGoalSkeleton() {
+  return (
+    <div data-slot="next-goal-loading" aria-busy="true" className="space-y-3">
+      <Skeleton className="h-72 rounded-xl border lg:h-[186px]" />
+      <Skeleton className="h-[106px] rounded-xl border bg-card" />
+    </div>
   );
 }
 
@@ -317,17 +344,22 @@ export function RoadToTop({
   );
 
   return (
-    <section data-slot="road-to-top" className="rounded-xl border bg-card p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-sm font-semibold">{t('title')}</h2>
-        {near >= 2 && (
-          <p
-            data-slot="road-headline"
-            className="text-sm font-medium text-green-700 dark:text-green-400"
-          >
-            {t('near', { count: near, points: f.number(NEAR_GAP) })}
-          </p>
-        )}
+    <section data-slot="road-to-top" data-card="box" className="rounded-xl border bg-card p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="text-sm font-semibold" data-card-image="skip">
+            {t('title')}
+          </h2>
+          {near >= 2 && (
+            <p
+              data-slot="road-headline"
+              className="text-sm font-medium text-green-700 dark:text-green-400"
+            >
+              {t('near', { count: near, points: f.number(NEAR_GAP) })}
+            </p>
+          )}
+        </div>
+        <CardImage card="road-to-1" title={t('title')} />
       </div>
       <ol
         aria-label={t('title')}

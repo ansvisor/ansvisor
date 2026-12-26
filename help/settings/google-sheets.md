@@ -4,15 +4,15 @@ route: /dashboard/settings/integrations
 keywords: [google sheets, export, spreadsheet, filtered rows]
 synonyms: [export prompts, export citations, export opportunities, send to sheets]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-22
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.4.0
 approved: false
-sources: [web/src/components/google-sheets-export.tsx]
+sources: [web/src/components/google-sheets-export.tsx, web/src/lib/sheets-table.ts]
 ---
 
-Send the rows and columns of a filtered Tracked Prompts, Citations or Content Opportunities view to Google Sheets. The export has the same rows and columns as Export CSV.
+Send the rows and columns of a filtered Tracked Prompts, Citations or Content Opportunities view to Google Sheets. The export has the same rows as Export CSV, laid out for reading: column names and labels in your language, dates as dates, and a header row that stays in view.
 
 ## Connect your Google account
 

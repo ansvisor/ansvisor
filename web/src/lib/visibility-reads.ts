@@ -1,6 +1,17 @@
+import type * as chosenFirst from '@/lib/actions/chosen-first';
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
+import type * as dashboards from '@/lib/actions/dashboards';
 import type * as dataHealth from '@/lib/actions/data-health';
+import type * as firstTimes from '@/lib/actions/first-times';
+import type * as insightsAnswers from '@/lib/actions/insights-answers';
+import type * as changeAlerts from '@/lib/actions/change-alerts';
+import type * as rivalAlerts from '@/lib/actions/rival-alerts';
+import type * as thisMonth from '@/lib/actions/insights-this-month';
+import type * as openActions from '@/lib/actions/open-actions-by-kpi';
+import type * as businessHub from '@/lib/actions/business-hub';
+import type * as prompt from '@/lib/actions/prompt';
+import type * as userBrandState from '@/lib/actions/user-brand-state';
 import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as mentions from '@/lib/actions/mentions';
 import type * as shopping from '@/lib/actions/shopping';
@@ -8,11 +19,12 @@ import type * as shoppingMarket from '@/lib/actions/shopping-market';
 import type * as openAiIndex from '@/lib/actions/shopping-openai-index';
 import type * as topic from '@/lib/actions/topic';
 import type * as tracking from '@/lib/actions/tracking';
+import type * as youtubeOwn from '@/lib/actions/youtube-own';
 import type * as shoppingPage from '@/lib/shopping/page-reads';
 
 /**
  * The Visibility tabs' reads (Overview, Mentions, Citations, Product
- * Visibility, and the run line above them), from the browser, through one route
+ * Visibility, and the run line above them) and the Competitors page's, from the browser, through one route
  * (/api/visibility/read) rather than as server actions.
  *
  * Next runs a page's server actions one at a time: opening a tab sent five
@@ -32,6 +44,21 @@ export const VISIBILITY_READS = [
   'lostPrompts',
   'lostAnswers',
   'dataHealth',
+  'repeatGaps',
+  // You vs. rivals › Chosen first (#3835), read when its tab opens.
+  'chosenFirst',
+  // Overview's first times in AI (#3849).
+  'firstTimes',
+  // Overview's cards and panels.
+  'insightsAnswers',
+  'insightsBreakdown',
+  'insightsBrandChanges',
+  'insightsRivalSignals',
+  'insightsThisMonth',
+  'insightsOpenActions',
+  'insightsBusinessHub',
+  'insightsLocationQuota',
+  'insightsUserState',
   'filterOptions',
   'trackingWindow',
   'prompts',
@@ -51,6 +78,8 @@ export const VISIBILITY_READS = [
   // Citations › YouTube (#3535): the videos, and one video's prompts.
   'citationYoutube',
   'citationYoutubePrompts',
+  // Citations › YouTube, the videos marked as ours (00696).
+  'citationYoutubeOwn',
   // Citations › Social (#3647): the channels, one post's prompts, Reddit's communities.
   'citationSocial',
   'citationSocialPrompts',
@@ -58,6 +87,8 @@ export const VISIBILITY_READS = [
   // Citations › Decay (#3648): the pages AI stopped citing.
   'citationDecay',
   'citationDecayDetail',
+  // Citations › Google vs AI (#3481): Search Console beside the citations, per page.
+  'citationGoogleVsAi',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -76,6 +107,17 @@ export const VISIBILITY_READS = [
   'shoppingOpenAiIndex',
   'shoppingCompetitorSummary',
   'shoppingCompetitorProducts',
+  // The Competitors page: the cards, the ranking, and the competitor picked.
+  'mergedCompetitors',
+  'competitorComparison',
+  'competitorSentiment',
+  'headToHead',
+  // The next goal's topics, from the head-to-head with the rival above.
+  'competitorGoalTopics',
+  'headToHeadRuns',
+  'competitorTimeline',
+  // Dashboards: the list with the dashboard to open.
+  'openDashboards',
 ] as const;
 export type VisibilityRead = (typeof VISIBILITY_READS)[number];
 
@@ -104,6 +146,24 @@ export const getInsightsOpportunities =
 export const getLostPrompts = via<typeof lostPrompts.getLostPrompts>('lostPrompts');
 export const getLostAnswers = via<typeof lostPrompts.getLostAnswers>('lostAnswers');
 export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
+export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
+export const getChosenFirst = via<typeof chosenFirst.getChosenFirst>('chosenFirst');
+export const getFirstTimes = via<typeof firstTimes.getFirstTimes>('firstTimes');
+// Overview's cards and panels.
+export const getInsightsAnswers = via<typeof insightsAnswers.getInsightsAnswers>('insightsAnswers');
+export const getInsightsBreakdown = via<typeof tracking.getInsightsBreakdown>('insightsBreakdown');
+export const getBrandChanges = via<typeof changeAlerts.getBrandChanges>('insightsBrandChanges');
+export const getRivalSignals = via<typeof rivalAlerts.getRivalSignals>('insightsRivalSignals');
+export const getThisMonthWork = via<typeof thisMonth.getThisMonthWork>('insightsThisMonth');
+export const getOpenActionCountsByKpi =
+  via<typeof openActions.getOpenActionCountsByKpi>('insightsOpenActions');
+export const getBusinessHubCard = via<typeof businessHub.getBusinessHubCard>('insightsBusinessHub');
+export const getLocationQuota = via<typeof prompt.getLocationQuota>('insightsLocationQuota');
+export const readUserBrandState =
+  via<typeof userBrandState.readUserBrandState>('insightsUserState');
+
+export const openDashboards = via<typeof dashboards.openDashboards>('openDashboards');
+
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');
@@ -123,6 +183,7 @@ export const getCitationOutreach = via<typeof citations.getCitationOutreach>('ci
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =
   via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
+export const getYoutubeOwnMarks = via<typeof youtubeOwn.getYoutubeOwnMarks>('citationYoutubeOwn');
 export const getCitationSocial = via<typeof citations.getCitationSocial>('citationSocial');
 export const getCitationSocialPrompts =
   via<typeof citations.getCitationSocialPrompts>('citationSocialPrompts');
@@ -132,6 +193,8 @@ export const getCitationRedditCommunities = via<typeof citations.getCitationRedd
 export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
 export const getCitationDecayDetail =
   via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
+export const getCitationGoogleVsAi =
+  via<typeof citations.getCitationGoogleVsAi>('citationGoogleVsAi');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.
@@ -163,3 +226,17 @@ export const getCompetitorSummary = via<typeof shopping.getCompetitorSummary>(
 export const getCompetitorProducts = via<typeof shopping.getCompetitorProducts>(
   'shoppingCompetitorProducts',
 );
+
+// The Competitors page.
+export const getMergedCompetitors =
+  via<typeof competitor.getMergedCompetitors>('mergedCompetitors');
+export const getCompetitorComparison =
+  via<typeof tracking.getCompetitorComparison>('competitorComparison');
+export const getCompetitorSentiment =
+  via<typeof tracking.getCompetitorSentiment>('competitorSentiment');
+export const getHeadToHeadComparison = via<typeof tracking.getHeadToHeadComparison>('headToHead');
+export const getCompetitorGoalTopics =
+  via<typeof tracking.getCompetitorGoalTopics>('competitorGoalTopics');
+export const getHeadToHeadRuns = via<typeof tracking.getHeadToHeadRuns>('headToHeadRuns');
+export const getCompetitorTimeline =
+  via<typeof competitor.getCompetitorTimeline>('competitorTimeline');

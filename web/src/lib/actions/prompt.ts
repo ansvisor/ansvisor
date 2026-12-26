@@ -74,8 +74,16 @@ import {
   withPreviousScores,
   type PromptSummaryRow,
   type StoredPromptSummaries,
+  type StoredPromptSummaryColumns,
 } from '@/lib/prompt-summaries';
+import { rowsFromColumns, type ColumnRows } from '@/lib/column-rows';
 import { assertWritable } from '@/lib/subscription-guard';
+import {
+  CHANGED_PROMPT,
+  logChangedPrompts,
+  logPromptChange,
+  type ChangedPromptRow,
+} from '@/lib/activity-log/prompts';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { isManager } from '@/lib/session-role';
@@ -116,11 +124,14 @@ function mapPromptRow(row: Record<string, unknown>): Prompt {
     tags: normalizeTags((row.tags as string[]) ?? []),
     isActive: row.is_active as boolean,
     workStatus: (row.work_status as Prompt['workStatus']) ?? null,
-    targetUrlCount: Array.isArray(row.prompt_target_urls) ? row.prompt_target_urls.length : 0,
+    // The embed's rows, or the counts brand_prompts_columns gives (00716).
+    targetUrlCount: Array.isArray(row.prompt_target_urls)
+      ? row.prompt_target_urls.length
+      : Number(row.target_urls ?? 0),
     citedUrlCount: Array.isArray(row.prompt_target_urls)
       ? (row.prompt_target_urls as { cited_count: number }[]).filter((t) => t.cited_count > 0)
           .length
-      : 0,
+      : Number(row.cited_urls ?? 0),
     createdAt: row.created_at as string,
     // Only a prompt waiting for a spot (00535) carries it.
     ...(row.waiting_since ? { waitingSince: row.waiting_since as string } : {}),
@@ -202,9 +213,29 @@ export type PromptErrorCode =
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
 
+/** One prompt as brand_prompts_columns gives it (00716). */
+type RosterRow = Record<string, unknown> & { target_urls: number; cited_urls: number };
+
+/**
+ * Every prompt of a brand, oldest first, in one read (00716). Null on a
+ * database before it, and for a brand the caller can't read: the prompts are
+ * then read a page at a time, through row-level security.
+ */
+async function readRoster(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+): Promise<RosterRow[] | null> {
+  const { data, error } = await supabase.rpc('brand_prompts_columns', { p_brand_id: brandId });
+  if (error && error.code !== 'PGRST202') throw new Error(error.message);
+  return error || !data
+    ? null
+    : rowsFromColumns<RosterRow>(data as unknown as ColumnRows<RosterRow>);
+}
+
 /**
  * A brand's prompt sets with every prompt in them. The prompts are read on
- * their own, a page at a time: embedded in the sets' read, PostgREST cut a
+ * their own, in one read of a value per column (readRoster), else a page at
+ * a time: embedded in the sets' read, PostgREST cut a
  * set at 1000 prompts without an error, and accepted suggestions all go to
  * the brand's first set, so a large brand's newer prompts never reached the
  * table (they couldn't be found, edited, paused or deleted there).
@@ -222,18 +253,20 @@ export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   const sets = (data ?? []) as Record<string, unknown>[];
   if (sets.length === 0) return [];
 
-  const prompts = await readAllRpcRows<Record<string, unknown>>((from, to) =>
-    supabase
-      .from('prompts')
-      .select('*, prompt_target_urls(cited_count)')
-      .in(
-        'prompt_set_id',
-        sets.map((ps) => ps.id as string),
-      )
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, to),
-  );
+  const prompts =
+    (await readRoster(supabase, brandId)) ??
+    (await readAllRpcRows<Record<string, unknown>>((from, to) =>
+      supabase
+        .from('prompts')
+        .select('*, prompt_target_urls(cited_count)')
+        .in(
+          'prompt_set_id',
+          sets.map((ps) => ps.id as string),
+        )
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to),
+    ));
   const bySet = new Map<string, Record<string, unknown>[]>();
   for (const row of prompts) {
     const setId = row.prompt_set_id as string;
@@ -262,6 +295,9 @@ interface SavePromptSetInput {
     isActive?: boolean;
     /** The funnel stage it was written for, in setup (prompts.funnel_stage, 00610). */
     funnelStage?: FunnelStage | null;
+    /** Countries and tags from another tool's file (#3841); none: the brand's location. */
+    regions?: string[];
+    tags?: string[];
   }[];
 }
 
@@ -320,19 +356,27 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
 
   // Count existing active locations for this org, excluding this brand's own
   // (its whole set is replaced below, so a re-save doesn't compete with
-  // itself). Every prompt saved here targets exactly one location — the
-  // brand's region — so the request adds one location per active prompt;
-  // paused ones take no room (00128). The cap is inclusive: landing exactly
+  // itself). A prompt saved here targets the brand's region, or the
+  // countries another tool's file gave it, one location each; paused ones
+  // take no room (00128). The cap is inclusive: landing exactly
   // on maxPrompts is allowed (onboarding generates 5 per topic, so hitting
   // the cap there is a normal, recoverable state).
   const otherLocations = usage.total - (usage.byBrand.get(input.brandId) ?? 0);
-  const adding = input.prompts.filter((p) => p.isActive ?? true).length;
-  const limitError = locationLimitMessage(plan, otherLocations, adding);
+  const regionsOf = (p: SavePromptSetInput['prompts'][number]) => {
+    const own = [...new Set((p.regions ?? []).map((code) => code.trim().toUpperCase()))];
+    const valid = own.filter(isValidLocation);
+    return valid.length > 0 ? valid : [brandRegion];
+  };
+  const costs = input.prompts.filter((p) => p.isActive ?? true).map((p) => regionsOf(p).length);
+  const adding = costs.length;
+  const limitError = locationLimitMessage(
+    plan,
+    otherLocations,
+    costs.reduce((sum, cost) => sum + cost, 0),
+  );
   // The active prompts past the limit are saved waiting for a spot, in the
   // order given, instead of the whole save being refused.
-  const fitting = limitError
-    ? promptsThatFit(plan, otherLocations, new Array<number>(adding).fill(1))
-    : adding;
+  const fitting = limitError ? promptsThatFit(plan, otherLocations, costs) : adding;
 
   // Delete existing prompt sets for this brand to avoid duplicates
   // (e.g. user navigated back during onboarding and re-submitted)
@@ -387,6 +431,7 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
     /** Each row's funnel stage, by place (00610). */
     const stages: (FunnelStage | null | undefined)[] = [];
     let activeSeen = 0;
+    const anyTags = input.prompts.some((p) => p.tags?.length);
     for (const p of input.prompts) {
       const active = p.isActive ?? true;
       const waits = active && activeSeen++ >= fitting;
@@ -404,8 +449,10 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
         category: p.category || null,
         topic_id: (p.category && topicIdMap.get(p.category)) || null,
         platforms,
-        regions: [brandRegion],
+        regions: regionsOf(p),
         models: filtered.models,
+        // On every row or none: a bulk insert writes null where a row lacks a column.
+        ...(anyTags ? { tags: normalizeTags(p.tags ?? []) } : {}),
         ...(waits ? waitingPromptColumns() : { is_active: active }),
       });
       stages.push(p.funnelStage);
@@ -1408,6 +1455,7 @@ export async function setPromptActive(
     .single();
   if (error || !data) return { error: error?.message ?? 'Failed to update the prompt' };
   if (resumedOrg) await settleOrgSlots(resumedOrg);
+  await logChangedPrompts(supabase, isActive ? 'resumed' : 'paused', [data as ChangedPromptRow]);
   return { prompt: mapPromptRow(data as Record<string, unknown>) };
 }
 
@@ -1573,7 +1621,10 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
       message: 'Only an admin or a manager can pause prompts.',
     };
   }
-  return pausePromptsWith(supabase, brandId, ids);
+  const result = await pausePromptsWith(supabase, brandId, ids);
+  if (!result.ok) return result;
+  await logPromptChange(supabase, 'paused', brandId, () => result.prompts);
+  return { ok: true, paused: result.paused };
 }
 
 export async function deletePrompt(id: string): Promise<void> {
@@ -1584,74 +1635,9 @@ export async function deletePrompt(id: string): Promise<void> {
     .from('prompts')
     .delete()
     .eq('id', id)
-    .select('id, text, prompt_set_id');
+    .select(CHANGED_PROMPT);
   if (error) throw new Error(error.message);
-  await logPromptsDeleted(supabase, (data ?? []) as DeletedPromptRow[]);
-}
-
-/**
- * Logs a change to a brand's prompts in the activity log (00602), in the
- * brand's own workspace as the person reads it. Never throws: the change
- * went through either way.
- */
-async function logPromptChange(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  change: 'added' | 'deleted',
-  brandId: string,
-  prompts: () => { id: string; text: string | null }[],
-): Promise<void> {
-  try {
-    const { data: brand } = await supabase
-      .from('brands')
-      .select('organization_id')
-      .eq('id', brandId)
-      .maybeSingle();
-    if (!brand?.organization_id) return;
-    await recordPromptChange(change, {
-      organizationId: brand.organization_id as string,
-      brandId,
-      actorId: await sessionActorId(supabase),
-      prompts: prompts(),
-    });
-  } catch (err) {
-    console.error('Activity log: could not log a prompt change:', err);
-  }
-}
-
-interface DeletedPromptRow {
-  id: string;
-  text: string | null;
-  prompt_set_id: string | null;
-}
-
-/** Logs deleted prompts, one row per brand they were of. */
-async function logPromptsDeleted(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  rows: DeletedPromptRow[],
-): Promise<void> {
-  try {
-    const setIds = [
-      ...new Set(rows.map((r) => r.prompt_set_id).filter((id): id is string => !!id)),
-    ];
-    if (setIds.length === 0) return;
-    const { data: sets } = await supabase
-      .from('prompt_sets')
-      .select('id, brand_id')
-      .in('id', setIds);
-    const brandOf = new Map((sets ?? []).map((set) => [set.id as string, set.brand_id as string]));
-    const byBrand = new Map<string, DeletedPromptRow[]>();
-    for (const row of rows) {
-      const brandId = row.prompt_set_id ? brandOf.get(row.prompt_set_id) : undefined;
-      if (brandId) byBrand.set(brandId, [...(byBrand.get(brandId) ?? []), row]);
-    }
-    for (const [brandId, deleted] of byBrand) {
-      await logPromptChange(supabase, 'deleted', brandId, () =>
-        deleted.map((row) => ({ id: row.id, text: row.text })),
-      );
-    }
-  } catch (err) {
-    console.error('Activity log: could not log deleted prompts:', err);
-  }
+  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
 }
 
 export type SetPromptsActiveResult =
@@ -1700,17 +1686,22 @@ export async function setPromptsActive(
     if (refused) return refused;
   }
 
-  let updated = 0;
+  const changed: ChangedPromptRow[] = [];
+  let failed: string | null = null;
   for (const chunk of chunks) {
     const { data, error } = await supabase
       .from('prompts')
       .update(activeColumns(isActive))
       .in('id', chunk)
-      .select('id');
-    if (error) return updated > 0 ? { updated } : { error: error.message };
-    updated += data?.length ?? 0;
+      .select(CHANGED_PROMPT);
+    if (error) {
+      failed = error.message;
+      break;
+    }
+    changed.push(...((data ?? []) as ChangedPromptRow[]));
   }
-  return { updated };
+  await logChangedPrompts(supabase, isActive ? 'resumed' : 'paused', changed);
+  return failed && changed.length === 0 ? { error: failed } : { updated: changed.length };
 }
 
 /** What staff allowed the workspace (organizations.max_daily_runs, 00638); 1 when unreadable. */
@@ -1992,7 +1983,8 @@ export async function setPromptsFrequency(
   const columns = weekly
     ? { tracking_frequency: 'weekly', daily_runs: 1, weekly_day: day as number }
     : { tracking_frequency: 'daily', daily_runs: runs };
-  let updated = 0;
+  const changed: ChangedPromptRow[] = [];
+  let failed: string | null = null;
   for (let i = 0; i < changing.length; i += BULK_LOCATION_READ_CHUNK) {
     const { data, error } = await supabase
       .from('prompts')
@@ -2001,11 +1993,20 @@ export async function setPromptsFrequency(
         'id',
         changing.slice(i, i + BULK_LOCATION_READ_CHUNK).map((row) => row.id),
       )
-      .select('id');
-    if (error) return { error: error.message };
-    updated += data?.length ?? 0;
+      .select(CHANGED_PROMPT);
+    if (error) {
+      failed = error.message;
+      break;
+    }
+    changed.push(...((data ?? []) as ChangedPromptRow[]));
   }
-  return { updated };
+  await logChangedPrompts(
+    supabase,
+    'frequency_changed',
+    changed,
+    weekly ? { frequency: 'weekly', day } : { frequency: 'daily', runs },
+  );
+  return failed ? { error: failed } : { updated: changed.length };
 }
 
 /**
@@ -2030,9 +2031,9 @@ export async function deletePrompts(
     .from('prompts')
     .delete()
     .in('id', ids)
-    .select('id, text, prompt_set_id');
+    .select(CHANGED_PROMPT);
   if (error) return { error: error.message };
-  await logPromptsDeleted(supabase, (data ?? []) as DeletedPromptRow[]);
+  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
   return { deletedIds: (data ?? []).map((row) => row.id as string) };
 }
 
@@ -2320,11 +2321,7 @@ async function storedSummaryRows(
   promptsRead: Promise<{ id: string; createdAt: string }[]>,
 ): Promise<PromptSummaryRow[] | null> {
   const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', { p_brand_id: brandId });
-  // A database before 00630 has no rows to read.
-  if (error?.code === 'PGRST202') return null;
-  if (error) throw new Error(error.message);
-  const stored = data as unknown as StoredPromptSummaries | null;
+  const stored = await readStoredSummaries(supabase, brandId);
   if (!stored) return null;
 
   const added = promptsAddedSince(await promptsRead, stored.computed_at);
@@ -2335,6 +2332,30 @@ async function storedSummaryRows(
     ...stored.rows.filter((r) => !ids.has(r.prompt_id)),
     ...(await liveSummaryRows(brandId, added, window)),
   ];
+}
+
+/**
+ * The brand's stored rows: as columns (00716), a tenth of the time and a
+ * quarter of the size for a large brand, or as rows on a database before it.
+ */
+async function readStoredSummaries(
+  supabase: Awaited<ReturnType<typeof dbClient>>,
+  brandId: string,
+): Promise<Pick<StoredPromptSummaries, 'computed_at' | 'rows'> | null> {
+  const args = { p_brand_id: brandId };
+  const columnRead = await supabase.rpc('prompt_summaries_30d_columns', args);
+  if (!columnRead.error) {
+    const stored = columnRead.data as unknown as StoredPromptSummaryColumns | null;
+    return stored
+      ? { computed_at: stored.computed_at, rows: rowsFromColumns(stored.columns) }
+      : null;
+  }
+  if (columnRead.error.code !== 'PGRST202') throw new Error(columnRead.error.message);
+  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', args);
+  // A database before 00630 has no rows to read.
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return data as unknown as StoredPromptSummaries | null;
 }
 
 /** The same sums from the answers, for at most 500 prompts (prompt_summaries_live). */

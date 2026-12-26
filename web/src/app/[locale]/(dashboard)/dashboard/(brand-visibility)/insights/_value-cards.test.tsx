@@ -17,7 +17,10 @@ const state = vi.hoisted(() => ({
   showCard: vi.fn(),
 }));
 vi.mock('@/lib/actions/user-brand-state', () => state);
-vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({
+  getThisMonthWork: vi.fn(),
+  readUserBrandState: state.readUserBrandState,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('./_this-month-card', () => ({
   ThisMonthCard: ({ onHide }: { onHide?: () => void }) => (

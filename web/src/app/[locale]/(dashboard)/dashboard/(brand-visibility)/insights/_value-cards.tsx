@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { getThisMonthWork } from '@/lib/actions/insights-this-month';
-import { hideCard, readUserBrandState, showCard } from '@/lib/actions/user-brand-state';
+import { hideCard, showCard } from '@/lib/actions/user-brand-state';
+import { getThisMonthWork, readUserBrandState } from '@/lib/visibility-reads';
 import { brandDayNumber, inValueCardsEarlyDays, sinceCreated } from '@/lib/insights-value-cards';
 import { VALUE_CARD_KEYS, VALUE_CARD_OPEN_KEYS, isCardHidden } from '@/lib/user-brand-state';
 import { EarnedCard } from './_earned-card';
@@ -20,7 +20,7 @@ const BOTH: Hidden = { thisMonth: true, earned: true };
 
 /**
  * Whether the brand's value cards wait lower on the page (lib/insights-value-cards.ts)
- * and, when they do, the brand's day for the progress strip; null when they
+ * and, when they do, the brand's day; null when they
  * stand at the top. Only a brand in its first days reads anything: its
  * completed actions since it was created, the first of which brings the
  * cards up. Until that read answers, an early brand counts as early (most

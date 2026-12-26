@@ -30,8 +30,13 @@ import {
   type PlanAddOnsView,
 } from '@/lib/actions/plan-add-ons';
 import { cn } from '@/lib/utils';
+import {
+  ContentPackOptions,
+  ContentPackPromise,
+  ContentPackTerms,
+  usePackNames,
+} from '@/components/ai-usage/content-pack';
 import { formatDate, formatPackPrice } from './add-ons-card';
-import { InfoTip } from './info-tip';
 import {
   currentSlotUnits,
   discounted,
@@ -54,7 +59,7 @@ function askedForMoreTracking(): boolean {
 
 /**
  * Settings › Billing › add-ons (00546, 00564; mockup E): tracking slots per
- * platform, extra brands and AI usage top-ups, each in its own card, and one
+ * platform, extra brands and content packs (AI usage top-ups), each in its own card, and one
  * cart below them (Your add-ons) that lists what the plan will have and
  * charges it once. Review and pay asks Stripe what is due today
  * (previewAddOnChange); Pay applies it (applyAddOnChange). Admins of an
@@ -134,6 +139,8 @@ function PlanAddOnsBody({
 }) {
   const t = useTranslations('settings.planAddOns');
   const tContract = useTranslations('contractPlans');
+  const tPack = useTranslations('contentPack');
+  const packNames = usePackNames();
   const { contractPlan } = usePlanContext();
   const locale = intlLocaleOf(useLocale());
   const router = useRouter();
@@ -281,7 +288,7 @@ function PlanAddOnsBody({
     if (units !== addOns.current.trackingUnits) {
       (units > addOns.current.trackingUnits ? added : removed).push(t('tracking.title'));
     }
-    if (topUp > 0) added.push(t('notice.topUp', { multiplier: topUp }));
+    if (topUp > 0) added.push(packNames.full(topUp));
     const lines = [
       ...(added.length ? [t('notice.added', { items: added.join(', ') })] : []),
       ...(removed.length ? [t('notice.removed', { items: removed.join(', ') })] : []),
@@ -436,6 +443,26 @@ function PlanAddOnsBody({
             </Card>
           )}
 
+          {/* Content pack: an AI usage top-up, one payment until the plan renews. */}
+          {addOns.topUps.length > 0 && (
+            <Card>
+              <CardHeader>
+                <ContentPackPromise title={<CardTitle>{tPack('title')}</CardTitle>} />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <ContentPackOptions
+                  topUps={addOns.topUps}
+                  currency={addOns.currency}
+                  picked={topUp || null}
+                  disabled={!buyOpen}
+                  // None is picked until asked for, as the cart is paid as one: again takes it back.
+                  onPick={(multiplier) => setTopUp((now) => (now === multiplier ? 0 : multiplier))}
+                />
+                <ContentPackTerms renewsOn={addOns.renewsOn} />
+              </CardContent>
+            </Card>
+          )}
+
           {/* Extra brands: a count. */}
           {addOns.brandPriceCents != null && (
             <Card>
@@ -477,74 +504,6 @@ function PlanAddOnsBody({
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* AI usage top-up: one payment, until the plan renews. */}
-          {addOns.topUps.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('topUp.title')}</CardTitle>
-                <CardDescription className="flex flex-wrap items-center gap-1.5">
-                  <span>
-                    {renews ? t('topUp.short', { date: renews }) : t('topUp.shortNoDate')}
-                  </span>
-                  <InfoTip
-                    label={t('topUp.what')}
-                    text={
-                      renews
-                        ? t('topUp.description', { date: renews })
-                        : t('topUp.descriptionNoDate')
-                    }
-                  />
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div
-                  role="radiogroup"
-                  aria-label={t('topUp.label')}
-                  className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-                >
-                  {[
-                    { multiplier: 0, priceCents: 0, briefs: 0, opportunities: 0 },
-                    ...addOns.topUps,
-                  ].map((option) => (
-                    <button
-                      key={option.multiplier}
-                      type="button"
-                      role="radio"
-                      aria-checked={topUp === option.multiplier}
-                      disabled={!buyOpen}
-                      onClick={() => setTopUp(option.multiplier)}
-                      title={
-                        option.multiplier
-                          ? t('topUp.alsoAdds', {
-                              briefs: option.briefs,
-                              opportunities: option.opportunities,
-                            })
-                          : undefined
-                      }
-                      className={cn(
-                        'rounded-lg border px-3 py-2 text-start text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                        topUp === option.multiplier
-                          ? 'border-foreground bg-accent'
-                          : 'hover:bg-accent',
-                      )}
-                    >
-                      <span className="block font-medium">
-                        {option.multiplier
-                          ? t('topUp.usage', { multiplier: option.multiplier })
-                          : t('topUp.none')}
-                      </span>
-                      <span className="block tabular-nums text-muted-foreground">
-                        {option.multiplier
-                          ? t('topUp.once', { price: money(option.priceCents) })
-                          : money(0)}
-                      </span>
-                    </button>
-                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -639,15 +598,11 @@ function PlanAddOnsBody({
               )}
               {topUpOption && (
                 <CartLine
-                  label={t('topUp.title')}
-                  sub={
-                    renews
-                      ? t('cart.topUp', { multiplier: topUp, date: renews })
-                      : t('topUp.usage', { multiplier: topUp })
-                  }
+                  label={packNames.full(topUp)}
+                  sub={renews ? tPack('until', { date: renews }) : undefined}
                   price={t('topUp.once', { price: money(topUpOption.priceCents) })}
                   onRemove={() => setTopUp(0)}
-                  names={{ remove: t('cart.remove', { item: t('topUp.title') }) }}
+                  names={{ remove: t('cart.remove', { item: packNames.full(topUp) }) }}
                 />
               )}
             </ul>
@@ -786,8 +741,13 @@ function PlanAddOnsBody({
                   </span>
                 </li>
               )}
-              {topUp > 0 && (
-                <li className="px-3 py-2">{t('dialog.topUp', { multiplier: topUp })}</li>
+              {topUpOption && (
+                <li className="flex justify-between gap-2 px-3 py-2">
+                  <span>{packNames.full(topUp)}</span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {t('topUp.once', { price: money(topUpOption.priceCents) })}
+                  </span>
+                </li>
               )}
               {!enterprise && (
                 <li className="flex justify-between gap-2 px-3 py-2">

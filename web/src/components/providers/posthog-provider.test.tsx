@@ -11,6 +11,9 @@ import { REPLAY_OPTIONS, scrubEvent } from '@/lib/analytics-privacy';
 const posthog = vi.hoisted(() => ({ init: vi.fn() }));
 vi.mock('posthog-js', () => ({ default: posthog }));
 
+const nav = vi.hoisted(() => ({ pathname: '/sign-up' }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname }));
+
 const { PostHogProvider } = await import('./posthog-provider');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -21,6 +24,7 @@ let root: Root;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  nav.pathname = '/sign-up';
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -57,6 +61,19 @@ describe('PostHogProvider', () => {
       capture_dead_clicks: false,
     });
   });
+
+  it.each(['/demo', '/tools/robots-txt-builder', '/tools/robots-txt-builder/tr'])(
+    'starts nothing on %s, and starts on the page after it',
+    (pathname) => {
+      vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+      nav.pathname = pathname;
+      act(() => root.render(<PostHogProvider />));
+      expect(posthog.init).not.toHaveBeenCalled();
+      nav.pathname = '/sign-up';
+      act(() => root.render(<PostHogProvider />));
+      expect(posthog.init).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('starts nothing without a key', () => {
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', '');

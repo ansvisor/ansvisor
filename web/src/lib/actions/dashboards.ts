@@ -62,6 +62,71 @@ async function userId(supabase: Server): Promise<string | null> {
 const visibilityOf = (value: unknown): DashboardVisibility =>
   value === 'team' ? 'team' : 'private';
 
+const LISTED = 50;
+
+type SummaryRow = {
+  id: string;
+  name: string;
+  visibility: string;
+  created_by: string | null;
+  updated_at: string;
+};
+
+const summaryOf = (row: SummaryRow, me: string): DashboardSummary => ({
+  id: row.id,
+  name: row.name,
+  visibility: visibilityOf(row.visibility),
+  mine: row.created_by === me,
+  updatedAt: row.updated_at,
+});
+
+async function dashboardOf(
+  supabase: Server,
+  row: SummaryRow & { brand_id: string; filters: unknown; widgets: unknown },
+  me: string,
+): Promise<Dashboard> {
+  const summary = summaryOf(row, me);
+  return {
+    ...summary,
+    brandId: row.brand_id,
+    filters: readFilters(row.filters),
+    widgets: readWidgets(row.widgets),
+    canEdit: summary.mine || (summary.visibility === 'team' && (await isManager(supabase))),
+  };
+}
+
+/** What the page opens on: the brand's dashboards, and the one to show. */
+export interface OpenDashboards {
+  list: DashboardSummary[];
+  dashboard: Dashboard | null;
+}
+
+/**
+ * The brand's dashboards with the one to open, `asked` when it is among them,
+ * else the most recently changed: one read, where the list and then the
+ * dashboard took two, one after the other. Throws when the read fails, so the
+ * page can say so rather than "no dashboards yet".
+ */
+export async function openDashboards(brandId: string, asked = ''): Promise<OpenDashboards> {
+  if (!id.safeParse(brandId).success) return { list: [], dashboard: null };
+  const supabase = await createClient();
+  const me = await userId(supabase);
+  if (!me) return { list: [], dashboard: null };
+  const { data, error } = await supabase
+    .from('dashboards')
+    .select('id, brand_id, name, visibility, filters, widgets, created_by, updated_at')
+    .eq('brand_id', brandId)
+    .order('updated_at', { ascending: false })
+    .limit(LISTED);
+  if (error) throw new Error(`Failed to open dashboards: ${error.message}`);
+  const rows = data ?? [];
+  const open = rows.find((row) => row.id === asked) ?? rows[0];
+  return {
+    list: rows.map((row) => summaryOf(row, me)),
+    dashboard: open ? await dashboardOf(supabase, open, me) : null,
+  };
+}
+
 /** The brand's dashboards the person can see, most recently changed first. */
 export async function listDashboards(brandId: string): Promise<DashboardSummary[]> {
   if (!id.safeParse(brandId).success) return [];
@@ -73,18 +138,12 @@ export async function listDashboards(brandId: string): Promise<DashboardSummary[
     .select('id, name, visibility, created_by, updated_at')
     .eq('brand_id', brandId)
     .order('updated_at', { ascending: false })
-    .limit(50);
+    .limit(LISTED);
   if (error) {
     console.error('Failed to list dashboards:', error.message);
     return [];
   }
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    name: row.name,
-    visibility: visibilityOf(row.visibility),
-    mine: row.created_by === me,
-    updatedAt: row.updated_at,
-  }));
+  return (data ?? []).map((row) => summaryOf(row, me));
 }
 
 /** One dashboard, or null when it isn't there or the person can't see it. */
@@ -103,19 +162,7 @@ export async function getDashboard(dashboardId: string): Promise<Dashboard | nul
     return null;
   }
   if (!row) return null;
-  const visibility = visibilityOf(row.visibility);
-  const mine = row.created_by === me;
-  return {
-    id: row.id,
-    brandId: row.brand_id,
-    name: row.name,
-    visibility,
-    mine,
-    updatedAt: row.updated_at,
-    filters: readFilters(row.filters),
-    widgets: readWidgets(row.widgets),
-    canEdit: mine || (visibility === 'team' && (await isManager(supabase))),
-  };
+  return dashboardOf(supabase, row, me);
 }
 
 export type CreateDashboardResult =
