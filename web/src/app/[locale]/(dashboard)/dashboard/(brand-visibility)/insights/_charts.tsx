@@ -33,6 +33,7 @@ import type { TrendView } from '@/lib/insights-trend-daily';
 import { numberFormat } from '@/lib/number-format';
 import { formatNumber } from '@/lib/format';
 import { dayLabel } from './kpi-format';
+import { axisDays } from '@/lib/chart-axis';
 
 // ─── Adaptive Y-axis ─────────────────────────────────────────────────────────
 // Visibility scores are theoretically 0–100 but realistic values for most
@@ -201,6 +202,10 @@ export function TrendChart({ data }: { data: VisibilityTrendPoint[] }) {
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
           <XAxis
             dataKey="date"
+            ticks={axisDays(
+              data.map((d) => d.date),
+              width,
+            )}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
             axisLine={false}
@@ -469,6 +474,10 @@ export function VisibilityRateTrendChart({
         >
           <XAxis
             dataKey="date"
+            ticks={axisDays(
+              points.map((p) => p.date),
+              width,
+            )}
             tickFormatter={(date: string) => labelOf.get(date) ?? date}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
