@@ -37,7 +37,7 @@ import {
   type TrafficBots,
   type TrafficDateWindow,
 } from '@/lib/actions/traffic';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 import { BotsDialog } from './_bots-connect';
 import { BotsStuckCard } from './_bots-stuck';
 import { getBotConnections, getTrafficBotErrors, getTrafficBots } from '@/lib/traffic-reads';

@@ -61,7 +61,7 @@ import {
   type KpiTint,
 } from '../(brand-visibility)/insights/_kpi-cards';
 import type { Change } from '../(brand-visibility)/insights/kpi-format';
-import { assistantColor } from './_ai-value-chart';
+import { assistantColor } from './_chart-labels';
 
 const AiValueBars = dynamic(() => import('./_ai-value-chart').then((m) => m.AiValueBars), {
   ssr: false,

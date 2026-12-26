@@ -61,14 +61,14 @@ describe('an imported page in the editor', () => {
     expect(texts.some((text) => /trackingIt|Full nameSearch|URLsCitation/.test(text))).toBe(false);
   });
 
-  it('says as many characters in New content as the editor’s counter', () => {
+  it('says as many characters in New content as the editor’s counter', async () => {
     const cleaned = cleanHtml(imported, { keepImages: true }).html;
     const stored = sanitizeDraftHtml(cleaned);
-    expect(summarizeContent(cleaned).characters).toBe(editorCharacters(stored));
+    expect((await summarizeContent(cleaned)).characters).toBe(editorCharacters(stored));
     // The schema JSON-LD isn't text: one character, as the editor counts its block.
     const withoutSchema = cleaned.replace(/<script[\s\S]*?<\/script>/g, '');
-    expect(summarizeContent(cleaned).characters).toBe(
-      summarizeContent(withoutSchema).characters + 1,
+    expect((await summarizeContent(cleaned)).characters).toBe(
+      (await summarizeContent(withoutSchema)).characters + 1,
     );
   });
 });

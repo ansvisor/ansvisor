@@ -18,14 +18,14 @@ vi.mock('@/lib/traffic-reads', () => ({
   getTrafficGoogleTrend: (...args: unknown[]) => getTrafficGoogleTrend(...args),
 }));
 
-// The chart draws with recharts; the test reads the points it is given.
+// The chart draws with recharts, loaded on demand; the test reads the points it is given.
 const drawn: { points: GoogleTrendPoint[]; googleUntil: string | null }[] = [];
-vi.mock('./_charts', async (original) => ({
-  ...(await original<typeof import('./_charts')>()),
-  GoogleTrendChart: (props: { points: GoogleTrendPoint[]; googleUntil: string | null }) => {
-    drawn.push(props);
-    return <div data-testid="chart" />;
-  },
+vi.mock('next/dynamic', () => ({
+  default: () =>
+    function Chart(props: { points: GoogleTrendPoint[]; googleUntil: string | null }) {
+      drawn.push(props);
+      return <div data-testid="chart" />;
+    },
 }));
 
 const { GoogleTrendView } = await import('./_google-trend');

@@ -16,6 +16,8 @@ const listMentions = vi.fn();
 const getMentionResponse = vi.fn();
 const sendMentionsToActionCenter = vi.fn();
 const overrideMentionSentiment = vi.fn();
+// The answer's renderer, downloaded with the first answer opened; here at once.
+vi.mock('@/components/ui/markdown-lazy', () => import('@/components/ui/markdown'));
 vi.mock('@/lib/visibility-reads', () => ({
   listMentions: (...args: unknown[]) => listMentions(...args),
 }));
