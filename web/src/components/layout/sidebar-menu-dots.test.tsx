@@ -41,7 +41,7 @@ vi.mock('@/i18n/navigation', () => ({
 vi.mock('@/lib/actions/prompt', () => ({ getTrackedPromptCount: vi.fn(async () => 12) }));
 const menu = vi.hoisted(() => ({ state: null as MenuState | null }));
 const getMenuState = vi.hoisted(() => vi.fn(async () => menu.state));
-vi.mock('@/lib/actions/menu-state', () => ({ getMenuState }));
+vi.mock('@/lib/menu-state-read', () => ({ getMenuState }));
 const track = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/analytics', () => ({ track }));
 vi.mock('@/hooks/use-feature-gate', () => ({

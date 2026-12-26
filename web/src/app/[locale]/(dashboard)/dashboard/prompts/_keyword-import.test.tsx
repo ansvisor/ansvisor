@@ -22,6 +22,7 @@ const actions = vi.hoisted(() => ({
   writeNextKeywordGroups: vi.fn(),
 }));
 vi.mock('@/lib/actions/keyword-imports', () => actions);
+vi.mock('@/lib/prompt-tab-reads', () => actions);
 let usage: AiUsage | null = null;
 vi.mock('@/components/providers/ai-usage-provider', () => ({
   useAiUsage: () => ({ usage, refresh: () => {} }),

@@ -18,7 +18,8 @@ const { getTrackingWindow, getJobStatus, loadTrackingJob, store, toast } = vi.ho
   store: { activeBrandId: 'b1' as string | null },
   toast: { success: vi.fn() },
 }));
-vi.mock('@/lib/actions/tracking', () => ({ getTrackingWindow, getJobStatus }));
+vi.mock('@/lib/actions/tracking', () => ({ getJobStatus }));
+vi.mock('@/lib/visibility-reads', () => ({ getTrackingWindow }));
 vi.mock('@/lib/tracking-job-store', () => ({ loadTrackingJob }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: Object.assign(

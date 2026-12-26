@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import type { NavGroup, NavItem } from '@/config/dashboard';
-import { getMenuState } from '@/lib/actions/menu-state';
+import { getMenuState } from '@/lib/menu-state-read';
 import { whenIdle } from '@/lib/when-idle';
 import { track } from '@/lib/analytics';
 import { isEcommerceBrand } from '@/lib/brand-visibility';

@@ -1,4 +1,5 @@
 import type * as integrations from '@/lib/actions/integrations';
+import type * as keywordImports from '@/lib/actions/keyword-imports';
 import type * as promptSuggestions from '@/lib/actions/prompt-suggestions';
 import type * as topic from '@/lib/actions/topic';
 import type * as topicMap from '@/lib/actions/topic-map';
@@ -22,6 +23,8 @@ export const PROMPT_TAB_READS = [
   'promptSuggestions',
   'suggestionSources',
   'suggestionSourceCounts',
+  // Suggestions' card of the latest keyword import.
+  'latestKeywordImport',
   // Suggestions' and Topics' topic ideas.
   'topicSuggestions',
   // Topics: the list, and the map.
@@ -52,6 +55,8 @@ export const getPromptSuggestions =
   via<typeof promptSuggestions.getPromptSuggestions>('promptSuggestions');
 export const getSuggestionSourceStates =
   via<typeof integrations.getSuggestionSourceStates>('suggestionSources');
+export const getLatestKeywordImport =
+  via<typeof keywordImports.getLatestKeywordImport>('latestKeywordImport');
 export const getTopicSuggestions =
   via<typeof topicSuggestions.getTopicSuggestions>('topicSuggestions');
 export const getTopicsOverview = via<typeof topic.getTopicsOverview>('topicsOverview');

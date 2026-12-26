@@ -15,8 +15,10 @@ const reads = vi.hoisted(() => ({
   getTopicsOverview: vi.fn(),
   getTopicMap: vi.fn(),
   getTopicSuggestions: vi.fn(),
+  getLatestKeywordImport: vi.fn(),
 }));
 vi.mock('@/lib/actions/integrations', () => reads);
+vi.mock('@/lib/actions/keyword-imports', () => reads);
 vi.mock('@/lib/actions/prompt-suggestions', () => reads);
 vi.mock('@/lib/actions/topic', () => reads);
 vi.mock('@/lib/actions/topic-map', () => reads);
@@ -42,6 +44,7 @@ describe('POST /api/prompts/tabs', () => {
     ['promptSuggestions', 'getPromptSuggestions'],
     ['suggestionSources', 'getSuggestionSourceStates'],
     ['suggestionSourceCounts', 'getSuggestionSourceCounts'],
+    ['latestKeywordImport', 'getLatestKeywordImport'],
     ['topicSuggestions', 'getTopicSuggestions'],
   ] as const)('runs %s for the brand', async (read, action) => {
     reads[action].mockResolvedValue({ from: action });

@@ -17,7 +17,8 @@ const { getTrackingWindow, getJobStatus, loadTrackingJob, store } = vi.hoisted((
   loadTrackingJob: vi.fn(),
   store: { brandId: 'b1' as string | null },
 }));
-vi.mock('@/lib/actions/tracking', () => ({ getTrackingWindow, getJobStatus }));
+vi.mock('@/lib/actions/tracking', () => ({ getJobStatus }));
+vi.mock('@/lib/visibility-reads', () => ({ getTrackingWindow }));
 vi.mock('@/lib/tracking-job-store', () => ({ loadTrackingJob }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (selector: (state: { activeBrandId: string | null }) => unknown) =>
