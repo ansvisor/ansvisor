@@ -173,6 +173,31 @@ describe('listCollections', () => {
       },
     ]);
   });
+
+  it('leaves out a field named as what every object has, and a dotted path', async () => {
+    const before = Object.getOwnPropertyNames(Object.prototype);
+    const names = ['__proto__', 'constructor', 'toString', 'constructor.prototype.x', 'a.b'];
+    const { site, request } = await directus({
+      fields: [
+        ...fieldsOf('articles'),
+        ...names.flatMap((name) => [
+          field('articles', name, 'json', { interface: 'input-code' }),
+          field('articles', name, 'string', STATUS),
+        ]),
+      ],
+    });
+    const [articles] = await listCollections(site, TOKEN, { request });
+    const offered = [...articles.fields, ...articles.statuses].map((f) => f.id);
+    for (const name of names) {
+      expect(offered).not.toContain(name);
+      const map = { ...MAP, fields: { ...MAP.fields, jsonLd: { id: name } } };
+      await expect(
+        readTarget(site, TOKEN, 'articles', map, { request }),
+        name,
+      ).rejects.toMatchObject({ code: 'invalid_field' });
+    }
+    expect(Object.getOwnPropertyNames(Object.prototype)).toEqual(before);
+  });
 });
 
 describe('readTarget', () => {

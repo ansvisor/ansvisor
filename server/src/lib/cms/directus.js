@@ -41,6 +41,12 @@ export const SITE_URL_MAX = 2048;
 const COLLECTION = /^[A-Za-z0-9_][A-Za-z0-9_-]{0,99}$/;
 /** A field's name in the collection. */
 const FIELD = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
+/**
+ * Whether a name the project answered can be a field here. Fields are keys of
+ * our own objects, so one every object has already (`__proto__`,
+ * `constructor`) is left out; a dotted path never passes FIELD.
+ */
+const isFieldName = (name) => FIELD.test(name) && !(name in Object.prototype);
 /** A status's value, and how many of a field's are offered. */
 const STATUS_VALUE_MAX = 100;
 const STATUS_VALUES_MAX = 50;
@@ -213,7 +219,7 @@ function shapeFields(rows) {
   const out = { key: null, fields: [], statuses: [] };
   for (const row of rows) {
     const id = String(row?.field ?? '');
-    if (!FIELD.test(id)) continue;
+    if (!isFieldName(id)) continue;
     if (row.schema?.is_primary_key) {
       out.key = id;
       continue;
