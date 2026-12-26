@@ -27,7 +27,8 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 
-const { logApiKey, logMcpConnection, logWebhookSaved } = await import('./connections');
+const { logApiKey, logFeed, logMcpConnection, logShareLink, logWebhookSaved } =
+  await import('./connections');
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 const BRAND = '22222222-2222-4222-8222-222222222222';
@@ -131,5 +132,52 @@ describe('logWebhookSaved', () => {
       ['connection.webhook_changed', { host: 'hooks.example', events: 2, active: false }],
     ]);
     expect(JSON.stringify(inserted)).not.toMatch(/secret-path|pw@/);
+  });
+});
+
+describe('logShareLink and logFeed', () => {
+  it('writes what a link opens and its title, in the brand’s workspace', async () => {
+    rows.brands = { organization_id: ORG };
+    const link = { id: ID, brandId: BRAND, actorId: USER, kind: 'dashboard', title: 'Board' };
+    await logShareLink('created', { ...link, kind: 'dashboard', days: 30, csv: true });
+    await logShareLink('revoked', { ...link, kind: 'dashboard' });
+    expect(inserted).toEqual([
+      expect.objectContaining({
+        organization_id: ORG,
+        brand_id: BRAND,
+        actor_id: USER,
+        action: 'share.link_created',
+        target_type: 'share_link',
+        target_id: ID,
+        details: { kind: 'dashboard', title: 'Board', days: 30, csv: true },
+      }),
+      expect.objectContaining({
+        action: 'share.link_revoked',
+        details: { kind: 'dashboard', title: 'Board' },
+      }),
+    ]);
+  });
+
+  it('keeps a feed’s host alone, never its address', async () => {
+    rows.brands = { organization_id: ORG };
+    await logFeed('connected', {
+      brandId: BRAND,
+      actorId: USER,
+      url: 'https://shop.example/feed.xml?key=abc123',
+    });
+    expect(inserted[0]).toMatchObject({
+      action: 'integration.connected',
+      details: { provider: 'feed_url', name: 'shop.example' },
+    });
+    expect(JSON.stringify(inserted)).not.toContain('abc123');
+  });
+
+  it('writes nothing for a brand that is gone, and never throws', async () => {
+    const link = { id: ID, brandId: BRAND, actorId: USER, title: 'x' };
+    await logShareLink('created', { ...link, kind: 'report' });
+    rows.brands = new Error('down');
+    await logShareLink('created', { ...link, kind: 'report' });
+    await logFeed('disconnected', { brandId: BRAND, actorId: USER, url: null });
+    expect(inserted).toEqual([]);
   });
 });

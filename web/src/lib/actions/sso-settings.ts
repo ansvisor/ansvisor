@@ -5,6 +5,7 @@ import { hasFeature } from '@/config/plans';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { isSsoDefaultRole, type SsoDefaultRole } from '@/lib/sso';
 import { assertWritable } from '@/lib/subscription-guard';
+import { recordActivity } from '@/lib/activity-log/record';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -38,7 +39,7 @@ export type SsoSettingsResult =
   | { ok: true }
   | { ok: false; reason: 'not_admin' | 'plan' | 'not_connected' | 'invalid' | 'brands' };
 
-async function adminWorkspace(): Promise<{ organizationId: string } | null> {
+async function adminWorkspace(): Promise<{ organizationId: string; userId: string } | null> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -51,7 +52,7 @@ async function adminWorkspace(): Promise<{ organizationId: string } | null> {
     .single();
   const row = profile as { role: string; organization_id: string | null } | null;
   if (!row?.organization_id || row.role !== 'admin') return null;
-  return { organizationId: row.organization_id };
+  return { organizationId: row.organization_id, userId: user.id };
 }
 
 /** The Admin's company sign-in, or null for anyone who isn't an Admin. */
@@ -95,6 +96,17 @@ export async function getSsoSettings(): Promise<SsoSettings | null> {
   };
 }
 
+/** A connection's settings as one text, to tell whether a save changed any. */
+function settingsKey(row: {
+  enforce: boolean;
+  default_role: string;
+  brand_scope: string;
+  brand_ids: string[] | null;
+}): string {
+  const brands = [...(row.brand_ids ?? [])].sort();
+  return JSON.stringify([row.enforce, row.default_role, row.brand_scope, brands]);
+}
+
 /** Saves "Only company sign-in" and what new people get. */
 export async function saveSsoSettings(input: {
   enforce: boolean;
@@ -133,6 +145,13 @@ export async function saveSsoSettings(input: {
     if (brandIds.length !== wanted.length) return { ok: false, reason: 'brands' };
   }
 
+  const { data: before } = await supabaseAdmin
+    .from('sso_connections')
+    .select('enforce, default_role, brand_scope, brand_ids')
+    .eq('organization_id', admin.organizationId)
+    .maybeSingle();
+  const had = before ? settingsKey(before) : null;
+
   const { data: updated, error } = await supabaseAdmin
     .from('sso_connections')
     .update({
@@ -146,6 +165,27 @@ export async function saveSsoSettings(input: {
     .select('id');
   if (error) throw new Error(error.message);
   if (!updated || updated.length === 0) return { ok: false, reason: 'not_connected' };
+
+  // Saved without a change: nothing for the activity log.
+  const has = settingsKey({
+    enforce: input.enforce,
+    default_role: input.defaultRole,
+    brand_scope: input.brandScope,
+    brand_ids: brandIds,
+  });
+  if (has !== had) {
+    await recordActivity({
+      organizationId: admin.organizationId,
+      actorId: admin.userId,
+      action: 'security.sso_settings_changed',
+      target: { type: 'sso_connection', id: updated[0].id as string },
+      details: {
+        enforce: input.enforce,
+        role: input.defaultRole,
+        brands: input.brandScope === 'all' ? 'all' : brandIds.length,
+      },
+    });
+  }
 
   revalidatePath('/dashboard/settings/team');
   revalidatePath('/dashboard/settings/roles-access');

@@ -25072,7 +25072,10 @@
         "security": "Sicherheit",
         "sign_in": "Anmeldungen",
         "api_key": "API-Schlüssel",
-        "connection": "MCP und Webhooks"
+        "connection": "MCP und Webhooks",
+        "integration": "Integrationen",
+        "share": "Freigabelinks",
+        "notification": "Benachrichtigungen"
       },
       "columns": {
         "when": "Wann",
@@ -25111,7 +25114,8 @@
           "scim_group_unmapped": "Verwendet eine SCIM-Gruppe nicht mehr",
           "google_workspace_connected": "Hat Google Workspace verbunden",
           "google_workspace_disconnected": "Hat Google Workspace getrennt",
-          "google_workspace_removals_confirmed": "{count, plural, one {Hat das Entfernen von # Person aus Google Workspace bestätigt} other {Hat das Entfernen von # Personen aus Google Workspace bestätigt}}"
+          "google_workspace_removals_confirmed": "{count, plural, one {Hat das Entfernen von # Person aus Google Workspace bestätigt} other {Hat das Entfernen von # Personen aus Google Workspace bestätigt}}",
+          "member_joined": "Ist mit Firmenkonto (SSO) beigetreten"
         },
         "brand": {
           "created": "Eine Marke angelegt",
@@ -25145,7 +25149,11 @@
           "ip_allowlist_disabled": "Hat die IP-Zulassungsliste ausgeschaltet",
           "ip_rule_added": "Hat eine erlaubte IP-Adresse hinzugefügt",
           "ip_rule_removed": "Hat eine erlaubte IP-Adresse entfernt",
-          "ip_refused": "Wurde aus einem Netzwerk außerhalb der IP-Zulassungsliste abgelehnt"
+          "ip_refused": "Wurde aus einem Netzwerk außerhalb der IP-Zulassungsliste abgelehnt",
+          "sso_settings_changed": "Hat die Einstellungen der Anmeldung mit Firmenkonto (SSO) geändert",
+          "sso_connected": "Hat die Anmeldung mit Firmenkonto (SSO) verbunden",
+          "sso_changed": "Hat die Verbindung der Anmeldung mit Firmenkonto (SSO) geändert",
+          "sso_disconnected": "Hat die Anmeldung mit Firmenkonto (SSO) getrennt"
         },
         "sign_in": {
           "signed_in": "Angemeldet",
@@ -25164,6 +25172,22 @@
           "webhook_added": "Den Webhook eingerichtet",
           "webhook_changed": "Den Webhook geändert",
           "webhook_resent": "Eine Webhook-Zustellung erneut gesendet"
+        },
+        "integration": {
+          "changed": "Hat die Verbindung zu {provider} geändert",
+          "paused": "Hat den Export nach {provider} pausiert",
+          "resumed": "Hat den Export nach {provider} fortgesetzt",
+          "connected": "{provider} verbunden",
+          "disconnected": "{provider} getrennt"
+        },
+        "share": {
+          "link_created": "Hat einen Freigabelink für {kind, select, report {einen Bericht} dashboard {ein Dashboard} other {einen Entwurf}} erstellt",
+          "link_revoked": "Hat einen Freigabelink für {kind, select, report {einen Bericht} dashboard {ein Dashboard} other {einen Entwurf}} deaktiviert"
+        },
+        "notification": {
+          "choices_changed": "Hat die eigenen E-Mail-Benachrichtigungen geändert",
+          "choices_on": "Hat E-Mail-Benachrichtigungen aktiviert",
+          "choices_off": "Hat E-Mail-Benachrichtigungen deaktiviert"
         }
       },
       "streamHttps": "HTTPS-Endpunkt",
@@ -25188,7 +25212,17 @@
       },
       "webhookEvents": "{count, plural, one {# Ereignis} other {# Ereignisse}}",
       "webhookPaused": "Pausiert",
-      "anApp": "eine App"
+      "anApp": "eine App",
+      "ansvisorTeam": "Ansvisor-Team",
+      "productFeed": "einen Produkt-Feed",
+      "logWebhook": "KI-Bot-Logs (Webhook)",
+      "shareDays": "{count, plural, one {# Tag gültig} other {# Tage gültig}}",
+      "shareCsv": "CSV-Download erlaubt",
+      "otherSignIns": "Andere Anmeldearten erlaubt",
+      "newPeople": "Neue Personen: {access}",
+      "emailsOn": "An: {list}",
+      "emailsOff": "Aus: {list}",
+      "emailsChanged": "Geändert: {list}"
     },
     "logStream": {
       "title": "An Ihr SIEM streamen",

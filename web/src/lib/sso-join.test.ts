@@ -46,6 +46,11 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: async () => ({}) }));
 vi.mock('@/config/plans', () => ({ isWithinLimit: () => true }));
+const recordActivity = vi.hoisted(() => vi.fn(async (_: Record<string, unknown>) => true));
+vi.mock('@/lib/activity-log/record', async (original) => ({
+  ...(await original<typeof import('@/lib/activity-log/record')>()),
+  recordActivity,
+}));
 
 const { joinSsoWorkspace } = await import('./sso-join');
 
@@ -55,6 +60,7 @@ beforeEach(() => {
   db.scimError = null;
   db.join = { joined: true };
   db.rpcs = [];
+  recordActivity.mockClear();
 });
 
 const fns = () => db.rpcs.map((r) => r.fn);
@@ -92,5 +98,22 @@ describe('joinSsoWorkspace with SCIM', () => {
     expect(await joinSsoWorkspace(USER, 'p1')).toBe('joined');
     db.scimError = { code: '57014', message: 'timeout' };
     await expect(joinSsoWorkspace(USER, 'p1')).rejects.toThrow('timeout');
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  it('has someone who joins, not a member who signs in again', async () => {
+    await joinSsoWorkspace(USER, 'p1');
+    expect(recordActivity).toHaveBeenCalledExactlyOnceWith({
+      organizationId: ORG,
+      actorId: USER,
+      action: 'team.member_joined',
+      target: { type: 'member', id: USER },
+      details: { via: 'sso' },
+    });
+    recordActivity.mockClear();
+    db.profileOrg = ORG;
+    await joinSsoWorkspace(USER, 'p1');
+    expect(recordActivity).not.toHaveBeenCalled();
   });
 });

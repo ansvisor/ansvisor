@@ -16,11 +16,24 @@ const getActiveConnection = vi.fn();
 const listActiveConnections = vi.fn();
 const deleteConnection = vi.fn();
 
+const logIntegration = vi.hoisted(() => vi.fn());
+vi.mock('../lib/activity-log.js', () => ({ logIntegration }));
+/** The row while a sign-in is unfinished: the first status read after it takes it. */
+let pendingBy;
 vi.mock('../config/supabase.js', () => ({
   default: {
     from: (table) => {
       const chain = {
         select: () => chain,
+        update: () => {
+          const taken = pendingBy;
+          pendingBy = null;
+          const update = {
+            eq: () => update,
+            select: async () => ({ data: taken ? [{ connected_by: taken }] : [], error: null }),
+          };
+          return update;
+        },
         upsert: (payload) => (upserts.push(payload), chain),
         delete: () => chain,
         eq: () => chain,
@@ -87,6 +100,8 @@ beforeEach(() => {
   workspaceRow = { composio_account_id: 'ca-workspace' };
   ownLogins = [{ composio_account_id: 'ca-brand' }];
   upserts.length = 0;
+  pendingBy = null;
+  logIntegration.mockReset();
   // The entity holds a brand's own login first, then the workspace's.
   listActiveConnections.mockReset().mockResolvedValue([{ id: 'ca-brand' }, { id: 'ca-workspace' }]);
   getActiveConnection
@@ -116,6 +131,38 @@ describe('GET /api/integrations/:provider/status', () => {
     const res = await fetch(`${baseUrl}/google-analytics/status`);
     expect(await res.json()).toEqual({ configured: true, status: 'not_connected' });
     expect(upserts.some((u) => u.composio_account_id === 'ca-brand')).toBe(false);
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  it('logs a finished sign-in once, by whoever started it', async () => {
+    pendingBy = 'u-starter';
+    await fetch(`${baseUrl}/google-analytics/status`);
+    await fetch(`${baseUrl}/google-analytics/status`);
+    expect(logIntegration.mock.calls).toEqual([
+      [
+        {
+          orgId: 'org-1',
+          actorId: 'u-starter',
+          provider: 'google-analytics',
+          change: 'connected',
+        },
+      ],
+    ]);
+  });
+
+  it('logs a disconnect, not one with nothing connected', async () => {
+    await fetch(`${baseUrl}/google-search-console`, { method: 'DELETE' });
+    expect(logIntegration).toHaveBeenCalledExactlyOnceWith({
+      orgId: 'org-1',
+      actorId: 'u1',
+      provider: 'google-search-console',
+      change: 'disconnected',
+    });
+    logIntegration.mockClear();
+    getActiveConnection.mockResolvedValue(null);
+    await fetch(`${baseUrl}/google-search-console`, { method: 'DELETE' });
+    expect(logIntegration).not.toHaveBeenCalled();
   });
 });
 

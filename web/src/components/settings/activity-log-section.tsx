@@ -86,8 +86,9 @@ export function filtersOf(
 /**
  * Settings › Activity log (00602): who signed in and who changed what in
  * the workspace, and when, newest first, for its Admins. Filters by person,
- * by type and by days, pages of 50, and a CSV of what the filters pick. Enterprise (and self-host): on another plan it is
- * locked, with the way to sales; anyone but an Admin is told it is theirs.
+ * by type and by days, pages of 50, and a CSV of what the filters pick.
+ * Enterprise (and self-host): on another plan it is locked, with the way to
+ * sales; anyone but an Admin is told it is theirs.
  */
 export function ActivityLogSection() {
   return (
@@ -98,6 +99,10 @@ export function ActivityLogSection() {
     </div>
   );
 }
+
+/** Who a row without a name is by: Ansvisor's own team, or someone who left. */
+const noName = (entry: ActivityLogEntry) =>
+  entry.details.byAnsvisor === true ? 'ansvisorTeam' : 'formerMember';
 
 function ActivityLogCard() {
   const t = useTranslations('settings.activityLog');
@@ -151,7 +156,7 @@ function ActivityLogCard() {
         const { text, detail } = describe(entry);
         return {
           created_at: entry.createdAt,
-          person: entry.actorName ?? t('formerMember'),
+          person: entry.actorName ?? t(noName(entry)),
           action: entry.action,
           description: detail ? `${text}: ${detail}` : text,
           brand: entry.brandName ?? '',
@@ -394,7 +399,7 @@ function ActivityLogCard() {
                     </TableCell>
                     <TableCell className="text-sm">
                       {entry.actorName ?? (
-                        <span className="text-muted-foreground">{t('formerMember')}</span>
+                        <span className="text-muted-foreground">{t(noName(entry))}</span>
                       )}
                     </TableCell>
                     <TableCell className="text-sm whitespace-normal">

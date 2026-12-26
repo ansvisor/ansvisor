@@ -16,6 +16,8 @@ let updated: { row: Record<string, unknown>; filters: [string, unknown][] }[];
 let listed: [string, unknown][][];
 let updatedCount: number;
 
+const logShareLink = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/activity-log/connections', () => ({ logShareLink }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
@@ -104,6 +106,7 @@ beforeEach(() => {
   listed = [];
   updatedCount = 1;
   assertWritable.mockReset();
+  logShareLink.mockReset();
 });
 
 describe('createReportShareLink', () => {
@@ -121,6 +124,18 @@ describe('createReportShareLink', () => {
       }),
     ]);
     expect(JSON.stringify(inserted)).not.toContain(token);
+    // In the activity log without its address (#3891).
+    expect(logShareLink).toHaveBeenCalledExactlyOnceWith(
+      'created',
+      expect.objectContaining({
+        id: 'l1',
+        brandId: 'b1',
+        actorId: 'u1',
+        kind: 'report',
+        days: 30,
+      }),
+    );
+    expect(JSON.stringify(logShareLink.mock.calls)).not.toContain(token);
     const days = (Date.parse(made.link.expiresAt) - Date.parse(made.link.createdAt)) / 86_400_000;
     expect(days).toBe(30);
     // The plan first, then the report's brand (the demo brand is refused).
@@ -164,6 +179,10 @@ describe('revokeReportShareLink', () => {
   it('turns off a live link of that report only', async () => {
     expect(await actions.revokeReportShareLink('r1', 'l1')).toBe(true);
     expect(updated[0].row).toHaveProperty('revoked_at');
+    expect(logShareLink).toHaveBeenCalledExactlyOnceWith(
+      'revoked',
+      expect.objectContaining({ id: 'l1', brandId: 'b1', actorId: 'u1', kind: 'report' }),
+    );
     expect(updated[0].filters).toEqual([
       ['id', 'l1'],
       ['report_id', 'r1'],
@@ -180,6 +199,7 @@ describe('revokeReportShareLink', () => {
   it('says so when no live link matched', async () => {
     updatedCount = 0;
     expect(await actions.revokeReportShareLink('r1', 'other')).toBe(false);
+    expect(logShareLink).not.toHaveBeenCalled();
   });
 });
 

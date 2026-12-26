@@ -25062,7 +25062,10 @@
         "security": "Bezpieczeństwo",
         "sign_in": "Logowania",
         "api_key": "Klucze API",
-        "connection": "MCP i webhooki"
+        "connection": "MCP i webhooki",
+        "integration": "Integracje",
+        "share": "Linki do udostępniania",
+        "notification": "Powiadomienia"
       },
       "columns": {
         "when": "Kiedy",
@@ -25101,7 +25104,8 @@
           "scim_group_unmapped": "Przestał(a) używać grupy SCIM",
           "google_workspace_connected": "Połączono Google Workspace",
           "google_workspace_disconnected": "Odłączono Google Workspace",
-          "google_workspace_removals_confirmed": "{count, plural, one {Potwierdzono usunięcie # osoby z Google Workspace} few {Potwierdzono usunięcie # osób z Google Workspace} many {Potwierdzono usunięcie # osób z Google Workspace} other {Potwierdzono usunięcie # osoby z Google Workspace}}"
+          "google_workspace_removals_confirmed": "{count, plural, one {Potwierdzono usunięcie # osoby z Google Workspace} few {Potwierdzono usunięcie # osób z Google Workspace} many {Potwierdzono usunięcie # osób z Google Workspace} other {Potwierdzono usunięcie # osoby z Google Workspace}}",
+          "member_joined": "Dołączono przez logowanie kontem firmowym (SSO)"
         },
         "brand": {
           "created": "Utworzono markę",
@@ -25135,7 +25139,11 @@
           "ip_allowlist_disabled": "Wyłączono listę dozwolonych adresów IP",
           "ip_rule_added": "Dodano dozwolony adres IP",
           "ip_rule_removed": "Usunięto dozwolony adres IP",
-          "ip_refused": "Odrzucono dostęp z sieci spoza listy dozwolonych adresów IP"
+          "ip_refused": "Odrzucono dostęp z sieci spoza listy dozwolonych adresów IP",
+          "sso_settings_changed": "Zmieniono ustawienia logowania kontem firmowym (SSO)",
+          "sso_connected": "Połączono logowanie kontem firmowym (SSO)",
+          "sso_changed": "Zmieniono połączenie logowania kontem firmowym (SSO)",
+          "sso_disconnected": "Odłączono logowanie kontem firmowym (SSO)"
         },
         "sign_in": {
           "signed_in": "Zalogowano się",
@@ -25154,6 +25162,22 @@
           "webhook_added": "Skonfigurowano webhook",
           "webhook_changed": "Zmieniono webhook",
           "webhook_resent": "Ponownie wysłano dostawę webhooka"
+        },
+        "integration": {
+          "changed": "Zmieniono połączenie z {provider}",
+          "paused": "Wstrzymano eksport do {provider}",
+          "resumed": "Wznowiono eksport do {provider}",
+          "connected": "Połączono {provider}",
+          "disconnected": "Odłączono {provider}"
+        },
+        "share": {
+          "link_created": "Utworzono link do udostępniania: {kind, select, report {raport} dashboard {pulpit} other {szkic}}",
+          "link_revoked": "Wyłączono link do udostępniania: {kind, select, report {raport} dashboard {pulpit} other {szkic}}"
+        },
+        "notification": {
+          "choices_changed": "Zmieniono własne powiadomienia e-mail",
+          "choices_on": "Włączono powiadomienia e-mail",
+          "choices_off": "Wyłączono powiadomienia e-mail"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25178,7 +25202,17 @@
       },
       "webhookEvents": "{count, plural, one {# zdarzenie} few {# zdarzenia} many {# zdarzeń} other {# zdarzenia}}",
       "webhookPaused": "Wstrzymany",
-      "anApp": "aplikacja"
+      "anApp": "aplikacja",
+      "ansvisorTeam": "Zespół Ansvisor",
+      "productFeed": "feed produktów",
+      "logWebhook": "Logi botów AI (webhook)",
+      "shareDays": "{count, plural, one {Ważny # dzień} few {Ważny # dni} many {Ważny # dni} other {Ważny # dnia}}",
+      "shareCsv": "Pobieranie CSV dozwolone",
+      "otherSignIns": "Inne sposoby logowania dozwolone",
+      "newPeople": "Nowe osoby: {access}",
+      "emailsOn": "Włączone: {list}",
+      "emailsOff": "Wyłączone: {list}",
+      "emailsChanged": "Zmienione: {list}"
     },
     "logStream": {
       "title": "Strumień do Twojego SIEM",

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { logStore } from '../lib/activity-log.js';
 import { matchBrandLater } from '../lib/catalog/card-match.js';
 import { syncSource } from '../lib/catalog/sources.js';
 import { ShopifyConnectError, completeConnect, landingUrl } from '../lib/shopify/connect.js';
@@ -136,10 +137,11 @@ router.get('/callback', publicLimiter, async (req, res) => {
     return installCallback(req, res, config);
   }
   try {
-    const { brandId, source } = await completeConnect(req.query, {
+    const { brandId, source, organizationId, userId } = await completeConnect(req.query, {
       config,
       checkWriter: (brand, user) => assertWriter(brand, user, 'connect a store'),
     });
+    await logStore(source, { orgId: organizationId, actorId: userId, change: 'connected' });
     readLater(req, source);
     return res.redirect(303, landingUrl(config, { result: 'connected', brandId }));
   } catch (err) {

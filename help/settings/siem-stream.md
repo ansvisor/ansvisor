@@ -26,7 +26,7 @@ Click **Send test event** to check it, then **Save and start**. The token is kep
 
 ## What is sent, and when
 
-Every minute, new changes go out together in one request: the activity log (sign-ins, team, roles, API keys, MCP and webhooks, brands, prompts, CMS, data exports) and, if you tick it, SCIM sync (people and groups your identity provider added, changed or turned off). The stream starts when you save it; earlier changes stay in the log and its CSV.
+Every minute, new changes go out together in one request: the activity log (sign-ins, team, security, API keys, integrations, share links, brands, prompts, CMS, notifications, data exports) and, if you tick it, SCIM sync (people and groups your identity provider added, changed or turned off). The stream starts when you save it; earlier changes stay in the log and its CSV.
 
 Each event holds only what the log keeps: ids, the change, roles, counts and titles. Never a name, an e-mail address or a token. Sending never slows down or blocks the change itself.
 

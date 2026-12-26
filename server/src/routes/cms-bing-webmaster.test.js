@@ -15,6 +15,8 @@ const saveBingWebmaster = vi.fn();
 const removeBingWebmaster = vi.fn();
 const READ = { siteUrl: 'https://www.acme.example/', quota: { daily: 97, monthly: 2000 } };
 
+const logIntegration = vi.hoisted(() => vi.fn());
+vi.mock('../lib/activity-log.js', () => ({ logIntegration }));
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
   assertBrandAccess: (...args) => assertBrandAccess(...args),
@@ -48,6 +50,7 @@ let logged;
 beforeEach(async () => {
   role = 'manager';
   logged = [];
+  logIntegration.mockReset();
   assertBrandAccess.mockReset().mockResolvedValue({ orgId: 'o1' });
   saveBingWebmaster.mockReset().mockResolvedValue({ ok: true });
   removeBingWebmaster.mockReset().mockResolvedValue(undefined);
@@ -89,6 +92,20 @@ describe('a brand’s Bing Webmaster Tools', () => {
     const text = await res.text();
     expect(text).not.toContain(API_KEY);
     expect(saveBingWebmaster).toHaveBeenCalledWith(BRAND, API_KEY, { setBy: 'u1' });
+    // In the activity log, without the key (#3891).
+    expect(logIntegration).toHaveBeenCalledExactlyOnceWith({
+      orgId: 'o1',
+      brandId: BRAND,
+      actorId: 'u1',
+      provider: 'bing-webmaster',
+      change: 'connected',
+    });
+  });
+
+  it('logs nothing for a key Bing refused', async () => {
+    saveBingWebmaster.mockResolvedValue({ ok: false, code: 'unreachable' });
+    await call('PUT', { apiKey: API_KEY });
+    expect(logIntegration).not.toHaveBeenCalled();
   });
 
   it('refuses a member who isn’t an admin or a manager', async () => {

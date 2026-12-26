@@ -25061,7 +25061,10 @@
         "security": "セキュリティ",
         "sign_in": "サインイン",
         "api_key": "APIキー",
-        "connection": "MCPとWebhook"
+        "connection": "MCPとWebhook",
+        "integration": "連携",
+        "share": "共有リンク",
+        "notification": "通知"
       },
       "columns": {
         "when": "日時",
@@ -25100,7 +25103,8 @@
           "scim_group_unmapped": "SCIM グループの使用をやめました",
           "google_workspace_connected": "Google Workspaceを接続しました",
           "google_workspace_disconnected": "Google Workspaceの接続を解除しました",
-          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspaceから#人の削除を承認しました}}"
+          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspaceから#人の削除を承認しました}}",
+          "member_joined": "会社アカウント（SSO）で参加しました"
         },
         "brand": {
           "created": "ブランドを作成しました",
@@ -25134,7 +25138,11 @@
           "ip_allowlist_disabled": "IP許可リストをオフにしました",
           "ip_rule_added": "許可するIPアドレスを追加しました",
           "ip_rule_removed": "許可するIPアドレスを削除しました",
-          "ip_refused": "IP許可リスト外のネットワークからのアクセスが拒否されました"
+          "ip_refused": "IP許可リスト外のネットワークからのアクセスが拒否されました",
+          "sso_settings_changed": "会社アカウントでのログイン（SSO）の設定を変更しました",
+          "sso_connected": "会社アカウントでのログイン（SSO）を接続しました",
+          "sso_changed": "会社アカウントでのログイン（SSO）の接続を変更しました",
+          "sso_disconnected": "会社アカウントでのログイン（SSO）の接続を解除しました"
         },
         "sign_in": {
           "signed_in": "サインインしました",
@@ -25153,6 +25161,22 @@
           "webhook_added": "Webhookを設定しました",
           "webhook_changed": "Webhookを変更しました",
           "webhook_resent": "Webhookの配信を再送しました"
+        },
+        "integration": {
+          "changed": "{provider}の接続を変更しました",
+          "paused": "{provider}へのエクスポートを一時停止しました",
+          "resumed": "{provider}へのエクスポートを再開しました",
+          "connected": "{provider}を接続しました",
+          "disconnected": "{provider}の接続を解除しました"
+        },
+        "share": {
+          "link_created": "{kind, select, report {レポート} dashboard {ダッシュボード} other {下書き}}の共有リンクを作成しました",
+          "link_revoked": "{kind, select, report {レポート} dashboard {ダッシュボード} other {下書き}}の共有リンクを無効にしました"
+        },
+        "notification": {
+          "choices_changed": "自分のメール通知を変更しました",
+          "choices_on": "メール通知をオンにしました",
+          "choices_off": "メール通知をオフにしました"
         }
       },
       "streamHttps": "HTTPS エンドポイント",
@@ -25177,7 +25201,17 @@
       },
       "webhookEvents": "{count, plural, other {#件のイベント}}",
       "webhookPaused": "一時停止中",
-      "anApp": "アプリ"
+      "anApp": "アプリ",
+      "ansvisorTeam": "Ansvisorチーム",
+      "productFeed": "商品フィード",
+      "logWebhook": "AIボットのログ（Webhook）",
+      "shareDays": "{count, plural, other {#日間有効}}",
+      "shareCsv": "CSVのダウンロードを許可",
+      "otherSignIns": "ほかのログイン方法も許可",
+      "newPeople": "新しいメンバー：{access}",
+      "emailsOn": "オン：{list}",
+      "emailsOff": "オフ：{list}",
+      "emailsChanged": "変更：{list}"
     },
     "logStream": {
       "title": "SIEM へのストリーミング",

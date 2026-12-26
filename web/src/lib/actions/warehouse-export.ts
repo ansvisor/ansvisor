@@ -7,6 +7,7 @@ import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { assertWritable } from '@/lib/subscription-guard';
+import { detailText, recordActivity } from '@/lib/activity-log/record';
 import {
   WAREHOUSE_BACKFILL_DAYS,
   WAREHOUSE_FORMATS,
@@ -99,6 +100,22 @@ async function callApi<T>(path: string, body?: unknown): Promise<T | null> {
 /** A pass over the workspace's connection now; not waited for past the API's answer. */
 async function runNow(organizationId: string): Promise<void> {
   await callApi('/run', { organizationId });
+}
+
+/** A change to the daily export in the activity log (00602): where it goes, by its name. */
+async function logExport(
+  admin: { organizationId: string; userId: string },
+  change: 'connected' | 'changed' | 'paused' | 'resumed' | 'disconnected',
+  provider: string,
+  name?: string | null,
+): Promise<void> {
+  await recordActivity({
+    organizationId: admin.organizationId,
+    actorId: admin.userId,
+    action: `integration.${change}`,
+    target: { type: 'integration' },
+    details: { provider, name: detailText(name) },
+  });
 }
 
 const EXPORT_COLUMNS =
@@ -359,6 +376,12 @@ export async function saveWarehouseExport(
     });
     if (error) throw new Error(error.message);
   }
+  await logExport(
+    admin,
+    existing ? 'changed' : 'connected',
+    c.provider,
+    bq ? `${c.project}.${c.dataset}` : c.bucket,
+  );
   await runNow(admin.organizationId);
   return { ok: true };
 }
@@ -370,7 +393,7 @@ export async function setWarehouseExportPaused(
   await assertWritable();
   const admin = await adminOf();
   if (!admin.ok) return admin;
-  const { error } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from('warehouse_exports')
     .update({
       status: paused ? 'paused' : 'active',
@@ -379,8 +402,10 @@ export async function setWarehouseExportPaused(
       retry_at: null,
       updated_at: new Date().toISOString(),
     })
-    .eq('organization_id', admin.organizationId);
+    .eq('organization_id', admin.organizationId)
+    .select('provider');
   if (error) throw new Error(error.message);
+  if (data?.length) await logExport(admin, paused ? 'paused' : 'resumed', data[0].provider);
   if (!paused) await runNow(admin.organizationId);
   return { ok: true };
 }
@@ -392,11 +417,13 @@ export async function disconnectWarehouseExport(): Promise<
   await assertWritable();
   const admin = await adminOf();
   if (!admin.ok) return admin;
-  const { error } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from('warehouse_exports')
     .delete()
-    .eq('organization_id', admin.organizationId);
+    .eq('organization_id', admin.organizationId)
+    .select('provider');
   if (error) throw new Error(error.message);
+  if (data?.length) await logExport(admin, 'disconnected', data[0].provider);
   return { ok: true };
 }
 

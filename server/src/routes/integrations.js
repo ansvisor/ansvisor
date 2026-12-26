@@ -31,6 +31,7 @@ import { runGscSync } from '../lib/gsc-sync.js';
 import { runGaSync } from '../lib/ga-sync.js';
 import { detectPageOpportunitiesInWindow } from '../lib/page-opportunities.js';
 import { assertBrandAccess, assertAllBrands } from '../lib/access.js';
+import { logIntegration } from '../lib/activity-log.js';
 import { assertSignInReach, reachableBrandIds } from '../lib/brand-integration-reach.js';
 
 import { exportSheet, sheetExportBody } from '../lib/sheets-export.js';
@@ -90,6 +91,33 @@ async function upsertConnectionRow(organizationId, provider, fields) {
     { onConflict: 'organization_id,provider' },
   );
   if (error) throw new Error(`Failed to save connection: ${error.message}`);
+}
+
+/**
+ * The workspace's sign-in was just finished: in the activity log, once, by
+ * whoever started it. The row leaves 'pending' for one caller only, so two
+ * tabs asking for the status log it once. Never fails the status read.
+ */
+async function logFinishedSignIn(req, organizationId, provider) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('integration_connections')
+      .update({ status: 'connected' })
+      .eq('organization_id', organizationId)
+      .eq('provider', provider)
+      .eq('status', 'pending')
+      .select('connected_by');
+    if (error) throw new Error(error.message);
+    if (!data?.length) return;
+    await logIntegration({
+      orgId: organizationId,
+      actorId: data[0].connected_by,
+      provider,
+      change: 'connected',
+    });
+  } catch (err) {
+    req.log.error({ err }, 'integration sign-in not logged');
+  }
 }
 
 /** Postgres' code for a missing table, PostgREST's for one not in its cache (before 00470). */
@@ -214,6 +242,7 @@ router.get('/:provider/status', async (req, res) => {
     const entityId = entityIdFor(profile.organization_id);
     const active = await workspaceActiveConnection(profile.organization_id, provider, entityId);
     if (active) {
+      await logFinishedSignIn(req, profile.organization_id, provider);
       await upsertConnectionRow(profile.organization_id, provider, {
         composio_account_id: active.id,
         composio_entity_id: entityId,
@@ -352,6 +381,14 @@ router.delete('/:provider', async (req, res) => {
       .eq('organization_id', profile.organization_id)
       .eq('provider', provider);
     if (error) throw new Error(`Failed to clear connection: ${error.message}`);
+    if (active) {
+      await logIntegration({
+        orgId: profile.organization_id,
+        actorId: req.user.id,
+        provider,
+        change: 'disconnected',
+      });
+    }
 
     return res.json({ success: true });
   } catch (err) {
@@ -909,6 +946,17 @@ router.get('/brands/:brandId', async (req, res) => {
   }
 });
 
+/** A brand's Google sign-in, in the activity log (00602). */
+function logBrandSignIn(brand, userId, provider, change) {
+  return logIntegration({
+    orgId: brand.organization_id,
+    brandId: brand.id,
+    actorId: userId,
+    provider,
+    change,
+  });
+}
+
 /**
  * POST /api/integrations/:provider/brands/:brandId/use  { accountId }
  * "Use the same account as {brand}" (D6): the brand uses another brand's
@@ -929,6 +977,7 @@ router.post('/:provider/brands/:brandId/use', async (req, res) => {
       { brand, provider, accountId: body.data.accountId, brandIds },
       { deleteRemote: deleteConnection },
     );
+    await logBrandSignIn(brand, req.user.id, provider, 'connected');
     return res.json({ success: true });
   } catch (err) {
     return sendError(req, res, err, 'brand integration use error');
@@ -997,6 +1046,7 @@ router.post('/:provider/brands/:brandId/activate', async (req, res) => {
       { brand, provider, accountId: body.data.accountId, userId: req.user.id },
       { status: connectedAccountStatus, deleteRemote: deleteConnection },
     );
+    if (status === 'connected') await logBrandSignIn(brand, req.user.id, provider, 'connected');
     return res.json({ status });
   } catch (err) {
     return sendError(req, res, err, 'brand integration activate error');
@@ -1015,6 +1065,7 @@ router.delete('/:provider/brands/:brandId', async (req, res) => {
     if (!provider) return;
     const brand = await brandFor(req, { write: true });
     await removeBrandAccount({ brand, provider }, { deleteRemote: deleteConnection });
+    await logBrandSignIn(brand, req.user.id, provider, 'disconnected');
     return res.json({ success: true });
   } catch (err) {
     return sendError(req, res, err, 'brand integration disconnect error');

@@ -25053,7 +25053,10 @@
         "security": "الأمان",
         "sign_in": "تسجيلات الدخول",
         "api_key": "مفاتيح API",
-        "connection": "MCP وWebhooks"
+        "connection": "MCP وWebhooks",
+        "integration": "عمليات الدمج",
+        "share": "روابط المشاركة",
+        "notification": "الإشعارات"
       },
       "columns": {
         "when": "الوقت",
@@ -25092,7 +25095,8 @@
           "scim_group_unmapped": "أوقف استخدام مجموعة SCIM",
           "google_workspace_connected": "ربط Google Workspace",
           "google_workspace_disconnected": "فصل Google Workspace",
-          "google_workspace_removals_confirmed": "{count, plural, zero {أكّد إزالة # شخص من Google Workspace} one {أكّد إزالة شخص واحد من Google Workspace} two {أكّد إزالة شخصين من Google Workspace} few {أكّد إزالة # أشخاص من Google Workspace} many {أكّد إزالة # شخصًا من Google Workspace} other {أكّد إزالة # شخص من Google Workspace}}"
+          "google_workspace_removals_confirmed": "{count, plural, zero {أكّد إزالة # شخص من Google Workspace} one {أكّد إزالة شخص واحد من Google Workspace} two {أكّد إزالة شخصين من Google Workspace} few {أكّد إزالة # أشخاص من Google Workspace} many {أكّد إزالة # شخصًا من Google Workspace} other {أكّد إزالة # شخص من Google Workspace}}",
+          "member_joined": "انضم بحساب الشركة (SSO)"
         },
         "brand": {
           "created": "أنشأ علامة تجارية",
@@ -25126,7 +25130,11 @@
           "ip_allowlist_disabled": "أوقف قائمة IP المسموح بها",
           "ip_rule_added": "أضاف عنوان IP مسموحًا به",
           "ip_rule_removed": "أزال عنوان IP مسموحًا به",
-          "ip_refused": "رُفض من شبكة خارج قائمة IP المسموح بها"
+          "ip_refused": "رُفض من شبكة خارج قائمة IP المسموح بها",
+          "sso_settings_changed": "غيّر إعدادات تسجيل الدخول بحساب الشركة (SSO)",
+          "sso_connected": "ربط تسجيل الدخول بحساب الشركة (SSO)",
+          "sso_changed": "غيّر ربط تسجيل الدخول بحساب الشركة (SSO)",
+          "sso_disconnected": "فصل تسجيل الدخول بحساب الشركة (SSO)"
         },
         "sign_in": {
           "signed_in": "سجّل الدخول",
@@ -25145,6 +25153,22 @@
           "webhook_added": "أعدّ الـ webhook",
           "webhook_changed": "غيّر الـ webhook",
           "webhook_resent": "أعاد إرسال تسليم webhook"
+        },
+        "integration": {
+          "changed": "غيّر الربط مع {provider}",
+          "paused": "أوقف التصدير إلى {provider} مؤقتًا",
+          "resumed": "استأنف التصدير إلى {provider}",
+          "connected": "ربط {provider}",
+          "disconnected": "فصل {provider}"
+        },
+        "share": {
+          "link_created": "أنشأ رابط مشاركة إلى {kind, select, report {تقرير} dashboard {لوحة معلومات} other {مسودة}}",
+          "link_revoked": "أوقف رابط مشاركة إلى {kind, select, report {تقرير} dashboard {لوحة معلومات} other {مسودة}}"
+        },
+        "notification": {
+          "choices_changed": "غيّر إشعاراته بالبريد الإلكتروني",
+          "choices_on": "فعّل إشعارات بالبريد الإلكتروني",
+          "choices_off": "أوقف إشعارات بالبريد الإلكتروني"
         }
       },
       "streamHttps": "نقطة HTTPS",
@@ -25169,7 +25193,17 @@
       },
       "webhookEvents": "{count, plural, one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
       "webhookPaused": "متوقف مؤقتًا",
-      "anApp": "تطبيق"
+      "anApp": "تطبيق",
+      "ansvisorTeam": "فريق Ansvisor",
+      "productFeed": "موجز منتجات",
+      "logWebhook": "سجلات روبوتات الذكاء الاصطناعي (webhook)",
+      "shareDays": "{count, plural, one {صالح ليوم واحد} two {صالح ليومين} few {صالح لمدة # أيام} many {صالح لمدة # يومًا} other {صالح لمدة # يوم}}",
+      "shareCsv": "تنزيل CSV مسموح",
+      "otherSignIns": "طرق الدخول الأخرى مسموحة",
+      "newPeople": "الأشخاص الجدد: {access}",
+      "emailsOn": "مفعّلة: {list}",
+      "emailsOff": "موقوفة: {list}",
+      "emailsChanged": "تغيّرت: {list}"
     },
     "logStream": {
       "title": "البث إلى SIEM الخاص بك",
