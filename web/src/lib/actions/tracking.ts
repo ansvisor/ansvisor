@@ -98,6 +98,7 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { resolveProvider } from '@/lib/resolve-provider';
 import { timed } from '@/lib/perf/read-timing';
 import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { insightsWindowClient } from '@/lib/insights-window-reads';
 import { insightsWindowKey } from '@/lib/visibility-cache/keys';
 import { trailingTopics, type TopicLever } from '@/lib/competitors/next-goal';
 import type { ToneCounts } from '@/lib/competitors/sentiment';
@@ -1228,10 +1229,22 @@ async function loadWindowedInsights(
   filterOpts: InsightsFilterArgs,
   { strict }: { strict: boolean },
 ): Promise<WindowedInsights> {
-  const [summary, { values, failedSections }] = await Promise.all([
-    timed('summary', () => getInsightsSummary(brandId, filterOpts)),
-    readSections(brandId, filterOpts, INSIGHTS_SECTIONS, { strict }),
-  ]);
+  // The sections' reads of the same rollup rows, answered by two passes (00726).
+  const client = await dbClient();
+  const [summary, { values, failedSections }] = await withDbClient(
+    insightsWindowClient(client, brandId, {
+      windows: comparisonWindows(filterOpts),
+      models: modelFilterArray(filterOpts.model),
+      region: filterOpts.region,
+      topicId: filterOpts.topicId,
+      stage: filterOpts.stage,
+    }),
+    () =>
+      Promise.all([
+        timed('summary', () => getInsightsSummary(brandId, filterOpts)),
+        readSections(brandId, filterOpts, INSIGHTS_SECTIONS, { strict }),
+      ]),
+  );
   const v = values as SectionValues;
   const same = v.comparison;
   const samePrompts = filterOpts.samePrompts !== false;
