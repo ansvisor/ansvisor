@@ -914,7 +914,7 @@ describe('the Tags filter (#2378)', () => {
       'b1',
       expect.objectContaining({
         values: [
-          expect.arrayContaining(['text', 'topic_id']),
+          expect.arrayContaining(['Prompt', 'Platforms']),
           expect.arrayContaining([coffeeOnly.text]),
         ],
       }),
