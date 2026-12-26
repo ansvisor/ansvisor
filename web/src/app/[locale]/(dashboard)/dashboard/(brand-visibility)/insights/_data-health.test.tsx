@@ -225,6 +225,22 @@ describe('DataHealthCard', () => {
     }
   });
 
+  // Emptied and filled again on every range, it moved the page under it.
+  it('keeps the last rows, dimmed, under their own range while a new one is read', async () => {
+    await render(async () => health);
+    let answer: (value: DataHealth) => void = () => {};
+    const card = () => container.querySelector('[data-testid="data-health-card"]')!;
+    await render(() => new Promise((resolve) => (answer = resolve)), {
+      filters: { ...filters, datePreset: '30d' },
+    });
+    expect(card().getAttribute('aria-busy')).toBe('true');
+    expect(card().querySelectorAll('tbody tr')).toHaveLength(health.rows.length);
+    expect(card().textContent).toContain('Last 7 days · 98%');
+    await act(async () => answer(health));
+    expect(card().getAttribute('aria-busy')).toBeNull();
+    expect(card().textContent).toContain('Last 30 days · 98%');
+  });
+
   it('shows Retry when the read fails, and reads again', async () => {
     const read = vi.fn<() => Promise<DataHealth>>(async () => {
       throw new Error('down');

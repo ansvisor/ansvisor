@@ -99,6 +99,7 @@ import { resolveProvider } from '@/lib/resolve-provider';
 import { timed } from '@/lib/perf/read-timing';
 import { cachedVisibilityRead } from '@/lib/visibility-cache';
 import { insightsWindowKey } from '@/lib/visibility-cache/keys';
+import { trailingTopics, type TopicLever } from '@/lib/competitors/next-goal';
 import type { ToneCounts } from '@/lib/competitors/sentiment';
 import {
   answerScore,
@@ -4120,6 +4121,19 @@ export async function getHeadToHeadComparison(
   if (!rollups || rollups.groups.length === 0) return emptyHeadToHead();
 
   return headToHeadFromRollups(rollups, resolveProvider);
+}
+
+/**
+ * The topics where a rival scores higher, for the Competitors page's next
+ * goal: worked out here from the head-to-head, so the browser gets the few
+ * topics rather than a row for every prompt on every engine.
+ */
+export async function getCompetitorGoalTopics(
+  brandId: string,
+  competitorId: string,
+  days: { dayFrom?: string; dayTo?: string } = {},
+): Promise<TopicLever[]> {
+  return trailingTopics((await getHeadToHeadComparison(brandId, competitorId, days)).groups);
 }
 
 /**

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { startTransition, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
@@ -663,8 +663,10 @@ export default function InsightsPage() {
         };
         if (kept) {
           shownRead.current = { key, filters: f, opts, read: kept };
-          show(kept, { fresh: false });
-          setIsLoading(false);
+          startTransition(() => {
+            show(kept, { fresh: false });
+            setIsLoading(false);
+          });
           quiet = true;
         }
 
@@ -690,7 +692,12 @@ export default function InsightsPage() {
         };
         cache.set(key, read);
         shownRead.current = { key, filters: f, opts, read };
-        show(read, { fresh: true });
+        // Drawn a piece at a time: the whole tab's cards and charts in one go
+        // held the page up for 2 s on 90 days (production, 26 Dec 2026).
+        startTransition(() => {
+          show(read, { fresh: true });
+          setIsLoading(false);
+        });
         // A section whose read failed (most often a read that took too long)
         // is read once more by itself, a moment later, before the page says
         // so: a customer rarely presses Retry. Only the failed sections are
@@ -704,6 +711,7 @@ export default function InsightsPage() {
         }
       } catch (err) {
         if (stale()) return;
+        setIsLoading(false);
         if (!quiet) {
           // The read's route keeps the server's error in its log, so there
           // is nothing more actionable to say than this.
@@ -718,8 +726,6 @@ export default function InsightsPage() {
           // quiet read under kept figures: they stay.
           console.warn('[insights] silent refresh failed', err);
         }
-      } finally {
-        if (!stale()) setIsLoading(false);
       }
     },
     [brandId, cache, show, serverError, t],

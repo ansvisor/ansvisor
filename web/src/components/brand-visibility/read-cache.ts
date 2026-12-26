@@ -20,9 +20,10 @@ export interface ReadCache {
 /**
  * Reads kept at most, the one read longest ago going first: a few filter
  * changes on each tab, with the brand's filter choices beside them. Citations
- * keeps four a filter choice (the overview, the gaps, the trend, the position).
+ * keeps four a filter choice (the overview, the gaps, the trend, the position),
+ * and the Competitors page three a range (the ranking, the tone, the goal's topics).
  */
-export const READ_CACHE_LIMIT = 45;
+export const READ_CACHE_LIMIT = 60;
 
 /** A read's key: its name, the brand, and what it was read for. */
 export function readKey(...parts: unknown[]): string {

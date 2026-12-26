@@ -452,7 +452,11 @@ describe('New content', () => {
     const upload = async (file: File) => {
       Object.defineProperty(input, 'files', { value: [file], configurable: true });
       await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
-      await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+      // However long the read takes on a busy machine.
+      await vi.waitFor(async () => {
+        await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+        expect(document.body.textContent).not.toContain('Reading the file');
+      }, 4_000);
     };
 
     await upload(new File(['a,b'], 'keywords.csv'));

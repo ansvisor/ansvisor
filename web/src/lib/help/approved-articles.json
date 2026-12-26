@@ -3547,11 +3547,15 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
           "text": "The **Citations** tab of **Visibility** (it used to be the Citations page) lists the domains and URLs that AI engines cited in their answers to your tracked prompts, for the brand selected in the sidebar. Open it from the tabs under Visibility's header, or from **Visibility › Citations** in the sidebar. It shows which sources AI engines rely on when they answer questions in your category, and sorts them by source type. It reads the answers your tracking already collects."
+        },
+        {
+          "heading": "Sources and Summary",
+          "text": "The tab has two views, at the top:\n\n- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.\n- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.\n\nThe filters and the line under them are the same on both, and the view is kept in the page's address."
         },
         {
           "heading": "Filters",
@@ -3563,11 +3567,11 @@
         },
         {
           "heading": "Summary cards",
-          "text": "Four cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer.\n- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice."
+          "text": "Four cards sit at the top of **Summary**:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer.\n- **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice."
         },
         {
           "heading": "Source classes",
-          "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: News, Editorial, Review, Institutional, Corporate and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+          "text": "Under the summary cards on **Summary**, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: News, Editorial, Review, Institutional, Corporate and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to open **Sources** on its sites, on **Domains**; the chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
         },
         {
           "heading": "Who AI cites over time",
@@ -3575,11 +3579,11 @@
         },
         {
           "heading": "User content in your markets",
-          "text": "This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet."
+          "text": "At the end of **Summary**, this card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet."
         },
         {
           "heading": "Top Sources and the source choice",
-          "text": "The **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**."
+          "text": "On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**."
         },
         {
           "heading": "The Domains tab",
@@ -9203,7 +9207,7 @@
         "share of cited links"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -9247,7 +9251,7 @@
         },
         {
           "heading": "Citation position",
-          "text": "Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.\n\nIt shows as the **Citation position** card on the **Citations** tab and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure."
+          "text": "Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.\n\nIt shows as the **Citation position** card on the **Citations** tab's **Summary** and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure."
         },
         {
           "heading": "Prompts that skew your metrics",

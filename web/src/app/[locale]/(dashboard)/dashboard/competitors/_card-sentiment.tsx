@@ -59,6 +59,15 @@ export function CardSentiment({ split }: { split: ToneSplit }) {
   );
 }
 
+/** A card's tone on its way: its row, laid out but not shown, so the card doesn't grow when it comes. */
+export function CardSentimentPlaceholder() {
+  return (
+    <div data-slot="card-sentiment-loading" aria-hidden className="invisible">
+      <CardSentiment split={{ positive: 60, neutral: 30, negative: 10, n: 1 }} />
+    </div>
+  );
+}
+
 /** The list header's key to the cards' bars, the details behind the (i). */
 export function SentimentKey() {
   const t = useTranslations('competitors.sentiment');
