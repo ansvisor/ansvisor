@@ -86,7 +86,39 @@ describe('GET /api/prompts/usage', () => {
       name: 'Enterprise plan',
       locationLimit: 1000,
       cta: 'contact',
+      weeklyTracking: true,
     });
+  });
+
+  it('says weekly tracking is on where the plan has it, or where staff turned it on', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    const weekly = async (
+      plan: string,
+      weekly_tracking: string | null,
+      status = 'active',
+      pitch_expires_at: string | null = null,
+    ) => {
+      brand.data = {
+        pitch_expires_at,
+        organization_id: 'org1',
+        organizations: {
+          plan,
+          subscription_status: status,
+          plan_overrides: null,
+          weekly_tracking,
+        },
+      };
+      return (await (await get(`?brandId=${BRAND}`)).json()).plan.weeklyTracking;
+    };
+
+    expect(await weekly('growth', null)).toBe(true);
+    expect(await weekly('starter', null)).toBeUndefined();
+    expect(await weekly('starter', 'on')).toBe(true);
+    expect(await weekly('growth', 'off')).toBeUndefined();
+    // A pitch project tracks daily, whatever the workspace's plan.
+    expect(await weekly('growth', null, 'active', '2027-01-20T00:00:00Z')).toBeUndefined();
+    // An ended plan runs nothing.
+    expect(await weekly('growth', null, 'canceled')).toBeUndefined();
   });
 
   it('counts an organization whose plan ended against the plan it was on, not Starter', async () => {

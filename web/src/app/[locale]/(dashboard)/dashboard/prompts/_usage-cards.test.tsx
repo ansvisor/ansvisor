@@ -352,6 +352,7 @@ describe('locationQuotaFromUsage', () => {
       planId: 'starter',
       planName: 'Starter',
       maxDailyRuns: 1,
+      weeklyTracking: false,
     });
     expect(
       locationQuotaFromUsage(
@@ -360,6 +361,21 @@ describe('locationQuotaFromUsage', () => {
         }),
       ).maxPrompts,
     ).toBe(-1);
+  });
+
+  it('passes on weekly tracking, which the Frequency button and column wait for', () => {
+    const quota = locationQuotaFromUsage(
+      summary({
+        plan: {
+          key: 'growth',
+          name: 'Growth plan',
+          locationLimit: 250,
+          cta: null,
+          weeklyTracking: true,
+        },
+      }),
+    );
+    expect(quota.weeklyTracking).toBe(true);
   });
 
   it('leaves no slot to the Add Prompt dialog and bulk import once the plan has ended', () => {
