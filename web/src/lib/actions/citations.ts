@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { timed } from '@/lib/perf/read-timing';
 import { dbClient } from '@/lib/supabase/scoped';
 import { expandDateToEndOfDay } from '@/lib/dates';
 import {
@@ -358,20 +359,18 @@ export async function getCitationsOverview(
   // with the service role, after its own brand check (lib/visibility-cache).
   const supabase = await dbClient();
 
-  const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
-    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
-    // With the merged ones' (00543): the kept competitor's sites too.
-    competitorDomainRows(supabase, brandId),
-    rollupWindow(supabase, brandId, filters),
-  ]);
-
-  const brandDomains = (brandDomainRows ?? [])
-    .map((r) => normalizeDomain((r as { domain: string }).domain))
-    .filter(Boolean);
-  const competitorDomains = (competitorRows ?? [])
-    .map((r) => normalizeDomain((r as { domain: string }).domain))
-    .filter(Boolean);
-  const classifyCtx = { brandDomains, competitorDomains };
+  // The brand's and its competitors' sites are only needed once the figures
+  // are here, so they are read beside them rather than before.
+  const ownSites = timed('ownSites', () =>
+    Promise.all([
+      supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+      // With the merged ones' (00543): the kept competitor's sites too.
+      competitorDomainRows(supabase, brandId),
+    ]),
+  );
+  // Awaited below; an earlier error of another read must not leave it unhandled.
+  ownSites.catch(() => {});
+  const window = await rollupWindow(supabase, brandId, filters);
 
   // Daily rollups unless the filters need the raw rows (see rollupWindow).
   // The raw path resolves a topic to its prompts; the rollups carry topic.
@@ -438,10 +437,11 @@ export async function getCitationsOverview(
   // has to wait for the domain query to land. The unscoped view — the one every
   // page open starts on — keeps all three in flight, because serializing it
   // would double the default load for a filter nobody selected.
-  const [domainRes, statsRes, parallelUrlRes] = await Promise.all([
-    readDomains(),
-    readStats(),
-    scoped ? null : readUrls(),
+  const [domainRes, statsRes, parallelUrlRes, sites] = await Promise.all([
+    timed('domains', readDomains),
+    timed('stats', readStats),
+    scoped ? null : timed('urls', () => readUrls()),
+    ownSites,
   ]);
 
   if (domainRes.error) throw new Error(domainRes.error.message);
@@ -450,6 +450,13 @@ export async function getCitationsOverview(
   const stats = (statsRes.data as { results: number; regions: string[] | null }[] | null)?.[0];
   const totalResults = Number(stats?.results ?? 0);
 
+  const [{ data: brandDomainRows }, { data: competitorRows }] = sites;
+  const normalized = (rows: { domain: string }[] | null) =>
+    (rows ?? []).map((r) => normalizeDomain(r.domain)).filter(Boolean);
+  const classifyCtx = {
+    brandDomains: normalized(brandDomainRows),
+    competitorDomains: normalized(competitorRows),
+  };
   const classifyCache = new Map<string, SourceCategory>();
   const categoryOf = (domain: string): SourceCategory => {
     let category = classifyCache.get(domain);
@@ -482,7 +489,9 @@ export async function getCitationsOverview(
       };
     });
 
-  const urlRes = parallelUrlRes ?? (await readUrls(scopeDomainArgs(filters.sourceScope, rows)));
+  const urlRes =
+    parallelUrlRes ??
+    (await timed('urls', () => readUrls(scopeDomainArgs(filters.sourceScope, rows))));
   if (urlRes.error) throw new Error(urlRes.error.message);
 
   const urlRowsRaw = (urlRes.data as UrlAggRow[] | null) ?? [];

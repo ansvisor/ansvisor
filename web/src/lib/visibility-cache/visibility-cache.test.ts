@@ -141,6 +141,21 @@ describe('cachedVisibilityRead', () => {
     expect(cacheCalls.mock.calls[0][1].tags).toEqual(['visibility:b1']);
   });
 
+  it('times each step around the read, on a miss and on a hit', async () => {
+    const compute = async () => ({ total: 42 });
+    expect(Object.keys((await read({ compute })).timing.sections).sort()).toEqual([
+      'cacheAccess',
+      'cacheLookup',
+      'cacheStore',
+      'cacheVersion',
+    ]);
+    expect(Object.keys((await read({ compute })).timing.sections).sort()).toEqual([
+      'cacheAccess',
+      'cacheLookup',
+      'cacheVersion',
+    ]);
+  });
+
   it('misses again when the brand has a new result (the data version moved)', async () => {
     const compute = vi.fn(async () => ({ total: 42 }));
     await read({ compute });
