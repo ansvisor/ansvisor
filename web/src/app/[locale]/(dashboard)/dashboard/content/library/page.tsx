@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Plus, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
@@ -655,196 +656,236 @@ export default function ContentLibraryPage() {
         </div>
       )}
 
-      <div className="flex flex-col items-start gap-3">
-        {/* The status tab shown is a white chip, as a tab's own views are
+      <CardImageScope range="">
+        <div data-card="box" className="space-y-6">
+          <div className="flex flex-col items-start gap-3">
+            {/* The status tab shown is a white chip, as a tab's own views are
             elsewhere (Mentions' Summary / Answers), owner 22 Dec 2026. */}
-        <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>
-          <TabsList variant="sub" aria-label={t('tabsLabel')}>
-            {LIBRARY_TABS.map((id) => (
-              <TabsTrigger key={id} value={id}>
-                {t(`tabs.${id}`)}
-                {counts && <TabCount count={counts[id]} />}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        {/* Under the tabs, from the start of the line (owner, 30 Nov 2026): read
+            <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>
+              <TabsList variant="sub" aria-label={t('tabsLabel')}>
+                {LIBRARY_TABS.map((id) => (
+                  <TabsTrigger key={id} value={id}>
+                    {t(`tabs.${id}`)}
+                    {counts && <TabCount count={counts[id]} />}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            {/* Under the tabs, from the start of the line (owner, 30 Nov 2026): read
             first, where the eye starts, rather than pushed to the far side. */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Once a page of the brand's was sent, or while the URL names one. */}
-          {(anySent || sent !== 'all') && (
-            <Select
-              value={sent}
-              onValueChange={(value) => changeSent(value as SendFilter)}
-              items={SEND_FILTERS.map((filter) => ({
-                value: filter,
-                label: t(`lastSend.${filter}`),
-              }))}
-            >
-              <SelectTrigger className="h-8 text-xs" aria-label={t('lastSend.label')}>
-                <span className="text-muted-foreground">{t('lastSend.label')}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="start">
-                {SEND_FILTERS.map((filter) => (
-                  <SelectItem key={filter} value={filter}>
-                    {t(`lastSend.${filter}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {(anyMadeElsewhere || madeIn !== 'all') && (
-            <Select
-              value={madeIn}
-              onValueChange={(value) => changeMadeIn(value as MadeInFilter)}
-              items={MADE_IN_FILTERS.map((filter) => ({
-                value: filter,
-                label: tMadeIn(filter),
-              }))}
-            >
-              <SelectTrigger
-                className="h-8 text-xs"
-                aria-label={tMadeIn('label')}
-                data-action="library.madeIn"
+            <div className="flex w-full flex-wrap items-center gap-2">
+              {/* Once a page of the brand's was sent, or while the URL names one. */}
+              {(anySent || sent !== 'all') && (
+                <Select
+                  value={sent}
+                  onValueChange={(value) => changeSent(value as SendFilter)}
+                  items={SEND_FILTERS.map((filter) => ({
+                    value: filter,
+                    label: t(`lastSend.${filter}`),
+                  }))}
+                >
+                  <SelectTrigger className="h-8 text-xs" aria-label={t('lastSend.label')}>
+                    <span className="text-muted-foreground">{t('lastSend.label')}:</span>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="start">
+                    {SEND_FILTERS.map((filter) => (
+                      <SelectItem key={filter} value={filter}>
+                        {t(`lastSend.${filter}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {(anyMadeElsewhere || madeIn !== 'all') && (
+                <Select
+                  value={madeIn}
+                  onValueChange={(value) => changeMadeIn(value as MadeInFilter)}
+                  items={MADE_IN_FILTERS.map((filter) => ({
+                    value: filter,
+                    label: tMadeIn(filter),
+                  }))}
+                >
+                  <SelectTrigger
+                    className="h-8 text-xs"
+                    aria-label={tMadeIn('label')}
+                    data-action="library.madeIn"
+                  >
+                    <span className="text-muted-foreground">{tMadeIn('label')}:</span>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="start">
+                    {MADE_IN_FILTERS.map((filter) => (
+                      <SelectItem key={filter} value={filter}>
+                        {tMadeIn(filter)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <Select
+                value={created}
+                onValueChange={(value) => changeCreated(value as CreatedRange)}
+                items={CREATED_RANGES.map((range) => ({
+                  value: range,
+                  label: t(`created.${range}`),
+                }))}
               >
-                <span className="text-muted-foreground">{tMadeIn('label')}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="start">
-                {MADE_IN_FILTERS.map((filter) => (
-                  <SelectItem key={filter} value={filter}>
-                    {tMadeIn(filter)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          <Select
-            value={created}
-            onValueChange={(value) => changeCreated(value as CreatedRange)}
-            items={CREATED_RANGES.map((range) => ({
-              value: range,
-              label: t(`created.${range}`),
-            }))}
-          >
-            <SelectTrigger className="h-8 text-xs" aria-label={t('created.label')}>
-              <span className="text-muted-foreground">{t('created.label')}:</span>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start">
-              {CREATED_RANGES.map((range) => (
-                <SelectItem key={range} value={range}>
-                  {t(`created.${range}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {isShop && (
-            <Select
-              value={shoppingFilter}
-              onValueChange={(value) => changeShopping(value as ShoppingFilter)}
-              items={SHOPPING_FILTERS.map((filter) => ({
-                value: filter,
-                label: t(`shopping.filters.${filter}`),
-              }))}
-            >
-              <SelectTrigger className="h-8 text-xs" aria-label={t('shopping.label')}>
-                <span className="text-muted-foreground">{t('shopping.label')}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="start">
-                {SHOPPING_FILTERS.map((filter) => (
-                  <SelectItem key={filter} value={filter}>
-                    {t(`shopping.filters.${filter}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
-      </div>
-
-      <Card className="py-0">
-        {selection && pickedDrafts.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2">
-            <span className="text-xs text-muted-foreground">
-              {t('bulk.selected', { count: pickedDrafts.length })}
-            </span>
-            {tooMany && (
-              <span className="text-xs text-amber-800 dark:text-amber-300">
-                {t('bulk.tooMany', { max: CMS_PAGES_PER_SEND })}
-              </span>
-            )}
-            <div className="ms-auto flex items-center gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 gap-1.5 text-xs"
-                disabled={tooMany}
-                onClick={guard(
-                  () =>
-                    setBulk({
-                      brandId: activeBrandId,
-                      brandName: activeBrand?.name ?? '',
-                      brandLanguage: activeBrand?.language,
-                      drafts: pickedDrafts,
-                    }),
-                  { action: tActions('sendToCms') },
-                )}
-              >
-                <Send className="h-3 w-3" />
-                {t('bulk.sendSelected')}
-              </Button>
-              <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearPicked}>
-                {t('bulk.clear')}
-              </Button>
+                <SelectTrigger className="h-8 text-xs" aria-label={t('created.label')}>
+                  <span className="text-muted-foreground">{t('created.label')}:</span>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="start">
+                  {CREATED_RANGES.map((range) => (
+                    <SelectItem key={range} value={range}>
+                      {t(`created.${range}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {isShop && (
+                <Select
+                  value={shoppingFilter}
+                  onValueChange={(value) => changeShopping(value as ShoppingFilter)}
+                  items={SHOPPING_FILTERS.map((filter) => ({
+                    value: filter,
+                    label: t(`shopping.filters.${filter}`),
+                  }))}
+                >
+                  <SelectTrigger className="h-8 text-xs" aria-label={t('shopping.label')}>
+                    <span className="text-muted-foreground">{t('shopping.label')}:</span>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="start">
+                    {SHOPPING_FILTERS.map((filter) => (
+                      <SelectItem key={filter} value={filter}>
+                        {t(`shopping.filters.${filter}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {listed.length > 0 && (
+                <CardImage
+                  card="content-library"
+                  title={tNav('contentLibrary')}
+                  range={[
+                    created !== 'all' && t(`created.${created}`),
+                    sent !== 'all' && `${t('lastSend.label')}: ${t(`lastSend.${sent}`)}`,
+                    madeIn !== 'all' && `${tMadeIn('label')}: ${tMadeIn(madeIn)}`,
+                    shoppingFilter !== 'all' &&
+                      `${t('shopping.label')}: ${t(`shopping.filters.${shoppingFilter}`)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  className="ms-auto"
+                />
+              )}
             </div>
           </div>
-        )}
-        <CardContent className="px-0">
-          {current?.failed ? (
-            <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-              <p className="text-sm text-muted-foreground">{t('loadError')}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setRead(null);
-                  setAttempt((n) => n + 1);
-                }}
+
+          <Card className="py-0">
+            {selection && pickedDrafts.length > 0 && (
+              <div
+                data-card-image="skip"
+                className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2"
               >
-                {t('retry')}
-              </Button>
-            </div>
-          ) : drafts === null || !sendsRead ? (
-            <div className="flex items-center justify-center py-12" aria-busy="true">
-              <LoadingDots size="md" className="text-muted-foreground" />
-            </div>
-          ) : listed.length === 0 && inTab.length > 0 ? (
-            <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-              {t(
-                ofAction.length === 0
-                  ? 'actionFilter.empty'
-                  : createdIn.length === 0
-                    ? 'created.empty'
-                    : shopped.length === 0
-                      ? 'shopping.empty'
-                      : 'lastSend.empty',
+                <span className="text-xs text-muted-foreground">
+                  {t('bulk.selected', { count: pickedDrafts.length })}
+                </span>
+                {tooMany && (
+                  <span className="text-xs text-amber-800 dark:text-amber-300">
+                    {t('bulk.tooMany', { max: CMS_PAGES_PER_SEND })}
+                  </span>
+                )}
+                <div className="ms-auto flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 gap-1.5 text-xs"
+                    disabled={tooMany}
+                    onClick={guard(
+                      () =>
+                        setBulk({
+                          brandId: activeBrandId,
+                          brandName: activeBrand?.name ?? '',
+                          brandLanguage: activeBrand?.language,
+                          drafts: pickedDrafts,
+                        }),
+                      { action: tActions('sendToCms') },
+                    )}
+                  >
+                    <Send className="h-3 w-3" />
+                    {t('bulk.sendSelected')}
+                  </Button>
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearPicked}>
+                    {t('bulk.clear')}
+                  </Button>
+                </div>
+              </div>
+            )}
+            <CardContent className="px-0">
+              {current?.failed ? (
+                <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+                  <p className="text-sm text-muted-foreground">{t('loadError')}</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setRead(null);
+                      setAttempt((n) => n + 1);
+                    }}
+                  >
+                    {t('retry')}
+                  </Button>
+                </div>
+              ) : drafts === null || !sendsRead ? (
+                <div className="flex items-center justify-center py-12" aria-busy="true">
+                  <LoadingDots size="md" className="text-muted-foreground" />
+                </div>
+              ) : listed.length === 0 && inTab.length > 0 ? (
+                <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+                  {t(
+                    ofAction.length === 0
+                      ? 'actionFilter.empty'
+                      : createdIn.length === 0
+                        ? 'created.empty'
+                        : shopped.length === 0
+                          ? 'shopping.empty'
+                          : 'lastSend.empty',
+                  )}
+                </p>
+              ) : (
+                <LibraryTable
+                  drafts={listed}
+                  tab={tab}
+                  actions={rowActions}
+                  cms={cms}
+                  selection={selection}
+                  shopping={isShop}
+                />
               )}
-            </p>
-          ) : (
-            <LibraryTable
-              drafts={listed}
-              tab={tab}
-              actions={rowActions}
-              cms={cms}
-              selection={selection}
-              shopping={isShop}
-            />
-          )}
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+          {/* The cap's note: a filter that narrows the list isn't the cap. */}
+          {counts &&
+            created === 'all' &&
+            sent === 'all' &&
+            (!isShop || shoppingFilter === 'all') &&
+            listed.length < counts[tab] && (
+              <p
+                data-slot="table-count"
+                data-total={counts[tab]}
+                className="text-xs text-muted-foreground"
+              >
+                {t('latestOnly', {
+                  shown: formatNumber(listed.length),
+                  count: formatNumber(counts[tab]),
+                })}
+              </p>
+            )}
+        </div>
+      </CardImageScope>
       {bulk && (
         <BulkSendDialog
           brandId={bulk.brandId}
@@ -922,19 +963,6 @@ export default function ContentLibraryPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      {/* The cap's note: a filter that narrows the list isn't the cap. */}
-      {counts &&
-        created === 'all' &&
-        sent === 'all' &&
-        (!isShop || shoppingFilter === 'all') &&
-        listed.length < counts[tab] && (
-          <p className="text-xs text-muted-foreground">
-            {t('latestOnly', {
-              shown: formatNumber(listed.length),
-              count: formatNumber(counts[tab]),
-            })}
-          </p>
-        )}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
   Sparkles,
   Copy,
 } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -196,6 +197,7 @@ function CitationDropNote({ drop }: { drop: AuditCitationDrop }) {
         })}{' '}
         <Link
           href={`/dashboard/audit/${drop.previousAuditId}`}
+          data-card-image="skip"
           className="font-medium underline underline-offset-2"
         >
           {t('citationDropCompare', { date: from })}
@@ -362,6 +364,7 @@ function SignalRow({
       <button
         type="button"
         data-print-keep
+        data-card-image="keep"
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 py-3 text-start hover:bg-muted/40"
         aria-expanded={open}
@@ -383,6 +386,7 @@ function SignalRow({
           </Badge>
         )}
         <ChevronDown
+          data-card-image="skip"
           className={cn(
             'h-4 w-4 text-muted-foreground transition-transform print:hidden',
             open && 'rotate-180',
@@ -478,6 +482,7 @@ export function AuditReport({
   onGoogleEligibilityChange?: (group: GoogleEligibility) => void;
 }) {
   const t = useTranslations('audit');
+  const tPrint = useTranslations('audit.print');
   const rubric = useRubricText();
   const [onlyIssues, setOnlyIssues] = useState(false);
   // Each recommendation's explanation in the reader's language (LOC-010); its
@@ -532,7 +537,12 @@ export function AuditReport({
   return (
     <div className="space-y-6">
       {/* Headline: gauge + grade + pass/warn/fail summary */}
-      <Card>
+      <Card className="relative">
+        <CardImage
+          card="audit-report"
+          title={tPrint('reportTitle')}
+          className="absolute end-3 top-3 z-10"
+        />
         <CardContent className="flex flex-col items-center gap-6 py-6 sm:flex-row sm:items-center">
           <ScoreGauge score={audit.totalScore} range={range} />
           <div className="flex-1 space-y-2 text-center sm:text-start">
@@ -623,12 +633,15 @@ export function AuditReport({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">{t('categoryBreakdown')}</CardTitle>
-          <ScoreFormula
-            categories={CATEGORY_META}
-            notScored={audit.signals
-              .filter((s) => s.evidenceLevel === 'informational')
-              .map((s) => rubric.signal(s.key, 'label', s.label))}
-          />
+          <div className="flex items-center gap-1">
+            <ScoreFormula
+              categories={CATEGORY_META}
+              notScored={audit.signals
+                .filter((s) => s.evidenceLevel === 'informational')
+                .map((s) => rubric.signal(s.key, 'label', s.label))}
+            />
+            <CardImage card="audit-categories" />
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {CATEGORY_META.map((cat) => {
@@ -656,6 +669,7 @@ export function AuditReport({
           {nextGoal && (
             <GoalCard
               data-slot="audit-next-goal"
+              data-card-image="skip"
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3"
             >
               <p className="flex items-center gap-2 text-sm">
@@ -720,7 +734,10 @@ export function AuditReport({
           return (
             <Card key={cat.key} id={`audit-category-${cat.key}`} className="scroll-mt-4">
               <CardHeader>
-                <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
+                  <CardImage card={`audit-${cat.key}`} />
+                </div>
               </CardHeader>
               <CardContent className="pt-0">
                 {sigs.map((s) => (

@@ -5,6 +5,7 @@ import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { Check, Clock, ExternalLink, Minus, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -94,17 +95,21 @@ export function SiteTrustCard({ brandId }: { brandId: string }) {
           </CardTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">{t('description')}</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          disabled={checking || !trust || tooSoon}
-          aria-describedby={tooSoon ? 'site-trust-recheck' : undefined}
-          onClick={guard(() => void load(true), { action: tActions('checkSiteTrust') })}
-        >
-          {checking && <LoadingDots className="me-1.5" />}
-          {t('checkAgain')}
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            disabled={checking || !trust || tooSoon}
+            aria-describedby={tooSoon ? 'site-trust-recheck' : undefined}
+            onClick={guard(() => void load(true), { action: tActions('checkSiteTrust') })}
+          >
+            {checking && <LoadingDots className="me-1.5" />}
+            {t('checkAgain')}
+          </Button>
+          {/* It says itself when it was checked. */}
+          {trust && <CardImage card="site-trust" range="" />}
+        </div>
       </CardHeader>
       <CardContent className="pt-0">
         {/* While it reads, its rows' place, so the lists below don't move when they come. */}
@@ -159,7 +164,7 @@ export function SiteTrustCard({ brandId }: { brandId: string }) {
                 }),
               })}
               {tooSoon && (
-                <span id="site-trust-recheck">
+                <span id="site-trust-recheck" data-card-image="skip">
                   {' · '}
                   {t('checkAgainAt', {
                     time: format.dateTime(new Date(recheckAt), { timeStyle: 'short' }),
@@ -282,6 +287,7 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('openLabel', { name: t(`checks.${check}.name`) })}
+          data-card-image="skip"
           className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
           {t('open')}

@@ -22,7 +22,8 @@ export const CARD_SELECTOR = '[data-card]';
  * only leads somewhere, a help icon). A control that is the card's content
  * (Source classes' tiles) stays with `data-card-image="keep"`, and so do the
  * words of a table's own buttons: a column that sorts, a status to change.
- * A row that slides sideways goes on more lines with `data-card-image="wrap"`.
+ * A row of choices marked `skip` itself (List or Board) isn't in the heading
+ * either. A row that slides sideways goes on more lines with `data-card-image="wrap"`.
  */
 const LEFT_OUT = [
   'button',
@@ -91,12 +92,17 @@ const tabWords = (tab: Element) =>
 /** The tabs picked on the card, in order: "Visibility", "Rolling". */
 export function pickedTabs(card: Element): string[] {
   const picked = card.querySelectorAll(
-    '[role="tablist"] [role="tab"][aria-selected="true"], [role="group"] [aria-pressed="true"]',
+    '[role="tablist"] [role="tab"][aria-selected="true"], [role="group"] [aria-pressed="true"], [role="radiogroup"] [role="radio"][aria-checked="true"]',
   );
   return (
     Array.from(picked)
       // Not a tab of a panel that is closed (Citations keeps two in the page).
-      .filter((el) => !el.closest(KEEP) && (el.checkVisibility?.() ?? true))
+      .filter(
+        (el) =>
+          !el.closest(KEEP) &&
+          !el.closest('[role="group"], [role="tablist"], [role="radiogroup"]')?.matches(SKIP) &&
+          (el.checkVisibility?.() ?? true),
+      )
       .map(tabWords)
       .filter(Boolean)
   );
@@ -132,7 +138,12 @@ export function stripControls(root: Element) {
     if (root.contains(el)) remove(el);
   }
   for (const el of Array.from(root.querySelectorAll(LEFT_OUT))) {
-    if (root.contains(el) && !el.closest(KEEP) && !isTableText(el)) remove(el);
+    if (!root.contains(el) || el.closest(KEEP) || isTableText(el)) continue;
+    // A search box's magnifier lies over the field, beside it in the page.
+    if (el.matches('input')) {
+      el.parentElement?.querySelectorAll(':scope > svg.absolute').forEach((icon) => icon.remove());
+    }
+    remove(el);
   }
   // The initials an avatar shows until its logo is in: the logo is in the picture.
   for (const el of Array.from(root.querySelectorAll('[data-slot="avatar-image"]'))) {
@@ -163,6 +174,7 @@ async function readImage(url: string): Promise<string | null> {
       // Another site's image is asked for without cookies, and only read when
       // that site allows it.
       credentials: 'same-origin',
+      referrerPolicy: 'same-origin',
       signal: AbortSignal.timeout(LOGO_TIMEOUT_MS),
     });
     if (!response.ok) return null;
@@ -275,6 +287,7 @@ async function inlineImages(root: HTMLElement) {
     img.removeAttribute('srcset');
     img.removeAttribute('sizes');
     img.removeAttribute('loading');
+    const photo = img.dataset.photoInitial;
     jobs.push(
       (async () => {
         const data = await read(src, img.dataset.logoDomain);
@@ -282,6 +295,13 @@ async function inlineImages(root: HTMLElement) {
         if (png) {
           img.src = png;
           await img.decode().catch(() => {});
+          return;
+        }
+        if (photo !== undefined) {
+          // A shop's photo that only its own site may read: the plate the page shows for none.
+          const plate = element('span', 'text-sm font-semibold text-muted-foreground/60', photo);
+          img.parentElement?.classList.replace('bg-white', 'bg-muted/50');
+          img.replaceWith(plate);
           return;
         }
         const { width, height } = getComputedStyle(img);
@@ -697,8 +717,11 @@ function onOneLine(el: Element): boolean {
 const animated = (style: CSSStyleDeclaration) =>
   Boolean(style.animationName) && style.animationName !== 'none';
 
-/** The attributes an element keeps: the rest (links, titles, ids) says nothing in a picture. */
-const HTML_ATTRIBUTES = new Set(['src', 'colspan', 'rowspan', 'lang']);
+/**
+ * The attributes an element keeps: the rest (links, titles, ids) says nothing in
+ * a picture. Without `open`, an open <details> would come out closed.
+ */
+const HTML_ATTRIBUTES = new Set(['open', 'src', 'colspan', 'rowspan', 'lang']);
 
 /**
  * Writes the laid-out page's computed look into it: one class per distinct

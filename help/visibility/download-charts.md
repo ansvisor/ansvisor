@@ -1,7 +1,7 @@
 ---
 title: Save a card or chart as a picture
 route: /dashboard/insights
-keywords: [download chart, chart as png, chart as svg, save chart, export chart, chart image, chart for a deck, share a chart, card as picture, copy image, download table]
+keywords: [save audit report picture, product table picture, download chart, chart as png, chart as svg, save chart, export chart, chart image, chart for a deck, share a chart, card as picture, copy image, download table]
 synonyms: [chart screenshot, save graph, download graph, export image, picture of the chart, picture of the table]
 plan: all
 updated: 2026-12-26
@@ -23,6 +23,10 @@ The download icon sits at the end of a card's header, next to its tabs. It is on
 - **Prompts**, with **Topics**, **Query Fan-out** and a prompt's or topic's own page
 - **Competitors**
 - **AI Traffic**, with its revenue cards
+- **Product Visibility**, on every tab, and a product's own page
+- **Site Audit**, and each page's report
+- **Content**: Opportunities, Plan, Library, a draft's live page results and a published FAQ's results
+- **Action Center**: Actions, its Summary, Signals, KPIs and what an action affects
 
 A row of figures has one icon above it, for the whole row. A row that slides sideways comes out with all its cards.
 
@@ -38,7 +42,7 @@ Click the icon and choose:
 
 The picture has the card's title and the tab you picked, your brand's name, the date range and today's date. Buttons, tabs and filters are left out. A table that scrolls sideways comes out with all its columns; a long table shows the first 20 rows open on screen, and says how many there are. It keeps the theme you are using, light or dark, and is twice the size on screen, so text stays sharp.
 
-A brand whose logo can't be loaded shows its initial instead.
+A brand whose logo can't be loaded shows its initial instead, and so does a product whose photo can't. Your plan's quotas, such as the audits left this month, are never in a picture.
 
 ## Your agency's logo
 

@@ -32,6 +32,7 @@ import {
   Layers,
   AlertTriangle,
   HelpCircle,
+  ImageDown,
 } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
@@ -74,6 +75,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@/i18n/navigation';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { UpgradeCard } from '@/components/billing/upgrade-card';
@@ -473,411 +475,468 @@ export default function ShoppingPage() {
       : null,
   );
 
+  // The cards' pictures: the period, and the platform and region picked.
+  const periodLabel = rangeChipLabel(datePreset, {}, (key, values) => tChatRange(key, values));
+  const regionLabel = region !== 'all' ? formatRegionDisplay(region, locale) : null;
+  const imageRange = [
+    periodLabel,
+    platform !== 'all' ? (PLATFORM_LABELS[platform] ?? platform) : null,
+    regionLabel,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   if (!activeBrandId) {
     return <EmptyState title={t('noBrandTitle')} description={t('noBrandDescription')} />;
   }
 
   return (
-    <div className="space-y-6">
-      {/* "Why Ansvisor Product Visibility?" (ECOM-010), an icon named on hover
+    <CardImageScope range={imageRange}>
+      <div className="space-y-6">
+        {/* "Why Ansvisor Product Visibility?" (ECOM-010), an icon named on hover
           beside Reports in the shared header. */}
-      <TabHeaderActions>
-        <HeaderIconAction label={t('why.button')}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('why.button')}
-            className="text-muted-foreground"
-            onClick={() => setWhyOpen(true)}
-          >
-            <HelpCircle className="h-4 w-4" aria-hidden />
-          </Button>
-        </HeaderIconAction>
-      </TabHeaderActions>
-      <WhyDialog
-        open={whyOpen}
-        onOpenChange={setWhyOpen}
-        offerGa={offerGa}
-        onConnected={sources.reload}
-      />
-
-      {activeBrand && !activeBrand.shoppingModeEnabled && <ShoppingModeOff brand={activeBrand} />}
-
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => changeTab(value as ShoppingTab)}
-        className="space-y-6"
-      >
-        <TabsList variant="sub" aria-label={t('views')}>
-          <TabsTrigger value="shelf">{t('tabShelf')}</TabsTrigger>
-          <TabsTrigger value="categories">
-            {t('tabCategories')}
-            {Array.isArray(categoriesRead) && (
-              <span className="ms-1.5 text-xs tabular-nums text-muted-foreground">
-                {categoriesRead.length}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="products">{t('tabProducts')}</TabsTrigger>
-          <TabsTrigger value="readiness">{t('tabReadiness')}</TabsTrigger>
-          <TabsTrigger value="competitors">{t('tabCompetitors')}</TabsTrigger>
-        </TabsList>
-
-        <FilterBar
-          t={t}
-          datePreset={datePreset}
-          setDatePreset={setDatePreset}
-          platform={platform}
-          setPlatform={setPlatform}
-          region={region}
-          setRegion={setRegion}
-          platformOpts={filterOpts.platforms}
-          regionOpts={filterOpts.regions}
-        />
-
-        <ShoppingMarketSwitch
-          state={shoppingMarket}
-          onSelect={(market) => {
-            shoppingMarket.select(market);
-            setRegion('all');
-          }}
-        />
-
-        <ProductDataStrip
-          sources={sources}
-          domain={primaryDomain}
-          canConnect={canManage}
+        <TabHeaderActions>
+          <HeaderIconAction label={t('why.button')}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('why.button')}
+              className="text-muted-foreground"
+              onClick={() => setWhyOpen(true)}
+            >
+              <HelpCircle className="h-4 w-4" aria-hidden />
+            </Button>
+          </HeaderIconAction>
+        </TabHeaderActions>
+        <WhyDialog
+          open={whyOpen}
+          onOpenChange={setWhyOpen}
+          offerGa={offerGa}
           onConnected={sources.reload}
         />
 
-        {amazonShareDropAlert && (
-          <div
-            role="alert"
-            className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-950/30"
-          >
-            <AlertTriangle
-              className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-500"
-              aria-hidden="true"
-            />
-            <p className="text-sm text-amber-900 dark:text-amber-200">
-              {t('amazonShareDropAlert', {
-                from: Math.round(amazonShareDropAlert.fromShare * 100),
-                to: Math.round(amazonShareDropAlert.toShare * 100),
-              })}
-            </p>
-          </div>
-        )}
+        {activeBrand && !activeBrand.shoppingModeEnabled && <ShoppingModeOff brand={activeBrand} />}
 
-        {isEmpty ? (
-          // No shopping card in the period yet (a first run, say): what the
-          // view will show, where the answers are, and "Add feed".
-          <NoCardsYet
-            view={activeTab}
-            firstRun={firstRun}
-            collecting={isRunning}
-            catalogMissing={catalogMissing}
-            canConnect={canManage}
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => changeTab(value as ShoppingTab)}
+          className="space-y-6"
+        >
+          <TabsList variant="sub" aria-label={t('views')}>
+            <TabsTrigger value="shelf">{t('tabShelf')}</TabsTrigger>
+            <TabsTrigger value="categories">
+              {t('tabCategories')}
+              {Array.isArray(categoriesRead) && (
+                <span className="ms-1.5 text-xs tabular-nums text-muted-foreground">
+                  {categoriesRead.length}
+                </span>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="products">{t('tabProducts')}</TabsTrigger>
+            <TabsTrigger value="readiness">{t('tabReadiness')}</TabsTrigger>
+            <TabsTrigger value="competitors">{t('tabCompetitors')}</TabsTrigger>
+          </TabsList>
+
+          <FilterBar
+            t={t}
+            datePreset={datePreset}
+            setDatePreset={setDatePreset}
+            platform={platform}
+            setPlatform={setPlatform}
+            region={region}
+            setRegion={setRegion}
+            platformOpts={filterOpts.platforms}
+            regionOpts={filterOpts.regions}
           />
-        ) : (
-          <>
-            <TabsContent value="shelf" className="space-y-6">
-              {hasFullAccess ? (
-                <>
-                  {shelf === 'failed' ? (
-                    <ShelfFailed onRetry={() => setShelfTry((n) => n + 1)} />
-                  ) : (
-                    <ShelfKpis shelf={shelf} orders={orders} salesConnected={salesConnected} />
-                  )}
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    <MerchantSplitCard split={destinations.split} loading={destinationsLoading} />
-                    <ResellerPriceAlerts
-                      alerts={destinations.priceAlerts}
-                      loading={destinationsLoading}
-                    />
-                  </div>
-                  {shelf !== 'failed' && (
-                    <ShelfRows
-                      shelf={shelf}
-                      platforms={filterOpts.platforms}
-                      platform={platform}
-                      onPlatform={setPlatform}
-                      products={
-                        catalogTable && catalogTable !== 'failed' ? catalogTable.rows : undefined
-                      }
-                      onCreateContent={setContentStart}
-                    />
-                  )}
-                  <h2 className="pt-2 text-sm font-semibold">{t('shelf.trends')}</h2>
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    <PlatformCardRateChart
-                      t={t}
-                      data={charts?.platformCardRate ?? []}
-                      loading={loading}
-                    />
-                    <OwnPresenceTrendChart
-                      t={t}
-                      data={charts?.ownPresenceTrend ?? []}
-                      loading={loading}
-                    />
-                  </div>
-                </>
-              ) : (
-                <ShoppingUpgradeCard t={t} />
-              )}
-            </TabsContent>
 
-            <TabsContent value="categories" className="space-y-6">
-              {hasFullAccess && catalogMissing && <AddFeed canConnect={canManage} />}
-              {hasFullAccess ? (
-                <CategoriesTable
-                  brandId={activeBrandId}
-                  categories={categoriesRead === 'failed' ? null : (categoriesRead ?? null)}
-                  loading={categoriesRead === undefined}
-                  failed={categoriesRead === 'failed'}
-                  results={categoryResults}
-                />
-              ) : (
-                <ShoppingUpgradeCard t={t} />
-              )}
-            </TabsContent>
+          <ShoppingMarketSwitch
+            state={shoppingMarket}
+            onSelect={(market) => {
+              shoppingMarket.select(market);
+              setRegion('all');
+            }}
+          />
 
-            <TabsContent value="products" className="space-y-6">
-              {hasFullAccess && (productsLoading || (catalogTable && catalogTable !== 'failed')) ? (
-                <ProductsTable
-                  products={catalogTable === 'failed' ? null : catalogTable}
-                  loading={productsLoading}
-                  onChatView={setTableView}
-                />
-              ) : hasFullAccess ? (
-                <>
-                  {/* No catalog yet: the products AI showed, by title, until one is connected. */}
-                  {catalogTable === 'failed' ? (
-                    <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-                      {t('products.failed')}
-                    </p>
-                  ) : (
-                    <CatalogNote
-                      sources={sources.loaded ? sources.catalog : null}
-                      canConnect={canManage}
-                    />
-                  )}
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold">{t('tabMyProducts')}</h2>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const headers = [
-                          'product_title',
-                          'product_brand',
-                          'impressions',
-                          'platforms',
-                          'regions',
-                          'last_price',
-                          'price_currency',
-                          'top_merchant',
-                          'last_seen',
-                        ];
-                        const rows = ownProducts.map((p) => ({
-                          product_title: p.product_title,
-                          product_brand: p.product_brand || '',
-                          impressions: p.impressions,
-                          platforms: p.platforms.join('; '),
-                          regions: p.regions.join('; '),
-                          last_price:
-                            p.last_price !== null ? Math.round(p.last_price * 100) / 100 : '',
-                          price_currency: p.price_currency || '',
-                          top_merchant: p.top_merchant || '',
-                          last_seen: p.last_seen,
-                        }));
-                        const csv = toCsv(rows, headers);
-                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                        const url = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.href = url;
-                        const date = new Date().toISOString().slice(0, 10);
-                        link.download = `my_products_${date}.csv`;
-                        link.click();
-                        URL.revokeObjectURL(url);
-                      }}
-                    >
-                      <Download className="me-2 h-4 w-4" />
-                      {tCommon('exportCsv')}
-                    </Button>
-                  </div>
-                  <ProductTable
-                    t={t}
-                    products={ownProducts}
-                    loading={ownRead === undefined}
-                    onRowClick={setSelectedProduct}
+          <ProductDataStrip
+            sources={sources}
+            domain={primaryDomain}
+            canConnect={canManage}
+            onConnected={sources.reload}
+          />
+
+          {amazonShareDropAlert && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-950/30"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-500"
+                aria-hidden="true"
+              />
+              <p className="text-sm text-amber-900 dark:text-amber-200">
+                {t('amazonShareDropAlert', {
+                  from: Math.round(amazonShareDropAlert.fromShare * 100),
+                  to: Math.round(amazonShareDropAlert.toShare * 100),
+                })}
+              </p>
+            </div>
+          )}
+
+          {isEmpty ? (
+            // No shopping card in the period yet (a first run, say): what the
+            // view will show, where the answers are, and "Add feed".
+            <NoCardsYet
+              view={activeTab}
+              firstRun={firstRun}
+              collecting={isRunning}
+              catalogMissing={catalogMissing}
+              canConnect={canManage}
+            />
+          ) : (
+            <>
+              <TabsContent value="shelf" className="space-y-6">
+                {hasFullAccess ? (
+                  <>
+                    {shelf === 'failed' ? (
+                      <ShelfFailed onRetry={() => setShelfTry((n) => n + 1)} />
+                    ) : (
+                      <ShelfKpis shelf={shelf} orders={orders} salesConnected={salesConnected} />
+                    )}
+                    <div className="grid gap-4 lg:grid-cols-2">
+                      <MerchantSplitCard split={destinations.split} loading={destinationsLoading} />
+                      <ResellerPriceAlerts
+                        alerts={destinations.priceAlerts}
+                        loading={destinationsLoading}
+                      />
+                    </div>
+                    {shelf !== 'failed' && (
+                      <ShelfRows
+                        shelf={shelf}
+                        platforms={filterOpts.platforms}
+                        platform={platform}
+                        onPlatform={setPlatform}
+                        products={
+                          catalogTable && catalogTable !== 'failed' ? catalogTable.rows : undefined
+                        }
+                        onCreateContent={setContentStart}
+                      />
+                    )}
+                    <h2 className="pt-2 text-sm font-semibold">{t('shelf.trends')}</h2>
+                    <div className="grid gap-4 lg:grid-cols-2">
+                      <PlatformCardRateChart
+                        t={t}
+                        data={charts?.platformCardRate ?? []}
+                        loading={loading}
+                      />
+                      <OwnPresenceTrendChart
+                        t={t}
+                        data={charts?.ownPresenceTrend ?? []}
+                        loading={loading}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <ShoppingUpgradeCard t={t} />
+                )}
+              </TabsContent>
+
+              <TabsContent value="categories" className="space-y-6">
+                {hasFullAccess && catalogMissing && <AddFeed canConnect={canManage} />}
+                {hasFullAccess ? (
+                  <CategoriesTable
+                    brandId={activeBrandId}
+                    categories={categoriesRead === 'failed' ? null : (categoriesRead ?? null)}
+                    loading={categoriesRead === undefined}
+                    failed={categoriesRead === 'failed'}
+                    results={categoryResults}
                   />
-                </>
-              ) : (
-                <ShoppingUpgradeCard t={t} />
-              )}
-            </TabsContent>
+                ) : (
+                  <ShoppingUpgradeCard t={t} />
+                )}
+              </TabsContent>
 
-            <TabsContent value="readiness" className="space-y-6">
-              {hasFullAccess ? (
-                <ReadinessTab
-                  market={shoppingMarket.shown ?? 'us'}
-                  tracked={filterOpts.platforms}
-                  ownSlots={
-                    new Map(
-                      (channelShelf && channelShelf !== 'failed'
-                        ? channelShelf.stats.channels
-                        : []
-                      ).map((c) => [c.platform, c.ownSlots]),
-                    )
-                  }
-                  channelsRead={
-                    channelShelf === null
-                      ? 'loading'
-                      : channelShelf === 'failed'
-                        ? 'failed'
-                        : undefined
-                  }
-                  {...readinessChecklist({
-                    market: shoppingMarket.shown ?? 'us',
-                    catalog: sources.catalog,
-                    merchantCenterOffered: sources.merchantCenterOffered,
-                    searchAppearance:
-                      searchAppearance && searchAppearance !== 'failed' ? searchAppearance : null,
-                    products: catalogTable && catalogTable !== 'failed' ? catalogTable.rows : null,
-                    openAi: showOpenAiIndex ? openAiIndex.read : null,
-                    cheaperResellers: destinationsLoading ? null : destinations.priceAlerts.length,
-                    amazonDrop: amazonShareDropAlert
-                      ? { from: amazonShareDropAlert.fromShare, to: amazonShareDropAlert.toShare }
-                      : null,
-                  })}
-                  loading={!sources.loaded || productsLoading}
-                  unread={[
-                    ...(sources.loaded && sources.catalog === null ? (['sources'] as const) : []),
-                    ...(catalogTable === 'failed' ? (['products'] as const) : []),
-                  ]}
-                  onProducts={() => changeTab('products')}
-                >
-                  {/* Its own card, not a check of the score's (#3856). */}
-                  {sources.catalog && catalogTable && catalogTable !== 'failed' && (
-                    <FeedCountriesCard
-                      read={catalogCountries(
-                        catalogTable.rows.map((row) => row.product),
-                        sources.catalog,
+              <TabsContent value="products" className="space-y-6">
+                {hasFullAccess &&
+                (productsLoading || (catalogTable && catalogTable !== 'failed')) ? (
+                  <ProductsTable
+                    products={catalogTable === 'failed' ? null : catalogTable}
+                    loading={productsLoading}
+                    onChatView={setTableView}
+                  />
+                ) : hasFullAccess ? (
+                  <>
+                    {/* No catalog yet: the products AI showed, by title, until one is connected. */}
+                    {catalogTable === 'failed' ? (
+                      <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+                        {t('products.failed')}
+                      </p>
+                    ) : (
+                      <CatalogNote
+                        sources={sources.loaded ? sources.catalog : null}
+                        canConnect={canManage}
+                      />
+                    )}
+                    <div data-card="box" className="space-y-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-lg font-semibold" data-card-image="skip">
+                          {t('tabMyProducts')}
+                        </h2>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const headers = [
+                                'product_title',
+                                'product_brand',
+                                'impressions',
+                                'platforms',
+                                'regions',
+                                'last_price',
+                                'price_currency',
+                                'top_merchant',
+                                'last_seen',
+                              ];
+                              const rows = ownProducts.map((p) => ({
+                                product_title: p.product_title,
+                                product_brand: p.product_brand || '',
+                                impressions: p.impressions,
+                                platforms: p.platforms.join('; '),
+                                regions: p.regions.join('; '),
+                                last_price:
+                                  p.last_price !== null ? Math.round(p.last_price * 100) / 100 : '',
+                                price_currency: p.price_currency || '',
+                                top_merchant: p.top_merchant || '',
+                                last_seen: p.last_seen,
+                              }));
+                              const csv = toCsv(rows, headers);
+                              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              const date = new Date().toISOString().slice(0, 10);
+                              link.download = `my_products_${date}.csv`;
+                              link.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                          >
+                            <Download className="me-2 h-4 w-4" />
+                            {tCommon('exportCsv')}
+                          </Button>
+                          {ownProducts.length > 0 && (
+                            <CardImage
+                              card="my-products"
+                              title={t('tabMyProducts')}
+                              icon={ImageDown}
+                            />
+                          )}
+                        </div>
+                      </div>
+                      <ProductTable
+                        t={t}
+                        products={ownProducts}
+                        loading={ownRead === undefined}
+                        onRowClick={setSelectedProduct}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <ShoppingUpgradeCard t={t} />
+                )}
+              </TabsContent>
+
+              <TabsContent value="readiness" className="space-y-6">
+                {hasFullAccess ? (
+                  // Every channel's, whatever platform the page shows.
+                  <CardImageScope range={[periodLabel, regionLabel].filter(Boolean).join(' · ')}>
+                    <ReadinessTab
+                      market={shoppingMarket.shown ?? 'us'}
+                      tracked={filterOpts.platforms}
+                      ownSlots={
+                        new Map(
+                          (channelShelf && channelShelf !== 'failed'
+                            ? channelShelf.stats.channels
+                            : []
+                          ).map((c) => [c.platform, c.ownSlots]),
+                        )
+                      }
+                      channelsRead={
+                        channelShelf === null
+                          ? 'loading'
+                          : channelShelf === 'failed'
+                            ? 'failed'
+                            : undefined
+                      }
+                      {...readinessChecklist({
+                        market: shoppingMarket.shown ?? 'us',
+                        catalog: sources.catalog,
+                        merchantCenterOffered: sources.merchantCenterOffered,
+                        searchAppearance:
+                          searchAppearance && searchAppearance !== 'failed'
+                            ? searchAppearance
+                            : null,
+                        products:
+                          catalogTable && catalogTable !== 'failed' ? catalogTable.rows : null,
+                        openAi: showOpenAiIndex ? openAiIndex.read : null,
+                        cheaperResellers: destinationsLoading
+                          ? null
+                          : destinations.priceAlerts.length,
+                        amazonDrop: amazonShareDropAlert
+                          ? {
+                              from: amazonShareDropAlert.fromShare,
+                              to: amazonShareDropAlert.toShare,
+                            }
+                          : null,
+                      })}
+                      loading={!sources.loaded || productsLoading}
+                      unread={[
+                        ...(sources.loaded && sources.catalog === null
+                          ? (['sources'] as const)
+                          : []),
+                        ...(catalogTable === 'failed' ? (['products'] as const) : []),
+                      ]}
+                      onProducts={() => changeTab('products')}
+                    >
+                      {/* Its own card, not a check of the score's (#3856). */}
+                      {sources.catalog && catalogTable && catalogTable !== 'failed' && (
+                        <FeedCountriesCard
+                          read={catalogCountries(
+                            catalogTable.rows.map((row) => row.product),
+                            sources.catalog,
+                          )}
+                          capped={
+                            catalogTable.total > catalogTable.rows.length
+                              ? catalogTable.rows.length
+                              : undefined
+                          }
+                        />
                       )}
-                      capped={
-                        catalogTable.total > catalogTable.rows.length
-                          ? catalogTable.rows.length
-                          : undefined
-                      }
-                    />
-                  )}
-                  {showOpenAiIndex && (
-                    <OpenAiIndexCard
-                      read={openAiIndex.read}
-                      loading={openAiIndex.loading}
-                      canManage={canManage}
-                      onDirectFeedChange={openAiIndex.setDirectFeed}
-                    />
-                  )}
-                </ReadinessTab>
-              ) : (
-                <ShoppingUpgradeCard t={t} />
-              )}
-            </TabsContent>
+                      {showOpenAiIndex && (
+                        <OpenAiIndexCard
+                          read={openAiIndex.read}
+                          loading={openAiIndex.loading}
+                          canManage={canManage}
+                          onDirectFeedChange={openAiIndex.setDirectFeed}
+                        />
+                      )}
+                    </ReadinessTab>
+                  </CardImageScope>
+                ) : (
+                  <ShoppingUpgradeCard t={t} />
+                )}
+              </TabsContent>
 
-            <TabsContent value="competitors" className="space-y-6">
-              {hasFullAccess ? (
-                <>
-                  <CompetitorSummaryList
-                    t={t}
-                    summaries={competitorSummary}
-                    loading={summaryRead === undefined}
-                  />
+              <TabsContent value="competitors" className="space-y-6">
+                {hasFullAccess ? (
+                  <>
+                    <CompetitorSummaryList
+                      t={t}
+                      summaries={competitorSummary}
+                      loading={summaryRead === undefined}
+                    />
 
-                  <div className="flex items-center justify-between pt-4">
-                    <h2 className="text-lg font-semibold">{t('tabCompetitors')}</h2>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const headers = [
-                          'competitor_name',
-                          'product_title',
-                          'product_brand',
-                          'impressions',
-                          'platforms',
-                          'regions',
-                          'last_price',
-                          'price_currency',
-                          'top_merchant',
-                          'last_seen',
-                        ];
-                        const rows = competitorProducts.map((p) => ({
-                          competitor_name: p.competitor_name || '',
-                          product_title: p.product_title,
-                          product_brand: p.product_brand || '',
-                          impressions: p.impressions,
-                          platforms: p.platforms.join('; '),
-                          regions: p.regions.join('; '),
-                          last_price:
-                            p.last_price !== null ? Math.round(p.last_price * 100) / 100 : '',
-                          price_currency: p.price_currency || '',
-                          top_merchant: p.top_merchant || '',
-                          last_seen: p.last_seen,
-                        }));
-                        const csv = toCsv(rows, headers);
-                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                        const url = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.href = url;
-                        const date = new Date().toISOString().slice(0, 10);
-                        link.download = `competitor_products_${date}.csv`;
-                        link.click();
-                        URL.revokeObjectURL(url);
-                      }}
-                    >
-                      <Download className="me-2 h-4 w-4" />
-                      {tCommon('exportCsv')}
-                    </Button>
-                  </div>
-                  <ProductTable
-                    t={t}
-                    products={competitorProducts}
-                    loading={competitorRead === undefined}
-                    onRowClick={setSelectedProduct}
-                    showCompetitorName
-                  />
-                </>
-              ) : (
-                <ShoppingUpgradeCard t={t} />
-              )}
-            </TabsContent>
-          </>
+                    <div data-card="box" className="space-y-6">
+                      <div className="flex items-center justify-between gap-2 pt-4">
+                        <h2 className="text-lg font-semibold" data-card-image="skip">
+                          {t('tabCompetitors')}
+                        </h2>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const headers = [
+                                'competitor_name',
+                                'product_title',
+                                'product_brand',
+                                'impressions',
+                                'platforms',
+                                'regions',
+                                'last_price',
+                                'price_currency',
+                                'top_merchant',
+                                'last_seen',
+                              ];
+                              const rows = competitorProducts.map((p) => ({
+                                competitor_name: p.competitor_name || '',
+                                product_title: p.product_title,
+                                product_brand: p.product_brand || '',
+                                impressions: p.impressions,
+                                platforms: p.platforms.join('; '),
+                                regions: p.regions.join('; '),
+                                last_price:
+                                  p.last_price !== null ? Math.round(p.last_price * 100) / 100 : '',
+                                price_currency: p.price_currency || '',
+                                top_merchant: p.top_merchant || '',
+                                last_seen: p.last_seen,
+                              }));
+                              const csv = toCsv(rows, headers);
+                              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              const date = new Date().toISOString().slice(0, 10);
+                              link.download = `competitor_products_${date}.csv`;
+                              link.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                          >
+                            <Download className="me-2 h-4 w-4" />
+                            {tCommon('exportCsv')}
+                          </Button>
+                          {competitorProducts.length > 0 && (
+                            <CardImage
+                              card="competitor-products"
+                              title={t('tabCompetitors')}
+                              icon={ImageDown}
+                            />
+                          )}
+                        </div>
+                      </div>
+                      <ProductTable
+                        t={t}
+                        products={competitorProducts}
+                        loading={competitorRead === undefined}
+                        onRowClick={setSelectedProduct}
+                        showCompetitorName
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <ShoppingUpgradeCard t={t} />
+                )}
+              </TabsContent>
+            </>
+          )}
+        </Tabs>
+
+        {hasFullAccess && (
+          <CardImageScope
+            range={[selectedProduct?.product_title, imageRange].filter(Boolean).join(' · ')}
+          >
+            <ProductAppearancesDrawer
+              t={t}
+              brandId={activeBrandId}
+              filters={filters}
+              product={selectedProduct}
+              onOpenChange={(open) => {
+                if (!open) setSelectedProduct(null);
+              }}
+            />
+          </CardImageScope>
         )}
-      </Tabs>
 
-      {hasFullAccess && (
-        <ProductAppearancesDrawer
-          t={t}
-          brandId={activeBrandId}
-          filters={filters}
-          product={selectedProduct}
-          onOpenChange={(open) => {
-            if (!open) setSelectedProduct(null);
-          }}
-        />
-      )}
-
-      {contentPreset && activeBrandId && (
-        <DynamicNewContentDialog
-          open
-          onOpenChange={(open) => !open && setContentStart(null)}
-          brandId={activeBrandId}
-          siteType={siteTypeOf(activeBrand ?? {})}
-          preset={contentPreset}
-        />
-      )}
-    </div>
+        {contentPreset && activeBrandId && (
+          <DynamicNewContentDialog
+            open
+            onOpenChange={(open) => !open && setContentStart(null)}
+            brandId={activeBrandId}
+            siteType={siteTypeOf(activeBrand ?? {})}
+            preset={contentPreset}
+          />
+        )}
+      </div>
+    </CardImageScope>
   );
 }
 
@@ -983,12 +1042,18 @@ function PlatformCardRateChart({
   loading: boolean;
 }) {
   const chartData = data.map((d) => ({ platform: d.platform, rate: Math.round(d.cardRate * 100) }));
+  const chartRef = useRef<HTMLDivElement>(null);
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('platformBreakdownTitle')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('platformBreakdownTitle')}</CardTitle>
+          {!loading && data.length > 0 && (
+            <CardImage card="shopping-card-rate" chartRef={chartRef} />
+          )}
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent ref={chartRef}>
         {loading ? (
           <Skeleton className="h-[220px] w-full" />
         ) : (
@@ -1033,12 +1098,16 @@ function OwnPresenceTrendChart({
   data: Array<{ date: string; ownCards: number; totalCards: number }>;
   loading: boolean;
 }) {
+  const chartRef = useRef<HTMLDivElement>(null);
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('trendTitle')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('trendTitle')}</CardTitle>
+          {!loading && data.length > 0 && <CardImage card="shopping-trend" chartRef={chartRef} />}
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent ref={chartRef}>
         {loading ? (
           <Skeleton className="h-[220px] w-full" />
         ) : (
@@ -1276,10 +1345,16 @@ function CompetitorSummaryList({ t, summaries, loading }: CompetitorSummaryListP
   }
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
-        {t('compSummaryTitle')}
-      </h3>
+    <div data-card="box" className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3
+          className="text-xs uppercase tracking-wide text-muted-foreground font-semibold"
+          data-card-image="skip"
+        >
+          {t('compSummaryTitle')}
+        </h3>
+        <CardImage card="competitor-summary" title={t('compSummaryTitle')} />
+      </div>
       <p className="text-xs text-muted-foreground">{t('compSummaryNote')}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summaries.map((s) => (

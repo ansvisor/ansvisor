@@ -102,6 +102,16 @@ describe('stripControls', () => {
     expect(el.querySelectorAll('a')).toHaveLength(1);
   });
 
+  it('takes a search box out whole, with the magnifier lying over it', () => {
+    const el = mount(
+      '<div><div class="row"><div class="relative"><svg class="pointer-events-none absolute"></svg><input type="search"></div></div><p>Best shoes <svg></svg></p></div>',
+    );
+    stripControls(el);
+    expect(el.querySelector('.row')).toBeNull();
+    expect(el.querySelectorAll('svg')).toHaveLength(1);
+    expect(el.textContent).toContain('Best shoes');
+  });
+
   it('keeps the content, an emptied cell and what a card keeps', () => {
     const el = card();
     stripControls(el);
@@ -328,5 +338,29 @@ describe('pictureScale', () => {
     expect(pictureScale(1000, 600)).toBe(2);
     const scale = pictureScale(1200, 12000);
     expect(1200 * scale * 12000 * scale).toBeLessThanOrEqual(16_000_001);
+  });
+});
+
+describe('what a card says about its layout and its details', () => {
+  it('reads the picked chip of a radio group, never how the list is laid out', () => {
+    const root = mount(`
+      <div data-card>
+        <div role="group" data-card-image="skip"><button aria-pressed="true">List</button></div>
+        <div role="tablist" data-card-image="skip"><button role="tab" aria-selected="true">Priority list</button></div>
+        <div role="radiogroup"><button role="radio" aria-checked="true">Not audited 12</button></div>
+      </div>`);
+    expect(pickedTabs(root)).toEqual(['Not audited 12']);
+  });
+
+  it('keeps a row that opens, without its arrow', () => {
+    const root = mount(`
+      <div data-card>
+        <button data-card-image="keep">HTTPS <span>Strong</span><svg data-card-image="skip"></svg></button>
+        <p>Your plan: <button>Upgrade</button></p>
+      </div>`);
+    stripControls(root);
+    expect(root.querySelector('svg')).toBeNull();
+    expect(root.textContent).toContain('HTTPS Strong');
+    expect(root.textContent).not.toContain('Upgrade');
   });
 });

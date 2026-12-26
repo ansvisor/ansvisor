@@ -44,34 +44,22 @@ const PART_OF: Record<string, string> = {
   'traffic/_ai-value-chart.tsx': 'traffic/_ai-value.tsx',
   'traffic/_charts.tsx': 'traffic/page.tsx',
   'components/prompts/demand-bars.tsx': 'prompts/page.tsx',
+  '(brand-visibility)/shopping/shopping_charts.tsx': '(brand-visibility)/shopping/page.tsx',
+  'audit/_charts.tsx': 'audit/page.tsx',
+  'content/editor/[draftId]/_impact-conversions.tsx': 'content/editor/[draftId]/_impact-tab.tsx',
+  'content/editor/[draftId]/_impact-results.tsx': 'content/editor/[draftId]/_impact-tab.tsx',
+  'content/library/_library-table.tsx': 'content/library/page.tsx',
+  'content/plan/_plan-table.tsx': 'content/plan/page.tsx',
+  'content/plan/_shopping-opportunities.tsx': 'content/plan/page.tsx',
+  'components/action-center/action-table.tsx': 'action-center/actions/page.tsx',
+  'components/action-center/kpi-sparkline.tsx': 'action-center/kpis/page.tsx',
+  'components/action-center/kpi-table.tsx': 'action-center/kpis/page.tsx',
+  'components/action-center/scorecard-table.tsx': 'components/action-center/summary-scorecard.tsx',
+  'components/action-center/signal-table.tsx': 'action-center/signals/page.tsx',
 };
 
 /** Pages whose turn is still to come, by the step of #3892 that brings them. Only gets shorter. */
 const LATER: Record<string, string[]> = {
-  '4: Product Visibility, Site Audit, Content, Action Center': [
-    '(brand-visibility)/shopping/_categories-table.tsx',
-    '(brand-visibility)/shopping/_product-detail.tsx',
-    '(brand-visibility)/shopping/_products-table.tsx',
-    '(brand-visibility)/shopping/page.tsx',
-    '(brand-visibility)/shopping/shopping_charts.tsx',
-    'audit/_charts.tsx',
-    'audit/_opportunities-table.tsx',
-    'audit/_pages-table.tsx',
-    'components/audit/target-prompts.tsx',
-    'content/editor/[draftId]/_impact-conversions.tsx',
-    'content/editor/[draftId]/_impact-results.tsx',
-    'content/library/_library-table.tsx',
-    'content/page.tsx',
-    'content/plan/_plan-table.tsx',
-    'content/plan/_shopping-opportunities.tsx',
-    'components/action-center/action-table.tsx',
-    'components/action-center/affected-tab.tsx',
-    'components/action-center/kpi-sparkline.tsx',
-    'components/action-center/kpi-table.tsx',
-    'components/action-center/scorecard-table.tsx',
-    'components/action-center/signal-table.tsx',
-    'components/action-center/topic-targets.tsx',
-  ],
   '5: Chat': ['components/agent/agent-chart.tsx'],
   '6: dashboards and Portfolio': ['portfolio/_work-tab.tsx', 'portfolio/page.tsx'],
   '7: Reports and Ads': [
@@ -160,7 +148,10 @@ describe('cards that draw data', () => {
 
   it('keeps the picture on the card a file is part of', () => {
     for (const [file, card] of Object.entries(PART_OF)) {
-      const code = readFileSync(join(DASHBOARD, card), 'utf8');
+      const code = readFileSync(
+        join(card.startsWith('components/') ? SRC : DASHBOARD, card),
+        'utf8',
+      );
       expect(HAS_PICTURE.test(code), `${card}, which ${file} is part of`).toBe(true);
     }
   });

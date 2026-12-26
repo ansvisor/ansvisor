@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -120,80 +121,87 @@ export function MonthSummary({
 
   return (
     <div data-slot="month-summary" className="space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{t('title')}</h3>
-        <Button
-          variant="outline"
-          size="sm"
-          className="text-xs"
-          onClick={copy}
-          data-action="actions.summary.copy"
-        >
-          <Copy className="h-3.5 w-3.5" />
-          {t('copy')}
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {TILES.map((tile) => (
-          <div key={tile} data-tile={tile} className="rounded-lg border bg-card p-3">
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              {t(`tiles.${tile}.label`)}
-              <InfoTip label={t('tileInfoLabel')} text={t(`tiles.${tile}.info`)} />
-            </div>
-            <p
-              className={
-                tile === 'stuck' && summary.stuck > 0
-                  ? 'mt-1 text-2xl font-semibold tabular-nums text-amber-700 dark:text-amber-400'
-                  : 'mt-1 text-2xl font-semibold tabular-nums'
-              }
+      <div data-card="box" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 data-card-image="skip" className="text-sm font-semibold">
+            {t('title')}
+          </h3>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs"
+              onClick={copy}
+              data-action="actions.summary.copy"
             >
-              {tileValue(summary, tile)}
-            </p>
+              <Copy className="h-3.5 w-3.5" />
+              {t('copy')}
+            </Button>
+            <CardImage card="actions-month" title={t('title')} range="" />
           </div>
-        ))}
-      </div>
+        </div>
 
-      <section className="rounded-lg border bg-card p-3" data-slot="summary-who">
-        <h4 className="text-sm font-medium">{t('who.title')}</h4>
-        {summary.work.completed === 0 ? (
-          <p className="mt-2 text-xs text-muted-foreground">{t('who.empty')}</p>
-        ) : (
-          <>
-            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-muted">
-              {SPLIT.map(({ key, bar }) =>
-                percents[key] > 0 ? (
-                  <span key={key} className={bar} style={{ width: `${percents[key]}%` }} />
-                ) : null,
-              )}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {TILES.map((tile) => (
+            <div key={tile} data-tile={tile} className="rounded-lg border bg-card p-3">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                {t(`tiles.${tile}.label`)}
+                <InfoTip label={t('tileInfoLabel')} text={t(`tiles.${tile}.info`)} />
+              </div>
+              <p
+                className={
+                  tile === 'stuck' && summary.stuck > 0
+                    ? 'mt-1 text-2xl font-semibold tabular-nums text-amber-700 dark:text-amber-400'
+                    : 'mt-1 text-2xl font-semibold tabular-nums'
+                }
+              >
+                {tileValue(summary, tile)}
+              </p>
             </div>
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              {SPLIT.map(({ key, bar }) => (
-                <li key={key} data-split={key} className="flex items-center gap-1.5">
-                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${bar}`} />
-                  {t(`who.${key}`, { count: split[key] })}
-                </li>
+          ))}
+        </div>
+
+        <section className="rounded-lg border bg-card p-3" data-slot="summary-who">
+          <h4 className="text-sm font-medium">{t('who.title')}</h4>
+          {summary.work.completed === 0 ? (
+            <p className="mt-2 text-xs text-muted-foreground">{t('who.empty')}</p>
+          ) : (
+            <>
+              <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-muted">
+                {SPLIT.map(({ key, bar }) =>
+                  percents[key] > 0 ? (
+                    <span key={key} className={bar} style={{ width: `${percents[key]}%` }} />
+                  ) : null,
+                )}
+              </div>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                {SPLIT.map(({ key, bar }) => (
+                  <li key={key} data-split={key} className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className={`h-2 w-2 rounded-full ${bar}`} />
+                    {t(`who.${key}`, { count: split[key] })}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+
+        <section className="rounded-lg border bg-card p-3" data-slot="summary-measured">
+          <div className="flex items-center gap-1">
+            <h4 className="text-sm font-medium">{t('measured.title')}</h4>
+            <InfoTip label={t('tileInfoLabel')} text={t('measured.info')} />
+          </div>
+          {summary.work.measured.length === 0 ? (
+            <p className="mt-2 text-xs text-muted-foreground">{t('measured.empty')}</p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {summary.work.measured.map((item) => (
+                <FeedRow key={item.id} item={item} now={now} />
               ))}
             </ul>
-          </>
-        )}
-      </section>
-
-      <section className="rounded-lg border bg-card p-3" data-slot="summary-measured">
-        <div className="flex items-center gap-1">
-          <h4 className="text-sm font-medium">{t('measured.title')}</h4>
-          <InfoTip label={t('tileInfoLabel')} text={t('measured.info')} />
-        </div>
-        {summary.work.measured.length === 0 ? (
-          <p className="mt-2 text-xs text-muted-foreground">{t('measured.empty')}</p>
-        ) : (
-          <ul className="mt-3 space-y-3">
-            {summary.work.measured.map((item) => (
-              <FeedRow key={item.id} item={item} now={now} />
-            ))}
-          </ul>
-        )}
-      </section>
+          )}
+        </section>
+      </div>
 
       <SummaryScorecard brandId={brandId} />
     </div>

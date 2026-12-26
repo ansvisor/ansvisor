@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { AlertTriangle, Check, HelpCircle, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
@@ -84,63 +85,76 @@ export function ReadinessTab({
         {t(`market.${market}`)}
       </p>
 
-      <section
-        aria-label={t('channelsLabel')}
-        className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
-      >
-        {READINESS_CHANNELS.map((platform) => {
-          const state = channelState(platform, tracked, ownSlots);
-          return (
-            <Card key={platform}>
-              <CardContent className="min-w-0 space-y-2 p-3">
-                {/* A narrow card wraps a long name rather than letting it run out. */}
-                <p className="flex min-w-0 items-start gap-2 text-sm font-medium leading-snug">
-                  <AIProviderAvatar
-                    provider={resolveAIProvider(platform, platform)}
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    plain
-                  />
-                  <span className="min-w-0 break-words">
-                    {PLATFORM_LABELS[platform] ?? platform}
-                  </span>
-                </p>
-                {channelsRead === 'loading' ? (
-                  <Skeleton className="h-5 w-24 rounded-full" />
-                ) : (
-                  <span
-                    className={cn(
-                      'inline-flex max-w-full rounded-full px-2 py-0.5 text-xs font-medium',
-                      channelsRead === 'failed' ? CHANNEL_TONE.notTracked : CHANNEL_TONE[state],
+      <section data-card="box" aria-label={t('channelsLabel')} className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-medium text-muted-foreground" data-card-image="skip">
+            {t('channelsLabel')}
+          </h2>
+          {channelsRead === undefined && (
+            <CardImage card="ai-shopping-channels" title={t('channelsLabel')} />
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {READINESS_CHANNELS.map((platform) => {
+            const state = channelState(platform, tracked, ownSlots);
+            return (
+              <Card key={platform}>
+                <CardContent className="min-w-0 space-y-2 p-3">
+                  {/* A narrow card wraps a long name rather than letting it run out. */}
+                  <p className="flex min-w-0 items-start gap-2 text-sm font-medium leading-snug">
+                    <AIProviderAvatar
+                      provider={resolveAIProvider(platform, platform)}
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      plain
+                    />
+                    <span className="min-w-0 break-words">
+                      {PLATFORM_LABELS[platform] ?? platform}
+                    </span>
+                  </p>
+                  {channelsRead === 'loading' ? (
+                    <Skeleton className="h-5 w-24 rounded-full" />
+                  ) : (
+                    <span
+                      className={cn(
+                        'inline-flex max-w-full rounded-full px-2 py-0.5 text-xs font-medium',
+                        channelsRead === 'failed' ? CHANNEL_TONE.notTracked : CHANNEL_TONE[state],
+                      )}
+                    >
+                      {t(`channels.${channelsRead === 'failed' ? 'unread' : state}`)}
+                    </span>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      `sources.${platform === 'chatgpt-shopping' ? `chatgpt_${market}` : platform}`,
                     )}
-                  >
-                    {t(`channels.${channelsRead === 'failed' ? 'unread' : state}`)}
-                  </span>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {t(`sources.${platform === 'chatgpt-shopping' ? `chatgpt_${market}` : platform}`)}
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
       </section>
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="flex flex-wrap items-baseline justify-between gap-2 text-base">
-            {t('title')}
-            {loading ? (
-              <Skeleton className="h-8 w-20" />
-            ) : (
-              score !== null &&
-              !unread.length && (
-                <span className="text-2xl font-bold tabular-nums">
-                  {score}
-                  <span className="text-sm font-normal text-muted-foreground"> / 100</span>
-                </span>
-              )
-            )}
-          </CardTitle>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-2">
+              <CardTitle className="text-base">{t('title')}</CardTitle>
+              {loading ? (
+                <Skeleton className="h-8 w-20" />
+              ) : (
+                score !== null &&
+                !unread.length && (
+                  <span className="text-2xl font-bold tabular-nums">
+                    {score}
+                    <span className="text-sm font-normal text-muted-foreground"> / 100</span>
+                  </span>
+                )
+              )}
+            </div>
+            {/* What the shop has set up today: no dates. */}
+            {!loading && !unread.length && <CardImage card="shopping-readiness" range="" />}
+          </div>
           <p className="text-sm text-muted-foreground">{t('lead')}</p>
         </CardHeader>
         <CardContent className="px-0">
@@ -189,6 +203,7 @@ export function ReadinessTab({
                     ) : item.action === 'settings' ? (
                       <Link
                         href={CATALOG_SETTINGS_PATH}
+                        data-card-image="skip"
                         className="inline-flex h-7 shrink-0 items-center rounded-md border px-3 text-xs font-medium hover:bg-muted"
                       >
                         {t('connect')}

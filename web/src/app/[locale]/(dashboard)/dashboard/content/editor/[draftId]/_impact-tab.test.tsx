@@ -16,7 +16,10 @@ vi.mock('@/lib/actions/content-drafts', () => ({
   getContentConversions: (...args: unknown[]) => getContentConversions(...args),
 }));
 // The brand's kind of site, as the store holds it: guessed (B2B) unless a test says.
-const store = vi.hoisted(() => ({ brands: [] as { id: string; siteType?: string }[] }));
+const store = vi.hoisted(() => ({
+  brands: [] as { id: string; siteType?: string }[],
+  getActiveBrand: () => undefined,
+}));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: typeof store) => unknown) => select(store),
 }));

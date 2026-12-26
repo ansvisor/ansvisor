@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CalendarDays, FileText, Gauge, ShieldCheck } from 'lucide-react';
+import { CardImageRow } from '@/components/card-image';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { pct } from '@/components/audit/audit-report';
@@ -117,7 +118,7 @@ export function AuditOverviewCards({
 
   if (!overview) {
     return (
-      <div className={GRID}>
+      <CardImageRow card="site-audit-figures" stale className={GRID}>
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i} className="gap-3 rounded-xl px-4 py-3.5">
             <Skeleton className="h-3 w-24" />
@@ -125,7 +126,7 @@ export function AuditOverviewCards({
             <Skeleton className="h-3 w-32" />
           </Card>
         ))}
-      </div>
+      </CardImageRow>
     );
   }
 
@@ -173,7 +174,8 @@ export function AuditOverviewCards({
 
   return (
     <div className="space-y-2.5">
-      <div className={GRID}>
+      {/* Each page's latest audit: no dates. */}
+      <CardImageRow card="site-audit-figures" range="" className={GRID}>
         <MetricCard
           main
           label={t('siteScore')}
@@ -233,20 +235,23 @@ export function AuditOverviewCards({
           sub={gapsSub}
           footer={<GapList overview={overview} />}
         />
-        <MetricCard
-          label={t('auditsThisMonth')}
-          tooltip={t('auditsTip')}
-          icon={CalendarDays}
-          value={noPlan ? '—' : shares ? formatNumber(shares.left) : t('unlimited')}
-          delta={
-            shares && quota
-              ? { text: t('ofLeft', { limit: formatNumber(quota.limit) }), tone: 'neutral' }
-              : null
-          }
-          sub={noPlan ? tReadOnly('noPlan') : quota && !shares ? t('unlimitedSub') : undefined}
-          footer={quotaFooter}
-        />
-      </div>
+        {/* The plan's allowance stays out of the picture. */}
+        <div className="contents" data-card-image="skip">
+          <MetricCard
+            label={t('auditsThisMonth')}
+            tooltip={t('auditsTip')}
+            icon={CalendarDays}
+            value={noPlan ? '—' : shares ? formatNumber(shares.left) : t('unlimited')}
+            delta={
+              shares && quota
+                ? { text: t('ofLeft', { limit: formatNumber(quota.limit) }), tone: 'neutral' }
+                : null
+            }
+            sub={noPlan ? tReadOnly('noPlan') : quota && !shares ? t('unlimitedSub') : undefined}
+            footer={quotaFooter}
+          />
+        </div>
+      </CardImageRow>
       {howOpen && quota && shares && <HowItWorks quota={quota} onOpenSettings={onOpenSettings} />}
     </div>
   );

@@ -84,6 +84,7 @@ import {
 } from '@/lib/actions/suggested-areas';
 import { buildAreaCards, type AreaReads } from '@/lib/action-center/suggested-areas';
 import { BoardViewToggle } from '@/components/board/view-toggle';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card } from '@/components/ui/card';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { ACTION_VIEWS, DEFAULT_ACTION_VIEW, type ActionView } from '@/lib/action-center/board';
@@ -847,32 +848,35 @@ function ActionsContent({ brand }: { brand: Brand }) {
   // On the list itself ＋ New action sits in the filter row, where List and Board
   // were: those are at the tabs' right, as on Today and the Playbook.
   const frame = (body: React.ReactNode, actions?: React.ReactNode, newActionInTabs = true) => (
-    <div className="space-y-6">
-      <ActionsHeader />
-      <ActionCenterTabs
-        actions={
-          actions || (newActionInTabs && newActionButton) ? (
-            <>
-              {actions}
-              {newActionInTabs && newActionButton}
-            </>
-          ) : undefined
-        }
-      />
-      {body}
-      {startNow.confirm}
-      {canManage && (
-        <NewActionSheet
-          open={adding}
-          onOpenChange={setAdding}
-          brandId={brand.id}
-          members={members}
-          onCreated={({ actionId }) => {
-            void load().then(() => selectAction(actionId));
-          }}
+    // What is open now: no dates.
+    <CardImageScope range="">
+      <div className="space-y-6">
+        <ActionsHeader />
+        <ActionCenterTabs
+          actions={
+            actions || (newActionInTabs && newActionButton) ? (
+              <>
+                {actions}
+                {newActionInTabs && newActionButton}
+              </>
+            ) : undefined
+          }
         />
-      )}
-    </div>
+        {body}
+        {startNow.confirm}
+        {canManage && (
+          <NewActionSheet
+            open={adding}
+            onOpenChange={setAdding}
+            brandId={brand.id}
+            members={members}
+            onCreated={({ actionId }) => {
+              void load().then(() => selectAction(actionId));
+            }}
+          />
+        )}
+      </div>
+    </CardImageScope>
   );
 
   // Chat's side panel sees the page (W1-08): its filters, the top action,
@@ -1060,7 +1064,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
                   the trigger names that too ("Least recently updated"). The Board orders
                   each column by the Priority Score. */}
               {summaryView ? null : board ? (
-                <p className="text-xs text-muted-foreground">{t('board.hint')}</p>
+                <p data-card-image="skip" className="text-xs text-muted-foreground">
+                  {t('board.hint')}
+                </p>
               ) : (
                 <Select
                   value={sort}
@@ -1079,6 +1085,13 @@ function ActionsContent({ brand }: { brand: Brand }) {
                     ))}
                   </SelectContent>
                 </Select>
+              )}
+              {listView && visible.length > 0 && (
+                <CardImage
+                  card="actions"
+                  title={t('title')}
+                  range={pageFilters.map((filter) => filter.label).join(' · ')}
+                />
               )}
             </div>
           </div>
@@ -1372,6 +1385,7 @@ function KpiPill({
   return (
     <span
       data-slot="actions-kpi-filter"
+      data-card-image="skip"
       className={cn(
         'flex h-8 items-center gap-1.5 rounded-md border border-transparent ps-3 pe-1 text-xs font-medium dark:border-foreground/30',
         SEGMENT_ON,

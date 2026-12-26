@@ -38,6 +38,7 @@ import { KpiTable } from '@/components/action-center/kpi-table';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { cn } from '@/lib/utils';
 import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -321,11 +322,16 @@ function KpisContent({ brand }: { brand: Brand }) {
     </>
   );
   const frame = (body: React.ReactNode) => (
-    <>
+    <CardImageScope
+      range={[
+        rangeChipLabel(datePreset, {}, (key, values) => tChatRange(key, values)),
+        ...chatFilters.map((filter) => filter.label),
+      ].join(' · ')}
+    >
       <ActionCenterTabs actions={headerActions} />
       <KpisBackLink />
       {body}
-    </>
+    </CardImageScope>
   );
 
   if (isLoading) {
@@ -423,100 +429,103 @@ function KpisContent({ brand }: { brand: Brand }) {
           </Button>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <CategoryPill
-            label={t('allKpis')}
-            count={kpis.length}
-            isActive={category === 'all'}
-            onClick={() => setCategory('all')}
-          />
-          {categories.map(([key, count]) => (
+      <div data-card="box" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <CategoryPill
-              key={key}
-              label={tCategories(key)}
-              count={count}
-              isActive={category === key}
-              onClick={() => setCategory(key)}
+              label={t('allKpis')}
+              count={kpis.length}
+              isActive={category === 'all'}
+              onClick={() => setCategory('all')}
             />
-          ))}
+            {categories.map(([key, count]) => (
+              <CategoryPill
+                key={key}
+                label={tCategories(key)}
+                count={count}
+                isActive={category === key}
+                onClick={() => setCategory(key)}
+              />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  'flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors hover:bg-muted/50',
+                  statusFilter.size > 0 && 'border-foreground/30 bg-muted',
+                )}
+              >
+                <ListFilter className="h-3.5 w-3.5" />
+                {t('filters')}
+                {statusFilter.size > 0 && (
+                  <span className="text-xs text-muted-foreground">{statusFilter.size}</span>
+                )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{t('table.status')}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {KPI_STATUSES.map((status) => (
+                    <DropdownMenuCheckboxItem
+                      key={status}
+                      checked={statusFilter.has(status)}
+                      onCheckedChange={() => toggleStatus(status)}
+                    >
+                      {t(`status.${status}`)}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {visible.length > 0 && <CardImage card="kpis" title={t('title')} />}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={cn(
-                'flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors hover:bg-muted/50',
-                statusFilter.size > 0 && 'border-foreground/30 bg-muted',
-              )}
-            >
-              <ListFilter className="h-3.5 w-3.5" />
-              {t('filters')}
-              {statusFilter.size > 0 && (
-                <span className="text-xs text-muted-foreground">{statusFilter.size}</span>
-              )}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>{t('table.status')}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {KPI_STATUSES.map((status) => (
-                  <DropdownMenuCheckboxItem
-                    key={status}
-                    checked={statusFilter.has(status)}
-                    onCheckedChange={() => toggleStatus(status)}
-                  >
-                    {t(`status.${status}`)}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
 
-      {visible.length > 0 ? (
-        <KpiTable
-          kpis={visible}
-          onEdit={previewing ? undefined : (key) => openDrawer(key)}
-          onRemove={
-            previewing
-              ? undefined
-              : guard((key: KpiKey) => void handleRemove(key), { action: tActions('removeKpis') })
-          }
-          onSetGoal={
-            previewing
-              ? undefined
-              : guard((key: KpiKey, target: number) => void handleSetGoal(key, target), {
-                  action: tActions('editKpis'),
-                })
-          }
-          busyKey={busyKey}
-        />
-      ) : kpis.length > 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
-          <p className="text-sm text-muted-foreground">{t('noResults')}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => {
-              setCategory('all');
-              setStatusFilter(new Set());
-            }}
-          >
-            {t('clearFilter')}
-          </Button>
-        </div>
-      ) : (
-        // Configured but nothing active/computable — distinct from the
-        // never-configured empty state.
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
-          <p className="text-sm text-muted-foreground">{t('allInactive')}</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => openDrawer()}>
-            {t('editKpis')}
-          </Button>
-        </div>
-      )}
+        {visible.length > 0 ? (
+          <KpiTable
+            kpis={visible}
+            onEdit={previewing ? undefined : (key) => openDrawer(key)}
+            onRemove={
+              previewing
+                ? undefined
+                : guard((key: KpiKey) => void handleRemove(key), { action: tActions('removeKpis') })
+            }
+            onSetGoal={
+              previewing
+                ? undefined
+                : guard((key: KpiKey, target: number) => void handleSetGoal(key, target), {
+                    action: tActions('editKpis'),
+                  })
+            }
+            busyKey={busyKey}
+          />
+        ) : kpis.length > 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
+            <p className="text-sm text-muted-foreground">{t('noResults')}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => {
+                setCategory('all');
+                setStatusFilter(new Set());
+              }}
+            >
+              {t('clearFilter')}
+            </Button>
+          </div>
+        ) : (
+          // Configured but nothing active/computable — distinct from the
+          // never-configured empty state.
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
+            <p className="text-sm text-muted-foreground">{t('allInactive')}</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => openDrawer()}>
+              {t('editKpis')}
+            </Button>
+          </div>
+        )}
+      </div>
 
       {drawer}
     </div>,

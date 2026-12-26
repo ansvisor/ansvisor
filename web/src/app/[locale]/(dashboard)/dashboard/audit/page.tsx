@@ -20,6 +20,7 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { useRecentAudit } from '@/components/audit/use-recent-audit';
 import { useSearchParams } from 'next/navigation';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -452,6 +453,7 @@ export default function SiteAuditPage() {
       score: pct(p.totalScore) ?? 0,
     }));
 
+  const trendRef = useRef<HTMLDivElement>(null);
   const latestPoint = dailyPoints[dailyPoints.length - 1] ?? null;
   const delta =
     dailyPoints.length >= 2
@@ -961,506 +963,522 @@ export default function SiteAuditPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <HeaderWithAiUsage>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('description')}</p>
-        </div>
-      </HeaderWithAiUsage>
-      <AuditConfirmDialog
-        // Each asking starts over, Leave out the recent ones as its kind starts it.
-        key={confirm?.at}
-        pages={confirm?.pages ?? null}
-        mode={confirm?.mode ?? 'picked'}
-        ordered={confirm?.target === 'pages' ? 'shown' : 'value'}
-        staleDays={opps?.staleDays ?? 90}
-        quota={quota}
-        starting={startingBulk}
-        now={confirm?.at ?? nowMs}
-        onConfirm={(urls) =>
-          void (confirm?.target === 'pages' ? handleBulkReaudit(urls) : handleAuditOpps(urls))
-        }
-        onOpenChange={(open) => !open && setConfirm(null)}
-      />
-      <AuditSettingsDialog
-        brandId={activeBrandId}
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        canManage={canManage}
-        onSaved={() =>
-          void reloadInPlace(activeBrandId).catch((err) =>
-            console.error('Failed to refresh after saving the settings:', err),
-          )
-        }
-        schedule={quota?.auto ?? null}
-        latestRun={latestRun}
-        now={new Date(nowMs)}
-      />
+    <CardImageScope range={rangeChipLabel(range, {}, (key, values) => tChatRange(key, values))}>
+      <div className="space-y-4">
+        <HeaderWithAiUsage>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+            <p className="text-sm text-muted-foreground">{t('description')}</p>
+          </div>
+        </HeaderWithAiUsage>
+        <AuditConfirmDialog
+          // Each asking starts over, Leave out the recent ones as its kind starts it.
+          key={confirm?.at}
+          pages={confirm?.pages ?? null}
+          mode={confirm?.mode ?? 'picked'}
+          ordered={confirm?.target === 'pages' ? 'shown' : 'value'}
+          staleDays={opps?.staleDays ?? 90}
+          quota={quota}
+          starting={startingBulk}
+          now={confirm?.at ?? nowMs}
+          onConfirm={(urls) =>
+            void (confirm?.target === 'pages' ? handleBulkReaudit(urls) : handleAuditOpps(urls))
+          }
+          onOpenChange={(open) => !open && setConfirm(null)}
+        />
+        <AuditSettingsDialog
+          brandId={activeBrandId}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          canManage={canManage}
+          onSaved={() =>
+            void reloadInPlace(activeBrandId).catch((err) =>
+              console.error('Failed to refresh after saving the settings:', err),
+            )
+          }
+          schedule={quota?.auto ?? null}
+          latestRun={latestRun}
+          now={new Date(nowMs)}
+        />
 
-      <Tabs
-        ref={tabsRef}
-        value={shownTab}
-        onValueChange={(v) => showTab(v as AuditTab)}
-        className="scroll-mt-24 gap-4"
-      >
-        {/* The tabs, and at their row's right the trend's range (Overview's
+        <Tabs
+          ref={tabsRef}
+          value={shownTab}
+          onValueChange={(v) => showTab(v as AuditTab)}
+          className="scroll-mt-24 gap-4"
+        >
+          {/* The tabs, and at their row's right the trend's range (Overview's
             only) and the settings, an icon named on hover (the redesign's header). */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <TabsList
-            variant="area"
-            aria-label={t('lists.label')}
-            className="max-w-full justify-start overflow-x-auto"
-          >
-            <TabsTrigger value="overview" data-tab="overview">
-              {t('lists.overview')}
-            </TabsTrigger>
-            <TabsTrigger value="pages" data-tab="pages">
-              {t('lists.pages')}
-              {!loading && !error && <TabCount count={pagesTotal} />}
-            </TabsTrigger>
-            {issuesShown && (
-              <TabsTrigger value="issues" data-tab="issues">
-                {t('lists.issues')}
-                <PageDot dot={oppDot} />
-                {opps && <TabCount count={issuesCount} critical={criticalIssues} />}
-              </TabsTrigger>
-            )}
-          </TabsList>
-          <div data-slot="audit-actions" className="flex flex-wrap items-center gap-2">
-            {shownTab === 'overview' && (
-              <>
-                <DateRangeFilter
-                  value={range}
-                  presets={RANGE_PRESETS}
-                  onChange={setRange}
-                  // Nothing to range over yet.
-                  disabled={!loading && !trend?.points.length}
-                  labelHidden
-                  action="audit.range"
-                />
-                <span aria-hidden className="mx-1 h-[22px] w-px bg-border" />
-              </>
-            )}
-            <HeaderIconAction label={t('settings.title')}>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('settings.title')}
-                data-action="audit.settings"
-                className="shrink-0 text-muted-foreground"
-                onClick={() => setSettingsOpen(true)}
-              >
-                <Settings2 className="h-4 w-4" />
-              </Button>
-            </HeaderIconAction>
-          </div>
-        </div>
-
-        {/* Run audit, on every tab: the page's main action. */}
-        <div className="space-y-2">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative min-w-0 flex-1">
-              <LinkIcon
-                aria-hidden
-                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                type="url"
-                inputMode="url"
-                placeholder="https://example.com/page"
-                aria-label={t('urlAria')}
-                value={url}
-                onChange={(e) => setTyped({ brandId: activeBrandId, value: e.target.value })}
-                onKeyDown={(e) => e.key === 'Enter' && !running && !quotaExhausted && handleRun()}
-                disabled={running}
-                className="h-10 ps-9"
-              />
-            </div>
-            {/* The Audits this month card shows what's left; here only why Run is off. */}
-            {quotaExhausted && !(quota.auto?.reserved ?? 0) && (
-              <span className="shrink-0 text-xs tabular-nums text-destructive">
-                {quota.remaining}/{quota.limit} {t('auditsLeft')}
-              </span>
-            )}
-            <Button
-              onClick={handleRun}
-              disabled={running || quotaExhausted}
-              data-action="audit.run"
-              className="h-10 shrink-0 px-4"
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <TabsList
+              variant="area"
+              aria-label={t('lists.label')}
+              className="max-w-full justify-start overflow-x-auto"
             >
-              {running ? (
+              <TabsTrigger value="overview" data-tab="overview">
+                {t('lists.overview')}
+              </TabsTrigger>
+              <TabsTrigger value="pages" data-tab="pages">
+                {t('lists.pages')}
+                {!loading && !error && <TabCount count={pagesTotal} />}
+              </TabsTrigger>
+              {issuesShown && (
+                <TabsTrigger value="issues" data-tab="issues">
+                  {t('lists.issues')}
+                  <PageDot dot={oppDot} />
+                  {opps && <TabCount count={issuesCount} critical={criticalIssues} />}
+                </TabsTrigger>
+              )}
+            </TabsList>
+            <div data-slot="audit-actions" className="flex flex-wrap items-center gap-2">
+              {shownTab === 'overview' && (
                 <>
-                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  {t('running')}
+                  <DateRangeFilter
+                    value={range}
+                    presets={RANGE_PRESETS}
+                    onChange={setRange}
+                    // Nothing to range over yet.
+                    disabled={!loading && !trend?.points.length}
+                    labelHidden
+                    action="audit.range"
+                  />
+                  <span aria-hidden className="mx-1 h-[22px] w-px bg-border" />
                 </>
-              ) : (
-                t('runAudit')
               )}
-            </Button>
+              <HeaderIconAction label={t('settings.title')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('settings.title')}
+                  data-action="audit.settings"
+                  className="shrink-0 text-muted-foreground"
+                  onClick={() => setSettingsOpen(true)}
+                >
+                  <Settings2 className="h-4 w-4" />
+                </Button>
+              </HeaderIconAction>
+            </div>
           </div>
-          {/* The user's share is used, the runs' isn't (spec §4.4). */}
-          <EmptyPoolMessage quota={quota} onOpenSettings={() => setSettingsOpen(true)} />
-        </div>
 
-        {/* A bulk audit's progress, on every tab: N of M done, the time left, and This batch */}
-        {batch && (
-          <BatchProgress
-            batch={batch}
-            now={batchNow}
-            thisBatch={thisBatchOnly}
-            onToggleThisBatch={() => void showBatchOnly(!thisBatchOnly)}
-            onDismiss={() => {
-              setBatch(null);
-              if (thisBatchOnly) void showBatchOnly(false);
-            }}
-          />
-        )}
-
-        <TabsContent value="overview" className="space-y-4">
-          {errorCard || (
-            <>
-              {/* The latest auto-audit run and the next (SA-006), with View issues */}
-              <AutoRunNotice
-                key={activeBrandId}
-                brandId={activeBrandId}
-                run={latestRun}
-                auto={quota?.auto ?? null}
-                now={new Date(nowMs)}
-                loading={loading}
-                onViewPages={showPages}
-                onViewIssues={issuesCount > 0 ? showIssues : undefined}
-                dot={autoDot}
-                onSetUp={canManage ? () => setSettingsOpen(true) : undefined}
-              />
-
-              {/* KPI cards, as in the v2 mockup (SA-018) */}
-              {(loading || overview) && (
-                <AuditOverviewCards
-                  overview={loading ? null : overview}
-                  quota={quota}
-                  now={new Date(nowMs)}
-                  coverage={opps?.coverage ?? null}
-                  staleDays={opps?.staleDays}
-                  onShowNotAudited={showNotAudited}
-                  onOpenSettings={() => setSettingsOpen(true)}
+          {/* Run audit, on every tab: the page's main action. */}
+          <div className="space-y-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="relative min-w-0 flex-1">
+                <LinkIcon
+                  aria-hidden
+                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 />
-              )}
-
-              {/* While the hub loads, the trend cards' place, line for line, so
-                  nothing below moves when they fill in */}
-              {loading && (
-                <div aria-hidden data-testid="audit-trend-skeleton" className={TREND_GRID}>
-                  <Card>
-                    <CardHeader>
-                      <div className="flex h-6 items-center">
-                        <Skeleton className="h-4 w-32" />
-                      </div>
-                      <div className="flex h-4 items-center">
-                        <Skeleton className="h-3 w-24" />
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="mb-2 flex h-9 items-center">
-                        <Skeleton className="h-7 w-20" />
-                      </div>
-                      <Skeleton className="h-[200px] w-full" />
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <div className="flex h-6 items-center">
-                        <Skeleton className="h-4 w-36" />
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {CATEGORY_META.map((cat) => (
-                        <div key={cat.key}>
-                          <div className="mb-1 flex h-4 items-center">
-                            <Skeleton className="h-3 w-24" />
-                          </div>
-                          <Skeleton className="h-1.5 w-full rounded-full" />
-                        </div>
-                      ))}
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-
-              {/* Primary-domain score trend, and its category breakdown */}
-              {!loading && trend && trend.points.length > 0 && (
-                <div className={TREND_GRID}>
-                  <Card data-testid="audit-score-trend">
-                    <CardHeader>
-                      <CardTitle className="font-semibold">{t('scoreOverTime')}</CardTitle>
-                      {trend.primaryDomain && (
-                        <p className="text-xs text-muted-foreground">{trend.primaryDomain}</p>
-                      )}
-                    </CardHeader>
-                    <CardContent>
-                      <div className="mb-2 flex items-baseline gap-2">
-                        <span
-                          className={cn(
-                            'text-3xl font-bold tabular-nums',
-                            scoreColor(latestPoint?.totalScore ?? null),
-                          )}
-                        >
-                          {latestPoint ? (pct(latestPoint.totalScore) ?? '—') : '—'}
-                        </span>
-                        <span className="text-sm text-muted-foreground">/100</span>
-                        {delta !== null && (
-                          <span
-                            className={cn(
-                              'inline-flex items-center gap-0.5 text-xs font-medium',
-                              delta > 0
-                                ? 'text-green-600 dark:text-green-400'
-                                : delta < 0
-                                  ? 'text-destructive'
-                                  : 'text-muted-foreground',
-                            )}
-                          >
-                            {delta > 0 ? (
-                              <TrendingUp className="h-3.5 w-3.5" />
-                            ) : delta < 0 ? (
-                              <TrendingDown className="h-3.5 w-3.5" />
-                            ) : null}
-                            {delta > 0 ? '+' : ''}
-                            {delta} {t('inRange')}
-                          </span>
-                        )}
-                      </div>
-                      {chartData.length >= 2 ? (
-                        <ScoreTrendChart data={chartData} score={latestPoint?.totalScore ?? null} />
-                      ) : (
-                        <div className="flex h-[200px] items-center justify-center text-center text-sm text-muted-foreground">
-                          {t('trendNeedsMore')}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  {/* Category breakdown (latest point in range) */}
-                  <Card data-testid="audit-category-breakdown">
-                    <CardHeader>
-                      <CardTitle className="font-semibold">{t('categoryBreakdown')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {CATEGORY_META.map((cat) => {
-                        const cs = latestPoint?.categoryScores?.[cat.key];
-                        const score = cs?.score ?? null;
-                        const p = pct(score);
-                        return (
-                          <div key={cat.key}>
-                            <div className="mb-1.5 flex items-center justify-between text-[13px]">
-                              <span className="font-medium">
-                                {rubric.category(cat.key, cat.label)}
-                              </span>
-                              <span className="text-muted-foreground tabular-nums">
-                                {p === null ? t('na') : `${p}/100`}
-                              </span>
-                            </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                              <div
-                                className={cn('h-full rounded-full', barClass(score))}
-                                style={{ width: `${p ?? 0}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-
-              {/* Site trust (Content Editor Quality, CE-043): with Quality's first phase */}
-              {qualityPhase() >= 1 && (
-                <SiteTrustCard key={`site-trust-${activeBrandId}`} brandId={activeBrandId} />
-              )}
-
-              {firstRun && (
-                <Card>
-                  <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-                    <Sparkles className="h-7 w-7 text-primary" />
-                    <div className="text-base font-semibold">{t('emptyTitle')}</div>
-                    <p className="max-w-md text-sm text-muted-foreground">{t('emptyBody')}</p>
-                  </CardContent>
-                </Card>
-              )}
-            </>
-          )}
-        </TabsContent>
-
-        <TabsContent value="pages">
-          {errorCard ||
-            (loading ? (
-              listSkeleton
-            ) : pages.length === 0 ? (
-              <Card>
-                <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                  {t('lists.noPages')}
-                </CardContent>
-              </Card>
-            ) : pageView === 'board' && activeBrandId ? (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <div className="ms-auto flex items-center gap-2">
-                    {pageViewToggle}
-                    <ExportMenu busy={exporting} onExport={exportAll} />
-                  </div>
-                </div>
-                <AuditPageBoard
-                  key={`${activeBrandId}|${listSince ?? ''}`}
-                  brandId={activeBrandId}
-                  since={listSince}
-                  version={pagesRead}
-                  primaryHost={primaryHost}
-                  onStatusChange={canManage ? handleWorkStatus : undefined}
+                <Input
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://example.com/page"
+                  aria-label={t('urlAria')}
+                  value={url}
+                  onChange={(e) => setTyped({ brandId: activeBrandId, value: e.target.value })}
+                  onKeyDown={(e) => e.key === 'Enter' && !running && !quotaExhausted && handleRun()}
+                  disabled={running}
+                  className="h-10 ps-9"
                 />
               </div>
-            ) : (
-              <AuditPagesTable
-                showTitle={false}
-                pages={pages}
-                total={pagesTotal}
-                primaryHost={primaryHost}
-                loadingMore={loadingMore}
-                onLoadMore={handleLoadMore}
-                onDeleteRun={canManage ? handleDelete : undefined}
-                onWorkStatus={canManage ? handleWorkStatus : undefined}
-                selected={selected}
-                onSelect={handleSelect}
-                templates={groupByTemplate ? templates : null}
-                headerAction={
-                  <div className="flex items-center gap-2">
-                    {pageViewToggle}
-                    <Button
-                      variant={groupByTemplate ? 'secondary' : 'ghost'}
-                      size="sm"
-                      className="h-8 gap-1.5 text-xs"
-                      aria-pressed={groupByTemplate}
-                      onClick={() => setGroupByTemplate((on) => !on)}
-                    >
-                      <Layers className="h-3.5 w-3.5" />
-                      {t('pages.groupByTemplate')}
-                    </Button>
-                    <ExportMenu busy={exporting} onExport={exportAll} />
-                  </div>
-                }
-                toolbar={
-                  selectedPages.length > 0 && (
-                    <AuditBulkBar
-                      count={selectedPages.length}
-                      quota={quota}
-                      starting={startingBulk}
-                      onAudit={guard(confirmReaudit, { action: tActions('auditPages') })}
-                      onExport={(format) => exportPages(selectedPages, format)}
-                      onClear={() => setSelected(new Set())}
-                    />
-                  )
-                }
-              />
-            ))}
-        </TabsContent>
+              {/* The Audits this month card shows what's left; here only why Run is off. */}
+              {quotaExhausted && !(quota.auto?.reserved ?? 0) && (
+                <span className="shrink-0 text-xs tabular-nums text-destructive">
+                  {quota.remaining}/{quota.limit} {t('auditsLeft')}
+                </span>
+              )}
+              <Button
+                onClick={handleRun}
+                disabled={running || quotaExhausted}
+                data-action="audit.run"
+                className="h-10 shrink-0 px-4"
+              >
+                {running ? (
+                  <>
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                    {t('running')}
+                  </>
+                ) : (
+                  t('runAudit')
+                )}
+              </Button>
+            </div>
+            {/* The user's share is used, the runs' isn't (spec §4.4). */}
+            <EmptyPoolMessage quota={quota} onOpenSettings={() => setSettingsOpen(true)} />
+          </div>
 
-        {issuesShown && (
-          <TabsContent value="issues">
-            {errorCard ||
-              (!opps ? (
-                listSkeleton
-              ) : (
-                <OpportunitiesTable
-                  opportunities={shownOpps}
-                  excluded={opps.excluded}
-                  staleDays={opps.staleDays}
-                  filters={
-                    <OpportunityFilterChips
-                      opportunities={opps.opportunities}
-                      filter={filterShown}
-                      onFilter={setOppFilter}
-                      staleDays={opps.staleDays}
-                      action={
-                        filterShown === 'notAudited' && (
-                          <Button
-                            size="sm"
-                            className="ms-2 h-7 rounded-full px-3 text-xs"
-                            disabled={startingBulk}
-                            onClick={guard(() => confirmOpps(shownOpps, 'notAudited'), {
-                              action: tActions('auditPages'),
-                            })}
+          {/* A bulk audit's progress, on every tab: N of M done, the time left, and This batch */}
+          {batch && (
+            <BatchProgress
+              batch={batch}
+              now={batchNow}
+              thisBatch={thisBatchOnly}
+              onToggleThisBatch={() => void showBatchOnly(!thisBatchOnly)}
+              onDismiss={() => {
+                setBatch(null);
+                if (thisBatchOnly) void showBatchOnly(false);
+              }}
+            />
+          )}
+
+          <TabsContent value="overview" className="space-y-4">
+            {errorCard || (
+              <>
+                {/* The latest auto-audit run and the next (SA-006), with View issues */}
+                <AutoRunNotice
+                  key={activeBrandId}
+                  brandId={activeBrandId}
+                  run={latestRun}
+                  auto={quota?.auto ?? null}
+                  now={new Date(nowMs)}
+                  loading={loading}
+                  onViewPages={showPages}
+                  onViewIssues={issuesCount > 0 ? showIssues : undefined}
+                  dot={autoDot}
+                  onSetUp={canManage ? () => setSettingsOpen(true) : undefined}
+                />
+
+                {/* KPI cards, as in the v2 mockup (SA-018) */}
+                {(loading || overview) && (
+                  <AuditOverviewCards
+                    overview={loading ? null : overview}
+                    quota={quota}
+                    now={new Date(nowMs)}
+                    coverage={opps?.coverage ?? null}
+                    staleDays={opps?.staleDays}
+                    onShowNotAudited={showNotAudited}
+                    onOpenSettings={() => setSettingsOpen(true)}
+                  />
+                )}
+
+                {/* While the hub loads, the trend cards' place, line for line, so
+                  nothing below moves when they fill in */}
+                {loading && (
+                  <div aria-hidden data-testid="audit-trend-skeleton" className={TREND_GRID}>
+                    <Card>
+                      <CardHeader>
+                        <div className="flex h-6 items-center">
+                          <Skeleton className="h-4 w-32" />
+                        </div>
+                        <div className="flex h-4 items-center">
+                          <Skeleton className="h-3 w-24" />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="mb-2 flex h-9 items-center">
+                          <Skeleton className="h-7 w-20" />
+                        </div>
+                        <Skeleton className="h-[200px] w-full" />
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardHeader>
+                        <div className="flex h-6 items-center">
+                          <Skeleton className="h-4 w-36" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        {CATEGORY_META.map((cat) => (
+                          <div key={cat.key}>
+                            <div className="mb-1 flex h-4 items-center">
+                              <Skeleton className="h-3 w-24" />
+                            </div>
+                            <Skeleton className="h-1.5 w-full rounded-full" />
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+
+                {/* Primary-domain score trend, and its category breakdown */}
+                {!loading && trend && trend.points.length > 0 && (
+                  <div className={TREND_GRID}>
+                    <Card data-testid="audit-score-trend">
+                      <CardHeader>
+                        <div className="flex items-center justify-between gap-2">
+                          <CardTitle className="font-semibold">{t('scoreOverTime')}</CardTitle>
+                          <CardImage
+                            card="audit-score"
+                            chartRef={chartData.length >= 2 ? trendRef : undefined}
+                          />
+                        </div>
+                        {trend.primaryDomain && (
+                          <p className="text-xs text-muted-foreground">{trend.primaryDomain}</p>
+                        )}
+                      </CardHeader>
+                      <CardContent>
+                        <div className="mb-2 flex items-baseline gap-2">
+                          <span
+                            className={cn(
+                              'text-3xl font-bold tabular-nums',
+                              scoreColor(latestPoint?.totalScore ?? null),
+                            )}
                           >
-                            {t('opportunities.auditAll', {
-                              count: shownOpps.filter((o) => !o.running).length,
-                            })}
-                          </Button>
-                        )
-                      }
-                    />
-                  }
-                  selected={oppSelected}
-                  onSelect={handleOppSelect}
-                  // Pins and exclusions hold for the whole brand: admins and
-                  // managers change them, as the server allows.
-                  onRestore={
-                    canManage
-                      ? guard((urls: string[]) => void handleRestore(urls), {
-                          action: tActions('restorePages'),
-                        })
-                      : undefined
+                            {latestPoint ? (pct(latestPoint.totalScore) ?? '—') : '—'}
+                          </span>
+                          <span className="text-sm text-muted-foreground">/100</span>
+                          {delta !== null && (
+                            <span
+                              className={cn(
+                                'inline-flex items-center gap-0.5 text-xs font-medium',
+                                delta > 0
+                                  ? 'text-green-600 dark:text-green-400'
+                                  : delta < 0
+                                    ? 'text-destructive'
+                                    : 'text-muted-foreground',
+                              )}
+                            >
+                              {delta > 0 ? (
+                                <TrendingUp className="h-3.5 w-3.5" />
+                              ) : delta < 0 ? (
+                                <TrendingDown className="h-3.5 w-3.5" />
+                              ) : null}
+                              {delta > 0 ? '+' : ''}
+                              {delta} {t('inRange')}
+                            </span>
+                          )}
+                        </div>
+                        {chartData.length >= 2 ? (
+                          <div ref={trendRef}>
+                            <ScoreTrendChart
+                              data={chartData}
+                              score={latestPoint?.totalScore ?? null}
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex h-[200px] items-center justify-center text-center text-sm text-muted-foreground">
+                            {t('trendNeedsMore')}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {/* Category breakdown (latest point in range) */}
+                    <Card data-testid="audit-category-breakdown">
+                      <CardHeader>
+                        <div className="flex items-center justify-between gap-2">
+                          <CardTitle className="font-semibold">{t('categoryBreakdown')}</CardTitle>
+                          <CardImage card="audit-categories" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        {CATEGORY_META.map((cat) => {
+                          const cs = latestPoint?.categoryScores?.[cat.key];
+                          const score = cs?.score ?? null;
+                          const p = pct(score);
+                          return (
+                            <div key={cat.key}>
+                              <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                                <span className="font-medium">
+                                  {rubric.category(cat.key, cat.label)}
+                                </span>
+                                <span className="text-muted-foreground tabular-nums">
+                                  {p === null ? t('na') : `${p}/100`}
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                <div
+                                  className={cn('h-full rounded-full', barClass(score))}
+                                  style={{ width: `${p ?? 0}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+
+                {/* Site trust (Content Editor Quality, CE-043): with Quality's first phase */}
+                {qualityPhase() >= 1 && (
+                  <SiteTrustCard key={`site-trust-${activeBrandId}`} brandId={activeBrandId} />
+                )}
+
+                {firstRun && (
+                  <Card>
+                    <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+                      <Sparkles className="h-7 w-7 text-primary" />
+                      <div className="text-base font-semibold">{t('emptyTitle')}</div>
+                      <p className="max-w-md text-sm text-muted-foreground">{t('emptyBody')}</p>
+                    </CardContent>
+                  </Card>
+                )}
+              </>
+            )}
+          </TabsContent>
+
+          <TabsContent value="pages">
+            {errorCard ||
+              (loading ? (
+                listSkeleton
+              ) : pages.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                    {t('lists.noPages')}
+                  </CardContent>
+                </Card>
+              ) : pageView === 'board' && activeBrandId ? (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="ms-auto flex items-center gap-2">
+                      {pageViewToggle}
+                      <ExportMenu busy={exporting} onExport={exportAll} />
+                    </div>
+                  </div>
+                  <AuditPageBoard
+                    key={`${activeBrandId}|${listSince ?? ''}`}
+                    brandId={activeBrandId}
+                    since={listSince}
+                    version={pagesRead}
+                    primaryHost={primaryHost}
+                    onStatusChange={canManage ? handleWorkStatus : undefined}
+                  />
+                </div>
+              ) : (
+                <AuditPagesTable
+                  showTitle={false}
+                  pages={pages}
+                  total={pagesTotal}
+                  primaryHost={primaryHost}
+                  loadingMore={loadingMore}
+                  onLoadMore={handleLoadMore}
+                  onDeleteRun={canManage ? handleDelete : undefined}
+                  onWorkStatus={canManage ? handleWorkStatus : undefined}
+                  selected={selected}
+                  onSelect={handleSelect}
+                  templates={groupByTemplate ? templates : null}
+                  headerAction={
+                    <div className="flex items-center gap-2">
+                      {pageViewToggle}
+                      <Button
+                        variant={groupByTemplate ? 'secondary' : 'ghost'}
+                        size="sm"
+                        className="h-8 gap-1.5 text-xs"
+                        aria-pressed={groupByTemplate}
+                        onClick={() => setGroupByTemplate((on) => !on)}
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        {t('pages.groupByTemplate')}
+                      </Button>
+                      <ExportMenu busy={exporting} onExport={exportAll} />
+                    </div>
                   }
                   toolbar={
-                    selectedOpps.length > 0 && (
+                    selectedPages.length > 0 && (
                       <AuditBulkBar
-                        count={selectedOpps.length}
-                        audits={oppAuditUrls.length}
+                        count={selectedPages.length}
                         quota={quota}
                         starting={startingBulk}
-                        auditLabel={t('opportunities.auditSelected')}
-                        onAudit={guard(() => confirmOpps(selectedOpps, 'picked'), {
-                          action: tActions('auditPages'),
-                        })}
-                        onClear={() => setOppSelected(new Set())}
-                      >
-                        {canManage && (
-                          <>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-7 gap-1.5 text-xs"
-                              disabled={selectedOppUrls.length === 0}
-                              onClick={guard(() => void handlePin(), {
-                                action: tActions(allPinned ? 'unpinPages' : 'pinPages'),
-                              })}
-                            >
-                              <Pin className="h-3 w-3" />
-                              {allPinned ? t('opportunities.unpin') : t('opportunities.pin')}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-7 gap-1.5 text-xs"
-                              onClick={guard(() => void handleExclude(), {
-                                action: tActions('excludePages'),
-                              })}
-                            >
-                              <EyeOff className="h-3 w-3" />
-                              {t('opportunities.exclude')}
-                            </Button>
-                          </>
-                        )}
-                        {!canManage && (
-                          <span className="text-xs text-muted-foreground">
-                            {t('opportunities.prefsManagersOnly')}
-                          </span>
-                        )}
-                      </AuditBulkBar>
+                        onAudit={guard(confirmReaudit, { action: tActions('auditPages') })}
+                        onExport={(format) => exportPages(selectedPages, format)}
+                        onClear={() => setSelected(new Set())}
+                      />
                     )
                   }
                 />
               ))}
           </TabsContent>
-        )}
-      </Tabs>
-    </div>
+
+          {issuesShown && (
+            <TabsContent value="issues">
+              {errorCard ||
+                (!opps ? (
+                  listSkeleton
+                ) : (
+                  <OpportunitiesTable
+                    opportunities={shownOpps}
+                    excluded={opps.excluded}
+                    staleDays={opps.staleDays}
+                    filters={
+                      <OpportunityFilterChips
+                        opportunities={opps.opportunities}
+                        filter={filterShown}
+                        onFilter={setOppFilter}
+                        staleDays={opps.staleDays}
+                        action={
+                          filterShown === 'notAudited' && (
+                            <Button
+                              size="sm"
+                              className="ms-2 h-7 rounded-full px-3 text-xs"
+                              disabled={startingBulk}
+                              onClick={guard(() => confirmOpps(shownOpps, 'notAudited'), {
+                                action: tActions('auditPages'),
+                              })}
+                            >
+                              {t('opportunities.auditAll', {
+                                count: shownOpps.filter((o) => !o.running).length,
+                              })}
+                            </Button>
+                          )
+                        }
+                      />
+                    }
+                    selected={oppSelected}
+                    onSelect={handleOppSelect}
+                    // Pins and exclusions hold for the whole brand: admins and
+                    // managers change them, as the server allows.
+                    onRestore={
+                      canManage
+                        ? guard((urls: string[]) => void handleRestore(urls), {
+                            action: tActions('restorePages'),
+                          })
+                        : undefined
+                    }
+                    toolbar={
+                      selectedOpps.length > 0 && (
+                        <AuditBulkBar
+                          count={selectedOpps.length}
+                          audits={oppAuditUrls.length}
+                          quota={quota}
+                          starting={startingBulk}
+                          auditLabel={t('opportunities.auditSelected')}
+                          onAudit={guard(() => confirmOpps(selectedOpps, 'picked'), {
+                            action: tActions('auditPages'),
+                          })}
+                          onClear={() => setOppSelected(new Set())}
+                        >
+                          {canManage && (
+                            <>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 gap-1.5 text-xs"
+                                disabled={selectedOppUrls.length === 0}
+                                onClick={guard(() => void handlePin(), {
+                                  action: tActions(allPinned ? 'unpinPages' : 'pinPages'),
+                                })}
+                              >
+                                <Pin className="h-3 w-3" />
+                                {allPinned ? t('opportunities.unpin') : t('opportunities.pin')}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 gap-1.5 text-xs"
+                                onClick={guard(() => void handleExclude(), {
+                                  action: tActions('excludePages'),
+                                })}
+                              >
+                                <EyeOff className="h-3 w-3" />
+                                {t('opportunities.exclude')}
+                              </Button>
+                            </>
+                          )}
+                          {!canManage && (
+                            <span className="text-xs text-muted-foreground">
+                              {t('opportunities.prefsManagersOnly')}
+                            </span>
+                          )}
+                        </AuditBulkBar>
+                      )
+                    }
+                  />
+                ))}
+            </TabsContent>
+          )}
+        </Tabs>
+      </div>
+    </CardImageScope>
   );
 }

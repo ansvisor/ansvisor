@@ -2,7 +2,7 @@
 
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronRight, Loader2, Trash2 } from 'lucide-react';
+import { ChevronRight, ImageDown, Loader2, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogClose,
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -284,10 +285,21 @@ export function AuditPagesTable({
             </span>
           </>
         )}
-        {headerAction && <div className="ms-auto">{headerAction}</div>}
+        <div className="ms-auto flex items-center gap-2">
+          {headerAction}
+          {pages.length > 0 && (
+            // Each page's latest audit: no dates.
+            <CardImage
+              card="audited-pages"
+              title={t('pages.title')}
+              range=""
+              icon={headerAction ? ImageDown : undefined}
+            />
+          )}
+        </div>
       </CardHeader>
       <CardContent className="pt-0">
-        {toolbar}
+        {toolbar && <div data-card-image="skip">{toolbar}</div>}
         <Table>
           <TableHeader>
             <TableRow>
@@ -455,7 +467,11 @@ export function AuditPagesTable({
           </TableBody>
         </Table>
         {pages.length < total && (
-          <div className="flex justify-center pt-3">
+          <div
+            data-slot="table-count"
+            data-total={total}
+            className="flex justify-center pt-3 text-xs text-muted-foreground"
+          >
             <Button variant="outline" size="sm" onClick={onLoadMore} disabled={loadingMore}>
               {loadingMore && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {t('loadMore')}

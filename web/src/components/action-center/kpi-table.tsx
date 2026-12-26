@@ -327,6 +327,7 @@ export function KpiTable({
                       <button
                         type="button"
                         data-action="kpis.setNewGoal"
+                        data-card-image="skip"
                         disabled={busyKey === kpi.key}
                         onClick={() => setNewGoalFor(kpi)}
                         className="mt-1 block text-start text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-50"

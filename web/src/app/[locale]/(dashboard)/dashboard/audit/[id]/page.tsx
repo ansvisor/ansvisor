@@ -29,6 +29,8 @@ import {
   type AuditResult,
   type GoogleEligibility,
 } from '@/lib/actions/audits';
+import { formatDate } from '@/lib/format';
+import { CardImageScope } from '@/components/card-image';
 import { AuditReport, CATEGORY_META } from '@/components/audit/audit-report';
 import { AuditFailedCard } from '@/components/audit/audit-failed-card';
 import { TargetPromptsSection } from '@/components/audit/target-prompts';
@@ -441,19 +443,21 @@ export default function AuditDetailPage() {
       ) : audit && audit.status === 'failed' ? (
         <AuditFailedCard error={audit.error} />
       ) : audit ? (
-        <AuditReport
-          audit={audit}
-          recheckGoogle={recheckGoogle}
-          onGoogleEligibilityChange={keepGoogleEligibility}
-          afterHeadline={
-            audit.status === 'completed' ? (
-              // The workspace's own tracking, not the client's report: left off paper.
-              <div className="print:hidden">
-                <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
-              </div>
-            ) : null
-          }
-        />
+        <CardImageScope range={`${audit.finalUrl || audit.url} · ${formatDate(audit.createdAt)}`}>
+          <AuditReport
+            audit={audit}
+            recheckGoogle={recheckGoogle}
+            onGoogleEligibilityChange={keepGoogleEligibility}
+            afterHeadline={
+              audit.status === 'completed' ? (
+                // The workspace's own tracking, not the client's report: left off paper.
+                <div className="print:hidden">
+                  <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
+                </div>
+              ) : null
+            }
+          />
+        </CardImageScope>
       ) : null}
     </div>
   );

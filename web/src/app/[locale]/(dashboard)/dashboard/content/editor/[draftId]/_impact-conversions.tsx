@@ -60,7 +60,10 @@ export function ImpactConversions({
       </h4>
 
       {!conversions.enabled && (
-        <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+        <p
+          data-card-image="skip"
+          className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground"
+        >
           {t('off')}{' '}
           <Link
             href={brandSettingsPath(brandId, 'tracking')}

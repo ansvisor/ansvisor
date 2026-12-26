@@ -1,5 +1,6 @@
 'use client';
 
+import { CardImageScope } from '@/components/card-image';
 import { brandGoalText } from '@/lib/kpis/brand-goal';
 import { intlLocaleOf } from '@/lib/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -1192,7 +1193,9 @@ export function ActionDrawer({
                 ) : null}
               </>
             ) : tab === 'affected' && affected ? (
-              <AffectedTab affected={affected} demand={demandDetails} targets={targets} />
+              <CardImageScope range={texts.title}>
+                <AffectedTab affected={affected} demand={demandDetails} targets={targets} />
+              </CardImageScope>
             ) : tab === 'tasks' && !tasksBeside ? (
               tasksSection(detail)
             ) : tab === 'signals' ? (
