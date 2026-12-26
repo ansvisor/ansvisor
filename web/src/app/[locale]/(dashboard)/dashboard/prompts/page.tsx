@@ -294,6 +294,7 @@ import {
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { FindReplaceDialog } from './_find-replace-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
+import { PromptsTableLoading } from './_table-loading';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
@@ -4830,8 +4831,8 @@ function AllPromptsTab({
     return (
       <Card data-tour="positions" {...focusCard}>
         <CardHeader className="gap-2 pb-2">{toolbarViews}</CardHeader>
-        <CardContent className="flex items-center justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        <CardContent className="p-0">
+          <PromptsTableLoading board={board} label={tCommon('loading')} />
         </CardContent>
       </Card>
     );
