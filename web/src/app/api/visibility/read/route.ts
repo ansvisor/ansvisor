@@ -17,7 +17,11 @@ import {
   getCitationDecayDetail,
   getCitationGoogleVsAi,
 } from '@/lib/actions/citations';
-import { getCompetitors } from '@/lib/actions/competitor';
+import {
+  getCompetitors,
+  getCompetitorTimeline,
+  getMergedCompetitors,
+} from '@/lib/actions/competitor';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
@@ -42,6 +46,10 @@ import { getTopics } from '@/lib/actions/topic';
 import {
   getBrandFilterOptions,
   getBrandPrompts,
+  getCompetitorComparison,
+  getCompetitorSentiment,
+  getHeadToHeadComparison,
+  getHeadToHeadRuns,
   getInsightsData,
   getInsightsOpportunities,
   getInsightsSections,
@@ -118,6 +126,12 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   shoppingOpenAiIndex: getOpenAiIndexRead,
   shoppingCompetitorSummary: getCompetitorSummary,
   shoppingCompetitorProducts: getCompetitorProducts,
+  mergedCompetitors: getMergedCompetitors,
+  competitorComparison: getCompetitorComparison,
+  competitorSentiment: getCompetitorSentiment,
+  headToHead: getHeadToHeadComparison,
+  headToHeadRuns: getHeadToHeadRuns,
+  competitorTimeline: getCompetitorTimeline,
 };
 
 const body = z.object({
@@ -125,7 +139,7 @@ const body = z.object({
   args: z
     .tuple([z.guid()])
     .rest(z.unknown())
-    .refine((args) => args.length <= 4),
+    .refine((args) => args.length <= 5),
 });
 
 export async function POST(req: Request) {

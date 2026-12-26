@@ -20,11 +20,15 @@ const competitorActions = vi.hoisted(() => ({
   getCompetitorTimeline: vi.fn(async () => ({ weeks: [], events: [] })),
 }));
 vi.mock('@/lib/actions/competitor', () => competitorActions);
-vi.mock('@/lib/actions/tracking', () => {
+// The page's reads, sent through /api/visibility/read.
+vi.mock('@/lib/visibility-reads', () => {
   const getCompetitorComparison = vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => ({
     brands: [],
   }));
   return {
+    getCompetitors: competitorActions.getCompetitors,
+    getMergedCompetitors: competitorActions.getMergedCompetitors,
+    getCompetitorTimeline: competitorActions.getCompetitorTimeline,
     getCompetitorComparison,
     // 24h, the default, is the Overview's read: here the same comparison.
     getInsightsSections: vi.fn(async (brandId: string, opts: unknown) => ({
@@ -434,7 +438,7 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
 
 describe('the prompt set under each card’s score (UX audit CP-03)', () => {
   it('names the prompts the count is out of, and the picker’s range', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     const entry = (name: string, isOwnBrand: boolean, competitorId?: string) => ({
       name,
       isOwnBrand,
@@ -469,7 +473,7 @@ describe('the prompt set under each card’s score (UX audit CP-03)', () => {
 
 describe('the grid by Visibility score, You in its place (UX audit CP-06)', () => {
   it('ranks the cards highest first with You among them, and leaves a low sample unranked', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     competitorActions.getCompetitors.mockResolvedValue([
       { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', type: null },
       { id: 'c2', brandId: 'b1', name: 'Bigger', domain: 'big.example', type: null },
@@ -575,7 +579,7 @@ describe('the head-to-head over the picker’s days (UX audit CP-02, CP-08)', ()
   });
 
   const h2hCall = async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     // The open competitor's read (the goal rival's has its own).
     return vi
       .mocked(tracking.getHeadToHeadComparison)
@@ -638,7 +642,7 @@ describe('the Prompt-by-Prompt list (UX audit CP-11, CP-12)', () => {
   });
 
   it('puts the date range under the header, and searches the prompts, naming case repeats', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue({
       groups: [
         group('p1', 'Best CRM for startups'),
@@ -747,7 +751,7 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
   });
 
   async function openGaps(brandAvg = 0, competitorAvg = 0) {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue({
       groups: [gap('ChatGPT'), gap('Gemini')],
       platformRows: [],
@@ -862,7 +866,7 @@ describe('the header’s buttons (the redesign’s header)', () => {
   });
 
   it('makes Merge and Export CSV in Tracked Competitors icons named on hover', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
     competitorActions.getCompetitors.mockResolvedValue([
       { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', createdAt: '2026-10-01' },
@@ -888,7 +892,7 @@ describe('the header’s buttons (the redesign’s header)', () => {
 
 describe('the competitor card’s name and score', () => {
   it('holds each card’s place while the scores load, and says "No data" only once they came back empty', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     let answer!: (value: unknown) => void;
     vi.mocked(tracking.getCompetitorComparison).mockImplementationOnce(
       () => new Promise((resolve) => (answer = resolve)) as never,
@@ -904,7 +908,7 @@ describe('the competitor card’s name and score', () => {
   });
 
   it('end a long name and domain in an ellipsis, with the full text on hover, and never shrink the score', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     const name = 'An Extraordinarily Long Competitor Name That Never Ends';
     const domain = 'an-extraordinarily-long-competitor-domain.example.com';
     competitorActions.getCompetitors.mockResolvedValue([
@@ -997,7 +1001,7 @@ describe('the folded grid, and the head-to-head brought into view on a pick', ()
   });
   const scrollIntoView = vi.fn();
   const withScores = async (own: number) => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({
       brands: [entry('Acme', true, own), ...rivals.map((r, i) => entry(r.name, false, 90 - i))],
       providerRows: [],
@@ -1031,7 +1035,7 @@ describe('the folded grid, and the head-to-head brought into view on a pick', ()
     vi.unstubAllGlobals();
     delete (Element.prototype as Partial<Element>).scrollIntoView;
     window.history.replaceState(null, '', '/');
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
   });
 
@@ -1221,7 +1225,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
     )!;
 
   beforeEach(async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     competitorActions.getCompetitors.mockResolvedValue(rivals);
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue(comparison);
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue(h2h as never);
@@ -1245,7 +1249,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
     delete (Element.prototype as Partial<Element>).scrollIntoView;
     chatPanel.mockReset().mockReturnValue(null);
     window.history.replaceState(null, '', '/');
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
   });
 
@@ -1267,7 +1271,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
   });
 
   it('reads nothing new on the first render, then the goal rival’s head-to-head after it shows', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     let answer!: (value: typeof comparison) => void;
     vi.mocked(tracking.getCompetitorComparison).mockReturnValue(
       new Promise((resolve) => (answer = resolve)),
@@ -1346,7 +1350,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
   });
 
   it('compares head-to-head as a click on the rival’s card does', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     await render(false);
     vi.mocked(tracking.getHeadToHeadComparison).mockClear();
     await act(async () => action('goalCompare')!.click());
@@ -1392,7 +1396,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
   });
 
   it('shows no goal and no road without scores', async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
     await render(false);
     expect(slot('next-goal')).toBeNull();
@@ -1449,7 +1453,7 @@ describe('the same period, the same goal as Visibility (the owner, 2 Dec 2026)',
     container.querySelector<HTMLAnchorElement>('[data-action="competitors.openVisibility"]')!;
 
   beforeEach(async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     competitorActions.getCompetitors.mockResolvedValue(rivals);
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue(comparison);
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue({ groups: [] } as never);
@@ -1464,14 +1468,14 @@ describe('the same period, the same goal as Visibility (the owner, 2 Dec 2026)',
   afterEach(async () => {
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
   });
 
   it("offers the Overview's presets in its order, and opens on its default, the latest run", async () => {
     const { ALL_DATE_PRESETS } = await import('@/config/date-presets');
     const { OVERVIEW_DEFAULT_RANGE } = await import('@/lib/brand-visibility');
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     await render(false);
     expect(dateRange.props!.presets).toEqual([...ALL_DATE_PRESETS]);
     expect(dateRange.props!.value).toBe(OVERVIEW_DEFAULT_RANGE);
@@ -1542,7 +1546,7 @@ describe('the cards’ sentiment', () => {
     resultCount: 100,
   });
   const setUp = async () => {
-    const tracking = await import('@/lib/actions/tracking');
+    const tracking = await import('@/lib/visibility-reads');
     competitorActions.getCompetitors.mockResolvedValue([
       { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', type: null },
       { id: 'c2', brandId: 'b1', name: 'Quiet', domain: 'quiet.example', type: null },
