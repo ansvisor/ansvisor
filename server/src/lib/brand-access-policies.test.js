@@ -102,6 +102,8 @@ const SERVER_ONLY = [
   // What was posted to a brand's Slack channel (00515, #2139): its dedupe and error codes.
   'slack_posts',
   'suggestion_relevance_usage',
+  // Find New Prompts' source counts (00743): the API reads and keeps them.
+  'suggestion_source_counts',
   // The Topics tab's summed rollups (00536), as their sources.
   'topics_competitor_daily',
   'topics_prompt_daily',
