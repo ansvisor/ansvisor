@@ -87,6 +87,8 @@ export const ACTIVITY_AREAS = {
   share: ['share.link_created', 'share.link_revoked'],
   // Settings › Notifications: which e-mails a person gets, never one opened.
   notification: ['notification.choices_changed'],
+  // An agent's run when it ends, with its skills, and a skill used in Chat (usage.ts).
+  agent: ['agent.run_ended', 'agent.skill_used'],
   // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
   stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
@@ -99,8 +101,15 @@ export const ACTIVITY_AREA_GROUPS = {
   access: ['sign_in', 'team', 'api_key', 'security', 'stream'],
   data: ['data', 'share', 'cms', 'integration', 'connection'],
   brands: ['brand', 'prompt', 'notification'],
+  usage: ['agent'],
 } as const satisfies Record<string, readonly ActivityArea[]>;
 export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
+
+/**
+ * The areas that say how the workspace is used, not what was changed: only
+ * on the plans with the log, and left out of the SIEM stream (00715).
+ */
+export const USAGE_AREAS = ACTIVITY_AREA_GROUPS.usage;
 
 export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVITY_AREAS).flat();
 
@@ -127,7 +136,9 @@ export type ActivityTargetType =
   | 'integration'
   | 'share_link'
   | 'sso_connection'
-  | 'notification_choices';
+  | 'notification_choices'
+  | 'agent'
+  | 'skill';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

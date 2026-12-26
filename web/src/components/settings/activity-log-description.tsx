@@ -17,6 +17,15 @@ export interface ActivityDescription {
 
 const TEAM_ROLES = ['admin', 'manager', 'analyst', 'agency_partner'] as const;
 
+/** What started an agent's run (chat_agent_runs.trigger_kind), as the page says it; a click says nothing. */
+const AGENT_TRIGGERS: Readonly<Record<string, 'schedule' | 'event' | 'agent'>> = {
+  schedule: 'schedule',
+  signal: 'event',
+  kpi: 'event',
+  watch_rule: 'event',
+  agent: 'agent',
+};
+
 const str = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value : null;
 const num = (value: unknown): number | null =>
@@ -207,6 +216,39 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             text: t('actions.cms.disconnected', { provider: provider() }),
             detail: str(d.site),
           };
+        // An agent's run (usage.ts): what started it, how it ended when it didn't finish, its skills.
+        case 'agent.run_ended': {
+          const name = str(d.name);
+          const skills = Array.isArray(d.skills) ? d.skills.map(str).filter(Boolean) : [];
+          const started = AGENT_TRIGGERS[str(d.trigger) ?? ''];
+          const detail = [
+            d.status === 'failed'
+              ? t('runFailed')
+              : d.status === 'stopped'
+                ? t('runStopped')
+                : null,
+            started ? t(`runStarted.${started}`) : null,
+            skills.length > 0
+              ? t('runSkills', { count: skills.length, list: skills.join(', ') })
+              : null,
+          ].filter(Boolean);
+          return {
+            text: name
+              ? t('actions.agent.run_ended', { name })
+              : t('actions.agent.run_ended_deleted'),
+            detail: detail.join(' · ') || null,
+          };
+        }
+        case 'agent.skill_used': {
+          const how = [
+            d.pickedByChat === true ? t('skillPickedByChat') : null,
+            d.scheduled === true ? t('runStarted.schedule') : null,
+          ].filter(Boolean);
+          return {
+            text: t('actions.agent.skill_used', { name: str(d.name) ?? '—' }),
+            detail: how.join(' · ') || null,
+          };
+        }
         case 'data.export_started':
           return {
             text:

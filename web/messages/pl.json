@@ -25065,7 +25065,8 @@
         "connection": "MCP i webhooki",
         "integration": "Integracje",
         "share": "Linki do udostępniania",
-        "notification": "Powiadomienia"
+        "notification": "Powiadomienia",
+        "agent": "Agenci i umiejętności"
       },
       "columns": {
         "when": "Kiedy",
@@ -25178,6 +25179,11 @@
           "choices_changed": "Zmieniono własne powiadomienia e-mail",
           "choices_on": "Włączono powiadomienia e-mail",
           "choices_off": "Wyłączono powiadomienia e-mail"
+        },
+        "agent": {
+          "run_ended": "Uruchomiono agenta {name}",
+          "run_ended_deleted": "Uruchomiono agenta, którego później usunięto",
+          "skill_used": "Użyto umiejętności {name}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25190,7 +25196,8 @@
       "areaGroups": {
         "access": "Bezpieczeństwo i dostęp",
         "data": "Dane i połączenia",
-        "brands": "Marki i ustawienia"
+        "brands": "Marki i ustawienia",
+        "usage": "Wyniki i użycie"
       },
       "twoFactor": "Z uwierzytelnianiem dwuskładnikowym",
       "mcpRead": "Może odczytywać",
@@ -25212,7 +25219,16 @@
       "newPeople": "Nowe osoby: {access}",
       "emailsOn": "Włączone: {list}",
       "emailsOff": "Wyłączone: {list}",
-      "emailsChanged": "Zmienione: {list}"
+      "emailsChanged": "Zmienione: {list}",
+      "runFailed": "Niepowodzenie",
+      "runStopped": "Zatrzymano przed końcem",
+      "runStarted": {
+        "schedule": "Według harmonogramu",
+        "event": "Po zmianie w danych",
+        "agent": "Uruchomiony przez innego agenta"
+      },
+      "runSkills": "{count, plural, one {Umiejętność: {list}} few {Umiejętności: {list}} many {Umiejętności: {list}} other {Umiejętności: {list}}}",
+      "skillPickedByChat": "Wybrana przez Czat"
     },
     "logStream": {
       "title": "Strumień do Twojego SIEM",

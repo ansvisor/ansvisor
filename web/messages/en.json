@@ -25050,7 +25050,8 @@
         "connection": "MCP and webhooks",
         "integration": "Integrations",
         "share": "Share links",
-        "notification": "Notifications"
+        "notification": "Notifications",
+        "agent": "Agents and skills"
       },
       "columns": {
         "when": "When",
@@ -25163,6 +25164,11 @@
           "choices_changed": "Changed their e-mail notifications",
           "choices_on": "Turned on e-mail notifications",
           "choices_off": "Turned off e-mail notifications"
+        },
+        "agent": {
+          "run_ended": "Ran the agent {name}",
+          "run_ended_deleted": "Ran an agent since deleted",
+          "skill_used": "Used the skill {name}"
         }
       },
       "streamHttps": "HTTPS endpoint",
@@ -25175,7 +25181,8 @@
       "areaGroups": {
         "access": "Security and access",
         "data": "Data and connections",
-        "brands": "Brands and settings"
+        "brands": "Brands and settings",
+        "usage": "Output and usage"
       },
       "twoFactor": "With two-factor authentication",
       "mcpRead": "Can read",
@@ -25197,7 +25204,16 @@
       "newPeople": "New people: {access}",
       "emailsOn": "On: {list}",
       "emailsOff": "Off: {list}",
-      "emailsChanged": "Changed: {list}"
+      "emailsChanged": "Changed: {list}",
+      "runFailed": "Failed",
+      "runStopped": "Stopped before the end",
+      "runStarted": {
+        "schedule": "On a schedule",
+        "event": "After a change in your data",
+        "agent": "Started by another agent"
+      },
+      "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
+      "skillPickedByChat": "Picked by Chat"
     },
     "logStream": {
       "title": "Stream to your SIEM",

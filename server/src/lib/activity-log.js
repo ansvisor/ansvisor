@@ -6,8 +6,9 @@ import { secretIn } from './ads/activity.js';
  * The workspace's activity log (00602): who changed what, and when. The web
  * app writes the team's, brands' and prompts' changes
  * (web/src/lib/activity-log/record.ts); the API server writes what runs
- * here: a brand deleted, a page sent or published to a CMS, a CMS connected
- * or disconnected, another integration or a store too. Rows are only ever inserted, by the service role.
+ * here: a brand deleted, a page sent or published to a CMS, a CMS,
+ * another integration or a store connected or disconnected. Rows are only
+ * ever inserted, by the service role.
  *
  * recordActivity never throws: a change that went through is not undone,
  * or answered as failed, because its log row wasn't written. details is

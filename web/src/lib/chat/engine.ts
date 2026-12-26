@@ -1,3 +1,4 @@
+import { logSkillUsed } from '@/lib/activity-log/usage';
 import { createTranslator } from 'next-intl';
 import { withSkillRefusal } from './with-skill';
 import {
@@ -2239,6 +2240,19 @@ async function loadSkill(
     tool: USE_SKILL_TOOL,
     debug: { skill: skill.name, via },
   });
+  // The activity log's row (#3891), not waited for. An agent run's own row has its skills;
+  // a shortcut isn't a skill the person knows by name.
+  if (rc.actor.organizationId && !rc.agentRunId && via !== 'shortcut') {
+    void logSkillUsed({
+      organizationId: rc.actor.organizationId,
+      brandId: rc.brand?.id ?? null,
+      userId: rc.actor.userId,
+      skillId: skill.id,
+      title: skill.title,
+      pickedByChat: via === 'model',
+      scheduled: rc.scheduleId !== null,
+    });
+  }
   rc.sink.emit('step.finished', { step: clientStep(row) });
   return true;
 }

@@ -1,3 +1,4 @@
+import { logAgentRun } from '@/lib/activity-log/usage';
 import { isAiProvider } from '@/lib/agent/providers';
 import { getAiUsageFor } from '@/lib/mcp/account';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -233,9 +234,10 @@ async function stopHeldTriggeredRuns(agentId: string, now: Date): Promise<void> 
       .update({ status: 'stopped', stop_reason: null, finished_at: now.toISOString() })
       .eq('id', run.id)
       .eq('status', 'paused_cap')
-      .select('id');
+      .select('organization_id, brand_id, agent_id, acting_user_id, trigger_kind');
     if (moveError) throw new Error(`Could not stop the agent's run: ${moveError.message}`);
     if ((moved ?? []).length === 0) continue;
+    await logAgentRun(moved![0], { status: 'stopped', reason: 'run_cap' });
     const { data: convo } = await supabaseAdmin
       .from('chat_conversations')
       .select('id')

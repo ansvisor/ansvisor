@@ -221,6 +221,35 @@ describe('ActivityLogSection', () => {
     expect(rows()[7][0]).toBe('Ansvisor team');
   });
 
+  it('names agent runs and the skills used', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'agent.run_ended', {
+            name: 'Weekly refresh',
+            trigger: 'manual',
+            status: 'done',
+            skills: ['Refresh for this year', 'FAQ from fan-outs'],
+          }),
+          row('b', 'agent.run_ended', { name: 'Watch', trigger: 'signal', status: 'failed' }),
+          row('c', 'agent.run_ended', { trigger: 'schedule', status: 'stopped', skills: ['FAQ'] }),
+          row('d', 'agent.skill_used', { name: 'Team brief' }),
+          row('e', 'agent.skill_used', { name: 'Team brief', pickedByChat: true, scheduled: true }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Ran the agent Weekly refreshSkills: Refresh for this year, FAQ from fan-outs',
+      'Ran the agent WatchFailed · After a change in your data',
+      'Ran an agent since deletedStopped before the end · On a schedule · Skill: FAQ',
+      'Used the skill Team brief',
+      'Used the skill Team briefPicked by Chat · On a schedule',
+    ]);
+  });
+
   it('pages 50 at a time', async () => {
     actions.getActivityLog.mockResolvedValue(read({ total: 120 }));
     await render();

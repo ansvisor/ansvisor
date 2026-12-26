@@ -25064,7 +25064,8 @@
         "connection": "MCPとWebhook",
         "integration": "連携",
         "share": "共有リンク",
-        "notification": "通知"
+        "notification": "通知",
+        "agent": "エージェントとスキル"
       },
       "columns": {
         "when": "日時",
@@ -25177,6 +25178,11 @@
           "choices_changed": "自分のメール通知を変更しました",
           "choices_on": "メール通知をオンにしました",
           "choices_off": "メール通知をオフにしました"
+        },
+        "agent": {
+          "run_ended": "エージェント「{name}」を実行しました",
+          "run_ended_deleted": "その後削除されたエージェントを実行しました",
+          "skill_used": "スキル「{name}」を使用しました"
         }
       },
       "streamHttps": "HTTPS エンドポイント",
@@ -25189,7 +25195,8 @@
       "areaGroups": {
         "access": "セキュリティとアクセス",
         "data": "データと接続",
-        "brands": "ブランドと設定"
+        "brands": "ブランドと設定",
+        "usage": "成果物と利用状況"
       },
       "twoFactor": "2要素認証を使用",
       "mcpRead": "読み取り可",
@@ -25211,7 +25218,16 @@
       "newPeople": "新しいメンバー：{access}",
       "emailsOn": "オン：{list}",
       "emailsOff": "オフ：{list}",
-      "emailsChanged": "変更：{list}"
+      "emailsChanged": "変更：{list}",
+      "runFailed": "失敗",
+      "runStopped": "終了前に停止",
+      "runStarted": {
+        "schedule": "スケジュール実行",
+        "event": "データの変化をきっかけに開始",
+        "agent": "別のエージェントが開始"
+      },
+      "runSkills": "{count, plural, other {スキル: {list}}}",
+      "skillPickedByChat": "チャットが選択"
     },
     "logStream": {
       "title": "SIEM へのストリーミング",
