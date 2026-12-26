@@ -232,7 +232,9 @@ export function LostView({
                 <h2 className="text-sm font-semibold" data-card-image="skip">
                   {t('table.title')}
                 </h2>
-                <p className="text-xs text-muted-foreground">{t('table.description', words)}</p>
+                <p className="text-xs text-muted-foreground" data-card-image="skip">
+                  {t('table.description', words)}
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {engines.length > 1 && (

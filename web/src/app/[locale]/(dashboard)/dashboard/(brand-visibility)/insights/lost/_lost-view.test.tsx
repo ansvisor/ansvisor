@@ -405,3 +405,23 @@ describe('Lost by period', () => {
     );
   });
 });
+
+describe('pictures', () => {
+  const pictures = () => container.querySelectorAll('[data-action="card.saveImage"]').length;
+
+  it('are of the figures, the list and the two answers', async () => {
+    await render();
+    expect(pictures()).toBe(3);
+  });
+
+  it('leave out what has nothing to show', async () => {
+    getLostAnswers.mockResolvedValue(null);
+    await render();
+    expect(pictures()).toBe(2);
+    state.engine = 'gemini-web';
+    state.rival = 'Northbound Roasters';
+    await render();
+    expect(rows()).toEqual([]);
+    expect(pictures()).toBe(1);
+  });
+});

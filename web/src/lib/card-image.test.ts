@@ -133,6 +133,16 @@ describe('a box round several cards', () => {
   });
 });
 
+it('puts a row that slides sideways on more lines, so every card is in it', () => {
+  const rail = mount(
+    '<div data-card="box"><div data-card-image="wrap" id="rail"><p>1</p><p>2</p></div></div>',
+  );
+  const row = composePicture(rail, picture).querySelector<HTMLElement>('#rail')!;
+  expect(row.style.flexWrap).toBe('wrap');
+  expect(row.style.overflow).toBe('visible');
+  expect(rail.querySelector<HTMLElement>('#rail')!.style.flexWrap).toBe('');
+});
+
 it('leaves a title’s help text out of it', () => {
   const root = mount(
     '<div><div data-slot="card-title">Sources<button>?<span class="sr-only">Where from</span></button><span hidden>Where from</span></div></div>',

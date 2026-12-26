@@ -472,7 +472,7 @@ function DeltaPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 font-medium tabular-nums',
+        'inline-flex items-center gap-1 font-medium whitespace-nowrap tabular-nums',
         big ? 'text-sm' : 'text-xs',
         color,
       )}

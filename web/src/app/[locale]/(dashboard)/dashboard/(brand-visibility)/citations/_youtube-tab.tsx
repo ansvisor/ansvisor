@@ -195,6 +195,7 @@ function VideoRow({
                     disabled={saving}
                     aria-pressed={video.own === 'marked'}
                     data-youtube-mark={video.videoId}
+                    data-card-image="skip"
                     className="inline-flex items-center gap-0.5 rounded px-1 font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
                   >
                     {saving ? (

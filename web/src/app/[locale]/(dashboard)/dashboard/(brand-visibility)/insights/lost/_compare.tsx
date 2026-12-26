@@ -147,7 +147,7 @@ export function LostCompare({
   };
 
   return (
-    <Card className="gap-4 rounded-xl px-4 py-4" data-slot="lost-compare">
+    <Card data-card="box" className="gap-4 rounded-xl px-4 py-4" data-slot="lost-compare">
       <div className="flex flex-wrap items-start justify-between gap-3" data-card-image="skip">
         <div className="min-w-0">
           <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">

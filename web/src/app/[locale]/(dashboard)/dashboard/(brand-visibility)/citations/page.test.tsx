@@ -1368,6 +1368,10 @@ describe('CitationsPage: Decay', () => {
     expect(drawer.textContent).toContain('northpeak.com/blog/boot-care');
     expect(drawer.textContent).toContain('Northpeak');
     expect(drawer.textContent).toContain('Still cited');
+    // The page's details are a picture of their own, beside the Sources card's.
+    expect(
+      drawer.closest('[data-card]')!.querySelectorAll('[data-action="card.saveImage"]'),
+    ).toHaveLength(1);
   });
 
   it('says why when the rule cannot judge', async () => {

@@ -529,7 +529,9 @@ export function MetricCard({
           <span data-slot="kpi-answers-text" className="min-w-0 break-words">
             {answers.text}
           </span>
-          <span aria-hidden>·</span>
+          <span aria-hidden data-card-image="skip">
+            ·
+          </span>
           <button
             type="button"
             aria-label={answers.label}
@@ -664,6 +666,7 @@ export function KpiRail({ children }: { children: React.ReactNode }) {
         ref={ref}
         id={railId}
         data-slot="kpi-row-main"
+        data-card-image="wrap"
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {children}
