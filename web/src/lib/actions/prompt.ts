@@ -74,7 +74,9 @@ import {
   withPreviousScores,
   type PromptSummaryRow,
   type StoredPromptSummaries,
+  type StoredPromptSummaryColumns,
 } from '@/lib/prompt-summaries';
+import { rowsFromColumns, type ColumnRows } from '@/lib/column-rows';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   CHANGED_PROMPT,
@@ -122,11 +124,14 @@ function mapPromptRow(row: Record<string, unknown>): Prompt {
     tags: normalizeTags((row.tags as string[]) ?? []),
     isActive: row.is_active as boolean,
     workStatus: (row.work_status as Prompt['workStatus']) ?? null,
-    targetUrlCount: Array.isArray(row.prompt_target_urls) ? row.prompt_target_urls.length : 0,
+    // The embed's rows, or the counts brand_prompts_columns gives (00716).
+    targetUrlCount: Array.isArray(row.prompt_target_urls)
+      ? row.prompt_target_urls.length
+      : Number(row.target_urls ?? 0),
     citedUrlCount: Array.isArray(row.prompt_target_urls)
       ? (row.prompt_target_urls as { cited_count: number }[]).filter((t) => t.cited_count > 0)
           .length
-      : 0,
+      : Number(row.cited_urls ?? 0),
     createdAt: row.created_at as string,
     // Only a prompt waiting for a spot (00535) carries it.
     ...(row.waiting_since ? { waitingSince: row.waiting_since as string } : {}),
@@ -208,9 +213,29 @@ export type PromptErrorCode =
 /** The figures and names a refusal's words carry. */
 export type PromptErrorValues = Record<string, string | number>;
 
+/** One prompt as brand_prompts_columns gives it (00716). */
+type RosterRow = Record<string, unknown> & { target_urls: number; cited_urls: number };
+
+/**
+ * Every prompt of a brand, oldest first, in one read (00716). Null on a
+ * database before it, and for a brand the caller can't read: the prompts are
+ * then read a page at a time, through row-level security.
+ */
+async function readRoster(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+): Promise<RosterRow[] | null> {
+  const { data, error } = await supabase.rpc('brand_prompts_columns', { p_brand_id: brandId });
+  if (error && error.code !== 'PGRST202') throw new Error(error.message);
+  return error || !data
+    ? null
+    : rowsFromColumns<RosterRow>(data as unknown as ColumnRows<RosterRow>);
+}
+
 /**
  * A brand's prompt sets with every prompt in them. The prompts are read on
- * their own, a page at a time: embedded in the sets' read, PostgREST cut a
+ * their own, in one read of a value per column (readRoster), else a page at
+ * a time: embedded in the sets' read, PostgREST cut a
  * set at 1000 prompts without an error, and accepted suggestions all go to
  * the brand's first set, so a large brand's newer prompts never reached the
  * table (they couldn't be found, edited, paused or deleted there).
@@ -228,18 +253,20 @@ export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   const sets = (data ?? []) as Record<string, unknown>[];
   if (sets.length === 0) return [];
 
-  const prompts = await readAllRpcRows<Record<string, unknown>>((from, to) =>
-    supabase
-      .from('prompts')
-      .select('*, prompt_target_urls(cited_count)')
-      .in(
-        'prompt_set_id',
-        sets.map((ps) => ps.id as string),
-      )
-      .order('created_at', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, to),
-  );
+  const prompts =
+    (await readRoster(supabase, brandId)) ??
+    (await readAllRpcRows<Record<string, unknown>>((from, to) =>
+      supabase
+        .from('prompts')
+        .select('*, prompt_target_urls(cited_count)')
+        .in(
+          'prompt_set_id',
+          sets.map((ps) => ps.id as string),
+        )
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to),
+    ));
   const bySet = new Map<string, Record<string, unknown>[]>();
   for (const row of prompts) {
     const setId = row.prompt_set_id as string;
@@ -2294,11 +2321,7 @@ async function storedSummaryRows(
   promptsRead: Promise<{ id: string; createdAt: string }[]>,
 ): Promise<PromptSummaryRow[] | null> {
   const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', { p_brand_id: brandId });
-  // A database before 00630 has no rows to read.
-  if (error?.code === 'PGRST202') return null;
-  if (error) throw new Error(error.message);
-  const stored = data as unknown as StoredPromptSummaries | null;
+  const stored = await readStoredSummaries(supabase, brandId);
   if (!stored) return null;
 
   const added = promptsAddedSince(await promptsRead, stored.computed_at);
@@ -2309,6 +2332,30 @@ async function storedSummaryRows(
     ...stored.rows.filter((r) => !ids.has(r.prompt_id)),
     ...(await liveSummaryRows(brandId, added, window)),
   ];
+}
+
+/**
+ * The brand's stored rows: as columns (00716), a tenth of the time and a
+ * quarter of the size for a large brand, or as rows on a database before it.
+ */
+async function readStoredSummaries(
+  supabase: Awaited<ReturnType<typeof dbClient>>,
+  brandId: string,
+): Promise<Pick<StoredPromptSummaries, 'computed_at' | 'rows'> | null> {
+  const args = { p_brand_id: brandId };
+  const columnRead = await supabase.rpc('prompt_summaries_30d_columns', args);
+  if (!columnRead.error) {
+    const stored = columnRead.data as unknown as StoredPromptSummaryColumns | null;
+    return stored
+      ? { computed_at: stored.computed_at, rows: rowsFromColumns(stored.columns) }
+      : null;
+  }
+  if (columnRead.error.code !== 'PGRST202') throw new Error(columnRead.error.message);
+  const { data, error } = await supabase.rpc('prompt_summaries_30d_read', args);
+  // A database before 00630 has no rows to read.
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return data as unknown as StoredPromptSummaries | null;
 }
 
 /** The same sums from the answers, for at most 500 prompts (prompt_summaries_live). */

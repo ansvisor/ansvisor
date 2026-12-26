@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * getPromptSets reads a brand's prompts a page at a time: embedded in the
@@ -17,6 +17,8 @@ const prompts = Array.from({ length: total }, (_, i) => ({
   created_at: '2026-12-23T00:00:00Z',
 }));
 const ranges: [number, number][] = [];
+/** What brand_prompts_columns (00716) answers. */
+let columnsRead: { data: unknown; error: { code?: string; message: string } | null };
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/actions/volumes', () => ({ getPromptVolumes: vi.fn() }));
@@ -24,6 +26,7 @@ vi.mock('@/lib/actions/tracking', () => ({ getPromptVisibilitySummaries: vi.fn()
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
+    rpc: async () => columnsRead,
     from: (table: string) => {
       if (table === 'prompt_sets') {
         return {
@@ -57,8 +60,63 @@ vi.mock('@/lib/supabase/server', () => ({
 
 const { getPromptSets } = await import('./prompt');
 
+beforeEach(() => {
+  ranges.length = 0;
+  columnsRead = { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
+});
+
 describe('getPromptSets', () => {
-  it('reads every prompt of a set past 1000, each into its own set', async () => {
+  it('reads every prompt at once, a value per column', async () => {
+    columnsRead = {
+      data: {
+        id: ['p1', 'p2'],
+        prompt_set_id: ['set-1', 'set-2'],
+        text: ['one', 'two'],
+        platforms: [['chatgpt-web'], []],
+        regions: [['US'], []],
+        models: [[], []],
+        tags: [['a'], []],
+        is_active: [true, false],
+        created_at: ['2026-12-01', '2026-12-02'],
+        waiting_since: [null, '2026-12-03'],
+        daily_runs: [2, 1],
+        tracking_frequency: ['daily', 'weekly'],
+        weekly_day: [1, 3],
+        target_urls: [3, 0],
+        cited_urls: [1, 0],
+      },
+      error: null,
+    };
+    const [second, first] = await getPromptSets('b1');
+    expect(ranges).toEqual([]);
+    expect(first.prompts).toEqual([
+      expect.objectContaining({
+        id: 'p1',
+        text: 'one',
+        platforms: ['chatgpt-web'],
+        tags: ['a'],
+        isActive: true,
+        dailyRuns: 2,
+        targetUrlCount: 3,
+        citedUrlCount: 1,
+      }),
+    ]);
+    expect(second.prompts[0]).toMatchObject({
+      id: 'p2',
+      isActive: false,
+      waitingSince: '2026-12-03',
+      trackingFrequency: 'weekly',
+      weeklyDay: 3,
+      targetUrlCount: 0,
+    });
+  });
+
+  it('fails when that read fails, rather than showing part of a brand', async () => {
+    columnsRead = { data: null, error: { code: '57014', message: 'statement timeout' } };
+    await expect(getPromptSets('b1')).rejects.toThrow('statement timeout');
+  });
+
+  it('reads a page at a time before 00716, every prompt past 1000 into its own set', async () => {
     const sets = await getPromptSets('b1');
 
     expect(ranges).toEqual([

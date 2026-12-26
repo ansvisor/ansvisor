@@ -11253,6 +11253,10 @@ export type Database = {
           received: number
         }[]
       }
+      brand_prompts_columns: {
+        Args: { p_brand_id: string }
+        Returns: Json
+      }
       brand_repeat_gaps: {
         Args: {
           p_brand_id: string
@@ -12453,6 +12457,10 @@ export type Database = {
       prompt_results_superseded: {
         Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
         Returns: string[]
+      }
+      prompt_summaries_30d_columns: {
+        Args: { p_brand_id: string }
+        Returns: Json
       }
       prompt_summaries_30d_read: {
         Args: { p_brand_id: string }
