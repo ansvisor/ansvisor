@@ -143,6 +143,7 @@ const reads = vi.hoisted(() => ({
   updateActionStatus: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/actions/traffic', () => ({ getTrafficLedger: reads.getTrafficLedger }));
+vi.mock('@/lib/action-center-reads', () => reads);
 vi.mock('@/lib/actions/action-center', () => ({
   getActions: reads.getActions,
   updateActionStatus: reads.updateActionStatus,
@@ -204,7 +205,6 @@ vi.mock('@/lib/actions/today-focus', () => ({
   getTodayFocus: reads.getTodayFocus,
   skipTodayFocus: reads.skipTodayFocus,
 }));
-vi.mock('@/lib/actions/today-queue', () => ({ getTodayQueue: reads.getTodayQueue }));
 vi.mock('@/lib/actions/user-brand-state', () => ({
   readUserBrandState: reads.readUserBrandState,
   markSeen: reads.markSeen,

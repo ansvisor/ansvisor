@@ -11,7 +11,6 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
 import {
   getKpiPresetPreview,
-  getKpiSnapshots,
   removeKpi,
   setKpiTarget,
   seedKpiPresets,
@@ -44,6 +43,7 @@ import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel, type ChatPageFilter } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
+import { getKpiSnapshots } from '@/lib/action-center-reads';
 
 type KpiDatePreset = '7d' | '30d' | '90d';
 const KPI_DATE_PRESETS: readonly KpiDatePreset[] = ['7d', '30d', '90d'];

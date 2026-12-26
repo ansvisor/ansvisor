@@ -105,6 +105,16 @@ vi.mock('@/stores/use-brand-store', () => ({
       setActiveBrand,
     }),
 }));
+vi.mock('@/lib/action-center-reads', () => ({
+  getActions,
+  getActionProofTags,
+  listBrandMembers: vi.fn(async () => []),
+  getClosedThisWeekCount: closedCount,
+  getRefreshedThisWeekCount: refreshedCount,
+  getAuditInboxPages: async () => Promise.reject(new Error('unread')),
+  getContentAreaCard: async () => Promise.reject(new Error('unread')),
+  getPromptsAreaCard: async () => Promise.reject(new Error('unread')),
+}));
 vi.mock('@/lib/actions/action-center', () => ({
   getActions,
   getActionsAffected,
@@ -112,10 +122,6 @@ vi.mock('@/lib/actions/action-center', () => ({
   updateActionStatus,
 }));
 const refreshedCount = vi.hoisted(() => vi.fn(async () => 0));
-vi.mock('@/lib/actions/action-center-counts', () => ({
-  getClosedThisWeekCount: closedCount,
-  getRefreshedThisWeekCount: refreshedCount,
-}));
 vi.mock('@/stores/use-auth-store', () => ({
   useAuthStore: (selector: (state: { user: { id: string } }) => unknown) =>
     selector({ user: { id: 'user-id' } }),
@@ -144,7 +150,6 @@ vi.mock('@/hooks/use-first-run', () => ({
     return () => firstRun.finished.delete(listener);
   },
 }));
-vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => []) }));
 vi.mock('@/lib/download', () => ({ saveBlob }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({

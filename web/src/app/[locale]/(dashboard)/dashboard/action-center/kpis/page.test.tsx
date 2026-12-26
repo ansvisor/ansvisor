@@ -40,6 +40,7 @@ const { getKpiSnapshots, seedKpiPresets, getKpiPresetPreview, removeKpi } = vi.h
   getKpiPresetPreview: vi.fn(),
   removeKpi: vi.fn(),
 }));
+vi.mock('@/lib/action-center-reads', () => ({ getKpiSnapshots }));
 vi.mock('@/lib/actions/kpis', () => ({
   getKpiSnapshots,
   seedKpiPresets,

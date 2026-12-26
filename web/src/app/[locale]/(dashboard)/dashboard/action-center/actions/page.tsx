@@ -17,20 +17,14 @@ import { onFirstRunFinished } from '@/hooks/use-first-run';
 import type { Brand } from '@/types';
 import {
   deleteAction,
-  getActions,
   getActionsAffected,
   keepActionRelevant,
-  getActionProofTags,
   acceptAction,
   updateActionStatus,
   type ActionItem,
 } from '@/lib/actions/action-center';
 import type { ProofTag } from '@/lib/impact/proof';
-import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
-import {
-  getClosedThisWeekCount,
-  getRefreshedThisWeekCount,
-} from '@/lib/actions/action-center-counts';
+import type { TeamMember } from '@/lib/actions/team';
 import {
   isClosedThisWeek,
   isNewSinceVisit,
@@ -77,11 +71,6 @@ import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionBoard } from '@/components/action-center/action-board';
 import { MonthSummary } from '@/components/action-center/month-summary';
-import {
-  getAuditInboxPages,
-  getContentAreaCard,
-  getPromptsAreaCard,
-} from '@/lib/actions/suggested-areas';
 import { buildAreaCards, type AreaReads } from '@/lib/action-center/suggested-areas';
 import { BoardViewToggle } from '@/components/board/view-toggle';
 import { CardImage, CardImageScope } from '@/components/card-image';
@@ -122,6 +111,16 @@ import {
 import { BYTE_ORDER_MARK, actionListCsv } from '@/lib/action-center/export';
 import { saveBlob } from '@/lib/download';
 import { exportFileName } from '@/lib/white-label/export-name';
+import {
+  getActionProofTags,
+  getActions,
+  getAuditInboxPages,
+  getClosedThisWeekCount,
+  getContentAreaCard,
+  getPromptsAreaCard,
+  getRefreshedThisWeekCount,
+  listBrandMembers,
+} from '@/lib/action-center-reads';
 
 const isOpen = (action: ActionItem) => isOpenAction(action.status);
 

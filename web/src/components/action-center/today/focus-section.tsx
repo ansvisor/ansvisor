@@ -8,9 +8,8 @@ import { track } from '@/lib/analytics';
 import { actionTexts, taskText } from '@/lib/action-center/display';
 import { priorityReasonText } from '@/lib/action-center/priority';
 import { shownPastResult } from '@/components/action-center/past-result-tag';
-import { getTodayFocus, skipTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
-import { getTodayQueue, type TodayQueueRead } from '@/lib/actions/today-queue';
-import { getActions } from '@/lib/actions/action-center';
+import { skipTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
+import type { TodayQueueRead } from '@/lib/actions/today-queue';
 import {
   todayBoardColumns,
   todayColumnOf,
@@ -38,6 +37,7 @@ import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
 import { TodayFocusStrip } from './focus-strip';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { LaterLink, QueueChips, SourceTags, UpNextList } from './queue-parts';
+import { getActions, getTodayFocus, getTodayQueue } from '@/lib/action-center-reads';
 
 /**
  * Today's focus: the person's 3 actions, held until they
