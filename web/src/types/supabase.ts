@@ -12319,6 +12319,30 @@ export type Database = {
         }
         Returns: Json
       }
+      insights_window_competitors_daily: {
+        Args: {
+          p_brand_id: string
+          p_cur_from: string
+          p_cur_to: string
+          p_models?: string[]
+          p_prev_from: string
+          p_prev_to: string
+          p_region?: string
+        }
+        Returns: Json
+      }
+      insights_window_prompts_daily: {
+        Args: {
+          p_brand_id: string
+          p_cur_from: string
+          p_cur_to: string
+          p_models?: string[]
+          p_prev_from: string
+          p_prev_to: string
+          p_region?: string
+        }
+        Returns: Json
+      }
       log_stream_waiting: {
         Args: { p_cap?: number; p_stream: string }
         Returns: number
