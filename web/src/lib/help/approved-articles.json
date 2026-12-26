@@ -6565,7 +6565,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-26",
       "sections": [
         {
           "heading": null,
@@ -6641,7 +6641,7 @@
         },
         {
           "heading": "Rows per page",
-          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show."
+          "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Rows are drawn as you scroll, so a long page opens as fast as a short one. To find a prompt, use the table's search button: the browser's own find sees only the rows on screen."
         },
         {
           "heading": "Choose your columns",
