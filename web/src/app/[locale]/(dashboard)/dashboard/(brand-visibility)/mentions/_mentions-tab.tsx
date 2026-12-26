@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { Download, Send } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -309,6 +310,13 @@ export function MentionsListTab({
           {t('summary', { responses: loaded.list.total, prompts: loaded.list.prompts })}
         </span>
       )}
+      {shownRows.length > 0 && (
+        <CardImage
+          card="mentions"
+          title={t('tableLabel')}
+          stale={shownPage !== key || loaded?.brandId !== brandId}
+        />
+      )}
     </div>
   );
 
@@ -357,11 +365,12 @@ export function MentionsListTab({
   }
 
   return (
-    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
+    <section aria-label={t('sectionLabel')} data-card="box" className="flex flex-col gap-3">
       {controls}
       {selectedRows.length > 0 && (
         <div
           role="region"
+          data-card-image="skip"
           aria-label={tActions('selected', { count: selectedRows.length })}
           className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/50 px-4 py-2 text-sm"
         >

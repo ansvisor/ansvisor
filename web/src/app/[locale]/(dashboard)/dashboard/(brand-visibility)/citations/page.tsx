@@ -17,7 +17,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { CardImage, CardImageScope } from '@/components/card-image';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -453,7 +453,7 @@ function ByCompetitorView({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" data-card-image="skip">
         <span className="text-xs text-muted-foreground">{t('competitor')}</span>
         <Select
           value={competitorId}
@@ -580,9 +580,14 @@ function CompetitorGapsTab({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-md border p-0.5 text-xs">
+        <div
+          className="inline-flex rounded-md border p-0.5 text-xs"
+          role="group"
+          aria-label={t('tabGaps')}
+        >
           <button
             type="button"
+            aria-pressed={view === 'list'}
             onClick={() => onViewChange('list')}
             className={cn(
               'rounded px-2.5 py-1 transition-colors',
@@ -595,6 +600,7 @@ function CompetitorGapsTab({
           </button>
           <button
             type="button"
+            aria-pressed={view === 'byCompetitor'}
             onClick={() => onViewChange('byCompetitor')}
             className={cn(
               'rounded px-2.5 py-1 transition-colors',
@@ -608,6 +614,7 @@ function CompetitorGapsTab({
         </div>
         <span
           className="inline-flex items-center gap-1 text-xs text-muted-foreground cursor-help"
+          data-card-image="skip"
           title={t('gapMethodology')}
         >
           <Info className="h-3.5 w-3.5" /> {t('howItWorks')}
@@ -1826,8 +1833,8 @@ export default function CitationsPage() {
       : null,
   );
 
-  const exportDisabled =
-    isExporting ||
+  // The open tab has nothing read to export or save as a picture yet.
+  const sourceUnread =
     isLoading ||
     ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
     (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
@@ -1836,6 +1843,7 @@ export default function CitationsPage() {
     (sourceTab === 'social' && (socialLoading || socialFailed || !social)) ||
     (sourceTab === 'decay' && !decay) ||
     (sourceTab === 'googleVsAi' && !googleVsAi?.pages.length);
+  const exportDisabled = isExporting || sourceUnread;
 
   if (!brand) {
     return (
@@ -1848,7 +1856,15 @@ export default function CitationsPage() {
   }
 
   // The Sources card's picture: only of a tab that has rows to show.
-  const sourcesShown = sourceTab === 'decay' ? decay !== null : (tabRows.total ?? 0) > 0;
+  const sourceRows =
+    sourceTab === 'decay'
+      ? decay?.pages.length
+      : sourceTab === 'gaps' && gapView === 'byCompetitor'
+        ? gaps?.byCompetitor[gapCompetitorId]?.length
+        : sourceTab === 'youtube' && youtubeView === 'pages'
+          ? youtubePages.length
+          : tabRows.total;
+  const sourcesShown = !sourceUnread && (sourceRows ?? 0) > 0;
   const imageRange = rangeChipLabel(
     filters.datePreset,
     {
@@ -1857,6 +1873,21 @@ export default function CitationsPage() {
     },
     (key, values) => tChatRange(key, values),
   );
+  // What the tab's own picker or period says beside the page's range: the
+  // competitor, the social channel, Search Console's last 28 days.
+  const channel = socialChannels.find((c) => c.id === socialView.channel) ?? socialChannels[0];
+  const sourcePick =
+    sourceTab === 'gaps' && gapView === 'byCompetitor'
+      ? gaps?.competitors.find((c) => c.id === gapCompetitorId)?.name
+      : sourceTab === 'social' && socialView.view === 'posts' && channel
+        ? channel.id === OTHER_CHANNEL
+          ? t('page.social.otherCommunities')
+          : (channelName(channel.id) ?? channel.id)
+        : null;
+  const sourceRange =
+    sourceTab === 'googleVsAi' && googleVsAi?.window
+      ? `${formatWindowBound(googleVsAi.window.dayFrom, locale)} – ${formatWindowBound(googleVsAi.window.dayTo, locale)}`
+      : [sourcePick, imageRange].filter(Boolean).join(' · ');
 
   return (
     <CardImageScope range={imageRange} stale={isRefetching}>
@@ -1927,11 +1958,14 @@ export default function CitationsPage() {
                   topSource={topInScope}
                 />
               )}
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <CardImageRow
+                card="citation-figures"
+                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+              >
                 {kpis.map((k) => (
                   <KpiCard key={k.title} {...k} />
                 ))}
-              </div>
+              </CardImageRow>
 
               {totals && totals.citations > 0 && (
                 <SourceClassesCard
@@ -1955,7 +1989,9 @@ export default function CitationsPage() {
                         label: t('sourcesTitle'),
                       }}
                     />
-                    {sourcesShown && <CardImage card="citation-sources" className="ms-auto" />}
+                    {sourcesShown && (
+                      <CardImage card="citation-sources" range={sourceRange} className="ms-auto" />
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent>

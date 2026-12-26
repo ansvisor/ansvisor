@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Layers, MessageCircle, Percent, Smile } from 'lucide-react';
+import { CardImageRow } from '@/components/card-image';
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { numberFormat } from '@/lib/number-format';
 import { wholeNet } from '@/lib/mentions-headline';
@@ -82,7 +83,8 @@ export function OverviewKpis({
   const promptShare = cur.prompts > 0 ? (cur.promptsWithMentions * 100) / cur.prompts : 0;
 
   return (
-    <div
+    <CardImageRow
+      card="mentions-figures"
       className={cn('grid grid-cols-2 gap-3', sentimentShown ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}
     >
       <MetricCard
@@ -169,6 +171,6 @@ export function OverviewKpis({
           }
         />
       )}
-    </div>
+    </CardImageRow>
   );
 }

@@ -79,7 +79,7 @@ export const DomainsTable = memo(function DomainsTable({
             <TableHead className="text-xs">{t('columns.platforms')}</TableHead>
             <TableHead className="text-xs">{t('columns.usage')}</TableHead>
             <TableHead className="text-end text-xs">{t('columns.avgCitations')}</TableHead>
-            <TableHead className="w-[44px]">
+            <TableHead className="w-[44px]" data-card-image="skip">
               <span className="sr-only">{t('columns.addCompetitor')}</span>
             </TableHead>
           </TableRow>
@@ -120,7 +120,7 @@ export const DomainsTable = memo(function DomainsTable({
               <TableCell className="text-end text-xs tabular-nums">
                 {row.avgCitationsPerResult.toFixed(1)}
               </TableCell>
-              <TableCell className="text-end">
+              <TableCell className="text-end" data-card-image="skip">
                 {row.category !== 'you' && row.category !== 'competitor' && brandId ? (
                   <AddCompetitorButton brandId={brandId} domain={row.domain} onAdded={onAdded} />
                 ) : null}

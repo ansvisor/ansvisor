@@ -28,6 +28,7 @@ import {
   Globe,
   type LucideIcon,
 } from 'lucide-react';
+import { CardImageRow } from '@/components/card-image';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -1285,43 +1286,45 @@ export function KpiRows({
   }
 
   return (
-    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      {platform && (
-        <div
-          data-slot="kpi-platform-note"
-          className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
-        >
-          <Filter className="h-3 w-3 shrink-0" aria-hidden />
-          <span>
-            <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
-            {' · '}
-            {t('platformNote', { platform })}
-          </span>
-          {onAllPlatforms && (
-            <button
-              type="button"
-              data-slot="kpi-all-platforms"
-              onClick={onAllPlatforms}
-              className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t('showAllPlatforms')}
-            </button>
-          )}
-        </div>
-      )}
-      <KpiRail>
-        {rail.map((key) => (
-          <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
-            {CARDS[key]({
-              // Net sentiment stays last, so it has no pin to move it forward.
-              pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
-              openActions: actionsFor(key),
-              // Its group's tone; only the change pill is green or red.
-              tint: tintOf(key),
-            })}
+    <section aria-label={t('sectionLabel')}>
+      <CardImageRow card="overview-figures" className="flex flex-col gap-3">
+        {platform && (
+          <div
+            data-slot="kpi-platform-note"
+            className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+          >
+            <Filter className="h-3 w-3 shrink-0" aria-hidden />
+            <span>
+              <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
+              {' · '}
+              {t('platformNote', { platform })}
+            </span>
+            {onAllPlatforms && (
+              <button
+                type="button"
+                data-slot="kpi-all-platforms"
+                onClick={onAllPlatforms}
+                className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t('showAllPlatforms')}
+              </button>
+            )}
           </div>
-        ))}
-      </KpiRail>
+        )}
+        <KpiRail>
+          {rail.map((key) => (
+            <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
+              {CARDS[key]({
+                // Net sentiment stays last, so it has no pin to move it forward.
+                pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
+                openActions: actionsFor(key),
+                // Its group's tone; only the change pill is green or red.
+                tint: tintOf(key),
+              })}
+            </div>
+          ))}
+        </KpiRail>
+      </CardImageRow>
 
       <FormulaDialog
         open={formula !== null}

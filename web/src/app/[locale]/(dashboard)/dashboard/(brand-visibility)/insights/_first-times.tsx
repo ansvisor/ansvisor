@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Check, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
@@ -332,6 +333,7 @@ function Card({
     brandDayNumber(times.since, now) === 1
       ? t('beganToday')
       : t('began', { date: day(times.since) });
+  const title = t(`titles.${furthestFirstTime(times) ?? 'none'}`);
   const progress = last
     ? t('allReached', { days: daysAfterStart(last, times.since) })
     : reached > 0
@@ -339,19 +341,22 @@ function Card({
       : null;
 
   return (
-    <section aria-label={t('label')} data-first-times="card" className={FRAME}>
+    <section aria-label={t('label')} data-first-times="card" data-card="box" className={FRAME}>
       <div className="flex items-start gap-3.5">
         <Ring reached={reached} total={total} label={t('ring', { reached, total })} />
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="text-sm font-semibold">
-            {t(`titles.${furthestFirstTime(times) ?? 'none'}`)}{' '}
-            <InfoTip label={t('aboutLabel')} text={t('about')} />
+          <p className="text-sm font-semibold" data-card-image="skip">
+            {title} <InfoTip label={t('aboutLabel')} text={t('about')} />
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {[progress, began].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <HideCardButton label={t('hide')} onHide={onHide} />
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Its days are its own, whatever the page's range. */}
+          {reached > 0 && <CardImage card="first-times-in-ai" title={title} range="" />}
+          <HideCardButton label={t('hide')} onHide={onHide} />
+        </div>
       </div>
       <ol className={GRID}>
         {FIRST_TIME_KINDS.map((kind, i) => (
@@ -370,7 +375,7 @@ function Card({
         ))}
       </ol>
       {leaves && (
-        <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+        <p className="mt-4 border-t pt-3 text-xs text-muted-foreground" data-card-image="skip">
           {t('leaves', { date: day(leaves) })}
         </p>
       )}
@@ -553,7 +558,11 @@ function Step({
           <div className="mt-1">{when}</div>
         </div>
         <p className="text-[13px] leading-5 break-words text-muted-foreground">{line}</p>
-        {action && <div className="mt-auto pt-1">{action}</div>}
+        {action && (
+          <div className="mt-auto pt-1" data-card-image="skip">
+            {action}
+          </div>
+        )}
       </div>
     </li>
   );

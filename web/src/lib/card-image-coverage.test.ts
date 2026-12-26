@@ -31,6 +31,13 @@ const PART_OF: Record<string, string> = {
     '(brand-visibility)/mentions/_brand-shape.tsx',
   '(brand-visibility)/mentions/_trend-chart.tsx': '(brand-visibility)/mentions/_trend-card.tsx',
   '(brand-visibility)/citations/_decay-tab.tsx': '(brand-visibility)/citations/page.tsx',
+  '(brand-visibility)/citations/_domains-table.tsx': '(brand-visibility)/citations/page.tsx',
+  '(brand-visibility)/citations/_google-vs-ai-tab.tsx': '(brand-visibility)/citations/page.tsx',
+  '(brand-visibility)/citations/_outreach-list.tsx': '(brand-visibility)/citations/page.tsx',
+  '(brand-visibility)/citations/_social-tab.tsx': '(brand-visibility)/citations/page.tsx',
+  '(brand-visibility)/citations/_youtube-tab.tsx': '(brand-visibility)/citations/page.tsx',
+  '(brand-visibility)/mentions/_mentions-table.tsx':
+    '(brand-visibility)/mentions/_mentions-tab.tsx',
   'competitors/_timeline-chart.tsx': 'competitors/_timeline-card.tsx',
   'prompts/_location-matrix.tsx': 'prompts/page.tsx',
   'prompts/topics/[id]/topic_charts.tsx': 'prompts/topics/[id]/page.tsx',
@@ -41,19 +48,6 @@ const PART_OF: Record<string, string> = {
 
 /** Pages whose turn is still to come, by the step of #3892 that brings them. Only gets shorter. */
 const LATER: Record<string, string[]> = {
-  '3: the rest of Overview, Mentions and Citations': [
-    '(brand-visibility)/citations/_decay-drawer.tsx',
-    '(brand-visibility)/citations/_domains-table.tsx',
-    '(brand-visibility)/citations/_google-vs-ai-tab.tsx',
-    '(brand-visibility)/citations/_outreach-list.tsx',
-    '(brand-visibility)/citations/_social-tab.tsx',
-    '(brand-visibility)/citations/_youtube-tab.tsx',
-    '(brand-visibility)/insights/_kpi-cards.tsx',
-    '(brand-visibility)/insights/_metric-breakdown-sheet.tsx',
-    '(brand-visibility)/insights/lost/_lost-view.tsx',
-    '(brand-visibility)/mentions/_mentions-table.tsx',
-    'citations/url/page.tsx',
-  ],
   '4: Product Visibility, Site Audit, Content, Action Center': [
     '(brand-visibility)/shopping/_categories-table.tsx',
     '(brand-visibility)/shopping/_product-detail.tsx',

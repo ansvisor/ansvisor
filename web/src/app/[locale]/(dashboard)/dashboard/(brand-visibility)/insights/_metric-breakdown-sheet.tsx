@@ -11,6 +11,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
+import { CardImage } from '@/components/card-image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -68,6 +69,7 @@ export function MetricBreakdownSheet({
   // stable cache key so the fetch effect doesn't re-run needlessly.
   const filtersKey = useMemo(() => JSON.stringify(filters ?? {}), [filters]);
 
+  const [pictured, setPictured] = useState(false);
   useEffect(() => {
     if (!open || !brandId || !metric) {
       setData(null);
@@ -99,39 +101,49 @@ export function MetricBreakdownSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, brandId, metric, filtersKey, locale, caughtError, t]);
 
+  const title = metric ? t('title', { metric }) : '';
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="text-base">{metric ? t('title', { metric }) : ''}</SheetTitle>
-          <SheetDescription className="text-xs">
-            {!data
-              ? t('compareHint')
-              : data.windowDays === null
-                ? t('allTimeHint')
-                : t('lastVsPrevious', { days: data.windowDays })}
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          {loading && <BreakdownSkeleton />}
-
-          {error && !loading && (
-            <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-              <div>{error}</div>
+        <div data-card="" className="flex min-h-0 flex-1 flex-col">
+          <SheetHeader className="border-b px-5 py-4 pe-12">
+            <div className="flex items-start justify-between gap-2">
+              <SheetTitle className="text-base" data-card-image="skip">
+                {title}
+              </SheetTitle>
+              {pictured && <CardImage card={`${metric}-breakdown`} title={title} />}
             </div>
-          )}
+            <SheetDescription className="text-xs">
+              {!data
+                ? t('compareHint')
+                : data.windowDays === null
+                  ? t('allTimeHint')
+                  : t('lastVsPrevious', { days: data.windowDays })}
+            </SheetDescription>
+          </SheetHeader>
 
-          {!loading && !error && data && metric && (
-            <BreakdownBody
-              data={data}
-              metric={metric}
-              initialTab={initialTab}
-              brandId={brandId!}
-              filters={filters}
-            />
-          )}
+          <div className="flex-1 overflow-y-auto px-5 py-4">
+            {loading && <BreakdownSkeleton />}
+
+            {error && !loading && (
+              <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                <div>{error}</div>
+              </div>
+            )}
+
+            {!loading && !error && data && metric && (
+              <BreakdownBody
+                data={data}
+                metric={metric}
+                initialTab={initialTab}
+                brandId={brandId!}
+                filters={filters}
+                onPictured={setPictured}
+              />
+            )}
+          </div>
         </div>
       </SheetContent>
     </Sheet>
@@ -157,12 +169,15 @@ function BreakdownBody({
   initialTab,
   brandId,
   filters,
+  onPictured,
 }: {
   data: InsightsBreakdown;
   metric: BreakdownMetric;
   initialTab?: BreakdownTab;
   brandId: string;
   filters?: BreakdownFilters;
+  /** Whether the tab open is a table to save as a picture: not the answers, nor an empty one. */
+  onPictured: (pictured: boolean) => void;
 }) {
   const [tab, setTab] = useState<BreakdownTab>(initialTab ?? 'prompts');
   const t = useTranslations('insights.breakdownSheet');
@@ -173,6 +188,11 @@ function BreakdownBody({
   const pickRows = () =>
     tab === 'prompts' ? data.byPrompt : tab === 'platforms' ? data.byPlatform : data.byTopic;
   const sliceKind = tab === 'answers' ? 'prompts' : tab;
+  const pictured = tab !== 'answers' && pickRows().length > 0;
+  useEffect(() => {
+    onPictured(pictured);
+    return () => onPictured(false);
+  }, [pictured, onPictured]);
 
   return (
     <div className="space-y-4">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ExternalLink, Plus } from 'lucide-react';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
+import { CardImage } from '@/components/card-image';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { NewActionSheet } from '@/components/action-center/new-action-sheet';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -147,7 +148,7 @@ export function LostCompare({
 
   return (
     <Card className="gap-4 rounded-xl px-4 py-4" data-slot="lost-compare">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3" data-card-image="skip">
         <div className="min-w-0">
           <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             {t('selected', { engine })}
@@ -173,6 +174,9 @@ export function LostCompare({
               <Plus className="h-4 w-4" aria-hidden />
               {t('createAction')}
             </Button>
+          )}
+          {(answers?.before || answers?.now) && (
+            <CardImage card="lost-answers" title={`“${cell.text}” · ${engine}`} />
           )}
         </div>
       </div>
@@ -313,6 +317,7 @@ function AnswerColumn({
           </div>
           <Link
             href={`/dashboard/insights/${answer.id}`}
+            data-card-image="skip"
             className="inline-flex items-center gap-1 self-start text-xs font-medium underline-offset-4 hover:underline"
             data-action={`lost.openAnswer.${side}`}
           >
