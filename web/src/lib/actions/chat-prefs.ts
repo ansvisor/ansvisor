@@ -10,7 +10,8 @@ import {
   readChatGeneral,
 } from '@/lib/chat/general-settings';
 import { PANEL_SIZES, type PanelSize } from '@/lib/chat/panel';
-import { DEFAULT_OPEN_IN, appMode, openInChoice, type OpenIn } from '@/lib/chat/open-in';
+import { DEFAULT_OPEN_IN, type OpenIn } from '@/lib/chat/open-in';
+import { appMode, openInChoice } from '@/lib/chat/open-in-schema';
 import { readOpenInPrefs } from '@/lib/chat/open-in-prefs';
 
 /**
