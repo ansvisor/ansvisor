@@ -20856,6 +20856,13 @@
         },
         "picked": "Wybrano: {count}"
       },
+      "dataSet": {
+        "badge": "Zestaw promptów",
+        "filter": "Zestawy promptów",
+        "searches": "{searches} wyszukiwań Google/mies.",
+        "tipTitle": "Wyszukiwania Google stojące za tym promptem",
+        "tipNote": "Miesięczne wyszukiwania Google na całym świecie. Silniki AI nie udostępniają swoich."
+      },
       "gap": {
         "badge": "Luka",
         "filter": "Luki",
@@ -20883,6 +20890,10 @@
         "follow_up": "Pytania uzupełniające ChatGPT",
         "new": "Nowe",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompty dla Twojej branży, napisane na podstawie tego, czego ludzie szukają w Google. Trafiają tu tylko te, które pasują do Twojej marki.",
+        "dataSetsCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+        "industry": "Branża",
+        "pickIndustry": "Wybierz branżę",
         "soon": "Wkrótce",
         "notConnected": "Niepołączone",
         "noneYet": "Jeszcze brak",
@@ -29937,6 +29948,7 @@
     "description": "Znajdź konto, aby zobaczyć jego plan, co ostatnio wykorzystało i ile nas kosztowało, oraz powiązać je z jego subskrypcją w Stripe.",
     "sentimentLink": "Sentyment",
     "trackingHealthLink": "Kondycja śledzenia",
+    "promptDataSetsLink": "Zestawy promptów",
     "searchLabel": "Szukaj kont",
     "searchPlaceholder": "Nazwa konta, e-mail, ID konta lub klient Stripe (cus_…)",
     "search": "Szukaj",
@@ -30510,6 +30522,62 @@
         "late_run": "Uruchomienie marki nie zakończyło się {hours} godz. po starcie",
         "backlog": "Ponad {count} zadań czeka dłużej niż godzinę",
         "disk": "Baza danych zajmuje ponad {percent}% dysku"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Konta",
+    "title": "Zestawy promptów",
+    "description": "Zamień listę słów kluczowych branży w zestaw promptów, z wyszukiwaniami Google stojącymi za każdym z nich. Klienci widzą zestaw dopiero po publikacji.",
+    "new": {
+      "title": "Nowy zestaw",
+      "industry": "Branża",
+      "language": "Język",
+      "file": "Plik ze słowami kluczowymi",
+      "start": "Napisz",
+      "hint": "Excel, CSV lub tekst, jedno słowo kluczowe w wierszu, najwyżej {max, number}.",
+      "read": "{count, plural, one {Wczytano # słowo kluczowe} few {Wczytano # słowa kluczowe} many {Wczytano # słów kluczowych} other {Wczytano # słowa kluczowego}}",
+      "writing": "Trwa pisanie zestawu. Zajmie to kilka minut."
+    },
+    "refused": {
+      "invalid": "W tym pliku nie ma słów kluczowych, których możemy użyć.",
+      "running": "Trwa pisanie innego zestawu. Spróbuj ponownie, gdy się skończy.",
+      "unavailable": "Serwer nie odpowiedział. Spróbuj ponownie."
+    },
+    "empty": "Nie ma jeszcze zestawu.",
+    "columns": {
+      "industry": "Branża",
+      "language": "Język",
+      "status": "Status",
+      "keywords": "Słowa kluczowe",
+      "withVolume": "Z wolumenem",
+      "prompts": "Prompty",
+      "created": "Utworzono",
+      "prompt": "Prompt",
+      "stage": "Etap",
+      "topic": "Temat",
+      "searches": "Wyszukiwania Google/mies."
+    },
+    "status": {
+      "writing": "W trakcie",
+      "draft": "Szkic",
+      "published": "Opublikowany",
+      "failed": "Nie udało się"
+    },
+    "view": "Zobacz",
+    "publish": "Opublikuj",
+    "remove": "Usuń",
+    "failed": "Nie udało się. Spróbuj ponownie.",
+    "shown": "{shown, number} najczęściej wyszukiwanych z {total, number} promptów.",
+    "confirm": {
+      "cancel": "Anuluj",
+      "publish": {
+        "title": "Opublikować ten zestaw?",
+        "body": "Klienci zobaczą {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} dla branży {industry}. Zestaw opublikowany teraz dla tej branży i języka zostanie usunięty."
+      },
+      "remove": {
+        "title": "Usunąć ten zestaw?",
+        "body": "Zestaw {industry} i {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} zostaną usunięte. Nie można tego cofnąć."
       }
     }
   },

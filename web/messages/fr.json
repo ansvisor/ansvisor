@@ -20866,6 +20866,13 @@
         },
         "picked": "Sélection : {count}"
       },
+      "dataSet": {
+        "badge": "Jeu de prompts",
+        "filter": "Jeux de prompts",
+        "searches": "{searches} recherches Google/mois",
+        "tipTitle": "Recherches Google derrière ce prompt",
+        "tipNote": "Recherches Google mensuelles, dans le monde entier. Les moteurs d’IA ne partagent pas les leurs."
+      },
       "gap": {
         "badge": "Écart",
         "filter": "Écarts",
@@ -20893,6 +20900,10 @@
         "follow_up": "Suivis ChatGPT",
         "new": "Nouveau",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "des prompts pour votre secteur, écrits à partir de ce que les gens cherchent sur Google. Seuls ceux qui correspondent à votre marque sont ajoutés.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Secteur",
+        "pickIndustry": "Choisissez un secteur",
         "soon": "Bientôt",
         "notConnected": "Non connecté",
         "noneYet": "Aucune pour l’instant",
@@ -29947,6 +29958,7 @@
     "description": "Trouvez un compte pour voir son forfait, ce qu'il a utilisé et ce qu'il nous a coûté récemment, et le lier à son abonnement dans Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Santé du suivi",
+    "promptDataSetsLink": "Jeux de prompts",
     "searchLabel": "Rechercher des comptes",
     "searchPlaceholder": "Nom du compte, e-mail, ID du compte ou client Stripe (cus_…)",
     "search": "Rechercher",
@@ -30520,6 +30532,62 @@
         "late_run": "L'exécution d'une marque n'est pas terminée {hours} heures après son début",
         "backlog": "Plus de {count} tâches en attente depuis plus d'une heure",
         "disk": "Base de données au-delà de {percent} % de son disque"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Comptes",
+    "title": "Jeux de prompts",
+    "description": "Transformez la liste de mots-clés d'un secteur en un jeu de prompts, avec les recherches Google derrière chacun. Les clients ne voient un jeu qu'une fois que vous l'avez publié.",
+    "new": {
+      "title": "Nouveau jeu",
+      "industry": "Secteur",
+      "language": "Langue",
+      "file": "Fichier de mots-clés",
+      "start": "Écrire",
+      "hint": "Excel, CSV ou texte, un mot-clé par ligne, {max, number} mots-clés au maximum.",
+      "read": "{count, plural, one {# mot-clé lu} other {# mots-clés lus}}",
+      "writing": "Un jeu est en cours d'écriture. Cela prend quelques minutes."
+    },
+    "refused": {
+      "invalid": "Ce fichier ne contient aucun mot-clé utilisable.",
+      "running": "Un autre jeu est en cours d'écriture. Réessayez quand il sera terminé.",
+      "unavailable": "Le serveur n'a pas répondu. Réessayez."
+    },
+    "empty": "Aucun jeu pour le moment.",
+    "columns": {
+      "industry": "Secteur",
+      "language": "Langue",
+      "status": "Statut",
+      "keywords": "Mots-clés",
+      "withVolume": "Avec volume",
+      "prompts": "Prompts",
+      "created": "Créé",
+      "prompt": "Prompt",
+      "stage": "Étape",
+      "topic": "Sujet",
+      "searches": "Recherches Google/mois"
+    },
+    "status": {
+      "writing": "En cours",
+      "draft": "Brouillon",
+      "published": "Publié",
+      "failed": "Échec"
+    },
+    "view": "Voir",
+    "publish": "Publier",
+    "remove": "Supprimer",
+    "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "shown": "Les {shown, number} plus recherchés sur {total, number} prompts.",
+    "confirm": {
+      "cancel": "Annuler",
+      "publish": {
+        "title": "Publier ce jeu ?",
+        "body": "{count, plural, one {# prompt} other {# prompts}} pour {industry} seront proposés aux clients. Le jeu actuellement publié pour ce secteur et cette langue est supprimé."
+      },
+      "remove": {
+        "title": "Supprimer ce jeu ?",
+        "body": "Le jeu {industry} et ses {count, plural, one {# prompt} other {# prompts}} sont supprimés. Cette action est irréversible."
       }
     }
   },

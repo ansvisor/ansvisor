@@ -2,9 +2,10 @@
  * Where Find New Prompts writes a list from (owner, 2026-12-22, option A),
  * as the API's SUGGESTION_SOURCES: every source, the catalog alone, the
  * categories and products picked in the dialog, or one of the brand's data
- * sources alone (owner, 2026-12-24).
+ * sources alone (owner, 2026-12-24), or an Ansvisor Prompt Data Set, an
+ * industry's prompts written from Google searches (owner, 2026-12-27).
  */
-export type SuggestionSource = 'all' | 'catalog' | 'picked' | DataSource;
+export type SuggestionSource = 'all' | 'catalog' | 'picked' | 'data_set' | DataSource;
 
 /**
  * A data source a list can come from alone: the brand's visibility gaps
@@ -26,6 +27,23 @@ export interface DataSourceCounts {
   ga: number | null;
   fanout: number | null;
   followUp: number | null;
+  /** The industries with a published data set, and the brand's own industry. */
+  dataSets: PromptDataSets | null;
+}
+
+export interface PromptDataSets {
+  own: string | null;
+  sets: { industry: string; prompts: number }[];
+}
+
+/** The industry a data set's list is for: the one picked, else the brand's own when it has a set. */
+export function dataSetIndustry(
+  dataSets: PromptDataSets | null | undefined,
+  picked: string | null,
+): string | null {
+  const has = (name: string | null) => dataSets?.sets.some((s) => s.industry === name);
+  if (picked && has(picked)) return picked;
+  return dataSets?.own && has(dataSets.own) ? dataSets.own : null;
 }
 
 /** A data source's count in DataSourceCounts. */
@@ -54,14 +72,17 @@ export interface SuggestionPicks {
 /** What the refresh is asked to write from. */
 export type SuggestionFrom =
   | { source: 'all' | 'catalog' | DataSource }
+  | { source: 'data_set'; industry?: string }
   | { source: 'picked'; categoryIds: string[]; productIds: string[]; pages: string[] };
 
 /** The menu's choice as the refresh's body: picked items need at least one. */
 export function suggestionFrom(
   source: SuggestionSource,
   picks: SuggestionPicks,
+  industry?: string | null,
 ): SuggestionFrom | undefined {
   if (source === 'all') return undefined;
+  if (source === 'data_set') return { source, industry: industry ?? undefined };
   if (source !== 'picked') return { source };
   const categoryIds = picks.categories.map((c) => c.id);
   const productIds = picks.products.map((p) => p.id);

@@ -21,13 +21,14 @@ import {
   Tag,
   TrendingUp,
   Target,
+  Library,
   X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StageBadge } from '@/components/prompts/stage-badge';
 import type { PromptSuggestion } from '@/lib/actions/prompt-suggestions';
-import { formatNumber } from '@/lib/format';
+import { formatCompactNumber, formatNumber } from '@/lib/format';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import {
   businessHubSourceData,
@@ -37,6 +38,7 @@ import {
   chatGptFollowUpSourceData,
   gaSourceData,
   gapSourceData,
+  dataSetSourceData,
   gscSourceData,
   keywordImportSourceData,
   type GaSuggestionSourceData,
@@ -98,7 +100,7 @@ const GSC_BADGES: Record<GscSuggestionBadge, string> = {
  * Portal-based hover/focus tooltip (same pattern as the Insights InfoTip) —
  * native title attributes are delayed and unreliable, which read as broken.
  */
-function HoverTip({ content, children }: { content: string; children: React.ReactNode }) {
+function HoverTip({ content, children }: { content: React.ReactNode; children: React.ReactNode }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -162,6 +164,7 @@ function SourceBadges({
   const tFanout = useTranslations('prompts.suggestions.chatGptFanout');
   const tKeywords = useTranslations('prompts.suggestions.keywordImport');
   const tGap = useTranslations('prompts.suggestions.gap');
+  const tDataSet = useTranslations('prompts.suggestions.dataSet');
   const tSource = useTranslations('prompts.suggestions.sources');
   const format = useFormatter();
   const hub = businessHubSourceData(suggestion);
@@ -186,6 +189,7 @@ function SourceBadges({
   const fanout = chatGptFanoutSourceData(suggestion);
   const keywordGroup = keywordImportSourceData(suggestion);
   const gap = gapSourceData(suggestion);
+  const dataSet = dataSetSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
   const catalogTip = product?.pairWith
@@ -306,6 +310,39 @@ function SourceBadges({
             you: gap.brandAnswers,
             answers: gap.answers,
           })}
+        </span>
+      )}
+      {dataSet && (
+        <HoverTip
+          content={
+            <span className="grid gap-1 text-start">
+              <span className="font-medium">{tDataSet('tipTitle')}</span>
+              {dataSet.keywords.slice(0, 5).map((k) => (
+                <span key={k.text} className="flex justify-between gap-4">
+                  <span>{k.text}</span>
+                  {k.volume !== null && (
+                    <span className="tabular-nums">{formatCompactNumber(k.volume)}</span>
+                  )}
+                </span>
+              ))}
+              {dataSet.searches !== null && (
+                <span className="opacity-80">{tDataSet('tipNote')}</span>
+              )}
+            </span>
+          }
+        >
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.dataSet)}
+          >
+            <Library className={cn('h-3.5 w-3.5', LABEL_ICON.dataSet)} />
+            {tDataSet('badge')}
+          </Badge>
+        </HoverTip>
+      )}
+      {dataSet?.searches != null && (
+        <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+          {tDataSet('searches', { searches: formatCompactNumber(dataSet.searches) })}
         </span>
       )}
       {keywordGroup && (

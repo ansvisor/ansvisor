@@ -20864,6 +20864,13 @@
         },
         "picked": "Selecionados: {count}"
       },
+      "dataSet": {
+        "badge": "Conjunto de prompts",
+        "filter": "Conjuntos de prompts",
+        "searches": "{searches} buscas no Google/mês",
+        "tipTitle": "Buscas no Google por trás deste prompt",
+        "tipNote": "Buscas mensais no Google, no mundo todo. Os mecanismos de IA não divulgam as deles."
+      },
       "gap": {
         "badge": "Lacuna",
         "filter": "Lacunas",
@@ -20891,6 +20898,10 @@
         "follow_up": "Acompanhamentos do ChatGPT",
         "new": "Novo",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts para o seu setor, escritos a partir do que as pessoas buscam no Google. Só entram os que combinam com a sua marca.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Setor",
+        "pickIndustry": "Escolha um setor",
         "soon": "Em breve",
         "notConnected": "Não conectado",
         "noneYet": "Nenhum ainda",
@@ -29945,6 +29956,7 @@
     "description": "Encontre uma conta para ver o plano, o que ela usou e quanto nos custou recentemente, e vincule-a à assinatura no Stripe.",
     "sentimentLink": "Sentimento",
     "trackingHealthLink": "Saúde do monitoramento",
+    "promptDataSetsLink": "Conjuntos de prompts",
     "searchLabel": "Buscar contas",
     "searchPlaceholder": "Nome da conta, e-mail, ID da conta ou cliente do Stripe (cus_…)",
     "search": "Buscar",
@@ -30518,6 +30530,62 @@
         "late_run": "A execução de uma marca não terminou {hours} horas após o início",
         "backlog": "Mais de {count} tarefas aguardando há mais de uma hora",
         "disk": "Banco de dados acima de {percent}% do disco"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Contas",
+    "title": "Conjuntos de prompts",
+    "description": "Transforme a lista de palavras-chave de um setor em um conjunto de prompts, com as buscas no Google por trás de cada um. Os clientes só veem um conjunto depois que você o publica.",
+    "new": {
+      "title": "Novo conjunto",
+      "industry": "Setor",
+      "language": "Idioma",
+      "file": "Arquivo de palavras-chave",
+      "start": "Escrever",
+      "hint": "Excel, CSV ou texto, uma palavra-chave por linha, no máximo {max, number}.",
+      "read": "{count, plural, one {# palavra-chave lida} other {# palavras-chave lidas}}",
+      "writing": "Um conjunto está sendo escrito. Isso leva alguns minutos."
+    },
+    "refused": {
+      "invalid": "Este arquivo não tem palavras-chave que possamos usar.",
+      "running": "Outro conjunto está sendo escrito. Tente novamente quando terminar.",
+      "unavailable": "O servidor não respondeu. Tente novamente."
+    },
+    "empty": "Nenhum conjunto ainda.",
+    "columns": {
+      "industry": "Setor",
+      "language": "Idioma",
+      "status": "Status",
+      "keywords": "Palavras-chave",
+      "withVolume": "Com volume",
+      "prompts": "Prompts",
+      "created": "Criado",
+      "prompt": "Prompt",
+      "stage": "Etapa",
+      "topic": "Tópico",
+      "searches": "Buscas no Google/mês"
+    },
+    "status": {
+      "writing": "Escrevendo",
+      "draft": "Rascunho",
+      "published": "Publicado",
+      "failed": "Falhou"
+    },
+    "view": "Ver",
+    "publish": "Publicar",
+    "remove": "Excluir",
+    "failed": "Não funcionou. Tente novamente.",
+    "shown": "Os {shown, number} mais buscados de {total, number} prompts.",
+    "confirm": {
+      "cancel": "Cancelar",
+      "publish": {
+        "title": "Publicar este conjunto?",
+        "body": "{count, plural, one {# prompt} other {# prompts}} para {industry} serão oferecidos aos clientes. O conjunto publicado agora para este setor e idioma é excluído."
+      },
+      "remove": {
+        "title": "Excluir este conjunto?",
+        "body": "O conjunto {industry} e seus {count, plural, one {# prompt} other {# prompts}} são excluídos. Isso não pode ser desfeito."
       }
     }
   },

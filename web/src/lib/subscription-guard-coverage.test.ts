@@ -102,6 +102,13 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The same page (00622): staff turn one brand's sentiment analysis off or on.
   'staff-brand-sentiment.ts:setBrandSentiment':
     'Ansvisor staff only (STAFF_EMAILS): turns a brand’s sentiment analysis off or on, a column the client may not write; nothing that runs or costs',
+  // The staff Prompt data sets page (00740): Ansvisor's own prompt sets by industry.
+  'staff-prompt-data-sets.ts:startPromptDataSet':
+    "Ansvisor staff only (STAFF_EMAILS): writes an industry's prompt set from our own keyword list on our own keys, never a customer's workspace",
+  'staff-prompt-data-sets.ts:publishPromptDataSet':
+    "Ansvisor staff only (STAFF_EMAILS): publishes one of our own prompt sets, a table only the server reads; no customer's data",
+  'staff-prompt-data-sets.ts:deletePromptDataSet':
+    "Ansvisor staff only (STAFF_EMAILS): deletes one of our own prompt sets, a table only the server reads; no customer's data",
   // The staff account page (00631): staff turn a workspace's automatic jobs off or cap them.
   'staff-automation.ts:saveAutomationSettings':
     "Ansvisor staff only (STAFF_EMAILS): turns off or caps a workspace's automatic jobs, a column the client may not write; it only lowers what runs",

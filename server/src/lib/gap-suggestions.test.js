@@ -15,6 +15,7 @@ const {
   isRelevantGapSuggestion,
   readGaps,
   risingTrend,
+  withoutGapKey,
 } = await import('./gap-suggestions.js');
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
@@ -83,6 +84,19 @@ describe('reading the gaps', () => {
   });
 });
 
+describe('withoutGapKey', () => {
+  it("takes the gap's own key out of a reason, and leaves every other word", () => {
+    const gap = { key: 'G2' };
+    expect(withoutGapKey('Tracks the long-term aspect of G2, where rivals lead.', gap)).toBe(
+      'Tracks the long-term aspect of this gap, where rivals lead.',
+    );
+    expect(withoutGapKey('Closes gap G2 for G20 buyers', gap)).toBe(
+      'Closes this gap for G20 buyers',
+    );
+    expect(withoutGapKey('Reviews on G2 matter', undefined)).toBe('Reviews on G2 matter');
+  });
+});
+
 describe('isRelevantGapSuggestion', () => {
   it('keeps 0.6 and up, and one that was not rated', () => {
     expect([null, 1, 0.6, 0.5, 0].map(isRelevantGapSuggestion)).toEqual([
@@ -131,5 +145,27 @@ describe('00739', () => {
     expect(sql).toMatch(
       /grant execute on function public\.gap_suggestion_candidates\([^)]*\) to service_role/,
     );
+  });
+});
+
+describe('migration 00742', () => {
+  const sql = readFileSync(
+    new URL('../../../supabase/migrations/00742_gap_candidates_from_rollups.sql', import.meta.url),
+    'utf8',
+  );
+  const body = sql.split('as $$')[1].split('$$;')[0];
+
+  it("reads the daily rollups, never the answers, and only the brand's own", () => {
+    expect(body).toContain('from insights_prompt_daily d');
+    expect(body).toContain('from insights_competitor_prompt_daily r');
+    expect(body).not.toContain('prompt_results');
+    for (const alias of ['d', 'c', 'r', 's']) {
+      expect(body).toContain(`${alias}.brand_id = p_brand_id`);
+    }
+  });
+
+  it('stays with the API', () => {
+    expect(sql).toMatch(/revoke all on function[^;]*from public, anon, authenticated;/);
+    expect(sql).toMatch(/grant execute on function[^;]*to service_role;/);
   });
 });

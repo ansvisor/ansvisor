@@ -20862,6 +20862,13 @@
         },
         "picked": "Selezionati: {count}"
       },
+      "dataSet": {
+        "badge": "Set di prompt",
+        "filter": "Set di prompt",
+        "searches": "{searches} ricerche Google/mese",
+        "tipTitle": "Ricerche Google dietro questo prompt",
+        "tipNote": "Ricerche Google mensili in tutto il mondo. I motori di IA non condividono le loro."
+      },
       "gap": {
         "badge": "Divario",
         "filter": "Divari",
@@ -20889,6 +20896,10 @@
         "follow_up": "Follow-up di ChatGPT",
         "new": "Nuovo",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompt per il tuo settore, scritti da ciò che le persone cercano su Google. Arrivano solo quelli adatti al tuo brand.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompt}}",
+        "industry": "Settore",
+        "pickIndustry": "Scegli un settore",
         "soon": "Presto",
         "notConnected": "Non collegato",
         "noneYet": "Ancora nessuno",
@@ -29943,6 +29954,7 @@
     "description": "Trova un account per vederne il piano, cosa ha usato e quanto ci è costato di recente, e collegalo al suo abbonamento in Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Stato del monitoraggio",
+    "promptDataSetsLink": "Set di prompt",
     "searchLabel": "Cerca account",
     "searchPlaceholder": "Nome account, e-mail, ID account o cliente Stripe (cus_…)",
     "search": "Cerca",
@@ -30516,6 +30528,62 @@
         "late_run": "L’esecuzione di un brand non è terminata {hours} ore dopo l’avvio",
         "backlog": "Oltre {count} attività in attesa da più di un’ora",
         "disk": "Database oltre il {percent}% del suo disco"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Account",
+    "title": "Set di prompt",
+    "description": "Trasforma l'elenco di parole chiave di un settore in un set di prompt, con le ricerche Google dietro ciascuno. I clienti vedono un set solo quando lo pubblichi.",
+    "new": {
+      "title": "Nuovo set",
+      "industry": "Settore",
+      "language": "Lingua",
+      "file": "File di parole chiave",
+      "start": "Scrivi",
+      "hint": "Excel, CSV o testo, una parola chiave per riga, al massimo {max, number}.",
+      "read": "{count, plural, one {# parola chiave letta} other {# parole chiave lette}}",
+      "writing": "Un set è in scrittura. Ci vogliono alcuni minuti."
+    },
+    "refused": {
+      "invalid": "Questo file non contiene parole chiave utilizzabili.",
+      "running": "È in scrittura un altro set. Riprova quando è finito.",
+      "unavailable": "Il server non ha risposto. Riprova."
+    },
+    "empty": "Ancora nessun set.",
+    "columns": {
+      "industry": "Settore",
+      "language": "Lingua",
+      "status": "Stato",
+      "keywords": "Parole chiave",
+      "withVolume": "Con volume",
+      "prompts": "Prompt",
+      "created": "Creato",
+      "prompt": "Prompt",
+      "stage": "Fase",
+      "topic": "Argomento",
+      "searches": "Ricerche Google/mese"
+    },
+    "status": {
+      "writing": "In scrittura",
+      "draft": "Bozza",
+      "published": "Pubblicato",
+      "failed": "Non riuscito"
+    },
+    "view": "Vedi",
+    "publish": "Pubblica",
+    "remove": "Elimina",
+    "failed": "Non ha funzionato. Riprova.",
+    "shown": "I {shown, number} più cercati su {total, number} prompt.",
+    "confirm": {
+      "cancel": "Annulla",
+      "publish": {
+        "title": "Pubblicare questo set?",
+        "body": "{count, plural, one {# prompt} other {# prompt}} per {industry} saranno proposti ai clienti. Il set ora pubblicato per questo settore e questa lingua viene eliminato."
+      },
+      "remove": {
+        "title": "Eliminare questo set?",
+        "body": "Il set {industry} e i suoi {count, plural, one {# prompt} other {# prompt}} vengono eliminati. L'operazione non si può annullare."
       }
     }
   },
