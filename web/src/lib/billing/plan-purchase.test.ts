@@ -11,11 +11,11 @@ import {
   offerChoice,
   periodPrice,
   planChange,
-  planRequestSchema,
   subscriptionEnded,
   takesPromoCode,
   trialOffer,
 } from './plan-purchase';
+import { planRequestSchema } from './plan-request';
 import type { PromoOffer } from './promo-code';
 
 describe('plan prices', () => {

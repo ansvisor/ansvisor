@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { PLANS, hasFeature } from '@/config/plans';
 import { slugify } from '@/lib/slug';
 
@@ -80,7 +79,7 @@ export function logoBytesOk(bytes: Uint8Array, type: string): boolean {
 
 // ─── Colors ──────────────────────────────────────────────────────────────────
 
-const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+export const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 /** A color as the kit keeps it, #rrggbb in lower case, or null for one it can't read. */
 export function normalizeHex(value: string): string | null {
@@ -157,29 +156,6 @@ export function kitInUse(
 ): boolean {
   return planHasWhiteLabel && Boolean(kit && (kit.companyName || kit.logoPath));
 }
-
-/** One line of text, trimmed; empty is no value. */
-const line = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .refine((value) => !/\p{Cc}/u.test(value))
-    .nullable()
-    .transform((value) => value || null);
-
-/** The kit's words and color, as Settings › White label saves them. */
-export const kitTextSchema = z.object({
-  companyName: line(COMPANY_NAME_MAX),
-  footerText: line(FOOTER_MAX),
-  accentColor: z
-    .string()
-    .regex(HEX)
-    .nullable()
-    .transform((value) => (value ? normalizeHex(value) : null)),
-});
-
-export type KitTextInput = z.input<typeof kitTextSchema>;
 
 // ─── Reports and exports ─────────────────────────────────────────────────────
 

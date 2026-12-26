@@ -9,7 +9,6 @@ import {
   isLogoPathIn,
   kitInUse,
   kitLogoFolder,
-  kitTextSchema,
   logoBytesOk,
   logoProblem,
   logoTypeOf,
@@ -23,6 +22,7 @@ import {
   withFileWord,
   type ReportBranding,
 } from './kit';
+import { kitTextSchema } from './kit-text';
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 const BRAND = '22222222-2222-4222-8222-222222222222';
