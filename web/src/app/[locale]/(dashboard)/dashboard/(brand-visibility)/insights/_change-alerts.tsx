@@ -14,6 +14,7 @@ import type { BrandChangesResult } from '@/lib/actions/change-alerts';
 import {
   PERCENT_METRICS,
   balanceChangeAlerts,
+  changeWindowDays,
   isBadNews,
   pickChangeAlerts,
   steadiestPlatform,
@@ -273,7 +274,22 @@ function ChangeLine({
             data-action="insights.changeAlerts.why"
             className="gap-1.5 rounded-full"
             onClick={() => {
-              panel.fill(t(alert.competitorId ? 'whyRivalQuestion' : 'whyQuestion', values));
+              // With the days themselves: "last 3 days" was counted from the check's day.
+              const { from, to } = changeWindowDays(alert);
+              const days = f
+                .dateTimeRange(new Date(from), new Date(to), {
+                  month: 'short',
+                  day: 'numeric',
+                  timeZone: 'UTC',
+                })
+                // Plain spaces: the question is text the person may edit.
+                .replace(/[\u2009\u202f]/g, ' ');
+              panel.fill(
+                t(alert.competitorId ? 'whyRivalQuestion' : 'whyQuestion', {
+                  ...values,
+                  window: `${values.window} (${days})`,
+                }),
+              );
               if (!panel.open) panel.toggle();
             }}
           >

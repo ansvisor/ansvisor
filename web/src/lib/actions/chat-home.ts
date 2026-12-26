@@ -12,7 +12,7 @@ import { pageKey } from '@/lib/content/sources';
 import { menuOfProfile, readRoleHidden, type MenuProfile } from '@/lib/menu-access';
 import { OPEN_SIGNAL_STATUSES } from '@/lib/signals/registry';
 import { sinceMoves, sincePeriods, type SinceYouLeft } from '@/lib/chat/since';
-import { LEFT_OUT_PLATFORMS } from '@/lib/mcp/why';
+import { LEFT_OUT_PLATFORMS, whyEngineOf } from '@/lib/mcp/why';
 import { missingCompetitorTypeColumn } from '@/lib/competitor-types';
 
 /**
@@ -275,10 +275,8 @@ export async function readSinceYouLeft(brandId: string): Promise<SinceResult> {
       cells
         .filter((cell) => !LEFT_OUT_PLATFORMS.has(cell.platform ?? ''))
         .map((cell) => ({
-          key: [cell.prompt_id, cell.platform ?? '', cell.model_used ?? '', cell.region ?? ''].join(
-            '|',
-          ),
-          engine: cell.model_used ?? cell.platform ?? 'unknown',
+          key: [cell.prompt_id, whyEngineOf(cell), cell.region ?? ''].join('|'),
+          engine: whyEngineOf(cell),
           period: cell.period,
           runs: Number(cell.runs) || 0,
           answers: Number(cell.answers) || 0,

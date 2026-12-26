@@ -247,7 +247,7 @@ describe('explainChangeFor', () => {
 
     const out = await explainChangeFor(auth, { brandId: BRAND, metric: 'mention_rate' }, NOW);
     if (!out || 'ok' in out) throw new Error('no analysis');
-    expect(out.scope.engines).toEqual(['gpt-5']);
+    expect(out.scope.engines).toEqual(['chatgpt-web']);
     expect(out.runs_compared).toEqual({ a: 14, b: 14, cells: 2 });
     expect(out.complete).toBe(false);
     expect(out.data_as_of).toBe('2026-10-18T06:00:00.000Z');
@@ -361,6 +361,26 @@ describe('explainChangeFor on visibility', () => {
       mix_effect: { contribution: 50, engines_added: ['gemini-web'], engines_removed: [] },
     });
     expect(analysis.causes.map((c) => c.kind)).toEqual(['engines_changed']);
+  });
+});
+
+describe('explainChangeFor on a platform whose model name changed', () => {
+  it('compares its prompts by platform, not as dropped and added again', async () => {
+    db.rpcs.chat_why_cells = () => ({
+      cells: Array.from({ length: 10 }, (_, i) => [
+        { ...rpcCell(`p${i}`, 'a', 5, 7, 'gemini-web'), model_used: 'gemini-web' },
+        { ...rpcCell(`p${i}`, 'b', 2, 4, 'gemini-web'), model_used: '3.5 Flash-Lite' },
+        { ...rpcCell(`p${i}`, 'b', 0, 3, 'gemini-web'), model_used: '4 Hydrogen' },
+      ]).flat(),
+      daily: [],
+      complete: true,
+    });
+    const out = await explainChangeFor(auth, { brandId: BRAND, metric: 'mention_rate' }, NOW);
+    const { analysis, scope } = out as ExplainChangeOutput;
+    expect(scope.engines).toEqual(['gemini-web']);
+    expect(analysis).toMatchObject({ value_a: 71.4, value_b: 28.6, stable_cells: 10 });
+    expect(analysis.causes.map((c) => c.kind)).not.toContain('engines_changed');
+    expect(analysis.causes.map((c) => c.kind)).not.toContain('prompt_set_changed');
   });
 });
 
