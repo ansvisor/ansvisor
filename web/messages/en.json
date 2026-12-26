@@ -5590,6 +5590,7 @@
     "copy": "Copy image",
     "svg": "Chart as SVG",
     "copied": "Image copied",
+    "rows": "Rows {start}–{end} of {total}",
     "failed": "The picture couldn't be made. Try again."
   },
   "datePicker": {

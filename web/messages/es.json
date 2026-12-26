@@ -5609,6 +5609,7 @@
     "copy": "Copiar imagen",
     "svg": "Gráfico en SVG",
     "copied": "Imagen copiada",
+    "rows": "Filas {start}–{end} de {total}",
     "failed": "No se pudo crear la imagen. Inténtelo de nuevo."
   },
   "datePicker": {

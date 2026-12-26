@@ -258,7 +258,13 @@ function TablePager({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between border-t px-4 py-3">
+    // Which rows these are, for the card's picture (lib/card-image.ts).
+    <div
+      data-slot="table-pager"
+      data-start={start}
+      data-total={total}
+      className="flex items-center justify-between border-t px-4 py-3"
+    >
       <span className="text-xs text-muted-foreground tabular-nums">
         {t('range', { start: start + 1, end, total })}
       </span>

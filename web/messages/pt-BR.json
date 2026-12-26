@@ -5613,6 +5613,7 @@
     "copy": "Copiar imagem",
     "svg": "Gráfico em SVG",
     "copied": "Imagem copiada",
+    "rows": "Linhas {start}–{end} de {total}",
     "failed": "Não foi possível criar a imagem. Tente novamente."
   },
   "datePicker": {

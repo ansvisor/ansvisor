@@ -135,7 +135,11 @@ function PagesTable({ report }: { report: TrafficBots }) {
         </TableBody>
       </Table>
       {report.pageCount > report.pages.length && (
-        <p className="px-6 pt-3 text-xs text-muted-foreground">
+        <p
+          data-slot="table-count"
+          data-total={report.pageCount}
+          className="px-6 pt-3 text-xs text-muted-foreground"
+        >
           {t('morePages', {
             shown: formatNumber(report.pages.length),
             count: formatNumber(report.pageCount),

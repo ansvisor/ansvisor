@@ -5559,6 +5559,7 @@
     "copy": "复制图片",
     "svg": "图表 SVG",
     "copied": "图片已复制",
+    "rows": "第 {start}–{end} 行，共 {total} 行",
     "failed": "无法生成图片，请重试。"
   },
   "datePicker": {

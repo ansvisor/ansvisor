@@ -5603,6 +5603,7 @@
     "copy": "Resmi kopyala",
     "svg": "Grafiği SVG olarak indir",
     "copied": "Resim kopyalandı",
+    "rows": "{total} satırdan {start}–{end} arası",
     "failed": "Resim oluşturulamadı. Tekrar deneyin."
   },
   "datePicker": {

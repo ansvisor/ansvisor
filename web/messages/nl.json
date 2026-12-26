@@ -5611,6 +5611,7 @@
     "copy": "Afbeelding kopiëren",
     "svg": "Grafiek als SVG",
     "copied": "Afbeelding gekopieerd",
+    "rows": "Rijen {start}–{end} van {total}",
     "failed": "De afbeelding kon niet worden gemaakt. Probeer het opnieuw."
   },
   "datePicker": {

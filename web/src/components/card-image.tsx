@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { chartFileName, downloadBlob, downloadChart } from '@/lib/chart-export';
+import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -87,6 +88,7 @@ export function CardImage({
 }) {
   const t = useTranslations('cardImage');
   const locale = useLocale();
+  const f = numberFormat(locale);
   const scope = useContext(CardImageContext);
   const brand = useBrandStore((s) => s.getActiveBrand());
   const trigger = useRef<HTMLButtonElement>(null);
@@ -117,6 +119,14 @@ export function CardImage({
       meta: [brand?.name, ownRange ?? scope.range, today].filter(Boolean).join(' · '),
       footer,
       logo,
+      rows: (start, end, total) => {
+        const count = Number(total);
+        return t('rows', {
+          start: f.number(start),
+          end: f.number(end),
+          total: Number.isNaN(count) ? String(total) : f.number(count),
+        });
+      },
     });
   };
 

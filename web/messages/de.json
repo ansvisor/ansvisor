@@ -5615,6 +5615,7 @@
     "copy": "Bild kopieren",
     "svg": "Diagramm als SVG",
     "copied": "Bild kopiert",
+    "rows": "Zeilen {start}–{end} von {total}",
     "failed": "Das Bild konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
   },
   "datePicker": {

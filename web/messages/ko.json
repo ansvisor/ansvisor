@@ -5586,6 +5586,7 @@
     "copy": "이미지 복사",
     "svg": "차트를 SVG로 저장",
     "copied": "이미지를 복사했습니다",
+    "rows": "전체 {total}행 중 {start}–{end}행",
     "failed": "이미지를 만들지 못했습니다. 다시 시도하세요."
   },
   "datePicker": {
