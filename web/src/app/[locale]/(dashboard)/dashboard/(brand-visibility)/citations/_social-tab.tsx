@@ -54,6 +54,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 
 export type SocialView = 'channels' | 'posts';
@@ -812,6 +813,7 @@ export function SocialTab({
   const t = useTranslations('citations.page.social');
   const tPage = useTranslations('citations.page');
   const tReadError = useTranslations('brandVisibility.readError');
+  const tLoading = useTranslations('brandVisibility');
   const filtersKey = JSON.stringify([brandId, filters]);
 
   const label = (id: SocialChannelId) =>
@@ -875,11 +877,7 @@ export function SocialTab({
     );
   }
   if (loading || !social) {
-    return (
-      <div className="flex items-center justify-center py-16" role="status">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   const cited = channels.filter((c) => c.citations > 0);

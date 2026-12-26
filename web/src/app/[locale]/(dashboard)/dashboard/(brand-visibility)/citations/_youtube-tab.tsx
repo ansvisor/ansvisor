@@ -49,6 +49,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 
 export type YoutubeView = 'videos' | 'pages';
@@ -486,6 +487,7 @@ export function YoutubeTab({
   const t = useTranslations('citations.page.youtube');
   const tPage = useTranslations('citations.page');
   const tReadError = useTranslations('brandVisibility.readError');
+  const tLoading = useTranslations('brandVisibility');
   const caughtError = useCaughtErrorText();
   // Videos whose mark is being saved.
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
@@ -559,11 +561,7 @@ export function YoutubeTab({
     );
   }
   if (loading || !youtube) {
-    return (
-      <div className="flex items-center justify-center py-16" role="status">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   const segmentButton = (picked: boolean, onClick: () => void, label: string) => (

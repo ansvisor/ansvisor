@@ -115,6 +115,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -553,14 +554,11 @@ function CompetitorGapsTab({
   onSelect: (id: string) => void;
 }) {
   const tBrandVisibility = useTranslations('brandVisibility.readError');
+  const tLoading = useTranslations('brandVisibility');
   const t = useTranslations('citations.page');
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
   if (failed) {
     return (
@@ -574,11 +572,7 @@ function CompetitorGapsTab({
   }
   // Not read yet (the tab just opened): loading, as above.
   if (!gaps) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   return (

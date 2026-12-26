@@ -73,16 +73,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Globe,
-  TrendingUp,
-  TrendingDown,
-  LayoutList,
-  Search,
-  X,
-  Loader2,
-  CalendarX2,
-} from 'lucide-react';
+import { Globe, TrendingUp, TrendingDown, LayoutList, Search, X, CalendarX2 } from 'lucide-react';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 import { formatRelative } from '@/lib/format-relative';
 import { formatNumber } from '@/lib/format';
@@ -674,19 +666,35 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     onChecked: () => void loadSources(),
   });
 
-  // A new range shows only a spinner until the page and every section have
+  // A new range shows only the page's outline until the page and every section have
   // its data, rather than one range's numbers beside another's.
   const rangeGate = useRangeGate(
     rangeKey,
     summaryRange === rangeKey && logsRange === rangeKey && (sources !== null || sourcesFailed),
   );
-  const rangeSpinner = (
-    <div className="flex justify-center py-24" role="status" aria-label={t('loadingRange')}>
-      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+  const rangeSkeleton = (
+    <div className="space-y-6" role="status" aria-label={t('loadingRange')}>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <Card key={i}>
+            <CardContent className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-16" />
+              <Skeleton className="h-3 w-3/4" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <Card aria-hidden>
+        <CardContent className="space-y-4">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-64 w-full" />
+        </CardContent>
+      </Card>
     </div>
   );
 
-  // No early spinner for the first read: the gate shows it, and the open
+  // No early skeleton for the first read: the gate shows it, and the open
   // tab's sections stay mounted behind it, so they read alongside the summary.
   const totalVisits = summary?.totalVisits ?? 0;
   // From the summary, not the selected range: while a new range loads, the
@@ -927,7 +935,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
           </div>
         </Tabs>
 
-        {!rangeGate.settled && rangeSpinner}
+        {!rangeGate.settled && rangeSkeleton}
         <RangeReadyProvider value={rangeGate.value}>
           {/* Kept mounted while hidden, so the open tab's sections read the new
             range side by side; laid out at full width, so charts measure
@@ -1311,9 +1319,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                     </CardHeader>
                     <CardContent className="p-0">
                       {isLoadingLogs ? (
-                        <div className="flex items-center justify-center py-8">
-                          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                        </div>
+                        <RowsLoading label={t('loadingRange')} className="px-4" />
                       ) : (filters.platform || filters.search) && logs.length === 0 ? (
                         <EmptyLogsState hasFilters={true} />
                       ) : logs.length === 0 ? (

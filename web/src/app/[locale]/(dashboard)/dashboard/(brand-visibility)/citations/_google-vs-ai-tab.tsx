@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowDown, ExternalLink, Loader2, Search, Sparkles } from 'lucide-react';
+import { ArrowDown, ExternalLink, Search, Sparkles } from 'lucide-react';
 import type { CitationGoogleVsAi, CitationsFilters } from '@/lib/actions/citations';
 import type { GoogleVsAiLabel, GoogleVsAiPage } from '@/lib/citations/google-vs-ai';
 import { compareGoogleVsAi } from '@/lib/citations/google-vs-ai';
@@ -28,6 +28,7 @@ import type { DialogPreset } from '@/components/content/new-content-dialog';
 import { Link } from '@/i18n/navigation';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { formatNumber } from '@/lib/format';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { dayLabel, pageLabel, picked } from './_decay-tab';
@@ -105,6 +106,7 @@ export function GoogleVsAiTab({
 }) {
   const t = useTranslations('citations.googleVsAi');
   const tPage = useTranslations('citations.page');
+  const tLoading = useTranslations('brandVisibility');
   const format = useFormatter();
   const { cache } = useBrandVisibilityShell();
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === brandId) ?? null);
@@ -162,11 +164,7 @@ export function GoogleVsAiTab({
     );
   }
   if (!data) {
-    return (
-      <div className="flex items-center justify-center py-16" role="status">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   const empty = (title: string, body: string, action?: React.ReactNode) => (

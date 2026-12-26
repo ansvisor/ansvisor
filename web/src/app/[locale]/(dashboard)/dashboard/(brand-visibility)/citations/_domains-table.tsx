@@ -2,7 +2,8 @@
 
 import { memo } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, ExternalLink, Filter as FilterIcon, Loader2, RotateCw } from 'lucide-react';
+import { AlertCircle, ExternalLink, Filter as FilterIcon, RotateCw } from 'lucide-react';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -189,12 +190,7 @@ export function EmptyRows({
 
   // ── 1. Checking ──────────────────────────────────────────────────────────────
   if (hasAnyCitations === null) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/60 mb-3" />
-        <p className="text-xs text-muted-foreground">{t('checking')}</p>
-      </div>
-    );
+    return <RowsLoading label={t('checking')} />;
   }
 
   // ── 2. Period-aware: data exists outside this window ─────────────────────────
