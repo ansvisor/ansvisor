@@ -42,10 +42,11 @@ const improved = () => ['completed', 'improved'];
 const rejected = (reason = 'not_relevant') => ['dismissed', 'pending_measurement', reason];
 
 describe('parseRows', () => {
-  it('leaves out an action replaced after it went stale: nobody closed it', () => {
+  it('leaves out an action the nightly pass closed itself: nobody closed it', () => {
     const { rows, skipped } = parseRows(
       [
         '{"action":"a1","kind":"k","current":1,"change":-2,"status":"dismissed","dismissReason":"replaced"}',
+        '{"action":"a3","kind":"k","current":1,"change":-2,"status":"dismissed","dismissReason":"signals_resolved"}',
         '{"action":"a2","kind":"k","current":1,"change":-2,"status":"dismissed","dismissReason":"not_now"}',
       ].join('\n'),
     );

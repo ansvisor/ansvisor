@@ -211,8 +211,8 @@ export interface ActionHistoryItem {
   readings?: OutcomeReading[];
   outcomeFinal?: boolean;
   /**
-   * Why it was dismissed, when someone said (learning A5), or `replaced`
-   * when a new action of its kind replaced it after it went stale (00563).
+   * Why it was dismissed, when someone said (learning A5), or why the
+   * nightly pass closed it (PASS_CLOSED_REASONS).
    */
   dismissReason?: ActionClosedReason | null;
   /** Its signals when it was measured; absent before, or with no signal behind it. */

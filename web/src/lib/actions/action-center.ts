@@ -126,6 +126,11 @@ export interface ActionItem {
    * data (00563): refreshed, not closed by anyone.
    */
   replaced?: boolean;
+  /**
+   * Closed by the nightly pass because every signal behind it had resolved
+   * and nobody had started (00754): not closed by anyone either.
+   */
+  signalsResolved?: boolean;
   taskTotal: number;
   taskCompleted: number;
   signalCount: number;

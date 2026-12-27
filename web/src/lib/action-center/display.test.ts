@@ -104,6 +104,10 @@ describe('actionTexts', () => {
     expect(actionContextTags({ ...resolved, status: 'new', signalCount: 2 }, tPage)).toEqual([
       '2 signals',
     ]);
+    // Closed by the nightly pass for that reason (00754): it says so.
+    expect(
+      actionContextTags({ ...resolved, status: 'dismissed', signalsResolved: true }, tPage),
+    ).toEqual(['Closed: signals resolved']);
   });
 
   it('marks an action added by hand, and only that one, with its prompts counted', () => {

@@ -26,6 +26,7 @@ import { generateActionsForBrand } from '../action-center/generate.js';
 import { rescoreBrandActions } from '../action-center/priority-data.js';
 import { sweepActionTasks } from '../action-center/task-writer/index.js';
 import { sweepStaleActions } from '../action-center/stale.js';
+import { closeResolvedActions } from '../action-center/close-resolved.js';
 import {
   syncBusinessHubNumbersAction,
   syncBusinessHubSetupAction,
@@ -87,6 +88,20 @@ async function markStaleActions(brandId, now) {
 }
 
 /**
+ * Actions nobody touched whose signals have all resolved close by themselves
+ * (action-center/close-resolved.js), skipped nights too. Best effort, as the
+ * stale sweep: they are looked at again the next night.
+ */
+async function closeResolved(brandId, now) {
+  try {
+    return await closeResolvedActions(brandId, { now });
+  } catch (err) {
+    logger.warn({ brandId, err: err.message }, '[actions] closing resolved actions failed');
+    return null;
+  }
+}
+
+/**
  * The ChatGPT Business Hub actions (action-center/from-business-hub.js),
  * behind BUSINESS_HUB_ENABLED: the setup action, once per brand, then the
  * weekly reminder to enter the numbers. Each takes one of the day's new
@@ -143,6 +158,9 @@ export async function runSignalPass(brandId, { runAt, now = new Date() } = {}) {
   }
 
   const recorded = await recordSignalsForBrand(brandId, { now });
+  // Before the night's actions: a new problem of a kind isn't filed under an
+  // action that is over.
+  const resolved = await closeResolved(brandId, now);
   const generated = recorded.skipped
     ? await rescoreSkippedNight(brandId, now)
     : await generateActionsForBrand(brandId, { now });
@@ -159,6 +177,7 @@ export async function runSignalPass(brandId, { runAt, now = new Date() } = {}) {
         signals: recorded,
         actions: generated,
         stale,
+        resolved,
         ...(businessHub ? { businessHub } : {}),
       },
     },
@@ -174,7 +193,7 @@ export async function runSignalPass(brandId, { runAt, now = new Date() } = {}) {
     });
   }
 
-  return { trackingRunAt, signals: recorded, actions: generated, stale };
+  return { trackingRunAt, signals: recorded, actions: generated, stale, resolved };
 }
 
 /**

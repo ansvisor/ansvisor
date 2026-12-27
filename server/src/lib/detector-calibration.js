@@ -23,6 +23,7 @@
  */
 
 import { ENGINE_THRESHOLDS } from '../config/action-engine.js';
+import { CLOSED_BY_PASS } from './action-center/closed-by-pass.js';
 
 /** Fewer actions than this for a kind, and nothing is said of it. */
 export const MIN_ACTIONS = 20;
@@ -410,9 +411,10 @@ export function parseRows(text) {
       skipped += 1;
       continue;
     }
-    // Replaced after going stale (00563): nobody closed it, so it says
-    // nothing about the detector. An older export may still hold one.
-    if (row.dismissReason === 'replaced') continue;
+    // Closed by the nightly pass, replaced after going stale (00563) or its
+    // signals resolved (00754): nobody closed it, so it says nothing about
+    // the detector. An older export may still hold one.
+    if (CLOSED_BY_PASS.includes(row.dismissReason)) continue;
     const current = num(row.current);
     const change = num(row.change);
     const { strength, from } = strengthOf(row.kind, current, change);

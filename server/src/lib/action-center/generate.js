@@ -38,6 +38,10 @@
  *    one's still-open signals included (00563). Nobody
  *    was executing against it, so nothing is taken from anyone.
  *
+ *  - a RESOLVED action (close-resolved.js: still New, untouched, every signal
+ *    behind it resolved for closeResolvedAfterDays) is closed before this
+ *    runs, and doesn't rest its kind: the problem coming back opens a new one.
+ *
  * Two questions, answered in that order (#818 phase 6). *What did we find?*
  * writes a candidate for every definition that matched, every night, whether
  * or not anything can be done about it. *What should we act on?* promotes
@@ -79,6 +83,7 @@ import { readWorkContext } from './tasks/work-context.js';
 import { PLAY_DEFINITIONS, categoryPagePlay, choosePlay } from './playbooks.js';
 import { categoryPageFor } from './category-play.js';
 import { siteTypeOf } from '../content-page-types.js';
+import { SIGNALS_RESOLVED } from './closed-by-pass.js';
 
 const DAY_MS = 86_400_000;
 /** The definition a store's topic action with a live category page optimizes it in (G16). */
@@ -506,7 +511,7 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // firing does not reopen as a fresh action the very next night.
   const { data: closedRows, error: closedErr } = await supabaseAdmin
     .from('actions')
-    .select('dedup_key, completed_at, updated_at, created_at')
+    .select('dedup_key, dismiss_reason, completed_at, updated_at, created_at')
     .eq('brand_id', brandId)
     .in('status', ['completed', 'dismissed'])
     .order('created_at', { ascending: false })
@@ -514,6 +519,9 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   if (closedErr) throw new Error(closedErr.message);
   const lastClosedAt = new Map();
   for (const row of closedRows ?? []) {
+    // Closed by the pass because its signals resolved (close-resolved.js):
+    // nobody turned it down, so the same problem coming back isn't rested.
+    if (row.dismiss_reason === SIGNALS_RESOLVED) continue;
     const closed = Date.parse(row.completed_at ?? row.updated_at ?? '') || 0;
     // By definition: a closed `#2` cycle rests its kind like the first.
     const slot = slotDefinition(row.dedup_key);
