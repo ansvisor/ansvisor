@@ -150,8 +150,8 @@ function TopicCard({
         <span className="block w-full">
           <GuideClipStill topic={topic.id} />
         </span>
-        <span className="flex w-full flex-1 items-start gap-2 p-3">
-          <span className="min-w-0 flex-1 text-sm font-medium">
+        <span className="flex w-full flex-1 flex-col items-start justify-between gap-2 p-3">
+          <span className="text-sm font-medium">
             {t(`topics.${topic.id}.title`, names)}
             {tab && (
               <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{tab}</span>
@@ -160,7 +160,7 @@ function TopicCard({
           {isDone ? (
             <DoneMark />
           ) : (
-            <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
               <Play className="size-3" aria-hidden />
               {t('clip.seconds', { count: clipSeconds(topic.id) })}
             </span>

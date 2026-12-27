@@ -80,7 +80,6 @@ const NO_PICTURE: Record<string, string> = {
   'components/chat/run/why-card.tsx': "part of Chat's answer, which exports on its own",
   'components/content/new-content-dialog.tsx': 'a dialog',
   'components/first-run/segmented-progress.tsx': "a run's progress",
-  'components/guide/guide-clip-kit.tsx': "the Guide's clips: made-up numbers",
   'components/onboarding-guide/spotlight.tsx': 'the guide over the app',
   'components/pitch/convert-pitch-dialog.tsx': 'a dialog',
   'components/prompts/bulk-import-prompts.tsx': 'an import preview',

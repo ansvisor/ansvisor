@@ -127,7 +127,7 @@ describe('PublicDemo', () => {
   it('shows the whole Guide: its topics, its clips, and the way to the demo’s own pages', () => {
     open('guide');
     expect(main().querySelector('h2')?.textContent).toBe('Prompts');
-    act(() => button('Read the full AI answers12 s').click());
+    act(() => main().querySelector<HTMLElement>('[data-guide-card="answer"]')!.click());
     expect(main().querySelector('[data-guide-topic="answer"] [data-slot="guide-clip"]')).not.toBe(
       null,
     );

@@ -83,7 +83,6 @@ export function GuidePage() {
   const [openId, setOpenId] = useState('');
   useEffect(() => {
     // The address is read after mount, as the other pages do (lib/url-state).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     const named = readUrlParam('area');
     const topic = readUrlParam('topic');
     const of = areas.find((each) =>
