@@ -1,3 +1,4 @@
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import type { Report } from '@/lib/actions/reports';
 import { reportFileName, type ReportBranding } from '@/lib/white-label/kit';
 import { pdfImage } from '@/lib/white-label/pdf-image';
@@ -25,4 +26,5 @@ export async function saveReportPdf(report: Report, kit: ReportBranding | null):
   a.download = reportFileName(kit, report.payload.brandName, report.dateTo);
   a.click();
   URL.revokeObjectURL(url);
+  noteExport(report.brandId, 'reports', 'pdf');
 }

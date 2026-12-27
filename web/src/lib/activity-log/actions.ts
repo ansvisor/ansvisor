@@ -101,6 +101,12 @@ export const ACTIVITY_AREAS = {
   notification: ['notification.choices_changed'],
   // An agent's run when it ends, with its skills, and a skill used in Chat (usage.ts).
   agent: ['agent.run_ended', 'agent.skill_used'],
+  // A Site Audit a person started; never the ones Ansvisor runs by itself (the API, usage.ts for MCP).
+  site_audit: ['site_audit.started'],
+  // Data taken out as a file or to a person's own app, and brought in: its
+  // kind, format and rows (usage.ts, transfers.ts). The whole workspace's export is `data`.
+  export: ['export.downloaded', 'export.sent'],
+  import: ['import.added'],
   // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
   stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
@@ -113,13 +119,13 @@ export const ACTIVITY_AREA_GROUPS = {
   access: ['sign_in', 'team', 'api_key', 'security', 'stream'],
   data: ['data', 'share', 'cms', 'integration', 'connection'],
   brands: ['brand', 'prompt', 'notification'],
-  usage: ['agent'],
+  usage: ['agent', 'site_audit', 'export', 'import'],
 } as const satisfies Record<string, readonly ActivityArea[]>;
 export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
 
 /**
  * The areas that say how the workspace is used, not what was changed: only
- * on the plans with the log, and left out of the SIEM stream (00715).
+ * on the plans with the log, and left out of the SIEM stream (00747).
  */
 export const USAGE_AREAS = ACTIVITY_AREA_GROUPS.usage;
 
@@ -150,7 +156,8 @@ export type ActivityTargetType =
   | 'sso_connection'
   | 'notification_choices'
   | 'agent'
-  | 'skill';
+  | 'skill'
+  | 'site_audit';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

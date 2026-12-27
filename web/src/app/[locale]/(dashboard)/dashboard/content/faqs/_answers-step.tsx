@@ -35,6 +35,7 @@ import {
   type FaqTarget,
   type FaqsResult,
 } from '@/lib/content/faqs-client';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { cn } from '@/lib/utils';
 import {
   NumberDot,
@@ -142,6 +143,7 @@ export function AnswersStep({
     setBusy(null);
     if (!result.ok) return fail(result);
     saveHtml(result.value);
+    noteExport(brandId, 'content', 'html');
     reload();
   };
   const send = (ids: string[], key: string) =>

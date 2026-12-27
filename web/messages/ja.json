@@ -25513,7 +25513,10 @@
         "integration": "連携",
         "share": "共有リンク",
         "notification": "通知",
-        "agent": "エージェントとスキル"
+        "agent": "エージェントとスキル",
+        "site_audit": "サイト監査",
+        "export": "ファイルのエクスポート",
+        "import": "インポート"
       },
       "columns": {
         "when": "日時",
@@ -25637,6 +25640,16 @@
           "run_ended": "エージェント「{name}」を実行しました",
           "run_ended_deleted": "その後削除されたエージェントを実行しました",
           "skill_used": "スキル「{name}」を使用しました"
+        },
+        "export": {
+          "downloaded": "データをファイルにエクスポートしました",
+          "sent": "データを{app}にエクスポートしました"
+        },
+        "import": {
+          "added": "データをインポートしました"
+        },
+        "site_audit": {
+          "started": "{count, plural, other {#ページ}}のサイト監査を開始しました"
         }
       },
       "streamHttps": "HTTPS エンドポイント",
@@ -25681,7 +25694,34 @@
         "agent": "別のエージェントが開始"
       },
       "runSkills": "{count, plural, other {スキル: {list}}}",
-      "skillPickedByChat": "チャットが選択"
+      "skillPickedByChat": "チャットが選択",
+      "transferRows": "{count, plural, other {#行}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "候補",
+        "topics": "トピック",
+        "fanouts": "Fan-out",
+        "answers": "回答",
+        "citations": "引用",
+        "mentions": "メンション",
+        "competitors": "競合他社",
+        "products": "製品",
+        "traffic": "AIトラフィック",
+        "audit": "サイト監査",
+        "opportunities": "コンテンツの機会",
+        "content": "コンテンツ",
+        "signals": "シグナル",
+        "actions": "アクション",
+        "reports": "レポート",
+        "dashboards": "ダッシュボード",
+        "ads": "広告",
+        "chat": "チャット",
+        "activity_log": "アクティビティログ",
+        "keywords": "キーワード",
+        "business_hub": "Business Hub",
+        "bot_logs": "AIボットのログ",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM へのストリーミング",

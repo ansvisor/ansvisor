@@ -33,6 +33,7 @@ import {
   type DayWindow,
 } from '@/lib/insights-windows';
 import { API_BASE_URL } from '@/config/api';
+import { logAfterAnswer, logMcpAudit } from '@/lib/activity-log/usage';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
 import { PLANS, type Feature, getMinimumPlanForFeature, hasFeature, isCloud } from '@/config/plans';
 import { assertSubscriptionActive } from '@/lib/mcp/subscription-gate';
@@ -1818,6 +1819,11 @@ export async function runSiteAuditFor(
     audit: { id: string; brandId: string; url: string; status: string };
     alreadyRunning?: boolean;
   };
+  // The audit already running for the page was logged when it started.
+  if (!body.alreadyRunning) {
+    const { organizationId, userId } = auth;
+    logAfterAnswer(() => logMcpAudit({ organizationId, userId, brandId, auditId: body.audit.id }));
+  }
   return {
     id: body.audit.id,
     brandId: body.audit.brandId,

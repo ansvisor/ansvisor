@@ -1,15 +1,19 @@
+import { after } from 'next/server';
 import { hasFeature } from '@/config/plans';
-import { SKILL_LIBRARY } from '@/lib/chat/skills/library';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
+import type { ExportFormat, ExportKind, ImportKind } from './transfers';
 import { admin, detailText, recordActivity } from './record';
 
 /**
  * How a workspace is used, in its activity log (#3891): agent runs, with
- * the skills they used and how they ended, and skills used in Chat. Server
- * only. Names and titles alone: never a prompt, a chat, an agent's
- * instructions or what it wrote. Written on the plans with the log; changes
- * to settings and access are written on every plan (record.ts). None of
- * these throws, so a run ends the same whether its row was written or not.
+ * the skills they used and how they ended, skills used in Chat, Site Audits
+ * started, and data exported and imported. Server only. Names and titles
+ * alone: never a prompt, a chat, an agent's instructions or what it wrote.
+ * Written on the plans with the log; changes to settings and access are
+ * written on every plan (record.ts). None of these throws, so a run ends the
+ * same whether its row was written or not.
+ *
+ * The API server logs what runs there (server/src/lib/activity-usage.js).
  */
 
 /** Whether the workspace's plan has the log. */
@@ -19,6 +23,8 @@ async function logsUsage(organizationId: string): Promise<boolean> {
 
 /** Skills' titles by their /names, in order: Ansvisor's own, else the workspace's; else the name. */
 async function skillTitles(organizationId: string, names: readonly string[]): Promise<string[]> {
+  // Loaded when a skill is named: exports and MCP don't need Chat's library.
+  const { SKILL_LIBRARY } = await import('@/lib/chat/skills/library');
   const titles = new Map(SKILL_LIBRARY.map((skill) => [skill.name, skill.title]));
   const own = names.filter((name) => !titles.has(name));
   if (own.length > 0) {
@@ -117,5 +123,78 @@ export async function logSkillUsed(use: {
     });
   } catch (err) {
     console.error('Activity log: could not write a skill used:', err);
+  }
+}
+
+/** Who took data out or brought it in, for which brand, and how much. */
+interface Transfer {
+  organizationId: string;
+  /** Null when it isn't one brand's: the activity log, a chat about no brand. */
+  brandId: string | null;
+  userId: string;
+  /** Left out when it has no rows to count (a document). */
+  rows?: number | null;
+}
+
+/** Data saved as a file: its kind, format and rows, never its name or contents. */
+export async function logExport(
+  entry: Transfer & { kind: ExportKind; format: ExportFormat },
+): Promise<void> {
+  await logTransfer('export.downloaded', entry, { kind: entry.kind, format: entry.format });
+}
+
+/** Data brought in from a file or a paste: its kind and rows. */
+export async function logImport(entry: Transfer & { kind: ImportKind }): Promise<void> {
+  await logTransfer('import.added', entry, { kind: entry.kind });
+}
+
+async function logTransfer(
+  action: 'export.downloaded' | 'import.added',
+  entry: Transfer,
+  details: { kind: string; format?: string },
+): Promise<void> {
+  try {
+    if (!(await logsUsage(entry.organizationId))) return;
+    await recordActivity({
+      organizationId: entry.organizationId,
+      brandId: entry.brandId,
+      actorId: entry.userId,
+      action,
+      details: { ...details, rows: entry.rows ?? undefined },
+    });
+  } catch (err) {
+    console.error(`Activity log: could not write ${action}:`, err);
+  }
+}
+
+/** A Site Audit started through MCP; the API logs the ones from the app and Chat. */
+export async function logMcpAudit(audit: {
+  organizationId: string;
+  brandId: string;
+  userId: string;
+  auditId: string;
+}): Promise<void> {
+  try {
+    if (!(await logsUsage(audit.organizationId))) return;
+    await recordActivity({
+      organizationId: audit.organizationId,
+      brandId: audit.brandId,
+      actorId: audit.userId,
+      action: 'site_audit.started',
+      target: { type: 'site_audit', id: audit.auditId },
+      details: { count: 1, via: 'mcp' },
+    });
+  } catch (err) {
+    console.error('Activity log: could not write a Site Audit:', err);
+  }
+}
+
+/** Logs once the answer is on its way, so a download never waits for its row. */
+export function logAfterAnswer(log: () => Promise<void>): void {
+  try {
+    after(log);
+  } catch {
+    // Outside a request (a script, a test): written now, not waited for.
+    void log();
   }
 }

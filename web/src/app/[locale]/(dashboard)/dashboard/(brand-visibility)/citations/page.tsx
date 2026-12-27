@@ -20,6 +20,7 @@ import {
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
@@ -1773,6 +1774,7 @@ export default function CitationsPage() {
         toCsv(rows, headers),
         await exportFileName(`${brand.slug ?? 'brand'}_citations_${sourceTab}_${date}.csv`),
       );
+      noteExport(brand.id, 'citations', 'csv', rows.length);
     } catch (err) {
       toast.error(caughtError(err, t('page.exportFailed')));
     } finally {

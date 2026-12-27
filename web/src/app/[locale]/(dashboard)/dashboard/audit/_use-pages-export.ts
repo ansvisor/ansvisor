@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { getAuditPages, type AuditedPage } from '@/lib/actions/audits';
 import { BYTE_ORDER_MARK } from '@/lib/action-center/export';
 import {
@@ -84,7 +85,9 @@ export function usePagesExport(brandId: string | null) {
   const run = async (read: () => Promise<AuditedPage[]>, format: ExportFormat) => {
     setExporting(true);
     try {
-      await download(await read(), format);
+      const pages = await read();
+      await download(pages, format);
+      noteExport(brandId, 'audit', format, pages.length);
     } catch (err) {
       console.error('Site Audit export failed:', err);
       toast.error(serverError(err, t('export.failed')));

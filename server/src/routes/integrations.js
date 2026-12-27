@@ -32,6 +32,7 @@ import { runGaSync } from '../lib/ga-sync.js';
 import { detectPageOpportunitiesInWindow } from '../lib/page-opportunities.js';
 import { assertBrandAccess, assertAllBrands } from '../lib/access.js';
 import { logIntegration } from '../lib/activity-log.js';
+import { logExportSent } from '../lib/activity-usage.js';
 import { assertSignInReach, reachableBrandIds } from '../lib/brand-integration-reach.js';
 
 import { exportSheet, sheetExportBody } from '../lib/sheets-export.js';
@@ -794,6 +795,14 @@ router.post('/google-sheets/brands/:brandId/export', async (req, res) => {
       return res.status(409).json({ error: 'Connect your own Google Sheets account first.' });
     }
     const url = await exportSheet(own.id, input.data);
+    void logExportSent({
+      orgId: brand.organization_id,
+      brandId: brand.id,
+      actorId: req.user.id,
+      app: 'google-sheets',
+      // The first row is the table's header.
+      rows: Math.max(0, input.data.values.length - 1),
+    });
     return res.json({ url });
   } catch (err) {
     // Provider errors may include request data. Never echo or log their payload.
@@ -837,6 +846,12 @@ router.post('/google-docs/brands/:brandId/doc', async (req, res) => {
       return res.status(409).json({ error: 'Connect your own Google Docs account first.' });
     }
     const url = await exportDoc(own.id, input.data);
+    void logExportSent({
+      orgId: brand.organization_id,
+      brandId: brand.id,
+      actorId: req.user.id,
+      app: 'google-docs',
+    });
     return res.json({ url });
   } catch (err) {
     // Provider errors may include the document's text. Never echo or log their payload.
@@ -880,6 +895,12 @@ router.post('/notion/brands/:brandId/page', async (req, res) => {
       return res.status(409).json({ error: 'Connect your own Notion account first.' });
     }
     const url = await exportNotionPage(own.id, input.data);
+    void logExportSent({
+      orgId: brand.organization_id,
+      brandId: brand.id,
+      actorId: req.user.id,
+      app: 'notion',
+    });
     return res.json({ url });
   } catch (err) {
     // Provider errors may include the page's text. Never echo or log their payload.

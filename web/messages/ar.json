@@ -25505,7 +25505,10 @@
         "integration": "عمليات الدمج",
         "share": "روابط المشاركة",
         "notification": "الإشعارات",
-        "agent": "الوكلاء والمهارات"
+        "agent": "الوكلاء والمهارات",
+        "site_audit": "تدقيق الموقع",
+        "export": "تصدير الملفات",
+        "import": "عمليات الاستيراد"
       },
       "columns": {
         "when": "الوقت",
@@ -25629,6 +25632,16 @@
           "run_ended": "شغّل الوكيل {name}",
           "run_ended_deleted": "شغّل وكيلاً حُذف لاحقاً",
           "skill_used": "استخدم المهارة {name}"
+        },
+        "export": {
+          "downloaded": "صدّر بيانات إلى ملف",
+          "sent": "صدّر بيانات إلى {app}"
+        },
+        "import": {
+          "added": "استورد بيانات"
+        },
+        "site_audit": {
+          "started": "بدأ تدقيق الموقع: {count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}"
         }
       },
       "streamHttps": "نقطة HTTPS",
@@ -25673,7 +25686,34 @@
         "agent": "بدأه وكيل آخر"
       },
       "runSkills": "{count, plural, one {المهارة: {list}} other {المهارات: {list}}}",
-      "skillPickedByChat": "اختارتها الدردشة"
+      "skillPickedByChat": "اختارتها الدردشة",
+      "transferRows": "{count, plural, zero {# صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفاً} other {# صف}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "الاقتراحات",
+        "topics": "المواضيع",
+        "fanouts": "عمليات fan-out",
+        "answers": "الإجابات",
+        "citations": "الاستشهادات",
+        "mentions": "الإشارات",
+        "competitors": "المنافسون",
+        "products": "المنتجات",
+        "traffic": "زيارات AI",
+        "audit": "تدقيق الموقع",
+        "opportunities": "فرص المحتوى",
+        "content": "المحتوى",
+        "signals": "الإشارات المرجعية",
+        "actions": "الإجراءات",
+        "reports": "التقارير",
+        "dashboards": "لوحات المعلومات",
+        "ads": "الإعلانات",
+        "chat": "الدردشة",
+        "activity_log": "سجل النشاط",
+        "keywords": "الكلمات المفتاحية",
+        "business_hub": "Business Hub",
+        "bot_logs": "سجلات روبوتات الذكاء الاصطناعي",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "البث إلى SIEM الخاص بك",

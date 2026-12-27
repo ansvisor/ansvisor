@@ -8,6 +8,8 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { getMinimumPlanForFeature, hasFeature, type PlanId } from '@/config/plans';
 import { BROWSER_API_BASE_URL, getPublicApiBaseUrl } from '@/config/api';
+import { sessionActorId } from '@/lib/activity-log/record';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { FUNNEL_STAGES } from '@/lib/funnel-stages';
 import {
   EXPORT_BYTES_PER_ANSWER,
@@ -338,6 +340,18 @@ export async function answerExportDownloadUrl(
   const signature = createHmac('sha256', secret)
     .update(`answer-export:${row.id}:${expires}`)
     .digest('hex');
+  logAfterAnswer(async () => {
+    const userId = await sessionActorId(found.supabase);
+    if (!userId) return;
+    await logExport({
+      organizationId: row.organization_id,
+      brandId: row.brand_id,
+      userId,
+      kind: 'answers',
+      format: row.format,
+      rows: Number(row.row_count) || 0,
+    });
+  });
   const base = getPublicApiBaseUrl() || BROWSER_API_BASE_URL;
   const params = new URLSearchParams({ expires: String(expires), signature });
   return { ok: true, url: `${base}/api/answer-exports/${row.id}/download?${params}` };

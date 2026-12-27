@@ -25499,7 +25499,10 @@
         "integration": "Integrations",
         "share": "Share links",
         "notification": "Notifications",
-        "agent": "Agents and skills"
+        "agent": "Agents and skills",
+        "site_audit": "Site Audit",
+        "export": "File exports",
+        "import": "Imports"
       },
       "columns": {
         "when": "When",
@@ -25623,6 +25626,16 @@
           "run_ended": "Ran the agent {name}",
           "run_ended_deleted": "Ran an agent since deleted",
           "skill_used": "Used the skill {name}"
+        },
+        "export": {
+          "downloaded": "Exported data to a file",
+          "sent": "Exported data to {app}"
+        },
+        "import": {
+          "added": "Imported data"
+        },
+        "site_audit": {
+          "started": "Started a Site Audit of {count, plural, one {# page} other {# pages}}"
         }
       },
       "streamHttps": "HTTPS endpoint",
@@ -25667,7 +25680,34 @@
         "agent": "Started by another agent"
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
-      "skillPickedByChat": "Picked by Chat"
+      "skillPickedByChat": "Picked by Chat",
+      "transferRows": "{count, plural, one {# row} other {# rows}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggestions",
+        "topics": "Topics",
+        "fanouts": "Fan-outs",
+        "answers": "Answers",
+        "citations": "Citations",
+        "mentions": "Mentions",
+        "competitors": "Competitors",
+        "products": "Products",
+        "traffic": "AI Traffic",
+        "audit": "Site Audit",
+        "opportunities": "Content opportunities",
+        "content": "Content",
+        "signals": "Signals",
+        "actions": "Actions",
+        "reports": "Reports",
+        "dashboards": "Dashboards",
+        "ads": "Ads",
+        "chat": "Chat",
+        "activity_log": "Activity log",
+        "keywords": "Keywords",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI bot logs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream to your SIEM",
