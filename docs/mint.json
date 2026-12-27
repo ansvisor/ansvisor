@@ -167,6 +167,7 @@
         "self-host/env-variables",
         "self-host/data-flows",
         "self-host/observability",
+        "self-host/backups",
         "self-host/upgrading"
       ]
     },

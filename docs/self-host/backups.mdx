@@ -1,0 +1,375 @@
+---
+title: "Backups and restore"
+description: "Back up the database, the uploaded files and the env files every night, and restore them into a fresh install."
+---
+
+Your data lives in your Supabase project, and the keys to it in two env files. This guide copies all of it, encrypted, to storage you choose every night, and shows how to bring it back into a new project.
+
+## What to back up
+
+| What | Where it is | Without it |
+|---|---|---|
+| **The database** | Your Supabase project's Postgres | You lose everything: accounts, brands, prompts, answers, content |
+| **The uploaded files** | Supabase Storage, in the buckets below | Images in your content, Chat's files and report logos are gone. A database backup holds only their names |
+| **The env files** | `web/.env` and `server/.env` | You type every key again. Sign-ins saved with `CONNECTOR_CREDENTIALS_KEY` (stores, WordPress, Framer, Wix) and AI keys saved with `ANSVISOR_ENCRYPTION_KEY` can't be read without those exact values |
+
+The migrations create five buckets:
+
+| Bucket | Holds |
+|---|---|
+| `content-images` | Images in content (public) |
+| `chat-files` | Files Chat made |
+| `chat-uploads` | Files people attached in Chat, kept for 90 days |
+| `white-label-logos` | Logos for white-label reports |
+| `answer-exports` | Exports ready to download, deleted after 7 days |
+
+The script below copies every bucket, so one you added yourself, such as `brand-logos`, is in the backup too.
+
+### Supabase's own backups
+
+Supabase backs up the database of paid projects every day and keeps the last 7 days on Pro. The Free plan has no automatic backups. On every plan, its backups leave out the uploaded files and your env files, and [they are deleted with the project](https://supabase.com/docs/guides/platform/backups). Use them for a quick way back, and this guide for a copy that you hold.
+
+## Before you start
+
+You need, on the Linux server that runs Ansvisor:
+
+- Docker, and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) 3 or newer, which runs `pg_dump` in a container
+- [rclone](https://rclone.org/install/), a free tool that copies files between storage services and encrypts them
+- A **private** bucket on any S3-compatible storage, with an access key for that bucket only. Choose a different provider or account than your Supabase project's, so that one lost account doesn't take both
+
+<Warning>
+A backup holds every account, all your data and all your keys. Keep the bucket private, let as few people as possible reach it, and never upload a dump unencrypted. rclone encrypts everything below before it leaves the server.
+</Warning>
+
+## Set up the nightly backup
+
+Run these commands as root (`sudo -i`): the files hold keys, and only root should read them.
+
+<Steps>
+  <Step title="Make the encryption password">
+    ```bash
+    openssl rand -base64 32 | tee /dev/stderr | rclone obscure -
+    ```
+
+    The first line is the password: **save it in your password manager, not only on this server.** Without it nobody can read the backups, you included. The second line is the same password in the form rclone's file wants.
+  </Step>
+  <Step title="Connect rclone">
+    In Supabase, **Storage → S3**: copy the endpoint and region, and make an access key. Then write `/root/.config/rclone/rclone.conf`:
+
+    ```ini rclone.conf
+    # Your Supabase project's files
+    [supabase]
+    type = s3
+    provider = Other
+    endpoint = https://your-project-ref.storage.supabase.co/storage/v1/s3
+    region = your-project-region
+    access_key_id = your-supabase-s3-key-id
+    secret_access_key = your-supabase-s3-secret
+    no_check_bucket = true
+
+    # Where the backups go
+    [offsite]
+    type = s3
+    provider = Other
+    endpoint = https://s3.example.com
+    region = your-region
+    access_key_id = your-backup-key-id
+    secret_access_key = your-backup-secret
+    no_check_bucket = true
+
+    # The same place, encrypted. The script writes only here.
+    [backup]
+    type = crypt
+    remote = offsite:your-backup-bucket/ansvisor
+    password = the-second-line-from-step-1
+    ```
+
+    For AWS S3, Cloudflare R2 and others, [rclone's S3 page](https://rclone.org/s3/) gives the `provider` and `endpoint` to use. Then check both ends:
+
+    ```bash
+    chmod 600 /root/.config/rclone/rclone.conf
+    rclone lsd supabase:
+    rclone lsd offsite:your-backup-bucket
+    ```
+
+    The first lists the buckets above. The second prints nothing for an empty bucket, and no error.
+  </Step>
+  <Step title="Write the settings">
+    ```bash /etc/ansvisor-backup.env
+    ANSVISOR_DIR=/opt/ansvisor
+    KEEP_DAYS=30
+    SUPABASE_DB_URL=postgresql://postgres.your-project-ref:your-database-password@aws-0-your-region.pooler.supabase.com:5432/postgres
+    ```
+
+    - `ANSVISOR_DIR` is the folder with `docker-compose.yml`.
+    - `SUPABASE_DB_URL` comes from **Connect** at the top of your Supabase project. Take the **Session pooler** one (port `5432`): it works on servers without IPv6. The transaction pooler (port `6543`) doesn't work for backups. Write special characters in the password as [percent codes](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding), such as `%40` for `@`.
+
+    ```bash
+    chmod 600 /etc/ansvisor-backup.env
+    ```
+  </Step>
+  <Step title="Save the script">
+    ```bash /usr/local/bin/ansvisor-backup
+    #!/usr/bin/env bash
+    # Backs up Ansvisor: database, env files and uploaded files, encrypted by rclone.
+    # Settings come from /etc/ansvisor-backup.env.
+    set -euo pipefail
+    umask 077
+
+    : "${ANSVISOR_DIR:?}" "${KEEP_DAYS:?}" "${SUPABASE_DB_URL:?}"
+    stamp=$(date -u +%Y-%m-%dT%H%M%SZ)
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+    cd "$ANSVISOR_DIR"
+
+    # 1. The database, in the five files Supabase's restore guide uses.
+    dump() { supabase db dump --remote="$SUPABASE_DB_URL" "$@"; }
+    dump -f "$work/roles.sql" --role-only
+    dump -f "$work/schema.sql"
+    # The list of files is left out: it is made again when the files are copied back.
+    dump -f "$work/data.sql" --data-only --use-copy \
+      -x storage.objects -x storage.buckets_vectors -x storage.vector_indexes
+    # Which migrations ran. A database set up in the SQL Editor has no such list.
+    if dump -f "$work/history_schema.sql" --schema supabase_migrations; then
+      dump -f "$work/history_data.sql" --data-only --use-copy --schema supabase_migrations
+    else
+      rm -f "$work/history_schema.sql"
+    fi
+
+    # An empty file is a failed backup, whatever the exit code said.
+    for file in schema.sql data.sql; do
+      [ -s "$work/$file" ] || { echo "$file is empty" >&2; exit 1; }
+    done
+
+    # 2. The env files, and the version they ran with.
+    cp web/.env "$work/web.env"
+    cp server/.env "$work/server.env"
+    git rev-parse HEAD >"$work/version.txt"
+    rclone copy "$work" "backup:daily/$stamp"
+
+    # 3. The uploaded files: one current copy. What changed or was deleted since
+    #    the last run moves into this day's folder instead of being lost.
+    rclone sync supabase: backup:files --metadata \
+      --backup-dir "backup:daily/$stamp/replaced-files"
+
+    # 4. Delete the days that are too old.
+    oldest=$(date -u -d "$KEEP_DAYS days ago" +%Y-%m-%d)
+    rclone lsf --dirs-only backup:daily | while read -r day; do
+      if [[ "${day%/}" < "$oldest" ]]; then
+        rclone purge "backup:daily/${day%/}"
+      fi
+    done
+
+    echo "Backup $stamp is done."
+    ```
+
+    ```bash
+    chmod 700 /usr/local/bin/ansvisor-backup
+    ```
+  </Step>
+  <Step title="Run it every night">
+    Two files make a systemd timer:
+
+    ```ini /etc/systemd/system/ansvisor-backup.service
+    [Unit]
+    Description=Back up Ansvisor
+    Wants=network-online.target
+    After=network-online.target docker.service
+
+    [Service]
+    Type=oneshot
+    Environment=HOME=/root
+    EnvironmentFile=/etc/ansvisor-backup.env
+    ExecStart=/usr/local/bin/ansvisor-backup
+    ```
+
+    ```ini /etc/systemd/system/ansvisor-backup.timer
+    [Unit]
+    Description=Back up Ansvisor every night
+
+    [Timer]
+    OnCalendar=*-*-* 03:30:00 UTC
+    Persistent=true
+
+    [Install]
+    WantedBy=timers.target
+    ```
+
+    03:30 UTC is before the daily tracking run (06:00 UTC unless you changed `DAILY_CRON_SCHEDULE`). `Persistent=true` runs a missed backup when the server is back on.
+
+    ```bash
+    systemctl daemon-reload
+    systemctl enable --now ansvisor-backup.timer
+    systemctl start ansvisor-backup.service
+    journalctl -u ansvisor-backup.service -n 30
+    ```
+
+    The third command runs a first backup now. The log ends with `Backup … is done.`
+  </Step>
+</Steps>
+
+On Kubernetes or Render, run the same script on any Linux machine with Docker. Leave out the two `cp` lines and the `git` line, and keep your Secrets or env variables, and the version you run, somewhere safe yourself.
+
+## Retention
+
+`KEEP_DAYS=30` keeps 30 nightly copies of the database and env files, and 30 days of replaced and deleted files. The current files are stored once, however many days you keep.
+
+- Look at the list once a week: `rclone lsf backup:daily`. A failed night has no folder, and `systemctl status ansvisor-backup.service` shows why.
+- Someone who takes over the server can also delete its backups. If your storage has versioning or object lock, turn it on for the bucket, for a little longer than `KEEP_DAYS`.
+- Deleted data stays in the backups until they expire. Keep that in mind when someone asks you to delete theirs.
+- Before an upgrade, run `systemctl start ansvisor-backup.service` for a fresh copy.
+
+## Restore into a fresh install
+
+This brings a backup into a **new, empty** Supabase project. The old one isn't touched. Try it once now, before you need it: a backup you never restored may not work.
+
+You need `psql` from Postgres 17 or newer ([downloads](https://www.postgresql.org/download/)), rclone, Docker and the encryption password.
+
+<Warning>
+**Trying it while the old install still runs?** A restored install does what the old one does: it tracks prompts on your providers' credits, e-mails people and publishes. For a trial, take `CLORO_API_KEY`, `ANAKIN_API_KEY`, `RESEND_API_KEY`, `COMPOSIO_API_KEY`, `CONNECTOR_CREDENTIALS_KEY` and the AI keys out of the env files in step 5, and add `SELF_HOSTED_CRON=false` to `server/.env`. Delete the trial's project and files afterwards.
+</Warning>
+
+<Steps>
+  <Step title="Create the Supabase project">
+    Create a new project with the same Postgres version as the old one. **Don't run the migrations or `schema.sql` from the repo**: the backup brings its own tables.
+  </Step>
+  <Step title="Download the backup">
+    On a new server, write `rclone.conf` again as [above](#set-up-the-nightly-backup), with two changes: `[supabase]` gets the **new** project's endpoint, region and S3 key, and `password` is made from the password you saved:
+
+    ```bash
+    rclone obscure -
+    ```
+
+    Paste the password and press Enter. Then pick a day and download it:
+
+    ```bash
+    umask 077
+    rclone lsf backup:daily
+    rclone copy backup:daily/2026-12-27T033000Z /root/restore --exclude "/replaced-files/**"
+    cd /root/restore
+    ```
+  </Step>
+  <Step title="Restore the database">
+    Put the **new** project's connection string here, from **Connect → Session pooler**:
+
+    ```bash
+    export NEW_DB_URL='postgresql://postgres.new-project-ref:new-password@aws-0-your-region.pooler.supabase.com:5432/postgres'
+    ```
+
+    First save this file. A new Supabase project opens every new table and function to anyone with the public `anon` key. These lines turn that off, so that the restored ones get exactly the rights they had:
+
+    ```sql before.sql
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+    ```
+
+    And this one. It makes a profile for each new sign-up. It sits on Supabase's own `auth.users` table, which the dump leaves out:
+
+    ```sql after.sql
+    CREATE TRIGGER on_auth_user_created
+      AFTER INSERT ON auth.users
+      FOR EACH ROW
+      EXECUTE FUNCTION public.handle_new_user();
+    ```
+
+    Then restore everything in one go:
+
+    ```bash
+    psql \
+      --single-transaction \
+      --variable ON_ERROR_STOP=1 \
+      --file before.sql \
+      --file roles.sql \
+      --file schema.sql \
+      --command 'SET session_replication_role = replica' \
+      --file data.sql \
+      --command 'SET session_replication_role = DEFAULT' \
+      --file after.sql \
+      --dbname "$NEW_DB_URL"
+    ```
+
+    If the backup has `history_schema.sql`, restore the list of migrations too, so that `supabase db push` works at the next upgrade:
+
+    ```bash
+    psql \
+      --single-transaction \
+      --variable ON_ERROR_STOP=1 \
+      --file history_schema.sql \
+      --file history_data.sql \
+      --dbname "$NEW_DB_URL"
+    ```
+
+    An error stops the restore and leaves the database as it was. [Supabase's restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) lists the known ones, such as a line about `cli_login_postgres` in `roles.sql`.
+  </Step>
+  <Step title="Restore the files">
+    ```bash
+    rclone copy backup:files supabase: --metadata
+    ```
+
+    The database restore has already made the buckets. This is the latest copy of the files. For an older day, some may have been replaced or deleted since: run `rclone copy backup:daily/DAY/replaced-files supabase: --metadata` for each later day too, from the newest to the oldest.
+  </Step>
+  <Step title="Start Ansvisor">
+    Get the code in the version of the backup, and put the env files back:
+
+    ```bash
+    git clone https://github.com/ansvisor/ansvisor.git /opt/ansvisor
+    cd /opt/ansvisor
+    git checkout "$(cat /root/restore/version.txt)"
+    cp /root/restore/web.env web/.env
+    cp /root/restore/server.env server/.env
+    ```
+
+    The new project has its own address and keys (**Project Settings → API**). Change these, and nothing else:
+
+    | File | Variables |
+    |---|---|
+    | `web/.env` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
+    | `server/.env` | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
+
+    Then build and start:
+
+    ```bash
+    docker compose up -d --build
+    ```
+  </Step>
+  <Step title="Set up what isn't in a backup">
+    These are settings of the Supabase project, not data:
+
+    - **Authentication → URL Configuration**: the Site URL and Redirect URL, as in [Supabase setup](/self-host/supabase-setup#auth-configuration)
+    - Google or GitHub sign-in, your own SMTP server and e-mail templates, if you had them
+
+    Then set up the nightly backup on the new server, with the new project's values.
+  </Step>
+</Steps>
+
+## Check that it worked
+
+1. **Sign in** with an account from before. Passwords are the same. Everyone has to sign in once, because the new project doesn't know the old sessions.
+2. **Open a brand** and look at **Overview** and **Prompts**. The numbers are those of the backup's day.
+3. **Check the latest tracking day.** Run this in the old project's SQL Editor, if it still exists, and in the new one's:
+
+    ```sql
+    select max(created_at) as latest_answer, count(*) as answers from public.prompt_results;
+    ```
+
+    `latest_answer` is from the last tracking run before the backup.
+4. **Check the files.** Both sides hold the same:
+
+    ```bash
+    rclone check backup:files supabase: --size-only
+    ```
+
+    It ends with `0 differences found`.
+5. **Check a new sign-up** with a second e-mail address, then remove it. It fails if `after.sql` didn't run.
+
+Images in content that you wrote before the restore still point to the **old** Supabase project, because their full address is saved in the text. They show as long as that project exists. Insert them again before you delete it.
+
+When all of it works, delete `/root/restore`: it holds your data and keys in plain text.
+
+## Sources
+
+- [Supabase: Database backups](https://supabase.com/docs/guides/platform/backups)
+- [Supabase: Backup and restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+- [Supabase: Storage S3 authentication](https://supabase.com/docs/guides/storage/s3/authentication)
+- [rclone: Crypt](https://rclone.org/crypt/)
