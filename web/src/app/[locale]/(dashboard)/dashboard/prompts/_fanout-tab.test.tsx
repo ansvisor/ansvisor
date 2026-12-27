@@ -13,8 +13,9 @@ import { emptyHeaders } from '@/lib/a11y-checks';
  * instead, and the intents aren't asked for.
  */
 
+const reads = vi.hoisted(() => ({ readQueryFanout: vi.fn() }));
+vi.mock('@/lib/prompts-reads', () => reads);
 const actions = vi.hoisted(() => ({
-  getQueryFanout: vi.fn(),
   trackFanoutQuery: vi.fn(),
   classifyFanoutIntents: vi.fn(async () => ({})),
 }));
@@ -101,7 +102,7 @@ const track = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  actions.getQueryFanout.mockResolvedValue(data);
+  reads.readQueryFanout.mockResolvedValue(data);
   actions.trackFanoutQuery.mockResolvedValue({ promptId: 'p2' });
   quota.getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 40 });
   container = document.createElement('div');
@@ -324,5 +325,75 @@ describe('Export CSV on the Query Fan-out tab', () => {
     act(() => root.unmount());
     root = createRoot(container);
     slot.remove();
+  });
+});
+
+describe('A new range on the Query Fan-out tab', () => {
+  const day = { from: '2026-12-26T00:00:00.000Z', days: 1 };
+  const week = { from: '2026-12-20T00:00:00.000Z', days: 7 };
+  const show = (range: typeof day, rangePreset: string, brandId = 'b1') =>
+    act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <QueryFanoutTab
+            brandId={brandId}
+            range={range}
+            rangePreset={rangePreset}
+            rangeLabel="last days"
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+  const content = () => container.querySelector('[data-refreshing]');
+  const loadingPlace = () => container.querySelector('[data-slot="fanout-words-loading"]');
+
+  it('keeps the last rows in place until its own arrive, and shows a range read before at once', async () => {
+    await show(day, '24h');
+    expect(container.textContent).toContain('Best coffee subscription?');
+
+    let arrive!: (value: QueryFanoutData) => void;
+    reads.readQueryFanout.mockReturnValueOnce(new Promise((resolve) => (arrive = resolve)));
+    await show(week, '7d');
+    expect(content()).not.toBeNull();
+    expect(loadingPlace()).toBeNull();
+    expect(container.textContent).toContain('Best coffee subscription?');
+    await act(async () =>
+      arrive({
+        ...data,
+        promptCoverage: [{ ...data.promptCoverage[0], id: 'p9', text: 'Weekly prompt?' }],
+        subQueries: [],
+      }),
+    );
+    expect(content()).toBeNull();
+    expect(container.textContent).toContain('Weekly prompt?');
+
+    await show({ ...day }, '24h');
+    expect(reads.readQueryFanout).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain('Best coffee subscription?');
+  });
+
+  it('drops an answer that comes after another range was picked', async () => {
+    let late!: (value: QueryFanoutData) => void;
+    reads.readQueryFanout.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+    await show(day, '24h');
+    expect(loadingPlace()).not.toBeNull();
+    await show(week, '7d');
+    await act(async () =>
+      late({
+        ...data,
+        subQueries: [],
+        promptCoverage: [{ ...data.promptCoverage[0], text: 'Late' }],
+      }),
+    );
+    expect(container.textContent).not.toContain('Late');
+    expect(container.textContent).toContain('Best coffee subscription?');
+  });
+
+  it("never shows one brand's rows under another", async () => {
+    await show(day, '24h');
+    reads.readQueryFanout.mockReturnValueOnce(new Promise(() => {}));
+    await show(day, '24h', 'b2');
+    expect(loadingPlace()).not.toBeNull();
+    expect(container.textContent).not.toContain('Best coffee subscription?');
   });
 });
