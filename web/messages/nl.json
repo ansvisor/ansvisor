@@ -7822,8 +7822,8 @@
         "connectGsc": "Search Console koppelen",
         "connectGa": "Google Analytics koppelen",
         "tourTitle": "Wilt u een korte rondleiding?",
-        "tourBody": "Kies wat u wilt zien. Ik open de pagina en leg het direct naast u uit.",
-        "everything": "Laat me alles zien",
+        "tourBody": "Een paar korte kaarten laten zien waar u op let en waar u begint.",
+        "everything": "Laat zien",
         "notNow": "Niet nu",
         "dismissFailed": "Kon de kaart niet verbergen. Probeer het opnieuw."
       },
@@ -8391,7 +8391,7 @@
       },
       "tour": {
         "label": "Producttour",
-        "note": "Opent elke pagina met Chat ernaast, uitgelegd in een paar regels",
+        "note": "Korte kaarten die de belangrijkste delen van de app aanwijzen",
         "take": "Volg de tour"
       },
       "failed": "Kon niet worden opgeslagen. Probeer het opnieuw."
@@ -32530,7 +32530,8 @@
           "gain": "Hoor via e-mail of Slack over grote veranderingen."
         }
       }
-    }
+    },
+    "takeTour": "Start de rondleiding"
   },
   "onboardingGuide": {
     "progress": "{n} van {total}",
@@ -32567,6 +32568,72 @@
       "visibility": {
         "title": "Al uw prompts in één score",
         "body": "Uw score, uw positie en wie voorop ligt. Vermeldingen toont waar AI u noemt, Citaten op welke pagina’s AI zich baseert."
+      },
+      "ask": {
+        "title": "Vastgelopen? Vraag het gewoon",
+        "body": "Stel een vraag over elke pagina, in uw taal. Bijvoorbeeld: “Wie staat er voor mij, en waarom?”"
+      }
+    },
+    "execution": {
+      "title": "U weet waar u staat. Nu omhoog.",
+      "body": "Kies waar u begint. Alles werkt vanuit uw eigen antwoorden.",
+      "actionCenter": "Wat u hierna doet, op volgorde.",
+      "content": "Ideeën, een plan, concepten en paginaverbeteringen.",
+      "audit": "Controleert of AI uw pagina’s kan lezen."
+    },
+    "finish": {
+      "title": "U bent klaar, {brand}",
+      "body": "Ansvisor verzamelt wat AI over u zegt en maakt er werk van dat mikt op meer zichtbaarheid, verkeer, aanmeldingen en verkoop.",
+      "chain": {
+        "data": "Elke dag gegevens",
+        "agents": "AI en agents",
+        "action": "De juiste actie",
+        "goal": "Meer zichtbaarheid en omzet"
+      },
+      "more": "Wat nu",
+      "locked": "Opent wanneer uw abonnement start",
+      "nextStep": "Mijn volgende stap openen",
+      "items": {
+        "team": {
+          "title": "Nodig uw team uit",
+          "hint": "Werk er samen aan"
+        },
+        "integrations": {
+          "title": "Integraties",
+          "hint": "Search Console, Analytics, uw CMS"
+        },
+        "competitors": {
+          "title": "Concurrenten",
+          "hint": "Wie AI noemt in plaats van u"
+        },
+        "reports": {
+          "title": "Rapporten",
+          "hint": "Deel resultaten met uw team"
+        },
+        "dashboards": {
+          "title": "Dashboards",
+          "hint": "Uw eigen grafieken op één pagina"
+        },
+        "alerts": {
+          "title": "Meldingen",
+          "hint": "Hoor over grote veranderingen"
+        },
+        "agents": {
+          "title": "Agents",
+          "hint": "Zij doen het werk voor u"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Leer agents uw werkwijze"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Uw gegevens in Claude of ChatGPT"
+        },
+        "guide": {
+          "title": "Gids",
+          "hint": "Elke pagina uitgelegd"
+        }
       }
     }
   }

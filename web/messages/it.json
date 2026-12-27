@@ -7822,8 +7822,8 @@
         "connectGsc": "Connetti Search Console",
         "connectGa": "Connetti Google Analytics",
         "tourTitle": "Vuoi fare un breve tour?",
-        "tourBody": "Scegli cosa vorresti vedere. Aprirò la pagina e te la spiegherò passo dopo passo.",
-        "everything": "Mostrami tutto",
+        "tourBody": "Alcune brevi schede ti mostrano cosa guardare e da dove iniziare.",
+        "everything": "Mostrami",
         "notNow": "Non ora",
         "dismissFailed": "Impossibile nascondere la scheda. Riprova."
       },
@@ -8391,7 +8391,7 @@
       },
       "tour": {
         "label": "Tour del prodotto",
-        "note": "Apre ogni pagina affiancata da Chat, con una breve spiegazione",
+        "note": "Brevi schede che indicano le parti principali dell’app",
         "take": "Fai il tour"
       },
       "failed": "Impossibile salvare. Riprova."
@@ -32530,7 +32530,8 @@
           "gain": "Scopri i grandi cambiamenti via e-mail o in Slack."
         }
       }
-    }
+    },
+    "takeTour": "Fai il tour"
   },
   "onboardingGuide": {
     "progress": "{n} di {total}",
@@ -32567,6 +32568,72 @@
       "visibility": {
         "title": "Tutti i tuoi prompt in un punteggio",
         "body": "Il tuo punteggio, la tua posizione e chi è davanti. Menzioni mostra dove l’IA ti nomina, Citazioni su quali pagine si basa."
+      },
+      "ask": {
+        "title": "Bloccato? Chiedi",
+        "body": "Chiedi di qualsiasi pagina, nella tua lingua. Per esempio: “Chi è davanti a me, e perché?”"
+      }
+    },
+    "execution": {
+      "title": "Sai a che punto sei. Ora sali.",
+      "body": "Scegli da dove iniziare. Tutto parte dalle tue risposte.",
+      "actionCenter": "Cosa fare dopo, in ordine.",
+      "content": "Idee, un piano, bozze e correzioni delle pagine.",
+      "audit": "Verifica che l’IA possa leggere le tue pagine."
+    },
+    "finish": {
+      "title": "Tutto pronto, {brand}",
+      "body": "Ansvisor raccoglie ciò che l’IA dice di te e lo trasforma in lavoro che punta a più visibilità, traffico, iscrizioni e vendite.",
+      "chain": {
+        "data": "Dati ogni giorno",
+        "agents": "IA e agenti",
+        "action": "L’azione giusta",
+        "goal": "Più visibilità e ricavi"
+      },
+      "more": "Cosa fare adesso",
+      "locked": "Si apre quando inizia il tuo piano",
+      "nextStep": "Apri il mio prossimo passo",
+      "items": {
+        "team": {
+          "title": "Invita il tuo team",
+          "hint": "Lavorateci insieme"
+        },
+        "integrations": {
+          "title": "Integrazioni",
+          "hint": "Search Console, Analytics, il tuo CMS"
+        },
+        "competitors": {
+          "title": "Concorrenti",
+          "hint": "Chi nomina l’IA al posto tuo"
+        },
+        "reports": {
+          "title": "Report",
+          "hint": "Condividi i risultati con il team"
+        },
+        "dashboards": {
+          "title": "Dashboard",
+          "hint": "I tuoi grafici in una pagina"
+        },
+        "alerts": {
+          "title": "Notifiche",
+          "hint": "Scopri i grandi cambiamenti"
+        },
+        "agents": {
+          "title": "Agenti",
+          "hint": "Fanno il lavoro per te"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Insegna agli agenti il tuo metodo"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "I tuoi dati in Claude o ChatGPT"
+        },
+        "guide": {
+          "title": "Guida",
+          "hint": "Ogni pagina, spiegata"
+        }
       }
     }
   }

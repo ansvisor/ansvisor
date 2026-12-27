@@ -7801,8 +7801,8 @@
         "connectGsc": "Connect Search Console",
         "connectGa": "Connect Google Analytics",
         "tourTitle": "Want a quick tour?",
-        "tourBody": "Pick what you’d like to see. I’ll open the page and explain it right beside you.",
-        "everything": "Show me everything",
+        "tourBody": "A few short cards show you what to look at and where to start.",
+        "everything": "Show me",
         "notNow": "Not now",
         "dismissFailed": "Couldn’t hide the card. Try again."
       },
@@ -8370,7 +8370,7 @@
       },
       "tour": {
         "label": "Product tour",
-        "note": "Opens each page with Chat beside it, explained in a few lines",
+        "note": "Short cards that point at the main parts of the app",
         "take": "Take the tour"
       },
       "failed": "Couldn't save that. Try again."
@@ -32507,7 +32507,8 @@
           "gain": "Hear about big changes by e-mail or in Slack."
         }
       }
-    }
+    },
+    "takeTour": "Take the tour"
   },
   "onboardingGuide": {
     "progress": "{n} of {total}",
@@ -32544,6 +32545,72 @@
       "visibility": {
         "title": "All your prompts in one score",
         "body": "Your score, your rank and who is ahead. Mentions shows where AI names you, Citations which pages it relies on."
+      },
+      "ask": {
+        "title": "Stuck? Just ask",
+        "body": "Ask about any page, in your language. Try: “Who is ahead of me, and why?”"
+      }
+    },
+    "execution": {
+      "title": "You know where you stand. Now move up.",
+      "body": "Pick where to start. Each one works from your own answers.",
+      "actionCenter": "What to do next, in order.",
+      "content": "Ideas, a plan, drafts and page fixes.",
+      "audit": "Checks that AI can read your pages."
+    },
+    "finish": {
+      "title": "You’re ready, {brand}",
+      "body": "Ansvisor collects what AI says about you and turns it into work that aims at more visibility, traffic, sign-ups and sales.",
+      "chain": {
+        "data": "Data every day",
+        "agents": "AI and agents",
+        "action": "The right action",
+        "goal": "More visibility and revenue"
+      },
+      "more": "Where to go next",
+      "locked": "Opens when your plan starts",
+      "nextStep": "Open my next step",
+      "items": {
+        "team": {
+          "title": "Invite your team",
+          "hint": "Work on it together"
+        },
+        "integrations": {
+          "title": "Integrations",
+          "hint": "Search Console, Analytics, your CMS"
+        },
+        "competitors": {
+          "title": "Competitors",
+          "hint": "Who AI names instead of you"
+        },
+        "reports": {
+          "title": "Reports",
+          "hint": "Share results with your team"
+        },
+        "dashboards": {
+          "title": "Dashboards",
+          "hint": "Your own charts on one page"
+        },
+        "alerts": {
+          "title": "Alerts",
+          "hint": "Hear about big changes"
+        },
+        "agents": {
+          "title": "Agents",
+          "hint": "They do the work for you"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Teach agents your way"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Your data in Claude or ChatGPT"
+        },
+        "guide": {
+          "title": "Guide",
+          "hint": "Every page, explained"
+        }
       }
     }
   }

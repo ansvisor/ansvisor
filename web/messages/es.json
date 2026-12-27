@@ -7820,8 +7820,8 @@
         "connectGsc": "Conectar Search Console",
         "connectGa": "Conectar Google Analytics",
         "tourTitle": "¿Desea un recorrido rápido?",
-        "tourBody": "Elija lo que le gustaría ver. Abriré la página y se lo explicaré aquí mismo.",
-        "everything": "Mostrarme todo",
+        "tourBody": "Unas tarjetas breves le muestran qué mirar y por dónde empezar.",
+        "everything": "Mostrar",
         "notNow": "Ahora no",
         "dismissFailed": "No se pudo ocultar la tarjeta. Inténtelo de nuevo."
       },
@@ -8389,7 +8389,7 @@
       },
       "tour": {
         "label": "Recorrido por el producto",
-        "note": "Abre cada página con el Chat al lado, explicada en pocas líneas",
+        "note": "Tarjetas breves que señalan las partes principales de la aplicación",
         "take": "Hacer el recorrido"
       },
       "failed": "No se pudo guardar. Inténtelo de nuevo."
@@ -32528,7 +32528,8 @@
           "gain": "Entérese de los grandes cambios por correo electrónico o en Slack."
         }
       }
-    }
+    },
+    "takeTour": "Hacer el recorrido"
   },
   "onboardingGuide": {
     "progress": "{n} de {total}",
@@ -32565,6 +32566,72 @@
       "visibility": {
         "title": "Todos sus prompts en una puntuación",
         "body": "Su puntuación, su posición y quién va por delante. Menciones muestra dónde le nombra la IA; Citas, en qué páginas se basa."
+      },
+      "ask": {
+        "title": "¿Atascado? Pregunte",
+        "body": "Pregunte sobre cualquier página, en su idioma. Por ejemplo: «¿Quién va por delante de mí y por qué?»"
+      }
+    },
+    "execution": {
+      "title": "Ya sabe dónde está. Ahora, a subir.",
+      "body": "Elija por dónde empezar. Todo parte de sus propias respuestas.",
+      "actionCenter": "Qué hacer a continuación, en orden.",
+      "content": "Ideas, un plan, borradores y mejoras de páginas.",
+      "audit": "Comprueba que la IA pueda leer sus páginas."
+    },
+    "finish": {
+      "title": "Todo listo, {brand}",
+      "body": "Ansvisor recoge lo que la IA dice de usted y lo convierte en trabajo orientado a más visibilidad, tráfico, registros y ventas.",
+      "chain": {
+        "data": "Datos cada día",
+        "agents": "IA y agentes",
+        "action": "La acción adecuada",
+        "goal": "Más visibilidad e ingresos"
+      },
+      "more": "Qué hacer ahora",
+      "locked": "Se abre cuando empieza su plan",
+      "nextStep": "Abrir mi siguiente paso",
+      "items": {
+        "team": {
+          "title": "Invite a su equipo",
+          "hint": "Trabajen juntos"
+        },
+        "integrations": {
+          "title": "Integraciones",
+          "hint": "Search Console, Analytics, su CMS"
+        },
+        "competitors": {
+          "title": "Competidores",
+          "hint": "A quién nombra la IA en su lugar"
+        },
+        "reports": {
+          "title": "Informes",
+          "hint": "Comparta resultados con su equipo"
+        },
+        "dashboards": {
+          "title": "Paneles",
+          "hint": "Sus propios gráficos en una página"
+        },
+        "alerts": {
+          "title": "Notificaciones",
+          "hint": "Entérese de los grandes cambios"
+        },
+        "agents": {
+          "title": "Agentes",
+          "hint": "Hacen el trabajo por usted"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Enseñe a los agentes su forma de trabajar"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Sus datos en Claude o ChatGPT"
+        },
+        "guide": {
+          "title": "Guía",
+          "hint": "Cada página, explicada"
+        }
       }
     }
   }

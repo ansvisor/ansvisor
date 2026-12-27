@@ -7770,8 +7770,8 @@
         "connectGsc": "关联 Search Console",
         "connectGa": "关联 Google Analytics",
         "tourTitle": "想快速浏览一下吗？",
-        "tourBody": "选择您想查看的内容。我会打开相应页面并在旁边为您讲解。",
-        "everything": "向我展示全部",
+        "tourBody": "几张简短的卡片告诉您看什么、从哪里开始。",
+        "everything": "带我看看",
         "notNow": "暂不",
         "dismissFailed": "无法隐藏该卡片。请重试。"
       },
@@ -8339,7 +8339,7 @@
       },
       "tour": {
         "label": "产品导览",
-        "note": "打开每个页面并在侧边显示 Chat，附带简要说明",
+        "note": "指向应用主要部分的简短卡片",
         "take": "开始导览"
       },
       "failed": "无法保存，请重试。"
@@ -32478,7 +32478,8 @@
           "gain": "通过电子邮件或 Slack 了解重大变化。"
         }
       }
-    }
+    },
+    "takeTour": "开始导览"
   },
   "onboardingGuide": {
     "progress": "{n} / {total}",
@@ -32515,6 +32516,72 @@
       "visibility": {
         "title": "所有 Prompt 汇成一个得分",
         "body": "您的得分、排名以及谁领先。提及 显示 AI 在哪里提到您，引用 显示它依据哪些页面。"
+      },
+      "ask": {
+        "title": "遇到问题？直接问",
+        "body": "可以用您的语言询问任何页面。例如：“谁排在我前面，为什么？”"
+      }
+    },
+    "execution": {
+      "title": "您已了解自己的位置，现在向上提升。",
+      "body": "选择从哪里开始。每一项都基于您自己的回答数据。",
+      "actionCenter": "按顺序告诉您接下来做什么。",
+      "content": "灵感、计划、草稿和页面改进。",
+      "audit": "检查 AI 能否读取您的页面。"
+    },
+    "finish": {
+      "title": "{brand}，一切就绪",
+      "body": "Ansvisor 收集 AI 对您的评价，并将其转化为以提升可见度、流量、注册和销售为目标的工作。",
+      "chain": {
+        "data": "每日数据",
+        "agents": "AI 与智能体",
+        "action": "正确的行动",
+        "goal": "更高的可见度和收入"
+      },
+      "more": "接下来去哪里",
+      "locked": "套餐开始后开放",
+      "nextStep": "打开我的下一步",
+      "items": {
+        "team": {
+          "title": "邀请您的团队",
+          "hint": "一起协作"
+        },
+        "integrations": {
+          "title": "集成",
+          "hint": "Search Console、Analytics、您的 CMS"
+        },
+        "competitors": {
+          "title": "竞争对手",
+          "hint": "AI 提到了谁而不是您"
+        },
+        "reports": {
+          "title": "报告",
+          "hint": "与团队分享结果"
+        },
+        "dashboards": {
+          "title": "仪表板",
+          "hint": "一页查看您自己的图表"
+        },
+        "alerts": {
+          "title": "通知",
+          "hint": "及时了解重大变化"
+        },
+        "agents": {
+          "title": "智能体",
+          "hint": "替您完成工作"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "教智能体按您的方式工作"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "在 Claude 或 ChatGPT 中使用您的数据"
+        },
+        "guide": {
+          "title": "指南",
+          "hint": "每个页面的说明"
+        }
       }
     }
   }

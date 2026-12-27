@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
  * The guided start (owner, 2026-12-27): short cards that point at the real
  * buttons of the app, one at a time. Its first half is setup's end: find and
  * pick prompts, and where they are tracked. The second waits for the first
- * answers: where the brand stands, what AI said, and the whole picture. Its
+ * answers: where the brand stands, what AI said, the whole picture, where the
+ * work is done, and Ask Ansvisor, then one last window with the ways on. Its
  * words are ready-made (messages `onboardingGuide`), so it costs no AI.
  *
  * Where a person is in it is kept in their browser, for each brand: skipped,
@@ -18,15 +19,21 @@ export const GUIDE_STEPS = [
   'positions',
   'answers',
   'visibility',
+  'execution',
+  'ask',
+  'finish',
 ] as const;
 
 export type GuideStep = (typeof GUIDE_STEPS)[number];
 
+/** The steps counted ("3 of 8"): the last window is the end, not one of them. */
+export const GUIDE_COUNT = GUIDE_STEPS.length - 1;
+
 interface StepPlace {
-  /** The page the step is on. */
-  path: `/dashboard/${string}`;
-  /** What its card points at there. */
-  target: string;
+  /** The page the step is on; none for one that shows on any page. */
+  path?: `/dashboard/${string}`;
+  /** What its card points at there; none for a window of its own. */
+  target?: string;
   /** The person goes on by pressing it, not with Next. */
   press?: true;
 }
@@ -45,6 +52,9 @@ export const GUIDE_PLACES: Readonly<Record<GuideStep, StepPlace>> = {
   },
   answers: { path: '/dashboard/prompts/tracked', target: '[data-guide="answers"]', press: true },
   visibility: { path: '/dashboard/insights', target: '[data-tour="visibility"]' },
+  execution: {},
+  ask: { target: '[data-action="panel.open"]', press: true },
+  finish: {},
 };
 
 export const stepAfter = (step: GuideStep): GuideStep | null =>
@@ -56,6 +66,7 @@ export const stepBefore = (step: GuideStep): GuideStep | null =>
 export function onStepPage(step: GuideStep, pathname: string): boolean {
   const { path } = GUIDE_PLACES[step];
   return (
+    !path ||
     pathname === path ||
     (path === '/dashboard/prompts/tracked' && pathname === '/dashboard/prompts')
   );

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { setGuide, type GuideStep } from '@/lib/onboarding/guide';
+import type { Brand } from '@/types';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /** The guided start: its card beside the real button, its bar on other pages. */
@@ -19,6 +20,10 @@ vi.mock('@/i18n/navigation', () => ({
 const reads = vi.hoisted(() => ({ getTrackingWindow: vi.fn() }));
 vi.mock('@/lib/visibility-reads', () => reads);
 vi.mock('@/lib/actions/tracking', () => ({ getJobStatus: vi.fn() }));
+vi.mock('@/components/settings/settings-nav', () => ({ useSettingsNav: () => [] }));
+vi.mock('@/hooks/use-user-role', () => ({
+  useUserRole: () => ({ role: 'admin', canManage: true, canAdmin: true }),
+}));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 
 const { OnboardingGuide } = await import('./onboarding-guide');
@@ -137,5 +142,26 @@ describe('OnboardingGuide', () => {
     await look();
     await look();
     expect(card()!.textContent).toContain('See where you stand');
+  });
+
+  it('goes from the score to the work, then ends on the ways on', async () => {
+    useBrandStore.setState({ brands: [{ id: 'b1', name: 'Acme' } as Brand] });
+    await show('visibility', '/dashboard/insights', '<div data-tour="visibility">Score</div>');
+    await press('Next');
+    const work = document.querySelector('[data-slot="guide-execution"]')!;
+    expect(work.textContent).toContain('7 of 8');
+    await act(async () =>
+      [...work.querySelectorAll('button')]
+        .find((b) => b.textContent?.startsWith('Content'))!
+        .click(),
+    );
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/content');
+    // No Ask Ansvisor on the pages here: straight to the end.
+    const end = document.querySelector('[data-slot="guide-finish"]')!;
+    expect(end.textContent).toContain('You’re ready, Acme');
+    expect(end.querySelector('[data-item="team"]')).not.toBeNull();
+    await press('Open my next step');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/action-center');
+    expect(kept()).toBe('off:finish');
   });
 });

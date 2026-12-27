@@ -4,11 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, X } from 'lucide-react';
+import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
 import { onFirstRunFinished } from '@/hooks/use-first-run';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import {
+  GUIDE_COUNT,
   GUIDE_PLACES,
   GUIDE_STEPS,
   onStepPage,
@@ -22,6 +24,7 @@ import {
 } from '@/lib/onboarding/guide';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { GuideExecution, GuideFinish } from './guide-windows';
 
 /** How often the page is looked at again: what a card points at moves, and lists load. */
 const LOOK_MS = 250;
@@ -117,22 +120,29 @@ export function OnboardingGuide() {
   const brandId = useBrandStore((s) => s.activeBrandId);
   const place = useGuidePlace(brandId);
   const active = place && !place.off ? place.step : null;
+  const brandName = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.name ?? '');
+  const panel = useChatPanel();
   const onPage = active !== null && onStepPage(active, pathname);
 
   const answersBox = useTargetBox(
-    onPage && active === 'answers' ? GUIDE_PLACES.answers.target : null,
+    onPage && active === 'answers' ? (GUIDE_PLACES.answers.target ?? null) : null,
   );
   // Its side panel closed again: back to the button that opens it.
   const step: GuideStep | null =
     active === 'answers' && onPage && !answersBox ? 'positions' : active;
   const ownBox = useTargetBox(
-    onPage && step && step !== 'answers' ? GUIDE_PLACES[step].target : null,
+    onPage && step && step !== 'answers' ? (GUIDE_PLACES[step].target ?? null) : null,
   );
   const box = step === 'answers' ? answersBox : ownBox;
 
   const waits = !onPage && (active === 'positions' || active === 'answers');
   const ready = useAnswersIn(brandId, waits, pathname);
 
+  /** The step after one; Ask Ansvisor's only where it is on the pages. */
+  const after = (from: GuideStep): GuideStep | null => {
+    const next = stepAfter(from);
+    return next === 'ask' && !panel?.setup.enabled ? 'finish' : next;
+  };
   const go = (next: GuideStep | null, how: string) => {
     if (!brandId || !step) return;
     track('onboarding_guide', { step, how });
@@ -143,11 +153,11 @@ export function OnboardingGuide() {
   // too: the rest are counted under the list.
   const pressed = useRef<() => void>(() => undefined);
   useEffect(() => {
-    pressed.current = () => step && go(stepAfter(step), 'press');
+    pressed.current = () => step && go(after(step), 'press');
   });
   const pressTarget =
     onPage && step && (GUIDE_PLACES[step].press || step === 'pick')
-      ? GUIDE_PLACES[step].target
+      ? (GUIDE_PLACES[step].target ?? null)
       : null;
   useEffect(() => {
     if (!pressTarget) return;
@@ -159,6 +169,39 @@ export function OnboardingGuide() {
   }, [pressTarget]);
 
   if (!brandId || !step) return null;
+
+  const progress = t('progress', { n: GUIDE_STEPS.indexOf(step) + 1, total: GUIDE_COUNT });
+  const back = () => {
+    go(before, 'back');
+    const path = before && GUIDE_PLACES[before].path;
+    if (path && !onStepPage(before, pathname)) router.push(path);
+  };
+  const leaveTo = (next: GuideStep | null, href: string) => {
+    go(next, 'open');
+    router.push(href);
+  };
+  if (step === 'execution') {
+    return (
+      <GuideExecution
+        progress={progress}
+        onPick={(href) => leaveTo(after(step), href)}
+        onBack={back}
+        onNext={() => go(after(step), 'next')}
+        onSkip={() => go(null, 'skip')}
+      />
+    );
+  }
+  if (step === 'finish') {
+    // Ask Ansvisor was pressed: the end waits until its panel is closed.
+    if (panel?.open) return null;
+    return (
+      <GuideFinish
+        brandName={brandName}
+        onOpen={(href) => leaveTo(null, href)}
+        onClose={() => go(null, 'finish')}
+      />
+    );
+  }
 
   if (!onPage) {
     // Prompt Suggestions has the count of the first ones at its foot; and
@@ -183,7 +226,7 @@ export function OnboardingGuide() {
           variant="secondary"
           onClick={() => {
             track('onboarding_guide', { step, how: 'show' });
-            router.push(GUIDE_PLACES[step].path);
+            router.push(GUIDE_PLACES[step].path ?? '/dashboard');
           }}
         >
           {t('showMe')}
@@ -207,26 +250,23 @@ export function OnboardingGuide() {
     <GuideCard
       key={step}
       box={box}
-      progress={t('progress', { n: GUIDE_STEPS.indexOf(step) + 1, total: GUIDE_STEPS.length })}
+      progress={progress}
       title={t(`steps.${step}.title`)}
       body={t(`steps.${step}.body`)}
       skip={t('skip')}
       onSkip={() => go(null, 'skip')}
-      back={before && t('back')}
-      onBack={() => {
-        go(before, 'back');
-        if (before && !onStepPage(before, pathname)) router.push(GUIDE_PLACES[before].path);
-      }}
+      back={step === GUIDE_STEPS[0] ? null : t('back')}
+      onBack={back}
       next={
-        GUIDE_PLACES[step].press
+        GUIDE_PLACES[step].press && step !== 'ask'
           ? null
           : step === 'pick'
             ? t('startPicking')
-            : stepAfter(step)
-              ? t('next')
-              : t('done')
+            : step === 'ask'
+              ? t('done')
+              : t('next')
       }
-      onNext={() => go(stepAfter(step), 'next')}
+      onNext={() => go(after(step), 'next')}
     />,
     document.body,
   );

@@ -1,15 +1,15 @@
 ---
 title: The guided start
 route: /dashboard/prompts/suggestions
-keywords: [guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, i'll look around]
-synonyms: [product tour, walkthrough, tutorial, onboarding tour]
+keywords: [guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
+synonyms: [show me around, walkthrough, tutorial, onboarding tour]
 plan: starter
 updated: 2026-12-27
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx]
+sources: [web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx, web/src/components/onboarding-guide/guide-windows.tsx]
 ---
 
 After setup, **Prompt Suggestions** opens with a short window. **Show me** starts the guide: small cards that point at the real buttons, one at a time. **I'll look around** leaves you on the page without it.
@@ -20,8 +20,18 @@ The first cards show **Find New Prompts** and the **+** that starts tracking. On
 
 ## When your first answers arrive
 
-On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The last card is on **Visibility**, with all your prompts in one score. On another page, a small bar says *Your first results are ready*; **Show me** takes you there.
+On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility**, with all your prompts in one score. On another page, a small bar says *Your first results are ready*; **Show me** takes you there.
+
+## From the results to the work
+
+A window then offers **Action Center**, **Content** and **Audit**: pick one and its page opens. The next card points at **Ask Ansvisor**, for a question about any page.
+
+The last window shows where to go next: invite your team, connect your data, competitors, reports and more. A lock marks what opens when your plan starts. **Open my next step** goes to the Action Center.
 
 ## Skip it or go back
 
 **Back** shows the card before. **Skip**, or the bar's **×**, puts the guide away. Your place is kept in this browser, for each brand.
+
+## Take it again
+
+Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, on Today's first day, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts.

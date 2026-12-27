@@ -13,7 +13,6 @@ import { dismissChatWelcome } from '@/lib/actions/chat-prefs';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
 import { track } from '@/lib/analytics';
 import type { ChatStartAudience } from '@/lib/chat/start-audience';
-import { TOUR_TOPICS, type TourTopic } from '@/lib/chat/tour';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { TOUR_CHIP, TOUR_CHIP_PRIMARY } from './tour/tour-chip';
@@ -24,8 +23,8 @@ import { TOUR_CHIP, TOUR_CHIP_PRIMARY } from './tour/tour-chip';
  * trial and the demo. In the trial, "Preparing your data" with the first
  * tracking run's progress while it goes on (the Action Center's first-run
  * note's data, useFirstRun), then the Google sources still to connect; then,
- * for everyone it greets, the product tour's topics, Show me everything and
- * Not now. The demo brand's data is ready and it connects nothing: it gets
+ * for everyone it greets, the guide over the app (components/onboarding-guide,
+ * the one tour since 2026-12-27) and Not now. The demo brand's data is ready and it connects nothing: it gets
  * the tour alone.
  */
 
@@ -48,10 +47,9 @@ export interface WelcomeCardProps {
   run: FirstRun | null;
   /** The sources still to connect; null until read, or for someone who can't connect. */
   connect: WelcomeConnect | null;
-  /** A topic or Show me everything is opening: the chips wait. */
+  /** The guide is opening: its button waits. */
   starting?: boolean;
-  onTopic: (topic: TourTopic) => void;
-  onEverything: () => void;
+  onGuide: () => void;
   onDismiss: () => void;
 }
 
@@ -102,12 +100,10 @@ export function WelcomeCard({
   run,
   connect,
   starting = false,
-  onTopic,
-  onEverything,
+  onGuide,
   onDismiss,
 }: WelcomeCardProps) {
   const t = useTranslations('chatShell.home.welcome');
-  const tTour = useTranslations('chatTour');
   const titleId = useId();
   const preparing = trial && run !== null;
   const missing =
@@ -160,27 +156,12 @@ export function WelcomeCard({
           {t('tourTitle')}
         </h2>
         <p className="mt-0.5 text-muted-foreground">{t('tourBody')}</p>
-        <div role="group" aria-labelledby={titleId} className="mt-2.5 flex flex-wrap gap-1.5">
-          {TOUR_TOPICS.map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              data-action="welcome.tourTopic"
-              data-topic={topic}
-              disabled={starting}
-              onClick={() => onTopic(topic)}
-              className={TOUR_CHIP}
-            >
-              {tTour(`topics.${topic}`)}
-            </button>
-          ))}
-        </div>
         <div className="mt-3 flex items-center gap-3">
           <button
             type="button"
             data-action="welcome.tourAll"
             disabled={starting}
-            onClick={onEverything}
+            onClick={onGuide}
             className={cn(TOUR_CHIP, TOUR_CHIP_PRIMARY)}
           >
             {t('everything')}
