@@ -1,6 +1,7 @@
 import bodyParser from 'body-parser';
 import logger from '../lib/logger.js';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
+import { extractBearerToken } from './cron-secret.js';
 
 /**
  * How large a JSON or form body the API reads (#4041).
@@ -84,8 +85,7 @@ export const readFormBody = bodyParser.urlencoded({ limit: DEFAULT_BODY_LIMIT, e
 export function readLargeInternalBody(req, res, next) {
   const route = largeRoute(req);
   if (!route?.path.startsWith(INTERNAL)) return next();
-  const auth = req.headers.authorization;
-  const secret = typeof auth === 'string' && auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  const secret = extractBearerToken(req.headers.authorization);
   if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) return next();
   return route.parse(req, res, next);
 }

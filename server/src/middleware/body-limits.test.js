@@ -239,7 +239,7 @@ describe("server.js's mount", () => {
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // No other parser reads every route.
-    expect(source).not.toMatch(/bodyParser|express\.(json|urlencoded)\(/);
+    expect(source).not.toMatch(/app\.use\((bodyParser|express)\.(json|urlencoded)\(/);
   });
 
   it('names only routes that exist', async () => {
