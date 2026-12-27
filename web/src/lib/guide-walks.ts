@@ -143,7 +143,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     press(2, 'highFrequency'),
   ],
   fanoutUse: [
-    see(1, 'words'),
+    at(1, '[data-slot="fanout-words-toggle"]'),
     see(2, 'onSite'),
     seeAt(
       3,

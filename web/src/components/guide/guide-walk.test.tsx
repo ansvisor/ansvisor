@@ -14,7 +14,7 @@ vi.mock('@/i18n/navigation', () => ({
   usePathname: () => state.path,
 }));
 
-import { setWalk, useWalk } from '@/lib/guide-walk';
+import { findAt, findNamed, setWalk, useWalk } from '@/lib/guide-walk';
 import { GuideWalk } from './guide-walk';
 
 function Host() {
@@ -76,6 +76,17 @@ it('lights the real button, goes on when it is pressed, and ends with the next t
   press('Start');
   expect(push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
   expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBe('search:0');
+});
+
+it('finds a title with a badge after it, and not the field a list keeps for forms', () => {
+  const main = document.querySelector('main')!;
+  main.innerHTML =
+    '<div data-slot="card-title" id="title">Visibility score alerts<span>Admins</span></div>';
+  expect(findNamed('Visibility score alerts')?.id).toBe('title');
+  main.innerHTML = '<input id="hidden" /><input id="field" />';
+  const hidden = document.getElementById('hidden')!;
+  hidden.getBoundingClientRect = () => new DOMRect(0, 0, 1, 1);
+  expect(findAt('input')?.id).toBe('field');
 });
 
 it('says when the button isn’t on the page, and claims nothing that was only skipped', () => {
