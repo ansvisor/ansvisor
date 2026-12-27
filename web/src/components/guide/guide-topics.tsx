@@ -293,7 +293,7 @@ export function GuideTopics({
               </button>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
             <p className="text-muted-foreground">
               {t(`rows.${row.id}.see`)} {!GUIDE_TOPICS[row.id] && t(`rows.${row.id}.do`)}
             </p>
@@ -303,7 +303,7 @@ export function GuideTopics({
               row.href && (
                 <OpenLink
                   href={row.href}
-                  className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
                 >
                   {t('openTab', { tab: tAll(row.label) })}
                 </OpenLink>

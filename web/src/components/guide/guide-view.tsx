@@ -6,6 +6,7 @@ import { ArrowRight, ExternalLink, MessageCircleQuestion } from 'lucide-react';
 import { GuideTopics, type GuideLink } from '@/components/guide/guide-topics';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import {
   Select,
   SelectContent,
@@ -18,8 +19,8 @@ import type { GuideArea, GuideRow } from '@/lib/guide';
 import { GUIDE_TOPICS } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
-const LINK =
-  'rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring';
+// Every way out of the Guide looks alike: a small outlined button.
+const BUTTON = buttonVariants({ variant: 'outline', size: 'sm' });
 
 const pathOf = (href: string) => href.split('?')[0];
 
@@ -180,7 +181,7 @@ export function GuideView({
                   <span>{t('tab')}</span>
                   <span>{t('see')}</span>
                   <span>{t('do')}</span>
-                  <span className="invisible">{t('open')}</span>
+                  <span className={cn(BUTTON, 'invisible h-0')}>{t('open')}</span>
                 </div>
                 <ul className="divide-y" data-slot="guide-rows">
                   {area.rows.map((row) => (
@@ -206,12 +207,12 @@ export function GuideView({
                           <OpenLink
                             href={row.href}
                             aria-label={t('openArea', { area: tAll(row.label) })}
-                            className={LINK}
+                            className={cn(BUTTON, '-my-1')}
                           >
                             {t('open')}
                           </OpenLink>
                         ) : (
-                          <span aria-hidden className="invisible">
+                          <span aria-hidden className={cn(BUTTON, 'invisible -my-1')}>
                             {t('open')}
                           </span>
                         )}
@@ -241,10 +242,10 @@ export function GuideView({
                 href={`${siteConfig.links.docs}/guides/${area.docs}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(LINK, 'inline-flex items-center gap-1.5 text-sm')}
+                className={BUTTON}
               >
                 {t('docs')}
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                <ExternalLink aria-hidden />
               </a>
             )}
             {next && (
