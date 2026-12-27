@@ -748,10 +748,13 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
     }
     // PlanLimitError (brief quota exhausted / inactive subscription) carries
     // a statusCode — surface it so the MCP layer can relay a clear message.
-    if (err.statusCode) {
+    if (err instanceof PlanLimitError) {
       return res
         .status(err.statusCode)
         .json({ success: false, error: 'quota_exceeded', message: err.message });
+    }
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
     }
     req.log.error({ err }, 'internal content brief error');
     return res.status(500).json({ success: false, message: err.message });
@@ -1166,10 +1169,13 @@ app.get('/', (req, res) => {
 });
 
 // --- Global error handler ---
-app.use((err, req, res, _next) => {
+app.use((err, req, res, next) => {
   // Module logger, not req.log: an error thrown before requestIdMiddleware
   // (e.g. in the public traffic routes or body parser) has no req.log.
   logger.error({ err }, 'unhandled error');
+  if (res.headersSent) {
+    return next(err);
+  }
   const status = err.status || 500;
   res.status(status).json({
     success: false,
