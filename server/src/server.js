@@ -19,6 +19,7 @@ import {
 } from './lib/metrics.js';
 import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
+import { registerGracefulShutdown } from './lib/graceful-shutdown.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
 import { pruneWorkspaceActivity } from './lib/activity-log.js';
 import { clearOldAnswerText } from './lib/answer-retention.js';
@@ -1181,6 +1182,18 @@ app.use((err, req, res, _next) => {
 
 // --- Start ---
 const PORT = process.env.PORT || 80;
+let recoveryInterval = null;
+
+registerGracefulShutdown({
+  server,
+  io,
+  log: logger,
+  onShutdown: [
+    () => {
+      if (recoveryInterval) clearInterval(recoveryInterval);
+    },
+  ],
+});
 
 server.listen(PORT, async () => {
   logger.info({ port: PORT, env: process.env.NODE_ENV }, 'server running');
@@ -1218,7 +1231,7 @@ server.listen(PORT, async () => {
   const recover = () =>
     recoverWaitingJobs(io).catch((err) => logger.error({ err }, 'waiting-job recovery failed'));
   await recover();
-  setInterval(recover, 60_000);
+  recoveryInterval = setInterval(recover, 60_000);
 
   // Fill the Insights rollups' history where a migration's new columns left
   // it empty (00587: Overview's Named first and Citation share cards), in the
