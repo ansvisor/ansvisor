@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Play } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { dashboardNav } from '@/config/dashboard';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { GuideSetup } from '@/components/guide/guide-setup';
@@ -20,6 +20,7 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
+import { track } from '@/lib/analytics';
 import { isEcommerceBrand } from '@/lib/brand-visibility';
 import {
   GUIDE_SETTINGS_SECTIONS,
@@ -29,6 +30,8 @@ import {
   type GuideRow,
 } from '@/lib/guide';
 import { guideSetupSteps } from '@/lib/guide-setup';
+import { topicsOf } from '@/lib/guide-topics';
+import { setWalk, useTopicsDone } from '@/lib/guide-walk';
 import { showsConnectAiApps } from '@/lib/menu-access';
 import { hasPortfolio } from '@/lib/portfolio';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -60,6 +63,8 @@ export function GuidePage() {
 
   const { canManage, canAdmin } = useUserRole();
   const tour = useStartGuide();
+  const router = useRouter();
+  const done = useTopicsDone();
 
   const menuAreas = guideAreas(nav, {
     brandPrefs: { ecommerce: isEcommerceBrand(activeBrand) },
@@ -79,7 +84,13 @@ export function GuidePage() {
   useEffect(() => {
     // The address is read after mount, as the other pages do (lib/url-state).
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOpenId(readUrlParam('area'));
+    const named = readUrlParam('area');
+    const topic = readUrlParam('topic');
+    const of = areas.find((each) =>
+      topicsOf(each.rows.map((row) => row.id)).some((one) => one.topic.id === topic),
+    );
+    setOpenId(named || (of?.id ?? ''));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on opening
   }, []);
   const pick = (id: string) => {
     setOpenId(id);
@@ -141,6 +152,12 @@ export function GuidePage() {
         }
         ask={chatPanel?.available ? (question) => chatPanel.fill(question) : undefined}
         canManage={canManage}
+        done={done}
+        onDo={(topic, href) => {
+          track('guide_walk', { topic, how: 'start' });
+          setWalk({ topic, stop: 0 });
+          router.push(href);
+        }}
       >
         {area.id === 'setup' && activeBrandId && (
           <GuideSetup

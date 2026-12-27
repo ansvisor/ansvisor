@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
 import { useFirstAnswers } from '@/hooks/use-first-answers';
@@ -15,76 +15,18 @@ import {
   GUIDE_PLACES,
   GUIDE_STEPS,
   onStepPage,
-  placeCard,
   setGuide,
   stepAfter,
   stepBefore,
   useGuidePlace,
-  type Box,
   type GuideStep,
 } from '@/lib/onboarding/guide';
+import { useWalk } from '@/lib/guide-walk';
 import { isNewBrand } from '@/lib/onboarding/first-prompts';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { GuideExecution, GuideFinish } from './guide-windows';
-
-/** How often the page is looked at again: what a card points at moves, and lists load. */
-const LOOK_MS = 250;
-/** The room between what is pointed at and its outline. */
-const PAD = 6;
-
-/** An open window's or side panel's cover over the page. */
-const COVERS = '[data-slot="dialog-overlay"], [data-slot="sheet-overlay"]';
-
-/** The first one on screen: a phone's and a desktop's copy can both be on the page. */
-function find(selector: string): HTMLElement | null {
-  return (
-    [...document.querySelectorAll<HTMLElement>(selector)].find((el) => {
-      const { width, height } = el.getBoundingClientRect();
-      return width > 0 && height > 0;
-    }) ?? null
-  );
-}
-
-/** Its place in the window, followed as the page moves; null while it isn't there or a window is over it. */
-function useTargetBox(selector: string | null): Box | null {
-  const [box, setBox] = useState<Box | null>(null);
-  useEffect(() => {
-    if (!selector) return;
-    let seen: HTMLElement | null = null;
-    const look = () => {
-      const el = find(selector);
-      // What a step points at may be in the side panel that is open itself.
-      if (!el || (find(COVERS) && !el.closest('[role="dialog"]'))) {
-        seen = null;
-        setBox(null);
-        return;
-      }
-      if (el !== seen) {
-        seen = el;
-        el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-      }
-      const { left, top, width, height } = el.getBoundingClientRect();
-      setBox((was) =>
-        was && was.left === left && was.top === top && was.width === width && was.height === height
-          ? was
-          : { left, top, width, height },
-      );
-    };
-    const first = requestAnimationFrame(look);
-    const timer = setInterval(look, LOOK_MS);
-    window.addEventListener('scroll', look, true);
-    window.addEventListener('resize', look);
-    return () => {
-      cancelAnimationFrame(first);
-      clearInterval(timer);
-      window.removeEventListener('scroll', look, true);
-      window.removeEventListener('resize', look);
-      setBox(null);
-    };
-  }, [selector]);
-  return box;
-}
+import { GuideCard, useTargetBox } from './spotlight';
 
 /**
  * Whether the brand's first answers are in, looked up only while the guide
@@ -132,6 +74,7 @@ export function OnboardingGuide() {
   const active = place && !place.off ? place.step : null;
   const brandName = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.name ?? '');
   const panel = useChatPanel();
+  const walking = useWalk() !== null;
   const onPage = active !== null && onStepPage(active, pathname);
 
   const answersBox = useTargetBox(
@@ -179,7 +122,8 @@ export function OnboardingGuide() {
     return () => document.removeEventListener('click', onClick, true);
   }, [pressTarget]);
 
-  if (!brandId || !step) return null;
+  // The Guide is doing one thing together with the person: this waits.
+  if (!brandId || !step || walking) return null;
 
   const progress = t('progress', { n: GUIDE_STEPS.indexOf(step) + 1, total: GUIDE_COUNT });
   const back = () => {
@@ -280,97 +224,5 @@ export function OnboardingGuide() {
       onNext={() => go(after(step), 'next')}
     />,
     document.body,
-  );
-}
-
-function GuideCard({
-  box,
-  progress,
-  title,
-  body,
-  skip,
-  onSkip,
-  back,
-  onBack,
-  next,
-  onNext,
-}: {
-  box: Box;
-  progress: string;
-  title: string;
-  body: string;
-  skip: string;
-  onSkip: () => void;
-  back: string | null;
-  onBack: () => void;
-  /** Null when what it points at is pressed instead. */
-  next: string | null;
-  onNext: () => void;
-}) {
-  const card = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
-  const { left, top, width, height } = box;
-  useLayoutEffect(() => {
-    if (!card.current) return;
-    setAt(
-      placeCard(
-        { left, top, width, height },
-        { width: card.current.offsetWidth, height: card.current.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-      ),
-    );
-  }, [left, top, width, height]);
-
-  return (
-    <div data-slot="onboarding-guide">
-      {/* The rest of the page dimmed; every press goes through it. */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed z-[60] rounded-xl shadow-[0_0_0_200vmax_rgb(0_0_0/0.45)] ring-3 ring-amber-400 dark:ring-amber-300"
-        style={{
-          left: left - PAD,
-          top: top - PAD,
-          width: width + PAD * 2,
-          height: height + PAD * 2,
-        }}
-      />
-      <div
-        ref={card}
-        role="dialog"
-        aria-label={title}
-        className="fixed z-[61] w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border bg-card p-4 text-sm text-card-foreground shadow-xl"
-        style={at ?? { left: 0, top: 0, visibility: 'hidden' }}
-      >
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="tabular-nums">{progress}</span>
-          <button
-            type="button"
-            onClick={onSkip}
-            className="rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {skip}
-          </button>
-        </div>
-        <h2 className="mt-2 text-base font-semibold">{title}</h2>
-        <p className="mt-1 text-muted-foreground">{body}</p>
-        {(back || next) && (
-          <div className="mt-3 flex items-center justify-between gap-2">
-            {back ? (
-              <Button size="sm" variant="ghost" className="-ms-2" onClick={onBack}>
-                {back}
-              </Button>
-            ) : (
-              <span />
-            )}
-            {next && (
-              <Button size="sm" onClick={onNext}>
-                {next}
-                <ArrowRight className="rtl:rotate-180" data-icon="inline-end" />
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
