@@ -326,6 +326,9 @@ function context(brandId, now, sources) {
     week,
     prompts: () => once('prompts', () => rpc('ae_prompt_stats', week)),
     dimensions: () => once('dimensions', () => rpc('ae_dimension_stats', week)),
+    // This week against last over the prompts both asked (00753): what a fall
+    // or a rise is judged by. The levels stay over everything asked.
+    samePrompts: () => once('samePrompts', () => rpc('ae_same_prompt_weeks', week)),
     organizationId: () =>
       once('organizationId', async () => {
         const { data, error } = await supabaseAdmin
@@ -471,6 +474,9 @@ function context(brandId, now, sources) {
   };
 }
 
+/** On a signal judged by the prompts asked in both weeks (00753): its text says so. */
+const SAME_PROMPTS = Object.freeze({ samePrompts: true });
+
 /** A rate to three places: what the drawer shows. */
 const rounded = (value) => Math.round(value * 1000) / 1000;
 
@@ -538,13 +544,17 @@ const FAMILIES = [
     requires: ['tracking', 'topics'],
     kinds: ['topic_gap', 'topic_uncovered', 'topic_slipping', 'topic_drop'],
     async run(ctx) {
-      const [prompts, names] = await Promise.all([ctx.prompts(), ctx.topicNames()]);
+      const [rows, names] = await Promise.all([ctx.prompts(), ctx.topicNames()]);
       const found = [];
-      for (const topic of c.topicCoverage(prompts, t)) {
+      for (const topic of c.topicCoverage(rows, t)) {
         const kind = c.classifyTopic(topic, t);
         if (!kind) continue;
-        const coverage = Math.round((topic.visible / Math.max(topic.tracked, 1)) * 100);
-        const previous = Math.round((topic.prevVisible / Math.max(topic.prevTracked, 1)) * 100);
+        // A decline tells the prompts asked in both weeks; a level, every prompt.
+        const declined = kind === 'topic_slipping' || kind === 'topic_drop';
+        const prompts = declined ? topic.both : topic.tracked;
+        const visible = declined ? topic.bothVisible : topic.visible;
+        const coverage = Math.round((visible / Math.max(prompts, 1)) * 100);
+        const previous = Math.round((topic.bothPrevVisible / Math.max(topic.both, 1)) * 100);
         found.push(
           single(
             kind,
@@ -553,7 +563,7 @@ const FAMILIES = [
             { id: topic.topicId, label: names.get(topic.topicId) ?? '' },
             AI,
             { previous, current: coverage, change: coverage - previous },
-            { topicName: names.get(topic.topicId) ?? '', prompts: topic.tracked },
+            { topicName: names.get(topic.topicId) ?? '', prompts, ...(declined && SAME_PROMPTS) },
           ),
         );
       }
@@ -566,9 +576,9 @@ const FAMILIES = [
     requires: ['tracking'],
     kinds: ['platform_slipping', 'platform_drop', 'country_gap'],
     async run(ctx) {
-      const dims = await ctx.dimensions();
+      const [dims, same] = await Promise.all([ctx.dimensions(), ctx.samePrompts()]);
       const found = [];
-      for (const row of dims.platforms ?? []) {
+      for (const row of same.platforms ?? []) {
         const kind = c.classifyRateFall(row, t, {
           slip: 'platform_slipping',
           drop: 'platform_drop',
@@ -588,7 +598,7 @@ const FAMILIES = [
               current: cur,
               change: Math.round((cur - prev) * 10) / 10,
             },
-            { platform: row.key },
+            { platform: row.key, ...SAME_PROMPTS },
           ),
         );
       }
@@ -619,11 +629,21 @@ const FAMILIES = [
     requires: ['tracking', 'competitors'],
     kinds: ['competitor_leads', 'competitor_momentum'],
     async run(ctx) {
-      const [dims, live] = await Promise.all([ctx.dimensions(), trackedCompetitors(ctx)]);
+      const [dims, same, live] = await Promise.all([
+        ctx.dimensions(),
+        ctx.samePrompts(),
+        trackedCompetitors(ctx),
+      ]);
       const brandMentions = (dims.platforms ?? []).reduce((s, p) => s + (p.cur_mentions ?? 0), 0);
+      const weeks = new Map((same.competitors ?? []).map((x) => [x.key, x]));
       const found = [];
       for (const competitor of (dims.competitors ?? []).filter((x) => live(x.key))) {
-        for (const kind of c.classifyCompetitor(competitor, brandMentions, t)) {
+        const { cur_mentions: cur = 0, prev_mentions: prev = 0 } = weeks.get(competitor.key) ?? {};
+        const week = { cur: Math.round(cur ?? 0), prev: Math.round(prev ?? 0) };
+        for (const kind of c.classifyCompetitor({ ...competitor, week }, brandMentions, t)) {
+          const leads = kind === 'competitor_leads';
+          const previous = leads ? brandMentions : week.prev;
+          const current = leads ? competitor.cur_mentions : week.cur;
           found.push(
             single(
               kind,
@@ -631,14 +651,12 @@ const FAMILIES = [
               'competitors',
               { id: competitor.key, label: competitor.name ?? '' },
               AI,
+              { previous, current, change: current - previous },
               {
-                previous: kind === 'competitor_leads' ? brandMentions : competitor.prev_mentions,
-                current: competitor.cur_mentions,
-                change:
-                  competitor.cur_mentions -
-                  (kind === 'competitor_leads' ? brandMentions : competitor.prev_mentions),
+                competitorName: competitor.name ?? '',
+                competitorId: competitor.key,
+                ...(!leads && SAME_PROMPTS),
               },
-              { competitorName: competitor.name ?? '', competitorId: competitor.key },
             ),
           );
         }

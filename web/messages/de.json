@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Berechnet mit den Prompts, die in beiden Wochen gestellt wurden.",
       "sharp_drop": {
         "title": "Sichtbarkeit stark gesunken",
         "description": "Sie waren in {from} % der Antworten sichtbar, jetzt in {to} %."

@@ -329,6 +329,7 @@
     "deadline": "Certains des {plan} travaillent encore : voici où en est chacun maintenant. Ils poursuivent leur travail."
   },
   "pulse": {
+    "samePrompts": "Calculé sur les prompts interrogés pendant les deux semaines.",
     "titleWeek": "Pulse hebdomadaire",
     "titleDay": "Pulse quotidien",
     "windowWeek": "7 derniers jours",

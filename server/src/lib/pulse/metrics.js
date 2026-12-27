@@ -282,6 +282,47 @@ export async function competitorRates(brandId, from, to, days = null) {
   return { brandRate, competitors, answers };
 }
 
+const scoreOf = (row, side, answers) =>
+  computeAiVisibilityScore({
+    answers,
+    mentionAnswers: Number(row[`${side}_mentions`] ?? 0),
+    citationAnswers: Number(row[`${side}_citations`] ?? 0),
+    positionFactor: row[`${side}_positions`]
+      ? Number(row[`${side}_inv_position`] ?? 0) / Number(row[`${side}_positions`])
+      : null,
+  }) ?? 0;
+
+/**
+ * This week against last over the prompts both asked (ae_same_prompt_weeks,
+ * 00753): what the week-on-week warnings are judged by, so a batch of prompts
+ * added or removed is never told as a fall or a rival's rise. The levels a
+ * page shows stay over every prompt.
+ *
+ * @returns {{ prompts: number, brand: { cur: number, prev: number },
+ *   competitors: Map<string, { cur: number, prev: number }> }}
+ */
+export function samePromptRates(read) {
+  const keys = ['answers', 'mentions', 'citations', 'inv_position', 'positions'];
+  const total = {};
+  for (const row of read?.platforms ?? []) {
+    for (const side of ['cur', 'prev']) {
+      for (const key of keys) {
+        const name = `${side}_${key}`;
+        total[name] = (total[name] ?? 0) + Number(row[name] ?? 0);
+      }
+    }
+  }
+  const rates = (row) => ({
+    cur: scoreOf(row, 'cur', total.cur_answers ?? 0),
+    prev: scoreOf(row, 'prev', total.prev_answers ?? 0),
+  });
+  return {
+    prompts: Number(read?.prompts ?? 0),
+    brand: rates(total),
+    competitors: new Map((read?.competitors ?? []).map((row) => [row.key, rates(row)])),
+  };
+}
+
 /**
  * Per-prompt AI Visibility Score over a window (movers highlight). One row per
  * prompt, so a brand past 1000 prompts needs more than one page.
@@ -650,6 +691,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
     newEngines,
     lostCitations,
     degraded,
+    sameRead,
   ] = await series([
     () => visibilityRate(brandId, curFrom, curTo, detector?.cur ?? null),
     () => visibilityRate(brandId, weekFrom, weekTo, week.cur),
@@ -667,7 +709,16 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
     () => newEngineAppearances(brandId, curFrom),
     () => lostCitationPrompts(brandId, promptById, now),
     () => degradedPlatforms(now),
+    () =>
+      rpc('ae_same_prompt_weeks', {
+        p_brand_id: brandId,
+        p_cur_from: week.cur.from,
+        p_cur_to: week.cur.to,
+        p_prev_from: week.prev.from,
+        p_prev_to: week.prev.to,
+      }),
   ]);
+  const same = samePromptRates(sameRead);
 
   const kpis = {
     visibilityRate: curRate.rate,
@@ -718,8 +769,14 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
 
   for (const [id, comp] of weekComp.competitors) {
     const prev = prevWeekComp.competitors.get(id);
-    if (!prev) continue;
-    if (prevWeekComp.brandRate <= prev.rate && weekComp.brandRate > comp.rate) {
+    const both = same.competitors.get(id);
+    if (!prev || !both) continue;
+    if (
+      prevWeekComp.brandRate <= prev.rate &&
+      weekComp.brandRate > comp.rate &&
+      same.brand.prev <= both.prev &&
+      same.brand.cur > both.cur
+    ) {
       highlights.push({
         type: 'competitor_overtaken',
         key: `competitor_overtaken:${id}`,
@@ -739,17 +796,17 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
   const outage = degraded.length > 0;
 
   const fall = classifyVisibilityFall({
-    from: prevWeekRate.rate,
-    to: weekRate.rate,
-    promptCount: weekRate.total,
+    from: same.brand.prev,
+    to: same.brand.cur,
+    promptCount: same.prompts,
     outage,
   });
   if (fall) {
     warnings.push({
       type: fall.type,
       key: fall.type,
-      from: prevWeekRate.rate,
-      to: weekRate.rate,
+      from: same.brand.prev,
+      to: same.brand.cur,
       drop: fall.drop,
       targets: fallenPrompts(weekPromptAvg, prevWeekPromptAvg, promptById),
     });
@@ -757,17 +814,23 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
 
   for (const [id, comp] of weekComp.competitors) {
     const prev = prevWeekComp.competitors.get(id);
-    if (!prev) continue;
-    const surge = round1(comp.rate - prev.rate);
+    const both = same.competitors.get(id);
+    if (!prev || !both) continue;
+    const surge = round1(both.cur - both.prev);
     if (surge >= detection.competitorSurgePoints) {
       warnings.push({
         type: 'competitor_surge',
         key: `competitor_surge:${id}`,
         competitorName: comp.name,
-        from: prev.rate,
-        to: comp.rate,
+        from: both.prev,
+        to: both.cur,
       });
-    } else if (prev.rate <= prevWeekComp.brandRate && comp.rate > weekComp.brandRate) {
+    } else if (
+      prev.rate <= prevWeekComp.brandRate &&
+      comp.rate > weekComp.brandRate &&
+      both.prev <= same.brand.prev &&
+      both.cur > same.brand.cur
+    ) {
       warnings.push({
         type: 'competitor_crossed',
         key: `competitor_crossed:${id}`,

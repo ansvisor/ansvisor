@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Obliczone na promptach zadanych w obu tygodniach.",
       "sharp_drop": {
         "title": "Widoczność gwałtownie spadła",
         "description": "Twoja widoczność wynosiła {from}% odpowiedzi, teraz to {to}%."

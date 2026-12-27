@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Yalnızca iki haftada da sorulan promptlara göre.",
       "sharp_drop": {
         "title": "Görünürlük sert düştü",
         "description": "Yanıtların %{from} kadarında görünürdünüz, şimdi ise %{to}."

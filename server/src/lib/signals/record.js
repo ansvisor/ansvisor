@@ -202,9 +202,11 @@ export function fromPulseEntry(entry) {
       candidate.previousValue = entry.from;
       candidate.currentValue = entry.to;
       candidate.changeValue = -entry.drop;
+      // Judged by the prompts asked in both weeks (00753).
+      candidate.payload = { samePrompts: true };
       // The prompts that fell most: what its action names and works on.
       if (Array.isArray(entry.targets) && entry.targets.length > 0) {
-        candidate.payload = { targets: entry.targets };
+        candidate.payload.targets = entry.targets;
       }
       break;
     case 'prompt_gain':
@@ -223,7 +225,7 @@ export function fromPulseEntry(entry) {
       candidate.payload = { url: entry.url, label: entry.label, promptText: entry.promptText };
       break;
     case 'competitor_surge':
-      candidate.payload = { competitorName: entry.competitorName };
+      candidate.payload = { competitorName: entry.competitorName, samePrompts: true };
       candidate.previousValue = entry.from;
       candidate.currentValue = entry.to;
       candidate.changeValue = Math.round((entry.to - entry.from) * 10) / 10;

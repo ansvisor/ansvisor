@@ -329,6 +329,7 @@
     "deadline": "{plan}: bazıları hâlâ çalışıyor, burada her birinin şu anki durumu var. Çalışmaya devam ediyorlar."
   },
   "pulse": {
+    "samePrompts": "Yalnızca iki haftada da sorulan promptlara göre.",
     "titleWeek": "Haftalık Özet",
     "titleDay": "Günlük Özet",
     "windowWeek": "son 7 gün",
