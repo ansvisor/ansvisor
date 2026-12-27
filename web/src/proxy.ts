@@ -125,15 +125,12 @@ function mfaRequiredResponse(): NextResponse {
 async function proxyApi(request: NextRequest): Promise<NextResponse> {
   if (!hasSessionCookie(request)) return NextResponse.next();
   const checkIp = !ipExemptApi(request.nextUrl.pathname);
-  // A token that says aal2 needs no more two-factor check: the route checks
-  // the token itself.
-  const token = request.cookies.getAll().find((c) => /^sb-.+-auth-token$/.test(c.name));
-  const aal2 = Boolean(token && tokenSaysAal2(token.value));
-  if (aal2 && !checkIp) return NextResponse.next();
   let session: Awaited<ReturnType<typeof updateSession>>;
   try {
     session = await updateSession(request);
-    if (!aal2 && (await pendingMfa(session.user, session.supabase))) return mfaRequiredResponse();
+    // The level comes from the session getUser just checked: a cookie as sent
+    // proves nothing, and the routes check who is asking, not their level.
+    if (await pendingMfa(session.user, session.supabase)) return mfaRequiredResponse();
   } catch {
     // The route reads the session itself and answers 401 without one.
     return NextResponse.next();
@@ -152,19 +149,6 @@ async function proxyApi(request: NextRequest): Promise<NextResponse> {
     }
   }
   return session.supabaseResponse;
-}
-
-/** Whether an unsplit session cookie's access token says aal2 (base64- or JSON-encoded). */
-function tokenSaysAal2(value: string): boolean {
-  try {
-    const raw = value.startsWith('base64-')
-      ? atob(value.slice(7).replace(/-/g, '+').replace(/_/g, '/'))
-      : value;
-    const parsed = JSON.parse(raw) as { access_token?: string } | null;
-    return sessionClaims(parsed?.access_token)?.aal === 'aal2';
-  } catch {
-    return false;
-  }
 }
 
 export async function proxy(request: NextRequest) {
