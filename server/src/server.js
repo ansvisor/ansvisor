@@ -4,7 +4,6 @@ import { z } from 'zod';
 import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
-import bodyParser from 'body-parser';
 import { Server as SocketIOServer } from 'socket.io';
 import cron from 'node-cron';
 
@@ -26,6 +25,13 @@ import { clearOldAnswerText } from './lib/answer-retention.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
+import {
+  readFormBody,
+  readJsonBody,
+  readLargeApiBody,
+  readLargeInternalBody,
+  refuseLargeBody,
+} from './middleware/body-limits.js';
 import { requireActiveSubscription } from './middleware/subscription.js';
 import { refuseCustomRoleWrites } from './middleware/custom-role.js';
 import { requestScope } from './lib/request-scope.js';
@@ -212,12 +218,12 @@ app.use('/', botIngestRoutes);
 // --- Public traffic tracking (before helmet/cors — needs its own CORS for any origin) ---
 // Mounted before the JSON and form parsers too: anyone can post to /track, so
 // its own limiter runs first and its body is read only up to its own 64 KB,
-// whatever its content type, never by the 50 MB parsers below.
+// whatever its content type, never by the parsers below.
 app.use('/', trafficRoutes);
 
 // --- The free report card's form on www.ansvisor.com (routes/public-report-card.js) ---
 // Public like /track: its own CORS (REPORT_CARD_ORIGINS), limiter and 16 KB
-// body, before the dashboard's CORS and the 50 MB parsers below.
+// body, before the dashboard's CORS and the parsers below.
 app.use('/public/report-card', publicReportCardRoutes);
 
 // --- The free agent readiness page's checks (routes/internal-agent-readiness.js, #3833) ---
@@ -230,8 +236,10 @@ app.use('/internal/agent-readiness', internalAgentReadinessRoutes);
 // CORS, before the dashboard's, which would refuse that origin.
 app.use('/shopify/admin', shopifyAdminRoutes);
 
-app.use(bodyParser.json({ limit: '50mb' }));
-app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+// 2 MB for every route below, but the few named in middleware/body-limits.js
+// with a larger limit: theirs is read once the caller is known (#4041).
+app.use(readJsonBody);
+app.use(readFormBody);
 
 // --- Request logger (before everything to catch all requests) ---
 app.use(requestIdMiddleware);
@@ -269,6 +277,10 @@ app.use(
 
 // --- Rate limiting ---
 app.use('/api', apiLimiter);
+
+// --- The internal routes' large bodies (middleware/body-limits.js) ---
+// For a caller with CRON_SECRET only, before the routes that read them.
+app.use(readLargeInternalBody);
 
 // --- Socket.IO ---
 const io = new SocketIOServer(server, {
@@ -1087,7 +1099,9 @@ app.use('/shopify', shopifyRoutes);
 // (middleware/demo-brand.js), and so is a
 // workspace whose plan has ended (middleware/subscription.js): both checked
 // once the person is known, before any route, the demo brand first so its
-// answer is the same with a plan or without one. Then a custom role's
+// answer is the same with a plan or without one. A large route's body
+// (middleware/body-limits.js) is read just before them: they find the brand
+// in it, and a stranger's is never read. Then a custom role's
 // permissions (middleware/custom-role.js, 00670). The webhooks, callbacks and
 // internal endpoints above never reach them. Each request keeps its own
 // store (lib/request-scope.js): the caller's brand access is read once,
@@ -1097,6 +1111,7 @@ app.use(
   requestScope,
   Middleware.decodeToken.bind(Middleware),
   refuseOutsideIpAllowlist,
+  readLargeApiBody,
   refuseDemoBrandWrites,
   requireActiveSubscription,
   refuseCustomRoleWrites,
@@ -1115,6 +1130,9 @@ app.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// --- A body over its limit: 413 too_large ---
+app.use(refuseLargeBody);
 
 // --- Global error handler ---
 app.use((err, req, res, next) => {
