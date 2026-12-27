@@ -3358,6 +3358,7 @@
         "affectedPage": "ページ",
         "affectedCompetitor": "競合",
         "affectedTopic": "トピック",
+        "affectedSource": "サイト",
         "type": "タイプ",
         "entity": "影響対象",
         "signal": "シグナル",
@@ -3381,7 +3382,8 @@
           "pages": "{count, plural, other {ページ}}",
           "platforms": "{count, plural, other {プラットフォーム}}",
           "competitors": "{count, plural, other {競合}}",
-          "topics": "{count, plural, other {トピック}}"
+          "topics": "{count, plural, other {トピック}}",
+          "sources": "{count, plural, other {サイト}}"
         },
         "tabs": {
           "overview": "概要",
@@ -3429,6 +3431,8 @@
           "issues": "問題",
           "competitors": "競合",
           "topics": "トピック",
+          "sources": "サイト",
+          "examplePrompts": "Promptの例",
           "more": "{total}件中{shown}件を表示中",
           "empty": "このアクションに表示する記録はありません。",
           "demand": "需要"
@@ -3462,6 +3466,7 @@
             "prompts": "{count, plural, other {#件のPrompt}}",
             "pages": "{count, plural, other {#ページ}}",
             "topics": "{count, plural, other {#個のトピック}}内のPrompt",
+            "sources": "{count, plural, other {#件のサイト}}",
             "prompt": "「{label}」",
             "page": "{label}",
             "topic": "{label}内のPrompts",
@@ -3470,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, other {件のPrompt}}",
             "pages": "{count, plural, other {ページ}}",
-            "topics": "{count, plural, other {件のトピック}}"
+            "topics": "{count, plural, other {件のトピック}}",
+            "sources": "{count, plural, other {件のサイト}}"
           },
           "scope": {
             "all": "{count, plural, =2 {両方の{noun}} other {全#個の{noun}}}",
@@ -3504,6 +3510,11 @@
             "mentionLossAll": "AIの回答で貴社のブランド名が言及されなくなりました{platforms}{when}。",
             "mentionGap": "{subject}に関するAIの回答で貴社のブランド名が言及されていますが、引用されていません{platforms}{when}。",
             "mentionGapAll": "AIの回答で貴社のブランド名が言及されていますが、引用されていません{platforms}{when}。",
+            "sourcePresence": "AIの回答は{subject}を引用していますが、貴社ブランドには言及していません。",
+            "sourceRare": "AIの回答は{subject}を頻繁に引用していますが、貴社ブランドへの言及はまれです。",
+            "sourceLinks": "貴社ブランドに言及するAIの回答が{subject}を引用しています。",
+            "topicLoss": "{subject}でのAI可視性が低下しました{fromTo}{when}。",
+            "topicGap": "{subject}でのAI可視性は{hasRate, select, yes {{now}%です} other {低い状態です}}。",
             "competitorBehind": "{subject}において、{named, select, yes {{competitor}が{competitors, plural, other {リードしています}}} other {競合がリードしています}}{platforms}{when}。",
             "competitorBehindAll": "{named, select, yes {{competitor}が{competitors, plural, other {貴社よりリードしています}}} other {競合が貴社よりリードしています}}{platforms}{when}。",
             "competitorAhead": "{subject}において{competitor}をリードしました{platforms}{when}。",
@@ -3512,6 +3523,7 @@
             "trafficLossAll": "貴社サイトへのAI経由のアクセス数が減少しました{fromTo}{when}。",
             "trafficGap": "{subject}の獲得可能なAI経由の訪問数は、本来より{count, plural, other {少なくなっています}}{when}。",
             "trafficGapAll": "貴社のページへのAI経由のアクセス数が本来のポテンシャルを下回っています{when}。",
+            "noAiVisits": "{subject}にはAI経由の訪問がありません。",
             "trafficGain": "{subject}へのAI経由のアクセス数が増加しました{fromTo}{when}。",
             "trafficGainAll": "貴社サイトへのAI経由のアクセス数が増加しました{fromTo}{when}。",
             "searchLoss": "Google検索から{subject}へのクリック数が減少しました{when}。",
@@ -3544,6 +3556,10 @@
             "mentionLossAll": "{date}までに{platforms}のAI回答での言及を回復する。",
             "mentionGap": "{date}までに{scope}で、言及だけでなく引用も獲得する。",
             "mentionGapAll": "{date}までに{platforms}のAI回答で、言及だけでなく引用も獲得する。",
+            "sourcePresence": "{date}までに{scope}で言及される。",
+            "sourceLinks": "{date}までに{scope}から自社ページへのリンクを獲得する。",
+            "topicLoss": "{date}までに{subject}でのAI可視性を{hasRate, select, yes {{target}%} other {以前の水準}}に回復する。",
+            "topicGap": "{date}までに{subject}でのAI可視性を{hasRate, select, yes {{target}%にする} other {{points}ポイント上げる}}。",
             "competitorBehind": "{date}までに{scope}で{competitor}を上回る。",
             "competitorBehindAll": "{date}までに{platforms}で{competitor}を再び上回る。",
             "competitorAhead": "{date}まで{scope}で{competitor}を上回る状態を維持する。",
@@ -3552,6 +3568,7 @@
             "trafficLossAll": "{date}までに{hasVisits, select, yes {AI経由の訪問数を{before}に回復する} other {AI経由の訪問数を回復する}}。",
             "trafficGap": "{date}までに{scope}へのAI経由の訪問数を増やす。",
             "trafficGapAll": "{date}までにページへのAI経由の訪問数を増やす。",
+            "noAiVisits": "{date}までに{scope}への最初のAI経由の訪問を獲得する。",
             "trafficGain": "{date}まで、{hasVisits, select, yes {{subject}へのAI経由の訪問数を{now}件以上に維持} other {{scope}へのAI経由の訪問数を維持}}。",
             "trafficGainAll": "{date}まで、{hasVisits, select, yes {AI経由の訪問数を{now}件以上に維持} other {AI経由の訪問数を維持}}。",
             "searchLoss": "{date}までに{scope}の検索クリック数を回復する。",

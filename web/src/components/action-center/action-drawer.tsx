@@ -177,7 +177,14 @@ const TABS: DrawerTab[] = ['overview', 'tasks', 'signals', 'history'];
 const TABS_WITH_AFFECTED: DrawerTab[] = ['overview', 'affected', 'tasks', 'signals', 'history'];
 
 /** The header's counts, in the order they show (mockup 3). */
-const STAT_ENTITIES = ['prompts', 'pages', 'platforms', 'competitors', 'topics'] as const;
+const STAT_ENTITIES = [
+  'prompts',
+  'pages',
+  'sources',
+  'platforms',
+  'competitors',
+  'topics',
+] as const;
 
 /** Status, assignee and due date as small chips under the title (mockup 4). */
 const CHIP =

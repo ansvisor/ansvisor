@@ -90,6 +90,8 @@ const STORY_VALUES: Values = {
   now: '80',
   article: 'a',
   points: 5,
+  hasRate: 'yes',
+  target: '40',
 };
 
 describe('action title grammar', () => {
@@ -146,6 +148,7 @@ describe('action title grammar', () => {
       { entity: 'pages', count: 3, text: t('subject.pages', { count: 3 }) },
       { entity: 'topics', count: 2, text: t('subject.topic', { label: LABEL }) },
       { entity: 'topics', count: 2, text: t('subject.topics', { count: 3 }) },
+      { entity: 'sources', count: 3, text: t('subject.sources', { count: 3 }) },
     ];
     const bad: string[] = [];
     for (const section of ['why', 'goal'] as const) {

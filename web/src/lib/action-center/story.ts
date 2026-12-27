@@ -5,6 +5,7 @@ import { SIGNAL_KINDS, isSignalKind } from '@/lib/signals/registry';
 import { platformName } from '@/lib/signals/names';
 import { affectedOf, bareUrl, hostOf, type Affected } from './affected';
 import { removedOnly } from './entity-counts';
+import { GAP_STEP_POINTS, GOAL_DAYS, goalTarget, isTopicRate, topicGoal } from './goal';
 
 /**
  * "Why this action?" and "Goal" written from the action's own data (AC-003):
@@ -28,6 +29,9 @@ export type StoryFamily =
   | 'visibilityGain'
   | 'mentionLoss'
   | 'mentionGap'
+  /** Sites AI answers cite that don't name the brand, or name it without a link. */
+  | 'sourcePresence'
+  | 'sourceLinks'
   | 'competitorBehind'
   | 'competitorAhead'
   | 'trafficLoss'
@@ -50,23 +54,8 @@ export interface StoryFormat {
   list: (items: string[]) => string;
 }
 
-/** Share of the affected items the goal asks back (5 of 7). */
-export const GOAL_SHARE = 0.7;
-/** Days to the goal when the action has no due date. */
-export const GOAL_DAYS = 30;
 /** Names listed before "and n more". */
 const LIST_MAX = 3;
-
-/** Families whose goal is to keep what is there, or to fix every finding. */
-const ALL_OF_THEM: readonly StoryFamily[] = [
-  'citationGain',
-  'visibilityGain',
-  'competitorAhead',
-  'trafficGain',
-  'technicalIssue',
-  'brokenLinks',
-  'uncrawledPages',
-];
 
 /** Families told about pages first; the rest about prompts first. */
 const PAGE_FIRST: readonly StoryFamily[] = [
@@ -79,6 +68,17 @@ const PAGE_FIRST: readonly StoryFamily[] = [
   'brokenLinks',
   'uncrawledPages',
 ];
+
+/** Sites AI answers cite where the brand is never, or rarely, named. */
+const SOURCE_PRESENCE_KINDS: readonly string[] = [
+  'third_party_presence_gap',
+  'competitor_cited_source',
+  'competitor_winning_source',
+  'authority_citation_gap',
+];
+
+/** Pages people visit that got no AI visit at all (server page-opportunities.js). */
+const NO_AI_VISITS_KIND = 'page_opportunity';
 
 /** Brand-wide rates, in percent, whose before and after the sentence can quote. */
 const RATE_KINDS = ['sharp_drop', 'visibility_slipping'];
@@ -103,6 +103,11 @@ export function storyFamily(signal: Pick<Signal, 'category' | 'kind'>): StoryFam
   // Technical, but found on the AI Traffic page, not by Site Audit.
   if (signal.kind === 'broken_citation_target') return 'brokenLinks';
   if (signal.kind === 'cited_page_uncrawled') return 'uncrawledPages';
+  // About the sites, not the prompts whose answers cite them.
+  if (signal.kind === 'third_party_citation_gap') return 'sourceLinks';
+  if (SOURCE_PRESENCE_KINDS.includes(signal.kind)) return 'sourcePresence';
+  // Good pages AI sends nobody to: a gap, though the finding reads as good news.
+  if (signal.kind === NO_AI_VISITS_KIND) return 'trafficGap';
   const meta = isSignalKind(signal.kind) ? SIGNAL_KINDS[signal.kind] : null;
   const state = meta?.stateKey ?? 'gap';
   const group = meta?.positive
@@ -148,25 +153,48 @@ function leadFamily(signals: Signal[]): StoryFamily {
 }
 
 interface Subject {
-  entity: 'prompts' | 'pages' | 'topics';
+  entity: 'prompts' | 'pages' | 'topics' | 'sources';
   count: number;
   /** The one item's name, when there is only one. */
   label: string | null;
 }
 
 /**
- * What the sentence is about: the prompts, the pages or the topics. A group
- * that counts its prompts without naming them still gives the sentence its
- * number, though the Affected list has no rows for it.
+ * What the sentence is about: the prompts, the pages, the topics or the
+ * sites. A group that counts its prompts without naming them still gives the
+ * sentence its number, though the Affected list has no rows for it. A topic's
+ * or a site's own count doesn't: the topic's was saved with the finding, and
+ * one prompt's answers cite many sites.
  */
-function subjectOf(affected: Affected, family: StoryFamily, signals: Signal[]): Subject | null {
-  const unnamed = Math.max(
+function subjectOf(
+  affected: Affected,
+  family: StoryFamily,
+  signals: Signal[],
+  payload: Record<string, unknown>,
+): Subject | null {
+  if (family === 'sourcePresence' || family === 'sourceLinks') {
+    return affected.sourceTotal > 0
+      ? {
+          entity: 'sources',
+          count: affected.sourceTotal,
+          label: affected.sourceTotal === 1 ? (affected.sources[0] ?? null) : null,
+        }
+      : null;
+  }
+  // Never more than the action still counts: what was removed since is out.
+  const left =
+    payload.targetEntity === 'prompts' && typeof payload.targetCount === 'number'
+      ? payload.targetCount
+      : Infinity;
+  const recorded = Math.max(
     0,
     ...signals.map((signal) => {
+      if (['topics', 'sources'].includes(String(signal.payload?.entity))) return 0;
       const value = signalWhereValue(signal, 'prompts');
       return value?.type === 'prompts' && value.items.length === 0 ? value.total : 0;
     }),
   );
+  const unnamed = Math.min(recorded, left);
   const prompts: Subject | null =
     affected.promptTotal > 0
       ? {
@@ -270,7 +298,7 @@ export function actionStory(
   // a competitor's prompts are not "lost citations".
   const mine = signals.filter((signal) => storyFamily(signal) === family);
   const affected = shown ?? affectedOf(mine, removedOnly(payload));
-  const subject = subjectOf(affected, family, mine);
+  const subject = subjectOf(affected, family, mine, payload);
 
   // The subject: "7 prompts in AI Rank Tracker". No estimated AI searches
   // (owner, 2026-12-14): the Affected tab gives each prompt's Demand level.
@@ -280,6 +308,7 @@ export function actionStory(
       ? t('subject.topic', { label: subject.label })
       : t('subject.topics', { count: subject.count });
   } else if (subject) {
+    // A site by its address, as a page.
     named = subject.label
       ? t(subject.entity === 'prompts' ? 'subject.prompt' : 'subject.page', {
           label: subject.label,
@@ -344,10 +373,8 @@ export function actionStory(
   const issues = [...new Set(affected.pages.flatMap((page) => page.issues))];
   const issuesText = issues.length > 0 ? t('issues', { list: listOf(issues, t, format) }) : '';
 
-  // The goal: how many back, by when.
-  const target = ALL_OF_THEM.includes(family)
-    ? (subject?.count ?? 0)
-    : Math.ceil((subject?.count ?? 0) * GOAL_SHARE);
+  // The goal: how many, by when (goal.ts).
+  const target = goalTarget(family, subject?.count ?? 0);
   let scopeText = '';
   if (subject) {
     if (subject.count === 1 || subject.entity === 'topics') {
@@ -385,9 +412,42 @@ export function actionStory(
     before: before ?? 0,
     now: now ?? 0,
   };
+  // A topic's finding is a rate, told with its own numbers: one topic's
+  // before, now and goal; several topics have no one rate, so none is given.
+  if (subject?.entity === 'topics' && mine.every(isTopicRate)) {
+    const topicStem = family === 'visibilityLoss' ? 'topicLoss' : 'topicGap';
+    const rates = subject.count === 1 ? topicGoal(mine[0]) : null;
+    const told = {
+      ...values,
+      hasRate: rates ? 'yes' : 'no',
+      now: rates?.now ?? 0,
+      target: rates?.target ?? 0,
+      points: GAP_STEP_POINTS,
+      fromTo:
+        rates && rates.before !== null
+          ? t('fromToRate', { from: rates.before, to: rates.now })
+          : '',
+    };
+    return {
+      family,
+      why: t(`why.${topicStem}`, told),
+      goal: t(`goal.${topicStem}`, told),
+      goalDate,
+    };
+  }
   // Broken pages only the site reads found (#3523): no AI visitor landed on
   // them, so the sentence says the last read found them gone.
   const stem = family === 'brokenLinks' && mine.every(foundBySiteRead) ? 'brokenLinksRead' : family;
-  const key = subject ? stem : `${stem}All`;
-  return { family, why: t(`why.${key}`, values), goal: t(`goal.${key}`, values), goalDate };
+  let key: string = subject ? stem : `${stem}All`;
+  // A site finding that names no site reads as any citation gap.
+  if (!subject && family.startsWith('source')) key = 'citationGapAll';
+  // Pages with no AI visit at all: the goal is the first ones.
+  if (subject?.entity === 'pages' && mine.every((signal) => signal.kind === NO_AI_VISITS_KIND)) {
+    key = 'noAiVisits';
+  }
+  // Sites whose answers name the brand now and then: rarely, not never.
+  const rare =
+    family === 'sourcePresence' && mine.every((s) => s.kind === 'authority_citation_gap');
+  const whyKey = rare && subject ? 'sourceRare' : key;
+  return { family, why: t(`why.${whyKey}`, values), goal: t(`goal.${key}`, values), goalDate };
 }

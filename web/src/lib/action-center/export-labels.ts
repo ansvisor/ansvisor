@@ -227,6 +227,9 @@ export function exportAffectedRows(
       : affected.competitors.map((name) =>
           row({ entity: t.export('affectedCompetitor'), label: name }),
         )),
+    ...affected.sources.map((name) =>
+      row({ entity: t.export('affectedSource'), label: name, link: `https://${name}` }),
+    ),
     ...affected.topics.map((name) => row({ entity: t.export('affectedTopic'), label: name })),
   ];
 }

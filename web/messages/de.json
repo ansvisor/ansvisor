@@ -3358,6 +3358,7 @@
         "affectedPage": "Seite",
         "affectedCompetitor": "Mitbewerber",
         "affectedTopic": "Thema",
+        "affectedSource": "Website",
         "type": "Typ",
         "entity": "Betroffen",
         "signal": "Signal",
@@ -3381,7 +3382,8 @@
           "pages": "{count, plural, one {Seite} other {Seiten}}",
           "platforms": "{count, plural, one {Plattform} other {Plattformen}}",
           "competitors": "{count, plural, one {Mitbewerber} other {Mitbewerber}}",
-          "topics": "{count, plural, one {Thema} other {Themen}}"
+          "topics": "{count, plural, one {Thema} other {Themen}}",
+          "sources": "{count, plural, one {Website} other {Websites}}"
         },
         "tabs": {
           "overview": "Übersicht",
@@ -3429,6 +3431,8 @@
           "issues": "Probleme",
           "competitors": "Mitbewerber",
           "topics": "Themen",
+          "sources": "Websites",
+          "examplePrompts": "Beispiel-Prompts",
           "more": "{shown} von {total} angezeigt",
           "empty": "Für diese Aktion wurden keine Einträge erfasst.",
           "demand": "Nachfrage"
@@ -3462,6 +3466,7 @@
             "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
             "pages": "{count, plural, one {# Seite} other {# Seiten}}",
             "topics": "Prompts in {count, plural, one {# Thema} other {# Themen}}",
+            "sources": "{count, plural, one {# Website} other {# Websites}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "Prompts in {label}",
@@ -3470,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {Prompt} other {Prompts}}",
             "pages": "{count, plural, one {Seite} other {Seiten}}",
-            "topics": "{count, plural, one {Thema} other {Themen}}"
+            "topics": "{count, plural, one {Thema} other {Themen}}",
+            "sources": "{count, plural, one {Website} other {Websites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {beide {noun}} other {alle # {noun}}}",
@@ -3504,6 +3510,11 @@
             "mentionLossAll": "In KI-Antworten wird Ihre Marke nicht mehr genannt{platforms}{when}.",
             "mentionGap": "KI-Antworten auf {subject} nennen Ihre Marke, ohne Sie zu zitieren{platforms}{when}.",
             "mentionGapAll": "KI-Antworten nennen Ihre Marke, ohne Sie zu zitieren{platforms}{when}.",
+            "sourcePresence": "KI-Antworten zitieren {subject} und nennen Sie nicht.",
+            "sourceRare": "KI-Antworten zitieren {subject} häufig und nennen Sie selten.",
+            "sourceLinks": "KI-Antworten, die Sie nennen, zitieren {subject}.",
+            "topicLoss": "Ihre KI-Sichtbarkeit für {subject} ist gesunken{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Ihre KI-Sichtbarkeit für {subject} liegt bei {now} %} other {Ihre KI-Sichtbarkeit für {subject} ist niedrig}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {liegt} other {liegen}}} other {Ein Mitbewerber liegt}} bei {subject} vor Ihnen{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {liegt} other {liegen}}} other {Ein Mitbewerber liegt}} vor Ihnen{platforms}{when}.",
             "competitorAhead": "Sie haben {competitor} bei {subject} überholt{platforms}{when}.",
@@ -3512,6 +3523,7 @@
             "trafficLossAll": "KI-Besuche auf Ihrer Website sind gesunken{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {erzielt} other {erzielen}} weniger KI-Besuche als möglich{when}.",
             "trafficGapAll": "Ihre Seiten erzielen weniger KI-Besuche als möglich{when}.",
+            "noAiVisits": "{subject} {count, plural, one {erhält} other {erhalten}} keine KI-Besuche.",
             "trafficGain": "KI-Besuche auf {subject} sind gestiegen{fromTo}{when}.",
             "trafficGainAll": "KI-Besuche auf Ihrer Website sind gestiegen{fromTo}{when}.",
             "searchLoss": "Google-Suchklicks auf {subject} sind gesunken{when}.",
@@ -3544,6 +3556,10 @@
             "mentionLossAll": "Wieder namentlich in KI-Antworten{platforms} bis {date} genannt.",
             "mentionGap": "Zitiert, nicht nur genannt, auf {scope} bis {date}.",
             "mentionGapAll": "Zitiert, nicht nur genannt, in KI-Antworten{platforms} bis {date}.",
+            "sourcePresence": "Genannt auf {scope} bis {date}.",
+            "sourceLinks": "Links zu Ihren Seiten von {scope} bis {date}.",
+            "topicLoss": "{hasRate, select, yes {KI-Sichtbarkeit für {subject} wieder bei {target} %} other {KI-Sichtbarkeit für {subject} wieder auf dem früheren Stand}} bis {date}.",
+            "topicGap": "{hasRate, select, yes {KI-Sichtbarkeit für {subject} bei {target} %} other {KI-Sichtbarkeit für {subject} um {points} Prozentpunkte höher}} bis {date}.",
             "competitorBehind": "Vor {competitor} auf {scope} bis {date}.",
             "competitorBehindAll": "Wieder vor {competitor}{platforms} bis {date}.",
             "competitorAhead": "Weiterhin vor {competitor} auf {scope} bis {date}.",
@@ -3552,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {KI-Besuche wieder bei {before}} other {KI-Besuche zurück}} bis {date}.",
             "trafficGap": "Mehr KI-Besuche auf {scope} bis {date}.",
             "trafficGapAll": "Mehr KI-Besuche auf Ihren Seiten bis {date}.",
+            "noAiVisits": "Erste KI-Besuche auf {scope} bis {date}.",
             "trafficGain": "{hasVisits, select, yes {KI-Besuche auf {subject} bei mindestens {now}} other {KI-Besuche auf {scope} gehalten}} bis {date}.",
             "trafficGainAll": "{hasVisits, select, yes {KI-Besuche bei mindestens {now}} other {KI-Besuche gehalten}} bis {date}.",
             "searchLoss": "Suchklicks auf {scope} bis {date} zurückgewinnen.",

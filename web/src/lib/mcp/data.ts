@@ -4467,6 +4467,8 @@ export interface ActionAffectedForMcp {
   page_total: number;
   competitors: string[];
   topics: string[];
+  /** Sites AI answers cite, for an action about them; its prompts are then examples. */
+  sources: string[];
 }
 
 /**
@@ -4482,6 +4484,7 @@ export function mcpAffected(affected: Affected): ActionAffectedForMcp {
     page_total: Math.max(affected.pageTotal, affected.pages.length),
     competitors: affected.competitors,
     topics: affected.topics,
+    sources: affected.sources,
   };
 }
 

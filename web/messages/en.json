@@ -3358,6 +3358,7 @@
         "affectedPage": "Page",
         "affectedCompetitor": "Competitor",
         "affectedTopic": "Topic",
+        "affectedSource": "Site",
         "type": "Type",
         "entity": "Affected",
         "signal": "Signal",
@@ -3381,7 +3382,8 @@
           "pages": "{count, plural, one {page} other {pages}}",
           "platforms": "{count, plural, one {platform} other {platforms}}",
           "competitors": "{count, plural, one {competitor} other {competitors}}",
-          "topics": "{count, plural, one {topic} other {topics}}"
+          "topics": "{count, plural, one {topic} other {topics}}",
+          "sources": "{count, plural, one {site} other {sites}}"
         },
         "tabs": {
           "overview": "Overview",
@@ -3429,6 +3431,8 @@
           "issues": "Issues",
           "competitors": "Competitors",
           "topics": "Topics",
+          "sources": "Sites",
+          "examplePrompts": "Example prompts",
           "more": "Showing {shown} of {total}",
           "empty": "Nothing recorded to list for this action.",
           "demand": "Demand"
@@ -3462,6 +3466,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# page} other {# pages}}",
             "topics": "prompts in {count, plural, one {# topic} other {# topics}}",
+            "sources": "{count, plural, one {# site} other {# sites}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
@@ -3470,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {page} other {pages}}",
-            "topics": "{count, plural, one {topic} other {topics}}"
+            "topics": "{count, plural, one {topic} other {topics}}",
+            "sources": "{count, plural, one {site} other {sites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {both {noun}} other {all # {noun}}}",
@@ -3504,6 +3510,11 @@
             "mentionLossAll": "AI answers stopped naming your brand{platforms}{when}.",
             "mentionGap": "AI answers to {subject} name your brand without citing you{platforms}{when}.",
             "mentionGapAll": "AI answers name your brand without citing you{platforms}{when}.",
+            "sourcePresence": "AI answers cite {subject} and don't name you.",
+            "sourceRare": "AI answers often cite {subject} and rarely name you.",
+            "sourceLinks": "AI answers that name you cite {subject}.",
+            "topicLoss": "Your AI visibility on {subject} fell{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Your AI visibility on {subject} is {now}%} other {Your AI visibility on {subject} is low}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {is} other {are}}} other {A competitor is}} ahead of you on {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {is} other {are}}} other {A competitor is}} ahead of you{platforms}{when}.",
             "competitorAhead": "You moved ahead of {competitor} on {subject}{platforms}{when}.",
@@ -3512,6 +3523,7 @@
             "trafficLossAll": "AI visits to your site fell{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {draws} other {draw}} fewer AI visits than {count, plural, one {it} other {they}} could{when}.",
             "trafficGapAll": "Your pages draw fewer AI visits than they could{when}.",
+            "noAiVisits": "{subject} {count, plural, one {gets} other {get}} no AI visits.",
             "trafficGain": "AI visits to {subject} rose{fromTo}{when}.",
             "trafficGainAll": "AI visits to your site rose{fromTo}{when}.",
             "searchLoss": "Google search clicks to {subject} fell{when}.",
@@ -3544,6 +3556,10 @@
             "mentionLossAll": "Named again in AI answers{platforms} by {date}.",
             "mentionGap": "Cited, not just named, on {scope} by {date}.",
             "mentionGapAll": "Cited, not just named, in AI answers{platforms} by {date}.",
+            "sourcePresence": "Named on {scope} by {date}.",
+            "sourceLinks": "Links to your pages from {scope} by {date}.",
+            "topicLoss": "{hasRate, select, yes {AI visibility on {subject} back to {target}%} other {AI visibility on {subject} back to where it was}} by {date}.",
+            "topicGap": "{hasRate, select, yes {AI visibility on {subject} at {target}%} other {AI visibility on {subject} up {points} points}} by {date}.",
             "competitorBehind": "Ahead of {competitor} on {scope} by {date}.",
             "competitorBehindAll": "Back ahead of {competitor}{platforms} by {date}.",
             "competitorAhead": "Still ahead of {competitor} on {scope} through {date}.",
@@ -3552,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {AI visits back to {before}} other {AI visits back}} by {date}.",
             "trafficGap": "More AI visits to {scope} by {date}.",
             "trafficGapAll": "More AI visits to your pages by {date}.",
+            "noAiVisits": "First AI visits to {scope} by {date}.",
             "trafficGain": "{hasVisits, select, yes {AI visits to {subject} at {now} or more} other {AI visits kept on {scope}}} through {date}.",
             "trafficGainAll": "{hasVisits, select, yes {AI visits at {now} or more} other {AI visits kept}} through {date}.",
             "searchLoss": "Search clicks back on {scope} by {date}.",

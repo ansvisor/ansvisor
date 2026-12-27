@@ -3358,6 +3358,7 @@
         "affectedPage": "Pagina",
         "affectedCompetitor": "Concurrent",
         "affectedTopic": "Onderwerp",
+        "affectedSource": "Website",
         "type": "Type",
         "entity": "Betroffen",
         "signal": "Signaal",
@@ -3381,7 +3382,8 @@
           "pages": "{count, plural, one {pagina} other {pagina's}}",
           "platforms": "{count, plural, one {platform} other {platforms}}",
           "competitors": "{count, plural, one {concurrent} other {concurrenten}}",
-          "topics": "{count, plural, one {onderwerp} other {onderwerpen}}"
+          "topics": "{count, plural, one {onderwerp} other {onderwerpen}}",
+          "sources": "{count, plural, one {website} other {websites}}"
         },
         "tabs": {
           "overview": "Overzicht",
@@ -3429,6 +3431,8 @@
           "issues": "Problemen",
           "competitors": "Concurrenten",
           "topics": "Onderwerpen",
+          "sources": "Websites",
+          "examplePrompts": "Voorbeeldprompts",
           "more": "{shown} van {total} weergegeven",
           "empty": "Niets geregistreerd om weer te geven voor deze actie.",
           "demand": "Vraag"
@@ -3462,6 +3466,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# pagina} other {# pagina's}}",
             "topics": "prompts in {count, plural, one {# onderwerp} other {# onderwerpen}}",
+            "sources": "{count, plural, one {# website} other {# websites}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
@@ -3470,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {pagina} other {pagina's}}",
-            "topics": "{count, plural, one {onderwerp} other {onderwerpen}}"
+            "topics": "{count, plural, one {onderwerp} other {onderwerpen}}",
+            "sources": "{count, plural, one {website} other {websites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {beide {noun}} other {alle # {noun}}}",
@@ -3504,6 +3510,11 @@
             "mentionLossAll": "AI-antwoorden noemen uw merk niet meer{platforms}{when}.",
             "mentionGap": "AI-antwoorden op {subject} noemen uw merk zonder naar u te verwijzen{platforms}{when}.",
             "mentionGapAll": "AI-antwoorden noemen uw merk zonder naar u te verwijzen{platforms}{when}.",
+            "sourcePresence": "AI-antwoorden citeren {subject} en noemen u niet.",
+            "sourceRare": "AI-antwoorden citeren {subject} vaak en noemen u zelden.",
+            "sourceLinks": "AI-antwoorden die u noemen, citeren {subject}.",
+            "topicLoss": "Uw AI-zichtbaarheid voor {subject} is gedaald{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Uw AI-zichtbaarheid voor {subject} is {now}%} other {Uw AI-zichtbaarheid voor {subject} is laag}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {loopt} other {lopen}}} other {Een concurrent loopt}} voor op u bij {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {loopt} other {lopen}}} other {Een concurrent loopt}} voor op u{platforms}{when}.",
             "competitorAhead": "U bent {competitor} voorbijgestreefd bij {subject}{platforms}{when}.",
@@ -3512,6 +3523,7 @@
             "trafficLossAll": "AI-bezoeken aan uw site zijn gedaald{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {trekt} other {trekken}} minder AI-bezoeken dan mogelijk is{when}.",
             "trafficGapAll": "Uw pagina's trekken minder AI-bezoeken dan mogelijk is{when}.",
+            "noAiVisits": "{subject} {count, plural, one {krijgt} other {krijgen}} geen AI-bezoeken.",
             "trafficGain": "AI-bezoeken aan {subject} zijn gestegen{fromTo}{when}.",
             "trafficGainAll": "AI-bezoeken aan uw site zijn gestegen{fromTo}{when}.",
             "searchLoss": "Google-zoekklikken naar {subject} zijn gedaald{when}.",
@@ -3544,6 +3556,10 @@
             "mentionLossAll": "Weer genoemd in AI-antwoorden{platforms} tegen {date}.",
             "mentionGap": "Geciteerd, niet alleen genoemd, op {scope} tegen {date}.",
             "mentionGapAll": "Geciteerd, niet alleen genoemd, in AI-antwoorden{platforms} tegen {date}.",
+            "sourcePresence": "Genoemd op {scope} tegen {date}.",
+            "sourceLinks": "Links naar uw pagina's vanaf {scope} tegen {date}.",
+            "topicLoss": "{hasRate, select, yes {AI-zichtbaarheid voor {subject} terug naar {target}%} other {AI-zichtbaarheid voor {subject} terug op het eerdere niveau}} tegen {date}.",
+            "topicGap": "{hasRate, select, yes {AI-zichtbaarheid voor {subject} op {target}%} other {AI-zichtbaarheid voor {subject} {points} procentpunten hoger}} tegen {date}.",
             "competitorBehind": "Voor op {competitor} op {scope} tegen {date}.",
             "competitorBehindAll": "Weer voor op {competitor}{platforms} tegen {date}.",
             "competitorAhead": "Nog steeds voor op {competitor} op {scope} tot {date}.",
@@ -3552,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {AI-bezoeken terug naar {before}} other {AI-bezoeken terug}} tegen {date}.",
             "trafficGap": "Meer AI-bezoeken naar {scope} tegen {date}.",
             "trafficGapAll": "Meer AI-bezoeken naar uw pagina's tegen {date}.",
+            "noAiVisits": "Eerste AI-bezoeken aan {scope} tegen {date}.",
             "trafficGain": "{hasVisits, select, yes {AI-bezoeken naar {subject} op {now} of meer} other {AI-bezoeken behouden op {scope}}} tot en met {date}.",
             "trafficGainAll": "{hasVisits, select, yes {AI-bezoeken op {now} of meer} other {AI-bezoeken behouden}} tot en met {date}.",
             "searchLoss": "Zoekklikken terug op {scope} tegen {date}.",

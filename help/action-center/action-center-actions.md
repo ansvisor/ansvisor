@@ -9,7 +9,7 @@ last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/close-resolved.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
+sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/lib/action-center/goal.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/close-resolved.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run. The **Actions** tab shows them in three views: **Today**, **Playbook** and **All**. This article is about **All**, the whole list.
@@ -244,7 +244,20 @@ An open action's tabs:
 - **Signals**: the evidence. Click one to open it on the Signals tab.
 - **History**: every change, from status and assignee changes to tasks updated or sent.
 
-The title's count, **Why this action?** and the **Goal**'s "5 of 7 prompts" all count the same prompts as the **Affected** tab. No action shows estimated AI searches.
+The title's count, **Why this action?** and the **Goal** all count the same prompts, pages or sites as the **Affected** tab. No action shows estimated AI searches.
+
+## How the goal is set
+
+The **Goal** is a target to measure the action against, not a forecast. It fits the kind of work:
+
+- **Winning back**: 70% of what you lost, rounded up. Seven prompts lost their citations, so the goal is 5 of 7.
+- **Keeping or fixing**: all of it.
+- **A topic that fell**: the AI visibility it fell from, such as "back to 40%". It's a rate because a topic's prompts change over time.
+- **A gap**: the next step from where you are now. That is 1 in 5 of the prompts or pages, 10 at most, or 10 points more for a topic.
+- **Sites AI answers cite**: being named on, or linked from, 1 in 5 of the listed sites, 10 at most. The prompts listed with them are examples.
+- **Pages with no AI visits**: their first ones.
+
+Prompts you delete or pause leave the count.
 
 ## A topic action's prompts and pages
 
