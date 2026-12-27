@@ -44,6 +44,8 @@ export interface GuideRow {
   label: string;
   /** Where Open goes; none for what has no address of its own. */
   href?: string;
+  /** The other pages it is on, by path: its views and what is under it. */
+  pages?: readonly string[];
   /** What the plan must have for it; without it, the row says so and has no link. */
   feature?: Feature;
 }
@@ -85,6 +87,9 @@ const chatRows = (agentic: boolean): GuideRow[] =>
           id: 'chatSettings',
           label: 'chatShell.menu.settings',
           href: '/dashboard/chat/settings',
+          pages: ['activity', 'capabilities', 'policy'].map(
+            (page) => `/dashboard/chat/settings/${page}`,
+          ),
         },
       ]
     : [{ id: 'home', label: 'nav.chat', href: CHAT_HREF }];
@@ -92,8 +97,8 @@ const chatRows = (agentic: boolean): GuideRow[] =>
 /** The areas whose rows aren't their menu entries: they have none, or have tabs instead. */
 const OWN_ROWS: Partial<Record<GuideAreaId, GuideRow[]>> = {
   competitors: [
-    { id: 'nextGoal', label: 'guide.nextGoal' },
-    { id: 'headToHead', label: 'guide.headToHead' },
+    { id: 'nextGoal', label: 'guide.nextGoal', pages: ['/dashboard/competitors'] },
+    { id: 'headToHead', label: 'guide.headToHead', pages: ['/dashboard/competitors'] },
   ],
   traffic: [
     { id: 'tOverview', label: 'traffic.tabs.overview', href: '/dashboard/traffic' },
@@ -116,7 +121,7 @@ const OWN_ROWS: Partial<Record<GuideAreaId, GuideRow[]>> = {
 };
 
 /** An area's page in the menu, by address: its texts, and its name in `nav`. */
-const PAGE_ROWS: Record<string, { id: string; label: string }> = {
+const PAGE_ROWS: Record<string, Pick<GuideRow, 'id' | 'label' | 'pages'>> = {
   '/dashboard/insights': { id: 'overview', label: 'nav.overview' },
   '/dashboard/mentions': { id: 'mentions', label: 'nav.mentions' },
   '/dashboard/citations': { id: 'citations', label: 'nav.citations' },
@@ -125,7 +130,11 @@ const PAGE_ROWS: Record<string, { id: string; label: string }> = {
   '/dashboard/prompts/suggestions': { id: 'suggestions', label: 'prompts.header.view.suggestions' },
   '/dashboard/prompts/topics': { id: 'topics', label: 'nav.topics' },
   '/dashboard/prompts/fan-outs': { id: 'fanouts', label: 'nav.queryFanouts' },
-  '/dashboard/action-center/today': { id: 'actions', label: 'nav.actions' },
+  '/dashboard/action-center/today': {
+    id: 'actions',
+    label: 'nav.actions',
+    pages: ['/dashboard/action-center/actions', '/dashboard/action-center/playbook'],
+  },
   '/dashboard/action-center/signals': { id: 'signals', label: 'nav.signals' },
   '/dashboard/agents': { id: 'agents', label: 'nav.agents' },
   '/dashboard/content': { id: 'opportunities', label: 'nav.contentOpportunities' },
@@ -280,3 +289,36 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
   }
   return areas;
 }
+
+/** Where a tab's page is: its area, with both names, for the picture of it in the tab's clips. */
+export interface GuidePlace {
+  area: GuideAreaId;
+  areaLabel: string;
+  label: string;
+}
+
+const areaOf = (href: string): string =>
+  Object.keys(AREAS).find((each) => href.startsWith(each)) ?? '/dashboard/insights';
+
+/** Every tab's place, by the id of its row, whatever the person's menu has. */
+export const GUIDE_PLACES: Readonly<Record<string, GuidePlace>> = Object.fromEntries([
+  ...Object.entries(PAGE_ROWS).map(([href, { id, label }]) => {
+    const area = AREAS[areaOf(href)];
+    return [id, { area: area.id, areaLabel: area.label, label }];
+  }),
+  ...Object.values(AREAS).flatMap(({ id: area, label: areaLabel }) =>
+    (area === 'chat' ? chatRows(true) : (OWN_ROWS[area] ?? [])).map(({ id, label }) => [
+      id,
+      { area, areaLabel, label },
+    ]),
+  ),
+  ...SETTINGS_ROWS.map(({ id, label }) => [
+    id,
+    { area: 'settings', areaLabel: 'nav.settings', label },
+  ]),
+  [
+    'portfolio',
+    { area: 'portfolio', areaLabel: 'brands.portfolio.title', label: 'brands.portfolio.title' },
+  ],
+  ['mcp', { area: 'mcp', areaLabel: 'connectAiApps.menuLabel', label: 'connectAiApps.menuLabel' }],
+]) as Record<string, GuidePlace>;

@@ -196,7 +196,9 @@ export function ActionScene({ beat }: SceneProps) {
         </div>
       ) : (
         <>
-          <p className="mt-2 font-semibold">{tAll('actionCenter.actionsPage.drawer.why')}</p>
+          <p className="mt-2 font-semibold">
+            {tAll('actionCenter.actionsPage.drawer.whatHappened')}
+          </p>
           <p className="text-muted-foreground">{t('actionReason')}</p>
           <p className="mt-2.5 font-semibold">
             {tAll('actionCenter.actionsPage.drawer.tabs.tasks')}

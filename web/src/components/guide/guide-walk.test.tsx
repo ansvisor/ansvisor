@@ -8,7 +8,11 @@ import en from '../../../messages/en.json';
   true;
 
 const push = vi.hoisted(() => vi.fn());
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
+const state = vi.hoisted(() => ({ path: '/dashboard' }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push }),
+  usePathname: () => state.path,
+}));
 
 import { setWalk, useWalk } from '@/lib/guide-walk';
 import { GuideWalk } from './guide-walk';
@@ -30,6 +34,7 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 beforeEach(() => {
   vi.useFakeTimers();
   push.mockReset();
+  state.path = '/dashboard';
   window.localStorage.clear();
   // jsdom lays nothing out: everything in the page has a size.
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
@@ -89,4 +94,16 @@ it('goes back to the clip', () => {
   press('Watch again');
   expect(push).toHaveBeenCalledWith('/dashboard/guide?topic=board');
   expect(card()).toBeNull();
+});
+
+it('asks for a draft to be opened where the topic is done in one', () => {
+  state.path = '/dashboard/content/library';
+  document.querySelector('main')!.innerHTML =
+    '<table><tbody><tr><td><a id="draft" href="#/dashboard/content/editor/1">A draft</a></td></tr></tbody></table><button>Rules</button>';
+  act(() => setWalk({ topic: 'cOwnRules', stop: 0 }));
+  wait(1000);
+  expect(card()?.textContent).toContain('Open one of your drafts first.');
+  act(() => document.getElementById('draft')!.click());
+  // Opening it is not a step of the topic: the first one waits in the draft.
+  expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBe('cOwnRules:0');
 });

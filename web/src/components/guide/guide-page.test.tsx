@@ -95,7 +95,10 @@ const area = () => container.querySelector('h2')?.textContent;
 const listed = () =>
   [...container.querySelectorAll('nav button')].map((button) => button.textContent);
 const button = (name: string) =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent === name);
+  [...container.querySelectorAll('button')].find(
+    // An area's button has its count behind its name.
+    (b) => (b.dataset.guideArea ? b.textContent!.replace(/\d+\/\d+$/, '') : b.textContent) === name,
+  );
 const click = (name: string) => act(() => button(name)!.click());
 const link = (name: string) =>
   [...container.querySelectorAll('a')].find(
@@ -160,7 +163,7 @@ it('says what the trial leaves out, with no link to it', () => {
   expect(container.textContent).toContain('Not in the trial');
   expect(link('Open Agents')).toBeNull();
   // Its clip can still be watched, with nowhere to do it.
-  expect(container.querySelector('[data-guide-topic="agentOn"]')).not.toBeNull();
+  expect(container.querySelector('[data-guide-topic="mAgentStart"]')).not.toBeNull();
   expect(button('Do it together')).toBeUndefined();
   click('Inbox');
   expect(container.textContent).not.toContain('Not in the trial');
@@ -259,8 +262,11 @@ it('opens each tab on its first topic, and a card on its own, kept in the addres
   act(() => card('topicManage')!.click());
   expect(topic('topicManage').querySelectorAll('ol li')).toHaveLength(3);
   expect(topic('topicManage').textContent).toContain('Click Manage topics');
-  expect(card('topicManage')).toBeNull();
-  expect(card('topicRead')).not.toBeNull();
+  // Every card stays in its place; the one shown above is marked.
+  expect(card('topicManage')!.getAttribute('aria-current')).toBe('true');
+  expect(card('topicManage')!.textContent).toContain('Showing now');
+  expect(container.querySelectorAll('[data-guide-card][aria-current]')).toHaveLength(1);
+  expect(card('topicRead')!.textContent).not.toContain('Showing now');
   expect(window.location.search).toBe('?area=prompts&tab=topics&topic=topicManage');
   click('Ask Ansvisor');
   expect(fill).toHaveBeenCalledWith('Add, rename or delete a topic: how do I do this in Ansvisor?');
@@ -279,12 +285,29 @@ it('does a topic together on its own page', () => {
   expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBe('pause:0');
 });
 
+it.each(['passRival', 'headCompare', 'acStatus', 'acBoard', 'actionDo', 'routePick', 'acSigFind'])(
+  'does %s together, on a page that has no tab of its own in the Guide',
+  (id) => {
+    state.role = 'manager';
+    window.history.replaceState(null, '', `/?topic=${id}`);
+    show();
+    expect(topic(id)).not.toBeNull();
+    click('Do it together');
+    expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBe(`${id}:0`);
+  },
+);
+
 it('counts and ticks what was done together', () => {
   state.role = 'manager';
   markTopicDone('pause');
   window.history.replaceState(null, '', '/?area=prompts');
   show();
   expect(container.querySelector('[data-guide-area="prompts"]')?.textContent).toMatch(/1\/\d+$/);
+  // An area not begun says how many it has; the setup has no topics.
+  expect(container.querySelector('[data-guide-area="competitors"]')?.textContent).toMatch(
+    /0\/\d+$/,
+  );
+  expect(container.querySelector('[data-guide-area="setup"]')?.textContent ?? '').not.toMatch(/\d/);
   expect(card('pause')?.textContent).toContain('Done');
   expect(card('weekly')?.textContent).not.toContain('Done');
 });
@@ -301,7 +324,10 @@ it('searches the topics of every tab, by what their steps say', () => {
   show();
   type('high frequency');
   const found = [...container.querySelectorAll('[data-guide-card]')];
-  expect(found.map((each) => each.getAttribute('data-guide-card'))).toEqual(['fanoutRead']);
+  expect(found.map((each) => each.getAttribute('data-guide-card'))).toEqual([
+    'fanoutRead',
+    'mFanRepeat',
+  ]);
   expect(found[0].textContent).toContain('Query Fan-outs');
   act(() => card('fanoutRead')!.click());
   expect(topic('fanoutRead')).not.toBeNull();
@@ -314,10 +340,10 @@ it('sends no one to what they can’t do or open', () => {
   show();
   expect(topic('pause').textContent).toContain('For admins and managers');
   expect(button('Do it together')).toBeUndefined();
-  // The answers' export is on Visibility, which is off this menu.
+  // Its last step is on Visibility, which is off this menu.
   state.hidden = new Set(['insights']);
   show();
-  act(() => card('all')!.click());
+  act(() => card('data')!.click());
   expect(button('Do it together')).toBeUndefined();
 });
 

@@ -1729,6 +1729,7 @@ export default function ContentPage() {
                       reads by the Suggested dates, newest first unless picked. */}
                     <DropdownMenu>
                       <DropdownMenuTrigger
+                        data-action="content.suggestedDates"
                         aria-label={`${t('suggestedRange.label')}: ${t(`suggestedRange.${suggestedRange}`)}, ${t('sort.label')}: ${t(`sort.${sortOrder as OpportunitySort}`)}`}
                         className="flex h-8 w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pe-2 ps-2.5 text-xs whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50"
                       >

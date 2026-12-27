@@ -21,7 +21,7 @@ The page's address keeps the area, the tab and the topic you're on, so you can s
 
 ## Watch how it works
 
-Each tab opens on one topic, such as adding your own prompt list, and its clip starts by itself. The step it shows is written under the clip and highlighted in the list beside it. The tab's other topics are below as small pictures: click one to watch it.
+Each tab opens on one topic, such as adding your own prompt list, and its clip starts by itself. The step it shows is written under the clip and highlighted in the list beside it. All the tab's topics are below as small pictures, and the one you're watching is marked **Showing now**. Click another to watch it.
 
 Clips are about ten seconds long. They have no sound, and they repeat until you press the pause button. If your computer is set to reduce motion, press play to start one. The brand in the clips is made up.
 
@@ -36,7 +36,7 @@ Type in **How do I…** to search all the topics of the area.
 - **Watch again** goes back to the clip.
 - If a button isn't on your page yet, the note says so. It can depend on your data, your plan or your role.
 
-At the end, start the next topic or go back to the Guide. Topics you finished get a check mark, and each area on the left counts them. They are kept in this browser only.
+At the end, start the next topic or go back to the Guide. Topics you finished get a check mark. Beside each area on the left is how many you finished out of all it has, such as 2/40. They are kept in this browser only.
 
 ## Set up what we recommend
 

@@ -7,7 +7,7 @@ import { Check, Play, X } from 'lucide-react';
 import { strong, useGuideNames } from '@/components/guide/use-guide-names';
 import { GuideCard, useTargetBox } from '@/components/onboarding-guide/spotlight';
 import { Button } from '@/components/ui/button';
-import { useRouter } from '@/i18n/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import {
   findAt,
@@ -23,6 +23,10 @@ import { GUIDE_WALKS, topicAfter, walkStart, type WalkStop } from '@/lib/guide-w
 const WAIT_MS = 900;
 /** And before the card says it isn't there. */
 const GIVE_UP_MS = 4500;
+
+/** Where the Editor sends someone with no draft open, and a draft on it. */
+const LIBRARY = '/dashboard/content/library';
+const DRAFT = 'tbody a[href*="/dashboard/content/editor/"]';
 
 /** The part of the page a stop lights, and where it is now. */
 function usePart(selector?: string, name?: string) {
@@ -49,8 +53,13 @@ export function GuideWalk({ place }: { place: WalkPlace }) {
   /** Stops that were done, not skipped. */
   const taken = useRef(0);
 
-  const name = stop?.name && names[stop.name];
-  const selector = stop?.at;
+  // What is done in a draft needs one open: until then, a draft is lit.
+  const needsDraft =
+    usePathname() === LIBRARY &&
+    walkStart(topic) === '/dashboard/content/editor' &&
+    stop?.name !== 'newPage';
+  const name = needsDraft ? undefined : stop?.name && names[stop.name];
+  const selector = needsDraft ? DRAFT : stop?.at;
   const { look, box } = usePart(selector, name);
   const [pressed, setPressed] = useState(false);
   const [waited, setWaited] = useState(0);
@@ -61,8 +70,8 @@ export function GuideWalk({ place }: { place: WalkPlace }) {
     // Whether what is lit is pressed or only looked at is known once it is on screen.
     const el = found ? look() : null;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPressed(Boolean(el && !stop?.look && (stop?.at || isPressed(el))));
-  }, [found, look, stop]);
+    setPressed(Boolean(el && !needsDraft && !stop?.look && (stop?.at || isPressed(el))));
+  }, [found, look, stop, needsDraft]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new stop waits afresh
@@ -75,6 +84,14 @@ export function GuideWalk({ place }: { place: WalkPlace }) {
       clearTimeout(late);
     };
   }, [place.stop, found]);
+
+  // What shows only when it is pointed at (a chat's ⋯) shows meanwhile.
+  useEffect(() => {
+    document.documentElement.dataset.guideWalking = '';
+    return () => {
+      delete document.documentElement.dataset.guideWalking;
+    };
+  }, []);
 
   const go = (how: 'press' | 'next' | 'skip') => {
     track('guide_walk', { topic, stop: place.stop, how });
@@ -183,8 +200,12 @@ export function GuideWalk({ place }: { place: WalkPlace }) {
         title={name || t(`topics.${topic}.title`, names)}
         body={
           <>
-            <p>{t.rich(`topics.${topic}.s${stop.step}`, { ...names, b: strong })}</p>
-            {away && <p className="mt-2 text-xs">{t('walk.notHere')}</p>}
+            <p>
+              {needsDraft
+                ? t('walk.openDraft')
+                : t.rich(`topics.${topic}.s${stop.step}`, { ...names, b: strong })}
+            </p>
+            {away && !needsDraft && <p className="mt-2 text-xs">{t('walk.notHere')}</p>}
             <button
               type="button"
               onClick={watch}
@@ -199,7 +220,7 @@ export function GuideWalk({ place }: { place: WalkPlace }) {
         onSkip={close}
         back={pressed && box ? t('walk.skipStep') : null}
         onBack={() => go('skip')}
-        next={pressed && box ? null : away ? t('walk.skipStep') : t('walk.next')}
+        next={needsDraft || (pressed && box) ? null : away ? t('walk.skipStep') : t('walk.next')}
         onNext={() => go(points && !box ? 'skip' : 'next')}
       />
     </div>,

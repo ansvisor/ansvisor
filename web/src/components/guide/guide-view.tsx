@@ -73,7 +73,9 @@ export function GuideView({
   // The pages the person can open: a topic is done on no other.
   const pages = new Set(
     areas.flatMap((each) =>
-      each.rows.flatMap((row) => (row.href && !lockedLabel(row) ? [pathOf(row.href)] : [])),
+      each.rows.flatMap((row) =>
+        lockedLabel(row) ? [] : [...(row.href ? [pathOf(row.href)] : []), ...(row.pages ?? [])],
+      ),
     ),
   );
 
@@ -83,11 +85,11 @@ export function GuideView({
     if (last && last.group === each.group) last.areas.push(each);
     else groups.push({ group: each.group, areas: [each] });
   }
-  /** How far the person is in an area's topics; nothing before the first is done. */
+  /** How far the person is in an area's topics; none for an area without any. */
   const progress = (each: GuideArea) => {
     const topics = topicsOf(each.rows.map((row) => row.id)).map(({ topic }) => topic.id);
     const count = topics.filter((id) => done.has(id)).length;
-    return count > 0 ? { count, total: topics.length } : null;
+    return topics.length > 0 ? { count, total: topics.length } : null;
   };
   const groupLabel = (group: NonNullable<GuideArea['group']>) =>
     group === 'more' ? t('more') : tAll(`nav.${group}`);
