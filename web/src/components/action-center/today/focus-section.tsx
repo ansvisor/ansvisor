@@ -3,13 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
-import { actionTexts, taskText } from '@/lib/action-center/display';
+import { actionTexts } from '@/lib/action-center/display';
 import { priorityReasonText } from '@/lib/action-center/priority';
-import { shownPastResult } from '@/components/action-center/past-result-tag';
 import { skipTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
-import type { TodayQueueRead } from '@/lib/actions/today-queue';
 import {
   todayBoardColumns,
   todayColumnOf,
@@ -18,47 +17,27 @@ import {
 } from '@/lib/action-center/today-board';
 import { viewerTimeZone } from '@/lib/time-zone';
 import { intlLocaleOf } from '@/lib/format';
-import {
-  actionHref,
-  actionSources,
-  chipCounts,
-  inChip,
-  shownChips,
-  type QueueChip,
-  type QueueSource,
-} from '@/lib/action-center/queue';
+import { actionHref, actionSources } from '@/lib/action-center/queue';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { AgentWorkGear } from '@/components/action-center/agent-work-gear';
+import { PRIORITY_BADGE } from '@/components/action-center/priority-tone';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
-import { StatusBox, TodaySection, type RowStatus } from './today-parts';
-import { KeptPlace } from './kept-place';
+import { ActionGroup, ActionRow, ROW_LINK, RowBadge, RowTag } from '../action-rows';
 import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
-import { TodayFocusStrip } from './focus-strip';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
-import { LaterLink, QueueChips, SourceTags, UpNextList } from './queue-parts';
-import { getActions, getTodayFocus, getTodayQueue } from '@/lib/action-center-reads';
+import { getActions, getTodayFocus } from '@/lib/action-center-reads';
 
 /**
- * Today's focus: the person's 3 actions, held until they
- * finish or skip them (lib/action-center/focus.ts). Each card says why it
- * matters, its impact, effort and steps done, and opens the action at its
- * first step. "Skip for now" takes it out of this person's focus for 7
- * days. Read with Today's other parts from the person's last visit (for
- * New), again after a skip, and stays away when the read fails.
- *
- * Under the focus, Today's queue (development plan, item 02): Up next, the
- * ranking's next actions, and Later, how many more are on the Board. Chips
- * show only the actions from one source, each card tagged with its own.
- * The queue is read after the focus, stays away when its read fails, and
- * isn't shown while the workspace is read-only.
- *
- * Over it all, the dark "Today's focus" strip (Plan v3, item 8): how many
- * tasks, about how long, progress and "Start the first task". Each row has
- * a status box and one main button that keeps its place (long words end in
- * "…"); what was completed today follows the open rows with its result
- * line, read from the Actions list. Neither shows while read-only.
+ * "Do these first": the person's 3 actions, held until they finish or skip
+ * them (lib/action-center/focus.ts), each a compact row: its Priority Score,
+ * why it matters and the steps done, with Start, Continue or Review, which
+ * opens the action. "Let the agent do it" is offered where an agent can do
+ * its first step, and "Skip for now" takes it out of this person's focus for
+ * 7 days. What was completed today follows, ticked. Read with Today's other
+ * parts from the person's last visit (for New), again after a skip, and
+ * stays away when the read fails.
  */
 export function FocusSection({
   brandId,
@@ -75,22 +54,19 @@ export function FocusSection({
   read: Promise<FocusCard[] | null> | null;
   visit: TodayVisit;
   /**
-   * After the plan ended: read-only cards, each with "Needs a plan", which
+   * After the plan ended: read-only rows, each with "Needs a plan", which
    * opens the upgrade dialog; no Skip and no Agent work gear.
    */
   onUpgrade?: () => void;
-  /** The cards as read, for Waiting for you's "A good day to finish one". */
-  onCards?: (cards: FocusCard[]) => void;
-  /** Monday's "This week's focus"; Today's own title otherwise. */
+  /** The open cards once everything here has read; null when the read failed. */
+  onCards?: (cards: FocusCard[] | null) => void;
   title?: string;
   sub?: string;
   /** The person's clock, for what "today" is; the browser's when not given. */
   zone?: string;
 }) {
   const t = useTranslations('actionCenter.today.focus');
-  const tToday = useTranslations('actionCenter.today');
-  const tQueue = useTranslations('actionCenter.today.queue');
-  const tPriority = useTranslations('actionCenter.actionsPage.priority');
+  const tGroups = useTranslations('actionCenter.views.groups');
   const chatOn = useChatAgentic();
   const [version, setVersion] = useState(0);
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -104,9 +80,6 @@ export function FocusSection({
     if (settled) settle('focus', count);
   }, [settled, count, settle]);
   const asRead = load.status === 'ready' ? load.data : null;
-  useEffect(() => {
-    if (asRead) onCards?.(asRead);
-  }, [asRead, onCards]);
 
   // Today's done rows and each action's latest copy (its approval waiting), from the Actions
   // list, read again after a skip. Not while read-only: nothing there moves.
@@ -131,23 +104,19 @@ export function FocusSection({
       who: card.who,
       effort: card.effort,
     };
-
-  const focusIds = asRead && !onUpgrade ? asRead.map((card) => card.id).join(',') : null;
-  const { data: queue, reading: queueReading } = useTodayQueue(brandId, focusIds);
-  const [chip, setChip] = useState<QueueChip>('all');
-
-  const cards =
-    load.status === 'ready' ? load.data.filter((card) => !skipped.includes(card.id)) : [];
-  const sourcesOf = (action: FocusCard['action']): QueueSource[] =>
-    actionSources(action, queue !== null && action.id === queue.suggestedId);
-  const focusQueue = cards.map((card) => ({ card, sources: sourcesOf(card.action) }));
-  const upNext = (queue?.upNext ?? []).map((item) => ({ item, sources: sourcesOf(item.action) }));
-  const counts = chipCounts([...focusQueue, ...upNext]);
-  const chips = queue ? shownChips(counts) : [];
-  // A chip whose actions are gone (finished, skipped) gives way to All.
-  const shown: QueueChip = chips.includes(chip) ? chip : 'all';
-  const focusShown = focusQueue.filter(({ sources }) => inChip(sources, shown));
-  const upNextShown = upNext.filter(({ sources }) => inChip(sources, shown));
+  // One completed since the focus read is listed with today's done ones.
+  const doneIds = useMemo(() => new Set(board.done.map((card) => card.action.id)), [board]);
+  const open = useMemo(
+    () =>
+      asRead && !waitList
+        ? asRead.filter((card) => !skipped.includes(card.id) && !doneIds.has(card.id))
+        : null,
+    [asRead, waitList, skipped, doneIds],
+  );
+  useEffect(() => {
+    if (settled === 'failed') onCards?.(null);
+    else if (open) onCards?.(open);
+  }, [settled, open, onCards]);
 
   if (load.status === 'failed') return null;
 
@@ -164,244 +133,176 @@ export function FocusSection({
     setVersion((v) => v + 1);
   };
 
-  const openCards = cards.map(latest).filter((c) => todayColumnOf(c.action.status) !== 'done');
-  const doneToday = onUpgrade ? [] : board.done;
-  const firstReason = openCards[0]?.action.priorityReason
-    ? priorityReasonText(openCards[0].action.priorityReason, tPriority)
-    : null;
-
   return (
-    <KeptPlace
-      brandId={onUpgrade ? null : brandId}
-      place="focus"
-      reading={load.status === 'loading' || waitList || queueReading}
-      className="space-y-4"
+    <ActionGroup
+      part="focus"
+      title={title ?? tGroups('first')}
+      aside={
+        <span className="inline-flex items-center gap-2">
+          {sub ?? (open && open.length > 0 ? tGroups('firstAside') : null)}
+          {chatOn && !onUpgrade && <AgentWorkGear />}
+        </span>
+      }
     >
-      {!onUpgrade && (
-        <TodayFocusStrip
-          open={load.status === 'ready' && !waitList ? openCards : null}
-          done={doneToday.length}
-          reason={firstReason}
-          view="list"
-        />
-      )}
-      <TodaySection
-        part="focus"
-        title={title ?? t('title')}
-        sub={sub ?? t('body')}
-        link={
-          onUpgrade
-            ? undefined
-            : { href: '/dashboard/action-center/actions', label: tToday('allActions') }
-        }
-        aside={chatOn && !onUpgrade ? <AgentWorkGear /> : null}
-      >
-        {chips.length > 0 && (
-          <QueueChips chips={chips} counts={counts} chip={shown} onChange={setChip} />
-        )}
-        {load.status === 'loading' || waitList ? (
-          <FocusSkeleton />
-        ) : cards.length === 0 ? (
-          <p className="border-t pt-3 text-sm text-muted-foreground">{t('empty')}</p>
-        ) : focusShown.length === 0 && upNextShown.length === 0 ? (
-          <p className="border-t pt-3 text-sm text-muted-foreground">
-            {tQueue('noneInChip', { source: tQueue(`sources.${shown}`) })}
-          </p>
-        ) : (
-          <ul>
-            {focusShown
-              // One completed since the focus read is listed with today's done ones.
-              .filter(({ card }) => todayColumnOf(latest(card).action.status) !== 'done')
-              .map(({ card, sources }) => (
-                <FocusRow
-                  key={card.id}
-                  card={card}
-                  shown={latest(card)}
-                  sources={sources}
-                  position={cards.indexOf(card) + 1}
-                  onSkip={() => void skip(card)}
-                  onUpgrade={onUpgrade}
-                />
-              ))}
-            {shown === 'all' &&
-              doneToday.map((done) => <DoneRow key={done.action.id} card={done} />)}
+      {open === null ? (
+        <FocusSkeleton />
+      ) : (
+        <>
+          {open.length === 0 && (
+            <p className="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground">
+              {t('empty')}
+            </p>
+          )}
+          <ul className="space-y-1.5">
+            {open.map((card, index) => (
+              <FocusRow
+                key={card.id}
+                card={card}
+                latest={latest(card)}
+                position={index + 1}
+                onSkip={() => void skip(card)}
+                onUpgrade={onUpgrade}
+              />
+            ))}
+            {!onUpgrade && board.done.map((done) => <DoneRow key={done.action.id} card={done} />)}
           </ul>
-        )}
-        {queue && (
-          <>
-            <UpNextList items={upNextShown} />
-            {shown === 'all' && <LaterLink count={queue.more} />}
-          </>
-        )}
-      </TodaySection>
-    </KeptPlace>
+        </>
+      )}
+    </ActionGroup>
   );
 }
 
-/** Today's focus reading: three rows shaped as its cards, with the button's place. */
+/** The group reading: three rows at their height. */
 export function FocusSkeleton() {
   return (
-    <ul aria-hidden="true" data-skeleton="focus">
+    <div aria-hidden="true" data-skeleton="focus" className="space-y-1.5">
       {[0, 1, 2].map((row) => (
-        <li key={row} className="flex items-center gap-3.5 border-t py-3.5">
-          <div className="min-w-0 flex-1 space-y-1">
-            <Skeleton className="h-6 w-2/5" />
-            <Skeleton className="h-[23px] w-4/5" />
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-4 w-1/4" />
-          </div>
-          <Skeleton className="h-10 w-20 shrink-0" />
-        </li>
+        <Skeleton key={row} className="h-[62px] w-full rounded-lg" />
       ))}
-    </ul>
+    </div>
   );
 }
 
 function FocusRow({
   card,
-  shown: latestCard,
-  sources = [],
+  latest,
   position,
   onSkip,
   onUpgrade,
 }: {
   card: FocusCard;
   /** Its action's latest copy, from the Actions list once read: its status and approvals. */
-  shown?: TodayBoardCard;
-  /** Where it came from (Today's queue); none while the queue reads. */
-  sources?: readonly QueueSource[];
+  latest: TodayBoardCard;
   position: number;
   onSkip: () => void;
   onUpgrade?: () => void;
 }) {
   const t = useTranslations('actionCenter.today.focus');
+  const tBoard = useTranslations('actionCenter.today.board');
+  const tViews = useTranslations('actionCenter.views');
+  const tSource = useTranslations('actionCenter.today.queue');
   const tTexts = useTranslations('actionCenter.actionTexts');
-  const tTasks = useTranslations('actionCenter.actionTasks');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
   const { action } = card;
-  const tBoard = useTranslations('actionCenter.today.board');
-  const latestAction = latestCard?.action ?? action;
-  const status: RowStatus = todayColumnOf(latestAction.status) ?? 'todo';
-  const primary =
-    todayPrimary(latestCard ?? { action, who: card.who, effort: card.effort }) ?? 'start';
+  const primary = todayPrimary(latest) ?? 'start';
+  const verb =
+    primary === 'review'
+      ? tViews('verbs.review')
+      : latest.action.taskCompleted > 0
+        ? t('continue')
+        : t('start');
   // Its written title and "why" in the reader's language (LOC-010).
   const shownAction = useActionAiText([action]);
   const texts = actionTexts(shownAction(action), tTexts);
   const why = action.priorityReason
     ? priorityReasonText(action.priorityReason, tPriority)
     : texts.description;
-  const step = card.firstStep ? taskText(card.firstStep, tTasks) : null;
-  // How its kind did here before, once there are two results or more: a track, not a forecast.
-  const past = shownPastResult(action.priorityReason);
-  const meta = [
-    action.priorityLevel
-      ? t('impact', { level: tPriority(`levels.${action.priorityLevel}`) })
-      : null,
-    card.effort ? t('effort', { effort: card.effort }) : null,
-    action.taskTotal > 0
-      ? t('steps', { done: action.taskCompleted, total: action.taskTotal })
-      : null,
-    past ? t('past', { improved: past.improved, results: past.results }) : null,
-  ].filter(Boolean);
+  const { taskCompleted: done, taskTotal: total } = latest.action;
+  const meta =
+    total > 0
+      ? t('steps', { done, total })
+      : card.effort
+        ? t('effort', { effort: card.effort })
+        : null;
+  const opened = () =>
+    track('today_focus_clicked', {
+      position,
+      action_kind: action.kind,
+      is_new: card.isNew,
+      who: card.who,
+    });
+  const level = action.priorityLevel;
 
   return (
-    <li
+    <ActionRow
       data-focus-id={card.id}
-      data-row-status-of={status}
-      className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t py-3.5"
-    >
-      <StatusBox status={status} />
-      <div className="min-w-0 flex-[999_1_320px] space-y-1">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">{texts.title}</span>
-          <SourceTags sources={sources} />
-          {card.isNew && (
-            <span className="inline-flex h-5 items-center rounded-full border px-1.5 text-[11px] font-semibold">
-              {t('new')}
-            </span>
-          )}
-        </p>
-        {why && <p className="text-sm leading-relaxed text-muted-foreground">{why}</p>}
-        {meta.length > 0 && <p className="text-xs text-muted-foreground">{meta.join(' · ')}</p>}
-        {step && <p className="text-xs text-muted-foreground">{t('firstStep', { step })}</p>}
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        {onUpgrade ? (
+      data-row-status-of={todayColumnOf(latest.action.status) ?? 'todo'}
+      badge={
+        <RowBadge
+          className={level ? PRIORITY_BADGE[level] : undefined}
+          title={level ? t('impact', { level: tPriority(`levels.${level}`) }) : undefined}
+        >
+          {action.priorityScore ?? '–'}
+        </RowBadge>
+      }
+      title={texts.title}
+      tags={
+        <>
+          {actionSources(action).map((source) => (
+            <RowTag key={source} data-source={source} title={tSource(`sourceHint.${source}`)}>
+              {tSource(`sources.${source}`)}
+            </RowTag>
+          ))}
+          {card.isNew && <RowTag className="font-semibold text-foreground">{t('new')}</RowTag>}
+        </>
+      }
+      why={why}
+      meta={meta}
+      buttons={
+        onUpgrade ? (
           <button
             type="button"
             onClick={onUpgrade}
-            className="inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             {t('needsPlan')}
           </button>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onSkip}
-              title={t('skipHint')}
-              className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-            >
+            <button type="button" onClick={onSkip} title={t('skipHint')} className={ROW_LINK}>
               {t('skip')}
             </button>
+            {primary === 'agent' && (
+              <Link
+                href={actionHref(card.id)}
+                data-action="today.focus.agent"
+                onClick={opened}
+                className={ROW_LINK}
+              >
+                {tBoard('primary.agent')}
+              </Link>
+            )}
             <Link
               href={actionHref(card.id)}
-              data-action={`today.focus.${primary}`}
-              title={tBoard(`primary.${primary}`)}
-              className={cn(buttonVariants(), 'h-10 w-40 justify-center px-3.5')}
-              onClick={() =>
-                track('today_focus_clicked', {
-                  position,
-                  action_kind: action.kind,
-                  is_new: card.isNew,
-                  who: card.who,
-                })
-              }
+              data-action={`today.focus.${primary === 'agent' ? 'start' : primary}`}
+              onClick={opened}
+              className={cn(
+                buttonVariants({ variant: position === 1 ? 'default' : 'outline', size: 'sm' }),
+              )}
             >
-              <span className="truncate">{tBoard(`primary.${primary}`)}</span>
+              {verb}
             </Link>
           </>
-        )}
-      </div>
-    </li>
+        )
+      }
+    />
   );
 }
 
 /**
- * Today's queue after the focus, read once the focus is (its ids, joined;
- * null before, or while read-only) and again when they change, as after a
- * skip. Null while it reads or when the read fails: the focus then shows
- * on its own.
- */
-function useTodayQueue(
-  brandId: string,
-  focusIds: string | null,
-): { data: TodayQueueRead | null; reading: boolean } {
-  // No data: its read failed, and the rest of the queue stays away.
-  const [read, setRead] = useState<{ key: string; data: TodayQueueRead | null } | null>(null);
-  const key = focusIds === null ? null : `${brandId}|${focusIds}`;
-  useEffect(() => {
-    if (key === null || focusIds === null) return;
-    let live = true;
-    getTodayQueue(brandId, focusIds ? focusIds.split(',') : [])
-      .then((data) => {
-        if (live) setRead({ key, data });
-      })
-      .catch(() => {
-        if (live) setRead({ key, data: null });
-      });
-    return () => {
-      live = false;
-    };
-  }, [brandId, focusIds, key]);
-  const own = read && read.key === key ? read : null;
-  return { data: own?.data ?? null, reading: key !== null && own === null };
-}
-
-/**
- * A task completed today, after the open ones: its status box ticked, its
- * title, when it was done and that its result is measured on the runs that
- * follow (History has it once measured). No button: it is done.
+ * A task completed today, after the open ones: ticked, with when it was done
+ * and that its result is measured on the runs that follow (All › Completed
+ * has it once measured). No button: it is done.
  */
 function DoneRow({ card }: { card: TodayBoardCard }) {
   const tTexts = useTranslations('actionCenter.actionTexts');
@@ -415,20 +316,20 @@ function DoneRow({ card }: { card: TodayBoardCard }) {
     minute: '2-digit',
   });
   return (
-    <li
+    <ActionRow
       data-done-id={card.action.id}
-      className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t py-3.5"
-    >
-      <StatusBox status="done" />
-      <div className="min-w-0 flex-[999_1_320px] space-y-1">
-        <p className="font-semibold text-muted-foreground">{title}</p>
-        <p className="text-xs text-muted-foreground">
+      className="border-dashed"
+      badge={
+        <RowBadge className="border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500">
+          <Check role="img" aria-label={tStatus('done')} className="size-3.5" strokeWidth={3} />
+        </RowBadge>
+      }
+      title={<span className="text-muted-foreground">{title}</span>}
+      why={
+        <>
           {at} · {tBoard('measured')}
-        </p>
-      </div>
-      <span className="inline-flex h-6 w-40 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-xs font-medium text-green-700 dark:text-green-400">
-        {tStatus('done')}
-      </span>
-    </li>
+        </>
+      }
+    />
   );
 }

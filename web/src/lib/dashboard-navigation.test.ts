@@ -489,18 +489,16 @@ describe('the simplified menu', () => {
     ]);
   });
 
-  it('opens the Action Center on Playbook, Today, Actions, Signals and Agents', () => {
+  it('opens the Action Center on Actions, Signals and Agents', () => {
     expect(actionCenter).toMatchObject({ title: 'Action Center', icon: Target });
     expect(actionCenter.requiredFeature).toBeUndefined();
     expect(tabs.map((tab) => [tab.title, tab.href])).toEqual([
-      ['Playbook', '/dashboard/action-center/playbook'],
-      ['Today', '/dashboard/action-center/today'],
-      ['Actions', '/dashboard/action-center/actions'],
+      ['Actions', '/dashboard/action-center/today'],
       ['Signals', '/dashboard/action-center/signals'],
       ['Agents', '/dashboard/agents'],
     ]);
     // Agent Center, moved in at its own address, gated as it was.
-    expect(tabs[4]).toEqual({
+    expect(tabs[2]).toEqual({
       title: 'Agents',
       href: '/dashboard/agents',
       icon: Bot,
@@ -529,26 +527,10 @@ describe('the simplified menu', () => {
         canUse: (feature) => feature !== 'ai_agent' || gates.agents !== false,
         chatAgentic: gates.chatAgentic,
       }).map((child) => child.title);
-    expect(shown({ chatAgentic: true })).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-      'Agents',
-    ]);
-    expect(shown({ chatAgentic: false })).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
-    expect(shown({ chatAgentic: true, agents: false })).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-    ]);
-    expect(shown({ chatAgentic: true }, ['agents'])).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-    ]);
+    expect(shown({ chatAgentic: true })).toEqual(['Actions', 'Signals', 'Agents']);
+    expect(shown({ chatAgentic: false })).toEqual(['Actions', 'Signals']);
+    expect(shown({ chatAgentic: true, agents: false })).toEqual(['Actions', 'Signals']);
+    expect(shown({ chatAgentic: true }, ['agents'])).toEqual(['Actions', 'Signals']);
     // Without gates (no plan to go by), an entry for some plans only is left out.
     expect(visibleNavChildren(actionCenter).map((child) => child.title)).not.toContain('Agents');
   });
@@ -569,17 +551,18 @@ describe('the simplified menu', () => {
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/today')).toBe(true);
     expect(isNavItemActive(actionCenter, '/dashboard/agents/abc')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/agents/abc/edit')).toBe('/dashboard/agents');
-    // KPIs opens from Actions › Summary: Actions is its current entry.
-    expect(activeChildHref(tabs, '/dashboard/action-center/kpis')).toBe(
-      '/dashboard/action-center/actions',
-    );
+    // Playbook and All are Actions' other views, and KPIs opens from its Summary.
+    for (const page of ['today', 'playbook', 'actions', 'actions/abc', 'kpis'])
+      expect(activeChildHref(tabs, `/dashboard/action-center/${page}`)).toBe(
+        '/dashboard/action-center/today',
+      );
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/kpis')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/action-center/review')).toBeNull();
     expect(isNavItemActive(actionCenter, '/dashboard/agent')).toBe(false);
   });
 
   it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
-    for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents']) {
+    for (const title of ['Actions', 'Signals', 'Agents']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }

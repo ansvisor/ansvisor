@@ -2,7 +2,7 @@
 
 import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
@@ -28,7 +28,7 @@ import { useHiddenMenuSections } from '@/components/providers/menu-access-provid
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { TodaySkeleton } from './today-parts';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useTodayRead } from './use-today';
 import { getTodayTopic } from '@/lib/action-center-reads';
 
@@ -212,7 +212,11 @@ function TopicCardBody({ brandId, data }: { brandId: string; data: TodayTopic })
       {step.kind === 'writing' && (
         <>
           <p className="text-sm text-muted-foreground">{t('writing', { count: TOPIC_PROMPTS })}</p>
-          <TodaySkeleton lines={3} />
+          <div aria-hidden="true" className="space-y-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-4 w-3/5" />
+          </div>
         </>
       )}
 
@@ -276,6 +280,7 @@ function TopicCardBody({ brandId, data }: { brandId: string; data: TodayTopic })
 /** Why the topic is worth tracking, from the evidence stored for it. */
 function Why({ candidate }: { candidate: TopicCandidate }) {
   const t = useTranslations('topicCard.why');
+  const locale = useLocale();
   const sources = candidate.search?.sources ?? [];
   const lines = [
     t('lead'),
@@ -292,9 +297,7 @@ function Why({ candidate }: { candidate: TopicCandidate }) {
     candidate.llmSuggestionId ? t('llm') : null,
     candidate.competitors.length > 0
       ? t('competitors', {
-          names: new Intl.ListFormat('en-US', { type: 'conjunction' }).format(
-            candidate.competitors,
-          ),
+          names: new Intl.ListFormat(locale, { type: 'conjunction' }).format(candidate.competitors),
         })
       : null,
   ];

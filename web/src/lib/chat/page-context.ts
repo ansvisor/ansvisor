@@ -87,9 +87,12 @@ export function menuTitleOf(pathname: string, nav: NavGroup[] = dashboardNav): s
   for (const group of nav) {
     for (const item of group.items) {
       for (const entry of [item, ...(item.children ?? [])]) {
-        const holds = pathname === entry.href || pathname.startsWith(`${entry.href}/`);
-        if (holds && (!best || entry.href.length > best.length)) {
-          best = { title: entry.title, length: entry.href.length };
+        // An entry with more than one page (Actions) holds those too.
+        for (const href of [entry.href, ...('currentOn' in entry ? (entry.currentOn ?? []) : [])]) {
+          const holds = pathname === href || pathname.startsWith(`${href}/`);
+          if (holds && (!best || href.length > best.length)) {
+            best = { title: entry.title, length: href.length };
+          }
         }
       }
     }

@@ -8,7 +8,9 @@ import { actionTexts } from '@/lib/action-center/display';
 import type { NamedAction, TodayEnded, TodayLastWeek } from '@/lib/actions/today-week';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { Button } from '@/components/ui/button';
-import { changeTone, TodaySection, TodaySkeleton, useScore, type LoopCell } from './today-parts';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { Fact } from '../actions-card';
+import { changeTone, TodaySection, useScore } from './today-parts';
 import type { TodayLoad } from './use-today';
 
 const REPORTS_HREF = '/dashboard/reports';
@@ -22,7 +24,7 @@ function useTitles() {
 
 /**
  * Monday's "Last week" on Action Center › Today (mockup
- * Bugun-pazartesi), where the loop strip is on other days: visibility over
+ * Bugun-pazartesi), under the Actions card: visibility over
  * last week against the week before and the rank, the actions done, and the
  * results that came in, with the weekly report a click away.
  */
@@ -94,44 +96,50 @@ function Tile({
   );
 }
 
-/** The loop strip after the plan ended: what is kept, paused, waiting and done. */
-export function useEndedCells(
-  ended: TodayEnded | null,
-): Record<'prompts' | 'answers' | 'actions' | 'done' | 'results', LoopCell> {
+/** The facts row after the plan ended: the trial's score, what is done, waiting and kept. */
+export function useEndedFacts(load: TodayLoad<TodayEnded>): Fact[] {
   const t = useTranslations('actionCenter.today.ended.loop');
-  const format = useFormatter();
+  const tSteps = useTranslations('actionCenter.today.ended.facts');
+  const tStand = useTranslations('actionCenter.today.stand');
   const { score, change } = useScore();
-  const at = ended?.lastRunAt ? new Date(ended.lastRunAt) : null;
-  return {
-    prompts: {
-      value: typeof ended?.prompts === 'number' ? t('saved', { count: ended.prompts }) : null,
+  const reading = load.status === 'loading';
+  const ended = load.status === 'ready' ? load.data : null;
+  const said = (value: number | null | undefined, text: (count: number) => string) =>
+    reading ? undefined : typeof value === 'number' ? text(value) : null;
+  const trial = ended?.trial ?? null;
+  return [
+    {
+      key: 'score',
+      label: tStand('scoreLabel'),
+      value: reading ? undefined : trial ? score(trial.score) : null,
+      note:
+        trial && trial.change !== null ? (
+          <>
+            {trial.change !== 0 && (
+              <span className={cn('font-medium', changeTone(trial.change))}>
+                {change(trial.change)}
+              </span>
+            )}{' '}
+            {t('overTrial')}
+          </>
+        ) : null,
     },
-    answers: {
-      value: t('paused'),
-      note: at
-        ? t('lastOn', { date: format.dateTime(at, { month: 'short', day: 'numeric' }) })
-        : null,
+    {
+      key: 'done',
+      label: tSteps('done'),
+      value: said(ended?.done, (count) => t('inTrial', { count })),
     },
-    actions: {
-      value: typeof ended?.open === 'number' ? t('waiting', { count: ended.open }) : null,
+    {
+      key: 'open',
+      label: tSteps('actions'),
+      value: said(ended?.open, (count) => t('waiting', { count })),
     },
-    done: { value: typeof ended?.done === 'number' ? t('inTrial', { count: ended.done }) : null },
-    results: ended?.trial
-      ? {
-          value: (
-            <>
-              {score(ended.trial.score)}{' '}
-              {ended.trial.change !== null && ended.trial.change !== 0 && (
-                <span className={cn('text-[13px] font-semibold', changeTone(ended.trial.change))}>
-                  {change(ended.trial.change)}
-                </span>
-              )}
-            </>
-          ),
-          note: ended.trial.change !== null ? t('overTrial') : null,
-        }
-      : { value: null },
-  };
+    {
+      key: 'prompts',
+      label: tSteps('prompts'),
+      value: said(ended?.prompts, (count) => t('saved', { count })),
+    },
+  ];
 }
 
 /** The header's "tracking paused since Nov 14". */
@@ -191,7 +199,7 @@ export function TrialFoundSection({ load }: { load: TodayLoad<TodayEnded> }) {
   return (
     <TodaySection part="found" title={t('title')}>
       {!data ? (
-        <TodaySkeleton lines={3} />
+        <Skeleton className="h-24 w-full" />
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('nothing')}</p>
       ) : (

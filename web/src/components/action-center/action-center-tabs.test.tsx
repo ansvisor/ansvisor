@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
-/** The Action Center's tabs: Playbook, Today, Actions, Signals and Agents. */
+/** The Action Center's tabs: Actions (Today, Playbook and All inside it), Signals and Agents. */
 
 (
   globalThis as typeof globalThis & {
@@ -26,14 +26,8 @@ vi.mock('@/hooks/use-feature-gate', () => ({
   useFeatureGate: () => ({ canUse: (feature: string) => feature !== 'ai_agent' || planHasAgents }),
 }));
 vi.mock('./first-run-note', () => ({ FirstRunNote: () => null }));
-vi.mock('@/stores/use-brand-store', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@/stores/use-brand-store')>();
-  real.useBrandStore.setState({ activeBrandId: 'b1' });
-  return real;
-});
 
 import { ActionCenterTabs } from './action-center-tabs';
-import { rememberPlaybookDone } from '@/lib/playbooks/done-tab';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
 
@@ -102,15 +96,13 @@ function stubAgents(waiting: number, others = 0) {
 const current = () => container.querySelector('nav a[aria-current="page"]')?.textContent;
 
 describe('ActionCenterTabs', () => {
-  it('are Playbook, Today, Actions, Signals and Agents with the new Chat on, Needs review on none', async () => {
+  it('are Actions, Signals and Agents with the new Chat on, Needs review on none', async () => {
     stubAgents(0);
     await render({ chatAgentic: true });
-    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents']);
+    expect(tabs()).toEqual(['Actions', 'Signals', 'Agents']);
     const hrefs = [...container.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual([
-      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
-      '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
       '/dashboard/agents',
     ]);
@@ -121,7 +113,7 @@ describe('ActionCenterTabs', () => {
   it('leave Agents out without the new Chat, and read no agent runs', async () => {
     const fetch = stubAgents(1);
     await render({ chatAgentic: false });
-    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
+    expect(tabs()).toEqual(['Actions', 'Signals']);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -129,13 +121,13 @@ describe('ActionCenterTabs', () => {
     planHasAgents = false;
     stubAgents(1);
     await render({ chatAgentic: true });
-    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
+    expect(tabs()).toEqual(['Actions', 'Signals']);
   });
 
   it('leave Agents out when its section is off the person’s menu (menu access), the rest stays', async () => {
     stubAgents(1);
     await render({ chatAgentic: true, hidden: ['agents', 'insights'] });
-    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
+    expect(tabs()).toEqual(['Actions', 'Signals']);
   });
 
   it('count the agents whose run waits on the person, and nothing beside Actions or Signals', async () => {
@@ -144,8 +136,8 @@ describe('ActionCenterTabs', () => {
     expect(fetch).toHaveBeenCalledWith('/api/chat/agents?view=mine', { cache: 'no-store' });
     // Owner's feedback (14 Nov): a number beside Actions or Signals that differed
     // from their lists read as wrong; the menu's dots say what is new or waiting.
-    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents1']);
-    for (const key of ['playbook', 'actions', 'signals', 'today']) {
+    expect(tabs()).toEqual(['Actions', 'Signals', 'Agents1']);
+    for (const key of ['actions', 'signals']) {
       expect(container.querySelector(`[data-count="${key}"]`), key).toBeNull();
     }
     // A plain number, as in the mockup: no colour of its own beside the menu's dots.
@@ -160,7 +152,7 @@ describe('ActionCenterTabs', () => {
       vi.fn(async () => ({ ok: false, json: async () => ({ ok: false }) })),
     );
     await render({ chatAgentic: true });
-    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents']);
+    expect(tabs()).toEqual(['Actions', 'Signals', 'Agents']);
   });
 
   it('show the count inside the tab, beside its name, as Prompts’ tabs do (owner, 12 Dec 2026)', async () => {
@@ -198,11 +190,12 @@ describe('ActionCenterTabs', () => {
     expect(container.querySelector('[data-count="agents"]')).toBeNull();
   });
 
-  it('mark the tab of the page shown: Playbook, Today, Agents under its pages, and Actions on KPIs', async () => {
+  it('mark the tab of the page shown: Actions on its three views and KPIs, Agents under its pages', async () => {
     stubAgents(0);
     for (const [path, tab] of [
-      ['/dashboard/action-center/playbook', 'Playbook'],
-      ['/dashboard/action-center/today', 'Today'],
+      ['/dashboard/action-center/playbook', 'Actions'],
+      ['/dashboard/action-center/today', 'Actions'],
+      ['/dashboard/action-center/actions', 'Actions'],
       ['/dashboard/agents/new', 'Agents'],
       ['/dashboard/action-center/kpis', 'Actions'],
     ] as const) {
@@ -228,22 +221,5 @@ describe('ActionCenterTabs', () => {
     await render();
     expect(container.querySelector('[data-slot="action-center-tabs-row"]')).toBeNull();
     expect(container.querySelector('nav')).not.toBeNull();
-  });
-
-  it('move a finished playbook to the row’s end with a tick (owner, 6 Dec 2026)', async () => {
-    await render();
-    expect(tabs()[0]).toBe('Playbook');
-    expect(container.querySelector('[data-playbook-done]')).toBeNull();
-    await act(async () => rememberPlaybookDone('b1', true));
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'Playbook']);
-    expect(container.querySelector('[data-playbook-done]')?.getAttribute('aria-label')).toBe(
-      'Every step is done',
-    );
-    // Another brand's playbook is its own.
-    await act(async () => {
-      rememberPlaybookDone('b1', false);
-      rememberPlaybookDone('b2', true);
-    });
-    expect(tabs()[0]).toBe('Playbook');
   });
 });

@@ -274,7 +274,9 @@ describe('the menu', () => {
       ['/dashboard/action-center/today', '/dashboard/action-center/today'],
       ['/dashboard/action-center/signals', '/dashboard/action-center/signals'],
       ['/dashboard/agents/new', '/dashboard/agents'],
-      ['/dashboard/action-center/kpis', '/dashboard/action-center/actions'],
+      ['/dashboard/action-center/playbook', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/actions', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/kpis', '/dashboard/action-center/today'],
     ]) {
       nav.pathname = path;
       await render();
@@ -401,11 +403,9 @@ describe('the mobile menu', () => {
     expect(positions.every((p) => p > -1)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(
-      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 6),
+      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 4),
     ).toEqual([
-      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
-      '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
       '/dashboard/agents',
     ]);

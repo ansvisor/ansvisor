@@ -29,9 +29,7 @@ describe('workspacePageGroups', () => {
     expect(pagesOf(groups, 'Prompts')).toEqual(
       expect.arrayContaining(['Tracked Prompts', 'Topics', 'Query Fan-outs']),
     );
-    expect(pagesOf(groups, 'Action Center')).toEqual(
-      expect.arrayContaining(['Playbook', 'Today', 'Actions', 'Signals']),
-    );
+    expect(pagesOf(groups, 'Action Center')).toEqual(['Actions', 'Signals', 'Agents']);
     expect(pagesOf(groups, 'Content')).toEqual(
       expect.arrayContaining(['Opportunities', 'Plan', 'Editor', 'Library']),
     );

@@ -112,10 +112,10 @@ export interface NavGroup {
  * no group. ANALYTICS, with Visibility first (the result, owner 2026-12-06),
  * then Prompts (the way in, where a brand with no answers lands:
  * config/home.ts), Competitors, AI Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
- * the Action Center first, as a group of its own tabs (Today, Actions,
- * Signals, Agents, at its own address so its menu section, links and Chat's
- * routes stay, only with the new Chat on and a plan with agents, and
- * History), then Content and Site Audit. Reports closes ANALYTICS, under
+ * the Action Center first, as a group of its own tabs (Actions, which
+ * holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at its
+ * own address so its menu section, links and Chat's routes stay, only with
+ * the new Chat on and a plan with agents), then Content and Site Audit. Reports closes ANALYTICS, under
  * Dashboards (owner, 2026-12-27; before, the foot of the menu).
  *
  * The brands page has no item here: the brand switcher above the menu opens
@@ -238,13 +238,16 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/action-center',
         icon: Target,
         children: [
-          { title: 'Playbook', href: '/dashboard/action-center/playbook' },
-          { title: 'Today', href: '/dashboard/action-center/today' },
           {
             title: 'Actions',
-            href: '/dashboard/action-center/actions',
-            // KPIs opens from Actions › Summary (History moved into Actions, PR 6b).
-            currentOn: ['/dashboard/action-center/kpis'],
+            // Opens on Today; Playbook and All are its other views (lib/action-center/tabs.ts).
+            href: '/dashboard/action-center/today',
+            currentOn: [
+              '/dashboard/action-center/playbook',
+              '/dashboard/action-center/actions',
+              // KPIs opens from Actions › Summary (History moved into Actions, PR 6b).
+              '/dashboard/action-center/kpis',
+            ],
           },
           { title: 'Signals', href: '/dashboard/action-center/signals' },
           {

@@ -1253,8 +1253,6 @@
     "execution": "実行",
     "analyticsHint": "追跡 · 測定 · 発見",
     "executionHint": "実行 · 改善 · 成果",
-    "playbook": "Playbook",
-    "today": "今日",
     "actions": "アクション",
     "signals": "シグナル",
     "agents": "エージェント",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "すべてのステップが完了",
       "label": "アクションセンターのセクション",
       "playbook": "Playbook",
       "review": "要確認",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "エージェントが定期的な作業を自動で行います。本番環境に反映する前には必ず確認を求めます。"
     },
     "today": {
-      "allSignals": "すべてのシグナル",
-      "allActions": "すべてのアクション",
       "backToToday": "「今日」に戻る",
       "updated": "AIの回答を{ago}に更新",
       "noAnswersYet": "AIの回答はまだありません",
       "queue": {
-        "chipsLabel": "ソース別にアクションを表示",
-        "all": "すべて",
         "sources": {
           "lost": "失ったもの",
           "content_plan": "コンテンツプラン",
           "opportunities": "オポチュニティ",
-          "site_audit": "サイト監査",
-          "daily": "今日のおすすめ"
+          "site_audit": "サイト監査"
         },
         "sourceHint": {
           "lost": "回復アクション：失った可視性・引用・トラフィック",
           "content_plan": "コンテンツエディターの下書きから送信",
           "opportunities": "コンテンツ › オポチュニティ、または視認性のオポチュニティから送信",
-          "site_audit": "サイト監査レポートから送信",
-          "daily": "チャットの受信トレイにある今日のおすすめ"
-        },
-        "upNext": "次に · {count}件",
-        "score": "優先度スコア：{score}",
-        "later": "あとで：ほかに{count}件 · ボードで表示",
-        "noneInChip": "フォーカスにも次にも{source}からのアクションはありません。"
-      },
-      "loop": {
-        "label": "現在のループ",
-        "step": "{number} · {name}",
-        "here": "現在地",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AIの回答",
-          "actions": "アクション",
-          "done": "完了",
-          "results": "結果"
-        },
-        "none": "—",
-        "tracked": "{count}件追跡中",
-        "paused": "一時停止中",
-        "updatedToday": "本日更新",
-        "updatedAgo": "{ago}に更新",
-        "answersIn": "{current} / {total}件完了",
-        "starting": "開始中",
-        "notYet": "未着手",
-        "open": "未対応 {count}件",
-        "openBreakdown": "保留中 {onHold}件 · あなたの担当 {mine}件",
-        "doneWeek": "今週 {count}件",
-        "measuring": "{count} 件の変更を測定中",
-        "noChange": "変動なし",
-        "tomorrow": "明日"
+          "site_audit": "サイト監査レポートから送信"
+        }
       },
       "playbook": {
-        "title": "あなたのPlaybook",
-        "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
         "choose": "おすすめのルート: {goal}",
         "chooseAbout": "目標へのルートを選ぶと、データから自動でチェックされる14日間のロードマップが手に入ります。",
-        "who": "通常の担当: {owner}",
-        "goToStep": "ステップへ移動",
         "chooseGoal": "ルートを選ぶ"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "今すぐ対応可能",
           "sub": "サイトから測定",
-          "count": "{count, plural, =0 {まだ対応事項はありません} other {未対応のアクション #件}}",
-          "see": "下で確認"
+          "count": "{count, plural, =0 {まだ対応事項はありません} other {未対応のアクション #件}}"
         },
         "watching": {
           "title": "監視中",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "今日のフォーカス",
-        "body": "最も効果の高い3つのアクションです。完了またはスキップするまでここに表示されます。",
         "new": "新規",
         "impact": "影響度: {level}",
         "effort": "所要時間: 約{effort}",
         "steps": "{total}ステップ中{done}ステップ完了",
-        "past": "過去: 類似アクション {results} 件中 {improved} 件で結果が改善",
-        "firstStep": "最初のステップ: {step}",
         "start": "開始",
         "continue": "続ける",
         "skip": "今はスキップ",
@@ -1876,19 +1829,6 @@
         "todo": "未着手",
         "in_progress": "進行中",
         "done": "完了"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {今日のフォーカス} other {今日のフォーカス · #件のタスク}}",
-        "time": {
-          "minutes": "約{count}分",
-          "hours": "約{count}時間"
-        },
-        "reason": "最も効果の大きいものから始めましょう：{reason}",
-        "noReason": "最も効果の大きいものから始めましょう。",
-        "allDone": "今日のタスクはすべて完了しました。",
-        "empty": "今は取り組むものがありません。新しいアクションは夜間チェックの後に届きます。",
-        "progress": "{total}件中{done}件完了",
-        "start": "最初のタスクを始める"
       },
       "board": {
         "label": "ステータス別の今日のタスク",
@@ -1934,82 +1874,14 @@
         "yesterday": "昨日{count}件のタスクを完了"
       },
       "stand": {
-        "title": "現在の状況",
         "change": "昨日比 {change}",
         "noChange": "昨日から変動なし",
         "pausedLastRun": "トラッキング一時停止中 · 前回の実行 {date}",
         "noRunSince": "{date}以降、新しい実行はありません",
-        "behind": "{count}ブランド中#{rank}位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {全ブランド}}）。{name}のスコアは{gap}高いです。",
-        "ahead": "{count}ブランド中#1位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {全ブランド}}）。{name}よりスコアが{gap}高いです。",
-        "alone": "あなたのPromptsでスコアを獲得した競合はまだいません。",
-        "none": "まだスコアがありません。最新のAI回答のスコアが算出されると、ここに表示されます。",
         "outOf": "/100",
-        "scoreLabel": "Visibilityスコア",
-        "run": "最新の実行（{date}）より"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {大きな変動なし} other {#件の変動}}",
-        "waiting": "{count, plural, =0 {対応待ちはありません} other {#件の対応待ちがあります}}"
-      },
-      "since": {
-        "title": "昨日以降",
-        "titleDay": "{day}以降",
-        "titlePeriod": "過去{days}日間の変化",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "期間",
-          "yesterday": "昨日",
-          "7d": "7日",
-          "30d": "30日"
-        },
-        "infoLabel": "これらの変化について",
-        "info": "AIの回答では1日だけの変動はよくあります。そのため、タスクは複数回の実行にわたって続く変化からのみ作られ、1日の下落からは作られません。昨日の表示は参考情報です。ブランドの最初の1週間は昨日、その後は7日で開きます。",
-        "seen": "{runs}回の実行のうち{seen}回で確認",
-        "lasting": "継続的な変化",
-        "why": "理由",
-        "average": "{days}日間の平均: {score}",
-        "rank": "順位",
-        "quietPeriod": "この期間に大きな変化はありません。",
-        "direction": {
-          "up": "上昇",
-          "down": "下降",
-          "rival": "競合"
-        },
-        "actionAdded": "<link>アクションが追加されました</link>。",
-        "group": {
-          "competitor_leads": "{count}社のライバルが貴社を大幅に上回って言及されています",
-          "competitor_momentum": "{count}社のライバルが急伸しています",
-          "competitor_surge": "{count}社のライバルのVisibilityが急上昇しました",
-          "competitor_crossed": "{count}社のライバルが貴社のVisibilityを上回りました",
-          "competitor_overtaken": "{count}社のライバルを追い抜きました",
-          "other": "{title}および{more, plural, other {他#件の同様の変更}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names}はあなたよりはるかに多く言及されています",
-          "competitor_momentum": "{names}が急成長しています",
-          "competitor_surge": "{names}：可視性が急上昇",
-          "competitor_crossed": "{names}があなたの可視性を上回りました",
-          "competitor_overtaken": "{names}を上回りました"
-        },
-        "names": {
-          "two": "{first}と{second}",
-          "more": "{first}、{second}ほか{more}社"
-        },
-        "groupActions": "{count, plural, other {#件のアクション}}",
-        "showGroup": "{count}件すべて表示",
-        "hideGroup": "非表示",
-        "quiet": {
-          "none": "大きな変動はありません。",
-          "held": "大きな変動はありません。スコアは{score}を維持しました。",
-          "heldCalm": "大きな変化はありません。スコアは{score}のままで、スコアが1を超えて動いた競合他社はありません。",
-          "moved": "大きな変動はありません。現在のスコアは{score}（{change}）です。",
-          "movedCalm": "大きな変化はありません。スコアは{score}（{change}）で、スコアが1を超えて動いた競合他社はありません。",
-          "next": "次の更新は明日の朝です。",
-          "small": "小さな変動は<link>すべてのシグナル</link>で確認できます。"
-        }
+        "scoreLabel": "Visibilityスコア"
       },
       "waiting": {
-        "title": "対応待ち",
         "fix": {
           "searchConsole": "要対応: Search Consoleとの連携が切断されています",
           "analytics": "要対応: Google Analyticsとの連携が切断されています",
@@ -2053,43 +1925,7 @@
           "open": "アイデアを見る"
         },
         "nothing": "対応待ちの項目はありません。",
-        "finish": "やり残しを片付ける絶好の日です: 「{title}」は{total}ステップ中{done}ステップが完了しています。",
-        "continue": "再開する"
-      },
-      "setup": {
-        "title": "セットアップを完了する",
-        "count": "{done} / {total}",
-        "minutes": {
-          "kpis": "1分",
-          "competitors": "2分",
-          "topics": "2分",
-          "prompts": "3分",
-          "gsc": "2分",
-          "ga": "2分",
-          "snippet": "5分",
-          "conversions": "3分",
-          "feed": "3分"
-        },
-        "detail": {
-          "firstVisit": "· 最初のAI訪問 {date}",
-          "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。"
-        },
-        "state": {
-          "new": "未着手",
-          "done": "完了",
-          "skipped": "スキップ済み",
-          "waiting": "データ待機中"
-        },
-        "showAll": "すべてのステップを表示",
-        "showFewer": "一部のみ表示",
-        "hide": "非表示にする",
-        "hideHintBrand": "このブランドの全員に対してセットアップ手順を非表示にします。完了したステップは保持されます。",
-        "hideHintPerson": "あなたのアカウントでこのカードを非表示にします。完了したステップは保持されます。",
-        "hideFailed": "非表示にできませんでした。もう一度お試しください。",
-        "reopen": "はじめに · {count, plural, other {残り#ステップ}}",
-        "reopenHint": "セットアップのステップを再び表示します。",
-        "reopenFailed": "表示できませんでした。もう一度お試しください。",
-        "askFailed": "保存できませんでした。もう一度お試しください。"
+        "finish": "やり残しを片付ける絶好の日です: 「{title}」は{total}ステップ中{done}ステップが完了しています。"
       },
       "conversionSetup": {
         "line": "{count, plural, other {直近7日間のAI訪問 #件}}、計測されたコンバージョン 0件",
@@ -2140,20 +1976,6 @@
           "spots": "あなたのウェブサイトより。{plan}のPromptロケーションの残りは{limit}件中{left}件です。",
           "track": "追跡",
           "failed": "追跡できませんでした。もう一度お試しください。"
-        },
-        "wait": {
-          "title": "待機中のおすすめ",
-          "optional": "・任意",
-          "steps": {
-            "gsc": "Google Search Consoleを連携",
-            "kpis": "今月の目標を1つ設定"
-          },
-          "minutes": {
-            "gsc": "2分",
-            "kpis": "1分"
-          },
-          "tour": "2分間のツアーを見る",
-          "tourMinutes": "2分"
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "{date}からトラッキングを一時停止中",
         "loop": {
           "saved": "{count}件保存済み",
-          "paused": "一時停止中",
-          "lastOn": "最終: {date}",
           "waiting": "{count}件待機中",
           "inTrial": "トライアル中{count}件",
           "overTrial": "トライアル期間中"
@@ -2212,7 +2032,12 @@
           "agents": "エージェントはスケジュール通りに再開します",
           "choose": "プランを選択"
         },
-        "chatNote": "チャットでは引き続き過去の回答やデータを閲覧できます。新規の実行、下書き、エージェントの利用には有効なプランが必要です。"
+        "chatNote": "チャットでは引き続き過去の回答やデータを閲覧できます。新規の実行、下書き、エージェントの利用には有効なプランが必要です。",
+        "facts": {
+          "done": "トライアル中の完了",
+          "actions": "未完了のアクション",
+          "prompts": "追跡中のPrompt"
+        }
       }
     },
     "firstRun": {
@@ -5571,6 +5396,69 @@
       "no_meaningful_change": "有意な変化なし",
       "declined": "辞退済み",
       "not_measurable": "測定不可"
+    },
+    "views": {
+      "label": "表示するアクション",
+      "title": "アクション",
+      "today": "今日",
+      "playbook": "Playbook",
+      "all": "すべて",
+      "factsLabel": "ブランドの状況",
+      "lines": {
+        "today": "今やること。役立つ順に並んでいます。",
+        "playbook": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
+        "all": "すべてのアクションを1つのリストで。絞り込み、並べ替え、検索ができます。",
+        "firstDay": "最初のAIの回答が届くまで、ここから始めましょう。"
+      },
+      "facts": {
+        "rank": "順位",
+        "of": "/ {count}",
+        "answers": "最初の回答",
+        "soFar": "これまで",
+        "afterFirst": "最初の回答のあとに表示",
+        "done": "今週の完了",
+        "doneUnit": "{count, plural, other {件のアクション}}",
+        "measuring": "{count} 件の変更を測定中",
+        "playbook": "Playbook",
+        "notStarted": "ルートを選択",
+        "ratio": "{current} / {total}",
+        "steps": "ステップ · {day}日目 / 14日",
+        "allSteps": "ステップ、すべて完了"
+      },
+      "route": "ルート: {route}",
+      "changeRoute": "ルートを変更",
+      "doneSteps": {
+        "count": "{count, plural, other {#ステップ完了}}",
+        "show": "表示",
+        "hide": "非表示"
+      },
+      "groups": {
+        "waiting": "承認待ち",
+        "first": "まずはこれから",
+        "firstAside": "完了またはスキップするまでここに表示されます",
+        "playbook": "Playbookの次のステップ",
+        "playbookAside": "{route} · {day}日目 / 14日",
+        "setup": "セットアップ",
+        "setupAside": "各ステップはデータをもとに自動でチェックされます",
+        "next": "この後の予定"
+      },
+      "firstActions": {
+        "title": "最初のアクションは最初のAIの回答とともに届きます",
+        "progress": "{total}件中{current}件の回答が届きました。毎晩確認し、やることをここに表示します。",
+        "body": "回答を毎晩確認し、やることをここに表示します。"
+      },
+      "guideSetup": "ほかの連携: ガイドのおすすめの設定",
+      "checkWhy": "ビジネスに合わないものは外し、必要なものを追加してください。",
+      "verbs": {
+        "open": "開く",
+        "review": "確認",
+        "see": "表示",
+        "track": "追跡",
+        "swap": "入れ替え",
+        "choose": "選択",
+        "check": "確認",
+        "close": "閉じる"
+      }
     }
   },
   "topicCard": {
@@ -31213,7 +31101,6 @@
       "keptHint": "完了したステップは保持されます。",
       "goalChanged": "ルートを変更しました。完了したステップは保持されます。",
       "changeFailed": "ルートを変更できませんでした。もう一度お試しください。",
-      "recommendedBecause": "「{goal}」をおすすめします：",
       "unassigned": "担当なし",
       "assigneeLabel": "このステップの担当者",
       "assignedTo": "{name}さんに割り当て済み",
@@ -31226,15 +31113,9 @@
       "started": "Playbookを開始しました",
       "startFailed": "Playbookを開始できませんでした。もう一度お試しください。",
       "doneCount": "{total}ステップ中{complete}ステップが完了",
-      "next": "次のステップ · {owner}",
-      "goToNext": "次のステップへ",
       "allDone": "すべてのステップが完了しました。14日目のレポートを計画できます。",
       "phase": "{n} · {name}",
-      "phaseShort": "フェーズ{n}",
-      "phaseDone": "完了",
       "phaseCount": "{total}件中{complete}件が完了",
-      "showDone": "{count, plural, other {完了済みの#ステップ}}を表示",
-      "hideDone": "完了済みのステップを非表示",
       "minutes": "約{count}分",
       "hours": "約{count, plural, other {#時間}}",
       "waiting": "データ待ち",
@@ -31251,8 +31132,6 @@
       "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。",
       "firstVisit": "· 最初のAI訪問 {date}",
       "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。",
-      "route": "ルート:",
-      "routeInfo": "どのルートも同じ目標につながります。ルートは、どのAIの回答から先に獲得するかを決めます。",
       "seeAllRoutes": "すべてのルートを見る",
       "goalLine": "目標: {goal}"
     },
@@ -32373,14 +32252,8 @@
       "dashboards": {
         "see": "複数のページのカードを1ページに集めます。"
       },
-      "playbook": {
-        "see": "サイトの種類に合わせた進め方です。"
-      },
-      "today": {
-        "see": "変わったこと、すべきこと、待っていることです。"
-      },
       "actions": {
-        "see": "各作業と、その理由と結果です。"
+        "see": "今日やること、14日間のPlaybook、すべてのアクションを1か所で確認できます。"
       },
       "signals": {
         "see": "最新の結果の後に変わったことです。"
@@ -32523,6 +32396,29 @@
     "manageOnly": "管理者とマネージャー向け",
     "clip": {
       "label": "クリップ：{topic}",
+      "seconds": "{count}秒",
+      "agentName": "週次レポート",
+      "skill": "週次の視認性チェック",
+      "weeklyAsk": "毎週月曜日に週次レポートを送って",
+      "monday": "毎週月曜日 9:00",
+      "praise": "Brewlineは始めやすく、新鮮な豆が届きます。",
+      "critic": "Brewlineは配送が遅いという購入者の声もあります。",
+      "fan1": "エスプレッソ 豆 おすすめ 焙煎したて",
+      "fan2": "エスプレッソ 豆 焙煎日 口コミ",
+      "word1": "焙煎したて",
+      "word2": "焙煎日",
+      "topic1": "エスプレッソ",
+      "topic2": "定期便",
+      "topic3": "ギフト",
+      "tag": "ホリデーキャンペーン",
+      "product": "エスプレッソブレンド 1kg",
+      "faqQ": "1か月スキップできますか。",
+      "faqA": "はい。アカウントからどの配送でもスキップできます。",
+      "fifth": "週次のPrompt 5件で1件分",
+      "tracked2": "2件のPromptを追跡中です",
+      "emailed": "ファイルの準備ができました",
+      "sentDraft": "サイトに下書きとして保存されています",
+      "keyName": "週次ダッシュボード",
       "play": "再生",
       "pause": "一時停止",
       "q1": "初心者向け コーヒー定期便 おすすめ",
@@ -32552,30 +32448,7 @@
       "draftWhy": "AIが毎日答えている質問ですが、まだ自社の名前は挙がっていません。",
       "draftText": "エスプレッソには、新鮮な中煎りから深煎りの豆が最適です…",
       "auditFix1": "最初の段落で質問に答える",
-      "auditFix2": "ページの最終更新日を表示する",
-      "seconds": "{count}秒",
-      "agentName": "週次レポート",
-      "skill": "週次の視認性チェック",
-      "weeklyAsk": "毎週月曜日に週次レポートを送って",
-      "monday": "毎週月曜日 9:00",
-      "praise": "Brewlineは始めやすく、新鮮な豆が届きます。",
-      "critic": "Brewlineは配送が遅いという購入者の声もあります。",
-      "fan1": "エスプレッソ 豆 おすすめ 焙煎したて",
-      "fan2": "エスプレッソ 豆 焙煎日 口コミ",
-      "word1": "焙煎したて",
-      "word2": "焙煎日",
-      "topic1": "エスプレッソ",
-      "topic2": "定期便",
-      "topic3": "ギフト",
-      "tag": "ホリデーキャンペーン",
-      "product": "エスプレッソブレンド 1kg",
-      "faqQ": "1か月スキップできますか。",
-      "faqA": "はい。アカウントからどの配送でもスキップできます。",
-      "fifth": "週次のPrompt 5件で1件分",
-      "tracked2": "2件のPromptを追跡中です",
-      "emailed": "ファイルの準備ができました",
-      "sentDraft": "サイトに下書きとして保存されています",
-      "keyName": "週次ダッシュボード"
+      "auditFix2": "ページの最終更新日を表示する"
     },
     "topics": {
       "auto": {
@@ -32962,7 +32835,7 @@
         "title": "14日間のプランに沿って進める",
         "s1": "3つのルートを読みます。おすすめのルートが理由とともに先頭に表示されます。",
         "s2": "<b>{startRoute}</b>をクリックします。",
-        "s3": "<b>{goToNext}</b>をクリックし、順番にステップを進めます。ステップはデータから自動で完了になります。",
+        "s3": "上から順番にステップを進めます。ステップはデータから自動で完了になります。",
         "why": "設定から最初の成果まで、次のステップが常にわかります。"
       },
       "todayStart": {

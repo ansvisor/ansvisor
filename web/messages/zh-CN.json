@@ -1253,8 +1253,6 @@
     "execution": "执行",
     "analyticsHint": "追踪 · 衡量 · 发现",
     "executionHint": "行动 · 改进 · 制胜",
-    "playbook": "Playbook",
-    "today": "今天",
     "actions": "行动",
     "signals": "信号",
     "agents": "智能体",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "所有步骤已完成",
       "label": "行动中心板块",
       "playbook": "Playbook",
       "review": "待审核",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "Agent 为您处理周期性工作。在任何操作生效上线前，它们都会先向您请示。"
     },
     "today": {
-      "allSignals": "所有信号",
-      "allActions": "所有行动",
       "backToToday": "返回“今日”",
       "updated": "AI 回答更新于 {ago}",
       "noAnswersYet": "暂无 AI 回答",
       "queue": {
-        "chipsLabel": "按来源显示行动",
-        "all": "全部",
         "sources": {
           "lost": "已失去",
           "content_plan": "内容计划",
           "opportunities": "机会",
-          "site_audit": "网站审计",
-          "daily": "每日建议"
+          "site_audit": "网站审计"
         },
         "sourceHint": {
           "lost": "恢复类行动：您失去的可见度、引用或流量",
           "content_plan": "从内容编辑器中的草稿发送",
           "opportunities": "从内容 › 机会或可见度中的机会发送",
-          "site_audit": "从网站审计报告发送",
-          "daily": "聊天收件箱中今天为您推荐的每日建议"
-        },
-        "upNext": "接下来 · {count}",
-        "score": "优先级评分：{score}",
-        "later": "之后：另有 {count} 项 · 在看板中查看",
-        "noneInChip": "您的重点和接下来的行动中没有来自{source}的行动。"
-      },
-      "loop": {
-        "label": "您的闭环",
-        "step": "{number} · {name}",
-        "here": "当前位置",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AI 回答",
-          "actions": "行动",
-          "done": "已完成",
-          "results": "成效"
-        },
-        "none": "—",
-        "tracked": "已追踪 {count} 项",
-        "paused": "已暂停",
-        "updatedToday": "今日已更新",
-        "updatedAgo": "更新于 {ago}",
-        "answersIn": "已获取 {current}/{total}",
-        "starting": "正在启动",
-        "notYet": "尚未开始",
-        "open": "{count} 项待处理",
-        "openBreakdown": "{onHold} 项搁置 · {mine} 项归您",
-        "doneWeek": "本周已完成 {count} 项",
-        "measuring": "{count} 项更改正在测量",
-        "noChange": "无变化",
-        "tomorrow": "明天"
+          "site_audit": "从网站审计报告发送"
+        }
       },
       "playbook": {
-        "title": "您的 Playbook",
-        "progress": "{goal} · 第 {day} 天 / 共 14 天 · 已完成 {complete}/{total} 步",
         "choose": "推荐路线：{goal}",
         "chooseAbout": "选择一条通往目标的路线，获得一份根据你的数据自动勾选步骤的 14 天路线图。",
-        "who": "通常由谁完成：{owner}",
-        "goToStep": "前往该步骤",
         "chooseGoal": "选择路线"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "现在可做",
           "sub": "从您的网站测得",
-          "count": "{count, plural, =0 {暂无待办} other {# 项行动待处理}}",
-          "see": "见下方"
+          "count": "{count, plural, =0 {暂无待办} other {# 项行动待处理}}"
         },
         "watching": {
           "title": "观察中",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "今日重点",
-        "body": "对您最具影响力的 3 项行动。它们会一直保留在此，直到您完成或跳过。",
         "new": "新",
         "impact": "{level} 影响",
         "effort": "约需 {effort}",
         "steps": "已完成 {done}/{total} 个步骤",
-        "past": "此前：{results} 个类似操作中有 {improved} 个改善了结果",
-        "firstStep": "第一步：{step}",
         "start": "开始",
         "continue": "继续",
         "skip": "暂时跳过",
@@ -1876,19 +1829,6 @@
         "todo": "待办",
         "in_progress": "进行中",
         "done": "已完成"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {今日重点} other {今日重点 · # 项任务}}",
-        "time": {
-          "minutes": "约 {count} 分钟",
-          "hours": "约 {count} 小时"
-        },
-        "reason": "从影响最大的开始：{reason}",
-        "noReason": "从影响最大的开始。",
-        "allDone": "今天的任务都已完成。",
-        "empty": "目前没有需要关注的内容。新的行动会在夜间检查后出现。",
-        "progress": "已完成 {done}/{total}",
-        "start": "开始第一项任务"
       },
       "board": {
         "label": "按状态查看今日任务",
@@ -1934,82 +1874,14 @@
         "yesterday": "昨天完成了 {count} 项任务"
       },
       "stand": {
-        "title": "当前现状",
         "change": "较昨日 {change}",
         "noChange": "较昨日无变化",
         "pausedLastRun": "追踪已暂停 · 最后一次运行 {date}",
         "noRunSince": "自 {date} 起没有新的运行",
-        "behind": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #{rank}。{name} 的分数高出 {gap}。",
-        "ahead": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #1。您的分数比 {name} 高 {gap}。",
-        "alone": "尚无竞品在您的 Prompts 上获得评分。",
-        "none": "暂无评分。最新 AI 回答完成评分后将在此显示。",
         "outOf": "/100",
-        "scoreLabel": "可见度得分",
-        "run": "来自最新运行，{date}"
-      },
-      "summary": {
-        "changes": "{title}：{count, plural, =0 {无重大变化} other {# 项变化}}",
-        "waiting": "{count, plural, =0 {暂无待办事项} other {# 项待办事项等待处理}}"
-      },
-      "since": {
-        "title": "自昨日以来",
-        "titleDay": "自 {day} 以来",
-        "titlePeriod": "最近 {days} 天的变化",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "时间段",
-          "yesterday": "昨天",
-          "7d": "7 天",
-          "30d": "30 天"
-        },
-        "infoLabel": "关于这些变化",
-        "info": "AI 回答中单日波动很常见。因此任务只来自持续多次运行的变化，绝不来自单日下跌。昨天视图仅供参考。品牌的第一周默认打开昨天，之后为 7 天。",
-        "seen": "在 {runs} 次运行中出现 {seen} 次",
-        "lasting": "持续变化",
-        "why": "原因",
-        "average": "{days} 天平均：{score}",
-        "rank": "排名",
-        "quietPeriod": "此期间没有大的变化。",
-        "direction": {
-          "up": "上升",
-          "down": "下降",
-          "rival": "竞品"
-        },
-        "actionAdded": "<link>已添加一项操作</link>。",
-        "group": {
-          "competitor_leads": "{count} 个竞争对手的提及频次远高于您",
-          "competitor_momentum": "{count} 个竞争对手正在迅速增长",
-          "competitor_surge": "{count} 个竞争对手的可见度大幅飙升",
-          "competitor_crossed": "{count} 个竞争对手的可见度超过了您",
-          "competitor_overtaken": "您超越了 {count} 个竞争对手",
-          "other": "{title} 以及其他 {more, plural, other {# 项类似变化}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names} 被提及的次数远多于您",
-          "competitor_momentum": "{names} 增长迅速",
-          "competitor_surge": "{names}：可见度激增",
-          "competitor_crossed": "{names} 超过了您的可见度",
-          "competitor_overtaken": "您超过了 {names}"
-        },
-        "names": {
-          "two": "{first} 和 {second}",
-          "more": "{first}、{second} 等另外 {more} 个"
-        },
-        "groupActions": "{count, plural, other {# 项行动}}",
-        "showGroup": "显示全部 {count} 项",
-        "hideGroup": "隐藏",
-        "quiet": {
-          "none": "无重大变化。",
-          "held": "无重大变化。您的得分稳定在 {score} 分。",
-          "heldCalm": "没有大的变化。您的分数保持在 {score}，没有竞争对手的分数变动超过 1。",
-          "moved": "无重大变化。您目前的得分为 {score} 分（{change}）。",
-          "movedCalm": "没有大的变化。您的分数为 {score}（{change}），没有竞争对手的分数变动超过 1。",
-          "next": "下一次更新将在明天上午。",
-          "small": "微小变化可在<link>所有信号</link>中查看。"
-        }
+        "scoreLabel": "可见度得分"
       },
       "waiting": {
-        "title": "等待处理",
         "fix": {
           "searchConsole": "亟待修复：Search Console 已断开连接",
           "analytics": "亟待修复：Google Analytics 已断开连接",
@@ -2053,43 +1925,7 @@
           "open": "查看灵感"
         },
         "nothing": "暂无待办事项。",
-        "finish": "适合完成任务的好日子：“{title}”已完成 {total} 步中的 {done} 步。",
-        "continue": "继续完成"
-      },
-      "setup": {
-        "title": "完成设置",
-        "count": "{done} / {total}",
-        "minutes": {
-          "kpis": "1 分钟",
-          "competitors": "2 分钟",
-          "topics": "2 分钟",
-          "prompts": "3 分钟",
-          "gsc": "2 分钟",
-          "ga": "2 分钟",
-          "snippet": "5 分钟",
-          "conversions": "3 分钟",
-          "feed": "3 分钟"
-        },
-        "detail": {
-          "firstVisit": "· 首次 AI 访问：{date}",
-          "recentVisits": "AI 访问正在到来：最近 7 天 {count} 次。其中有多少成为了客户？两种无需代码的方式，3 分钟即可完成。"
-        },
-        "state": {
-          "new": "待办",
-          "done": "已完成",
-          "skipped": "已跳过",
-          "waiting": "等待数据"
-        },
-        "showAll": "显示所有步骤",
-        "showFewer": "显示更少",
-        "hide": "隐藏",
-        "hideHintBrand": "为此品牌下的所有人隐藏设置步骤。已完成的步骤将保持完成状态。",
-        "hideHintPerson": "为您隐藏此卡片。已完成的步骤将保持完成状态。",
-        "hideFailed": "无法隐藏，请重试。",
-        "reopen": "新手入门 · {count, plural, other {还剩 # 步}}",
-        "reopenHint": "再次显示设置步骤。",
-        "reopenFailed": "无法显示，请重试。",
-        "askFailed": "无法保存，请重试。"
+        "finish": "适合完成任务的好日子：“{title}”已完成 {total} 步中的 {done} 步。"
       },
       "conversionSetup": {
         "line": "{count, plural, other {最近 7 天 # 次 AI 访问}}，0 次已衡量的转化",
@@ -2140,20 +1976,6 @@
           "spots": "来自您的网站。{plan}方案剩余 Prompt 监测位置：{limit} 个中的 {left} 个。",
           "track": "追踪",
           "failed": "无法追踪，请重试。"
-        },
-        "wait": {
-          "title": "在等待的同时",
-          "optional": "· 可选",
-          "steps": {
-            "gsc": "连接 Google Search Console",
-            "kpis": "设定本月的首个目标"
-          },
-          "minutes": {
-            "gsc": "2 分钟",
-            "kpis": "1 分钟"
-          },
-          "tour": "进行 2 分钟导览",
-          "tourMinutes": "2 分钟"
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "追踪自 {date} 起暂停",
         "loop": {
           "saved": "已保存 {count} 项",
-          "paused": "已暂停",
-          "lastOn": "最后一次于 {date}",
           "waiting": "{count} 个待处理",
           "inTrial": "试用期内有 {count} 项",
           "overTrial": "在试用期内"
@@ -2212,7 +2032,12 @@
           "agents": "智能体按原计划恢复运行",
           "choose": "选择方案"
         },
-        "chatNote": "聊天仍可读取您过去的回答和数据。进行新的运行、生成草稿和使用智能体需要有效方案。"
+        "chatNote": "聊天仍可读取您过去的回答和数据。进行新的运行、生成草稿和使用智能体需要有效方案。",
+        "facts": {
+          "done": "试用期内完成",
+          "actions": "未完成的行动",
+          "prompts": "跟踪中的 Prompt"
+        }
       }
     },
     "firstRun": {
@@ -5526,6 +5351,69 @@
       "no_meaningful_change": "无明显变化",
       "declined": "已下降",
       "not_measurable": "不可测量"
+    },
+    "views": {
+      "label": "选择要查看的行动",
+      "title": "行动",
+      "today": "今日",
+      "playbook": "Playbook",
+      "all": "全部",
+      "factsLabel": "品牌现状",
+      "lines": {
+        "today": "现在该做什么，最有用的排在最前。",
+        "playbook": "您的 14 天路线图。每一步都会根据您的数据自动勾选。",
+        "all": "所有行动都在一个列表中，可筛选、排序或搜索。",
+        "firstDay": "在首批 AI 回答到来之前，从这里开始。"
+      },
+      "facts": {
+        "rank": "排名",
+        "of": "/ {count}",
+        "answers": "首批回答",
+        "soFar": "目前",
+        "afterFirst": "首批回答之后显示",
+        "done": "本周完成",
+        "doneUnit": "{count, plural, other {项行动}}",
+        "measuring": "{count} 项更改正在测量",
+        "playbook": "Playbook",
+        "notStarted": "请选择路线",
+        "ratio": "{current}/{total}",
+        "steps": "步 · 第 {day} 天 / 共 14 天",
+        "allSteps": "步，全部完成"
+      },
+      "route": "您的路线：{route}",
+      "changeRoute": "更改路线",
+      "doneSteps": {
+        "count": "{count, plural, other {已完成 # 步}}",
+        "show": "显示",
+        "hide": "隐藏"
+      },
+      "groups": {
+        "waiting": "等待您确认",
+        "first": "先做这些",
+        "firstAside": "它们会一直保留在此，直到您完成或跳过",
+        "playbook": "Playbook 的下一步",
+        "playbookAside": "{route} · 第 {day} 天 / 共 14 天",
+        "setup": "设置",
+        "setupAside": "每一步都会根据您的数据自动勾选",
+        "next": "接下来"
+      },
+      "firstActions": {
+        "title": "首批行动会随首批 AI 回答一起到来",
+        "progress": "已收到 {current}/{total} 条回答。我们每晚检查，并在此列出该做的事。",
+        "body": "我们每晚检查回答，并在此列出该做的事。"
+      },
+      "guideSetup": "更多连接：指南中的推荐设置",
+      "checkWhy": "移除不适合您业务的，或添加您自己的。",
+      "verbs": {
+        "open": "打开",
+        "review": "审核",
+        "see": "查看",
+        "track": "追踪",
+        "swap": "替换",
+        "choose": "选择",
+        "check": "检查",
+        "close": "关闭"
+      }
     }
   },
   "topicCard": {
@@ -31168,7 +31056,6 @@
       "keptHint": "已完成的步骤会保留。",
       "goalChanged": "路线已更改。已完成的步骤会保留。",
       "changeFailed": "无法更改路线。请重试。",
-      "recommendedBecause": "我们推荐“{goal}”：",
       "unassigned": "无人",
       "assigneeLabel": "谁来做这一步",
       "assignedTo": "已分配给 {name}",
@@ -31181,15 +31068,9 @@
       "started": "Playbook 已开始",
       "startFailed": "无法开始该 Playbook。请重试。",
       "doneCount": "已完成 {complete}/{total} 步",
-      "next": "下一步 · {owner}",
-      "goToNext": "前往下一步",
       "allDone": "所有步骤均已完成。您的第 14 天报告可以开始规划了。",
       "phase": "{n} · {name}",
-      "phaseShort": "阶段 {n}",
-      "phaseDone": "已完成",
       "phaseCount": "已完成 {complete}/{total}",
-      "showDone": "显示 {count, plural, other {# 个已完成步骤}}",
-      "hideDone": "隐藏已完成步骤",
       "minutes": "约 {count} 分钟",
       "hours": "约 {count, plural, other {# 小时}}",
       "waiting": "等待数据",
@@ -31206,8 +31087,6 @@
       "noBrand": "选择一个品牌即可查看其 Playbook。",
       "firstVisit": "· 首次 AI 访问：{date}",
       "recentVisits": "AI 访问正在到来：最近 7 天 {count} 次。其中有多少成为了客户？两种无需代码的方式，3 分钟即可完成。",
-      "route": "你的路线：",
-      "routeInfo": "每条路线都通向同一个目标。路线决定你先拿下哪些 AI 回答。",
       "seeAllRoutes": "查看所有路线",
       "goalLine": "目标：{goal}"
     },
@@ -32328,14 +32207,8 @@
       "dashboards": {
         "see": "把多个页面的卡片放在一个页面上。"
       },
-      "playbook": {
-        "see": "适合您网站类型的路线图。"
-      },
-      "today": {
-        "see": "有哪些变化、该做什么、什么在等您。"
-      },
       "actions": {
-        "see": "每项工作及其原因和结果。"
+        "see": "今天该做什么、您的 14 天 Playbook 和所有行动，都在一个地方。"
       },
       "signals": {
         "see": "最新结果之后的变化。"
@@ -32478,6 +32351,29 @@
     "manageOnly": "仅限管理员和经理",
     "clip": {
       "label": "短片：{topic}",
+      "seconds": "{count} 秒",
+      "agentName": "每周报告",
+      "skill": "每周可见度检查",
+      "weeklyAsk": "每周一把每周报告发给我",
+      "monday": "每周一 9:00",
+      "praise": "Brewline 很容易上手，送到的咖啡豆也很新鲜。",
+      "critic": "有些买家说 Brewline 送货较慢。",
+      "fan1": "新鲜烘焙 意式浓缩咖啡豆 推荐",
+      "fan2": "意式浓缩咖啡豆 烘焙日期 评价",
+      "word1": "新鲜烘焙",
+      "word2": "烘焙日期",
+      "topic1": "意式浓缩",
+      "topic2": "订阅",
+      "topic3": "礼物",
+      "tag": "节日营销活动",
+      "product": "意式浓缩拼配豆 1 千克",
+      "faqQ": "可以跳过一个月吗？",
+      "faqA": "可以。您可以在账户中跳过任意一次配送。",
+      "fifth": "5 个每周 Prompt 按 1 个计算",
+      "tracked2": "现在已跟踪 2 个 Prompt",
+      "emailed": "您的文件已准备好",
+      "sentDraft": "已作为草稿保存在您的网站上",
+      "keyName": "每周仪表板",
       "play": "播放",
       "pause": "暂停",
       "q1": "新手咖啡订阅推荐",
@@ -32507,30 +32403,7 @@
       "draftWhy": "AI 每天都在回答这个问题，但还没有提到您。",
       "draftText": "最适合意式浓缩的是新鲜的中度至深度烘焙咖啡豆…",
       "auditFix1": "在第一段就回答问题",
-      "auditFix2": "显示页面的最后更新时间",
-      "seconds": "{count} 秒",
-      "agentName": "每周报告",
-      "skill": "每周可见度检查",
-      "weeklyAsk": "每周一把每周报告发给我",
-      "monday": "每周一 9:00",
-      "praise": "Brewline 很容易上手，送到的咖啡豆也很新鲜。",
-      "critic": "有些买家说 Brewline 送货较慢。",
-      "fan1": "新鲜烘焙 意式浓缩咖啡豆 推荐",
-      "fan2": "意式浓缩咖啡豆 烘焙日期 评价",
-      "word1": "新鲜烘焙",
-      "word2": "烘焙日期",
-      "topic1": "意式浓缩",
-      "topic2": "订阅",
-      "topic3": "礼物",
-      "tag": "节日营销活动",
-      "product": "意式浓缩拼配豆 1 千克",
-      "faqQ": "可以跳过一个月吗？",
-      "faqA": "可以。您可以在账户中跳过任意一次配送。",
-      "fifth": "5 个每周 Prompt 按 1 个计算",
-      "tracked2": "现在已跟踪 2 个 Prompt",
-      "emailed": "您的文件已准备好",
-      "sentDraft": "已作为草稿保存在您的网站上",
-      "keyName": "每周仪表板"
+      "auditFix2": "显示页面的最后更新时间"
     },
     "topics": {
       "auto": {
@@ -32917,7 +32790,7 @@
         "title": "按 14 天计划执行",
         "s1": "阅读三条路线。推荐的路线排在最前面，并附有理由。",
         "s2": "点击<b>{startRoute}</b>。",
-        "s3": "点击<b>{goToNext}</b>，按顺序完成各个步骤。步骤会根据您的数据自动勾选。",
+        "s3": "从上到下按顺序完成各个步骤。步骤会根据您的数据自动勾选。",
         "why": "从设置到初见成效，您始终知道下一步做什么。"
       },
       "todayStart": {

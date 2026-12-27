@@ -12,9 +12,11 @@ import {
   getPromptsAreaCard,
 } from '@/lib/actions/suggested-areas';
 import { listBrandMembers } from '@/lib/actions/team';
+import { getPlaybook } from '@/lib/actions/playbooks';
+import { getTodayOverview, getTodayStanding } from '@/lib/actions/today';
+import { getTodayDataStatus } from '@/lib/actions/today-data-status';
 import { getTodayFocus } from '@/lib/actions/today-focus';
 import { getTodayNewAreas } from '@/lib/actions/today-new-areas';
-import { getTodayQueue } from '@/lib/actions/today-queue';
 import { getTodayTopic } from '@/lib/actions/today-topic';
 import { ACTION_CENTER_READS, type ActionCenterRead } from '@/lib/action-center-reads';
 
@@ -43,9 +45,12 @@ const READS: Record<ActionCenterRead, (brandId: string, ...rest: any[]) => Promi
   promptsAreaCard: getPromptsAreaCard,
   kpiSnapshots: getKpiSnapshots,
   todayFocus: getTodayFocus,
-  todayQueue: getTodayQueue,
   todayNewAreas: getTodayNewAreas,
   todayTopic: getTodayTopic,
+  todayOverview: getTodayOverview,
+  todayStanding: getTodayStanding,
+  playbook: getPlaybook,
+  todayDataStatus: getTodayDataStatus,
 };
 
 const ids = z.array(z.string().max(64)).max(5000);
@@ -54,7 +59,8 @@ const day = z.string().max(40);
 // What each read takes after the brand; one that isn't listed takes nothing.
 const REST: Partial<Record<ActionCenterRead, z.ZodType<unknown[]>>> = {
   actionProofTags: z.tuple([ids]),
-  todayQueue: z.tuple([ids]),
+  // The browser's time zone, or null.
+  todayOverview: z.tuple([z.string().max(64).nullable()]),
   // When the person last came, or null.
   todayFocus: z.tuple([z.string().max(64).nullable()]),
   kpiSnapshots: z.union([

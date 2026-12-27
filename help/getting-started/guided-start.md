@@ -40,4 +40,4 @@ The last window shows where to go next: invite your team, connect your data, com
 
 ## Take it again
 
-Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, on Today's first day, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts.
+Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts.

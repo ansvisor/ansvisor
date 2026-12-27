@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { cn } from '@/lib/utils';
 
 /** The parts of Today whose place is kept, by the height each had last. */
-export type TodayPlace = 'loop' | 'lines' | 'focus' | 'summary';
+export type TodayPlace = 'card' | 'lines';
 
 const storageKey = (brandId: string) => `ansvisor.today.places.${brandId}`;
 

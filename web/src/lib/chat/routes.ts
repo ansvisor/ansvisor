@@ -1,3 +1,4 @@
+import { ACTION_CENTER_TODAY, ACTION_VIEW_PAGES } from '@/lib/action-center/tabs';
 import { createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { dashboardNav } from '@/config/dashboard';
@@ -191,7 +192,7 @@ function route(
  * sidebar's order: Settings' sections this install shows (no Billing or AI
  * Providers on a self-hosted one). Chat itself (its own page) isn't one,
  * Ads is one only with Ads on (ADS_ENABLED), as its page is. The Action
- * Center's tabs are under it, Today and Agents among them.
+ * Center's pages are under it, Today and Agents among them.
  */
 export function routeRegistry({
   cloud = isCloud(),
@@ -208,6 +209,19 @@ export function routeRegistry({
         // Content's Opportunities is the item's own address; Site Audit's
         // tabs (?tab=pages) are its own page.
         if (child.href === item.href || isQueryTabEntry(child.href)) continue;
+        // The Actions entry holds three pages: Today, Playbook and All, each opened by its name.
+        if (child.href === ACTION_CENTER_TODAY) {
+          for (const { key, href } of ACTION_VIEW_PAGES)
+            out.push(
+              route(
+                href as ChatHref,
+                actionCenterT(`tabs.${key === 'all' ? 'actions' : key}`),
+                name,
+                child.requiredFeature ?? item.requiredFeature,
+              ),
+            );
+          continue;
+        }
         out.push(
           route(
             child.href as ChatHref,
@@ -231,8 +245,8 @@ export function routeRegistry({
       out.push(route(`/dashboard/settings/${section}`, name, navT('settings')));
     }
   }
-  // The Action Center opens Today, and Actions is a tab of its own:
-  // "actions" is that tab's name, not another word for the Action Center.
+  // The Action Center opens Today, and Actions is a page of its own:
+  // "actions" is that page's name, not another word for the Action Center.
   const actionCenter = out.find((r) => r.id === 'action-center');
   if (actionCenter) {
     actionCenter.synonyms = actionCenter.synonyms.filter((word) => word !== 'actions');

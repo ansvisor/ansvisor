@@ -17,7 +17,7 @@ import {
  * 2026-11-17: the same sections by the same names, so menus saved for roles,
  * people and work areas keep working with no data change; Agent Center's
  * section, `agents`, is Action Center › Agents there, and the Action Center
- * (Today, Actions, Signals) stays on every menu, first in Execution.
+ * (Actions, Signals) stays on every menu, first in Execution.
  */
 
 const actionCenter = dashboardNav
@@ -86,7 +86,7 @@ describe('menus saved before', () => {
       menuSectionsFor(true, false),
     );
     expect([...hidden]).toEqual(['agents']);
-    expect(tabsShown(hidden)).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
+    expect(tabsShown(hidden)).toEqual(['Actions', 'Signals']);
   });
 
   it('hide it for a person who hid it, and show it for one shown it over their role', () => {
@@ -118,7 +118,7 @@ describe('menus saved before', () => {
       menuSectionsFor(true, false),
     );
     expect(hidden.has(ALWAYS_ON_SECTION)).toBe(false);
-    expect(tabsShown(hidden)).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
+    expect(tabsShown(hidden)).toEqual(['Actions', 'Signals']);
   });
 
   it('keep the work areas as they are: each still names agents', () => {

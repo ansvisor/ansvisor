@@ -65,11 +65,15 @@ describe('getTodayStart', () => {
     expect(ledger.getTrafficLedger).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the changes over the period the person last picked', async () => {
+  it('reads neither the changes nor the setup steps for the page, which shows neither', async () => {
     reads.getTodayOverview.mockResolvedValue({ zone: 'UTC', lastRunAt: '2026-11-14T05:00:00Z' });
-    await getTodayStart('b1', null, [], false, '30d');
-    await flush();
-    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', SEEN, [], '30d');
+    const start = await getTodayStart('b1', null, null, false);
+    await expect(start.changes).resolves.toBeNull();
+    await expect(start.setup).resolves.toBeNull();
+    expect(reads.getTodayChanges).not.toHaveBeenCalled();
+    expect(reads.getGettingStarted).not.toHaveBeenCalled();
+    expect(reads.getTodayFocus).toHaveBeenCalledWith('b1', SEEN);
+    expect(reads.getTodayStanding).toHaveBeenCalledWith('b1');
   });
 
   it("reads none of the normal day's parts on a brand's first day", async () => {

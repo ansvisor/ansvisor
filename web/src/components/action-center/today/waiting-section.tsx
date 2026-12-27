@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { CalendarClock, TriangleAlert } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { actionTexts, taskText } from '@/lib/action-center/display';
@@ -15,14 +16,13 @@ import {
 } from '@/lib/action-center/waiting';
 import { brokenReasons, type BrokenReason } from '@/lib/menu-dots';
 import type { TodayWaiting } from '@/lib/actions/today-waiting';
-import type { FocusCard } from '@/lib/actions/today-focus';
 import type { ChatListItem } from '@/lib/chat/conversations';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
-import { Skeleton } from '@/components/ui/skeleton';
+import { buttonVariants } from '@/components/ui/button';
 import { actionHref } from '@/lib/action-center/queue';
-import { TodaySection } from './today-parts';
+import { ActionGroup, ActionRow, ROW_LINK, RowBadge } from '../action-rows';
 import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
 
 /**
@@ -45,33 +45,28 @@ async function readAgentsWaiting(brandId: string): Promise<{ id: string; title: 
 }
 
 /**
- * Waiting for you on Action Center › Today: the brand's agent
- * runs and drafts waiting for an OK, tasks due, weekly reminders, Needs
- * review, prompts waiting for a spot and new prompt ideas, each for a role
- * that can act on it and only while its section is on the person's menu
- * (lib/action-center/waiting.ts). With nothing waiting, the action in their
- * focus furthest along. Read with Today's other parts, its agent runs
- * beside them; stays away when its read fails.
+ * "Waiting for your OK", first on Today: the brand's agent runs and drafts
+ * waiting for an OK, tasks due, weekly reminders, Needs review, prompts
+ * waiting for a spot and new prompt ideas, each for a role that can act on
+ * it and only while its section is on the person's menu
+ * (lib/action-center/waiting.ts). Each is a compact row with one button.
+ * With nothing waiting, or when its read fails, the group isn't there. Read
+ * with Today's other parts, its agent runs beside them.
  */
 export function WaitingSection({
   brandId,
   read,
   visit,
-  focus,
-  onSummary,
   onRows,
 }: {
   brandId: string;
   /** The part's read, started with Today's others; null until the day is known. */
   read: Promise<TodayWaiting | null> | null;
   visit: TodayVisit;
-  /** Today's focus as read, for "A good day to finish one". */
-  focus: FocusCard | null;
-  onSummary: (count: number | null) => void;
-  /** The rows listed, once read (null till then): Chat's side panel sees them. */
-  onRows?: (rows: WaitingRow[] | null) => void;
+  /** The rows listed, once read; null till then, and none when the read failed. */
+  onRows: (rows: WaitingRow[] | null) => void;
 }) {
-  const t = useTranslations('actionCenter.today.waiting');
+  const tGroups = useTranslations('actionCenter.views.groups');
   const chatOn = useChatAgentic();
   const hidden = useHiddenMenuSections();
   const readAgents = chatOn && !hidden.has('agent');
@@ -106,52 +101,21 @@ export function WaitingSection({
     if (failed) settle('waiting', null);
     else if (count !== null) settle('waiting', count);
   }, [failed, count, settle]);
-  useEffect(() => {
-    onSummary(count);
-  }, [count, onSummary]);
   // By value: the rows are built anew whenever the menu's sections are read again.
-  const rowsKey = rows ? JSON.stringify(rows) : null;
+  const rowsKey = rows ? JSON.stringify(rows) : failed ? '[]' : null;
   useEffect(() => {
-    onRows?.(rowsKey ? (JSON.parse(rowsKey) as WaitingRow[]) : null);
+    onRows(rowsKey ? (JSON.parse(rowsKey) as WaitingRow[]) : null);
   }, [rowsKey, onRows]);
 
-  if (failed) return null;
+  if (!rows || rows.length === 0) return null;
   return (
-    <TodaySection part="waiting" title={t('title')}>
-      {rows === null ? (
-        <WaitingSkeleton />
-      ) : rows.length === 0 ? (
-        <NothingWaiting focus={focus} />
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((row, index) => (
-            <li
-              key={`${row.type}-${index}`}
-              data-waiting={row.type}
-              className="flex flex-col gap-1.5 border-t pt-3 text-sm first:border-t-0 first:pt-0"
-            >
-              <WaitingLine row={row} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </TodaySection>
-  );
-}
-
-/**
- * Waiting for you reading: one row shaped as its rows, a line and its link,
- * as tall as Where you stand beside it, so the summary row keeps its height
- * when one thing or nothing waits.
- */
-export function WaitingSkeleton() {
-  return (
-    <ul aria-hidden="true" data-skeleton="waiting">
-      <li className="flex flex-col gap-1.5">
-        <Skeleton className="h-5 w-4/5" />
-        <Skeleton className="h-5 w-28" />
-      </li>
-    </ul>
+    <ActionGroup part="waiting" title={tGroups('waiting')}>
+      <ul className="space-y-1.5">
+        {rows.map((row, index) => (
+          <WaitingLine key={`${row.type}-${index}`} row={row} lead={index === 0} />
+        ))}
+      </ul>
+    </ActionGroup>
   );
 }
 
@@ -164,39 +128,77 @@ export const FREE_UP_HREF = '/dashboard/prompts/tracked?status=waiting&swap=1';
  * room, "1 spot free · … · Track a waiting prompt": a waiting prompt never
  * starts by itself, so the person picks it in the swap dialog.
  */
-function WaitingPromptsLine({ row }: { row: Extract<WaitingRow, { type: 'prompts' }> }) {
+function WaitingPromptsLine({
+  row,
+  lead,
+}: {
+  row: Extract<WaitingRow, { type: 'prompts' }>;
+  lead: boolean;
+}) {
   const t = useTranslations('prompts.waiting.today');
-  const opened = () => track('today_waiting_clicked', { type: row.type });
-  const linkClass = 'font-semibold underline underline-offset-2';
+  const tVerbs = useTranslations('actionCenter.views.verbs');
   return (
-    <>
-      <span className="leading-snug">
-        {!row.fits
+    <ActionRow
+      data-waiting={row.type}
+      badge={<RowBadge>{row.count}</RowBadge>}
+      title={
+        !row.fits
           ? t('line', { count: row.count })
           : row.free === null
             ? t('roomUnlimited', { count: row.count })
-            : t('room', { free: row.free, count: row.count })}
-      </span>
-      <span className="flex flex-wrap items-center gap-x-1.5">
-        <Link href={FREE_UP_HREF} onClick={opened} className={linkClass}>
-          {row.fits ? t('track') : t('freeUp')}
-        </Link>
-        {!row.fits && row.plan === 'starter' && (
-          <>
-            <span aria-hidden className="text-muted-foreground">
-              ·
-            </span>
+            : t('room', { free: row.free, count: row.count })
+      }
+      buttons={
+        <>
+          {!row.fits && row.plan === 'starter' && (
             <Link
               href="/dashboard/settings?tab=billing"
               onClick={() => track('prompt_limit_see_growth', { source: 'today' })}
-              className={linkClass}
+              className={ROW_LINK}
             >
               {t('seeGrowth')}
             </Link>
-          </>
-        )}
-      </span>
-    </>
+          )}
+          <RowButton
+            href={FREE_UP_HREF}
+            type={row.type}
+            title={row.fits ? t('track') : t('freeUp')}
+            lead={lead}
+          >
+            {row.fits ? tVerbs('track') : tVerbs('swap')}
+          </RowButton>
+        </>
+      }
+    />
+  );
+}
+
+/** A row's one-verb button; what it opens in full is its title. */
+function RowButton({
+  href,
+  type,
+  title,
+  action,
+  lead,
+  children,
+}: {
+  href: string;
+  type: WaitingRow['type'];
+  title: string;
+  action?: string;
+  lead: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      title={title}
+      data-action={action}
+      onClick={() => track('today_waiting_clicked', { type })}
+      className={buttonVariants({ variant: lead ? 'default' : 'outline', size: 'sm' })}
+    >
+      {children}
+    </Link>
   );
 }
 
@@ -209,124 +211,130 @@ export const FIX_HREF: Record<BrokenReason, string> = {
   agentFailed: '/dashboard/agents',
 };
 
-/** A row's line and its link. */
-function WaitingLine({ row }: { row: WaitingRow }) {
-  if (row.type === 'prompts') return <WaitingPromptsLine row={row} />;
-  return <WaitingActionLine row={row} />;
+/** What waits, and the button that opens it. */
+function WaitingLine({ row, lead }: { row: WaitingRow; lead: boolean }) {
+  if (row.type === 'prompts') return <WaitingPromptsLine row={row} lead={lead} />;
+  return <WaitingActionLine row={row} lead={lead} />;
 }
 
-function WaitingActionLine({ row }: { row: Exclude<WaitingRow, { type: 'prompts' }> }) {
+interface WaitingWords {
+  badge: ReactNode;
+  line: string;
+  verb: string;
+  /** The button in full, on hover. */
+  link: string;
+  href: string;
+  action?: string;
+}
+
+function WaitingActionLine({
+  row,
+  lead,
+}: {
+  row: Exclude<WaitingRow, { type: 'prompts' }>;
+  lead: boolean;
+}) {
   const t = useTranslations('actionCenter.today.waiting');
+  const tVerbs = useTranslations('actionCenter.views.verbs');
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tTasks = useTranslations('actionCenter.actionTasks');
   const what = (item: WaitingAction) =>
     (item.firstStep ? taskText(item.firstStep, tTasks) : null) ||
     actionTexts(item.action, tTexts).title;
 
-  const [line, link, href, action] = ((): [string, string, string, string | undefined] => {
+  const words = ((): WaitingWords => {
     switch (row.type) {
-      case 'fix':
-        return [
-          t(`fix.${row.reason}`),
-          t(`fix.open.${row.reason}`),
-          FIX_HREF[row.reason],
-          undefined,
-        ];
+      case 'fix': {
+        const reconnect = row.reason === 'searchConsole' || row.reason === 'analytics';
+        const link = t(`fix.open.${row.reason}`);
+        return {
+          badge: <TriangleAlert className="size-3.5 text-red-600 dark:text-red-400" aria-hidden />,
+          line: t(`fix.${row.reason}`),
+          verb: reconnect ? link : tVerbs('open'),
+          link,
+          href: FIX_HREF[row.reason],
+        };
+      }
       case 'agent':
-        return [
-          row.count === 1
-            ? row.title
-              ? t('agent.one', { title: row.title })
-              : t('agent.oneUntitled')
-            : t('agent.many', { count: row.count }),
-          row.count === 1 ? t('agent.open') : t('agent.openNewest'),
-          `/dashboard/chat/${encodeURIComponent(row.chatId)}`,
-          undefined,
-        ];
+        return {
+          badge: row.count,
+          line:
+            row.count === 1
+              ? row.title
+                ? t('agent.one', { title: row.title })
+                : t('agent.oneUntitled')
+              : t('agent.many', { count: row.count }),
+          verb: tVerbs('review'),
+          link: row.count === 1 ? t('agent.open') : t('agent.openNewest'),
+          href: `/dashboard/chat/${encodeURIComponent(row.chatId)}`,
+        };
       case 'drafts':
-        return [
-          t('drafts.line', { count: row.count }),
-          t('drafts.open', { count: row.count }),
+        return {
+          badge: row.count,
+          line: t('drafts.line', { count: row.count }),
+          verb: tVerbs('review'),
+          link: t('drafts.open', { count: row.count }),
           // Every draft in review, whoever wrote it (AC-03): the Library's In review tab.
-          row.count === 1
-            ? `/dashboard/content/editor/${encodeURIComponent(row.draftId)}`
-            : LIBRARY_IN_REVIEW,
-          undefined,
-        ];
+          href:
+            row.count === 1
+              ? `/dashboard/content/editor/${encodeURIComponent(row.draftId)}`
+              : LIBRARY_IN_REVIEW,
+        };
       case 'due':
-        return [
-          t(row.overdue ? 'due.overdue' : 'due.today', { task: what(row.item) }),
-          t('due.open'),
-          actionHref(row.item.id),
-          undefined,
-        ];
+        return {
+          badge: <CalendarClock className="size-3.5" aria-hidden />,
+          line: t(row.overdue ? 'due.overdue' : 'due.today', { task: what(row.item) }),
+          verb: tVerbs('open'),
+          link: t('due.open'),
+          href: actionHref(row.item.id),
+        };
       case 'reminder':
-        return [
-          t('reminder.line', { title: actionTexts(row.item.action, tTexts).title }),
-          t('reminder.open'),
-          actionHref(row.item.id),
-          undefined,
-        ];
+        return {
+          badge: <CalendarClock className="size-3.5" aria-hidden />,
+          line: t('reminder.line', { title: actionTexts(row.item.action, tTexts).title }),
+          verb: tVerbs('open'),
+          link: t('reminder.open'),
+          href: actionHref(row.item.id),
+        };
       case 'review':
-        return [
-          t('review.line', { count: row.count }),
-          t('review.open'),
-          ACTION_CENTER_REVIEW,
-          'today.needsReview',
-        ];
+        return {
+          badge: row.count,
+          line: t('review.line', { count: row.count }),
+          verb: tVerbs('review'),
+          link: t('review.open'),
+          href: ACTION_CENTER_REVIEW,
+          action: 'today.needsReview',
+        };
       case 'ideas':
-        return [
-          t('ideas.line', {
+        return {
+          badge: row.count,
+          line: t('ideas.line', {
             count: row.count,
             source: row.sources.length === 1 ? row.sources[0] : 'both',
           }),
-          t('ideas.open'),
-          '/dashboard/prompts/suggestions',
-          undefined,
-        ];
+          verb: tVerbs('see'),
+          link: t('ideas.open'),
+          href: '/dashboard/prompts/suggestions',
+        };
     }
   })();
 
   return (
-    <>
-      <span className="leading-snug">{line}</span>
-      <Link
-        href={href}
-        data-action={action}
-        onClick={() => track('today_waiting_clicked', { type: row.type })}
-        className="self-start font-semibold underline underline-offset-2"
-      >
-        {link}
-      </Link>
-    </>
-  );
-}
-
-/** Nothing waits: say so, and offer the focus action furthest along. */
-function NothingWaiting({ focus }: { focus: FocusCard | null }) {
-  const t = useTranslations('actionCenter.today.waiting');
-  const tTexts = useTranslations('actionCenter.actionTexts');
-  return (
-    <div className="space-y-1.5 text-sm">
-      <p>{t('nothing')}</p>
-      {focus && (
-        <>
-          <p className="text-muted-foreground">
-            {t('finish', {
-              title: actionTexts(focus.action, tTexts).title,
-              done: focus.action.taskCompleted,
-              total: focus.action.taskTotal,
-            })}
-          </p>
-          <Link
-            href={actionHref(focus.id)}
-            onClick={() => track('today_waiting_clicked', { type: 'finish' })}
-            className="inline-block font-semibold underline underline-offset-2"
-          >
-            {t('continue')}
-          </Link>
-        </>
-      )}
-    </div>
+    <ActionRow
+      data-waiting={row.type}
+      badge={<RowBadge>{words.badge}</RowBadge>}
+      title={words.line}
+      buttons={
+        <RowButton
+          href={words.href}
+          type={row.type}
+          title={words.link}
+          action={words.action}
+          lead={lead}
+        >
+          {words.verb}
+        </RowButton>
+      }
+    />
   );
 }

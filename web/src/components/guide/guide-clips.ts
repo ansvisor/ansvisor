@@ -532,7 +532,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
   routePick: [
     beat(
       1,
-      title('nav.playbook'),
+      title('actionCenter.views.playbook'),
       rows(
         ['playbooks.options.rival.name', '~contentEditor.editor.image.ai.recommended'],
         ['playbooks.options.category.name'],
@@ -540,11 +540,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
       ),
     ),
     beat(2, card(title('playbooks.options.rival.name'), keys('*!startRoute'))),
-    beat(
-      3,
-      rows(['[x]', 'suggestCompetitors'], ['[x]', 'runAudit'], ['[ ]', '@actionTask1']),
-      keys('*!goToNext'),
-    ),
+    beat(3, rows(['[x]', 'suggestCompetitors'], ['[x]', 'runAudit'], ['[ ]', '*@actionTask1'])),
   ],
   todayStart: [
     beat(1, title('waitingForYou'), rows(['@draftIdea', '*approve'])),

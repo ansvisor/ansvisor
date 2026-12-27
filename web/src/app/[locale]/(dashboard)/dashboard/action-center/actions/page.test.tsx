@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Brand } from '@/types';
 import type { ActionItem } from '@/lib/actions/action-center';
+import { resetViewFacts } from '@/lib/action-center/view-facts';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 
 /**
@@ -81,6 +82,7 @@ vi.mock('@/lib/actions/white-label', () => ({
 }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
+  useFormatter: () => ({ number: (n: number) => String(n), dateTime: (d: Date) => String(d) }),
   // Chat's "How do I finish …" names its action: the test reads which one.
   // The summary's counts are read too: "summary.open:3".
   useTranslations: () => (key: string, values?: { title?: string; count?: number }) =>
@@ -108,6 +110,10 @@ vi.mock('@/stores/use-brand-store', () => ({
 vi.mock('@/lib/action-center-reads', () => ({
   getActions,
   getActionProofTags,
+  // The facts row's reads, best-effort.
+  getTodayOverview: async () => Promise.reject(new Error('unread')),
+  getTodayStanding: async () => Promise.reject(new Error('unread')),
+  getPlaybook: async () => Promise.reject(new Error('unread')),
   listBrandMembers: vi.fn(async () => []),
   getClosedThisWeekCount: closedCount,
   getRefreshedThisWeekCount: refreshedCount,
@@ -145,6 +151,7 @@ vi.mock('@/components/action-center/start-now', () => ({
 vi.mock('@/lib/actions/content-drafts', () => ({ getStartNowWork: vi.fn() }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 vi.mock('@/hooks/use-first-run', () => ({
+  useFirstRun: () => null,
   onFirstRunFinished: (listener: (brandId: string) => void) => {
     firstRun.finished.add(listener);
     return () => firstRun.finished.delete(listener);
@@ -229,6 +236,14 @@ const exportButton = () =>
     '[data-testid="tabs-row"] button[aria-label="exportCsv"]',
   )!;
 
+/** The key figures are on Summary, beside List and Board. */
+const showSummary = () =>
+  act(async () =>
+    container.querySelector<HTMLButtonElement>('[data-action="actions.view.summary"]')!.click(),
+  );
+/** What a figure on Summary narrowed the list to: a chip with its × on the List. */
+const focusChip = () => container.querySelector('[data-slot="actions-focus-filter"]');
+
 const openUpgrade = vi.fn();
 async function render(isLocked = false) {
   await act(async () =>
@@ -248,6 +263,7 @@ beforeEach(() => {
   getActionProofTags.mockReset().mockResolvedValue({});
   closedCount.mockReset().mockResolvedValue(0);
   refreshedCount.mockReset().mockResolvedValue(0);
+  resetViewFacts();
   visits.clear();
   role.canManage = true;
   container = document.createElement('div');
@@ -449,10 +465,10 @@ describe('the From Products chip (ECOM-013)', () => {
 describe('New action', () => {
   const newAction = () =>
     container.querySelector<HTMLButtonElement>(
-      '[data-slot="actions-toolbar"] [data-action="actions.newAction"]',
+      '[data-slot="actions-list"] [data-action="actions.newAction"]',
     );
 
-  it('opens its panel from the list’s filter row for an admin or a manager, and reads the list again once one is made', async () => {
+  it('opens its panel from the card’s head for an admin or a manager, and reads the list again once one is made', async () => {
     await render();
     expect(newAction()?.textContent).toBe('newAction.button');
     expect(sheet.props?.open).toBe(false);
@@ -461,6 +477,13 @@ describe('New action', () => {
     const reads = getActions.mock.calls.length;
     await act(async () => sheet.props!.onCreated({ actionId: 'a1', actionNo: 97 }));
     expect(getActions.mock.calls.length).toBeGreaterThan(reads);
+  });
+
+  it('opens its panel once from Today’s and the Playbook’s link', async () => {
+    window.history.replaceState(null, '', '/?new=1');
+    await render();
+    expect(sheet.props?.open).toBe(true);
+    expect(new URLSearchParams(window.location.search).get('new')).toBeNull();
   });
 
   it('is not there for a member', async () => {
@@ -548,16 +571,37 @@ describe('the actions list', () => {
     });
   });
 
-  it('lists the actions only, with the four summary cards and the filters', async () => {
+  it('lists the actions only, with the filters, and keeps the key figures on Summary', async () => {
     await render();
+    expect(container.querySelector('[data-actions-summary]')).toBeNull();
+    expect(text()).not.toContain('card.title');
+    expect(exportButton()).not.toBeNull();
+    await showSummary();
     expect(container.querySelector('[data-actions-summary]')).not.toBeNull();
     expect(
       [...container.querySelectorAll('[data-summary-card]')].map((card) =>
         card.getAttribute('data-summary-card'),
       ),
     ).toEqual(['top', 'atRisk', 'opportunities']);
-    expect(text()).not.toContain('card.title');
-    expect(exportButton()).not.toBeNull();
+    // The list's filters don't narrow it.
+    expect(container.querySelector('[data-slot="actions-toolbar"]')!.className).toContain('hidden');
+  });
+
+  it('is the All view of the card Today and the Playbook share, its count the open actions', async () => {
+    getActions.mockResolvedValue([action, { ...action, id: 'c', status: 'completed' }]);
+    await render();
+    const card = container.querySelector('[data-slot="actions-list"]')!;
+    const views = [...card.querySelectorAll('[data-action-view]')];
+    expect(views.map((view) => view.getAttribute('data-action-view'))).toEqual([
+      'today',
+      'playbook',
+      'all',
+    ]);
+    expect(views[2].getAttribute('aria-current')).toBe('page');
+    expect(card.querySelector('[data-count="all"]')?.textContent).toBe('1');
+    // Today and the Playbook weren't open this visit: no number made up for them.
+    expect(card.querySelector('[data-count="today"]')).toBeNull();
+    expect(card.querySelector('[data-count="playbook"]')).toBeNull();
   });
 
   it("holds its categories, view, sort, filters and search on the list's card, above the rows (owner, 11 Dec 2026)", async () => {
@@ -566,9 +610,10 @@ describe('the actions list', () => {
     expect(card).not.toBeNull();
     const toolbar = card.querySelector('[data-slot="actions-toolbar"]')!;
     expect(toolbar).not.toBeNull();
-    // The category chips, and ＋ New action where List / Board were.
+    // The category chips; ＋ New action is in the card's head.
     expect(toolbar.querySelectorAll('button[aria-pressed]').length).toBeGreaterThanOrEqual(2);
-    expect(toolbar.querySelector('[data-action="actions.newAction"]')).not.toBeNull();
+    expect(toolbar.querySelector('[data-action="actions.newAction"]')).toBeNull();
+    expect(card.querySelector('[data-action="actions.newAction"]')).not.toBeNull();
     // List / Board at the tabs' right, as on Today and the Playbook.
     expect(toolbar.querySelector('[data-action="actions.view.board"]')).toBeNull();
     expect(
@@ -576,8 +621,9 @@ describe('the actions list', () => {
     ).not.toBeNull();
     // The search, on the card too.
     expect(toolbar.querySelector('input')).not.toBeNull();
-    // The toolbar comes first, the rows after it, in the same card.
-    expect(card.firstElementChild).toBe(toolbar);
+    // The views' switch comes first, then the toolbar, the rows after it, in the same card.
+    expect(card.children[1]).toBe(toolbar);
+    expect(card.firstElementChild!.querySelector('[data-action-view]')).not.toBeNull();
     expect(table.props).not.toBeNull();
   });
 
@@ -633,9 +679,11 @@ describe('the actions list', () => {
   });
 
   it('keeps a category the URL names', async () => {
-    window.history.replaceState(null, '', '/?category=recover');
+    window.history.replaceState(null, '', '/?category=growth');
+    table.props = null;
+    getActions.mockResolvedValue([action, { ...action, id: 'g', category: 'growth' }]);
     await render();
-    expect(container.querySelector('[data-actions-summary]')).not.toBeNull();
+    expect(table.props!.actions.map((row) => row.id)).toEqual(['g']);
     expect(exportButton()).not.toBeNull();
   });
 });
@@ -664,7 +712,7 @@ describe('what Chat’s side panel sees (W1-08)', () => {
     expect(page.suggestions).toEqual(expect.arrayContaining(['actionsImpact', 'actionsWeek']));
     // And its view (the owner's plan, item 8): the default sort and the actions in view by code.
     expect(page.view).toEqual({
-      sort: { key: 'updated', dir: 'desc' },
+      sort: { key: 'priority', dir: 'desc' },
       rows: [{ ref: 'AC-35', label: expect.any(String) }],
       total: 1,
     });
@@ -749,9 +797,9 @@ describe('what Chat’s side panel sees (W1-08)', () => {
 });
 
 /**
- * Owner's feedback (14 Nov): the list opens on the date it shows, Updated,
- * most recent first; Newest (by creation, shown nowhere) is gone, its old
- * links landing on the one date sort; the Updated header flips it.
+ * The list opens on the highest Priority Score, as Today picks from it (owner,
+ * 27 Dec 2026). Newest (by creation, shown nowhere) is gone, its old links
+ * landing on the one date sort, Updated; the Updated header flips it.
  */
 describe('the list’s order', () => {
   const at = (id: string, actionNo: number, updatedAt: string, createdAt: string): ActionItem => ({
@@ -763,9 +811,18 @@ describe('the list’s order', () => {
   });
   // Created newest first, but updated in another order: Newest used to list a, b, c.
   const rows = [
-    at('a', 3, '2026-10-29T00:00:00+00:00', '2026-11-01T00:00:00+00:00'),
-    at('b', 2, '2026-11-09T00:00:00+00:00', '2026-10-20T00:00:00+00:00'),
-    at('c', 1, '2026-11-08T00:00:00+00:00', '2026-10-10T00:00:00+00:00'),
+    {
+      ...at('a', 3, '2026-10-29T00:00:00+00:00', '2026-11-01T00:00:00+00:00'),
+      priorityScore: 40,
+    },
+    {
+      ...at('b', 2, '2026-11-09T00:00:00+00:00', '2026-10-20T00:00:00+00:00'),
+      priorityScore: 10,
+    },
+    {
+      ...at('c', 1, '2026-11-08T00:00:00+00:00', '2026-10-10T00:00:00+00:00'),
+      priorityScore: 70,
+    },
   ];
   const ids = () => table.props!.actions.map((row) => row.id);
   const sortParam = () => new URLSearchParams(window.location.search).get('sort');
@@ -782,11 +839,11 @@ describe('the list’s order', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('opens on the most recently updated first, with no sort in the URL', async () => {
+  it('opens on the highest Priority Score first, with no sort in the URL', async () => {
     await render();
-    expect(table.props!.sort).toBe('updated');
-    expect(ids()).toEqual(['b', 'c', 'a']);
-    expect(text()).toContain('sort.updated');
+    expect(table.props!.sort).toBe('priority');
+    expect(ids()).toEqual(['c', 'a', 'b']);
+    expect(text()).toContain('sort.priority');
     await settle();
     expect(sortParam()).toBeNull();
   });
@@ -797,7 +854,7 @@ describe('the list’s order', () => {
     expect(table.props!.sort).toBe('updated');
     expect(ids()).toEqual(['b', 'c', 'a']);
     await settle();
-    expect(sortParam()).toBeNull();
+    expect(sortParam()).toBe('updated');
     expect(new URLSearchParams(window.location.search).get('status')).toBe('new');
   });
 
@@ -813,10 +870,10 @@ describe('the list’s order', () => {
     await act(async () => table.props!.onSortChange!('updated'));
     expect(ids()).toEqual(['b', 'c', 'a']);
     await settle();
-    expect(sortParam()).toBeNull();
+    expect(sortParam()).toBe('updated');
   });
 
-  it('keeps a sort the URL names, Priority included', async () => {
+  it('keeps a sort the URL names, and takes the default out of it', async () => {
     window.history.replaceState(null, '', '/?sort=updated_asc');
     await render();
     expect(ids()).toEqual(['a', 'c', 'b']);
@@ -824,16 +881,11 @@ describe('the list’s order', () => {
     act(() => root.unmount());
     root = createRoot(container);
     window.history.replaceState(null, '', '/?sort=priority');
-    getActions.mockResolvedValue([
-      { ...rows[0], priorityScore: 40 },
-      { ...rows[1], priorityScore: 10 },
-      { ...rows[2], priorityScore: 70 },
-    ]);
     await render();
     expect(table.props!.sort).toBe('priority');
     expect(ids()).toEqual(['c', 'a', 'b']);
     await settle();
-    expect(sortParam()).toBe('priority');
+    expect(sortParam()).toBeNull();
   });
 });
 
@@ -893,6 +945,7 @@ describe('the summary and the New marks', () => {
     closedCount.mockResolvedValue(12);
     table.props = null;
     await render();
+    await showSummary();
     expect(closedCount).toHaveBeenCalledWith('brand-id');
     expect(summary()).toContain('summary.openLabel:1');
     expect(summary()).toContain('summary.closed:12');
@@ -910,6 +963,7 @@ describe('the summary and the New marks', () => {
     ]);
     table.props = null;
     await render();
+    await showSummary();
     expect([...table.props!.newIds!]).toEqual(['fresh']);
     expect(summary()).toContain('summary.new:1');
   });
@@ -917,12 +971,14 @@ describe('the summary and the New marks', () => {
   it('says how many actions were refreshed this week, apart from those closed', async () => {
     refreshedCount.mockResolvedValue(5);
     await render();
+    await showSummary();
     expect(refreshedCount).toHaveBeenCalledWith('brand-id');
     expect(summary()).toContain('summary.refreshed:5');
   });
 
   it('says nothing about refreshing when none was', async () => {
     await render();
+    await showSummary();
     expect(summary()).not.toContain('summary.refreshed');
   });
 
@@ -938,6 +994,7 @@ describe('the summary and the New marks', () => {
   it('leaves the closed count out when it cannot be read', async () => {
     closedCount.mockRejectedValue(new Error('offline'));
     await render();
+    await showSummary();
     expect(summary()).toContain('summary.openLabel:1');
     expect(summary()).not.toContain('summary.closed');
   });
@@ -952,14 +1009,19 @@ describe('the summary and the New marks', () => {
     ]);
     getActionsAffected.mockResolvedValue({});
     await render();
+    await showSummary();
     await act(async () => closedButton().click());
-    expect(closedButton().getAttribute('aria-pressed')).toBe('true');
+    // Back on the List, on what it counted.
+    expect(container.querySelector('[data-actions-summary]')).toBeNull();
+    expect(focusChip()).not.toBeNull();
     await act(async () => exportButton().click());
     expect(getActionsAffected).toHaveBeenLastCalledWith('brand-id', ['done', 'dropped']);
 
     // Again: every status, as the click left the Status filter.
+    await showSummary();
+    expect(closedButton().getAttribute('aria-pressed')).toBe('true');
     await act(async () => closedButton().click());
-    expect(closedButton().getAttribute('aria-pressed')).toBe('false');
+    expect(focusChip()).toBeNull();
     await act(async () => exportButton().click());
     expect(getActionsAffected.mock.lastCall![1]).toHaveLength(4);
   });
@@ -1005,6 +1067,7 @@ describe('the four summary cards', () => {
 
   it('counts the open actions, the top ones, at risk and opportunities with their share', async () => {
     await render();
+    await showSummary();
     expect(value(openCard())).toBe('4');
     expect(openCard().textContent).toContain('summary.openLabel:4');
     expect(value(card('top'))).toBe('4');
@@ -1023,6 +1086,7 @@ describe('the four summary cards', () => {
 
   it('draws the split as one bar screen readers read as counts', async () => {
     await render();
+    await showSummary();
     const bar = openCard().querySelector('[role="img"]')!;
     expect(bar.getAttribute('aria-label')).toBe('summary.bar');
     const [risk, growth, other] = [...bar.children] as HTMLElement[];
@@ -1035,6 +1099,7 @@ describe('the four summary cards', () => {
     // A visit with nothing created since: no pill.
     visits.set(visitKey, daysAgo(0));
     await render();
+    await showSummary();
     expect(openCard().querySelector('[data-summary-new]')).toBeNull();
 
     act(() => root.unmount());
@@ -1045,6 +1110,7 @@ describe('the four summary cards', () => {
       { ...action, id: 'fresh', createdAt: daysAgo(1), updatedAt: daysAgo(1) },
     ]);
     await render();
+    await showSummary();
     expect(openCard().querySelector('[data-summary-new]')?.textContent).toBe('summary.new:1');
   });
 
@@ -1055,14 +1121,17 @@ describe('the four summary cards', () => {
   ] as const) {
     it(`narrows the list to what ${name} counts on a click, and lets it go on a second`, async () => {
       await render();
+      await showSummary();
       expect(card(name).getAttribute('aria-pressed')).toBe('false');
       await act(async () => card(name).click());
-      expect(card(name).getAttribute('aria-pressed')).toBe('true');
+      expect(focusChip()).not.toBeNull();
       await act(async () => exportButton().click());
       expect([...exported()].sort()).toEqual([...ids].sort());
 
+      await showSummary();
+      expect(card(name).getAttribute('aria-pressed')).toBe('true');
       await act(async () => card(name).click());
-      expect(card(name).getAttribute('aria-pressed')).toBe('false');
+      expect(focusChip()).toBeNull();
       await act(async () => exportButton().click());
       expect(exported()).toHaveLength(4);
     });
@@ -1070,10 +1139,21 @@ describe('the four summary cards', () => {
 
   it('lists the actions in progress from the open card’s line, as the In Progress card did', async () => {
     await render();
+    await showSummary();
     await act(async () => lineButton('summary.inProgress').click());
-    expect(lineButton('summary.inProgress').getAttribute('aria-pressed')).toBe('true');
+    expect(focusChip()).not.toBeNull();
     await act(async () => exportButton().click());
     expect(exported()).toEqual(['growth']);
+  });
+
+  it('lets a figure’s rows go with the chip’s ×', async () => {
+    await render();
+    await showSummary();
+    await act(async () => card('atRisk').click());
+    await act(async () => focusChip()!.querySelector('button')!.click());
+    expect(focusChip()).toBeNull();
+    await act(async () => exportButton().click());
+    expect(exported()).toHaveLength(4);
   });
 
   it('keeps Export CSV an icon named on hover at the tabs’ right, held with nothing to export', async () => {

@@ -146,7 +146,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   portfolioRead: [press(1, 'dropsFirst'), see(2, 'lostPrompts'), at(3, ROW)],
 
   // Action Center, content, audit
-  routePick: [read(1), press(2, 'startRoute'), press(3, 'goToNext')],
+  routePick: [read(1), press(2, 'startRoute'), read(3)],
   todayStart: [see(1, 'waitingForYou'), see(2, 'todaysFocus'), press(3, 'startFirst')],
   actionDo: [
     at(1, ROW_LINK),

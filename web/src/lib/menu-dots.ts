@@ -1,5 +1,6 @@
 import type { BrandPrefKey, NavGroup, NavItem } from '@/config/dashboard';
 import type { Feature } from '@/config/plans';
+import { ACTION_CENTER_TODAY, ACTION_VIEW_PAGES } from '@/lib/action-center/tabs';
 import { shouldShowDashboardNavItem, visibleNavChildren } from '@/lib/dashboard-navigation';
 import { isNavArea, type NavArea } from '@/lib/user-brand-state';
 
@@ -27,7 +28,8 @@ export const DOT_AREA_HREFS = {
   'prompts/tracked': '/dashboard/prompts/tracked',
   'prompts/suggestions': '/dashboard/prompts/suggestions',
   traffic: '/dashboard/traffic',
-  'action-center/actions': '/dashboard/action-center/actions',
+  // The Actions entry opens Today; its other views count as opened too (dotAreaOfPath).
+  'action-center/actions': ACTION_CENTER_TODAY,
   content: '/dashboard/content',
   'content/editor': '/dashboard/content/editor',
   'content/library': '/dashboard/content/library',
@@ -123,11 +125,14 @@ export function dotAreaOfHref(href: string): DotArea | null {
 
 /**
  * The area the page shown belongs to, whose dot opening it clears: its
- * route or a page under it (an action's own page is in Actions), but
+ * route or a page under it (Actions' three views, and an action's own page,
+ * are all Actions), but
  * Visibility's Overview and Content's Opportunities only at their own
  * address, as their routes hold other pages.
  */
 export function dotAreaOfPath(pathname: string): SeenArea | null {
+  if (ACTION_VIEW_PAGES.some(({ href }) => pathname === href || pathname.startsWith(`${href}/`)))
+    return 'action-center/actions';
   for (const area of SEEN_AREAS) {
     const href = DOT_AREA_HREFS[area];
     if (pathname === href) return area;

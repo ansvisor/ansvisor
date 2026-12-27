@@ -1253,8 +1253,6 @@
     "execution": "Ausführung",
     "analyticsHint": "Verfolgen · messen · entdecken",
     "executionHint": "Handeln · verbessern · gewinnen",
-    "playbook": "Playbook",
-    "today": "Heute",
     "actions": "Aktionen",
     "signals": "Signale",
     "agents": "Agenten",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "Alle Schritte erledigt",
       "label": "Bereiche des Aktionszentrums",
       "playbook": "Playbook",
       "review": "Prüfung erforderlich",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "Agenten erledigen wiederkehrende Aufgaben für Sie. Jeder fragt nach, bevor etwas live geht."
     },
     "today": {
-      "allSignals": "Alle Signale",
-      "allActions": "Alle Aktionen",
       "backToToday": "Zurück zu Heute",
       "updated": "KI-Antworten vor {ago} aktualisiert",
       "noAnswersYet": "noch keine KI-Antworten",
       "queue": {
-        "chipsLabel": "Aktionen anzeigen aus",
-        "all": "Alle",
         "sources": {
           "lost": "Verloren",
           "content_plan": "Content-Plan",
           "opportunities": "Potenziale",
-          "site_audit": "Website-Audit",
-          "daily": "Täglicher Vorschlag"
+          "site_audit": "Website-Audit"
         },
         "sourceHint": {
           "lost": "Eine Wiederherstellen-Aktion: verlorene Sichtbarkeit, Zitierungen oder Traffic",
           "content_plan": "Aus einem Entwurf im Inhalte-Editor gesendet",
           "opportunities": "Aus Inhalte › Potenziale oder einem Sichtbarkeits-Potenzial gesendet",
-          "site_audit": "Aus einem Website-Audit-Bericht gesendet",
-          "daily": "Ihr täglicher Vorschlag von heute im Chat-Posteingang"
-        },
-        "upNext": "Als Nächstes · {count}",
-        "score": "Prioritätswert: {score}",
-        "later": "Später: {count} weitere · Auf dem Board anzeigen",
-        "noneInChip": "Nichts aus {source} in Ihrem Fokus oder als Nächstes."
-      },
-      "loop": {
-        "label": "Ihr Ablauf",
-        "step": "{number} · {name}",
-        "here": "Sie sind hier",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "KI-Antworten",
-          "actions": "Aktionen",
-          "done": "Erledigt",
-          "results": "Ergebnisse"
-        },
-        "none": "—",
-        "tracked": "{count} erfasst",
-        "paused": "Pausiert",
-        "updatedToday": "Heute aktualisiert",
-        "updatedAgo": "Vor {ago} aktualisiert",
-        "answersIn": "{current} von {total} eingegangen",
-        "starting": "Wird gestartet",
-        "notYet": "Noch nicht",
-        "open": "{count} offen",
-        "openBreakdown": "{onHold} angehalten · {mine} bei Ihnen",
-        "doneWeek": "{count} diese Woche",
-        "measuring": "{count, plural, one {# Änderung wird gemessen} other {# Änderungen werden gemessen}}",
-        "noChange": "keine Änderung",
-        "tomorrow": "Morgen"
+          "site_audit": "Aus einem Website-Audit-Bericht gesendet"
+        }
       },
       "playbook": {
-        "title": "Ihr Playbook",
-        "progress": "{goal} · Tag {day} von 14 · {complete} von {total} Schritten erledigt",
         "choose": "Empfohlener Weg: {goal}",
         "chooseAbout": "Wählen Sie einen Weg zu Ihrem Ziel und erhalten Sie einen 14-Tage-Fahrplan, dessen Schritte sich aus Ihren Daten selbst abhaken.",
-        "who": "Meist erledigt von: {owner}",
-        "goToStep": "Zum Schritt",
         "chooseGoal": "Weg wählen"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "Jetzt bereit",
           "sub": "Auf Ihrer Website gemessen",
-          "count": "{count, plural, =0 {Noch nichts zu tun} one {# Aktion offen} other {# Aktionen offen}}",
-          "see": "Siehe unten"
+          "count": "{count, plural, =0 {Noch nichts zu tun} one {# Aktion offen} other {# Aktionen offen}}"
         },
         "watching": {
           "title": "Unter Beobachtung",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "Heutiger Fokus",
-        "body": "Ihre 3 wirkungsvollsten Aktionen. Sie bleiben hier, bis Sie sie abschließen oder überspringen.",
         "new": "Neu",
         "impact": "{level} Auswirkung",
         "effort": "ca. {effort}",
         "steps": "{done} von {total} Schritten erledigt",
-        "past": "Bisher: {improved} von {results} ähnlichen Aktionen verbesserten die Ergebnisse",
-        "firstStep": "Erster Schritt: {step}",
         "start": "Starten",
         "continue": "Fortsetzen",
         "skip": "Vorerst überspringen",
@@ -1876,19 +1829,6 @@
         "todo": "Zu erledigen",
         "in_progress": "In Arbeit",
         "done": "Erledigt"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {Heutiger Fokus} one {Heutiger Fokus · 1 Aufgabe} other {Heutiger Fokus · # Aufgaben}}",
-        "time": {
-          "minutes": "etwa {count} Min.",
-          "hours": "etwa {count} Std."
-        },
-        "reason": "Beginnen Sie mit der wirkungsvollsten: {reason}",
-        "noReason": "Beginnen Sie mit der wirkungsvollsten.",
-        "allDone": "Alles für heute ist erledigt.",
-        "empty": "Gerade gibt es nichts, worauf Sie sich konzentrieren müssen. Neue Aktionen kommen nach der nächtlichen Prüfung.",
-        "progress": "{done} von {total} erledigt",
-        "start": "Erste Aufgabe starten"
       },
       "board": {
         "label": "Heutige Aufgaben nach Status",
@@ -1934,82 +1874,14 @@
         "yesterday": "Gestern {count, plural, one {1 Aufgabe} other {# Aufgaben}} erledigt"
       },
       "stand": {
-        "title": "Aktueller Stand",
         "change": "{change} seit gestern",
         "noChange": "keine Änderung seit gestern",
         "pausedLastRun": "Tracking pausiert · letzter Durchlauf {date}",
         "noRunSince": "kein neuer Durchlauf seit {date}",
-        "behind": "Platz {rank} von {count} {set, select, rivals {im Vergleich zu Ihren Hauptkonkurrenten} competitors {im Vergleich zu Mitbewerbern in {min}+ Prompts} other {Marken}}. {name} erzielt {gap} mehr.",
-        "ahead": "Platz 1 von {count} {set, select, rivals {im Vergleich zu Ihren Hauptkonkurrenten} competitors {im Vergleich zu Mitbewerbern in {min}+ Prompts} other {Marken}}. Sie erzielen {gap} mehr als {name}.",
-        "alone": "Noch kein Konkurrent bei Ihren Prompts bewertet.",
-        "none": "Noch keine Punktzahl. Sie wird hier angezeigt, sobald Ihre neuesten KI-Antworten bewertet wurden.",
         "outOf": "/100",
-        "scoreLabel": "Sichtbarkeitswert",
-        "run": "Aus dem letzten Durchlauf, {date}"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {keine großen Änderungen} one {# Änderung} other {# Änderungen}}",
-        "waiting": "{count, plural, =0 {nichts ausstehend} one {# Aufgabe wartet auf Sie} other {# Aufgaben warten auf Sie}}"
-      },
-      "since": {
-        "title": "Seit gestern",
-        "titleDay": "Seit {day}",
-        "titlePeriod": "Änderungen der letzten {days} Tage",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "Zeitraum",
-          "yesterday": "Gestern",
-          "7d": "7 Tage",
-          "30d": "30 Tage"
-        },
-        "infoLabel": "Zu diesen Änderungen",
-        "info": "Schwankungen an einem einzelnen Tag sind in KI-Antworten normal. Deshalb entstehen Aufgaben nur aus Änderungen, die über mehrere Läufe anhalten, nie aus dem Rückgang eines Tages. Gestern dient nur zur Information. In der ersten Woche einer Marke öffnet sich Gestern, danach 7 Tage.",
-        "seen": "In {seen} von {runs, plural, one {# Lauf} other {# Läufen}} gesehen",
-        "lasting": "Anhaltende Änderung",
-        "why": "Warum?",
-        "average": "{days}-Tage-Durchschnitt: {score}",
-        "rank": "Rang",
-        "quietPeriod": "Keine großen Änderungen in diesem Zeitraum.",
-        "direction": {
-          "up": "Aufwärts",
-          "down": "Abwärts",
-          "rival": "Konkurrent"
-        },
-        "actionAdded": "<link>Eine Aktion wurde hinzugefügt</link>.",
-        "group": {
-          "competitor_leads": "{count} Konkurrenten werden deutlich häufiger erwähnt als Sie",
-          "competitor_momentum": "{count} Konkurrenten legen schnell zu",
-          "competitor_surge": "Die Sichtbarkeit von {count} Konkurrenten ist stark gestiegen",
-          "competitor_crossed": "{count} Konkurrenten haben Ihre Sichtbarkeit überholt",
-          "competitor_overtaken": "Sie haben {count} Konkurrenten überholt",
-          "other": "{title} und {more, plural, one {# ähnliche Änderung} other {# ähnliche Änderungen}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names} werden deutlich häufiger genannt als Sie",
-          "competitor_momentum": "{names} legen schnell zu",
-          "competitor_surge": "{names}: Sichtbarkeit stark gestiegen",
-          "competitor_crossed": "{names} haben Ihre Sichtbarkeit überholt",
-          "competitor_overtaken": "Sie haben {names} überholt"
-        },
-        "names": {
-          "two": "{first} und {second}",
-          "more": "{first}, {second} und {more} weitere"
-        },
-        "groupActions": "{count, plural, one {# Aktion} other {# Aktionen}}",
-        "showGroup": "Alle {count} anzeigen",
-        "hideGroup": "Ausblenden",
-        "quiet": {
-          "none": "Keine großen Änderungen.",
-          "held": "Keine großen Änderungen. Ihre Punktzahl blieb bei {score}.",
-          "heldCalm": "Keine großen Änderungen. Ihr Wert blieb bei {score}, und der Wert keines Mitbewerbers hat sich um mehr als 1 verändert.",
-          "moved": "Keine großen Änderungen. Ihre Punktzahl liegt bei {score} ({change}).",
-          "movedCalm": "Keine großen Änderungen. Ihr Wert liegt bei {score} ({change}), und der Wert keines Mitbewerbers hat sich um mehr als 1 verändert.",
-          "next": "Nächstes Update morgen früh.",
-          "small": "Kleine Veränderungen finden Sie in <link>allen Signalen</link>."
-        }
+        "scoreLabel": "Sichtbarkeitswert"
       },
       "waiting": {
-        "title": "Wartet auf Sie",
         "fix": {
           "searchConsole": "Handlungsbedarf: Search Console ist getrennt",
           "analytics": "Handlungsbedarf: Google Analytics ist getrennt",
@@ -2053,43 +1925,7 @@
           "open": "Ideen ansehen"
         },
         "nothing": "Es liegt nichts für Sie an.",
-        "finish": "Ein guter Tag, um etwas abzuschließen: Bei „{title}“ sind {done} von {total} Schritten erledigt.",
-        "continue": "Fortsetzen"
-      },
-      "setup": {
-        "title": "Einrichtung abschließen",
-        "count": "{done} von {total}",
-        "minutes": {
-          "kpis": "1 Min.",
-          "competitors": "2 Min.",
-          "topics": "2 Min.",
-          "prompts": "3 Min.",
-          "gsc": "2 Min.",
-          "ga": "2 Min.",
-          "snippet": "5 Min.",
-          "conversions": "3 Min.",
-          "feed": "3 Min."
-        },
-        "detail": {
-          "firstVisit": "· erster KI-Besuch am {date}",
-          "recentVisits": "KI-Besuche kommen herein: {count} in den letzten 7 Tagen. Wie viele wurden zu Kunden? Zwei Wege ohne Code, 3 Minuten."
-        },
-        "state": {
-          "new": "Zu erledigen",
-          "done": "Erledigt",
-          "skipped": "Übersprungen",
-          "waiting": "Warten auf Daten"
-        },
-        "showAll": "Alle Schritte anzeigen",
-        "showFewer": "Weniger anzeigen",
-        "hide": "Ausblenden",
-        "hideHintBrand": "Blendet die Einrichtungsschritte für alle bei dieser Marke aus. Bereits abgeschlossene Schritte bleiben erhalten.",
-        "hideHintPerson": "Blendet diese Karte für Sie aus. Bereits abgeschlossene Schritte bleiben erhalten.",
-        "hideFailed": "Konnte nicht ausgeblendet werden. Versuchen Sie es erneut.",
-        "reopen": "Erste Schritte · {count, plural, one {# Schritt offen} other {# Schritte offen}}",
-        "reopenHint": "Zeigt die Einrichtungsschritte wieder an.",
-        "reopenFailed": "Konnte nicht angezeigt werden. Versuchen Sie es erneut.",
-        "askFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
+        "finish": "Ein guter Tag, um etwas abzuschließen: Bei „{title}“ sind {done} von {total} Schritten erledigt."
       },
       "conversionSetup": {
         "line": "{count, plural, one {# KI-Besuch} other {# KI-Besuche}} in den letzten 7 Tagen, 0 gemessene Conversions",
@@ -2140,20 +1976,6 @@
           "spots": "Von Ihrer Website. Noch {left} von {limit} Prompt-Standorten im {plan} verfügbar.",
           "track": "Tracken",
           "failed": "Konnte nicht getrackt werden. Versuchen Sie es erneut."
-        },
-        "wait": {
-          "title": "Während Sie warten",
-          "optional": "· optional",
-          "steps": {
-            "gsc": "Google Search Console verbinden",
-            "kpis": "Ein Ziel für diesen Monat festlegen"
-          },
-          "minutes": {
-            "gsc": "2 Min.",
-            "kpis": "1 Min."
-          },
-          "tour": "Machen Sie die 2-Minuten-Tour",
-          "tourMinutes": "2 Min."
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "Tracking pausiert seit {date}",
         "loop": {
           "saved": "{count} gespeichert",
-          "paused": "Pausiert",
-          "lastOn": "zuletzt am {date}",
           "waiting": "{count} wartend",
           "inTrial": "{count} im Testzeitraum",
           "overTrial": "im Testzeitraum"
@@ -2212,7 +2032,12 @@
           "agents": "Agenten setzen ihren Zeitplan fort",
           "choose": "Tarif wählen"
         },
-        "chatNote": "Der Chat kann Ihre bisherigen Antworten und Daten weiterhin lesen. Neue Durchläufe, Entwürfe und Agenten erfordern einen aktiven Tarif."
+        "chatNote": "Der Chat kann Ihre bisherigen Antworten und Daten weiterhin lesen. Neue Durchläufe, Entwürfe und Agenten erfordern einen aktiven Tarif.",
+        "facts": {
+          "done": "In der Testphase erledigt",
+          "actions": "Offene Aktionen",
+          "prompts": "Getrackte Prompts"
+        }
       }
     },
     "firstRun": {
@@ -5582,6 +5407,69 @@
       "no_meaningful_change": "Keine signifikante Veränderung",
       "declined": "Abgelehnt",
       "not_measurable": "Nicht messbar"
+    },
+    "views": {
+      "label": "Welche Aktionen Sie sehen",
+      "title": "Aktionen",
+      "today": "Heute",
+      "playbook": "Playbook",
+      "all": "Alle",
+      "factsLabel": "So steht die Marke da",
+      "lines": {
+        "today": "Was jetzt zu tun ist, das Nützlichste zuerst.",
+        "playbook": "Ihr 14-Tage-Fahrplan. Jeder Schritt wird anhand Ihrer Daten automatisch abgehakt.",
+        "all": "Alle Aktionen in einer Liste. Filtern, sortieren oder durchsuchen Sie sie.",
+        "firstDay": "Beginnen Sie hier, während Ihre ersten KI-Antworten eintreffen."
+      },
+      "facts": {
+        "rank": "Rang",
+        "of": "von {count}",
+        "answers": "Erste Antworten",
+        "soFar": "bisher",
+        "afterFirst": "nach den ersten Antworten",
+        "done": "Diese Woche erledigt",
+        "doneUnit": "{count, plural, one {Aktion} other {Aktionen}}",
+        "measuring": "{count, plural, one {# Änderung wird gemessen} other {# Änderungen werden gemessen}}",
+        "playbook": "Playbook",
+        "notStarted": "einen Weg wählen",
+        "ratio": "{current} von {total}",
+        "steps": "Schritte · Tag {day} von 14",
+        "allSteps": "Schritte, alle erledigt"
+      },
+      "route": "Ihr Weg: {route}",
+      "changeRoute": "Weg ändern",
+      "doneSteps": {
+        "count": "{count, plural, one {# Schritt erledigt} other {# Schritte erledigt}}",
+        "show": "Anzeigen",
+        "hide": "Ausblenden"
+      },
+      "groups": {
+        "waiting": "Wartet auf Ihr OK",
+        "first": "Zuerst erledigen",
+        "firstAside": "Sie bleiben hier, bis Sie sie abschließen oder überspringen",
+        "playbook": "Als Nächstes in Ihrem Playbook",
+        "playbookAside": "{route} · Tag {day} von 14",
+        "setup": "Einrichtung",
+        "setupAside": "Jeder Schritt wird anhand Ihrer Daten automatisch abgehakt",
+        "next": "Was als Nächstes kommt"
+      },
+      "firstActions": {
+        "title": "Ihre ersten Aktionen kommen mit Ihren ersten KI-Antworten",
+        "progress": "{current} von {total} Antworten sind da. Wir prüfen sie jede Nacht und listen hier auf, was zu tun ist.",
+        "body": "Wir prüfen die Antworten jede Nacht und listen hier auf, was zu tun ist."
+      },
+      "guideSetup": "Mehr verbinden: Empfohlene Einrichtung im Leitfaden",
+      "checkWhy": "Entfernen Sie, was nicht zu Ihrem Unternehmen passt, oder fügen Sie eigene hinzu.",
+      "verbs": {
+        "open": "Öffnen",
+        "review": "Prüfen",
+        "see": "Ansehen",
+        "track": "Tracken",
+        "swap": "Tauschen",
+        "choose": "Wählen",
+        "check": "Prüfen",
+        "close": "Schließen"
+      }
     }
   },
   "topicCard": {
@@ -31224,7 +31112,6 @@
       "keptHint": "Erledigte Schritte bleiben erhalten.",
       "goalChanged": "Weg geändert. Erledigte Schritte bleiben erhalten.",
       "changeFailed": "Der Weg konnte nicht geändert werden. Versuchen Sie es erneut.",
-      "recommendedBecause": "Wir empfehlen „{goal}“:",
       "unassigned": "Niemand",
       "assigneeLabel": "Wer diesen Schritt übernimmt",
       "assignedTo": "Zugewiesen an {name}",
@@ -31237,15 +31124,9 @@
       "started": "Playbook gestartet",
       "startFailed": "Das Playbook konnte nicht gestartet werden. Versuchen Sie es erneut.",
       "doneCount": "{complete} von {total} Schritten erledigt",
-      "next": "Nächster Schritt · {owner}",
-      "goToNext": "Zum nächsten Schritt",
       "allDone": "Alle Schritte sind erledigt. Ihr Bericht für Tag 14 kann geplant werden.",
       "phase": "{n} · {name}",
-      "phaseShort": "Phase {n}",
-      "phaseDone": "Erledigt",
       "phaseCount": "{complete} von {total} erledigt",
-      "showDone": "{count, plural, one {# erledigten Schritt} other {# erledigte Schritte}} anzeigen",
-      "hideDone": "Erledigte Schritte ausblenden",
       "minutes": "~{count} Min.",
       "hours": "~{count, plural, one {# Std.} other {# Std.}}",
       "waiting": "Warten auf Daten",
@@ -31262,8 +31143,6 @@
       "noBrand": "Wählen Sie eine Marke, um ihr Playbook zu sehen.",
       "firstVisit": "· erster KI-Besuch am {date}",
       "recentVisits": "KI-Besuche kommen herein: {count} in den letzten 7 Tagen. Wie viele wurden zu Kunden? Zwei Wege ohne Code, 3 Minuten.",
-      "route": "Ihr Weg:",
-      "routeInfo": "Jeder Weg führt zum selben Ziel. Der Weg legt fest, welche KI-Antworten Sie zuerst gewinnen.",
       "seeAllRoutes": "Alle Wege ansehen",
       "goalLine": "Ziel: {goal}"
     },
@@ -32384,14 +32263,8 @@
       "dashboards": {
         "see": "Karten von mehreren Seiten auf einer Seite."
       },
-      "playbook": {
-        "see": "Ein Fahrplan für Ihre Art von Website."
-      },
-      "today": {
-        "see": "Was sich geändert hat, was zu tun ist und was auf Sie wartet."
-      },
       "actions": {
-        "see": "Jede Aufgabe mit ihrem Grund und ihrem Ergebnis."
+        "see": "Was heute zu tun ist, Ihr 14-Tage-Playbook und jede Aktion, an einem Ort."
       },
       "signals": {
         "see": "Was sich seit Ihren letzten Ergebnissen geändert hat."
@@ -32534,6 +32407,29 @@
     "manageOnly": "Für Admins und Manager",
     "clip": {
       "label": "Clip: {topic}",
+      "seconds": "{count} s",
+      "agentName": "Wochenbericht",
+      "skill": "Wöchentlicher Sichtbarkeits-Check",
+      "weeklyAsk": "Schick mir jeden Montag den Wochenbericht",
+      "monday": "Jeden Montag, 9:00",
+      "praise": "Der Einstieg mit Brewline ist leicht, und die Bohnen kommen frisch an.",
+      "critic": "Einige Käufer sagen, dass Brewline spät liefert.",
+      "fan1": "beste espressobohnen frisch geröstet",
+      "fan2": "espressobohnen röstdatum bewertungen",
+      "word1": "frisch geröstet",
+      "word2": "röstdatum",
+      "topic1": "Espresso",
+      "topic2": "Abos",
+      "topic3": "Geschenke",
+      "tag": "Weihnachtskampagne",
+      "product": "Espressomischung, 1 kg",
+      "faqQ": "Kann ich einen Monat aussetzen?",
+      "faqA": "Ja. Sie können jede Lieferung in Ihrem Konto aussetzen.",
+      "fifth": "5 wöchentliche Prompts zählen als 1",
+      "tracked2": "2 Prompts werden jetzt getrackt",
+      "emailed": "Ihre Datei ist fertig",
+      "sentDraft": "Wartet als Entwurf auf Ihrer Website",
+      "keyName": "Wochen-Dashboard",
       "play": "Abspielen",
       "pause": "Pause",
       "q1": "bestes kaffee-abo für einsteiger",
@@ -32563,30 +32459,7 @@
       "draftWhy": "Die KI beantwortet das jeden Tag und nennt Sie noch nicht.",
       "draftText": "Die besten Bohnen für Espresso sind frisch und mittel bis dunkel geröstet…",
       "auditFix1": "Die Frage im ersten Absatz beantworten",
-      "auditFix2": "Zeigen, wann die Seite zuletzt aktualisiert wurde",
-      "seconds": "{count} s",
-      "agentName": "Wochenbericht",
-      "skill": "Wöchentlicher Sichtbarkeits-Check",
-      "weeklyAsk": "Schick mir jeden Montag den Wochenbericht",
-      "monday": "Jeden Montag, 9:00",
-      "praise": "Der Einstieg mit Brewline ist leicht, und die Bohnen kommen frisch an.",
-      "critic": "Einige Käufer sagen, dass Brewline spät liefert.",
-      "fan1": "beste espressobohnen frisch geröstet",
-      "fan2": "espressobohnen röstdatum bewertungen",
-      "word1": "frisch geröstet",
-      "word2": "röstdatum",
-      "topic1": "Espresso",
-      "topic2": "Abos",
-      "topic3": "Geschenke",
-      "tag": "Weihnachtskampagne",
-      "product": "Espressomischung, 1 kg",
-      "faqQ": "Kann ich einen Monat aussetzen?",
-      "faqA": "Ja. Sie können jede Lieferung in Ihrem Konto aussetzen.",
-      "fifth": "5 wöchentliche Prompts zählen als 1",
-      "tracked2": "2 Prompts werden jetzt getrackt",
-      "emailed": "Ihre Datei ist fertig",
-      "sentDraft": "Wartet als Entwurf auf Ihrer Website",
-      "keyName": "Wochen-Dashboard"
+      "auditFix2": "Zeigen, wann die Seite zuletzt aktualisiert wurde"
     },
     "topics": {
       "auto": {
@@ -32973,7 +32846,7 @@
         "title": "Einem 14-Tage-Plan folgen",
         "s1": "Lesen Sie die drei Routen. Die empfohlene steht zuerst, mit Begründung.",
         "s2": "Klicken Sie auf <b>{startRoute}</b>.",
-        "s3": "Klicken Sie auf <b>{goToNext}</b> und erledigen Sie die Schritte der Reihe nach. Sie haken sich anhand Ihrer Daten selbst ab.",
+        "s3": "Erledigen Sie die Schritte von oben der Reihe nach. Sie haken sich anhand Ihrer Daten selbst ab.",
         "why": "Sie kennen immer den nächsten Schritt, von der Einrichtung bis zu den ersten Ergebnissen."
       },
       "todayStart": {

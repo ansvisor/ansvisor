@@ -5968,8 +5968,8 @@ describe('starting', () => {
     await engine.driveRun(ADMIN, started.runId);
     for (const prompt of [haiku.seen[0].prompt, sonnet.seen[0].prompt]) {
       const seen = JSON.stringify(prompt);
-      expect(seen).toContain('The page lists its actions, most recently updated first');
-      expect(seen).toContain('status \\"all\\" and sort \\"updated\\"');
+      expect(seen).toContain('The page lists its actions, highest Priority Score first');
+      expect(seen).toContain('status \\"all\\" and sort \\"priority\\"');
     }
     // The writer says which order a list is in.
     expect(JSON.stringify(sonnet.seen[0].prompt)).toContain(

@@ -160,7 +160,7 @@ describe('SectionTabs', () => {
     expect(names()).not.toContain('Agents');
     gate.features = [];
     await render('/dashboard/action-center/today', ac);
-    expect(names()).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
+    expect(names()).toEqual(['Actions', 'Signals']);
   });
 
   it('shows nothing with one page left, for an item without pages, or off the menu', async () => {
