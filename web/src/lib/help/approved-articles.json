@@ -2133,6 +2133,9 @@
         "why did it change",
         "why did visibility drop",
         "explain change",
+        "see why",
+        "sharp change",
+        "why did a competitor rise",
         "what explains the change",
         "cited before",
         "cited now",
@@ -2285,7 +2288,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -2450,6 +2453,10 @@
         {
           "heading": "Why a number changed",
           "text": "Ask Chat why a number moved, such as \"Why did ChatGPT visibility drop last week?\". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.\n\nThe answer starts with what was measured: your number before and now, the platform, topic and prompts that moved, and the competitor that gained. Then come the likely reasons, marked as likely, and one next step. Chat never makes a cause up or says one made it happen. It all comes from scheduled tracking, never a new AI query."
+        },
+        {
+          "heading": "Why one sharp change happened",
+          "text": "**See why** on a line of **Sharp changes** in **Visibility › Overview** asks about that change only: its brand or competitor, metric, AI platform and days, with the values on the line. You can also type it, such as \"Why did Rival's Visibility rise on Gemini in the last 3 days vs the 28 days before?\". The card shows the competitor's figures, not yours, the prompts they rose most on, and where they took your place, or that they didn't."
         },
         {
           "heading": "When there is little to compare",

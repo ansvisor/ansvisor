@@ -40,6 +40,7 @@
  * Never "caused": the words are the answer's, from these shares (§ shared 2).
  */
 
+import type { WhyChange } from './change';
 import type { WhyMoved } from './moved';
 
 export const WHY_METRICS = [
@@ -272,6 +273,8 @@ export interface WhyResult {
   named?: WhyNamed | null;
   /** Where it moved: platforms, topics and prompts (moved.ts). */
   moved?: WhyMoved | null;
+  /** One sharp change, told as its row on Overview has it (change.ts): it leads when it is there. */
+  change?: WhyChange | null;
   /** The periods asked for, when they couldn't be compared and others were (mcp/why.ts). */
   asked?: WhyAsked | null;
   /** With no earlier period to compare: since when it is tracked, and the day it can be compared from. */

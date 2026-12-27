@@ -842,7 +842,8 @@ export function ChatComposer({
         className="mb-1.5 flex flex-wrap items-center gap-1.5 empty:hidden"
       >
         {shownChips.map((chip) => {
-          const shown = chipLabel(chip.label);
+          // The days show whole: a change's two periods are what the question is about.
+          const shown = chip.key === 'dates' ? chip.label : chipLabel(chip.label);
           return (
             <span
               key={chip.key}

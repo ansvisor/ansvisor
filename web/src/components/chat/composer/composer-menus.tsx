@@ -67,6 +67,7 @@ const REFERENCE_MARK: Record<ChatReferenceType, string> = {
   prompt: '❝',
   page: '⌁',
   task: '◎',
+  change: '↕',
 };
 
 /** The tallest a menu gets (mockup: 300px). */

@@ -5535,6 +5535,28 @@
     "sendFailed": "Mesaj gönderilemedi"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{engine} üzerinde {name}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Çoğunlukla değişen prompt listesinden, yanıtlardan değil.",
+        "same_prompts": "Aynı promptlarda da değişti.",
+        "cannot_compare": "Karşılaştırmak için iki dönemde de sorulan prompt sayısı çok az.",
+        "no_detail": "Bu değişiklik için artık yalnızca iki değer okunabiliyor."
+      },
+      "countedAll": "Bu değişiklik o sırada tüm promptlar üzerinden sayıldı.",
+      "whereRose": "{name} en çok nerede yükseldi",
+      "whereFell": "{name} en çok nerede düştü",
+      "noMoved": "Tek başına çok değişen bir prompt yok.",
+      "tookPlace": "Bir rakibin yerinizi aldığı promptlar",
+      "notTaken": "{name}, karşılaştırılan promptlarda yerinizi almadı.",
+      "noneTook": "Okunan promptlarda hiçbir rakip yerinizi almadı.",
+      "citedNow": "Şimdi kaynak gösterilen, önce gösterilmeyen sayfalar",
+      "ownLost": "Artık kaynak gösterilmeyen sayfalarınız",
+      "site": "Kaynak gösterilen sayfalarınızdan değişenler",
+      "competitor": "Rakip",
+      "answers": "{count, plural, one {# yanıt} other {# yanıt}}"
+    },
     "aria": "Neden değişti",
     "versus": "{now}, önceki dönem {before}",
     "was": "önce {value}",
@@ -7059,7 +7081,8 @@
         "table": "Tablo",
         "prompt": "Prompt",
         "page": "Sayfa",
-        "task": "Aksiyon Merkezi görevi"
+        "task": "Aksiyon Merkezi görevi",
+        "change": "Keskin değişim"
       }
     },
     "plus": {
@@ -13550,7 +13573,8 @@
       "compare": "Karşılaştır",
       "why": "Nedenini gör",
       "whyQuestion": "{platform} üzerinde {metric} neden değişti: {window} {current}, önceki 28 günde {baseline}? Yanıtları ve yerimizi alan rakibi göster.",
-      "whyRivalQuestion": "{name} için {metric} {platform} üzerinde neden yükseldi: {window} {current}, öncesinde {baseline}? Yerimizi aldıkları yanıtları göster.",
+      "whyRivalQuestion": "{name} için {metric} {platform} üzerinde neden yükseldi: {window} {current}, önceki 28 günde {baseline}? Yerimizi aldıkları yanıtları göster.",
+      "chatDays": "{days}, önceki 28 güne göre",
       "close": "Bu değişimi bir hafta gizle",
       "moreBoth": "{up} yükseliş · {down} düşüş daha göster",
       "moreUp": "{count} yükseliş daha göster",

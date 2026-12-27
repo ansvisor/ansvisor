@@ -189,6 +189,8 @@ export interface RunProgress {
   assumptions?: string[];
   /** Why did it move analyses kept so far: the next one's card is n = whys + 1. */
   whys?: number;
+  /** The sharp change the message is about (See why) was read: a later Why read is its own. */
+  changeRead?: true;
   /** The next moves the model suggested last (CHAT-07 §C), kept once the run ends. */
   nextMoves?: NextMoveInput[];
   /** The first placeholder the run's last page version leaves to fill (W4-12a), for its next move. */

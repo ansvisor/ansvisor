@@ -5545,6 +5545,28 @@
     "sendFailed": "Falha ao enviar a mensagem"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} no {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Principalmente a lista de Prompts alterada, não as respostas.",
+        "same_prompts": "Também mudou nos mesmos Prompts.",
+        "cannot_compare": "Poucos Prompts foram feitos nos dois períodos para comparar.",
+        "no_detail": "Agora só é possível ler os dois valores desta mudança."
+      },
+      "countedAll": "Na época, esta mudança foi contada em todos os Prompts.",
+      "whereRose": "Onde {name} mais subiu",
+      "whereFell": "Onde {name} mais caiu",
+      "noMoved": "Nenhum Prompt sozinho mudou muito.",
+      "tookPlace": "Onde um concorrente ocupou o seu lugar",
+      "notTaken": "{name} não ocupou o seu lugar nos Prompts comparados.",
+      "noneTook": "Nenhum concorrente ocupou o seu lugar nos Prompts lidos.",
+      "citedNow": "Citadas agora, antes não",
+      "ownLost": "Suas páginas que deixaram de ser citadas",
+      "site": "Suas páginas citadas que mudaram",
+      "competitor": "Concorrente",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}"
+    },
     "aria": "Por que mudou",
     "versus": "{now} em relação a {before}",
     "was": "antes {value}",
@@ -7069,7 +7091,8 @@
         "table": "Tabela",
         "prompt": "Prompt",
         "page": "Página",
-        "task": "Tarefa da Central de ações"
+        "task": "Tarefa da Central de ações",
+        "change": "Mudança brusca"
       }
     },
     "plus": {
@@ -13560,7 +13583,8 @@
       "compare": "Comparar",
       "why": "Ver por quê",
       "whyQuestion": "Por que nossa {metric} mudou no {platform}: {current} nos {window} contra {baseline} nos 28 dias anteriores? Mostre as respostas e o concorrente que ocupou o lugar.",
-      "whyRivalQuestion": "Por que a {metric} de {name} subiu no {platform}: {current} nos {window} contra {baseline} antes? Mostre as respostas em que eles ocuparam nosso lugar.",
+      "whyRivalQuestion": "Por que a {metric} de {name} subiu no {platform}: {current} nos {window} contra {baseline} nos 28 dias anteriores? Mostre as respostas em que eles ocuparam nosso lugar.",
+      "chatDays": "{days} vs. os 28 dias anteriores",
       "close": "Ocultar esta mudança por uma semana",
       "moreBoth": "Mostrar mais {up} em alta · {down} em queda",
       "moreUp": "Mostrar mais {count} em alta",

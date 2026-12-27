@@ -5543,6 +5543,28 @@
     "sendFailed": "Bericht verzenden mislukt"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} op {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Vooral de gewijzigde promptlijst, niet de antwoorden.",
+        "same_prompts": "Ook bij dezelfde prompts was er verandering.",
+        "cannot_compare": "Te weinig prompts zijn in beide periodes gesteld om ze te vergelijken.",
+        "no_detail": "Van deze verandering zijn nu alleen nog de twee waarden te lezen."
+      },
+      "countedAll": "Deze verandering is destijds over alle prompts geteld.",
+      "whereRose": "Waar {name} het meest steeg",
+      "whereFell": "Waar {name} het meest daalde",
+      "noMoved": "Geen enkele prompt veranderde veel.",
+      "tookPlace": "Waar een concurrent uw plek innam",
+      "notTaken": "{name} nam uw plek niet in bij de vergeleken prompts.",
+      "noneTook": "Geen concurrent nam uw plek in bij de gelezen prompts.",
+      "citedNow": "Nu geciteerd, eerder niet",
+      "ownLost": "Uw pagina's die niet meer worden geciteerd",
+      "site": "Uw geciteerde pagina's die veranderden",
+      "competitor": "Concurrent",
+      "answers": "{count, plural, one {# antwoord} other {# antwoorden}}"
+    },
     "aria": "Waarom is dit veranderd",
     "versus": "{now} t.o.v. {before}",
     "was": "was {value}",
@@ -7067,7 +7089,8 @@
         "table": "Tabel",
         "prompt": "Prompt",
         "page": "Pagina",
-        "task": "Action Center-taak"
+        "task": "Action Center-taak",
+        "change": "Sterke verandering"
       }
     },
     "plus": {
@@ -13558,7 +13581,8 @@
       "compare": "Vergelijken",
       "why": "Bekijk waarom",
       "whyQuestion": "Waarom veranderde onze {metric} op {platform}: {current} in de {window} tegenover {baseline} in de 28 dagen ervoor? Toon de antwoorden en de concurrent die de plek innam.",
-      "whyRivalQuestion": "Waarom steeg de {metric} van {name} op {platform}: {current} in de {window} tegenover {baseline} ervoor? Toon de antwoorden waarin zij onze plek innamen.",
+      "whyRivalQuestion": "Waarom steeg de {metric} van {name} op {platform}: {current} in de {window} tegenover {baseline} in de 28 dagen ervoor? Toon de antwoorden waarin zij onze plek innamen.",
+      "chatDays": "{days} vs. de 28 dagen ervoor",
       "close": "Deze verandering een week verbergen",
       "moreBoth": "Toon nog {up} omhoog · {down} omlaag",
       "moreUp": "Toon nog {count} omhoog",

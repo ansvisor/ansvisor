@@ -5528,6 +5528,28 @@
     "sendFailed": "تعذّر إرسال الرسالة"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} على {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "السبب الأكبر هو تغيّر قائمة Prompts، لا الإجابات.",
+        "same_prompts": "حدث التغيّر في Prompts نفسها أيضًا.",
+        "cannot_compare": "عدد Prompts المطروحة في الفترتين معًا قليل جدًا للمقارنة.",
+        "no_detail": "لا يمكن الآن قراءة سوى القيمتين لهذا التغيّر."
+      },
+      "countedAll": "حُسب هذا التغيّر حينها على كل Prompts.",
+      "whereRose": "أين ارتفع {name} أكثر",
+      "whereFell": "أين انخفض {name} أكثر",
+      "noMoved": "لا يوجد Prompt واحد تغيّر كثيرًا.",
+      "tookPlace": "أين أخذ منافس مكانك",
+      "notTaken": "لم يأخذ {name} مكانك في Prompts التي تمت مقارنتها.",
+      "noneTook": "لم يأخذ أي منافس مكانك في Prompts التي تمت قراءتها.",
+      "citedNow": "يُستشهد بها الآن ولم تكن من قبل",
+      "ownLost": "صفحاتك التي لم يعد يُستشهد بها",
+      "site": "صفحاتك المستشهد بها التي تغيّرت",
+      "competitor": "منافس",
+      "answers": "{count, plural, one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}"
+    },
     "aria": "لماذا تغير هذا المؤشر",
     "versus": "{now} مقابل {before}",
     "was": "كانت {value}",
@@ -7052,7 +7074,8 @@
         "table": "جدول",
         "prompt": "Prompt",
         "page": "صفحة",
-        "task": "مهمة مركز الإجراءات"
+        "task": "مهمة مركز الإجراءات",
+        "change": "تغيّر حاد"
       }
     },
     "plus": {
@@ -13543,7 +13566,8 @@
       "compare": "مقارنة",
       "why": "اعرف السبب",
       "whyQuestion": "لماذا تغيّر {metric} لدينا على {platform}: {current} في {window} مقابل {baseline} في الـ 28 يومًا السابقة؟ أرني الإجابات والمنافس الذي أخذ المكان.",
-      "whyRivalQuestion": "لماذا ارتفع {metric} لدى {name} على {platform}: {current} في {window} مقابل {baseline} قبل ذلك؟ أرني الإجابات التي أخذوا فيها مكاننا.",
+      "whyRivalQuestion": "لماذا ارتفع {metric} لدى {name} على {platform}: {current} في {window} مقابل {baseline} في الـ 28 يومًا السابقة؟ أرني الإجابات التي أخذوا فيها مكاننا.",
+      "chatDays": "{days} مقابل الأيام الـ 28 السابقة",
       "close": "إخفاء هذا التغيّر لمدة أسبوع",
       "moreBoth": "عرض {up} صعود · {down} هبوط إضافي",
       "moreUp": "عرض {count} صعود إضافي",
