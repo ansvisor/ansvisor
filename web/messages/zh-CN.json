@@ -28413,7 +28413,7 @@
         "other": {
           "title": "没有找到您需要的？",
           "label": "我们应关联哪个工具？",
-          "placeholder": "例如：Shopware、Klaviyo",
+          "placeholder": "例如：Ecwid、Klaviyo",
           "send": "发送申请",
           "sent": "谢谢，我们已收到。",
           "short": "请填写工具名称。",
@@ -29972,6 +29972,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "您店铺的产品，通过店铺自己的登录读取。"
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "您店铺的产品，通过店铺自己的登录读取。"
       },
       "trendyol": {

@@ -28469,7 +28469,7 @@
         "other": {
           "title": "Ihre fehlt?",
           "label": "Welches Tool sollen wir anbinden?",
-          "placeholder": "z. B. Shopware, Klaviyo",
+          "placeholder": "z. B. Ecwid, Klaviyo",
           "send": "Anfrage senden",
           "sent": "Danke, ist angekommen.",
           "short": "Schreiben Sie den Namen des Tools.",
@@ -30028,6 +30028,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "Die Produkte Ihres Shops, ausgelesen mit eigenem Login."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "Die Produkte Ihres Shops, ausgelesen mit eigenem Login."
       },
       "trendyol": {

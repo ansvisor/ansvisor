@@ -16,6 +16,7 @@ export const INTEGRATION_NAMES: Readonly<Record<string, string>> = {
   shopify: 'Shopify',
   woocommerce: 'WooCommerce',
   magento: 'Magento',
+  shopware: 'Shopware',
   opencart: 'OpenCart',
   squarespace: 'Squarespace',
   bigcommerce: 'BigCommerce',

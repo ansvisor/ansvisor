@@ -28465,7 +28465,7 @@
         "other": {
           "title": "Staat de uwe er niet bij?",
           "label": "Welke tool moeten we koppelen?",
-          "placeholder": "bijv. Shopware, Klaviyo",
+          "placeholder": "bijv. Ecwid, Klaviyo",
           "send": "Verzoek versturen",
           "sent": "Bedankt, we hebben het ontvangen.",
           "short": "Schrijf de naam van de tool.",
@@ -30024,6 +30024,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
       },
       "trendyol": {

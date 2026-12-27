@@ -28440,7 +28440,7 @@
         "other": {
           "title": "찾는 항목이 없나요?",
           "label": "어떤 도구를 연결할까요?",
-          "placeholder": "예: Shopware, Klaviyo",
+          "placeholder": "예: Ecwid, Klaviyo",
           "send": "요청 보내기",
           "sent": "감사합니다. 접수했습니다.",
           "short": "도구 이름을 입력하세요.",
@@ -29999,6 +29999,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
       },
       "trendyol": {

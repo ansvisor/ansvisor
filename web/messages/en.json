@@ -28444,7 +28444,7 @@
         "other": {
           "title": "Don't see yours?",
           "label": "Which tool should we connect?",
-          "placeholder": "e.g. Shopware, Klaviyo",
+          "placeholder": "e.g. Ecwid, Klaviyo",
           "send": "Send request",
           "sent": "Thanks, we got it.",
           "short": "Write the tool's name.",
@@ -30001,6 +30001,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "Your store’s products, read with its own sign-in."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "Your store’s products, read with its own sign-in."
       },
       "trendyol": {

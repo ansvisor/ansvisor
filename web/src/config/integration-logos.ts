@@ -21,6 +21,7 @@ const LOGOS: Record<string, IntegrationLogo> = {
   squarespace: { src: `${DIR}/squarespace.svg`, invertInDark: true },
   opencart: { src: `${DIR}/opencart.png` },
   magento: { src: `${DIR}/magento.svg` },
+  shopware: { src: `${DIR}/shopware.svg` },
   webflow: { src: `${DIR}/webflow.svg` },
   wordpress: { src: `${DIR}/wordpress.png` },
   framer: { src: `${DIR}/framer.svg` },

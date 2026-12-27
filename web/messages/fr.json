@@ -28469,7 +28469,7 @@
         "other": {
           "title": "Vous ne voyez pas la vôtre ?",
           "label": "Quel outil devons-nous connecter ?",
-          "placeholder": "p. ex. Shopware, Klaviyo",
+          "placeholder": "p. ex. Ecwid, Klaviyo",
           "send": "Envoyer la demande",
           "sent": "Merci, c'est reçu.",
           "short": "Écrivez le nom de l'outil.",
@@ -30028,6 +30028,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "Les produits de votre boutique, lus avec ses propres identifiants."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "Les produits de votre boutique, lus avec ses propres identifiants."
       },
       "trendyol": {

@@ -176,6 +176,33 @@ describe('requestJson against a fake API', () => {
     // Once after the 429; the 503 may have been taken, so not again.
     expect(api.calls).toHaveLength(2);
   });
+
+  it('sends a body with its length, not in chunks', async () => {
+    api = await startFakeApi({ 'POST /search': () => ({ json: { data: [] } }) });
+    await api.request(`${api.origin}/search`, { method: 'POST', body: { name: 'Größe' } });
+    expect(api.calls[0]).toMatchObject({
+      body: { name: 'Größe' },
+      headers: { 'content-length': String(Buffer.byteLength('{"name":"Größe"}')) },
+    });
+    expect(api.calls[0].headers['transfer-encoding']).toBeUndefined();
+  });
+
+  it('tries a POST again as it would a GET when it is said to change nothing', async () => {
+    let n = 0;
+    api = await startFakeApi({
+      'POST /search': () => {
+        n += 1;
+        return n === 1 ? { status: 503 } : { json: { data: [] } };
+      },
+    });
+    const { data } = await api.request(`${api.origin}/search`, {
+      method: 'POST',
+      body: { filter: [] },
+      idempotent: true,
+    });
+    expect(data).toEqual({ data: [] });
+    expect(api.calls).toHaveLength(2);
+  });
 });
 
 describe('requestJson on a connection cut part way', () => {

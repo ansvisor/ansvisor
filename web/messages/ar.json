@@ -28450,7 +28450,7 @@
         "other": {
           "title": "لا ترى ما تبحث عنه؟",
           "label": "ما الأداة التي يجب أن نربطها؟",
-          "placeholder": "مثال: Shopware، Klaviyo",
+          "placeholder": "مثال: Ecwid، Klaviyo",
           "send": "إرسال الطلب",
           "sent": "شكرًا، تلقّينا طلبك.",
           "short": "اكتب اسم الأداة.",
@@ -30009,6 +30009,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "منتجات متجرك، تُقرأ ببيانات تسجيل الدخول الخاصة به."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "منتجات متجرك، تُقرأ ببيانات تسجيل الدخول الخاصة به."
       },
       "trendyol": {

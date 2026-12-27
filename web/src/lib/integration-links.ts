@@ -68,6 +68,7 @@ const CATALOG_STORES = new Set([
   'squarespace',
   'opencart',
   'magento',
+  'shopware',
   'trendyol',
   'hepsiburada',
   'n11',

@@ -15,7 +15,8 @@ import { PageFetchError, checkPageUrl, publicOnlyLookup } from '../lib/safe-fetc
  * the sign-in to another host.
  *
  * It waits and tries again on 429, and, for a call that changes nothing
- * (GET, HEAD, PUT, DELETE), on 502, 503 and 504 and on a dropped connection:
+ * (GET, HEAD, PUT, DELETE, or a POST marked `idempotent`), on 502, 503 and
+ * 504 and on a dropped connection:
  * as long as the API's Retry-After says, else 1, 2, 4 seconds (with a little
  * jitter), RETRIES times. A wait longer than MAX_WAIT_MS ends the call
  * ('rate_limited'), and the daily run tries the source again later.
@@ -144,8 +145,9 @@ function once(url, { method, headers, body, lookup, signal, maxBytes }) {
       },
     );
     req.on('error', reject);
-    if (body != null) req.write(body);
-    req.end();
+    // In one piece, so it's sent with its length: from a body in chunks, PHP
+    // behind an older Apache (2.4.29, for one) gets nothing.
+    req.end(body);
   });
 }
 
@@ -153,13 +155,15 @@ function once(url, { method, headers, body, lookup, signal, maxBytes }) {
  * Calls a JSON API (see above).
  *
  * @param {string} address
- * @param {{ method?: string, headers?: Record<string, string>, query?: Record<string, string|number>, body?: unknown, form?: Record<string, string>, text?: boolean, timeoutMs?: number, maxBytes?: number, retries?: number, maxWaitMs?: number, errorBody?: boolean, lookup?: Function, ports?: string[], allowHttp?: boolean, sleep?: (ms: number) => Promise<void>, signal?: AbortSignal }} [opts]
+ * @param {{ method?: string, headers?: Record<string, string>, query?: Record<string, string|number>, body?: unknown, form?: Record<string, string>, text?: boolean, idempotent?: boolean, timeoutMs?: number, maxBytes?: number, retries?: number, maxWaitMs?: number, errorBody?: boolean, lookup?: Function, ports?: string[], allowHttp?: boolean, sleep?: (ms: number) => Promise<void>, signal?: AbortSignal }} [opts]
  *   `body` is sent as JSON; `form` instead, as a form
  *   (application/x-www-form-urlencoded), as OAuth token endpoints take it.
- *   `text`: the answer is returned as text, not parsed (a JSONL export). Only https is called: a sign-in never crosses
- *   the network in the clear. `lookup`, `ports` and `allowHttp` replace the
- *   public-only lookup, the web ports and https, and `sleep` the waits;
- *   tests use them.
+ *   `text`: the answer is returned as text, not parsed (a JSONL export).
+ *   `idempotent`: a POST that changes nothing (a search, its filters in the
+ *   body), tried again as a GET is.
+ *   Only https is called: a sign-in never crosses the network in the clear.
+ *   `lookup`, `ports` and `allowHttp` replace the public-only lookup, the web
+ *   ports and https, and `sleep` the waits; tests use them.
  * @returns {Promise<{ status: number, headers: object, data: unknown }>} data: the parsed body, or null when empty
  */
 export async function requestJson(address, opts = {}) {
@@ -192,7 +196,8 @@ export async function requestJson(address, opts = {}) {
   }
   // A call that changes something is tried again only when the API said it
   // didn't take it (429): after a 5xx or a dropped connection it may have.
-  const idempotent = ['GET', 'HEAD', 'PUT', 'DELETE'].includes(method.toUpperCase());
+  const idempotent =
+    opts.idempotent ?? ['GET', 'HEAD', 'PUT', 'DELETE'].includes(method.toUpperCase());
   for (const [name, value] of Object.entries(query ?? {})) {
     if (value != null) url.searchParams.set(name, String(value));
   }

@@ -28457,7 +28457,7 @@
         "other": {
           "title": "Aradığınız yok mu?",
           "label": "Hangi aracı bağlamalıyız?",
-          "placeholder": "örn. Shopware, Klaviyo",
+          "placeholder": "örn. Ecwid, Klaviyo",
           "send": "İstek gönder",
           "sent": "Teşekkürler, aldık.",
           "short": "Aracın adını yazın.",
@@ -30028,6 +30028,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
       "product_feed": {

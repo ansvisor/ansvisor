@@ -1,0 +1,553 @@
+{
+  "salesChannels": {
+    "total": 2,
+    "data": [
+      {
+        "id": "a1000000000000000000000000000000",
+        "navigationCategoryId": "c0000000000000000000000000000000",
+        "maintenance": false,
+        "domains": [
+          {
+            "url": "http://shop.example",
+            "languageId": "e0000000000000000000000000000000",
+            "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+            "currency": {
+              "id": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "isoCode": "EUR",
+              "factor": 1,
+              "itemRounding": { "decimals": 2, "interval": 0.01, "roundForNet": true }
+            }
+          },
+          {
+            "url": "https://shop.example",
+            "languageId": "e0000000000000000000000000000000",
+            "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+            "currency": {
+              "id": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "isoCode": "EUR",
+              "factor": 1,
+              "itemRounding": { "decimals": 2, "interval": 0.01, "roundForNet": true }
+            }
+          },
+          {
+            "url": "https://shop.example/de",
+            "languageId": "de000000000000000000000000000000",
+            "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+            "currency": {
+              "id": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "isoCode": "EUR",
+              "factor": 1,
+              "itemRounding": { "decimals": 2, "interval": 0.01, "roundForNet": true }
+            }
+          },
+          {
+            "url": "https://shop.example/us",
+            "languageId": "e0000000000000000000000000000000",
+            "currencyId": "d0000000000000000000000000000000",
+            "currency": {
+              "id": "d0000000000000000000000000000000",
+              "isoCode": "USD",
+              "factor": 1.17,
+              "itemRounding": { "decimals": 2, "interval": 0.01, "roundForNet": true }
+            }
+          }
+        ]
+      },
+      {
+        "id": "a2000000000000000000000000000000",
+        "navigationCategoryId": "c0000000000000000000000000000000",
+        "maintenance": false,
+        "domains": [
+          {
+            "url": "default.headless0",
+            "languageId": "e0000000000000000000000000000000",
+            "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+            "currency": {
+              "id": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "isoCode": "EUR",
+              "factor": 1,
+              "itemRounding": { "decimals": 2, "interval": 0.01, "roundForNet": true }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "context": {
+      "ruleIds": ["f2000000000000000000000000000000", "f1000000000000000000000000000000"],
+      "taxState": "gross"
+    },
+    "currency": { "id": "b7d2554b0ce847cd82f3ac9bd1c0dfca", "isoCode": "EUR" },
+    "itemRounding": { "decimals": 2, "interval": 0.01, "roundForNet": true },
+    "currentCustomerGroup": { "displayGross": true, "priceBasis": "gross" },
+    "taxRules": [
+      { "id": "7a000000000000000000000000000000", "taxRate": 19 },
+      { "id": "7b000000000000000000000000000000", "taxRate": 0 }
+    ]
+  },
+  "priced": {
+    "7a000000000000000000000000000000": [{ "calculatedPrice": { "taxRules": [{ "taxRate": 7 }] } }]
+  },
+  "settings": { "total": 0, "data": [] },
+  "categories": {
+    "total": 7,
+    "data": [
+      {
+        "id": "c1000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|",
+        "translated": { "name": "Gear" },
+        "productAssignmentType": "product",
+        "productStreamId": null
+      },
+      {
+        "id": "c2000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|c1000000000000000000000000000000|",
+        "translated": { "name": "Bags" },
+        "productAssignmentType": "product",
+        "productStreamId": null
+      },
+      {
+        "id": "c3000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|",
+        "translated": { "name": "Men" },
+        "productAssignmentType": "product",
+        "productStreamId": null
+      },
+      {
+        "id": "c4000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|c3000000000000000000000000000000|",
+        "translated": { "name": "Tops" },
+        "productAssignmentType": "product",
+        "productStreamId": null
+      },
+      {
+        "id": "c5000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|c3000000000000000000000000000000|c4000000000000000000000000000000|",
+        "translated": { "name": "Hoodies & Sweatshirts" },
+        "productAssignmentType": "product",
+        "productStreamId": null
+      },
+      {
+        "id": "c7000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|c6000000000000000000000000000000|",
+        "translated": { "name": "Old Bags" },
+        "productAssignmentType": "product",
+        "productStreamId": null
+      },
+      {
+        "id": "c8000000000000000000000000000000",
+        "path": "|c0000000000000000000000000000000|",
+        "translated": { "name": "Winter Picks" },
+        "productAssignmentType": "product_stream",
+        "productStreamId": "5a000000000000000000000000000000"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "total": 101,
+      "data": [
+        {
+          "id": "b1000000000000000000000000000000",
+          "productNumber": "TDB-1",
+          "translated": {
+            "name": "Trail Duffle Bag",
+            "description": "<p>A roomy duffle\nfor the trail &amp; the gym.</p>"
+          },
+          "price": [
+            {
+              "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "net": 84.03,
+              "gross": 100,
+              "linked": true,
+              "listPrice": {
+                "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+                "net": 105.04,
+                "gross": 125,
+                "linked": true,
+                "listPrice": null
+              }
+            }
+          ],
+          "parentId": null,
+          "taxId": "7a000000000000000000000000000000",
+          "childCount": 0,
+          "canonicalProductId": null,
+          "ean": "4006381333931",
+          "manufacturerNumber": "ACM-TDB",
+          "manufacturer": { "translated": { "name": "Acme" } },
+          "prices": [],
+          "minPurchase": 1,
+          "stock": 12,
+          "availableStock": 12,
+          "available": true,
+          "releaseDate": null,
+          "restockTime": null,
+          "cover": {
+            "position": 4,
+            "media": {
+              "mimeType": "image/jpeg",
+              "url": "https://shop.example/media/duffle-front.jpg?ts=1798329600"
+            }
+          },
+          "media": [
+            {
+              "position": 3,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/duffle-side.jpg?ts=1798329600"
+              }
+            },
+            {
+              "position": 4,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/duffle-front.jpg?ts=1798329600"
+              }
+            },
+            {
+              "position": 2,
+              "media": {
+                "mimeType": "video/mp4",
+                "url": "https://shop.example/media/duffle.mp4?ts=1798329600"
+              }
+            },
+            {
+              "position": 1,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/duffle-back.jpg?ts=1798329600"
+              }
+            }
+          ],
+          "options": [],
+          "properties": [
+            {
+              "translated": { "name": "Nylon" },
+              "group": { "translated": { "name": "Material" } }
+            },
+            {
+              "translated": { "name": "Polyester" },
+              "group": { "translated": { "name": "Material" } }
+            },
+            { "translated": { "name": "Green" }, "group": { "translated": { "name": "Color" } } }
+          ],
+          "categories": [
+            { "id": "c2000000000000000000000000000000" },
+            { "id": "c8000000000000000000000000000000" }
+          ],
+          "streamIds": null,
+          "seoUrls": [
+            {
+              "salesChannelId": "a9000000000000000000000000000000",
+              "seoPathInfo": "Outlet/Trail-Duffle-Bag"
+            },
+            {
+              "salesChannelId": "a1000000000000000000000000000000",
+              "seoPathInfo": "Trail-Duffle-Bag/TDB-1"
+            }
+          ]
+        },
+        {
+          "id": "b2000000000000000000000000000000",
+          "productNumber": "RH-1",
+          "translated": { "name": "Ridge Hoodie", "description": "Brushed fleece." },
+          "price": [
+            {
+              "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "net": 67.23,
+              "gross": 80,
+              "linked": true,
+              "listPrice": null
+            }
+          ],
+          "parentId": null,
+          "taxId": "7a000000000000000000000000000000",
+          "childCount": 3,
+          "canonicalProductId": null,
+          "ean": null,
+          "manufacturerNumber": null,
+          "manufacturer": { "translated": { "name": "Acme" } },
+          "prices": [],
+          "minPurchase": 1,
+          "stock": 0,
+          "availableStock": 0,
+          "available": true,
+          "releaseDate": null,
+          "restockTime": null,
+          "cover": {
+            "position": 1,
+            "media": {
+              "mimeType": "image/jpeg",
+              "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+            }
+          },
+          "media": [
+            {
+              "position": 1,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+              }
+            }
+          ],
+          "options": [],
+          "properties": [
+            {
+              "translated": { "name": "Cotton" },
+              "group": { "translated": { "name": "Material" } }
+            },
+            { "translated": { "name": "Mixed" }, "group": { "translated": { "name": "Color" } } }
+          ],
+          "categories": [{ "id": "c5000000000000000000000000000000" }],
+          "streamIds": ["5a000000000000000000000000000000"],
+          "seoUrls": [
+            {
+              "salesChannelId": "a1000000000000000000000000000000",
+              "seoPathInfo": "Ridge-Hoodie/RH-1"
+            }
+          ]
+        },
+        {
+          "id": "b2100000000000000000000000000000",
+          "productNumber": "RH-1.1",
+          "translated": { "name": "Ridge Hoodie", "description": "Brushed fleece." },
+          "price": [
+            {
+              "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "net": 67.23,
+              "gross": 80,
+              "linked": true,
+              "listPrice": null
+            }
+          ],
+          "parentId": "b2000000000000000000000000000000",
+          "taxId": "7a000000000000000000000000000000",
+          "childCount": 0,
+          "canonicalProductId": null,
+          "ean": null,
+          "manufacturerNumber": null,
+          "manufacturer": { "translated": { "name": "Acme" } },
+          "prices": [],
+          "minPurchase": 1,
+          "stock": 5,
+          "availableStock": 5,
+          "available": true,
+          "releaseDate": null,
+          "restockTime": null,
+          "cover": {
+            "position": 1,
+            "media": {
+              "mimeType": "image/jpeg",
+              "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+            }
+          },
+          "media": [
+            {
+              "position": 1,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+              }
+            }
+          ],
+          "options": [
+            { "translated": { "name": "Black" }, "group": { "translated": { "name": "Color" } } },
+            { "translated": { "name": "S" }, "group": { "translated": { "name": "Size" } } }
+          ],
+          "properties": [
+            {
+              "translated": { "name": "Cotton" },
+              "group": { "translated": { "name": "Material" } }
+            },
+            { "translated": { "name": "Mixed" }, "group": { "translated": { "name": "Color" } } }
+          ],
+          "categories": [{ "id": "c5000000000000000000000000000000" }],
+          "streamIds": ["5a000000000000000000000000000000"],
+          "seoUrls": [
+            {
+              "salesChannelId": "a1000000000000000000000000000000",
+              "seoPathInfo": "Ridge-Hoodie/RH-1.1"
+            }
+          ]
+        },
+        {
+          "id": "b2200000000000000000000000000000",
+          "productNumber": "RH-1.2",
+          "translated": { "name": "Ridge Hoodie", "description": "Brushed fleece." },
+          "price": [
+            {
+              "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "net": 67.23,
+              "gross": 80,
+              "linked": true,
+              "listPrice": null
+            }
+          ],
+          "parentId": "b2000000000000000000000000000000",
+          "taxId": "7a000000000000000000000000000000",
+          "childCount": 0,
+          "canonicalProductId": null,
+          "ean": null,
+          "manufacturerNumber": null,
+          "manufacturer": { "translated": { "name": "Acme" } },
+          "prices": [],
+          "minPurchase": 1,
+          "stock": 0,
+          "availableStock": 0,
+          "available": false,
+          "releaseDate": null,
+          "restockTime": null,
+          "cover": {
+            "position": 1,
+            "media": {
+              "mimeType": "image/jpeg",
+              "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+            }
+          },
+          "media": [
+            {
+              "position": 1,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+              }
+            }
+          ],
+          "options": [
+            { "translated": { "name": "Blue" }, "group": { "translated": { "name": "Color" } } },
+            { "translated": { "name": "S" }, "group": { "translated": { "name": "Size" } } }
+          ],
+          "properties": [
+            {
+              "translated": { "name": "Cotton" },
+              "group": { "translated": { "name": "Material" } }
+            },
+            { "translated": { "name": "Mixed" }, "group": { "translated": { "name": "Color" } } }
+          ],
+          "categories": [{ "id": "c5000000000000000000000000000000" }],
+          "streamIds": ["5a000000000000000000000000000000"],
+          "seoUrls": [
+            {
+              "salesChannelId": "a1000000000000000000000000000000",
+              "seoPathInfo": "Ridge-Hoodie/RH-1.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "total": 101,
+      "data": [
+        {
+          "id": "b2300000000000000000000000000000",
+          "productNumber": "RH-1.3",
+          "translated": { "name": "Ridge Hoodie in M", "description": "Brushed fleece." },
+          "price": [
+            {
+              "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "net": 60.5,
+              "gross": 72,
+              "linked": true,
+              "listPrice": {
+                "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+                "net": 71.43,
+                "gross": 85,
+                "linked": true,
+                "listPrice": null
+              }
+            }
+          ],
+          "parentId": "b2000000000000000000000000000000",
+          "taxId": "7a000000000000000000000000000000",
+          "childCount": 0,
+          "canonicalProductId": null,
+          "ean": null,
+          "manufacturerNumber": null,
+          "manufacturer": { "translated": { "name": "Acme" } },
+          "prices": [],
+          "minPurchase": 1,
+          "stock": 3,
+          "availableStock": 3,
+          "available": true,
+          "releaseDate": null,
+          "restockTime": null,
+          "cover": {
+            "position": 1,
+            "media": {
+              "mimeType": "image/jpeg",
+              "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+            }
+          },
+          "media": [
+            {
+              "position": 1,
+              "media": {
+                "mimeType": "image/jpeg",
+                "url": "https://shop.example/media/hoodie.jpg?ts=1798329600"
+              }
+            }
+          ],
+          "options": [
+            { "translated": { "name": "Black" }, "group": { "translated": { "name": "Color" } } },
+            { "translated": { "name": "M" }, "group": { "translated": { "name": "Size" } } }
+          ],
+          "properties": [
+            {
+              "translated": { "name": "Cotton" },
+              "group": { "translated": { "name": "Material" } }
+            },
+            { "translated": { "name": "Mixed" }, "group": { "translated": { "name": "Color" } } }
+          ],
+          "categories": [{ "id": "c5000000000000000000000000000000" }],
+          "streamIds": ["5a000000000000000000000000000000"],
+          "seoUrls": [
+            {
+              "salesChannelId": "a1000000000000000000000000000000",
+              "seoPathInfo": "Ridge-Hoodie/RH-1.3"
+            }
+          ]
+        },
+        {
+          "id": "b3000000000000000000000000000000",
+          "productNumber": "GW-1",
+          "translated": { "name": "Gift Wrap", "description": null },
+          "price": [
+            {
+              "currencyId": "b7d2554b0ce847cd82f3ac9bd1c0dfca",
+              "net": 2.94,
+              "gross": 3.5,
+              "linked": true,
+              "listPrice": null
+            }
+          ],
+          "parentId": null,
+          "taxId": "7a000000000000000000000000000000",
+          "childCount": 0,
+          "canonicalProductId": null,
+          "ean": null,
+          "manufacturerNumber": null,
+          "manufacturer": null,
+          "prices": [],
+          "minPurchase": 1,
+          "stock": 0,
+          "availableStock": 0,
+          "available": true,
+          "releaseDate": null,
+          "restockTime": 3,
+          "cover": null,
+          "media": [],
+          "options": [],
+          "properties": [],
+          "categories": [
+            { "id": "c7000000000000000000000000000000" },
+            { "id": "d1000000000000000000000000000000" }
+          ],
+          "streamIds": null,
+          "seoUrls": []
+        }
+      ]
+    }
+  ]
+}

@@ -28459,7 +28459,7 @@
         "other": {
           "title": "Nie widzisz swojej?",
           "label": "Które narzędzie mamy połączyć?",
-          "placeholder": "np. Shopware, Klaviyo",
+          "placeholder": "np. Ecwid, Klaviyo",
           "send": "Wyślij prośbę",
           "sent": "Dziękujemy, otrzymaliśmy.",
           "short": "Wpisz nazwę narzędzia.",
@@ -30018,6 +30018,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
       },
       "trendyol": {

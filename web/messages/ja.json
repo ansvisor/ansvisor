@@ -28458,7 +28458,7 @@
         "other": {
           "title": "お探しのものがありませんか？",
           "label": "どのツールを連携しますか？",
-          "placeholder": "例: Shopware、Klaviyo",
+          "placeholder": "例: Ecwid、Klaviyo",
           "send": "リクエストを送信",
           "sent": "ありがとうございます。受け付けました。",
           "short": "ツール名を入力してください。",
@@ -30017,6 +30017,10 @@
       },
       "magento": {
         "name": "Magento",
+        "description": "専用ログインで読み込むストアの商品データ。"
+      },
+      "shopware": {
+        "name": "Shopware",
         "description": "専用ログインで読み込むストアの商品データ。"
       },
       "trendyol": {
