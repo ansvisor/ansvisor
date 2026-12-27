@@ -228,7 +228,8 @@ describe('explainChangeFor', () => {
     ];
     db.tables.prompts = ['p1', 'p2', 'p3'].map((id) => ({
       id,
-      brand_id: BRAND,
+      // As the table is: a prompt's brand is its prompt set's.
+      prompt_sets: { brand_id: BRAND },
       text: `text ${id}`,
     }));
     const at = (id: string, prompt: string, position: number | null, brand = BRAND) => ({
@@ -576,10 +577,18 @@ describe('explainChangeFor, the facts of a why answer', () => {
     ];
     db.tables.prompts = PROMPTS.map((id, i) => ({
       id,
-      brand_id: BRAND,
+      // As the table is: a prompt's brand is its prompt set's.
+      prompt_sets: { brand_id: BRAND },
       text: `question ${i}`,
       topic_id: i < 5 ? 't1' : 't2',
     }));
+    // Another brand's prompt is never read.
+    db.tables.prompts.push({
+      id: 'theirs',
+      prompt_sets: { brand_id: THEIR_BRAND },
+      text: 'their question',
+      topic_id: 't1',
+    });
   });
 
   it('score fell: says on which platform and topic, also with no cause found', async () => {
