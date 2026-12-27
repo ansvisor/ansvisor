@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",
-      "startTracking": "Tracking mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} starten"
+      "startTracking": "Tracking mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} starten",
+      "seeIdeas": "Ihre Prompt-Ideen ansehen"
     },
     "trackingStarts": "Wählen Sie als Nächstes, wie Sie starten möchten. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten oder ein Paket kaufen} other {wenn Sie ein Paket auswählen}}.",
     "saved": "Einrichtung gespeichert. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten oder ein Paket kaufen} other {wenn Sie ein Paket auswählen}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Eigene hinzufügen",
       "add": "Hinzufügen",
       "answersADay": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}}: {answers, plural, one {# Antwort} other {# Antworten}} pro Tag.",
-      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss."
+      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss.",
+      "brandReadyCompetitors": "Fertig: Als Nächstes kommen Ihre Mitbewerber"
     },
     "badge": {
       "trial": "{days}-tägige kostenlose Testversion",
@@ -991,7 +993,8 @@
       "skip": "Überspringen",
       "notSaved": "Gespeichert wird erst, wenn Sie fortfahren",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} aus Ihrer Datei"
-    }
+    },
+    "trackingStartsWithPick": "Das Tracking beginnt mit dem ersten Prompt, den Sie im nächsten Schritt auswählen. Die ersten Antworten kommen innerhalb von Minuten."
   },
   "planOffer": {
     "why": {
@@ -20984,6 +20987,16 @@
         "promptsHint": "Fragen, die Ihre Käufer der KI stellen.",
         "promptsAdd": "Fügen Sie eine mit + hinzu, und wir verfolgen sie jeden Tag.",
         "topicsHint": "Themen, die Sie noch nicht verfolgen. Fügen Sie eines hinzu, und es bringt eigene Prompts mit."
+      },
+      "welcome": {
+        "title": "{count} Fragen, die Ihre Käufer der KI stellen",
+        "body": "Wählen Sie bis zu {max} zum Tracken aus. Wir stellen sie der KI jeden Tag und zeigen Ihnen, wo Sie gegenüber Ihren Mitbewerbern stehen.",
+        "bodyNoLimit": "Wählen Sie aus, welche Sie tracken möchten. Wir stellen sie der KI jeden Tag und zeigen Ihnen, wo Sie gegenüber Ihren Mitbewerbern stehen.",
+        "step1": "Wählen Sie mit + die Fragen aus, die für Sie wichtig sind",
+        "step2": "Wir fragen jeden Tag {platforms}",
+        "step2Any": "Wir fragen die KI-Plattformen jeden Tag",
+        "step3": "Sehen Sie, wer genannt wird und was Sie tun können",
+        "start": "Auswahl starten"
       }
     },
     "discover": {

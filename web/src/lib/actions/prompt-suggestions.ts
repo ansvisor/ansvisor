@@ -40,6 +40,7 @@ import { lockSuggestions, type LockedPreview } from '@/lib/prompts/locked-previe
 import { readLockedPreviewState } from '@/lib/prompts/locked-preview-read';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
+  ensurePromptSet,
   getBrandContext,
   importPromptRowsWith,
   planPromptEngines,
@@ -608,21 +609,13 @@ async function promptTarget(
   brandId: string,
   options?: { platforms?: string[]; models?: string[] },
 ): Promise<{ promptSetId: string; platforms: string[]; models: string[] } | { error: string }> {
-  const { data: ps, error: psErr } = await supabase
-    .from('prompt_sets')
-    .select('id')
-    .eq('brand_id', brandId)
-    .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (psErr || !ps) {
-    return { error: 'No prompt set exists for this brand. Create one first.' };
-  }
+  const set = await ensurePromptSet(supabase, brandId);
+  if ('error' in set) return { error: set.error };
 
   const picked = cleanPickedEngines(options);
-  if (picked) return { promptSetId: ps.id, ...picked };
+  if (picked) return { promptSetId: set.id, ...picked };
   const { organizationId } = await getBrandContext(supabase, brandId);
-  return { promptSetId: ps.id, ...planPromptEngines(await getOrgPlan(organizationId, supabase)) };
+  return { promptSetId: set.id, ...planPromptEngines(await getOrgPlan(organizationId, supabase)) };
 }
 
 /**

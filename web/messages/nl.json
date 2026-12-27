@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
-      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}"
+      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}",
+      "seeIdeas": "Bekijk uw promptideeën"
     },
     "trackingStarts": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
     "saved": "Instellingen opgeslagen. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Voeg uw eigen toe",
       "add": "Toevoegen",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag.",
-      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden."
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
+      "brandReadyCompetitors": "Klaar: nu uw concurrenten"
     },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
@@ -991,7 +993,8 @@
       "skip": "Overslaan",
       "notSaved": "Er wordt niets opgeslagen totdat je doorgaat",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} uit je bestand"
-    }
+    },
+    "trackingStartsWithPick": "Het volgen begint met de eerste prompt die u op het volgende scherm kiest. De eerste antwoorden komen binnen enkele minuten."
   },
   "planOffer": {
     "why": {
@@ -20980,6 +20983,16 @@
         "promptsHint": "Vragen die uw kopers aan AI stellen.",
         "promptsAdd": "Voeg er een toe met + en we volgen die elke dag.",
         "topicsHint": "Onderwerpen die u nog niet volgt. Voeg er een toe en het komt met eigen prompts."
+      },
+      "welcome": {
+        "title": "{count} vragen die uw kopers aan AI stellen",
+        "body": "Kies er maximaal {max} om te volgen. We stellen ze elke dag aan AI en laten zien waar u staat ten opzichte van uw concurrenten.",
+        "bodyNoLimit": "Kies welke u wilt volgen. We stellen ze elke dag aan AI en laten zien waar u staat ten opzichte van uw concurrenten.",
+        "step1": "Kies met + de vragen die voor u belangrijk zijn",
+        "step2": "We vragen het elke dag aan {platforms}",
+        "step2Any": "We vragen het elke dag aan de AI-platforms",
+        "step3": "Zie wie er wordt genoemd en wat u kunt doen",
+        "start": "Begin met kiezen"
       }
     },
     "discover": {

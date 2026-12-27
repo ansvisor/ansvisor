@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
-      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat"
+      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat",
+      "seeIdeas": "Prompt önerilerinizi görün"
     },
     "trackingStarts": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
     "saved": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Kendi rakiplerinizi ekleyin",
       "add": "Ekle",
       "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
+      "brandReadyCompetitors": "Hazır: sırada rakipleriniz var"
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
@@ -991,7 +993,8 @@
       "skip": "Atla",
       "notSaved": "Siz devam edene kadar hiçbir şey kaydedilmez",
       "fromFile": "Dosyanızdan <b>{count}</b> Prompt"
-    }
+    },
+    "trackingStartsWithPick": "Takip, sonraki ekranda seçeceğiniz ilk promptla başlar. İlk cevaplar dakikalar içinde gelir."
   },
   "planOffer": {
     "why": {
@@ -20972,6 +20975,16 @@
         "promptsHint": "Müşterilerinizin yapay zekâya sorduğu sorular.",
         "promptsAdd": "+ ile ekleyin, her gün takip edelim.",
         "topicsHint": "Henüz takip etmediğiniz konular. Birini ekleyin, kendi promptlarıyla gelsin."
+      },
+      "welcome": {
+        "title": "Alıcılarınızın yapay zekâya sorduğu {count} soru",
+        "body": "Takip etmek için en fazla {max} tanesini seçin. Bunları yapay zekâya her gün sorar, rakiplerinize göre nerede olduğunuzu gösteririz.",
+        "bodyNoLimit": "Takip etmek istediklerinizi seçin. Bunları yapay zekâya her gün sorar, rakiplerinize göre nerede olduğunuzu gösteririz.",
+        "step1": "Sizin için önemli soruları + ile seçin",
+        "step2": "Her gün şu platformlara sorarız: {platforms}",
+        "step2Any": "Yapay zekâ platformlarına her gün sorarız",
+        "step3": "Kimin önerildiğini ve ne yapmanız gerektiğini görün",
+        "start": "Seçmeye başla"
       }
     },
     "discover": {

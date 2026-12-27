@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Continua con {count, plural, one {# concorrente} other {# concorrenti}}",
-      "startTracking": "Avvia il monitoraggio con {count, plural, one {# concorrente} other {# concorrenti}}"
+      "startTracking": "Avvia il monitoraggio con {count, plural, one {# concorrente} other {# concorrenti}}",
+      "seeIdeas": "Vedi le tue idee di prompt"
     },
     "trackingStarts": "Ora scegli come iniziare. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita o acquisti un piano} other {quando scegli un piano}}.",
     "saved": "Configurazione salvata. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita o acquisti un piano} other {quando scegli un piano}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Aggiungi i tuoi",
       "add": "Aggiungi",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompt}} × {platforms, plural, one {# piattaforma} other {# piattaforme}}: {answers, plural, one {# risposta} other {# risposte}} al giorno.",
-      "firstAnswers": "Le prime risposte arrivano pochi minuti dopo aver finito."
+      "firstAnswers": "Le prime risposte arrivano pochi minuti dopo aver finito.",
+      "brandReadyCompetitors": "Pronto: ora i tuoi concorrenti"
     },
     "badge": {
       "trial": "Prova gratuita di {days} giorni",
@@ -991,7 +993,8 @@
       "skip": "Salta",
       "notSaved": "Non viene salvato nulla finché non continui",
       "fromFile": "<b>{count}</b> Prompt dal tuo file"
-    }
+    },
+    "trackingStartsWithPick": "Il monitoraggio parte dal primo prompt che scegli nella prossima schermata. Le prime risposte arrivano in pochi minuti."
   },
   "planOffer": {
     "why": {
@@ -20980,6 +20983,16 @@
         "promptsHint": "Le domande che i tuoi acquirenti fanno all'IA.",
         "promptsAdd": "Aggiungine una con + e la monitoriamo ogni giorno.",
         "topicsHint": "Argomenti che non monitori ancora. Aggiungine uno e arriva con i suoi prompt."
+      },
+      "welcome": {
+        "title": "{count} domande che i tuoi clienti fanno all’IA",
+        "body": "Scegline fino a {max} da monitorare. Le poniamo all’IA ogni giorno e ti mostriamo dove sei rispetto ai concorrenti.",
+        "bodyNoLimit": "Scegli quelle da monitorare. Le poniamo all’IA ogni giorno e ti mostriamo dove sei rispetto ai concorrenti.",
+        "step1": "Scegli con + le domande che contano per te",
+        "step2": "Ogni giorno interroghiamo {platforms}",
+        "step2Any": "Ogni giorno interroghiamo le piattaforme di IA",
+        "step3": "Scopri chi viene nominato e cosa fare",
+        "start": "Inizia a scegliere"
       }
     },
     "discover": {

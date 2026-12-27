@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
-      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}"
+      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
+      "seeIdeas": "See your prompt ideas"
     },
     "trackingStarts": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
     "saved": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Add your own",
       "add": "Add",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
-      "firstAnswers": "First answers arrive within minutes of finishing."
+      "firstAnswers": "First answers arrive within minutes of finishing.",
+      "brandReadyCompetitors": "Ready: next, your competitors"
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -991,7 +993,8 @@
       "skip": "Skip",
       "notSaved": "Nothing is saved until you continue",
       "fromFile": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} from your file"
-    }
+    },
+    "trackingStartsWithPick": "Tracking starts with the first prompt you pick on the next screen. The first answers arrive within minutes."
   },
   "planOffer": {
     "why": {
@@ -20959,6 +20962,16 @@
         "promptsHint": "Questions your buyers ask AI.",
         "promptsAdd": "Add one with + and we track it every day.",
         "topicsHint": "Subjects you don't track yet. Add one and it comes with its own prompts."
+      },
+      "welcome": {
+        "title": "Here are {count} questions your buyers ask AI",
+        "body": "Pick up to {max} to track. We ask them to AI every day and show you where you stand against your competitors.",
+        "bodyNoLimit": "Pick the ones to track. We ask them to AI every day and show you where you stand against your competitors.",
+        "step1": "Pick the questions that matter to you with +",
+        "step2": "We ask {platforms} every day",
+        "step2Any": "We ask the AI platforms every day",
+        "step3": "See who gets named, and what to do about it",
+        "start": "Start picking"
       }
     },
     "discover": {

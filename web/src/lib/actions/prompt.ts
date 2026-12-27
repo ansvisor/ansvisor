@@ -1268,8 +1268,9 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     count: 1,
     source: 'single',
   });
-  // Its keyword analysis (funnel stage, Demand) within minutes.
-  await askNewPromptVolumes(ps.brand_id as string);
+  // Its keyword analysis (funnel stage, Demand) within minutes, and on the
+  // brand's first day its first answers too.
+  await askNewPromptVolumes(ps.brand_id as string, { firstPicks: true });
   const prompt = mapPromptRow(data as Record<string, unknown>);
   return waiting ? { prompt, waiting: true } : { prompt };
 }

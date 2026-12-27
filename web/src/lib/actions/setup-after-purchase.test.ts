@@ -125,6 +125,15 @@ function expectNothingDone() {
 }
 
 describe('finishSetupAfterPurchase', () => {
+  it('starts no run when the prompts are still to be picked', async () => {
+    expect(await finishSetupAfterPurchase('b1', { startTracking: false })).toEqual({
+      ok: true,
+      jobId: null,
+    });
+    expect(firstRun.startFirstRunForBrand).not.toHaveBeenCalled();
+    expect(state.profileUpdates).toHaveLength(1);
+  });
+
   it("aligns the prompts, starts the brand's first run once and marks onboarding completed", async () => {
     expect(await finishSetupAfterPurchase('b1')).toEqual({ ok: true, jobId: 'job1' });
     // The plan and the demo brand checked first, with the brand.

@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Kontynuuj z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",
-      "startTracking": "Rozpocznij śledzenie z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}"
+      "startTracking": "Rozpocznij śledzenie z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",
+      "seeIdeas": "Zobacz pomysły na prompty"
     },
     "trackingStarts": "Następnie wybierz sposób rozpoczęcia. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego lub zakupie planu} other {po wybraniu planu}}.",
     "saved": "Konfiguracja zapisana. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego lub zakupie planu} other {po wybraniu planu}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Dodaj własnych",
       "add": "Dodaj",
       "answersADay": "Prompty: {prompts} × platformy: {platforms} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} dziennie.",
-      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu."
+      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu.",
+      "brandReadyCompetitors": "Gotowe: teraz konkurenci"
     },
     "badge": {
       "trial": "Bezpłatny okres próbny: {days} dni",
@@ -991,7 +993,8 @@
       "skip": "Pomiń",
       "notSaved": "Nic nie zostanie zapisane, dopóki nie przejdziesz dalej",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} few {Prompty} many {Promptów} other {Promptu}} z Twojego pliku"
-    }
+    },
+    "trackingStartsWithPick": "Śledzenie zacznie się od pierwszego promptu, który wybierzesz na następnym ekranie. Pierwsze odpowiedzi pojawią się w ciągu kilku minut."
   },
   "planOffer": {
     "why": {
@@ -20974,6 +20977,16 @@
         "promptsHint": "Pytania, które Twoi klienci zadają AI.",
         "promptsAdd": "Dodaj pytanie przyciskiem +, a będziemy je śledzić codziennie.",
         "topicsHint": "Tematy, których jeszcze nie śledzisz. Dodaj temat, a dostaniesz go z jego promptami."
+      },
+      "welcome": {
+        "title": "Pytania, które kupujący zadają AI: {count}",
+        "body": "Wybierz maksymalnie {max} do śledzenia. Codziennie zadajemy je AI i pokazujemy, jak wypadasz na tle konkurencji.",
+        "bodyNoLimit": "Wybierz te, które chcesz śledzić. Codziennie zadajemy je AI i pokazujemy, jak wypadasz na tle konkurencji.",
+        "step1": "Wybierz przyciskiem + pytania, które są dla Ciebie ważne",
+        "step2": "Codziennie pytamy: {platforms}",
+        "step2Any": "Codziennie pytamy platformy AI",
+        "step3": "Zobacz, kto jest wymieniany i co z tym zrobić",
+        "start": "Zacznij wybierać"
       }
     },
     "discover": {

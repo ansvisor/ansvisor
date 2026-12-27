@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
-      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始"
+      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始",
+      "seeIdeas": "プロンプト案を見る"
     },
     "trackingStarts": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
     "saved": "設定を保存しました。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
@@ -958,7 +959,8 @@
       "addYourOwn": "自分で追加",
       "add": "追加",
       "answersADay": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。",
-      "firstAnswers": "完了後、数分で最初の回答が届きます。"
+      "firstAnswers": "完了後、数分で最初の回答が届きます。",
+      "brandReadyCompetitors": "準備完了：次は競合です"
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",
@@ -991,7 +993,8 @@
       "skip": "スキップ",
       "notSaved": "続行するまで何も保存されません",
       "fromFile": "ファイルから <b>{count}</b> 件の Prompt"
-    }
+    },
+    "trackingStartsWithPick": "次の画面で最初のプロンプトを選ぶと、トラッキングが始まります。最初の回答は数分で届きます。"
   },
   "planOffer": {
     "why": {
@@ -20973,6 +20976,16 @@
         "promptsHint": "購入者がAIに尋ねる質問です。",
         "promptsAdd": "+で追加すると、毎日追跡します。",
         "topicsHint": "まだ追跡していないトピックです。追加すると専用のPromptも一緒に入ります。"
+      },
+      "welcome": {
+        "title": "購入者がAIに尋ねる{count}件の質問",
+        "body": "最大{max}件を選んでトラッキングできます。毎日AIに質問し、競合と比べた現在地をお見せします。",
+        "bodyNoLimit": "トラッキングする質問を選んでください。毎日AIに質問し、競合と比べた現在地をお見せします。",
+        "step1": "大切な質問を「+」で選ぶ",
+        "step2": "{platforms}に毎日質問します",
+        "step2Any": "AIプラットフォームに毎日質問します",
+        "step3": "誰が挙げられ、何をすべきかがわかります",
+        "start": "選び始める"
       }
     },
     "discover": {

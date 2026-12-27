@@ -130,6 +130,7 @@ import type { ScoreRange } from '@/lib/audit/score-range';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { signalCode } from '@/lib/signals/signal-code';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import { ensurePromptSet, planPromptEngines } from '@/lib/prompt-writes';
 import {
   citationPositionsByPrompt,
   summarizeCitationPositions,
@@ -930,17 +931,8 @@ export async function acceptPromptSuggestionFor(
     return { error: MCP_NO_TOPICS_MESSAGE, code: NO_TOPICS };
   }
 
-  const { data: promptSet, error: promptSetError } = await supabaseAdmin
-    .from('prompt_sets')
-    .select('id')
-    .eq('brand_id', brand.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (promptSetError) throw new Error(promptSetError.message);
-  if (!promptSet) {
-    return { error: 'No prompt set exists for this brand. Create one first.' };
-  }
+  const promptSet = await ensurePromptSet(supabaseAdmin, brand.id);
+  if ('error' in promptSet) return { error: promptSet.error };
 
   const { data: defaults, error: defaultsError } = await supabaseAdmin
     .from('prompts')
@@ -952,12 +944,6 @@ export async function acceptPromptSuggestionFor(
     .maybeSingle();
   if (defaultsError) throw new Error(defaultsError.message);
 
-  const defaultPlatforms =
-    Array.isArray(defaults?.platforms) && defaults.platforms.length > 0
-      ? (defaults.platforms as string[])
-      : ['chatgpt-web'];
-  const defaultModels = Array.isArray(defaults?.models) ? (defaults.models as string[]) : [];
-
   const { data: organization, error: organizationError } = await supabaseAdmin
     .from('organizations')
     .select(ORG_PLAN_COLUMNS)
@@ -967,6 +953,17 @@ export async function acceptPromptSuggestionFor(
   if (!organization) return { error: 'Could not load the organization plan.' };
 
   const plan = planFromOrgRow(organization);
+  // As the brand's newest prompt; with none yet, every platform of the plan.
+  const own = planPromptEngines(plan);
+  const defaultPlatforms =
+    Array.isArray(defaults?.platforms) && defaults.platforms.length > 0
+      ? (defaults.platforms as string[])
+      : own.platforms;
+  const defaultModels = defaults
+    ? Array.isArray(defaults.models)
+      ? (defaults.models as string[])
+      : []
+    : own.models;
   const filtered = filterPromptSuggestionEngines(plan.limits, defaultPlatforms, defaultModels);
   if (filtered.platforms.length === 0 && filtered.models.length === 0) {
     return { error: 'Your plan does not allow any of the default prompt engines.' };
@@ -1072,8 +1069,9 @@ export async function acceptPromptSuggestionFor(
       name: topic.category,
     });
   }
-  // Its keyword analysis (funnel stage, Demand) within minutes.
-  await askNewPromptVolumes(brand.id);
+  // Its keyword analysis (funnel stage, Demand) within minutes, and on the
+  // brand's first day its first answers too.
+  await askNewPromptVolumes(brand.id, { firstPicks: true });
 
   return {
     suggestion_id: suggestionId,
