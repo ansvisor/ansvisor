@@ -36,6 +36,9 @@ describe('safeNextPath', () => {
       '@evil.example',
       '/dash\tboard',
       '/\nevil',
+      '/..//evil.example',
+      '/.//evil.example',
+      '/dashboard/..//evil.example',
     ]) {
       expect(safeNextPath(value), String(value)).toBe(DEFAULT_NEXT);
     }
