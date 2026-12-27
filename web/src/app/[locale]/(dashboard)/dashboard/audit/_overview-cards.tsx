@@ -54,18 +54,20 @@ function HowItWorks({ quota, onOpenSettings }: { quota: AuditQuota; onOpenSettin
         chunks
       ),
   };
+  const extra = quota.extra ?? 0;
+  const included = [
+    t.rich('how1', { ...rich, limit: formatNumber(quota.limit - extra) }),
+    // What content packs bought this billing month add.
+    ...(extra > 0 ? [t.rich('howExtra', { ...rich, extra: formatNumber(extra) })] : []),
+  ];
   const points = auto?.enabled
     ? [
-        t.rich('how1', { ...rich, limit }),
+        ...included,
         t.rich('how2', { ...rich, share, runShare: Math.round(share / 5) }),
         t.rich('how3', { ...rich, rest: 100 - share }),
         t.rich('how4', { ...rich, limit }),
       ]
-    : [
-        t.rich('how1', { ...rich, limit }),
-        t.rich('howOff2', { ...rich, limit }),
-        t.rich('howOff3', rich),
-      ];
+    : [...included, t.rich('howOff2', { ...rich, limit }), t.rich('howOff3', rich)];
   return (
     <div id="audit-how-it-works" className="rounded-xl border px-4 py-3">
       <ol className="list-decimal space-y-1 ps-5 text-sm text-muted-foreground">

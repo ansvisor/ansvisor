@@ -48,6 +48,7 @@ const purchase = (id: string, product_id: string, over: Record<string, unknown> 
   id,
   organization_id: ORG,
   product_id,
+  quantity: 1,
   bought_by: 'u1',
   status: 'pending',
   stripe_checkout_session_id: null,
@@ -118,6 +119,8 @@ afterEach(() => {
 
 const event = (type: string, object: unknown, created = PAID_AT) =>
   ({ id: `evt_${type}`, type, created, data: { object } }) as unknown as Stripe.Event;
+
+const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
 
 /** The AI pack's Checkout as Stripe completes it. */
 const checkout = (over: Record<string, unknown> = {}) => ({
@@ -490,6 +493,7 @@ describe('an AI top-up (00546)', () => {
       valid_months: null,
       grant_briefs: 100,
       grant_opportunities: 100,
+      grant_site_audits: 200,
       multiplier: 10,
       stripe_price_id: 'price_topup10',
     });
@@ -513,6 +517,7 @@ describe('an AI top-up (00546)', () => {
         ai_usd: 50,
         briefs: 100,
         opportunities: 100,
+        site_audits: 200,
         multiplier: 10,
         paid_at: new Date(PAID_AT * 1000).toISOString(),
       }),
@@ -563,5 +568,158 @@ describe('an AI top-up (00546)', () => {
     );
     expect(topUps()[0].refunded_at).toBe(new Date(refundedAt * 1000).toISOString());
     expect(row('add_on_purchases', TOPUP_PURCHASE).status).toBe('refunded');
+  });
+
+  describe('in several packs (00749)', () => {
+    const LARGE = 'a0000000-0000-4000-8000-000000000004';
+    const SECOND = 'a0000000-0000-4000-8000-000000000005';
+    const cartLine = (price: string, quantity: number, amount: number, id?: string) => ({
+      ...line(null, price, amount),
+      quantity,
+      metadata: id ? { add_on_purchase_id: id } : {},
+    });
+
+    beforeEach(() => {
+      db.tables.add_on_products.push({
+        id: 'ai_topup_20x',
+        kind: 'ai_topup',
+        grant_ai_usd: 100,
+        grant_bytes: null,
+        valid_months: null,
+        grant_briefs: 200,
+        grant_opportunities: 200,
+        grant_site_audits: 400,
+        multiplier: 20,
+        stripe_price_id: 'price_topup20',
+      });
+      row('add_on_purchases', TOPUP_PURCHASE).quantity = 3;
+    });
+
+    /** Three Medium and two Large on one invoice, as Billing writes it. */
+    const mixed = () => {
+      db.tables.add_on_purchases.push(purchase(LARGE, 'ai_topup_20x', { quantity: 2 }));
+      return invoice(
+        'in_mixed',
+        [
+          cartLine('price_topup10', 3, 20700, TOPUP_PURCHASE),
+          cartLine('price_topup20', 2, 25800, LARGE),
+        ],
+        {
+          metadata: {
+            add_on_purchase_id: TOPUP_PURCHASE,
+            add_on_purchase_ids: `${TOPUP_PURCHASE},${LARGE}`,
+          },
+          amount_paid: 46500,
+        },
+      );
+    };
+
+    it('grants the pack times its quantity, once', async () => {
+      const paid = event(
+        'invoice.paid',
+        invoice('in_topup', [cartLine('price_topup10', 3, 20700, TOPUP_PURCHASE)], {
+          metadata: named,
+          amount_paid: 20700,
+        }),
+      );
+      await Promise.all([handleAddOnEvent(paid), handleAddOnEvent(paid)]);
+      await handleAddOnEvent(paid);
+      expect(topUps()).toEqual([
+        expect.objectContaining({
+          purchase_id: TOPUP_PURCHASE,
+          ai_usd: 150,
+          briefs: 300,
+          opportunities: 300,
+          site_audits: 600,
+          multiplier: 30,
+        }),
+      ]);
+      expect(row('add_on_purchases', TOPUP_PURCHASE).amount_paid_cents).toBe(20700);
+    });
+
+    it('grants every size of the cart from its one invoice, once', async () => {
+      const paid = event('invoice.paid', mixed());
+      await expect(handleAddOnEvent(paid)).resolves.toBe(true);
+      await handleAddOnEvent(paid);
+      expect(topUps()).toHaveLength(2);
+      expect(topUps().map((t) => [t.purchase_id, t.site_audits, t.multiplier])).toEqual([
+        [TOPUP_PURCHASE, 600, 30],
+        [LARGE, 800, 40],
+      ]);
+      expect(row('add_on_purchases', TOPUP_PURCHASE)).toMatchObject({
+        status: 'paid',
+        amount_paid_cents: 20700,
+        stripe_invoice_id: 'in_mixed',
+      });
+      expect(row('add_on_purchases', LARGE)).toMatchObject({
+        status: 'paid',
+        amount_paid_cents: 25800,
+        stripe_invoice_id: 'in_mixed',
+      });
+    });
+
+    it('grants every size that rode on a plan change', async () => {
+      const paid = mixed();
+      const change = { ...paid, id: 'in_change', metadata: {} };
+      change.lines.data.unshift(line('si_t', 'price_tracking', 4120));
+      await handleAddOnEvent(event('invoice.paid', change));
+      await handleAddOnEvent(event('invoice.paid', change));
+      expect(topUps().map((t) => t.site_audits)).toEqual([600, 800]);
+    });
+
+    it('takes every one of them back on a full refund, and none on a part of it', async () => {
+      await handleAddOnEvent(event('invoice.paid', mixed()));
+      stripeApi.retrieveIntent.mockResolvedValue({ id: 'pi_1', metadata: {} });
+      stripeApi.listInvoicePayments.mockResolvedValue({ data: [{ invoice: 'in_mixed' }] });
+      const charge = { id: 'ch_1', payment_intent: 'pi_1', metadata: {} };
+
+      await expect(
+        handleAddOnEvent(event('charge.refunded', { ...charge, refunded: false })),
+      ).resolves.toBe(false);
+      expect(topUps().every((t) => !t.refunded_at)).toBe(true);
+
+      const at = PAID_AT + 3600;
+      const refunded = event('charge.refunded', { ...charge, refunded: true }, at);
+      await expect(handleAddOnEvent(refunded)).resolves.toBe(true);
+      await handleAddOnEvent({ ...refunded, created: at + 60 } as Stripe.Event);
+      expect(topUps().map((t) => t.refunded_at)).toEqual([iso(at), iso(at)]);
+      expect(row('add_on_purchases', TOPUP_PURCHASE).status).toBe('refunded');
+      expect(row('add_on_purchases', LARGE).status).toBe('refunded');
+      // The payment's event sent again gives nothing back.
+      const paidAgain = mixed();
+      db.tables.add_on_purchases.pop();
+      await handleAddOnEvent(event('invoice.paid', paidAgain));
+      expect(topUps()).toHaveLength(2);
+      expect(topUps().every((t) => t.refunded_at)).toBe(true);
+    });
+
+    it('leaves a second pending purchase of the same price alone when the event comes again', async () => {
+      row('add_on_purchases', TOPUP_PURCHASE).quantity = 1;
+      db.tables.add_on_purchases.push(
+        purchase(SECOND, 'ai_topup_10x', { created_at: '2026-10-30T10:05:00.000Z' }),
+      );
+      const paid = event(
+        'invoice.paid',
+        invoice('in_change', [cartLine('price_topup10', 1, 6900)]),
+      );
+      await Promise.all([handleAddOnEvent(paid), handleAddOnEvent(paid)]);
+      await expect(handleAddOnEvent(paid)).resolves.toBe(true);
+      expect(topUps().map((t) => t.purchase_id)).toEqual([TOPUP_PURCHASE]);
+      expect(row('add_on_purchases', SECOND).status).toBe('pending');
+      // Its own payment grants it.
+      await handleAddOnEvent(
+        event('invoice.paid', invoice('in_next', [cartLine('price_topup10', 1, 6900)])),
+      );
+      expect(topUps().map((t) => t.purchase_id)).toEqual([TOPUP_PURCHASE, SECOND]);
+    });
+
+    it('never grants a bigger pending purchase for a line that paid for fewer', async () => {
+      db.tables.add_on_purchases.push(purchase(SECOND, 'ai_topup_10x'));
+      await handleAddOnEvent(
+        event('invoice.paid', invoice('in_change', [cartLine('price_topup10', 1, 6900)])),
+      );
+      expect(topUps().map((t) => [t.purchase_id, t.multiplier])).toEqual([[SECOND, 10]]);
+      expect(row('add_on_purchases', TOPUP_PURCHASE).status).toBe('pending');
+    });
   });
 });
