@@ -433,12 +433,16 @@ export function GuideClip({
         <Scene beat={beat} />
         <span
           ref={pointer}
-          className="pointer-events-none absolute top-0 left-0 transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+          className={cn(
+            'pointer-events-none absolute top-0 left-0', // rtl-ok: moved to a measured place on the screen
+            'transition-transform duration-700 ease-in-out motion-reduce:transition-none',
+          )}
           style={{ transform: 'translate(200px, 220px)' }}
         >
           <span
             className={cn(
-              'absolute -top-3.5 -left-3.5 size-7 rounded-full border-2 border-gold transition-[opacity,scale] duration-300',
+              'absolute -top-3.5 -left-3.5 size-7', // rtl-ok: centred on the pointer's tip
+              'rounded-full border-2 border-gold transition-[opacity,scale] duration-300',
               pressed ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
             )}
           />
