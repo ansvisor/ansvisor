@@ -13521,7 +13521,7 @@
       "title": "Variazioni nette",
       "held": "mantenute negli ultimi 3 o 7 giorni rispetto ai 28 giorni precedenti",
       "infoLabel": "Informazioni sulle variazioni nette",
-      "info": "Verificate una volta al giorno dopo l’ultima esecuzione del brand. Ogni piattaforma IA è confrontata separatamente, quindi un singolo giorno anomalo non compare mai qui. Una variazione resta elencata per 7 giorni. Le soglie si impostano in Impostazioni › Notifiche.",
+      "info": "Verificate una volta al giorno dopo l’ultima esecuzione del brand. Ogni piattaforma IA è confrontata separatamente, quindi un singolo giorno anomalo non compare mai qui. Contano solo i prompt eseguiti in entrambi i periodi, quindi aggiungere prompt o metterli in pausa non risulta come una variazione. Una variazione resta elencata per 7 giorni. Le soglie si impostano in Impostazioni › Notifiche.",
       "settings": "Impostazioni avvisi",
       "counts": "<rise>{up} in salita</rise> · <fall>{down} in calo</fall>",
       "metrics": {
@@ -26111,7 +26111,7 @@
       "new": "Nuovo",
       "description": "Ricevi un avviso quando i numeri di un brand o di un concorrente cambiano nettamente su una piattaforma IA. Verificato una volta al giorno dopo l’ultima esecuzione del brand: gli ultimi 3 e 7 giorni rispetto ai 28 giorni precedenti, così un singolo giorno anomalo non genera mai un avviso.",
       "infoLabel": "Come vengono rilevate le variazioni",
-      "info": "Ogni piattaforma IA è confrontata separatamente. Una variazione viene segnalata una volta; la stessa variazione non viene segnalata di nuovo per 7 giorni. Un periodo con troppe poche risposte non viene confrontato.",
+      "info": "Ogni piattaforma IA è confrontata separatamente. Contano solo i prompt eseguiti in entrambi i periodi, quindi aggiungere prompt o metterli in pausa non risulta come una variazione. Una variazione viene segnalata una volta; la stessa variazione non viene segnalata di nuovo per 7 giorni. Un periodo con troppe poche risposte non viene confrontato.",
       "competitorsTracked": "{count, plural, =0 {Nessun concorrente monitorato} one {# concorrente monitorato} other {# concorrenti monitorati}}",
       "toggle": "Avvisi di variazione per {brand}",
       "on": "Attivi",

@@ -13500,7 +13500,7 @@
       "title": "Sharp changes",
       "held": "held over the last 3 or 7 days vs the 28 days before",
       "infoLabel": "About sharp changes",
-      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
+      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
       "settings": "Alert settings",
       "counts": "<rise>{up} up</rise> · <fall>{down} down</fall>",
       "metrics": {
@@ -26090,7 +26090,7 @@
       "new": "New",
       "description": "Hear when a brand's or a competitor's numbers move sharply on an AI platform. Checked once a day after the brand's last run: the last 3 and 7 days against the 28 days before, so one odd day never alerts.",
       "infoLabel": "How changes are found",
-      "info": "Each AI platform is compared on its own. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
+      "info": "Each AI platform is compared on its own. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
       "competitorsTracked": "{count, plural, =0 {No competitors tracked} one {# competitor tracked} other {# competitors tracked}}",
       "toggle": "Change alerts for {brand}",
       "on": "On",

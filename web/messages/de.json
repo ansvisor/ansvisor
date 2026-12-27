@@ -13525,7 +13525,7 @@
       "title": "Starke Veränderungen",
       "held": "über die letzten 3 oder 7 Tage anhaltend, im Vergleich zu den 28 Tagen davor",
       "infoLabel": "Über starke Veränderungen",
-      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
+      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
       "settings": "Benachrichtigungseinstellungen",
       "counts": "<rise>{up} hoch</rise> · <fall>{down} runter</fall>",
       "metrics": {
@@ -26115,7 +26115,7 @@
       "new": "Neu",
       "description": "Erfahren Sie, wenn sich die Zahlen einer Marke oder eines Wettbewerbers auf einer KI-Plattform stark verändern. Einmal täglich nach dem letzten Durchlauf der Marke geprüft: die letzten 3 und 7 Tage im Vergleich zu den 28 Tagen davor, ein einzelner Ausreißertag löst also nie eine Warnung aus.",
       "infoLabel": "Wie Veränderungen erkannt werden",
-      "info": "Jede KI-Plattform wird für sich verglichen. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
+      "info": "Jede KI-Plattform wird für sich verglichen. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
       "competitorsTracked": "{count, plural, =0 {Keine Wettbewerber getrackt} one {# Wettbewerber getrackt} other {# Wettbewerber getrackt}}",
       "toggle": "Veränderungswarnungen für {brand}",
       "on": "An",

@@ -13519,7 +13519,7 @@
       "title": "Cambios bruscos",
       "held": "mantenidos en los últimos 3 o 7 días frente a los 28 días anteriores",
       "infoLabel": "Sobre los cambios bruscos",
-      "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
+      "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
       "settings": "Configuración de alertas",
       "counts": "<rise>{up} suben</rise> · <fall>{down} bajan</fall>",
       "metrics": {
@@ -26109,7 +26109,7 @@
       "new": "Nuevo",
       "description": "Reciba un aviso cuando las cifras de una marca o de un competidor cambien bruscamente en una plataforma de IA. Se comprueba una vez al día tras la última ejecución de la marca: los últimos 3 y 7 días frente a los 28 días anteriores, así que un día atípico nunca genera una alerta.",
       "infoLabel": "Cómo se detectan los cambios",
-      "info": "Cada plataforma de IA se compara por separado. Un cambio se avisa una sola vez; el mismo movimiento no se vuelve a avisar durante 7 días. Un periodo con muy pocas respuestas no se compara.",
+      "info": "Cada plataforma de IA se compara por separado. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se avisa una sola vez; el mismo movimiento no se vuelve a avisar durante 7 días. Un periodo con muy pocas respuestas no se compara.",
       "competitorsTracked": "{count, plural, =0 {No se monitorizan competidores} one {# competidor monitorizado} other {# competidores monitorizados}}",
       "toggle": "Alertas de cambios para {brand}",
       "on": "Activadas",
