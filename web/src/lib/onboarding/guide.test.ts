@@ -35,4 +35,12 @@ describe('placeCard', () => {
       top: 20,
     });
   });
+
+  it('stays in the window when what it points at is scrolled out of it', () => {
+    for (const top of [-900, 1900]) {
+      const at = placeCard({ left: 100, top, width: 80, height: 30 }, card, view);
+      expect(at.top).toBeGreaterThanOrEqual(0);
+      expect(at.top + card.height).toBeLessThanOrEqual(view.height);
+    }
+  });
 });

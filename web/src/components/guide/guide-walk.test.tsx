@@ -100,6 +100,25 @@ it('says when the button isn’t on the page, and claims nothing that was only s
   expect(window.localStorage.getItem('ansvisor.guideDone')).toBeNull();
 });
 
+it('brings what is lit back on screen when the page jumps, until the person scrolls', () => {
+  const button = document.getElementById('page')!;
+  let top = 1900;
+  button.getBoundingClientRect = () => new DOMRect(10, top, 100, 30);
+  const scroll = vi.fn(() => void (top = 400));
+  button.scrollIntoView = scroll;
+  act(() => setWalk({ topic: 'board', stop: 0 }));
+  wait(1000);
+  expect(scroll).toHaveBeenCalledTimes(1);
+  // The page finishes loading and is at its top again.
+  top = 1900;
+  wait(300);
+  expect(scroll).toHaveBeenCalledTimes(2);
+  act(() => void window.dispatchEvent(new Event('wheel')));
+  top = 1900;
+  wait(1000);
+  expect(scroll).toHaveBeenCalledTimes(2);
+});
+
 it('goes back to the clip', () => {
   act(() => setWalk({ topic: 'board', stop: 0 }));
   wait(1000);
