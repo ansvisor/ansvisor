@@ -1,5 +1,6 @@
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import type { PlanLimits } from '@/config/plans';
+import { wholeModels } from '@/lib/model-families';
 import { platformFamily, platformName } from '@/lib/signals/names';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { Json } from '@/types/supabase';
@@ -425,6 +426,10 @@ export async function scopeRead(
   const plan = planPlatforms(facts.limits);
   let platforms: string[] | null = null;
   let platformNames: string[] | null = null;
+  // The brand's models, read once.
+  let seenModels: Promise<readonly string[] | null> | null = null;
+  const brandSlugs = async () =>
+    input.brand_id && facts.modelsOf ? (seenModels ??= facts.modelsOf(String(input.brand_id))) : [];
   if (plan) {
     for (const field of ['platform', 'model'] as const) {
       if (!hasField(tool, field)) continue;
@@ -447,8 +452,7 @@ export async function scopeRead(
     }
     // A read that names no platform, on a plan that tracks some: held to the plan's.
     if (!platforms && plan.someScrapers && tool.planGate?.platforms && hasField(tool, 'model')) {
-      const seen =
-        input.brand_id && facts.modelsOf ? await facts.modelsOf(String(input.brand_id)) : [];
+      const seen = await brandSlugs();
       // Not read: holding to the plan's ids below would make the read come back empty.
       if (seen === null) return { kind: 'failed' };
       const own = seen.filter((slug) => onPlan(plan, slug));
@@ -457,6 +461,19 @@ export async function scopeRead(
       input.model = platforms.join(',');
       platformNames = planPlatformNames(plan);
     }
+  }
+
+  // One platform's answers are stored under several names over time ("gemini-web",
+  // "3.5 Flash-Lite"): a platform asked for by one of them is read whole, as the
+  // pages' platform filter reads it. Read with one name, a day another provider
+  // answered would look untracked.
+  const askedModels = slugsOf(input.model);
+  if (hasField(tool, 'model') && askedModels.length > 0) {
+    const seen = await brandSlugs();
+    if (seen === null) return { kind: 'failed' };
+    const whole = wholeModels(askedModels, seen);
+    input.model = whole.join(',');
+    if (platforms) platforms = whole;
   }
 
   // Dates.

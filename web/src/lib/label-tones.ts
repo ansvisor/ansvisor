@@ -19,6 +19,8 @@ export const LABEL_TONE = {
   gap: 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200',
   dataSet:
     'border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200',
+  googleSearches:
+    'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200',
   chatGptFollowUp:
     'border-cyan-200 bg-cyan-50 text-cyan-900 dark:border-cyan-900/60 dark:bg-cyan-950/40 dark:text-cyan-200',
 } as const;
@@ -31,6 +33,7 @@ export const LABEL_ICON = {
   businessHub: 'text-teal-600 dark:text-teal-400',
   gap: 'text-rose-600 dark:text-rose-400',
   dataSet: 'text-indigo-600 dark:text-indigo-400',
+  googleSearches: 'text-emerald-600 dark:text-emerald-400',
   chatGptFollowUp: 'text-cyan-600 dark:text-cyan-400',
 } as const;
 

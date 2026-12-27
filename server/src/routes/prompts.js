@@ -151,6 +151,20 @@ const refreshBodySchema = z
     return picked > 0 && picked <= MAX_PICKED;
   });
 
+/**
+ * Lists being written in this process, by brand and what was asked: the page
+ * opened again while its first list is written gets that list, not a second.
+ */
+const writingLists = new Map();
+
+function writeListOnce(key, write) {
+  const going = writingLists.get(key);
+  if (going) return going;
+  const list = write().finally(() => writingLists.delete(key));
+  writingLists.set(key, list);
+  return list;
+}
+
 router.post(
   '/suggestions/:brandId/refresh',
   requireFeature('prompt_suggestions'),
@@ -165,24 +179,28 @@ router.post(
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
       // A new list joins the waiting ones (owner, 2026-12-22): only Clear
       // All, dismissing or tracking takes one off.
-      const suggestionsNow = await refreshBrandSuggestions(req.params.brandId, {
-        orgId: brand.organization_id,
-        log: req.log,
-        language: body.data.language,
-        stage: body.data.stage,
-        count: body.data.count,
-        source: body.data.source,
-        industry: body.data.industry,
-        picks:
-          body.data.source === 'picked'
-            ? {
-                categoryIds: body.data.categoryIds ?? [],
-                productIds: body.data.productIds ?? [],
-                pages: body.data.pages ?? [],
-              }
-            : null,
-        append: true,
-      });
+      const suggestionsNow = await writeListOnce(
+        `${req.params.brandId} ${JSON.stringify(body.data)}`,
+        () =>
+          refreshBrandSuggestions(req.params.brandId, {
+            orgId: brand.organization_id,
+            log: req.log,
+            language: body.data.language,
+            stage: body.data.stage,
+            count: body.data.count,
+            source: body.data.source,
+            industry: body.data.industry,
+            picks:
+              body.data.source === 'picked'
+                ? {
+                    categoryIds: body.data.categoryIds ?? [],
+                    productIds: body.data.productIds ?? [],
+                    pages: body.data.pages ?? [],
+                  }
+                : null,
+            append: true,
+          }),
+      );
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {
       const status = error.status || 500;
@@ -200,8 +218,9 @@ router.post(
  * How many candidates each data source has for Find New Prompts' source menu
  * (owner, 2026-12-24): { gsc, ga, fanout, followUp }, each a number or null
  * when it couldn't be counted (lib/suggestion-source-counts.js), and
- * `dataSets`, the industries with a published data set. Stored data
- * only: no model call.
+ * `dataSets`, the industries with a published data set. Answers in about a
+ * second and a half: `pending` names the sources still being counted, which
+ * show their last count meanwhile. Stored data only: no model call.
  */
 router.get(
   '/suggestions/:brandId/source-counts',

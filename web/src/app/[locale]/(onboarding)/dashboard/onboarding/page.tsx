@@ -92,6 +92,7 @@ import {
 import { getAIProviderDisplayName, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { InfoTip } from '@/components/settings/info-tip';
 import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
+import { setsUpInTwoSteps, TWO_STEP_LANDING } from '@/lib/onboarding/two-step-setup';
 import { setPersonProperties, track } from '@/lib/analytics';
 
 /**
@@ -353,6 +354,11 @@ export default function OnboardingPage() {
   // The admin, who manages the plan: in setup after purchase, "Manage your
   // plan" puts setup off for a while and opens Billing.
   const [managesPlan, setManagesPlan] = useState(false);
+  // Setup in two steps, brand and competitors (lib/onboarding/two-step-setup.ts):
+  // the topics are saved behind them, and the prompts are picked on Prompt Suggestions.
+  const [twoSteps, setTwoSteps] = useState(false);
+  // The topics' save behind the competitors: whether the brand has topics once it ends.
+  const topicsReady = useRef<Promise<boolean> | null>(null);
   // The organization's plan is a free trial: the prompt list says so.
   const [onTrial, setOnTrial] = useState(false);
   // The card's plan badge: a trial without a card (its limits, from the plan
@@ -582,7 +588,9 @@ export default function OnboardingPage() {
   // Self-host has no plan step, nor setup after purchase. The AI Traffic
   // snippet is no setup step: it is added later, from AI Traffic or Settings.
   const totalSteps = isCloud() && !afterPurchase ? PLAN_STEP : 5;
-  const setupSteps = SETUP_STEPS.filter((st) => st.step <= totalSteps);
+  const setupSteps = SETUP_STEPS.filter(
+    (st) => st.step <= totalSteps && (!twoSteps || st.step === 1 || st.step === 5),
+  );
 
   // Determine which scrapers/models are available based on the plan
   const currentPlan = getPlan(currentPlanId);
@@ -648,6 +656,15 @@ export default function OnboardingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, initialLoading]);
 
+  // Two steps, resumed on the competitors with no topics saved: they are
+  // suggested and saved now. Brand's Continue starts its own, seen here.
+  useEffect(() => {
+    if (twoSteps && step === 5 && !initialLoading && createdBrand && !topicsReady.current) {
+      void saveTopicsBehind(createdBrand.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, twoSteps, initialLoading]);
+
   // An online store: Product Visibility goes on once the prompts are saved
   // (step 5), whenever the search that found it ends.
   useEffect(() => {
@@ -677,13 +694,22 @@ export default function OnboardingPage() {
       // onboarding_step_viewed carries it.
       let planActive = false;
       let role: string | null = null;
+      // Who sets up, for which steps they get (two-step-setup.ts).
+      let userId: string | null = null;
+      let bringsPrompts = false;
+      let hasPrompts = false;
+      const inTwoSteps = () =>
+        userId !== null && setsUpInTwoSteps({ userId, planActive, bringsPrompts, hasPrompts });
       try {
         const supabase = createClient();
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
-        setFromTool(fromToolOf(user, document.cookie));
+        userId = user.id;
+        const tool = fromToolOf(user, document.cookie);
+        bringsPrompts = tool !== null;
+        setFromTool(tool);
 
         const { data: profile } = await supabase
           .from('profiles')
@@ -850,30 +876,29 @@ export default function OnboardingPage() {
 
             const topics = await getTopics(mapped.id);
             if (topics.length > 0 || importSkipped(mapped.id)) setImportAsked(true);
+            const { data: promptSets } =
+              topics.length > 0
+                ? await supabase.from('prompt_sets').select('id').eq('brand_id', mapped.id)
+                : { data: null };
+            hasPrompts = (promptSets?.length ?? 0) > 0;
             if (topics.length > 0) {
-              const { data: promptSets } = await supabase
-                .from('prompt_sets')
-                .select('id')
-                .eq('brand_id', mapped.id);
-
-              if (promptSets?.length) {
-                // Prompts exist — go to step 5 (competitors)
-                const existingCompetitors = await getCompetitors(mapped.id);
-                if (existingCompetitors.length > 0) {
-                  setSuggestedCompetitors(
-                    existingCompetitors.map((c) => ({
-                      name: c.name,
-                      domain: c.domain,
-                      selected: true,
-                    })),
-                  );
-                }
-                setStep(5);
-              } else {
-                setStep(3);
-                setSuggestedTopics(topics.map((t) => t.name));
-                setSelectedTopics(new Set(topics.map((t) => t.name)));
+              setSuggestedTopics(topics.map((t) => t.name));
+              setSelectedTopics(new Set(topics.map((t) => t.name)));
+            }
+            if (hasPrompts || inTwoSteps()) {
+              // Prompts exist, or are picked after setup: the competitors.
+              const existingCompetitors = await getCompetitors(mapped.id);
+              if (existingCompetitors.length > 0) {
+                setSuggestedCompetitors(
+                  existingCompetitors.map((c) => ({
+                    name: c.name,
+                    domain: c.domain,
+                    selected: true,
+                  })),
+                );
               }
+              if (topics.length > 0) topicsReady.current = Promise.resolve(true);
+              setStep(5);
             } else {
               setStep(3);
             }
@@ -900,6 +925,7 @@ export default function OnboardingPage() {
           setAfterPurchase(true);
           setManagesPlan(canManagePlan(role));
         }
+        setTwoSteps(inTwoSteps());
         setInitialLoading(false);
       }
     }
@@ -919,11 +945,11 @@ export default function OnboardingPage() {
       track('onboarding_step_viewed', {
         step,
         step_name: stepName,
-        ...setupFlowProps(afterPurchase),
+        ...setupFlowProps(afterPurchase, twoSteps),
         ...startPositionProps(startFirst && step === PLAN_STEP),
       });
     }
-  }, [step, afterPurchase, startFirst, initialLoading]);
+  }, [step, afterPurchase, twoSteps, startFirst, initialLoading]);
 
   const domain = website
     .replace(/^https?:\/\//, '')
@@ -953,6 +979,7 @@ export default function OnboardingPage() {
 
       // Topics suggested in another language or market are asked again.
       let askTopics = suggestedTopics.length === 0;
+      let brandId = createdBrand?.id;
       // Create brand if not already created
       if (!createdBrand) {
         // Setup after purchase: never with a plan that lapsed meanwhile.
@@ -984,13 +1011,14 @@ export default function OnboardingPage() {
           });
         }
 
+        brandId = brand.id;
         setCreatedBrand(brand);
         addBrand(brand);
         setActiveBrand(brand.id);
         void detectBrandType(brand.id);
         track('onboarding_brand_created', {
           region: brand.region,
-          ...setupFlowProps(afterPurchase),
+          ...setupFlowProps(afterPurchase, twoSteps),
         });
         setPersonProperties({
           region: brand.region,
@@ -1033,11 +1061,12 @@ export default function OnboardingPage() {
         updateBrandInStore(brand.id, brand);
       }
 
-      setStep(3);
+      setStep(twoSteps ? 5 : 3);
 
-      // Auto-suggest topics
+      // Auto-suggest topics: to pick on their step, or saved behind the competitors.
       if (askTopics) {
-        fetchTopicSuggestions();
+        if (twoSteps && brandId) void saveTopicsBehind(brandId);
+        else fetchTopicSuggestions();
       }
       // And look for rivals now, side by side, unless they were asked for
       // this brand and market already.
@@ -1055,6 +1084,38 @@ export default function OnboardingPage() {
   };
 
   // ── Topic suggestion ──
+
+  /**
+   * Two steps: the topics suggested for the brand are all saved, with nothing
+   * to pick, while the person picks competitors; Finish waits for it. One
+   * after another when asked again (another language), since a save replaces
+   * the brand's topics. False when none could be suggested or saved.
+   */
+  const saveTopicsBehind = (brandId: string) => {
+    const before = topicsReady.current ?? Promise.resolve(false);
+    const ready = before.then(async () => {
+      try {
+        const { topics } = await suggestTopics({
+          brandName: brandName.trim(),
+          description: description.trim(),
+          website: domain,
+          language,
+        });
+        if (topics.length === 0) return false;
+        await createTopics(brandId, topics);
+        savedTopics.current = topics;
+        setSuggestedTopics(topics);
+        setSelectedTopics(new Set(topics));
+        return true;
+      } catch (err) {
+        console.error('Topic suggestion error:', err);
+        setTopicSuggestError(suggestFailure(err));
+        return false;
+      }
+    });
+    topicsReady.current = ready;
+    return ready;
+  };
 
   const fetchTopicSuggestions = async () => {
     setLoadingTopics(true);
@@ -1101,7 +1162,7 @@ export default function OnboardingPage() {
     track('onboarding_brought_from_tool', {
       prompts: prompts.length,
       competitors: competitors.length,
-      ...setupFlowProps(afterPurchase),
+      ...setupFlowProps(afterPurchase, twoSteps),
     });
     toast.success(
       tSetup('bring.added', { prompts: prompts.length, competitors: competitors.length }),
@@ -1115,7 +1176,7 @@ export default function OnboardingPage() {
     rememberImportSkipped(createdBrand.id);
     track('onboarding_import_skipped', {
       from_tool: fromTool?.id,
-      ...setupFlowProps(afterPurchase),
+      ...setupFlowProps(afterPurchase, twoSteps),
     });
   };
 
@@ -1213,7 +1274,7 @@ export default function OnboardingPage() {
         step: 3,
         step_name: 'topics',
         topic_count: selectedTopics.size,
-        ...setupFlowProps(afterPurchase),
+        ...setupFlowProps(afterPurchase, twoSteps),
       });
       setStep(4);
     } catch (err) {
@@ -1275,14 +1336,14 @@ export default function OnboardingPage() {
       }
       track('onboarding_prompts_saved', {
         count: allPrompts.length,
-        ...setupFlowProps(afterPurchase),
+        ...setupFlowProps(afterPurchase, twoSteps),
       });
       track('onboarding_step_completed', {
         step: 4,
         step_name: 'prompts',
         prompt_count: allPrompts.length,
         topic_count: topicPrompts.length,
-        ...setupFlowProps(afterPurchase),
+        ...setupFlowProps(afterPurchase, twoSteps),
       });
 
       setStep(5);
@@ -1430,6 +1491,15 @@ export default function OnboardingPage() {
       // track ChatGPT Shopping on every prompt, not some of them.
       await ecommerceSetup.current;
       if (await leaveIfPlanLapsed(createdBrand.organizationId)) return;
+      // Two steps: the questions are written under the brand's topics. With
+      // none, the person names them on the Topics step, and setup goes on in
+      // its longer way. Before anything is saved, so a setup left there resumes.
+      if (twoSteps && !(await topicsReady.current)) {
+        setTwoSteps(false);
+        setStep(3);
+        setSavingCompetitors(false);
+        return;
+      }
       // Save selected competitors
       await Promise.all(
         selected.map((c) => addCompetitor(createdBrand.id, { name: c.name, domain: c.domain })),
@@ -1442,19 +1512,23 @@ export default function OnboardingPage() {
       // after a subscription, the read-only dashboard (Billing for its
       // admin); else the plan step below, as setup without a plan does.
       if (afterPurchase) {
-        const finished = await finishSetupAfterPurchase(createdBrand.id).catch(() => null);
+        const finished = await (
+          twoSteps
+            ? finishSetupAfterPurchase(createdBrand.id, { startTracking: false })
+            : finishSetupAfterPurchase(createdBrand.id)
+        ).catch(() => null);
         if (finished?.ok) {
           track('onboarding_step_completed', {
             step: 5,
             step_name: 'competitors',
             competitor_count: selected.length,
-            ...setupFlowProps(true),
+            ...setupFlowProps(true, twoSteps),
           });
-          track('onboarding_finished', { paid: true, ...setupFlowProps(true) });
-          setPersonProperties({ onboarding_completed: true, ...setupFlowProps(true) });
+          track('onboarding_finished', { paid: true, ...setupFlowProps(true, twoSteps) });
+          setPersonProperties({ onboarding_completed: true, ...setupFlowProps(true, twoSteps) });
           toast.success(tSetup('setup.setupComplete'));
           // A full page navigation, as below: the layout reads the fresh flag.
-          window.location.href = setupLanding(finished.jobId);
+          window.location.href = twoSteps ? TWO_STEP_LANDING : setupLanding(finished.jobId);
           return;
         }
         if (finished?.reason !== 'no_plan') throw new Error(tSetup('finishFailed'));
@@ -1476,6 +1550,7 @@ export default function OnboardingPage() {
         step: 5,
         step_name: 'competitors',
         competitor_count: competitorCount,
+        ...setupFlowProps(false, twoSteps),
       });
       setPersonProperties({
         onboarding_completed: true,
@@ -1489,7 +1564,13 @@ export default function OnboardingPage() {
         return;
       }
 
-      track('onboarding_finished', { paid: false });
+      track('onboarding_finished', { paid: false, ...setupFlowProps(false, twoSteps) });
+
+      // Two steps: tracking starts with the first prompt picked there.
+      if (twoSteps) {
+        window.location.href = TWO_STEP_LANDING;
+        return;
+      }
 
       // Self-hosted: trigger tracking immediately
       try {
@@ -1528,7 +1609,7 @@ export default function OnboardingPage() {
   // admin can change or cancel the plan before setting up a brand.
   const openBillingFirst = () => {
     document.cookie = setupDeferredCookie({ secure: window.location.protocol === 'https:' });
-    track('onboarding_manage_plan_opened', { step, ...setupFlowProps(true) });
+    track('onboarding_manage_plan_opened', { step, ...setupFlowProps(true, twoSteps) });
     window.location.href = SETUP_BILLING_HREF;
   };
 
@@ -1776,7 +1857,7 @@ export default function OnboardingPage() {
             brandReady ? (
               <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                 <Check className="size-3.5 shrink-0" aria-hidden />
-                {tBar('brandReady')}
+                {tBar(twoSteps ? 'brandReadyCompetitors' : 'brandReady')}
               </span>
             ) : (
               <>
@@ -1798,7 +1879,7 @@ export default function OnboardingPage() {
                   has_description: description.trim().length > 0,
                   region,
                   language,
-                  ...setupFlowProps(afterPurchase),
+                  ...setupFlowProps(afterPurchase, twoSteps),
                 });
                 setPersonProperties({
                   company_url: domain,
@@ -1877,11 +1958,20 @@ export default function OnboardingPage() {
               </SetupField>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                {/* Always set (a default market), so ticked from the start. */}
+                {/* Always set (a default market), so ticked from the start. Named
+                    as the customers', not the app's own language (owner, 27 Dec 2026). */}
                 <SetupField
                   number={3}
                   htmlFor="region"
-                  label={tNewBrand('step2.region')}
+                  label={
+                    <>
+                      {tNewBrand('step2.region')}
+                      <InfoTip
+                        label={tNewBrand('step2.region')}
+                        text={tNewBrand('step2.regionTip')}
+                      />
+                    </>
+                  }
                   state="done"
                 >
                   <SearchSelect
@@ -1902,7 +1992,15 @@ export default function OnboardingPage() {
                 <SetupField
                   number={4}
                   htmlFor="language"
-                  label={tNewBrand('step2.language')}
+                  label={
+                    <>
+                      {tNewBrand('step2.language')}
+                      <InfoTip
+                        label={tNewBrand('step2.language')}
+                        text={tNewBrand('step2.languageTip')}
+                      />
+                    </>
+                  }
                   state="done"
                 >
                   <SearchSelect
@@ -1916,10 +2014,6 @@ export default function OnboardingPage() {
                     aria-label={tNewBrand('step2.language')}
                   />
                 </SetupField>
-                {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
-                <p className="-mt-3 text-xs text-muted-foreground sm:col-span-2">
-                  {tSetup('setup.languageHelp')}
-                </p>
               </div>
 
               {region === 'US' && (
@@ -2286,21 +2380,23 @@ export default function OnboardingPage() {
 
       return (
         <SetupStep
-          onBack={() => setStep(4)}
+          onBack={() => setStep(twoSteps ? 1 : 4)}
           summary={
             <>
               <span data-slot="setup-competitor-count">
                 {tBar.rich('competitorsSelected', { count: selectedCompetitorCount, b: bold })}
               </span>
               {/* When tracking starts, behind (i) in the bar (owner, 14 Dec 2026). */}
-              {isCloud() && (
+              {(isCloud() || twoSteps) && (
                 <span data-slot="tracking-starts" className="inline-flex">
                   <InfoTip
                     label={tBar('trackingLabel')}
                     text={
-                      afterPurchase
-                        ? tSetup('trackingStartsNow', { trial: onTrial ? 'yes' : 'no' })
-                        : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })
+                      twoSteps
+                        ? tSetup('trackingStartsWithPick')
+                        : afterPurchase
+                          ? tSetup('trackingStartsNow', { trial: onTrial ? 'yes' : 'no' })
+                          : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })
                     }
                   />
                 </span>
@@ -2324,12 +2420,14 @@ export default function OnboardingPage() {
                     {/* On the cloud, tracking starts with the plan step's
                         Checkout (the trial or a plan bought), not here; with
                         a plan active already, it starts here. */}
-                    {tSetup(
-                      isCloud() && !afterPurchase
-                        ? 'competitors.continue'
-                        : 'competitors.startTracking',
-                      { count: selectedCompetitorCount },
-                    )}
+                    {twoSteps
+                      ? tSetup('competitors.seeIdeas')
+                      : tSetup(
+                          isCloud() && !afterPurchase
+                            ? 'competitors.continue'
+                            : 'competitors.startTracking',
+                          { count: selectedCompetitorCount },
+                        )}
                     <ArrowRight data-icon="inline-end" />
                   </>
                 ) : (

@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { addPromptToSet, type PromptAddFailureCode } from '@/lib/actions/prompt';
 import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
-import { getBrandContext, planPromptEngines } from '@/lib/prompt-writes';
+import { ensurePromptSet, getBrandContext, planPromptEngines } from '@/lib/prompt-writes';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { API_BASE_URL } from '@/config/api';
 import { FANOUT_MIN_SILENT_ANSWERS, FANOUT_SHARING_PLATFORMS } from '@/config/fanout-platforms';
@@ -602,16 +602,8 @@ export async function trackFanoutQuery(
   const text = normalizeQuery(query);
   if (!text) return { error: 'Empty query' };
 
-  const { data: ps, error: psErr } = await supabase
-    .from('prompt_sets')
-    .select('id')
-    .eq('brand_id', brandId)
-    .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (psErr || !ps) {
-    return { error: 'No prompt set exists for this brand. Create one first.' };
-  }
+  const set = await ensurePromptSet(supabase, brandId);
+  if ('error' in set) return { error: set.error };
 
   // The platforms picked, else every one the plan includes (owner, 2026-12-23).
   const { platforms, models } =
@@ -620,7 +612,7 @@ export async function trackFanoutQuery(
       await getOrgPlan((await getBrandContext(supabase, brandId)).organizationId, supabase),
     );
 
-  const created = await addPromptToSet({ promptSetId: ps.id as string, text, platforms, models });
+  const created = await addPromptToSet({ promptSetId: set.id, text, platforms, models });
   if ('error' in created) return { error: created.error, code: created.code };
 
   revalidatePath('/dashboard/prompts');

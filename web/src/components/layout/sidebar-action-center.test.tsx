@@ -157,6 +157,7 @@ describe('the menu', () => {
       'Action Center',
       'Content',
       'Audit',
+      'Guide',
       'Reports',
       'MCP',
     ]);
@@ -177,6 +178,13 @@ describe('the menu', () => {
     const mcp = container.querySelector('[data-action="connect-ai-apps.open"]');
     expect(reports?.parentElement).toBe(mcp?.parentElement);
     expect(reports?.nextElementSibling).toBe(mcp);
+  });
+
+  it('shows Guide first at the foot, above Reports, whatever menu access hides', async () => {
+    await render();
+    const guide = link('/dashboard/guide');
+    expect(guide?.closest('nav')).toBeNull();
+    expect(guide?.nextElementSibling).toBe(link('/dashboard/reports'));
   });
 
   it('keeps Ads after AI Traffic & Revenue, Dashboards closing ANALYTICS, with its New pill, only with Ads on', async () => {
@@ -337,6 +345,7 @@ describe('the menu', () => {
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',
+      '/dashboard/guide',
       '/dashboard/reports',
     ]);
   });

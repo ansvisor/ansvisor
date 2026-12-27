@@ -57,6 +57,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { readUrlChoice, readUrlParam } from '@/lib/url-state';
@@ -133,6 +134,8 @@ import { GenerateByTopic } from './_topic-prompts';
 import { DataSetsSource } from './_data-sets-source';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
+import { FirstListWelcome, FirstListWriting } from './_first-list';
+import { FirstPromptsBar } from './_first-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -140,7 +143,9 @@ import { LockedSuggestions } from './_locked-preview';
 import type { LockedPreview } from '@/lib/prompts/locked-preview';
 import { useAllowedEngines } from './_prompt-defaults';
 import { PlatformChips } from '@/components/prompts/platform-chips';
-import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
+import { usePlatformConfirm, type PickedEngines } from '@/components/prompts/platform-confirm';
+import { TrialPlansDialog } from '@/components/billing/trial-plans-dialog';
+import { firstPromptsGoal, isNewBrand, pickTheRest } from '@/lib/onboarding/first-prompts';
 import { ALL_MODELS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import {
   trackSavedWaiting,
@@ -201,9 +206,24 @@ function isMeasuredSuggestion(s: PromptSuggestion): boolean {
   return s.source === 'gsc' || s.source === 'ga';
 }
 
+/** The card's two views: prompts for the topics tracked, and topics not tracked yet. */
+export type SuggestionsView = 'prompts' | 'topics';
+
 interface Props {
   brandId: string;
+  /** What feeds the suggestions, at the title's right. */
+  sources?: React.ReactNode;
+  /** The second view, New topics; left out for someone the ideas are not for. */
+  newTopics?: {
+    view: SuggestionsView;
+    onChange: (view: SuggestionsView) => void;
+    /** null until the ideas are read. */
+    count: number | null;
+    content: React.ReactNode;
+  };
   onAccepted?: () => void;
+  /** The brand's tracked prompts, once counted: a new brand's first ones are counted up to 25. */
+  tracked?: number;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
   /** Connected sources and whether their data has landed; null when unknown. */
@@ -232,6 +252,9 @@ export type SuggestionsExporter = () => Promise<ExportTable>;
  * (lib/suggestion-top-up.js), which also keeps it to once a day.
  */
 const TOP_UP_BELOW = 20;
+/** The menu's counts still being made: how often they're asked for again, and how many times. */
+const COUNTS_AGAIN_MS = 4000;
+const COUNTS_ASKS = 12;
 
 const SOURCE_NAMES = { gsc: 'Search Console', ga: 'Analytics' } as const;
 
@@ -287,7 +310,10 @@ type KeptSuggestions = {
 
 export function SuggestionsCard({
   brandId,
+  sources,
+  newTopics,
   onAccepted,
+  tracked,
   onAddTopic,
   sourceStates,
   limitActions,
@@ -309,7 +335,7 @@ export function SuggestionsCard({
   const tActions = useTranslations('readOnly.actions');
   // Adding a prompt is for admins and managers; dismissing a suggestion is
   // open to analysts too, as the server and the table's update rule allow.
-  const { role, canManage } = useUserRole();
+  const { role, canManage, canAdmin } = useUserRole();
   const canDismiss = canManage || role === 'analyst';
   // Generating suggestions costs AI: admins and managers start it.
   const tManagers = useTranslations('managersOnly');
@@ -337,13 +363,31 @@ export function SuggestionsCard({
   // for the brand and again after a new list (owner, 2026-12-24).
   const [sourceCounts, setSourceCounts] = useState<DataSourceCounts | null>(null);
   const countsRead = useRef<string | null>(null);
+  const countsAgain = useRef<ReturnType<typeof setTimeout> | null>(null);
   const readSourceCounts = () => {
     if (countsRead.current === brandId) return;
     countsRead.current = brandId;
-    void getSuggestionSourceCounts(brandId).then((counts) => {
-      if (countsRead.current === brandId) setSourceCounts(counts);
-    });
+    if (countsAgain.current) clearTimeout(countsAgain.current);
+    // The API answers in a second or two and goes on counting the slow
+    // sources, so it is asked again until none is left, or for a minute.
+    const ask = (left: number) =>
+      getSuggestionSourceCounts(brandId).then((counts) => {
+        if (countsRead.current !== brandId) return;
+        // Asked again in vain: what is shown stays, no longer as counting.
+        setSourceCounts((prev) => counts ?? (prev && { ...prev, pending: [] }));
+        if (!counts?.pending.length) return;
+        if (left > 0) countsAgain.current = setTimeout(() => void ask(left - 1), COUNTS_AGAIN_MS);
+        else setSourceCounts({ ...counts, pending: [] });
+      });
+    void ask(COUNTS_ASKS);
   };
+  useEffect(
+    () => () => {
+      countsRead.current = null;
+      if (countsAgain.current) clearTimeout(countsAgain.current);
+    },
+    [brandId],
+  );
   useEffect(() => {
     countsRead.current = null;
     setSourceCounts(null);
@@ -408,10 +452,13 @@ export function SuggestionsCard({
   const textOf = (s: PromptSuggestion) => editedTexts[s.id] ?? s.suggestedText;
   // A link can ask for its dialog (?source=business_hub&hub=1), once the list says it's on.
   const hubAsked = useRef(false);
+  // The Guide's link to the person's own keywords (?keywords=1).
+  const keywordsAsked = useRef(false);
   // A link can open the list on a source (?source=data).
   useEffect(() => {
     setSourceFilter(readUrlChoice<SourceFilter>('source', SOURCE_FILTERS, 'all'));
     hubAsked.current = readUrlParam('hub') === '1';
+    keywordsAsked.current = readUrlParam('keywords') === '1';
   }, []);
   const [search, setSearch] = useState('');
   // The language new suggestions are written in: the brand's until the
@@ -465,6 +512,30 @@ export function SuggestionsCard({
   const { askPlatforms } = usePlatformConfirm();
   // The plan's prompt locations left, read once for the card and again after an add.
   const room = usePromptRoom(brandId);
+  // A trial without a card at its limit: "+" opens the plans, for an admin.
+  const [plansOpen, setPlansOpen] = useState(false);
+  const plansAtLimit = planContext.noCardTrial && canAdmin;
+  const trialFull = plansAtLimit && room.read && room.left === 0;
+  // A new brand's first prompts (owner, 2026-12-27). `tracked` is read again
+  // after each add; what was added since that read is counted here.
+  const createdAt = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.createdAt);
+  const [openedAt] = useState(() => Date.now());
+  const [addedSince, setAddedSince] = useState({ tracked, count: 0 });
+  if (addedSince.tracked !== tracked) setAddedSince({ tracked, count: 0 });
+  const countAdded = (n: number) => setAddedSince((prev) => ({ ...prev, count: prev.count + n }));
+  const countsFirst =
+    canManage && !isLocked && room.read && tracked !== undefined && isNewBrand(createdAt, openedAt);
+  const firstGoal = firstPromptsGoal(room.max);
+  const firstPicked = (tracked ?? 0) + addedSince.count;
+  const pickingFirst = countsFirst && firstPicked < firstGoal;
+  // Asked with the first prompt, and kept for the rest of the first ones.
+  const [firstEngines, setFirstEngines] = useState<PickedEngines | null>(null);
+  const askFirst = async (n: number) => {
+    if (pickingFirst && firstEngines) return firstEngines;
+    const picked = await askPlatforms(n);
+    if (picked && pickingFirst) setFirstEngines(picked);
+    return picked;
+  };
   // Add All saved some waiting for a spot, the plan's prompt locations full.
   const [limitNote, setLimitNote] = useState<{ added: number; waiting: number } | null>(null);
   const tWaiting = useTranslations('prompts.waiting');
@@ -565,6 +636,12 @@ export function SuggestionsCard({
     hubAsked.current = false;
     setHubOpen(true);
   }, [canUseHub]);
+  useEffect(() => {
+    if (!canManage || !keywordsAsked.current) return;
+    keywordsAsked.current = false;
+    openKeywords(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canManage]);
 
   /** By topic's unticked prompts join the list at its top (owner, 2026-12-14). */
   const handleKept = (kept: PromptSuggestion[]) => {
@@ -722,6 +799,8 @@ export function SuggestionsCard({
       ),
     [suggestions, sourceFilter, stageFilter, search, editedTexts],
   );
+  // What "Pick the rest for me" picks from: the whole list, whatever its filters.
+  const pickable = useMemo(() => suggestions.filter((s) => !s.locked), [suggestions]);
   // The rows locked at the plan's limit (#3810) that the source and stage
   // filters keep. Their text is a placeholder, so a search leaves them out.
   const lockedRows = useMemo(
@@ -744,6 +823,7 @@ export function SuggestionsCard({
   }>({ accept: () => {}, dismiss: () => {} });
   const acceptRow = useCallback((s: PromptSuggestion) => rowActions.current.accept(s), []);
   const dismissRow = useCallback((s: PromptSuggestion) => rowActions.current.dismiss(s), []);
+  const openPlans = useCallback(() => setPlansOpen(true), []);
   const keepText = useCallback(
     (s: PromptSuggestion, text: string) =>
       setEditedTexts((prev) => {
@@ -755,7 +835,13 @@ export function SuggestionsCard({
       }),
     [],
   );
-  const upgradeButton = upgradeAction?.(tLocked('upgrade')) ?? null;
+  const upgradeButton = plansAtLimit ? (
+    <Button size="sm" onClick={() => setPlansOpen(true)}>
+      {tLocked('upgrade')}
+    </Button>
+  ) : (
+    (upgradeAction?.(tLocked('upgrade')) ?? null)
+  );
 
   // Each list's first row in the shown list, once it holds more than one.
   const batchAt = useMemo(
@@ -960,6 +1046,7 @@ export function SuggestionsCard({
       onAccepted?.();
       room.reload();
     }
+    countAdded(added.length - waiting - duplicates);
     if (waiting > 0) {
       // "N added, M waiting for a spot" in the note, in place of the success toast.
       trackSavedWaiting('add_all', waiting);
@@ -980,9 +1067,27 @@ export function SuggestionsCard({
     setAdding(false);
   };
 
+  /** "Pick the rest for me": the best mix of the list, up to the first 25. */
+  const handlePickRest = async () => {
+    const missing = Math.min(firstGoal - firstPicked, room.left ?? Infinity);
+    const rest = pickTheRest(pickable, missing);
+    if (rest.length === 0) return;
+    const engines = await askFirst(rest.length);
+    if (!engines) return;
+    track('first_prompts_picked_for_me', { count: rest.length });
+    await trackIds(
+      rest.map((s) => s.id),
+      engines,
+    );
+  };
+
   const handleAccept = async (s: PromptSuggestion) => {
     // The platforms first (owner, 2026-12-23): nothing starts until picked.
-    const engines = await askPlatforms(1);
+    if (trialFull) {
+      setPlansOpen(true);
+      return;
+    }
+    const engines = await askFirst(1);
     if (!engines) return;
     setPendingId(s.id);
     startTransition(async () => {
@@ -1001,6 +1106,7 @@ export function SuggestionsCard({
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
         onAccepted?.();
         room.reload();
+        if (!result.waiting) countAdded(1);
         if (!showWaiting('suggestion', 0, result.waiting ? 1 : 0)) {
           toast.success(t('addOneDone'));
         }
@@ -1030,28 +1136,71 @@ export function SuggestionsCard({
     };
   });
 
+  const onTopics = newTopics?.view === 'topics';
+
   return (
-    <Card id="prompt-opportunities">
+    // overflow-visible: the first prompts' bar sticks to the page's foot.
+    <Card id="prompt-opportunities" className="overflow-visible">
       <CardHeader className="pb-3">
-        {/* Title, and the search at the right on its line (owner, 11 Dec
-            2026): longer, centred on the title and its line. */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
-              {loading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-              ) : (
-                loaded &&
-                suggestions.length > 0 && (
-                  <Badge variant="secondary" className="text-xs tabular-nums">
-                    {suggestions.length}
-                  </Badge>
-                )
-              )}
+        {/* Title and the switch, what feeds them at the right; under them one
+            line on what the view is for, and the search (owner, 27 Dec 2026). */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
+          {newTopics ? (
+            <div
+              role="group"
+              aria-label={t('views.label')}
+              data-slot="suggestions-views"
+              className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+            >
+              {(
+                [
+                  ['prompts', loaded ? suggestions.length : null],
+                  ['topics', newTopics.count],
+                ] as const
+              ).map(([id, n]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={newTopics.view === id}
+                  data-view={id}
+                  onClick={() => newTopics.onChange(id)}
+                  className={cn(
+                    'flex items-center gap-1.5 rounded-md px-3 text-xs whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    newTopics.view === id ? `${SEGMENT_ON} font-medium` : SEGMENT_OFF,
+                  )}
+                >
+                  {t(`views.${id}`)}
+                  {id === 'prompts' && loading ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    n !== null && n > 0 && <span className="tabular-nums opacity-70">{n}</span>
+                  )}
+                </button>
+              ))}
             </div>
-            <p className="text-xs text-muted-foreground">{t('description')}</p>
-            {lockedPreview && (
+          ) : loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+          ) : (
+            loaded &&
+            suggestions.length > 0 && (
+              <Badge variant="secondary" className="text-xs tabular-nums">
+                {suggestions.length}
+              </Badge>
+            )
+          )}
+          {sources && <div className="ms-auto">{sources}</div>}
+        </div>
+        <div className="mt-1 flex min-h-8 flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-xs text-muted-foreground" data-slot="suggestions-purpose">
+              {onTopics
+                ? t('views.topicsHint')
+                : canManage && !lockedPreview
+                  ? `${t('views.promptsHint')} ${t('views.promptsAdd')}`
+                  : t('views.promptsHint')}
+            </p>
+            {lockedPreview && !onTopics && (
               // The limit said before anything is clicked (#3810).
               <p className="text-xs" data-slot="suggestions-plan-full">
                 <span className="text-muted-foreground">
@@ -1064,7 +1213,7 @@ export function SuggestionsCard({
               </p>
             )}
           </div>
-          {loaded && suggestions.length > 0 && (
+          {!onTopics && loaded && suggestions.length > 0 && (
             // A small search button that opens the field (owner, 22 Dec 2026).
             <div data-slot="suggestions-search">
               <CollapsedSearch
@@ -1077,7 +1226,7 @@ export function SuggestionsCard({
             </div>
           )}
         </div>
-        {loaded && suggestions.length > 0 && (
+        {!onTopics && loaded && suggestions.length > 0 && (
           // What narrows the list on the left, the language beside the
           // sources; what writes or acts on it at the right.
           <div data-slot="suggestions-toolbar" className="mt-3 flex flex-wrap items-center gap-2">
@@ -1330,6 +1479,13 @@ export function SuggestionsCard({
                             >
                               <Icon className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])} />
                               {name}
+                              {n === null && sourceCounts?.pending.includes(source) && (
+                                <span
+                                  aria-hidden
+                                  data-slot="source-counting"
+                                  className="ms-auto h-3 w-16 animate-pulse rounded bg-muted motion-reduce:animate-none"
+                                />
+                              )}
                               {n !== null && (
                                 <span className="ms-auto whitespace-nowrap ps-2 text-xs tabular-nums text-muted-foreground">
                                   {t(`from.counts.${source}`, { count: n })}
@@ -1347,11 +1503,11 @@ export function SuggestionsCard({
                           onIndustry={setPickedIndustry}
                         />
                       </DropdownMenuGroup>
-                      <DropdownMenuSeparator />
                       {listSource === 'fanout' ? (
                         // ChatGPT's searches come in as it ran them: no AI, so
                         // no stage to write them for (owner, 2026-12-24).
                         <DropdownMenuGroup data-slot="find-prompts-fanout">
+                          <DropdownMenuSeparator />
                           <DropdownMenuLabel className="flex items-center justify-between gap-2">
                             {t('from.fanoutTitle')}
                             <InfoTip
@@ -1491,7 +1647,10 @@ export function SuggestionsCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <CardContent>
+      {onTopics && <CardContent>{newTopics.content}</CardContent>}
+      {/* Kept in place under New topics, so its filters, ticks and open
+          windows are there on the way back. */}
+      <CardContent className={cn(onTopics && 'hidden')}>
         <GenerateByTopic
           brandId={brandId}
           open={byTopicOpen}
@@ -1646,16 +1805,16 @@ export function SuggestionsCard({
           </div>
         ) : error ? (
           <SuggestionsLoadError failure={error} onRetry={load} />
+        ) : suggestions.length === 0 && refreshing && !everGenerated ? (
+          <FirstListWriting />
         ) : suggestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-            <p className="text-sm font-medium mb-1">
-              {refreshing && !everGenerated ? t('firstListTitle') : t('emptyTitle')}
-            </p>
+            <p className="text-sm font-medium mb-1">{t('emptyTitle')}</p>
             {canManage ? (
               <>
                 <p className="text-xs text-muted-foreground mb-3 max-w-sm text-balance">
-                  {refreshing && !everGenerated ? t('firstListBody') : t('emptyBody')}
+                  {t('emptyBody')}
                 </p>
                 {languagePicker && <div className="mb-3">{languagePicker}</div>}
                 <Button
@@ -1770,7 +1929,8 @@ export function SuggestionsCard({
                         canManage={canManage}
                         canDismiss={canDismiss}
                         lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
-                        planFull={room.left === 0}
+                        planFull={room.left === 0 && !trialFull}
+                        onPlans={plansAtLimit ? openPlans : undefined}
                         onText={keepText}
                         onAccept={acceptRow}
                         onDismiss={dismissRow}
@@ -1791,7 +1951,49 @@ export function SuggestionsCard({
             )}
           </div>
         )}
+        {!onTopics && loaded && countsFirst && (
+          <FirstPromptsBar
+            key={brandId}
+            brandId={brandId}
+            picked={firstPicked}
+            goal={firstGoal}
+            platforms={
+              firstEngines
+                ? [...PROMPT_SCRAPERS, ...ALL_MODELS]
+                    .filter((e) =>
+                      [...firstEngines.platforms, ...firstEngines.models].includes(e.id),
+                    )
+                    .map((e) => e.label)
+                : []
+            }
+            busy={adding}
+            onPlatforms={async () => {
+              const next = await askPlatforms(1, { keep: true });
+              if (next) setFirstEngines(next);
+            }}
+            onPickRest={
+              pickable.length > 0
+                ? guard(() => void handlePickRest(), { action: tActions('addPrompts') })
+                : null
+            }
+          />
+        )}
+        {plansAtLimit && (
+          <TrialPlansDialog
+            open={plansOpen}
+            onOpenChange={setPlansOpen}
+            max={room.max ?? lockedPreview?.maxPrompts ?? firstGoal}
+          />
+        )}
         {topicFirst.dialog}
+        {!onTopics && loaded && suggestions.length > 0 && room.read && (
+          <FirstListWelcome
+            brandId={brandId}
+            count={suggestions.length}
+            room={room.left}
+            platforms={visibleScrapers.map((e) => e.label)}
+          />
+        )}
         {picking && (
           <SuggestionPicksDialog
             brandId={brandId}

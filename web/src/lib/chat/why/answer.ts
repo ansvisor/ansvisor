@@ -62,7 +62,7 @@ export function passageAround(text: string, name: string): WhyAnswer['passage'] 
 export async function readWhyAnswer(
   runId: string,
   n: number,
-  causeIndex: number,
+  causeIndex: number | 'answers',
   rowIndex: number,
 ): Promise<WhyAnswer | null> {
   const supabase = await createClient();
@@ -76,7 +76,11 @@ export async function readWhyAnswer(
   const analysis = (data ?? [])[n - 1] as unknown as
     | { brand_id: string; result_json: WhyResult }
     | undefined;
-  const ref = analysis?.result_json.causes?.[causeIndex]?.rows?.[rowIndex]?.answer;
+  // A cause's row, or one of the answers the card offers beside them.
+  const ref =
+    causeIndex === 'answers'
+      ? analysis?.result_json.answers?.[rowIndex]?.answer
+      : analysis?.result_json.causes?.[causeIndex]?.rows?.[rowIndex]?.answer;
   if (!analysis || !ref || ref.type !== 'answer') return null;
 
   const [answer, brand, domains] = await Promise.all([

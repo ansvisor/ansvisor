@@ -46,6 +46,8 @@ export const SKIPPED = {
     "A brand's thank-you pages (00616), added by an Admin or a Manager, which is refused on a demo brand: its conversions are the sample journeys' own, and the Thank-you pages table starts empty.",
   suggestion_relevance_usage:
     'AI spend on suggestion relevance: nothing is spent for a demo brand.',
+  suggestion_source_counts:
+    "Find New Prompts' source counts (00743): kept the first time the menu asks for them.",
   visibility_lost_month_snapshots:
     "Lost's stored 30 days (00598), kept for brands past 1,000 prompts: a demo brand is smaller, so its tab reads the 30 days live.",
   prompt_summaries_30d:

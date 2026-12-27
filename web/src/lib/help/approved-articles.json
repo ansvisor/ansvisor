@@ -1064,7 +1064,7 @@
         },
         {
           "heading": "Open a new area",
-          "text": "In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **Discover new growth areas**, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place."
+          "text": "In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **New topics** on Prompt Suggestions, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place."
         },
         {
           "heading": "New area to track",
@@ -2297,7 +2297,7 @@
         },
         {
           "heading": "The welcome card",
-          "text": "In the free trial, and while you explore the demo brand, a welcome card sits above the box on Chat Home, and Home says **Welcome** with your name. In the trial, **Preparing your data** shows your first tracking run and about how long is left, until the first results are in. Admins and managers also see **Connect Search Console** and **Connect Google Analytics**, which open their cards in **Settings › Integrations**; a button goes once its source is connected. **Want a quick tour?** starts the product tour on the topic you pick, or on Visibility with **Show me everything**: the page opens with Chat beside it. **Not now** hides the card for good, and it goes once the tour ends."
+          "text": "In the free trial, and while you explore the demo brand, a welcome card sits above the box on Chat Home, and Home says **Welcome** with your name. In the trial, **Preparing your data** shows your first tracking run and about how long is left, until the first results are in. Admins and managers also see **Connect Search Console** and **Connect Google Analytics**, which open their cards in **Settings › Integrations**; a button goes once its source is connected. **Want a quick tour?** has **Show me**, which starts short cards over the app's own pages. **Not now** hides the card for good, and it goes once the tour ends."
         },
         {
           "heading": "Ask Chat",
@@ -2317,7 +2317,7 @@
         },
         {
           "heading": "Chats in the panel",
-          "text": "Panel chats are saved in **Chat** too. The panel opens on the chat you used in the last 30 minutes, else on your latest chat from this page and brand, even days later. Each draft or report counts as its own page. **New chat** starts fresh.\n\nOnce the panel has a chat, its **⋯** menu offers **Open as full page**, **Open in new window**, and for your own chats **Pin**, **Rename**, **Share with team**, **Archive** and **Delete**. On the full page, **↙ Back to** the page you came from takes you back there, with the chat in the panel as it is now.\n\nThe panel isn't on Chat's own pages, where **Ctrl J** takes you to the message box, or in the Content Editor, which has its own chat."
+          "text": "Panel chats are saved in **Chat** too. The panel opens on the chat you used in the last 30 minutes, else on your latest chat from this page and brand, even days later. Each draft or report counts as its own page. A chat opens on its latest question. **New chat** starts fresh.\n\nOnce the panel has a chat, its **⋯** menu offers **Open as full page**, **Open in new window**, and for your own chats **Pin**, **Rename**, **Share with team**, **Archive** and **Delete**. On the full page, **↙ Back to** the page you came from takes you back there, with the chat in the panel as it is now.\n\nThe panel isn't on Chat's own pages, where **Ctrl J** takes you to the message box, or in the Content Editor, which has its own chat."
         },
         {
           "heading": "Stop or steer",
@@ -2441,11 +2441,11 @@
         },
         {
           "heading": "Why a number changed",
-          "text": "Ask Chat why a number moved, such as \"Why did ChatGPT visibility drop last week?\". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.\n\nThe answer gives both values and the change, first saying when it is within normal swing. It names the day the line broke and what added or removed prompts explain. Then it ranks the causes found in tracked answers, such as a citation lost to a competitor or a worse Site Audit, each with its share of the change and how sure Chat is. Chat never says a cause made it happen.\n\nIt all comes from scheduled tracking, never a new AI query."
+          "text": "Ask Chat why a number moved, such as \"Why did ChatGPT visibility drop last week?\". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.\n\nThe answer gives both values and the change in a few sentences, first saying when it is within normal swing. Its card ranks the causes found in tracked answers, such as a citation lost to a competitor or a worse Site Audit. Chat never says a cause made it happen.\n\nIt all comes from scheduled tracking, never a new AI query."
         },
         {
           "heading": "What explains the change",
-          "text": "Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or how much it took off, such as **about 3.7**, when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**."
+          "text": "The answer opens with a card: the value now and before, then one sentence on the biggest part of the change. When prompts or platforms were added or removed, **Same prompts** compares only what was tracked in both periods, so a longer prompt list doesn't read as a fall.\n\nEach cause shows its share of the change, or the points it took off it. Open one for its prompts, the page cited before and now, and the day. Each says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. What the causes don't cover shows as **Shifts across AI answers**.\n\n**Named most in answers** compares you with your three most named competitors. **Answers to open** lists up to three recent answers. **How this was measured** has the periods, the runs compared and the normal swing."
         },
         {
           "heading": "Close a task from what Chat made",
@@ -2657,7 +2657,7 @@
         },
         {
           "heading": "Product tour",
-          "text": "**Take the tour**, under **Product tour**, starts the product tour again from its first topic: each page opens with Chat beside it, explaining the page in a few lines. It shows only while **Open Chat on every page** is on, since the tour runs in that side panel.\n\nWorkspace rules, such as which tools Chat may use on its own, are in the **Tool policy** tab; only Admins change them."
+          "text": "**Take the tour**, under **Product tour**, starts the guide over the app again: short cards that point at the main parts, one at a time.\n\nWorkspace rules, such as which tools Chat may use on its own, are in the **Tool policy** tab; only Admins change them."
         }
       ]
     },
@@ -3106,73 +3106,6 @@
         {
           "heading": "Your own API key, usage and plan",
           "text": "The bottom of the menu shows:\n\n- **Use your own API key**: on Enterprise, **Included in your plan** opens **Settings › AI Providers**, where an Admin saves keys. A key saved before Chat started works until the date shown. On other plans, own keys come with Enterprise. Models that run on your own key say **Your key**.\n- **Your plan**, with **See plans**.\n- **AI usage this month**: a bar with how much of this month's AI limit your workspace has used, and when it resets. From 80%, a dot on the model button says so: amber, red once used up."
-        }
-      ]
-    },
-    {
-      "id": "chat/product-tour",
-      "title": "Take the product tour",
-      "route": "/dashboard/chat",
-      "keywords": [
-        "product tour",
-        "take the tour",
-        "quick tour",
-        "show me everything",
-        "ansvisor tour",
-        "next topic",
-        "another topic",
-        "end the tour"
-      ],
-      "synonyms": [
-        "walkthrough",
-        "guided tour",
-        "show me around",
-        "how to get started",
-        "restart the tour",
-        "tour again"
-      ],
-      "plan": "all",
-      "updated": "2026-11-15",
-      "sections": [
-        {
-          "heading": null,
-          "text": "The product tour shows you Ansvisor's main pages one at a time. Each topic opens its page with Chat in the side panel beside it, where a few short lines explain what the page shows. The tour's text is written ahead, so it uses none of your AI usage. In the free trial, and while you explore the demo brand, Chat Home offers it on its welcome card."
-        },
-        {
-          "heading": "Start the tour",
-          "text": "On Chat Home's welcome card, **Want a quick tour?** lists the topics. Pick one to start there, or click **Show me everything** to start with the first. **Not now** hides the card for good; you can still take the tour later from Chat's settings."
-        },
-        {
-          "heading": "The topics",
-          "text": "The tour has five topics, in this order:\n\n- **Visibility**: the Visibility page and its Overview, Mentions and Citations tabs.\n- **Topics and prompts**: the Prompts page, with Tracked Prompts, Topics and Prompt Suggestions.\n- **Positions and locations**: Tracked Prompts' Positions column and its Locations view.\n- **Content**: Content's Opportunities, Plan and Library.\n- **Connections**: Settings › Integrations, for Google Search Console, Google Analytics and your CMS."
-        },
-        {
-          "heading": "Move through the tour",
-          "text": "The panel says where you are, such as **Ansvisor tour · 2 of 5**. Under each explanation:\n\n- **Next** opens the next topic's page, with the panel still open.\n- On Prompts, **Suggest prompts for me** asks Chat for prompt ideas, as any question does.\n- **Another topic** lists the other topics to jump to.\n- **End the tour** ends it with one last line on where to find Chat from now on."
-        },
-        {
-          "heading": "The panel on every page",
-          "text": "While the tour is on, every page you open, from the menu too, opens with Chat beside it on the tour. On a page the tour explained, the panel brings that page's explanation into view and marks it for a moment, with the tour's chips under it. On the page itself, the part it explains, such as Visibility's score cards or the Search Console card, is outlined in amber for a few seconds. On a topic's page it hasn't explained yet, **Show me this page** explains it. On other pages the panel stays on the latest explanation.\n\nIf you close the panel, it stays closed on the next pages until you open Chat again or click one of the tour's chips."
-        },
-        {
-          "heading": "While your first results come in",
-          "text": "If your brand's first tracking run is still going, each explanation ends with a line saying your first results are still coming in, with about how long is left when known. Visibility, Prompts and Content say the same where they have nothing to show yet."
-        },
-        {
-          "heading": "Ask your own questions",
-          "text": "You can type a question in the panel at any point of the tour. It goes to Chat like any other question, in the same chat, and uses AI as usual; on the demo brand, asking opens the plans. The tour's chips come back under the answer, so you can go on."
-        },
-        {
-          "heading": "The tour in your language",
-          "text": "The tour follows **Answer language** in Chat's settings. With a language picked there, its lines come in that language; the names of pages, tabs and buttons stay as the app shows them, in English. With **Same as my question**, the tour is in English."
-        },
-        {
-          "heading": "Take the tour again",
-          "text": "The tour is kept as a chat named **Ansvisor tour** in your chats, so you can read it again. To take it again, open **Settings › General** in the chat menu and click **Take the tour** under **Product tour**. It starts from the first topic and adds to the same chat."
-        },
-        {
-          "heading": "When the tour isn't offered",
-          "text": "The tour runs in Chat's side panel. If you turned off **Open Chat on every page** in Chat's settings, the welcome card's topics only open their pages, and **Take the tour** doesn't show."
         }
       ]
     },
@@ -5015,6 +4948,12 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
+        "two step setup",
+        "short setup",
+        "see your prompt ideas",
+        "first questions",
+        "pick questions",
+        "start picking",
         "compare page",
         "skip import",
         "bring prompts",
@@ -5075,19 +5014,23 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
-          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has four steps, shown as tabs across the top of the card: **Brand**, **Topics**, **Prompts** and **Competitors**. The step you're on is highlighted in amber, and done steps get a green tick. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
+          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has two or four steps, shown as tabs across the top of the card: **Brand** and **Competitors**, or **Brand**, **Topics**, **Prompts** and **Competitors**. The step you're on is highlighted in amber, and done steps get a green tick. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
+        },
+        {
+          "heading": "Setup in two steps",
+          "text": "Some workspaces, and every self-hosted install, set up in two steps:\n\n1. **Brand**: name, website, target country and target language.\n2. **Competitors**: tick the rivals to compare with, or add your own.\n\nTopics are chosen from your site meanwhile; change them any time in **Prompts › Topics**. If none can be found, the longer setup asks for them.\n\n**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window says how it works; **Show me** starts a short guide, **I'll look around** closes it. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.\n\nBringing prompts from another tool? Use **Import** on **Tracked Prompts**."
         },
         {
           "heading": "On the cloud: the trial starts by itself",
-          "text": "When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the four setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.\n\nIf the trial needs a card that day, or your workspace already had one, the choice below opens instead."
+          "text": "When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.\n\nIf the trial needs a card that day, or your workspace already had one, the choice below opens instead."
         },
         {
           "heading": "On the cloud: choose how to start",
-          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the four setup steps open; your brand's first run starts when you finish.\n\nA self-hosted install has no such screen."
+          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the setup steps open; your brand's first run starts when you finish, or with your first picked prompts in the two-step setup.\n\nA self-hosted install has no such screen."
         },
         {
           "heading": "The first-month offer, with the trial too",
@@ -5107,11 +5050,11 @@
         },
         {
           "heading": "Step 1: Brand basics",
-          "text": "**Set up your brand** asks for five numbered fields. The first one still empty says **Start here**, and a filled one is ticked:\n\n- **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.\n- **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.\n- **Region** and **Language**: your target market, side by side; see below.\n- **Describe your brand** (optional, but recommended): one to three sentences on your industry and your audience. It helps Ansvisor suggest better topics, prompts and competitors.\n\nThere's no separate industry field: put your industry in the description."
+          "text": "**Set up your brand** asks for five numbered fields. The first one still empty says **Start here**, and a filled one is ticked:\n\n- **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.\n- **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.\n- **Target Country** and **Target Language**: where your customers are and the language they ask AI in, not the language of your screens. The **(i)** beside each says so; see below.\n- **Describe your brand** (optional, but recommended): one to three sentences on your industry and your audience. It helps Ansvisor suggest better topics, prompts and competitors.\n\nThere's no separate industry field: put your industry in the description."
         },
         {
-          "heading": "Your market: region and language",
-          "text": "Under the website, pick the region and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWith **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.\n\nYour choice decides:\n\n- the language your topics and prompts are written and asked in: pick the one your customers use with AI;\n- the location your prompts are asked from;\n- the competitors suggested on the last step.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
+          "heading": "Your market: country and language",
+          "text": "Under the website, pick the country and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWith **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.\n\nYour choice decides:\n\n- the language your topics and prompts are written and asked in: pick the one your customers use with AI;\n- the location your prompts are asked from;\n- the competitors suggested on the last step.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
         },
         {
           "heading": "The bar under each step",
@@ -6036,6 +5979,12 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "25 prompts",
+        "pick the rest for me",
+        "first prompts",
+        "keyword behind a suggestion",
+        "green label",
+        "monthly searches on suggestions",
         "locked suggestions",
         "0 left on your plan",
         "plan limit reached",
@@ -6147,11 +6096,19 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it."
+          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself: right after the two-step setup, or a few minutes after your brand's first results come in."
         },
         {
           "heading": "Where suggestions come from",
           "text": "Suggestions come from eight sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Track one to see its **Demand** level.\n- **Google Search Console**: queries people search, with impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: an online shop's questions about its categories and top products. The **Shopping** filter shows them.\n- **ChatGPT follow-ups**: questions ChatGPT suggests after your answers.\n- **ChatGPT fan-outs**: web searches ChatGPT ran while answering your prompts.\n- **Gaps**: prompts whose AI answers name rivals and rarely you.\n- **Prompt Data Sets**: prompts for your industry.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+        },
+        {
+          "heading": "Your first 25 prompts",
+          "text": "For a new brand's first two weeks, a bar under the list counts the prompts you've picked, such as **8 of 25 picked**, for admins and managers. On a plan that tracks fewer than 25, it counts up to your plan's number.\n\nPress **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. Tracking starts with each one, so you can go on before 25.\n\n**Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts."
+        },
+        {
+          "heading": "Google searches on your first list",
+          "text": "Some prompts of your brand's first list carry a green label, such as **running shoes 12K/mo**: the Google search behind the question, and about how many times a month people in your brand's country make it. Point at it for the full figure.\n\nOnly keywords with at least 50 searches a month show, each on one prompt; a prompt without a label can still be worth tracking. These are Google searches, not AI ones: AI engines don't share theirs. Later lists don't carry the label. A self-hosted install needs DataForSEO's keys for it."
         },
         {
           "heading": "Questions ChatGPT suggests next",
@@ -6175,15 +6132,15 @@
         },
         {
           "heading": "Your data sources",
-          "text": "A line above the list says where your suggestions come from now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, the line asks for it, with **Connect** to **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.\n\n**Details** opens each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**. Hide the line with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**."
+          "text": "At the top right of the **Prompt Suggestions** card, **From N sources (i)** says how many sources feed your suggestions now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, **Connect** stands beside it and opens **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.\n\nClick it for each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**."
         },
         {
-          "heading": "Discover new growth areas",
-          "text": "Above the list, admins and managers see **Discover new growth areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back."
+          "heading": "Prompts or New topics",
+          "text": "The switch beside the card's title has two views, each with its count:\n\n- **Prompts**: questions your buyers ask AI, for the topics you track. Add one with **+** and we track it.\n- **New topics**: subjects you don't track yet, for admins and managers on a plan with topic suggestions. Add one and it comes with its own prompts.\n\nNew topics lists every idea, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. **Find New Topics** gets up to 10 fresh ideas, and **×** dismisses one. Links from the Topics tab and Today open this view."
         },
         {
           "heading": "Add a topic with its prompts",
-          "text": "**Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.\n\nYou never need a new topic to add prompts: the suggestions below go to the topics you have."
+          "text": "**Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.\n\nYou never need a new topic to add prompts: the suggestions under **Prompts** go to the topics you have."
         },
         {
           "heading": "Shopping suggestions from your catalog",
@@ -6223,7 +6180,7 @@
         },
         {
           "heading": "What \"8 new searches\" means",
-          "text": "The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out."
+          "text": "The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out. A source still being counted shows its last number, or a grey bar until its first one is in: you can pick it meanwhile."
         },
         {
           "heading": "Start from your own keywords",
@@ -6458,7 +6415,7 @@
         },
         {
           "heading": "Topic Suggestions",
-          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open. Folded with ideas waiting, it names them, the strongest first: for example **4 new topic ideas · School uniforms, Kids swimwear, +2**. Admins and managers also see **Go to suggestions**, which opens **Discover new growth areas** on the **Suggestions** tab: there one click writes an idea's prompts and adds the topic with them.\n\nOpen the card for the ideas in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A topic added with **+** starts empty: assign prompts to it to track it."
+          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open. Folded with ideas waiting, it names them, the strongest first: for example **4 new topic ideas · School uniforms, Kids swimwear, +2**. Admins and managers also see **Go to suggestions**, which opens **New topics** on the **Suggestions** tab: there one click writes an idea's prompts and adds the topic with them.\n\nOpen the card for the ideas in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A topic added with **+** starts empty: assign prompts to it to track it."
         },
         {
           "heading": "What topic ideas look like",
@@ -7770,7 +7727,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -7778,7 +7735,7 @@
         },
         {
           "heading": "Areas and their pages",
-          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Reports** sits at the bottom, above **MCP**.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
+          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Guide**, **Reports** and **MCP** sit at the bottom.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",

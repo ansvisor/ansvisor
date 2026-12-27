@@ -10,6 +10,7 @@ import { getPitchRoom, type PitchRoom } from '@/lib/actions/pitch-projects';
 import { PITCH_DAYS, PITCH_GRACE_DAYS, PITCH_PROMPT_CAP } from '@/lib/pitch-projects';
 import { viewerTimeZone } from '@/lib/time-zone';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
+import { InfoTip } from '@/components/settings/info-tip';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
 import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
 import { syncDomains } from '@/lib/actions/brand-domain';
@@ -917,7 +918,10 @@ export default function NewBrandPage() {
                 fewer (owner, 23 Dec 2026). It follows the website's country
                 ending until the person picks one. */}
             <div className="space-y-2">
-              <Label htmlFor="region">{t('step2.region')}</Label>
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="region">{t('step2.region')}</Label>
+                <InfoTip label={t('step2.region')} text={t('step2.regionTip')} />
+              </div>
               <SearchSelect
                 id="region"
                 options={countryOptions(locale, region)}
@@ -958,7 +962,10 @@ export default function NewBrandPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="language">{t('step2.language')}</Label>
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="language">{t('step2.language')}</Label>
+                <InfoTip label={t('step2.language')} text={t('step2.languageTip')} />
+              </div>
               <SearchSelect
                 id="language"
                 options={languageOptions(locale, language)}
@@ -971,8 +978,6 @@ export default function NewBrandPage() {
                 emptyText={tMarket('empty')}
                 aria-label={t('step2.language')}
               />
-              {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
-              <p className="text-xs text-muted-foreground">{t('step2.languageHint')}</p>
             </div>
 
             <div className="space-y-2">

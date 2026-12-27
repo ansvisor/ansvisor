@@ -160,7 +160,18 @@ export interface KeywordImportSuggestionSourceData {
   };
 }
 
+/**
+ * The Google keyword behind a suggestion of the brand's first list, with its
+ * searches a month in the brand's country (server/src/lib/suggestion-keywords.js).
+ */
+export interface GoogleKeywordSuggestionSourceData {
+  keyword: string;
+  searches: number;
+  region: string;
+}
+
 export type SuggestionSourceData =
+  | GoogleKeywordSuggestionSourceData
   | GscSuggestionSourceData
   | GaSuggestionSourceData
   | CatalogSuggestionSourceData
@@ -331,6 +342,18 @@ export function gapSourceData(s: SourceCarrier): GapSuggestionSourceData | null 
  */
 export function fromGap(s: SourceCarrier): boolean {
   return s.source === 'gap';
+}
+
+/** The Google keyword behind one of our own suggestions, and its searches; null without one. */
+export function googleKeywordSourceData(
+  s: SourceCarrier,
+): GoogleKeywordSuggestionSourceData | null {
+  return s.source === 'llm' &&
+    s.sourceData &&
+    'keyword' in s.sourceData &&
+    'searches' in s.sourceData
+    ? s.sourceData
+    : null;
 }
 
 /** A prompt of an Ansvisor Prompt Data Set. */

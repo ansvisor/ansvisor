@@ -572,6 +572,24 @@
       "saved": "카드가 저장되었습니다. 체험이 끝나면 플랜이 시작됩니다.",
       "extended": "카드가 추가되었습니다. 체험이 {days}일 더, Prompt 최대 {prompts}개로 이어집니다.",
       "payment_failed": "카드는 저장되었지만 결제가 처리되지 않았습니다. 체험은 계속됩니다."
+    },
+    "plans": {
+      "title": "체험판의 프롬프트 {max}개를 모두 추적 중입니다",
+      "body": "구매자의 더 많은 질문을 추적하고 각각에서 어떤 위치인지 확인하세요.",
+      "start": "{plan} 시작",
+      "notReady": "아직 준비되지 않으셨나요?",
+      "keep": "{max}개로 계속하기",
+      "custom": {
+        "name": "엔터프라이즈 및 에이전시",
+        "price": "맞춤 구성",
+        "lines": {
+          "prompts": "원하는 만큼의 프롬프트와 브랜드",
+          "platforms": "더 많은 AI 플랫폼",
+          "access": "팀, 역할 및 싱글 사인온",
+          "export": "자체 웨어하우스에 저장되는 데이터",
+          "agencies": "에이전시용: 모든 고객을 한곳에서"
+        }
+      }
     }
   },
   "readOnly": {
@@ -854,7 +872,6 @@
       "competitorDomainLabel": "경쟁사 웹사이트",
       "removeCompetitor": "{name} 삭제",
       "stateHelp": "AI 답변을 이 주(지역)로 한정합니다. 전국 단위 결과를 원하시면 비워 두세요.",
-      "languageHelp": "프롬프트를 질문하는 언어입니다. 고객이 AI에서 사용하는 언어를 선택하세요.",
       "settingUp": "설정 중...",
       "generatingPrompts": "Prompt 생성 중...",
       "savingPrompts": "Prompt 저장 중...",
@@ -924,7 +941,8 @@
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
-      "startTracking": "{count, plural, other {경쟁사 #개}}로 추적 시작하기"
+      "startTracking": "{count, plural, other {경쟁사 #개}}로 추적 시작하기",
+      "seeIdeas": "프롬프트 아이디어 보기"
     },
     "trackingStarts": "다음으로 시작 방식을 선택하세요. 추적은 {trial, select, yes {무료 체험을 시작하거나 플랜을 구매할 때} other {플랜을 선택할 때}} 시작됩니다.",
     "saved": "설정이 저장되었습니다. 추적은 {trial, select, yes {무료 체험을 시작하거나 플랜을 구매할 때} other {플랜을 선택할 때}} 시작됩니다.",
@@ -959,7 +977,8 @@
       "addYourOwn": "직접 추가",
       "add": "추가",
       "answersADay": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개.",
-      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다."
+      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다.",
+      "brandReadyCompetitors": "준비 완료: 다음은 경쟁사입니다"
     },
     "badge": {
       "trial": "{days}일 무료 체험",
@@ -998,7 +1017,8 @@
       "body": "화면과 이메일에 사용되는 언어입니다. 계정 메뉴에서 언제든지 바꿀 수 있습니다. 브랜드의 타깃 언어는 다음 단계에서 따로 설정합니다.",
       "continue": "계속",
       "failed": "언어를 저장하지 못했습니다. 다시 시도하세요."
-    }
+    },
+    "trackingStartsWithPick": "다음 화면에서 첫 프롬프트를 선택하면 추적이 시작됩니다. 첫 답변은 몇 분 안에 도착합니다."
   },
   "planOffer": {
     "why": {
@@ -1227,6 +1247,7 @@
     "shopping": "제품 가시성",
     "products": "제품",
     "reports": "보고서",
+    "guide": "가이드",
     "settings": "설정",
     "analytics": "분석 및 데이터",
     "execution": "실행",
@@ -5600,6 +5621,31 @@
   },
   "chatWhy": {
     "aria": "변동 원인 분석",
+    "versus": "{now}, 이전 기간 {before}",
+    "was": "이전 {value}",
+    "promptsChanged": "두 기간 사이에 프롬프트 {added, number}개가 추가되고 {removed, number}개가 삭제되었습니다.",
+    "beforeNow": "이전 → 현재",
+    "allPrompts": "전체 프롬프트",
+    "samePrompts": "같은 프롬프트",
+    "namedMost": "답변에서 가장 많이 언급됨, {days}",
+    "you": "내 브랜드",
+    "answersToOpen": "열어볼 답변",
+    "notNamed": "언급 없음",
+    "place": "내 브랜드: {place}번째",
+    "measured": "측정 방법",
+    "lead": {
+      "swing": "정상 변동 범위입니다.",
+      "noData": "이유를 설명하기에 데이터가 부족합니다.",
+      "promptsMostly": "답변이 아니라 주로 프롬프트 목록의 변경 때문입니다.",
+      "prompts": "가장 큰 부분: 프롬프트 목록이 바뀌었습니다.",
+      "engines": "가장 큰 부분: 플랫폼이 추가되거나 빠졌습니다.",
+      "lostCitations": "가장 큰 부분: 잃은 인용.",
+      "gainedCitations": "가장 큰 부분: 새 인용.",
+      "rivalIn": "가장 큰 부분: 경쟁사가 답변에 들어왔습니다.",
+      "rivalOut": "가장 큰 부분: 경쟁사가 답변에서 빠졌습니다.",
+      "site": "가장 큰 부분: 사이트의 변경.",
+      "shifts": "많은 AI 답변에 걸친 작은 변동입니다."
+    },
     "metrics": {
       "visibility": "가시성",
       "visibility_score": "가시성 점수",
@@ -5612,7 +5658,6 @@
     "units": {
       "positions": "순위"
     },
-    "change": "{delta} · {days, plural, other {#일}}",
     "withinSwing": "정상 변동 범위 내(현재 샘플 크기 기준 ±{band})",
     "notEnoughData": "데이터 부족",
     "explains": "{delta} 변동 원인",
@@ -7782,8 +7827,8 @@
         "connectGsc": "Search Console 연결",
         "connectGa": "Google Analytics 연결",
         "tourTitle": "빠른 둘러보기를 시작할까요?",
-        "tourBody": "보고 싶은 내용을 선택해 주세요. 해당 페이지를 열고 바로 옆에서 안내해 드리겠습니다.",
-        "everything": "모두 보기",
+        "tourBody": "짧은 카드가 무엇을 보고 어디서 시작할지 알려 드립니다.",
+        "everything": "보여주기",
         "notNow": "나중에 하기",
         "dismissFailed": "카드를 숨길 수 없습니다. 다시 시도해 주세요."
       },
@@ -8351,7 +8396,7 @@
       },
       "tour": {
         "label": "제품 둘러보기",
-        "note": "각 페이지 옆에 Chat을 열어 몇 줄로 간략히 설명해 드립니다",
+        "note": "앱의 주요 부분을 가리키는 짧은 카드",
         "take": "둘러보기 시작"
       },
       "failed": "저장하지 못했습니다. 다시 시도해 주세요."
@@ -13559,10 +13604,10 @@
         "3d": "최근 3일",
         "7d": "최근 7일"
       },
-      "rose": "{platform}: {metric} {current}, {baseline}에서 상승",
-      "fell": "{platform}: {metric} {current}, {baseline}에서 하락",
-      "positionWorse": "{platform}에서 평균 순위가 {change}만큼 나빠졌습니다",
-      "positionBetter": "{platform}에서 평균 순위가 {change}만큼 좋아졌습니다",
+      "rose": "{platform}의 내 브랜드: {metric} {current}, {baseline}에서 상승",
+      "fell": "{platform}의 내 브랜드: {metric} {current}, {baseline}에서 하락",
+      "positionWorse": "{platform}에서 내 브랜드의 평균 순위가 {change}만큼 나빠졌습니다",
+      "positionBetter": "{platform}에서 내 브랜드의 평균 순위가 {change}만큼 좋아졌습니다",
       "rivalUp": "{platform}의 {name}: {metric} {current}, {baseline}에서 상승",
       "rivalDown": "{platform}의 {name}: {metric} {current}, {baseline}에서 하락",
       "detail": "{window} vs 그 전 28일 · 답변 {answers}개",
@@ -20937,7 +20982,6 @@
       },
       "dismissFailed": "닫지 못했습니다",
       "title": "Prompt 추천",
-      "description": "내 데이터와 업계 트렌드를 바탕으로 한 AI 추천.",
       "clearAllTitle": "아래 나열된 모든 추천 닫기",
       "clearAll": "모두 지우기",
       "generateNew": "새 추천 생성",
@@ -20955,18 +20999,49 @@
       "noMatch": "이 필터와 일치하는 추천이 없습니다.",
       "impressions": "월 노출 {impressions}회",
       "dismissOne": "추천 닫기",
-      "newSuggestionsTitle": "새 Prompt 제안 받기"
+      "newSuggestionsTitle": "새 Prompt 제안 받기",
+      "views": {
+        "label": "Prompt 또는 새 토픽",
+        "prompts": "Prompt",
+        "topics": "새 토픽",
+        "promptsHint": "구매자가 AI에 묻는 질문입니다.",
+        "promptsAdd": "+로 추가하면 매일 추적합니다.",
+        "topicsHint": "아직 추적하지 않는 토픽입니다. 추가하면 전용 Prompt가 함께 들어옵니다."
+      },
+      "welcome": {
+        "title": "구매자가 AI에 묻는 질문 {count}개",
+        "body": "최대 {max}개를 선택해 추적하세요. 매일 AI에 질문하고 경쟁사 대비 현재 위치를 보여 드립니다.",
+        "bodyNoLimit": "추적할 질문을 선택하세요. 매일 AI에 질문하고 경쟁사 대비 현재 위치를 보여 드립니다.",
+        "step1": "중요한 질문을 +로 선택하세요",
+        "step2": "매일 질문하는 플랫폼: {platforms}",
+        "step2Any": "매일 AI 플랫폼에 질문합니다",
+        "step3": "누가 언급되는지, 무엇을 해야 하는지 확인하세요",
+        "showMe": "보여주기",
+        "lookAround": "직접 둘러볼게요"
+      },
+      "googleKeyword": {
+        "searches": "월 {searches}회",
+        "tooltip": "{country}에서는 Google에서 “{keyword}”가 월 약 {searches}회 검색됩니다. AI 플랫폼은 자체 수치를 공개하지 않습니다."
+      },
+      "firstPrompts": {
+        "picked": "{goal}개 중 {picked}개 선택됨",
+        "hint": "구매자가 물어볼 질문을 고르세요. 추가하는 즉시 AI에 질문합니다.",
+        "platforms": "매일 질문하는 플랫폼: {platforms}",
+        "change": "변경",
+        "pickRest": "나머지는 알아서 선택",
+        "done": "프롬프트 {goal}개를 모두 선택했습니다",
+        "doneHint": "AI가 지금 답변하고 있습니다. 답변은 도착하는 대로 표시됩니다.",
+        "see": "답변 보기",
+        "close": "닫기"
+      }
     },
     "discover": {
-      "title": "새 성장 영역 찾기",
-      "count": "{count, plural, other {아이디어 #개}}",
+      "count": "{count, plural, other {아이디어 #개}} · 내 데이터에서 나온 것이 먼저",
       "refresh": "새 토픽 아이디어 받기",
       "refreshing": "토픽을 찾는 중…",
       "refreshFailed": "새 토픽 아이디어를 받지 못했습니다. 다시 시도하세요.",
       "noneFound": "지금은 새 토픽 아이디어가 없습니다. 나중에 다시 시도하세요.",
       "find": "새 토픽 찾기",
-      "slim": "Prompt가 아직 다루지 않는 토픽을 찾아보세요.",
-      "hide": "아이디어 숨기기. '새 토픽 찾기'를 누르면 다시 나타납니다.",
       "fromCatalog": "내 카탈로그에서",
       "catalogTitle": "재고 상품이 있고 아직 어떤 토픽에도 포함되지 않은 카탈로그 카테고리입니다.",
       "fromResearch": "AI 리서치",
@@ -20975,8 +21050,6 @@
       "whyResearch": "브랜드와 업계에 대한 AI 리서치로 찾았습니다. 어떤 토픽에도 포함되지 않았습니다.",
       "getPrompts": "Prompt 아이디어 받기",
       "howMany": "개수",
-      "more": "{count}개 더 보기",
-      "less": "간략히 보기",
       "newTopic": "새 토픽",
       "promptCount": "{count, plural, other {Prompt #개}}",
       "writing": "이 토픽의 Prompt를 작성하는 중…",
@@ -20998,7 +21071,8 @@
       "gone": "이 아이디어는 이미 추가되었거나 닫혔습니다.",
       "fromSearches": "AI 검색에서",
       "searchesTitle": "AI 엔진이 Prompt에 답하면서 한 검색입니다.",
-      "whySearch": "AI가 Prompt에 답하면서 ‘{query}’를 {count, plural, other {#번}} 검색했습니다."
+      "whySearch": "AI가 Prompt에 답하면서 ‘{query}’를 {count, plural, other {#번}} 검색했습니다.",
+      "empty": "지금은 토픽 아이디어가 없습니다. Prompt가 아직 다루지 않는 토픽을 찾아보세요."
     },
     "topicSuggestions": {
       "catalog": {
@@ -21828,7 +21902,10 @@
       "title": "{count, plural, other {프롬프트 #개를 이 플랫폼에서 추적할까요?}}",
       "body": "플랜에 포함된 모든 플랫폼이 선택되어 있습니다. 원하지 않는 플랫폼은 ×로 제거하세요.",
       "cancel": "취소",
-      "confirm": "{count, plural, other {#개 추적}}"
+      "confirm": "{count, plural, other {#개 추적}}",
+      "keepTitle": "다음 프롬프트를 어느 플랫폼에서 질문할까요?",
+      "keepBody": "이 목록에서 추가하는 프롬프트를 선택한 플랫폼에서 질문합니다. 이미 추적 중인 프롬프트는 그대로 유지됩니다.",
+      "keep": "저장"
     },
     "platformChips": {
       "label": "추적할 플랫폼",
@@ -22294,8 +22371,6 @@
         "ga": "사이트에서 방문하는 페이지에서도 주제와 Prompt를 제안합니다.",
         "catalog": "주제가 없는 카테고리에서 주제를, 베스트셀러에서 구매 질문을 제안합니다."
       },
-      "hide": "데이터 소스 숨기기",
-      "connectAll": "데이터 소스 연결",
       "secure": "데이터는 안전하게 보호되며 공유되지 않습니다.",
       "connected": "연결됨",
       "enabled": "사용 중",
@@ -22307,10 +22382,8 @@
       "answersName": "AI 답변과 경쟁사",
       "searchDataName": "자체 검색 데이터 (DataForSEO)",
       "line": {
-        "ready": "제안 준비 완료:",
         "from": "{sources}에서 나온 제안입니다.",
         "invite": "{missing, select, both {GSC와 GA4도 연결하면 사이트의 검색과 방문 데이터도 활용해 제안합니다.} gsc {GSC도 연결하면 사이트의 검색 데이터도 활용해 제안합니다.} ga {GA4도 연결하면 사이트의 방문 데이터도 활용해 제안합니다.} other {}}",
-        "details": "자세히",
         "alwaysOn": "항상 켜짐",
         "byConnecting": "연결해서 추가",
         "answers": "AI 답변",
@@ -22319,7 +22392,8 @@
         "catalog": "카탈로그",
         "gsc": "Search Console",
         "ga": "GA4"
-      }
+      },
+      "count": "출처 {count}개 기반"
     },
     "volumeChart": {
       "empty": "검색량 데이터가 없습니다",
@@ -28780,11 +28854,12 @@
       },
       "step2": {
         "nationwide": "전국(주 선택 안 함)",
-        "region": "지역",
+        "region": "대상 국가",
+        "regionTip": "고객이 있는 국가입니다. 그곳에서 묻는 것처럼 AI에 질문합니다.",
         "state": "주/도(선택 사항)",
         "stateHint": "AI 답변을 이 주/도로 지역화합니다. 전국 단위 결과를 보려면 비워 두세요.",
-        "languageHint": "프롬프트를 질문하는 언어입니다. 고객이 AI에서 사용하는 언어를 선택하세요.",
-        "language": "언어",
+        "language": "대상 언어",
+        "languageTip": "고객이 AI에 질문할 때 쓰는 언어이며, Ansvisor 화면의 언어가 아닙니다.",
         "settingUp": "설정 중..."
       },
       "errors": {
@@ -32152,5 +32227,419 @@
     },
     "limit": "한 시간에 5개 사이트를 확인할 수 있으며, 비교 한 번에 2개가 쓰일 수 있습니다. {minutes}분 후에 다시 시도하세요.",
     "removal": "결과는 확인한 날의 공개 페이지를 바탕으로 하며 회사를 평가하지 않습니다. 내 사이트라면 <link>결과 삭제를 요청</link>할 수 있습니다."
+  },
+  "guide": {
+    "title": "가이드",
+    "description": "Ansvisor의 각 부분이 하는 일을 메뉴 순서대로 설명합니다.",
+    "areas": "Ansvisor의 각 부분",
+    "tab": "탭",
+    "see": "보이는 것",
+    "do": "할 일",
+    "open": "열기",
+    "openArea": "{area} 열기",
+    "docs": "전체 가이드 읽기",
+    "ask": "{area}에 대해 묻기",
+    "question": "{area}은(는) 어떻게 사용하고, 무엇을 먼저 봐야 하나요?",
+    "next": "다음: {area}",
+    "more": "더 보기",
+    "andMore": "그 밖에",
+    "trial": "체험판에는 없음",
+    "plan": "현재 요금제에는 없음",
+    "nextGoal": "다음 목표",
+    "headToHead": "1:1 비교",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "누가 무엇을 할 수 있나요",
+    "questions": {
+      "chat": "답이 필요하세요, 아니면 일을 맡기고 싶으세요?",
+      "portfolio": "모든 브랜드의 상태는 어떤가요?",
+      "insights": "AI가 우리를 추천하나요, 얼마나 자주요?",
+      "prompts": "구매자는 AI에 무엇을 묻나요?",
+      "competitors": "우리 대신 누가 언급되나요?",
+      "traffic": "AI 방문은 무엇을 가져다주나요?",
+      "ads": "AI에서 보이려면 어디에 광고해야 하나요?",
+      "dashboards": "어떤 수치를 공유하시나요?",
+      "action-center": "다음에는 무엇을 해야 하나요?",
+      "content": "무엇을 쓰고 개선해야 하나요?",
+      "audit": "AI가 우리 페이지를 읽을 수 있나요?",
+      "reports": "팀이나 고객에게 무엇을 보내시나요?",
+      "mcp": "ChatGPT나 Claude에서 Ansvisor를 어떻게 쓰나요?",
+      "settings": "누가 무엇을 보고, 무엇이 연결되어 있나요?",
+      "setup": "Ansvisor를 최대한 활용하려면 무엇을 연결하고 입력해야 하나요?"
+    },
+    "rows": {
+      "home": {
+        "see": "브랜드 데이터를 아는 채팅입니다.",
+        "do": "편한 말로, 어떤 언어로든 물어보세요."
+      },
+      "panel": {
+        "see": "지금 보는 페이지 옆에서 열리는 같은 채팅입니다.",
+        "do": "페이지 오른쪽 위에서 누르세요."
+      },
+      "inbox": {
+        "see": "승인을 기다리는 일과 추천입니다.",
+        "do": "하나씩 승인, 수정 또는 건너뛰세요."
+      },
+      "skills": {
+        "see": "한 번에 실행하는 준비된 작업입니다.",
+        "do": "채팅창에 /를 입력하고 고르세요."
+      },
+      "files": {
+        "see": "채팅이 만들고 저장한 파일입니다.",
+        "do": "내려받거나 이어서 작업하세요."
+      },
+      "jobs": {
+        "see": "채팅이 나중에 또는 반복해서 하는 일입니다.",
+        "do": "\"매주 월요일에 주간 보고서를 보내줘\"라고 요청하세요."
+      },
+      "chatSettings": {
+        "see": "채팅 환경설정입니다.",
+        "do": "채팅의 답변 방식과 허용할 일을 정하세요."
+      },
+      "portfolio": {
+        "see": "모든 브랜드를 나란히 보여 줍니다.",
+        "do": "하락한 브랜드부터 여세요."
+      },
+      "overview": {
+        "see": "점수, 경쟁사 중 순위, 달라진 점입니다.",
+        "do": "매주 여기서 시작해 변화를 보고 이유를 여세요."
+      },
+      "mentions": {
+        "see": "AI 답변이 어디서, 어떤 어조로, 누구와 함께 언급하는지입니다.",
+        "do": "우리를 빼거나 잘못 설명한 답변을 읽으세요."
+      },
+      "citations": {
+        "see": "우리 시장에서 AI가 참고하는 사이트와 페이지입니다.",
+        "do": "경쟁사는 인용하고 우리는 인용하지 않는 사이트를 찾으세요."
+      },
+      "products": {
+        "see": "AI 쇼핑 답변에 나오는 우리 제품입니다.",
+        "do": "나오지 않는 제품을 개선하세요."
+      },
+      "tracked": {
+        "see": "대신 AI에 묻는 질문과 답변 속 순위입니다.",
+        "do": "하나를 열어 답변을 직접 읽으세요."
+      },
+      "suggestions": {
+        "see": "데이터, 토픽, 페이지, 키워드에서 나온 새 질문입니다.",
+        "do": "새 Prompt를 찾고 중요한 것에 +를 누르세요."
+      },
+      "topics": {
+        "see": "주제별로 묶은 Prompt입니다.",
+        "do": "이기는 주제와 손봐야 할 주제를 확인하세요."
+      },
+      "fanouts": {
+        "see": "AI가 답하기 전에 하는 검색입니다.",
+        "do": "그 단어를 페이지에 사용하세요."
+      },
+      "nextGoal": {
+        "see": "바로 위 경쟁사와 좁혀야 할 차이입니다.",
+        "do": "차이를 좁히는 일부터 하세요."
+      },
+      "headToHead": {
+        "see": "경쟁사 한 곳과 플랫폼별, 토픽별로 비교합니다.",
+        "do": "추적 중인 경쟁사를 고르세요."
+      },
+      "tOverview": {
+        "see": "AI 어시스턴트에서 온 방문과 추이입니다.",
+        "do": "먼저 소스를 연결하세요. 방법은 페이지에 있습니다."
+      },
+      "tPages": {
+        "see": "AI 방문을 받는 페이지입니다.",
+        "do": "AI가 지나치는 페이지를 개선하세요."
+      },
+      "tLedger": {
+        "see": "AI에서 온 주문, 양식, 거래입니다.",
+        "do": "전환을 켜면 채워집니다."
+      },
+      "tGoogle": {
+        "see": "Search Console 검색과 클릭입니다.",
+        "do": "AI가 Google 트래픽을 바꾸는지 확인하세요."
+      },
+      "tBots": {
+        "see": "사이트를 읽는 AI 봇입니다.",
+        "do": "중요한 페이지에 닿는지 확인하세요."
+      },
+      "tVisits": {
+        "see": "AI에서 온 최근 방문을 하나씩 보여 줍니다.",
+        "do": "설정이 작동하는지 확인하세요."
+      },
+      "ads": {
+        "see": "얻은 답변과 광고 답변을 나란히 보여 줍니다.",
+        "do": "페이지가 못 채우는 곳을 광고가 채우는지 보세요."
+      },
+      "dashboards": {
+        "see": "여러 페이지의 카드를 한 페이지에 모읍니다.",
+        "do": "대시보드를 만들고 보고할 카드를 추가하세요."
+      },
+      "playbook": {
+        "see": "사이트 유형에 맞는 로드맵입니다.",
+        "do": "경로를 고르세요. 단계는 데이터에 따라 자동으로 완료됩니다."
+      },
+      "today": {
+        "see": "달라진 점, 할 일, 기다리는 일입니다.",
+        "do": "로그인하면 먼저 여세요."
+      },
+      "actions": {
+        "see": "각 작업과 그 이유, 결과입니다.",
+        "do": "맨 위부터 시작하세요."
+      },
+      "signals": {
+        "see": "최근 결과 이후 달라진 점입니다.",
+        "do": "하나를 열어 근거를 확인하세요."
+      },
+      "agents": {
+        "see": "일정이나 변화에 따라 스스로 실행되는 작업입니다.",
+        "do": "준비된 에이전트로 시작하세요."
+      },
+      "opportunities": {
+        "see": "AI가 언급하도록 쓰거나 바꿀 내용입니다.",
+        "do": "하나를 열어 초안이나 브리프를 시작하세요."
+      },
+      "plan": {
+        "see": "다음에 만들고, 개선하고, 지킬 것을 순서대로 보여 줍니다.",
+        "do": "위에서부터 진행하세요."
+      },
+      "calendar": {
+        "see": "계획과 게시를 주별로 보여 줍니다.",
+        "do": "초안마다 날짜를 정하세요."
+      },
+      "editor": {
+        "see": "데이터를 옆에 두고 페이지를 쓰는 곳입니다.",
+        "do": "초안을 마친 뒤 사이트로 보내세요."
+      },
+      "faqs": {
+        "see": "기존 페이지에 넣는 구매자 질문과 답변입니다.",
+        "do": "페이지를 고르고 질문을 승인해 초안으로 보내세요."
+      },
+      "library": {
+        "see": "여기서 쓰거나 바꾼 모든 페이지입니다.",
+        "do": "초안을 찾아 이어서 쓰세요."
+      },
+      "aOverview": {
+        "see": "시간에 따른 점수와 최근 감사입니다.",
+        "do": "감사를 실행해 페이지를 확인하세요."
+      },
+      "aPages": {
+        "see": "감사한 모든 페이지와 점수입니다.",
+        "do": "페이지를 열어 고칠 점을 보세요."
+      },
+      "aIssues": {
+        "see": "페이지에서 발견된 문제입니다.",
+        "do": "심각한 것부터 고치세요."
+      },
+      "generated": {
+        "see": "바뀌지 않는 수치 스냅샷입니다.",
+        "do": "링크나 파일로 공유하세요."
+      },
+      "scheduled": {
+        "see": "고른 날에 보내는 같은 보고서입니다.",
+        "do": "한 번만 설정하면 됩니다."
+      },
+      "mcp": {
+        "see": "이미 쓰는 AI 앱에서 브랜드 데이터를 볼 수 있습니다.",
+        "do": "앱을 고르고 로그인하세요."
+      },
+      "sBrands": {
+        "see": "각 브랜드의 이름, 사이트, 국가, 언어, 일정입니다.",
+        "do": "국가와 언어를 먼저 확인하세요."
+      },
+      "sIntegrations": {
+        "see": "Google, 사이트, 스토어, 사용하는 도구입니다.",
+        "do": "Search Console과 GA4를 먼저 연결하세요."
+      },
+      "sTeam": {
+        "see": "팀과 각자의 역할입니다.",
+        "do": "사람을 초대하고 브랜드를 정하세요."
+      },
+      "sRoles": {
+        "see": "각 역할이 읽고, 바꾸고, 실행할 수 있는 것입니다.",
+        "do": "필요한 만큼의 가장 작은 역할을 주세요."
+      },
+      "sMenu": {
+        "see": "역할과 사람마다 보이는 메뉴 섹션입니다.",
+        "do": "필요 없는 것은 숨기세요. 페이지는 링크로 열립니다."
+      },
+      "sNotifications": {
+        "see": "받는 이메일과 알림입니다.",
+        "do": "주간 알림만 남기고 나머지는 끄세요."
+      },
+      "sBilling": {
+        "see": "요금제, 사용량, 청구서입니다.",
+        "do": "부족하면 업그레이드하거나 추가하세요."
+      },
+      "sApi": {
+        "see": "API와 연결된 AI 앱의 키입니다.",
+        "do": "도구마다 키를 하나씩 만드세요."
+      }
+    },
+    "roles": {
+      "admin": "사람, 역할, 결제, 키를 포함한 모든 것.",
+      "manager": "Prompt, 경쟁사, 콘텐츠, 게시, 연결.",
+      "analyst": "모두 읽고, 액션을 처리하고, 초안을 쓰고, 감사를 실행합니다.",
+      "agency_partner": "분석가와 같으며, 회사 밖 사람을 위한 역할입니다."
+    },
+    "setup": {
+      "title": "권장 설정",
+      "progress": "{total}개 중 {done}개 완료",
+      "done": "완료",
+      "actions": {
+        "connect": "연결",
+        "add": "추가",
+        "invite": "초대",
+        "run": "시작",
+        "choose": "선택"
+      },
+      "steps": {
+        "snippet": {
+          "title": "사이트에 AI Traffic 코드 추가",
+          "gain": "AI가 보내는 방문을 집계합니다. AI Traffic은 여기서 시작됩니다."
+        },
+        "gsc": {
+          "title": "Google Search Console 연결",
+          "gain": "프롬프트와 콘텐츠 아이디어가 사람들이 이미 검색하는 내용에서 나옵니다."
+        },
+        "ga": {
+          "title": "Google Analytics 연결",
+          "gain": "AI에서 온 어떤 방문이 머물고 전환되는지 보여 줍니다."
+        },
+        "feed": {
+          "title": "제품 카탈로그 추가",
+          "gain": "쇼핑 프롬프트가 자사 카테고리와 제품에서 나옵니다."
+        },
+        "team": {
+          "title": "팀원 초대",
+          "gain": "작성, 게시, 보고를 맡은 사람들이 같은 데이터를 봅니다. 각자의 역할은 직접 선택합니다."
+        },
+        "keywords": {
+          "title": "Google 검색 키워드 추가",
+          "gain": "이미 공략 중인 키워드가 추적할 수 있는 프롬프트가 됩니다."
+        },
+        "rules": {
+          "title": "콘텐츠 규칙 설정",
+          "gain": "피할 단어와 인용하지 않을 사이트를 모든 초안에서 지킵니다."
+        },
+        "audit": {
+          "title": "첫 사이트 감사 시작",
+          "gain": "AI가 페이지를 읽고 인용하지 못하게 막는 요소를 찾습니다."
+        },
+        "cms": {
+          "title": "CMS 연결",
+          "gain": "완성된 초안을 복사해 붙여넣지 않고 WordPress, Webflow 등으로 보냅니다."
+        },
+        "bots": {
+          "title": "AI 봇 로그 연결",
+          "gain": "사이트 자체 로그로 어떤 AI 봇이 페이지를 읽는지 보여 줍니다."
+        },
+        "alerts": {
+          "title": "알림 선택",
+          "gain": "큰 변화를 이메일이나 Slack으로 받아 보세요."
+        }
+      }
+    },
+    "takeTour": "둘러보기 시작"
+  },
+  "onboardingGuide": {
+    "progress": "{n} / {total}",
+    "skip": "건너뛰기",
+    "back": "뒤로",
+    "next": "다음",
+    "done": "완료",
+    "startPicking": "선택 시작",
+    "showMe": "보여주기",
+    "hide": "숨기기",
+    "ready": "첫 결과가 준비되었습니다",
+    "pickFirst": "첫 프롬프트를 선택하세요",
+    "steps": {
+      "find": {
+        "title": "아이디어가 더 필요하신가요? 여기서 시작하세요",
+        "body": "자체 데이터, 주제, 페이지, 키워드에서 프롬프트를 찾을 수 있습니다. 첫 목록은 이미 준비되어 있으니 위치만 확인하세요."
+      },
+      "pick": {
+        "title": "가장 중요한 질문을 선택하세요",
+        "body": "구매자가 물어볼 질문에서 +를 누르세요. 바로 AI에 질문하고 이후 매일 질문합니다."
+      },
+      "tracked": {
+        "title": "추적이 시작되었습니다",
+        "body": "선택한 프롬프트가 모두 여기에 있습니다. 매일 AI에 질문하며 답변이 도착하면 행이 채워집니다. 나갔다가 다시 오셔도 됩니다."
+      },
+      "positions": {
+        "title": "현재 위치를 확인하세요",
+        "body": "AI 답변에서의 순위입니다. 버튼을 누르면 플랫폼별로 볼 수 있습니다."
+      },
+      "answers": {
+        "title": "AI가 구매자에게 하는 말을 읽어 보세요",
+        "body": "전체 답변을 열어 누가 어떤 순서로 언급되고 AI가 어떤 페이지를 참고했는지 확인하세요."
+      },
+      "visibility": {
+        "title": "모든 프롬프트를 하나의 점수로",
+        "body": "점수, 순위, 앞서 있는 브랜드를 보여줍니다. 멘션는 AI가 귀사를 언급한 곳, 인용는 AI가 참고한 페이지를 보여줍니다."
+      },
+      "ask": {
+        "title": "막히셨나요? 물어보세요",
+        "body": "어떤 페이지든 사용하시는 언어로 질문하세요. 예: “누가 저보다 앞서 있고, 이유는 무엇인가요?”"
+      }
+    },
+    "execution": {
+      "title": "현재 위치를 확인했습니다. 이제 올라갈 차례입니다.",
+      "body": "어디서 시작할지 선택하세요. 모두 자체 답변 데이터를 바탕으로 합니다.",
+      "actionCenter": "다음에 할 일을 순서대로 보여줍니다.",
+      "content": "아이디어, 계획, 초안, 페이지 개선.",
+      "audit": "AI가 페이지를 읽을 수 있는지 확인합니다."
+    },
+    "finish": {
+      "title": "{brand} 준비가 끝났습니다",
+      "body": "Ansvisor는 AI가 귀사에 대해 말하는 내용을 모아 가시성, 트래픽, 가입, 매출 향상을 목표로 하는 작업으로 바꿉니다.",
+      "chain": {
+        "data": "매일 데이터",
+        "agents": "AI와 에이전트",
+        "action": "알맞은 작업",
+        "goal": "더 높은 가시성과 매출"
+      },
+      "more": "다음으로 볼 곳",
+      "locked": "요금제가 시작되면 열립니다",
+      "nextStep": "다음 단계 열기",
+      "items": {
+        "team": {
+          "title": "팀 초대",
+          "hint": "함께 작업하세요"
+        },
+        "integrations": {
+          "title": "연동",
+          "hint": "Search Console, Analytics, CMS"
+        },
+        "competitors": {
+          "title": "경쟁사",
+          "hint": "AI가 귀사 대신 언급하는 곳"
+        },
+        "reports": {
+          "title": "보고서",
+          "hint": "결과를 팀과 공유하세요"
+        },
+        "dashboards": {
+          "title": "대시보드",
+          "hint": "나만의 차트를 한 페이지에"
+        },
+        "alerts": {
+          "title": "알림",
+          "hint": "큰 변화를 알려 드립니다"
+        },
+        "agents": {
+          "title": "에이전트",
+          "hint": "작업을 대신합니다"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "에이전트에게 업무 방식을 가르치세요"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Claude나 ChatGPT에서 데이터 사용"
+        },
+        "guide": {
+          "title": "가이드",
+          "hint": "모든 페이지 설명"
+        }
+      }
+    }
   }
 }

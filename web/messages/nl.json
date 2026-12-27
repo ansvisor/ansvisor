@@ -572,6 +572,24 @@
       "saved": "Betaalkaart opgeslagen. Uw abonnement begint wanneer uw proefperiode afloopt.",
       "extended": "Betaalkaart toegevoegd. Uw proefperiode loopt nog {days} dagen met tot {prompts} Prompts.",
       "payment_failed": "Uw betaalkaart is opgeslagen, maar de betaling is niet gelukt. Uw proefperiode loopt door."
+    },
+    "plans": {
+      "title": "U volgt alle {max} prompts van uw proefperiode",
+      "body": "Volg meer vragen van uw kopers en zie bij elke vraag waar u staat.",
+      "start": "{plan} starten",
+      "notReady": "Nog niet klaar?",
+      "keep": "Bij {max} blijven",
+      "custom": {
+        "name": "Enterprise en bureaus",
+        "price": "Voor u gemaakt",
+        "lines": {
+          "prompts": "Uw eigen aantal prompts en merken",
+          "platforms": "Meer AI-platforms",
+          "access": "Teams, rollen en single sign-on",
+          "export": "Uw gegevens in uw eigen datawarehouse",
+          "agencies": "Voor bureaus: alle klanten op één plek"
+        }
+      }
     }
   },
   "readOnly": {
@@ -854,7 +872,6 @@
       "competitorDomainLabel": "Website van concurrent",
       "removeCompetitor": "{name} verwijderen",
       "stateHelp": "Lokaliseert AI-antwoorden naar deze staat. Laat leeg voor landelijke resultaten.",
-      "languageHelp": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
       "settingUp": "Instellen...",
       "generatingPrompts": "Prompts genereren...",
       "savingPrompts": "Prompts opslaan...",
@@ -924,7 +941,8 @@
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
-      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}"
+      "startTracking": "Volgen starten met {count, plural, one {# concurrent} other {# concurrenten}}",
+      "seeIdeas": "Bekijk uw promptideeën"
     },
     "trackingStarts": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
     "saved": "Instellingen opgeslagen. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
@@ -959,7 +977,8 @@
       "addYourOwn": "Voeg uw eigen toe",
       "add": "Toevoegen",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag.",
-      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden."
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
+      "brandReadyCompetitors": "Klaar: nu uw concurrenten"
     },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
@@ -998,7 +1017,8 @@
       "body": "De taal van uw schermen en e-mails. U kunt deze altijd wijzigen in het accountmenu. De doeltaal van uw merk wordt hierna apart gevraagd.",
       "continue": "Doorgaan",
       "failed": "Uw taal kon niet worden opgeslagen. Probeer het opnieuw."
-    }
+    },
+    "trackingStartsWithPick": "Het volgen begint met de eerste prompt die u op het volgende scherm kiest. De eerste antwoorden komen binnen enkele minuten."
   },
   "planOffer": {
     "why": {
@@ -1227,6 +1247,7 @@
     "shopping": "Productzichtbaarheid",
     "products": "Producten",
     "reports": "Rapporten",
+    "guide": "Gids",
     "settings": "Instellingen",
     "analytics": "Analyses & data",
     "execution": "Uitvoering",
@@ -5625,6 +5646,31 @@
   },
   "chatWhy": {
     "aria": "Waarom is dit veranderd",
+    "versus": "{now} t.o.v. {before}",
+    "was": "was {value}",
+    "promptsChanged": "Tussen de twee perioden: {added, number} prompts toegevoegd, {removed, number} verwijderd.",
+    "beforeNow": "Eerst → nu",
+    "allPrompts": "Alle prompts",
+    "samePrompts": "Dezelfde prompts",
+    "namedMost": "Het vaakst genoemd in antwoorden, {days}",
+    "you": "U",
+    "answersToOpen": "Antwoorden om te openen",
+    "notNamed": "Niet genoemd",
+    "place": "U: nr. {place}",
+    "measured": "Hoe dit is gemeten",
+    "lead": {
+      "swing": "Binnen de normale schommeling.",
+      "noData": "Niet genoeg gegevens om dit te verklaren.",
+      "promptsMostly": "Vooral de gewijzigde promptlijst, niet uw antwoorden.",
+      "prompts": "Het grootste deel: uw promptlijst is gewijzigd.",
+      "engines": "Het grootste deel: een platform toegevoegd of weggevallen.",
+      "lostCitations": "Het grootste deel: verloren citaties.",
+      "gainedCitations": "Het grootste deel: nieuwe citaties.",
+      "rivalIn": "Het grootste deel: een concurrent kwam in de antwoorden.",
+      "rivalOut": "Het grootste deel: een concurrent viel uit de antwoorden.",
+      "site": "Het grootste deel: een wijziging op uw site.",
+      "shifts": "Kleine verschuivingen in veel AI-antwoorden."
+    },
     "metrics": {
       "visibility": "Zichtbaarheid",
       "visibility_score": "Zichtbaarheidsscore",
@@ -5637,7 +5683,6 @@
     "units": {
       "positions": "posities"
     },
-    "change": "{delta} · {days, plural, one {# dag} other {# dagen}}",
     "withinSwing": "Binnen normale schommeling (±{band} bij deze steekproefgrootte)",
     "notEnoughData": "Niet genoeg gegevens",
     "explains": "Wat verklaart de {delta}",
@@ -7807,8 +7852,8 @@
         "connectGsc": "Search Console koppelen",
         "connectGa": "Google Analytics koppelen",
         "tourTitle": "Wilt u een korte rondleiding?",
-        "tourBody": "Kies wat u wilt zien. Ik open de pagina en leg het direct naast u uit.",
-        "everything": "Laat me alles zien",
+        "tourBody": "Een paar korte kaarten laten zien waar u op let en waar u begint.",
+        "everything": "Laat zien",
         "notNow": "Niet nu",
         "dismissFailed": "Kon de kaart niet verbergen. Probeer het opnieuw."
       },
@@ -8376,7 +8421,7 @@
       },
       "tour": {
         "label": "Producttour",
-        "note": "Opent elke pagina met Chat ernaast, uitgelegd in een paar regels",
+        "note": "Korte kaarten die de belangrijkste delen van de app aanwijzen",
         "take": "Volg de tour"
       },
       "failed": "Kon niet worden opgeslagen. Probeer het opnieuw."
@@ -13584,10 +13629,10 @@
         "3d": "laatste 3 dagen",
         "7d": "laatste 7 dagen"
       },
-      "rose": "{platform}: {metric} {current}, gestegen van {baseline}",
-      "fell": "{platform}: {metric} {current}, gedaald van {baseline}",
-      "positionWorse": "Gemiddelde positie verslechterde met {change} op {platform}",
-      "positionBetter": "Gemiddelde positie verbeterde met {change} op {platform}",
+      "rose": "Uw merk op {platform}: {metric} {current}, gestegen van {baseline}",
+      "fell": "Uw merk op {platform}: {metric} {current}, gedaald van {baseline}",
+      "positionWorse": "Uw gemiddelde positie verslechterde met {change} op {platform}",
+      "positionBetter": "Uw gemiddelde positie verbeterde met {change} op {platform}",
       "rivalUp": "{name} op {platform}: {metric} {current}, gestegen van {baseline}",
       "rivalDown": "{name} op {platform}: {metric} {current}, gedaald van {baseline}",
       "detail": "{window} vs. de 28 dagen ervoor · {answers} antwoorden",
@@ -20962,7 +21007,6 @@
       },
       "dismissFailed": "Negeren mislukt",
       "title": "Prompt-suggesties",
-      "description": "AI-gestuurde suggesties op basis van uw gegevens en branchetrends.",
       "clearAllTitle": "Alle hieronder vermelde suggesties negeren",
       "clearAll": "Alles wissen",
       "generateNew": "Nieuwe suggesties genereren",
@@ -20980,18 +21024,49 @@
       "noMatch": "Geen suggesties komen overeen met dit filter.",
       "impressions": "{impressions} vert./mnd",
       "dismissOne": "Suggestie negeren",
-      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen"
+      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen",
+      "views": {
+        "label": "Prompts of nieuwe onderwerpen",
+        "prompts": "Prompts",
+        "topics": "Nieuwe onderwerpen",
+        "promptsHint": "Vragen die uw kopers aan AI stellen.",
+        "promptsAdd": "Voeg er een toe met + en we volgen die elke dag.",
+        "topicsHint": "Onderwerpen die u nog niet volgt. Voeg er een toe en het komt met eigen prompts."
+      },
+      "welcome": {
+        "title": "{count} vragen die uw kopers aan AI stellen",
+        "body": "Kies er maximaal {max} om te volgen. We stellen ze elke dag aan AI en laten zien waar u staat ten opzichte van uw concurrenten.",
+        "bodyNoLimit": "Kies welke u wilt volgen. We stellen ze elke dag aan AI en laten zien waar u staat ten opzichte van uw concurrenten.",
+        "step1": "Kies met + de vragen die voor u belangrijk zijn",
+        "step2": "We vragen het elke dag aan {platforms}",
+        "step2Any": "We vragen het elke dag aan de AI-platforms",
+        "step3": "Zie wie er wordt genoemd en wat u kunt doen",
+        "showMe": "Laat zien",
+        "lookAround": "Ik kijk zelf rond"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mnd",
+        "tooltip": "Op Google wordt ongeveer {searches} keer per maand naar “{keyword}” gezocht ({country}). AI-platforms delen hun cijfers niet."
+      },
+      "firstPrompts": {
+        "picked": "{picked} van {goal} gekozen",
+        "hint": "Kies de vragen die uw kopers zouden stellen. Elke vraag gaat naar AI zodra u hem toevoegt.",
+        "platforms": "Dagelijks gesteld op {platforms}.",
+        "change": "Wijzigen",
+        "pickRest": "Kies de rest voor mij",
+        "done": "Alle {goal} prompts gekozen",
+        "doneHint": "AI beantwoordt ze nu. Antwoorden verschijnen zodra ze binnenkomen.",
+        "see": "Antwoorden bekijken",
+        "close": "Sluiten"
+      }
     },
     "discover": {
-      "title": "Ontdek nieuwe groeigebieden",
-      "count": "{count, plural, one {# idee} other {# ideeën}}",
+      "count": "{count, plural, one {# idee} other {# ideeën}} · die uit uw eigen gegevens eerst",
       "refresh": "Nieuwe onderwerpideeën ophalen",
       "refreshing": "Onderwerpen zoeken…",
       "refreshFailed": "Nieuwe onderwerpideeën ophalen lukte niet. Probeer het opnieuw.",
       "noneFound": "Nu geen nieuwe onderwerpideeën. Probeer het later opnieuw.",
       "find": "Nieuwe onderwerpen vinden",
-      "slim": "Vind onderwerpen die uw prompts nog niet dekken.",
-      "hide": "Ideeën verbergen. Nieuwe onderwerpen vinden brengt ze terug.",
       "fromCatalog": "Uit je catalogus",
       "catalogTitle": "Een categorie uit je catalogus met producten op voorraad die nog geen van je onderwerpen dekt.",
       "fromResearch": "AI-onderzoek",
@@ -21000,8 +21075,6 @@
       "whyResearch": "AI-onderzoek naar je merk en branche vond het; geen van je onderwerpen dekt het.",
       "getPrompts": "Promptideeën ophalen",
       "howMany": "Hoeveel",
-      "more": "Toon {count} meer",
-      "less": "Minder tonen",
       "newTopic": "Nieuw onderwerp",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
       "writing": "Prompts voor dit onderwerp schrijven…",
@@ -21023,7 +21096,8 @@
       "gone": "Dit idee is al toegevoegd of afgewezen.",
       "fromSearches": "Uit AI-zoekopdrachten",
       "searchesTitle": "Een zoekopdracht die AI-engines deden bij het beantwoorden van je prompts.",
-      "whySearch": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts."
+      "whySearch": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts.",
+      "empty": "Nu geen ideeën voor onderwerpen. Vind onderwerpen die uw prompts nog niet dekken."
     },
     "topicSuggestions": {
       "catalog": {
@@ -21853,7 +21927,10 @@
       "title": "{count, plural, one {# prompt} other {# prompts}} op deze platforms volgen?",
       "body": "Alle platforms van je abonnement zijn gekozen. Verwijder wat je niet wilt met ×.",
       "cancel": "Annuleren",
-      "confirm": "{count, plural, one {# prompt volgen} other {# prompts volgen}}"
+      "confirm": "{count, plural, one {# prompt volgen} other {# prompts volgen}}",
+      "keepTitle": "Op welke platforms moeten uw volgende prompts worden gesteld?",
+      "keepBody": "Prompts die u uit deze lijst toevoegt, stellen we hierop. Wat al wordt gevolgd, blijft zoals het is.",
+      "keep": "Opslaan"
     },
     "platformChips": {
       "label": "Volgen op",
@@ -22319,8 +22396,6 @@
         "ga": "Onderwerp- en promptsuggesties ook uit de pagina's die mensen op je site bezoeken.",
         "catalog": "Onderwerpen uit categorieën zonder onderwerp, en koopvragen over je bestsellers."
       },
-      "hide": "Gegevensbronnen verbergen",
-      "connectAll": "Gegevensbronnen koppelen",
       "secure": "Uw gegevens zijn veilig en worden nooit gedeeld.",
       "connected": "Gekoppeld",
       "enabled": "Ingeschakeld",
@@ -22332,10 +22407,8 @@
       "answersName": "Je AI-antwoorden en concurrenten",
       "searchDataName": "Onze zoekdata (DataForSEO)",
       "line": {
-        "ready": "Suggesties klaar:",
-        "from": "uit {sources}.",
+        "from": "Suggesties komen uit {sources}.",
         "invite": "{missing, select, both {Koppel ook GSC en GA4; dan gebruikt Ansvisor ook de zoekopdrachten en bezoeken van je site voor suggesties.} gsc {Koppel ook GSC; dan gebruikt Ansvisor ook de zoekopdrachten van je site voor suggesties.} ga {Koppel ook GA4; dan gebruikt Ansvisor ook de bezoeken van je site voor suggesties.} other {}}",
-        "details": "Details",
         "alwaysOn": "Altijd aan",
         "byConnecting": "Toevoegen door te koppelen",
         "answers": "je AI-antwoorden",
@@ -22344,7 +22417,8 @@
         "catalog": "je catalogus",
         "gsc": "je Search Console",
         "ga": "je GA4"
-      }
+      },
+      "count": "Uit {count, plural, one {# bron} other {# bronnen}}"
     },
     "volumeChart": {
       "empty": "Geen volumegegevens beschikbaar",
@@ -28805,11 +28879,12 @@
       },
       "step2": {
         "nationwide": "Landelijk (geen staat)",
-        "region": "Regio",
+        "region": "Doelland",
+        "regionTip": "Het land waar uw klanten zijn: we stellen AI de vragen alsof ze daarvandaan komen.",
         "state": "Staat/provincie (optioneel)",
         "stateHint": "Stem AI-antwoorden af op deze regio. Laat leeg voor landelijke resultaten.",
-        "languageHint": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
-        "language": "Taal",
+        "language": "Doeltaal",
+        "languageTip": "De taal waarin uw klanten vragen aan AI stellen, niet de taal van uw Ansvisor-schermen.",
         "settingUp": "Instellen..."
       },
       "errors": {
@@ -32177,5 +32252,419 @@
     },
     "limit": "Je kunt 5 sites per uur controleren en een vergelijking kan er twee gebruiken. Probeer het over {minutes} min. opnieuw.",
     "removal": "De resultaten komen van openbare pagina's op de dag van de controle en beoordelen de bedrijven niet. Is een site van jou, dan kun je <link>ons vragen het resultaat te verwijderen</link>."
+  },
+  "guide": {
+    "title": "Gids",
+    "description": "Waar elk deel van Ansvisor voor is, in de volgorde van uw menu.",
+    "areas": "Onderdelen van Ansvisor",
+    "tab": "Tabblad",
+    "see": "Wat u ziet",
+    "do": "Wat u doet",
+    "open": "Openen",
+    "openArea": "{area} openen",
+    "docs": "Lees de volledige handleiding",
+    "ask": "Vraag over {area}",
+    "question": "Hoe gebruik ik {area}, en waar kijk ik het eerst naar?",
+    "next": "Volgende: {area}",
+    "more": "Meer",
+    "andMore": "En meer",
+    "trial": "Niet in de proefperiode",
+    "plan": "Niet in uw abonnement",
+    "nextGoal": "Uw volgende doel",
+    "headToHead": "Een-op-een",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Wie wat mag",
+    "questions": {
+      "chat": "Wilt u een antwoord, of het werk gedaan?",
+      "portfolio": "Hoe doen al uw merken het?",
+      "insights": "Raadt AI u aan, en hoe vaak?",
+      "prompts": "Wat vragen uw kopers aan AI?",
+      "competitors": "Wie wordt er in uw plaats genoemd?",
+      "traffic": "Wat leveren AI-bezoeken u op?",
+      "ads": "Waar kunt u het best betalen om in AI gezien te worden?",
+      "dashboards": "Welke cijfers deelt u?",
+      "action-center": "Wat moet u nu doen?",
+      "content": "Wat moet u schrijven of verbeteren?",
+      "audit": "Kan AI uw pagina's lezen?",
+      "reports": "Wat stuurt u naar uw team of klant?",
+      "mcp": "Hoe gebruikt u Ansvisor in ChatGPT of Claude?",
+      "settings": "Wie ziet wat, en wat is gekoppeld?",
+      "setup": "Wat kunt u het beste koppelen en invullen om alles uit Ansvisor te halen?"
+    },
+    "rows": {
+      "home": {
+        "see": "Een chatvak dat de gegevens van uw merk kent.",
+        "do": "Vraag in uw eigen woorden, in elke taal."
+      },
+      "panel": {
+        "see": "Dezelfde Chat naast de pagina waarop u bent.",
+        "do": "Klik erop rechtsboven op een pagina."
+      },
+      "inbox": {
+        "see": "Wat op uw akkoord wacht, en suggesties voor u.",
+        "do": "Keur elk item goed, pas het aan of sla het over."
+      },
+      "skills": {
+        "see": "Kant-en-klare taken die u in één stap start.",
+        "do": "Typ / in het chatvak en kies er een."
+      },
+      "files": {
+        "see": "Wat Chat maakte en u bewaarde.",
+        "do": "Download het of ga ermee verder."
+      },
+      "jobs": {
+        "see": "Werk dat Chat later of herhaald doet.",
+        "do": "Vraag: \"Stuur me elke maandag het weekrapport\"."
+      },
+      "chatSettings": {
+        "see": "Uw voorkeuren voor Chat.",
+        "do": "Stel in hoe Chat antwoordt en wat het mag."
+      },
+      "portfolio": {
+        "see": "Al uw merken naast elkaar.",
+        "do": "Open eerst het merk dat daalde."
+      },
+      "overview": {
+        "see": "Uw score, uw plek tussen concurrenten en wat er veranderde.",
+        "do": "Begin hier elke week: zie wat er bewoog en daarna waarom."
+      },
+      "mentions": {
+        "see": "Waar AI-antwoorden u noemen, op welke toon en naast wie.",
+        "do": "Lees de antwoorden die u overslaan of verkeerd beschrijven."
+      },
+      "citations": {
+        "see": "De sites en pagina's waarop AI in uw markt steunt.",
+        "do": "Vind sites die uw concurrenten citeren en u niet."
+      },
+      "products": {
+        "see": "Welke van uw producten AI-winkelantwoorden tonen.",
+        "do": "Verbeter de producten die niet verschijnen."
+      },
+      "tracked": {
+        "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden.",
+        "do": "Open er een om de antwoorden zelf te lezen."
+      },
+      "suggestions": {
+        "see": "Nieuwe vragen uit uw gegevens, onderwerpen, pagina's of zoekwoorden.",
+        "do": "Zoek nieuwe prompts en klik op + bij de belangrijke."
+      },
+      "topics": {
+        "see": "Uw prompts gegroepeerd per onderwerp.",
+        "do": "Zie welk onderwerp u wint en welk werk vraagt."
+      },
+      "fanouts": {
+        "see": "De zoekopdrachten die AI uitvoert voordat het antwoordt.",
+        "do": "Gebruik die woorden op uw pagina's."
+      },
+      "nextGoal": {
+        "see": "De concurrent vlak boven u en het gat dat u moet dichten.",
+        "do": "Werk aan wat het gat dicht."
+      },
+      "headToHead": {
+        "see": "U en één concurrent, per platform en per onderwerp.",
+        "do": "Kies een van de concurrenten die u volgt."
+      },
+      "tOverview": {
+        "see": "Bezoeken van AI-assistenten en hun verloop.",
+        "do": "Koppel eerst een bron; de pagina laat zien hoe."
+      },
+      "tPages": {
+        "see": "Welke pagina's AI-bezoeken krijgen.",
+        "do": "Verbeter de pagina's die AI overslaat."
+      },
+      "tLedger": {
+        "see": "Bestellingen, formulieren en deals die van AI kwamen.",
+        "do": "Zet conversies aan om het te vullen."
+      },
+      "tGoogle": {
+        "see": "Uw zoekopdrachten en klikken uit Search Console.",
+        "do": "Zie of AI uw Google-verkeer verandert."
+      },
+      "tBots": {
+        "see": "Welke AI-bots uw site lezen.",
+        "do": "Controleer of ze uw belangrijke pagina's bereiken."
+      },
+      "tVisits": {
+        "see": "De laatste bezoeken van AI, een voor een.",
+        "do": "Controleer of uw instelling werkt."
+      },
+      "ads": {
+        "see": "Verdiende en betaalde antwoorden naast elkaar.",
+        "do": "Zie waar een advertentie toevoegt wat uw pagina's niet doen."
+      },
+      "dashboards": {
+        "see": "Kaarten van meerdere pagina's op één pagina.",
+        "do": "Maak een dashboard en voeg de kaarten toe waarover u rapporteert."
+      },
+      "playbook": {
+        "see": "Een stappenplan voor uw soort site.",
+        "do": "Kies een route. Stappen vinken zichzelf af met uw gegevens."
+      },
+      "today": {
+        "see": "Wat er veranderde, wat te doen is en wat op u wacht.",
+        "do": "Open het wanneer u inlogt."
+      },
+      "actions": {
+        "see": "Elke taak met de reden en het resultaat.",
+        "do": "Pak de bovenste."
+      },
+      "signals": {
+        "see": "Wat er veranderde na uw laatste resultaten.",
+        "do": "Open er een om het bewijs te zien."
+      },
+      "agents": {
+        "see": "Werk dat vanzelf loopt, op schema of bij een verandering.",
+        "do": "Begin met een kant-en-klare agent."
+      },
+      "opportunities": {
+        "see": "Wat u kunt schrijven of wijzigen zodat AI u noemt.",
+        "do": "Open er een en start een concept of een briefing."
+      },
+      "plan": {
+        "see": "Wat u hierna maakt, verbetert of beschermt, op volgorde.",
+        "do": "Begin bovenaan."
+      },
+      "calendar": {
+        "see": "Wat gepland en gepubliceerd is, week na week.",
+        "do": "Geef elk concept een dag."
+      },
+      "editor": {
+        "see": "Waar u een pagina schrijft met uw gegevens ernaast.",
+        "do": "Maak het concept af en stuur het naar uw site."
+      },
+      "faqs": {
+        "see": "Vragen van kopers beantwoord op pagina's die u al hebt.",
+        "do": "Kies pagina's, keur vragen goed, stuur als concepten."
+      },
+      "library": {
+        "see": "Elke pagina die hier is geschreven of gewijzigd.",
+        "do": "Zoek een concept en ga verder."
+      },
+      "aOverview": {
+        "see": "Uw score door de tijd en de laatste audit.",
+        "do": "Start een audit om een pagina te controleren."
+      },
+      "aPages": {
+        "see": "Elke gecontroleerde pagina met de score.",
+        "do": "Open een pagina om te zien wat u moet oplossen."
+      },
+      "aIssues": {
+        "see": "De problemen die op uw pagina's zijn gevonden.",
+        "do": "Los eerst de kritieke op."
+      },
+      "generated": {
+        "see": "Een momentopname van uw cijfers die nooit verandert.",
+        "do": "Deel het via een link of als bestand."
+      },
+      "scheduled": {
+        "see": "Hetzelfde rapport, verstuurd op de dagen die u kiest.",
+        "do": "Eén keer instellen is genoeg."
+      },
+      "mcp": {
+        "see": "De gegevens van uw merk in de AI-app die u al gebruikt.",
+        "do": "Kies uw app en log in."
+      },
+      "sBrands": {
+        "see": "Naam, site, land, taal en schema van elk merk.",
+        "do": "Controleer eerst het land en de taal."
+      },
+      "sIntegrations": {
+        "see": "Google, uw site, uw winkel en uw tools.",
+        "do": "Koppel eerst Search Console en GA4."
+      },
+      "sTeam": {
+        "see": "Uw team en wie welke rol heeft.",
+        "do": "Nodig mensen uit en kies hun merken."
+      },
+      "sRoles": {
+        "see": "Wat elke rol kan lezen, wijzigen en uitvoeren.",
+        "do": "Geef iedereen de kleinste rol die past."
+      },
+      "sMenu": {
+        "see": "Welke menuonderdelen elke rol en persoon ziet.",
+        "do": "Verberg wat iemand niet nodig heeft; de pagina's openen nog via een link."
+      },
+      "sNotifications": {
+        "see": "Welke e-mails en meldingen u krijgt.",
+        "do": "Houd de wekelijkse en zet de rest uit."
+      },
+      "sBilling": {
+        "see": "Uw abonnement, uw verbruik en uw facturen.",
+        "do": "Neem een hoger abonnement of koop bij als het opraakt."
+      },
+      "sApi": {
+        "see": "Sleutels voor de API en gekoppelde AI-apps.",
+        "do": "Maak één sleutel per tool."
+      }
+    },
+    "roles": {
+      "admin": "Alles, ook personen, rollen, facturering en sleutels.",
+      "manager": "Prompts, concurrenten, content, publiceren en koppelingen.",
+      "analyst": "Leest alles, werkt aan acties, schrijft concepten en start audits.",
+      "agency_partner": "Hetzelfde als een analist, voor mensen buiten uw bedrijf."
+    },
+    "setup": {
+      "title": "Aanbevolen instellingen",
+      "progress": "{done} van {total} klaar",
+      "done": "Klaar",
+      "actions": {
+        "connect": "Koppelen",
+        "add": "Toevoegen",
+        "invite": "Uitnodigen",
+        "run": "Starten",
+        "choose": "Kiezen"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Voeg de AI Traffic-code toe aan uw site",
+          "gain": "Telt de bezoeken die AI u stuurt. AI Traffic begint ermee."
+        },
+        "gsc": {
+          "title": "Koppel Google Search Console",
+          "gain": "Ideeën voor prompts en content komen uit wat mensen al zoeken om u te vinden."
+        },
+        "ga": {
+          "title": "Koppel Google Analytics",
+          "gain": "Laat zien welke AI-bezoeken blijven en converteren."
+        },
+        "feed": {
+          "title": "Voeg uw productcatalogus toe",
+          "gain": "Shoppingprompts komen uit uw eigen categorieën en producten."
+        },
+        "team": {
+          "title": "Nodig uw collega's uit",
+          "gain": "Wie schrijft, publiceert en rapporteert ziet dezelfde gegevens. U kiest ieders rol."
+        },
+        "keywords": {
+          "title": "Voeg uw Google-zoekwoorden toe",
+          "gain": "De zoekwoorden waar u al op mikt, worden prompts die u kunt volgen."
+        },
+        "rules": {
+          "title": "Stel uw contentregels in",
+          "gain": "Woorden om te vermijden en sites om nooit te citeren, gevolgd in elk concept."
+        },
+        "audit": {
+          "title": "Start uw eerste site-audit",
+          "gain": "Vindt wat AI belet om uw pagina's te lezen en te citeren."
+        },
+        "cms": {
+          "title": "Koppel uw CMS",
+          "gain": "Stuur voltooide concepten naar WordPress, Webflow en meer zonder kopiëren en plakken."
+        },
+        "bots": {
+          "title": "Koppel uw AI-botlogs",
+          "gain": "Laat via de logs van uw site zien welke AI-bots uw pagina's lezen."
+        },
+        "alerts": {
+          "title": "Kies uw meldingen",
+          "gain": "Hoor via e-mail of Slack over grote veranderingen."
+        }
+      }
+    },
+    "takeTour": "Start de rondleiding"
+  },
+  "onboardingGuide": {
+    "progress": "{n} van {total}",
+    "skip": "Overslaan",
+    "back": "Terug",
+    "next": "Volgende",
+    "done": "Klaar",
+    "startPicking": "Begin met kiezen",
+    "showMe": "Laat zien",
+    "hide": "Verbergen",
+    "ready": "Uw eerste resultaten zijn klaar",
+    "pickFirst": "Kies uw eerste prompts",
+    "steps": {
+      "find": {
+        "title": "Meer ideeën nodig? Begin hier",
+        "body": "Vind prompts uit uw eigen gegevens, onderwerpen, pagina’s of zoekwoorden. Uw eerste lijst staat al klaar, dus kijk gewoon even rond."
+      },
+      "pick": {
+        "title": "Kies de belangrijkste vragen",
+        "body": "Druk op + bij vragen die uw kopers zouden stellen. We vragen het AI meteen en daarna elke dag."
+      },
+      "tracked": {
+        "title": "Het volgen is begonnen",
+        "body": "Elke gekozen prompt staat hier. AI krijgt elke vraag dagelijks en de rijen vullen zich met de antwoorden. U kunt weggaan en later terugkomen."
+      },
+      "positions": {
+        "title": "Bekijk waar u staat",
+        "body": "Uw plaats in AI-antwoorden. Druk op de knop om die per platform te zien."
+      },
+      "answers": {
+        "title": "Lees wat AI uw kopers vertelt",
+        "body": "Open de volledige antwoorden: wie wordt genoemd, in welke volgorde en op welke pagina’s AI zich baseerde."
+      },
+      "visibility": {
+        "title": "Al uw prompts in één score",
+        "body": "Uw score, uw positie en wie voorop ligt. Vermeldingen toont waar AI u noemt, Citaten op welke pagina’s AI zich baseert."
+      },
+      "ask": {
+        "title": "Vastgelopen? Vraag het gewoon",
+        "body": "Stel een vraag over elke pagina, in uw taal. Bijvoorbeeld: “Wie staat er voor mij, en waarom?”"
+      }
+    },
+    "execution": {
+      "title": "U weet waar u staat. Nu omhoog.",
+      "body": "Kies waar u begint. Alles werkt vanuit uw eigen antwoorden.",
+      "actionCenter": "Wat u hierna doet, op volgorde.",
+      "content": "Ideeën, een plan, concepten en paginaverbeteringen.",
+      "audit": "Controleert of AI uw pagina’s kan lezen."
+    },
+    "finish": {
+      "title": "U bent klaar, {brand}",
+      "body": "Ansvisor verzamelt wat AI over u zegt en maakt er werk van dat mikt op meer zichtbaarheid, verkeer, aanmeldingen en verkoop.",
+      "chain": {
+        "data": "Elke dag gegevens",
+        "agents": "AI en agents",
+        "action": "De juiste actie",
+        "goal": "Meer zichtbaarheid en omzet"
+      },
+      "more": "Wat nu",
+      "locked": "Opent wanneer uw abonnement start",
+      "nextStep": "Mijn volgende stap openen",
+      "items": {
+        "team": {
+          "title": "Nodig uw team uit",
+          "hint": "Werk er samen aan"
+        },
+        "integrations": {
+          "title": "Integraties",
+          "hint": "Search Console, Analytics, uw CMS"
+        },
+        "competitors": {
+          "title": "Concurrenten",
+          "hint": "Wie AI noemt in plaats van u"
+        },
+        "reports": {
+          "title": "Rapporten",
+          "hint": "Deel resultaten met uw team"
+        },
+        "dashboards": {
+          "title": "Dashboards",
+          "hint": "Uw eigen grafieken op één pagina"
+        },
+        "alerts": {
+          "title": "Meldingen",
+          "hint": "Hoor over grote veranderingen"
+        },
+        "agents": {
+          "title": "Agents",
+          "hint": "Zij doen het werk voor u"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Leer agents uw werkwijze"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Uw gegevens in Claude of ChatGPT"
+        },
+        "guide": {
+          "title": "Gids",
+          "hint": "Elke pagina uitgelegd"
+        }
+      }
+    }
   }
 }

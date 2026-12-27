@@ -337,6 +337,13 @@ describe('MobileNav', () => {
     expect(document.body.textContent).not.toContain('Soon');
   });
 
+  it('has Guide first at its foot, whatever menu access hides', async () => {
+    await open(['reports']);
+    const guide = link('/dashboard/guide');
+    expect(guide?.closest('nav')).toBeNull();
+    expect(guide?.parentElement?.firstElementChild).toBe(guide);
+  });
+
   // Connect AI apps (MCP): under the menu, as the sidebar has it.
   describe('Connect AI apps', () => {
     const connect = () => document.querySelector('[data-action="connect-ai-apps.open"]');

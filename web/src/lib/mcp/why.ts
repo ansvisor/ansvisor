@@ -10,8 +10,10 @@ import {
   type CellEvidence,
   type DayCounts,
   type EvidenceRef,
+  type WhyAnswerRef,
   type WhyCell,
   type WhyMetric,
+  type WhyNamed,
   type WhyResult,
 } from '@/lib/chat/why/explain';
 import { explainScoreChange, movedScoreCells } from '@/lib/chat/why/score';
@@ -43,6 +45,14 @@ const EVIDENCE_BATCH = 5;
 const EVIDENCE_PAGE = 1000;
 /** Cited own pages whose Site Audits are compared, at most. */
 const AUDITED_PAGES = 20;
+/** Days of the later period, its last ones, the named shares and the answers to open are read over. */
+const LATEST_DAYS = 7;
+/** Most named competitors shown. */
+const NAMED_RIVALS = 3;
+/** Pages of daily competitor rows read, at most: past them the shares would be short, so none show. */
+const NAMED_PAGES = 10;
+/** Prompts of a topic the answers to open are looked for in. */
+const TOPIC_PROMPTS = 100;
 /** How far back an audit before the periods counts. */
 const AUDIT_LOOKBACK_DAYS = 90;
 /**
@@ -220,6 +230,15 @@ const addCounts = (x: CellCounts | null, y: CellCounts): CellCounts =>
     : y;
 
 /**
+ * The engine a row's answers come from: its platform, whatever model name
+ * they were stored under. A platform's model name changes (a new version,
+ * another provider) while its tracking goes on: told apart by it, a prompt
+ * would look dropped and added again, and its change would go unmeasured.
+ */
+export const whyEngineOf = (row: { platform: string | null; model_used: string | null }) =>
+  row.platform ?? row.model_used ?? 'unknown';
+
+/**
  * A cell's key: for visibility the prompt (its engines together, as Insights
  * counts a visible prompt), else the prompt on one engine at one location.
  */
@@ -229,7 +248,7 @@ const keyFor = (
 ) =>
   metric === 'visibility'
     ? row.prompt_id
-    : [row.prompt_id, row.platform ?? '', row.model_used ?? '', row.region ?? ''].join('|');
+    : [row.prompt_id, whyEngineOf(row), row.region ?? ''].join('|');
 
 /** A site's name as compared: lower case, without "www.". */
 const hostOf = (url: string) => {
@@ -290,15 +309,14 @@ export async function explainChangeFor(
   const read = (data ?? {}) as { cells?: RpcCell[]; daily?: RpcDay[]; complete?: boolean };
   const rows = (read.cells ?? []).filter((row) => !LEFT_OUT_PLATFORMS.has(row.platform ?? ''));
 
-  const engineOf = (row: RpcCell) => row.model_used ?? row.platform ?? 'unknown';
-  const engines = new Set(rows.map(engineOf));
+  const engines = new Set(rows.map(whyEngineOf));
   const dataAsOf = rows.reduce<string | null>(
     (latest, row) => (row.last_at && (!latest || row.last_at > latest) ? row.last_at : latest),
     null,
   );
   // The engines tracked in each period: the periods are compared on those in both.
   const enginesIn = { a: new Set<string>(), b: new Set<string>() };
-  for (const row of rows) if (n(row.runs) > 0) enginesIn[row.period].add(engineOf(row));
+  for (const row of rows) if (n(row.runs) > 0) enginesIn[row.period].add(whyEngineOf(row));
   const inBothPeriods = (engine: string) => enginesIn.a.has(engine) && enginesIn.b.has(engine);
 
   const cellsOf = (from: RpcCell[]) => {
@@ -308,7 +326,7 @@ export async function explainChangeFor(
       const cell = out.get(key) ?? {
         key,
         promptId: row.prompt_id,
-        engine: params.metric === 'visibility' ? 'all' : engineOf(row),
+        engine: params.metric === 'visibility' ? 'all' : whyEngineOf(row),
         a: null,
         b: null,
         platforms: new Set<string>(),
@@ -329,7 +347,7 @@ export async function explainChangeFor(
   // engines in both periods, the others' cells of those engines.
   const same =
     params.metric === 'visibility'
-      ? cellsOf(rows.filter((row) => inBothPeriods(engineOf(row))))
+      ? cellsOf(rows.filter((row) => inBothPeriods(whyEngineOf(row))))
       : new Map([...cells].filter(([, cell]) => inBothPeriods(cell.engine)));
   const sameList = [...same.values()];
   const moved =
@@ -359,14 +377,31 @@ export async function explainChangeFor(
     .map((c) => siteOf(c.domain))
     .filter((site): site is string => !!site);
 
-  const evidence = await readEvidence({
+  const latest = {
+    from: isoDay(Math.max(dayOf(periods.b.from), dayOf(periods.b.to) - (LATEST_DAYS - 1) * DAY_MS)),
+    to: periods.b.to,
+  };
+  const view: LatestScope = {
     brandId: params.brandId,
-    metric: params.metric,
-    cells: moved.map((key) => same.get(key)!).filter(Boolean),
-    periods,
-    ownSites,
-    competitorSites,
-  });
+    ...latest,
+    platforms: [...new Set(rows.map((row) => row.platform).filter((p): p is string => !!p))],
+    region: params.region ?? null,
+    // The topic's prompts; null reads every one.
+    prompts: params.topicId ? [...new Set(rows.map((row) => row.prompt_id))] : null,
+  };
+  const [evidence, named, answers] = await Promise.all([
+    readEvidence({
+      brandId: params.brandId,
+      metric: params.metric,
+      cells: moved.map((key) => same.get(key)!).filter(Boolean),
+      periods,
+      ownSites,
+      competitorSites,
+    }),
+    // What the card adds to the analysis: without it, the analysis stands.
+    readNamed(view).catch(notRead('named', null)),
+    readLatestAnswers(view).catch(notRead('answers', [])),
+  ]);
 
   const why = {
     metric: params.metric,
@@ -395,7 +430,7 @@ export async function explainChangeFor(
   const analysis =
     params.metric === 'visibility_score' ? explainScoreChange(why) : explainChange(why);
   return {
-    analysis,
+    analysis: { ...analysis, named, answers },
     scope: {
       brand: brand.name as string,
       engines: [...engines].sort(),
@@ -410,6 +445,153 @@ export async function explainChangeFor(
     complete: read.complete !== false,
     data_as_of: dataAsOf,
   };
+}
+
+/** The later period's last days, on the engines and location compared. */
+interface LatestScope {
+  brandId: string;
+  from: string;
+  to: string;
+  platforms: string[];
+  region: string | null;
+  prompts: string[] | null;
+}
+
+const notRead =
+  <T>(what: string, none: T) =>
+  (error: unknown) => {
+    console.error(`[mcp/why] could not read the ${what}:`, error);
+    return none;
+  };
+
+/**
+ * How often the last days' answers named the brand and each competitor, from
+ * the daily rollups. None for a topic (they aren't kept by prompt), without
+ * answers, or when there are more rows than are read.
+ */
+async function readNamed(scope: LatestScope): Promise<WhyNamed | null> {
+  if (scope.prompts || scope.platforms.length === 0) return null;
+  const totals = async (table: 'insights_brand_daily' | 'insights_competitor_daily') => {
+    const competitors = table === 'insights_competitor_daily';
+    const out: { competitor_id?: string; answer_count: number; mention_answers: number }[] = [];
+    for (let page = 0; page < NAMED_PAGES; page += 1) {
+      let query = supabaseAdmin
+        .from(table)
+        .select(
+          competitors
+            ? 'competitor_id, answer_count, mention_answers'
+            : 'answer_count, mention_answers',
+        )
+        .eq('brand_id', scope.brandId)
+        .gte('day', scope.from)
+        .lte('day', scope.to)
+        .in('platform', scope.platforms);
+      if (scope.region) query = query.eq('region', scope.region);
+      query = query.order('day', { ascending: true });
+      if (competitors) query = query.order('competitor_id', { ascending: true });
+      const { data, error } = await query
+        .order('platform', { ascending: true })
+        .order('model_used', { ascending: true })
+        .order('region', { ascending: true })
+        .range(page * EVIDENCE_PAGE, (page + 1) * EVIDENCE_PAGE - 1);
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []) as unknown as typeof out;
+      out.push(...rows);
+      if (rows.length < EVIDENCE_PAGE) return out;
+    }
+    return null;
+  };
+  const [brand, rivals, names] = await Promise.all([
+    totals('insights_brand_daily'),
+    totals('insights_competitor_daily'),
+    supabaseAdmin.from('competitors').select('id, name').eq('brand_id', scope.brandId),
+  ]);
+  if (names.error) throw new Error(names.error.message);
+  const answers = (brand ?? []).reduce((sum, row) => sum + n(row.answer_count), 0);
+  if (!rivals || answers === 0) return null;
+  const share = (count: number) => Math.min(100, Math.round((1000 * count) / answers) / 10);
+  const byRival = new Map<string, number>();
+  for (const row of rivals) {
+    const id = row.competitor_id ?? '';
+    byRival.set(id, (byRival.get(id) ?? 0) + n(row.mention_answers));
+  }
+  return {
+    from: scope.from,
+    to: scope.to,
+    you: share((brand ?? []).reduce((sum, row) => sum + n(row.mention_answers), 0)),
+    // A deleted or merged competitor has no row here, and isn't shown.
+    rivals: ((names.data ?? []) as { id: string; name: string }[])
+      .map(({ id, name }) => ({ name, rate: share(byRival.get(id) ?? 0) }))
+      .filter((rival) => rival.rate > 0)
+      .sort((x, y) => y.rate - x.rate || x.name.localeCompare(y.name))
+      .slice(0, NAMED_RIVALS),
+  };
+}
+
+/** The newest of the last days' answers that names the brand first, one that names it later, one that doesn't. */
+async function readLatestAnswers(scope: LatestScope): Promise<WhyAnswerRef[]> {
+  if (scope.platforms.length === 0) return [];
+  const newest = async (kind: 'first' | 'later' | 'none') => {
+    let query = supabaseAdmin
+      .from('prompt_results')
+      .select('id, prompt_id, created_at, mention_position')
+      .eq('brand_id', scope.brandId)
+      .gte('created_at', `${scope.from}T00:00:00Z`)
+      .lt('created_at', new Date(dayOf(scope.to) + DAY_MS).toISOString())
+      .in('platform', scope.platforms);
+    if (scope.region) query = query.eq('region', scope.region);
+    if (scope.prompts) query = query.in('prompt_id', scope.prompts.slice(0, TOPIC_PROMPTS));
+    if (kind === 'none') query = query.eq('mention_count', 0);
+    else if (kind === 'first') query = query.eq('mention_position', 1);
+    else query = query.gt('mention_position', 1);
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(5);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as {
+      id: string;
+      prompt_id: string;
+      created_at: string;
+      mention_position: number | null;
+    }[];
+  };
+  const picked: {
+    id: string;
+    prompt_id: string;
+    created_at: string;
+    mention_position: number | null;
+  }[] = [];
+  // One a prompt: three answers of one prompt would show one thing.
+  for (const rows of await Promise.all([newest('first'), newest('later'), newest('none')])) {
+    const row = rows.find((r) => !picked.some((p) => p.prompt_id === r.prompt_id));
+    if (row) picked.push(row);
+  }
+  if (picked.length === 0) return [];
+  const { data, error } = await supabaseAdmin
+    .from('prompts')
+    .select('id, text')
+    .in(
+      'id',
+      picked.map((row) => row.prompt_id),
+    );
+  if (error) throw new Error(error.message);
+  const textOf = new Map(
+    ((data ?? []) as { id: string; text: string }[]).map((row) => [row.id, row.text]),
+  );
+  return picked.flatMap((row) => {
+    const prompt = textOf.get(row.prompt_id);
+    if (!prompt) return [];
+    return [
+      {
+        prompt,
+        position: row.mention_position ?? null,
+        answer: {
+          type: 'answer' as const,
+          id: row.id,
+          date: row.created_at.slice(0, 10),
+          period: 'b' as const,
+        },
+      },
+    ];
+  });
 }
 
 interface AnswerRow {

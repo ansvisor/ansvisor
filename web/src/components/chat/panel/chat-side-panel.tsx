@@ -588,6 +588,7 @@ export function ChatSidePanel() {
                 key={view.key}
                 thread={view.thread}
                 variant="panel"
+                visible={open}
                 defaultMode={setup.defaultMode}
                 fullAutoOpen={setup.fullAutoOpen}
                 fullAutoOffByAdmin={setup.fullAutoOffByAdmin}

@@ -23,7 +23,9 @@ const CHOICES = [...SUGGESTION_STAGES].sort(
  * Find New Prompts' last part: which prompts to find, one row of choices
  * (owner, 2026-12-26: the menu fits a laptop's screen), the picked one's
  * meaning under it, what the stages are behind the (i), and the button that
- * starts the search.
+ * starts the search. All of it stays in view when a short window makes the menu
+ * scroll: the sources scroll behind it. Only a very short one leaves the
+ * button alone in view.
  */
 export function FindStage({
   stage,
@@ -37,7 +39,10 @@ export function FindStage({
   const t = useTranslations('prompts.suggestions.stage');
   const tFunnel = useTranslations('insights.funnel');
   return (
-    <>
+    <div
+      data-slot="find-prompts-foot"
+      className="-mx-1 border-t bg-popover px-1 pt-1 [@media(min-height:560px)]:sticky [@media(min-height:560px)]:-bottom-1"
+    >
       <DropdownMenuGroup data-slot="find-prompts-stage">
         <DropdownMenuLabel className="flex items-center justify-between gap-2">
           {t('menuTitle')}
@@ -108,6 +113,6 @@ export function FindStage({
           {t('find')}
         </DropdownMenuItem>
       </div>
-    </>
+    </div>
   );
 }

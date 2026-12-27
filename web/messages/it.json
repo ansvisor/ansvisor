@@ -572,6 +572,24 @@
       "saved": "Carta salvata. Il tuo piano inizia al termine della tua prova.",
       "extended": "Carta aggiunta. La tua prova dura altri {days} giorni con fino a {prompts} Prompt.",
       "payment_failed": "La tua carta è stata salvata, ma il pagamento non è andato a buon fine. La tua prova continua."
+    },
+    "plans": {
+      "title": "Stai monitorando tutti i {max} prompt della prova",
+      "body": "Monitora più domande dei tuoi acquirenti e scopri a che punto sei su ognuna.",
+      "start": "Avvia {plan}",
+      "notReady": "Non sei ancora pronto?",
+      "keep": "Resta a {max}",
+      "custom": {
+        "name": "Aziende e agenzie",
+        "price": "Fatto per te",
+        "lines": {
+          "prompts": "Il tuo numero di prompt e brand",
+          "platforms": "Più piattaforme di IA",
+          "access": "Team, ruoli e single sign-on",
+          "export": "I tuoi dati nel tuo data warehouse",
+          "agencies": "Per le agenzie: tutti i clienti in un unico posto"
+        }
+      }
     }
   },
   "readOnly": {
@@ -854,7 +872,6 @@
       "competitorDomainLabel": "Sito web del concorrente",
       "removeCompetitor": "Rimuovi {name}",
       "stateHelp": "Localizza le risposte dell'IA in questo stato. Lascia vuoto per risultati a livello nazionale.",
-      "languageHelp": "La lingua in cui vengono posti i tuoi prompt. Scegli quella che i tuoi clienti usano con l'IA.",
       "settingUp": "Configurazione in corso...",
       "generatingPrompts": "Generazione dei Prompt in corso...",
       "savingPrompts": "Salvataggio dei Prompt in corso...",
@@ -924,7 +941,8 @@
     },
     "competitors": {
       "continue": "Continua con {count, plural, one {# concorrente} other {# concorrenti}}",
-      "startTracking": "Avvia il monitoraggio con {count, plural, one {# concorrente} other {# concorrenti}}"
+      "startTracking": "Avvia il monitoraggio con {count, plural, one {# concorrente} other {# concorrenti}}",
+      "seeIdeas": "Vedi le tue idee di prompt"
     },
     "trackingStarts": "Ora scegli come iniziare. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita o acquisti un piano} other {quando scegli un piano}}.",
     "saved": "Configurazione salvata. Il monitoraggio inizia {trial, select, yes {quando avvii la prova gratuita o acquisti un piano} other {quando scegli un piano}}.",
@@ -959,7 +977,8 @@
       "addYourOwn": "Aggiungi i tuoi",
       "add": "Aggiungi",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompt}} × {platforms, plural, one {# piattaforma} other {# piattaforme}}: {answers, plural, one {# risposta} other {# risposte}} al giorno.",
-      "firstAnswers": "Le prime risposte arrivano pochi minuti dopo aver finito."
+      "firstAnswers": "Le prime risposte arrivano pochi minuti dopo aver finito.",
+      "brandReadyCompetitors": "Pronto: ora i tuoi concorrenti"
     },
     "badge": {
       "trial": "Prova gratuita di {days} giorni",
@@ -998,7 +1017,8 @@
       "body": "La lingua delle tue schermate e delle tue e-mail. Puoi cambiarla quando vuoi dal menu dell'account. La lingua di destinazione del tuo brand viene chiesta dopo, a parte.",
       "continue": "Continua",
       "failed": "Non è stato possibile salvare la lingua. Riprova."
-    }
+    },
+    "trackingStartsWithPick": "Il monitoraggio parte dal primo prompt che scegli nella prossima schermata. Le prime risposte arrivano in pochi minuti."
   },
   "planOffer": {
     "why": {
@@ -1227,6 +1247,7 @@
     "shopping": "Visibilità dei prodotti",
     "products": "Prodotti",
     "reports": "Report",
+    "guide": "Guida",
     "settings": "Impostazioni",
     "analytics": "Analisi e dati",
     "execution": "Esecuzione",
@@ -5625,6 +5646,31 @@
   },
   "chatWhy": {
     "aria": "Perché è cambiato",
+    "versus": "{now} rispetto a {before}",
+    "was": "prima {value}",
+    "promptsChanged": "Tra i due periodi: {added, number} Prompt aggiunti, {removed, number} rimossi.",
+    "beforeNow": "Prima → ora",
+    "allPrompts": "Tutti i Prompt",
+    "samePrompts": "Stessi Prompt",
+    "namedMost": "I più nominati nelle risposte, {days}",
+    "you": "Tu",
+    "answersToOpen": "Risposte da aprire",
+    "notNamed": "Non nominato",
+    "place": "Tu: n. {place}",
+    "measured": "Come è stato misurato",
+    "lead": {
+      "swing": "Entro la normale oscillazione.",
+      "noData": "Dati insufficienti per spiegarlo.",
+      "promptsMostly": "Soprattutto l’elenco dei Prompt cambiato, non le tue risposte.",
+      "prompts": "La parte maggiore: il tuo elenco di Prompt è cambiato.",
+      "engines": "La parte maggiore: una piattaforma aggiunta o tolta.",
+      "lostCitations": "La parte maggiore: citazioni perse.",
+      "gainedCitations": "La parte maggiore: nuove citazioni.",
+      "rivalIn": "La parte maggiore: un concorrente è entrato nelle risposte.",
+      "rivalOut": "La parte maggiore: un concorrente è uscito dalle risposte.",
+      "site": "La parte maggiore: una modifica al tuo sito.",
+      "shifts": "Piccoli spostamenti in molte risposte AI."
+    },
     "metrics": {
       "visibility": "Visibilità",
       "visibility_score": "Punteggio di Visibilità",
@@ -5637,7 +5683,6 @@
     "units": {
       "positions": "posizioni"
     },
-    "change": "{delta} · {days, plural, one {# giorno} other {# giorni}}",
     "withinSwing": "Entro la normale oscillazione (±{band} con questo campione)",
     "notEnoughData": "Dati insufficienti",
     "explains": "Cosa spiega la variazione di {delta}",
@@ -7807,8 +7852,8 @@
         "connectGsc": "Connetti Search Console",
         "connectGa": "Connetti Google Analytics",
         "tourTitle": "Vuoi fare un breve tour?",
-        "tourBody": "Scegli cosa vorresti vedere. Aprirò la pagina e te la spiegherò passo dopo passo.",
-        "everything": "Mostrami tutto",
+        "tourBody": "Alcune brevi schede ti mostrano cosa guardare e da dove iniziare.",
+        "everything": "Mostrami",
         "notNow": "Non ora",
         "dismissFailed": "Impossibile nascondere la scheda. Riprova."
       },
@@ -8376,7 +8421,7 @@
       },
       "tour": {
         "label": "Tour del prodotto",
-        "note": "Apre ogni pagina affiancata da Chat, con una breve spiegazione",
+        "note": "Brevi schede che indicano le parti principali dell’app",
         "take": "Fai il tour"
       },
       "failed": "Impossibile salvare. Riprova."
@@ -13584,10 +13629,10 @@
         "3d": "ultimi 3 giorni",
         "7d": "ultimi 7 giorni"
       },
-      "rose": "{platform}: {metric} {current}, in salita da {baseline}",
-      "fell": "{platform}: {metric} {current}, in calo da {baseline}",
-      "positionWorse": "La posizione media è peggiorata di {change} su {platform}",
-      "positionBetter": "La posizione media è migliorata di {change} su {platform}",
+      "rose": "Il tuo brand su {platform}: {metric} {current}, in salita da {baseline}",
+      "fell": "Il tuo brand su {platform}: {metric} {current}, in calo da {baseline}",
+      "positionWorse": "La tua posizione media è peggiorata di {change} su {platform}",
+      "positionBetter": "La tua posizione media è migliorata di {change} su {platform}",
       "rivalUp": "{name} su {platform}: {metric} {current}, in salita da {baseline}",
       "rivalDown": "{name} su {platform}: {metric} {current}, in calo da {baseline}",
       "detail": "{window} rispetto ai 28 giorni precedenti · {answers} risposte",
@@ -20962,7 +21007,6 @@
       },
       "dismissFailed": "Impossibile scartare",
       "title": "Suggerimenti di Prompt",
-      "description": "Suggerimenti guidati dall'IA basati sui tuoi dati e sulle tendenze del settore.",
       "clearAllTitle": "Scarta tutti i suggerimenti elencati qui sotto",
       "clearAll": "Cancella tutto",
       "generateNew": "Genera nuovi suggerimenti",
@@ -20980,18 +21024,49 @@
       "noMatch": "Nessun suggerimento corrisponde a questo filtro.",
       "impressions": "{impressions} impr./mese",
       "dismissOne": "Scarta suggerimento",
-      "newSuggestionsTitle": "Ottieni nuovi suggerimenti di prompt"
+      "newSuggestionsTitle": "Ottieni nuovi suggerimenti di prompt",
+      "views": {
+        "label": "Prompt o nuovi argomenti",
+        "prompts": "Prompt",
+        "topics": "Nuovi argomenti",
+        "promptsHint": "Le domande che i tuoi acquirenti fanno all'IA.",
+        "promptsAdd": "Aggiungine una con + e la monitoriamo ogni giorno.",
+        "topicsHint": "Argomenti che non monitori ancora. Aggiungine uno e arriva con i suoi prompt."
+      },
+      "welcome": {
+        "title": "{count} domande che i tuoi clienti fanno all’IA",
+        "body": "Scegline fino a {max} da monitorare. Le poniamo all’IA ogni giorno e ti mostriamo dove sei rispetto ai concorrenti.",
+        "bodyNoLimit": "Scegli quelle da monitorare. Le poniamo all’IA ogni giorno e ti mostriamo dove sei rispetto ai concorrenti.",
+        "step1": "Scegli con + le domande che contano per te",
+        "step2": "Ogni giorno interroghiamo {platforms}",
+        "step2Any": "Ogni giorno interroghiamo le piattaforme di IA",
+        "step3": "Scopri chi viene nominato e cosa fare",
+        "showMe": "Mostrami",
+        "lookAround": "Do un’occhiata da solo"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mese",
+        "tooltip": "“{keyword}” viene cercato su Google circa {searches} volte al mese ({country}). I motori AI non condividono i loro numeri."
+      },
+      "firstPrompts": {
+        "picked": "{picked} di {goal} scelti",
+        "hint": "Scegli le domande che farebbero i tuoi acquirenti. Ognuna viene posta all’IA appena la aggiungi.",
+        "platforms": "Chiesti ogni giorno su {platforms}.",
+        "change": "Cambia",
+        "pickRest": "Scegli il resto per me",
+        "done": "Tutti i {goal} prompt scelti",
+        "doneHint": "L’IA sta rispondendo ora. Le risposte compaiono man mano che arrivano.",
+        "see": "Vedi le risposte",
+        "close": "Chiudi"
+      }
     },
     "discover": {
-      "title": "Scopri nuove aree di crescita",
-      "count": "{count, plural, one {# idea} other {# idee}}",
+      "count": "{count, plural, one {# idea} other {# idee}} · prima quelle dai tuoi dati",
       "refresh": "Ottieni nuove idee di argomenti",
       "refreshing": "Ricerca argomenti…",
       "refreshFailed": "Impossibile ottenere nuove idee di argomenti. Riprova.",
       "noneFound": "Nessuna nuova idea di argomento per ora. Riprova più tardi.",
       "find": "Trova nuovi argomenti",
-      "slim": "Trova argomenti che i tuoi prompt non coprono ancora.",
-      "hide": "Nascondi le idee. Trova nuovi argomenti le riporta.",
       "fromCatalog": "Dal tuo catalogo",
       "catalogTitle": "Una categoria del tuo catalogo con prodotti disponibili che nessuno dei tuoi argomenti copre ancora.",
       "fromResearch": "Ricerca IA",
@@ -21000,8 +21075,6 @@
       "whyResearch": "Una ricerca IA sul tuo brand e sul tuo settore l'ha trovato; nessuno dei tuoi argomenti lo copre.",
       "getPrompts": "Ottieni idee di prompt",
       "howMany": "Quanti",
-      "more": "Mostra altri {count}",
-      "less": "Mostra meno",
       "newTopic": "Nuovo argomento",
       "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
       "writing": "Scrittura dei prompt per questo argomento…",
@@ -21023,7 +21096,8 @@
       "gone": "Questa idea è già stata aggiunta o scartata.",
       "fromSearches": "Dalle ricerche IA",
       "searchesTitle": "Una ricerca fatta dai motori IA rispondendo ai tuoi prompt.",
-      "whySearch": "L'IA ha cercato “{query}” {count, plural, one {# volta} other {# volte}} rispondendo ai tuoi prompt."
+      "whySearch": "L'IA ha cercato “{query}” {count, plural, one {# volta} other {# volte}} rispondendo ai tuoi prompt.",
+      "empty": "Nessuna idea di argomento al momento. Trova argomenti che i tuoi prompt non coprono ancora."
     },
     "topicSuggestions": {
       "catalog": {
@@ -21853,7 +21927,10 @@
       "title": "Monitorare {count, plural, one {# prompt} other {# prompt}} su queste piattaforme?",
       "body": "Tutte le piattaforme del tuo piano sono scelte. Togli quelle che non vuoi con ×.",
       "cancel": "Annulla",
-      "confirm": "{count, plural, one {Monitora # prompt} other {Monitora # prompt}}"
+      "confirm": "{count, plural, one {Monitora # prompt} other {Monitora # prompt}}",
+      "keepTitle": "Su quali piattaforme porre i tuoi prossimi prompt?",
+      "keepBody": "Poniamo lì i prompt che aggiungi da questo elenco. Quelli già monitorati restano come sono.",
+      "keep": "Salva"
     },
     "platformChips": {
       "label": "Monitora su",
@@ -22319,8 +22396,6 @@
         "ga": "Suggerimenti di argomenti e prompt anche dalle pagine che le persone visitano sul tuo sito.",
         "catalog": "Argomenti dalle categorie senza argomento e domande d'acquisto sui tuoi best seller."
       },
-      "hide": "Nascondi le fonti di dati",
-      "connectAll": "Collega le fonti di dati",
       "secure": "I tuoi dati sono al sicuro e non vengono mai condivisi.",
       "connected": "Collegata",
       "enabled": "Attivata",
@@ -22332,10 +22407,8 @@
       "answersName": "Le tue risposte IA e i concorrenti",
       "searchDataName": "I nostri dati di ricerca (DataForSEO)",
       "line": {
-        "ready": "Suggerimenti pronti:",
-        "from": "arrivano {sources}.",
+        "from": "I suggerimenti arrivano {sources}.",
         "invite": "{missing, select, both {Collega anche GSC e GA4: Ansvisor userà anche le ricerche e le visite del tuo sito per suggerire.} gsc {Collega anche GSC: Ansvisor userà anche le ricerche del tuo sito per suggerire.} ga {Collega anche GA4: Ansvisor userà anche le visite del tuo sito per suggerire.} other {}}",
-        "details": "Dettagli",
         "alwaysOn": "Sempre attive",
         "byConnecting": "Aggiungi collegando",
         "answers": "dalle tue risposte IA",
@@ -22344,7 +22417,8 @@
         "catalog": "dal tuo catalogo",
         "gsc": "dalla tua Search Console",
         "ga": "dal tuo GA4"
-      }
+      },
+      "count": "Da {count, plural, one {# fonte} other {# fonti}}"
     },
     "volumeChart": {
       "empty": "Nessun dato sui volumi disponibile",
@@ -28805,11 +28879,12 @@
       },
       "step2": {
         "nationwide": "Nazionale (nessuno stato)",
-        "region": "Regione",
+        "region": "Paese di destinazione",
+        "regionTip": "Il paese in cui si trovano i tuoi clienti: interroghiamo l'IA come se fossimo lì.",
         "state": "Stato (facoltativo)",
         "stateHint": "Localizza le risposte IA per questo stato. Lascia vuoto per risultati a livello nazionale.",
-        "languageHint": "La lingua in cui vengono posti i tuoi prompt. Scegli quella che i tuoi clienti usano con l'IA.",
-        "language": "Lingua",
+        "language": "Lingua di destinazione",
+        "languageTip": "La lingua in cui i tuoi clienti interrogano l'IA, non la lingua delle tue schermate di Ansvisor.",
         "settingUp": "Configurazione in corso..."
       },
       "errors": {
@@ -32177,5 +32252,419 @@
     },
     "limit": "Puoi controllare 5 siti all'ora e un confronto può usarne due. Riprova tra {minutes} min.",
     "removal": "I risultati vengono dalle pagine pubbliche nel giorno del controllo e non valutano le aziende. Se un sito è tuo, puoi <link>chiederci di rimuovere il suo risultato</link>."
+  },
+  "guide": {
+    "title": "Guida",
+    "description": "A cosa serve ogni parte di Ansvisor, nell'ordine del tuo menu.",
+    "areas": "Parti di Ansvisor",
+    "tab": "Scheda",
+    "see": "Cosa vedi",
+    "do": "Cosa fare",
+    "open": "Apri",
+    "openArea": "Apri {area}",
+    "docs": "Leggi la guida completa",
+    "ask": "Chiedi di {area}",
+    "question": "Come uso {area}, e cosa dovrei guardare per prima?",
+    "next": "Avanti: {area}",
+    "more": "Altro",
+    "andMore": "E altro ancora",
+    "trial": "Non incluso nella prova",
+    "plan": "Non incluso nel tuo piano",
+    "nextGoal": "Il tuo prossimo obiettivo",
+    "headToHead": "Testa a testa",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Chi può fare cosa",
+    "questions": {
+      "chat": "Vuoi una risposta o il lavoro già fatto?",
+      "portfolio": "Come vanno tutti i tuoi brand?",
+      "insights": "L'IA ti consiglia, e quanto spesso?",
+      "prompts": "Cosa chiedono i tuoi acquirenti all'IA?",
+      "competitors": "Chi viene nominato al posto tuo?",
+      "traffic": "Cosa ti portano le visite dall'IA?",
+      "ads": "Dove conviene pagare per farsi vedere nell'IA?",
+      "dashboards": "Quali numeri condividi?",
+      "action-center": "Cosa dovresti fare adesso?",
+      "content": "Cosa dovresti scrivere o migliorare?",
+      "audit": "L'IA riesce a leggere le tue pagine?",
+      "reports": "Cosa invii al tuo team o al cliente?",
+      "mcp": "Come si usa Ansvisor in ChatGPT o Claude?",
+      "settings": "Chi vede cosa, e cosa è collegato?",
+      "setup": "Cosa collegare e compilare per ottenere il massimo da Ansvisor?"
+    },
+    "rows": {
+      "home": {
+        "see": "Una chat che conosce i dati del tuo brand.",
+        "do": "Chiedi con parole tue, in qualsiasi lingua."
+      },
+      "panel": {
+        "see": "La stessa Chat accanto alla pagina in cui sei.",
+        "do": "Premilo in alto a destra in una pagina."
+      },
+      "inbox": {
+        "see": "Cosa aspetta il tuo OK, e suggerimenti per te.",
+        "do": "Approva, modifica o salta ogni voce."
+      },
+      "skills": {
+        "see": "Attività pronte da avviare in un passo.",
+        "do": "Scrivi / nella chat e scegline una."
+      },
+      "files": {
+        "see": "Ciò che la Chat ha creato e tu hai salvato.",
+        "do": "Scaricalo o riparti da lì."
+      },
+      "jobs": {
+        "see": "Lavoro che la Chat fa più tardi o a ripetizione.",
+        "do": "Chiedi: \"Ogni lunedì inviami il report settimanale\"."
+      },
+      "chatSettings": {
+        "see": "Le tue preferenze per la Chat.",
+        "do": "Imposta come risponde la Chat e cosa può fare."
+      },
+      "portfolio": {
+        "see": "Tutti i tuoi brand fianco a fianco.",
+        "do": "Apri per primo il brand che è sceso."
+      },
+      "overview": {
+        "see": "Il tuo punteggio, la posizione tra i concorrenti e cosa è cambiato.",
+        "do": "Parti da qui ogni settimana: guarda cosa si è mosso, poi perché."
+      },
+      "mentions": {
+        "see": "Dove le risposte dell'IA ti nominano, con che tono e accanto a chi.",
+        "do": "Leggi le risposte che ti saltano o ti descrivono male."
+      },
+      "citations": {
+        "see": "I siti e le pagine su cui si basa l'IA nel tuo mercato.",
+        "do": "Trova i siti che citano i tuoi rivali e non te."
+      },
+      "products": {
+        "see": "Quali tuoi prodotti mostrano le risposte di acquisto dell'IA.",
+        "do": "Correggi i prodotti che non compaiono."
+      },
+      "tracked": {
+        "see": "Le domande che facciamo all'IA per te, con il tuo posto nelle risposte.",
+        "do": "Aprine una per leggere le risposte."
+      },
+      "suggestions": {
+        "see": "Nuove domande dai tuoi dati, argomenti, pagine o parole chiave.",
+        "do": "Cerca nuovi prompt, poi premi + su quelli che contano."
+      },
+      "topics": {
+        "see": "I tuoi prompt raggruppati per argomento.",
+        "do": "Vedi quale argomento vinci e quale richiede lavoro."
+      },
+      "fanouts": {
+        "see": "Le ricerche che l'IA fa prima di rispondere.",
+        "do": "Usa le loro parole nelle tue pagine."
+      },
+      "nextGoal": {
+        "see": "Il rivale subito sopra di te e la distanza da colmare.",
+        "do": "Lavora su ciò che riduce la distanza."
+      },
+      "headToHead": {
+        "see": "Tu e un rivale, piattaforma per piattaforma e argomento per argomento.",
+        "do": "Scegli uno dei concorrenti monitorati."
+      },
+      "tOverview": {
+        "see": "Le visite dagli assistenti IA e il loro andamento.",
+        "do": "Collega prima una fonte; la pagina mostra come."
+      },
+      "tPages": {
+        "see": "Quali pagine ricevono visite dall'IA.",
+        "do": "Migliora le pagine che l'IA ignora."
+      },
+      "tLedger": {
+        "see": "Ordini, moduli e vendite arrivati dall'IA.",
+        "do": "Attiva le conversioni per riempirlo."
+      },
+      "tGoogle": {
+        "see": "Le tue ricerche e i clic di Search Console.",
+        "do": "Vedi se l'IA sta cambiando il tuo traffico Google."
+      },
+      "tBots": {
+        "see": "Quali bot IA leggono il tuo sito.",
+        "do": "Controlla che raggiungano le pagine importanti."
+      },
+      "tVisits": {
+        "see": "Le ultime visite dall'IA, una per una.",
+        "do": "Controlla che la configurazione funzioni."
+      },
+      "ads": {
+        "see": "Risposte guadagnate e a pagamento fianco a fianco.",
+        "do": "Vedi dove un annuncio aggiunge ciò che le tue pagine non danno."
+      },
+      "dashboards": {
+        "see": "Schede di più pagine in una sola.",
+        "do": "Crea una dashboard e aggiungi le schede che usi nei report."
+      },
+      "playbook": {
+        "see": "Una tabella di marcia per il tuo tipo di sito.",
+        "do": "Scegli un percorso. I passi si spuntano da soli con i tuoi dati."
+      },
+      "today": {
+        "see": "Cosa è cambiato, cosa fare e cosa ti aspetta.",
+        "do": "Aprilo quando accedi."
+      },
+      "actions": {
+        "see": "Ogni lavoro con il suo motivo e il suo risultato.",
+        "do": "Prendi il primo."
+      },
+      "signals": {
+        "see": "Cosa è cambiato dopo gli ultimi risultati.",
+        "do": "Aprine uno per vedere la prova."
+      },
+      "agents": {
+        "see": "Lavoro che va da solo, a orario o quando qualcosa cambia.",
+        "do": "Parti da un agente già pronto."
+      },
+      "opportunities": {
+        "see": "Cosa scrivere o cambiare perché l'IA ti nomini.",
+        "do": "Aprine una e avvia una bozza o un brief."
+      },
+      "plan": {
+        "see": "Cosa creare, migliorare o proteggere dopo, in ordine.",
+        "do": "Parti dall'alto."
+      },
+      "calendar": {
+        "see": "Cosa è pianificato e pubblicato, settimana per settimana.",
+        "do": "Assegna un giorno a ogni bozza."
+      },
+      "editor": {
+        "see": "Dove scrivi una pagina con i tuoi dati accanto.",
+        "do": "Finisci la bozza, poi inviala al tuo sito."
+      },
+      "faqs": {
+        "see": "Domande degli acquirenti con risposta sulle pagine che hai già.",
+        "do": "Scegli le pagine, approva le domande, invia come bozze."
+      },
+      "library": {
+        "see": "Ogni pagina scritta o modificata qui.",
+        "do": "Trova una bozza e continua."
+      },
+      "aOverview": {
+        "see": "Il tuo punteggio nel tempo e l'ultimo audit.",
+        "do": "Avvia un audit per controllare una pagina."
+      },
+      "aPages": {
+        "see": "Ogni pagina controllata, con il suo punteggio.",
+        "do": "Apri una pagina per vedere cosa correggere."
+      },
+      "aIssues": {
+        "see": "I problemi trovati nelle tue pagine.",
+        "do": "Correggi prima quelli critici."
+      },
+      "generated": {
+        "see": "Una fotografia dei tuoi numeri che non cambia mai.",
+        "do": "Condividila con un link o come file."
+      },
+      "scheduled": {
+        "see": "Lo stesso report, inviato nei giorni che scegli.",
+        "do": "Basta impostarlo una volta."
+      },
+      "mcp": {
+        "see": "I dati del tuo brand nell'app IA che usi già.",
+        "do": "Scegli la tua app e accedi."
+      },
+      "sBrands": {
+        "see": "Nome, sito, paese, lingua e programma di ogni brand.",
+        "do": "Controlla prima paese e lingua."
+      },
+      "sIntegrations": {
+        "see": "Google, il tuo sito, il tuo negozio e i tuoi strumenti.",
+        "do": "Collega prima Search Console e GA4."
+      },
+      "sTeam": {
+        "see": "Il tuo team e il ruolo di ciascuno.",
+        "do": "Invita persone e scegli i loro brand."
+      },
+      "sRoles": {
+        "see": "Cosa può leggere, modificare e avviare ogni ruolo.",
+        "do": "Dai a ciascuno il ruolo più piccolo che basta."
+      },
+      "sMenu": {
+        "see": "Quali sezioni del menu vede ogni ruolo e persona.",
+        "do": "Nascondi ciò che non serve; le pagine si aprono ancora da un link."
+      },
+      "sNotifications": {
+        "see": "Quali e-mail e avvisi ricevi.",
+        "do": "Tieni quelli settimanali e disattiva il resto."
+      },
+      "sBilling": {
+        "see": "Il tuo piano, cosa hai usato e le fatture.",
+        "do": "Passa a un piano superiore o aggiungi quando finisci."
+      },
+      "sApi": {
+        "see": "Chiavi per l'API e le app IA collegate.",
+        "do": "Crea una chiave per ogni strumento."
+      }
+    },
+    "roles": {
+      "admin": "Tutto, comprese persone, ruoli, fatturazione e chiavi.",
+      "manager": "Prompt, concorrenti, contenuti, pubblicazione e connessioni.",
+      "analyst": "Legge tutto, lavora sulle azioni, scrive bozze e avvia audit.",
+      "agency_partner": "Come un analista, per persone esterne alla tua azienda."
+    },
+    "setup": {
+      "title": "Configurazione consigliata",
+      "progress": "{done} di {total} completati",
+      "done": "Fatto",
+      "actions": {
+        "connect": "Collega",
+        "add": "Aggiungi",
+        "invite": "Invita",
+        "run": "Avvia",
+        "choose": "Scegli"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Aggiungi il codice di AI Traffic al tuo sito",
+          "gain": "Conta le visite che l’IA ti invia. AI Traffic parte da qui."
+        },
+        "gsc": {
+          "title": "Collega Google Search Console",
+          "gain": "Le idee per prompt e contenuti vengono da ciò che le persone già cercano per trovarti."
+        },
+        "ga": {
+          "title": "Collega Google Analytics",
+          "gain": "Mostra quali visite dall’IA restano e convertono."
+        },
+        "feed": {
+          "title": "Aggiungi il tuo catalogo prodotti",
+          "gain": "I prompt di acquisto vengono dalle tue categorie e dai tuoi prodotti."
+        },
+        "team": {
+          "title": "Invita i tuoi colleghi",
+          "gain": "Chi scrive, pubblica e crea report vede gli stessi dati. Scegli tu il ruolo di ognuno."
+        },
+        "keywords": {
+          "title": "Aggiungi le tue parole chiave Google",
+          "gain": "Le parole chiave su cui già punti diventano prompt da monitorare."
+        },
+        "rules": {
+          "title": "Imposta le regole dei contenuti",
+          "gain": "Parole da evitare e siti da non citare mai, rispettati in ogni bozza."
+        },
+        "audit": {
+          "title": "Avvia il primo audit del sito",
+          "gain": "Trova ciò che impedisce all’IA di leggere e citare le tue pagine."
+        },
+        "cms": {
+          "title": "Collega il tuo CMS",
+          "gain": "Invia le bozze finite a WordPress, Webflow e altri senza copia e incolla."
+        },
+        "bots": {
+          "title": "Collega i log dei bot IA",
+          "gain": "Mostra quali bot IA leggono le tue pagine, dai log del tuo sito."
+        },
+        "alerts": {
+          "title": "Scegli i tuoi avvisi",
+          "gain": "Scopri i grandi cambiamenti via e-mail o in Slack."
+        }
+      }
+    },
+    "takeTour": "Fai il tour"
+  },
+  "onboardingGuide": {
+    "progress": "{n} di {total}",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "done": "Fatto",
+    "startPicking": "Inizia a scegliere",
+    "showMe": "Mostrami",
+    "hide": "Nascondi",
+    "ready": "I tuoi primi risultati sono pronti",
+    "pickFirst": "Scegli i tuoi primi prompt",
+    "steps": {
+      "find": {
+        "title": "Ti servono altre idee? Inizia da qui",
+        "body": "Trova prompt dai tuoi dati, argomenti, pagine o parole chiave. Il tuo primo elenco è già qui, dai solo un’occhiata."
+      },
+      "pick": {
+        "title": "Scegli le domande più importanti",
+        "body": "Premi + sulle domande che farebbero i tuoi acquirenti. Interroghiamo l’IA subito e poi ogni giorno."
+      },
+      "tracked": {
+        "title": "Il monitoraggio è iniziato",
+        "body": "Ogni prompt scelto si trova qui. L’IA viene interrogata ogni giorno e le righe si riempiono con le risposte. Puoi uscire e tornare."
+      },
+      "positions": {
+        "title": "Scopri a che punto sei",
+        "body": "Il tuo posto nelle risposte dell’IA. Premi il pulsante per vederlo su ogni piattaforma."
+      },
+      "answers": {
+        "title": "Leggi cosa dice l’IA ai tuoi acquirenti",
+        "body": "Apri le risposte complete: chi viene nominato, in che ordine e su quali pagine si è basata l’IA."
+      },
+      "visibility": {
+        "title": "Tutti i tuoi prompt in un punteggio",
+        "body": "Il tuo punteggio, la tua posizione e chi è davanti. Menzioni mostra dove l’IA ti nomina, Citazioni su quali pagine si basa."
+      },
+      "ask": {
+        "title": "Bloccato? Chiedi",
+        "body": "Chiedi di qualsiasi pagina, nella tua lingua. Per esempio: “Chi è davanti a me, e perché?”"
+      }
+    },
+    "execution": {
+      "title": "Sai a che punto sei. Ora sali.",
+      "body": "Scegli da dove iniziare. Tutto parte dalle tue risposte.",
+      "actionCenter": "Cosa fare dopo, in ordine.",
+      "content": "Idee, un piano, bozze e correzioni delle pagine.",
+      "audit": "Verifica che l’IA possa leggere le tue pagine."
+    },
+    "finish": {
+      "title": "Tutto pronto, {brand}",
+      "body": "Ansvisor raccoglie ciò che l’IA dice di te e lo trasforma in lavoro che punta a più visibilità, traffico, iscrizioni e vendite.",
+      "chain": {
+        "data": "Dati ogni giorno",
+        "agents": "IA e agenti",
+        "action": "L’azione giusta",
+        "goal": "Più visibilità e ricavi"
+      },
+      "more": "Cosa fare adesso",
+      "locked": "Si apre quando inizia il tuo piano",
+      "nextStep": "Apri il mio prossimo passo",
+      "items": {
+        "team": {
+          "title": "Invita il tuo team",
+          "hint": "Lavorateci insieme"
+        },
+        "integrations": {
+          "title": "Integrazioni",
+          "hint": "Search Console, Analytics, il tuo CMS"
+        },
+        "competitors": {
+          "title": "Concorrenti",
+          "hint": "Chi nomina l’IA al posto tuo"
+        },
+        "reports": {
+          "title": "Report",
+          "hint": "Condividi i risultati con il team"
+        },
+        "dashboards": {
+          "title": "Dashboard",
+          "hint": "I tuoi grafici in una pagina"
+        },
+        "alerts": {
+          "title": "Notifiche",
+          "hint": "Scopri i grandi cambiamenti"
+        },
+        "agents": {
+          "title": "Agenti",
+          "hint": "Fanno il lavoro per te"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Insegna agli agenti il tuo metodo"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "I tuoi dati in Claude o ChatGPT"
+        },
+        "guide": {
+          "title": "Guida",
+          "hint": "Ogni pagina, spiegata"
+        }
+      }
+    }
   }
 }

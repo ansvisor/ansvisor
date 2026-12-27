@@ -572,6 +572,24 @@
       "saved": "Card saved. Your plan starts when your trial ends.",
       "extended": "Card added. Your trial runs {days} more days with up to {prompts} prompts.",
       "payment_failed": "Your card was saved, but the payment didn't go through. Your trial goes on."
+    },
+    "plans": {
+      "title": "You’re tracking all {max} prompts of your trial",
+      "body": "Track more of the questions your buyers ask, and see where you stand on each.",
+      "start": "Start {plan}",
+      "notReady": "Not ready yet?",
+      "keep": "Keep my {max}",
+      "custom": {
+        "name": "Enterprise and agencies",
+        "price": "Made for you",
+        "lines": {
+          "prompts": "Your own number of prompts and brands",
+          "platforms": "More AI platforms",
+          "access": "Teams, roles and single sign-on",
+          "export": "Your data in your own warehouse",
+          "agencies": "For agencies: every client in one place"
+        }
+      }
     }
   },
   "readOnly": {
@@ -854,7 +872,6 @@
       "competitorDomainLabel": "Competitor website",
       "removeCompetitor": "Remove {name}",
       "stateHelp": "Localizes AI answers to this state. Leave empty for nationwide results.",
-      "languageHelp": "The language your prompts are asked in. Pick the one your customers use with AI.",
       "settingUp": "Setting up...",
       "generatingPrompts": "Generating prompts...",
       "savingPrompts": "Saving prompts...",
@@ -924,7 +941,8 @@
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
-      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}"
+      "startTracking": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
+      "seeIdeas": "See your prompt ideas"
     },
     "trackingStarts": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
     "saved": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
@@ -959,7 +977,8 @@
       "addYourOwn": "Add your own",
       "add": "Add",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
-      "firstAnswers": "First answers arrive within minutes of finishing."
+      "firstAnswers": "First answers arrive within minutes of finishing.",
+      "brandReadyCompetitors": "Ready: next, your competitors"
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -998,7 +1017,8 @@
       "body": "The language of your screens and e-mails. Change it any time in the account menu. Your brand's target language is a separate choice, on the next step.",
       "continue": "Continue",
       "failed": "Your language couldn't be saved. Try again."
-    }
+    },
+    "trackingStartsWithPick": "Tracking starts with the first prompt you pick on the next screen. The first answers arrive within minutes."
   },
   "planOffer": {
     "why": {
@@ -1227,6 +1247,7 @@
     "shopping": "Product Visibility",
     "products": "Products",
     "reports": "Reports",
+    "guide": "Guide",
     "settings": "Settings",
     "analytics": "Analytics & Data",
     "execution": "Execution",
@@ -5604,6 +5625,31 @@
   },
   "chatWhy": {
     "aria": "Why did it move",
+    "versus": "{now} vs {before}",
+    "was": "was {value}",
+    "promptsChanged": "{added, plural, =0 {No prompts} one {# prompt} other {# prompts}} added and {removed, number} removed between the two periods.",
+    "beforeNow": "Before → now",
+    "allPrompts": "All prompts",
+    "samePrompts": "Same prompts",
+    "namedMost": "Named most in answers, {days}",
+    "you": "You",
+    "answersToOpen": "Answers to open",
+    "notNamed": "Not named",
+    "place": "You: no. {place}",
+    "measured": "How this was measured",
+    "lead": {
+      "swing": "Within normal swing.",
+      "noData": "Not enough data to say why.",
+      "promptsMostly": "Mostly the changed prompt list, not your answers.",
+      "prompts": "The biggest part: your prompt list changed.",
+      "engines": "The biggest part: a platform was added or dropped.",
+      "lostCitations": "The biggest part: lost citations.",
+      "gainedCitations": "The biggest part: new citations.",
+      "rivalIn": "The biggest part: a competitor entered the answers.",
+      "rivalOut": "The biggest part: a competitor left the answers.",
+      "site": "The biggest part: a change on your site.",
+      "shifts": "Small shifts across many AI answers."
+    },
     "metrics": {
       "visibility": "Visibility",
       "visibility_score": "Visibility score",
@@ -5616,7 +5662,6 @@
     "units": {
       "positions": "positions"
     },
-    "change": "{delta} · {days, plural, one {# day} other {# days}}",
     "withinSwing": "Within normal swing (±{band} at this sample size)",
     "notEnoughData": "Not enough data",
     "explains": "What explains the {delta}",
@@ -7786,8 +7831,8 @@
         "connectGsc": "Connect Search Console",
         "connectGa": "Connect Google Analytics",
         "tourTitle": "Want a quick tour?",
-        "tourBody": "Pick what you’d like to see. I’ll open the page and explain it right beside you.",
-        "everything": "Show me everything",
+        "tourBody": "A few short cards show you what to look at and where to start.",
+        "everything": "Show me",
         "notNow": "Not now",
         "dismissFailed": "Couldn’t hide the card. Try again."
       },
@@ -8355,7 +8400,7 @@
       },
       "tour": {
         "label": "Product tour",
-        "note": "Opens each page with Chat beside it, explained in a few lines",
+        "note": "Short cards that point at the main parts of the app",
         "take": "Take the tour"
       },
       "failed": "Couldn't save that. Try again."
@@ -13563,10 +13608,10 @@
         "3d": "last 3 days",
         "7d": "last 7 days"
       },
-      "rose": "{platform}: {metric} {current}, up from {baseline}",
-      "fell": "{platform}: {metric} {current}, down from {baseline}",
-      "positionWorse": "Average position got worse by {change} on {platform}",
-      "positionBetter": "Average position improved by {change} on {platform}",
+      "rose": "Your brand on {platform}: {metric} {current}, up from {baseline}",
+      "fell": "Your brand on {platform}: {metric} {current}, down from {baseline}",
+      "positionWorse": "Your average position got worse by {change} on {platform}",
+      "positionBetter": "Your average position improved by {change} on {platform}",
       "rivalUp": "{name} on {platform}: {metric} {current}, up from {baseline}",
       "rivalDown": "{name} on {platform}: {metric} {current}, down from {baseline}",
       "detail": "{window} vs the 28 days before · {answers} answers",
@@ -20941,7 +20986,6 @@
       },
       "dismissFailed": "Failed to dismiss",
       "title": "Prompt Suggestions",
-      "description": "AI-driven suggestions based on your data and industry trends.",
       "clearAllTitle": "Dismiss every suggestion listed below",
       "clearAll": "Clear All",
       "generateNew": "Generate new suggestions",
@@ -20959,18 +21003,49 @@
       "noMatch": "No suggestions match this filter.",
       "impressions": "{impressions} impr/mo",
       "dismissOne": "Dismiss suggestion",
-      "newSuggestionsTitle": "Get new prompt suggestions"
+      "newSuggestionsTitle": "Get new prompt suggestions",
+      "views": {
+        "label": "Prompts or new topics",
+        "prompts": "Prompts",
+        "topics": "New topics",
+        "promptsHint": "Questions your buyers ask AI.",
+        "promptsAdd": "Add one with + and we track it every day.",
+        "topicsHint": "Subjects you don't track yet. Add one and it comes with its own prompts."
+      },
+      "welcome": {
+        "title": "Here are {count} questions your buyers ask AI",
+        "body": "Pick up to {max} to track. We ask them to AI every day and show you where you stand against your competitors.",
+        "bodyNoLimit": "Pick the ones to track. We ask them to AI every day and show you where you stand against your competitors.",
+        "step1": "Pick the questions that matter to you with +",
+        "step2": "We ask {platforms} every day",
+        "step2Any": "We ask the AI platforms every day",
+        "step3": "See who gets named, and what to do about it",
+        "showMe": "Show me",
+        "lookAround": "I’ll look around"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mo",
+        "tooltip": "People in {country} search “{keyword}” on Google about {searches} times a month. AI engines don’t share their numbers."
+      },
+      "firstPrompts": {
+        "picked": "{picked} of {goal} picked",
+        "hint": "Pick the questions your buyers would ask. AI is asked each one as soon as you add it.",
+        "platforms": "Asked every day on {platforms}.",
+        "change": "Change",
+        "pickRest": "Pick the rest for me",
+        "done": "All {goal} prompts picked",
+        "doneHint": "AI is answering them now. Answers show up as they arrive.",
+        "see": "See answers",
+        "close": "Close"
+      }
     },
     "discover": {
-      "title": "Discover new growth areas",
-      "count": "{count, plural, one {# idea} other {# ideas}}",
+      "count": "{count, plural, one {# idea} other {# ideas}} · those from your own data come first",
       "refresh": "Get new topic ideas",
       "refreshing": "Finding topics…",
       "refreshFailed": "Couldn't get new topic ideas. Try again.",
       "noneFound": "No new topic ideas right now. Try again later.",
       "find": "Find New Topics",
-      "slim": "Find topics your prompts don't cover yet.",
-      "hide": "Hide the ideas. Find New Topics brings them back.",
       "fromCatalog": "From your catalog",
       "catalogTitle": "A category of your catalog with products in stock that none of your topics covers yet.",
       "fromResearch": "AI research",
@@ -20979,8 +21054,6 @@
       "whyResearch": "AI research on your brand and industry found it; none of your topics covers it.",
       "getPrompts": "Get prompt ideas",
       "howMany": "How many",
-      "more": "Show {count} more",
-      "less": "Show less",
       "newTopic": "New topic",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
       "writing": "Writing prompts for this topic…",
@@ -21002,7 +21075,8 @@
       "gone": "This idea was already added or dismissed.",
       "fromSearches": "From AI searches",
       "searchesTitle": "A search AI engines made while answering your prompts.",
-      "whySearch": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts."
+      "whySearch": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts.",
+      "empty": "No topic ideas right now. Find topics your prompts don't cover yet."
     },
     "topicSuggestions": {
       "catalog": {
@@ -21832,7 +21906,10 @@
       "title": "Track {count, plural, one {# prompt} other {# prompts}} on these platforms?",
       "body": "Every platform your plan includes is picked. Drop the ones you don't want with ×.",
       "cancel": "Cancel",
-      "confirm": "Track {count, plural, one {# prompt} other {# prompts}}"
+      "confirm": "Track {count, plural, one {# prompt} other {# prompts}}",
+      "keepTitle": "Which platforms should your next prompts be asked on?",
+      "keepBody": "We ask the prompts you add from this list on these. The ones already tracked stay as they are.",
+      "keep": "Save"
     },
     "platformChips": {
       "label": "Track on",
@@ -22298,8 +22375,6 @@
         "ga": "Topic and prompt suggestions from the pages people visit on your site, too.",
         "catalog": "Topics from categories no topic covers, and buying questions about your best sellers."
       },
-      "hide": "Hide data sources",
-      "connectAll": "Connect data sources",
       "secure": "Your data is secure and never shared.",
       "connected": "Connected",
       "enabled": "Enabled",
@@ -22311,10 +22386,8 @@
       "answersName": "Your AI answers and competitors",
       "searchDataName": "Our search data (DataForSEO)",
       "line": {
-        "ready": "Suggestions ready:",
-        "from": "from {sources}.",
+        "from": "Suggestions come from {sources}.",
         "invite": "{missing, select, both {Connect GSC and GA4 too; Ansvisor will also use your site's searches and visits to suggest.} gsc {Connect GSC too; Ansvisor will also use your site's searches to suggest.} ga {Connect GA4 too; Ansvisor will also use your site's visits to suggest.} other {}}",
-        "details": "Details",
         "alwaysOn": "Always on",
         "byConnecting": "Add by connecting",
         "answers": "your AI answers",
@@ -22323,7 +22396,8 @@
         "catalog": "your catalog",
         "gsc": "your Search Console",
         "ga": "your GA4"
-      }
+      },
+      "count": "From {count, plural, one {# source} other {# sources}}"
     },
     "volumeChart": {
       "empty": "No volume data available",
@@ -28782,11 +28856,12 @@
       },
       "step2": {
         "nationwide": "Nationwide (no state)",
-        "region": "Region",
+        "region": "Target Country",
+        "regionTip": "The country your customers are in: we ask AI as if from there.",
         "state": "State (optional)",
         "stateHint": "Localizes AI answers to this state. Leave empty for nationwide results.",
-        "languageHint": "The language your prompts are asked in. Pick the one your customers use with AI.",
-        "language": "Language",
+        "language": "Target Language",
+        "languageTip": "The language your customers ask AI in, not the language of your Ansvisor screens.",
         "settingUp": "Setting up..."
       },
       "errors": {
@@ -32154,5 +32229,419 @@
     },
     "limit": "You can check 5 sites an hour, and a comparison can use two of them. Try again in {minutes} min.",
     "removal": "Results come from public pages on the day of the check and don't rate the companies. If a site is yours, you can <link>ask us to remove its result</link>."
+  },
+  "guide": {
+    "title": "Guide",
+    "description": "What each part of Ansvisor is for, in the order of your menu.",
+    "areas": "Parts of Ansvisor",
+    "tab": "Tab",
+    "see": "What you see",
+    "do": "What to do",
+    "open": "Open",
+    "openArea": "Open {area}",
+    "docs": "Read the full guide",
+    "ask": "Ask about {area}",
+    "question": "How do I use {area}, and what should I look at first?",
+    "next": "Next: {area}",
+    "more": "More",
+    "andMore": "And more",
+    "trial": "Not in the trial",
+    "plan": "Not on your plan",
+    "nextGoal": "Your next goal",
+    "headToHead": "Head-to-head",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Who can do what",
+    "questions": {
+      "chat": "Want an answer, or the work done for you?",
+      "portfolio": "How are all your brands doing?",
+      "insights": "Does AI recommend you, and how often?",
+      "prompts": "What do your buyers ask AI?",
+      "competitors": "Who gets named instead of you?",
+      "traffic": "What do AI visits bring you?",
+      "ads": "Where should you pay to be seen in AI?",
+      "dashboards": "Which numbers do you share?",
+      "action-center": "What should you do next?",
+      "content": "What should you write or improve?",
+      "audit": "Can AI read your pages?",
+      "reports": "What do you send to your team or client?",
+      "mcp": "How do you use Ansvisor in ChatGPT or Claude?",
+      "settings": "Who sees what, and what is connected?",
+      "setup": "What should you connect and fill in to get the most out of Ansvisor?"
+    },
+    "rows": {
+      "home": {
+        "see": "A chat box that knows your brand's data.",
+        "do": "Ask in your own words, in any language."
+      },
+      "panel": {
+        "see": "The same Chat beside the page you are on.",
+        "do": "Press it at the top right of a page."
+      },
+      "inbox": {
+        "see": "What waits for your OK, and suggestions for you.",
+        "do": "Approve, change or skip each one."
+      },
+      "skills": {
+        "see": "Ready-made tasks you can run in one step.",
+        "do": "Type / in the chat box and pick one."
+      },
+      "files": {
+        "see": "What Chat made and you saved.",
+        "do": "Download it or carry on from it."
+      },
+      "jobs": {
+        "see": "Work Chat does later or on repeat.",
+        "do": "Ask \"Every Monday, send me the weekly report\"."
+      },
+      "chatSettings": {
+        "see": "Your preferences for Chat.",
+        "do": "Set how Chat answers and what it may do."
+      },
+      "portfolio": {
+        "see": "All your brands side by side.",
+        "do": "Open the brand that dropped first."
+      },
+      "overview": {
+        "see": "Your score, your rank among competitors and what changed.",
+        "do": "Start here each week: see where you moved, then open See why."
+      },
+      "mentions": {
+        "see": "Where AI answers name you, in what tone, and next to whom.",
+        "do": "Read the answers that skip you or describe you wrong."
+      },
+      "citations": {
+        "see": "The sites and pages AI relies on in your market.",
+        "do": "Find sites that cite your rivals and not you."
+      },
+      "products": {
+        "see": "Which of your products AI shopping answers show.",
+        "do": "Fix the products that don't show."
+      },
+      "tracked": {
+        "see": "The questions we ask AI for you, with your place in the answers.",
+        "do": "Open one to read the answers themselves."
+      },
+      "suggestions": {
+        "see": "New questions from your data, topics, pages or keywords.",
+        "do": "Press Find New Prompts, then + on the ones that matter."
+      },
+      "topics": {
+        "see": "Your prompts grouped by subject.",
+        "do": "See which subject you win and which needs work."
+      },
+      "fanouts": {
+        "see": "The searches AI runs before it answers.",
+        "do": "Use their words in your pages."
+      },
+      "nextGoal": {
+        "see": "The rival right above you and the gap to close.",
+        "do": "Work on what closes the gap."
+      },
+      "headToHead": {
+        "see": "You and one rival, platform by platform and topic by topic.",
+        "do": "Pick a rival under Tracked Competitors."
+      },
+      "tOverview": {
+        "see": "Visits from AI assistants and their trend.",
+        "do": "Connect a source first; the page shows how."
+      },
+      "tPages": {
+        "see": "Which pages get AI visits.",
+        "do": "Improve the pages AI skips."
+      },
+      "tLedger": {
+        "see": "Orders, forms and deals that came from AI.",
+        "do": "Turn on conversions to fill it."
+      },
+      "tGoogle": {
+        "see": "Your Search Console searches and clicks.",
+        "do": "See if AI is changing your Google traffic."
+      },
+      "tBots": {
+        "see": "Which AI bots read your site.",
+        "do": "Check that they reach your key pages."
+      },
+      "tVisits": {
+        "see": "The latest visits from AI, one by one.",
+        "do": "Check that your set-up works."
+      },
+      "ads": {
+        "see": "Earned and paid answers side by side.",
+        "do": "See where an ad adds what your pages don't."
+      },
+      "dashboards": {
+        "see": "Cards from several pages on one page.",
+        "do": "Press New dashboard and add the cards you report on."
+      },
+      "playbook": {
+        "see": "A road map for your kind of site.",
+        "do": "Pick a route. Steps tick themselves from your data."
+      },
+      "today": {
+        "see": "What changed, what to do and what waits for you.",
+        "do": "Open it when you sign in."
+      },
+      "actions": {
+        "see": "Each piece of work with its reason and its result.",
+        "do": "Take the top one."
+      },
+      "signals": {
+        "see": "What changed after your latest results.",
+        "do": "Open one to see the evidence."
+      },
+      "agents": {
+        "see": "Work that runs by itself, on a schedule or on a change.",
+        "do": "Start from a ready-made agent."
+      },
+      "opportunities": {
+        "see": "What to write or change so AI names you.",
+        "do": "Open one and start a draft or a brief."
+      },
+      "plan": {
+        "see": "What to create, improve or protect next, in order.",
+        "do": "Work from the top."
+      },
+      "calendar": {
+        "see": "What is planned and published, week by week.",
+        "do": "Give each draft a day."
+      },
+      "editor": {
+        "see": "Where you write a page with your data beside it.",
+        "do": "Finish the draft, then send it to your site."
+      },
+      "faqs": {
+        "see": "Buyers' questions answered on pages you already have.",
+        "do": "Pick pages, approve questions, send as drafts."
+      },
+      "library": {
+        "see": "Every page written or changed here.",
+        "do": "Find a draft and carry on."
+      },
+      "aOverview": {
+        "see": "Your score over time and the last audit.",
+        "do": "Press Run audit to check a page."
+      },
+      "aPages": {
+        "see": "Every page you audited, with its score.",
+        "do": "Open a page to see what to fix."
+      },
+      "aIssues": {
+        "see": "The problems found on your pages.",
+        "do": "Fix the critical ones first."
+      },
+      "generated": {
+        "see": "A snapshot of your numbers that never changes.",
+        "do": "Share it by link or as a file."
+      },
+      "scheduled": {
+        "see": "The same report, sent on the days you pick.",
+        "do": "Set it once."
+      },
+      "mcp": {
+        "see": "Your brand's data inside the AI app you already use.",
+        "do": "Pick your app and sign in."
+      },
+      "sBrands": {
+        "see": "Each brand's name, site, country, language and schedule.",
+        "do": "Check the country and language first."
+      },
+      "sIntegrations": {
+        "see": "Google, your site, your store and the tools you use.",
+        "do": "Connect Search Console and GA4 first."
+      },
+      "sTeam": {
+        "see": "Your team and who has which role.",
+        "do": "Invite people and pick their brands."
+      },
+      "sRoles": {
+        "see": "What each role can read, change and run.",
+        "do": "Give each person the smallest role that fits."
+      },
+      "sMenu": {
+        "see": "Which menu sections each role and person sees.",
+        "do": "Hide what someone doesn't need; its pages still open from a link."
+      },
+      "sNotifications": {
+        "see": "Which e-mails and alerts you get.",
+        "do": "Keep the weekly ones and switch off the rest."
+      },
+      "sBilling": {
+        "see": "Your plan, what you have used and your invoices.",
+        "do": "Upgrade or add more when you run out."
+      },
+      "sApi": {
+        "see": "Keys for the API and connected AI apps.",
+        "do": "Create one key per tool."
+      }
+    },
+    "roles": {
+      "admin": "Everything, with people, roles, billing and keys.",
+      "manager": "Prompts, competitors, content, publishing and connections.",
+      "analyst": "Reads everything, works on actions, writes drafts and runs audits.",
+      "agency_partner": "The same as an analyst, for people outside your company."
+    },
+    "setup": {
+      "title": "Recommended setup",
+      "progress": "{done} of {total} done",
+      "done": "Done",
+      "actions": {
+        "connect": "Connect",
+        "add": "Add",
+        "invite": "Invite",
+        "run": "Run",
+        "choose": "Choose"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Add the AI Traffic code to your site",
+          "gain": "Counts the visits AI sends you. AI Traffic starts with it."
+        },
+        "gsc": {
+          "title": "Connect Google Search Console",
+          "gain": "Prompt and content ideas come from what people already search to find you."
+        },
+        "ga": {
+          "title": "Connect Google Analytics",
+          "gain": "Shows which AI visits stay and convert."
+        },
+        "feed": {
+          "title": "Add your product catalog",
+          "gain": "Shopping prompts come from your own categories and products."
+        },
+        "team": {
+          "title": "Invite your teammates",
+          "gain": "The people who write, publish and report see the same data. You choose each one's role."
+        },
+        "keywords": {
+          "title": "Add your Google Search keywords",
+          "gain": "The keywords you already target become prompts you can track."
+        },
+        "rules": {
+          "title": "Set your content rules",
+          "gain": "Words to avoid and sites never to cite, followed in every draft."
+        },
+        "audit": {
+          "title": "Run your first site audit",
+          "gain": "Finds what keeps AI from reading and quoting your pages."
+        },
+        "cms": {
+          "title": "Connect your CMS",
+          "gain": "Send finished drafts to WordPress, Webflow and more without copying and pasting."
+        },
+        "bots": {
+          "title": "Connect your AI bot logs",
+          "gain": "Shows which AI bots read your pages, from your site's own logs."
+        },
+        "alerts": {
+          "title": "Choose your alerts",
+          "gain": "Hear about big changes by e-mail or in Slack."
+        }
+      }
+    },
+    "takeTour": "Take the tour"
+  },
+  "onboardingGuide": {
+    "progress": "{n} of {total}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "startPicking": "Start picking",
+    "showMe": "Show me",
+    "hide": "Hide",
+    "ready": "Your first results are ready",
+    "pickFirst": "Pick your first prompts",
+    "steps": {
+      "find": {
+        "title": "Need more ideas? Start here",
+        "body": "Find prompts from your own data, topics, pages or keywords. Your first list is already here, so just have a look."
+      },
+      "pick": {
+        "title": "Pick the questions that matter most",
+        "body": "Press + on questions your buyers would ask. We ask AI right away, then every day."
+      },
+      "tracked": {
+        "title": "Tracking has started",
+        "body": "Every prompt you pick lives here. AI is asked each one daily, and rows fill in as answers arrive. You can leave and come back."
+      },
+      "positions": {
+        "title": "See where you stand",
+        "body": "Your place in AI answers. Press the button to see it on each platform."
+      },
+      "answers": {
+        "title": "Read what AI tells your buyers",
+        "body": "Open the full answers: who is named, in what order and which pages AI relied on."
+      },
+      "visibility": {
+        "title": "All your prompts in one score",
+        "body": "Your score, your rank and who is ahead. Mentions shows where AI names you, Citations which pages it relies on."
+      },
+      "ask": {
+        "title": "Stuck? Just ask",
+        "body": "Ask about any page, in your language. Try: “Who is ahead of me, and why?”"
+      }
+    },
+    "execution": {
+      "title": "You know where you stand. Now move up.",
+      "body": "Pick where to start. Each one works from your own answers.",
+      "actionCenter": "What to do next, in order.",
+      "content": "Ideas, a plan, drafts and page fixes.",
+      "audit": "Checks that AI can read your pages."
+    },
+    "finish": {
+      "title": "You’re ready, {brand}",
+      "body": "Ansvisor collects what AI says about you and turns it into work that aims at more visibility, traffic, sign-ups and sales.",
+      "chain": {
+        "data": "Data every day",
+        "agents": "AI and agents",
+        "action": "The right action",
+        "goal": "More visibility and revenue"
+      },
+      "more": "Where to go next",
+      "locked": "Opens when your plan starts",
+      "nextStep": "Open my next step",
+      "items": {
+        "team": {
+          "title": "Invite your team",
+          "hint": "Work on it together"
+        },
+        "integrations": {
+          "title": "Integrations",
+          "hint": "Search Console, Analytics, your CMS"
+        },
+        "competitors": {
+          "title": "Competitors",
+          "hint": "Who AI names instead of you"
+        },
+        "reports": {
+          "title": "Reports",
+          "hint": "Share results with your team"
+        },
+        "dashboards": {
+          "title": "Dashboards",
+          "hint": "Your own charts on one page"
+        },
+        "alerts": {
+          "title": "Alerts",
+          "hint": "Hear about big changes"
+        },
+        "agents": {
+          "title": "Agents",
+          "hint": "They do the work for you"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Teach agents your way"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Your data in Claude or ChatGPT"
+        },
+        "guide": {
+          "title": "Guide",
+          "hint": "Every page, explained"
+        }
+      }
+    }
   }
 }

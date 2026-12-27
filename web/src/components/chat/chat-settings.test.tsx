@@ -3,6 +3,7 @@ import { pickDate } from '@/components/ui/date-picker-testing';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useBrandStore } from '@/stores/use-brand-store';
 import messages from '../../../messages/en.json';
 import type { FocusArea, HomeView } from '@/lib/chat/focus';
 import type { ChatGeneralAccess, ChatGeneralSettings } from '@/lib/chat/general-settings';
@@ -36,12 +37,7 @@ const saved = vi.hoisted(() => ({
   focus: [] as unknown[],
   defaults: 0,
 }));
-// The product tour's server actions (00486): their own tests.
-vi.mock('@/lib/actions/chat-tour', () => ({
-  showTourTopic: vi.fn(async () => ({ ok: false })),
-  endChatTour: vi.fn(async () => ({ ok: false })),
-  prepareChatTour: vi.fn(async () => undefined),
-}));
+vi.mock('@/lib/visibility-reads', () => ({ getTrackingWindow: vi.fn(async () => null) }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
   saveChatGeneralSettings: vi.fn(async (patch: unknown) => {
     saved.patches.push(patch);
@@ -66,9 +62,6 @@ vi.mock('@/lib/actions/chat-range', () => ({
 
 const { ChatSettings } = await import('./chat-settings');
 const { useChatRangeStore } = await import('./range/use-chat-range');
-const { ChatTourProvider } = await import('./tour/chat-tour');
-const { ChatPanelContext } = await import('./panel/chat-panel-context');
-const tourActions = await import('@/lib/actions/chat-tour');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -342,43 +335,14 @@ describe('ChatSettings', () => {
   });
 });
 
-describe('ChatSettings › Product tour (00486)', () => {
-  const openChat = vi.fn();
-  async function renderWithTour(settings = SETTINGS, enabled = true) {
-    await act(async () => {
-      root.render(
-        <NextIntlClientProvider locale="en" messages={messages}>
-          <ChatPanelContext.Provider value={{ setup: { enabled }, openChat } as never}>
-            <ChatTourProvider initial={{ chatId: 'tour-1', topic: null, finished: true }}>
-              <ChatSettings initial={settings} access={OPEN} focus={[]} view="default" />
-            </ChatTourProvider>
-          </ChatPanelContext.Provider>
-        </NextIntlClientProvider>,
-      );
-    });
-  }
-
-  it('takes the tour again from its first topic, beside the page', async () => {
-    vi.mocked(tourActions.showTourTopic).mockResolvedValueOnce({ ok: true, chatId: 'tour-1' });
-    await renderWithTour();
+describe('ChatSettings › Product tour', () => {
+  it('takes the guide over the app again', async () => {
+    useBrandStore.setState({ activeBrandId: 'b1' });
+    await render();
     const take = action('chatSettings.takeTour')[0];
     expect(take.textContent).toBe('Take the tour');
     await act(async () => take.click());
-    expect(tourActions.showTourTopic).toHaveBeenCalledWith(
-      expect.objectContaining({ topic: 'visibility', via: 'everything' }),
-    );
-    expect(router.push).toHaveBeenCalledWith('/dashboard/insights');
-    expect(openChat).toHaveBeenCalledWith('tour-1');
-  });
-
-  it('offers no tour where Chat isn’t on pages for the person', async () => {
-    await renderWithTour({ ...SETTINGS, panelOnPages: false });
-    expect(action('chatSettings.takeTour')).toHaveLength(0);
-    await renderWithTour(SETTINGS, false);
-    expect(action('chatSettings.takeTour')).toHaveLength(0);
-    // Without the dashboard's tour (a test, the Chat flag off): none either.
-    await render();
-    expect(action('chatSettings.takeTour')).toHaveLength(0);
+    expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/prompts\//));
   });
 });
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Bot, LayoutDashboard, Megaphone, Target } from 'lucide-react';
 import messages from '../../messages/en.json';
 import { dashboardNav } from '@/config/dashboard';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
@@ -33,6 +34,7 @@ describe('getDashboardNavLabel', () => {
         ]),
       ]),
     );
+    titles.push(GUIDE_NAV_ITEM.title);
 
     expect(Object.keys(dashboardNavLabelKeys).sort()).toEqual([...new Set(titles)].sort());
 

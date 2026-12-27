@@ -249,7 +249,6 @@ import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
-import { showDataSources } from './_data-sources-panel';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
 import { TrackNowLine, useTrackNow } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
@@ -2675,10 +2674,6 @@ export default function PromptsPage() {
                       }
                     : undefined
                 }
-                onShowSources={() => {
-                  showDataSources();
-                  if (view !== 'suggestions') showSection('all', 'suggestions');
-                }}
               />
             )}
             {tab === 'all' && canManage && (
@@ -2697,6 +2692,7 @@ export default function PromptsPage() {
               <>
                 <SuggestionsTab
                   brandId={activeBrandId}
+                  tracked={trackedCount}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
                   onLoaded={() => setPromptDataWanted(true)}
@@ -6053,6 +6049,7 @@ function AllPromptsTab({
                               size="xs"
                               variant="outline"
                               aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              data-guide="positions"
                               onClick={() => openPositionsPanel(p.id)}
                             >
                               {tFirstResults('seeAnswer')}
@@ -6064,6 +6061,7 @@ function AllPromptsTab({
                               size="icon-xs"
                               variant="outline"
                               aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              data-guide="positions"
                               title={tPrompts('table.seePositions')}
                               onClick={() => openPositionsPanel(p.id)}
                             >

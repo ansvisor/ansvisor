@@ -572,6 +572,24 @@
       "saved": "Kart kaydedildi. Planınız, denemeniz bitince başlar.",
       "extended": "Kart eklendi. Denemeniz {days} gün daha, en fazla {prompts} Prompt ile sürüyor.",
       "payment_failed": "Kartınız kaydedildi ancak ödeme gerçekleşmedi. Denemeniz devam ediyor."
+    },
+    "plans": {
+      "title": "Denemenizdeki {max} promptun hepsini takip ediyorsunuz",
+      "body": "Alıcılarınızın sorduğu daha çok soruyu takip edin ve her birinde nerede olduğunuzu görün.",
+      "start": "{plan} başlat",
+      "notReady": "Henüz hazır değil misiniz?",
+      "keep": "{max} promptla devam et",
+      "custom": {
+        "name": "Kurumsal ve ajanslar",
+        "price": "Size özel",
+        "lines": {
+          "prompts": "Size özel prompt ve marka sayısı",
+          "platforms": "Daha çok yapay zekâ platformu",
+          "access": "Ekipler, roller ve tek oturum açma",
+          "export": "Verileriniz kendi veri ambarınızda",
+          "agencies": "Ajanslar için: tüm müşteriler tek yerde"
+        }
+      }
     }
   },
   "readOnly": {
@@ -854,7 +872,6 @@
       "competitorDomainLabel": "Rakip web sitesi",
       "removeCompetitor": "{name} kaldır",
       "stateHelp": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
-      "languageHelp": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
       "settingUp": "Ayarlanıyor...",
       "generatingPrompts": "Prompt'lar oluşturuluyor...",
       "savingPrompts": "Prompt'lar kaydediliyor...",
@@ -924,7 +941,8 @@
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
-      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat"
+      "startTracking": "{count, plural, one {# rakip} other {# rakip}} ile takibi başlat",
+      "seeIdeas": "Prompt önerilerinizi görün"
     },
     "trackingStarts": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
     "saved": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
@@ -959,7 +977,8 @@
       "addYourOwn": "Kendi rakiplerinizi ekleyin",
       "add": "Ekle",
       "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
+      "brandReadyCompetitors": "Hazır: sırada rakipleriniz var"
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
@@ -998,7 +1017,8 @@
       "body": "Ekranlarınızın ve e-postalarınızın dili. Hesap menüsünden istediğiniz zaman değiştirebilirsiniz. Markanızın hedef dili sonraki adımda ayrıca sorulur.",
       "continue": "Devam et",
       "failed": "Diliniz kaydedilemedi. Tekrar deneyin."
-    }
+    },
+    "trackingStartsWithPick": "Takip, sonraki ekranda seçeceğiniz ilk promptla başlar. İlk cevaplar dakikalar içinde gelir."
   },
   "planOffer": {
     "why": {
@@ -1227,6 +1247,7 @@
     "shopping": "Ürün Görünürlüğü",
     "products": "Ürünler",
     "reports": "Raporlar",
+    "guide": "Rehber",
     "settings": "Ayarlar",
     "analytics": "Analitik ve Veri",
     "execution": "Aksiyonlar",
@@ -5617,6 +5638,31 @@
   },
   "chatWhy": {
     "aria": "Neden değişti",
+    "versus": "{now}, önceki dönem {before}",
+    "was": "önce {value}",
+    "promptsChanged": "İki dönem arasında {added, number} prompt eklendi, {removed, number} prompt çıkarıldı.",
+    "beforeNow": "Önce → şimdi",
+    "allPrompts": "Tüm promptlar",
+    "samePrompts": "Aynı promptlar",
+    "namedMost": "Cevaplarda en çok adı geçenler, {days}",
+    "you": "Siz",
+    "answersToOpen": "Açılacak cevaplar",
+    "notNamed": "Adınız geçmiyor",
+    "place": "Siz: {place}. sırada",
+    "measured": "Nasıl ölçüldü",
+    "lead": {
+      "swing": "Normal dalgalanma içinde.",
+      "noData": "Nedenini söylemek için yeterli veri yok.",
+      "promptsMostly": "Çoğu değişen prompt listesinden, cevaplarınızdan değil.",
+      "prompts": "En büyük pay: prompt listeniz değişti.",
+      "engines": "En büyük pay: bir platform eklendi veya çıkarıldı.",
+      "lostCitations": "En büyük pay: kaybedilen atıflar.",
+      "gainedCitations": "En büyük pay: yeni atıflar.",
+      "rivalIn": "En büyük pay: cevaplara bir rakip girdi.",
+      "rivalOut": "En büyük pay: bir rakip cevaplardan çıktı.",
+      "site": "En büyük pay: sitenizdeki bir değişiklik.",
+      "shifts": "Birçok yapay zekâ cevabında küçük kaymalar."
+    },
     "metrics": {
       "visibility": "Görünürlük",
       "visibility_score": "Görünürlük puanı",
@@ -5629,7 +5675,6 @@
     "units": {
       "positions": "sıra"
     },
-    "change": "{delta} · {days, plural, one {# gün} other {# gün}}",
     "withinSwing": "Normal dalgalanma dahilinde (bu örneklem boyutunda ±{band})",
     "notEnoughData": "Yetersiz veri",
     "explains": "{delta} değişimini ne açıklıyor",
@@ -7799,8 +7844,8 @@
         "connectGsc": "Search Console'u Bağla",
         "connectGa": "Google Analytics'i Bağla",
         "tourTitle": "Hızlı bir tura ne dersiniz?",
-        "tourBody": "Görmek istediğiniz şeyleri seçin. Sayfayı açıp yanı başınızda açıklayayım.",
-        "everything": "Bana her şeyi göster",
+        "tourBody": "Birkaç kısa kart nereye bakacağınızı ve nereden başlayacağınızı gösterir.",
+        "everything": "Göster",
         "notNow": "Şimdi değil",
         "dismissFailed": "Kart gizlenemedi. Tekrar deneyin."
       },
@@ -8368,7 +8413,7 @@
       },
       "tour": {
         "label": "Ürün turu",
-        "note": "Her sayfayı yanında Chat ile açar ve birkaç satırda açıklar",
+        "note": "Uygulamanın ana bölümlerini gösteren kısa kartlar",
         "take": "Tura katıl"
       },
       "failed": "Kaydedilemedi. Tekrar deneyin."
@@ -13576,10 +13621,10 @@
         "3d": "son 3 gün",
         "7d": "son 7 gün"
       },
-      "rose": "{platform}: {metric} {current}, {baseline} değerinden yükseldi",
-      "fell": "{platform}: {metric} {current}, {baseline} değerinden düştü",
-      "positionWorse": "{platform} üzerinde ortalama sıra {change} kötüleşti",
-      "positionBetter": "{platform} üzerinde ortalama sıra {change} iyileşti",
+      "rose": "{platform} üzerinde markanız: {metric} {current}, {baseline} değerinden yükseldi",
+      "fell": "{platform} üzerinde markanız: {metric} {current}, {baseline} değerinden düştü",
+      "positionWorse": "{platform} üzerinde ortalama sıranız {change} kötüleşti",
+      "positionBetter": "{platform} üzerinde ortalama sıranız {change} iyileşti",
       "rivalUp": "{platform} üzerinde {name}: {metric} {current}, {baseline} değerinden yükseldi",
       "rivalDown": "{platform} üzerinde {name}: {metric} {current}, {baseline} değerinden düştü",
       "detail": "{window}, önceki 28 güne göre · {answers} yanıt",
@@ -20954,7 +20999,6 @@
       },
       "dismissFailed": "Reddedilemedi",
       "title": "Prompt önerileri",
-      "description": "Verilerinize ve sektör trendlerine dayalı AI destekli öneriler.",
       "clearAllTitle": "Aşağıda listelenen her öneriyi reddet",
       "clearAll": "Tümünü temizle",
       "generateNew": "Yeni öneriler üret",
@@ -20972,18 +21016,49 @@
       "noMatch": "Bu filtreye uyan öneri yok.",
       "impressions": "{impressions} gösterim/ay",
       "dismissOne": "Öneriyi reddet",
-      "newSuggestionsTitle": "Yeni prompt önerileri getir"
+      "newSuggestionsTitle": "Yeni prompt önerileri getir",
+      "views": {
+        "label": "Promptlar veya yeni konular",
+        "prompts": "Promptlar",
+        "topics": "Yeni konular",
+        "promptsHint": "Müşterilerinizin yapay zekâya sorduğu sorular.",
+        "promptsAdd": "+ ile ekleyin, her gün takip edelim.",
+        "topicsHint": "Henüz takip etmediğiniz konular. Birini ekleyin, kendi promptlarıyla gelsin."
+      },
+      "welcome": {
+        "title": "Alıcılarınızın yapay zekâya sorduğu {count} soru",
+        "body": "Takip etmek için en fazla {max} tanesini seçin. Bunları yapay zekâya her gün sorar, rakiplerinize göre nerede olduğunuzu gösteririz.",
+        "bodyNoLimit": "Takip etmek istediklerinizi seçin. Bunları yapay zekâya her gün sorar, rakiplerinize göre nerede olduğunuzu gösteririz.",
+        "step1": "Sizin için önemli soruları + ile seçin",
+        "step2": "Her gün şu platformlara sorarız: {platforms}",
+        "step2Any": "Yapay zekâ platformlarına her gün sorarız",
+        "step3": "Kimin önerildiğini ve ne yapmanız gerektiğini görün",
+        "showMe": "Göster",
+        "lookAround": "Kendim bakacağım"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/ay",
+        "tooltip": "{country} içinde Google’da ayda yaklaşık {searches} kez “{keyword}” aranıyor. Yapay zekâ platformları kendi sayılarını paylaşmıyor."
+      },
+      "firstPrompts": {
+        "picked": "{goal} promptun {picked} tanesi seçildi",
+        "hint": "Alıcılarınızın soracağı soruları seçin. Eklediğiniz her soru hemen yapay zekâya sorulur.",
+        "platforms": "Her gün şuralarda soruluyor: {platforms}.",
+        "change": "Değiştir",
+        "pickRest": "Kalanını sen seç",
+        "done": "{goal} promptun hepsi seçildi",
+        "doneHint": "Yapay zekâ şimdi yanıtlıyor. Yanıtlar geldikçe görünür.",
+        "see": "Yanıtları gör",
+        "close": "Kapat"
+      }
     },
     "discover": {
-      "title": "Yeni büyüme alanları keşfet",
-      "count": "{count, plural, one {# öneri} other {# öneri}}",
+      "count": "{count, plural, one {# öneri} other {# öneri}} · kendi verinizden gelenler önce",
       "refresh": "Yeni konu önerileri getir",
       "refreshing": "Konular bulunuyor…",
       "refreshFailed": "Yeni konu önerileri alınamadı. Tekrar deneyin.",
       "noneFound": "Şu an yeni konu önerisi yok. Daha sonra tekrar deneyin.",
       "find": "Yeni konu bul",
-      "slim": "Promptlarınızın henüz kapsamadığı konuları bulun.",
-      "hide": "Fikirleri gizle. Yeni konu bul ile geri gelir.",
       "fromCatalog": "Kataloğunuzdan",
       "catalogTitle": "Kataloğunuzda stokta ürünü olan ve hiçbir konunuzun kapsamadığı bir kategori.",
       "fromResearch": "AI araştırması",
@@ -20992,8 +21067,6 @@
       "whyResearch": "Markanız ve sektörünüz üzerine AI araştırması buldu; hiçbir konunuz kapsamıyor.",
       "getPrompts": "Prompt önerisi al",
       "howMany": "Kaç tane",
-      "more": "{count} konu daha göster",
-      "less": "Daha az göster",
       "newTopic": "Yeni konu",
       "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
       "writing": "Bu konu için prompt'lar yazılıyor…",
@@ -21015,7 +21088,8 @@
       "gone": "Bu öneri zaten eklenmiş ya da kapatılmış.",
       "fromSearches": "AI aramalarından",
       "searchesTitle": "AI motorlarının prompt'larınıza cevap verirken yaptığı bir arama.",
-      "whySearch": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı."
+      "whySearch": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı.",
+      "empty": "Şu an konu fikri yok. Promptlarınızın henüz kapsamadığı konuları bulun."
     },
     "topicSuggestions": {
       "catalog": {
@@ -21845,7 +21919,10 @@
       "title": "{count, plural, one {# prompt} other {# prompt}} bu platformlarda takip edilsin mi?",
       "body": "Planınızdaki tüm platformlar seçili. İstemediklerinizi × ile çıkarın.",
       "cancel": "İptal",
-      "confirm": "{count, plural, one {# prompt'u takip et} other {# prompt'u takip et}}"
+      "confirm": "{count, plural, one {# prompt'u takip et} other {# prompt'u takip et}}",
+      "keepTitle": "Sonraki promptlarınız hangi platformlarda sorulsun?",
+      "keepBody": "Bu listeden eklediğiniz promptları bunlarda sorarız. Takip edilenler olduğu gibi kalır.",
+      "keep": "Kaydet"
     },
     "platformChips": {
       "label": "Takip edilecek platformlar",
@@ -22311,8 +22388,6 @@
         "ga": "Sitenize gelen ziyaretlerden de yararlanarak konu ve prompt önerisi.",
         "catalog": "Konusu olmayan kategorilerden konu, en çok satanlardan satın alma soruları."
       },
-      "hide": "Veri kaynaklarını gizle",
-      "connectAll": "Veri kaynaklarını bağla",
       "secure": "Verileriniz güvendedir ve asla paylaşılmaz.",
       "connected": "Bağlı",
       "enabled": "Etkin",
@@ -22324,10 +22399,8 @@
       "answersName": "AI cevaplarınız ve rakipleriniz",
       "searchDataName": "Arama verimiz (DataForSEO)",
       "line": {
-        "ready": "Öneriler hazır:",
-        "from": "{sources} geliyor.",
+        "from": "Öneriler {sources} geliyor.",
         "invite": "{missing, select, both {GSC ve GA4'ü de bağlayın; Ansvisor sitenize gelen aramalardan ve ziyaretlerden de yararlanarak öneri sunsun.} gsc {GSC'yi de bağlayın; Ansvisor sitenize gelen aramalardan da yararlanarak öneri sunsun.} ga {GA4'ü de bağlayın; Ansvisor sitenize gelen ziyaretlerden de yararlanarak öneri sunsun.} other {}}",
-        "details": "Ayrıntılar",
         "alwaysOn": "Her zaman açık",
         "byConnecting": "Bağlayarak ekleyin",
         "answers": "AI cevaplarınızdan",
@@ -22336,7 +22409,8 @@
         "catalog": "kataloğunuzdan",
         "gsc": "Search Console'unuzdan",
         "ga": "GA4'ünüzden"
-      }
+      },
+      "count": "{count} kaynaktan"
     },
     "volumeChart": {
       "empty": "Hacim verisi yok",
@@ -28797,11 +28871,12 @@
       },
       "step2": {
         "nationwide": "Ülke genelinde (eyalet yok)",
-        "region": "Bölge",
+        "region": "Hedef Ülke",
+        "regionTip": "Müşterilerinizin bulunduğu ülke: yapay zekâya oradan soruyormuş gibi sorarız.",
         "state": "Eyalet (isteğe bağlı)",
         "stateHint": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
-        "languageHint": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
-        "language": "Dil",
+        "language": "Hedef Dil",
+        "languageTip": "Müşterilerinizin yapay zekâya soru sorduğu dil; Ansvisor ekranlarınızın dili değil.",
         "settingUp": "Ayarlanıyor..."
       },
       "errors": {
@@ -32169,5 +32244,419 @@
     },
     "limit": "Saatte 5 site kontrol edebilirsiniz, bir karşılaştırma bunun ikisini kullanabilir. {minutes} dk sonra yeniden deneyin.",
     "removal": "Sonuçlar kontrol günündeki herkese açık sayfalara dayanır, şirketleri puanlamaz. Site sizinse <link>sonucun kaldırılmasını isteyebilirsiniz</link>."
+  },
+  "guide": {
+    "title": "Rehber",
+    "description": "Ansvisor'ın her bölümü ne işe yarar, menünüzdeki sırayla.",
+    "areas": "Ansvisor'ın bölümleri",
+    "tab": "Sekme",
+    "see": "Ne görürsünüz",
+    "do": "Ne yaparsınız",
+    "open": "Aç",
+    "openArea": "{area} sayfasını aç",
+    "docs": "Kılavuzun tamamını oku",
+    "ask": "{area} hakkında sor",
+    "question": "{area} bölümünü nasıl kullanırım, önce neye bakmalıyım?",
+    "next": "Sıradaki: {area}",
+    "more": "Diğer",
+    "andMore": "Ve dahası",
+    "trial": "Denemede yok",
+    "plan": "Planınızda yok",
+    "nextGoal": "Sıradaki hedefiniz",
+    "headToHead": "Bire bir",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Kim ne yapabilir",
+    "questions": {
+      "chat": "Bir cevap mı istiyorsunuz, işin yapılmasını mı?",
+      "portfolio": "Bütün markalarınız ne durumda?",
+      "insights": "AI sizi öneriyor mu, ne sıklıkla?",
+      "prompts": "Müşterileriniz AI'a ne soruyor?",
+      "competitors": "Sizin yerinize kimin adı geçiyor?",
+      "traffic": "AI'dan gelen ziyaretler size ne kazandırıyor?",
+      "ads": "AI'da görünmek için nerede reklam vermelisiniz?",
+      "dashboards": "Hangi rakamları paylaşıyorsunuz?",
+      "action-center": "Sırada ne yapmalısınız?",
+      "content": "Ne yazmalı, neyi iyileştirmelisiniz?",
+      "audit": "AI sayfalarınızı okuyabiliyor mu?",
+      "reports": "Ekibinize ya da müşterinize ne gönderiyorsunuz?",
+      "mcp": "Ansvisor'ı ChatGPT ya da Claude içinde nasıl kullanırsınız?",
+      "settings": "Kim neyi görür, neler bağlı?",
+      "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?"
+    },
+    "rows": {
+      "home": {
+        "see": "Markanızın verisini bilen bir sohbet kutusu.",
+        "do": "Kendi cümlelerinizle, istediğiniz dilde sorun."
+      },
+      "panel": {
+        "see": "Aynı Sohbet, bulunduğunuz sayfanın yanında.",
+        "do": "Sayfanın sağ üstündeki düğmeye basın."
+      },
+      "inbox": {
+        "see": "Onayınızı bekleyenler ve size öneriler.",
+        "do": "Her birini onaylayın, değiştirin ya da geçin."
+      },
+      "skills": {
+        "see": "Tek adımda çalıştırdığınız hazır işler.",
+        "do": "Sohbet kutusuna / yazıp birini seçin."
+      },
+      "files": {
+        "see": "Sohbet'in hazırladığı, sizin kaydettiğiniz dosyalar.",
+        "do": "İndirin ya da kaldığınız yerden sürdürün."
+      },
+      "jobs": {
+        "see": "Sohbet'in sonra ya da düzenli yaptığı işler.",
+        "do": "\"Her pazartesi haftalık raporu gönder\" deyin."
+      },
+      "chatSettings": {
+        "see": "Sohbet tercihleriniz.",
+        "do": "Sohbet'in nasıl cevap vereceğini ve neler yapabileceğini ayarlayın."
+      },
+      "portfolio": {
+        "see": "Bütün markalarınız yan yana.",
+        "do": "Önce düşen markayı açın."
+      },
+      "overview": {
+        "see": "Skorunuz, rakipler arasındaki sıranız ve değişenler.",
+        "do": "Her hafta buradan başlayın: nerede değiştiğinize bakın, sonra nedenini açın."
+      },
+      "mentions": {
+        "see": "AI cevaplarında adınız nerede, hangi tonda ve kimlerin yanında geçiyor.",
+        "do": "Sizi atlayan ya da yanlış anlatan cevapları okuyun."
+      },
+      "citations": {
+        "see": "AI'ın pazarınızda dayandığı siteler ve sayfalar.",
+        "do": "Rakiplerinizi kaynak gösterip sizi göstermeyen siteleri bulun."
+      },
+      "products": {
+        "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor.",
+        "do": "Görünmeyen ürünleri düzeltin."
+      },
+      "tracked": {
+        "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz.",
+        "do": "Birini açıp cevapların kendisini okuyun."
+      },
+      "suggestions": {
+        "see": "Verinizden, konulardan, sayfalardan ya da anahtar kelimelerden yeni sorular.",
+        "do": "Yeni prompt bulun, işinize yarayanlarda + düğmesine basın."
+      },
+      "topics": {
+        "see": "Konuya göre gruplanmış promptlarınız.",
+        "do": "Hangi konuda önde olduğunuzu, hangisinin çalışma istediğini görün."
+      },
+      "fanouts": {
+        "see": "AI'ın cevap vermeden önce yaptığı aramalar.",
+        "do": "Bu aramalardaki kelimeleri sayfalarınızda kullanın."
+      },
+      "nextGoal": {
+        "see": "Hemen üstünüzdeki rakip ve kapatmanız gereken fark.",
+        "do": "Farkı kapatacak işlere bakın."
+      },
+      "headToHead": {
+        "see": "Siz ve bir rakip; platform platform, konu konu.",
+        "do": "Takip ettiğiniz rakiplerden birini seçin."
+      },
+      "tOverview": {
+        "see": "AI asistanlarından gelen ziyaretler ve gidişatı.",
+        "do": "Önce bir kaynak bağlayın; sayfa nasıl yapılacağını gösterir."
+      },
+      "tPages": {
+        "see": "Hangi sayfalarınız AI'dan ziyaret alıyor.",
+        "do": "AI'ın atladığı sayfaları iyileştirin."
+      },
+      "tLedger": {
+        "see": "AI'dan gelen siparişler, formlar ve satışlar.",
+        "do": "Dolması için dönüşümleri açın."
+      },
+      "tGoogle": {
+        "see": "Search Console'daki aramalarınız ve tıklamalarınız.",
+        "do": "AI Google trafiğinizi değiştiriyor mu, bakın."
+      },
+      "tBots": {
+        "see": "Sitenizi okuyan AI botları.",
+        "do": "Önemli sayfalarınıza ulaşabildiklerini kontrol edin."
+      },
+      "tVisits": {
+        "see": "AI'dan gelen son ziyaretler, tek tek.",
+        "do": "Kurulumunuzun çalıştığını kontrol edin."
+      },
+      "ads": {
+        "see": "Kazanılan ve ücretli cevaplar yan yana.",
+        "do": "Reklamın, sayfalarınızın yapamadığını nerede yaptığını görün."
+      },
+      "dashboards": {
+        "see": "Birkaç sayfadan kartlar tek sayfada.",
+        "do": "Yeni bir pano açıp raporladığınız kartları ekleyin."
+      },
+      "playbook": {
+        "see": "Site türünüze göre bir yol haritası.",
+        "do": "Bir rota seçin. Adımlar verinizden kendiliğinden işaretlenir."
+      },
+      "today": {
+        "see": "Ne değişti, ne yapmalı, sizi ne bekliyor.",
+        "do": "Giriş yaptığınızda ilk burayı açın."
+      },
+      "actions": {
+        "see": "Her iş, nedeni ve sonucuyla.",
+        "do": "En üsttekini alın."
+      },
+      "signals": {
+        "see": "Son sonuçlarınızdan sonra neler değişti.",
+        "do": "Kanıtı görmek için birini açın."
+      },
+      "agents": {
+        "see": "Takvime göre ya da bir değişiklik olunca kendi çalışan işler.",
+        "do": "Hazır bir agent ile başlayın."
+      },
+      "opportunities": {
+        "see": "AI'ın sizi anması için ne yazmalı, neyi değiştirmeli.",
+        "do": "Birini açıp taslak ya da brief başlatın."
+      },
+      "plan": {
+        "see": "Sırada ne üretilecek, iyileştirilecek ya da korunacak.",
+        "do": "En üstten başlayın."
+      },
+      "calendar": {
+        "see": "Planlanan ve yayınlananlar, hafta hafta.",
+        "do": "Her taslağa bir gün verin."
+      },
+      "editor": {
+        "see": "Verileriniz yanınızda, sayfanızı yazdığınız yer.",
+        "do": "Taslağı bitirin, sonra sitenize gönderin."
+      },
+      "faqs": {
+        "see": "Var olan sayfalarınıza müşteri soruları ve cevapları.",
+        "do": "Sayfaları seçin, soruları onaylayın, taslak olarak gönderin."
+      },
+      "library": {
+        "see": "Burada yazılan ya da değişen her sayfa.",
+        "do": "Taslağı bulup sürdürün."
+      },
+      "aOverview": {
+        "see": "Skorunuzun zaman içindeki seyri ve son denetim.",
+        "do": "Bir sayfayı kontrol etmek için denetim başlatın."
+      },
+      "aPages": {
+        "see": "Denetlediğiniz her sayfa ve skoru.",
+        "do": "Neyi düzelteceğinizi görmek için sayfayı açın."
+      },
+      "aIssues": {
+        "see": "Sayfalarınızda bulunan sorunlar.",
+        "do": "Önce kritik olanları düzeltin."
+      },
+      "generated": {
+        "see": "Rakamlarınızın hiç değişmeyen bir kopyası.",
+        "do": "Bağlantıyla ya da dosya olarak paylaşın."
+      },
+      "scheduled": {
+        "see": "Aynı rapor, seçtiğiniz günlerde gönderilir.",
+        "do": "Bir kez ayarlamanız yeter."
+      },
+      "mcp": {
+        "see": "Markanızın verisi, zaten kullandığınız AI uygulamasında.",
+        "do": "Uygulamanızı seçip giriş yapın."
+      },
+      "sBrands": {
+        "see": "Her markanın adı, sitesi, ülkesi, dili ve takvimi.",
+        "do": "Önce ülke ve dili kontrol edin."
+      },
+      "sIntegrations": {
+        "see": "Google, siteniz, mağazanız ve kullandığınız araçlar.",
+        "do": "Önce Search Console ve GA4'ü bağlayın."
+      },
+      "sTeam": {
+        "see": "Ekibiniz ve kimin hangi rolde olduğu.",
+        "do": "Kişileri davet edin, markalarını seçin."
+      },
+      "sRoles": {
+        "see": "Her rolün neyi okuyup değiştirebildiği ve çalıştırabildiği.",
+        "do": "Herkese işine yeten en küçük rolü verin."
+      },
+      "sMenu": {
+        "see": "Her rolün ve kişinin gördüğü menü bölümleri.",
+        "do": "Gerekmeyeni gizleyin; sayfaları bağlantıyla yine açılır."
+      },
+      "sNotifications": {
+        "see": "Hangi e-posta ve uyarıları aldığınız.",
+        "do": "Haftalıkları bırakın, gerisini kapatın."
+      },
+      "sBilling": {
+        "see": "Planınız, kullandıklarınız ve faturalarınız.",
+        "do": "Hakkınız bitince yükseltin ya da ekleyin."
+      },
+      "sApi": {
+        "see": "API ve bağlı AI uygulamaları için anahtarlar.",
+        "do": "Her araç için ayrı anahtar oluşturun."
+      }
+    },
+    "roles": {
+      "admin": "Her şey; kişiler, roller, faturalama ve anahtarlar dahil.",
+      "manager": "Promptlar, rakipler, içerik, yayınlama ve bağlantılar.",
+      "analyst": "Her şeyi okur, aksiyonlarda çalışır, taslak yazar, denetim başlatır.",
+      "agency_partner": "Analist ile aynı; şirketinizin dışındaki kişiler için."
+    },
+    "setup": {
+      "title": "Önerilen kurulum",
+      "progress": "{total} adımın {done} tanesi tamam",
+      "done": "Tamam",
+      "actions": {
+        "connect": "Bağla",
+        "add": "Ekle",
+        "invite": "Davet et",
+        "run": "Başlat",
+        "choose": "Seç"
+      },
+      "steps": {
+        "snippet": {
+          "title": "AI Traffic kodunu sitenize ekleyin",
+          "gain": "Yapay zekânın size gönderdiği ziyaretleri sayar. AI Traffic onunla başlar."
+        },
+        "gsc": {
+          "title": "Google Search Console'u bağlayın",
+          "gain": "Prompt ve içerik fikirleri, insanların sizi bulmak için yaptığı aramalardan gelir."
+        },
+        "ga": {
+          "title": "Google Analytics'i bağlayın",
+          "gain": "Yapay zekâdan gelen hangi ziyaretlerin kaldığını ve dönüştüğünü gösterir."
+        },
+        "feed": {
+          "title": "Ürün kataloğunuzu ekleyin",
+          "gain": "Alışveriş promptları kendi kategorilerinizden ve ürünlerinizden gelir."
+        },
+        "team": {
+          "title": "Ekip arkadaşlarınızı davet edin",
+          "gain": "Yazan, yayınlayan ve raporlayan herkes aynı veriyi görür. Rollerini siz seçersiniz."
+        },
+        "keywords": {
+          "title": "Google arama kelimelerinizi ekleyin",
+          "gain": "Zaten hedeflediğiniz kelimeler, takip edebileceğiniz promptlara dönüşür."
+        },
+        "rules": {
+          "title": "İçerik kurallarınızı belirleyin",
+          "gain": "Kullanılmayacak kelimeler ve kaynak gösterilmeyecek siteler, her taslakta uygulanır."
+        },
+        "audit": {
+          "title": "İlk site denetiminizi yapın",
+          "gain": "Yapay zekânın sayfalarınızı okumasını ve alıntılamasını neyin engellediğini bulur."
+        },
+        "cms": {
+          "title": "CMS'inizi bağlayın",
+          "gain": "Biten taslakları kopyalayıp yapıştırmadan WordPress, Webflow ve diğerlerine gönderin."
+        },
+        "bots": {
+          "title": "Yapay zekâ bot kayıtlarınızı bağlayın",
+          "gain": "Sitenizin kendi kayıtlarından, hangi yapay zekâ botlarının sayfalarınızı okuduğunu gösterir."
+        },
+        "alerts": {
+          "title": "Bildirimlerinizi seçin",
+          "gain": "Büyük değişiklikleri e-postayla veya Slack'ten öğrenin."
+        }
+      }
+    },
+    "takeTour": "Turu başlat"
+  },
+  "onboardingGuide": {
+    "progress": "{n} / {total}",
+    "skip": "Atla",
+    "back": "Geri",
+    "next": "İleri",
+    "done": "Bitti",
+    "startPicking": "Seçmeye başla",
+    "showMe": "Göster",
+    "hide": "Gizle",
+    "ready": "İlk sonuçlarınız hazır",
+    "pickFirst": "İlk promptlarınızı seçin",
+    "steps": {
+      "find": {
+        "title": "Daha fazla fikir mi gerekiyor? Buradan başlayın",
+        "body": "Kendi verilerinizden, konularınızdan, sayfalarınızdan veya anahtar kelimelerinizden prompt bulun. İlk listeniz zaten burada, şimdilik bir göz atın yeter."
+      },
+      "pick": {
+        "title": "En önemli soruları seçin",
+        "body": "Alıcılarınızın soracağı sorularda + düğmesine basın. Yapay zekâya hemen, sonra da her gün sorarız."
+      },
+      "tracked": {
+        "title": "Takip başladı",
+        "body": "Seçtiğiniz her prompt burada durur. Her biri yapay zekâya her gün sorulur, yanıtlar geldikçe satırlar dolar. Çıkıp sonra dönebilirsiniz."
+      },
+      "positions": {
+        "title": "Nerede olduğunuzu görün",
+        "body": "Yapay zekâ yanıtlarındaki yeriniz. Her platformda görmek için düğmeye basın."
+      },
+      "answers": {
+        "title": "Yapay zekânın alıcılarınıza ne dediğini okuyun",
+        "body": "Yanıtların tamamını açın: kimin adı geçiyor, hangi sırada ve yapay zekâ hangi sayfalara dayanmış."
+      },
+      "visibility": {
+        "title": "Bütün promptlarınız tek puanda",
+        "body": "Puanınız, sıranız ve önünüzde kim var. Bahsedilmeler yapay zekânın adınızı nerede andığını, Atıflar hangi sayfalara dayandığını gösterir."
+      },
+      "ask": {
+        "title": "Takıldınız mı? Sorun yeter",
+        "body": "Herhangi bir sayfayı kendi dilinizde sorun. Örneğin: “Kim benim önümde ve neden?”"
+      }
+    },
+    "execution": {
+      "title": "Nerede olduğunuzu biliyorsunuz. Şimdi yükselin.",
+      "body": "Nereden başlayacağınızı seçin. Hepsi kendi yanıtlarınızdan çalışır.",
+      "actionCenter": "Sırada ne yapmanız gerektiği, sırasıyla.",
+      "content": "Fikirler, plan, taslaklar ve sayfa düzeltmeleri.",
+      "audit": "Yapay zekânın sayfalarınızı okuyabildiğini kontrol eder."
+    },
+    "finish": {
+      "title": "Hazırsınız, {brand}",
+      "body": "Ansvisor, yapay zekânın sizin hakkınızda söylediklerini toplar ve bunları daha fazla görünürlük, trafik, kayıt ve satışı hedefleyen işlere dönüştürür.",
+      "chain": {
+        "data": "Her gün veri",
+        "agents": "Yapay zekâ ve ajanlar",
+        "action": "Doğru aksiyon",
+        "goal": "Daha fazla görünürlük ve gelir"
+      },
+      "more": "Sırada ne var",
+      "locked": "Planınız başlayınca açılır",
+      "nextStep": "Sıradaki adımımı aç",
+      "items": {
+        "team": {
+          "title": "Ekibinizi davet edin",
+          "hint": "Birlikte çalışın"
+        },
+        "integrations": {
+          "title": "Entegrasyonlar",
+          "hint": "Search Console, Analytics, CMS’iniz"
+        },
+        "competitors": {
+          "title": "Rakipler",
+          "hint": "Yapay zekâ sizin yerinize kimi söylüyor"
+        },
+        "reports": {
+          "title": "Raporlar",
+          "hint": "Sonuçları ekibinizle paylaşın"
+        },
+        "dashboards": {
+          "title": "Dashboard'lar",
+          "hint": "Kendi grafikleriniz tek sayfada"
+        },
+        "alerts": {
+          "title": "Bildirimler",
+          "hint": "Büyük değişikliklerden haberdar olun"
+        },
+        "agents": {
+          "title": "Ajanlar",
+          "hint": "İşi sizin için yaparlar"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Ajanlara kendi yönteminizi öğretin"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Verileriniz Claude veya ChatGPT’de"
+        },
+        "guide": {
+          "title": "Rehber",
+          "hint": "Her sayfanın açıklaması"
+        }
+      }
+    }
   }
 }

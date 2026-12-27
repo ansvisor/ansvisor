@@ -101,8 +101,7 @@ const card = (props: Partial<Parameters<typeof WelcomeCard>[0]> = {}) => (
     trial
     run={RUN}
     connect={{ gsc: true, ga: true }}
-    onTopic={() => undefined}
-    onEverything={() => undefined}
+    onGuide={() => undefined}
     onDismiss={() => undefined}
     {...props}
   />
@@ -124,16 +123,7 @@ describe('WelcomeCard', () => {
       '/dashboard/settings/integrations#google-analytics',
     );
     expect(text()).toContain('Want a quick tour?');
-    expect(
-      [...host.querySelectorAll('[data-action="welcome.tourTopic"]')].map((b) => b.textContent),
-    ).toEqual([
-      'Visibility',
-      'Topics and prompts',
-      'Positions and locations',
-      'Content',
-      'Connections',
-    ]);
-    expect(q('[data-action="welcome.tourAll"]')?.textContent).toBe('Show me everything');
+    expect(q('[data-action="welcome.tourAll"]')?.textContent).toBe('Show me');
     expect(q('[data-action="welcome.notNow"]')?.textContent).toBe('Not now');
   });
 
@@ -165,16 +155,13 @@ describe('WelcomeCard', () => {
     expect(q('[data-slot="welcome-tour"]')).not.toBeNull();
   });
 
-  it('hands over a topic, Show me everything and Not now', async () => {
-    const onTopic = vi.fn();
-    const onEverything = vi.fn();
+  it('hands over Show me and Not now', async () => {
+    const onGuide = vi.fn();
     const onDismiss = vi.fn();
-    await render(card({ onTopic, onEverything, onDismiss }));
-    act(() => q('[data-topic="positions"]')!.click());
+    await render(card({ onGuide, onDismiss }));
     act(() => q('[data-action="welcome.tourAll"]')!.click());
     act(() => q('[data-action="welcome.notNow"]')!.click());
-    expect(onTopic).toHaveBeenCalledWith('positions');
-    expect(onEverything).toHaveBeenCalledTimes(1);
+    expect(onGuide).toHaveBeenCalledTimes(1);
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });
@@ -188,8 +175,7 @@ function Harness({ audience }: { audience: ChatStartAudience | null }) {
       trial={welcome.trial}
       run={welcome.run}
       connect={welcome.connect}
-      onTopic={() => undefined}
-      onEverything={() => undefined}
+      onGuide={() => undefined}
       onDismiss={welcome.dismiss}
     />
   );

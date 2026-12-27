@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { saveChatMenuOpen } from '@/lib/actions/chat-prefs';
 import {
   activeChildHref,
@@ -854,6 +855,7 @@ export function Sidebar({
               </Link>
             </p>
           )}
+          <FootNavLink item={GUIDE_NAV_ITEM} compact={compact} />
           {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
           {footItems.map((item) => (
             <FootNavLink key={item.href} item={item} compact={compact} />
