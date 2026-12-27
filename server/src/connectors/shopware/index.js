@@ -506,7 +506,8 @@ function attributesOf(product) {
       const name = text(value.translated?.name);
       if (field && name) (named[field] ??= []).push(name);
     }
-    for (const [field, names] of Object.entries(named)) found[field] ??= names.join(', ');
+    // Sorted, as Shopware sends them in another order when the products around this one change.
+    for (const [field, names] of Object.entries(named)) found[field] ??= names.sort().join(', ');
   }
   return { color: found.color, size: found.size, material: found.material };
 }

@@ -313,7 +313,7 @@ describe('connect', () => {
 
 describe('a sync through the harness', () => {
   it('reads the catalog into products and variants and changes nothing on a second run', async () => {
-    const { result, repeat, bySku } = await setup();
+    const { data, result, repeat, bySku } = await setup();
     const { outcome, products, variants, categories, images } = result;
     expect(outcome).toMatchObject({
       status: 'ok',
@@ -398,6 +398,8 @@ describe('a sync through the harness', () => {
     expect(categoriesOf(wrap)).toEqual([]);
 
     const before = globalThis.structuredClone({ products, variants, categories, images });
+    // Shopware's order of a product's properties depends on the other products on the page.
+    bagIn(data).properties.reverse();
     expect((await repeat()).counts).toMatchObject({
       products: { unchanged: 3, changed: 0, removed: 0 },
       variants: { unchanged: 5, changed: 0, removed: 0 },
