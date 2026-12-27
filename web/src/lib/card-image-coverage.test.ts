@@ -77,6 +77,7 @@ const NO_PICTURE: Record<string, string> = {
   'components/action-center/today/today-board.tsx': 'tasks to open',
   'components/action-center/today/today-parts.tsx': 'tasks to open',
   'components/chat/agents/agent-detail.tsx': "an agent's AI allowance",
+  'components/chat/run/why-card.tsx': "part of Chat's answer, which exports on its own",
   'components/content/new-content-dialog.tsx': 'a dialog',
   'components/first-run/segmented-progress.tsx': "a run's progress",
   'components/onboarding-guide/onboarding-guide.tsx': 'the guide over the app',

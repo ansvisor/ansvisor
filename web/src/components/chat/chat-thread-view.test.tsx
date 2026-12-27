@@ -419,6 +419,58 @@ describe('ChatThreadView', () => {
     expect(items[4].hasAttribute('data-marked')).toBe(false);
   });
 
+  it('opens a chat on its latest question, once its panel shows, and leaves the tour its own turn', async () => {
+    const m = (role: 'user' | 'assistant', text: string) => ({
+      role,
+      text,
+      generatedAt: null,
+      dataAsOf: null,
+      timezone: null,
+      run: null,
+    });
+    const thread = {
+      conversationId: CHAT,
+      title: 'Why',
+      brandId: null,
+      mine: true,
+      messages: [
+        m('user', 'First'),
+        m('assistant', 'One.'),
+        m('user', 'Last'),
+        m('assistant', 'Two.'),
+      ],
+    };
+    // The latest question sits 900px into the chat's box, whose top is at 50px.
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        const top = this.hasAttribute('data-question')
+          ? this.textContent?.includes('Last')
+            ? 950
+            : 60
+          : 50;
+        return { top, bottom: top, left: 0, right: 0, width: 0, height: 0 } as DOMRect;
+      });
+    container.setAttribute('data-slot', 'panel-scroll');
+    const props = { thread, variant: 'panel' as const, onConversation: vi.fn() };
+    await render({ ...props, visible: false });
+    expect(container.scrollTop).toBe(0);
+    await render({ ...props, visible: true });
+    expect(container.scrollTop).toBe(888);
+    // Read on from there: nothing pulls it back.
+    container.scrollTop = 300;
+    await render({ ...props, visible: false });
+    await render({ ...props, visible: true });
+    expect(container.scrollTop).toBe(300);
+    // On the tour, the tour brings its own turn into view.
+    act(() => root.unmount());
+    root = createRoot(container);
+    container.scrollTop = 0;
+    await render({ ...props, afterLast: () => <span>after</span> });
+    expect(container.scrollTop).toBe(0);
+    rect.mockRestore();
+  });
+
   it('sends the page’s chips and the @ objects with the message, as its scope (W1-08)', async () => {
     const chart = { type: 'chart' as const, id: 'mentions-trend', label: 'Mentions over time' };
     await render({

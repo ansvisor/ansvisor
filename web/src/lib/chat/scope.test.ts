@@ -260,6 +260,22 @@ describe('platforms', () => {
     });
   });
 
+  it('reads a platform whole, whatever names its answers were stored under', async () => {
+    const seen = ['3.5 Flash-Lite', '4 Hydrogen', 'gemini-web', 'gpt-5-3-mini'];
+    const scoped = await scopeRead(
+      visibility,
+      { brand_id: BRAND, model: 'gemini-web' },
+      facts({ modelsOf: async () => seen }),
+    );
+    expect(scoped).toMatchObject({ input: { model: '3.5 Flash-Lite,4 Hydrogen,gemini-web' } });
+    const failed = await scopeRead(
+      visibility,
+      { brand_id: BRAND, model: 'gemini-web' },
+      facts({ modelsOf: async () => null }),
+    );
+    expect(failed).toEqual({ kind: 'failed' });
+  });
+
   it("holds a read with no platform to the plan's, on a plan that tracks some", async () => {
     const modelsOf = vi.fn(async () => ['gpt-5-3-mini', 'sonar-pro', 'google-aio', 'gemini-web']);
     const scoped = await scopeRead(

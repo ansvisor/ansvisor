@@ -129,6 +129,7 @@ export function RunAnswer({
   reconnecting = false,
   onRetry,
   onUseAnsvisorLimit,
+  lead,
   cards,
   footer,
   className,
@@ -149,6 +150,8 @@ export function RunAnswer({
    * Ansvisor's key, for an Admin, while the AI limit has room. Never by itself.
    */
   onUseAnsvisorLimit?: () => void;
+  /** What the answer opens with, over its text (a Why card's figures). */
+  lead?: ReactNode;
   /** The run's own cards (an approval, a denial), under the answer. */
   cards?: ReactNode;
   /** What follows a finished answer: next moves and its actions (item 12f). */
@@ -214,6 +217,7 @@ export function RunAnswer({
               {t('thoughtFor', { seconds: Math.max(1, Math.round(run.summary.thoughtMs / 1000)) })}
             </p>
           )}
+          {lead}
           {run.text && (
             // Styled as the app's other AI answers (headings, lists, table cells).
             <div data-slot="run-text" className="prose prose-sm dark:prose-invert max-w-none">

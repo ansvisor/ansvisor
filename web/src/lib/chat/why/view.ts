@@ -1,4 +1,4 @@
-import type { CauseKind, Confidence, WhyMetric, WhyResult } from './explain';
+import type { CauseKind, Confidence, WhyMetric, WhyNamed, WhyResult } from './explain';
 
 /**
  * A Why analysis as the browser gets it (CHAT-22 §1 item 4, mockup #f-why):
@@ -46,6 +46,12 @@ export interface ChatWhy {
   changeDay: string | null;
   causes: ChatWhyCause[];
   remainder: { kind: 'normal_swing' | 'unexplained'; points: number; share: number | null };
+  /** The value over what was tracked in both periods; null when the set didn't change. */
+  same: { a: number; b: number } | null;
+  prompts: { added: number; removed: number };
+  named: WhyNamed | null;
+  /** Answers to open by their place (`answers/{i}`); position null when not named. */
+  answers: { prompt: string; position: number | null }[];
   excludedCells: number;
   stableCells: number;
   partial: boolean;
@@ -103,10 +109,62 @@ export function whyView(
       points: unexplained.contribution ?? 0,
       share: unexplained.share ?? null,
     },
+    same:
+      result.same_set?.value_a != null && result.same_set.value_b != null
+        ? { a: result.same_set.value_a, b: result.same_set.value_b }
+        : null,
+    prompts: {
+      added: result.mix_effect?.prompts_added ?? 0,
+      removed: result.mix_effect?.prompts_removed ?? 0,
+    },
+    named: result.named ?? null,
+    answers: (result.answers ?? []).map(({ prompt, position }) => ({ prompt, position })),
     excludedCells: result.excluded_cells ?? 0,
     stableCells: result.stable_cells ?? 0,
     partial: result.evidence_partial === true,
     engines: Array.isArray(scope?.engines) ? (scope.engines as string[]) : [],
     runs: { a: runs.a ?? 0, b: runs.b ?? 0, cells: runs.cells ?? 0 },
   };
+}
+
+/** What the card's first sentence says of the change. */
+export type WhyLead =
+  | 'swing'
+  | 'noData'
+  | 'promptsMostly'
+  | 'prompts'
+  | 'engines'
+  | 'lostCitations'
+  | 'gainedCitations'
+  | 'rivalIn'
+  | 'rivalOut'
+  | 'site'
+  | 'shifts';
+
+/** From this share of the change on, the prompt list is most of it. */
+const MOSTLY = 80;
+
+const LEADS: Partial<Record<CauseKind, WhyLead>> = {
+  prompt_set_changed: 'prompts',
+  engines_changed: 'engines',
+  lost_citation_to_competitor: 'lostCitations',
+  lost_citation: 'lostCitations',
+  won_citation_from_competitor: 'gainedCitations',
+  gained_citation: 'gainedCitations',
+  competitor_entered: 'rivalIn',
+  competitor_left: 'rivalOut',
+  site_change: 'site',
+};
+
+/** The cause with the largest share of the change, unless the rest is larger or it has no name. */
+export function whyLead(why: ChatWhy): WhyLead {
+  if (why.delta === null || why.noise === 'not_measurable') return 'noData';
+  if (why.noise === 'within_normal_swing') return 'swing';
+  const top = why.causes.reduce<ChatWhyCause | null>(
+    (most, cause) => ((cause.share ?? 0) > (most?.share ?? 0) ? cause : most),
+    null,
+  );
+  if (!top?.share || top.share < (why.remainder.share ?? 0)) return 'shifts';
+  const lead = LEADS[top.kind] ?? 'shifts';
+  return lead === 'prompts' && top.share >= MOSTLY ? 'promptsMostly' : lead;
 }

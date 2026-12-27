@@ -63,6 +63,10 @@ const why: ChatWhy = {
     },
   ],
   remainder: { kind: 'unexplained', points: -3.1, share: 38 },
+  same: null,
+  prompts: { added: 0, removed: 0 },
+  named: null,
+  answers: [],
   excludedCells: 2,
   stableCells: 40,
   partial: false,
@@ -120,8 +124,11 @@ describe('WhyCard', () => {
     await render();
     const text = container.textContent ?? '';
     expect(text).toContain('Google AI Overviews citation rate');
-    expect(text).toContain('58 → 52');
-    expect(text).toContain('▼ 6 · 7 days');
+    expect(text).toContain('Oct 19 – Oct 25 vs Oct 12 – Oct 18');
+    expect(text).toContain('52was 58▼ 6');
+    expect(text).toContain('The biggest part: lost citations.');
+    // The set didn't change: nothing to compare apart.
+    expect(text).not.toContain('Same prompts');
     expect(text).toContain('What explains the −6');
     expect(text).toContain('62%');
     expect(text).not.toContain('%%');
@@ -163,7 +170,9 @@ describe('WhyCard', () => {
 
   it('opens a cause to its prompts: cited before, cited now and the day', async () => {
     await render();
-    const first = container.querySelector('[data-action="why.toggleCause"]')!;
+    const first = container.querySelector<HTMLButtonElement>('[data-action="why.toggleCause"]')!;
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => first.click());
     expect(first.getAttribute('aria-expanded')).toBe('true');
     const table = container.textContent ?? '';
     expect(table).toContain('what is answer engine optimization');
@@ -198,7 +207,8 @@ describe('WhyCard', () => {
       causes: why.causes.map((c) => ({ ...c, share: null })),
       remainder: { ...why.remainder, share: null },
     });
-    expect(container.textContent).toContain('Within normal swing (±1.5 at this sample size)');
+    expect(container.textContent).toContain('Within normal swing.');
+    expect(container.textContent).toContain('(±1.5 at this sample size)');
     expect(container.textContent).not.toContain('%');
   });
 
@@ -206,9 +216,8 @@ describe('WhyCard', () => {
     await render({ ...why, noise: 'not_measurable', se: null });
     expect(container.textContent).toContain('Not enough data');
     await render({ ...why, delta: null, valueB: null, causes: [], noise: 'not_measurable' });
-    expect(container.textContent).toContain('58 → —');
+    expect(container.textContent).toContain('—was 58');
     expect(container.textContent).not.toContain('What explains');
-    expect(container.textContent).not.toContain('days');
   });
 
   it('says causes come only from prompts whose answers were all compared', async () => {
@@ -272,10 +281,67 @@ describe('WhyCard', () => {
     expect(document.body.textContent).not.toContain('the first');
   });
 
+  it('says a changed prompt list is most of it, with the value on the same prompts', async () => {
+    await render({
+      ...why,
+      metric: 'visibility_score',
+      valueA: 34.5,
+      valueB: 12.1,
+      delta: -22.4,
+      causes: [{ ...why.causes[1], kind: 'prompt_set_changed', share: 94, points: -21.1 }],
+      remainder: { kind: 'unexplained', points: -1.3, share: 6 },
+      same: { a: 34.5, b: 33.2 },
+      prompts: { added: 2400, removed: 3 },
+      engines: ['gemini-web'],
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('12.1/100was 34.5▼ 22.4');
+    expect(text).toContain('Mostly the changed prompt list, not your answers.');
+    expect(text).toContain('2,400 prompts added and 3 removed');
+    expect(text).toContain('All prompts34.5 → 12.1');
+    expect(text).toContain('Same prompts34.5 → 33.2');
+  });
+
+  it('names the most named competitors beside the brand, and opens an answer by its place', async () => {
+    await render({
+      ...why,
+      named: {
+        from: '2026-10-19',
+        to: '2026-10-25',
+        you: 3,
+        rivals: [{ name: 'Lumora', rate: 54 }],
+      },
+      answers: [
+        { prompt: 'best aeo tool', position: 1 },
+        { prompt: 'aeo tools for agencies', position: null },
+      ],
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('Lumora54%');
+    expect(text).toContain('You3%');
+    expect(text).toContain('best aeo toolYou: no. 1');
+    expect(text).toContain('aeo tools for agenciesNot named');
+    const second = [...container.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('for agencies'),
+    )!;
+    await act(async () => second.click());
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/chat/runs/${RUN}/why/1/answers/1`,
+      expect.anything(),
+    );
+  });
+
+  it('reads an analysis kept before it had these parts', async () => {
+    const { same, prompts, named, answers, ...old } = why;
+    void [same, prompts, named, answers];
+    await render(old as ChatWhy);
+    expect(container.textContent).toContain('What explains the −6');
+  });
+
   it('names its sample in the right unit, with thousands', async () => {
     await render({ ...why, runs: { a: 1200, b: 1100, cells: 4200 } });
-    const total = container.querySelector<HTMLButtonElement>('[data-action="why.openEvidence"]')!;
-    await act(async () => total.click());
-    expect(document.body.textContent).toContain('2,300 tracked runs · 4,200 prompt-engine pairs');
+    expect(container.querySelector('details')!.textContent).toContain(
+      '2,300 tracked runs · 4,200 prompt-engine pairs',
+    );
   });
 });
