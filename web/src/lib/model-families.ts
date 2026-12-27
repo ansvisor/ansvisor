@@ -52,3 +52,21 @@ export function modelFamilyValue(value: string, families: readonly string[]): st
 
 /** Whether a value is a single slug, so it may stand for a family. */
 export const isSingleModel = (value: string) => value !== '' && !value.includes(',');
+
+/**
+ * The slugs a brand's answers are stored under for every platform `asked`
+ * names, by any of its slugs or its id; one the brand has no answers under
+ * is kept as it is, so the read stays empty rather than unfiltered.
+ */
+export function wholeModels(asked: readonly string[], seen: readonly string[]): string[] {
+  const families = modelFamilies(seen);
+  const whole = asked.flatMap((slug) => {
+    const family = modelFamilyValue(slug, families);
+    if (family !== slug || seen.includes(slug) || !PLATFORM_LABELS[slug]) return family.split(',');
+    // The engine's API id ("gemini") where only its app's answers are stored: the app's.
+    const engine = getAIProviderDisplayName(resolveAIProvider(slug));
+    const app = families.find((members) => modelLabel(members.split(',')[0]) === engine);
+    return (app ?? slug).split(',');
+  });
+  return [...new Set(whole)];
+}

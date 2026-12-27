@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isSingleModel, modelFamilies, modelFamilyValue, modelLabel } from './model-families';
+import {
+  isSingleModel,
+  modelFamilies,
+  modelFamilyValue,
+  modelLabel,
+  wholeModels,
+} from './model-families';
 
 /** The model filter's families, and an address's one slug read as its family. */
 
@@ -50,6 +56,18 @@ describe('modelFamilyValue', () => {
     // An unknown slug is not ChatGPT.
     expect(modelFamilyValue('not-a-model', stored)).toBe('not-a-model');
     expect(modelFamilyValue('chatgpt-web,grok-web', stored)).toBe('chatgpt-web,grok-web');
+  });
+
+  it('reads every name a platform is stored under, for one of them or its id', () => {
+    const seen = ['3.1 Flash-Lite', '3.5 Flash-Lite', '4 Hydrogen', 'gemini-web', 'gpt-5-5'];
+    const gemini = ['3.1 Flash-Lite', '3.5 Flash-Lite', '4 Hydrogen', 'gemini-web'];
+    expect(wholeModels(['gemini-web'], seen)).toEqual(gemini);
+    expect(wholeModels(['4 Hydrogen', 'gemini-web'], seen)).toEqual(gemini);
+    expect(wholeModels(['gemini'], seen)).toEqual(gemini);
+    expect(wholeModels(['gemini-web', 'chatgpt-web'], seen)).toEqual([...gemini, 'gpt-5-5']);
+    expect(wholeModels(['not-a-model'], seen)).toEqual(['not-a-model']);
+    // None stored under it: kept, so the read stays empty rather than unfiltered.
+    expect(wholeModels(['grok-web'], seen)).toEqual(['grok-web']);
   });
 
   it('tells a single slug from a family', () => {

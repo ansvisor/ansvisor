@@ -56,7 +56,8 @@ export function dropPeriods(now = Date.now()) {
 }
 
 const n = (value) => Number(value) || 0;
-const engineOf = (row) => row.model_used ?? row.platform ?? 'unknown';
+/** By platform, as Why counts it: a platform's model name changes while its tracking goes on. */
+const engineOf = (row) => row.platform ?? row.model_used ?? 'unknown';
 
 /** A metric's count over what it counts in, for one cell's period (explain.ts ratioOf). */
 function ratioOf(metric, c) {
@@ -105,7 +106,7 @@ export function dropOf(metric, rows) {
     const key =
       metric === 'visibility'
         ? row.prompt_id
-        : [row.prompt_id, row.platform ?? '', row.model_used ?? '', row.region ?? ''].join('|');
+        : [row.prompt_id, engineOf(row), row.region ?? ''].join('|');
     const cell = cells.get(key) ?? { promptId: row.prompt_id, a: null, b: null };
     const add = {
       runs: n(row.runs),

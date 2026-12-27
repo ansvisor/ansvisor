@@ -132,6 +132,21 @@ const SETTLING = new Set<string>([
   'run.stopped',
 ]);
 
+/** Space kept over the latest question as a chat opens on it. */
+const QUESTION_PAD = 12;
+
+/** Scrolls the chat's own box (the side panel's, the editor's or the page's) to its latest question. */
+function showLatestQuestion(list: HTMLElement | null) {
+  const box = list?.closest<HTMLElement>(
+    '[data-slot="panel-scroll"], [data-slot="chat-scroll"], [data-slot="editor-chat-scroll"]',
+  );
+  const asked = list?.querySelectorAll<HTMLElement>(':scope > [data-question]');
+  const latest = asked?.[asked.length - 1];
+  if (!box || !latest) return;
+  const top = latest.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  box.scrollTop = Math.max(0, box.scrollTop + top - QUESTION_PAD);
+}
+
 function turnsOf(thread: ChatThread | null): Turn[] {
   return (thread?.messages ?? []).map((message, i) => {
     const turn: Turn = {
@@ -237,6 +252,7 @@ export function ChatThreadView({
   afterLast,
   afterTurn,
   markedTurn = null,
+  visible = true,
 }: {
   thread: ChatThread | null;
   variant: ComposerVariant;
@@ -288,6 +304,8 @@ export function ChatThreadView({
   afterTurn?: number;
   /** A turn shown marked for a moment (the tour's turn about the page on screen). */
   markedTurn?: number | null;
+  /** False while its panel is closed: nothing can be scrolled into view yet. */
+  visible?: boolean;
 }) {
   const t = useTranslations('chatPage');
   const tLimit = useTranslations('chatComposer.limit');
@@ -374,6 +392,17 @@ export function ChatThreadView({
   const boxDraft = ownDraft && ownDraft.over === pageDraft ? ownDraft.draft : pageDraft;
 
   const last = turns[turns.length - 1];
+  // Opened, a chat shows its latest question with its answer, never its oldest one, and a
+  // question just sent comes into view. The product tour brings its own turn into view.
+  const list = useRef<HTMLOListElement>(null);
+  const questions = turns.filter((turn) => turn.role === 'user').length;
+  const shownQuestions = useRef(0);
+  const touring = !!afterLast;
+  useEffect(() => {
+    if (!visible || questions === shownQuestions.current) return;
+    shownQuestions.current = questions;
+    if (!touring && questions > 0) showLatestQuestion(list.current);
+  }, [visible, questions, touring]);
   // Home's chat once a message is sent (owner, 2026-11-09): laid out as a chat's own page,
   // its box at the bottom, while the page above gives way (ChatHome).
   const startedOnHome = variant === 'home' && turns.length > 0;
@@ -937,10 +966,10 @@ export function ChatThreadView({
             })
           : empty)}
       {turns.length > 0 && (
-        <ol className="m-0 flex list-none flex-col gap-5 p-0">
+        <ol ref={list} className="m-0 flex list-none flex-col gap-5 p-0">
           {turns.map((turn, index) => [
             turn.role === 'user' ? (
-              <li key={turn.key} className="flex flex-col items-end gap-1.5">
+              <li key={turn.key} data-question="" className="flex flex-col items-end gap-1.5">
                 {turn.files && turn.files.length > 0 && <SentFiles files={turn.files} />}
                 {/* Files alone: no empty bubble under them. */}
                 {(turn.text.trim() || !turn.files?.length) && (

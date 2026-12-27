@@ -220,6 +220,15 @@ const addCounts = (x: CellCounts | null, y: CellCounts): CellCounts =>
     : y;
 
 /**
+ * The engine a row's answers come from: its platform, whatever model name
+ * they were stored under. A platform's model name changes (a new version,
+ * another provider) while its tracking goes on: told apart by it, a prompt
+ * would look dropped and added again, and its change would go unmeasured.
+ */
+export const whyEngineOf = (row: { platform: string | null; model_used: string | null }) =>
+  row.platform ?? row.model_used ?? 'unknown';
+
+/**
  * A cell's key: for visibility the prompt (its engines together, as Insights
  * counts a visible prompt), else the prompt on one engine at one location.
  */
@@ -229,7 +238,7 @@ const keyFor = (
 ) =>
   metric === 'visibility'
     ? row.prompt_id
-    : [row.prompt_id, row.platform ?? '', row.model_used ?? '', row.region ?? ''].join('|');
+    : [row.prompt_id, whyEngineOf(row), row.region ?? ''].join('|');
 
 /** A site's name as compared: lower case, without "www.". */
 const hostOf = (url: string) => {
@@ -290,15 +299,14 @@ export async function explainChangeFor(
   const read = (data ?? {}) as { cells?: RpcCell[]; daily?: RpcDay[]; complete?: boolean };
   const rows = (read.cells ?? []).filter((row) => !LEFT_OUT_PLATFORMS.has(row.platform ?? ''));
 
-  const engineOf = (row: RpcCell) => row.model_used ?? row.platform ?? 'unknown';
-  const engines = new Set(rows.map(engineOf));
+  const engines = new Set(rows.map(whyEngineOf));
   const dataAsOf = rows.reduce<string | null>(
     (latest, row) => (row.last_at && (!latest || row.last_at > latest) ? row.last_at : latest),
     null,
   );
   // The engines tracked in each period: the periods are compared on those in both.
   const enginesIn = { a: new Set<string>(), b: new Set<string>() };
-  for (const row of rows) if (n(row.runs) > 0) enginesIn[row.period].add(engineOf(row));
+  for (const row of rows) if (n(row.runs) > 0) enginesIn[row.period].add(whyEngineOf(row));
   const inBothPeriods = (engine: string) => enginesIn.a.has(engine) && enginesIn.b.has(engine);
 
   const cellsOf = (from: RpcCell[]) => {
@@ -308,7 +316,7 @@ export async function explainChangeFor(
       const cell = out.get(key) ?? {
         key,
         promptId: row.prompt_id,
-        engine: params.metric === 'visibility' ? 'all' : engineOf(row),
+        engine: params.metric === 'visibility' ? 'all' : whyEngineOf(row),
         a: null,
         b: null,
         platforms: new Set<string>(),
@@ -329,7 +337,7 @@ export async function explainChangeFor(
   // engines in both periods, the others' cells of those engines.
   const same =
     params.metric === 'visibility'
-      ? cellsOf(rows.filter((row) => inBothPeriods(engineOf(row))))
+      ? cellsOf(rows.filter((row) => inBothPeriods(whyEngineOf(row))))
       : new Map([...cells].filter(([, cell]) => inBothPeriods(cell.engine)));
   const sameList = [...same.values()];
   const moved =
