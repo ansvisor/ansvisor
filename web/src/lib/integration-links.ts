@@ -67,6 +67,7 @@ const CATALOG_STORES = new Set([
   'bigcommerce',
   'squarespace',
   'opencart',
+  'prestashop',
   'magento',
   'shopware',
   'trendyol',
