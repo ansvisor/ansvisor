@@ -153,8 +153,11 @@ export function GuideCard({
   onSkip,
   back,
   onBack,
+  other,
   next,
   onNext,
+  beside = false,
+  wide = false,
 }: {
   box: Box | null;
   progress: string;
@@ -164,9 +167,15 @@ export function GuideCard({
   onSkip: () => void;
   back: string | null;
   onBack: () => void;
+  /** A quieter way on, before Next. */
+  other?: { label: string; onClick: () => void };
   /** Null when what it points at is pressed instead. */
   next: string | null;
   onNext: () => void;
+  /** Next to what it points at (the left menu) rather than under it. */
+  beside?: boolean;
+  /** Room for a list in it. */
+  wide?: boolean;
 }) {
   const card = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
@@ -179,9 +188,10 @@ export function GuideCard({
         { left, top, width, height },
         { width: card.current.offsetWidth, height: card.current.offsetHeight },
         { width: window.innerWidth, height: window.innerHeight },
+        beside,
       ),
     );
-  }, [alone, left, top, width, height]);
+  }, [alone, left, top, width, height, beside]);
 
   return (
     <div data-slot="onboarding-guide">
@@ -203,7 +213,8 @@ export function GuideCard({
         role="dialog"
         aria-label={title}
         className={cn(
-          'fixed z-[61] w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border bg-card p-4 text-sm text-card-foreground shadow-xl',
+          'fixed z-[61] max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border bg-card p-4 text-sm text-card-foreground shadow-xl',
+          wide ? 'w-96' : 'w-80',
           alone && 'inset-x-0 bottom-4 mx-auto',
         )}
         style={alone ? undefined : (at ?? { left: 0, top: 0, visibility: 'hidden' })}
@@ -229,12 +240,19 @@ export function GuideCard({
             ) : (
               <span />
             )}
-            {next && (
-              <Button size="sm" onClick={onNext}>
-                {next}
-                <ArrowRight className="rtl:rotate-180" data-icon="inline-end" />
-              </Button>
-            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              {other && (
+                <Button size="sm" variant="secondary" onClick={other.onClick}>
+                  {other.label}
+                </Button>
+              )}
+              {next && (
+                <Button size="sm" onClick={onNext}>
+                  {next}
+                  <ArrowRight className="rtl:rotate-180" data-icon="inline-end" />
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </div>

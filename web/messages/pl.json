@@ -35461,20 +35461,27 @@
         "body": "Otwórz pełne odpowiedzi: kto jest wymieniony, w jakiej kolejności i na jakich stronach oparło się AI."
       },
       "visibility": {
-        "title": "Wszystkie prompty w jednym wyniku",
-        "body": "Twój wynik, pozycja i kto jest przed Tobą. Wzmianki pokazuje, gdzie AI Cię wymienia, a Cytowania, na jakich stronach się opiera."
+        "title": "Wszystkie Twoje prompty w jednym miejscu",
+        "body": "Pełny obraz tego, jak widzi Cię AI."
       },
       "ask": {
         "title": "Utknąłeś? Po prostu zapytaj",
         "body": "Pytaj o dowolną stronę w swoim języku. Na przykład: „Kto jest przede mną i dlaczego?”"
       }
     },
+    "tabs": {
+      "overview": "Twój wynik, pozycja i kto jest przed Tobą.",
+      "mentions": "Gdzie AI Cię wymienia i jak o Tobie mówi.",
+      "citations": "Na jakich stronach opiera się AI: Twoich i cudzych."
+    },
     "execution": {
-      "title": "Wiesz, gdzie jesteś. Teraz w górę.",
-      "body": "Wybierz, od czego zacząć. Wszystko opiera się na Twoich odpowiedziach.",
+      "title": "Twoje wyniki już są. Poprawmy je razem.",
+      "body": "{overview}, {mentions} i {citations} pokazują, jak Ci idzie. Praca nad poprawą zaczyna się tutaj.",
       "actionCenter": "Co zrobić dalej, po kolei.",
       "content": "Pomysły, plan, szkice i poprawki stron.",
-      "audit": "Sprawdza, czy AI może odczytać Twoje strony."
+      "audit": "Sprawdza, czy AI może odczytać Twoje strony.",
+      "open": "Otwórz {area}",
+      "explore": "Przeglądaj dalej"
     },
     "finish": {
       "title": "Wszystko gotowe, {brand}",

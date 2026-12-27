@@ -25,11 +25,14 @@ import { useWalk } from '@/lib/guide-walk';
 import { isNewBrand } from '@/lib/onboarding/first-prompts';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { GuideExecution, GuideFinish } from './guide-windows';
+import { TabRows, useWorkAreas, WorkRows } from './guide-rows';
+import { GuideFinish } from './guide-windows';
 import { GuideCard, isCovered, useTargetBox } from './spotlight';
 
 /** How long a page has to show what a step points at, before its card shows alone. */
 const WAIT_MS = 3_000;
+/** The left menu is there with the page, or, on a phone, not at all. */
+const MENU_WAIT_MS = 500;
 
 /**
  * Whether the brand's first answers are in, looked up only while the guide
@@ -70,6 +73,8 @@ function useAnswersIn(brandId: string | null, waits: boolean, pathname: string):
  */
 export function OnboardingGuide() {
   const t = useTranslations('onboardingGuide');
+  const tNav = useTranslations('nav');
+  const tTabs = useTranslations('brandVisibility.tabs');
   const router = useRouter();
   const pathname = usePathname();
   const brandId = useBrandStore((s) => s.activeBrandId);
@@ -78,6 +83,7 @@ export function OnboardingGuide() {
   const brandName = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.name ?? '');
   const panel = useChatPanel();
   const walking = useWalk() !== null;
+  const [firstArea] = useWorkAreas();
   const onPage = active !== null && onStepPage(active, pathname);
 
   const answersBox = useTargetBox(
@@ -100,7 +106,8 @@ export function OnboardingGuide() {
     let waited = 0;
     const timer = setInterval(() => {
       waited = isCovered() ? 0 : waited + 250;
-      setAlone(waited >= WAIT_MS ? looksFor : null);
+      const wait = looksFor === 'execution' ? MENU_WAIT_MS : WAIT_MS;
+      setAlone(waited >= wait ? looksFor : null);
     }, 250);
     return () => {
       clearInterval(timer);
@@ -146,6 +153,7 @@ export function OnboardingGuide() {
   if (!brandId || !step || walking) return null;
 
   const progress = t('progress', { n: GUIDE_STEPS.indexOf(step) + 1, total: GUIDE_COUNT });
+  const before = stepBefore(step);
   const back = () => {
     go(before, 'back');
     const path = before && GUIDE_PLACES[before].path;
@@ -155,17 +163,6 @@ export function OnboardingGuide() {
     go(next, 'open');
     router.push(href);
   };
-  if (step === 'execution') {
-    return (
-      <GuideExecution
-        progress={progress}
-        onPick={(href) => leaveTo(after(step), href)}
-        onBack={back}
-        onNext={() => go(after(step), 'next')}
-        onSkip={() => go(null, 'skip')}
-      />
-    );
-  }
   if (step === 'finish') {
     // Ask Ansvisor was pressed: the end waits until its panel is closed.
     if (panel?.open) return null;
@@ -220,7 +217,6 @@ export function OnboardingGuide() {
   }
 
   if (!box && alone !== step) return null;
-  const before = stepBefore(step);
   // A step asks for a press, but nobody has to: Next goes past it, and past
   // the side panel that press opens.
   const onNext = () => {
@@ -228,13 +224,56 @@ export function OnboardingGuide() {
     go('visibility', 'next');
     router.push(GUIDE_PLACES.visibility.path!);
   };
+  if (step === 'execution') {
+    return createPortal(
+      <GuideCard
+        key={step}
+        box={box}
+        beside
+        wide
+        progress={progress}
+        title={t('execution.title')}
+        body={
+          <>
+            <p>
+              {t('execution.body', {
+                overview: tTabs('overview'),
+                mentions: tTabs('mentions'),
+                citations: tTabs('citations'),
+              })}
+            </p>
+            <WorkRows onPick={(href) => leaveTo(after(step), href)} />
+          </>
+        }
+        skip={t('skip')}
+        onSkip={() => go(null, 'skip')}
+        back={t('back')}
+        onBack={back}
+        other={{ label: t('execution.explore'), onClick: () => go(null, 'explore') }}
+        next={firstArea ? t('execution.open', { area: tNav(firstArea.key) }) : t('next')}
+        onNext={() => (firstArea ? leaveTo(after(step), firstArea.href) : go(after(step), 'next'))}
+      />,
+      document.body,
+    );
+  }
+  const body = t(`steps.${step}.body`);
   return createPortal(
     <GuideCard
       key={step}
       box={box}
       progress={progress}
+      wide={step === 'visibility'}
       title={t(`steps.${step}.title`)}
-      body={t(`steps.${step}.body`)}
+      body={
+        step === 'visibility' ? (
+          <>
+            <p>{body}</p>
+            <TabRows />
+          </>
+        ) : (
+          body
+        )
+      }
       skip={t('skip')}
       onSkip={() => go(null, 'skip')}
       back={step === GUIDE_STEPS[0] ? null : t('back')}

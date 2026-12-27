@@ -81,6 +81,7 @@ const kept = () => window.localStorage.getItem('ansvisor.guide.b1');
 
 const SUGGESTIONS = '/dashboard/prompts/suggestions';
 const TRACKED = '/dashboard/prompts/tracked';
+const TABS = '<nav data-guide="visibility-tabs">Tabs</nav><div data-guide="execution">Work</div>';
 const LIST =
   '<button data-action="suggestions.findPrompts">Find</button><button data-guide="pick">+</button>';
 
@@ -201,12 +202,32 @@ describe('OnboardingGuide', () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
   });
 
+  it('goes back from the work to the score, also from another page', async () => {
+    await show('execution', '/dashboard/insights', TABS);
+    await look();
+    await press('Back');
+    await look();
+    expect(kept()).toBe('visibility');
+    expect(card()!.textContent).toContain('6 of 8');
+    expect(nav.push).not.toHaveBeenCalled();
+
+    nav.path = '/dashboard/content';
+    await act(async () => setGuide('b1', { step: 'execution', off: false }));
+    await look();
+    await press('Back');
+    expect(kept()).toBe('visibility');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/insights');
+  });
+
   it('goes from the score to the work, then ends on the ways on', async () => {
     useBrandStore.setState({ brands: [{ id: 'b1', name: 'Acme' } as Brand] });
-    await show('visibility', '/dashboard/insights', '<div data-tour="visibility">Score</div>');
+    await show('visibility', '/dashboard/insights', TABS);
+    expect(card()!.textContent).toContain('Which pages AI relies on');
     await press('Next');
-    const work = document.querySelector('[data-slot="guide-execution"]')!;
+    await look();
+    const work = card()!;
     expect(work.textContent).toContain('7 of 8');
+    expect(work.textContent).toContain('Overview, Mentions and Citations show');
     await act(async () =>
       [...work.querySelectorAll('button')]
         .find((b) => b.textContent?.startsWith('Content'))!
@@ -220,5 +241,24 @@ describe('OnboardingGuide', () => {
     await press('Open my next step');
     expect(nav.push).toHaveBeenCalledWith('/dashboard/action-center');
     expect(kept()).toBe('off:finish');
+  });
+
+  it('opens the Action Center from the work, or leaves the person on the page', async () => {
+    await show('execution', '/dashboard/insights', TABS);
+    await press('Open Action Center');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/action-center');
+    nav.push.mockReset();
+    await act(async () => setGuide('b1', { step: 'execution', off: false }));
+    await look();
+    await press('Keep exploring');
+    expect(kept()).toBe('off:execution');
+    expect(card()).toBeNull();
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('shows the work soon where there is no left menu, as on a phone', async () => {
+    await show('execution', '/dashboard/insights');
+    await look();
+    expect(card()!.textContent).toContain('7 of 8');
   });
 });

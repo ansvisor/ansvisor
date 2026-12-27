@@ -32,7 +32,7 @@ export const GUIDE_COUNT = GUIDE_STEPS.length - 1;
 interface StepPlace {
   /** The page the step is on; none for one that shows on any page. */
   path?: `/dashboard/${string}`;
-  /** What its card points at there; none for a window of its own. */
+  /** What its card points at there; none for the last window. */
   target?: string;
   /** Pressing it goes on too, beside Next. */
   press?: true;
@@ -51,8 +51,8 @@ export const GUIDE_PLACES: Readonly<Record<GuideStep, StepPlace>> = {
     press: true,
   },
   answers: { path: '/dashboard/prompts/tracked', target: '[data-guide="answers"]', press: true },
-  visibility: { path: '/dashboard/insights', target: '[data-tour="visibility"]' },
-  execution: {},
+  visibility: { path: '/dashboard/insights', target: '[data-guide="visibility-tabs"]' },
+  execution: { target: '[data-guide="execution"]' },
   ask: { target: '[data-action="panel.open"]', press: true },
   finish: {},
 };
@@ -142,20 +142,28 @@ const EDGE = 12;
 /**
  * Where a card goes beside what it points at: under it, else over it, else
  * to its left, else as low as the window lets it, always inside the window.
+ * With `aside`, for the left menu: to a side of it first.
  */
 export function placeCard(
   target: Box,
   card: { width: number; height: number },
   view: { width: number; height: number },
+  aside = false,
 ): { left: number; top: number } {
   const inside = (value: number, size: number, room: number) =>
     Math.max(EDGE, Math.min(value, room - size - EDGE));
   const left = inside(target.left, card.width, view.width);
+  const beside = target.left - GAP - card.width;
+  const top = inside(target.top, card.height, view.height);
+  if (aside) {
+    const after = target.left + target.width + GAP;
+    if (after + card.width + EDGE <= view.width) return { left: after, top };
+    if (beside >= EDGE) return { left: beside, top };
+  }
   const under = target.top + target.height + GAP;
   if (under >= EDGE && under + card.height + EDGE <= view.height) return { left, top: under };
   const over = target.top - GAP - card.height;
   if (over >= EDGE && over + card.height + EDGE <= view.height) return { left, top: over };
-  const beside = target.left - GAP - card.width;
-  if (beside >= EDGE) return { left: beside, top: inside(target.top, card.height, view.height) };
+  if (beside >= EDGE) return { left: beside, top };
   return { left, top: inside(under, card.height, view.height) };
 }

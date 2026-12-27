@@ -35469,20 +35469,27 @@
         "body": "Abra as respostas completas: quem é citado, em que ordem e em quais páginas a IA se baseou."
       },
       "visibility": {
-        "title": "Todos os seus prompts em uma pontuação",
-        "body": "Sua pontuação, sua posição e quem está à frente. Menções mostra onde a IA cita você; Citações, em quais páginas ela se baseia."
+        "title": "Todos os seus prompts em um só lugar",
+        "body": "Um retrato completo de como a IA vê você."
       },
       "ask": {
         "title": "Travou? É só perguntar",
         "body": "Pergunte sobre qualquer página, no seu idioma. Por exemplo: “Quem está na minha frente, e por quê?”"
       }
     },
+    "tabs": {
+      "overview": "Sua pontuação, sua posição e quem está à frente.",
+      "mentions": "Onde a IA cita você e como fala de você.",
+      "citations": "Em quais páginas a IA se baseia, as suas e as de outros."
+    },
     "execution": {
-      "title": "Você sabe onde está. Agora, suba.",
-      "body": "Escolha por onde começar. Tudo parte das suas próprias respostas.",
+      "title": "Seus resultados chegaram. Vamos melhorá-los.",
+      "body": "{overview}, {mentions} e {citations} mostram como você está indo. O trabalho para melhorar começa aqui.",
       "actionCenter": "O que fazer a seguir, em ordem.",
       "content": "Ideias, um plano, rascunhos e correções de páginas.",
-      "audit": "Verifica se a IA consegue ler suas páginas."
+      "audit": "Verifica se a IA consegue ler suas páginas.",
+      "open": "Abrir {area}",
+      "explore": "Continuar explorando"
     },
     "finish": {
       "title": "Tudo pronto, {brand}",

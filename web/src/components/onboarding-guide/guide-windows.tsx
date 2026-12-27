@@ -7,13 +7,10 @@ import {
   Bot,
   BookOpen,
   FileText,
-  Gauge,
   LayoutGrid,
   Lock,
-  PenLine,
   Plug,
   Sparkles,
-  Target,
   UserPlus,
   Users,
   type LucideIcon,
@@ -38,58 +35,6 @@ import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 
 const TILE =
   'flex flex-col rounded-xl border p-3 text-start outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring';
-
-/** Where the work is done: pick one, and its page opens. */
-const WORK = [
-  { key: 'actionCenter', section: 'action-center', icon: Target, href: '/dashboard/action-center' },
-  { key: 'content', section: 'content', icon: PenLine, href: '/dashboard/content' },
-  { key: 'audit', section: 'audit', icon: Gauge, href: '/dashboard/audit' },
-] as const;
-
-/** From the results to the work: the three areas that raise them. */
-export function GuideExecution({
-  progress,
-  onPick,
-  onBack,
-  onNext,
-  onSkip,
-}: {
-  progress: string;
-  onPick: (href: string) => void;
-  onBack: () => void;
-  onNext: () => void;
-  onSkip: () => void;
-}) {
-  const t = useTranslations('onboardingGuide');
-  const tNav = useTranslations('nav');
-  const hidden = useHiddenMenuSections();
-  return (
-    <Dialog open onOpenChange={(open) => !open && onSkip()}>
-      <DialogContent data-slot="guide-execution" className="sm:max-w-2xl">
-        <DialogHeader>
-          <p className="text-xs text-muted-foreground tabular-nums">{progress}</p>
-          <DialogTitle className="pe-8 text-lg leading-snug">{t('execution.title')}</DialogTitle>
-          <DialogDescription>{t('execution.body')}</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {WORK.filter((area) => !hidden.has(area.section)).map(({ key, icon: Icon, href }) => (
-            <button key={key} type="button" className={TILE} onClick={() => onPick(href)}>
-              <Icon className="size-5 text-amber-600 dark:text-amber-400" aria-hidden />
-              <span className="mt-2 font-semibold">{tNav(key)}</span>
-              <span className="mt-0.5 text-xs text-muted-foreground">{t(`execution.${key}`)}</span>
-            </button>
-          ))}
-        </div>
-        <DialogFooter className="flex-row justify-between sm:justify-between">
-          <Button variant="ghost" onClick={onBack}>
-            {t('back')}
-          </Button>
-          <Button onClick={onNext}>{t('next')}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 interface MoreItem {
   key:

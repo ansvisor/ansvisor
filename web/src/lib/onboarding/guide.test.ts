@@ -36,6 +36,12 @@ describe('placeCard', () => {
     });
   });
 
+  it('goes beside the left menu, whichever side it is on', () => {
+    const menu = { left: 10, top: 500, width: 220, height: 140 };
+    expect(placeCard(menu, card, view, true)).toEqual({ left: 244, top: 500 });
+    expect(placeCard({ ...menu, left: 970 }, card, view, true)).toEqual({ left: 636, top: 500 });
+  });
+
   it('stays in the window when what it points at is scrolled out of it', () => {
     for (const top of [-900, 1900]) {
       const at = placeCard({ left: 100, top, width: 80, height: 30 }, card, view);
