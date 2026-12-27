@@ -1,0 +1,176 @@
+---
+title: "HTTPS with Caddy"
+description: "Put Caddy in front of the web app and the API: your own domain, automatic certificates and no open ports besides 80 and 443."
+---
+
+[Caddy](https://caddyserver.com/) is a free, open-source web server. It gets a certificate for each of your addresses, renews it, and passes requests on to the two containers in `docker-compose.yml`:
+
+| Address | Goes to |
+|---|---|
+| `https://app.example.com` | `web`, port `3000` |
+| `https://api.example.com` | `server`, port `80` |
+
+Replace `example.com` with your own domain everywhere on this page.
+
+## Before you start
+
+- A server set up as in [Docker Compose setup](/self-host/docker-compose), with Docker Compose 2.24.4 or newer (`docker compose version` shows it)
+- A DNS `A` record for `app.example.com` and one for `api.example.com`, both with the server's public IP address. Add `AAAA` records only if the server answers on IPv6
+- TCP ports `80` and `443` open to the internet in the server's firewall, and UDP `443` for HTTP/3 (optional). Caddy needs both TCP ports to get certificates
+
+## Steps
+
+Run every command in the `ansvisor` folder.
+
+<Steps>
+  <Step title="Write the Caddyfile">
+    Make a `caddy` folder, and in it a file named `Caddyfile`:
+
+    ```text caddy/Caddyfile
+    app.example.com {
+    	reverse_proxy web:3000
+    }
+
+    api.example.com {
+    	reverse_proxy server:80
+    }
+    ```
+
+    `80` is `PORT` in `server/.env`. If you changed it there, change it here too.
+  </Step>
+  <Step title="Add Caddy to the stack">
+    Make a file next to `docker-compose.yml`:
+
+    ```yaml docker-compose.caddy.yml
+    services:
+      caddy:
+        image: caddy:2
+        restart: unless-stopped
+        ports:
+          - "80:80"
+          - "443:443"
+          - "443:443/udp"
+        volumes:
+          - ./caddy:/etc/caddy
+          - caddy_data:/data
+          - caddy_config:/config
+
+      # Only Caddy is reachable from outside now.
+      web:
+        ports: !reset []
+      server:
+        ports: !reset []
+
+    volumes:
+      caddy_data:
+      caddy_config:
+    ```
+
+    `caddy_data` holds the certificates. Keep that volume: without it, Caddy asks for new ones at every start and runs into the certificate authority's limits.
+
+    Then add this line to a file named `.env` in the same folder (make it if it isn't there), so that every `docker compose` command reads both files:
+
+    ```bash .env
+    COMPOSE_FILE=docker-compose.yml:docker-compose.caddy.yml
+    ```
+
+    This `.env` is for Docker Compose itself. The apps' settings stay in `web/.env` and `server/.env`.
+  </Step>
+  <Step title="Change the addresses in the env files">
+    | File | Variable | New value |
+    |---|---|---|
+    | `web/.env` | `NEXT_PUBLIC_APP_URL` | `https://app.example.com` |
+    | `web/.env` | `NEXT_PUBLIC_API_URL` | `https://api.example.com` |
+    | `server/.env` | `ALLOWED_ORIGINS` | `https://app.example.com` |
+    | `server/.env` | `PUBLIC_APP_URL` | `https://app.example.com` |
+    | `server/.env` | `PUBLIC_SERVER_URL` | `https://api.example.com` |
+
+    Write them with `https://` and no slash at the end. `ALLOWED_ORIGINS` is the list of web addresses whose pages may call the API and open a WebSocket to it.
+
+    If you use tracking webhooks, `CLORO_WEBHOOK_URL` becomes `https://api.example.com/cloro/callback` and `ANAKIN_WEBHOOK_URL` becomes `https://api.example.com/anakin/callback`.
+
+    [Env variables](/self-host/env-variables) explains each one.
+  </Step>
+  <Step title="Allow the web address in Supabase">
+    In Supabase, **Authentication → URL Configuration**: set **Site URL** to `https://app.example.com` and add `https://app.example.com/auth/callback` as a Redirect URL.
+  </Step>
+  <Step title="Build and start">
+    ```bash
+    docker compose up -d --build
+    docker compose ps
+    ```
+
+    `--build` matters: the web app's `NEXT_PUBLIC_` values are fixed in its image when it is built, so a restart alone keeps the old addresses.
+
+    In `docker compose ps`, only `caddy` has ports on `0.0.0.0`. Now close port `3000` in the server's firewall if you had opened it.
+  </Step>
+</Steps>
+
+## Check that it works
+
+1. Open `https://app.example.com/sign-in`. The browser shows a secure connection, and you can sign in.
+2. Open **Content**. Its list comes from the API, so it shows that the web app reaches the API at its new address.
+3. Check the API and the redirect from `http`:
+
+    ```bash
+    curl -i https://api.example.com/
+    curl -I http://app.example.com/
+    ```
+
+    The first answers `200`. The second answers `308` with `Location: https://app.example.com/`.
+
+4. Check that a WebSocket gets through (the API server uses Socket.IO). Caddy passes WebSockets on without any setting:
+
+    ```bash
+    curl -i --http1.1 --max-time 5 \
+      -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+      -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' \
+      'https://api.example.com/socket.io/?EIO=4&transport=websocket'
+    ```
+
+    It answers `101 Switching Protocols`, then `curl` stops at its time limit. That is expected.
+
+## After the switch
+
+- **The tracking snippet:** it loads from the API's address. If your site already has one, copy it again from **AI Traffic & Revenue**.
+- **MCP apps:** the server's address is now `https://app.example.com/api/mcp`, and apps can [sign in to it](/guides/mcp-server#app-sign-in-oauth), which needs `https`.
+- **AI bot connections and webhooks** that you made with the old API address need the new one.
+
+## Changing the Caddyfile later
+
+```bash
+docker compose exec -w /etc/caddy caddy caddy reload
+```
+
+Caddy applies the change without a restart. Open WebSockets are closed and connect again.
+
+## Behind Cloudflare
+
+Start with the two DNS records on **DNS only**, so that Caddy can get its certificates. If you turn the proxy on later, set Cloudflare's SSL/TLS mode to **Full (strict)**. With **Flexible**, Cloudflare calls Caddy over `http`, Caddy redirects to `https`, and the page never opens.
+
+## Troubleshooting
+
+`docker compose logs caddy` shows what Caddy is doing.
+
+| You see | What to do |
+|---|---|
+| The browser warns about the certificate, or Caddy logs `challenge failed` | Caddy couldn't prove that the domain is yours. Check that both DNS records lead to this server (`dig +short app.example.com`), that a wrong `AAAA` record isn't left over, and that ports `80` and `443` are open to everyone. |
+| `port is already allocated` for port `80` | Another program uses the port, or the `server` container still publishes it. Check that `COMPOSE_FILE` is in `.env`, then run `docker compose down` and `docker compose up -d`. |
+| `502 Bad Gateway` | The container behind that address isn't ready. `docker compose ps` shows whether it is `healthy`; `docker compose logs web` or `server` tells why not. |
+| A WebSocket client is refused with `Forbidden Socket` | `ALLOWED_ORIGINS` isn't `https://app.example.com`. Fix it and run `docker compose up -d`. |
+| Pages still call `http://localhost` | The web image has the old addresses. Run `docker compose up -d --build`. |
+| Pages open, but their data doesn't load, and the web app logs `upstream unreachable` | The web app calls the API at its public address too, and some networks don't let a server reach itself that way. Add the lines below. |
+
+To keep the web app's calls to the API inside Docker, add this to the `caddy` service in `docker-compose.caddy.yml` and run `docker compose up -d`:
+
+```yaml
+    networks:
+      default:
+        aliases:
+          - app.example.com
+          - api.example.com
+```
+
+<Card title="Continue: Upgrading" icon="arrow-right" href="/self-host/upgrading">
+  How to move a running install to a new release.
+</Card>
