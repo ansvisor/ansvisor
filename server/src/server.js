@@ -17,7 +17,7 @@ import {
   metricsPort,
   startInternalMetricsServer,
 } from './lib/metrics.js';
-import { webhookSecretsMatch } from './lib/webhook-secret.js';
+import { requireCronSecret } from './middleware/cron-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { registerGracefulShutdown } from './lib/graceful-shutdown.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
@@ -689,23 +689,13 @@ async function runDailyTracking() {
 // --- Daily health report (CRON_SECRET auth, Vercel Cron) ---
 // Answers at once and reports in the background: timing the page reads can
 // take longer than a cron request may stay open.
-app.post('/api/internal/health-report', (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/health-report', requireCronSecret, (req, res) => {
   sendHealthReport().catch((err) => logger.error({ err }, '[health] daily report failed'));
   return res.status(202).json({ success: true });
 });
 
 // --- Internal cron endpoint (CRON_SECRET auth, used by Vercel Cron in cloud mode) ---
-app.post('/api/internal/daily-tracking', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/daily-tracking', requireCronSecret, async (req, res) => {
   try {
     const result = await runDailyTracking();
     return res.json({ success: true, ...result });
@@ -723,12 +713,7 @@ app.post('/api/internal/daily-tracking', async (req, res) => {
 // the cached-brief early-return (MCP callers want a fresh brief; for
 // cached reads they should use get_content_opportunity instead). Never on
 // a demo brand (00380): 402 demo_brand, as the API answers.
-app.post('/api/internal/content/:id/brief', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/content/:id/brief', requireCronSecret, async (req, res) => {
   try {
     const { id } = req.params;
     if (await isDemoBrandRow('content_opportunities', id)) {
@@ -770,12 +755,7 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
 // running (the MCP caller then polls get_site_audit for the result). A page
 // audited in the last minutes answers 409 recently_audited unless `force`.
 // Never on a demo brand (00380).
-app.post('/api/internal/site-audits', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/site-audits', requireCronSecret, async (req, res) => {
   try {
     const { brandId, url, force } = req.body || {};
     if (!brandId || !url) {
@@ -811,12 +791,7 @@ app.post('/api/internal/site-audits', async (req, res) => {
 // getSiteAuditQuotaStatus the dashboard uses, so the MCP `get_site_audit_quota`
 // tool shares one source of truth for plan limits + usage counting. The web
 // MCP layer passes its authenticated org id.
-app.get('/api/internal/site-audit-quota', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.get('/api/internal/site-audit-quota', requireCronSecret, async (req, res) => {
   try {
     // Express gives an array when a query param is repeated; take the first so
     // a single string always reaches getSiteAuditQuotaStatus.
@@ -844,12 +819,7 @@ app.get('/api/internal/site-audit-quota', async (req, res) => {
 // answers a member (getAiUsage), so the MCP `get_ai_usage` tool reads the
 // Billing meter's own numbers. The web MCP layer passes its authenticated org
 // id. Without an active plan there is no allowance to meter: 402 plan_limit.
-app.get('/api/internal/ai-usage', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.get('/api/internal/ai-usage', requireCronSecret, async (req, res) => {
   try {
     const raw = req.query.orgId;
     const orgId = z.guid().safeParse(Array.isArray(raw) ? raw[0] : raw);
@@ -873,11 +843,7 @@ app.get('/api/internal/ai-usage', async (req, res) => {
 // /api/integrations/config answers a member: the MCP tools have no member
 // session to ask with (Product Visibility's readiness checks Merchant Center
 // only where it is offered). Booleans only.
-app.get('/api/internal/integrations-config', (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
+app.get('/api/internal/integrations-config', requireCronSecret, (req, res) => {
   return res.json({ success: true, config: integrationsConfig() });
 });
 
@@ -947,12 +913,7 @@ app.use('/api/internal/log-streams', internalLogStreamsRoutes);
 // secret, checks the user's plan includes prompt_improve and creates the
 // Action Center action exactly as the Improve tab's "Send Actions" does.
 // Never on a demo brand's prompt (00380).
-app.post('/api/internal/prompts/:promptId/improve/action', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/prompts/:promptId/improve/action', requireCronSecret, async (req, res) => {
   try {
     const { userId, ...body } = req.body || {};
     if (!userId) {
@@ -997,12 +958,7 @@ const internalPublishBody = z.object({
   orgId: z.guid(),
 });
 
-app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/content-drafts/:draftId/publish', requireCronSecret, async (req, res) => {
   const draftId = z.guid().safeParse(req.params.draftId);
   const body = internalPublishBody.safeParse(req.body ?? {});
   if (!draftId.success || !body.success) {
@@ -1045,12 +1001,7 @@ app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
 // Recomputes prompt_results.citation_count for the brand against its current
 // domain list so the stored tally never diverges from the Citations page's
 // live classification. See lib/citation-recount.js.
-app.post('/api/internal/recount-citations', async (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
-
+app.post('/api/internal/recount-citations', requireCronSecret, async (req, res) => {
   const { brandId } = req.body || {};
   if (!brandId) {
     return res.status(400).json({ success: false, message: 'brandId is required' });
@@ -1074,11 +1025,7 @@ app.post('/api/internal/recount-citations', async (req, res) => {
 // or neither, in the background (lib/shopping-card-rematch.js, 00577): a card
 // stored under an old name or before a competitor was added keeps its match
 // otherwise. Answers 202 at once.
-app.post('/api/internal/rematch-shopping-cards', (req, res) => {
-  const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
-  }
+app.post('/api/internal/rematch-shopping-cards', requireCronSecret, (req, res) => {
   const { brandId } = req.body || {};
   if (typeof brandId !== 'string' || !/^[0-9a-f-]{36}$/i.test(brandId)) {
     return res.status(400).json({ success: false, message: 'brandId is required' });
