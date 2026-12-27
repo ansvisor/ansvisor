@@ -38,12 +38,18 @@ export function splitByRoom(count: number, left: number): { now: number; wait: n
  */
 export function usePromptRoom(brandId: string): {
   left: number | null;
+  /** The prompt locations the plan has; null for no limit, or not read. */
+  max: number | null;
   /** The plan's room was read: a null `left` then means no limit (or unreadable). */
   read: boolean;
   reload: () => void;
 } {
   const [reads, setReads] = useState(0);
-  const [room, setRoom] = useState<{ key: string; left: number | null } | null>(null);
+  const [room, setRoom] = useState<{
+    key: string;
+    left: number | null;
+    max: number | null;
+  } | null>(null);
   const key = `${brandId}|${reads}`;
 
   useEffect(() => {
@@ -52,7 +58,10 @@ export function usePromptRoom(brandId: string): {
       .then(() => getLocationQuota(brandId))
       .catch(() => null)
       .then((quota) => {
-        if (!cancelled) setRoom({ key, left: roomLeftOf(quota) });
+        if (!cancelled) {
+          const left = roomLeftOf(quota);
+          setRoom({ key, left, max: left === null ? null : (quota?.maxPrompts ?? null) });
+        }
       });
     return () => {
       cancelled = true;
@@ -62,7 +71,7 @@ export function usePromptRoom(brandId: string): {
   const reload = useCallback(() => setReads((n) => n + 1), []);
   // The last read stays shown while the next one runs, for the same brand.
   const read = room !== null && room.key.startsWith(`${brandId}|`);
-  return { left: read ? room.left : null, read, reload };
+  return { left: read ? room.left : null, max: read ? room.max : null, read, reload };
 }
 
 /**

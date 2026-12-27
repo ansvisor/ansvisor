@@ -572,6 +572,24 @@
       "saved": "Cartão salvo. Seu plano começa quando seu teste terminar.",
       "extended": "Cartão adicionado. Seu teste dura mais {days} dias com até {prompts} Prompts.",
       "payment_failed": "Seu cartão foi salvo, mas o pagamento não foi aprovado. Seu teste continua."
+    },
+    "plans": {
+      "title": "Você está acompanhando todos os {max} prompts do seu teste",
+      "body": "Acompanhe mais perguntas dos seus compradores e veja sua posição em cada uma.",
+      "start": "Iniciar {plan}",
+      "notReady": "Ainda não está pronto?",
+      "keep": "Ficar com {max}",
+      "custom": {
+        "name": "Empresas e agências",
+        "price": "Feito para você",
+        "lines": {
+          "prompts": "Seu próprio número de prompts e marcas",
+          "platforms": "Mais plataformas de IA",
+          "access": "Equipes, funções e login único",
+          "export": "Seus dados no seu próprio data warehouse",
+          "agencies": "Para agências: todos os clientes em um só lugar"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20999,6 +21017,17 @@
       "googleKeyword": {
         "searches": "{searches}/mês",
         "tooltip": "“{keyword}” é pesquisado no Google cerca de {searches} vezes por mês ({country}). Os mecanismos de IA não divulgam seus números."
+      },
+      "firstPrompts": {
+        "picked": "{picked} de {goal} escolhidos",
+        "hint": "Escolha as perguntas que seus compradores fariam. Cada uma é feita à IA assim que você a adiciona.",
+        "platforms": "Perguntados todos os dias em {platforms}.",
+        "change": "Alterar",
+        "pickRest": "Escolher o resto por mim",
+        "done": "Todos os {goal} prompts escolhidos",
+        "doneHint": "A IA está respondendo agora. As respostas aparecem conforme chegam.",
+        "see": "Ver respostas",
+        "close": "Fechar"
       }
     },
     "discover": {
@@ -21868,7 +21897,10 @@
       "title": "Acompanhar {count, plural, one {# prompt} other {# prompts}} nestas plataformas?",
       "body": "Todas as plataformas do seu plano estão escolhidas. Remova as que não quiser com ×.",
       "cancel": "Cancelar",
-      "confirm": "{count, plural, one {Acompanhar # prompt} other {Acompanhar # prompts}}"
+      "confirm": "{count, plural, one {Acompanhar # prompt} other {Acompanhar # prompts}}",
+      "keepTitle": "Em quais plataformas seus próximos prompts devem ser perguntados?",
+      "keepBody": "Perguntamos nelas os prompts que você adicionar desta lista. Os já acompanhados não mudam.",
+      "keep": "Salvar"
     },
     "platformChips": {
       "label": "Acompanhar em",

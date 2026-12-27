@@ -433,6 +433,7 @@ export const SuggestionRow = memo(function SuggestionRow({
   canDismiss,
   lockedAt,
   planFull,
+  onPlans,
   onText,
   onAccept,
   onDismiss,
@@ -451,6 +452,8 @@ export const SuggestionRow = memo(function SuggestionRow({
   lockedAt: number | null;
   /** No room left: + saves it waiting. */
   planFull: boolean;
+  /** Opens the plans from a locked row: a trial's admin. */
+  onPlans?: () => void;
   onText: (suggestion: PromptSuggestion, text: string) => void;
   onAccept: (suggestion: PromptSuggestion) => void;
   onDismiss: (suggestion: PromptSuggestion) => void;
@@ -611,7 +614,7 @@ export const SuggestionRow = memo(function SuggestionRow({
 
       <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 @3xl:col-start-4">
         {canManage && lockedAt !== null ? (
-          <LockedAddIcon maxPrompts={lockedAt} />
+          <LockedAddIcon maxPrompts={lockedAt} onPlans={onPlans} />
         ) : (
           canManage && (
             <Button

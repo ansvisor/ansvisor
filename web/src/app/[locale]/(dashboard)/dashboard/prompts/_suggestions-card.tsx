@@ -57,6 +57,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { readUrlChoice, readUrlParam } from '@/lib/url-state';
@@ -134,6 +135,7 @@ import { DataSetsSource } from './_data-sets-source';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
 import { FirstListWelcome, FirstListWriting } from './_first-list';
+import { FirstPromptsBar } from './_first-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -141,7 +143,9 @@ import { LockedSuggestions } from './_locked-preview';
 import type { LockedPreview } from '@/lib/prompts/locked-preview';
 import { useAllowedEngines } from './_prompt-defaults';
 import { PlatformChips } from '@/components/prompts/platform-chips';
-import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
+import { usePlatformConfirm, type PickedEngines } from '@/components/prompts/platform-confirm';
+import { TrialPlansDialog } from '@/components/billing/trial-plans-dialog';
+import { firstPromptsGoal, isNewBrand, pickTheRest } from '@/lib/onboarding/first-prompts';
 import { ALL_MODELS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import {
   trackSavedWaiting,
@@ -218,6 +222,8 @@ interface Props {
     content: React.ReactNode;
   };
   onAccepted?: () => void;
+  /** The brand's tracked prompts, once counted: a new brand's first ones are counted up to 25. */
+  tracked?: number;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
   /** Connected sources and whether their data has landed; null when unknown. */
@@ -307,6 +313,7 @@ export function SuggestionsCard({
   sources,
   newTopics,
   onAccepted,
+  tracked,
   onAddTopic,
   sourceStates,
   limitActions,
@@ -328,7 +335,7 @@ export function SuggestionsCard({
   const tActions = useTranslations('readOnly.actions');
   // Adding a prompt is for admins and managers; dismissing a suggestion is
   // open to analysts too, as the server and the table's update rule allow.
-  const { role, canManage } = useUserRole();
+  const { role, canManage, canAdmin } = useUserRole();
   const canDismiss = canManage || role === 'analyst';
   // Generating suggestions costs AI: admins and managers start it.
   const tManagers = useTranslations('managersOnly');
@@ -502,6 +509,30 @@ export function SuggestionsCard({
   const { askPlatforms } = usePlatformConfirm();
   // The plan's prompt locations left, read once for the card and again after an add.
   const room = usePromptRoom(brandId);
+  // A trial without a card at its limit: "+" opens the plans, for an admin.
+  const [plansOpen, setPlansOpen] = useState(false);
+  const plansAtLimit = planContext.noCardTrial && canAdmin;
+  const trialFull = plansAtLimit && room.read && room.left === 0;
+  // A new brand's first prompts (owner, 2026-12-27). `tracked` is read again
+  // after each add; what was added since that read is counted here.
+  const createdAt = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.createdAt);
+  const [openedAt] = useState(() => Date.now());
+  const [addedSince, setAddedSince] = useState({ tracked, count: 0 });
+  if (addedSince.tracked !== tracked) setAddedSince({ tracked, count: 0 });
+  const countAdded = (n: number) => setAddedSince((prev) => ({ ...prev, count: prev.count + n }));
+  const countsFirst =
+    canManage && !isLocked && room.read && tracked !== undefined && isNewBrand(createdAt, openedAt);
+  const firstGoal = firstPromptsGoal(room.max);
+  const firstPicked = (tracked ?? 0) + addedSince.count;
+  const pickingFirst = countsFirst && firstPicked < firstGoal;
+  // Asked with the first prompt, and kept for the rest of the first ones.
+  const [firstEngines, setFirstEngines] = useState<PickedEngines | null>(null);
+  const askFirst = async (n: number) => {
+    if (pickingFirst && firstEngines) return firstEngines;
+    const picked = await askPlatforms(n);
+    if (picked && pickingFirst) setFirstEngines(picked);
+    return picked;
+  };
   // Add All saved some waiting for a spot, the plan's prompt locations full.
   const [limitNote, setLimitNote] = useState<{ added: number; waiting: number } | null>(null);
   const tWaiting = useTranslations('prompts.waiting');
@@ -759,6 +790,8 @@ export function SuggestionsCard({
       ),
     [suggestions, sourceFilter, stageFilter, search, editedTexts],
   );
+  // What "Pick the rest for me" picks from: the whole list, whatever its filters.
+  const pickable = useMemo(() => suggestions.filter((s) => !s.locked), [suggestions]);
   // The rows locked at the plan's limit (#3810) that the source and stage
   // filters keep. Their text is a placeholder, so a search leaves them out.
   const lockedRows = useMemo(
@@ -781,6 +814,7 @@ export function SuggestionsCard({
   }>({ accept: () => {}, dismiss: () => {} });
   const acceptRow = useCallback((s: PromptSuggestion) => rowActions.current.accept(s), []);
   const dismissRow = useCallback((s: PromptSuggestion) => rowActions.current.dismiss(s), []);
+  const openPlans = useCallback(() => setPlansOpen(true), []);
   const keepText = useCallback(
     (s: PromptSuggestion, text: string) =>
       setEditedTexts((prev) => {
@@ -792,7 +826,13 @@ export function SuggestionsCard({
       }),
     [],
   );
-  const upgradeButton = upgradeAction?.(tLocked('upgrade')) ?? null;
+  const upgradeButton = plansAtLimit ? (
+    <Button size="sm" onClick={() => setPlansOpen(true)}>
+      {tLocked('upgrade')}
+    </Button>
+  ) : (
+    (upgradeAction?.(tLocked('upgrade')) ?? null)
+  );
 
   // Each list's first row in the shown list, once it holds more than one.
   const batchAt = useMemo(
@@ -997,6 +1037,7 @@ export function SuggestionsCard({
       onAccepted?.();
       room.reload();
     }
+    countAdded(added.length - waiting - duplicates);
     if (waiting > 0) {
       // "N added, M waiting for a spot" in the note, in place of the success toast.
       trackSavedWaiting('add_all', waiting);
@@ -1017,9 +1058,27 @@ export function SuggestionsCard({
     setAdding(false);
   };
 
+  /** "Pick the rest for me": the best mix of the list, up to the first 25. */
+  const handlePickRest = async () => {
+    const missing = Math.min(firstGoal - firstPicked, room.left ?? Infinity);
+    const rest = pickTheRest(pickable, missing);
+    if (rest.length === 0) return;
+    const engines = await askFirst(rest.length);
+    if (!engines) return;
+    track('first_prompts_picked_for_me', { count: rest.length });
+    await trackIds(
+      rest.map((s) => s.id),
+      engines,
+    );
+  };
+
   const handleAccept = async (s: PromptSuggestion) => {
     // The platforms first (owner, 2026-12-23): nothing starts until picked.
-    const engines = await askPlatforms(1);
+    if (trialFull) {
+      setPlansOpen(true);
+      return;
+    }
+    const engines = await askFirst(1);
     if (!engines) return;
     setPendingId(s.id);
     startTransition(async () => {
@@ -1038,6 +1097,7 @@ export function SuggestionsCard({
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
         onAccepted?.();
         room.reload();
+        if (!result.waiting) countAdded(1);
         if (!showWaiting('suggestion', 0, result.waiting ? 1 : 0)) {
           toast.success(t('addOneDone'));
         }
@@ -1070,7 +1130,8 @@ export function SuggestionsCard({
   const onTopics = newTopics?.view === 'topics';
 
   return (
-    <Card id="prompt-opportunities">
+    // overflow-visible: the first prompts' bar sticks to the page's foot.
+    <Card id="prompt-opportunities" className="overflow-visible">
       <CardHeader className="pb-3">
         {/* Title and the switch, what feeds them at the right; under them one
             line on what the view is for, and the search (owner, 27 Dec 2026). */}
@@ -1859,7 +1920,8 @@ export function SuggestionsCard({
                         canManage={canManage}
                         canDismiss={canDismiss}
                         lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
-                        planFull={room.left === 0}
+                        planFull={room.left === 0 && !trialFull}
+                        onPlans={plansAtLimit ? openPlans : undefined}
                         onText={keepText}
                         onAccept={acceptRow}
                         onDismiss={dismissRow}
@@ -1879,6 +1941,40 @@ export function SuggestionsCard({
               />
             )}
           </div>
+        )}
+        {!onTopics && loaded && countsFirst && (
+          <FirstPromptsBar
+            key={brandId}
+            brandId={brandId}
+            picked={firstPicked}
+            goal={firstGoal}
+            platforms={
+              firstEngines
+                ? [...PROMPT_SCRAPERS, ...ALL_MODELS]
+                    .filter((e) =>
+                      [...firstEngines.platforms, ...firstEngines.models].includes(e.id),
+                    )
+                    .map((e) => e.label)
+                : []
+            }
+            busy={adding}
+            onPlatforms={async () => {
+              const next = await askPlatforms(1, { keep: true });
+              if (next) setFirstEngines(next);
+            }}
+            onPickRest={
+              pickable.length > 0
+                ? guard(() => void handlePickRest(), { action: tActions('addPrompts') })
+                : null
+            }
+          />
+        )}
+        {plansAtLimit && (
+          <TrialPlansDialog
+            open={plansOpen}
+            onOpenChange={setPlansOpen}
+            max={room.max ?? lockedPreview?.maxPrompts ?? firstGoal}
+          />
         )}
         {topicFirst.dialog}
         {!onTopics && loaded && suggestions.length > 0 && room.read && (

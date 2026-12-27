@@ -572,6 +572,24 @@
       "saved": "Karta zapisana. Twój plan zacznie się po zakończeniu okresu próbnego.",
       "extended": "Karta dodana. Twój okres próbny trwa {days} dni dłużej, z maksymalnie {prompts} Promptami.",
       "payment_failed": "Twoja karta została zapisana, ale płatność nie przeszła. Twój okres próbny trwa dalej."
+    },
+    "plans": {
+      "title": "Śledzisz wszystkie prompty okresu próbnego: {max}",
+      "body": "Śledź więcej pytań swoich kupujących i zobacz, gdzie jesteś w każdym z nich.",
+      "start": "Uruchom {plan}",
+      "notReady": "Jeszcze nie teraz?",
+      "keep": "Zostań przy {max}",
+      "custom": {
+        "name": "Duże firmy i agencje",
+        "price": "Dopasowane do Ciebie",
+        "lines": {
+          "prompts": "Własna liczba promptów i marek",
+          "platforms": "Więcej platform AI",
+          "access": "Zespoły, role i logowanie jednokrotne",
+          "export": "Twoje dane we własnej hurtowni",
+          "agencies": "Dla agencji: wszyscy klienci w jednym miejscu"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20991,6 +21009,17 @@
       "googleKeyword": {
         "searches": "{searches}/mies.",
         "tooltip": "„{keyword}” wyszukuje się w Google około {searches} razy w miesiącu ({country}). Platformy AI nie udostępniają swoich danych."
+      },
+      "firstPrompts": {
+        "picked": "Wybrano {picked} z {goal}",
+        "hint": "Wybierz pytania, które zadaliby Twoi kupujący. Każde trafia do AI, gdy tylko je dodasz.",
+        "platforms": "Zadawane codziennie na: {platforms}.",
+        "change": "Zmień",
+        "pickRest": "Wybierz resztę za mnie",
+        "done": "Wybrano wszystkie prompty: {goal}",
+        "doneHint": "AI właśnie na nie odpowiada. Odpowiedzi pojawiają się na bieżąco.",
+        "see": "Zobacz odpowiedzi",
+        "close": "Zamknij"
       }
     },
     "discover": {
@@ -21860,7 +21889,10 @@
       "title": "Śledzić {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptów}} na tych platformach?",
       "body": "Wybrano wszystkie platformy z Twojego planu. Usuń niechciane przyciskiem ×.",
       "cancel": "Anuluj",
-      "confirm": "{count, plural, one {Śledź # prompt} few {Śledź # prompty} many {Śledź # promptów} other {Śledź # promptów}}"
+      "confirm": "{count, plural, one {Śledź # prompt} few {Śledź # prompty} many {Śledź # promptów} other {Śledź # promptów}}",
+      "keepTitle": "Na jakich platformach zadawać kolejne prompty?",
+      "keepBody": "Zadajemy na nich prompty dodane z tej listy. Te już śledzone pozostają bez zmian.",
+      "keep": "Zapisz"
     },
     "platformChips": {
       "label": "Śledź na",

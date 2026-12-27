@@ -6046,6 +6046,9 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "25 prompts",
+        "pick the rest for me",
+        "first prompts",
         "keyword behind a suggestion",
         "green label",
         "monthly searches on suggestions",
@@ -6165,6 +6168,10 @@
         {
           "heading": "Where suggestions come from",
           "text": "Suggestions come from eight sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Track one to see its **Demand** level.\n- **Google Search Console**: queries people search, with impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: an online shop's questions about its categories and top products. The **Shopping** filter shows them.\n- **ChatGPT follow-ups**: questions ChatGPT suggests after your answers.\n- **ChatGPT fan-outs**: web searches ChatGPT ran while answering your prompts.\n- **Gaps**: prompts whose AI answers name rivals and rarely you.\n- **Prompt Data Sets**: prompts for your industry.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+        },
+        {
+          "heading": "Your first 25 prompts",
+          "text": "For a new brand's first two weeks, a bar under the list counts the prompts you've picked, such as **8 of 25 picked**, for admins and managers. On a plan that tracks fewer than 25, it counts up to your plan's number.\n\nPress **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. Tracking starts with each one, so you can go on before 25.\n\n**Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts."
         },
         {
           "heading": "Google searches on your first list",

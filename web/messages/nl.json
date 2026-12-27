@@ -572,6 +572,24 @@
       "saved": "Betaalkaart opgeslagen. Uw abonnement begint wanneer uw proefperiode afloopt.",
       "extended": "Betaalkaart toegevoegd. Uw proefperiode loopt nog {days} dagen met tot {prompts} Prompts.",
       "payment_failed": "Uw betaalkaart is opgeslagen, maar de betaling is niet gelukt. Uw proefperiode loopt door."
+    },
+    "plans": {
+      "title": "U volgt alle {max} prompts van uw proefperiode",
+      "body": "Volg meer vragen van uw kopers en zie bij elke vraag waar u staat.",
+      "start": "{plan} starten",
+      "notReady": "Nog niet klaar?",
+      "keep": "Bij {max} blijven",
+      "custom": {
+        "name": "Enterprise en bureaus",
+        "price": "Voor u gemaakt",
+        "lines": {
+          "prompts": "Uw eigen aantal prompts en merken",
+          "platforms": "Meer AI-platforms",
+          "access": "Teams, rollen en single sign-on",
+          "export": "Uw gegevens in uw eigen datawarehouse",
+          "agencies": "Voor bureaus: alle klanten op één plek"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20997,6 +21015,17 @@
       "googleKeyword": {
         "searches": "{searches}/mnd",
         "tooltip": "Op Google wordt ongeveer {searches} keer per maand naar “{keyword}” gezocht ({country}). AI-platforms delen hun cijfers niet."
+      },
+      "firstPrompts": {
+        "picked": "{picked} van {goal} gekozen",
+        "hint": "Kies de vragen die uw kopers zouden stellen. Elke vraag gaat naar AI zodra u hem toevoegt.",
+        "platforms": "Dagelijks gesteld op {platforms}.",
+        "change": "Wijzigen",
+        "pickRest": "Kies de rest voor mij",
+        "done": "Alle {goal} prompts gekozen",
+        "doneHint": "AI beantwoordt ze nu. Antwoorden verschijnen zodra ze binnenkomen.",
+        "see": "Antwoorden bekijken",
+        "close": "Sluiten"
       }
     },
     "discover": {
@@ -21866,7 +21895,10 @@
       "title": "{count, plural, one {# prompt} other {# prompts}} op deze platforms volgen?",
       "body": "Alle platforms van je abonnement zijn gekozen. Verwijder wat je niet wilt met ×.",
       "cancel": "Annuleren",
-      "confirm": "{count, plural, one {# prompt volgen} other {# prompts volgen}}"
+      "confirm": "{count, plural, one {# prompt volgen} other {# prompts volgen}}",
+      "keepTitle": "Op welke platforms moeten uw volgende prompts worden gesteld?",
+      "keepBody": "Prompts die u uit deze lijst toevoegt, stellen we hierop. Wat al wordt gevolgd, blijft zoals het is.",
+      "keep": "Opslaan"
     },
     "platformChips": {
       "label": "Volgen op",

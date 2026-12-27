@@ -572,6 +572,24 @@
       "saved": "卡片已保存。试用结束后将开始您的方案。",
       "extended": "卡片已添加。您的试用再延长 {days} 天，最多 {prompts} 个 Prompt。",
       "payment_failed": "您的卡片已保存，但付款未成功。您的试用将继续。"
+    },
+    "plans": {
+      "title": "您已在跟踪试用版的全部 {max} 个 Prompt",
+      "body": "跟踪更多买家会问的问题，了解您在每个问题上的位置。",
+      "start": "开始 {plan}",
+      "notReady": "还没准备好？",
+      "keep": "保留 {max} 个",
+      "custom": {
+        "name": "企业与代理机构",
+        "price": "为您量身定制",
+        "lines": {
+          "prompts": "自定义 Prompt 和品牌数量",
+          "platforms": "更多 AI 平台",
+          "access": "团队、角色和单点登录",
+          "export": "数据存入您自己的数据仓库",
+          "agencies": "面向代理机构：所有客户集中管理"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20945,6 +20963,17 @@
       "googleKeyword": {
         "searches": "每月{searches}次",
         "tooltip": "在{country}，Google 上每月约有 {searches} 次搜索“{keyword}”。AI 平台不公开自己的数据。"
+      },
+      "firstPrompts": {
+        "picked": "已选 {picked}/{goal}",
+        "hint": "选择您的买家会问的问题。添加后会立即向 AI 提问。",
+        "platforms": "每天在 {platforms} 上提问。",
+        "change": "更改",
+        "pickRest": "帮我选其余的",
+        "done": "已选好全部 {goal} 个 Prompt",
+        "doneHint": "AI 正在回答。回答到达后会立即显示。",
+        "see": "查看回答",
+        "close": "关闭"
       }
     },
     "discover": {
@@ -21814,7 +21843,10 @@
       "title": "{count, plural, other {在这些平台上跟踪 # 条提示词？}}",
       "body": "已选中您套餐包含的所有平台。用 × 移除不需要的平台。",
       "cancel": "取消",
-      "confirm": "{count, plural, other {跟踪 # 条}}"
+      "confirm": "{count, plural, other {跟踪 # 条}}",
+      "keepTitle": "接下来的 Prompt 要在哪些平台上提问？",
+      "keepBody": "您从此列表添加的 Prompt 会在这些平台上提问。已跟踪的保持不变。",
+      "keep": "保存"
     },
     "platformChips": {
       "label": "跟踪平台",
