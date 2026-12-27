@@ -565,8 +565,8 @@ async function readPrompts(brandId: string): Promise<PromptWords> {
   for (let page = 0; page < PROMPT_PAGES; page += 1) {
     const { data, error } = await supabaseAdmin
       .from('prompts')
-      .select('id, text, topic_id')
-      .eq('brand_id', brandId)
+      .select('id, text, topic_id, prompt_sets!inner(brand_id)')
+      .eq('prompt_sets.brand_id', brandId)
       .order('id', { ascending: true })
       .range(page * EVIDENCE_PAGE, (page + 1) * EVIDENCE_PAGE - 1);
     if (error) throw new Error(error.message);
