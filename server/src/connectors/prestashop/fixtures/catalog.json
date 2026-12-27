@@ -1,0 +1,644 @@
+{
+  "shopName": "Acme Interiors",
+  "languages": [
+    {
+      "id": 1,
+      "iso_code": "en",
+      "active": 1
+    },
+    {
+      "id": 2,
+      "iso_code": "fr",
+      "active": "0"
+    }
+  ],
+  "currencies": [
+    {
+      "id": 1,
+      "name": "British Pound",
+      "iso_code": "GBP",
+      "precision": 2,
+      "conversion_rate": "1.000000",
+      "deleted": 1,
+      "active": 1
+    },
+    {
+      "id": 2,
+      "name": "US Dollar",
+      "iso_code": "USD",
+      "precision": 2,
+      "conversion_rate": "1.080000",
+      "deleted": 0,
+      "active": 1
+    },
+    {
+      "id": 3,
+      "name": "Euro",
+      "iso_code": "EUR",
+      "precision": 2,
+      "conversion_rate": "1.000000",
+      "deleted": 0,
+      "active": 1
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "reduction": "0.00",
+      "price_display_method": 0
+    },
+    {
+      "id": 2,
+      "reduction": "0.00",
+      "price_display_method": 0
+    },
+    {
+      "id": 3,
+      "reduction": "0.00",
+      "price_display_method": 0
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "id_parent": 0,
+      "active": "1",
+      "is_root_category": "0",
+      "name": "Root",
+      "link_rewrite": "root"
+    },
+    {
+      "id": 2,
+      "id_parent": 1,
+      "active": "1",
+      "is_root_category": "1",
+      "name": "Home",
+      "link_rewrite": "home"
+    },
+    {
+      "id": 3,
+      "id_parent": 2,
+      "active": "1",
+      "is_root_category": "0",
+      "name": "Clothes",
+      "link_rewrite": "clothes"
+    },
+    {
+      "id": 4,
+      "id_parent": 3,
+      "active": "1",
+      "is_root_category": "0",
+      "name": "Knitwear",
+      "link_rewrite": "knitwear"
+    },
+    {
+      "id": 5,
+      "id_parent": 2,
+      "active": "0",
+      "is_root_category": "0",
+      "name": "Archive",
+      "link_rewrite": "archive"
+    },
+    {
+      "id": 6,
+      "id_parent": 5,
+      "active": "1",
+      "is_root_category": "0",
+      "name": "Last season",
+      "link_rewrite": "last-season"
+    },
+    {
+      "id": 7,
+      "id_parent": 2,
+      "active": "1",
+      "is_root_category": "0",
+      "name": "Living & Office",
+      "link_rewrite": "living-office"
+    }
+  ],
+  "product_options": [
+    {
+      "id": 1,
+      "is_color_group": "0",
+      "public_name": "Größe"
+    },
+    {
+      "id": 2,
+      "is_color_group": "1",
+      "public_name": "Shade"
+    },
+    {
+      "id": 3,
+      "is_color_group": "0",
+      "public_name": "Engraving"
+    }
+  ],
+  "product_option_values": [
+    {
+      "id": 1,
+      "id_attribute_group": 1,
+      "name": "S"
+    },
+    {
+      "id": 2,
+      "id_attribute_group": 1,
+      "name": "M"
+    },
+    {
+      "id": 3,
+      "id_attribute_group": 2,
+      "name": "Navy"
+    },
+    {
+      "id": 4,
+      "id_attribute_group": 2,
+      "name": "Sand"
+    },
+    {
+      "id": 5,
+      "id_attribute_group": 3,
+      "name": "None"
+    }
+  ],
+  "stock_availables": [
+    {
+      "id": 1,
+      "quantity": 9,
+      "out_of_stock": 2
+    },
+    {
+      "id": 2,
+      "quantity": 0,
+      "out_of_stock": 2
+    },
+    {
+      "id": 3,
+      "quantity": 0,
+      "out_of_stock": 1
+    },
+    {
+      "id": 4,
+      "quantity": 12,
+      "out_of_stock": 2
+    },
+    {
+      "id": 5,
+      "quantity": 3,
+      "out_of_stock": 2
+    },
+    {
+      "id": 6,
+      "quantity": 3,
+      "out_of_stock": 2
+    },
+    {
+      "id": 7,
+      "quantity": 0,
+      "out_of_stock": 2
+    },
+    {
+      "id": 8,
+      "quantity": 4,
+      "out_of_stock": 2
+    },
+    {
+      "id": 9,
+      "quantity": 5,
+      "out_of_stock": 2
+    },
+    {
+      "id": 10,
+      "quantity": 0,
+      "out_of_stock": 1
+    },
+    {
+      "id": 11,
+      "quantity": 50,
+      "out_of_stock": 1
+    }
+  ],
+  "combinations": [
+    {
+      "id": 11,
+      "id_product": 1,
+      "ean13": "2000000000015",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "reference": "KNIT-M-SAND",
+      "price": "5.000000",
+      "default_on": "",
+      "regular": "66.000000",
+      "current": "52.800000",
+      "associations": {
+        "product_option_values": [
+          {
+            "id": 2
+          },
+          {
+            "id": 4
+          }
+        ],
+        "images": [
+          {
+            "id": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "id_product": 1,
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "reference": "",
+      "price": "0.000000",
+      "default_on": 1,
+      "regular": "60.000000",
+      "current": "48.000000",
+      "associations": {
+        "product_option_values": [
+          {
+            "id": 1
+          },
+          {
+            "id": 3
+          },
+          {
+            "id": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "id_product": 1,
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "reference": "",
+      "price": "0.000000",
+      "default_on": "",
+      "regular": "60.000000",
+      "current": "48.000000",
+      "associations": {
+        "product_option_values": [
+          {
+            "id": 2
+          },
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "id_manufacturer": 1,
+      "id_category_default": 4,
+      "id_default_image": 214,
+      "manufacturer_name": "Northway",
+      "quantity": 0,
+      "type": "simple",
+      "reference": "KNIT",
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "NW-HCS",
+      "price": "50.000000",
+      "active": "1",
+      "available_for_order": "1",
+      "condition": "new",
+      "show_price": "1",
+      "visibility": "both",
+      "pack_stock_type": 3,
+      "link_rewrite": "harbour-crew-sweater",
+      "name": "Harbour crew sweater",
+      "description": "<p>A warm crew neck, knitted in one piece.</p><ul><li><b>100</b>% merino &amp; organic dye</li><li>Machine washable</li></ul>",
+      "description_short": "<p>A warm crew neck.</p>",
+      "regular": "60.000000",
+      "current": "48.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 3
+          },
+          {
+            "id": 4
+          },
+          {
+            "id": 6
+          }
+        ],
+        "images": [
+          {
+            "id": 24
+          },
+          {
+            "id": 214
+          }
+        ],
+        "combinations": [
+          {
+            "id": 11
+          },
+          {
+            "id": 12
+          },
+          {
+            "id": 13
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 1,
+            "id_product_attribute": 0
+          },
+          {
+            "id": 8,
+            "id_product_attribute": 11
+          },
+          {
+            "id": 9,
+            "id_product_attribute": 12
+          },
+          {
+            "id": 10,
+            "id_product_attribute": 13
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "id_manufacturer": 1,
+      "id_category_default": 7,
+      "id_default_image": 30,
+      "manufacturer_name": "Northway",
+      "quantity": 0,
+      "type": "simple",
+      "reference": "DESK-02",
+      "ean13": "2000000000022",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "price": "32.500000",
+      "active": "1",
+      "available_for_order": "1",
+      "condition": "new",
+      "show_price": "1",
+      "visibility": "both",
+      "pack_stock_type": 3,
+      "link_rewrite": "walnut-desk-organiser",
+      "name": "Walnut desk organiser",
+      "description": "",
+      "description_short": "<p>Five compartments, one drawer.</p>",
+      "regular": "39.000000",
+      "current": "39.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 7
+          }
+        ],
+        "images": [
+          {
+            "id": 30
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 2,
+            "id_product_attribute": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "id_manufacturer": 1,
+      "id_category_default": 7,
+      "id_default_image": "",
+      "manufacturer_name": false,
+      "quantity": 0,
+      "type": "simple",
+      "reference": "",
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "price": "74.166667",
+      "active": "1",
+      "available_for_order": "1",
+      "condition": "refurbished",
+      "show_price": "1",
+      "visibility": "both",
+      "pack_stock_type": 3,
+      "link_rewrite": "linen-throw",
+      "name": "Linen throw",
+      "description": "",
+      "description_short": "",
+      "regular": "89.000000",
+      "current": "89.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 7
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 3,
+            "id_product_attribute": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "id_manufacturer": 1,
+      "id_category_default": 7,
+      "id_default_image": "",
+      "manufacturer_name": "Northway",
+      "quantity": 0,
+      "type": "simple",
+      "reference": "",
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "price": "0.000000",
+      "active": "1",
+      "available_for_order": "1",
+      "condition": "new",
+      "show_price": "0",
+      "visibility": "both",
+      "pack_stock_type": 3,
+      "link_rewrite": "oak-bookcase",
+      "name": "Oak bookcase, made to measure",
+      "description": "",
+      "description_short": "",
+      "regular": "0.000000",
+      "current": "0.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 7
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 4,
+            "id_product_attribute": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "id_manufacturer": 1,
+      "id_category_default": 7,
+      "id_default_image": "",
+      "manufacturer_name": "Northway",
+      "quantity": 0,
+      "type": "simple",
+      "reference": "",
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "price": "10.000000",
+      "active": "0",
+      "available_for_order": "1",
+      "condition": "new",
+      "show_price": "1",
+      "visibility": "both",
+      "pack_stock_type": 3,
+      "link_rewrite": "brass-lamp",
+      "name": "Brass lamp",
+      "description": "",
+      "description_short": "",
+      "regular": "12.000000",
+      "current": "12.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 7
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 5,
+            "id_product_attribute": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "id_manufacturer": 1,
+      "id_category_default": 7,
+      "id_default_image": "",
+      "manufacturer_name": "Northway",
+      "quantity": 0,
+      "type": "simple",
+      "reference": "",
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "price": "10.000000",
+      "active": "1",
+      "available_for_order": "1",
+      "condition": "new",
+      "show_price": "1",
+      "visibility": "none",
+      "pack_stock_type": 3,
+      "link_rewrite": "gift-wrapping",
+      "name": "Gift wrapping",
+      "description": "",
+      "description_short": "",
+      "regular": "12.000000",
+      "current": "12.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 7
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 6,
+            "id_product_attribute": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "id_manufacturer": 1,
+      "id_category_default": 7,
+      "id_default_image": "",
+      "manufacturer_name": "Northway",
+      "quantity": 0,
+      "type": "pack",
+      "reference": "",
+      "ean13": "",
+      "isbn": "",
+      "upc": "",
+      "mpn": "",
+      "price": "100.000000",
+      "active": "1",
+      "available_for_order": "1",
+      "condition": "new",
+      "show_price": "1",
+      "visibility": "both",
+      "pack_stock_type": 3,
+      "link_rewrite": "desk-set",
+      "name": "Desk set",
+      "description": "",
+      "description_short": "",
+      "regular": "120.000000",
+      "current": "120.000000",
+      "associations": {
+        "categories": [
+          {
+            "id": 2
+          },
+          {
+            "id": 7
+          }
+        ],
+        "stock_availables": [
+          {
+            "id": 7,
+            "id_product_attribute": 0
+          }
+        ]
+      }
+    }
+  ]
+}

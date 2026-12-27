@@ -20,6 +20,7 @@ const LOGOS: Record<string, IntegrationLogo> = {
   bigcommerce: { src: `${DIR}/bigcommerce.svg`, invertInDark: true },
   squarespace: { src: `${DIR}/squarespace.svg`, invertInDark: true },
   opencart: { src: `${DIR}/opencart.png` },
+  prestashop: { src: `${DIR}/prestashop.svg` },
   magento: { src: `${DIR}/magento.svg` },
   shopware: { src: `${DIR}/shopware.svg` },
   webflow: { src: `${DIR}/webflow.svg` },

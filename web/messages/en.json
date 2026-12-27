@@ -29998,6 +29998,10 @@
         "name": "OpenCart",
         "description": "Your store’s products, read with its own sign-in."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "Your store’s products, read with its own sign-in."
+      },
       "magento": {
         "name": "Magento",
         "description": "Your store’s products, read with its own sign-in."
