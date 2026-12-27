@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { NEXT_COOKIE, nextFromCookie, signInNextPath } from '@/lib/auth-next';
+import { redirectToPage } from '@/lib/auth-redirect';
 import { ssoProviderIdOf } from '@/lib/sso';
 import { joinSsoWorkspace } from '@/lib/sso-join';
 
@@ -18,7 +19,7 @@ import { joinSsoWorkspace } from '@/lib/sso-join';
  * SSO ends up making a workspace of their own.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
   const next = signInNextPath(
     searchParams.get('next') ?? nextFromCookie(request.cookies.get(NEXT_COOKIE)?.value),
@@ -41,14 +42,14 @@ export async function GET(request: NextRequest) {
           await supabase.auth.signOut();
           const reason =
             outcome === 'seats' ? 'sso_seats' : outcome === 'deactivated' ? 'sso_removed' : 'sso';
-          return NextResponse.redirect(`${origin}/sign-in?error=${reason}`);
+          return redirectToPage(`/sign-in?error=${reason}`);
         }
       }
-      const response = NextResponse.redirect(`${origin}${next}`);
+      const response = redirectToPage(next);
       response.cookies.delete(NEXT_COOKIE);
       return response;
     }
   }
 
-  return NextResponse.redirect(`${origin}/sign-in?error=auth`);
+  return redirectToPage('/sign-in?error=auth');
 }
