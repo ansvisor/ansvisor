@@ -9,12 +9,14 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { AUTH_FIELD } from '@/components/auth/auth-field';
 import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
+import { useTypedEarly } from '@/hooks/use-typed-early';
 
 export function ResetPasswordForm() {
   const t = useTranslations('auth');
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const form = useTypedEarly({ password: setPassword, confirmPassword: setConfirm });
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -48,7 +50,7 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form ref={form} onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="password">{t('newPassword')}</Label>
         <PasswordInput

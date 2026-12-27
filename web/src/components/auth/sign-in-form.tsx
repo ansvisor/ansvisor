@@ -14,6 +14,7 @@ import { OAuthButtons, rememberNext } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
 import { AUTH_FIELD, type AuthSubmitState } from '@/components/auth/auth-field';
 import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
+import { useTypedEarly } from '@/hooks/use-typed-early';
 import { track } from '@/lib/analytics';
 import { signInNextPath } from '@/lib/auth-next';
 import { emailDomain } from '@/lib/sso';
@@ -64,6 +65,7 @@ export function SignInForm() {
   const nextPath = signInNextPath(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const form = useTypedEarly({ email: setEmail, password: setPassword });
   const [state, setState] = useState<AuthSubmitState>('idle');
   const isLoading = state !== 'idle';
   // Company sign-in: the domain found to have it, the domain last looked up,
@@ -174,7 +176,7 @@ export function SignInForm() {
       <OAuthButtons next={searchParams.get('next') ? nextPath : null} intent="logIn" />
       <OrDivider label={t('or')} />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form ref={form} onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">{t('email')}</Label>
           <Input
