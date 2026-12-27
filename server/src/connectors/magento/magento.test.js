@@ -4,6 +4,7 @@ import { syncSource } from '../../lib/catalog/sources.js';
 import { ConnectError } from '../errors.js';
 import { connectorFor, storeConnectors } from '../index.js';
 import { runSync, startFakeApi } from '../testing.js';
+import { MAX_ASKED } from './index.js';
 
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 vi.mock('../../lib/shopping-check.js', () => ({ queueShoppingCheck: vi.fn() }));
@@ -11,7 +12,9 @@ vi.mock('../../lib/shopping-check.js', () => ({ queueShoppingCheck: vi.fn() }));
 // Answers shaped as Magento 2.4's REST API documents them (GET
 // /V1/store/storeConfigs, /V1/categories, /V1/products with searchCriteria,
 // /V1/products/attributes/{code}/options), with made-up products on a
-// shop.example address and page totals set for the test.
+// shop.example address and page totals set for the test. The websites and the
+// stock lists are as a Magento 2.4.7 test store answers them, and its product
+// list has no `stock_item`, whatever the integration may open.
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/catalog.json', import.meta.url), 'utf8'),
 );
@@ -31,20 +34,43 @@ afterEach(async () => {
   api = null;
 });
 
-/** A fake Magento store, and `request` sending shop.example's calls to it. */
-async function store({ rateLimitOnce = false } = {}) {
+/**
+ * A fake Magento store, and `request` sending shop.example's calls to it.
+ * `inventory`: it has multi-source inventory. `mayReadStock`: the integration
+ * was given access to it, or, without it, to the catalog's own stock.
+ */
+async function store({ rateLimitOnce = false, inventory = true, mayReadStock = true } = {}) {
   const data = globalThis.structuredClone(fixture);
-  const authed = (handler) => (req) => {
-    if (req.headers.authorization !== `Bearer ${TOKEN}`) {
-      return {
-        status: 401,
-        json: { message: "The consumer isn't authorized to access %resources." },
-      };
-    }
-    return handler(req);
+  const refused = {
+    status: 401,
+    json: { message: "The consumer isn't authorized to access %resources." },
   };
+  const authed = (handler) => (req) =>
+    req.headers.authorization === `Bearer ${TOKEN}` ? handler(req) : refused;
   const options = (code) => authed(() => ({ json: data.options[code] }));
+  const stock = (handler) => authed((req) => (mayReadStock ? handler(req) : refused));
   api = await startFakeApi({
+    'GET /rest/V1/store/websites': authed(() => ({ json: data.websites })),
+    // A store without multi-source inventory has neither route, and answers 404.
+    ...(inventory && {
+      'GET /rest/V1/inventory/stocks': stock(() => ({ json: data.stocks })),
+      'GET /rest/V1/inventory/dump-stock-index-data/website/base': stock(() => ({
+        json: data.websiteStock,
+      })),
+    }),
+    'GET /rest/V1/stockItems/lowStock/': stock(({ query }) => {
+      const size = Number(query.pageSize);
+      const start = (Number(query.currentPage) - 1) * size;
+      const items = data.stockItems.slice(start, start + size);
+      // Magento answers null, not an empty list, past the last row.
+      return {
+        json: {
+          items: items.length ? items : null,
+          total_count: data.stockTotal ?? data.stockItems.length,
+        },
+      };
+    }),
+    'GET /rest/V1/stockItems/GIFT%2FWRAP': stock(() => data.unlisted),
     'GET /rest/V1/store/storeConfigs': authed(() => ({ json: data.storeConfigs })),
     'GET /rest/V1/categories': authed(() => ({ json: data.categories })),
     'GET /rest/V1/products': authed(({ query }) => {
@@ -99,10 +125,11 @@ describe('connect', () => {
       url: 'https://shop.example',
       credentials: { accessToken: TOKEN, urlSuffix: '.html' },
     });
-    // The store views, then one product: the token in a header, GETs only.
+    // The store views, one product, one stock: the token in a header, GETs only.
     expect(api.calls.map((c) => [c.method, c.path])).toEqual([
       ['GET', '/rest/V1/store/storeConfigs'],
       ['GET', '/rest/V1/products'],
+      ['GET', '/rest/V1/inventory/stocks'],
     ]);
     expect(api.calls[1].query).toMatchObject({
       'searchCriteria[pageSize]': '1',
@@ -115,7 +142,8 @@ describe('connect', () => {
     const request = vi
       .fn()
       .mockResolvedValueOnce({ data: fixture.storeConfigs })
-      .mockResolvedValueOnce({ data: fixture.pages[0] });
+      .mockResolvedValueOnce({ data: fixture.pages[0] })
+      .mockResolvedValueOnce({ data: fixture.stocks });
     const out = await connector.connect(
       {
         url: ' https://Example.com/shop/index.php/ ',
@@ -139,6 +167,31 @@ describe('connect', () => {
     await expect(refused).rejects.toThrow(/refused the token/);
     await expect(refused).rejects.toThrow(/standalone Bearer tokens/);
     await expect(refused).rejects.not.toThrow(/wrong-token-value/);
+  });
+
+  it('names the permission to give when the token opens everything but stock', async () => {
+    for (const [inventory, permission] of [
+      [true, 'Stores › Inventory › Stocks'],
+      [false, 'Stores › Settings › Configuration › Inventory Section'],
+    ]) {
+      const { request } = await store({ inventory, mayReadStock: false });
+      const refused = connector.connect(input, { request });
+      await expect(refused).rejects.toBeInstanceOf(ConnectError);
+      await expect(refused).rejects.toThrow(
+        `can't read stock. In the Magento admin, open it, tick ${permission} under API`,
+      );
+      await api.close();
+    }
+  });
+
+  it('checks the catalog’s own stock on a store without multi-source inventory', async () => {
+    const { request } = await store({ inventory: false });
+    expect(await connector.connect(input, { request })).toMatchObject({ account: 'shop.example' });
+    expect(api.calls.slice(2).map((c) => c.path)).toEqual([
+      '/rest/V1/inventory/stocks',
+      '/rest/V1/stockItems/lowStock/',
+    ]);
+    expect(api.calls[3].query).toMatchObject({ scopeId: '0', pageSize: '1', currentPage: '1' });
   });
 
   it("says so when the address isn't a Magento store", async () => {
@@ -330,5 +383,149 @@ describe('a sync through the harness', () => {
       { credentials: { accessToken: 'revoked-token-value', urlSuffix: '.html' }, request },
     );
     expect(outcome).toMatchObject({ status: 'auth_failed' });
+  });
+});
+
+describe('stock', () => {
+  /** What the catalog says of each variant, by SKU. */
+  const stockOf = ({ variants }) =>
+    Object.fromEntries(variants.map((v) => [v.sku, v.availability]));
+  const stockCalls = () =>
+    api.calls.filter((c) => /inventory|stockItems|websites/.test(c.path)).map((c) => c.path);
+
+  it("takes what the store's website sells, for every product at once", async () => {
+    const { result } = await setup();
+    expect(stockOf(result)).toEqual({
+      TB01: 'in_stock',
+      'RH01-S-Black': 'in_stock',
+      'RH01-S-Blue': 'out_of_stock',
+      'RH01-M-Black': 'in_stock',
+      // No units, but its stock isn't tracked.
+      'GIFT-WRAP': 'in_stock',
+    });
+    // Connecting asked for one stock; the sync read them all in one call.
+    expect(stockCalls()).toEqual([
+      '/rest/V1/inventory/stocks',
+      '/rest/V1/store/websites',
+      '/rest/V1/inventory/dump-stock-index-data/website/base',
+    ]);
+  });
+
+  it('sells no variant of a product that is off sale, nor what the website has no row for', async () => {
+    const { data, result, repeat } = await setup();
+    const row = (sku) => data.websiteStock.find((r) => r.sku === sku);
+    const variants = {
+      'RH01-S-Black': 'out_of_stock',
+      'RH01-S-Blue': 'out_of_stock',
+      'RH01-M-Black': 'out_of_stock',
+    };
+    row('RH01').is_salable = false;
+    expect((await repeat()).status).toBe('ok');
+    expect(stockOf(result)).toEqual({ TB01: 'in_stock', ...variants, 'GIFT-WRAP': 'in_stock' });
+
+    // A configurable taken off the website has no row, though its children keep theirs.
+    data.websiteStock = data.websiteStock.filter((r) => r.sku !== 'RH01');
+    // Magento sells nothing by a SKU written in another case.
+    row('TB01').sku = 'tb01';
+    expect((await repeat()).status).toBe('ok');
+    expect(stockOf(result)).toEqual({ TB01: 'out_of_stock', ...variants, 'GIFT-WRAP': 'in_stock' });
+  });
+
+  it("asks about the default store view's website, not another one of the store", async () => {
+    const { data, repeat } = await setup();
+    data.websites.splice(1, 0, { id: 2, code: 'wholesale', name: 'Wholesale' });
+    api.calls.length = 0;
+    expect((await repeat()).status).toBe('ok');
+    expect(stockCalls()).toEqual([
+      '/rest/V1/store/websites',
+      '/rest/V1/inventory/dump-stock-index-data/website/base',
+    ]);
+  });
+
+  it("reads the catalog's own stock on a store without multi-source inventory", async () => {
+    const { data, result, repeat } = await setup({ inventory: false });
+    expect(stockOf(result)).toEqual({
+      TB01: 'in_stock',
+      'RH01-S-Black': 'in_stock',
+      'RH01-S-Blue': 'out_of_stock',
+      'RH01-M-Black': 'in_stock',
+      // Not in the list, and not found when asked about by its SKU.
+      'GIFT-WRAP': 'in_stock',
+    });
+
+    api.calls.length = 0;
+    // The products' own rows are on the second page.
+    data.stockItems.unshift(
+      ...Array.from({ length: 1000 }, (_, n) => ({ product_id: 5000 + n, is_in_stock: true })),
+    );
+    data.stockItems.find((r) => r.product_id === 10).is_in_stock = false;
+    data.pages[1].items.find((p) => p.sku === 'GIFT-WRAP').sku = 'GIFT/WRAP';
+    data.unlisted = { json: { product_id: 30, qty: null, is_in_stock: false } };
+    expect((await repeat()).status).toBe('ok');
+    expect(stockOf(result)).toEqual({
+      TB01: 'in_stock',
+      'RH01-S-Black': 'out_of_stock',
+      'RH01-S-Blue': 'out_of_stock',
+      'RH01-M-Black': 'out_of_stock',
+      'GIFT/WRAP': 'out_of_stock',
+    });
+    expect(stockCalls().slice(2)).toEqual([
+      '/rest/V1/stockItems/lowStock/',
+      '/rest/V1/stockItems/lowStock/',
+      '/rest/V1/stockItems/GIFT%2FWRAP',
+    ]);
+    const lists = api.calls.filter((c) => c.path.endsWith('/lowStock/')).map((c) => c.query);
+    expect(lists.map((q) => q.currentPage)).toEqual(['1', '2']);
+    expect(lists[0]).toMatchObject({ scopeId: '0', qty: '100000000', pageSize: '1000' });
+  });
+
+  it('asks one by one about a bounded number of products, and takes the rest as in stock', async () => {
+    const { data, result, repeat } = await setup({ inventory: false });
+    const wrap = data.pages[1].items.find((p) => p.sku === 'GIFT-WRAP');
+    data.pages[1].items.push(
+      ...Array.from({ length: MAX_ASKED }, (_, n) => ({ ...wrap, id: 1000 + n, sku: `CARD-${n}` })),
+    );
+    api.calls.length = 0;
+    expect((await repeat()).status).toBe('ok');
+    expect(stockCalls().filter((path) => /stockItems\/(GIFT|CARD)/.test(path))).toHaveLength(
+      MAX_ASKED,
+    );
+    expect(stockOf(result)[`CARD-${MAX_ASKED - 1}`]).toBe('in_stock');
+  });
+
+  it.each([
+    ['the website of the store view', true, (data) => (data.websites = [])],
+    ['the rows of the stock list', true, (data) => (data.websiteStock = { message: 'busy' })],
+    ["the total of the catalog's own stock", false, (data) => (data.stockTotal = 'many')],
+    ['the rows its total counts', false, (data) => (data.stockTotal = 1500)],
+  ])('keeps the catalog when an answer comes back without %s', async (_, inventory, lose) => {
+    const { data, result, repeat } = await setup({ inventory });
+    const before = globalThis.structuredClone(result.variants);
+    lose(data);
+    const outcome = await repeat();
+    expect(outcome.status).toBe('format_error');
+    expect(outcome.error).toMatch(/stock list/);
+    expect(result.variants).toEqual(before);
+  });
+
+  it("keeps the catalog when the store can't say about one product", async () => {
+    const { data, result, repeat } = await setup({ inventory: false });
+    const before = globalThis.structuredClone(result.variants);
+    data.pages[1].items.find((p) => p.sku === 'GIFT-WRAP').sku = 'GIFT/WRAP';
+    data.unlisted = { status: 500, json: { message: 'Internal Error' } };
+    expect((await repeat()).status).not.toBe('ok');
+    expect(result.variants).toEqual(before);
+  });
+
+  it('names the permission to give when a saved token may not read stock', async () => {
+    const { request } = await store({ mayReadStock: false });
+    const { outcome, variants } = await runSync(
+      connector,
+      { url: 'https://shop.example', account: 'shop.example' },
+      { credentials: { accessToken: TOKEN, urlSuffix: '.html' }, request },
+    );
+    expect(outcome).toMatchObject({ status: 'format_error' });
+    expect(outcome.error).toMatch(/can't read stock.*Stores › Inventory › Stocks/);
+    expect(variants).toEqual([]);
   });
 });
