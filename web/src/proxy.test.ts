@@ -371,6 +371,30 @@ describe('proxy: two-factor (#3482)', () => {
     expect(await res.json()).toMatchObject({ code: 'mfa_required' });
   });
 
+  it('takes the level of an API call from the checked session, never from a cookie as sent', async () => {
+    session.user = withApp;
+    const says = (aal: string) =>
+      `base64-${btoa(JSON.stringify({ access_token: `h.${btoa(JSON.stringify({ aal }))}.s` }))}`;
+    const call = (path: string) =>
+      proxy(
+        new NextRequest(`https://app.example.com${path}`, {
+          headers: {
+            cookie: `sb-other-auth-token=${says('aal2')}; sb-app-auth-token=${says('aal1')}`,
+          },
+        }),
+      );
+    // One the IP allowlist checks, and one it leaves alone.
+    for (const path of ['/api/keys', '/api/oauth/connections']) {
+      const res = await call(path);
+      expect(res.status, path).toBe(401);
+      expect(await res.json(), path).toMatchObject({ code: 'mfa_required' });
+    }
+    session.aal = 'aal2';
+    for (const path of ['/api/keys', '/api/oauth/connections']) {
+      expect((await call(path)).status, path).toBe(200);
+    }
+  });
+
   it('keeps the code page open, and lets an aal2 session or a person without an app through', async () => {
     session.user = withApp;
     expect((await proxy(new NextRequest('https://app.example.com/two-factor'))).status).toBe(200);
