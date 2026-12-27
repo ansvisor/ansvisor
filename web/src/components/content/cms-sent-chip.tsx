@@ -35,6 +35,7 @@ export function CmsSentChip({ last }: { last: NonNullable<DraftCms['last']> }) {
   return (
     <span
       title={failed && last.error ? `${tip} ${last.error}` : tip}
+      data-guide="cms-sent"
       className={cn(
         'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-xs font-medium',
         failed

@@ -805,7 +805,7 @@ function PlatformBreakdown({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
+        <div className="space-y-3" data-guide="platform-gaps">
           {rows.map((row) => {
             const max = Math.max(row.brandScore, row.competitorScore, 1);
             const name = (
@@ -1268,6 +1268,7 @@ function PromptComparisonGrouped({
             {/* Group Header */}
             <div
               role="button"
+              data-guide="h2h-prompt"
               tabIndex={0}
               onClick={() => toggle(group.promptId)}
               onKeyDown={(e) => {
@@ -1524,7 +1525,7 @@ function GapStrengthList({
   const sorted = isGap ? groups : [...groups].reverse();
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-guide={isGap ? 'h2h-gaps' : 'h2h-wins'}>
       {sorted.map((group, i) => {
         const isOpen = expanded.has(group.promptId);
         const hasMultiple = group.items.length > 1;

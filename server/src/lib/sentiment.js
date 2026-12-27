@@ -31,6 +31,7 @@ import { brandMentionRanges, competitorMentionRanges } from './response-parser.j
 import { ownBrandNames } from './brand-aliases.js';
 import { logger } from './logger.js';
 import { generationCostUsd } from './improve-cost.js';
+import { modelsToTry } from './local-model.js';
 import { noteSentimentUsage } from './sentiment-failures.js';
 import { objectOptions } from './structured-output.js';
 
@@ -238,16 +239,15 @@ export function sentimentChatModel(available = getAvailableProviders()) {
  * Haiku (with an Anthropic key), then DEFAULT_SENTIMENT_MODEL. A
  * SENTIMENT_MODEL pinned to a model its provider has since retired (as
  * openai/gpt-5-mini was in Dec 2026) no longer fails every answer while
- * someone finds the setting, and a Claude outage falls back to Gemini.
+ * someone finds the setting, and a Claude outage falls back to Gemini. With a
+ * local model, modelsToTry (local-model.js) says which of these it answers.
  */
 export function sentimentChatModels(available = getAvailableProviders()) {
-  return [
-    ...new Set([
-      sentimentChatModel(available),
-      unpinnedModel(available),
-      reachable(DEFAULT_SENTIMENT_MODEL, available),
-    ]),
-  ];
+  return modelsToTry([
+    sentimentChatModel(available),
+    unpinnedModel(available),
+    reachable(DEFAULT_SENTIMENT_MODEL, available),
+  ]);
 }
 
 /** Longest message kept from a model's failure. */

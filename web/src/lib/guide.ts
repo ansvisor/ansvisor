@@ -87,9 +87,7 @@ const chatRows = (agentic: boolean): GuideRow[] =>
           id: 'chatSettings',
           label: 'chatShell.menu.settings',
           href: '/dashboard/chat/settings',
-          pages: ['activity', 'capabilities', 'policy'].map(
-            (page) => `/dashboard/chat/settings/${page}`,
-          ),
+          pages: ['activity', 'capabilities', 'policy'].map((page) => `/dashboard/chat/${page}`),
         },
       ]
     : [{ id: 'home', label: 'nav.chat', href: CHAT_HREF }];
@@ -273,16 +271,20 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
       docs: 'mcp-server',
     });
   }
-  const settingsRows = SETTINGS_ROWS.filter((row) => gates.settings.has(row.section)).map(
-    ({ section, ...row }) => ({ ...row, href: row.href ?? settingsHref(section) }),
-  );
+  const settingsRows: GuideRow[] = SETTINGS_ROWS.filter((row) =>
+    gates.settings.has(row.section),
+  ).map(({ section, ...row }) => ({ ...row, href: row.href ?? settingsHref(section) }));
+  // White label has no line here, but a report's logo is set on it.
+  if (settingsRows[0] && gates.settings.has('white-label')) {
+    settingsRows[0].pages = [settingsHref('white-label')];
+  }
   if (settingsRows.length > 0) {
     areas.push({
       id: 'settings',
       label: 'nav.settings',
       group: 'more',
       icon: Settings,
-      href: settingsRows[0].href,
+      href: settingsRows[0].href ?? null,
       rows: settingsRows,
       docs: gates.settings.has('menu-access') ? 'menu-access' : undefined,
     });

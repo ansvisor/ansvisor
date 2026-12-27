@@ -14,7 +14,7 @@ vi.mock('@/i18n/navigation', () => ({
   usePathname: () => state.path,
 }));
 
-import { setWalk, useWalk } from '@/lib/guide-walk';
+import { findAt, findNamed, setWalk, useWalk } from '@/lib/guide-walk';
 import { GuideWalk } from './guide-walk';
 
 function Host() {
@@ -69,12 +69,24 @@ it('lights the real button, goes on when it is pressed, and ends with the next t
   wait(1000);
   expect(card()?.textContent).toContain('Step 2 of 3');
   press('Next');
+  wait(1000);
   press('Next');
   expect(card()?.textContent).toContain('Well done');
   expect(window.localStorage.getItem('ansvisor.guideDone')).toBe('board');
   press('Start');
   expect(push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
   expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBe('search:0');
+});
+
+it('finds a title with a badge after it, and not the field a list keeps for forms', () => {
+  const main = document.querySelector('main')!;
+  main.innerHTML =
+    '<div data-slot="card-title" id="title">Visibility score alerts<span>Admins</span></div>';
+  expect(findNamed('Visibility score alerts')?.id).toBe('title');
+  main.innerHTML = '<input id="hidden" /><input id="field" />';
+  const hidden = document.getElementById('hidden')!;
+  hidden.getBoundingClientRect = () => new DOMRect(0, 0, 1, 1);
+  expect(findAt('input')?.id).toBe('field');
 });
 
 it('says when the button isn’t on the page, and claims nothing that was only skipped', () => {
@@ -86,6 +98,25 @@ it('says when the button isn’t on the page, and claims nothing that was only s
   press('Skip step');
   expect(card()).toBeNull();
   expect(window.localStorage.getItem('ansvisor.guideDone')).toBeNull();
+});
+
+it('brings what is lit back on screen when the page jumps, until the person scrolls', () => {
+  const button = document.getElementById('page')!;
+  let top = 1900;
+  button.getBoundingClientRect = () => new DOMRect(10, top, 100, 30);
+  const scroll = vi.fn(() => void (top = 400));
+  button.scrollIntoView = scroll;
+  act(() => setWalk({ topic: 'board', stop: 0 }));
+  wait(1000);
+  expect(scroll).toHaveBeenCalledTimes(1);
+  // The page finishes loading and is at its top again.
+  top = 1900;
+  wait(300);
+  expect(scroll).toHaveBeenCalledTimes(2);
+  act(() => void window.dispatchEvent(new Event('wheel')));
+  top = 1900;
+  wait(1000);
+  expect(scroll).toHaveBeenCalledTimes(2);
 });
 
 it('goes back to the clip', () => {

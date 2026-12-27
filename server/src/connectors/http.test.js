@@ -96,6 +96,20 @@ describe('requestJson against a fake API', () => {
     expect(err.message).not.toContain('ck_secret');
   });
 
+  it('gives what the API said only to a caller that asks, out of sight of a log', async () => {
+    api = await startFakeApi({
+      'POST /items': () => ({ status: 400, json: { errors: [{ path: 'slug' }] } }),
+      'POST /html': () => ({ status: 400, text: '<html>' }),
+    });
+    const post = (path, opts) =>
+      api.request(`${api.origin}${path}`, { method: 'POST', body: {}, ...opts }).catch((e) => e);
+    const err = await post('/items', { errorBody: true });
+    expect(err.body).toEqual({ errors: [{ path: 'slug' }] });
+    expect(Object.keys(err)).not.toContain('body');
+    expect((await post('/items')).body).toBeUndefined();
+    expect((await post('/html', { errorBody: true })).body).toBeNull();
+  });
+
   it('tries again on 429 and 5xx, as long as Retry-After says, and stops past the limit', async () => {
     let n = 0;
     api = await startFakeApi({

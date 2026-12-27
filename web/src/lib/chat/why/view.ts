@@ -1,4 +1,5 @@
 import type { CauseKind, Confidence, WhyMetric, WhyNamed, WhyResult } from './explain';
+import type { WhyMoved } from './moved';
 
 /**
  * A Why analysis as the browser gets it (CHAT-22 §1 item 4, mockup #f-why):
@@ -28,6 +29,8 @@ export interface ChatWhyCause {
   cells: number;
   urls: string[];
   rows: ChatWhyRow[];
+  /** The competitors that entered or left the answers; absent on an older analysis. */
+  rivals?: string[];
 }
 
 export interface ChatWhy {
@@ -50,6 +53,10 @@ export interface ChatWhy {
   same: { a: number; b: number } | null;
   prompts: { added: number; removed: number };
   named: WhyNamed | null;
+  /** Where it moved: platforms, topics, prompts lost and won; absent on an older analysis. */
+  moved?: WhyMoved | null;
+  /** The day a brand with no earlier period can be compared from; null when it has one. */
+  compareFrom?: string | null;
   /** Answers to open by their place (`answers/{i}`); position null when not named. */
   answers: { prompt: string; position: number | null }[];
   excludedCells: number;
@@ -103,6 +110,7 @@ export function whyView(
         date: row.date,
         answer: !!row.answer,
       })),
+      ...(cause.rivals?.length ? { rivals: cause.rivals } : {}),
     })),
     remainder: {
       kind: unexplained.kind,
@@ -118,6 +126,8 @@ export function whyView(
       removed: result.mix_effect?.prompts_removed ?? 0,
     },
     named: result.named ?? null,
+    moved: result.moved ?? null,
+    compareFrom: result.tracking?.compare_from ?? null,
     answers: (result.answers ?? []).map(({ prompt, position }) => ({ prompt, position })),
     excludedCells: result.excluded_cells ?? 0,
     stableCells: result.stable_cells ?? 0,
@@ -131,6 +141,8 @@ export function whyView(
 export type WhyLead =
   | 'swing'
   | 'noData'
+  | 'early'
+  | 'few'
   | 'promptsMostly'
   | 'prompts'
   | 'engines'
@@ -158,7 +170,10 @@ const LEADS: Partial<Record<CauseKind, WhyLead>> = {
 
 /** The cause with the largest share of the change, unless the rest is larger or it has no name. */
 export function whyLead(why: ChatWhy): WhyLead {
-  if (why.delta === null || why.noise === 'not_measurable') return 'noData';
+  // Nothing in the later period; nothing before it; or too few answers to tell a move from a swing.
+  if (why.valueB === null) return 'noData';
+  if (why.valueA === null) return 'early';
+  if (why.delta === null || why.noise === 'not_measurable') return 'few';
   if (why.noise === 'within_normal_swing') return 'swing';
   const top = why.causes.reduce<ChatWhyCause | null>(
     (most, cause) => ((cause.share ?? 0) > (most?.share ?? 0) ? cause : most),

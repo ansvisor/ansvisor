@@ -123,7 +123,7 @@ describe('WhyCard', () => {
   it('gives the metric’s two values and its change, then what explains it', async () => {
     await render();
     const text = container.textContent ?? '';
-    expect(text).toContain('Google AI Overviews citation rate');
+    expect(text).toContain('Your brand on Google AI Overviews: Citation rate');
     expect(text).toContain('Oct 19 – Oct 25 vs Oct 12 – Oct 18');
     expect(text).toContain('52was 58▼ 6');
     expect(text).toContain('The biggest part: lost citations.');
@@ -343,5 +343,52 @@ describe('WhyCard', () => {
     expect(container.querySelector('details')!.textContent).toContain(
       '2,300 tracked runs · 4,200 prompt-engine pairs',
     );
+  });
+
+  it('shows where it moved: platforms before and now, prompts lost and who gained there', async () => {
+    const row = { hits_before: 6, answers_before: 7, hits_now: 0, answers_now: 7 };
+    const platform = { answers_before: 70, answers_now: 70 };
+    await render({
+      ...why,
+      engines: ['gemini-web', 'chatgpt-web'],
+      moved: {
+        platforms: [
+          { ...platform, slug: 'gemini-web', before: 35, now: 12, change: -23 },
+          { ...platform, slug: 'chatgpt-web', before: null, now: 20, change: null },
+        ],
+        topics: [],
+        by: 'named',
+        lost: {
+          total: 4,
+          prompts: [{ prompt: 'best aeo tool', slug: 'gemini-web', ...row, rival: 'Lumora' }],
+        },
+        gained: { total: 0, prompts: [] },
+      },
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('Your brand: Citation rate');
+    expect(text).toContain('35 → 12');
+    expect(text).toContain('— → 20');
+    expect(text).toContain('Prompts that stopped naming you (4)');
+    expect(text).toContain('6/7 → 0/7 · Lumora gained there');
+    expect(text).not.toContain('started naming you');
+    expect(container.querySelector('a[href*="platform=gemini-web"]')).not.toBeNull();
+  });
+
+  it('never says only that data is missing: a new brand gets its number and the day to compare', async () => {
+    await render({
+      ...why,
+      valueA: null,
+      delta: null,
+      noise: 'not_measurable',
+      direction: 'flat',
+      causes: [],
+      compareFrom: '2026-10-31',
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('This is your number now.');
+    expect(text).toContain('A comparison can start on Oct 31.');
+    await render({ ...why, noise: 'not_measurable', causes: [] });
+    expect(container.textContent).toContain('Few answers so far: a first sign, not a trend.');
   });
 });

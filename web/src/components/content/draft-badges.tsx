@@ -28,7 +28,7 @@ export const DRAFT_METHOD_BADGE: Record<DraftMethod, string> = {
 export function DraftStatusBadge({ status }: { status: DraftStatus }) {
   const t = useTranslations('contentEditor.status');
   return (
-    <Badge variant="outline" className={DRAFT_STATUS_BADGE[status]}>
+    <Badge variant="outline" className={DRAFT_STATUS_BADGE[status]} data-guide="draft-status">
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {t(status)}
     </Badge>

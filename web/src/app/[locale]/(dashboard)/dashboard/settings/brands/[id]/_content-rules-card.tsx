@@ -136,7 +136,7 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
         </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
-      <CardContent className="min-w-0 space-y-5">
+      <CardContent data-guide="content-rules" className="min-w-0 space-y-5">
         {field('voice', voice, setVoice)}
         {field('always', always, setAlways, MAX_STANDARD_ITEMS)}
         {field('never', never, setNever, MAX_STANDARD_ITEMS)}

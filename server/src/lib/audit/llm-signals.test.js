@@ -255,6 +255,25 @@ describe('evaluateLlmSignals', () => {
       model: 'anthropic/claude-haiku-4-5-20251001',
     });
   });
+
+  it('keeps a local model’s verdicts as its own, so a key added later judges the page again', async () => {
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', 'local/qwen3:8b');
+    await evaluateLlmSignals(page());
+    expect(generateObject.mock.calls[0][0].model).toEqual({ model: 'local/qwen3:8b' });
+    generateObject.mockClear();
+
+    await evaluateLlmSignals(page());
+    expect(generateObject).not.toHaveBeenCalled();
+
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'g-test');
+    await evaluateLlmSignals(page());
+    expect(generateObject.mock.calls.map(([call]) => call.model)).toEqual([
+      { model: DEFAULT_MODEL },
+      { model: DEFAULT_MODEL },
+    ]);
+  });
 });
 
 describe('the body view’s author facts (2026-11-19)', () => {

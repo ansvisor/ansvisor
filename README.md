@@ -33,7 +33,7 @@ See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name yo
   </tr>
 </table>
 
-[Ansvisor official website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Ansvisor official website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [Guides](https://www.ansvisor.com/guides?utm_source=github&utm_medium=readme) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
@@ -77,6 +77,8 @@ Prompts are the questions your buyers ask AI. Start from what they really ask, n
   </tr>
 </table>
 
+Step by step: [group prompts by topic to see where you win](https://www.ansvisor.com/guides/organize-prompts-by-topic?utm_source=github&utm_medium=readme).
+
 ## See where AI recommends you, and where it picks rivals
 
 Every answer that names you or a rival, with the sources behind it. **Visibility** shows where you're named on 13 AI platforms, every day, and why it changed:
@@ -98,6 +100,8 @@ Every answer that names you or a rival, with the sources behind it. **Visibility
   </tr>
 </table>
 
+Step by step: [find out why your AI visibility dropped](https://www.ansvisor.com/guides/why-ai-visibility-dropped?utm_source=github&utm_medium=readme).
+
 ## Know what to do next to get recommended
 
 Changes become a short, ranked list, each with why and when it's done.
@@ -108,6 +112,8 @@ Changes become a short, ranked list, each with why and when it's done.
     <td width="50%" valign="top"><img src=".github/assets/readme/today.jpg" alt="Action Center Today view" /><p><b>Today</b>: what changed this week, what waits for your OK, and today&rsquo;s focus.</p></td>
   </tr>
 </table>
+
+Step by step: [start each day with the three most useful actions](https://www.ansvisor.com/guides/daily-ai-visibility-routine?utm_source=github&utm_medium=readme).
 
 ## Get cited: content and site fixes AI trusts
 
@@ -130,6 +136,8 @@ Most tools stop at a dashboard. Ansvisor finds the gaps, writes the pages and ch
 | Content briefs             | 10            | 50            |
 | New pages or optimizations | 25 or 50      | 125 or 250    |
 | Site audits                | 100           | 500           |
+
+Step by step: [turn a content opportunity into a draft](https://www.ansvisor.com/guides/turn-content-idea-into-draft?utm_source=github&utm_medium=readme).
 
 ## Let AI agents do the work
 
@@ -154,6 +162,8 @@ See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for Chat
 
 Building a site with Lovable, v0, Bolt, Cursor or Webflow? The free [AI search kit](https://docs.ansvisor.com/guides/ai-search-kit/overview) makes it ready for AI search from the start.
 
+Step by step: [set up agents for work that repeats](https://www.ansvisor.com/guides/set-up-ai-search-agents?utm_source=github&utm_medium=readme).
+
 ## Works with the tools you already use
 
 Bring your data in, send content out, and take the results anywhere. [**See all integrations**](https://www.ansvisor.com/integration?utm_source=github&utm_medium=readme)
@@ -162,7 +172,7 @@ Bring your data in, send content out, and take the results anywhere. [**See all 
 | --- | --- |
 | **Work from your AI app** | [Claude](https://www.ansvisor.com/integration/claude?utm_source=github&utm_medium=readme), [ChatGPT](https://www.ansvisor.com/integration/chatgpt?utm_source=github&utm_medium=readme), [Cursor](https://www.ansvisor.com/integration/cursor?utm_source=github&utm_medium=readme), [any MCP client](https://www.ansvisor.com/integration/mcp-server?utm_source=github&utm_medium=readme) |
 | **Build a site AI can read** | [Lovable](https://www.ansvisor.com/integration/lovable?utm_source=github&utm_medium=readme), [Bolt](https://www.ansvisor.com/integration/bolt?utm_source=github&utm_medium=readme), [v0](https://www.ansvisor.com/integration/v0?utm_source=github&utm_medium=readme), [Replit](https://www.ansvisor.com/integration/replit?utm_source=github&utm_medium=readme), [Base44](https://www.ansvisor.com/integration/base44?utm_source=github&utm_medium=readme) |
-| **Publish content** | [Webflow](https://www.ansvisor.com/integration/webflow?utm_source=github&utm_medium=readme), [WordPress](https://www.ansvisor.com/integration/wordpress?utm_source=github&utm_medium=readme), [Framer](https://www.ansvisor.com/integration/framer?utm_source=github&utm_medium=readme), [Wix](https://www.ansvisor.com/integration/wix?utm_source=github&utm_medium=readme), [Ghost](https://www.ansvisor.com/integration/ghost?utm_source=github&utm_medium=readme), [Contentful](https://www.ansvisor.com/integration/contentful?utm_source=github&utm_medium=readme), [Strapi](https://docs.ansvisor.com/guides/send-to-cms#connect-strapi), [GitHub](https://www.ansvisor.com/integration/github?utm_source=github&utm_medium=readme), [IndexNow](https://www.ansvisor.com/integration/indexnow?utm_source=github&utm_medium=readme) |
+| **Publish content** | [Webflow](https://www.ansvisor.com/integration/webflow?utm_source=github&utm_medium=readme), [WordPress](https://www.ansvisor.com/integration/wordpress?utm_source=github&utm_medium=readme), [Framer](https://www.ansvisor.com/integration/framer?utm_source=github&utm_medium=readme), [Wix](https://www.ansvisor.com/integration/wix?utm_source=github&utm_medium=readme), [Ghost](https://www.ansvisor.com/integration/ghost?utm_source=github&utm_medium=readme), [Contentful](https://www.ansvisor.com/integration/contentful?utm_source=github&utm_medium=readme), [Strapi](https://docs.ansvisor.com/guides/send-to-cms#connect-strapi), [Directus](https://docs.ansvisor.com/guides/send-to-cms#connect-directus), [Payload](https://docs.ansvisor.com/guides/send-to-cms#connect-payload), [Sanity](https://docs.ansvisor.com/guides/send-to-cms#connect-sanity), [GitHub](https://www.ansvisor.com/integration/github?utm_source=github&utm_medium=readme), [IndexNow](https://www.ansvisor.com/integration/indexnow?utm_source=github&utm_medium=readme) |
 | **Track products** | [WooCommerce](https://www.ansvisor.com/integration/woocommerce?utm_source=github&utm_medium=readme), [BigCommerce](https://www.ansvisor.com/integration/bigcommerce?utm_source=github&utm_medium=readme), [Squarespace](https://www.ansvisor.com/integration/squarespace?utm_source=github&utm_medium=readme), [Magento](https://www.ansvisor.com/integration/magento?utm_source=github&utm_medium=readme), [OpenCart](https://www.ansvisor.com/integration/opencart?utm_source=github&utm_medium=readme), [Trendyol](https://www.ansvisor.com/integration/trendyol?utm_source=github&utm_medium=readme), [Hepsiburada](https://www.ansvisor.com/integration/hepsiburada?utm_source=github&utm_medium=readme), [n11](https://www.ansvisor.com/integration/n11?utm_source=github&utm_medium=readme) |
 | **Measure visits and AI bots** | [Google Analytics](https://www.ansvisor.com/integration/google-analytics-ga4?utm_source=github&utm_medium=readme), [Google Search Console](https://www.ansvisor.com/integration/google-search-console-gsc?utm_source=github&utm_medium=readme), [Bing Webmaster Tools](https://www.ansvisor.com/integration/bing-webmaster-tools?utm_source=github&utm_medium=readme), [Cloudflare](https://www.ansvisor.com/integration/cloudflare?utm_source=github&utm_medium=readme), [Vercel](https://www.ansvisor.com/integration/vercel?utm_source=github&utm_medium=readme), [Fastly](https://www.ansvisor.com/integration/fastly?utm_source=github&utm_medium=readme), [Netlify](https://www.ansvisor.com/integration/netlify?utm_source=github&utm_medium=readme), [Akamai](https://www.ansvisor.com/integration/akamai?utm_source=github&utm_medium=readme), [AWS CloudFront](https://www.ansvisor.com/integration/aws-cloudfront?utm_source=github&utm_medium=readme) |
 | **Report** | [Google Sheets](https://www.ansvisor.com/integration/google-sheets?utm_source=github&utm_medium=readme), [Looker Studio](https://www.ansvisor.com/integration/google-looker-studio?utm_source=github&utm_medium=readme), [Tableau](https://www.ansvisor.com/integration/tableau?utm_source=github&utm_medium=readme), [Power BI](https://www.ansvisor.com/integration/power-bi?utm_source=github&utm_medium=readme), [Grafana](https://www.ansvisor.com/integration/grafana?utm_source=github&utm_medium=readme), [BigQuery](https://www.ansvisor.com/integration/bigquery?utm_source=github&utm_medium=readme), [Amazon S3](https://www.ansvisor.com/integration/amazon-s3?utm_source=github&utm_medium=readme), [Google Cloud Storage](https://www.ansvisor.com/integration/google-cloud-storage?utm_source=github&utm_medium=readme), [Snowflake](https://www.ansvisor.com/integration/snowflake?utm_source=github&utm_medium=readme), [Databricks](https://www.ansvisor.com/integration/databricks?utm_source=github&utm_medium=readme), [Amazon Redshift](https://www.ansvisor.com/integration/amazon-redshift?utm_source=github&utm_medium=readme) |
@@ -278,6 +288,10 @@ It starts a local database with a sample brand, runs the app and prints the logi
 
 Deploys the web app and the API from `render.yaml`; you bring a Supabase project. See the [Render guide](https://docs.ansvisor.com/self-host/render).
 
+### Or run it on Kubernetes
+
+The Helm chart in [`deploy/helm/ansvisor`](deploy/helm/ansvisor) runs the web app, the API and the daily tracking job; you bring a Supabase project and build the two images. See the [Kubernetes guide](https://docs.ansvisor.com/self-host/kubernetes).
+
 ### Or open it in GitHub Codespaces
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
@@ -389,6 +403,7 @@ ansvisor/
 ├── server/              # Express backend (Node.js ESM)
 ├── supabase/            # Database migrations and config
 ├── scripts/             # Version management tooling
+├── deploy/helm/         # Helm chart for Kubernetes
 ├── docker-compose.yml   # Containerized deployment
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md

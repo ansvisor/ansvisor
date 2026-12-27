@@ -22,7 +22,9 @@ import { PageFetchError, checkPageUrl, publicOnlyLookup } from '../lib/safe-fetc
  * ('rate_limited'), and the daily run tries the source again later.
  *
  * Errors name the method, host and path only: never the query (some APIs
- * take a key there), the headers or the body.
+ * take a key there), the headers or the body. A caller that needs to know
+ * what the API refused asks for it (`errorBody`): the answer's JSON is then
+ * the error's `body`, not enumerable, so a log of the error leaves it out.
  */
 
 export const REQUEST_TIMEOUT_MS = 30_000;
@@ -75,6 +77,15 @@ export function nextLink(headers) {
     }
   }
   return null;
+}
+
+/** An answer's JSON, or null when it isn't any. */
+function jsonOrNull(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 const where = (method, url) => `${method} ${url.host}${url.pathname}`;
@@ -144,7 +155,7 @@ function once(url, { method, headers, body, lookup, signal, maxBytes }) {
  * Calls a JSON API (see above).
  *
  * @param {string} address
- * @param {{ method?: string, headers?: Record<string, string>, query?: Record<string, string|number>, body?: unknown, form?: Record<string, string>, text?: boolean, idempotent?: boolean, timeoutMs?: number, maxBytes?: number, retries?: number, maxWaitMs?: number, lookup?: Function, ports?: string[], allowHttp?: boolean, sleep?: (ms: number) => Promise<void>, signal?: AbortSignal }} [opts]
+ * @param {{ method?: string, headers?: Record<string, string>, query?: Record<string, string|number>, body?: unknown, form?: Record<string, string>, text?: boolean, idempotent?: boolean, timeoutMs?: number, maxBytes?: number, retries?: number, maxWaitMs?: number, errorBody?: boolean, lookup?: Function, ports?: string[], allowHttp?: boolean, sleep?: (ms: number) => Promise<void>, signal?: AbortSignal }} [opts]
  *   `body` is sent as JSON; `form` instead, as a form
  *   (application/x-www-form-urlencoded), as OAuth token endpoints take it.
  *   `text`: the answer is returned as text, not parsed (a JSONL export).
@@ -167,6 +178,7 @@ export async function requestJson(address, opts = {}) {
     maxBytes = MAX_BODY_BYTES,
     retries = RETRIES,
     maxWaitMs = MAX_WAIT_MS,
+    errorBody = false,
     lookup = publicOnlyLookup,
     ports,
     allowHttp = false,
@@ -249,11 +261,13 @@ export async function requestJson(address, opts = {}) {
       }
       const retriable = RETRY_STATUSES.has(status) && (idempotent || status === 429);
       if (!retriable || attempt >= retries) {
-        throw new ConnectorHttpError(
+        const failed = new ConnectorHttpError(
           status === 429 ? 'rate_limited' : 'http_error',
           `${where(method, url)} answered ${status}`,
           { status },
         );
+        if (errorBody) Object.defineProperty(failed, 'body', { value: jsonOrNull(res.text) });
+        throw failed;
       }
       wait = retryAfterMs(res.headers) ?? 1000 * 2 ** attempt;
       if (wait > maxWaitMs) {

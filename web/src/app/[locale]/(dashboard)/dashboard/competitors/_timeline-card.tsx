@@ -134,7 +134,7 @@ export function CompetitorTimelineCard({
                 competitorName={competitorName}
               />
             </div>
-            <div>
+            <div data-guide="rival-page-events">
               <p className="mb-1 text-xs font-medium">{t('events')}</p>
               {events.length === 0 ? (
                 <p className="text-xs text-muted-foreground">

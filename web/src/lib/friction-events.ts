@@ -58,7 +58,10 @@ export type CmsTarget =
   | 'github'
   | 'ghost'
   | 'contentful'
-  | 'strapi';
+  | 'strapi'
+  | 'directus'
+  | 'payload_cms'
+  | 'sanity';
 
 /**
  * Why a wall stood in the way: the plan lacks the feature ('plan') or is at

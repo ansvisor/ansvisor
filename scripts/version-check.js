@@ -13,6 +13,7 @@ const packages = [
   { name: 'server', path: resolve(root, 'server/package.json') },
 ];
 const composePath = resolve(root, 'docker-compose.yml');
+const chartPath = resolve(root, 'deploy/helm/ansvisor/Chart.yaml');
 
 const versions = packages.map(({ name, path }) => {
   const { version } = JSON.parse(readFileSync(path, 'utf8'));
@@ -34,10 +35,22 @@ if (imageVersions.length !== 2) {
 
 versions.push(...imageVersions);
 
+const chart = readFileSync(chartPath, 'utf8');
+const chartVersions = [...chart.matchAll(/^(version|appVersion): (.+)$/gm)].map(
+  ([, field, version]) => ({ name: `Helm chart ${field}`, version }),
+);
+
+if (chartVersions.length !== 2) {
+  console.error('Could not find both version and appVersion in the Helm chart.');
+  process.exit(1);
+}
+
+versions.push(...chartVersions);
+
 const allMatch = versions.every((v) => v.version === versions[0].version);
 
 if (allMatch) {
-  console.log(`All package and docker-compose versions at v${versions[0].version}`);
+  console.log(`All package, docker-compose and Helm chart versions at v${versions[0].version}`);
   process.exit(0);
 } else {
   console.error('Version mismatch:');

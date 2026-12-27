@@ -36,7 +36,7 @@ The last window shows where to go next: invite your team, connect your data, com
 
 ## Skip it or go back
 
-**Back** shows the card before. **Skip**, or the bar's **×**, puts the guide away. Your place is kept in this browser, for each brand.
+**Next** goes on, also on a card that asks you to press something. **Back** shows the card before. **Skip**, or the bar's **×**, puts the guide away. Your place is kept in this browser, for each brand.
 
 ## Take it again
 

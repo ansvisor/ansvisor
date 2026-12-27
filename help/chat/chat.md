@@ -274,9 +274,11 @@ Once Chat has read text from outside your workspace in a run, it opens another s
 
 Ask Chat why a number moved, such as "Why did ChatGPT visibility drop last week?". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.
 
-The answer gives both values and the change in a few sentences, first saying when it is within normal swing. Its card ranks the causes found in tracked answers, such as a citation lost to a competitor or a worse Site Audit. Chat never says a cause made it happen.
+The answer starts with what was measured: your number before and now, the platform, topic and prompts that moved, and the competitor that gained. Then come the likely reasons, marked as likely, and one next step. Chat never makes a cause up or says one made it happen. It all comes from scheduled tracking, never a new AI query.
 
-It all comes from scheduled tracking, never a new AI query.
+## When there is little to compare
+
+A day or two is a day's swing, so Chat compares the last 3 days with the 7 before and says so. For a new brand it gives your number now, who is named most, and the day a comparison can start: after 6 tracked days. On few answers it calls the change a first sign, not a trend.
 
 ## What explains the change
 
@@ -284,7 +286,11 @@ The answer opens with a card: the value now and before, then one sentence on the
 
 Each cause shows its share of the change, or the points it took off it. Open one for its prompts, the page cited before and now, and the day. Each says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. What the causes don't cover shows as **Shifts across AI answers**.
 
-**Named most in answers** compares you with your three most named competitors. **Answers to open** lists up to three recent answers. **How this was measured** has the periods, the runs compared and the normal swing.
+## Where the number moved
+
+**By platform** shows each platform before and now. **Prompts that stopped naming you** and **Prompts that started naming you** list up to five each, with the platform, the answers that named you, and the competitor that moved there. A prompt is listed only when at least 2 namings were expected at its earlier (or new) rate, so a rarely named prompt isn't called lost after a few days. A platform's name opens its prompts.
+
+**Named most in answers** compares you with your three most named competitors, before and now. **Answers to open** lists up to three recent answers. **How this was measured** has the periods, the runs compared and the normal swing.
 
 ## Close a task from what Chat made
 

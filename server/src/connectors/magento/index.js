@@ -14,8 +14,16 @@ import { ConnectorHttpError } from '../http.js';
  *   - GET {store}/rest/V1/products?searchCriteria[…]: the enabled products,
  *     paged, `{ items, search_criteria, total_count }`;
  *   - GET {store}/rest/V1/products/attributes/{code}/options: the labels of
- *     the option ids products carry for color, size, material and brand.
- * Nothing about customers or orders is read.
+ *     the option ids products carry for color, size, material and brand;
+ *   - GET {store}/rest/V1/store/websites: the code of the store view's website;
+ *   - GET {store}/rest/V1/inventory/dump-stock-index-data/website/{code}: what
+ *     that website sells now, `[{ sku, qty, is_salable }]`. Connecting only
+ *     checks the permission it takes, with GET {store}/rest/V1/inventory/stocks;
+ *   - in a store without multi-source inventory, which answers 404 to those
+ *     two, GET {store}/rest/V1/stockItems/lowStock/: the catalog's own stock,
+ *     paged, and GET {store}/rest/V1/stockItems/{sku} for a product it leaves out.
+ * The product list never says what's in stock: Magento sends `stock_item` with
+ * a single product only. Nothing about customers or orders is read.
  *
  * A configurable product becomes one item per enabled child simple product,
  * under the parent's id, name and link. A child that's "Not Visible
@@ -26,6 +34,10 @@ import { ConnectorHttpError } from '../http.js';
 /** Pages read at most, so a store that pages forever can't hold the run. */
 export const MAX_PAGES = 1000;
 export const PER_PAGE = 100;
+/** Rows per page of the catalog's own stock, two short fields each. */
+export const STOCK_PER_PAGE = 1000;
+/** Products that list leaves out, asked about one by one at most: a store's read has ten minutes. */
+export const MAX_ASKED = 500;
 /** Magento's own product URL suffix, used when the person leaves the field empty. */
 export const DEFAULT_URL_SUFFIX = '.html';
 
@@ -40,6 +52,7 @@ const OPTION_ATTRIBUTES = {
 };
 const CATALOG_ERROR =
   "Magento answered with a product list that couldn't be read. Try syncing again.";
+const STOCK_ERROR = "Magento answered with a stock list that couldn't be read. Try syncing again.";
 
 // The shared feed parser also accepts thousands separators. Give it an
 // unambiguous decimal matching the catalog's two-place money columns.
@@ -116,7 +129,7 @@ async function get(request, storeUrl, token, path, query) {
   return data;
 }
 
-/** The default store view's currency and addresses. */
+/** The default store view's website, currency and addresses. */
 async function storeConfig(request, storeUrl, token) {
   const views = await get(request, storeUrl, token, 'store/storeConfigs');
   if (!Array.isArray(views) || !views.length) {
@@ -136,6 +149,7 @@ async function storeConfig(request, storeUrl, token) {
     }
   };
   return {
+    website: view?.website_id,
     currency: currency?.toUpperCase(),
     links: origin(view?.secure_base_link_url) ?? origin(view?.base_link_url),
     media: origin(view?.secure_base_media_url) ?? origin(view?.base_media_url),
@@ -176,6 +190,93 @@ async function readProducts(request, storeUrl, token) {
     if (!data.items.length) throw new FeedFormatError(CATALOG_ERROR);
   }
   throw new FeedFormatError('This Magento catalog has more pages than one sync reads.');
+}
+
+const notFound = (err) => err instanceof ConnectorHttpError && err.status === 404;
+
+/**
+ * Reads stock from Magento's multi-source inventory or, in a store that
+ * answers 404 to it (it runs without it, or on a Magento before 2.3.2), from
+ * the catalog's own. The token has opened the products by then, so a refusal
+ * is thrown as `Refused`, naming the one permission that's missing.
+ */
+async function readStock(Refused, inventory, catalog) {
+  const naming = (permission, err) =>
+    err instanceof ConnectorHttpError && err.code === 'auth'
+      ? new Refused(
+          `This integration can't read stock. In the Magento admin, open it, tick ${permission} under API, save it and try again.`,
+        )
+      : err;
+  try {
+    return await inventory();
+  } catch (err) {
+    if (!notFound(err)) throw naming('Stores › Inventory › Stocks', err);
+  }
+  try {
+    return await catalog();
+  } catch (err) {
+    // From Magento 2.4.1, the products' own permission opens this one.
+    throw naming('Stores › Settings › Configuration › Inventory Section', err);
+  }
+}
+
+/**
+ * Whether the store view's website sells each product now, by product id, as
+ * its product pages say it: from any warehouse it ships from, on backorder, or
+ * with stock not tracked. A product it doesn't sell has no row, and a SKU
+ * written in another case is another product's, there and on those pages.
+ */
+async function readWebsiteStock(request, storeUrl, token, website, products) {
+  const websites = await get(request, storeUrl, token, 'store/websites');
+  const code = Array.isArray(websites) && text(websites.find((w) => w?.id === website)?.code);
+  if (!code) throw new FeedFormatError(STOCK_ERROR);
+  const path = `inventory/dump-stock-index-data/website/${encodeURIComponent(code)}`;
+  const rows = await get(request, storeUrl, token, path);
+  if (!Array.isArray(rows)) throw new FeedFormatError(STOCK_ERROR);
+  const bySku = new Map(rows.map((row) => [row?.sku, row?.is_salable === true]));
+  return new Map(products.map((p) => [String(p.id), bySku.get(p.sku)]));
+}
+
+/** One page of the catalog's own stock. Every quantity Magento can keep is under 100 million. */
+async function readStockPage(request, storeUrl, token, page, pageSize) {
+  const data = await get(request, storeUrl, token, 'stockItems/lowStock/', {
+    scopeId: 0,
+    qty: 1e8,
+    pageSize,
+    currentPage: page,
+    fields: 'items[product_id,is_in_stock],total_count',
+  });
+  if (!Number.isInteger(data?.total_count)) throw new FeedFormatError(STOCK_ERROR);
+  return data;
+}
+
+/** Whether each product is in stock in the catalog's own stock, by product id. */
+async function readCatalogStock(request, storeUrl, token, products) {
+  const stock = new Map();
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const data = await readStockPage(request, storeUrl, token, page, STOCK_PER_PAGE);
+    const rows = Array.isArray(data.items) ? data.items : [];
+    for (const row of rows) stock.set(String(row?.product_id), row?.is_in_stock === true);
+    // No rows where the total says there are some: reading on would miss them.
+    if (!rows.length && (page - 1) * STOCK_PER_PAGE < data.total_count) {
+      throw new FeedFormatError(STOCK_ERROR);
+    }
+    if (page * STOCK_PER_PAGE >= data.total_count) break;
+  }
+  // The list leaves out products saved without a quantity, so ask about each.
+  // One the store can't find, or past the most we ask about, counts as in stock.
+  const unlisted = products.filter((p) => !stock.has(String(p.id)));
+  for (const [n, { id, sku }] of unlisted.entries()) {
+    let item;
+    if (n < MAX_ASKED) {
+      const path = `stockItems/${encodeURIComponent(sku)}`;
+      item = await get(request, storeUrl, token, path).catch((err) => {
+        if (!notFound(err)) throw err;
+      });
+    }
+    stock.set(String(id), item?.is_in_stock !== false);
+  }
+  return stock;
 }
 
 /** Category paths by id, from the tree: "Gear > Bags". The root and the store's root are left out. */
@@ -283,12 +384,6 @@ function salePrice(product, price, today) {
   return special;
 }
 
-function inStock(product) {
-  const stock = product.extension_attributes?.stock_item;
-  // Magento's default stock answers for every product; none means no stock tracked.
-  return stock?.is_in_stock !== false;
-}
-
 /** The storefront link: the product's URL key and the store's suffix. */
 function linkOf(product, links, suffix) {
   if (!links) return undefined;
@@ -307,7 +402,7 @@ function categoriesOf(product, categories) {
 }
 
 /** Every product's items: one per configurable child, one for each other product sold alone. */
-function buildItems(products, { categories, labels, config, suffix, today }) {
+function buildItems(products, { categories, labels, stock, config, suffix, today }) {
   const byId = new Map(products.filter((p) => p.id != null).map((p) => [String(p.id), p]));
   const childOf = new Map();
   for (const parent of products) {
@@ -316,6 +411,7 @@ function buildItems(products, { categories, labels, config, suffix, today }) {
       if (!childOf.has(String(id))) childOf.set(String(id), parent);
     }
   }
+  const inStock = (product) => stock.get(String(product.id)) === true;
   const items = [];
   const errors = [];
   const append = (product, parent) => {
@@ -390,7 +486,7 @@ export default {
       name: 'accessToken',
       label: 'Access token',
       secret: true,
-      help: 'In the Magento admin, open System › Extensions › Integrations, add an integration with access to Catalog › Inventory › Products and Categories, Stores › Settings › All Stores and Stores › Attributes › Product, activate it and copy its Access Token. Ansvisor only reads with it.',
+      help: 'In the Magento admin, open System › Extensions › Integrations, add an integration with access to Catalog › Inventory › Products and Categories, Stores › Settings › All Stores, Stores › Inventory › Stocks (if the store has it) and Stores › Attributes › Product, activate it and copy its Access Token. Ansvisor only reads with it.',
     },
     {
       name: 'urlSuffix',
@@ -409,10 +505,18 @@ export default {
       await storeConfig(request, base.url, accessToken);
       const page = await readPage(request, base.url, accessToken, 1, 1);
       if (!page || !Array.isArray(page.items)) throw new FeedFormatError(CATALOG_ERROR);
+      await readStock(
+        ConnectError,
+        () =>
+          get(request, base.url, accessToken, 'inventory/stocks', {
+            'searchCriteria[pageSize]': 1,
+          }),
+        () => readStockPage(request, base.url, accessToken, 1, 1),
+      );
     } catch (err) {
       if (err instanceof ConnectorHttpError && err.code === 'auth') {
         throw new ConnectError(
-          'Magento refused the token. Check that the integration is active and can open Products, Categories, All Stores and Product attributes, and copy its Access Token again. On Magento 2.4.4 or later, also set Stores › Configuration › Services › OAuth › Consumer Settings › "Allow OAuth Access Tokens to be used as standalone Bearer tokens" to Yes.',
+          'Magento refused the token. Check that the integration is active and can open Products, Categories, All Stores, Stocks and Product attributes, and copy its Access Token again. On Magento 2.4.4 or later, also set Stores › Configuration › Services › OAuth › Consumer Settings › "Allow OAuth Access Tokens to be used as standalone Bearer tokens" to Yes.',
         );
       }
       if (
@@ -439,9 +543,15 @@ export default {
     const categories = await readCategories(request, source.url, token);
     const products = await readProducts(request, source.url, token);
     const labels = await readOptionLabels(request, source.url, token, products);
+    const stock = await readStock(
+      FeedFormatError,
+      () => readWebsiteStock(request, source.url, token, config.website, products),
+      () => readCatalogStock(request, source.url, token, products),
+    );
     const { items, errors } = buildItems(products, {
       categories,
       labels,
+      stock,
       config,
       suffix: credentials.urlSuffix ?? DEFAULT_URL_SUFFIX,
       today: new Date().toISOString().slice(0, 10),

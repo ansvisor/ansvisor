@@ -8,10 +8,13 @@ import { cn } from '@/lib/utils';
 import type { CmsTarget } from '@/lib/content/cms-send-client';
 import { readFramer } from '@/lib/framer-client';
 import { readGhost } from '@/lib/ghost-client';
+import { directusReady, readDirectus } from '@/lib/directus-client';
 import { contentfulReady, readContentful } from '@/lib/contentful-client';
 import { readGitHub } from '@/lib/github-client';
 import { readHubspot, templateName, type HubspotPageKind } from '@/lib/hubspot-client';
+import { readSanity, sanityReady, sanitySite } from '@/lib/sanity-client';
 import { readStrapi, strapiReady } from '@/lib/strapi-client';
+import { readPayloadCms, payloadCmsReady } from '@/lib/payload-cms-client';
 import { readWebflow } from '@/lib/webflow-client';
 import { readWix } from '@/lib/wix-client';
 import { readWordPress } from '@/lib/wordpress-client';
@@ -54,7 +57,10 @@ function remembered(brandId: string): CmsTarget | null {
       value === 'github' ||
       value === 'ghost' ||
       value === 'contentful' ||
-      value === 'strapi'
+      value === 'strapi' ||
+      value === 'directus' ||
+      value === 'payload_cms' ||
+      value === 'sanity'
       ? value
       : null;
   } catch {
@@ -185,6 +191,65 @@ function strapiOf(result: Awaited<ReturnType<typeof readStrapi>>): CmsStrapi {
     : { ready: false };
 }
 
+/** The brand's Directus project, as Send to CMS reads it (00736). */
+export type CmsDirectus =
+  /** Ready: pages go to this project as draft items of this collection. */
+  | { ready: true; site: string; collection: string }
+  /** Connected, but its token refused, or no collection, fields and draft status picked yet. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function directusOf(result: Awaited<ReturnType<typeof readDirectus>>): CmsDirectus {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return directusReady(connection)
+    ? {
+        ready: true,
+        site: connection.siteName || connection.siteUrl,
+        collection: connection.collectionId || '',
+      }
+    : { ready: false };
+}
+
+/** The brand's Payload site, as Send to CMS reads it (00737). */
+export type CmsPayload =
+  /** Ready: pages go to this site as draft documents of this collection. */
+  | { ready: true; site: string; type: string }
+  /** Connected, but its key refused, or no collection and fields picked yet. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function payloadCmsOf(result: Awaited<ReturnType<typeof readPayloadCms>>): CmsPayload {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return payloadCmsReady(connection)
+    ? {
+        ready: true,
+        site: connection.siteName || connection.siteUrl,
+        type: connection.collectionId || '',
+      }
+    : { ready: false };
+}
+
+/** The brand's Sanity dataset, as Send to CMS reads it (00738). */
+export type CmsSanity =
+  /** Ready: pages go to this dataset as draft documents of this type. */
+  | { ready: true; site: string; type: string }
+  /** Connected, but its token refused, or no document type and fields picked yet. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function sanityOf(result: Awaited<ReturnType<typeof readSanity>>): CmsSanity {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return sanityReady(connection)
+    ? { ready: true, site: sanitySite(connection), type: connection.typeId ?? '' }
+    : { ready: false };
+}
+
 function githubOf(result: Awaited<ReturnType<typeof readGitHub>>): CmsGitHub {
   const connection = result.ok && result.configured ? result.connection : null;
   if (!connection) return null;
@@ -263,6 +328,9 @@ export function useCmsTarget(brandId: string) {
     ghost: CmsGhost;
     contentful: CmsContentful;
     strapi: CmsStrapi;
+    directus: CmsDirectus;
+    payloadCms: CmsPayload;
+    sanity: CmsSanity;
     /** The connections that couldn't be read. */
     failed: CmsLocal[];
   } | null>(null);
@@ -282,32 +350,56 @@ export function useCmsTarget(brandId: string) {
       readGhost(brandId),
       readContentful(brandId),
       readStrapi(brandId),
-    ]).then(([webflow, wordpress, framer, wix, hubspot, github, ghost, contentful, strapi]) => {
-      if (cancelled) return;
-      setRead({
-        key,
-        webflow: webflowOf(webflow),
-        wordpress: wordpressOf(wordpress),
-        framer: framerOf(framer),
-        wix: wixOf(wix),
-        hubspot: hubspotOf(hubspot),
-        github: githubOf(github),
-        ghost: ghostOf(ghost),
-        contentful: contentfulOf(contentful),
-        strapi: strapiOf(strapi),
-        failed: [
-          ...(webflow.ok ? [] : ['webflow' as const]),
-          ...(wordpress.ok ? [] : ['wordpress' as const]),
-          ...(framer.ok ? [] : ['framer' as const]),
-          ...(wix.ok ? [] : ['wix' as const]),
-          ...(hubspot.ok ? [] : ['hubspot' as const]),
-          ...(github.ok ? [] : ['github' as const]),
-          ...(ghost.ok ? [] : ['ghost' as const]),
-          ...(contentful.ok ? [] : ['contentful' as const]),
-          ...(strapi.ok ? [] : ['strapi' as const]),
-        ],
-      });
-    });
+      readDirectus(brandId),
+      readPayloadCms(brandId),
+      readSanity(brandId),
+    ]).then(
+      ([
+        webflow,
+        wordpress,
+        framer,
+        wix,
+        hubspot,
+        github,
+        ghost,
+        contentful,
+        strapi,
+        directus,
+        payloadCms,
+        sanity,
+      ]) => {
+        if (cancelled) return;
+        setRead({
+          key,
+          webflow: webflowOf(webflow),
+          wordpress: wordpressOf(wordpress),
+          framer: framerOf(framer),
+          wix: wixOf(wix),
+          hubspot: hubspotOf(hubspot),
+          github: githubOf(github),
+          ghost: ghostOf(ghost),
+          contentful: contentfulOf(contentful),
+          strapi: strapiOf(strapi),
+          directus: directusOf(directus),
+          payloadCms: payloadCmsOf(payloadCms),
+          sanity: sanityOf(sanity),
+          failed: [
+            ...(webflow.ok ? [] : ['webflow' as const]),
+            ...(wordpress.ok ? [] : ['wordpress' as const]),
+            ...(framer.ok ? [] : ['framer' as const]),
+            ...(wix.ok ? [] : ['wix' as const]),
+            ...(hubspot.ok ? [] : ['hubspot' as const]),
+            ...(github.ok ? [] : ['github' as const]),
+            ...(ghost.ok ? [] : ['ghost' as const]),
+            ...(contentful.ok ? [] : ['contentful' as const]),
+            ...(strapi.ok ? [] : ['strapi' as const]),
+            ...(directus.ok ? [] : ['directus' as const]),
+            ...(payloadCms.ok ? [] : ['payload_cms' as const]),
+            ...(sanity.ok ? [] : ['sanity' as const]),
+          ],
+        });
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -323,12 +415,28 @@ export function useCmsTarget(brandId: string) {
   const ghost = current ? current.ghost : undefined;
   const contentful = current ? current.contentful : undefined;
   const strapi = current ? current.strapi : undefined;
+  const directus = current ? current.directus : undefined;
+  const payloadCms = current ? current.payloadCms : undefined;
+  const sanity = current ? current.sanity : undefined;
   const chosen = picked?.brandId === brandId ? picked.target : remembered(brandId);
   // Read again after a failure: the note stays, as trying, until the answer.
   const failed = current ? current.failed : read?.key.startsWith(`${brandId}:`) ? read.failed : [];
   const unchecked = chosen && chosen !== 'webhook' && failed.includes(chosen) ? chosen : null;
   const connectionOf = (to: CmsLocal) =>
-    ({ webflow, wordpress, framer, wix, hubspot, github, ghost, contentful, strapi })[to];
+    ({
+      webflow,
+      wordpress,
+      framer,
+      wix,
+      hubspot,
+      github,
+      ghost,
+      contentful,
+      strapi,
+      directus,
+      payload_cms: payloadCms,
+      sanity,
+    })[to];
   // The choice stands while it's still connected; ready or not, it's never swapped for another CMS.
   const kept = chosen && (chosen === 'webhook' || connectionOf(chosen)) ? chosen : null;
   const target: CmsTarget | undefined = !current
@@ -357,7 +465,13 @@ export function useCmsTarget(brandId: string) {
                         ? 'contentful'
                         : strapi?.ready
                           ? 'strapi'
-                          : 'webhook';
+                          : directus?.ready
+                            ? 'directus'
+                            : payloadCms?.ready
+                              ? 'payload_cms'
+                              : sanity?.ready
+                                ? 'sanity'
+                                : 'webhook';
 
   return {
     /** The brand's Webflow; undefined while read; null without one, or when it couldn't be read. */
@@ -378,6 +492,12 @@ export function useCmsTarget(brandId: string) {
     contentful,
     /** The brand's Strapi site, as `webflow`. */
     strapi,
+    /** The brand's Directus project, as `webflow`. */
+    directus,
+    /** The brand's Payload site, as `webflow`. */
+    payloadCms,
+    /** The brand's Sanity dataset, as `webflow`. */
+    sanity,
     target,
     /**
      * The target the person picked before that couldn't be read: the page
@@ -406,6 +526,9 @@ const TARGETS = [
   'ghost',
   'contentful',
   'strapi',
+  'directus',
+  'payload_cms',
+  'sanity',
   'webhook',
 ] as const;
 
@@ -427,6 +550,9 @@ export function CmsTargetPicker({
   ghost,
   contentful,
   strapi,
+  directus,
+  payloadCms,
+  sanity,
   onChange,
   disabled,
 }: {
@@ -440,6 +566,9 @@ export function CmsTargetPicker({
   ghost?: CmsGhost | undefined;
   contentful?: CmsContentful | undefined;
   strapi?: CmsStrapi | undefined;
+  directus?: CmsDirectus | undefined;
+  payloadCms?: CmsPayload | undefined;
+  sanity?: CmsSanity | undefined;
   onChange: (target: CmsTarget) => void;
   disabled?: boolean;
 }) {
@@ -455,6 +584,9 @@ export function CmsTargetPicker({
     ghost,
     contentful,
     strapi,
+    directus,
+    payload_cms: payloadCms,
+    sanity,
   };
   const shown = TARGETS.filter((target) => target === 'webhook' || connections[target]);
   const off = (target: CmsTarget) =>
@@ -510,6 +642,21 @@ export function CmsTargetPicker({
       return strapi?.ready
         ? t('strapi.hint', { type: strapi.type, site: strapi.site })
         : t('strapi.notReady');
+    }
+    if (target === 'directus') {
+      return directus?.ready
+        ? t('directus.hint', { collection: directus.collection, site: directus.site })
+        : t('directus.notReady');
+    }
+    if (target === 'payload_cms') {
+      return payloadCms?.ready
+        ? t('payload_cms.hint', { type: payloadCms.type, site: payloadCms.site })
+        : t('payload_cms.notReady');
+    }
+    if (target === 'sanity') {
+      return sanity?.ready
+        ? t('sanity.hint', { type: sanity.type, site: sanity.site })
+        : t('sanity.notReady');
     }
     if (target === 'github') {
       return github?.ready
@@ -600,7 +747,13 @@ export function CmsTargetUnchecked({
                         ? 'uncheckedContentful'
                         : target === 'strapi'
                           ? 'uncheckedStrapi'
-                          : 'unchecked',
+                          : target === 'directus'
+                            ? 'uncheckedDirectus'
+                            : target === 'payload_cms'
+                              ? 'uncheckedPayload'
+                              : target === 'sanity'
+                                ? 'uncheckedSanity'
+                                : 'unchecked',
         )}
       </span>
       <Button

@@ -29,7 +29,7 @@ Type in **How do I…** to search all the topics of the area.
 
 ## Do it together
 
-**Do it together** opens the real page and lights up the button to press, with a short note beside it. Press the lit button to go on to the next step.
+**Do it together** opens the real page and lights up the place each step is about, with a short note beside it. Press the lit button to go on. Where there is only something to look at, click **Next**.
 
 - You press every button yourself. The Guide never sends, saves or deletes anything for you.
 - **Skip step** goes past a step, and **Close** ends it.

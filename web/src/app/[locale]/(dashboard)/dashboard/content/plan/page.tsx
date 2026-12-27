@@ -530,6 +530,7 @@ export default function ContentPlanPage() {
                         <div
                           role="group"
                           aria-label={t('period')}
+                          data-guide="plan-period"
                           data-card-image="skip"
                           className="inline-flex h-8 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
                         >

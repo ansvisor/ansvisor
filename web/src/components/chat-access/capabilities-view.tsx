@@ -121,6 +121,7 @@ export function CapabilitiesView({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('search')}
           aria-label={t('search')}
+          data-guide="capability-search"
           className="h-8 w-64 max-w-full"
         />
         {FILTERS.map((id) => (

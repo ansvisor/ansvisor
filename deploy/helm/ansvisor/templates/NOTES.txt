@@ -1,0 +1,22 @@
+Ansvisor is starting. Its pods are ready in a minute or two:
+
+  kubectl --namespace {{ .Release.Namespace }} get pods --selector app.kubernetes.io/instance={{ .Release.Name }}
+
+A pod that stays at CreateContainerConfigError misses its Secret or a key in it.
+"kubectl describe pod" says which one.
+
+{{- if .Values.ingress.enabled }}
+
+Open {{ .Values.ingress.hosts.web }}/sign-up. The first user becomes the admin.
+{{- else }}
+
+Reach the dashboard at http://localhost:3000/sign-up with:
+
+  kubectl --namespace {{ .Release.Namespace }} port-forward service/{{ include "ansvisor.fullname" . }}-web 3000:{{ .Values.web.service.port }}
+{{- end }}
+{{- if .Values.cronJob.enabled }}
+
+Start a tracking run now, without waiting for {{ .Values.cronJob.schedule | quote }}:
+
+  kubectl --namespace {{ .Release.Namespace }} create job --from=cronjob/{{ include "ansvisor.fullname" . | trunc 37 | trimSuffix "-" }}-daily-tracking tracking-1
+{{- end }}

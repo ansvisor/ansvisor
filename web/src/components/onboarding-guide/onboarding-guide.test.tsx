@@ -160,6 +160,47 @@ describe('OnboardingGuide', () => {
     expect(card()!.textContent).toContain('See where you stand');
   });
 
+  it('has a way on at every step, also one that asks for a press', async () => {
+    await show('positions', TRACKED, '<button data-guide="positions">p</button>');
+    await press('Next');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/insights');
+    expect(window.localStorage.getItem('ansvisor.guide.b1')).toBe('visibility');
+  });
+
+  it('shows its card alone when there is nothing to point at', async () => {
+    await show('positions', TRACKED);
+    expect(card()).toBeNull();
+    await act(async () => vi.advanceTimersByTime(3_500));
+    expect(card()!.textContent).toContain('See where you stand');
+    await press('Next');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/insights');
+  });
+
+  it('waits while a window is over the page', async () => {
+    await show('positions', TRACKED, '<div data-slot="dialog-overlay"></div>');
+    await act(async () => vi.advanceTimersByTime(5_000));
+    expect(card()).toBeNull();
+  });
+
+  it('brings a button hidden across a wide table into sight', async () => {
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scroll;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.id === 'table'
+        ? new DOMRect(0, 0, 500, 400)
+        : new DOMRect(this.dataset.guide ? 700 : 0, 10, 24, 24);
+    });
+    await show(
+      'positions',
+      TRACKED,
+      '<div id="table" style="overflow-x: auto"><button data-guide="positions">p</button></div>',
+    );
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'center' });
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  });
+
   it('goes from the score to the work, then ends on the ways on', async () => {
     useBrandStore.setState({ brands: [{ id: 'b1', name: 'Acme' } as Brand] });
     await show('visibility', '/dashboard/insights', '<div data-tour="visibility">Score</div>');

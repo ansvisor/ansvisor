@@ -40,6 +40,8 @@
  * Never "caused": the words are the answer's, from these shares (§ shared 2).
  */
 
+import type { WhyMoved } from './moved';
+
 export const WHY_METRICS = [
   'visibility',
   'mention_rate',
@@ -52,6 +54,12 @@ export type WhyMetric = (typeof WHY_METRICS)[number];
 
 /** Runs a cell needs in each period to count (§1 item 5.1). */
 export const MIN_RUNS = 3;
+/**
+ * Answers a period needs for its cells with fewer runs to be compared
+ * together all the same: a 3-day change, or prompts asked once a week, have
+ * no cell with 3 runs while the platform has hundreds of answers.
+ */
+export const MIN_POOLED_ANSWERS = 30;
 /** Bars shown, at most, "other" included (§1 item 4). */
 export const MAX_CAUSES = 5;
 /** A cause under this share of the change folds into "other". */
@@ -129,6 +137,8 @@ export interface CellEvidence {
   /** The answers read, per period. */
   answersA: EvidenceRef[];
   answersB: EvidenceRef[];
+  /** Each tracked competitor's share (0–1) of the cell's answers, per period. */
+  rivals?: { name: string; a: number; b: number }[];
   /** Not all its answers could be read: no cause is drawn from it. */
   partial?: boolean;
   /** The prompt's text, for the cause's rows. */
@@ -198,6 +208,8 @@ export interface WhyCause {
   components?: Partial<Record<ScoreComponent, number>>;
   /** The prompts that show it, up to 10. */
   rows?: CauseRow[];
+  /** The competitors that entered (or left) those answers, the most prompts first. */
+  rivals?: string[];
 }
 
 /** Shares (0–100) of a period's answers that name the brand, and its most named competitors. */
@@ -205,7 +217,12 @@ export interface WhyNamed {
   from: string;
   to: string;
   you: number;
-  rivals: { name: string; rate: number }[];
+  /** `before`: its share in the earlier period's last days; absent when that wasn't read. */
+  rivals: { name: string; rate: number; before?: number }[];
+  /** The earlier period's last days, and the brand's share then. */
+  before?: { from: string; to: string; you: number } | null;
+  /** The competitor whose share rose most since. */
+  risen?: { name: string; before: number; now: number } | null;
 }
 
 /** One of the later period's answers; `position` null when it doesn't name the brand. */
@@ -213,6 +230,13 @@ export interface WhyAnswerRef {
   prompt: string;
   position: number | null;
   answer: EvidenceRef;
+}
+
+/** Periods that were asked for and why others were compared: one too short, or nothing tracked before it. */
+export interface WhyAsked {
+  a: { from: string; to: string };
+  b: { from: string; to: string };
+  why: 'too_short' | 'nothing_before';
 }
 
 /** The explain_change contract (§1 item 6), engine weather aside (not in Wave 2). */
@@ -246,6 +270,14 @@ export interface WhyResult {
   same_set?: { value_a: number | null; value_b: number | null } | null;
   /** How often answers named the brand and its most named competitors (mcp/why.ts). */
   named?: WhyNamed | null;
+  /** Where it moved: platforms, topics and prompts (moved.ts). */
+  moved?: WhyMoved | null;
+  /** The periods asked for, when they couldn't be compared and others were (mcp/why.ts). */
+  asked?: WhyAsked | null;
+  /** With no earlier period to compare: since when it is tracked, and the day it can be compared from. */
+  tracking?: { since: string | null; days: number; compare_from: string | null } | null;
+  /** Compared on cells with few runs each, enough answers together: a first sign, not a trend. */
+  few_runs?: boolean;
   /** A few of the later period's answers to open: named first, named late, not named. */
   answers?: WhyAnswerRef[];
   /** Up to 5 bars, "other" included, largest first. */
@@ -391,6 +423,14 @@ export function changePointOf(values: { day: string; value: number }[]): WhyResu
 
 const minus = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
 
+/** A cell's cause, with the pages, answers and competitors that show it. */
+export interface CellCause {
+  kind: CauseKind;
+  urls: string[];
+  refs: EvidenceRef[];
+  rivals?: string[];
+}
+
 /**
  * The cause one stable cell's move goes to, first rule that matches (§1
  * item 5.4); null when its answers show none, or couldn't all be read.
@@ -401,7 +441,7 @@ export function cellCause(
   worse: boolean,
   /** Only these kinds (a part of the Visibility score explains its own); all when absent. */
   kinds?: readonly CauseKind[],
-): { kind: CauseKind; urls: string[]; refs: EvidenceRef[] } | null {
+): CellCause | null {
   if (!evidence || evidence.partial) return null;
   const allowed = (kind: CauseKind) => !kinds || kinds.includes(kind);
   const refsOf = (period: 'a' | 'b') => (period === 'a' ? evidence.answersA : evidence.answersB);
@@ -439,7 +479,12 @@ export function cellCause(
     ? evidence.competitorRateB > evidence.competitorRateA
     : evidence.competitorRateB < evidence.competitorRateA;
   if (allowed(rival) && rivalMoved) {
-    return { kind: rival, urls: [], refs: refsOf('b').slice(0, 3) };
+    const rivals = (evidence.rivals ?? [])
+      .map(({ name, a, b }) => ({ name, moved: worse ? b - a : a - b }))
+      .filter(({ moved }) => moved > 0)
+      .sort((x, y) => y.moved - x.moved)
+      .map(({ name }) => name);
+    return { kind: rival, urls: [], refs: refsOf('b').slice(0, 3), rivals };
   }
   return null;
 }
@@ -479,17 +524,27 @@ const inBoth = (metric: WhyMetric, cell: WhyCell) =>
   ratioOf(metric, cell.a).den > 0 &&
   ratioOf(metric, cell.b).den > 0;
 
-/** A cell in both periods with enough runs in each (the stable set). */
-const isStable = (metric: WhyMetric, cell: WhyCell) =>
-  inBoth(metric, cell) && cell.a!.runs >= MIN_RUNS && cell.b!.runs >= MIN_RUNS;
+const enoughRuns = (cell: WhyCell) => cell.a!.runs >= MIN_RUNS && cell.b!.runs >= MIN_RUNS;
+
+/**
+ * The stable set, of the cells counted in both periods: those with enough
+ * runs in each. When that leaves most of them out while each period has
+ * enough answers together, all of them: the swing is measured on the pooled
+ * answers, so it stays honest, and a sharp change isn't "not enough data".
+ */
+export function stableOf(both: WhyCell[]): WhyCell[] {
+  const full = both.filter(enoughRuns);
+  if (full.length > 0 && full.length * 2 >= both.length) return full;
+  const answers = (period: 'a' | 'b') => both.reduce((sum, c) => sum + c[period]!.answers, 0);
+  return answers('a') >= MIN_POOLED_ANSWERS && answers('b') >= MIN_POOLED_ANSWERS ? both : full;
+}
 
 /**
  * The stable cells whose own rate moved most, by key: those whose answers
  * are read for evidence (the rest go to "other" or the remainder).
  */
 export function movedCells(metric: WhyMetric, cells: WhyCell[], count: number): string[] {
-  return cells
-    .filter((cell) => isStable(metric, cell))
+  return stableOf(cells.filter((cell) => inBoth(metric, cell)))
     .map((cell) => {
       const a = ratioOf(metric, cell.a!);
       const b = ratioOf(metric, cell.b!);
@@ -538,6 +593,8 @@ export interface CellSets {
   trackedBoth: WhyCell[];
   both: WhyCell[];
   stable: WhyCell[];
+  /** Some of the stable cells have few runs (stableOf). */
+  fewRuns: boolean;
 }
 
 /** The sets, by what a period of a cell counts in (`counted`). */
@@ -555,6 +612,7 @@ export function cellSets(
     input.sameEngineCells ?? cells.filter((c) => enginesA.has(c.engine) && enginesB.has(c.engine));
   const trackedBoth = same.filter((c) => tracked(c.a) && tracked(c.b));
   const both = trackedBoth.filter((c) => counted(c.a) && counted(c.b));
+  const stable = stableOf(both);
   return {
     enginesA,
     enginesB,
@@ -563,7 +621,8 @@ export function cellSets(
     same,
     trackedBoth,
     both,
-    stable: both.filter((c) => c.a!.runs >= MIN_RUNS && c.b!.runs >= MIN_RUNS),
+    stable,
+    fewRuns: stable.some((c) => !enoughRuns(c)),
   };
 }
 
@@ -642,6 +701,8 @@ export type CauseTally = Map<
     urls: Set<string>;
     components: Partial<Record<ScoreComponent, number>>;
     rows: CauseRow[];
+    /** The competitors named by its cells' evidence, and in how many. */
+    rivals: Map<string, number>;
   }
 >;
 
@@ -652,7 +713,7 @@ export type CauseTally = Map<
 export function tallyCause(
   tally: CauseTally,
   cell: string,
-  cause: { kind: CauseKind; urls: string[]; refs: EvidenceRef[] },
+  cause: CellCause,
   own: number,
   component?: ScoreComponent,
   row?: CauseRow | null,
@@ -664,9 +725,14 @@ export function tallyCause(
     urls: new Set<string>(),
     components: {},
     rows: [],
+    rivals: new Map<string, number>(),
   };
   entry.contribution += own;
   if (row && !entry.cells.has(cell) && entry.rows.length < MAX_REFS) entry.rows.push(row);
+  if (!entry.cells.has(cell)) {
+    for (const name of cause.rivals ?? [])
+      entry.rivals.set(name, (entry.rivals.get(name) ?? 0) + 1);
+  }
   entry.cells.add(cell);
   for (const ref of cause.refs) if (entry.refs.length < MAX_REFS) entry.refs.push(ref);
   for (const url of cause.urls) entry.urls.add(url);
@@ -674,18 +740,30 @@ export function tallyCause(
   tally.set(cause.kind, entry);
 }
 
-/** The tallied causes as parts. */
-export function causeParts(tally: CauseTally): WhyPart[] {
+/** Competitors named for a cause, at most. */
+const CAUSE_RIVALS = 3;
+
+/** The tallied causes as parts; on cells with few runs, never more than medium sure. */
+export function causeParts(tally: CauseTally, fewRuns = false): WhyPart[] {
   return [...tally.entries()].map(([kind, entry]) => ({
     kind,
     contribution: entry.contribution,
-    confidence: confidenceOf(entry.cells.size),
+    confidence:
+      fewRuns && entry.cells.size >= 3 ? ('medium' as const) : confidenceOf(entry.cells.size),
     cells: entry.cells.size,
     evidence_refs: entry.refs,
     fix_skill: FIX_SKILL[kind] ?? null,
     ...(entry.urls.size > 0 ? { urls: [...entry.urls].slice(0, 5) } : {}),
     ...(Object.keys(entry.components).length > 0 ? { components: entry.components } : {}),
     ...(entry.rows.length > 0 ? { rows: entry.rows } : {}),
+    ...(entry.rivals.size > 0
+      ? {
+          rivals: [...entry.rivals]
+            .sort((x, y) => y[1] - x[1])
+            .slice(0, CAUSE_RIVALS)
+            .map(([name]) => name),
+        }
+      : {}),
   }));
 }
 
@@ -861,7 +939,7 @@ export function explainChange(input: {
   });
 
   const parts = [
-    ...causeParts(tally),
+    ...causeParts(tally, sets.fewRuns),
     ...setParts(cells, sets, {
       engineMix,
       promptMix,
@@ -909,6 +987,7 @@ export function explainChange(input: {
     causes,
     excluded_cells: sets.both.length - stable.length,
     stable_cells: stable.length,
+    ...(sets.fewRuns ? { few_runs: true } : {}),
     unmentioned_cells: {
       a: cells.filter((c) => tracked(c.a) && !counted(c.a)).length,
       b: cells.filter((c) => tracked(c.b) && !counted(c.b)).length,

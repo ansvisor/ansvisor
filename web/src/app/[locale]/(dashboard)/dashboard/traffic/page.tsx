@@ -1052,7 +1052,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                             </div>
                           </div>
                         </CardHeader>
-                        <CardContent ref={trendChartRef}>
+                        <CardContent ref={trendChartRef} data-guide="traffic-trend">
                           {trendView === 'google' ? (
                             <GoogleTrendView
                               brandId={brand.id}

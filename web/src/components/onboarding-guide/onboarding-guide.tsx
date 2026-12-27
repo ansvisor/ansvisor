@@ -26,7 +26,10 @@ import { isNewBrand } from '@/lib/onboarding/first-prompts';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { GuideExecution, GuideFinish } from './guide-windows';
-import { GuideCard, useTargetBox } from './spotlight';
+import { GuideCard, isCovered, useTargetBox } from './spotlight';
+
+/** How long a page has to show what a step points at, before its card shows alone. */
+const WAIT_MS = 3_000;
 
 /**
  * Whether the brand's first answers are in, looked up only while the guide
@@ -87,6 +90,23 @@ export function OnboardingGuide() {
     onPage && step && step !== 'answers' ? (GUIDE_PLACES[step].target ?? null) : null,
   );
   const box = step === 'answers' ? answersBox : ownBox;
+
+  // Nothing to point at (no answers yet, a hidden column): the card shows
+  // alone, so the guide never ends in silence.
+  const [alone, setAlone] = useState<GuideStep | null>(null);
+  const looksFor = onPage && step && GUIDE_PLACES[step].target && !box ? step : null;
+  useEffect(() => {
+    if (!looksFor) return;
+    let waited = 0;
+    const timer = setInterval(() => {
+      waited = isCovered() ? 0 : waited + 250;
+      setAlone(waited >= WAIT_MS ? looksFor : null);
+    }, 250);
+    return () => {
+      clearInterval(timer);
+      setAlone(null);
+    };
+  }, [looksFor]);
 
   // Tracked is led to only once there are results to see on it.
   const waits = !onPage && (active === 'tracked' || active === 'positions' || active === 'answers');
@@ -199,8 +219,15 @@ export function OnboardingGuide() {
     );
   }
 
-  if (!box) return null;
+  if (!box && alone !== step) return null;
   const before = stepBefore(step);
+  // A step asks for a press, but nobody has to: Next goes past it, and past
+  // the side panel that press opens.
+  const onNext = () => {
+    if (step !== 'positions' && step !== 'answers') return go(after(step), 'next');
+    go('visibility', 'next');
+    router.push(GUIDE_PLACES.visibility.path!);
+  };
   return createPortal(
     <GuideCard
       key={step}
@@ -212,16 +239,8 @@ export function OnboardingGuide() {
       onSkip={() => go(null, 'skip')}
       back={step === GUIDE_STEPS[0] ? null : t('back')}
       onBack={back}
-      next={
-        GUIDE_PLACES[step].press && step !== 'ask'
-          ? null
-          : step === 'pick'
-            ? t('startPicking')
-            : step === 'ask'
-              ? t('done')
-              : t('next')
-      }
-      onNext={() => go(after(step), 'next')}
+      next={step === 'pick' ? t('startPicking') : step === 'ask' ? t('done') : t('next')}
+      onNext={onNext}
     />,
     document.body,
   );

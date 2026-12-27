@@ -161,6 +161,28 @@ describe('translatedTexts', () => {
     expect(db.upserts[0].opts).toEqual({ onConflict: 'source_kind,source_id,field,locale' });
   });
 
+  it('asks a hosted model to reason little, and a local one nothing: Ollama refuses it', async () => {
+    const answer = reply([{ id: `${O1}:title`, text: 'Takipçileri karşılaştırın' }]);
+    generateText.mockResolvedValue(answer);
+    await ask();
+    expect(generateText.mock.calls[0][0].providerOptions).toEqual({
+      openai: { reasoningEffort: 'low' },
+    });
+
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('OPENROUTER_API_KEY', '');
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', '');
+    try {
+      forgetFailedTranslations();
+      await ask();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    const call = generateText.mock.calls[1][0];
+    expect(call.model).toBe('model:local/llama3.1');
+    expect(call.providerOptions).toBeUndefined();
+  });
+
   it('reads a kept translation without the model, and translates again when the English changed', async () => {
     db.kept = [
       {

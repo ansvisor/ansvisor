@@ -25,7 +25,10 @@ export type CmsTarget =
   | 'github'
   | 'ghost'
   | 'contentful'
-  | 'strapi';
+  | 'strapi'
+  | 'directus'
+  | 'payload_cms'
+  | 'sanity';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -77,6 +80,21 @@ export type CmsSendError =
   | 'no_strapi'
   | 'strapi_refused'
   | 'strapi_not_ready'
+  // Directus (#2163, 00736): not on this server, not connected, its token refused, or no collection and draft status.
+  | 'directus_not_configured'
+  | 'no_directus'
+  | 'directus_refused'
+  | 'directus_not_ready'
+  // Payload (#2162, 00737): not on this server, not connected, its key refused, or no collection.
+  | 'payload_cms_not_configured'
+  | 'no_payload_cms'
+  | 'payload_cms_refused'
+  | 'payload_cms_not_ready'
+  // Sanity (#2160, 00738): not on this server, not connected, its token refused, or no document type.
+  | 'sanity_not_configured'
+  | 'no_sanity'
+  | 'sanity_refused'
+  | 'sanity_not_ready'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -163,6 +181,18 @@ const KNOWN: readonly CmsSendError[] = [
   'no_strapi',
   'strapi_refused',
   'strapi_not_ready',
+  'directus_not_configured',
+  'no_directus',
+  'directus_refused',
+  'directus_not_ready',
+  'payload_cms_not_configured',
+  'no_payload_cms',
+  'payload_cms_refused',
+  'payload_cms_not_ready',
+  'sanity_not_configured',
+  'no_sanity',
+  'sanity_refused',
+  'sanity_not_ready',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -232,7 +262,10 @@ async function refreshPublished(
     | 'github-status'
     | 'ghost-status'
     | 'contentful-status'
-    | 'strapi-status',
+    | 'strapi-status'
+    | 'directus-status'
+    | 'payload-cms-status'
+    | 'sanity-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -297,6 +330,21 @@ export function refreshContentfulPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to Strapi as draft entries, published there since (00730). */
 export function refreshStrapiPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'strapi-status', 'Strapi');
+}
+
+/** The brand's pages sent to Directus as draft items, published there since (00736). */
+export function refreshDirectusPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'directus-status', 'Directus');
+}
+
+/** The brand's pages sent to Payload as draft documents, published there since (00737). */
+export function refreshPayloadCmsPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'payload-cms-status', 'Payload');
+}
+
+/** The brand's pages sent to Sanity as draft documents, published there since (00738). */
+export function refreshSanityPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'sanity-status', 'Sanity');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */

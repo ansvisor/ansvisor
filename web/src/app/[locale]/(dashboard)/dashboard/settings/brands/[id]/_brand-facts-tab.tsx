@@ -179,6 +179,7 @@ export function BrandFactsTab({ brandId }: { brandId: string }) {
   const row = (fact: BrandFact) => (
     <li
       key={fact.id}
+      data-guide="brand-fact"
       aria-busy={busy === fact.id}
       className={cn('flex items-start gap-3 px-3 py-2.5 text-sm', busy === fact.id && 'opacity-60')}
     >

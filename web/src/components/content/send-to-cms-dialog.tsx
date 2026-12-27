@@ -123,6 +123,9 @@ export function SendDialog({
     ghost,
     contentful,
     strapi,
+    directus,
+    payloadCms,
+    sanity,
     target,
     pick,
     sent: keepTarget,
@@ -151,6 +154,12 @@ export function SendDialog({
   const contentfulType = contentful?.ready ? contentful.type : '';
   const strapiSite = strapi?.ready ? strapi.site : '';
   const strapiType = strapi?.ready ? strapi.type : '';
+  const directusSite = directus?.ready ? directus.site : '';
+  const directusCollection = directus?.ready ? directus.collection : '';
+  const payloadCmsSite = payloadCms?.ready ? payloadCms.site : '';
+  const payloadCmsType = payloadCms?.ready ? payloadCms.type : '';
+  const sanitySite = sanity?.ready ? sanity.site : '';
+  const sanityType = sanity?.ready ? sanity.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -301,6 +310,31 @@ export function SendDialog({
       toast.success(delivery?.updated ? t('sentStrapiUpdated') : t('sentStrapi'), {
         description: notes.length ? notes.join(' ') : undefined,
       });
+    } else if (target === 'directus') {
+      // Directus keeps no draft of a published item: the page went as a new one.
+      toast.success(delivery?.updated ? t('sentDirectusUpdated') : t('sentDirectus'), {
+        description: delivery?.live ? t('directusLive') : undefined,
+      });
+    } else if (target === 'payload_cms') {
+      // Payload keeps a published document's draft apart. Images don't go to rich text.
+      const images = delivery?.changed?.images ?? 0;
+      const notes = [
+        delivery?.live ? t('payloadLive') : null,
+        images ? t('payloadImages', { images }) : null,
+      ].filter((note) => note !== null);
+      toast.success(delivery?.updated ? t('sentPayloadUpdated') : t('sentPayload'), {
+        description: notes.length ? notes.join(' ') : undefined,
+      });
+    } else if (target === 'sanity') {
+      // A published document's change waits in its draft. Images don't go to Portable Text.
+      const images = delivery?.changed?.images ?? 0;
+      const notes = [
+        delivery?.live ? t('sanityLive') : null,
+        images ? t('sanityImages', { images }) : null,
+      ].filter((note) => note !== null);
+      toast.success(delivery?.updated ? t('sentSanityUpdated') : t('sentSanity'), {
+        description: notes.length ? notes.join(' ') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -335,6 +369,9 @@ export function SendDialog({
         ghost: 'errors.ghostFailed',
         contentful: 'errors.contentfulFailed',
         strapi: 'errors.strapiFailed',
+        directus: 'errors.directusFailed',
+        payload_cms: 'errors.payloadFailed',
+        sanity: 'errors.sanityFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -354,7 +391,10 @@ export function SendDialog({
       !github?.ready &&
       !ghost?.ready &&
       !contentful?.ready &&
-      !strapi?.ready
+      !strapi?.ready &&
+      !directus?.ready &&
+      !payloadCms?.ready &&
+      !sanity?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -365,6 +405,9 @@ export function SendDialog({
       if (ghost) return t('errors.no_webhookGhost');
       if (contentful) return t('errors.no_webhookContentful');
       if (strapi) return t('errors.no_webhookStrapi');
+      if (directus) return t('errors.no_webhookDirectus');
+      if (payloadCms) return t('errors.no_webhookPayload');
+      if (sanity) return t('errors.no_webhookSanity');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -390,6 +433,15 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'strapi') {
       return t('errors.in_progressStrapi');
+    }
+    if (code === 'in_progress' && shown.target === 'directus') {
+      return t('errors.in_progressDirectus');
+    }
+    if (code === 'in_progress' && shown.target === 'payload_cms') {
+      return t('errors.in_progressPayload');
+    }
+    if (code === 'in_progress' && shown.target === 'sanity') {
+      return t('errors.in_progressSanity');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -433,7 +485,22 @@ export function SendDialog({
                                 })
                               : target === 'strapi'
                                 ? t('descriptionStrapi', { site: strapiSite, type: strapiType })
-                                : t('description')}
+                                : target === 'directus'
+                                  ? t('descriptionDirectus', {
+                                      site: directusSite,
+                                      collection: directusCollection,
+                                    })
+                                  : target === 'payload_cms'
+                                    ? t('descriptionPayload', {
+                                        site: payloadCmsSite,
+                                        type: payloadCmsType,
+                                      })
+                                    : target === 'sanity'
+                                      ? t('descriptionSanity', {
+                                          site: sanitySite,
+                                          type: sanityType,
+                                        })
+                                      : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -445,7 +512,10 @@ export function SendDialog({
           github ||
           ghost ||
           contentful ||
-          strapi) &&
+          strapi ||
+          directus ||
+          payloadCms ||
+          sanity) &&
           target && (
             <CmsTargetPicker
               value={target}
@@ -458,6 +528,9 @@ export function SendDialog({
               ghost={ghost}
               contentful={contentful}
               strapi={strapi}
+              directus={directus}
+              payloadCms={payloadCms}
+              sanity={sanity}
               disabled={sending}
               onChange={(next) => {
                 pick(next);
@@ -597,7 +670,13 @@ export function SendDialog({
                                 ? `lastContentful.${last.status}`
                                 : last.target === 'strapi'
                                   ? `lastStrapi.${last.status}`
-                                  : `last.${last.status}`,
+                                  : last.target === 'directus'
+                                    ? `lastDirectus.${last.status}`
+                                    : last.target === 'payload_cms'
+                                      ? `lastPayload.${last.status}`
+                                      : last.target === 'sanity'
+                                        ? `lastSanity.${last.status}`
+                                        : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

@@ -1,0 +1,14 @@
+apiVersion: v2
+name: ansvisor
+description: Ansvisor's web app and API server on Kubernetes, with your own Supabase project
+type: application
+# Both follow the release: scripts/version-bump.js sets them, don't edit them by
+# hand. The image tags default to appVersion.
+version: 0.5.0
+appVersion: 0.5.0
+# CronJob time zones are on by default since 1.25.
+kubeVersion: '>=1.25.0-0'
+home: https://www.ansvisor.com
+icon: https://raw.githubusercontent.com/ansvisor/ansvisor/main/docs/favicon.svg
+sources:
+  - https://github.com/ansvisor/ansvisor

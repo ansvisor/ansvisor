@@ -3752,6 +3752,82 @@ describe('why a number changed (W2-18)', () => {
     expectClean(events);
   });
 
+  const answerOf = (runId: string) => {
+    const message = runRow(runId).message_id;
+    return db.tables.chat_messages.find((m) => m.id === message)!.content_md as string;
+  };
+
+  // What the writer is given for each kind of why question (the owner, 2026-12-27).
+  const moved = {
+    platforms: [
+      {
+        slug: 'gemini-web',
+        before: 35,
+        now: 12,
+        change: -23,
+        answers_before: 280,
+        answers_now: 280,
+      },
+    ],
+    topics: [{ topic: 'Pricing', before: 40, now: 9, change: -31 }],
+    by: 'named',
+    lost: {
+      total: 1,
+      prompts: [
+        {
+          prompt: 'best aeo tool',
+          slug: 'gemini-web',
+          hits_before: 6,
+          answers_before: 7,
+          hits_now: 0,
+          answers_now: 7,
+          rival: 'Lumora',
+        },
+      ],
+    },
+    gained: { total: 0, prompts: [] },
+  };
+
+  it.each([
+    ['score fell', 'Why did my Visibility score fall?', 'English', {}],
+    ['score rose', 'Why did my Visibility score rise?', 'English', { direction: 'improved' }],
+    ['within swing', 'Why did it change?', 'English', { noise_verdict: 'within_normal_swing' }],
+    ['new brand', 'Why is my score low?', 'English', { value_a: null, delta: null }],
+    ['score fell, in Turkish', 'Görünürlük puanım neden düştü?', 'Turkish', {}],
+    ['one platform, in Turkish', "Gemini'de neden bu kadar sert düştük?", 'Turkish', {}],
+    ['a competitor, in Turkish', 'Rakibimiz bizi neden geçti?', 'Turkish', {}],
+    ['no number named, in Turkish', 'Neden düştü?', 'Turkish', {}],
+  ])('%s: reads the facts first, and the writer has them', async (_, question, language, more) => {
+    fakes.explain.mockResolvedValue({
+      analysis: { ...analysis, moved, ...more },
+      scope: { brand: 'Northwind', engines: ['gemini-web'], region: null, topic: null },
+      runs_compared: { a: 280, b: 280 },
+      data_as_of: DATA_AS_OF,
+    });
+    const answer =
+      language === 'Turkish'
+        ? 'Gemini görünürlük puanın 35 iken 12 oldu.'
+        : 'Your Gemini visibility went from 35 to 12.';
+    const { haiku, sonnet } = useModels(
+      [
+        calls(toolCall('r1', 'explain_change', { brand_id: BRAND, metric: 'visibility_score' })),
+        READY,
+      ],
+      [text(answer)],
+    );
+    const runId = await turn(ADMIN, question);
+    expect(answerOf(runId)).toBe(answer);
+    // The reader is told to read before anything is said, in any language.
+    expect(JSON.stringify(haiku.seen[0].prompt)).toContain('Always read explain_change first');
+    const writer = JSON.stringify(sonnet.seen[0].prompt);
+    expect(writer).toContain('Never answer only');
+    expect(writer).toContain('yeterli veri yok');
+    expect(writer).toContain('best aeo tool');
+    expect(writer).toContain('Lumora');
+    const [card] = ofType(await eventsOf(runId), 'why.ready').map((e) => e.data);
+    expect(card).toMatchObject({ moved });
+  });
+
   it('keeps nothing for periods it refused, and says why', async () => {
     fakes.explain.mockResolvedValue({
       ok: false,

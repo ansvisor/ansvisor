@@ -42,6 +42,22 @@ vi.mock('@/lib/strapi-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/strapi-client')>()),
   readStrapi,
 }));
+const readDirectus = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/directus-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/directus-client')>()),
+  readDirectus,
+}));
+const readPayloadCms = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/payload-cms-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/payload-cms-client')>()),
+  readPayloadCms,
+}));
+
+const readSanity = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/sanity-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/sanity-client')>()),
+  readSanity,
+}));
 
 const { SendDialog } = await import('./send-to-cms-dialog');
 
@@ -119,6 +135,9 @@ beforeEach(() => {
   readGhost.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readStrapi.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readDirectus.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readPayloadCms.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readSanity.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1292,6 +1311,175 @@ describe('SendDialog', () => {
       await render();
       expect(radio('Strapi')!.disabled).toBe(true);
       expect(radio('Strapi')!.textContent).toContain('Not ready: pick a collection type');
+    });
+
+    /** Directus (#2163, 00736): a draft item of the collection picked. */
+    it('sends to Directus as a draft item, and says when it went as a new one', async () => {
+      const directusConnection = {
+        status: 'connected',
+        siteUrl: 'https://cms.acme.example',
+        siteName: 'cms.acme.example',
+        collectionId: 'articles',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        draftStatus: { field: 'status', draft: 'draft', published: 'published' },
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-26T10:00:00Z',
+        updatedAt: '2026-12-26T10:00:00Z',
+      };
+      readDirectus.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: directusConnection,
+      });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'DirectusA draft item in articles on cms.acme.example',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to articles on cms.acme.example in Directus as a draft item',
+      );
+      sentWith({ updated: true, live: false });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'directus');
+      expect(toast.success).toHaveBeenCalledWith('Draft item updated in Directus', {
+        description: undefined,
+      });
+
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      sentWith({ updated: false, live: true });
+      await act(async () => button('Send').click());
+      expect(toast.success).toHaveBeenLastCalledWith('Sent to Directus as a draft item', {
+        description: expect.stringContaining('so the page went as a new draft'),
+      });
+
+      // No draft status picked: shown, not picked.
+      readDirectus.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...directusConnection, draftStatus: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Directus')!.disabled).toBe(true);
+      expect(radio('Directus')!.textContent).toContain('Not ready: pick a collection');
+    });
+
+    /** Payload (#2162, 00737): a draft document of the collection picked. */
+    it('sends to Payload as a draft, and says what waits there', async () => {
+      const payloadConnection = {
+        status: 'connected',
+        siteUrl: 'https://acme.example',
+        siteName: 'acme.example',
+        usersSlug: 'users',
+        collectionId: 'posts',
+        fields: {
+          title: 'title',
+          body: 'content',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-27T10:00:00Z',
+        updatedAt: '2026-12-27T10:00:00Z',
+      };
+      readPayloadCms.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: payloadConnection,
+      });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'PayloadA draft posts entry in acme.example',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to acme.example in Payload as a draft posts entry',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 1 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'payload_cms');
+      expect(toast.success).toHaveBeenCalledWith('Entry updated in Payload', {
+        description:
+          "The entry is published: the change waits as a draft until you publish it in Payload. 1 image wasn't sent: add it from Payload's media library.",
+      });
+
+      // No collection picked yet: shown, not picked.
+      readPayloadCms.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...payloadConnection, collectionId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Payload')!.disabled).toBe(true);
+      expect(radio('Payload')!.textContent).toContain('Not ready: pick a collection');
+    });
+
+    /** Sanity (#2160, 00738): a draft document of the type picked. */
+    it('sends to Sanity as a draft document, and says what waits there', async () => {
+      const sanityConnection = {
+        status: 'connected',
+        projectId: 'abc12345',
+        dataset: 'production',
+        typeId: 'post',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        bodyFormat: 'blocks',
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-27T10:00:00Z',
+        updatedAt: '2026-12-27T10:00:00Z',
+      };
+      readSanity.mockResolvedValue({ ok: true, configured: true, connection: sanityConnection });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'SanityA draft post document in abc12345/production',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to abc12345/production in Sanity as a draft post document',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 1 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'sanity');
+      expect(toast.success).toHaveBeenCalledWith('Draft updated in Sanity', {
+        description:
+          "The document is published: the change waits as a draft until you publish it in Sanity. 1 image wasn't sent: add it in Sanity.",
+      });
+
+      // No document type picked yet: shown, not picked.
+      readSanity.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...sanityConnection, typeId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Sanity')!.disabled).toBe(true);
+      expect(radio('Sanity')!.textContent).toContain('Not ready: pick a document type');
     });
 
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {

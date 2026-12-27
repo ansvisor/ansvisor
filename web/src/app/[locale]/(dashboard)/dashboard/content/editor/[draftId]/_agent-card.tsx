@@ -689,6 +689,7 @@ export function AgentCard({
     <div
       role="region"
       aria-label={page ? tRewrite('bar') : tSuggestions('bar')}
+      data-guide="agent-changes"
       aria-busy={working}
       className={CARD}
     >

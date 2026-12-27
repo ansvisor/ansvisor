@@ -687,7 +687,7 @@ function HighFrequencyView({
               {pageRows.map((sq) => {
                 const key = sq.query.toLowerCase();
                 return (
-                  <TableRow key={key}>
+                  <TableRow key={key} data-guide="fanout-row">
                     <TableCell className={TEXT_CELL}>{sq.query}</TableCell>
                     <TableCell>
                       <PlatformsCell models={sq.engines} />
@@ -835,6 +835,7 @@ function ByPromptView({
                   return (
                     <Fragment key={prompt.id}>
                       <TableRow
+                        data-guide="fanout-row"
                         className={cn(expandable && 'cursor-pointer select-none')}
                         onClick={expandable ? () => toggle(prompt.id) : undefined}
                       >
@@ -1011,6 +1012,7 @@ function TrackCell({
         onTrack(sq.query);
       }}
       aria-label={t('trackQuery', { query: sq.query })}
+      data-guide="track-search"
       // A full plan: said before the click that it's saved waiting.
       title={full ? tRoom('savedWaiting') : undefined}
     >

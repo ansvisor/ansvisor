@@ -17,6 +17,49 @@ const LOOK_MS = 250;
 /** The room between what is pointed at and its outline. */
 const PAD = 6;
 
+/** How often what is pointed at is brought back on screen: a page still loading jumps to its top. */
+const BRING_BACK = 12;
+/** What a person scrolls with. */
+const MOVES = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+
+/** The part of the window it can show in: what scrolls or clips around it, a wide table say, cut off. */
+function roomOf(el: HTMLElement) {
+  const room = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+  for (let at: HTMLElement | null = el; at; at = at.parentElement) {
+    const style = getComputedStyle(at);
+    if (at !== el && /auto|scroll|hidden|clip/.test(`${style.overflowX} ${style.overflowY}`)) {
+      const { left, top, right, bottom } = at.getBoundingClientRect();
+      room.left = Math.max(room.left, left);
+      room.top = Math.max(room.top, top);
+      room.right = Math.min(room.right, right);
+      room.bottom = Math.min(room.bottom, bottom);
+    }
+    // Over the page: nothing around it cuts it.
+    if (style.position === 'fixed') break;
+  }
+  return room;
+}
+
+/** None of it can be seen. */
+function isOff(el: HTMLElement) {
+  const room = roomOf(el);
+  const { left, top, right, bottom } = el.getBoundingClientRect();
+  return top >= room.bottom || bottom <= room.top || left >= room.right || right <= room.left;
+}
+
+/** Brings it on screen, down the page and across a wide table, with room around it for the card. */
+function bring(el: HTMLElement) {
+  const room = roomOf(el);
+  const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+  const down = top < room.top || bottom > room.bottom;
+  const across = left < room.left || right > room.right;
+  if (!down && !across) return;
+  el.scrollIntoView?.({
+    block: !down ? 'nearest' : height > window.innerHeight * 0.6 ? 'start' : 'center',
+    inline: !across || width > room.right - room.left ? 'nearest' : 'center',
+  });
+}
+
 /** An open window's or side panel's cover over the page. */
 const COVERS = '[data-slot="dialog-overlay"], [data-slot="sheet-overlay"]';
 
@@ -34,6 +77,9 @@ export function find(selector: string): HTMLElement | null {
   );
 }
 
+/** Whether a window or a side panel is over the page. */
+export const isCovered = () => find(COVERS) !== null;
+
 /**
  * Its place in the window, followed as the page moves; null while it isn't
  * there or a window is over it. `target` is a selector, or what finds it: the
@@ -44,6 +90,9 @@ export function useTargetBox(target: string | (() => HTMLElement | null) | null)
   useEffect(() => {
     if (!target) return;
     let seen: HTMLElement | null = null;
+    let tries = BRING_BACK;
+    // Someone who scrolls themselves is left where they go.
+    const theirs = () => void (tries = 0);
     const look = () => {
       const el = typeof target === 'string' ? find(target) : target();
       // What a step points at may be in the side panel that is open itself.
@@ -54,24 +103,37 @@ export function useTargetBox(target: string | (() => HTMLElement | null) | null)
       }
       if (el !== seen) {
         seen = el;
-        el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        tries = BRING_BACK;
+        bring(el);
       }
-      const { left, top, width, height } = el.getBoundingClientRect();
+      let at = el.getBoundingClientRect();
+      if (tries > 0 && isOff(el)) {
+        tries -= 1;
+        bring(el);
+        at = el.getBoundingClientRect();
+      }
+      const next = { left: at.left, top: at.top, width: at.width, height: at.height };
       setBox((was) =>
-        was && was.left === left && was.top === top && was.width === width && was.height === height
+        was &&
+        was.left === next.left &&
+        was.top === next.top &&
+        was.width === next.width &&
+        was.height === next.height
           ? was
-          : { left, top, width, height },
+          : next,
       );
     };
     const first = requestAnimationFrame(look);
     const timer = setInterval(look, LOOK_MS);
     window.addEventListener('scroll', look, true);
     window.addEventListener('resize', look);
+    for (const move of MOVES) window.addEventListener(move, theirs, { passive: true });
     return () => {
       cancelAnimationFrame(first);
       clearInterval(timer);
       window.removeEventListener('scroll', look, true);
       window.removeEventListener('resize', look);
+      for (const move of MOVES) window.removeEventListener(move, theirs);
       setBox(null);
     };
   }, [target]);

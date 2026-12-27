@@ -153,7 +153,7 @@ function SettingsForm({
           </p>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-guide="widget-dates">
           <FilterSelect
             label={t('settings.range')}
             value={range}

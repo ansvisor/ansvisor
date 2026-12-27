@@ -37,6 +37,7 @@ import {
   Database,
   GitPullRequest,
   Globe,
+  Layers,
   LayoutTemplate,
   Loader2,
   MessagesSquare,
@@ -44,6 +45,7 @@ import {
   Package,
   Plug,
   Radar,
+  Boxes,
   Rocket,
   Search,
   ShoppingBag,
@@ -104,6 +106,9 @@ import { FramerCard } from './framer-card';
 import { GhostCard } from './ghost-card';
 import { ContentfulCard } from './contentful-card';
 import { StrapiCard } from './strapi-card';
+import { DirectusCard } from './directus-card';
+import { PayloadCmsCard } from './payload-cms-card';
+import { SanityCard } from './sanity-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -289,6 +294,9 @@ const STATIC_KEYS = new Set([
   'ghost',
   'contentful',
   'strapi',
+  'directus',
+  'payload',
+  'sanity',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -641,6 +649,45 @@ export function IntegrationsSection() {
           name="Strapi"
           {...integrationLogo('strapi')}
           icon={<Rocket className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'directus',
+      name: 'Directus',
+      category: 'cms',
+      description: tCards('items.directus'),
+      mark: (
+        <IntegrationMark
+          name="Directus"
+          {...integrationLogo('directus')}
+          icon={<Boxes className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'payload',
+      name: 'Payload',
+      category: 'cms',
+      description: tCards('items.payload'),
+      mark: (
+        <IntegrationMark
+          name="Payload"
+          {...integrationLogo('payload')}
+          icon={<Layers className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'sanity',
+      name: 'Sanity',
+      category: 'cms',
+      description: tCards('items.sanity'),
+      mark: (
+        <IntegrationMark
+          name="Sanity"
+          {...integrationLogo('sanity')}
+          icon={<Layers className={ICON} />}
         />
       ),
     },
@@ -1257,6 +1304,15 @@ export function IntegrationsSection() {
             <Panel keys={['strapi']} showing={showing}>
               <StrapiCard />
             </Panel>
+            <Panel keys={['directus']} showing={showing}>
+              <DirectusCard />
+            </Panel>
+            <Panel keys={['payload']} showing={showing}>
+              <PayloadCmsCard />
+            </Panel>
+            <Panel keys={['sanity']} showing={showing}>
+              <SanityCard />
+            </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />
             </Panel>
@@ -1750,7 +1806,7 @@ function PropertyMapping({
         </span>
       </div>
       <p className="text-xs text-muted-foreground">{description}</p>
-      <div className="space-y-2">
+      <div data-guide="property-rows" className="space-y-2">
         {rows.map((row) => (
           <div key={row.brandId} className="flex items-center justify-between gap-3">
             <span className="truncate text-sm">{row.brandName}</span>

@@ -835,7 +835,7 @@ export function BulkImportPrompts({
 
       {preview && (
         <>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5" data-guide="import-statuses">
             {[null, ...STATUSES]
               .filter((status) => !status || status === 'valid' || statusCounts[status] > 0)
               .map((status) => (

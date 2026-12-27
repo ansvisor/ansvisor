@@ -45,6 +45,7 @@ const { resetSentimentFailures, sentimentTally } = await import('./sentiment-fai
 const ORIGINAL_ENV = {
   SENTIMENT_MODEL: process.env.SENTIMENT_MODEL,
   OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+  LOCAL_AI_BASE_URL: process.env.LOCAL_AI_BASE_URL,
 };
 
 function restoreEnv() {
@@ -614,6 +615,16 @@ describe('sentimentChatModels', () => {
       'anthropic/claude-haiku-5-5',
       'google/gemini-3-flash-preview',
     ]);
+  });
+
+  it('is the local model alone when it answers, never a hosted one after it', () => {
+    process.env.LOCAL_AI_BASE_URL = 'http://localhost:11434/v1';
+    // No key at all: the Gemini default is answered by the local model, once.
+    expect(sentimentChatModels(['local'])).toEqual(['local/llama3.1']);
+    // Asked for by name: the answers stay on that server even with a key.
+    process.env.SENTIMENT_MODEL = 'local/qwen3:8b';
+    process.env.OPENROUTER_API_KEY = 'sk-or-test';
+    expect(sentimentChatModels(['openrouter', 'local'])).toEqual(['local/qwen3:8b']);
   });
 });
 

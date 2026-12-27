@@ -1,0 +1,93 @@
+name: Helm chart
+
+# Checks deploy/helm/ansvisor when the chart or an image's build changes. Lints
+# it with Helm 3 and 4, then does what docs/self-host/kubernetes.mdx says under
+# "Try it on your computer": builds both images, installs the chart on a kind
+# cluster, opens the sign-in page and runs the tracking job. There is no
+# Supabase behind it, so nobody signs in and there is no brand to track.
+on:
+  pull_request:
+    paths:
+      - 'deploy/helm/**'
+      - 'web/Dockerfile'
+      - 'web/.dockerignore'
+      - 'server/Dockerfile'
+      - 'server/.dockerignore'
+      - '.github/workflows/helm.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: helm — lint (${{ matrix.os }})
+    strategy:
+      matrix:
+        # The first runner comes with Helm 3, the second with Helm 4.
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: helm version --short
+      - run: helm lint --strict deploy/helm/ansvisor
+      # The image tags default to the chart's appVersion.
+      - run: node scripts/version-check.js
+
+  install:
+    name: helm — install on kind
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Under the chart's own version, the tag it asks for by default.
+      - name: Build both images
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cat > web/.env <<'EOF'
+          NEXT_PUBLIC_SUPABASE_URL=https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder
+          NEXT_PUBLIC_APP_URL=http://localhost:3000
+          NEXT_PUBLIC_API_URL=http://ansvisor-server
+          SUPABASE_SERVICE_ROLE_KEY=build-only
+          EOF
+          docker build -t "ansvisor/web:$VERSION" web
+          docker build -t "ansvisor/server:$VERSION" server
+      - name: Load them into a cluster
+        run: |
+          kind create cluster --wait 2m
+          kind load docker-image "ansvisor/web:$VERSION" "ansvisor/server:$VERSION"
+      # With the ingress on, the cluster checks that object too.
+      - name: Install the chart
+        run: |
+          kubectl create secret generic ansvisor-web \
+            --from-literal=SUPABASE_SERVICE_ROLE_KEY=ci-placeholder
+          kubectl create secret generic ansvisor-server \
+            --from-literal=SUPABASE_SERVICE_ROLE_KEY=ci-placeholder \
+            --from-literal=CRON_SECRET=ci-placeholder
+          helm install ansvisor deploy/helm/ansvisor --wait --timeout 5m \
+            --set web.image.repository=ansvisor/web,server.image.repository=ansvisor/server \
+            --set server.env.SUPABASE_URL=https://ci-placeholder.supabase.co \
+            --set ingress.enabled=true,ingress.hosts.web=app.example.com,ingress.hosts.server=api.example.com
+      - name: Open the sign-in page
+        run: |
+          kubectl port-forward service/ansvisor-web 3000:80 &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/sign-in |
+            grep -o 'Log in to Ansvisor'
+      - name: Run the tracking job
+        run: |
+          kubectl create job --from=cronjob/ansvisor-daily-tracking tracking-1
+          kubectl wait --for=condition=complete --timeout=1m job/tracking-1
+          kubectl logs job/tracking-1
+      - name: Pods, events and logs
+        if: failure()
+        run: |
+          kubectl get pods,events
+          kubectl logs deployment/ansvisor-web --tail=50 || true
+          kubectl logs deployment/ansvisor-server --tail=50 || true
+          kubectl logs job/tracking-1 || true

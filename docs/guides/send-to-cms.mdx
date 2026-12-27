@@ -3,7 +3,7 @@ title: "Send to CMS"
 description: "Send Content Editor pages to Webflow or Framer as draft items, to WordPress or Wix as draft posts, or to your CMS through your workflow tool, and see where they went."
 ---
 
-**Send to CMS** sends a Content Editor page to your CMS in one of nine ways:
+**Send to CMS** sends a Content Editor page to your CMS in one of twelve ways:
 
 - **Webflow:** the page goes straight into a collection of your brand's Webflow site as a **draft item**. You publish it in Webflow.
 - **WordPress:** the page goes straight to your brand's WordPress site as a **draft post**. You publish it in WordPress.
@@ -13,9 +13,12 @@ description: "Send Content Editor pages to Webflow or Framer as draft items, to 
 - **Ghost:** the page goes straight to your brand's Ghost site as a **draft post**. You publish it in Ghost.
 - **Contentful:** the page goes straight into your brand's Contentful space as a **draft entry** of the content type you pick. You publish it in Contentful.
 - **Strapi:** the page goes straight to your brand's Strapi as a **draft entry** of the collection type you pick. You publish it in Strapi.
+- **Directus:** the page goes straight to your brand's Directus as a **draft item** of the collection you pick. You publish it in Directus.
+- **Payload:** the page goes straight to your brand's Payload site as a **draft document** of the collection you pick. You publish it in Payload.
+- **Sanity:** the page goes straight into your brand's Sanity dataset as a **draft document** of the document type you pick. You publish it in Sanity.
 - **Your workflow:** the page goes to your brand's webhook as a content package (the page ready to publish, its title, slug, meta title, meta description, author and featured image). Your workflow tool (n8n, Make, Zapier or your own endpoint) turns it into a post or page in your CMS, and decides whether it lands as a draft or goes live.
 
-Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful or Strapi, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
+Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow, Framer or Directus or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful or Strapi, or the document in Payload or Sanity, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
 
 ## Connect Webflow
 
@@ -216,6 +219,76 @@ The token is encrypted by the API server before it's kept, never shown again, ne
 **Self-hosting:** Strapi tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Strapi isn't set up. The API server reaches your Strapi at the address you entered; as with WordPress and Ghost, a private address or a Strapi on `localhost:1337` isn't reached.
 </Note>
 
+## Connect Directus
+
+Works with a Directus on a public https address.
+
+1. In Directus, make a user for Ansvisor (or pick one). Its policy needs **App Access**, so Ansvisor can list collections and fields, and **read**, **create** and **update** on the collection pages go to. Read must cover every item, not only published ones: with a filter on it, Ansvisor can't see the drafts it made.
+2. Open the user in **User Directory**, generate a **Token**, copy it and save the user. The token doesn't work until the user is saved.
+3. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Directus** card, enter the address your Directus API and Data Studio are on (https, without a port) and the static token, and click **Connect**.
+4. Pick the **collection** pages go to, and the field for each part of a page: **title** and **body** are required; **slug**, **excerpt**, **meta title**, **meta description** and **structured data** are optional. Ansvisor guesses fields by their names.
+5. Pick the **status field**, and which of its values mean **draft** and **published**. Enter the **live address**, with `{slug}`, where a published item shows on your site, and click **Save**.
+
+Before the token is sent anywhere, Ansvisor checks that Directus answers at the address (`/server/info`).
+
+**The collection needs a status field.** Directus has no drafts of its own: your site shows an item by what a field of it says. So Ansvisor takes only a collection with a dropdown or radio buttons field that has a value for draft and one for published, and says so when there's none. To add one, open **Settings → Data Model → the collection → Create Field → Dropdown**, call it `status`, and give it the choices `draft` and `published`. Ansvisor reads the field again before every send, and doesn't send if its values changed or it can't tell.
+
+<Warning>
+Check that your site shows only items with the published status. Ansvisor can't see how your site reads Directus: a site that shows every item of the collection shows drafts too.
+</Warning>
+
+Pages go with the draft status: Ansvisor never publishes. A **WYSIWYG** body gets HTML; a **Markdown** or long text body gets Markdown. A Block Editor field can't be picked. Images keep their addresses: Ansvisor doesn't upload them to Directus. Text is cut to the length its field takes, but never the body. **Sending again** updates the same item while it has the draft status, leaving the fields Ansvisor doesn't fill. With any other status it may be live, and Directus keeps no draft of a published item, so the page goes as a new draft item.
+
+When an item gets the **published** status, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. An item deleted in Directus marks the send removed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Directus, change the token, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; remove it from its user in Directus too.
+
+<Note>
+**Self-hosting:** Directus tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Directus isn't set up. The API server reaches your Directus at the address you entered; as with WordPress and Strapi, a private address or a Directus on `localhost:8055` isn't reached.
+</Note>
+
+## Connect Payload
+
+Works with **Payload 3** and **Payload 2**, on a public https address, with the REST API at `/api` (Payload's default).
+
+1. The key belongs to a Payload user, so its users collection needs API keys on: `auth: { useAPIKey: true }` in that collection's config. In Payload's admin panel, open the user pages should come from (a user of its own is best), turn on **Enable API Key**, copy the key and save. The user needs **read**, **create** and **update** access to the collection pages go to.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Payload** card, enter the site's address (https, without a port or `/admin`), the API key and the **users collection** (its slug: `users`, unless your config names it otherwise), and click **Connect**.
+3. Pick the **collection** pages go to, and the field for each part of a page: **title** (text) and **body** (rich text or text) are required; **slug**, **excerpt**, **meta title**, **meta description** and **structured data** (a JSON or text field) are optional. Enter the **live address**, with `{slug}`, where a published page shows on your site, and click **Save**.
+
+Before the key is sent anywhere, Ansvisor checks that Payload answers at the address. If Payload doesn't list the collections the user can add to, type the slug instead (`posts`, as in `/api/posts`) and click **Check**.
+
+**Payload doesn't list a collection's fields.** Ansvisor asks it about the names pages usually use, such as `title`, `content`, `slug` and `meta.title`, and offers those the collection has. For any other, type its name under **Field not listed?** as your config has it, with a dot for a field in a group or named tab, and click **Add**. A name the collection doesn't have is refused. Names can hold letters, digits and `_`. Fields inside blocks and arrays can't be picked, and other fields your config requires stay empty in the draft: fill them in before you publish.
+
+**Drafts must be on** for the collection (`versions: { drafts: true }`). With them off, Payload puts every document live as it's written, so Ansvisor refuses to send there. It checks this when you save and again before every send. If it can't tell, it doesn't send. If a hook on your site publishes the draft anyway, the send is reported as failed and says so.
+
+Pages go as **draft documents**: Ansvisor never publishes. A rich text body gets headings, paragraphs, lists, quotes, links and bold, italic, underlined and code text, for Payload's **Lexical** editor, with tables as lists and without images; the older Slate editor isn't supported. A text body gets Markdown. **Sending again** updates the same document, leaving the fields Ansvisor doesn't fill. If the document is published, the change waits as a draft until you publish it. On a site in more than one language, pages go to the default one.
+
+When a document is **published**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. A document deleted in Payload marks the send removed.
+
+The key is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Payload, change the key, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the key from Ansvisor; to stop it working, generate a new one on the user's page in Payload.
+
+<Note>
+**Self-hosting:** Payload keys are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Payload isn't set up. The API server reaches your Payload at the address you entered; as with WordPress and Ghost, a private address or a Payload on `localhost:3000` isn't reached.
+</Note>
+
+## Connect Sanity
+
+1. In Sanity, open your project at [sanity.io/manage](https://www.sanity.io/manage). The **project ID** is at the top. Under **API → Tokens**, click **Add new token** and pick the **Editor** role. Copy the token: Sanity shows it once.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Sanity** card, enter the project ID, the dataset (often `production`) and the token, and click **Connect**.
+3. Pick the **document type** pages go to, and the field for each part of a page: **title** (text) and **body** (Portable Text, or text in Markdown) are required; **slug** (slug or text), **excerpt**, **meta title**, **meta description** and **structured data** (a text field) are optional. Ansvisor guesses fields by their names. Enter the **live address**, with `{slug}`, where a published document shows on your site, and click **Save**.
+
+Ansvisor reads the types and fields from the documents in the dataset, not from your Studio's schema. A type without documents isn't listed, nor is a field that's empty in the type's newest documents: pick **Another type…** or **Another field…** and type its name as in your schema. Check the spelling, because Sanity accepts a field the schema doesn't have. Fields inside an object (`seo.title`, for example) can't be picked.
+
+Pages go as **draft documents** (`drafts.<id>`): Ansvisor never publishes. A Portable Text body gets headings, paragraphs, lists, quotes, links and bold, italic, underlined and code text, in the blocks a default Sanity block field takes, with tables as lists and without images. **Sending again** updates the same document's draft, leaving the fields Ansvisor doesn't fill. If the document is published, the change waits as a draft until you publish it.
+
+When a document is **published**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. A document deleted in Sanity marks the send removed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Sanity, change the token, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; delete it in Sanity too.
+
+<Note>
+**Self-hosting:** Sanity tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Sanity isn't set up. The API server reaches Sanity at `https://<project ID>.api.sanity.io`.
+</Note>
+
 ## HubSpot site pages and landing pages
 
 HubSpot (Growth plan) is connected on its own card under **Alerts & CRM**. With **Send pages to HubSpot as drafts** on, pages go to the blog picked under **Blog posts go to**, as draft posts. To send them as draft **site pages** or **landing pages** instead, pick the kind under **Pages go to HubSpot as**, then a **Template** and **Save**.
@@ -234,9 +307,9 @@ Only **admins and managers** can send pages.
 
 ## Choose where pages go
 
-Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved, its Ghost site is connected, or its Contentful space or Strapi has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, Strapi, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
+Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved, its Ghost site is connected, or its Contentful space, Strapi, Directus, Payload or Sanity dataset has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, Strapi, Directus, Payload, Sanity, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
 
-A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful and Strapi aren't ready when their token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
+A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful, Strapi, Directus, Payload and Sanity aren't ready when their token or key is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
 
 If the dialog can't check Webflow, WordPress, Framer or Wix just then, it leaves that one out. If you chose it before, the page goes to your workflow and the dialog says so, with **Try again**.
 
