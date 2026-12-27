@@ -37,9 +37,30 @@ function writeSnoozed(brandId: string, snoozed: boolean) {
  * The lock in place of + on the rows still readable at the limit (#3810):
  * the plan's prompts are all tracked, so the tip says what to do.
  */
-export function LockedAddIcon({ maxPrompts }: { maxPrompts: number }) {
+export function LockedAddIcon({
+  maxPrompts,
+  onPlans,
+}: {
+  maxPrompts: number;
+  /** Opens the plans: a trial's admin; the lock is a button then. */
+  onPlans?: () => void;
+}) {
   const t = useTranslations('prompts.suggestions.locked');
   const tip = t('lockTip', { max: maxPrompts });
+  if (onPlans) {
+    return (
+      <button
+        type="button"
+        data-slot="suggestion-locked-add"
+        aria-label={tip}
+        title={tip}
+        onClick={onPlans}
+        className="flex h-8 w-8 items-center justify-center rounded-md border bg-muted text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Lock className="h-3.5 w-3.5" aria-hidden />
+      </button>
+    );
+  }
   return (
     <span
       role="img"

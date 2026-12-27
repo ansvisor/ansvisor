@@ -572,6 +572,24 @@
       "saved": "Karte gespeichert. Ihr Tarif beginnt, wenn Ihre Testversion endet.",
       "extended": "Karte hinzugefügt. Ihre Testversion läuft {days} Tage länger mit bis zu {prompts} Prompts.",
       "payment_failed": "Ihre Karte wurde gespeichert, aber die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter."
+    },
+    "plans": {
+      "title": "Sie verfolgen alle {max} Prompts Ihrer Testphase",
+      "body": "Verfolgen Sie mehr Fragen Ihrer Käufer und sehen Sie, wo Sie bei jeder stehen.",
+      "start": "{plan} starten",
+      "notReady": "Noch nicht bereit?",
+      "keep": "Bei {max} bleiben",
+      "custom": {
+        "name": "Enterprise und Agenturen",
+        "price": "Für Sie gemacht",
+        "lines": {
+          "prompts": "Ihre eigene Anzahl an Prompts und Marken",
+          "platforms": "Mehr KI-Plattformen",
+          "access": "Teams, Rollen und Single Sign-on",
+          "export": "Ihre Daten in Ihrem eigenen Warehouse",
+          "agencies": "Für Agenturen: alle Kunden an einem Ort"
+        }
+      }
     }
   },
   "readOnly": {
@@ -21001,6 +21019,17 @@
       "googleKeyword": {
         "searches": "{searches}/Monat",
         "tooltip": "In {country} wird „{keyword}“ etwa {searches} Mal im Monat bei Google gesucht. KI-Plattformen geben ihre Zahlen nicht weiter."
+      },
+      "firstPrompts": {
+        "picked": "{picked} von {goal} ausgewählt",
+        "hint": "Wählen Sie die Fragen, die Ihre Käufer stellen würden. Jede wird der KI gestellt, sobald Sie sie hinzufügen.",
+        "platforms": "Täglich gestellt auf {platforms}.",
+        "change": "Ändern",
+        "pickRest": "Den Rest für mich auswählen",
+        "done": "Alle {goal} Prompts ausgewählt",
+        "doneHint": "Die KI beantwortet sie gerade. Antworten erscheinen, sobald sie eintreffen.",
+        "see": "Antworten ansehen",
+        "close": "Schließen"
       }
     },
     "discover": {
@@ -21870,7 +21899,10 @@
       "title": "{count, plural, one {# Prompt} other {# Prompts}} auf diesen Plattformen verfolgen?",
       "body": "Alle Plattformen Ihres Plans sind ausgewählt. Entfernen Sie die unerwünschten mit ×.",
       "cancel": "Abbrechen",
-      "confirm": "{count, plural, one {# Prompt verfolgen} other {# Prompts verfolgen}}"
+      "confirm": "{count, plural, one {# Prompt verfolgen} other {# Prompts verfolgen}}",
+      "keepTitle": "Auf welchen Plattformen sollen Ihre nächsten Prompts gestellt werden?",
+      "keepBody": "Prompts, die Sie aus dieser Liste hinzufügen, stellen wir auf diesen. Bereits verfolgte bleiben unverändert.",
+      "keep": "Speichern"
     },
     "platformChips": {
       "label": "Verfolgen auf",

@@ -2692,6 +2692,7 @@ export default function PromptsPage() {
               <>
                 <SuggestionsTab
                   brandId={activeBrandId}
+                  tracked={trackedCount}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
                   onLoaded={() => setPromptDataWanted(true)}

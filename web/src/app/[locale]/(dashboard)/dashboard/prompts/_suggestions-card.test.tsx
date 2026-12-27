@@ -70,6 +70,16 @@ vi.mock('./_suggestion-text', async (original) => {
 // The Business Hub dialog's quota line.
 const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => quota);
+
+// The plan: self-hosted unless a test puts it on a trial without a card.
+const trial = vi.hoisted(() => ({ noCardTrial: false }));
+vi.mock('@/components/providers/plan-provider', async (original) => {
+  const real = await original<typeof import('@/components/providers/plan-provider')>();
+  return {
+    ...real,
+    usePlanContext: () => ({ ...real.usePlanContext(), noCardTrial: trial.noCardTrial }),
+  };
+});
 // Generate by topic's picker reads the brand's topics; its own tests are in _topic-prompts.test.
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn(async () => []) }));
 vi.mock('@/lib/actions/topic', () => topicActions);
@@ -157,6 +167,7 @@ async function render(
     lockedPreview?: LockedPreview | null;
   } = {},
   upgradeAction?: (label: string) => React.ReactNode,
+  tracked?: number,
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -174,6 +185,7 @@ async function render(
             brandId="b1"
             onAccepted={onAccepted}
             onAddTopic={onAddTopic}
+            tracked={tracked}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
             upgradeAction={upgradeAction}
@@ -2589,5 +2601,77 @@ describe('a long list', () => {
     expect(field.value).toBe('p');
     expect(container.querySelectorAll('ul > li')).toHaveLength(200);
     expect(rowsDrawn.count).toBe(0);
+  });
+});
+
+describe("a new brand's first prompts", () => {
+  const brand = (daysOld: number) =>
+    useBrandStore.setState({
+      brands: [
+        {
+          id: 'b1',
+          language: 'en',
+          createdAt: new Date(Date.now() - daysOld * 86_400_000).toISOString(),
+        } as Brand,
+      ],
+    });
+  const bar = () => container.querySelector('[data-slot="first-prompts"]');
+  const add = async () =>
+    act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="Add to tracked prompts"]')!.click(),
+    );
+  beforeEach(() => {
+    window.localStorage.clear();
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 3 });
+    actions.acceptSuggestion.mockResolvedValue({ success: true });
+    brand(1);
+  });
+  afterEach(() => {
+    trial.noCardTrial = false;
+    useBrandStore.setState({ brands: [] });
+  });
+
+  it('counts them, one more with each +', async () => {
+    await render(30, undefined, {}, undefined, 3);
+    expect(bar()!.textContent).toContain('3 of 25 picked');
+    await add();
+    expect(bar()!.textContent).toContain('4 of 25 picked');
+    expect(bar()!.textContent).toContain('Asked every day on');
+  });
+
+  it('is for a new brand only', async () => {
+    brand(40);
+    await render(30, undefined, {}, undefined, 3);
+    expect(bar()).toBeNull();
+  });
+
+  it('picks the rest up to 25', async () => {
+    actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 22), skippedIds: [] });
+    await render(30, undefined, {}, undefined, 3);
+    await act(async () =>
+      [...bar()!.querySelectorAll('button')]
+        .find((b) => b.textContent === 'Pick the rest for me')!
+        .click(),
+    );
+    expect(actions.trackAllSuggestions.mock.lastCall![0]).toHaveLength(22);
+    expect(bar()!.textContent).toContain('All 25 prompts picked');
+  });
+
+  it("opens the plans on + past the trial's limit, and adds nothing", async () => {
+    trial.noCardTrial = true;
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 25 });
+    actions.acceptSuggestion.mockClear();
+    await render(5, undefined, {}, undefined, 25);
+    expect(bar()).toBeNull();
+    await add();
+    const plans = document.body.querySelector('[data-slot="trial-plans"]')!;
+    expect(plans.textContent).toContain('all 25 prompts of your trial');
+    expect(actions.acceptSuggestion).not.toHaveBeenCalled();
+    const asked = vi.fn();
+    window.addEventListener('aeo:no-card-start-plan', asked, { once: true });
+    await act(async () =>
+      [...plans.querySelectorAll('button')].find((b) => b.textContent === 'Start Growth')!.click(),
+    );
+    expect((asked.mock.calls[0][0] as CustomEvent).detail).toEqual({ way: 'now', plan: 'growth' });
   });
 });

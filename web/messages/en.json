@@ -572,6 +572,24 @@
       "saved": "Card saved. Your plan starts when your trial ends.",
       "extended": "Card added. Your trial runs {days} more days with up to {prompts} prompts.",
       "payment_failed": "Your card was saved, but the payment didn't go through. Your trial goes on."
+    },
+    "plans": {
+      "title": "You’re tracking all {max} prompts of your trial",
+      "body": "Track more of the questions your buyers ask, and see where you stand on each.",
+      "start": "Start {plan}",
+      "notReady": "Not ready yet?",
+      "keep": "Keep my {max}",
+      "custom": {
+        "name": "Enterprise and agencies",
+        "price": "Made for you",
+        "lines": {
+          "prompts": "Your own number of prompts and brands",
+          "platforms": "More AI platforms",
+          "access": "Teams, roles and single sign-on",
+          "export": "Your data in your own warehouse",
+          "agencies": "For agencies: every client in one place"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20976,6 +20994,17 @@
       "googleKeyword": {
         "searches": "{searches}/mo",
         "tooltip": "People in {country} search “{keyword}” on Google about {searches} times a month. AI engines don’t share their numbers."
+      },
+      "firstPrompts": {
+        "picked": "{picked} of {goal} picked",
+        "hint": "Pick the questions your buyers would ask. AI is asked each one as soon as you add it.",
+        "platforms": "Asked every day on {platforms}.",
+        "change": "Change",
+        "pickRest": "Pick the rest for me",
+        "done": "All {goal} prompts picked",
+        "doneHint": "AI is answering them now. Answers show up as they arrive.",
+        "see": "See answers",
+        "close": "Close"
       }
     },
     "discover": {
@@ -21845,7 +21874,10 @@
       "title": "Track {count, plural, one {# prompt} other {# prompts}} on these platforms?",
       "body": "Every platform your plan includes is picked. Drop the ones you don't want with ×.",
       "cancel": "Cancel",
-      "confirm": "Track {count, plural, one {# prompt} other {# prompts}}"
+      "confirm": "Track {count, plural, one {# prompt} other {# prompts}}",
+      "keepTitle": "Which platforms should your next prompts be asked on?",
+      "keepBody": "We ask the prompts you add from this list on these. The ones already tracked stay as they are.",
+      "keep": "Save"
     },
     "platformChips": {
       "label": "Track on",

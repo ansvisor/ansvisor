@@ -13,7 +13,12 @@ import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { NO_CARD_TRIAL, PLANS } from '@/config/plans';
-import { START_PLAN_EVENT, StartPlanDialog, type StartWay } from './start-plan-dialog';
+import {
+  START_PLAN_EVENT,
+  StartPlanDialog,
+  startRequestOf,
+  type StartWay,
+} from './start-plan-dialog';
 
 /** Billing, where the card and the plan are managed. */
 const BILLING_HREF = '/dashboard/settings/billing';
@@ -56,6 +61,7 @@ export function NoCardTrialBanner() {
   const demoSelected = useBrandStore(isDemoSelected);
   const [open, setOpen] = useState(false);
   const [way, setWay] = useState<StartWay | null>(null);
+  const [plan, setPlan] = useState<'starter' | 'growth' | null>(null);
   // The days are counted in the browser only: no server/client mismatch.
   const [now, setNow] = useState<number | null>(null);
 
@@ -67,8 +73,9 @@ export function NoCardTrialBanner() {
   useEffect(() => {
     if (!noCardTrial || !canAdmin) return;
     const openDialog = (event: Event) => {
-      const detail = (event as CustomEvent<StartWay | null>).detail;
-      setWay(detail === 'extend' || detail === 'now' ? detail : null);
+      const asked = startRequestOf((event as CustomEvent<unknown>).detail);
+      setWay(asked.way);
+      setPlan(asked.plan);
       setOpen(true);
     };
     window.addEventListener(START_PLAN_EVENT, openDialog);
@@ -85,11 +92,12 @@ export function NoCardTrialBanner() {
   });
   const openDialog = (next: StartWay) => {
     setWay(next);
+    setPlan(null);
     setOpen(true);
   };
 
   if (trialExtended) {
-    const plan = trialPlan === 'growth' ? 'growth' : 'starter';
+    const plansOwn = trialPlan === 'growth' ? 'growth' : 'starter';
     const charging = days <= NO_CARD_WARN_DAYS;
     return (
       <>
@@ -124,12 +132,12 @@ export function NoCardTrialBanner() {
             )}
           >
             {charging
-              ? t('bannerCharge', { plan: PLANS[plan].name, days, date })
+              ? t('bannerCharge', { plan: PLANS[plansOwn].name, days, date })
               : t('bannerExtended', {
                   days,
                   prompts: NO_CARD_TRIAL.extension.maxPrompts,
-                  platforms: NO_CARD_TRIAL.extension.scrapers[plan].length,
-                  plan: PLANS[plan].name,
+                  platforms: NO_CARD_TRIAL.extension.scrapers[plansOwn].length,
+                  plan: PLANS[plansOwn].name,
                   date,
                 })}
           </p>
@@ -151,6 +159,7 @@ export function NoCardTrialBanner() {
             trialEndsAt={trialEndsAt}
             trialPlan={trialPlan}
             way="now"
+            plan={plan}
           />
         )}
       </>
@@ -228,6 +237,7 @@ export function NoCardTrialBanner() {
           trialEndsAt={trialEndsAt}
           trialPlan={trialPlan}
           way={way}
+          plan={plan}
         />
       )}
     </>

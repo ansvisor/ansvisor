@@ -572,6 +572,24 @@
       "saved": "카드가 저장되었습니다. 체험이 끝나면 플랜이 시작됩니다.",
       "extended": "카드가 추가되었습니다. 체험이 {days}일 더, Prompt 최대 {prompts}개로 이어집니다.",
       "payment_failed": "카드는 저장되었지만 결제가 처리되지 않았습니다. 체험은 계속됩니다."
+    },
+    "plans": {
+      "title": "체험판의 프롬프트 {max}개를 모두 추적 중입니다",
+      "body": "구매자의 더 많은 질문을 추적하고 각각에서 어떤 위치인지 확인하세요.",
+      "start": "{plan} 시작",
+      "notReady": "아직 준비되지 않으셨나요?",
+      "keep": "{max}개로 계속하기",
+      "custom": {
+        "name": "엔터프라이즈 및 에이전시",
+        "price": "맞춤 구성",
+        "lines": {
+          "prompts": "원하는 만큼의 프롬프트와 브랜드",
+          "platforms": "더 많은 AI 플랫폼",
+          "access": "팀, 역할 및 싱글 사인온",
+          "export": "자체 웨어하우스에 저장되는 데이터",
+          "agencies": "에이전시용: 모든 고객을 한곳에서"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20972,6 +20990,17 @@
       "googleKeyword": {
         "searches": "월 {searches}회",
         "tooltip": "{country}에서는 Google에서 “{keyword}”가 월 약 {searches}회 검색됩니다. AI 플랫폼은 자체 수치를 공개하지 않습니다."
+      },
+      "firstPrompts": {
+        "picked": "{goal}개 중 {picked}개 선택됨",
+        "hint": "구매자가 물어볼 질문을 고르세요. 추가하는 즉시 AI에 질문합니다.",
+        "platforms": "매일 질문하는 플랫폼: {platforms}",
+        "change": "변경",
+        "pickRest": "나머지는 알아서 선택",
+        "done": "프롬프트 {goal}개를 모두 선택했습니다",
+        "doneHint": "AI가 지금 답변하고 있습니다. 답변은 도착하는 대로 표시됩니다.",
+        "see": "답변 보기",
+        "close": "닫기"
       }
     },
     "discover": {
@@ -21841,7 +21870,10 @@
       "title": "{count, plural, other {프롬프트 #개를 이 플랫폼에서 추적할까요?}}",
       "body": "플랜에 포함된 모든 플랫폼이 선택되어 있습니다. 원하지 않는 플랫폼은 ×로 제거하세요.",
       "cancel": "취소",
-      "confirm": "{count, plural, other {#개 추적}}"
+      "confirm": "{count, plural, other {#개 추적}}",
+      "keepTitle": "다음 프롬프트를 어느 플랫폼에서 질문할까요?",
+      "keepBody": "이 목록에서 추가하는 프롬프트를 선택한 플랫폼에서 질문합니다. 이미 추적 중인 프롬프트는 그대로 유지됩니다.",
+      "keep": "저장"
     },
     "platformChips": {
       "label": "추적할 플랫폼",

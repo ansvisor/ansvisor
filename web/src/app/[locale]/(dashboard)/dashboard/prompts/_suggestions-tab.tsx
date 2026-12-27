@@ -37,6 +37,7 @@ const MAX_POLLS = 20;
 export function SuggestionsTab({
   brandId,
   onAccepted,
+  tracked,
   onAddTopic,
   limitActions,
   upgradeAction,
@@ -46,6 +47,8 @@ export function SuggestionsTab({
 }: {
   brandId: string;
   onAccepted?: () => void;
+  /** The brand's tracked prompts, once counted. */
+  tracked?: number;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
   limitActions?: React.ReactNode;
@@ -144,6 +147,7 @@ export function SuggestionsTab({
             }
           : undefined
       }
+      tracked={tracked}
       limitActions={limitActions}
       upgradeAction={upgradeAction}
       exportRef={exportRef}

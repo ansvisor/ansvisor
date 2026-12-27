@@ -572,6 +572,24 @@
       "saved": "カードを保存しました。トライアル終了時にプランが開始されます。",
       "extended": "カードを追加しました。トライアルはさらに{days}日間、最大{prompts}件のPromptで続きます。",
       "payment_failed": "カードは保存されましたが、お支払いが完了しませんでした。トライアルは継続します。"
+    },
+    "plans": {
+      "title": "トライアルの{max}件のプロンプトをすべて追跡中です",
+      "body": "購入者のより多くの質問を追跡し、それぞれでの立ち位置を確認しましょう。",
+      "start": "{plan}を開始",
+      "notReady": "まだ決められませんか？",
+      "keep": "{max}件のまま続ける",
+      "custom": {
+        "name": "エンタープライズと代理店",
+        "price": "お客様専用",
+        "lines": {
+          "prompts": "プロンプト数とブランド数を自由に設定",
+          "platforms": "より多くのAIプラットフォーム",
+          "access": "チーム、役割、シングルサインオン",
+          "export": "データを自社のウェアハウスへ",
+          "agencies": "代理店向け: すべてのクライアントを一か所で"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20990,6 +21008,17 @@
       "googleKeyword": {
         "searches": "月{searches}回",
         "tooltip": "{country}のGoogleでは「{keyword}」が月に約{searches}回検索されています。AIプラットフォームは検索数を公開していません。"
+      },
+      "firstPrompts": {
+        "picked": "{goal}件中{picked}件を選択済み",
+        "hint": "購入者が尋ねそうな質問を選んでください。追加するとすぐにAIに質問します。",
+        "platforms": "毎日質問するプラットフォーム: {platforms}",
+        "change": "変更",
+        "pickRest": "残りをおまかせで選ぶ",
+        "done": "{goal}件すべて選択しました",
+        "doneHint": "AIが回答中です。回答は届き次第表示されます。",
+        "see": "回答を見る",
+        "close": "閉じる"
       }
     },
     "discover": {
@@ -21859,7 +21888,10 @@
       "title": "{count, plural, other {#件のPromptをこれらのプラットフォームで追跡しますか？}}",
       "body": "プランに含まれるすべてのプラットフォームが選択されています。不要なものは×で外してください。",
       "cancel": "キャンセル",
-      "confirm": "{count, plural, other {#件を追跡}}"
+      "confirm": "{count, plural, other {#件を追跡}}",
+      "keepTitle": "次のプロンプトをどのプラットフォームで質問しますか？",
+      "keepBody": "このリストから追加するプロンプトを、選んだプラットフォームで質問します。追跡中のものはそのままです。",
+      "keep": "保存"
     },
     "platformChips": {
       "label": "追跡するプラットフォーム",

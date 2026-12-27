@@ -572,6 +572,24 @@
       "saved": "Carta salvata. Il tuo piano inizia al termine della tua prova.",
       "extended": "Carta aggiunta. La tua prova dura altri {days} giorni con fino a {prompts} Prompt.",
       "payment_failed": "La tua carta è stata salvata, ma il pagamento non è andato a buon fine. La tua prova continua."
+    },
+    "plans": {
+      "title": "Stai monitorando tutti i {max} prompt della prova",
+      "body": "Monitora più domande dei tuoi acquirenti e scopri a che punto sei su ognuna.",
+      "start": "Avvia {plan}",
+      "notReady": "Non sei ancora pronto?",
+      "keep": "Resta a {max}",
+      "custom": {
+        "name": "Aziende e agenzie",
+        "price": "Fatto per te",
+        "lines": {
+          "prompts": "Il tuo numero di prompt e brand",
+          "platforms": "Più piattaforme di IA",
+          "access": "Team, ruoli e single sign-on",
+          "export": "I tuoi dati nel tuo data warehouse",
+          "agencies": "Per le agenzie: tutti i clienti in un unico posto"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20997,6 +21015,17 @@
       "googleKeyword": {
         "searches": "{searches}/mese",
         "tooltip": "“{keyword}” viene cercato su Google circa {searches} volte al mese ({country}). I motori AI non condividono i loro numeri."
+      },
+      "firstPrompts": {
+        "picked": "{picked} di {goal} scelti",
+        "hint": "Scegli le domande che farebbero i tuoi acquirenti. Ognuna viene posta all’IA appena la aggiungi.",
+        "platforms": "Chiesti ogni giorno su {platforms}.",
+        "change": "Cambia",
+        "pickRest": "Scegli il resto per me",
+        "done": "Tutti i {goal} prompt scelti",
+        "doneHint": "L’IA sta rispondendo ora. Le risposte compaiono man mano che arrivano.",
+        "see": "Vedi le risposte",
+        "close": "Chiudi"
       }
     },
     "discover": {
@@ -21866,7 +21895,10 @@
       "title": "Monitorare {count, plural, one {# prompt} other {# prompt}} su queste piattaforme?",
       "body": "Tutte le piattaforme del tuo piano sono scelte. Togli quelle che non vuoi con ×.",
       "cancel": "Annulla",
-      "confirm": "{count, plural, one {Monitora # prompt} other {Monitora # prompt}}"
+      "confirm": "{count, plural, one {Monitora # prompt} other {Monitora # prompt}}",
+      "keepTitle": "Su quali piattaforme porre i tuoi prossimi prompt?",
+      "keepBody": "Poniamo lì i prompt che aggiungi da questo elenco. Quelli già monitorati restano come sono.",
+      "keep": "Salva"
     },
     "platformChips": {
       "label": "Monitora su",

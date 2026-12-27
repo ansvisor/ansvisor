@@ -572,6 +572,24 @@
       "saved": "Kart kaydedildi. Planınız, denemeniz bitince başlar.",
       "extended": "Kart eklendi. Denemeniz {days} gün daha, en fazla {prompts} Prompt ile sürüyor.",
       "payment_failed": "Kartınız kaydedildi ancak ödeme gerçekleşmedi. Denemeniz devam ediyor."
+    },
+    "plans": {
+      "title": "Denemenizdeki {max} promptun hepsini takip ediyorsunuz",
+      "body": "Alıcılarınızın sorduğu daha çok soruyu takip edin ve her birinde nerede olduğunuzu görün.",
+      "start": "{plan} başlat",
+      "notReady": "Henüz hazır değil misiniz?",
+      "keep": "{max} promptla devam et",
+      "custom": {
+        "name": "Kurumsal ve ajanslar",
+        "price": "Size özel",
+        "lines": {
+          "prompts": "Size özel prompt ve marka sayısı",
+          "platforms": "Daha çok yapay zekâ platformu",
+          "access": "Ekipler, roller ve tek oturum açma",
+          "export": "Verileriniz kendi veri ambarınızda",
+          "agencies": "Ajanslar için: tüm müşteriler tek yerde"
+        }
+      }
     }
   },
   "readOnly": {
@@ -20989,6 +21007,17 @@
       "googleKeyword": {
         "searches": "{searches}/ay",
         "tooltip": "{country} içinde Google’da ayda yaklaşık {searches} kez “{keyword}” aranıyor. Yapay zekâ platformları kendi sayılarını paylaşmıyor."
+      },
+      "firstPrompts": {
+        "picked": "{goal} promptun {picked} tanesi seçildi",
+        "hint": "Alıcılarınızın soracağı soruları seçin. Eklediğiniz her soru hemen yapay zekâya sorulur.",
+        "platforms": "Her gün şuralarda soruluyor: {platforms}.",
+        "change": "Değiştir",
+        "pickRest": "Kalanını sen seç",
+        "done": "{goal} promptun hepsi seçildi",
+        "doneHint": "Yapay zekâ şimdi yanıtlıyor. Yanıtlar geldikçe görünür.",
+        "see": "Yanıtları gör",
+        "close": "Kapat"
       }
     },
     "discover": {
@@ -21858,7 +21887,10 @@
       "title": "{count, plural, one {# prompt} other {# prompt}} bu platformlarda takip edilsin mi?",
       "body": "Planınızdaki tüm platformlar seçili. İstemediklerinizi × ile çıkarın.",
       "cancel": "İptal",
-      "confirm": "{count, plural, one {# prompt'u takip et} other {# prompt'u takip et}}"
+      "confirm": "{count, plural, one {# prompt'u takip et} other {# prompt'u takip et}}",
+      "keepTitle": "Sonraki promptlarınız hangi platformlarda sorulsun?",
+      "keepBody": "Bu listeden eklediğiniz promptları bunlarda sorarız. Takip edilenler olduğu gibi kalır.",
+      "keep": "Kaydet"
     },
     "platformChips": {
       "label": "Takip edilecek platformlar",
