@@ -400,6 +400,11 @@ export function pagedRead(tool: Pick<ChatTool, 'name' | 'inputSchema'>): boolean
   return PAGED_READS.has(tool.name) || hasField(tool, 'offset');
 }
 
+/** What a sharp change's own row sets (explain_change's alert_id). */
+const ALERT_SCOPE_FIELDS = ['model', 'region', 'topic_id', 'competitor', ...WHY_PERIOD_FIELDS];
+const without = (input: Record<string, unknown>, fields: readonly string[]) =>
+  Object.fromEntries(Object.entries(input).filter(([field]) => !fields.includes(field)));
+
 /** Whether the tool's input takes these values (its schema's own limits). */
 const accepts = (tool: Pick<ChatTool, 'inputSchema'>, input: Record<string, unknown>) =>
   tool.inputSchema.safeParse(input).success;
@@ -418,8 +423,15 @@ export async function scopeRead(
   const now = facts.now ?? new Date();
   const askedAllTime = asksAllTime(facts.question);
   const allTime = askedAllTime || facts.allTime === true;
+  // A sharp change has its own platform, days and scope: neither the page nor the model sets them.
+  const ownScope = typeof raw.alert_id === 'string' && hasField(tool, 'alert_id');
   // The page's filters, where the read takes them and the model gave none (page-scope.ts).
-  const fromPage = pageFilterInputs(tool, raw, facts.page ?? null, facts.question);
+  const fromPage = pageFilterInputs(
+    tool,
+    ownScope ? without(raw, ALERT_SCOPE_FIELDS) : raw,
+    ownScope ? null : (facts.page ?? null),
+    facts.question,
+  );
   const input = fromPage.input;
 
   // Platforms: what was asked must be on the plan; nothing asked, the plan's.
@@ -528,7 +540,9 @@ export async function scopeRead(
   } else if (hasField(tool, 'period_b_from')) {
     // The Why read compares the run's period with as many days before (page-periods.ts),
     // unless the model named periods or a day; too short a period keeps its own 7 against 7.
-    const named = WHY_PERIOD_FIELDS.some((field) => input[field] !== undefined);
+    const ownDays =
+      ownScope && !(Array.isArray(raw.alert_without) && raw.alert_without.includes('days'));
+    const named = ownDays || WHY_PERIOD_FIELDS.some((field) => input[field] !== undefined);
     const periods = !named && facts.range && !allTime ? whyPeriodsOf(facts.range, now) : null;
     if (periods && accepts(tool, { ...input, ...periods })) {
       Object.assign(input, periods);

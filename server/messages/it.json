@@ -329,6 +329,7 @@
     "deadline": "Tra {plan}, alcuni sono ancora al lavoro: ecco a che punto è ciascuno ora. Continuano a lavorare."
   },
   "pulse": {
+    "samePrompts": "Calcolato sui prompt interrogati in entrambe le settimane.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "negli ultimi 7 giorni",

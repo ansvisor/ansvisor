@@ -329,6 +329,7 @@
     "deadline": "{plan}中有部分仍在运行：以下是它们当前的状态。它们会继续运行。"
   },
   "pulse": {
+    "samePrompts": "仅按两周都询问过的提示词计算。",
     "titleWeek": "每周 Pulse",
     "titleDay": "每日 Pulse",
     "windowWeek": "过去 7 天",

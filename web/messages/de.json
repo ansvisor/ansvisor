@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Berechnet mit den Prompts, die in beiden Wochen gestellt wurden.",
       "sharp_drop": {
         "title": "Sichtbarkeit stark gesunken",
         "description": "Sie waren in {from} % der Antworten sichtbar, jetzt in {to} %."
@@ -5549,6 +5550,28 @@
     "sendFailed": "Nachricht konnte nicht gesendet werden"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} auf {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Vor allem die geänderte Prompt-Liste, nicht die Antworten.",
+        "same_prompts": "Auch bei denselben Prompts gab es die Veränderung.",
+        "cannot_compare": "Zu wenige Prompts wurden in beiden Zeiträumen gestellt, um sie zu vergleichen.",
+        "no_detail": "Für diese Veränderung sind nur noch die beiden Werte lesbar."
+      },
+      "countedAll": "Diese Veränderung wurde damals über alle Prompts gezählt.",
+      "whereRose": "Wo {name} am stärksten zugelegt hat",
+      "whereFell": "Wo {name} am stärksten gefallen ist",
+      "noMoved": "Kein einzelner Prompt hat sich stark verändert.",
+      "tookPlace": "Wo ein Wettbewerber Ihren Platz übernommen hat",
+      "notTaken": "{name} hat bei den verglichenen Prompts Ihren Platz nicht übernommen.",
+      "noneTook": "Kein Wettbewerber hat bei den gelesenen Prompts Ihren Platz übernommen.",
+      "citedNow": "Jetzt zitiert, vorher nicht",
+      "ownLost": "Ihre Seiten, die nicht mehr zitiert werden",
+      "site": "Ihre zitierten Seiten, die sich geändert haben",
+      "competitor": "Wettbewerber",
+      "answers": "{count, plural, one {# Antwort} other {# Antworten}}"
+    },
     "aria": "Warum hat es sich verändert",
     "versus": "{now} ggü. {before}",
     "was": "vorher {value}",
@@ -7073,7 +7096,8 @@
         "table": "Tabelle",
         "prompt": "Prompt",
         "page": "Seite",
-        "task": "Aktionszentrum-Aufgabe"
+        "task": "Aktionszentrum-Aufgabe",
+        "change": "Starke Veränderung"
       }
     },
     "plus": {
@@ -13564,7 +13588,8 @@
       "compare": "Vergleichen",
       "why": "Warum?",
       "whyQuestion": "Warum hat sich unsere {metric} auf {platform} verändert: {current} in den {window} gegenüber {baseline} in den 28 Tagen davor? Zeig mir die Antworten und den Wettbewerber, der den Platz übernommen hat.",
-      "whyRivalQuestion": "Warum ist die {metric} von {name} auf {platform} gestiegen: {current} in den {window} gegenüber {baseline} davor? Zeig mir die Antworten, in denen sie unseren Platz übernommen haben.",
+      "whyRivalQuestion": "Warum ist die {metric} von {name} auf {platform} gestiegen: {current} in den {window} gegenüber {baseline} in den 28 Tagen davor? Zeig mir die Antworten, in denen sie unseren Platz übernommen haben.",
+      "chatDays": "{days} ggü. den 28 Tagen davor",
       "close": "Diese Veränderung eine Woche ausblenden",
       "moreBoth": "{up} weitere hoch · {down} weitere runter anzeigen",
       "moreUp": "{count} weitere hoch anzeigen",

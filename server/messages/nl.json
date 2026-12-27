@@ -329,6 +329,7 @@
     "deadline": "Een deel van {plan} is nog bezig: dit is waar elke agent nu is. Ze werken door."
   },
   "pulse": {
+    "samePrompts": "Berekend op de prompts die in beide weken zijn gesteld.",
     "titleWeek": "Wekelijkse Pulse",
     "titleDay": "Dagelijkse Pulse",
     "windowWeek": "afgelopen 7 dagen",

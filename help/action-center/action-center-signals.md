@@ -1,10 +1,10 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings]
+keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-27
+updated: 2026-12-28
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
@@ -24,6 +24,12 @@ The list's white card holds its filters: the categories (Visibility, Citation, M
 ## Findings being watched
 
 Above the cards, a bar lists the findings Ansvisor is still watching, and for a new brand how far its data has come, such as **Collecting data · 3/7 runs**. A finding becomes an action only once its evidence is strong enough: a change in AI answers must last about 3 runs, so a one-night drop is never a task. The bar goes away once nothing is waiting.
+
+## Week against week
+
+A fall or a rise from one week to the next is counted on the prompts asked in both weeks, on the same platform and location: visibility drops, coverage of a topic, a platform's mention rate, a competitor gaining or passing you. Adding, pausing or removing prompts raises no signal on its own. A prompt needs answers on 3 days of the earlier week to be compared, so new prompts join in after about a week.
+
+Because of this, a signal's numbers can differ from Visibility › Overview, which counts every prompt. The signal says **Counted on the prompts asked in both weeks**. Older signals without that line were counted on every prompt.
 
 ## Signal status
 

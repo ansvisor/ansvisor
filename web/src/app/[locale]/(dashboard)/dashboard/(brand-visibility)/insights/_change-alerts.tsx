@@ -9,6 +9,7 @@ import { InfoTip } from '@/components/settings/info-tip';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { useUserRole } from '@/hooks/use-user-role';
 import { ENGINE_NAMES } from '@/config/platform-labels';
+import { competitorsHref } from '@/lib/competitors/range';
 import { cn } from '@/lib/utils';
 import type { BrandChangesResult } from '@/lib/actions/change-alerts';
 import {
@@ -28,8 +29,11 @@ const SHOWN = 2;
 const SETTINGS_HREF = '/dashboard/settings/notifications#change-alerts';
 const answersHref = (platform: string) =>
   `/dashboard/prompts?platform=${encodeURIComponent(platform)}`;
-const competitorHref = (id: string) =>
-  `/dashboard/competitors?competitor=${encodeURIComponent(id)}`;
+/** The competitor side by side on the change's own days, opened at that comparison. */
+const competitorHref = (id: string, alert: ChangeAlert) => {
+  const { from, to } = changeWindowDays(alert);
+  return competitorsHref({ range: 'custom', from, to }, id, { atComparison: true });
+};
 
 const dismissKey = (brandId: string) => `ansvisor:change-alerts-dismissed:${brandId}`;
 
@@ -75,7 +79,8 @@ function dismissAll(brandId: string, alerts: readonly ChangeAlert[]): Record<str
  * best rise comes first and the biggest fall under it. With no rise, the
  * first line is the platform that held steadiest on the page's period (from
  * `platforms`, the By AI platform rows). A fall gets "See why", which puts
- * a question in Chat's side panel; a rise keeps its evidence link.
+ * a question in Chat's side panel, with the change itself, its days and its
+ * platform; a rise keeps its evidence link.
  */
 export function ChangeAlerts({
   brandId,
@@ -289,6 +294,14 @@ function ChangeLine({
                   ...values,
                   window: `${values.window} (${days})`,
                 }),
+                // Chat reads this very row, on its days and platform, not the page's.
+                {
+                  reference: { type: 'change', id: alert.id, label: title, scope: { days } },
+                  chips: [
+                    { key: 'dates', label: t('chatDays', { days }), value: `${from}/${to}` },
+                    { key: 'filter:platform', label: platform, value: alert.platform },
+                  ],
+                },
               );
               if (!panel.open) panel.toggle();
             }}
@@ -299,7 +312,9 @@ function ChangeLine({
         ) : (
           <Link
             href={
-              alert.competitorId ? competitorHref(alert.competitorId) : answersHref(alert.platform)
+              alert.competitorId
+                ? competitorHref(alert.competitorId, alert)
+                : answersHref(alert.platform)
             }
             data-action={
               alert.competitorId ? 'insights.changeAlerts.compare' : 'insights.changeAlerts.answers'

@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "두 주 모두 질문한 프롬프트만으로 계산했습니다.",
       "sharp_drop": {
         "title": "가시성이 급격히 떨어졌습니다",
         "description": "응답의 {from}%에 노출되었으나 현재는 {to}%입니다."
@@ -5520,6 +5521,28 @@
     "sendFailed": "메시지를 보내지 못했습니다"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{engine}의 {name}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "답변이 아니라 주로 변경된 프롬프트 목록 때문입니다.",
+        "same_prompts": "같은 프롬프트에서도 변화가 있었습니다.",
+        "cannot_compare": "두 기간 모두에서 질문한 프롬프트가 너무 적어 비교할 수 없습니다.",
+        "no_detail": "이 변화는 이제 두 값만 확인할 수 있습니다."
+      },
+      "countedAll": "이 변화는 당시 전체 프롬프트를 기준으로 집계되었습니다.",
+      "whereRose": "{name}: 가장 많이 상승한 곳",
+      "whereFell": "{name}: 가장 많이 하락한 곳",
+      "noMoved": "단독으로 크게 변한 프롬프트는 없습니다.",
+      "tookPlace": "경쟁사가 내 자리를 차지한 곳",
+      "notTaken": "{name}: 비교한 프롬프트에서 내 자리를 차지하지 않았습니다.",
+      "noneTook": "확인한 프롬프트에서 내 자리를 차지한 경쟁사는 없습니다.",
+      "citedNow": "이전에는 없었고 지금 인용되는 페이지",
+      "ownLost": "더 이상 인용되지 않는 내 페이지",
+      "site": "변경된 내 인용 페이지",
+      "competitor": "경쟁사",
+      "answers": "{count, plural, other {답변 #개}}"
+    },
     "aria": "변동 원인 분석",
     "versus": "{now}, 이전 기간 {before}",
     "was": "이전 {value}",
@@ -7044,7 +7067,8 @@
         "table": "표",
         "prompt": "Prompt",
         "page": "페이지",
-        "task": "Action Center 작업"
+        "task": "Action Center 작업",
+        "change": "급격한 변화"
       }
     },
     "plus": {
@@ -13535,7 +13559,8 @@
       "compare": "비교",
       "why": "이유 보기",
       "whyQuestion": "{platform}에서 우리 {metric}이(가) 왜 바뀌었나요? {window} {current}, 이전 28일 {baseline}. 답변과 그 자리를 차지한 경쟁사를 보여 주세요.",
-      "whyRivalQuestion": "{platform}에서 {name}의 {metric}이(가) 왜 올랐나요? {window} {current}, 이전 {baseline}. 그들이 우리 자리를 차지한 답변을 보여 주세요.",
+      "whyRivalQuestion": "{platform}에서 {name}의 {metric}이(가) 왜 올랐나요? {window} {current}, 이전 28일 {baseline}. 그들이 우리 자리를 차지한 답변을 보여 주세요.",
+      "chatDays": "{days} vs 그 전 28일",
       "close": "이 변화를 일주일 동안 숨기기",
       "moreBoth": "상승 {up}개 · 하락 {down}개 더 보기",
       "moreUp": "상승 {count}개 더 보기",

@@ -5,7 +5,7 @@ import type { WhyResult } from './explain';
 
 /**
  * One answer a Why cause's row shows (CHAT-22 §1 item 4, the evidence
- * drawer): its engine, its day, a short passage with the brand named, and
+ * drawer): its engine, its day, a short passage with the brand (or the competitor a change is about) named, and
  * the pages it cited. Found from the analysis the run kept, read as the
  * person (00420: readable where its chat is), by its places — the run's
  * n-th analysis, the cause, the row — so no answer's id reaches the
@@ -103,7 +103,10 @@ export async function readWhyAnswer(
     citations: Citation[] | null;
   } | null;
   if (!row) return null;
-  const name = (brand.data as { name?: string } | null)?.name ?? '';
+  const subject = analysis.result_json.change?.subject;
+  const brandName = (brand.data as { name?: string } | null)?.name ?? '';
+  // A competitor's change shows where the answer names them.
+  const name = subject?.kind === 'competitor' ? subject.name : brandName;
   const own = ((domains.data ?? []) as { domain: string | null }[])
     .map(({ domain: d }) => (d ? hostOf(d.includes('://') ? d : `https://${d}`) : null))
     .filter((d): d is string => !!d);
