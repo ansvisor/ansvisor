@@ -289,7 +289,7 @@ import { undoRule } from './undo';
 import { runLoggedWrite, type WriteRequest } from './write';
 import { fileChatOutput } from './file-output';
 import { originPageSchema } from './origin';
-import { CHAT_REFERENCE_TYPES, MAX_REFERENCES } from './references';
+import { CHAT_REFERENCE_TYPES, MAX_REFERENCES, changeOfMessage } from './references';
 import {
   linkDeliverable,
   pickTasks,
@@ -3221,6 +3221,11 @@ async function noteRange(rc: RunContext): Promise<boolean> {
       return true;
     }
   }
+  // See why on a sharp change: its days are the box's chip, which the words only repeat.
+  // The chip taken off, the days it wrote don't bring them back; the person's own words do.
+  const change = changeOfMessage(rc.progress.scope);
+  const appWords = !!change?.days && question.includes(change.days);
+  if (change && (appWords || !change.without.includes('days'))) return false;
   const named = command?.range ?? rangeInText(question, now);
   if (named) rc.progress.range = { range: named, how: 'question' };
   return false;
@@ -4645,7 +4650,7 @@ async function readCall(
     pageSites = siteRules(sites);
   }
   const source = page ?? inEnglish(() => toolWords(tool, 'step')).replace(/^Read /, '');
-  const scoped = await scopeRead(tool, asked, {
+  const scoped = await scopeRead(tool, tool.name === WHY_TOOL ? aboutChange(rc, asked) : asked, {
     question: rc.progress.question,
     ...(await runRange(rc)),
     page: pageScopeOf(rc.progress.scope?.context),
@@ -4969,6 +4974,26 @@ function withScope(value: Json, scope: Json): Json {
 
 /** The read that explains a change (CHAT-22 §1): each analysis it ran is kept with its chat. */
 const WHY_TOOL = 'explain_change';
+
+/**
+ * A Why read's input about the sharp change its message carries (See why on
+ * Visibility › Overview): the run's first is about exactly that row, whatever
+ * the model filled in; the read checks the row is the brand's. An alert the
+ * message doesn't carry is never taken from the model.
+ */
+function aboutChange(rc: RunContext, asked: Record<string, unknown>): Record<string, unknown> {
+  const rest = { ...asked };
+  delete rest.alert_id;
+  delete rest.alert_without;
+  const change = changeOfMessage(rc.progress.scope);
+  if (!change || rc.progress.changeRead) return rest;
+  rc.progress.changeRead = true;
+  return {
+    ...rest,
+    alert_id: change.id,
+    ...(change.without.length > 0 ? { alert_without: change.without } : {}),
+  };
+}
 
 /**
  * Keeps an explain_change result in chat_why_analyses (00420), whole, so the

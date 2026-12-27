@@ -2,7 +2,7 @@
 
 import type { FailingKey } from '@/lib/chat/key-health';
 import { createContext, useContext, useEffect } from 'react';
-import type { ChatPageContext } from '@/lib/chat/page-context';
+import type { ChatContextChip, ChatPageContext } from '@/lib/chat/page-context';
 import type { PanelSize } from '@/lib/chat/panel';
 import type { ChatReference } from '@/lib/chat/references';
 import type { ChatSkillItem } from '@/lib/chat/composer-setup';
@@ -62,8 +62,12 @@ export interface ChatPanelState {
   draft: PanelDraft | null;
   /** "Ask about this" (item 22): opens the panel with the object attached. */
   ask: (reference: ChatReference) => void;
-  /** A suggestion chip (item 21): the question in the box, not sent. */
-  fill: (text: string) => void;
+  /**
+   * A suggestion chip (item 21): the question in the box, not sent. `about`:
+   * the one thing on the page it is about (See why on a sharp change), with
+   * its own days and platform as the box's chips in place of the page's.
+   */
+  fill: (text: string, about?: PanelAbout) => void;
   /**
    * Opens the panel on one of the person's chats (Run agent on an action,
    * CHAT-21 §F item 29: the run it started, beside the action).
@@ -82,11 +86,19 @@ export interface ChatPanelState {
   openHelp: () => void;
 }
 
+/** What a question put in the box is about, and the chips it takes from it (dates, filters). */
+export interface PanelAbout {
+  reference: ChatReference;
+  chips: ChatContextChip[];
+}
+
 /** One hand-off to the panel's composer; `nonce` tells a new one from the last. */
 export interface PanelDraft {
   nonce: number;
   text?: string;
   reference?: ChatReference;
+  /** The question's own dates and filters: in place of the page's until it is sent. */
+  chips?: ChatContextChip[];
   /** A chat to open in the panel instead of what it shows. */
   chatId?: string;
   /** A new chat that starts with Help's questions (Ask Ansvisor). */

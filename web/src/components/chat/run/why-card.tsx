@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -11,12 +11,15 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import type { WhyAnswer } from '@/lib/chat/why/answer';
+import { changeUnit } from '@/lib/chat/why/change';
 import { whyLead, type ChatWhy, type ChatWhyCause } from '@/lib/chat/why/view';
 import { intlLocaleOf } from '@/lib/format';
 import { platformName } from '@/lib/signals/names';
 import { Link } from '@/i18n/navigation';
 import type { MovedPrompt } from '@/lib/chat/why/moved';
 import { cn } from '@/lib/utils';
+import { WhyChangeParts } from './why-change';
+import { Meter, Part, answersHref } from './why-parts';
 
 /**
  * A Why did it move card, which its answer opens with (CHAT-22 §1 item 4):
@@ -78,6 +81,7 @@ const pathOf = (page: string | undefined) => {
 
 export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   const t = useTranslations('chatWhy');
+  const tAlerts = useTranslations('insights.changeAlerts');
   const locale = useLocale();
   const [open, setOpen] = useState<number | null>(null);
   const [drawer, setDrawer] = useState<{ prompt: string } | null>(null);
@@ -85,15 +89,24 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   // The answer asked for last: an earlier one that comes back later is dropped.
   const asking = useRef<AbortController | null>(null);
 
-  const metric = t(`metrics.${why.metric}`);
-  const label =
-    why.engines.length === 1
-      ? t('metricOn', { engine: platformName(why.engines[0]), metric })
+  // One sharp change (See why on Overview): whose it is and its values, as its row has them.
+  const change = why.change ?? null;
+  const metric = change ? tAlerts(`metrics.${change.metric}`) : t(`metrics.${why.metric}`);
+  const rival = change?.subject.kind === 'competitor' ? change.subject.name : null;
+  const engine = change ? change.platform : why.engines.length === 1 ? why.engines[0] : null;
+  const label = rival
+    ? engine
+      ? t('change.rivalOn', { name: rival, engine: platformName(engine), metric })
+      : t('change.rivalAll', { name: rival, metric })
+    : engine
+      ? t('metricOn', { engine: platformName(engine), metric })
       : t('metricAll', { metric });
   // A score change is a plain number (#3815): only positions carry a unit.
   const unit = why.unit === 'pts' ? '' : t(`units.${why.unit}`);
   const withUnit = (n: string) => (unit ? `${n} ${unit}` : n);
-  const declined = why.direction === 'declined';
+  // A sharp change's arrow is its value's; its colour, whether it is good news for the brand.
+  const declined = change ? change.bad_news : why.direction === 'declined';
+  const down = change ? (why.delta ?? 0) < 0 : declined;
   const delta = why.delta === null ? null : withUnit(signed(why.delta));
   // For the average position a lower number is better.
   const lowerIsBetter = why.metric === 'avg_position';
@@ -141,7 +154,11 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   const prompts = why.prompts ?? { added: 0, removed: 0 };
   const answers = why.answers ?? [];
   const platforms = (why.moved?.platforms ?? []).filter((p) => p.before !== null || p.now !== null);
-  const score = why.metric === 'visibility_score';
+  const suffix = change
+    ? changeUnit(change.metric)
+    : why.metric === 'visibility_score'
+      ? '/100'
+      : '';
 
   return (
     <section
@@ -161,8 +178,12 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
         <b className="text-[26px] leading-tight font-semibold tracking-tight">
           {why.valueB ?? '—'}
         </b>
-        {score && why.valueB !== null && <span className="text-muted-foreground">/100</span>}
-        <span className="text-muted-foreground">{t('was', { value: why.valueA ?? '—' })}</span>
+        {suffix && why.valueB !== null && <span className="text-muted-foreground">{suffix}</span>}
+        <span className="text-muted-foreground">
+          {t('was', {
+            value: why.valueA === null ? '—' : `${why.valueA}${suffix === '%' ? suffix : ''}`,
+          })}
+        </span>
         {delta && why.direction !== 'flat' && (
           <span
             className={cn(
@@ -170,18 +191,20 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
               declined ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400',
             )}
           >
-            {declined ? '▼' : '▲'} {withUnit(one(why.delta!))}
+            {down ? '▼' : '▲'} {withUnit(one(why.delta!))}
           </span>
         )}
       </div>
 
-      <p className="mt-2 text-[15px] leading-snug font-semibold">{t(`lead.${lead}`)}</p>
-      {lead === 'swing' && why.se !== null && (
+      <p className="mt-2 text-[15px] leading-snug font-semibold">
+        {t(change ? `change.lead.${change.verdict}` : `lead.${lead}`)}
+      </p>
+      {!change && lead === 'swing' && why.se !== null && (
         <p className="mt-0.5 text-muted-foreground">
           {t('withinSwing', { band: withUnit(one(2 * why.se)) })}
         </p>
       )}
-      {lead === 'early' && isDay(why.compareFrom) && (
+      {!change && lead === 'early' && isDay(why.compareFrom) && (
         <p className="mt-0.5 text-muted-foreground">
           {t('compareFrom', { day: day(why.compareFrom, locale) })}
         </p>
@@ -190,6 +213,14 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
         <p className="mt-0.5 text-muted-foreground">{t('promptsChanged', prompts)}</p>
       )}
       {why.partial && <p className="mt-0.5 text-muted-foreground">{t('partial')}</p>}
+
+      {change && (
+        <WhyChangeParts
+          why={why}
+          change={change}
+          onAnswer={(i, prompt) => void openAnswer('answers', i, prompt)}
+        />
+      )}
 
       {same && why.valueA !== null && why.valueB !== null && (
         <Part title={t('beforeNow')}>
@@ -252,7 +283,7 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
         </>
       )}
 
-      {delta && (why.causes.length > 0 || why.remainder.points !== 0) && (
+      {!change && delta && (why.causes.length > 0 || why.remainder.points !== 0) && (
         <Part title={t('explains', { delta })}>
           <div className="divide-y rounded-lg border">
             {why.causes.map((cause, i) => (
@@ -295,7 +326,8 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
         </Part>
       )}
 
-      {answers.length > 0 && (
+      {/* A sharp change's prompts open their own answers. */}
+      {!change && answers.length > 0 && (
         <Part title={t('answersToOpen')}>
           <ul className="divide-y">
             {answers.map((item, i) => (
@@ -413,9 +445,6 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
 /** Platforms shown, the most moved first. */
 const MOVED_PLATFORMS = 5;
 
-const answersHref = (platform: string) =>
-  `/dashboard/prompts?platform=${encodeURIComponent(platform)}`;
-
 /** "20% → 34%", or the later share alone when the earlier one wasn't read. */
 const sharesText = (before: number | undefined, now: number) =>
   before === undefined ? `${now}%` : `${before}% → ${now}%`;
@@ -452,63 +481,6 @@ function MovedPrompts({
         ))}
       </ul>
     </Part>
-  );
-}
-
-/** A titled part of the card. */
-function Part({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="mt-3.5 border-t pt-3">
-      <h4 className="mb-2 text-xs font-normal text-muted-foreground">{title}</h4>
-      {children}
-    </div>
-  );
-}
-
-const TONES = {
-  worse: 'bg-red-600 dark:bg-red-400',
-  better: 'bg-green-600 dark:bg-green-400',
-  flat: 'bg-muted-foreground',
-} as const;
-
-/** A named value with its bar. */
-function Meter({
-  label,
-  value,
-  max = 100,
-  text,
-  tone = 'flat',
-  strong = false,
-  href,
-}: {
-  label: string;
-  /** Where its answers are. */
-  href?: string;
-  value: number;
-  max?: number;
-  text: string;
-  tone?: keyof typeof TONES;
-  strong?: boolean;
-}) {
-  return (
-    <div className="mb-1.5 grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-2.5 last:mb-0">
-      <span className={cn('truncate', strong && 'font-semibold')} title={label}>
-        {href ? (
-          <Link href={href} className="underline-offset-2 hover:underline">
-            {label}
-          </Link>
-        ) : (
-          label
-        )}
-      </span>
-      <i aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-muted">
-        <i
-          className={cn('block h-full rounded-full', strong ? 'bg-foreground' : TONES[tone])}
-          style={{ width: `${Math.min(100, Math.max(0, (100 * value) / max))}%` }}
-        />
-      </i>
-      <span className="font-medium whitespace-nowrap tabular-nums">{text}</span>
-    </div>
   );
 }
 

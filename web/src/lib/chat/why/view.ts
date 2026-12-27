@@ -1,3 +1,4 @@
+import type { ChangePage, WhyChange } from './change';
 import type { CauseKind, Confidence, WhyMetric, WhyNamed, WhyResult } from './explain';
 import type { WhyMoved } from './moved';
 
@@ -55,6 +56,8 @@ export interface ChatWhy {
   named: WhyNamed | null;
   /** Where it moved: platforms, topics, prompts lost and won; absent on an older analysis. */
   moved?: WhyMoved | null;
+  /** One sharp change, as its row has it (change.ts); absent for the other analyses. */
+  change?: WhyChange | null;
   /** The day a brand with no earlier period can be compared from; null when it has one. */
   compareFrom?: string | null;
   /** Answers to open by their place (`answers/{i}`); position null when not named. */
@@ -70,6 +73,18 @@ export interface ChatWhy {
 const cleanUrl = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
 
 const NO_PERIOD = { from: '', to: '' };
+
+const cleanPages = (pages: ChangePage[]) =>
+  pages.map((page) => ({ ...page, url: cleanUrl(page.url) }));
+const changeView = (change: WhyChange): WhyChange => ({
+  ...change,
+  pages: change.pages && {
+    ...change.pages,
+    cited_now: cleanPages(change.pages.cited_now),
+    own_lost: cleanPages(change.pages.own_lost),
+  },
+  site: change.site.map((item) => ({ ...item, url: cleanUrl(item.url) })),
+});
 
 /**
  * The analysis a run kept, as its card shows it. A row kept by an older
@@ -127,6 +142,7 @@ export function whyView(
     },
     named: result.named ?? null,
     moved: result.moved ?? null,
+    ...(result.change ? { change: changeView(result.change) } : {}),
     compareFrom: result.tracking?.compare_from ?? null,
     answers: (result.answers ?? []).map(({ prompt, position }) => ({ prompt, position })),
     excludedCells: result.excluded_cells ?? 0,

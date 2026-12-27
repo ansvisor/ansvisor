@@ -237,6 +237,7 @@ const fakes = vi.hoisted(() => ({
   markWorking: vi.fn(async () => ({ cleared: true, resumed: 0 })),
   openPage: vi.fn(),
   explain: vi.fn(),
+  explainAlert: vi.fn(),
   readModelMenu: vi.fn(async () => ({ selected: null })),
   readProviderChoices: vi.fn(async () => ({})),
   providerOn: vi.fn(),
@@ -291,7 +292,21 @@ vi.mock('./page-optimize', async (importOriginal) => ({
 // fetch_page as it is, opening pages through a fake of the API's internal route.
 vi.mock('@/lib/mcp/pages', () => ({ openPageFor: fakes.openPage }));
 // explain_change as it is, reading through a fake of its data layer.
-vi.mock('@/lib/mcp/why', () => ({ explainChangeFor: fakes.explain }));
+// One sharp change's read apart when a test sets it (its own tests); the rest as they are.
+vi.mock('@/lib/mcp/why-alert', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/mcp/why-alert')>();
+  return {
+    ...actual,
+    explainFor: (...args: Parameters<typeof actual.explainFor>) =>
+      fakes.explainAlert.getMockImplementation()
+        ? fakes.explainAlert(...args)
+        : actual.explainFor(...args),
+  };
+});
+vi.mock('@/lib/mcp/why', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  explainChangeFor: fakes.explain,
+}));
 vi.mock('./budget', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./budget')>()),
   reserveChatStep: fakes.reserve,
@@ -3709,6 +3724,7 @@ describe('why a number changed (W2-18)', () => {
     expect(fakes.explain).toHaveBeenCalledWith(
       expect.objectContaining({ userId: PEOPLE.analyst, organizationId: ORG }),
       expect.objectContaining({ brandId: BRAND, metric: 'visibility' }),
+      expect.any(Number),
     );
     expect(stepsOf(runId)[0]).toMatchObject({
       kind: 'read',
@@ -3750,6 +3766,70 @@ describe('why a number changed (W2-18)', () => {
       }),
     ]);
     expectClean(events);
+  });
+
+  // See why on a sharp change: the message carries it, its days and its platform.
+  const CHANGE = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  afterEach(() => void fakes.explainAlert.mockReset());
+  const seeWhy = async (
+    chips: { key: string; label: string; value?: string }[],
+    reads: object[],
+  ) => {
+    fakes.explainAlert.mockResolvedValue({
+      analysis,
+      scope: { brand: 'Northwind', engines: ['gemini-web'], region: null, topic: null },
+      runs_compared: { a: 28, b: 3, cells: 12 },
+      complete: true,
+      data_as_of: DATA_AS_OF,
+    });
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- a test's setup, not a React hook
+    useModels(
+      [
+        ...reads.map((input, i) =>
+          calls(toolCall(`r${i}`, 'explain_change', { brand_id: BRAND, ...input })),
+        ),
+        READY,
+      ],
+      [text('It fell on the same prompts.')],
+    );
+    const started = await engine.startChatRun(ADMIN, {
+      message:
+        'Why did our Visibility change on Gemini: 12.1/100 in the last 3 days (Dec 24 – 26) vs 34.5 in the 28 days before?',
+      brandId: BRAND,
+      context: { route: '/dashboard/insights', chips },
+      references: [
+        { type: 'change', id: CHANGE, label: 'Gemini 12.1', scope: { days: 'Dec 24 – 26' } },
+      ],
+    });
+    if (!started.ok) throw new Error('not started');
+    await engine.driveRun(ADMIN, started.runId);
+    return fakes.explainAlert.mock.calls.map(([, params]) => params);
+  };
+  const dates = { key: 'dates', label: 'Dec 24 – 26', value: '2026-12-24/2026-12-26' };
+  const platform = { key: 'filter:platform', label: 'Gemini', value: 'gemini-web' };
+
+  it('reads the change a message carries, whatever the model filled in, and only once', async () => {
+    const other = '99999999-9999-4999-8999-999999999999';
+    const read = await seeWhy(
+      [dates, platform],
+      [
+        { metric: 'visibility', alert_id: other, period_b_from: '2026-12-01', model: 'gpt-5' },
+        { metric: 'mention_rate', alert_id: other },
+      ],
+    );
+    expect(read[0]).toMatchObject({ brandId: BRAND, alertId: CHANGE });
+    expect(read[0].alertWithout).toBeUndefined();
+    expect(read[0].periods).toBeUndefined();
+    // A second Why read is its own; an id the message doesn't carry is never taken.
+    expect(read[1].alertId).toBeUndefined();
+  });
+
+  it('leaves out what the person took off the question', async () => {
+    const [read] = await seeWhy([dates], [{ metric: 'visibility_score' }]);
+    expect(read).toMatchObject({ alertId: CHANGE, alertWithout: ['platform'] });
+    fakes.explainAlert.mockClear();
+    const [other] = await seeWhy([platform], [{ metric: 'visibility_score' }]);
+    expect(other).toMatchObject({ alertId: CHANGE, alertWithout: ['days'] });
   });
 
   const answerOf = (runId: string) => {

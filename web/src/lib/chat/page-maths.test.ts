@@ -921,6 +921,22 @@ describe("explain_change over the page's period", () => {
       },
     );
 
+  it('leaves a sharp change its own platform and days, whatever the page or the model sets', async () => {
+    const days = { period_b_from: '2026-11-01', period_b_to: '2026-11-07' };
+    const own = { alert_id: '33333333-3333-4333-8333-333333333333', competitor: 'Lumora' };
+    const read = await why('7d', { ...own, ...days, model: 'gpt-5', region: 'US' });
+    if (read.kind !== 'read') throw new Error(read.kind);
+    expect(read.input).toEqual({
+      brand_id: BRAND,
+      metric: 'visibility_score',
+      alert_id: own.alert_id,
+    });
+    // Its days taken off the question: the run's period is compared, as for any other.
+    const off = await why('7d', { ...own, alert_without: ['days'] });
+    if (off.kind !== 'read') throw new Error(off.kind);
+    expect(off.input.period_b_to).toBe('2026-11-15');
+  });
+
   it("compares the page's days, to yesterday, with the days before them, as the page's change", async () => {
     for (const range of ['7d', '30d', '90d'] as const) {
       const read = await why(range);

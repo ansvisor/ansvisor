@@ -16,6 +16,10 @@ export const COMPETITOR_DATE_PRESETS: readonly DateRangePreset[] = ALL_DATE_PRES
 /** Competitors' range when its address names none: the Overview's, the latest run. */
 export const COMPETITORS_DEFAULT_RANGE: DateRangePreset = OVERVIEW_DEFAULT_RANGE;
 
+/** `?view=comparison`: open at the head-to-head, read once and dropped from the address. */
+export const VIEW_PARAM = 'view';
+export const VIEW_COMPARISON = 'comparison';
+
 /** A UTC day window, as the daily rollups take it. */
 export interface DayBounds {
   dayFrom?: string;
@@ -63,10 +67,13 @@ export function latestRunWindow(
  * Competitors' address on a range picked elsewhere (the Overview's): its
  * `?preset=`, a custom range's `?from=`/`?to=`, and the competitor to open.
  * The default range is left out; one Competitors doesn't offer opens it.
+ * With `atComparison` the page goes to that competitor's head-to-head once it
+ * is loaded (VIEW_COMPARISON), else it opens at its top.
  */
 export function competitorsHref(
   range: { range: string; from?: string; to?: string },
   competitorId?: string,
+  { atComparison = false }: { atComparison?: boolean } = {},
 ): string {
   const params = new URLSearchParams();
   if (competitorId) params.set('competitor', competitorId);
@@ -78,6 +85,7 @@ export function competitorsHref(
     if (range.from) params.set('from', range.from);
     if (range.to) params.set('to', range.to);
   }
+  if (atComparison && competitorId) params.set(VIEW_PARAM, VIEW_COMPARISON);
   const query = params.toString();
   return query ? `/dashboard/competitors?${query}` : '/dashboard/competitors';
 }
