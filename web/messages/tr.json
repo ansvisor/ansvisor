@@ -1874,8 +1874,8 @@
         "yesterday": "Dün {count, plural, one {1 iş} other {# iş}} tamamlandı"
       },
       "stand": {
-        "change": "dünden bu yana {change}",
-        "noChange": "dünden bu yana değişiklik yok",
+        "change": "7 günde {change}",
+        "noChange": "7 günde değişiklik yok",
         "pausedLastRun": "takip duraklatıldı · son çalıştırma {date}",
         "noRunSince": "{date} tarihinden beri yeni çalıştırma yok",
         "outOf": "/100",

@@ -29,7 +29,7 @@ The **Actions** card switches between three views, each with its count:
 
 The top line has the date, the brand and when AI answers last came in. Under the tabs, one thin row says how the brand is doing. It is the same on **Today**, **Playbook** and **All**:
 
-- **Visibility score**: out of 100 from the latest run, and its change since the run before.
+- **Visibility score**: out of 100 over the 7 days up to the latest run, and its change from the 7 days before. One day's change is mostly noise, so it isn't shown.
 - **Rank**: among your **Direct competitor** brands or, with none marked, competitors named in 10+ prompts.
 - **Done this week**: actions completed this week. Beside it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**.
 - **Playbook**: the steps done and the day of the 14, or **choose a route** before it starts.

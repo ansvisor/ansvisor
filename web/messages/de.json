@@ -1874,8 +1874,8 @@
         "yesterday": "Gestern {count, plural, one {1 Aufgabe} other {# Aufgaben}} erledigt"
       },
       "stand": {
-        "change": "{change} seit gestern",
-        "noChange": "keine Änderung seit gestern",
+        "change": "{change} in 7 Tagen",
+        "noChange": "keine Änderung in 7 Tagen",
         "pausedLastRun": "Tracking pausiert · letzter Durchlauf {date}",
         "noRunSince": "kein neuer Durchlauf seit {date}",
         "outOf": "/100",

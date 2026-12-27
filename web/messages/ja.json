@@ -1874,8 +1874,8 @@
         "yesterday": "昨日{count}件のタスクを完了"
       },
       "stand": {
-        "change": "昨日比 {change}",
-        "noChange": "昨日から変動なし",
+        "change": "7日間で {change}",
+        "noChange": "7日間で変動なし",
         "pausedLastRun": "トラッキング一時停止中 · 前回の実行 {date}",
         "noRunSince": "{date}以降、新しい実行はありません",
         "outOf": "/100",

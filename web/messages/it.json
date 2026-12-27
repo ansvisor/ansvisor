@@ -1874,8 +1874,8 @@
         "yesterday": "{count, plural, one {1 attività completata} other {# attività completate}} ieri"
       },
       "stand": {
-        "change": "{change} rispetto a ieri",
-        "noChange": "nessuna modifica rispetto a ieri",
+        "change": "{change} in 7 giorni",
+        "noChange": "nessuna modifica in 7 giorni",
         "pausedLastRun": "monitoraggio in pausa · ultima esecuzione {date}",
         "noRunSince": "nessuna nuova esecuzione dal {date}",
         "outOf": "/100",

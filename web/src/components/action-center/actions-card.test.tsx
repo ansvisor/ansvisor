@@ -77,7 +77,7 @@ describe('BrandFacts', () => {
       playbook: PLAYBOOK,
     });
     await draw(<BrandFacts brandId="b1" />);
-    expect(fact('score')).toBe('Visibility score41.3 /100 -1.2 since yesterday');
+    expect(fact('score')).toBe('Visibility score41.3 /100 -1.2 in 7 days');
     // No brand beside it to rank against: a dash, not "#3".
     expect(fact('rank')).toBe('Rank–');
     expect(fact('done')).toBe('Done this week0 actions');

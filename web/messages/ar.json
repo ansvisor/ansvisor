@@ -1874,8 +1874,8 @@
         "yesterday": "اكتملت {count} مهمة أمس"
       },
       "stand": {
-        "change": "{change} منذ الأمس",
-        "noChange": "لا يوجد تغيير منذ الأمس",
+        "change": "{change} خلال 7 أيام",
+        "noChange": "لا يوجد تغيير خلال 7 أيام",
         "pausedLastRun": "التتبع متوقف مؤقتًا · آخر تشغيل {date}",
         "noRunSince": "لا يوجد تشغيل جديد منذ {date}",
         "outOf": "/100",

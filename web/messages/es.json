@@ -1874,8 +1874,8 @@
         "yesterday": "{count, plural, one {1 tarea hecha} other {# tareas hechas}} ayer"
       },
       "stand": {
-        "change": "{change} desde ayer",
-        "noChange": "sin cambios desde ayer",
+        "change": "{change} en 7 días",
+        "noChange": "sin cambios en 7 días",
         "pausedLastRun": "seguimiento en pausa · última ejecución: {date}",
         "noRunSince": "sin nuevas ejecuciones desde el {date}",
         "outOf": "/100",
