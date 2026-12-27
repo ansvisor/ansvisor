@@ -12,6 +12,7 @@ export const CMS_NAMES: Record<CmsTarget, string> = {
   contentful: 'Contentful',
   strapi: 'Strapi',
   directus: 'Directus',
+  payload_cms: 'Payload',
   webhook: 'Webhook',
 };
 

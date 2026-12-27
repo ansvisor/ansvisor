@@ -40,7 +40,8 @@ export function lastSend(row: {
       row.target === 'ghost' ||
       row.target === 'contentful' ||
       row.target === 'strapi' ||
-      row.target === 'directus'
+      row.target === 'directus' ||
+      row.target === 'payload_cms'
         ? row.target
         : 'webhook',
     at: row.taken_down_at ?? row.published_at ?? row.sent_at ?? row.created_at,

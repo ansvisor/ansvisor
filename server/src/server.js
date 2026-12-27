@@ -115,6 +115,7 @@ import { sweepGhostPublished } from './lib/cms/ghost-status.js';
 import { sweepContentfulPublished } from './lib/cms/contentful-status.js';
 import { sweepStrapiPublished } from './lib/cms/strapi-status.js';
 import { sweepDirectusPublished } from './lib/cms/directus-status.js';
+import { sweepPayloadCmsPublished } from './lib/cms/payload-cms-status.js';
 import { sweepWixPublished } from './lib/cms/wix-status.js';
 import { sweepHubspotPublished } from './lib/cms/hubspot-status.js';
 import { generateBriefForOpportunity } from './routes/content.js';
@@ -596,6 +597,11 @@ async function runDailyTracking() {
   // And to Directus (00736): draft items published since, once a day too.
   sweepDirectusPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[directus-status] daily sweep failed');
+  });
+
+  // And to Payload (00737): draft documents published since, once a day too.
+  sweepPayloadCmsPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[payload-cms-status] daily sweep failed');
   });
 
   // The AI-sourced pipeline from HubSpot (#2140, 00520): each brand's

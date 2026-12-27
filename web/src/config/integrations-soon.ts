@@ -53,7 +53,6 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
   { key: 'etsy', name: 'Etsy', category: 'stores', issue: 1274 },
   { key: 'sanity', name: 'Sanity', category: 'cms', issue: 2160 },
   { key: 'drupal', name: 'Drupal', category: 'cms', issue: 2161 },
-  { key: 'payload', name: 'Payload', category: 'cms', issue: 2162 },
   { key: 'posthog', name: 'PostHog', category: 'data', issue: null },
   { key: 'zapier', name: 'Zapier', category: 'workflow', issue: 2177 },
 ];

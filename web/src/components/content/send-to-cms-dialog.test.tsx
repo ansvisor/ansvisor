@@ -47,6 +47,11 @@ vi.mock('@/lib/directus-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/directus-client')>()),
   readDirectus,
 }));
+const readPayloadCms = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/payload-cms-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/payload-cms-client')>()),
+  readPayloadCms,
+}));
 
 const { SendDialog } = await import('./send-to-cms-dialog');
 
@@ -125,6 +130,7 @@ beforeEach(() => {
   readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readStrapi.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readDirectus.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readPayloadCms.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1361,6 +1367,61 @@ describe('SendDialog', () => {
       await render();
       expect(radio('Directus')!.disabled).toBe(true);
       expect(radio('Directus')!.textContent).toContain('Not ready: pick a collection');
+    });
+
+    /** Payload (#2162, 00737): a draft document of the collection picked. */
+    it('sends to Payload as a draft, and says what waits there', async () => {
+      const payloadConnection = {
+        status: 'connected',
+        siteUrl: 'https://acme.example',
+        siteName: 'acme.example',
+        usersSlug: 'users',
+        collectionId: 'posts',
+        fields: {
+          title: 'title',
+          body: 'content',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-27T10:00:00Z',
+        updatedAt: '2026-12-27T10:00:00Z',
+      };
+      readPayloadCms.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: payloadConnection,
+      });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'PayloadA draft posts entry in acme.example',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to acme.example in Payload as a draft posts entry',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 1 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'payload_cms');
+      expect(toast.success).toHaveBeenCalledWith('Entry updated in Payload', {
+        description:
+          "The entry is published: the change waits as a draft until you publish it in Payload. 1 image wasn't sent: add it from Payload's media library.",
+      });
+
+      // No collection picked yet: shown, not picked.
+      readPayloadCms.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...payloadConnection, collectionId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Payload')!.disabled).toBe(true);
+      expect(radio('Payload')!.textContent).toContain('Not ready: pick a collection');
     });
 
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {
