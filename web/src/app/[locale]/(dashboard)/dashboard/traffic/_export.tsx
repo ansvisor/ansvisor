@@ -174,7 +174,7 @@ export function TableExport({
     );
   };
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
+    <div data-guide="table-export" className="flex shrink-0 items-center gap-1.5">
       {button('xlsx', t('tableExcel'))}
       {button('csv', t('tableCsv'))}
     </div>

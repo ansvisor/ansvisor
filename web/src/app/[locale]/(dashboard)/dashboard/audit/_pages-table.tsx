@@ -348,7 +348,7 @@ export function AuditPagesTable({
                 key={group.template === undefined ? 'all' : (group.template?.template ?? 'other')}
               >
                 {group.template !== undefined && (
-                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableRow className="bg-muted/40 hover:bg-muted/40" data-guide="audit-template">
                     <TableCell colSpan={9} className="py-2 text-xs whitespace-normal">
                       <TemplateHeader template={group.template} />
                     </TableCell>
@@ -459,7 +459,7 @@ export function AuditPagesTable({
                         <TableRow id={historyId} className="hover:bg-transparent">
                           <TableCell colSpan={2} />
                           <TableCell colSpan={7} className="pt-0 whitespace-normal">
-                            <ul className="divide-y rounded-md border">
+                            <ul className="divide-y rounded-md border" data-guide="audit-history">
                               {page.runs.map((run) => (
                                 <HistoryRun key={run.id} run={run} onDelete={onDeleteRun} />
                               ))}

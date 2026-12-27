@@ -1536,7 +1536,7 @@ export default function ContentPage() {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap" data-guide="idea-filters">
                     {(topicOptions.length >= 2 || topicFilter !== '') && (
                       <Select
                         items={[

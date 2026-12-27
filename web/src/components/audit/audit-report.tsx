@@ -537,7 +537,7 @@ export function AuditReport({
   return (
     <div className="space-y-6">
       {/* Headline: gauge + grade + pass/warn/fail summary */}
-      <Card className="relative">
+      <Card className="relative" data-guide="audit-score">
         <CardImage
           card="audit-report"
           title={tPrint('reportTitle')}

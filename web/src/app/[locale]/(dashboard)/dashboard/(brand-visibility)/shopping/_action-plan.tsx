@@ -81,7 +81,7 @@ export function ActionPlan({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-guide="action-plan">
       <ul className="divide-y rounded-lg border">
         {rows.map((row, i) => (
           <li key={`${row.type}:${i}`} className="flex flex-wrap items-center gap-3 px-3 py-2.5">

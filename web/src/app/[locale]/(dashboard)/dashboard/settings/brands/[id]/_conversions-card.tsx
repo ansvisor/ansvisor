@@ -240,7 +240,7 @@ export function ConversionsCard({
             <SurveySetting brand={brand} onUpdate={onUpdate} />
 
             {tag ? (
-              <div className="space-y-5 border-t pt-5">
+              <div data-guide="conversion-code" className="space-y-5 border-t pt-5">
                 <Step title={t('steps.tag')}>
                   <p className="text-xs text-muted-foreground">
                     {t.rich('steps.tagHelp', { tag: '</head>', code })}

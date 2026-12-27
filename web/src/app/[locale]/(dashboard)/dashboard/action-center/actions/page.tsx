@@ -1377,7 +1377,10 @@ function FilterSelect({
   const items = [{ value: 'all', label: allLabel }, ...options];
   return (
     <Select value={value} onValueChange={(v) => onChange(v ?? 'all')} items={items}>
-      <SelectTrigger className="h-8 w-36 text-xs">
+      <SelectTrigger
+        data-guide={options.some((o) => o.value === 'unassigned') ? 'assignee-filter' : undefined}
+        className="h-8 w-36 text-xs"
+      >
         <span className="text-muted-foreground">{label}:</span>
         <SelectValue />
       </SelectTrigger>

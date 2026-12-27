@@ -33515,7 +33515,7 @@
         "title": "Seguire le visite di ogni assistente",
         "s1": "Apri <b>{mByPlatformTab}</b> sul grafico.",
         "s2": "Passa il mouse su un giorno per vederne le visite.",
-        "s3": "Le linee tratteggiate segnano i giorni in cui hai fatto una modifica.",
+        "s3": "In <b>{mVsGoogle}</b>, le linee tratteggiate segnano i giorni in cui hai fatto una modifica.",
         "why": "Puoi vedere cosa è successo dopo il tuo lavoro."
       },
       "mTrafGoogle": {
@@ -34683,7 +34683,7 @@
       },
       "mBrandTime": {
         "title": "Scegliere quando parte il monitoraggio",
-        "s1": "Fai clic su <b>{openIt}</b> accanto al tuo brand, poi su <b>{mTracking}</b>.",
+        "s1": "Fai clic su <b>{openIt}</b> accanto al tuo brand.",
         "s2": "In <b>{mTrackTime}</b>, imposta il <b>{mTimeZone}</b> in cui lavora il tuo team.",
         "why": "Le nuove risposte ci sono quando il team inizia la giornata."
       },
@@ -34708,7 +34708,7 @@
       },
       "mBrandPause": {
         "title": "Fermare un brand, tenere i dati",
-        "s1": "Fai clic su <b>{openIt}</b> accanto al brand, poi su <b>{mTracking}</b>.",
+        "s1": "Fai clic su <b>{openIt}</b> accanto al brand.",
         "s2": "Fai clic su <b>{mPauseTracking}</b>. La cronologia resta.",
         "s3": "Fai clic su <b>{mResumeTracking}</b> quando riprendi.",
         "why": "Smetti di monitorare per una stagione e non perdi nulla. Possono farlo gli amministratori."

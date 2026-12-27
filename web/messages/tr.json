@@ -33507,7 +33507,7 @@
         "title": "Her asistandan gelen ziyaretleri izleyin",
         "s1": "Grafikte <b>{mByPlatformTab}</b> sekmesini açın.",
         "s2": "Ziyaretlerini görmek için bir günün üzerine gelin.",
-        "s3": "Kesikli çizgiler, değişiklik yaptığınız günleri işaretler.",
+        "s3": "<b>{mVsGoogle}</b> sekmesindeki kesikli çizgiler, değişiklik yaptığınız günleri işaretler.",
         "why": "Kendi yaptığınız işten sonra ne olduğunu görebilirsiniz."
       },
       "mTrafGoogle": {
@@ -34675,7 +34675,7 @@
       },
       "mBrandTime": {
         "title": "Takibin ne zaman çalışacağını seçin",
-        "s1": "Markanızın yanındaki <b>{openIt}</b> düğmesine, sonra <b>{mTracking}</b> sekmesine tıklayın.",
+        "s1": "Markanızın yanındaki <b>{openIt}</b> düğmesine tıklayın.",
         "s2": "<b>{mTrackTime}</b> altındaki <b>{mTimeZone}</b> alanında ekibinizin çalıştığı yeri seçin.",
         "why": "Ekibiniz güne başladığında yeni yanıtlar hazır olur."
       },
@@ -34700,7 +34700,7 @@
       },
       "mBrandPause": {
         "title": "Bir markayı duraklatın, verisi kalsın",
-        "s1": "Markanın yanındaki <b>{openIt}</b> düğmesine, sonra <b>{mTracking}</b> sekmesine tıklayın.",
+        "s1": "Markanın yanındaki <b>{openIt}</b> düğmesine tıklayın.",
         "s2": "<b>{mPauseTracking}</b> düğmesine tıklayın. Geçmişiniz kalır.",
         "s3": "Yeniden başlayınca <b>{mResumeTracking}</b> düğmesine tıklayın.",
         "why": "Takibe bir sezon ara verir, hiçbir şey kaybetmezsiniz. Bunu adminler yapabilir."

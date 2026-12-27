@@ -224,7 +224,7 @@ export function GoogleGenAiCard({
           })}
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-4 px-6 pb-4 pt-1">
+        <div data-guide="gen-ai-figures" className="grid grid-cols-3 gap-4 px-6 pb-4 pt-1">
           {(
             [
               [
@@ -301,7 +301,11 @@ export function GoogleGenAiCard({
   );
 
   return (
-    <Card className={cn(!current && 'opacity-80')} aria-busy={!current}>
+    <Card
+      data-guide="google-ai-answers"
+      className={cn(!current && 'opacity-80')}
+      aria-busy={!current}
+    >
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-baseline gap-x-2">

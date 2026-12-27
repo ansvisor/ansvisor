@@ -277,6 +277,7 @@ export function AnswersStep({
                 variant="outline"
                 disabled={busy !== null}
                 title={t('sent.checkHint')}
+                data-guide="faq-check"
                 onClick={check(active.id)}
               >
                 {busy === 'check' ? <LoadingDots /> : <Radio aria-hidden />}
@@ -329,7 +330,7 @@ export function AnswersStep({
                   {sent && active.jsonLdSent === false && ` ${t('sent.noJsonLd')}`}
                 </p>
               )}
-              <ul key={active.id} className="divide-y">
+              <ul key={active.id} className="divide-y" data-guide="faq-answers">
                 {chosenOf(active).map((item, i) => (
                   <Answer
                     key={item.id}

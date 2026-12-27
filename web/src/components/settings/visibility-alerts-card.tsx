@@ -156,6 +156,7 @@ export function VisibilityAlertsCard() {
                     </div>
                     <Button
                       size="sm"
+                      data-guide="save-score-alert"
                       onClick={guard(() => void save(alert, draft), {
                         action: tActions('saveNotifications'),
                       })}

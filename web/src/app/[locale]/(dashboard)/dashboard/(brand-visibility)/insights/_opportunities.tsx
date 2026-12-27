@@ -373,7 +373,11 @@ export function Opportunities({
       .filter(Boolean)
       .join(' · ');
     return (
-      <div id={id} className="mt-2 rounded-md border bg-muted/30 p-2.5">
+      <div
+        id={id}
+        data-guide="opportunity-prompts"
+        className="mt-2 rounded-md border bg-muted/30 p-2.5"
+      >
         <ul
           className="max-h-56 space-y-1.5 overflow-y-auto"
           aria-label={t('reviewLabel', { topic: item.title })}
@@ -438,7 +442,7 @@ export function Opportunities({
   };
 
   return (
-    <Card className={className}>
+    <Card className={className} data-guide="opportunities">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>

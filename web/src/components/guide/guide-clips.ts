@@ -2158,7 +2158,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
   mTrafTrend: [
     beat(1, keys('*!mByPlatformTab', 'mVsGoogle'), trend()),
     beat(2, trend(), menu('=ChatGPT  21', '=Gemini  6')),
-    beat(3, trend(), note('@auditFix1')),
+    beat(3, keys('mByPlatformTab', '*!mVsGoogle'), trend(), note('@auditFix1')),
   ],
   mTrafGoogle: [
     beat(1, rows(['googleConsole', '~connectAiApps.pillConnected'])),
@@ -2851,7 +2851,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(3, card(title('mRules'), keys('*!mSaveRules'))),
   ],
   mBrandTime: [
-    beat(1, title(YOU), keys('mGeneral', '*!mTracking')),
+    beat(1, title('settings.brandsSection.title'), rows([YOU, '*openIt'], ['=Teahouse', 'openIt'])),
     beat(2, card(title('mTrackTime'), field('*=Europe/Berlin', 'mTimeZone'))),
     beat(2, done('brands.settings.trackingTime.saved')),
   ],
@@ -2888,7 +2888,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(3, keys('*!brands.new.continue')),
   ],
   mBrandPause: [
-    beat(1, title(YOU), keys('mGeneral', '*!mTracking')),
+    beat(1, title('settings.brandsSection.title'), rows([YOU, '*openIt'], ['=Teahouse', 'openIt'])),
     beat(2, card(title('brands.settings.pause.title'), keys('*mPauseTracking'))),
     beat(
       3,

@@ -121,7 +121,7 @@ export function HeatmapCard({
   const hi = shown.length ? Math.max(...shown) : 0;
 
   return (
-    <Card className={className}>
+    <Card className={className} data-guide="attribute-map">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
@@ -237,6 +237,7 @@ export function GapNote({ gap, brand }: { gap: PerceptionGap; brand: string }) {
   };
   return (
     <p
+      data-guide="attribute-gap"
       className={cn(
         'rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900',
         'dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200',

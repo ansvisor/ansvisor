@@ -875,7 +875,7 @@ export default function NewBrandPage() {
             </div>
           )}
 
-          <div className="space-y-4">
+          <div data-guide="new-brand" className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="brandName">
                 {isPitch ? tPitch('create.brandName') : t('step1.brandName')}
@@ -1072,7 +1072,7 @@ export default function NewBrandPage() {
                   </span>
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div data-guide="new-brand-topics" className="space-y-2">
                   {topicSuggestError && (
                     <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
                       <span>{t('step3.suggestError')}</span>

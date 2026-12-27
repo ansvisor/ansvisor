@@ -33513,7 +33513,7 @@
         "title": "Siga las visitas de cada asistente",
         "s1": "Abra <b>{mByPlatformTab}</b> en el gráfico.",
         "s2": "Pase el cursor por un día para ver sus visitas.",
-        "s3": "Las líneas discontinuas marcan los días en que hizo un cambio.",
+        "s3": "En <b>{mVsGoogle}</b>, las líneas discontinuas marcan los días en que hizo un cambio.",
         "why": "Puede ver qué pasó después de su propio trabajo."
       },
       "mTrafGoogle": {
@@ -34681,7 +34681,7 @@
       },
       "mBrandTime": {
         "title": "Elija cuándo se ejecuta el seguimiento",
-        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca, y después en <b>{mTracking}</b>.",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca.",
         "s2": "En <b>{mTrackTime}</b>, elija la <b>{mTimeZone}</b> en la que trabaja su equipo.",
         "why": "Las respuestas nuevas están ahí cuando su equipo empieza el día."
       },
@@ -34706,7 +34706,7 @@
       },
       "mBrandPause": {
         "title": "Pause una marca y conserve sus datos",
-        "s1": "Haga clic en <b>{openIt}</b>, junto a la marca, y después en <b>{mTracking}</b>.",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a la marca.",
         "s2": "Haga clic en <b>{mPauseTracking}</b>. Su historial se conserva.",
         "s3": "Haga clic en <b>{mResumeTracking}</b> cuando vuelva a empezar.",
         "why": "Deja de seguirla una temporada y no pierde nada. Pueden hacerlo los administradores."

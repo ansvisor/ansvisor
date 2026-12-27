@@ -398,7 +398,11 @@ export function PagesCard({
   const block = auditBlock(pageActions.quota, auditUrls.length, isLocked);
 
   return (
-    <Card aria-busy={stale} className={cn('transition-opacity', stale && 'opacity-60')}>
+    <Card
+      data-guide="page-lists"
+      aria-busy={stale}
+      className={cn('transition-opacity', stale && 'opacity-60')}
+    >
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-sm font-medium">

@@ -20,6 +20,7 @@ const all: GuideGates = {
     'integrations',
     'roles-access',
     'menu-access',
+    'white-label',
     'notifications',
     'billing',
     'api-keys',
@@ -126,6 +127,5 @@ it('knows the page every topic is done on, so none lacks its Do it together', ()
     const start = walkStart(topic.id);
     return start && !pages.has(start.split('?')[0]);
   });
-  // A white-label report starts in a part of Settings the Guide has no line for.
-  expect(lost.map(({ topic }) => topic.id)).toEqual(['mRepBrand']);
+  expect(lost.map(({ topic }) => topic.id)).toEqual([]);
 });

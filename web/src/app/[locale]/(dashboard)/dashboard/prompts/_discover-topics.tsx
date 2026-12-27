@@ -390,6 +390,7 @@ function IdeaRow({
           size="sm"
           variant={quiet ? 'outline' : 'default'}
           onClick={onOpen}
+          data-guide="topic-idea"
           className="shrink-0"
         >
           {t('getPrompts')}

@@ -692,7 +692,11 @@ function PromptFormFields({
             }
           }}
         >
-          <SelectTrigger className="w-full" aria-label={tSuggestions('platformsAndModels')}>
+          <SelectTrigger
+            className="w-full"
+            aria-label={tSuggestions('platformsAndModels')}
+            data-guide="prompt-platforms"
+          >
             <span className="truncate text-muted-foreground">
               {models.length + scrapers.length > 0
                 ? tSuggestions('selectedCount', { count: models.length + scrapers.length })
@@ -4902,6 +4906,7 @@ function AllPromptsTab({
               key={l}
               type="button"
               aria-pressed={layout === l}
+              data-guide={l === 'locations' ? 'locations-view' : undefined}
               onClick={() => changeLayout(l)}
               // Read ahead, so the Locations view opens on its data.
               onPointerEnter={l === 'locations' ? prefetchLocations : undefined}

@@ -636,7 +636,9 @@ export function ActionTable({
                           className="shrink-0"
                         />
                       </div>
-                      <p className="truncate text-xs text-muted-foreground">{texts.description}</p>
+                      <p data-guide="action-why" className="truncate text-xs text-muted-foreground">
+                        {texts.description}
+                      </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1">
                         {/* Its number, as Chat names it ("AC-251"): kept whole when the row is narrow. */}
                         <span className="whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
