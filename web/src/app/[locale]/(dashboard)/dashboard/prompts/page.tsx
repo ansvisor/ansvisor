@@ -17,6 +17,7 @@ import { useElementHeight } from '@/hooks/use-element-height';
 import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -2576,7 +2577,21 @@ export default function PromptsPage() {
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [activeBrand?.slug, canExport, canExportSuggestions, exportTable, onSuggestions, tPrompts]);
+    noteExport(
+      activeBrand?.id,
+      exportSuggestions ? 'suggestions' : 'prompts',
+      'csv',
+      table.rows.length,
+    );
+  }, [
+    activeBrand?.id,
+    activeBrand?.slug,
+    canExport,
+    canExportSuggestions,
+    exportTable,
+    onSuggestions,
+    tPrompts,
+  ]);
 
   // Chat's side panel sees the page (W1-08): its range, its location where
   // the tab reads one, and a tracked prompt the brand doesn't show up for

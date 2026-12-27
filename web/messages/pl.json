@@ -25515,7 +25515,10 @@
         "integration": "Integracje",
         "share": "Linki do udostępniania",
         "notification": "Powiadomienia",
-        "agent": "Agenci i umiejętności"
+        "agent": "Agenci i umiejętności",
+        "site_audit": "Audyt witryny",
+        "export": "Eksporty plików",
+        "import": "Importy"
       },
       "columns": {
         "when": "Kiedy",
@@ -25639,6 +25642,16 @@
           "run_ended": "Uruchomiono agenta {name}",
           "run_ended_deleted": "Uruchomiono agenta, którego później usunięto",
           "skill_used": "Użyto umiejętności {name}"
+        },
+        "export": {
+          "downloaded": "Wyeksportowano dane do pliku",
+          "sent": "Wyeksportowano dane do {app}"
+        },
+        "import": {
+          "added": "Zaimportowano dane"
+        },
+        "site_audit": {
+          "started": "Rozpoczęto audyt witryny: {count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25683,7 +25696,34 @@
         "agent": "Uruchomiony przez innego agenta"
       },
       "runSkills": "{count, plural, one {Umiejętność: {list}} few {Umiejętności: {list}} many {Umiejętności: {list}} other {Umiejętności: {list}}}",
-      "skillPickedByChat": "Wybrana przez Czat"
+      "skillPickedByChat": "Wybrana przez Czat",
+      "transferRows": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Sugestie",
+        "topics": "Tematy",
+        "fanouts": "Zapytania fan-out",
+        "answers": "Odpowiedzi",
+        "citations": "Cytowania",
+        "mentions": "Wzmianki",
+        "competitors": "Konkurenci",
+        "products": "Produkty",
+        "traffic": "Ruch z AI",
+        "audit": "Audyt witryny",
+        "opportunities": "Okazje na treści",
+        "content": "Treści",
+        "signals": "Sygnały",
+        "actions": "Działania",
+        "reports": "Raporty",
+        "dashboards": "Pulpity",
+        "ads": "Reklamy",
+        "chat": "Czat",
+        "activity_log": "Dziennik aktywności",
+        "keywords": "Słowa kluczowe",
+        "business_hub": "Business Hub",
+        "bot_logs": "Logi botów AI",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Strumień do Twojego SIEM",

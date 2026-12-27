@@ -25525,7 +25525,10 @@
         "integration": "Intégrations",
         "share": "Liens de partage",
         "notification": "Notifications",
-        "agent": "Agents et compétences"
+        "agent": "Agents et compétences",
+        "site_audit": "Audit du site",
+        "export": "Exports de fichiers",
+        "import": "Imports"
       },
       "columns": {
         "when": "Quand",
@@ -25649,6 +25652,16 @@
           "run_ended": "A lancé l'agent {name}",
           "run_ended_deleted": "A lancé un agent supprimé depuis",
           "skill_used": "A utilisé la compétence {name}"
+        },
+        "export": {
+          "downloaded": "A exporté des données dans un fichier",
+          "sent": "A exporté des données vers {app}"
+        },
+        "import": {
+          "added": "A importé des données"
+        },
+        "site_audit": {
+          "started": "A lancé un audit du site sur {count, plural, one {# page} other {# pages}}"
         }
       },
       "streamHttps": "Point de terminaison HTTPS",
@@ -25693,7 +25706,34 @@
         "agent": "Lancé par un autre agent"
       },
       "runSkills": "{count, plural, one {Compétence: {list}} other {Compétences: {list}}}",
-      "skillPickedByChat": "Choisie par le Chat"
+      "skillPickedByChat": "Choisie par le Chat",
+      "transferRows": "{count, plural, one {# ligne} other {# lignes}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggestions",
+        "topics": "Thèmes",
+        "fanouts": "Fan-outs",
+        "answers": "Réponses",
+        "citations": "Citations",
+        "mentions": "Mentions",
+        "competitors": "Concurrents",
+        "products": "Produits",
+        "traffic": "Trafic IA",
+        "audit": "Audit du site",
+        "opportunities": "Opportunités de contenu",
+        "content": "Contenu",
+        "signals": "Signaux",
+        "actions": "Actions",
+        "reports": "Rapports",
+        "dashboards": "Tableaux de bord",
+        "ads": "Annonces",
+        "chat": "Chat",
+        "activity_log": "Journal d’activité",
+        "keywords": "Mots-clés",
+        "business_hub": "Business Hub",
+        "bot_logs": "Journaux des bots IA",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Diffuser vers votre SIEM",

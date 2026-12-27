@@ -101,6 +101,7 @@ import {
   resolveAIProvider,
   getAIProviderDisplayName,
 } from '@/components/ai-provider-avatar';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { toCsv } from '@/lib/csv';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { formatRegionDisplay } from '@/lib/region';
@@ -718,6 +719,7 @@ export default function ShoppingPage() {
                               link.download = `my_products_${date}.csv`;
                               link.click();
                               URL.revokeObjectURL(url);
+                              noteExport(activeBrandId, 'products', 'csv', rows.length);
                             }}
                           >
                             <Download className="me-2 h-4 w-4" />
@@ -879,6 +881,7 @@ export default function ShoppingPage() {
                               link.download = `competitor_products_${date}.csv`;
                               link.click();
                               URL.revokeObjectURL(url);
+                              noteExport(activeBrandId, 'products', 'csv', rows.length);
                             }}
                           >
                             <Download className="me-2 h-4 w-4" />

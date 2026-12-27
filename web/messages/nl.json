@@ -25521,7 +25521,10 @@
         "integration": "Integraties",
         "share": "Deellinks",
         "notification": "Meldingen",
-        "agent": "Agents en vaardigheden"
+        "agent": "Agents en vaardigheden",
+        "site_audit": "Site-audit",
+        "export": "Bestandsexports",
+        "import": "Imports"
       },
       "columns": {
         "when": "Wanneer",
@@ -25645,6 +25648,16 @@
           "run_ended": "Heeft de agent {name} uitgevoerd",
           "run_ended_deleted": "Heeft een inmiddels verwijderde agent uitgevoerd",
           "skill_used": "Heeft de vaardigheid {name} gebruikt"
+        },
+        "export": {
+          "downloaded": "Heeft gegevens naar een bestand geëxporteerd",
+          "sent": "Heeft gegevens naar {app} geëxporteerd"
+        },
+        "import": {
+          "added": "Heeft gegevens geïmporteerd"
+        },
+        "site_audit": {
+          "started": "Heeft een site-audit van {count, plural, one {# pagina} other {# pagina's}} gestart"
         }
       },
       "streamHttps": "HTTPS-endpoint",
@@ -25689,7 +25702,34 @@
         "agent": "Gestart door een andere agent"
       },
       "runSkills": "{count, plural, one {Vaardigheid: {list}} other {Vaardigheden: {list}}}",
-      "skillPickedByChat": "Gekozen door Chat"
+      "skillPickedByChat": "Gekozen door Chat",
+      "transferRows": "{count, plural, one {# rij} other {# rijen}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggesties",
+        "topics": "Onderwerpen",
+        "fanouts": "Fan-outs",
+        "answers": "Antwoorden",
+        "citations": "Citaten",
+        "mentions": "Vermeldingen",
+        "competitors": "Concurrenten",
+        "products": "Producten",
+        "traffic": "AI-verkeer",
+        "audit": "Site-audit",
+        "opportunities": "Contentkansen",
+        "content": "Content",
+        "signals": "Signalen",
+        "actions": "Acties",
+        "reports": "Rapporten",
+        "dashboards": "Dashboards",
+        "ads": "Advertenties",
+        "chat": "Chat",
+        "activity_log": "Activiteitenlog",
+        "keywords": "Zoekwoorden",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI-botlogs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream naar je SIEM",

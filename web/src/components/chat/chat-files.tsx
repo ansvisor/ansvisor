@@ -196,7 +196,7 @@ export function ChatFiles() {
     try {
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       // Safari copies only within the click: the item is written at once, its text to come.
-      const text = fetch(`/api/chat/files/${file.id}?format=md`).then((res) => {
+      const text = fetch(`/api/chat/files/${file.id}?format=md&copy=1`).then((res) => {
         if (!res.ok) throw new Error('Not read');
         return res.text();
       });

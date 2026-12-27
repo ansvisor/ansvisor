@@ -25525,7 +25525,10 @@
         "integration": "Integrationen",
         "share": "Freigabelinks",
         "notification": "Benachrichtigungen",
-        "agent": "Agenten und Skills"
+        "agent": "Agenten und Skills",
+        "site_audit": "Website-Audit",
+        "export": "Dateiexporte",
+        "import": "Importe"
       },
       "columns": {
         "when": "Wann",
@@ -25649,6 +25652,16 @@
           "run_ended": "Hat den Agenten {name} ausgeführt",
           "run_ended_deleted": "Hat einen inzwischen gelöschten Agenten ausgeführt",
           "skill_used": "Hat den Skill {name} verwendet"
+        },
+        "export": {
+          "downloaded": "Hat Daten in eine Datei exportiert",
+          "sent": "Hat Daten nach {app} exportiert"
+        },
+        "import": {
+          "added": "Hat Daten importiert"
+        },
+        "site_audit": {
+          "started": "Hat ein Website-Audit für {count, plural, one {# Seite} other {# Seiten}} gestartet"
         }
       },
       "streamHttps": "HTTPS-Endpunkt",
@@ -25693,7 +25706,34 @@
         "agent": "Von einem anderen Agenten gestartet"
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
-      "skillPickedByChat": "Vom Chat ausgewählt"
+      "skillPickedByChat": "Vom Chat ausgewählt",
+      "transferRows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Vorschläge",
+        "topics": "Themen",
+        "fanouts": "Fan-outs",
+        "answers": "Antworten",
+        "citations": "Zitierungen",
+        "mentions": "Erwähnungen",
+        "competitors": "Mitbewerber",
+        "products": "Produkte",
+        "traffic": "KI-Traffic",
+        "audit": "Website-Audit",
+        "opportunities": "Content-Chancen",
+        "content": "Inhalte",
+        "signals": "Signale",
+        "actions": "Aktionen",
+        "reports": "Berichte",
+        "dashboards": "Dashboards",
+        "ads": "Anzeigen",
+        "chat": "Chat",
+        "activity_log": "Aktivitätsprotokoll",
+        "keywords": "Keywords",
+        "business_hub": "Business Hub",
+        "bot_logs": "KI-Bot-Logs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "An Ihr SIEM streamen",

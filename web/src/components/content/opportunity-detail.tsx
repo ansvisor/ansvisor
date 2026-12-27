@@ -22,6 +22,7 @@ import {
   Info,
   Funnel,
 } from 'lucide-react';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { cn } from '@/lib/utils';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { AiUsageBanner } from '@/components/ai-usage/ai-usage-banner';
@@ -528,6 +529,7 @@ export function OpportunityDetail({
       } else {
         saveBlob(await opportunityDocx(doc, await exportAuthor()), fileName);
       }
+      noteExport(opportunity.brandId, 'opportunities', format);
     } catch (err) {
       console.error('Export failed:', err);
       toast.error(serverError(err, t('exportOne.failed')));

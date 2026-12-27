@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { BYTE_ORDER_MARK } from '@/lib/action-center/export';
 import { saveBlob } from '@/lib/download';
 import { widgetCsv, widgetCsvName } from '@/lib/dashboards/csv';
@@ -184,6 +185,8 @@ export function DashboardWidgetView({
       new Blob([BYTE_ORDER_MARK, text], { type: 'text/csv;charset=utf-8;' }),
       widgetCsvName(dashboardName, name, day),
     );
+    // Nobody is signed in on a public link.
+    if (!shared) noteExport(brandId, 'dashboards', 'csv');
   };
 
   // The line's place is held for the download that comes with the figures.

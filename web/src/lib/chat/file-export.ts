@@ -29,6 +29,8 @@ const isImageFormat = (format: ChatFileFormat): format is ChatImageFormat =>
 /** A file as stored: its row's facts and its content, read from chat-files. */
 export interface StoredChatFile {
   title: string;
+  /** The brand it is about; null for none. */
+  brandId?: string | null;
   mimeType: string;
   formats: string[];
   generatedAt: string;

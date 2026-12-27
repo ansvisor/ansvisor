@@ -25469,7 +25469,10 @@
         "integration": "集成",
         "share": "分享链接",
         "notification": "通知",
-        "agent": "智能体与技能"
+        "agent": "智能体与技能",
+        "site_audit": "网站审计",
+        "export": "文件导出",
+        "import": "导入"
       },
       "columns": {
         "when": "时间",
@@ -25593,6 +25596,16 @@
           "run_ended": "运行了智能体“{name}”",
           "run_ended_deleted": "运行了一个后来被删除的智能体",
           "skill_used": "使用了技能“{name}”"
+        },
+        "export": {
+          "downloaded": "将数据导出为文件",
+          "sent": "将数据导出到 {app}"
+        },
+        "import": {
+          "added": "导入了数据"
+        },
+        "site_audit": {
+          "started": "启动了 {count, plural, other {# 个页面}}的网站审计"
         }
       },
       "streamHttps": "HTTPS 端点",
@@ -25637,7 +25650,34 @@
         "agent": "由另一个智能体启动"
       },
       "runSkills": "{count, plural, other {技能：{list}}}",
-      "skillPickedByChat": "由聊天选择"
+      "skillPickedByChat": "由聊天选择",
+      "transferRows": "{count, plural, other {# 行}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "建议",
+        "topics": "主题",
+        "fanouts": "Fan-outs",
+        "answers": "回答",
+        "citations": "引用",
+        "mentions": "提及",
+        "competitors": "竞争对手",
+        "products": "产品",
+        "traffic": "AI 流量",
+        "audit": "网站审计",
+        "opportunities": "内容机会",
+        "content": "内容",
+        "signals": "信号",
+        "actions": "行动",
+        "reports": "报告",
+        "dashboards": "仪表板",
+        "ads": "广告",
+        "chat": "聊天",
+        "activity_log": "活动日志",
+        "keywords": "关键词",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI 漫游器日志",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "流式传输到你的 SIEM",

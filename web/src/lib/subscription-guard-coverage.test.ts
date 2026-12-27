@@ -282,6 +282,9 @@ const OPEN_ROUTES: Record<string, string> = {
   'stripe/subscription:DELETE': 'billing: canceling the plan',
   'stripe/trial:POST': 'billing: starting the free trial without a card',
   'stripe/webhook:POST': "Stripe's own calls",
+  // The activity log (#3891): a file taken out while read-only is logged too.
+  'activity/transfers:POST':
+    "a row in the workspace's own activity log for a file the browser saved: no cost",
   'action-center/read:POST': 'reads only',
   'content/read:POST': 'reads only',
   'traffic/read:POST': 'reads only',

@@ -25513,7 +25513,10 @@
         "integration": "Entegrasyonlar",
         "share": "Paylaşım linkleri",
         "notification": "Bildirimler",
-        "agent": "Ajanlar ve yetenekler"
+        "agent": "Ajanlar ve yetenekler",
+        "site_audit": "Site Denetimi",
+        "export": "Dosya dışa aktarmaları",
+        "import": "İçe aktarmalar"
       },
       "columns": {
         "when": "Ne zaman",
@@ -25637,6 +25640,16 @@
           "run_ended": "{name} ajanını çalıştırdı",
           "run_ended_deleted": "Sonradan silinen bir ajanı çalıştırdı",
           "skill_used": "{name} yeteneğini kullandı"
+        },
+        "export": {
+          "downloaded": "Verileri bir dosyaya aktardı",
+          "sent": "Verileri dışa aktardı: {app}"
+        },
+        "import": {
+          "added": "Veri içe aktardı"
+        },
+        "site_audit": {
+          "started": "{count, plural, one {# sayfa} other {# sayfa}} için Site Denetimi başlattı"
         }
       },
       "streamHttps": "HTTPS uç noktası",
@@ -25681,7 +25694,34 @@
         "agent": "Başka bir ajan başlattı"
       },
       "runSkills": "{count, plural, one {Yetenek: {list}} other {Yetenekler: {list}}}",
-      "skillPickedByChat": "Chat seçti"
+      "skillPickedByChat": "Chat seçti",
+      "transferRows": "{count, plural, one {# satır} other {# satır}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Öneriler",
+        "topics": "Konular",
+        "fanouts": "Fan-out'lar",
+        "answers": "Yanıtlar",
+        "citations": "Atıflar",
+        "mentions": "Bahsedilmeler",
+        "competitors": "Rakipler",
+        "products": "Ürünler",
+        "traffic": "AI Trafik",
+        "audit": "Site Denetimi",
+        "opportunities": "İçerik fırsatları",
+        "content": "İçerik",
+        "signals": "Sinyaller",
+        "actions": "Aksiyonlar",
+        "reports": "Raporlar",
+        "dashboards": "Dashboard'lar",
+        "ads": "Reklamlar",
+        "chat": "Sohbet",
+        "activity_log": "Etkinlik kaydı",
+        "keywords": "Anahtar Kelimeler",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI bot logları",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM’inize aktarın",

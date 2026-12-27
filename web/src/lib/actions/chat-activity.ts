@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readMemberAuth } from '@/lib/member-emails';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { chatAgenticEnabled } from '@/lib/chat/flag';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { parseTeamRole } from '@/lib/chat/precedence';
 import { activitySummary, activityWords, deniedToolName } from '@/lib/chat/activity';
 import { undoChange } from '@/lib/chat/undo';
@@ -309,6 +310,16 @@ export async function exportActivityCsv(
           activityWords,
         ),
       who.userId,
+    );
+    logAfterAnswer(() =>
+      logExport({
+        organizationId: who.organizationId,
+        brandId: null,
+        userId: who.userId,
+        kind: 'activity_log',
+        format: 'csv',
+        rows: rows.length,
+      }),
     );
     return { ok: true, csv };
   } catch {

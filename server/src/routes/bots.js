@@ -22,6 +22,7 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
 import { logIntegration } from '../lib/activity-log.js';
+import { logImport } from '../lib/activity-usage.js';
 import { PlanLimitError, getBotCaps, getBotEventCap } from '../lib/plan-guard.js';
 import {
   CONNECTION_KINDS,
@@ -312,6 +313,16 @@ router.post('/upload/:brandId', botUploadLimiter, uploaderOnly(), uploadBody, as
     }
     // Counted against the month's raw cap, as a log sender's file (00189).
     const result = await ingestLogFile(connection, hash, parsed);
+    // Past the plan or the month's cap nothing was kept: nothing was imported.
+    if (!result.locked && !result.rawCapped) {
+      void logImport({
+        orgId: brand.organization_id,
+        brandId: brand.id,
+        actorId: req.user.id,
+        kind: 'bot_logs',
+        rows: parsed.records,
+      });
+    }
     return res.json({ ...result, records: parsed.records });
   } catch (error) {
     return fail(req, res, error, 'read the uploaded log');

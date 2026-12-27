@@ -25523,7 +25523,10 @@
         "integration": "Integrações",
         "share": "Links de compartilhamento",
         "notification": "Notificações",
-        "agent": "Agentes e habilidades"
+        "agent": "Agentes e habilidades",
+        "site_audit": "Auditoria do site",
+        "export": "Exportações de arquivos",
+        "import": "Importações"
       },
       "columns": {
         "when": "Quando",
@@ -25647,6 +25650,16 @@
           "run_ended": "Executou o agente {name}",
           "run_ended_deleted": "Executou um agente excluído depois",
           "skill_used": "Usou a habilidade {name}"
+        },
+        "export": {
+          "downloaded": "Exportou dados para um arquivo",
+          "sent": "Exportou dados para {app}"
+        },
+        "import": {
+          "added": "Importou dados"
+        },
+        "site_audit": {
+          "started": "Iniciou uma auditoria do site de {count, plural, one {# página} other {# páginas}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25691,7 +25704,34 @@
         "agent": "Iniciado por outro agente"
       },
       "runSkills": "{count, plural, one {Habilidade: {list}} other {Habilidades: {list}}}",
-      "skillPickedByChat": "Escolhida pelo Chat"
+      "skillPickedByChat": "Escolhida pelo Chat",
+      "transferRows": "{count, plural, one {# linha} other {# linhas}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Sugestões",
+        "topics": "Tópicos",
+        "fanouts": "Fan-outs",
+        "answers": "Respostas",
+        "citations": "Citações",
+        "mentions": "Menções",
+        "competitors": "Concorrentes",
+        "products": "Produtos",
+        "traffic": "Tráfego de IA",
+        "audit": "Auditoria do site",
+        "opportunities": "Oportunidades de conteúdo",
+        "content": "Conteúdo",
+        "signals": "Sinais",
+        "actions": "Ações",
+        "reports": "Relatórios",
+        "dashboards": "Painéis",
+        "ads": "Anúncios",
+        "chat": "Chat",
+        "activity_log": "Registro de atividades",
+        "keywords": "Palavras-chave",
+        "business_hub": "Business Hub",
+        "bot_logs": "Logs de bots de IA",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream para o seu SIEM",
