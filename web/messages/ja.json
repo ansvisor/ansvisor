@@ -854,7 +854,6 @@
       "competitorDomainLabel": "競合のウェブサイト",
       "removeCompetitor": "{name}を削除",
       "stateHelp": "AIの回答をこの州向けにローカライズします。全国規模の結果を表示する場合は空のままにしてください。",
-      "languageHelp": "プロンプトを質問する言語です。顧客がAIで使う言語を選んでください。",
       "settingUp": "設定中...",
       "generatingPrompts": "Promptを生成中...",
       "savingPrompts": "Promptを保存中...",
@@ -28792,11 +28791,12 @@
       },
       "step2": {
         "nationwide": "全国（州指定なし）",
-        "region": "地域",
+        "region": "対象の国",
+        "regionTip": "お客様の顧客がいる国です。その国から質問する形でAIに尋ねます。",
         "state": "州・都道府県（任意）",
         "stateHint": "AIの回答をこの地域向けに最適化します。全国の結果を表示する場合は空欄のままにしてください。",
-        "languageHint": "プロンプトを質問する言語です。顧客がAIで使う言語を選んでください。",
-        "language": "言語",
+        "language": "対象の言語",
+        "languageTip": "顧客がAIに質問するときの言語です。Ansvisorの画面の言語ではありません。",
         "settingUp": "設定中..."
       },
       "errors": {

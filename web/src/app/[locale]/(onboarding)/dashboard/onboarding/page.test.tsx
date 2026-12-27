@@ -859,7 +859,7 @@ describe('topic suggestions', () => {
     expect(fields).toEqual(['brandName', 'website', 'region', 'language', 'description']);
     // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
     expect(text()).toContain(
-      'The language your prompts are asked in. Pick the one your customers use with AI.',
+      'The language your customers ask AI in, not the language of your Ansvisor screens.',
     );
     await act(async () => button('Continue')!.click());
     await act(async () => {});

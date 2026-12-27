@@ -243,7 +243,7 @@ describe("the new brand page's market, on its first step", () => {
     expect(container.textContent).toContain('English (en)');
     // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
     expect(container.textContent).toContain(
-      'The language your prompts are asked in. Pick the one your customers use with AI.',
+      'The language your customers ask AI in, not the language of your Ansvisor screens.',
     );
     await clickContinue();
     expect(brandActions.createBrand).toHaveBeenCalledWith(

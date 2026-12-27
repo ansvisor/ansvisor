@@ -854,7 +854,6 @@
       "competitorDomainLabel": "Site web du concurrent",
       "removeCompetitor": "Retirer {name}",
       "stateHelp": "Adapte les réponses de l'IA à cet État. Laissez vide pour obtenir des résultats nationaux.",
-      "languageHelp": "La langue dans laquelle vos prompts sont posés. Choisissez celle que vos clients utilisent avec l'IA.",
       "settingUp": "Configuration en cours...",
       "generatingPrompts": "Génération des Prompts...",
       "savingPrompts": "Enregistrement des Prompts...",
@@ -28803,11 +28802,12 @@
       },
       "step2": {
         "nationwide": "À l'échelle nationale (aucun État)",
-        "region": "Région",
+        "region": "Pays cible",
+        "regionTip": "Le pays où se trouvent vos clients : nous interrogeons l'IA comme depuis ce pays.",
         "state": "État (facultatif)",
         "stateHint": "Localise les réponses de l'IA pour cet État. Laissez vide pour des résultats à l'échelle nationale.",
-        "languageHint": "La langue dans laquelle vos prompts sont posés. Choisissez celle que vos clients utilisent avec l'IA.",
-        "language": "Langue",
+        "language": "Langue cible",
+        "languageTip": "La langue dans laquelle vos clients interrogent l'IA, pas la langue de vos écrans Ansvisor.",
         "settingUp": "Configuration en cours..."
       },
       "errors": {

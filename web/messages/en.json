@@ -854,7 +854,6 @@
       "competitorDomainLabel": "Competitor website",
       "removeCompetitor": "Remove {name}",
       "stateHelp": "Localizes AI answers to this state. Leave empty for nationwide results.",
-      "languageHelp": "The language your prompts are asked in. Pick the one your customers use with AI.",
       "settingUp": "Setting up...",
       "generatingPrompts": "Generating prompts...",
       "savingPrompts": "Saving prompts...",
@@ -28776,11 +28775,12 @@
       },
       "step2": {
         "nationwide": "Nationwide (no state)",
-        "region": "Region",
+        "region": "Target Country",
+        "regionTip": "The country your customers are in: we ask AI as if from there.",
         "state": "State (optional)",
         "stateHint": "Localizes AI answers to this state. Leave empty for nationwide results.",
-        "languageHint": "The language your prompts are asked in. Pick the one your customers use with AI.",
-        "language": "Language",
+        "language": "Target Language",
+        "languageTip": "The language your customers ask AI in, not the language of your Ansvisor screens.",
         "settingUp": "Setting up..."
       },
       "errors": {

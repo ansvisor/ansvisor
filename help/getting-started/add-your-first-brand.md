@@ -63,14 +63,14 @@ Behind the setup card, a blurred preview of your dashboard fills in as you go: y
 
 - **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.
 - **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.
-- **Region** and **Language**: your target market, side by side; see below.
+- **Target Country** and **Target Language**: where your customers are and the language they ask AI in, not the language of your screens. The **(i)** beside each says so; see below.
 - **Describe your brand** (optional, but recommended): one to three sentences on your industry and your audience. It helps Ansvisor suggest better topics, prompts and competitors.
 
 There's no separate industry field: put your industry in the description.
 
-## Your market: region and language
+## Your market: country and language
 
-Under the website, pick the region and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
+Under the website, pick the country and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
 With **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.
 
