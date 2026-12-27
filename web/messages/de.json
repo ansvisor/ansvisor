@@ -21059,8 +21059,10 @@
         "change": "Ändern",
         "pickRest": "Den Rest für mich auswählen",
         "done": "Alle {goal} Prompts ausgewählt",
-        "doneHint": "Die KI beantwortet sie gerade. Antworten erscheinen, sobald sie eintreffen.",
-        "see": "Antworten ansehen",
+        "doneHint": "Die KI beantwortet sie gerade: {answered} von {total} beantwortet. Wir sagen Ihnen hier Bescheid, sobald Ihre Ergebnisse da sind.",
+        "ready": "Ihre ersten Ergebnisse sind da",
+        "readyHint": "Sehen Sie bei Ihren verfolgten Prompts, was die KI über Sie sagt.",
+        "see": "Ergebnisse ansehen",
         "close": "Schließen"
       }
     },

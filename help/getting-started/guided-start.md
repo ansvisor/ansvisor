@@ -16,7 +16,9 @@ After setup, **Prompt Suggestions** opens with a short window. **Show me** start
 
 ## Pick your prompts
 
-The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. It goes on when you open **Tracked**.
+The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. AI is asked each prompt within about a minute; you don't wait for the next day.
+
+With your first 25 picked, or as many as your plan tracks, the bar under the list counts how many AI has answered. When they are in it says *Your first results are ready*, and **See results** opens **Tracked**.
 
 ## When your first answers arrive
 

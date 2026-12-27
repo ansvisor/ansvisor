@@ -21003,8 +21003,10 @@
         "change": "更改",
         "pickRest": "帮我选其余的",
         "done": "已选好全部 {goal} 个 Prompt",
-        "doneHint": "AI 正在回答。回答到达后会立即显示。",
-        "see": "查看回答",
+        "doneHint": "AI 正在回答：{total} 个中已回答 {answered} 个。结果就绪后会在这里通知您。",
+        "ready": "您的首批结果已就绪",
+        "readyHint": "在已跟踪的 Prompt 中查看 AI 对您的评价。",
+        "see": "查看结果",
         "close": "关闭"
       }
     },

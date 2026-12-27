@@ -32,6 +32,7 @@ import { getLocationQuota } from '@/lib/actions/prompt';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
 import { openDashboards } from '@/lib/actions/dashboards';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
+import { getFirstAnswers } from '@/lib/actions/first-results';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
@@ -98,6 +99,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   repeatGaps: getRepeatGaps,
   chosenFirst: getChosenFirst,
   firstTimes: getFirstTimes,
+  firstAnswers: getFirstAnswers,
   insightsAnswers: getInsightsAnswers,
   insightsBreakdown: getInsightsBreakdown,
   insightsBrandChanges: getBrandChanges,

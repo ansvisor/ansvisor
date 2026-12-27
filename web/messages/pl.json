@@ -21049,8 +21049,10 @@
         "change": "Zmień",
         "pickRest": "Wybierz resztę za mnie",
         "done": "Wybrano wszystkie prompty: {goal}",
-        "doneHint": "AI właśnie na nie odpowiada. Odpowiedzi pojawiają się na bieżąco.",
-        "see": "Zobacz odpowiedzi",
+        "doneHint": "AI właśnie na nie odpowiada: {answered} z {total} z odpowiedzią. Damy Ci tu znać, gdy wyniki będą gotowe.",
+        "ready": "Twoje pierwsze wyniki są gotowe",
+        "readyHint": "Zobacz w śledzonych promptach, co AI mówi o Tobie.",
+        "see": "Zobacz wyniki",
         "close": "Zamknij"
       }
     },

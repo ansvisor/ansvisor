@@ -70,6 +70,8 @@ vi.mock('./_suggestion-text', async (original) => {
 // The Business Hub dialog's quota line.
 const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => quota);
+const reads = vi.hoisted(() => ({ getFirstAnswers: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => reads);
 
 // The plan: self-hosted unless a test puts it on a trial without a card.
 const trial = vi.hoisted(() => ({ noCardTrial: false }));
@@ -2624,6 +2626,7 @@ describe("a new brand's first prompts", () => {
     window.localStorage.clear();
     quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 3 });
     actions.acceptSuggestion.mockResolvedValue({ success: true });
+    reads.getFirstAnswers.mockReset().mockResolvedValue({ prompts: 25, answered: 0, ready: false });
     brand(1);
   });
   afterEach(() => {
@@ -2657,9 +2660,32 @@ describe("a new brand's first prompts", () => {
     expect(bar()!.textContent).toContain('All 25 prompts picked');
   });
 
+  it('leads to Tracked only once their results are in', async () => {
+    vi.useFakeTimers();
+    try {
+      reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 18, ready: false });
+      await render(30, undefined, {}, undefined, 25);
+      expect(bar()!.textContent).toContain('18 of 25 answered');
+      expect(bar()!.querySelector('a')).toBeNull();
+      reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
+      await act(async () => vi.advanceTimersByTimeAsync(15_000));
+      expect(bar()!.textContent).toContain('Your first results are ready');
+      expect(bar()!.querySelector('a')!.textContent).toContain('See results');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says nothing on a visit after the results were in', async () => {
+    reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
+    await render(30, undefined, {}, undefined, 25);
+    expect(bar()).toBeNull();
+  });
+
   it("opens the plans on + past the trial's limit, and adds nothing", async () => {
     trial.noCardTrial = true;
     quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 25 });
+    reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
     actions.acceptSuggestion.mockClear();
     await render(5, undefined, {}, undefined, 25);
     expect(bar()).toBeNull();

@@ -21047,8 +21047,10 @@
         "change": "Değiştir",
         "pickRest": "Kalanını sen seç",
         "done": "{goal} promptun hepsi seçildi",
-        "doneHint": "Yapay zekâ şimdi yanıtlıyor. Yanıtlar geldikçe görünür.",
-        "see": "Yanıtları gör",
+        "doneHint": "Yapay zekâ şimdi yanıtlıyor: {total} prompttan {answered} tanesi yanıtlandı. Sonuçlarınız hazır olunca burada haber veririz.",
+        "ready": "İlk sonuçlarınız hazır",
+        "readyHint": "Yapay zekânın sizin için ne dediğini takip edilen promptlarda görün.",
+        "see": "Sonuçları gör",
         "close": "Kapat"
       }
     },
