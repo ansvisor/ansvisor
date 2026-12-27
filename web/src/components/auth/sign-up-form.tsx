@@ -14,6 +14,7 @@ import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
 import { AUTH_FIELD, passwordStrength, type AuthSubmitState } from '@/components/auth/auth-field';
 import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
+import { useTypedEarly } from '@/hooks/use-typed-early';
 import { siteConfig } from '@/config/site';
 import { track } from '@/lib/analytics';
 import { stripInviteParams } from '@/lib/analytics-privacy';
@@ -73,6 +74,7 @@ export function SignUpForm({
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
+  const form = useTypedEarly({ fullName: setFullName, email: setEmail, password: setPassword });
   const [state, setState] = useState<AuthSubmitState>('idle');
   // The address typed already has an account: no e-mail was sent.
   const [accountExists, setAccountExists] = useState(false);
@@ -149,7 +151,7 @@ export function SignUpForm({
       <OAuthButtons next={nextPath} intent="signUp" />
       <OrDivider label={t('or')} />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form ref={form} onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="fullName">{t('fullName')}</Label>
           <Input

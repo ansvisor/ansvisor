@@ -79,17 +79,41 @@ export async function failJob(jobId, reason) {
 /**
  * Atomically move a job from 'waiting' to 'active' and count the attempt.
  * Returns the job row, or null when it was not waiting — cancelled, already
- * taken by another run chain, or the read failed. The status guard is what
- * makes it safe for the recovery sweep and a job's own retry timer to race
- * for the same job: only one of them gets it.
+ * taken by another run chain, or the read or write failed. The status guard
+ * is what makes it safe for the recovery sweep and a job's own retry timer to
+ * race for the same job: only one of them gets it.
+ *
+ * The attempt is counted in the same write (#4042): a server that goes down
+ * right after the claim can't leave it uncounted, or a job that brings the
+ * server down would run past its max_attempts. The count read first only
+ * holds while the row still has it, which the write checks.
  */
 export async function claimWaitingJob(jobId) {
+  const { data: waiting, error: readError } = await supabaseAdmin
+    .from('jobs')
+    .select('attempts')
+    .eq('id', jobId)
+    .eq('status', 'waiting')
+    .maybeSingle();
+
+  if (readError) {
+    logger.error({ err: readError, jobId }, 'failed to read job to claim');
+    return null;
+  }
+  if (!waiting) return null;
+
   const now = new Date().toISOString();
   const { data: job, error } = await supabaseAdmin
     .from('jobs')
-    .update({ status: 'active', started_at: now, updated_at: now })
+    .update({
+      status: 'active',
+      attempts: waiting.attempts + 1,
+      started_at: now,
+      updated_at: now,
+    })
     .eq('id', jobId)
     .eq('status', 'waiting')
+    .eq('attempts', waiting.attempts)
     .select('*')
     .maybeSingle();
 
@@ -97,16 +121,7 @@ export async function claimWaitingJob(jobId) {
     logger.error({ err: error, jobId }, 'failed to claim job');
     return null;
   }
-  if (!job) return null;
-
-  const attempts = (job.attempts || 0) + 1;
-  const { error: attemptsError } = await supabaseAdmin
-    .from('jobs')
-    .update({ attempts })
-    .eq('id', jobId);
-  if (attemptsError) logger.error({ err: attemptsError, jobId }, 'failed to count job attempt');
-
-  return { ...job, attempts };
+  return job;
 }
 
 /**

@@ -1,5 +1,6 @@
 import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
@@ -190,6 +191,31 @@ describe('SignInForm', () => {
     expect(track).toHaveBeenCalledWith('signin_completed', { source: 'email' });
     expect(router.push).toHaveBeenCalledWith('/en/dashboard/chat');
     expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps what was typed before the page was ready, and logs in with it', async () => {
+    const form = (
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <SignInForm />
+      </NextIntlClientProvider>
+    );
+    act(() => root.unmount());
+    // The server's page, typed into before React runs on it.
+    container.innerHTML = renderToString(form);
+    const box = (id: string) => container.querySelector<HTMLInputElement>(`#${id}`)!;
+    box('email').value = 'cal@acme.test';
+    box('password').value = 'long enough';
+    await act(async () => {
+      root = hydrateRoot(container, form);
+    });
+    // Typing on in one box renders the form again: the other keeps its text.
+    await fill({ email: 'cal@acme.test.uk' });
+    expect(box('password').value).toBe('long enough');
+    await submit();
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 'cal@acme.test.uk',
+      password: 'long enough',
+    });
   });
 
   it('asks for the authenticator code first when the person has two-factor on (#3482)', async () => {
