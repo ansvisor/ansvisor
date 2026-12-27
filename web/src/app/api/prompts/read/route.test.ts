@@ -9,7 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const BRAND = '33333333-3333-3333-3333-333333333333';
 let user: { id: string } | null;
 
-const client = vi.hoisted(() => ({ auth: { getUser: async () => ({ data: { user } }) } }));
+const client = vi.hoisted(() => ({
+  auth: { getUser: async () => ({ data: { user } }) },
+  rpc: vi.fn(),
+}));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => client }));
 const reads = vi.hoisted(() => ({
   getPromptsPageData: vi.fn(),
@@ -166,6 +169,13 @@ describe('POST /api/prompts/read', () => {
     expect(await res.json()).toEqual({ error: 'Failed to load' });
   });
 
+  it('answers the sources, null on a database without them yet', async () => {
+    client.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202', message: 'missing' } });
+    const res = await post({ read: 'origins', args: [BRAND] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ data: null });
+  });
+
   describe('tablePage', () => {
     const query = {
       page: 0,
@@ -236,6 +246,54 @@ describe('POST /api/prompts/read', () => {
       const { data } = await res.json();
       expect(data).toHaveLength(110);
       expect(data.every((p: { text: string }) => p.text.startsWith('shoe'))).toBe(true);
+    });
+
+    const columns = {
+      id: ['a', 'b'],
+      added_from: [{ source: 'manual' }, null],
+      suggestion_source: [null, 'llm'],
+      suggestion_data: [null, null],
+    };
+
+    it('reads the sources only for a page that shows or filters by them', async () => {
+      user = { id: 'tp-sources' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      client.rpc.mockResolvedValue({ data: columns, error: null });
+      const page = async (over: object) => {
+        const res = await post({
+          read: 'tablePage',
+          args: [BRAND, { days: 30 }, { ...query, search: '', ...over }],
+        });
+        return { status: res.status, data: (await res.json()).data };
+      };
+      expect('origins' in (await page({})).data).toBe(false);
+      expect(client.rpc).not.toHaveBeenCalled();
+
+      const shown = await page({ sources: true, source: null });
+      expect(client.rpc).toHaveBeenCalledWith('brand_prompt_sources', { p_brand_id: BRAND });
+      expect(shown.data.origins).toEqual({ a: { source: 'manual' }, b: { source: 'agents' } });
+      expect(shown.data.sourceCounts).toEqual({ manual: 1, agents: 1 });
+
+      const picked = await page({ sources: true, source: 'agents' });
+      expect(picked.data.rows.map((p: { id: string }) => p.id)).toEqual(['b']);
+      // Once a minute, however often the page changes.
+      expect(client.rpc).toHaveBeenCalledTimes(1);
+      expect((await page({ source: 'nope' })).status).toBe(400);
+    });
+
+    it('shows the page without sources it cannot read, but never filters by them', async () => {
+      user = { id: 'tp-sources-down' };
+      reads.getPromptsPageData.mockResolvedValue(roster);
+      client.rpc.mockResolvedValue({ data: null, error: { code: '57014', message: 'timeout' } });
+      const page = (over: object) =>
+        post({
+          read: 'tablePage',
+          args: [BRAND, { days: 30 }, { ...query, sources: true, ...over }],
+        });
+      const res = await page({});
+      expect(res.status).toBe(200);
+      expect((await res.json()).data.origins).toBeNull();
+      expect((await page({ source: 'manual' })).status).toBe(500);
     });
 
     it("keeps a platform's prompts, with that platform's figures", async () => {

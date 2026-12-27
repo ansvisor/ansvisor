@@ -132,7 +132,7 @@ describe('import_prompts (00535, 00610, 00634)', () => {
   });
 
   it('keeps each row’s funnel stage when it is one of the three (00610)', () => {
-    expect(fn).toContain('is_active, waiting_since, funnel_stage, tags)');
+    expect(fn).toContain('is_active, waiting_since, funnel_stage, tags, added_from)');
     expect(fn).toContain(
       "case when v_row ->> 'funnel_stage' in ('learn', 'compare', 'choose') then v_row ->> 'funnel_stage' end,",
     );
@@ -140,7 +140,7 @@ describe('import_prompts (00535, 00610, 00634)', () => {
 
   it('keeps each row’s tags, none when the row has none (00634)', () => {
     expect(fn).toContain(
-      "case when jsonb_typeof(v_row -> 'tags') = 'array' then array(select jsonb_array_elements_text(v_row -> 'tags')) else '{}'::text[] end )",
+      "case when jsonb_typeof(v_row -> 'tags') = 'array' then array(select jsonb_array_elements_text(v_row -> 'tags')) else '{}'::text[] end,",
     );
   });
 

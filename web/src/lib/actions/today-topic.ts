@@ -430,6 +430,8 @@ export async function trackTopicPrompts(
     topicId,
     list.map((pick) => pick.text),
     engines,
+    // A stored idea's prompt keeps the idea's own source, through its suggestion.
+    { source: 'topic', suggested: list.filter((pick) => pick.ideaId).map((pick) => pick.text) },
   );
   if (!result.ok) return { ok: false, error: result.message };
 

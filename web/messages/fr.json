@@ -122,7 +122,9 @@
       "impact": "Impact",
       "score": "Score",
       "relatedPrompt": "Prompt associé",
-      "suggested": "Suggéré"
+      "suggested": "Suggéré",
+      "source": "Source",
+      "sourceDetail": "Détail de la source"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Pack de contenu · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Environ, au choix",
     "pages": "<b>{count, number}</b> nouvelles pages",
     "optimizations": "<b>{count, number}</b> pages optimisées",
     "faqPages": "<b>{count, number}</b> pages avec FAQ",
     "also": "Aussi +{opportunities} opportunités de contenu et +{briefs} briefs",
+    "audits": "+{count, number} audits de site",
     "usage": "Utilisation de l'IA ×{multiplier}, Chat compris",
     "terms": "Paiement unique · jusqu'au {date} · sans renouvellement",
-    "termsNoDate": "Paiement unique · jusqu'au renouvellement du forfait · sans renouvellement",
+    "termsNoDate": "Paiement unique · pour le mois de facturation en cours uniquement · sans renouvellement",
     "info": "Ce que couvre un pack",
     "infoText": "Les chiffres sont des plafonds approximatifs. Nouvelles pages, optimisations et FAQ se partagent un même pack. Les pages longues et le Chat en consomment davantage. Chaque groupe de {per} pages avec FAQ utilise aussi une de ses opportunités de contenu.",
     "until": "Jusqu'au {date}",
     "add": "Ajouter un pack",
+    "fewer": "Un pack de moins : {pack}",
+    "more": "Un pack de plus : {pack}",
     "ask": "Acheter un pack de contenu",
     "done": "Pack acheté. Il compte dès que le paiement est confirmé.",
-    "briefsUsed": "Vous avez utilisé les {limit} briefs de contenu de cette période de facturation. Un pack de contenu en ajoute tout de suite, ou attendez le renouvellement de votre forfait."
+    "doneMore": "Packs achetés. Ils comptent dès que le paiement est confirmé.",
+    "briefsUsed": "Vous avez utilisé les {limit} briefs de contenu de cette période de facturation. Un pack de contenu en ajoute tout de suite, ou attendez votre prochain mois de facturation."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Payer {price} maintenant avec la carte enregistrée ? Cette recharge s'ajoute à la période en cours jusqu'au renouvellement de votre forfait.",
+        "confirm": "Payer {price} maintenant avec la carte enregistrée ? Cet achat compte uniquement pour le mois de facturation en cours.",
         "pay": "Payer {price}",
         "cancel": "Annuler",
         "paying": "Paiement en cours…",
@@ -11260,6 +11267,7 @@
       "autoPerRun": "Auto · {perRun} pages par exécution",
       "howItWorks": "Comment ça fonctionne",
       "how1": "Votre forfait comprend <b>{limit} audits par mois</b>.",
+      "howExtra": "Les packs de contenu en ajoutent <b>{extra}</b> pour ce mois de facturation.",
       "how2": "<b>{share}%</b> s'exécutent automatiquement : <b>{runShare}%</b> les jours 1, 7, 14, 21 et 28 de votre mois de facturation, sur les pages prioritaires.",
       "how3": "Les <b>{rest}%</b> restants sont à vous : pour une URL unique ou en masse depuis Opportunités.",
       "how4": "Désactivez l'audit automatique dans les <settings>Paramètres</settings> pour conserver la totalité des {limit}.",
@@ -21552,7 +21560,8 @@
         "runs": "Exécutions",
         "added": "Ajouté",
         "lastRun": "Dernière exécution",
-        "perDay": "Fréquence"
+        "perDay": "Fréquence",
+        "source": "Source"
       },
       "picker": {
         "button": "Colonnes · {count}",
@@ -21596,7 +21605,8 @@
         "lastRun": "Date de la dernière vérification de ce prompt.",
         "prompt": "Ce que les gens demandent à l'IA.",
         "topic": "Le sujet sur lequel les gens interrogent l'IA.",
-        "perDay": "La fréquence à laquelle ce prompt est posé sur chaque plateforme : chaque jour, plusieurs fois par jour ou une fois par semaine un jour donné. Un prompt hebdomadaire compte 1/5 de ses emplacements dans votre plan."
+        "perDay": "La fréquence à laquelle ce prompt est posé sur chaque plateforme : chaque jour, plusieurs fois par jour ou une fois par semaine un jour donné. Un prompt hebdomadaire compte 1/5 de ses emplacements dans votre plan.",
+        "source": "D’où le prompt a été ajouté : saisi à la main, importé, ou issu d’une suggestion et des données qui la fondent. « Ajouté directement » signifie que sa source n’a pas été enregistrée."
       },
       "improving": {
         "label": "{code} · En cours d'amélioration",
@@ -22496,6 +22506,28 @@
       "cellDaily": "{count, plural, one {Quotidienne} other {#× par jour}}",
       "cellWeekly": "Hebdo · {day}",
       "next": "Proch. : {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Ajouté à la main",
+        "import": "Importé",
+        "library": "Bibliothèque de prompts",
+        "setup": "Configuration de la marque",
+        "topic": "Par sujet",
+        "url": "Depuis une URL",
+        "paa": "Autres questions posées",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Ajouté directement"
+      },
+      "category": "Catégorie : {name}",
+      "product": "Produit : {name}",
+      "suggestedAfter": "{count, plural, one {Suggéré après # réponse} other {Suggéré après # réponses}}",
+      "filterTitle": "Affiche les prompts ajoutés depuis une seule source.",
+      "loading": "Lecture des sources…",
+      "unavailable": "Impossible de lire les sources pour le moment.",
+      "none": "Aucun prompt de cette liste ne vient de la source « {source} ».",
+      "showAll": "Afficher toutes les sources"
     }
   },
   "promptDemand": {
@@ -26529,6 +26561,8 @@
         "brands": "{count, plural, =0 {Aucune marque supplémentaire} one {# marque supplémentaire} other {# marques supplémentaires}}",
         "dueToday": "À payer aujourd'hui",
         "dueTodayNote": "Le reste de cette période pour les slots, le suivi supplémentaire et les marques, ainsi qu'un pack de contenu en totalité.",
+        "dueTodayPacks": "Facturé une seule fois, en totalité.",
+        "dueTodayPlan": "Le reste de cette période pour les slots, le suivi supplémentaire et les marques.",
         "slots": "Slots {platform}",
         "slotsValue": "{slots} (+{extra} ajoutés)",
         "volumeDiscount": "Remise sur volume ({percent} %)",
@@ -26595,7 +26629,9 @@
         "undoAll": "Annuler toutes les modifications",
         "dueToday": "À payer aujourd'hui : les éléments ajoutés pour le reste de cette période, affichés dans Vérifier et payer.",
         "dueTodayAmount": "À payer aujourd'hui : <b>{price}</b> pour les ajouts, pour le reste de cette période.",
-        "dueTodayUntil": "À payer aujourd'hui : <b>{price}</b>, uniquement pour les jours restants jusqu'au {date}. À partir du {date}, vous payez le total {interval, select, year {annuel} other {mensuel}} ci-dessus."
+        "dueTodayUntil": "À payer aujourd'hui : <b>{price}</b>, uniquement pour les jours restants jusqu'au {date}. À partir du {date}, vous payez le total {interval, select, year {annuel} other {mensuel}} ci-dessus.",
+        "dueTodayPacks": "À payer aujourd'hui : <b>{price}</b>, facturé une seule fois, en totalité.",
+        "dueTodayMixed": "À payer aujourd'hui : <b>{price}</b>, pour le reste de cette période pour les ajouts à votre forfait, et les packs de contenu en totalité."
       }
     },
     "cancelsOn": "L'abonnement prend fin le {date}",

@@ -140,6 +140,7 @@ describe('UntrackedQueriesCard', () => {
       null,
       [{ text: 'cold brew ratio', topic: '' }],
       expect.objectContaining({ platforms: expect.any(Array) }),
+      'gsc',
     );
     expect(toast.success).toHaveBeenCalledWith('Tracking 1 search as a prompt');
     expect(getUntrackedGoogleQueries).toHaveBeenCalledTimes(2);
@@ -208,6 +209,7 @@ describe('UntrackedQueriesCard', () => {
         { text: 'oat milk latte', topic: '' },
       ],
       expect.objectContaining({ platforms: expect.any(Array) }),
+      'gsc',
     );
   });
 

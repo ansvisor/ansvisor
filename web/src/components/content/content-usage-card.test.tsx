@@ -38,11 +38,12 @@ const view = (state = 'open') => ({
     currency: 'usd',
     current: { trackingUnits: 100, extraBrands: 1 },
     topUps: [
-      { multiplier: 5, priceCents: 3900, briefs: 50, opportunities: 50 },
-      { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100 },
-      { multiplier: 20, priceCents: 12900, briefs: 200, opportunities: 200 },
+      { multiplier: 5, priceCents: 3900, briefs: 50, opportunities: 50, siteAudits: 100 },
+      { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100, siteAudits: 200 },
+      { multiplier: 20, priceCents: 12900, briefs: 200, opportunities: 200, siteAudits: 400 },
     ],
     renewsOn: '2027-01-14T10:00:00.000Z',
+    packsUntil: '2027-01-14T10:00:00.000Z',
   },
 });
 
@@ -84,7 +85,11 @@ async function click(el: HTMLElement | undefined) {
   await act(async () => {});
 }
 const packWindow = () => document.querySelector<HTMLElement>('[data-slot="content-pack-window"]');
-const packs = () => [...(packWindow()?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])];
+const packs = () => [
+  ...(packWindow()?.querySelectorAll<HTMLElement>('[data-slot="content-pack-size"]') ?? []),
+];
+const byLabel = (name: string) =>
+  packWindow()!.querySelector<HTMLElement>(`button[aria-label="${name}"]`)!;
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
@@ -104,7 +109,7 @@ afterEach(() => {
 });
 
 describe('Add pack on the content usage card', () => {
-  it('opens the content packs once a limit is reached, the middle one picked', async () => {
+  it('opens the content packs once a limit is reached, one of the middle size picked', async () => {
     await render();
     expect(container.textContent).toContain('Limit reached');
     await click(button('Add pack'));
@@ -112,11 +117,16 @@ describe('Add pack on the content usage card', () => {
       'Not just any content. Content built on AI search data.',
     );
     expect(packs().map((p) => p.textContent?.match(/^(Small|Medium|Large)\$\d+/)?.[0])).toEqual([
-      'Small$39',
-      'Medium$69',
-      'Large$129',
+      // The price, then how many: one Medium.
+      'Small$390',
+      'Medium$691',
+      'Large$1290',
     ]);
-    expect(packs().map((p) => p.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+    expect(packs().map((p) => p.querySelector('[aria-live]')?.textContent)).toEqual([
+      '0',
+      '1',
+      '0',
+    ]);
     expect(packs()[2].textContent).toContain('1,000 optimized pages');
   });
 
@@ -124,7 +134,8 @@ describe('Add pack on the content usage card', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await render();
     await click(button('Add pack'));
-    await click(packs()[0]);
+    await click(byLabel('One Medium pack fewer'));
+    await click(byLabel('One Small pack more'));
     await click(button('Pay $39'));
     expect(addOns.applyAddOnChange).not.toHaveBeenCalled();
     expect(packWindow()?.textContent).toContain('Pay $39 now, from the card on file?');
@@ -132,8 +143,8 @@ describe('Add pack on the content usage card', () => {
     expect(addOns.applyAddOnChange).toHaveBeenCalledExactlyOnceWith({
       trackingUnits: 100,
       extraBrands: 1,
-      topUp: 5,
-      topUpOnly: true,
+      packs: { '5': 1 },
+      packsOnly: true,
     });
     expect(packWindow()?.textContent).toContain('Pack bought.');
     expect(onBought).not.toHaveBeenCalled();
@@ -141,11 +152,30 @@ describe('Add pack on the content usage card', () => {
     expect(onBought).toHaveBeenCalledOnce();
   });
 
+  it('pays several sizes and quantities at once', async () => {
+    await render();
+    await click(button('Add pack'));
+    await click(byLabel('One Medium pack more'));
+    await click(byLabel('One Large pack more'));
+    await click(button('Pay $267'));
+    expect(packWindow()?.textContent).toContain(
+      'Content pack · Medium × 2, Content pack · LargePay $267 now, from the card on file?',
+    );
+    await click(button('Pay $267'));
+    expect(addOns.applyAddOnChange).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ packs: { '10': 2, '20': 1 }, packsOnly: true }),
+    );
+    expect(packWindow()?.textContent).toContain('Packs bought.');
+  });
+
   it('lets other members see the packs and ask an Admin, not pay', async () => {
     addOns.readPlanAddOns.mockResolvedValue(view('not_admin'));
     await render();
     await click(button('Add pack'));
-    expect(packs().every((p) => (p as HTMLButtonElement).disabled)).toBe(true);
+    expect(packs()).toHaveLength(3);
+    expect(packs().every((p) => [...p.querySelectorAll('button')].every((b) => b.disabled))).toBe(
+      true,
+    );
     expect(button('Pay $69')).toBeUndefined();
     expect(button('Ask your Admin')).toBeDefined();
   });

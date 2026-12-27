@@ -40,6 +40,8 @@ const COLUMN_LABELS: Record<string, string> = {
   runs: 'answers',
   last_run_at: 'lastRun',
   avg_citation_position: 'citationPosition',
+  source: 'source',
+  source_detail: 'sourceDetail',
   domain: 'domain',
   results_citing: 'answersCiting',
   usage_pct: 'share',

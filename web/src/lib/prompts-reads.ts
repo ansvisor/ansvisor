@@ -3,6 +3,7 @@ import type * as fanout from '@/lib/actions/fanout';
 import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
+import type { PromptOrigins } from '@/lib/prompt-origin';
 import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
 import { unpackFanout, type PackedFanout } from '@/lib/fanout-windows';
 import type { Prompt } from '@/types';
@@ -32,6 +33,7 @@ type PromptsRead =
   | 'moves'
   | 'platformFigures'
   | 'citationPositions'
+  | 'origins'
   | 'fanout';
 
 async function read<T>(name: PromptsRead, args: unknown[]): Promise<T> {
@@ -117,6 +119,10 @@ export const readPromptPlatformFigures = (
 export const readPromptCitationPositions = (
   ...args: Parameters<typeof prompt.getPromptCitationPositions>
 ): ReturnType<typeof prompt.getPromptCitationPositions> => read('citationPositions', args);
+
+/** The Source column and its filter: where each prompt was added from; null when it isn't kept yet. */
+export const readPromptOrigins = (brandId: string): Promise<PromptOrigins | null> =>
+  read('origins', [brandId]);
 
 /** The Fan-outs tab: the range's observed searches. `fresh` after one is tracked. */
 export const readQueryFanout = (

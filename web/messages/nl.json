@@ -122,7 +122,9 @@
       "impact": "Impact",
       "score": "Score",
       "relatedPrompt": "Gerelateerde Prompt",
-      "suggested": "Voorgesteld"
+      "suggested": "Voorgesteld",
+      "source": "Bron",
+      "sourceDetail": "Details van de bron"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Contentpakket · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Ongeveer één hiervan",
     "pages": "<b>{count, number}</b> nieuwe pagina's",
     "optimizations": "<b>{count, number}</b> geoptimaliseerde pagina's",
     "faqPages": "<b>{count, number}</b> pagina's met FAQ",
     "also": "Ook +{opportunities} contentkansen en +{briefs} briefings",
+    "audits": "+{count, number} site-audits",
     "usage": "{multiplier}x AI-gebruik, ook voor Chat",
     "terms": "Eenmalige betaling · tot {date} · wordt niet verlengd",
-    "termsNoDate": "Eenmalige betaling · tot uw abonnement wordt verlengd · wordt niet verlengd",
+    "termsNoDate": "Eenmalige betaling · alleen voor de huidige factureringsmaand · wordt niet verlengd",
     "info": "Waar een pakket genoeg voor is",
     "infoText": "De aantallen zijn geschatte bovengrenzen. Nieuwe pagina's, optimalisaties en FAQ's delen één pakket. Langere pagina's en Chat gebruiken er meer van. Elke {per} pagina's met FAQ gebruiken ook één van de contentkansen.",
     "until": "Tot {date}",
     "add": "Pakket toevoegen",
+    "fewer": "Eén pakket minder: {pack}",
+    "more": "Eén pakket meer: {pack}",
     "ask": "Een contentpakket kopen",
     "done": "Pakket gekocht. Het telt zodra de betaling is bevestigd.",
-    "briefsUsed": "U hebt alle {limit} contentbriefings van deze factureringsperiode gebruikt. Een contentpakket voegt er nu meer toe, of wacht tot uw abonnement wordt verlengd."
+    "doneMore": "Pakketten gekocht. Ze tellen zodra de betaling is bevestigd.",
+    "briefsUsed": "U hebt alle {limit} contentbriefings van deze factureringsperiode gebruikt. Een contentpakket voegt er nu meer toe, of wacht tot uw volgende factureringsmaand."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Nu {price} betalen met de opgeslagen kaart? Dit wordt toegevoegd aan deze periode tot uw abonnement wordt verlengd.",
+        "confirm": "Nu {price} betalen met de opgeslagen kaart? Dit telt alleen in de huidige factureringsmaand.",
         "pay": "Betaal {price}",
         "cancel": "Annuleren",
         "paying": "Betalen…",
@@ -11256,6 +11263,7 @@
       "autoPerRun": "Automatisch · {perRun} pagina's per run",
       "howItWorks": "Hoe het werkt",
       "how1": "Uw abonnement bevat <b>{limit} audits per maand</b>.",
+      "howExtra": "Contentpakketten voegen er deze factureringsmaand <b>{extra}</b> aan toe.",
       "how2": "<b>{share}%</b> wordt automatisch uitgevoerd: <b>{runShare}%</b> op dag 1, 7, 14, 21 en 28 van uw factuurmaand, voor de pagina's met de hoogste prioriteit.",
       "how3": "De overige <b>{rest}%</b> is voor u: per losse URL of als bulk via Kansen.",
       "how4": "Schakel automatische audits uit in <settings>Instellingen</settings> om alle {limit} te behouden.",
@@ -21548,7 +21556,8 @@
         "runs": "Runs",
         "added": "Toegevoegd",
         "lastRun": "Laatste run",
-        "perDay": "Frequentie"
+        "perDay": "Frequentie",
+        "source": "Bron"
       },
       "picker": {
         "button": "Kolommen · {count}",
@@ -21592,7 +21601,8 @@
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
         "prompt": "Wat mensen aan AI vragen.",
         "topic": "Het onderwerp waarover mensen AI vragen stellen.",
-        "perDay": "Hoe vaak deze prompt op elk platform wordt gesteld: dagelijks, meerdere keren per dag of wekelijks op één dag. Een wekelijkse prompt telt 1/5 van zijn locaties in je abonnement."
+        "perDay": "Hoe vaak deze prompt op elk platform wordt gesteld: dagelijks, meerdere keren per dag of wekelijks op één dag. Een wekelijkse prompt telt 1/5 van zijn locaties in je abonnement.",
+        "source": "Waar de prompt vandaan komt: getypt, geïmporteerd of uit een suggestie en de gegevens erachter. ‘Rechtstreeks toegevoegd’ betekent dat de bron niet is vastgelegd."
       },
       "improving": {
         "label": "{code} · Verbeteren",
@@ -22492,6 +22502,28 @@
       "cellDaily": "{count, plural, one {Dagelijks} other {#× per dag}}",
       "cellWeekly": "Wekelijks · {day}",
       "next": "Volgende: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Handmatig toegevoegd",
+        "import": "Geïmporteerd",
+        "library": "Promptbibliotheek",
+        "setup": "Merkconfiguratie",
+        "topic": "Op onderwerp",
+        "url": "Vanaf URL",
+        "paa": "Mensen vragen ook",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Rechtstreeks toegevoegd"
+      },
+      "category": "Categorie: {name}",
+      "product": "Product: {name}",
+      "suggestedAfter": "{count, plural, one {Voorgesteld na # antwoord} other {Voorgesteld na # antwoorden}}",
+      "filterTitle": "Toont de prompts die vanuit één bron zijn toegevoegd.",
+      "loading": "Bronnen worden gelezen…",
+      "unavailable": "De bronnen kunnen nu niet worden gelezen.",
+      "none": "Geen prompt in deze lijst komt van {source}.",
+      "showAll": "Alle bronnen tonen"
     }
   },
   "promptDemand": {
@@ -26525,6 +26557,8 @@
         "brands": "{count, plural, =0 {Geen extra merken} one {# extra merk} other {# extra merken}}",
         "dueToday": "Vandaag te betalen",
         "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en een contentpakket in zijn geheel.",
+        "dueTodayPacks": "Wordt één keer in zijn geheel in rekening gebracht.",
+        "dueTodayPlan": "De rest van deze periode voor slots, extra tracking en merken.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} toegevoegd)",
         "volumeDiscount": "Staffelkorting ({percent}%)",
@@ -26591,7 +26625,9 @@
         "undoAll": "Alle wijzigingen ongedaan maken",
         "dueToday": "Vandaag verschuldigd: de toegevoegde items voor de rest van deze periode, weergegeven bij Controleren en betalen.",
         "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode.",
-        "dueTodayUntil": "Vandaag te betalen: <b>{price}</b>, alleen voor de dagen tot {date}. Vanaf {date} betaal je het {interval, select, year {jaarlijkse} other {maandelijkse}} totaal hierboven."
+        "dueTodayUntil": "Vandaag te betalen: <b>{price}</b>, alleen voor de dagen tot {date}. Vanaf {date} betaal je het {interval, select, year {jaarlijkse} other {maandelijkse}} totaal hierboven.",
+        "dueTodayPacks": "Vandaag te betalen: <b>{price}</b>, één keer, in zijn geheel.",
+        "dueTodayMixed": "Vandaag te betalen: <b>{price}</b>, voor de rest van deze periode voor de toevoegingen aan uw abonnement, en contentpakketten in hun geheel."
       }
     },
     "cancelsOn": "Abonnement eindigt op {date}",

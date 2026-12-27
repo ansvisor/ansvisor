@@ -163,6 +163,8 @@ export interface AuditResult {
 export interface AuditQuota extends NoPlanMark {
   used: number;
   limit: number;
+  /** The part of `limit` content packs added this period (00749); left out when none. */
+  extra?: number;
   /**
    * What's left this month for the user: the running audits and the
    * auto-audit runs still to come already taken out.

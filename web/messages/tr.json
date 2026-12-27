@@ -122,7 +122,9 @@
       "impact": "Etki",
       "score": "Puan",
       "relatedPrompt": "İlgili Prompt",
-      "suggested": "Önerilen"
+      "suggested": "Önerilen",
+      "source": "Kaynak",
+      "sourceDetail": "Kaynak ayrıntısı"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "İçerik paketi · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Yaklaşık, şunlardan biri",
     "pages": "<b>{count, number}</b> yeni içerik",
     "optimizations": "<b>{count, number}</b> optimizasyon",
     "faqPages": "<b>{count, number}</b> sayfaya SSS",
     "also": "Ayrıca +{opportunities} içerik fırsatı ve +{briefs} brief",
+    "audits": "+{count, number} site denetimi",
     "usage": "{multiplier}x AI kullanımı, Sohbet dahil",
     "terms": "Tek ödeme · {date} tarihine kadar · yenilenmez",
-    "termsNoDate": "Tek ödeme · planınız yenilenene kadar · yenilenmez",
+    "termsNoDate": "Tek ödeme · yalnızca içinde bulunduğunuz fatura ayı için · yenilenmez",
     "info": "Bir paket neye yeter",
     "infoText": "Sayılar yaklaşık üst sınırdır. İçerik, optimizasyon ve SSS aynı paketi paylaşır. Uzun sayfalar ve Sohbet daha fazlasını kullanır. SSS yazılan her {per} sayfa, paketin içerik fırsatlarından da birini kullanır.",
     "until": "{date} tarihine kadar",
     "add": "Paket ekle",
+    "fewer": "{pack} paketi bir azalt",
+    "more": "{pack} paketi bir artır",
     "ask": "İçerik paketi satın al",
     "done": "Paket satın alındı. Ödeme onaylanır onaylanmaz geçerli olur.",
-    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz planınızın yenilenmesini bekleyin."
+    "doneMore": "Paketler satın alındı. Ödeme onaylanır onaylanmaz geçerli olurlar.",
+    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz bir sonraki fatura ayınızı bekleyin."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Planınız yenilenene kadar bu döneme eklenir.",
+        "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Yalnızca içinde bulunduğunuz fatura ayında geçerlidir.",
         "pay": "{price} öde",
         "cancel": "İptal",
         "paying": "Ödeniyor…",
@@ -11248,6 +11255,7 @@
       "autoPerRun": "Otomatik · çalıştırma başına {perRun} sayfa",
       "howItWorks": "Nasıl çalışır?",
       "how1": "Planınız <b>ayda {limit} denetim</b> içerir.",
+      "howExtra": "İçerik paketleri bu fatura ayına <b>{extra}</b> denetim daha ekler.",
       "how2": "<b>%{share}</b> otomatik olarak çalışır: Fatura ayınızın 1, 7, 14, 21 ve 28. günlerinde, en yüksek öncelikli sayfalarda <b>%{runShare}</b>.",
       "how3": "Kalan <b>%{rest}</b> ise size aittir: tek bir URL veya Fırsatlar'dan toplu olarak.",
       "how4": "Tüm {limit} denetimi korumak için <settings>Ayarlar</settings> bölümünden otomatik denetimi kapatın.",
@@ -21540,7 +21548,8 @@
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
         "lastRun": "Son çalıştırma",
-        "perDay": "Sıklık"
+        "perDay": "Sıklık",
+        "source": "Kaynak"
       },
       "picker": {
         "button": "Sütunlar · {count}",
@@ -21584,7 +21593,8 @@
         "lastRun": "Bu promptun en son kontrol edildiği tarih.",
         "prompt": "İnsanların AI'a sorduğu soru.",
         "topic": "İnsanların AI'a hangi konuda sorduğu.",
-        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar."
+        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar.",
+        "source": "Prompt’un nereden eklendiği: elle yazıldı, içe aktarıldı ya da bir öneriden ve arkasındaki veriden geldi. “Doğrudan eklendi”, kaynağının kaydedilmediği anlamına gelir."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",
@@ -22484,6 +22494,28 @@
       "cellDaily": "{count, plural, one {Günlük} other {Günde #×}}",
       "cellWeekly": "Haftalık · {day}",
       "next": "Sonraki: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Elle eklendi",
+        "import": "İçe aktarıldı",
+        "library": "Prompt kitaplığı",
+        "setup": "Marka kurulumu",
+        "topic": "Konuya göre",
+        "url": "URL’den",
+        "paa": "Kullanıcılar Bunları da Sordu",
+        "chat": "Sohbet",
+        "mcp": "MCP",
+        "unknown": "Doğrudan eklendi"
+      },
+      "category": "Kategori: {name}",
+      "product": "Ürün: {name}",
+      "suggestedAfter": "{count, plural, one {# cevaptan sonra önerildi} other {# cevaptan sonra önerildi}}",
+      "filterTitle": "Tek bir kaynaktan eklenen prompt’ları gösterir.",
+      "loading": "Kaynaklar okunuyor…",
+      "unavailable": "Kaynaklar şu anda okunamıyor.",
+      "none": "Bu listede {source} kaynağından gelen prompt yok.",
+      "showAll": "Tüm kaynakları göster"
     }
   },
   "promptDemand": {
@@ -26517,6 +26549,8 @@
         "brands": "{count, plural, =0 {Ek marka yok} one {# ek marka} other {# ek marka}}",
         "dueToday": "Bugün ödenecek tutar",
         "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile içerik paketinin tamamı.",
+        "dueTodayPacks": "Tek seferde, tam tutarıyla ödenir.",
+        "dueTodayPlan": "Slots, ekstra takip ve markalar için bu dönemin kalanı.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} eklendi)",
         "volumeDiscount": "Hacim indirimi (%{percent})",
@@ -26583,7 +26617,9 @@
         "undoAll": "Tüm değişiklikleri geri al",
         "dueToday": "Bugün ödenecek tutar: bu dönemin kalan süresi için eklenen öğeler, Gözden geçir ve öde adımında gösterilir.",
         "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>.",
-        "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz."
+        "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz.",
+        "dueTodayPacks": "Bugün ödenecek: <b>{price}</b>, tek seferde, tam tutarıyla.",
+        "dueTodayMixed": "Bugün ödenecek: <b>{price}</b>. Planınıza eklenenler için bu dönemin kalanı, içerik paketleri için tam tutar."
       }
     },
     "cancelsOn": "Abonelik {date} tarihinde sona eriyor",

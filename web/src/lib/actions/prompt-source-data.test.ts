@@ -81,13 +81,14 @@ const fromProduct = {
   suggested_at: '2026-11-09T08:00:00+00:00',
 };
 
-const add = (sourceData?: unknown) =>
+const add = (sourceData?: unknown, addedFrom?: unknown) =>
   addPromptToSet({
     promptSetId: 'ps1',
     text: 'Best hiking backpack for a week-long trek?',
     category: 'Hiking',
     platforms: ['chatgpt-web'],
     sourceData: sourceData as typeof fromProduct,
+    addedFrom: addedFrom as { source: 'manual' },
   });
 
 beforeEach(() => {
@@ -136,5 +137,38 @@ describe('addPromptToSet and where a prompt came from', () => {
   it('waits for a spot at the plan’s limit like any other prompt', async () => {
     locationsUsed = PLANS.growth.limits.maxPrompts;
     expect(await add(fromProduct)).toMatchObject({ waiting: true });
+  });
+});
+
+describe('addPromptToSet and the Source column (prompts.added_from, 00751)', () => {
+  it('writes a known source, cut to its shape, and leaves any other out', async () => {
+    await add(null, { source: 'topic', detail: ' Hiking ', extra: 'x' });
+    await add(null, { source: 'nope' });
+    await add();
+    expect(inserts[0].added_from).toEqual({ source: 'topic', detail: 'Hiking' });
+    expect('added_from' in inserts[1]).toBe(false);
+    expect('added_from' in inserts[2]).toBe(false);
+  });
+
+  it('still adds the prompt when the database has no column for it, or refuses it', async () => {
+    insertErrors = [
+      {
+        code: 'PGRST204',
+        message: "Could not find the 'added_from' column of 'prompts' in the schema cache",
+      },
+    ];
+    expect(await add(fromProduct, { source: 'catalog' })).toMatchObject({ prompt: { id: 'p1' } });
+    expect(inserts).toHaveLength(2);
+    expect('added_from' in inserts[1]).toBe(false);
+    // Only the refused column goes.
+    expect(inserts[1].source_data).toEqual(fromProduct);
+
+    insertErrors = [
+      {
+        code: '23514',
+        message: 'new row violates check constraint "prompts_added_from_check"',
+      },
+    ];
+    expect(await add(null, { source: 'manual' })).toMatchObject({ prompt: { id: 'p1' } });
   });
 });

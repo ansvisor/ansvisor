@@ -176,7 +176,9 @@ export async function addIdeaWithPrompts(
       : await createTopic(brandId, idea.name);
     const madeHere = !existing;
 
-    const result = await addTopicPrompts(brandId, topic.id, list, engines);
+    const result = await addTopicPrompts(brandId, topic.id, list, engines, {
+      source: 'topic',
+    });
     const saved = result.ok ? result.added.length + (result.waiting?.length ?? 0) : 0;
     if (!result.ok || saved === 0) {
       // Both or neither: no empty topic is left behind.

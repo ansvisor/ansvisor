@@ -206,6 +206,7 @@ import type { CitationPositionSummary } from '@/lib/citation-position';
 import { platformLabel } from '@/config/platform-labels';
 import {
   readPromptCitationPositions,
+  readPromptOrigins,
   readPromptMoves,
   readPromptPlatformFigures,
   readPromptsPageData,
@@ -284,6 +285,14 @@ import { resumeQuota } from './_resume-quota';
 import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { PlatformFilter } from './_platform-filter';
+import { SourceCell, usePromptOriginText } from './_source-cell';
+import { SourceFilter } from './_source-filter';
+import {
+  countOrigins,
+  originPrompts,
+  type PromptOriginId,
+  type PromptOrigins,
+} from '@/lib/prompt-origin';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { FilterChips, type FilterChip } from './_filter-chips';
 import { VisibilityChange } from './_visibility-change';
@@ -539,6 +548,9 @@ const promptExportHeaders = (suffix: string) => [
   'last_run_at',
   // Citation position (#3646): where the brand's site ranks among the sources.
   `avg_citation_position_${suffix}`,
+  // Where the prompt was added from (00751), and what it came from.
+  'source',
+  'source_detail',
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -2461,6 +2473,11 @@ export default function PromptsPage() {
 
   // The rows the Tracked table shows after its filters, set by the table.
   const currentPromptRows = useRef<Prompt[] | null>(null);
+  const { name: originName, detail: originDetail } = usePromptOriginText();
+  const originText = useMemo(
+    () => ({ name: originName, detail: originDetail }),
+    [originName, originDetail],
+  );
   // The rows and columns both exports carry: CSV and Google Sheets.
   const exportTable = useCallback(async (): Promise<ExportTable> => {
     const rangeSuffix = rangePreset;
@@ -2489,18 +2506,28 @@ export default function PromptsPage() {
       volumeOf = new Map((volumesRead?.volumes ?? []).map((v) => [v.promptId, v]));
       demand = promptDemandDetails(prompts, volumeOf);
     }
-    // Citation position (#3646) over the same window: empty when it can't be read.
-    const citationPositions = activeBrandId
-      ? await readPromptCitationPositions(activeBrandId, {
-          days: range?.days,
-          from: range?.from,
-          to: range?.to,
-          region: regionFilter || undefined,
-        }).catch((err) => {
-          console.error('Failed to read the citation positions for the export:', err);
-          return {} as Record<string, CitationPositionSummary>;
-        })
-      : {};
+    // Citation position (#3646) over the same window, and where each prompt was
+    // added from (00751): empty when they can't be read.
+    const [citationPositions, origins]: [
+      Record<string, CitationPositionSummary>,
+      PromptOrigins | null,
+    ] = activeBrandId
+      ? await Promise.all([
+          readPromptCitationPositions(activeBrandId, {
+            days: range?.days,
+            from: range?.from,
+            to: range?.to,
+            region: regionFilter || undefined,
+          }).catch((err) => {
+            console.error('Failed to read the citation positions for the export:', err);
+            return {} as Record<string, CitationPositionSummary>;
+          }),
+          readPromptOrigins(activeBrandId).catch((err) => {
+            console.error('Failed to read the sources for the export:', err);
+            return null;
+          }),
+        ])
+      : [{}, null];
     const rows = prompts.map((p) => ({
       text: p.text,
       topic_id: p.topicId ?? '',
@@ -2521,6 +2548,8 @@ export default function PromptsPage() {
       [`runs_${rangeSuffix}`]: figures[p.id]?.runs ?? '',
       last_run_at: figures[p.id]?.lastRunAt ?? '',
       [`avg_citation_position_${rangeSuffix}`]: citationPositions[p.id]?.avg ?? '',
+      source: origins?.[p.id] ? originText.name(origins[p.id].source) : '',
+      source_detail: (origins?.[p.id] && originText.detail(origins[p.id])) || '',
     }));
     return { rows, headers: promptExportHeaders(rangeSuffix) };
   }, [
@@ -2536,6 +2565,7 @@ export default function PromptsPage() {
     view,
     isLocked,
     tPrompts,
+    originText,
   ]);
 
   // Suggestions' Export CSV: the Suggestions card sets it, with the list's
@@ -3910,6 +3940,66 @@ function AllPromptsTab({
   }, [citationPositionKey]);
   const citationPositions =
     citationPositionRead?.key === citationPositionKey ? citationPositionRead.byPrompt : null;
+  // Source (00751): one source's prompts. The sources are read only while the
+  // column shows, one is picked or the filter's menu was opened.
+  const [sourceFilter, setSourceFilter] = useState<PromptOriginId | null>(null);
+  const [sourceMenuOpened, setSourceMenuOpened] = useState(false);
+  const [sourceBrand, setSourceBrand] = useState(activeBrandId);
+  // Another brand has its own sources: nothing stays picked.
+  if (sourceBrand !== activeBrandId) {
+    setSourceBrand(activeBrandId);
+    setSourceFilter(null);
+    setSourceMenuOpened(false);
+  }
+  const sourcesWanted = columns.includes('source') || sourceFilter !== null || sourceMenuOpened;
+  // Read again when prompts were added since: the key is the roster's size and newest prompt.
+  const originsKey = useMemo(
+    () =>
+      sourcesWanted && !server && !loading && activeBrandId
+        ? JSON.stringify([
+            activeBrandId,
+            rosterRows.length,
+            rosterRows.reduce((last, p) => (p.createdAt > last ? p.createdAt : last), ''),
+          ])
+        : null,
+    [sourcesWanted, server, loading, activeBrandId, rosterRows],
+  );
+  const [originsRead, setOriginsRead] = useState<{
+    brandId: string;
+    key: string;
+    origins: PromptOrigins | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!originsKey) return undefined;
+    let cancelled = false;
+    readPromptOrigins(activeBrandId)
+      .catch((err) => {
+        console.error('Failed to read where the prompts came from:', err);
+        return null;
+      })
+      .then((origins) => {
+        if (cancelled) return;
+        setOriginsRead((last) => ({
+          brandId: activeBrandId,
+          key: originsKey,
+          // A failed read again keeps the ones on screen.
+          origins: origins ?? (last?.brandId === activeBrandId ? last.origins : null),
+        }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [originsKey, activeBrandId]);
+  const origins = server
+    ? (serverPage?.origins ?? null)
+    : originsRead?.brandId === activeBrandId
+      ? originsRead.origins
+      : null;
+  const originsLoading = server
+    ? sourcesWanted && serverPage?.origins === undefined
+    : originsKey !== null && originsRead?.key !== originsKey;
+  const { name: sourceName } = usePromptOriginText();
+  const tOrigin = useTranslations('prompts.origin');
   const tLocations = useTranslations('prompts.locations');
   const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
@@ -4583,9 +4673,21 @@ function AllPromptsTab({
     [server, prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
   );
   // The platform filter after them: its counts are out of the search and Status.
-  const platformed = useMemo(
+  const onPlatform = useMemo(
     () => (server ? searched : platformPrompts(searched, platformFilter)),
     [server, searched, platformFilter],
+  );
+  // The source filter after it, the same way.
+  const platformed = useMemo(
+    () => (server ? onPlatform : originPrompts(onPlatform, sourceFilter, origins)),
+    [server, onPlatform, sourceFilter, origins],
+  );
+  const sourceCounts = useMemo(
+    () =>
+      server
+        ? (serverPage?.sourceCounts ?? null)
+        : origins && countOrigins(onPlatform, rosterRows, origins),
+    [server, serverPage, origins, onPlatform, rosterRows],
   );
   const platformCounts = useMemo(
     () => (server ? (serverPage?.platformCounts ?? {}) : countPlatforms(searched)),
@@ -4761,6 +4863,7 @@ function AllPromptsTab({
   // the status' count ("Tracked prompts (51 of 243)"), not the status' count alone.
   const narrowed =
     platformFilter !== null ||
+    sourceFilter !== null ||
     performanceFilter !== 'all' ||
     stageFilter !== 'all' ||
     workFilter !== 'all' ||
@@ -4780,7 +4883,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${sourceFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(
@@ -4808,6 +4911,7 @@ function AllPromptsTab({
     stage: stageFilter,
     performance: performanceFilter,
     platform: platformFilter,
+    ...(sourcesWanted ? { source: sourceFilter, sources: true } : {}),
     sort: rawSort,
     dir,
     board,
@@ -5162,6 +5266,11 @@ function AllPromptsTab({
         {tColumns('labels.runs')}
       </SortableHead>
     ),
+    source: (
+      <ColHead key="source" tooltip={tTips('source')}>
+        {tColumns('labels.source')}
+      </ColHead>
+    ),
     added: (
       <SortableHead
         key="added"
@@ -5252,6 +5361,16 @@ function AllPromptsTab({
           },
         ]
       : []),
+    ...(sourceFilter
+      ? [
+          {
+            key: 'source',
+            name: tColumns('labels.source'),
+            value: sourceName(sourceFilter),
+            onRemove: () => setSourceFilter(null),
+          },
+        ]
+      : []),
     ...(search.trim() !== ''
       ? [
           {
@@ -5277,6 +5396,7 @@ function AllPromptsTab({
     onStatusFilterChange('all');
     changePerformance('all');
     changePlatform(null);
+    setSourceFilter(null);
     setStageFilter('all');
     setWorkFilter('all');
     setTagFilter([]);
@@ -5484,7 +5604,6 @@ function AllPromptsTab({
                     ]
                   : []),
                 // The Board has no Work filter: its columns are the work statuses.
-                // Last, so it is the first to move into More.
                 ...(board
                   ? []
                   : [
@@ -5520,6 +5639,20 @@ function AllPromptsTab({
                         ),
                       },
                     ]),
+                // Last, so it is the first to move into More.
+                {
+                  key: 'source',
+                  active: sourceFilter !== null,
+                  node: (
+                    <SourceFilter
+                      value={sourceFilter}
+                      counts={sourceCounts}
+                      loading={originsLoading}
+                      onOpen={() => setSourceMenuOpened(true)}
+                      onChange={setSourceFilter}
+                    />
+                  ),
+                },
               ]}
             />
             {onSuggestPrompts && (
@@ -6044,6 +6177,11 @@ function AllPromptsTab({
                       )}
                     </TableCell>
                   ),
+                  source: (
+                    <TableCell key="source">
+                      <SourceCell origin={origins?.[p.id]} loading={originsLoading} />
+                    </TableCell>
+                  ),
                   citationPosition: (
                     <TableCell key="citationPosition" className="text-end">
                       {pendingAt === 'citationPosition' ? (
@@ -6416,6 +6554,18 @@ function AllPromptsTab({
                 className="underline underline-offset-2 hover:text-foreground"
               >
                 {tPerformance('showAll')}
+              </button>
+            </div>
+          ) : sourceFilter && stageFilter === 'all' && performanceFilter === 'all' ? (
+            // One source picked and none of the rows came from it: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tOrigin('none', { source: sourceName(sourceFilter) })}{' '}
+              <button
+                type="button"
+                onClick={() => setSourceFilter(null)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tOrigin('showAll')}
               </button>
             </div>
           ) : statusFilter === 'all' ? (

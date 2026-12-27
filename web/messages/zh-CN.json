@@ -122,7 +122,9 @@
       "impact": "影响",
       "score": "得分",
       "relatedPrompt": "相关 Prompt",
-      "suggested": "建议时间"
+      "suggested": "建议时间",
+      "source": "来源",
+      "sourceDetail": "来源详情"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}倍"
     },
     "named": "内容包 · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "大约可完成以下任意一项",
     "pages": "<b>{count, number}</b> 个新页面",
     "optimizations": "<b>{count, number}</b> 个优化页面",
     "faqPages": "<b>{count, number}</b> 个带 FAQ 的页面",
     "also": "另加 {opportunities} 个内容机会和 {briefs} 份简报",
+    "audits": "+{count, number} 次网站审计",
     "usage": "{multiplier} 倍 AI 用量，包括聊天",
     "terms": "一次性付款 · 有效期至 {date} · 不会续订",
-    "termsNoDate": "一次性付款 · 有效期至方案续订 · 不会续订",
+    "termsNoDate": "一次性付款 · 仅限当前计费月 · 不会续订",
     "info": "一个内容包够做什么",
     "infoText": "数字为大致上限。新页面、优化和 FAQ 共用一个内容包。较长的页面和聊天会用得更多。每 {per} 个带 FAQ 的页面还会使用其中 1 个内容机会。",
     "until": "截至 {date}",
     "add": "添加内容包",
+    "fewer": "减少一个{pack}内容包",
+    "more": "增加一个{pack}内容包",
     "ask": "购买内容包",
     "done": "内容包已购买。付款确认后立即生效。",
-    "briefsUsed": "您已用完本计费周期的全部 {limit} 份内容简报。内容包可立即增加，或等待方案续订。"
+    "doneMore": "内容包已购买。付款确认后全部立即生效。",
+    "briefsUsed": "您已用完本计费周期的全部 {limit} 份内容简报。内容包可立即增加，或等待下一个计费月。"
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "现在使用已保存的银行卡支付 {price} 吗?加购额度将计入本周期,直至套餐续订。",
+        "confirm": "现在使用已保存的银行卡支付 {price} 吗?仅在当前计费月有效。",
         "pay": "支付 {price}",
         "cancel": "取消",
         "paying": "支付中…",
@@ -11204,6 +11211,7 @@
       "autoPerRun": "自动 · 每次运行 {perRun} 个页面",
       "howItWorks": "运作方式",
       "how1": "您的方案包含<b>每月 {limit} 次审核</b>。",
+      "howExtra": "内容包在本计费月另外增加 <b>{extra}</b> 次。",
       "how2": "<b>{share}%</b> 自动运行：在计费周期的第 1、7、14、21 和 28 天自动运行 <b>{runShare}%</b>，针对优先级最高的页面。",
       "how3": "其余 <b>{rest}%</b> 供您自行使用：单个 URL 审核，或从“机会”中批量审核。",
       "how4": "在<settings>设置</settings>中关闭自动审核以保留全部 {limit} 次配额。",
@@ -21496,7 +21504,8 @@
         "runs": "运行次数",
         "added": "添加时间",
         "lastRun": "上次运行",
-        "perDay": "频率"
+        "perDay": "频率",
+        "source": "来源"
       },
       "picker": {
         "button": "列 · {count}",
@@ -21540,7 +21549,8 @@
         "lastRun": "此 Prompt 上次检查的时间。",
         "prompt": "人们向 AI 提出的问题。",
         "topic": "人们向 AI 询问的主题。",
-        "perDay": "此 Prompt 在每个平台上被提问的频率：每天、每天多次，或每周固定一天。每周 Prompt 在套餐中按其位置的 1/5 计算。"
+        "perDay": "此 Prompt 在每个平台上被提问的频率：每天、每天多次，或每周固定一天。每周 Prompt 在套餐中按其位置的 1/5 计算。",
+        "source": "Prompt 的添加来源：手动输入、导入，或来自某条建议及其背后的数据。“直接添加”表示未记录来源。"
       },
       "improving": {
         "label": "{code} · 优化中",
@@ -22440,6 +22450,28 @@
       "cellDaily": "{count, plural, one {每天} other {每天 # 次}}",
       "cellWeekly": "每周 · {day}",
       "next": "下次：{day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "手动添加",
+        "import": "已导入",
+        "library": "Prompt 库",
+        "setup": "品牌设置",
+        "topic": "按主题",
+        "url": "来自网址",
+        "paa": "其他人还在问",
+        "chat": "聊天",
+        "mcp": "MCP",
+        "unknown": "直接添加"
+      },
+      "category": "分类：{name}",
+      "product": "产品：{name}",
+      "suggestedAfter": "在 {count} 条回答后被建议",
+      "filterTitle": "显示从某一个来源添加的 Prompt。",
+      "loading": "正在读取来源…",
+      "unavailable": "目前无法读取来源。",
+      "none": "此列表中没有来自“{source}”的 Prompt。",
+      "showAll": "显示所有来源"
     }
   },
   "promptDemand": {
@@ -26473,6 +26505,8 @@
         "brands": "{count, plural, =0 {无额外品牌} other {# 个额外品牌}}",
         "dueToday": "今日应付",
         "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费，内容包按全额计费。",
+        "dueTodayPacks": "一次性全额收取。",
+        "dueTodayPlan": "slots、额外追踪和品牌按本周期剩余时间计费。",
         "slots": "{platform} slots",
         "slotsValue": "{slots}(新增 {extra})",
         "volumeDiscount": "批量折扣({percent}%)",
@@ -26539,7 +26573,9 @@
         "undoAll": "撤销所有更改",
         "dueToday": "今日应付：本周期剩余时间内新增项目的费用，详见“核对并支付”。",
         "dueTodayAmount": "今日应付：新增项目本周期剩余部分 <b>{price}</b>。",
-        "dueTodayUntil": "今日应付：<b>{price}</b>，仅为到 {date} 为止的剩余天数。从 {date} 起，您按上方的{interval, select, year {年度} other {月度}}合计付款。"
+        "dueTodayUntil": "今日应付：<b>{price}</b>，仅为到 {date} 为止的剩余天数。从 {date} 起，您按上方的{interval, select, year {年度} other {月度}}合计付款。",
+        "dueTodayPacks": "今日应付：<b>{price}</b>，一次性全额收取。",
+        "dueTodayMixed": "今日应付：<b>{price}</b>，套餐新增项目按本周期剩余时间计费，内容包按全额计费。"
       }
     },
     "cancelsOn": "订阅将于 {date} 结束",

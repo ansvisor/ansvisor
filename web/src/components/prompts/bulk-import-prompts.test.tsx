@@ -137,24 +137,28 @@ describe('BulkImportPrompts', () => {
     expect(container.querySelector('[aria-label="Topic"]')?.textContent).toContain('No topic');
     await paste('Best espresso beans?\nBest green tea?');
     await act(async () => button('Import')!.click());
-    expect(importPrompts).toHaveBeenCalledWith('b1', [
-      {
-        idx: 0,
-        text: 'Best espresso beans?',
-        topic: null,
-        platforms: ['chatgpt-web'],
-        models: [],
-        regions: ['US'],
-      },
-      {
-        idx: 1,
-        text: 'Best green tea?',
-        topic: null,
-        platforms: ['chatgpt-web'],
-        models: [],
-        regions: ['US'],
-      },
-    ]);
+    expect(importPrompts).toHaveBeenCalledWith(
+      'b1',
+      [
+        {
+          idx: 0,
+          text: 'Best espresso beans?',
+          topic: null,
+          platforms: ['chatgpt-web'],
+          models: [],
+          regions: ['US'],
+        },
+        {
+          idx: 1,
+          text: 'Best green tea?',
+          topic: null,
+          platforms: ['chatgpt-web'],
+          models: [],
+          regions: ['US'],
+        },
+      ],
+      'import',
+    );
     expect(onImported).toHaveBeenCalled();
     expect(container.textContent).toContain('Import finished');
     await act(async () => button('Done')!.click());

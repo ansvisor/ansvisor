@@ -308,6 +308,20 @@ describe('AuditOverviewCards', () => {
     expect(onOpenSettings).toHaveBeenCalled();
   });
 
+  it('tells the audits content packs added from the plan’s own', () => {
+    render(overview(), { ...growthAuto, limit: 700, remaining: 425, extra: 200 });
+    act(() =>
+      [...container.querySelectorAll('button')]
+        .find((b) => b.textContent === 'How it works')!
+        .click(),
+    );
+    const points = container.querySelector('#audit-how-it-works')?.textContent;
+    expect(points).toContain(
+      'Your plan includes 500 audits a month.Content packs add 200 more this billing month.',
+    );
+    expect(points).toContain('to keep all 700.');
+  });
+
   it("says all of it is the user's when auto-audit is off, without the runs", () => {
     render(overview(), { ...growth, auto: auto({ enabled: false, reserved: 0, used: 0 }) });
     expect(container.querySelector('ol[aria-label]')).toBeNull();
