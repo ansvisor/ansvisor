@@ -119,13 +119,6 @@ jobs:
           cache: yarn
           cache-dependency-path: web/yarn.lock
       - run: yarn install --frozen-lockfile
-      # Next keeps its compiled output between builds in .next/cache; a run
-      # restores the newest one, so unchanged modules aren't compiled again.
-      - uses: actions/cache@v6
-        with:
-          path: web/.next/cache
-          key: nextjs-${{ hashFiles('web/yarn.lock') }}-${{ github.sha }}
-          restore-keys: nextjs-${{ hashFiles('web/yarn.lock') }}-
       - name: Next.js production build
         run: yarn build
         env:
