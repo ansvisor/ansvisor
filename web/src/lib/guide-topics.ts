@@ -391,9 +391,9 @@ export const GUIDE_TOPICS: Readonly<Record<string, readonly GuideTopic[]>> = {
     { id: 'mSetMode', steps: 2, href: '/dashboard/chat/settings' },
     { id: 'mSetNotify', steps: 2, href: '/dashboard/chat/settings' },
     { id: 'mSetPages', steps: 2, href: '/dashboard/chat/settings' },
-    { id: 'mSetActivity', steps: 3, href: '/dashboard/chat/settings/activity' },
-    { id: 'mSetCan', steps: 3, href: '/dashboard/chat/settings/capabilities' },
-    { id: 'mSetPolicy', steps: 3, href: '/dashboard/chat/settings/policy', manage: true },
+    { id: 'mSetActivity', steps: 3, href: '/dashboard/chat/activity' },
+    { id: 'mSetCan', steps: 3, href: '/dashboard/chat/capabilities' },
+    { id: 'mSetPolicy', steps: 3, href: '/dashboard/chat/policy', manage: true },
   ],
   tGoogle: [
     { id: 'googleSee', steps: 3, href: '/dashboard/traffic?tab=google' },

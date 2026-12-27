@@ -87,9 +87,7 @@ const chatRows = (agentic: boolean): GuideRow[] =>
           id: 'chatSettings',
           label: 'chatShell.menu.settings',
           href: '/dashboard/chat/settings',
-          pages: ['activity', 'capabilities', 'policy'].map(
-            (page) => `/dashboard/chat/settings/${page}`,
-          ),
+          pages: ['activity', 'capabilities', 'policy'].map((page) => `/dashboard/chat/${page}`),
         },
       ]
     : [{ id: 'home', label: 'nav.chat', href: CHAT_HREF }];

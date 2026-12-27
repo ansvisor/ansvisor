@@ -81,9 +81,14 @@ const POPUPS = '[role="menu"], [role="listbox"]';
 const plain = (text: string | null | undefined) =>
   (text ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 
+/** What an element says itself, without the parts inside it. */
+const ownText = (el: Element) =>
+  [...el.childNodes].map((node) => (node instanceof Text ? node.data : '')).join('');
+
+/** Seen, and not the one-pixel field a checkbox or a list keeps for forms. */
 function onScreen(el: Element): boolean {
   const { width, height } = el.getBoundingClientRect();
-  return width > 0 && height > 0;
+  return width > 1 && height > 1;
 }
 
 /** Where to look, nearest the person first: an open menu, the window on top, the bar of what is ticked, then the page. */
@@ -140,8 +145,10 @@ export function findNamed(name: string): HTMLElement | null {
     ].find(
       (el) =>
         // A div that says it itself, not one around the part that does.
-        (el.tagName !== 'DIV' || el.childElementCount === 0) &&
-        plain(el.textContent) === wanted &&
+        (((el.tagName !== 'DIV' || el.childElementCount === 0) &&
+          plain(el.textContent) === wanted) ||
+          // A title with a badge or a count after it.
+          plain(ownText(el)) === wanted) &&
         onScreen(el),
     );
     if (said) return pressable(said);
