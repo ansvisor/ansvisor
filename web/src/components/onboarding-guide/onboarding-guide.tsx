@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, X } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
+import { useFirstAnswers } from '@/hooks/use-first-answers';
 import { onFirstRunFinished } from '@/hooks/use-first-run';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
@@ -22,6 +23,7 @@ import {
   type Box,
   type GuideStep,
 } from '@/lib/onboarding/guide';
+import { isNewBrand } from '@/lib/onboarding/first-prompts';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { GuideExecution, GuideFinish } from './guide-windows';
@@ -84,12 +86,20 @@ function useTargetBox(selector: string | null): Box | null {
   return box;
 }
 
-/** Whether the brand's first answers are in, looked up only while the guide waits for them. */
+/**
+ * Whether the brand's first answers are in, looked up only while the guide
+ * waits for them. A new brand's run may be of its first few picks alone, so
+ * there it is all its first prompts' results that count.
+ */
 function useAnswersIn(brandId: string | null, waits: boolean, pathname: string): boolean {
+  const createdAt = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.createdAt);
+  const [openedAt] = useState(() => Date.now());
+  const isNew = isNewBrand(createdAt, openedAt);
+  const first = useFirstAnswers(brandId, waits && isNew);
   const [inFor, setInFor] = useState<string | null>(null);
   const known = inFor === brandId;
   useEffect(() => {
-    if (!brandId || !waits || known) return;
+    if (!brandId || !waits || known || isNew) return;
     let cancelled = false;
     void getTrackingWindow(brandId)
       .then((win) => {
@@ -103,8 +113,8 @@ function useAnswersIn(brandId: string | null, waits: boolean, pathname: string):
       cancelled = true;
       stop();
     };
-  }, [brandId, waits, known, pathname]);
-  return known && brandId !== null;
+  }, [brandId, waits, known, isNew, pathname]);
+  return isNew ? (first?.ready ?? false) : known && brandId !== null;
 }
 
 /**
@@ -135,7 +145,8 @@ export function OnboardingGuide() {
   );
   const box = step === 'answers' ? answersBox : ownBox;
 
-  const waits = !onPage && (active === 'positions' || active === 'answers');
+  // Tracked is led to only once there are results to see on it.
+  const waits = !onPage && (active === 'tracked' || active === 'positions' || active === 'answers');
   const ready = useAnswersIn(brandId, waits, pathname);
 
   /** The step after one; Ask Ansvisor's only where it is on the pages. */

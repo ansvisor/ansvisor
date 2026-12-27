@@ -3,6 +3,7 @@ import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
 import type * as dashboards from '@/lib/actions/dashboards';
 import type * as dataHealth from '@/lib/actions/data-health';
+import type * as firstResults from '@/lib/actions/first-results';
 import type * as firstTimes from '@/lib/actions/first-times';
 import type * as insightsAnswers from '@/lib/actions/insights-answers';
 import type * as changeAlerts from '@/lib/actions/change-alerts';
@@ -49,6 +50,8 @@ export const VISIBILITY_READS = [
   'chosenFirst',
   // Overview's first times in AI (#3849).
   'firstTimes',
+  // How far AI is with a new brand's first prompts.
+  'firstAnswers',
   // Overview's cards and panels.
   'insightsAnswers',
   'insightsBreakdown',
@@ -148,6 +151,7 @@ export const getLostAnswers = via<typeof lostPrompts.getLostAnswers>('lostAnswer
 export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
 export const getChosenFirst = via<typeof chosenFirst.getChosenFirst>('chosenFirst');
+export const getFirstAnswers = via<typeof firstResults.getFirstAnswers>('firstAnswers');
 export const getFirstTimes = via<typeof firstTimes.getFirstTimes>('firstTimes');
 // Overview's cards and panels.
 export const getInsightsAnswers = via<typeof insightsAnswers.getInsightsAnswers>('insightsAnswers');

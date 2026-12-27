@@ -17,7 +17,7 @@ vi.mock('@/i18n/navigation', () => ({
   usePathname: () => nav.path,
   useRouter: () => ({ push: nav.push }),
 }));
-const reads = vi.hoisted(() => ({ getTrackingWindow: vi.fn() }));
+const reads = vi.hoisted(() => ({ getTrackingWindow: vi.fn(), getFirstAnswers: vi.fn() }));
 vi.mock('@/lib/visibility-reads', () => reads);
 vi.mock('@/lib/actions/tracking', () => ({ getJobStatus: vi.fn() }));
 vi.mock('@/components/settings/settings-nav', () => ({ useSettingsNav: () => [] }));
@@ -36,7 +36,7 @@ beforeEach(() => {
   nav.push.mockReset();
   reads.getTrackingWindow.mockReset().mockResolvedValue({ lastRunAt: null });
   window.localStorage.clear();
-  useBrandStore.setState({ activeBrandId: 'b1' });
+  useBrandStore.setState({ activeBrandId: 'b1', brands: [] });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     left: 10,
     top: 10,
@@ -124,6 +124,22 @@ describe('OnboardingGuide', () => {
     expect(bar()).toBeNull();
     reads.getTrackingWindow.mockResolvedValue({ lastRunAt: '2026-12-27T00:00:00Z' });
     await show('positions', '/dashboard/competitors');
+    expect(bar()!.textContent).toContain('Your first results are ready');
+    await press('Show me');
+    expect(nav.push).toHaveBeenCalledWith(TRACKED);
+  });
+
+  it('leads a new brand to Tracked only when all its first prompts have results', async () => {
+    useBrandStore.setState({
+      brands: [{ id: 'b1', createdAt: new Date().toISOString() } as Brand],
+    });
+    // The first few picks' run is done, the rest are still asked.
+    reads.getTrackingWindow.mockResolvedValue({ lastRunAt: '2026-12-27T00:00:00Z' });
+    reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 6, ready: false });
+    await show('tracked', '/dashboard/content');
+    expect(bar()).toBeNull();
+    reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
+    await act(async () => vi.advanceTimersByTimeAsync(15_000));
     expect(bar()!.textContent).toContain('Your first results are ready');
     await press('Show me');
     expect(nav.push).toHaveBeenCalledWith(TRACKED);

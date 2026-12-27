@@ -21057,8 +21057,10 @@
         "change": "Alterar",
         "pickRest": "Escolher o resto por mim",
         "done": "Todos os {goal} prompts escolhidos",
-        "doneHint": "A IA está respondendo agora. As respostas aparecem conforme chegam.",
-        "see": "Ver respostas",
+        "doneHint": "A IA está respondendo agora: {answered} de {total} respondidos. Avisamos aqui quando seus resultados estiverem prontos.",
+        "ready": "Seus primeiros resultados estão prontos",
+        "readyHint": "Veja nos prompts acompanhados o que a IA diz sobre você.",
+        "see": "Ver resultados",
         "close": "Fechar"
       }
     },

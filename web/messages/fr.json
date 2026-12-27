@@ -21059,8 +21059,10 @@
         "change": "Modifier",
         "pickRest": "Choisir le reste pour moi",
         "done": "Les {goal} prompts sont choisis",
-        "doneHint": "L’IA y répond en ce moment. Les réponses s’affichent dès leur arrivée.",
-        "see": "Voir les réponses",
+        "doneHint": "L’IA y répond en ce moment : {answered} sur {total} traités. Nous vous prévenons ici dès que vos résultats sont prêts.",
+        "ready": "Vos premiers résultats sont prêts",
+        "readyHint": "Voyez dans vos prompts suivis ce que l’IA dit de vous.",
+        "see": "Voir les résultats",
         "close": "Fermer"
       }
     },

@@ -57,3 +57,41 @@ export function pickTheRest<T extends Pickable>(list: readonly T[], count: numbe
   }
   return picked;
 }
+
+/** Nothing more came for this long after every first prompt was answered: its slower platforms are in too. */
+export const FIRST_ANSWERS_QUIET_MS = 90_000;
+/** Nothing more came for this long: a prompt AI didn't answer isn't waited for. */
+export const FIRST_ANSWERS_GIVE_UP_MS = 10 * 60_000;
+
+/** How far AI is with a brand's first prompts. */
+export interface FirstAnswers {
+  /** The first prompts tracked, at most FIRST_PROMPTS. */
+  prompts: number;
+  /** Those with an answer. */
+  answered: number;
+  /** Their results are in: there is something to see on Tracked. */
+  ready: boolean;
+}
+
+export function firstAnswersOf(
+  promptIds: readonly string[],
+  answers: readonly { prompt_id: string | null; created_at: string }[],
+  now: number,
+): FirstAnswers {
+  const ids = new Set(promptIds);
+  const answered = new Set<string>();
+  let newest = 0;
+  for (const { prompt_id, created_at } of answers) {
+    if (!prompt_id || !ids.has(prompt_id)) continue;
+    answered.add(prompt_id);
+    newest = Math.max(newest, Date.parse(created_at) || 0);
+  }
+  const quiet = now - newest;
+  return {
+    prompts: ids.size,
+    answered: answered.size,
+    ready:
+      answered.size > 0 &&
+      quiet >= (answered.size === ids.size ? FIRST_ANSWERS_QUIET_MS : FIRST_ANSWERS_GIVE_UP_MS),
+  };
+}

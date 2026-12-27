@@ -21034,8 +21034,10 @@
         "change": "Change",
         "pickRest": "Pick the rest for me",
         "done": "All {goal} prompts picked",
-        "doneHint": "AI is answering them now. Answers show up as they arrive.",
-        "see": "See answers",
+        "doneHint": "AI is answering them now: {answered} of {total} answered. We tell you here when your results are ready.",
+        "ready": "Your first results are ready",
+        "readyHint": "See what AI said about you on Tracked.",
+        "see": "See results",
         "close": "Close"
       }
     },

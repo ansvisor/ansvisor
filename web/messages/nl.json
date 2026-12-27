@@ -21055,8 +21055,10 @@
         "change": "Wijzigen",
         "pickRest": "Kies de rest voor mij",
         "done": "Alle {goal} prompts gekozen",
-        "doneHint": "AI beantwoordt ze nu. Antwoorden verschijnen zodra ze binnenkomen.",
-        "see": "Antwoorden bekijken",
+        "doneHint": "AI beantwoordt ze nu: {answered} van {total} beantwoord. We laten het u hier weten zodra uw resultaten klaar zijn.",
+        "ready": "Uw eerste resultaten zijn klaar",
+        "readyHint": "Bekijk bij uw gevolgde prompts wat AI over u zegt.",
+        "see": "Resultaten bekijken",
         "close": "Sluiten"
       }
     },

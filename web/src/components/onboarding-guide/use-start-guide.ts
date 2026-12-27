@@ -28,8 +28,7 @@ export function useStartGuide(): { start: (from: string) => Promise<void>; start
     const tracking =
       canManage && !isDemo ? await getTrackingWindow(brandId).catch(() => null) : null;
     setStarting(false);
-    const step: GuideStep =
-      isDemo || !canManage || tracking?.lastRunAt || tracking?.activeRun ? 'tracked' : 'find';
+    const step: GuideStep = isDemo || !canManage || tracking?.lastRunAt ? 'tracked' : 'find';
     track('onboarding_guide_started', { from, step });
     setGuide(brandId, { step, off: false });
     router.push(GUIDE_PLACES[step].path ?? '/dashboard');

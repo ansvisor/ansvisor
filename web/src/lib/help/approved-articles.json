@@ -5351,7 +5351,7 @@
         },
         {
           "heading": "Pick your prompts",
-          "text": "The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. It goes on when you open **Tracked**."
+          "text": "The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. AI is asked each prompt within about a minute; you don't wait for the next day.\n\nWith your first 25 picked, or as many as your plan tracks, the bar under the list counts how many AI has answered. When they are in it says *Your first results are ready*, and **See results** opens **Tracked**."
         },
         {
           "heading": "When your first answers arrive",
