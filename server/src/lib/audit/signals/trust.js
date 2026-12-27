@@ -558,8 +558,45 @@ function mainArea($) {
   }
   return $('body');
 }
-const FRAME =
-  'header, nav, footer, aside, dialog, [role="navigation"], [role="banner"], [role="contentinfo"]';
+const FRAME_TAGS = new Set(['header', 'nav', 'footer', 'aside', 'dialog']);
+const FRAME_ROLES = new Set(['navigation', 'banner', 'contentinfo']);
+const isFrame = (el) => FRAME_TAGS.has(el.name) || FRAME_ROLES.has(el.attribs?.role);
+const NOT_TEXT = new Set(['script', 'style', 'noscript', 'template']);
+
+/**
+ * The main area's text, without the site's frame. It goes down the tree once:
+ * cheerio's `addBack()`, `find()` on an element and `parentsUntil()` sort what
+ * they find by its place in the page, which takes many seconds when one
+ * element holds tens of thousands of others.
+ */
+function mainText(root) {
+  const parts = [];
+  const stack = [root];
+  while (stack.length) {
+    const el = stack.pop();
+    const below = [];
+    for (const node of el.children ?? []) {
+      if (node.type === 'text') {
+        if (!NOT_TEXT.has(el.name)) parts.push(node.data);
+      } else if (node.attribs && !isFrame(node)) {
+        below.push(node);
+      }
+    }
+    while (below.length) stack.push(below.pop());
+  }
+  return parts.join(' ');
+}
+
+/**
+ * Whether the element is in the main area, and in none of the site's frame
+ * there. What a <template> holds isn't on the page: its root has no `attribs`.
+ */
+function inMainArea(el, root) {
+  for (let node = el; node?.attribs && !isFrame(node); node = node.parent) {
+    if (node === root) return true;
+  }
+  return false;
+}
 
 export const gatedContent = {
   key: 'gated-content',
@@ -574,24 +611,11 @@ export const gatedContent = {
           .some((part) => part && notFree(part.isAccessibleForFree) && part.cssSelector),
     );
 
-    const main = mainArea($);
-    const inMain = (el) => !$(el).parentsUntil(main).filter(FRAME).length && !$(el).is(FRAME);
-    const password = main.find('input[type="password" i]').toArray().some(inMain);
-    const text = wallText(
-      main
-        .find('*')
-        .addBack()
-        .contents()
-        .toArray()
-        .filter(
-          (node) =>
-            node.type === 'text' &&
-            !['script', 'style', 'noscript', 'template'].includes(node.parent?.name) &&
-            inMain(node.parent),
-        )
-        .map((node) => node.data)
-        .join(' '),
-    );
+    const root = mainArea($)[0];
+    const password = $('input[type="password" i]')
+      .toArray()
+      .some((el) => inMainArea(el, root));
+    const text = wallText(root ? mainText(root) : '');
     const phrase = WALLS.find((wall) => text.includes(wall)) ?? null;
 
     const mainWords = pageProse(ctx).blocks.reduce((sum, b) => sum + countWords(b.text), 0);
