@@ -16,6 +16,7 @@ import { useHiddenMenuSections } from '@/components/providers/menu-access-provid
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useSettingsNav } from '@/components/settings/settings-nav';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -35,9 +36,6 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 
 const ROLES = ['admin', 'manager', 'analyst', 'agency_partner'] as const;
-
-const LINK =
-  'rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * Guide: the menu's areas on the left, in the menu's order, and the one open
@@ -175,10 +173,13 @@ export function GuidePage() {
             {otherSettings.length > 0 && (
               <div data-slot="guide-more-settings">
                 <h3 className="text-sm font-semibold">{t('andMore')}</h3>
-                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+                <ul className="mt-2 flex flex-wrap gap-2">
                   {otherSettings.map((item) => (
                     <li key={item.id}>
-                      <Link href={`/dashboard/settings/${item.id}`} className={LINK}>
+                      <Link
+                        href={`/dashboard/settings/${item.id}`}
+                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      >
                         {item.label}
                       </Link>
                     </li>
