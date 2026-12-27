@@ -84,6 +84,8 @@ export const COST_STOPPING = [
   { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/directus\/?$/ },
   // Disconnects a brand's Payload site (cms-payload-cms.js): its API key is deleted.
   { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/payload-cms\/?$/ },
+  // Disconnects a brand's Sanity project (cms-sanity.js): its API token is deleted.
+  { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/sanity\/?$/ },
   // Disconnects a brand's Slack workspace (slack.js, #2139): nothing more is posted.
   { method: 'DELETE', path: /^\/slack\/brands\/[^/]+\/?$/ },
   // Disconnects a brand's HubSpot account (hubspot.js, #2140): nothing is read

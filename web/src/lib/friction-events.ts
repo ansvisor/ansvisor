@@ -60,7 +60,8 @@ export type CmsTarget =
   | 'contentful'
   | 'strapi'
   | 'directus'
-  | 'payload_cms';
+  | 'payload_cms'
+  | 'sanity';
 
 /**
  * Why a wall stood in the way: the plan lacks the feature ('plan') or is at

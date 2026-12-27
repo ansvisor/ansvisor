@@ -127,6 +127,7 @@ export function BulkSendDialog({
     strapi,
     directus,
     payloadCms,
+    sanity,
     target,
     pick,
     sent: keepTarget,
@@ -163,6 +164,8 @@ export function BulkSendDialog({
   const directusCollection = directus?.ready ? directus.collection : '';
   const payloadCmsSite = payloadCms?.ready ? payloadCms.site : '';
   const payloadCmsType = payloadCms?.ready ? payloadCms.type : '';
+  const sanitySite = sanity?.ready ? sanity.site : '';
+  const sanityType = sanity?.ready ? sanity.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -368,7 +371,9 @@ export function BulkSendDialog({
                           ? 'inProgressDirectus'
                           : to === 'payload_cms'
                             ? 'inProgressPayload'
-                            : 'inProgress',
+                            : to === 'sanity'
+                              ? 'inProgressSanity'
+                              : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -384,7 +389,8 @@ export function BulkSendDialog({
       !contentful?.ready &&
       !strapi?.ready &&
       !directus?.ready &&
-      !payloadCms?.ready
+      !payloadCms?.ready &&
+      !sanity?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
       if (wordpress) return tEditor('send.errors.no_webhookWordPress');
@@ -397,6 +403,7 @@ export function BulkSendDialog({
       if (strapi) return tEditor('send.errors.no_webhookStrapi');
       if (directus) return tEditor('send.errors.no_webhookDirectus');
       if (payloadCms) return tEditor('send.errors.no_webhookPayload');
+      if (sanity) return tEditor('send.errors.no_webhookSanity');
     }
     return tEditor(`send.errors.${code}`);
   };
@@ -451,7 +458,12 @@ export function BulkSendDialog({
                                         site: payloadCmsSite,
                                         type: payloadCmsType,
                                       })
-                                    : t('description')}
+                                    : target === 'sanity'
+                                      ? t('descriptionSanity', {
+                                          site: sanitySite,
+                                          type: sanityType,
+                                        })
+                                      : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -466,7 +478,8 @@ export function BulkSendDialog({
           contentful ||
           strapi ||
           directus ||
-          payloadCms) &&
+          payloadCms ||
+          sanity) &&
           target &&
           !after && (
             <CmsTargetPicker
@@ -482,6 +495,7 @@ export function BulkSendDialog({
               strapi={strapi}
               directus={directus}
               payloadCms={payloadCms}
+              sanity={sanity}
               disabled={phase.kind === 'sending'}
               onChange={(next) => {
                 pick(next);

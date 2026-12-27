@@ -45,6 +45,7 @@ import {
   refreshStrapiPublished,
   refreshDirectusPublished,
   refreshPayloadCmsPublished,
+  refreshSanityPublished,
   refreshFramerPublished,
   refreshGhostPublished,
   refreshGitHubPublished,
@@ -279,6 +280,7 @@ export default function ContentLibraryPage() {
   const inStrapi = sentTo('strapi');
   const inDirectus = sentTo('directus');
   const inPayloadCms = sentTo('payload_cms');
+  const inSanity = sentTo('sanity');
   const webflowRead = useRef(new Set<string>());
   const wordpressRead = useRef(new Set<string>());
   const framerRead = useRef(new Set<string>());
@@ -290,6 +292,7 @@ export default function ContentLibraryPage() {
   const strapiRead = useRef(new Set<string>());
   const directusRead = useRef(new Set<string>());
   const payloadCmsRead = useRef(new Set<string>());
+  const sanityRead = useRef(new Set<string>());
   useEffect(() => {
     if (isLocked || !inWebflow || !activeBrandId || webflowRead.current.has(activeBrandId)) return;
     webflowRead.current.add(activeBrandId);
@@ -392,6 +395,16 @@ export default function ContentLibraryPage() {
       if (published.length) setAttempt((n) => n + 1);
     });
   }, [isLocked, inPayloadCms, activeBrandId]);
+  useEffect(() => {
+    if (isLocked || !inSanity || !activeBrandId || sanityRead.current.has(activeBrandId)) {
+      return;
+    }
+    sanityRead.current.add(activeBrandId);
+    // As Webflow's: not cancelled with the effect. A published document is the page published.
+    void refreshSanityPublished(activeBrandId).then((published) => {
+      if (published.length) setAttempt((n) => n + 1);
+    });
+  }, [isLocked, inSanity, activeBrandId]);
 
   const reload = () => setAttempt((n) => n + 1);
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');

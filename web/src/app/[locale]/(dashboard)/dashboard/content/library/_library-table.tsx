@@ -479,7 +479,8 @@ function CmsStatusMark({
       status.target === 'contentful' ||
       status.target === 'strapi' ||
       status.target === 'directus' ||
-      status.target === 'payload_cms'
+      status.target === 'payload_cms' ||
+      status.target === 'sanity'
       ? `${status.target}.${status.status}`
       : status.status,
     { when },

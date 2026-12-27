@@ -291,6 +291,7 @@ describe('IntegrationsSection cards', () => {
       'strapi',
       'directus',
       'payload',
+      'sanity',
       'indexnow',
       'bing-webmaster-tools',
       'slack',
@@ -300,7 +301,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      `All${22 + 3 + GUIDE_INTEGRATIONS.length}`,
+      `All${23 + 3 + GUIDE_INTEGRATIONS.length}`,
       'Connected0',
       'Built in3',
       'Data',
@@ -418,6 +419,7 @@ describe('IntegrationsSection cards', () => {
       'strapi',
       'directus',
       'payload',
+      'sanity',
       'indexnow',
       'bing-webmaster-tools',
     ]);

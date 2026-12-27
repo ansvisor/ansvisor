@@ -65,6 +65,10 @@ const checkPayloadCmsPublished = vi.fn();
 vi.mock('../lib/cms/payload-cms-status.js', () => ({
   checkPayloadCmsPublished: (...args) => checkPayloadCmsPublished(...args),
 }));
+const checkSanityPublished = vi.fn();
+vi.mock('../lib/cms/sanity-status.js', () => ({
+  checkSanityPublished: (...args) => checkSanityPublished(...args),
+}));
 vi.mock('../lib/content-delivery.js', async (importOriginal) => ({
   ...(await importOriginal()),
   sendContentPages: (...args) => sendContentPages(...args),
@@ -572,5 +576,40 @@ describe('POST /api/content-drafts/payload-cms-status (00737)', () => {
     const failed = await check({ brandId: '99999999-9999-9999-9999-999999999996' });
     expect(failed.status).toBe(502);
     expect(await failed.json()).toEqual({ error: 'Payload could not be read', code: 'failed' });
+  });
+});
+
+describe('POST /api/content-drafts/sanity-status (00738)', () => {
+  const check = (body) =>
+    fetch(`${baseUrl}/sanity-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('reads the brand’s Sanity documents for any member, a brand at most every two minutes', async () => {
+    role = 'member';
+    const brand = '99999999-9999-9999-9999-999999999983';
+    checkSanityPublished.mockReset().mockResolvedValue({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 0,
+      published: [],
+      recent: true,
+    });
+    expect(checkSanityPublished).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a failure in our words', async () => {
+    checkSanityPublished.mockReset().mockRejectedValue(new Error('down'));
+    const failed = await check({ brandId: '99999999-9999-9999-9999-999999999984' });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: 'Sanity could not be read', code: 'failed' });
   });
 });

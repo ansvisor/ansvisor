@@ -53,6 +53,12 @@ vi.mock('@/lib/payload-cms-client', async (importOriginal) => ({
   readPayloadCms,
 }));
 
+const readSanity = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/sanity-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/sanity-client')>()),
+  readSanity,
+}));
+
 const { SendDialog } = await import('./send-to-cms-dialog');
 
 /**
@@ -131,6 +137,7 @@ beforeEach(() => {
   readStrapi.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readDirectus.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readPayloadCms.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readSanity.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1422,6 +1429,57 @@ describe('SendDialog', () => {
       await render();
       expect(radio('Payload')!.disabled).toBe(true);
       expect(radio('Payload')!.textContent).toContain('Not ready: pick a collection');
+    });
+
+    /** Sanity (#2160, 00738): a draft document of the type picked. */
+    it('sends to Sanity as a draft document, and says what waits there', async () => {
+      const sanityConnection = {
+        status: 'connected',
+        projectId: 'abc12345',
+        dataset: 'production',
+        typeId: 'post',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        bodyFormat: 'blocks',
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-27T10:00:00Z',
+        updatedAt: '2026-12-27T10:00:00Z',
+      };
+      readSanity.mockResolvedValue({ ok: true, configured: true, connection: sanityConnection });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'SanityA draft post document in abc12345/production',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to abc12345/production in Sanity as a draft post document',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 1 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'sanity');
+      expect(toast.success).toHaveBeenCalledWith('Draft updated in Sanity', {
+        description:
+          "The document is published: the change waits as a draft until you publish it in Sanity. 1 image wasn't sent: add it in Sanity.",
+      });
+
+      // No document type picked yet: shown, not picked.
+      readSanity.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...sanityConnection, typeId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Sanity')!.disabled).toBe(true);
+      expect(radio('Sanity')!.textContent).toContain('Not ready: pick a document type');
     });
 
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {

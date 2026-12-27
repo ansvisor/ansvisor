@@ -121,12 +121,12 @@ describe('setIntegrationRequest', () => {
 
   it('keeps one request when it was asked already (another tab)', async () => {
     insertError = { code: '23505', message: 'duplicate key' };
-    expect(await setIntegrationRequest('sanity', true, null)).toEqual({
+    expect(await setIntegrationRequest('drupal', true, null)).toEqual({
       ok: true,
       requested: true,
     });
     insertError = { code: '42501', message: 'denied' };
-    expect(await setIntegrationRequest('sanity', true, null)).toEqual({
+    expect(await setIntegrationRequest('drupal', true, null)).toEqual({
       ok: false,
       error: 'server',
     });

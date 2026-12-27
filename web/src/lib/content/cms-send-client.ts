@@ -27,7 +27,8 @@ export type CmsTarget =
   | 'contentful'
   | 'strapi'
   | 'directus'
-  | 'payload_cms';
+  | 'payload_cms'
+  | 'sanity';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -89,6 +90,11 @@ export type CmsSendError =
   | 'no_payload_cms'
   | 'payload_cms_refused'
   | 'payload_cms_not_ready'
+  // Sanity (#2160, 00738): not on this server, not connected, its token refused, or no document type.
+  | 'sanity_not_configured'
+  | 'no_sanity'
+  | 'sanity_refused'
+  | 'sanity_not_ready'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -183,6 +189,10 @@ const KNOWN: readonly CmsSendError[] = [
   'no_payload_cms',
   'payload_cms_refused',
   'payload_cms_not_ready',
+  'sanity_not_configured',
+  'no_sanity',
+  'sanity_refused',
+  'sanity_not_ready',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -254,7 +264,8 @@ async function refreshPublished(
     | 'contentful-status'
     | 'strapi-status'
     | 'directus-status'
-    | 'payload-cms-status',
+    | 'payload-cms-status'
+    | 'sanity-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -329,6 +340,11 @@ export function refreshDirectusPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to Payload as draft documents, published there since (00737). */
 export function refreshPayloadCmsPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'payload-cms-status', 'Payload');
+}
+
+/** The brand's pages sent to Sanity as draft documents, published there since (00738). */
+export function refreshSanityPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'sanity-status', 'Sanity');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */

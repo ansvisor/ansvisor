@@ -3,7 +3,7 @@ title: "Send to CMS"
 description: "Send Content Editor pages to Webflow or Framer as draft items, to WordPress or Wix as draft posts, or to your CMS through your workflow tool, and see where they went."
 ---
 
-**Send to CMS** sends a Content Editor page to your CMS in one of eleven ways:
+**Send to CMS** sends a Content Editor page to your CMS in one of twelve ways:
 
 - **Webflow:** the page goes straight into a collection of your brand's Webflow site as a **draft item**. You publish it in Webflow.
 - **WordPress:** the page goes straight to your brand's WordPress site as a **draft post**. You publish it in WordPress.
@@ -15,9 +15,10 @@ description: "Send Content Editor pages to Webflow or Framer as draft items, to 
 - **Strapi:** the page goes straight to your brand's Strapi as a **draft entry** of the collection type you pick. You publish it in Strapi.
 - **Directus:** the page goes straight to your brand's Directus as a **draft item** of the collection you pick. You publish it in Directus.
 - **Payload:** the page goes straight to your brand's Payload site as a **draft document** of the collection you pick. You publish it in Payload.
+- **Sanity:** the page goes straight into your brand's Sanity dataset as a **draft document** of the document type you pick. You publish it in Sanity.
 - **Your workflow:** the page goes to your brand's webhook as a content package (the page ready to publish, its title, slug, meta title, meta description, author and featured image). Your workflow tool (n8n, Make, Zapier or your own endpoint) turns it into a post or page in your CMS, and decides whether it lands as a draft or goes live.
 
-Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow, Framer or Directus or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful or Strapi, or the document in Payload, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
+Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow, Framer or Directus or the post in WordPress or Wix, or the post in Ghost, or the entry in Contentful or Strapi, or the document in Payload or Sanity, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
 
 ## Connect Webflow
 
@@ -270,6 +271,24 @@ The key is encrypted by the API server before it's kept, never shown again, neve
 **Self-hosting:** Payload keys are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Payload isn't set up. The API server reaches your Payload at the address you entered; as with WordPress and Ghost, a private address or a Payload on `localhost:3000` isn't reached.
 </Note>
 
+## Connect Sanity
+
+1. In Sanity, open your project at [sanity.io/manage](https://www.sanity.io/manage). The **project ID** is at the top. Under **API → Tokens**, click **Add new token** and pick the **Editor** role. Copy the token: Sanity shows it once.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Sanity** card, enter the project ID, the dataset (often `production`) and the token, and click **Connect**.
+3. Pick the **document type** pages go to, and the field for each part of a page: **title** (text) and **body** (Portable Text, or text in Markdown) are required; **slug** (slug or text), **excerpt**, **meta title**, **meta description** and **structured data** (a text field) are optional. Ansvisor guesses fields by their names. Enter the **live address**, with `{slug}`, where a published document shows on your site, and click **Save**.
+
+Ansvisor reads the types and fields from the documents in the dataset, not from your Studio's schema. A type without documents isn't listed, nor is a field that's empty in the type's newest documents: pick **Another type…** or **Another field…** and type its name as in your schema. Check the spelling, because Sanity accepts a field the schema doesn't have. Fields inside an object (`seo.title`, for example) can't be picked.
+
+Pages go as **draft documents** (`drafts.<id>`): Ansvisor never publishes. A Portable Text body gets headings, paragraphs, lists, quotes, links and bold, italic, underlined and code text, in the blocks a default Sanity block field takes, with tables as lists and without images. **Sending again** updates the same document's draft, leaving the fields Ansvisor doesn't fill. If the document is published, the change waits as a draft until you publish it.
+
+When a document is **published**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. A document deleted in Sanity marks the send removed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Sanity, change the token, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; delete it in Sanity too.
+
+<Note>
+**Self-hosting:** Sanity tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Sanity isn't set up. The API server reaches Sanity at `https://<project ID>.api.sanity.io`.
+</Note>
+
 ## HubSpot site pages and landing pages
 
 HubSpot (Growth plan) is connected on its own card under **Alerts & CRM**. With **Send pages to HubSpot as drafts** on, pages go to the blog picked under **Blog posts go to**, as draft posts. To send them as draft **site pages** or **landing pages** instead, pick the kind under **Pages go to HubSpot as**, then a **Template** and **Save**.
@@ -288,9 +307,9 @@ Only **admins and managers** can send pages.
 
 ## Choose where pages go
 
-Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved, its Ghost site is connected, or its Contentful space, Strapi, Directus or Payload has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, Strapi, Directus, Payload, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
+Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved, its Ghost site is connected, or its Contentful space, Strapi, Directus, Payload or Sanity dataset has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, Contentful, Strapi, Directus, Payload, Sanity, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
 
-A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful, Strapi, Directus and Payload aren't ready when their token or key is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
+A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused; Contentful, Strapi, Directus, Payload and Sanity aren't ready when their token or key is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
 
 If the dialog can't check Webflow, WordPress, Framer or Wix just then, it leaves that one out. If you chose it before, the page goes to your workflow and the dialog says so, with **Try again**.
 

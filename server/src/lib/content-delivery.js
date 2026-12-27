@@ -16,6 +16,7 @@ import { readyMap, sendToContentful } from './cms/contentful-delivery.js';
 import { readyMap as strapiReady, sendToStrapi } from './cms/strapi-delivery.js';
 import { readyMap as directusReady, sendToDirectus } from './cms/directus-delivery.js';
 import { readyMap as payloadCmsReady, sendToPayloadCms } from './cms/payload-cms-delivery.js';
+import { readyMap as sanityReady, sendToSanity } from './cms/sanity-delivery.js';
 import { sendToFramer } from './cms/framer-delivery.js';
 import { sendToWix } from './cms/wix-delivery.js';
 import { brandPlanHasHubspot, sendToHubspot } from './cms/hubspot-delivery.js';
@@ -93,6 +94,7 @@ const DELIVERY_TARGETS = [
   'strapi',
   'directus',
   'payload_cms',
+  'sanity',
 ];
 
 export const sendInput = z.object({
@@ -118,7 +120,8 @@ export class DeliveryError extends Error {
    *   'contentful_not_configured'|'no_contentful'|'contentful_refused'|'contentful_not_ready'|
    *   'strapi_not_configured'|'no_strapi'|'strapi_refused'|'strapi_not_ready'|
    *   'directus_not_configured'|'no_directus'|'directus_refused'|'directus_not_ready'|
-   *   'payload_cms_not_configured'|'no_payload_cms'|'payload_cms_refused'|'payload_cms_not_ready'} code
+   *   'payload_cms_not_configured'|'no_payload_cms'|'payload_cms_refused'|'payload_cms_not_ready'|
+   *   'sanity_not_configured'|'no_sanity'|'sanity_refused'|'sanity_not_ready'} code
    */
   constructor(code, message, status) {
     super(message);
@@ -542,6 +545,41 @@ async function payloadCmsFor(brandId) {
 }
 
 /**
+ * The brand's Sanity dataset (00738), its token kept by the API, ready to take
+ * pages once a document type and its title and body fields are picked.
+ */
+async function sanityFor(brandId) {
+  if (!credentialsConfigured()) {
+    throw new DeliveryError('sanity_not_configured', 'Sanity is not set up on this server.', 503);
+  }
+  const { data, error } = await supabaseAdmin
+    .from('brand_cms_connections')
+    .select('id, brand_id, status, site_id, account, collection_id, field_map, updated_at')
+    .eq('brand_id', brandId)
+    .eq('provider', 'sanity')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) {
+    throw new DeliveryError('no_sanity', 'Connect Sanity in Settings › Integrations.', 409);
+  }
+  if (data.status === 'auth_failed') {
+    throw new DeliveryError(
+      'sanity_refused',
+      'Sanity refused the token. Connect it again in Settings › Integrations.',
+      409,
+    );
+  }
+  if (!sanityReady(data)) {
+    throw new DeliveryError(
+      'sanity_not_ready',
+      'Pick a document type and its fields for Sanity in Settings › Integrations.',
+      409,
+    );
+  }
+  return data;
+}
+
+/**
  * The brand's Framer connection (00295), its key kept by the API, ready to
  * take pages: a collection with its title and body fields.
  */
@@ -670,6 +708,7 @@ const NATIVE = {
   strapi: { label: 'Strapi', connect: strapiFor, send: sendToStrapi },
   directus: { label: 'Directus', connect: directusFor, send: sendToDirectus },
   payload_cms: { label: 'Payload', connect: payloadCmsFor, send: sendToPayloadCms },
+  sanity: { label: 'Sanity', connect: sanityFor, send: sendToSanity },
 };
 
 /**
