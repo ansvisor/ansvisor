@@ -651,7 +651,7 @@ describe('ReportDetailPage › topic and prompt performance headings', () => {
   ])('names the column of %s', async (_, figures, name) => {
     getReport.mockResolvedValue({
       ...report,
-      payload: { ...report.payload, ...performance(figures) } as Report['payload'],
+      payload: { ...report.payload, ...performance(figures) } as unknown as Report['payload'],
     });
     await render();
     expect(heads().filter((head) => head === name)).toHaveLength(2);
