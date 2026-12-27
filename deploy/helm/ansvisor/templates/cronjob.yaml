@@ -1,0 +1,86 @@
+{{- if .Values.cronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  # A CronJob's name can have 52 characters.
+  name: {{ include "ansvisor.fullname" . | trunc 37 | trimSuffix "-" }}-daily-tracking
+  labels:
+    {{- include "ansvisor.labels" . | nindent 4 }}
+    app.kubernetes.io/component: daily-tracking
+spec:
+  schedule: {{ .Values.cronJob.schedule | quote }}
+  timeZone: {{ .Values.cronJob.timeZone | quote }}
+  concurrencyPolicy: Forbid
+  # After an hour a missed run waits for the next day.
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    spec:
+      # No second try: every request starts a run for every brand.
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            {{- include "ansvisor.labels" . | nindent 12 }}
+            app.kubernetes.io/component: daily-tracking
+        spec:
+          restartPolicy: Never
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          automountServiceAccountToken: false
+          {{- with .Values.server.podSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          containers:
+            - name: daily-tracking
+              # The server's image, for its Node.js.
+              image: '{{ .Values.server.image.repository }}:{{ .Values.server.image.tag | default .Chart.AppVersion }}'
+              imagePullPolicy: {{ .Values.server.image.pullPolicy }}
+              {{- with .Values.server.securityContext }}
+              securityContext:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              command: [node, --input-type=module, --eval]
+              args:
+                - |
+                  const { API_URL, CRON_SECRET } = process.env;
+                  // The server may be restarting: wait for it, up to 10 minutes.
+                  const answers = () => fetch(API_URL).then((res) => res.ok, () => false);
+                  for (let i = 0; i < 60 && !(await answers()); i++) {
+                    console.log('Waiting for the server');
+                    await new Promise((resolve) => setTimeout(resolve, 10_000));
+                  }
+                  const res = await fetch(`${API_URL}/api/internal/daily-tracking`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${CRON_SECRET}` },
+                  });
+                  console.log(res.status, await res.text());
+                  if (!res.ok) process.exit(1);
+              env:
+                - name: API_URL
+                  value: http://{{ include "ansvisor.fullname" . }}-server:{{ .Values.server.service.port }}
+                - name: CRON_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.server.existingSecret }}
+                      key: CRON_SECRET
+              {{- with .Values.cronJob.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+          {{- with .Values.server.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.server.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.server.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}

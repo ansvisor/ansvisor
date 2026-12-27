@@ -1,0 +1,33 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "ansvisor.fullname" . }}
+  labels:
+    {{- include "ansvisor.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range $app := list "web" "server" }}
+    - host: {{ required (printf "ingress.hosts.%s: set the address of each app" $app) (get $.Values.ingress.hosts $app) }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "ansvisor.fullname" $ }}-{{ $app }}
+                port:
+                  name: http
+    {{- end }}
+{{- end }}

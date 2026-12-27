@@ -1,0 +1,138 @@
+# Settings of the Ansvisor chart. The guide, step by step:
+# https://docs.ansvisor.com/self-host/kubernetes
+#
+# Nothing secret belongs in here. Keys, tokens and passwords go in two Secrets
+# that you create yourself, named in web.existingSecret and
+# server.existingSecret below.
+
+nameOverride: ''
+fullnameOverride: ''
+
+# Secrets with the sign-in of a private image registry: [{ name: registry }]
+imagePullSecrets: []
+
+# The dashboard (Next.js).
+web:
+  # Build this image yourself: your addresses and Supabase's public key are
+  # fixed in it when it is built (the NEXT_PUBLIC_ settings).
+  image:
+    repository: ghcr.io/ansvisor/ansvisor/web
+    # Empty: the chart's appVersion. Give each build of yours its own tag, or an
+    # upgrade changes nothing.
+    tag: ''
+    pullPolicy: IfNotPresent
+
+  replicaCount: 1
+
+  # The settings of web/.env.example that aren't secret, each value in quotes.
+  # Not the NEXT_PUBLIC_ ones: those are read when the image is built.
+  #   CHAT_AGENTIC: 'true'
+  env: {}
+
+  # Your Secret with the rest: SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET and the
+  # AI providers' keys. When a name is in both, the Secret's value counts.
+  existingSecret: ansvisor-web
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  # No CPU limit: it would slow the app down even on an idle node.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+  # The image's own user, as a number: Kubernetes can't tell from a name that
+  # a user isn't root.
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# The API, with its job queue and schedules. Always one pod: a second one would
+# take over the first one's running jobs.
+server:
+  image:
+    repository: ghcr.io/ansvisor/ansvisor/server
+    tag: ''
+    pullPolicy: IfNotPresent
+
+  # The settings of server/.env.example that aren't secret, each value in
+  # quotes. The chart sets PORT. Start with these four:
+  #   SUPABASE_URL: 'https://your-project.supabase.co'
+  #   ALLOWED_ORIGINS: 'https://app.example.com'
+  #   PUBLIC_APP_URL: 'https://app.example.com'
+  #   PUBLIC_SERVER_URL: 'https://api.example.com'
+  env: {}
+
+  # Your Secret with the rest: SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY,
+  # CRON_SECRET, and the AI and tracking providers' keys.
+  existingSecret: ansvisor-server
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Starts the daily tracking run. The server then leaves out its own daily run
+# (SELF_HOSTED_CRON=false), so each day is tracked once. Both read CRON_SECRET
+# from the server's Secret. Off: the server starts the run itself, at
+# DAILY_CRON_SCHEDULE.
+cronJob:
+  enabled: true
+  schedule: '0 6 * * *'
+  timeZone: Etc/UTC
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+# One address for each app. Both answer under /api, so they can't share one.
+ingress:
+  enabled: false
+  className: ''
+  annotations: {}
+  hosts:
+    web: ''
+    server: ''
+  # - secretName: ansvisor-tls
+  #   hosts: [app.example.com, api.example.com]
+  tls: []

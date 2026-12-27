@@ -1,0 +1,200 @@
+---
+title: "Deploy on Kubernetes"
+description: "Run Ansvisor on a Kubernetes cluster with the Helm chart and a Supabase project."
+---
+
+The Helm chart in `deploy/helm/ansvisor` runs the same two services as `docker-compose.yml`, the web app and the API server, and a CronJob that starts the daily tracking run. The database stays a Supabase project that you create.
+
+## Before you start
+
+- A Kubernetes cluster (1.25 or newer) with an ingress controller, and [Helm](https://helm.sh/) 3 or 4
+- An address for the web app and one for the API, such as `app.example.com` and `api.example.com`, that lead to the ingress controller
+- Docker, and an image registry your cluster can pull from
+- A [Supabase](https://supabase.com/) project (the free tier works)
+- A key for at least one AI provider, such as OpenAI or Google Gemini, and for tracking one from Cloro or Anakin
+
+No domain yet? [Try it on your computer](#try-it-on-your-computer) first.
+
+## Steps
+
+<Steps>
+  <Step title="Prepare Supabase">
+    Create the project and copy its URL, `anon` key and `service_role` key from **Project Settings → API**. Then paste `supabase/schema.sql` into the SQL Editor and run it. See [Supabase setup](/self-host/supabase-setup).
+  </Step>
+  <Step title="Build and push the images">
+    The web app's addresses and Supabase's public key are fixed in its image when it is built, so you build your own. Put them in `web/.env`:
+
+    ```bash
+    git clone https://github.com/ansvisor/ansvisor.git
+    cd ansvisor
+
+    cat > web/.env <<'EOF'
+    NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+    NEXT_PUBLIC_APP_URL=https://app.example.com
+    NEXT_PUBLIC_API_URL=https://api.example.com
+    # The build needs any value here. The real key goes in a Secret, in the next step.
+    SUPABASE_SERVICE_ROLE_KEY=build-only
+    EOF
+
+    TAG=$(date +%Y%m%d-%H%M)
+    docker build -t registry.example.com/ansvisor/web:$TAG web
+    docker build -t registry.example.com/ansvisor/server:$TAG server
+    docker push registry.example.com/ansvisor/web:$TAG
+    docker push registry.example.com/ansvisor/server:$TAG
+    echo $TAG
+    ```
+
+    The last line prints the tag for your values, such as `20261227-1142`. Give every build a new one: with the same tag, an upgrade leaves the old pods running.
+
+    On a Mac with an Apple chip, add `--platform linux/amd64` to both builds if your nodes are Intel or AMD.
+  </Step>
+  <Step title="Create the two Secrets">
+    Keys never go in the chart's values. Write them in two files, one for each app:
+
+    ```bash web-secrets.env
+    SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+    CRON_SECRET=a-long-random-text
+    OPENAI_API_KEY=your-key
+    ```
+
+    ```bash server-secrets.env
+    SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+    SUPABASE_ANON_KEY=your-anon-key
+    CRON_SECRET=a-long-random-text
+    OPENAI_API_KEY=your-key
+    CLORO_API_KEY=your-key
+    ```
+
+    - Write no quotes around the values: `kubectl` keeps them.
+    - `CRON_SECRET` is the same in both. Make one with `openssl rand -hex 32`.
+    - The Google key is called `GOOGLE_GEMINI_API_KEY` in the web app and `GOOGLE_GENERATIVE_AI_API_KEY` in the server.
+    - Tracking needs `CLORO_API_KEY`. For Anakin it is `ANAKIN_API_KEY`, and `PLATFORM_PROVIDER: 'anakin'` under both `web.env` and `server.env` in the next step.
+
+    Then make a Secret of each file, and delete the files:
+
+    ```bash
+    kubectl create namespace ansvisor
+    kubectl --namespace ansvisor create secret generic ansvisor-web --from-env-file=web-secrets.env
+    kubectl --namespace ansvisor create secret generic ansvisor-server --from-env-file=server-secrets.env
+    rm web-secrets.env server-secrets.env
+    ```
+  </Step>
+  <Step title="Write your values">
+    ```yaml my-values.yaml
+    web:
+      image:
+        repository: registry.example.com/ansvisor/web
+        tag: '20261227-1142'
+
+    server:
+      image:
+        repository: registry.example.com/ansvisor/server
+        tag: '20261227-1142'
+      env:
+        SUPABASE_URL: 'https://your-project.supabase.co'
+        ALLOWED_ORIGINS: 'https://app.example.com'
+        PUBLIC_APP_URL: 'https://app.example.com'
+        PUBLIC_SERVER_URL: 'https://api.example.com'
+
+    ingress:
+      enabled: true
+      className: traefik
+      hosts:
+        web: app.example.com
+        server: api.example.com
+      tls:
+        - secretName: ansvisor-tls
+          hosts: [app.example.com, api.example.com]
+    ```
+
+    - `web.env` and `server.env` take the other settings in [Env variables](/self-host/env-variables) that aren't secret, each value in quotes. The ones that start with `NEXT_PUBLIC_` go in `web/.env`, before the build.
+    - `className` is the name of your ingress controller's class. `kubectl get ingressclass` shows it.
+    - `ansvisor-tls` is a Secret with a certificate for both addresses. Make it with `kubectl create secret tls`, or let [cert-manager](https://cert-manager.io/docs/usage/ingress/) make it: add `cert-manager.io/cluster-issuer: your-issuer` under `ingress.annotations`.
+    - For a private registry, make a Secret with `kubectl create secret docker-registry` and set `imagePullSecrets: [{ name: your-secret }]`.
+    - With the Gateway API, leave `ingress.enabled` off and send your own routes to the Services `ansvisor-web` and `ansvisor-server`, port 80.
+
+    `deploy/helm/ansvisor/values.yaml` explains every value.
+  </Step>
+  <Step title="Install">
+    ```bash
+    helm install ansvisor deploy/helm/ansvisor --namespace ansvisor --values my-values.yaml
+    kubectl --namespace ansvisor get pods --watch
+    ```
+
+    Both pods are `1/1` `Running` a minute or two later. If one isn't, see [Troubleshooting](#troubleshooting).
+  </Step>
+  <Step title="Allow the web address in Supabase">
+    In Supabase, **Authentication → URL Configuration**: set **Site URL** to `https://app.example.com` and add `https://app.example.com/auth/callback` as a Redirect URL.
+  </Step>
+  <Step title="Sign up">
+    Open `https://app.example.com/sign-up` and register. The first user becomes org admin.
+  </Step>
+</Steps>
+
+## Try it on your computer
+
+On [kind](https://kind.sigs.k8s.io/) or [minikube](https://minikube.sigs.k8s.io/) you need no domain, registry or ingress controller: the browser talks to the web app, and the web app passes its requests on to the server inside the cluster. Follow the steps above with five changes:
+
+1. In `web/.env`, use `NEXT_PUBLIC_APP_URL=http://localhost:3000` and `NEXT_PUBLIC_API_URL=http://ansvisor-server`, which is the server's name inside the cluster.
+2. Build the images as `ansvisor/web:$TAG` and `ansvisor/server:$TAG`, and load them into the cluster instead of pushing them: `kind load docker-image ansvisor/web:$TAG ansvisor/server:$TAG`, or `minikube image load` with each name.
+3. In `my-values.yaml`, use those two repositories, set `ALLOWED_ORIGINS` and `PUBLIC_APP_URL` to `http://localhost:3000`, and leave out `PUBLIC_SERVER_URL` and `ingress`.
+4. In Supabase, use `http://localhost:3000` and `http://localhost:3000/auth/callback`.
+5. After the install, open `http://localhost:3000/sign-up` while this runs:
+
+    ```bash
+    kubectl --namespace ansvisor port-forward service/ansvisor-web 3000:80
+    ```
+
+What calls the API from outside, such as the AI traffic snippet, AI bot logs and export downloads, needs a real address.
+
+## Daily tracking
+
+The CronJob asks the server for the daily run at 06:00 UTC. Change the time with `cronJob.schedule` and `cronJob.timeZone`. The chart also sets `SELF_HOSTED_CRON=false`, so the server doesn't start its own daily run as well.
+
+To start a run now:
+
+```bash
+kubectl --namespace ansvisor create job --from=cronjob/ansvisor-daily-tracking tracking-1
+kubectl --namespace ansvisor logs --follow job/tracking-1
+```
+
+The job ends as soon as the server has started a run for each brand. The runs go on in the server: a wrong provider key shows in the logs of `deployment/ansvisor-server`, not in the job's. Every run asks the AI platforms all your active prompts again and uses your provider's credits. The next job needs another name than `tracking-1`.
+
+With `cronJob.enabled: false` the server starts the run itself, at `DAILY_CRON_SCHEDULE`.
+
+## Good to know
+
+- **The server is always one pod.** Its job queue and schedules live in the process, and on start it takes over every job in the database. So an upgrade stops the old pod before it starts the new one: the API is away for a few seconds, and longer when the node still has to pull the image. The web app can have more pods: set `web.replicaCount`.
+- **The web pods call the API too**, at `NEXT_PUBLIC_API_URL`. That address has to work from inside the cluster, with a certificate Node.js trusts, such as one from Let's Encrypt.
+- **Health checks** ask the server's `GET /` and the web app's `/favicon.ico`, as in [Docker Compose](/self-host/docker-compose#healthchecks).
+- **Changed settings:** `helm upgrade` restarts the app whose `env` changed. After a change to a `NEXT_PUBLIC_` value, build the web image again under a new tag and put that in `web.image.tag`.
+- **New or changed keys** go in the Secret, and need a restart:
+
+    ```bash
+    kubectl --namespace ansvisor patch secret ansvisor-server --patch '{"stringData":{"CLORO_API_KEY":"your-key"}}'
+    kubectl --namespace ansvisor rollout restart deployment
+    ```
+
+- **The pods run without root rights** and fit a namespace that enforces the `restricted` [Pod Security Standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/).
+
+## Upgrading
+
+1. Run `git pull` in the `ansvisor` folder.
+2. Apply the new files in `supabase/migrations/`. See [Upgrading](/self-host/upgrading#when-migrations-are-involved).
+3. Build and push both images under a new tag, as in the steps above, and put it in `my-values.yaml`.
+4. Run `helm upgrade ansvisor deploy/helm/ansvisor --namespace ansvisor --values my-values.yaml`.
+
+`helm rollback ansvisor --namespace ansvisor` goes back to the images and settings before that. The database stays as it is.
+
+## Troubleshooting
+
+`kubectl --namespace ansvisor describe pod` and the logs of `deployment/ansvisor-web` and `deployment/ansvisor-server` tell what is wrong.
+
+| You see | What to do |
+|---|---|
+| `ImagePullBackOff` | The cluster can't pull the image. Check `web.image` and `server.image`, that the tag exists in your registry, and `imagePullSecrets`. The default `ghcr.io/ansvisor/ansvisor` images aren't public. |
+| `CreateContainerConfigError` | A Secret is missing, or a key in it. `describe pod` names it. [Add it](#good-to-know), and the pod goes on by itself. |
+| The server in `CrashLoopBackOff`, with "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY" in its logs | Set `SUPABASE_URL` in `server.env`. |
+| Pages open, but their data doesn't load, and the web app logs `upstream unreachable` | The web pods can't reach the API at `NEXT_PUBLIC_API_URL`. The log says why. If the address was wrong, build the web image again. |
+| `401` in the logs of a tracking job | The server started before `CRON_SECRET` was changed. Restart it. |

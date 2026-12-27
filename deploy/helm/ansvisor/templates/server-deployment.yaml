@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ansvisor.fullname" . }}-server
+  labels:
+    {{- include "ansvisor.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  # Always one pod, and the old one stops before the new one starts: the job
+  # queue and the schedules live in this process, and on start it takes over
+  # every job in the database, also those another pod is running.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "ansvisor.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: server
+  template:
+    metadata:
+      annotations:
+        # A new pod when server.env changes. A changed Secret needs a restart by hand.
+        checksum/env: {{ toJson .Values.server.env | sha256sum }}
+        {{- with .Values.server.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "ansvisor.labels" . | nindent 8 }}
+        app.kubernetes.io/component: server
+        {{- with .Values.server.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      {{- with .Values.server.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: server
+          image: '{{ .Values.server.image.repository }}:{{ .Values.server.image.tag | default .Chart.AppVersion }}'
+          imagePullPolicy: {{ .Values.server.image.pullPolicy }}
+          {{- with .Values.server.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Not the image's port 80, which not every cluster lets a user
+            # without root rights use.
+            - name: PORT
+              value: '8080'
+            # The keys that have to be there are named, so that a Secret without
+            # one shows at install.
+            - name: SUPABASE_SERVICE_ROLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.server.existingSecret }}
+                  key: SUPABASE_SERVICE_ROLE_KEY
+            {{- if .Values.cronJob.enabled }}
+            - name: CRON_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.server.existingSecret }}
+                  key: CRON_SECRET
+            # The CronJob starts the daily tracking run, so the server doesn't.
+            - name: SELF_HOSTED_CRON
+              value: 'false'
+            {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "ansvisor.fullname" . }}-server
+            - secretRef:
+                name: {{ .Values.server.existingSecret }}
+          # The server's own health route. /api/health answers 401 without a
+          # signed-in user.
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 2
+            failureThreshold: 150
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            timeoutSeconds: 5
+          # Patient, so a busy tracking run isn't cut off by a restart.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          {{- with .Values.server.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.server.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.server.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.server.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

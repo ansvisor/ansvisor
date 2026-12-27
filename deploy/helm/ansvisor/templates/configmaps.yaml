@@ -1,0 +1,19 @@
+{{- range $app := list "web" "server" }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ansvisor.fullname" $ }}-{{ $app }}
+  labels:
+    {{- include "ansvisor.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $app }}
+data:
+  {{- range $name, $value := (get $.Values $app).env }}
+  {{- if kindIs "string" $value }}
+  {{ $name }}: {{ quote $value }}
+  {{- else if not (kindIs "invalid" $value) }}
+  {{- /* Without quotes, YAML makes false of off and 1e+06 of 1000000. */}}
+  {{- fail (printf "%s.env.%s: put the value in quotes, or use --set-string" $app $name) }}
+  {{- end }}
+  {{- end }}
+{{- end }}

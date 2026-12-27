@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ansvisor.fullname" . }}-web
+  labels:
+    {{- include "ansvisor.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  replicas: {{ .Values.web.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "ansvisor.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      annotations:
+        # New pods when web.env changes. A changed Secret needs a restart by hand.
+        checksum/env: {{ toJson .Values.web.env | sha256sum }}
+        {{- with .Values.web.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "ansvisor.labels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+        {{- with .Values.web.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      {{- with .Values.web.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: web
+          image: '{{ .Values.web.image.repository }}:{{ .Values.web.image.tag | default .Chart.AppVersion }}'
+          imagePullPolicy: {{ .Values.web.image.pullPolicy }}
+          {{- with .Values.web.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: '3000'
+            # Next.js listens on this name, which Kubernetes sets to the pod's:
+            # then only the pod's address answers, and port-forward doesn't.
+            - name: HOSTNAME
+              value: 0.0.0.0
+            # Every page needs this key. Named here, so that a Secret without it
+            # shows at install.
+            - name: SUPABASE_SERVICE_ROLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.web.existingSecret }}
+                  key: SUPABASE_SERVICE_ROLE_KEY
+          envFrom:
+            - configMapRef:
+                name: {{ include "ansvisor.fullname" . }}-web
+            - secretRef:
+                name: {{ .Values.web.existingSecret }}
+          # Served by Next.js itself: no sign-in, no database.
+          startupProbe:
+            httpGet:
+              path: /favicon.ico
+              port: http
+            periodSeconds: 2
+            failureThreshold: 150
+          readinessProbe:
+            httpGet:
+              path: /favicon.ico
+              port: http
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /favicon.ico
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          {{- with .Values.web.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.web.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.web.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.web.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

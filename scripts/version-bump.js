@@ -13,6 +13,7 @@ const PACKAGE_PATHS = [
   resolve(root, 'server/package.json'),
 ];
 const COMPOSE_PATH = resolve(root, 'docker-compose.yml');
+const CHART_PATH = resolve(root, 'deploy/helm/ansvisor/Chart.yaml');
 
 function parseVersion(version) {
   const match = version.match(/^(\d+)\.(\d+)\.(\d+)$/);
@@ -64,5 +65,19 @@ if (updatedImageCount === 0) {
 }
 
 writeFileSync(COMPOSE_PATH, updatedCompose);
+
+// The Helm chart's own version, and appVersion, which its image tags default to.
+const chart = readFileSync(CHART_PATH, 'utf8');
+let updatedFieldCount = 0;
+const updatedChart = chart.replace(/^(version|appVersion): .+$/gm, (_, field) => {
+  updatedFieldCount += 1;
+  return `${field}: ${newVersion}`;
+});
+
+if (updatedFieldCount !== 2) {
+  throw new Error('Could not find version and appVersion in the Helm chart');
+}
+
+writeFileSync(CHART_PATH, updatedChart);
 
 console.log(`${oldVersion} -> ${newVersion}`);
