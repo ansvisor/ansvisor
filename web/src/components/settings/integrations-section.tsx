@@ -42,7 +42,6 @@ import {
   Loader2,
   MessagesSquare,
   Newspaper,
-  Layers,
   Package,
   Plug,
   Radar,
