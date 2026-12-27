@@ -42,6 +42,11 @@ vi.mock('@/lib/strapi-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/strapi-client')>()),
   readStrapi,
 }));
+const readDirectus = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/directus-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/directus-client')>()),
+  readDirectus,
+}));
 
 const { SendDialog } = await import('./send-to-cms-dialog');
 
@@ -119,6 +124,7 @@ beforeEach(() => {
   readGhost.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readStrapi.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readDirectus.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1292,6 +1298,69 @@ describe('SendDialog', () => {
       await render();
       expect(radio('Strapi')!.disabled).toBe(true);
       expect(radio('Strapi')!.textContent).toContain('Not ready: pick a collection type');
+    });
+
+    /** Directus (#2163, 00736): a draft item of the collection picked. */
+    it('sends to Directus as a draft item, and says when it went as a new one', async () => {
+      const directusConnection = {
+        status: 'connected',
+        siteUrl: 'https://cms.acme.example',
+        siteName: 'cms.acme.example',
+        collectionId: 'articles',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+          jsonLd: '',
+        },
+        draftStatus: { field: 'status', draft: 'draft', published: 'published' },
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-26T10:00:00Z',
+        updatedAt: '2026-12-26T10:00:00Z',
+      };
+      readDirectus.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: directusConnection,
+      });
+      await render();
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'DirectusA draft item in articles on cms.acme.example',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to articles on cms.acme.example in Directus as a draft item',
+      );
+      sentWith({ updated: true, live: false });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'directus');
+      expect(toast.success).toHaveBeenCalledWith('Draft item updated in Directus', {
+        description: undefined,
+      });
+
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      sentWith({ updated: false, live: true });
+      await act(async () => button('Send').click());
+      expect(toast.success).toHaveBeenLastCalledWith('Sent to Directus as a draft item', {
+        description: expect.stringContaining('so the page went as a new draft'),
+      });
+
+      // No draft status picked: shown, not picked.
+      readDirectus.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...directusConnection, draftStatus: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Directus')!.disabled).toBe(true);
+      expect(radio('Directus')!.textContent).toContain('Not ready: pick a collection');
     });
 
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {

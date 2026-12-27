@@ -61,6 +61,7 @@ const OPEN = {
   'POST /api/content-drafts/ghost-status': 'Reads where a page stands in Ghost.',
   'POST /api/content-drafts/contentful-status': 'Reads where a page stands in Contentful.',
   'POST /api/content-drafts/strapi-status': 'Reads where a page stands in Strapi.',
+  'POST /api/content-drafts/directus-status': 'Reads where a page stands in Directus.',
   'POST /api/content-drafts/hubspot-status': 'Reads where a page stands in HubSpot.',
   'POST /api/content-pages/import': 'Imports a page into the editor.',
   'POST /api/ai-text/translate':

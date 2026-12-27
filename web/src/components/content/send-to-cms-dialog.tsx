@@ -123,6 +123,7 @@ export function SendDialog({
     ghost,
     contentful,
     strapi,
+    directus,
     target,
     pick,
     sent: keepTarget,
@@ -151,6 +152,8 @@ export function SendDialog({
   const contentfulType = contentful?.ready ? contentful.type : '';
   const strapiSite = strapi?.ready ? strapi.site : '';
   const strapiType = strapi?.ready ? strapi.type : '';
+  const directusSite = directus?.ready ? directus.site : '';
+  const directusCollection = directus?.ready ? directus.collection : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -301,6 +304,11 @@ export function SendDialog({
       toast.success(delivery?.updated ? t('sentStrapiUpdated') : t('sentStrapi'), {
         description: notes.length ? notes.join(' ') : undefined,
       });
+    } else if (target === 'directus') {
+      // Directus keeps no draft of a published item: the page went as a new one.
+      toast.success(delivery?.updated ? t('sentDirectusUpdated') : t('sentDirectus'), {
+        description: delivery?.live ? t('directusLive') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -335,6 +343,7 @@ export function SendDialog({
         ghost: 'errors.ghostFailed',
         contentful: 'errors.contentfulFailed',
         strapi: 'errors.strapiFailed',
+        directus: 'errors.directusFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -354,7 +363,8 @@ export function SendDialog({
       !github?.ready &&
       !ghost?.ready &&
       !contentful?.ready &&
-      !strapi?.ready
+      !strapi?.ready &&
+      !directus?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -365,6 +375,7 @@ export function SendDialog({
       if (ghost) return t('errors.no_webhookGhost');
       if (contentful) return t('errors.no_webhookContentful');
       if (strapi) return t('errors.no_webhookStrapi');
+      if (directus) return t('errors.no_webhookDirectus');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -390,6 +401,9 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'strapi') {
       return t('errors.in_progressStrapi');
+    }
+    if (code === 'in_progress' && shown.target === 'directus') {
+      return t('errors.in_progressDirectus');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -433,7 +447,12 @@ export function SendDialog({
                                 })
                               : target === 'strapi'
                                 ? t('descriptionStrapi', { site: strapiSite, type: strapiType })
-                                : t('description')}
+                                : target === 'directus'
+                                  ? t('descriptionDirectus', {
+                                      site: directusSite,
+                                      collection: directusCollection,
+                                    })
+                                  : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -445,7 +464,8 @@ export function SendDialog({
           github ||
           ghost ||
           contentful ||
-          strapi) &&
+          strapi ||
+          directus) &&
           target && (
             <CmsTargetPicker
               value={target}
@@ -458,6 +478,7 @@ export function SendDialog({
               ghost={ghost}
               contentful={contentful}
               strapi={strapi}
+              directus={directus}
               disabled={sending}
               onChange={(next) => {
                 pick(next);
@@ -597,7 +618,9 @@ export function SendDialog({
                                 ? `lastContentful.${last.status}`
                                 : last.target === 'strapi'
                                   ? `lastStrapi.${last.status}`
-                                  : `last.${last.status}`,
+                                  : last.target === 'directus'
+                                    ? `lastDirectus.${last.status}`
+                                    : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

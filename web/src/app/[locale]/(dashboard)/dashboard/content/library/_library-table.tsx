@@ -477,7 +477,8 @@ function CmsStatusMark({
       status.target === 'github' ||
       status.target === 'ghost' ||
       status.target === 'contentful' ||
-      status.target === 'strapi'
+      status.target === 'strapi' ||
+      status.target === 'directus'
       ? `${status.target}.${status.status}`
       : status.status,
     { when },

@@ -24,6 +24,7 @@ import { checkGitHubPublished } from '../lib/cms/github-status.js';
 import { checkGhostPublished } from '../lib/cms/ghost-status.js';
 import { checkContentfulPublished } from '../lib/cms/contentful-status.js';
 import { checkStrapiPublished } from '../lib/cms/strapi-status.js';
+import { checkDirectusPublished } from '../lib/cms/directus-status.js';
 import { checkHubspotPublished } from '../lib/cms/hubspot-status.js';
 import { liveAddress, publishDraft } from '../lib/content-published.js';
 import {
@@ -77,7 +78,7 @@ async function assertSender(userId) {
 
 /**
  * POST /api/content-drafts/send
- * Body: { brandId, target?: 'webhook' | 'webflow' | 'wordpress' | 'framer' | 'wix' | 'hubspot' | 'github' | 'ghost' | 'contentful' | 'strapi', pages: [{ draftId, title, slug, metaTitle, metaDescription, html, author, featuredImage }], viaAgentRunId? }
+ * Body: { brandId, target?: 'webhook' | 'webflow' | 'wordpress' | 'framer' | 'wix' | 'hubspot' | 'github' | 'ghost' | 'contentful' | 'strapi' | 'directus', pages: [{ draftId, title, slug, metaTitle, metaDescription, html, author, featuredImage }], viaAgentRunId? }
  * viaAgentRunId: Chat's click on a card in an agent run's chat (00480), kept
  * on the deliveries once it is the workspace's run on the brand.
  * One page is sent before this answers: { deliveries: [{ id, status, http_status, error }] };
@@ -590,6 +591,42 @@ router.post('/strapi-status', cmsStatusLimiter, async (req, res) => {
       'content draft strapi status error',
     );
     return res.status(502).json({ error: 'Strapi could not be read', code: 'failed' });
+  }
+});
+
+/** A brand's Directus items read at most this often on demand (the daily sweep reads them too). */
+const directusChecked = new Map();
+
+/**
+ * POST /api/content-drafts/directus-status
+ * Body: { brandId }. Pages the brand sent to Directus as draft items,
+ * published there since, marked published at the brand's live address
+ * (cms/directus-status.js). As /webflow-status: any member, a brand at
+ * most every two minutes.
+ */
+router.post('/directus-status', cmsStatusLimiter, async (req, res) => {
+  const parsed = webflowStatusBody.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+  const { brandId } = parsed.data;
+  try {
+    await assertBrandAccess(brandId, req.user.id);
+    const last = directusChecked.get(brandId) ?? 0;
+    if (Date.now() - last < WEBFLOW_STATUS_EVERY_MS) {
+      return res.json({ checked: 0, published: [], recent: true });
+    }
+    directusChecked.set(brandId, Date.now());
+    return res.json(await checkDirectusPublished(brandId));
+  } catch (err) {
+    if (ERROR_CODES[err?.status]) {
+      return res
+        .status(err.status)
+        .json({ error: err.message, code: err.code ?? ERROR_CODES[err.status] });
+    }
+    req.log.error(
+      { err: { name: err?.name, code: err?.code } },
+      'content draft directus status error',
+    );
+    return res.status(502).json({ error: 'Directus could not be read', code: 'failed' });
   }
 });
 

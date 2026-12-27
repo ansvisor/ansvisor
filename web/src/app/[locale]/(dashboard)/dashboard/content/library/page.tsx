@@ -43,6 +43,7 @@ import {
   readCmsStatuses,
   refreshContentfulPublished,
   refreshStrapiPublished,
+  refreshDirectusPublished,
   refreshFramerPublished,
   refreshGhostPublished,
   refreshGitHubPublished,
@@ -275,6 +276,7 @@ export default function ContentLibraryPage() {
   const inGhost = sentTo('ghost');
   const inContentful = sentTo('contentful');
   const inStrapi = sentTo('strapi');
+  const inDirectus = sentTo('directus');
   const webflowRead = useRef(new Set<string>());
   const wordpressRead = useRef(new Set<string>());
   const framerRead = useRef(new Set<string>());
@@ -284,6 +286,7 @@ export default function ContentLibraryPage() {
   const ghostRead = useRef(new Set<string>());
   const contentfulRead = useRef(new Set<string>());
   const strapiRead = useRef(new Set<string>());
+  const directusRead = useRef(new Set<string>());
   useEffect(() => {
     if (isLocked || !inWebflow || !activeBrandId || webflowRead.current.has(activeBrandId)) return;
     webflowRead.current.add(activeBrandId);
@@ -365,6 +368,16 @@ export default function ContentLibraryPage() {
       if (published.length) setAttempt((n) => n + 1);
     });
   }, [isLocked, inStrapi, activeBrandId]);
+  useEffect(() => {
+    if (isLocked || !inDirectus || !activeBrandId || directusRead.current.has(activeBrandId)) {
+      return;
+    }
+    directusRead.current.add(activeBrandId);
+    // As Webflow's: not cancelled with the effect. A published item is the page published.
+    void refreshDirectusPublished(activeBrandId).then((published) => {
+      if (published.length) setAttempt((n) => n + 1);
+    });
+  }, [isLocked, inDirectus, activeBrandId]);
 
   const reload = () => setAttempt((n) => n + 1);
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');
