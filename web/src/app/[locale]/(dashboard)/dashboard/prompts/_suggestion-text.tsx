@@ -40,6 +40,7 @@ export function SuggestionText({
     };
     return (
       <form
+        data-guide="idea-text"
         className={cn('flex items-center gap-1', className)}
         onSubmit={(e) => {
           e.preventDefault();
@@ -107,6 +108,7 @@ export function SuggestionText({
           variant="ghost"
           className="-my-1 h-7 w-7 shrink-0 text-muted-foreground"
           onClick={() => setDraft(text)}
+          data-guide="edit-idea"
           aria-label={t('open', { text })}
           title={t('openTitle')}
         >

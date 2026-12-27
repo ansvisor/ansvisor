@@ -150,6 +150,7 @@ function InboxRow({ chat, now }: { chat: ChatListItem; now: Date | null }) {
     >
       <span
         aria-hidden
+        data-guide={failed ? 'inbox-dot-failed' : 'inbox-dot'}
         className={cn(
           'size-2 rounded-full',
           needs && 'bg-amber-600 dark:bg-amber-400',

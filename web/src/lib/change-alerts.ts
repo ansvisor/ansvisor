@@ -171,6 +171,16 @@ export interface ChangeAlert {
   currentAnswers: number;
 }
 
+/** The days a change was measured over: the 3 or 7 that end on the day it was found. */
+export function changeWindowDays({ day, window }: Pick<ChangeAlert, 'day' | 'window'>): {
+  from: string;
+  to: string;
+} {
+  const days = window === '3d' ? 3 : 7;
+  const from = new Date(Date.parse(`${day}T00:00:00Z`) - (days - 1) * 86_400_000);
+  return { from: from.toISOString().slice(0, 10), to: day };
+}
+
 /** Overview lists the changes of this many days, today included. */
 export const CHANGE_ALERT_DAYS = 7;
 

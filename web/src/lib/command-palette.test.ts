@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NavGroup } from '@/config/dashboard';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { dashboardNav } from '@/config/dashboard';
 import {
   brandPickHref,
@@ -72,6 +73,7 @@ describe('palettePages', () => {
       { href: '/dashboard/mentions', title: 'Mentions', parent: 'Visibility', icon: Icon },
       { href: '/dashboard/shopping', title: 'Products', parent: 'Visibility', icon: Icon },
       { href: '/dashboard/audit', title: 'Site Audit', icon: Icon },
+      { href: '/dashboard/guide', title: 'Guide', icon: GUIDE_NAV_ITEM.icon },
     ]);
   });
 

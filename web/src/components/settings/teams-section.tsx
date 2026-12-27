@@ -412,7 +412,7 @@ function TeamEditor({
           <DialogDescription>{t('editor.description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-[60vh] space-y-4 overflow-y-auto pe-1">
+        <div data-guide="team-form" className="max-h-[60vh] space-y-4 overflow-y-auto pe-1">
           <div className="space-y-1.5">
             <Label htmlFor="team-name">{t('editor.name')}</Label>
             <Input

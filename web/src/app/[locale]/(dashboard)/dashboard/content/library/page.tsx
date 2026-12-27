@@ -684,7 +684,7 @@ export default function ContentLibraryPage() {
 
       <CardImageScope range="">
         <div data-card="box" className="space-y-6">
-          <div className="flex flex-col items-start gap-3">
+          <div className="flex flex-col items-start gap-3" data-guide="library-filters">
             {/* The status tab shown is a white chip, as a tab's own views are
             elsewhere (Mentions' Summary / Answers), owner 22 Dec 2026. */}
             <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>

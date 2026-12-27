@@ -12,12 +12,11 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { readAgentsForYou } from '@/lib/actions/agents-for-you';
 import { readFocusFill, readHomeShortcuts, readSinceYouLeft } from '@/lib/actions/chat-home';
 import { dismissAgentsForYou } from '@/lib/actions/chat-prefs';
-import { prepareChatTour } from '@/lib/actions/chat-tour';
 import { track } from '@/lib/analytics';
 import type { AgentForYou } from '@/lib/chat/agents-for-you';
 import type { FocusArea } from '@/lib/chat/focus';
 import type { ChatStartAudience } from '@/lib/chat/start-audience';
-import { TOUR_PAGES } from '@/lib/chat/tour';
+import { useGuidePlace } from '@/lib/onboarding/guide';
 import { findAskAgainChat, startChatRun } from '@/lib/chat/start-chat';
 import {
   focusGreeting,
@@ -42,6 +41,7 @@ import { inboxItems, ofBrand, useNow } from './chat-inbox';
 import { FocusPill, useChatFocus } from './focus-picker';
 import { AgentsForYou } from './agents-for-you';
 import { ForYouNow } from './for-you-now';
+import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
 import { useChatTour } from './tour/chat-tour';
 import { useChatWelcome, WelcomeCard } from './welcome-card';
 
@@ -532,8 +532,8 @@ function useHomeSeen() {
  * "For you now" and "Since you left": a chip, Why? and Which ones? ask Chat
  * in a new chat, then open it while it works; while the workspace is
  * read-only or the demo brand is open, they open the upgrade dialog instead.
- * The free trial and the demo get the welcome card (00486): its topics start
- * the product tour beside their pages, and it goes once the tour ends.
+ * The free trial and the demo get the welcome card (00486): it starts the
+ * guide over the app, and goes once the guide ends.
  */
 export function ChatHome({
   firstName,
@@ -554,13 +554,10 @@ export function ChatHome({
   const router = useRouter();
   const welcome = useChatWelcome(audience);
   const tour = useChatTour();
-  // The tour runs in the side panel; without it a topic only opens its page.
-  const tourOn = !!tour?.available;
-  const welcomeShown = welcome.shown && !tour?.finished;
-  // The tour's words in the person's language, made while the card shows.
-  useEffect(() => {
-    if (welcomeShown && tourOn) void prepareChatTour().catch(() => undefined);
-  }, [welcomeShown, tourOn]);
+  // Finished, the guide isn't offered again here: the Guide page has it.
+  const guide = useStartGuide();
+  const guidePlace = useGuidePlace(useBrandStore((s) => s.activeBrandId));
+  const welcomeShown = welcome.shown && !tour?.finished && guidePlace?.step !== 'finish';
   const now = useNow();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { chats } = useChatList();
@@ -789,17 +786,8 @@ export function ChatHome({
                   trial={welcome.trial}
                   run={welcome.run}
                   connect={welcome.connect}
-                  starting={!!tour?.busy}
-                  onTopic={(topic) => {
-                    track('chat_welcome_topic', { topic });
-                    if (tour && tourOn) void tour.show(topic, 'topic');
-                    else router.push(TOUR_PAGES[topic]);
-                  }}
-                  onEverything={() => {
-                    track('chat_welcome_topic', { topic: 'everything' });
-                    if (tour && tourOn) void tour.show('visibility', 'everything');
-                    else router.push(TOUR_PAGES.visibility);
-                  }}
+                  starting={guide.starting}
+                  onGuide={() => void guide.start('chat_home')}
                   onDismiss={welcome.dismiss}
                 />
               ),

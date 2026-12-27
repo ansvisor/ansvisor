@@ -4128,6 +4128,7 @@ export function DraftEditor({
               and never pushes, overlaps or wraps the buttons (Next step spec §3b). */}
           <div className={cn('flex min-w-0 flex-1 items-center gap-2.5', embedded && 'min-w-72')}>
             <h1
+              data-guide="draft-title"
               className={cn(
                 'shrink text-sm font-medium',
                 autosave.state === 'conflict' ||

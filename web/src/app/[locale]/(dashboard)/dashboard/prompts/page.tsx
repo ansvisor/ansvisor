@@ -249,7 +249,6 @@ import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
-import { showDataSources } from './_data-sources-panel';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
 import { TrackNowLine, useTrackNow } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
@@ -351,7 +350,7 @@ import {
   metricValue,
   type PromptLocationMatrix,
 } from '@/lib/prompt-location-matrix';
-import { readUrlChoice } from '@/lib/url-state';
+import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
 import { formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
 import { promptDemandDetails, type PromptDemandDetail } from '@/lib/prompt-demand-level';
@@ -693,7 +692,11 @@ function PromptFormFields({
             }
           }}
         >
-          <SelectTrigger className="w-full" aria-label={tSuggestions('platformsAndModels')}>
+          <SelectTrigger
+            className="w-full"
+            aria-label={tSuggestions('platformsAndModels')}
+            data-guide="prompt-platforms"
+          >
             <span className="truncate text-muted-foreground">
               {models.length + scrapers.length > 0
                 ? tSuggestions('selectedCount', { count: models.length + scrapers.length })
@@ -805,6 +808,7 @@ function AddPromptDialog({
   existingTexts,
   defaultRegion,
   open,
+  startOnBulk,
   onClose,
   onAdded,
   onAddTopic,
@@ -820,6 +824,8 @@ function AddPromptDialog({
   /** When the plan limit is already reached, the dialog explains it instead of the form. */
   locationQuota: LocationQuota | null;
   open: boolean;
+  /** Opens on Bulk import: for someone who comes with a list. */
+  startOnBulk?: boolean;
   onClose: () => void;
   onAdded: () => void;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
@@ -875,7 +881,7 @@ function AddPromptDialog({
     setError(null);
     setDismissedNearKey(null);
     setNoTopics(false);
-    setMode('single');
+    setMode(startOnBulk ? 'bulk' : 'single');
     setStaged([]);
     setScrapers(allowedScraperIds);
     setModels(allowedModelIds);
@@ -1543,6 +1549,8 @@ export default function PromptsPage() {
   // still in flight cannot write progress for a brand no longer on screen.
   const analysisGenRef = useRef(0);
   const [addPromptOpen, setAddPromptOpen] = useState(false);
+  // Add Prompt opened for a list of one's own: on Bulk import.
+  const [addList, setAddList] = useState(false);
   // The usage cards (PROMPT-012), opened from the "…" menu's Show usage:
   // folded whenever the page opens, so the table sits right under the controls.
   const [usageOpen, setUsageOpen] = useState(false);
@@ -1556,7 +1564,20 @@ export default function PromptsPage() {
   // runs open the upgrade dialog instead.
   const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
-  const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
+  const openAddPrompt = guard(
+    () => {
+      setAddList(false);
+      setAddPromptOpen(true);
+    },
+    { action: tActions('addPrompts') },
+  );
+  const openAddList = guard(
+    () => {
+      setAddList(true);
+      setAddPromptOpen(true);
+    },
+    { action: tActions('addPrompts') },
+  );
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   // The brand's first run while it goes on: the table's answers are still coming.
@@ -1591,6 +1612,15 @@ export default function PromptsPage() {
   const [statusFilter, setStatusFilter] = useState<PromptStatusFilter>(() =>
     searchParams.get('status') === 'waiting' ? 'waiting' : 'tracked',
   );
+  // `?add=bulk`, from the Guide: Add Prompt opens on Bulk import, once.
+  const listAsked = useRef(searchParams.get('add') === 'bulk');
+  useEffect(() => {
+    if (!listAsked.current || !activeBrandId || !canManage) return;
+    listAsked.current = false;
+    writeUrlParams({ add: null });
+    openAddList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the brand is known
+  }, [activeBrandId, canManage]);
   const swapAsked = useRef(searchParams.get('swap') === '1');
   const [swapFor, setSwapFor] = useState<string | null>(null);
   // On /dashboard/prompts/{tracked,suggestions,topics,fan-outs} the route
@@ -2675,10 +2705,6 @@ export default function PromptsPage() {
                       }
                     : undefined
                 }
-                onShowSources={() => {
-                  showDataSources();
-                  if (view !== 'suggestions') showSection('all', 'suggestions');
-                }}
               />
             )}
             {tab === 'all' && canManage && (
@@ -2697,8 +2723,10 @@ export default function PromptsPage() {
               <>
                 <SuggestionsTab
                   brandId={activeBrandId}
+                  tracked={trackedCount}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
+                  onAddList={canManage ? openAddList : undefined}
                   onLoaded={() => setPromptDataWanted(true)}
                   onCountChange={(count) => listCounts.report('suggestions', count)}
                   exportRef={suggestionsExport}
@@ -2918,6 +2946,7 @@ export default function PromptsPage() {
           existingTexts={existingPromptTexts}
           defaultRegion={brandLocation(activeBrand?.region, activeBrand?.state)}
           open={addPromptOpen}
+          startOnBulk={addList}
           onClose={() => setAddPromptOpen(false)}
           onAdded={reloadAfterChange}
           onAddTopic={addTopicInPlace}
@@ -4877,6 +4906,7 @@ function AllPromptsTab({
               key={l}
               type="button"
               aria-pressed={layout === l}
+              data-guide={l === 'locations' ? 'locations-view' : undefined}
               onClick={() => changeLayout(l)}
               // Read ahead, so the Locations view opens on its data.
               onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
@@ -6053,6 +6083,7 @@ function AllPromptsTab({
                               size="xs"
                               variant="outline"
                               aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              data-guide="positions"
                               onClick={() => openPositionsPanel(p.id)}
                             >
                               {tFirstResults('seeAnswer')}
@@ -6064,6 +6095,7 @@ function AllPromptsTab({
                               size="icon-xs"
                               variant="outline"
                               aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              data-guide="positions"
                               title={tPrompts('table.seePositions')}
                               onClick={() => openPositionsPanel(p.id)}
                             >

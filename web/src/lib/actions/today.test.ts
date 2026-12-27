@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Where you stand (AC-02): the latest run's Visibility score, ranked among
+ * Where you stand (AC-02): the Visibility score over 7 days, ranked among
  * the brand's primary rivals (its Direct competitors), read as the person,
  * with when that run finished.
  */
@@ -67,7 +67,7 @@ describe('getTodayStanding', () => {
     });
     expect(m.summary).toHaveBeenCalledWith(expect.anything(), {
       brandId: 'b1',
-      dateFrom: '2026-11-18',
+      dateFrom: '2026-11-12',
       dateTo: '2026-11-18',
       everyCompetitor: true,
     });
@@ -77,6 +77,22 @@ describe('getTodayStanding', () => {
       ['eq', 'brand_id', 'b1'],
       ['eq', 'type', 'direct'],
     ]);
+  });
+
+  it('compares the 7 days up to the latest run with the 7 days before, never one day', async () => {
+    m.summary.mockResolvedValueOnce(summary(27.4)).mockResolvedValueOnce(summary(24));
+    expect(await getTodayStanding('b1')).toMatchObject({ score: 27.4, change: 3.4 });
+    expect(m.summary.mock.calls.map(([, days]) => [days.dateFrom, days.dateTo])).toEqual([
+      ['2026-11-12', '2026-11-18'],
+      ['2026-11-05', '2026-11-11'],
+    ]);
+  });
+
+  it('says no change while the 7 days before have no answers', async () => {
+    m.summary
+      .mockResolvedValueOnce(summary(27.4))
+      .mockResolvedValueOnce({ ...summary(0), totals: { aiVisibilityScore: null } });
+    expect(await getTodayStanding('b1')).toMatchObject({ score: 27.4, change: null });
   });
 
   it('falls back to every competitor with enough prompts without rivals', async () => {

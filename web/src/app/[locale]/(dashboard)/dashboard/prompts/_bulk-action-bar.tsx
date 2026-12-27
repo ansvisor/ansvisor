@@ -181,6 +181,7 @@ export function BulkActionBar({
             size="sm"
             className="h-7 gap-1.5 text-xs"
             onClick={onResume}
+            data-guide="resume-prompts"
             disabled={busy || (resumeQuota !== null && !resumeQuota.fits)}
           >
             <Play className="h-3 w-3" />

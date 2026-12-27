@@ -48,15 +48,15 @@ const order = (actions: ActionItem[], sort: ActionSort) =>
   [...actions].sort(compareActions(sort)).map((action) => action.id);
 
 describe('parseActionSort', () => {
-  it('opens on the most recently updated first when the URL names no sort', () => {
-    expect(DEFAULT_ACTION_SORT).toBe('updated');
-    expect(parseActionSort(null)).toBe('updated');
-    expect(parseActionSort('')).toBe('updated');
+  it('opens on the highest Priority Score first when the URL names no sort', () => {
+    expect(DEFAULT_ACTION_SORT).toBe('priority');
+    expect(parseActionSort(null)).toBe('priority');
+    expect(parseActionSort('')).toBe('priority');
   });
 
   it('takes an old link’s Newest to the one date sort, and anything unknown to the default', () => {
     expect(parseActionSort('newest')).toBe('updated');
-    expect(parseActionSort('created')).toBe('updated');
+    expect(parseActionSort('created')).toBe('priority');
   });
 
   it('keeps every sort the list has', () => {
@@ -67,8 +67,8 @@ describe('parseActionSort', () => {
 });
 
 describe('the Sort dropdown', () => {
-  it('offers one date sort, first, and Priority and Due date', () => {
-    expect(ACTION_SORT_CHOICES).toEqual(['updated', 'priority', 'due_date']);
+  it('offers Priority first, then one date sort and Due date', () => {
+    expect(ACTION_SORT_CHOICES).toEqual(['priority', 'updated', 'due_date']);
   });
 });
 

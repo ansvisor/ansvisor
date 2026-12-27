@@ -10,6 +10,14 @@ const queueNewPromptVolumes = vi.fn();
 vi.mock('../lib/new-prompt-volumes.js', () => ({
   queueNewPromptVolumes: (...args) => queueNewPromptVolumes(...args),
 }));
+const queueFirstPicks = vi.fn();
+vi.mock('../lib/first-picks.js', () => ({
+  queueFirstPicks: (...args) => queueFirstPicks(...args),
+}));
+const runTrackingJob = vi.fn();
+vi.mock('../lib/job-runner.js', () => ({
+  runTrackingJob: (...args) => runTrackingJob(...args),
+}));
 
 const { default: router } = await import('./internal-new-prompt-volumes.js');
 
@@ -21,6 +29,8 @@ let url;
 beforeEach(async () => {
   vi.stubEnv('CRON_SECRET', 'secret');
   queueNewPromptVolumes.mockReset().mockResolvedValue({ queued: true });
+  queueFirstPicks.mockReset();
+  runTrackingJob.mockReset();
   log.error.mockReset();
   const app = express();
   app.use(express.json());
@@ -53,6 +63,17 @@ describe('POST /api/internal/new-prompt-volumes', () => {
     expect(res.status).toBe(202);
     expect(await res.json()).toEqual({ success: true, queued: true });
     expect(queueNewPromptVolumes).toHaveBeenCalledWith(BRAND);
+  });
+
+  it('asks a first day’s picks too, only when told they are picks', async () => {
+    await post({ brandId: BRAND });
+    expect(queueFirstPicks).not.toHaveBeenCalled();
+    // Whatever the analysis says: the picks are asked anyway.
+    queueNewPromptVolumes.mockResolvedValue({ queued: false, reason: 'off' });
+    await post({ brandId: BRAND, firstPicks: true });
+    expect(queueFirstPicks).toHaveBeenCalledWith(BRAND, { run: expect.any(Function) });
+    queueFirstPicks.mock.calls[0][1].run('job1', { priority: true });
+    expect(runTrackingJob).toHaveBeenCalledWith('job1', undefined, { priority: true });
   });
 
   it('says why nothing was queued', async () => {

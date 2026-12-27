@@ -11,7 +11,7 @@ const placeOf = (value: string, min: number) => {
 };
 
 /**
- * GET /api/chat/runs/{id}/why/{n}/{cause}/{row}
+ * GET /api/chat/runs/{id}/why/{n}/{cause}/{row}, or …/{n}/answers/{row}
  *
  * The evidence drawer's answer on a Why card (CHAT-22 §1 item 4): the
  * engine, its day, a passage with the brand named, and the pages it cited,
@@ -26,7 +26,7 @@ export async function GET(_req: Request, { params }: Params) {
     const path = await params;
     const runId = runIdOf(path.id);
     const n = placeOf(path.n, 1);
-    const cause = placeOf(path.cause, 0);
+    const cause = path.cause === 'answers' ? path.cause : placeOf(path.cause, 0);
     const row = placeOf(path.row, 0);
     if (!runId || n === null || cause === null || row === null) {
       return runFailure(404, 'not_found', 'not_found', 'Not found');

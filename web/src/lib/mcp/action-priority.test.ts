@@ -46,6 +46,7 @@ const ACTIONS = [
 
 let actionRows: Record<string, unknown>[] = ACTIONS;
 let taskRows: Record<string, unknown>[] = [];
+let eventRows: Record<string, unknown>[] = [];
 /** What get_action's own row adds to the first action. */
 let detail: Record<string, unknown> = {};
 /** A database without 00366: reading dismiss_reason fails with 42703. */
@@ -81,7 +82,8 @@ function builder(table: string) {
           },
     then: (resolve: (v: { data: unknown; error: null }) => void) =>
       resolve({
-        data: table === 'actions' ? actionRows : table === 'action_tasks' ? taskRows : [],
+        data:
+          { actions: actionRows, action_tasks: taskRows, action_events: eventRows }[table] ?? [],
         error: null,
       }),
   };
@@ -262,6 +264,119 @@ describe('getActionFor', () => {
       expect(action?.tasks[0].details).toMatchObject({ check: 'manual' });
     } finally {
       taskRows = [];
+    }
+  });
+
+  it("words a generated task's title as the app does, and keeps one a person wrote", async () => {
+    const task = { status: 'todo', details: null };
+    detail = {
+      payload: {
+        targetEntity: 'regions',
+        targetCount: 1,
+        targets: [{ id: 'GB', label: 'United Kingdom' }],
+      },
+    };
+    taskRows = [
+      { ...task, id: 't1', position: 1, task_key: 'refresh_content', title: null },
+      {
+        ...task,
+        id: 't2',
+        position: 2,
+        task_key: 'analyze_citations',
+        title: null,
+        title_params: { count: 11, entity: 'sources' },
+      },
+      // The action's only target by name, as its drawer says it.
+      {
+        ...task,
+        id: 't3',
+        position: 3,
+        task_key: 'analyze_country_gap',
+        title: null,
+        title_params: { count: 1, entity: 'regions' },
+      },
+      // Renamed: the key stays, the person's words win.
+      {
+        ...task,
+        id: 't4',
+        position: 4,
+        task_key: 'refresh_content',
+        title: 'Update the pricing page',
+        title_params: { count: 2, entity: 'pages' },
+      },
+      { ...task, id: 't5', position: 5, task_key: null, title: 'Call the editor' },
+      // A key the app has no words for: no title, never the key's path.
+      { ...task, id: 't6', position: 6, task_key: 'retired_task', title: null },
+    ];
+    try {
+      const action = await getActionFor(auth, 'a1');
+      expect(action?.tasks.map((t) => t.title)).toEqual([
+        'Refresh outdated content',
+        'Analyze citations across 11 sources',
+        'Compare visibility across United Kingdom',
+        'Update the pricing page',
+        'Call the editor',
+        null,
+      ]);
+      expect(action?.tasks[1]).toMatchObject({
+        task_key: 'analyze_citations',
+        title_params: { count: 11, entity: 'sources' },
+      });
+    } finally {
+      taskRows = [];
+      detail = {};
+    }
+  });
+
+  it("names the count left in a task's title, as the action's title does (AC-009)", async () => {
+    detail = { payload: { targetEntity: 'prompts', targetCount: 13 } };
+    entityCounts = [
+      { action_id: 'a1', entity_type: 'prompts', total: 13, removed: 1, removed_labels: ['x'] },
+    ];
+    taskRows = [
+      {
+        id: 't1',
+        position: 1,
+        task_key: 'validate_citations',
+        title: null,
+        title_params: { count: 13, entity: 'prompts' },
+        status: 'todo',
+        details: null,
+      },
+    ];
+    try {
+      const action = await getActionFor(auth, 'a1');
+      expect(action?.tasks[0].title).toBe('Validate citations across 12 prompts');
+    } finally {
+      taskRows = [];
+      entityCounts = [];
+      detail = {};
+    }
+  });
+
+  it("words a generated task's title in the event trail too", async () => {
+    eventRows = [
+      {
+        event: 'task_ready_for_review',
+        data: { taskId: 't1', task: 'refresh_content', title: null },
+        created_at: '2026-10-14T00:00:00Z',
+      },
+      {
+        event: 'task_ready_for_review',
+        data: { taskId: 't2', task: 'refresh_content', title: 'Update the pricing page' },
+        created_at: '2026-10-14T01:00:00Z',
+      },
+      { event: 'task_status', data: { taskId: 't1', to: 'completed' }, created_at: '2026-10-15' },
+    ];
+    try {
+      const action = await getActionFor(auth, 'a1');
+      expect(action?.events.map((e) => e.data)).toEqual([
+        { taskId: 't1', task: 'refresh_content', title: 'Refresh outdated content' },
+        { taskId: 't2', task: 'refresh_content', title: 'Update the pricing page' },
+        { taskId: 't1', to: 'completed' },
+      ]);
+    } finally {
+      eventRows = [];
     }
   });
 

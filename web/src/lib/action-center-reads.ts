@@ -3,9 +3,11 @@ import type * as actionCenterCounts from '@/lib/actions/action-center-counts';
 import type * as kpis from '@/lib/actions/kpis';
 import type * as suggestedAreas from '@/lib/actions/suggested-areas';
 import type * as team from '@/lib/actions/team';
+import type * as playbooks from '@/lib/actions/playbooks';
+import type * as today from '@/lib/actions/today';
+import type * as todayDataStatus from '@/lib/actions/today-data-status';
 import type * as todayFocus from '@/lib/actions/today-focus';
 import type * as todayNewAreas from '@/lib/actions/today-new-areas';
-import type * as todayQueue from '@/lib/actions/today-queue';
 import type * as todayTopic from '@/lib/actions/today-topic';
 
 /**
@@ -36,9 +38,14 @@ export const ACTION_CENTER_READS = [
   'kpiSnapshots',
   // Today: what it reads beside getTodayStart.
   'todayFocus',
-  'todayQueue',
   'todayNewAreas',
   'todayTopic',
+  // The facts row over Playbook and All, when Today hasn't read them this visit.
+  'todayOverview',
+  'todayStanding',
+  'playbook',
+  // Signals: the findings being watched.
+  'todayDataStatus',
 ] as const;
 export type ActionCenterRead = (typeof ACTION_CENTER_READS)[number];
 
@@ -72,6 +79,9 @@ export const getContentAreaCard = via<typeof suggestedAreas.getContentAreaCard>(
 export const getPromptsAreaCard = via<typeof suggestedAreas.getPromptsAreaCard>('promptsAreaCard');
 export const getKpiSnapshots = via<typeof kpis.getKpiSnapshots>('kpiSnapshots');
 export const getTodayFocus = via<typeof todayFocus.getTodayFocus>('todayFocus');
-export const getTodayQueue = via<typeof todayQueue.getTodayQueue>('todayQueue');
 export const getTodayNewAreas = via<typeof todayNewAreas.getTodayNewAreas>('todayNewAreas');
 export const getTodayTopic = via<typeof todayTopic.getTodayTopic>('todayTopic');
+export const getTodayOverview = via<typeof today.getTodayOverview>('todayOverview');
+export const getTodayStanding = via<typeof today.getTodayStanding>('todayStanding');
+export const getPlaybook = via<typeof playbooks.getPlaybook>('playbook');
+export const getTodayDataStatus = via<typeof todayDataStatus.getTodayDataStatus>('todayDataStatus');

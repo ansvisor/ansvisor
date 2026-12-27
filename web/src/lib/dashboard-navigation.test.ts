@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Bot, LayoutDashboard, Megaphone, Target } from 'lucide-react';
 import messages from '../../messages/en.json';
 import { dashboardNav } from '@/config/dashboard';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
@@ -33,6 +34,7 @@ describe('getDashboardNavLabel', () => {
         ]),
       ]),
     );
+    titles.push(GUIDE_NAV_ITEM.title);
 
     expect(Object.keys(dashboardNavLabelKeys).sort()).toEqual([...new Set(titles)].sort());
 
@@ -140,6 +142,7 @@ describe('the Ads item', () => {
       'AI Referral Traffic',
       'Ads',
       'Dashboards',
+      'Reports',
     ]);
     const hrefs = dashboardNav.flatMap((group) => group.items.map((item) => item.href));
     expect(hrefs.indexOf('/dashboard/ads')).toBe(hrefs.indexOf('/dashboard/traffic') + 1);
@@ -480,23 +483,22 @@ describe('the simplified menu', () => {
         '/dashboard/traffic',
         '/dashboard/ads',
         '/dashboard/dashboards',
+        '/dashboard/reports',
       ],
-      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit', '/dashboard/reports'],
+      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit'],
     ]);
   });
 
-  it('opens the Action Center on Playbook, Today, Actions, Signals and Agents', () => {
+  it('opens the Action Center on Actions, Signals and Agents', () => {
     expect(actionCenter).toMatchObject({ title: 'Action Center', icon: Target });
     expect(actionCenter.requiredFeature).toBeUndefined();
     expect(tabs.map((tab) => [tab.title, tab.href])).toEqual([
-      ['Playbook', '/dashboard/action-center/playbook'],
-      ['Today', '/dashboard/action-center/today'],
-      ['Actions', '/dashboard/action-center/actions'],
+      ['Actions', '/dashboard/action-center/today'],
       ['Signals', '/dashboard/action-center/signals'],
       ['Agents', '/dashboard/agents'],
     ]);
     // Agent Center, moved in at its own address, gated as it was.
-    expect(tabs[4]).toEqual({
+    expect(tabs[2]).toEqual({
       title: 'Agents',
       href: '/dashboard/agents',
       icon: Bot,
@@ -525,26 +527,10 @@ describe('the simplified menu', () => {
         canUse: (feature) => feature !== 'ai_agent' || gates.agents !== false,
         chatAgentic: gates.chatAgentic,
       }).map((child) => child.title);
-    expect(shown({ chatAgentic: true })).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-      'Agents',
-    ]);
-    expect(shown({ chatAgentic: false })).toEqual(['Playbook', 'Today', 'Actions', 'Signals']);
-    expect(shown({ chatAgentic: true, agents: false })).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-    ]);
-    expect(shown({ chatAgentic: true }, ['agents'])).toEqual([
-      'Playbook',
-      'Today',
-      'Actions',
-      'Signals',
-    ]);
+    expect(shown({ chatAgentic: true })).toEqual(['Actions', 'Signals', 'Agents']);
+    expect(shown({ chatAgentic: false })).toEqual(['Actions', 'Signals']);
+    expect(shown({ chatAgentic: true, agents: false })).toEqual(['Actions', 'Signals']);
+    expect(shown({ chatAgentic: true }, ['agents'])).toEqual(['Actions', 'Signals']);
     // Without gates (no plan to go by), an entry for some plans only is left out.
     expect(visibleNavChildren(actionCenter).map((child) => child.title)).not.toContain('Agents');
   });
@@ -565,17 +551,18 @@ describe('the simplified menu', () => {
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/today')).toBe(true);
     expect(isNavItemActive(actionCenter, '/dashboard/agents/abc')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/agents/abc/edit')).toBe('/dashboard/agents');
-    // KPIs opens from Actions › Summary: Actions is its current entry.
-    expect(activeChildHref(tabs, '/dashboard/action-center/kpis')).toBe(
-      '/dashboard/action-center/actions',
-    );
+    // Playbook and All are Actions' other views, and KPIs opens from its Summary.
+    for (const page of ['today', 'playbook', 'actions', 'actions/abc', 'kpis'])
+      expect(activeChildHref(tabs, `/dashboard/action-center/${page}`)).toBe(
+        '/dashboard/action-center/today',
+      );
     expect(isNavItemActive(actionCenter, '/dashboard/action-center/kpis')).toBe(true);
     expect(activeChildHref(tabs, '/dashboard/action-center/review')).toBeNull();
     expect(isNavItemActive(actionCenter, '/dashboard/agent')).toBe(false);
   });
 
   it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
-    for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents']) {
+    for (const title of ['Actions', 'Signals', 'Agents']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }
@@ -612,10 +599,7 @@ describe('visibleNavGroups', () => {
       .flatMap((group) => group.items)
       .filter((item) => shouldShowDashboardNavItem(item, prefs, new Set(['content']), true, all));
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
-    expect(items(['content'])[2]).toEqual([
-      'Execution',
-      ['Action Center', 'Site Audit', 'Reports'],
-    ]);
+    expect(items(['content'])[2]).toEqual(['Execution', ['Action Center', 'Site Audit']]);
   });
 
   it('drops a group whose items are all off, title and all', () => {
@@ -632,12 +616,13 @@ describe('the Connect AI apps line', () => {
   });
 });
 
-// Dashboards (#3643): a brand's own views, last of Analytics, on every plan.
+// Dashboards (#3643): a brand's own views, before Reports, which closes Analytics; on every plan.
 describe('the Dashboards item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
 
-  it('closes Analytics, on every plan, with its own label', () => {
-    expect(analytics.at(-1)).toEqual({
+  it('sits above Reports, last of Analytics, on every plan, with its own label', () => {
+    expect(analytics.at(-1)?.title).toBe('Reports');
+    expect(analytics.at(-2)).toEqual({
       title: 'Dashboards',
       href: '/dashboard/dashboards',
       icon: LayoutDashboard,

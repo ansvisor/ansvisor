@@ -8,9 +8,8 @@ import type { FocusCard } from '@/lib/actions/today-focus';
 import { FocusSection } from './focus-section';
 
 /**
- * Today's focus in the List view (Plan v3, item 8): the dark strip over it,
- * a status box and one main button of fixed width on each row, and what was
- * completed today after the open rows with its result line.
+ * Do these first on Today: compact rows with one main button each, and what
+ * was completed today after the open ones with its result line.
  */
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -30,7 +29,6 @@ const reads = vi.hoisted(() => ({
   getActions: vi.fn(),
   getTodayFocus: vi.fn(),
   skipTodayFocus: vi.fn(),
-  getTodayQueue: vi.fn(),
 }));
 vi.mock('@/lib/action-center-reads', () => reads);
 vi.mock('@/lib/actions/action-center', () => ({ getActions: reads.getActions }));
@@ -46,7 +44,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-18T11:00:00Z'));
   Object.values(reads).forEach((fn) => fn.mockReset());
-  reads.getTodayQueue.mockResolvedValue({ upNext: [], suggestedId: null, more: 0 });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -110,46 +107,43 @@ async function draw(focus: FocusCard[], listed: ActionItem[], onUpgrade?: () => 
 }
 
 describe('FocusSection in the List view', () => {
-  it('shows the dark strip with the tasks, time left and today’s progress', async () => {
-    const open = action('a');
-    await draw(
-      [focusCard(open), focusCard(action('b'), { effort: '~30m' })],
-      [open, action('c', { status: 'completed', updatedAt: '2026-12-18T07:40:00Z' })],
-    );
-    const strip = container.querySelector('[data-today-strip="list"]')!;
-    expect(strip.textContent).toContain("Today's focus · 3 tasks · about 45 min");
-    expect(strip.textContent).toContain('1 of 3 done');
-  });
-
-  it('gives each row a status box and one main button of the same width', async () => {
+  it('gives each row one main button of one word, the agent offered beside it', async () => {
     const going = action('b', { status: 'in_progress', taskTotal: 2, taskCompleted: 1 });
     await draw([focusCard(action('a'), { who: 'agent' }), focusCard(going)], [going]);
-    const rows = container.querySelectorAll('[data-focus-id]');
-    expect(
-      [...rows].map((row) =>
-        row.querySelector('[data-row-status]')?.getAttribute('data-row-status'),
-      ),
-    ).toEqual(['todo', 'in_progress']);
-    const buttons = [...rows].map((row) => row.querySelector('a[data-action^="today.focus."]')!);
-    expect(buttons.map((b) => b.textContent)).toEqual(['Let the agent do it', 'Continue']);
-    for (const button of buttons) {
-      expect(button.className).toContain('w-40');
-      expect(button.querySelector('span')?.className).toContain('truncate');
-    }
+    const rows = [...container.querySelectorAll('[data-focus-id]')];
+    expect(rows.map((row) => row.getAttribute('data-row-status-of'))).toEqual([
+      'todo',
+      'in_progress',
+    ]);
+    expect(rows.map((row) => [...row.querySelectorAll('a')].map((a) => a.textContent))).toEqual([
+      ['Let the agent do it', 'Start'],
+      ['Continue'],
+    ]);
+    // Effort where there are no steps to count; the steps done where there are.
+    expect(rows[0].textContent).toContain('about ~15m');
+    expect(rows[1].textContent).toContain('1 of 2 steps done');
+  });
+
+  it('takes a completed one out of the open rows at once', async () => {
+    const done = action('a', { status: 'completed', updatedAt: '2026-12-18T07:40:00Z' });
+    await draw([focusCard(action('a')), focusCard(action('b'))], [done]);
+    expect(container.querySelector('[data-focus-id="a"]')).toBeNull();
+    expect(container.querySelector('[data-done-id="a"]')).not.toBeNull();
+    expect(container.querySelector('[data-focus-id="b"]')).not.toBeNull();
   });
 
   it('lists today’s completed tasks after the open ones, with their result line', async () => {
     const done = action('c', { status: 'completed', updatedAt: '2026-12-18T07:40:00Z' });
     await draw([focusCard(action('a'))], [done]);
     const row = container.querySelector('[data-done-id="c"]')!;
-    expect(row.querySelector('[data-row-status="done"]')).not.toBeNull();
+    expect(row.querySelector('[aria-label="Done"]')).not.toBeNull();
     expect(row.textContent).toContain('Result will be measured on the next runs');
     expect(row.querySelector('a')).toBeNull();
   });
 
-  it('shows neither the strip nor done rows while read-only', async () => {
+  it('shows no done rows while read-only', async () => {
     await draw([focusCard(action('a'))], [], () => {});
-    expect(container.querySelector('[data-today-strip]')).toBeNull();
+    expect(container.querySelector('[data-done-id]')).toBeNull();
     expect(reads.getActions).not.toHaveBeenCalled();
     expect(container.textContent).toContain('Needs a plan');
   });

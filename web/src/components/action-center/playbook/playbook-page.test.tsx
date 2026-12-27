@@ -3,11 +3,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildPlaybook, type PlaybookFacts, type PlaybookRecord } from '@/lib/playbooks/state';
+import { resetViewFacts } from '@/lib/action-center/view-facts';
 import messages from '../../../../messages/en.json';
 
 /**
- * Action Center › Playbook: the goal card, the four phases and their steps
- * as the brand's data has them; each step's buttons do the work in place
+ * Actions › Playbook: the route strip, the phases' open steps as the
+ * brand's data has them; each step's buttons do the work in place
  * (assign, add the suggested prompts or competitors) or open the page doing
  * it, done steps fold away, admins and managers start the playbook and skip
  * a step, and the day-14 report is marked opened from its step.
@@ -66,6 +67,12 @@ const actions = vi.hoisted(() => ({
   setPlaybookTarget: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/playbooks', () => actions);
+// The facts row's reads: the playbook's own are the page's.
+vi.mock('@/lib/action-center-reads', () => ({
+  getTodayOverview: vi.fn(async () => null),
+  getTodayStanding: vi.fn(async () => null),
+  getPlaybook: vi.fn(async () => null),
+}));
 const MEMBERS = [
   { userId: 'u1', email: 'me@example.com', fullName: null, avatarUrl: null },
   { userId: 'u2', email: 'ada@example.com', fullName: 'Ada Park', avatarUrl: null },
@@ -227,6 +234,7 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   vi.clearAllMocks();
+  resetViewFacts();
   brandId = 'b1';
   canManage = true;
   agents = true;
@@ -294,34 +302,48 @@ describe('PlaybookPage', () => {
     );
   });
 
-  it('shows the goal on the shared dark goal card, Go to next step the one that shines', async () => {
+  it('heads the steps with the route on a quiet strip, in the card Today and All share', async () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
-    const card = q('[data-goal-card]')!;
-    expect(card.querySelector('#playbook-goal-title')).not.toBeNull();
-    expect(card.querySelectorAll('.glow-shine')).toHaveLength(1);
+    const card = q('[data-slot="actions-card"]')!;
+    expect(card.querySelector('[data-action-view="playbook"]')?.getAttribute('aria-current')).toBe(
+      'page',
+    );
+    // The steps left, beside the view's name.
+    expect(card.querySelector('[data-count="playbook"]')?.textContent).toBe('14');
+    const strip = card.querySelector('[data-playbook-route="shelf"]')!;
+    // The site type's one goal leads (owner, 22 Dec 2026); the route is under it.
+    expect(strip.querySelector('#playbook-goal-title')?.textContent).toContain(
+      'More sales from AI',
+    );
+    expect(strip.textContent).toContain('Your route: AI shopping');
+    expect(strip.querySelector('[data-see-all-goals]')?.textContent).toBe('Change route');
+    expect(strip.textContent).toContain('2 of 16 steps done');
+    // No dark goal card over the steps.
+    expect(q('[data-goal-card]')).toBeNull();
   });
 
-  it('shows the phases and each step as the data has it', async () => {
+  it('shows each phase’s open steps as the data has them', async () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
-    // The site type's one goal leads (owner, 22 Dec 2026); the route is pressed under it.
-    expect(q('#playbook-goal-title')?.textContent).toBe('More sales from AI');
-    expect(q('[data-goal-option="shelf"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(container.textContent).toContain('2 of 16 steps done');
-    expect(q('[data-playbook-next]')?.textContent).toBe(
-      'Connect Search Console and Google Analytics',
-    );
-    expect([...container.querySelectorAll('[data-phase]')].map((s) => s.id)).toEqual([
+    expect([...container.querySelectorAll('[id^="playbook-phase-"]')].map((s) => s.id)).toEqual([
       'playbook-phase-setup',
       'playbook-phase-data',
       'playbook-phase-win',
       'playbook-phase-grow',
     ]);
+    expect(q('#playbook-phase-setup')?.textContent).toMatch(/Setup2 of \d+ done/);
+    // One black button on the page: the next step's.
+    const black = [...container.querySelectorAll('[data-step] a, [data-step] button')].filter((b) =>
+      b.className.includes('bg-primary '),
+    );
+    expect(black.map((b) => b.closest('[data-step]')!.getAttribute('data-step'))).toEqual([
+      'google',
+    ]);
     // The prompt quota counts its prompts; the first week waits with no button.
     expect(step('prompts')?.textContent).toContain('142 of 200 prompts');
     expect(step('first_week')?.getAttribute('data-state')).toBe('waiting');
-    expect(step('first_week')?.querySelector('a, button')).toBeNull();
+    expect(step('first_week')?.querySelector('a, [data-action]')).toBeNull();
     // Growing waits for the first wins, and can still be started.
     expect(step('shelf_agent')?.textContent).toContain('After the first wins');
   });
@@ -386,17 +408,27 @@ describe('PlaybookPage', () => {
     await render();
     const agent = step('shelf_agent')!.querySelector('[data-action="agent"]')!;
     expect(agent.getAttribute('href')).toBe('/dashboard/settings/billing');
-    expect(agent.textContent).toBe('Agents: upgrade your plan');
+    expect(agent.textContent).toBe('Upgrade');
+    expect(agent.getAttribute('title')).toBe('Agents: upgrade your plan');
   });
 
-  it('folds the done steps of a phase away until asked', async () => {
+  it('folds the done steps into one line at the end until asked', async () => {
     actions.getPlaybook.mockResolvedValue(playbook());
     await render();
     expect(step('feed')).toBeNull();
-    const toggle = q('#playbook-phase-setup [data-show-done]');
-    expect(toggle?.textContent).toBe('Show 2 completed steps');
-    await click(toggle);
+    expect(q('[data-done-steps]')?.textContent).toBe('2 steps done·Show');
+    await click(q('[data-show-done]'));
     expect(step('feed')?.getAttribute('data-state')).toBe('done');
+    await click(q('[data-show-done]'));
+    expect(step('feed')).toBeNull();
+  });
+
+  it('unfolds the done steps when the address names one of them', async () => {
+    window.history.replaceState(null, '', '#playbook-step-feed');
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(step('feed')).not.toBeNull();
+    window.history.replaceState(null, '', window.location.pathname);
   });
 
   it('starts with the goal picked, for admins and managers, then reads it again', async () => {
@@ -409,36 +441,8 @@ describe('PlaybookPage', () => {
     expect(toast.success).toHaveBeenCalledWith('Playbook started');
     expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
     expect(q('[data-playbook-day]')?.textContent).toBe('Day 7 of 14');
-    expect(q('#playbook-goal-title')?.textContent).toBe('More sales from AI');
-    expect(q('[data-goal-option="category"]')?.getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('changes the goal of a started playbook, keeping the steps done', async () => {
-    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
-    await render();
-    const options = [...container.querySelectorAll('[data-goal-option]')];
-    expect(options.map((o) => o.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
-    // One or two words each (owner, 11 Dec 2026); the recommended one has a star.
-    expect(options.map((o) => o.textContent)).toEqual([
-      'AI shopping',
-      'Category',
-      'Beat rivalRecommended',
-    ]);
-    // The details open on hover, and are each button's description: why the
-    // recommended goal is recommended, and that the steps done are kept.
-    const about = (key: string) =>
-      q(`#${q(`[data-goal-option="${key}"]`)!.getAttribute('aria-describedby')}`)!;
-    expect(about('rival').querySelector('[data-reason]')?.textContent).toBe(
-      'We recommend "Beat your rival": The biggest share of the searches behind your prompts compares brands.',
-    );
-    expect(about('rival').textContent).toContain("The steps you've done are kept.");
-    expect(about('shelf').textContent).toContain('Get onto AI shopping shelves');
-    expect(about('shelf').textContent).not.toContain('kept');
-    await click(q('[data-goal-option="shelf"]'));
-    expect(actions.startPlaybook).not.toHaveBeenCalled();
-    await click(q('[data-goal-option="rival"]'));
-    expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'rival');
-    expect(toast.success).toHaveBeenCalledWith("Route changed. The steps you've done are kept.");
+    expect(q('[data-playbook-route]')?.getAttribute('data-playbook-route')).toBe('category');
+    expect(q('[data-playbook-route]')?.textContent).toContain('Your route: Category');
   });
 
   it('lists any goal’s steps, phase by phase, without starting it (owner, 6 Dec 2026)', async () => {
@@ -463,7 +467,7 @@ describe('PlaybookPage', () => {
     await click(q('[data-see-all-goals]'));
     expect(q('[data-playbook-chooser="browse"]')).not.toBeNull();
     expect(q('#playbook-goal-title')).toBeNull();
-    expect(q('[data-playbook-phases]')).toBeNull();
+    expect(q('[data-step]')).toBeNull();
     // The goal in progress says so and leads back; the others switch, the steps done kept.
     expect(q('[data-option="shelf"] [data-in-progress]')?.textContent).toBe('In progress');
     expect(q('[data-start="shelf"]')).toBeNull();
@@ -471,7 +475,7 @@ describe('PlaybookPage', () => {
     expect(container.textContent).toContain("The steps you've done are kept.");
     await click(q('[data-back="shelf"]'));
     expect(q('#playbook-goal-title')).not.toBeNull();
-    expect(q('[data-playbook-phases]')).not.toBeNull();
+    expect(q('[data-step]')).not.toBeNull();
     await click(q('[data-see-all-goals]'));
     await click(q('[data-playbook-back]'));
     expect(q('#playbook-goal-title')).not.toBeNull();
@@ -497,9 +501,11 @@ describe('PlaybookPage', () => {
     await render();
     expect(q('[data-start]')).toBeNull();
     expect(container.textContent).toContain('An admin or manager starts the playbook.');
+    await act(async () => root.unmount());
+    root = createRoot(container);
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
-    expect(q('[data-goal-options]')).toBeNull();
+    expect(q('[data-see-all-goals]')?.textContent).toBe('See all routes');
     expect(container.textContent).not.toContain('Skip for now');
     expect(step('google')!.querySelector('[data-action="connect_google"]')).not.toBeNull();
   });
@@ -509,7 +515,7 @@ describe('PlaybookPage', () => {
     await render();
     const picker = step('google')!.querySelector<HTMLSelectElement>('[data-action="assign"]')!;
     expect([...picker.options].map((o) => o.textContent)).toEqual([
-      'Give to a teammate',
+      'Assign',
       'me@example.com',
       'Ada Park',
     ]);
@@ -552,7 +558,7 @@ describe('PlaybookPage', () => {
     await render();
     const add = step('prompts')!.querySelector('[data-action="add_prompts"]')!;
     // The button says what it does; the count is in the step's text.
-    expect(add.textContent).toBe('Add suggested prompts');
+    expect(add.textContent).toBe('Add');
     expect(add.getAttribute('title')).toBe('Add 30 suggested prompts');
     expect(step('prompts')!.querySelector('[data-suggestions]')?.textContent).toBe(
       '30 prompt suggestions ready',
@@ -706,10 +712,10 @@ describe('PlaybookPage', () => {
     await click(q('[data-action="playbook.view.board"]'));
     expect(window.location.search).toContain('view=board');
     expect(q('[data-playbook-view="board"]')).not.toBeNull();
-    // The List's parts give way to the Board; switching back brings them.
-    expect(q('[data-playbook-phases]')).toBeNull();
+    // The List's groups give way to the Board; switching back brings them.
+    expect(q('[id^="playbook-phase-"]')).toBeNull();
     await click(q('[data-action="playbook.view.list"]'));
-    expect(q('[data-playbook-phases]')).not.toBeNull();
+    expect(q('[id^="playbook-phase-"]')).not.toBeNull();
     window.history.replaceState(null, '', window.location.pathname);
   });
 
@@ -719,9 +725,8 @@ describe('PlaybookPage', () => {
     await render();
     const board = q('[data-playbook-view="board"]')!;
     const cards = [...board.querySelectorAll('[data-slot="playbook-board-card"]')];
-    const total = Number(/of (\d+) steps done/.exec(board.textContent ?? '')?.[1]);
+    const total = Number(/of (\d+) steps done/.exec(container.textContent ?? '')?.[1]);
     expect(cards).toHaveLength(total);
-    expect(board.querySelectorAll('[data-step-bar]')).toHaveLength(total);
     expect(cards[0].textContent).toMatch(/^Step \d+ · /);
     for (const card of cards) {
       expect(card.querySelectorAll('a, button').length).toBeLessThanOrEqual(1);

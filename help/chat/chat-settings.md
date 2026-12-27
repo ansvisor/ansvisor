@@ -47,6 +47,6 @@ When one of your agents stops to ask you something or to wait for your OK on a c
 
 ## Product tour
 
-**Take the tour**, under **Product tour**, starts the product tour again from its first topic: each page opens with Chat beside it, explaining the page in a few lines. It shows only while **Open Chat on every page** is on, since the tour runs in that side panel.
+**Take the tour**, under **Product tour**, starts the guide over the app again: short cards that point at the main parts, one at a time.
 
 Workspace rules, such as which tools Chat may use on its own, are in the **Tool policy** tab; only Admins change them.

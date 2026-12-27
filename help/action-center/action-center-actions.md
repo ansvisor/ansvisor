@@ -1,31 +1,31 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, source, action source, where did this action come from, source filter, worked by, agent filter, results by kind, scorecard in summary, summary view, month summary, copy summary, who did the work, stuck actions, measured results, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities, waiting work, audit pages waiting, content opportunities waiting, suggested, suggested actions, accept action, to do, take on an action]
+keywords: [actions, source, action source, where did this action come from, source filter, worked by, agent filter, results by kind, scorecard in summary, summary view, month summary, copy summary, who did the work, stuck actions, measured results, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities, waiting work, audit pages waiting, content opportunities waiting, suggested, suggested actions, accept action, to do, take on an action, all actions, today playbook all, do these first]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-27
+last_checked: 2026-12-27
 owner: Cihan
-app_version: 0.3.0
+app_version: 0.5.0
 approved: true
 sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
 ---
 
-An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
+An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run. The **Actions** tab shows them in three views: **Today**, **Playbook** and **All**. This article is about **All**, the whole list.
 
-## Today's focus
+## What to do first
 
-What to do today is on the **Today** tab: **Today's focus** lists your three highest-impact open actions that are yours or no one's yet, ranked as your daily suggestion in Chat is. That's the **Priority Score**, plus a little for each day an action has waited and for writing you can start in the Content Editor now. The **Actions** tab lists every open action; sort it by Priority to see what comes next.
+What to do now is on **Today**: **Do these first** lists your three highest-impact open actions that are yours or no one's yet, ranked as your daily suggestion in Chat is. That's the **Priority Score**, plus a little for each day an action has waited and for writing you can start in the Content Editor now. **All** lists every open action, highest Priority Score first.
 
 ## Agent work
 
-When Chat is on, the **Agent work** gear beside **Today's focus** sets how far your workspace's agents go without a person:
+When Chat is on, the **Agent work** gear beside **Do these first** on Today sets how far your workspace's agents go without a person:
 
 - **I approve first**, where every workspace starts: each change an agent makes waits for someone's OK.
 - **Agent starts on its own**: each agent follows its own mode, **Ask me first**, **Auto** or **Full auto**.
 
-Either way, agents always ask before publishing or sending. The exception is an agent an Admin has allowed to publish and send on its own. Only Admins change the setting; everyone sees it, with who changed it last and when. The panel opens above the gear, clear of the focus rows' buttons. It is also in **Settings › Chat**.
+Either way, agents always ask before publishing or sending. The exception is an agent an Admin has allowed to publish and send on its own. Only Admins change the setting; everyone sees it, with who changed it last and when. The panel opens above the gear, clear of the rows' buttons. It is also in **Settings › Chat**.
 
 ## Action categories
 
@@ -48,7 +48,7 @@ Red and yellow are for admins and managers. Point at a dot to read why.
 
 ## Summary cards
 
-Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities** to narrow the table to what it counts, and click it again to clear it.
+Four cards open **Summary**, beside **List** and **Board**. Click **Start here**, **At risk** or **Opportunities** to see the actions it counts on the **List**; the chip's **×** there clears it.
 
 - **Open actions**: how many are open, a bar splitting them into at risk (red), opportunities (green) and the rest, and a line with **closed this week**, **in progress** and **refreshed this week**. Click **in progress** to list the actions someone is working on.
 - **Start here**: your top actions, the five highest-priority open ones, with the highest priority level among open actions, such as **Critical**.
@@ -57,7 +57,7 @@ Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities*
 
 ## Filters
 
-The list's white card holds its filters: the category chips, **New action** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee**, **Source**, **Worked by** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off.
+The list's card has **New action** beside the views, then its filters: the category chips and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee**, **Source**, **Worked by** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number beside **All**; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off.
 
 ## Where an action came from
 
@@ -65,10 +65,10 @@ Each row and Board card has a source chip: **Signals** for actions the nightly r
 
 ## New and closed actions
 
-The **Open actions** card reads like "55 open actions", "3 new since your last visit" when something is new, and "12 closed this week" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.
+The **Open actions** card on **Summary** reads like "55 open actions", "3 new since your last visit" when something is new, and "12 closed this week" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.
 
 - **New**: a mark beside each action created since your last visit on this browser, gone on the next one.
-- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.
+- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; the chip's **×** goes back.
 - **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.
 
 Actions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**.
@@ -102,7 +102,7 @@ Each brand numbers its own actions from AC-01, in the order they were made, and 
 
 ## Sort the list
 
-The list opens on **Recently updated**: the most recently changed action first, by the date in the **Updated** column. **Sort** also offers **Priority**, the highest Priority Score first, and **Due date**, the soonest first.
+The list opens on **Priority**: the highest Priority Score first. **Sort** also offers **Recently updated**, the most recently changed action first, by the date in the **Updated** column, and **Due date**, the soonest first.
 
 Click the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.
 
@@ -110,7 +110,7 @@ Filters and the sort are kept in the page's address, so a sorted, filtered view 
 
 ## Board view
 
-**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.
+**List** and **Board**, at the right of the tabs, switch how **All** shows the actions. It starts on **List**; a Board link opens on it.
 
 The Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **List** with **Status: Completed**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.
 
@@ -138,7 +138,7 @@ Each card shows how many are waiting and the first three. A row opens the item i
 
 ## Summary view
 
-**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen. It's for an account manager or an executive and only reads; the list's filters don't apply to it.
+**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen, under the four cards. It's for an account manager or an executive and only reads; the list's filters don't apply to it.
 
 - **Came in**: actions created this month.
 - **Taken on**: actions accepted from Suggested or sent here by a person this month.
@@ -201,7 +201,7 @@ An action not measured yet says why.
 
 ## Add an action yourself
 
-Admins and managers can add work of their own with **New action**, beside the category chips (at the right of the tabs while the list is empty). Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.
+Admins and managers can add work of their own with **New action**, at the right of the **Actions** card on every view. Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.
 
 The priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.
 
@@ -278,7 +278,7 @@ A run stays on the action after its message goes away: the top of **Overview** l
 
 ## Assign work
 
-An action with no one on it belongs to **Everyone** in the workspace until someone takes it. Pick a teammate in the action's **Assignee** field, and set a **Due date** if it has one: click the date to open a calendar in your language, pick a day with the mouse or the arrow keys and Enter, or use **Today**; **Clear** removes it. The date saves as you pick it. The **Assignee** filter on the Actions tab shows one person's actions, or **Everyone** for the unassigned ones.
+An action with no one on it belongs to **Everyone** in the workspace until someone takes it. Pick a teammate in the action's **Assignee** field, and set a **Due date** if it has one: click the date to open a calendar in your language, pick a day with the mouse or the arrow keys and Enter, or use **Today**; **Clear** removes it. The date saves as you pick it. The **Assignee** filter on **All** shows one person's actions, or **Everyone** for the unassigned ones.
 
 ## Export actions
 

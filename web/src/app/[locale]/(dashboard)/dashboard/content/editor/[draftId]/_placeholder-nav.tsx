@@ -69,6 +69,7 @@ export function PlaceholderNav({
       <div
         role="group"
         aria-label={t('label')}
+        data-guide="your-input-nav"
         className="flex items-center gap-0.5 rounded-full border border-amber-300 bg-amber-50 py-0.5 ps-2.5 pe-0.5 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
       >
         {state.count > 0 ? (

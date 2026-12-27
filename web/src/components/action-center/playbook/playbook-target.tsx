@@ -92,7 +92,7 @@ export function PlaybookTarget({
   const now = (
     <div className="min-w-0" data-target-now>
       <p className="text-xs text-muted-foreground">{t('now')}</p>
-      <p className="text-2xl leading-tight font-semibold tabular-nums">
+      <p className="text-base leading-tight font-semibold tabular-nums">
         {you === null ? '—' : f.percent(you)}
       </p>
     </div>
@@ -210,7 +210,7 @@ export function PlaybookTarget({
               {name ? t('setBy', { name }) : t('setByTeam')}
             </span>
           </p>
-          <p className="text-2xl leading-tight font-semibold tabular-nums">
+          <p className="text-base leading-tight font-semibold tabular-nums">
             {f.percent(team.value)}
           </p>
         </div>
@@ -269,7 +269,7 @@ export function PlaybookTarget({
         <p
           className={
             fromData.kind === 'pass'
-              ? 'text-2xl leading-tight font-semibold tabular-nums'
+              ? 'text-base leading-tight font-semibold tabular-nums'
               : 'pt-1 text-lg leading-tight font-semibold'
           }
         >

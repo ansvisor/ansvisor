@@ -90,7 +90,7 @@ describe('ChangeAlerts', () => {
   it("states the brand's change with its numbers and links to the platform's answers", async () => {
     await render({ ok: true, now: NOW, alerts: [change()] });
     expect(line('a1').textContent).toContain(
-      'Gemini: Visibility 29.8/100, down from 41.2 · last 3 days vs the 28 days before · 1,240 answers',
+      'Your brand on Gemini: Visibility 29.8/100, down from 41.2 · last 3 days vs the 28 days before · 1,240 answers',
     );
     const answers = line('a1').querySelector('[data-action="insights.changeAlerts.answers"]')!;
     expect(answers.textContent).toBe('See answers');
@@ -125,7 +125,7 @@ describe('ChangeAlerts', () => {
       ],
     });
     expect(line('n').textContent).toContain('Gemini: Negative sentiment 14.7%, up from 4.1%');
-    expect(line('p').textContent).toContain('Average position got worse by 1.2 on Gemini');
+    expect(line('p').textContent).toContain('Your average position got worse by 1.2 on Gemini');
   });
 
   it('hides a line for a week with ×, in this browser', async () => {
@@ -249,7 +249,7 @@ describe('ChangeAlerts', () => {
     expect(why.textContent).toBe('See why');
     await act(async () => why.click());
     expect(fill).toHaveBeenCalledWith(
-      'Why did our Visibility change on Gemini: 29.8/100 in the last 3 days vs 41.2 in the 28 days before? Show me the answers and the rival that took the spot.',
+      'Why did our Visibility change on Gemini: 29.8/100 in the last 3 days (Dec 22 – 24) vs 41.2 in the 28 days before? Show me the answers and the rival that took the spot.',
     );
     expect(toggle).toHaveBeenCalledTimes(1);
   });

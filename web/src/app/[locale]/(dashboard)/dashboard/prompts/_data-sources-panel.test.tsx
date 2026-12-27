@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import trMessages from '../../../../../../messages/tr.json';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
-import { DataSourcesPanel } from './_data-sources-panel';
+import { DataSources } from './_data-sources-panel';
 
 (
   globalThis as typeof globalThis & {
@@ -44,20 +44,18 @@ async function render(value: SuggestionSourceStates, locale: 'en' | 'tr' = 'en')
         messages={locale === 'tr' ? trMessages : messages}
         timeZone="UTC"
       >
-        <DataSourcesPanel states={value} />
+        <DataSources states={value} />
       </NextIntlClientProvider>,
     );
   });
 }
 
-const line = () => container.querySelector('[data-sources-line]')?.textContent;
-const details = () =>
-  container.querySelector<HTMLButtonElement>('button[aria-expanded]') ?? undefined;
+const line = () => document.querySelector('[data-sources-line]')?.textContent;
+const trigger = () => container.querySelector<HTMLButtonElement>('[data-sources-trigger]')!;
 async function openDetails() {
-  if (details()?.getAttribute('aria-expanded') === 'false')
-    await act(async () => details()!.click());
+  await act(async () => trigger().click());
 }
-const catalogCard = () => container.querySelector('[data-source="catalog"]') ?? undefined;
+const catalogCard = () => document.querySelector('[data-source="catalog"]') ?? undefined;
 const notConnected = { ...google, connected: false, mapped: false, firstDataAt: null };
 
 beforeEach(() => {
@@ -72,15 +70,17 @@ afterEach(() => {
   container.remove();
 });
 
-describe('DataSourcesPanel — one line (topic suggestions mockup, 2026-12-11)', () => {
+describe('DataSources — From N sources (owner, 27 Dec 2026)', () => {
   it('names the sources that are on, and asks for none when all are', async () => {
     await render(states({ sellsOnline: true, connected: true, synced: true }));
+    expect(trigger().textContent).toBe('From 5 sources');
+    // The cards wait behind it.
+    expect(document.querySelector('[data-source]')).toBeNull();
+    await openDetails();
     expect(line()).toBe(
-      'Suggestions ready: from your AI answers, competitors, our search data, your catalog, your Search Console, and your GA4.',
+      'Suggestions come from your AI answers, competitors, our search data, your catalog, your Search Console, and your GA4.',
     );
     expect(container.querySelector('a[href="/dashboard/settings?tab=integrations"]')).toBeNull();
-    // The cards wait behind Details.
-    expect(container.querySelector('[data-source]')).toBeNull();
   });
 
   it('asks for Search Console and GA4 while they are not connected, with Connect', async () => {
@@ -89,8 +89,9 @@ describe('DataSourcesPanel — one line (topic suggestions mockup, 2026-12-11)',
       gsc: notConnected,
       ga: notConnected,
     });
+    await openDetails();
     expect(line()).toBe(
-      "Suggestions ready: from your AI answers, competitors, our search data, and your catalog. Connect GSC and GA4 too; Ansvisor will also use your site's searches and visits to suggest.",
+      "Suggestions come from your AI answers, competitors, our search data, and your catalog. Connect GSC and GA4 too; Ansvisor will also use your site's searches and visits to suggest.",
     );
     const connect = container.querySelector('a[href="/dashboard/settings?tab=integrations"]');
     expect(connect?.textContent).toBe('Connect');
@@ -101,8 +102,9 @@ describe('DataSourcesPanel — one line (topic suggestions mockup, 2026-12-11)',
       ...states({ sellsOnline: true, connected: true, synced: false }),
       ga: { ...google, mapped: false },
     });
+    await openDetails();
     expect(line()).toBe(
-      "Suggestions ready: from your AI answers, competitors, our search data, and your Search Console. Connect GA4 too; Ansvisor will also use your site's visits to suggest.",
+      "Suggestions come from your AI answers, competitors, our search data, and your Search Console. Connect GA4 too; Ansvisor will also use your site's visits to suggest.",
     );
   });
 
@@ -115,22 +117,16 @@ describe('DataSourcesPanel — one line (topic suggestions mockup, 2026-12-11)',
       },
       'tr',
     );
+    await openDetails();
     expect(line()).toBe(
-      "Öneriler hazır: AI cevaplarınızdan, rakiplerinizden, arama verimizden ve kataloğunuzdan geliyor. GSC ve GA4'ü de bağlayın; Ansvisor sitenize gelen aramalardan ve ziyaretlerden de yararlanarak öneri sunsun.",
+      "Öneriler AI cevaplarınızdan, rakiplerinizden, arama verimizden ve kataloğunuzdan geliyor. GSC ve GA4'ü de bağlayın; Ansvisor sitenize gelen aramalardan ve ziyaretlerden de yararlanarak öneri sunsun.",
     );
   });
 
-  it('opens Details: the sources always on first, then those to connect', async () => {
+  it('opens the cards: the sources always on first, then those to connect', async () => {
     await render(states({ sellsOnline: true, connected: false, synced: false }));
     await openDetails();
-    expect(details()!.getAttribute('aria-expanded')).toBe('true');
-    const groups = [
-      ...container.querySelectorAll(
-        `[id="${details()!.getAttribute('aria-controls')}"] [data-source-group]`,
-      ),
-    ];
-    // Side by side in one row, so the cards line up when they fit.
-    expect(groups[0].parentElement).toBe(groups[1].parentElement);
+    const groups = [...document.querySelectorAll('[data-source-group]')];
     expect(
       groups.map((group) => ({
         title: group.querySelector('p')?.textContent,
@@ -142,12 +138,10 @@ describe('DataSourcesPanel — one line (topic suggestions mockup, 2026-12-11)',
       { title: 'Always on', sources: ['answers', 'dataforseo'] },
       { title: 'Add by connecting', sources: ['gsc', 'ga', 'catalog'] },
     ]);
-    await act(async () => details()!.click());
-    expect(container.querySelector('[data-source]')).toBeNull();
   });
 });
 
-describe('DataSourcesPanel — the product catalog', () => {
+describe('DataSources — the product catalog', () => {
   it('shows no catalog card for a brand that does not sell online', async () => {
     await render(states({ sellsOnline: false, connected: false, synced: false }));
     await openDetails();

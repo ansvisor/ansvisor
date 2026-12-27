@@ -140,6 +140,15 @@ describe('dropOf', () => {
     expect(dropOf('citations', [...base, ...shopping])).toBeNull();
   });
 
+  it('counts a platform whole when its model name changed between the weeks', () => {
+    const rows = cells({ visibleA: 16, visibleB: 4, platform: 'gemini-web' }).map((row) => ({
+      ...row,
+      model_used: row.period === 'a' ? 'gemini-web' : '3.5 Flash-Lite',
+    }));
+    expect(dropOf('visibility', rows)).toMatchObject({ from: 80, to: 20, prompts: 20 });
+    expect(dropOf('citations', rows)).toMatchObject({ prompts: 20, platforms: ['gemini-web'] });
+  });
+
   it('measures nothing without stable cells', () => {
     expect(dropOf('visibility', [])).toBeNull();
     expect(dropOf('visibility', cells({ visibleA: 12, visibleB: 4, runs: 2 }))).toBeNull();

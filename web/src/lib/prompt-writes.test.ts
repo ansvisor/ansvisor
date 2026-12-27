@@ -28,7 +28,7 @@ const askNewPromptVolumes = vi.hoisted(() =>
 vi.mock('@/lib/new-prompt-volumes', () => ({ askNewPromptVolumes }));
 
 const { createFakeSupabase } = await import('@/lib/chat/testing/fake-supabase');
-const { addTopicPromptsWith } = await import('./prompt-writes');
+const { addTopicPromptsWith, ensurePromptSet } = await import('./prompt-writes');
 type Client = Parameters<typeof addTopicPromptsWith>[0];
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
@@ -94,6 +94,18 @@ beforeEach(() => {
       });
     },
   };
+});
+
+describe('ensurePromptSet', () => {
+  it("finds the brand's own, and makes one for a brand set up without prompts", async () => {
+    expect(await ensurePromptSet(client(), BRAND)).toEqual({ id: 'set-1' });
+    expect(db.tables.prompt_sets).toHaveLength(1);
+
+    const made = await ensurePromptSet(client(), OTHER);
+    expect(made).toHaveProperty('id');
+    expect(db.tables.prompt_sets).toHaveLength(2);
+    expect(db.tables.prompt_sets[1]).toMatchObject({ brand_id: OTHER, name: 'Prompts' });
+  });
 });
 
 describe('addTopicPromptsWith', () => {
@@ -191,7 +203,7 @@ describe('importPromptRowsWith', () => {
         regions: ['US'],
       },
     ]);
-    expect(askNewPromptVolumes).toHaveBeenCalledWith(BRAND);
+    expect(askNewPromptVolumes).toHaveBeenCalledWith(BRAND, { firstPicks: true });
   });
 
   it('sends each row’s tags, and counts the rows skipped as tracked already', async () => {

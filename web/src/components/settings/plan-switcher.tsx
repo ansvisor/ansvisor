@@ -460,7 +460,7 @@ export function PlanSwitcher({
       </div>
 
       {/* Plan cards, then the custom plan's */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div data-guide="plan-cards" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {SUBSCRIBABLE_PLANS.map((planId) => {
           const plan = PLANS[planId];
           // Once the plan has ended, a card starts a new one as the plan

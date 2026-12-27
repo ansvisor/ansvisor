@@ -830,7 +830,11 @@ export function ActionDrawer({
               </SelectTrigger>
               <SelectContent>
                 {ACTION_STATUSES.map((status) => (
-                  <SelectItem key={status} value={status}>
+                  <SelectItem
+                    key={status}
+                    value={status}
+                    data-guide={status === 'dismissed' ? 'dismiss-status' : undefined}
+                  >
                     {t(`status.${status}`)}
                   </SelectItem>
                 ))}

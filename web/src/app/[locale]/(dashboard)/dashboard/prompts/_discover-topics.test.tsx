@@ -5,14 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
-import { DiscoverTopicsCard, useTopicIdeas } from './_discover-topics';
+import { NewTopicsView, useTopicIdeas } from './_discover-topics';
 
 /**
- * "Discover new areas" on Prompts › Suggestions (topic suggestions mockup,
- * 2026-12-11): the measured ideas first, two shown and "Show N more" the
- * rest; "Get prompt ideas" writes five, all ticked, a store's buying ones
- * marked, and saves nothing; "Add topic and N prompts" sends the ticked
- * texts as edited; × hides the card.
+ * New topics on Prompts › Suggestions (owner, 27 Dec 2026): every idea, the
+ * measured ones first; "Get prompt ideas" writes five, all ticked, a store's
+ * buying ones marked, and saves nothing; "Add topic and N prompts" sends the
+ * ticked texts as edited.
  */
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -101,12 +100,12 @@ const FIVE = [
 
 function Harness() {
   const ideas = useTopicIdeas('b1', true);
-  return <DiscoverTopicsCard brandId="b1" ideas={ideas} onAdded={onAdded} />;
+  return <NewTopicsView brandId="b1" ideas={ideas} onAdded={onAdded} />;
 }
 
 function NotAllowed() {
   const ideas = useTopicIdeas('b1', false);
-  return <DiscoverTopicsCard brandId="b1" ideas={ideas} />;
+  return <NewTopicsView brandId="b1" ideas={ideas} />;
 }
 
 async function render(ideas = TEN) {
@@ -124,7 +123,7 @@ async function render(ideas = TEN) {
   });
 }
 
-const card = () => container.querySelector('[data-slot="discover-topics"]');
+const card = () => container.querySelector('[data-slot="new-topics"]');
 const findTopics = () =>
   container.querySelector<HTMLButtonElement>('[data-action="discover.findTopics"]');
 const ideaNames = () =>
@@ -160,33 +159,30 @@ afterEach(() => {
 // Each test opens the page fresh: nothing kept from the one before.
 afterEach(() => forgetReads());
 
-describe('DiscoverTopicsCard', () => {
-  it('shows the catalog ideas first, two of ten, then all and back', async () => {
+describe('NewTopicsView', () => {
+  it('shows every idea, the catalog first', async () => {
     await render();
 
-    expect(card()?.textContent).toContain('Discover new growth areas');
-    expect(card()?.textContent).toContain('10 ideas');
-    expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
+    expect(card()?.textContent).toContain('10 ideas · those from your own data come first');
+    expect(ideaNames()).toHaveLength(10);
+    expect(ideaNames().slice(0, 4)).toEqual([
+      'School uniforms',
+      'Kids swimwear',
+      'Organic cotton',
+      'Size guide',
+    ]);
     expect(card()?.textContent).toContain('From your catalog');
     expect(card()?.textContent).toContain(
       '42 products in stock in your “School uniforms” category',
     );
-
-    await click(button('Show 8 more'));
-    expect(ideaNames()).toHaveLength(10);
-    expect(ideaNames().slice(2, 4)).toEqual(['Organic cotton', 'Size guide']);
     expect(card()?.textContent).toContain('AI research');
-
-    await click(button('Show less'));
-    expect(ideaNames()).toHaveLength(2);
+    expect(card()?.textContent).not.toMatch(/Show \d+ more/);
+    expect(card()?.querySelector('button[aria-label^="Hide"]')).toBeNull();
   });
 
-  it('goes to two columns by its own width, and puts the buttons after the words (owner, 24 Dec 2026)', async () => {
+  it('puts the buttons after the words (owner, 24 Dec 2026)', async () => {
     await render();
-    expect(card()?.classList.contains('@container')).toBe(true);
     const list = card()!.querySelector('ul')!;
-    expect(list.className).toContain('@3xl:grid-cols-2');
-    expect(list.className).not.toContain('md:grid-cols-2');
     const row = list.querySelector('li[data-discover-idea]')!;
     // The text, then one group with Get prompt ideas and ×, which wraps under it.
     expect(row.className).toContain('flex-wrap');
@@ -196,7 +192,7 @@ describe('DiscoverTopicsCard', () => {
 
   it('puts ideas from AI searches after the catalog, with the search', async () => {
     await render([idea('l1', 'Size guide'), idea('f1', 'Raincoats', 'fanout'), ...TEN.slice(2, 3)]);
-    expect(ideaNames()).toEqual(['School uniforms', 'Raincoats']);
+    expect(ideaNames()).toEqual(['School uniforms', 'Raincoats', 'Size guide']);
     const row = container.querySelector('[data-discover-idea="f1"]')!;
     expect(row.textContent).toContain('From AI searches');
     expect(row.textContent).toContain(
@@ -210,7 +206,7 @@ describe('DiscoverTopicsCard', () => {
       idea('a1', 'Latte art', 'ga'),
       idea('g1', 'Cold brew', 'gsc'),
     ]);
-    expect(ideaNames()).toEqual(['Cold brew', 'Latte art']);
+    expect(ideaNames()).toEqual(['Cold brew', 'Latte art', 'Raincoats']);
     const gsc = container.querySelector('[data-discover-idea="g1"]')!;
     expect(gsc.querySelector('[data-source="gsc"]')?.textContent).toBe('Search Console');
     expect(gsc.querySelector('[data-source="gsc"]')?.className).toContain('emerald');
@@ -226,23 +222,18 @@ describe('DiscoverTopicsCard', () => {
     actions.getTopicSuggestions.mockReturnValueOnce(new Promise(() => {}));
     await render();
     expect(actions.getTopicSuggestions).toHaveBeenCalledWith('b1');
-    // The frame holds the card's place, so it never drops in late and moves
-    // the list below (owner, 11 Dec 2026).
-    expect(card()?.getAttribute('data-state')).toBe('loading');
     expect(card()?.getAttribute('aria-busy')).toBe('true');
     expect(card()?.querySelectorAll('li [data-slot="skeleton"]').length).toBeGreaterThan(0);
     expect(findTopics()?.disabled).toBe(true);
   });
 
-  it('is a slim line with Find New Topics without ideas, and finds new ones', async () => {
+  it('is one line with Find New Topics without ideas, and finds new ones', async () => {
     await render([]);
-    expect(card()?.getAttribute('data-state')).toBe('slim');
     expect(card()?.textContent).toContain("Find topics your prompts don't cover yet.");
     actions.refreshTopicSuggestions.mockResolvedValue(TEN);
     await click(findTopics());
     expect(actions.refreshTopicSuggestions).toHaveBeenCalledWith('b1');
-    expect(card()?.getAttribute('data-state')).toBeNull();
-    expect(ideaNames()).toHaveLength(2);
+    expect(ideaNames()).toHaveLength(10);
   });
 
   it('shows nothing to someone the ideas are not for', async () => {
@@ -281,7 +272,7 @@ describe('DiscoverTopicsCard', () => {
 
     await click(button('Cancel'));
     expect(container.querySelector('[data-discover-open]')).toBeNull();
-    expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
+    expect(ideaNames()).toHaveLength(10);
     expect(actions.addIdeaWithPrompts).not.toHaveBeenCalled();
   });
 
@@ -346,20 +337,21 @@ describe('DiscoverTopicsCard', () => {
     expect(onAdded).not.toHaveBeenCalled();
   });
 
-  it('hides with ×, remembered for the brand', async () => {
+  it('opens an idea in its place, the others under it', async () => {
     await render();
-    await click(
-      container.querySelector('[data-slot="discover-topics"] button[aria-label^="Hide"]'),
+    await click(button('Get prompt ideas'));
+    expect(container.querySelector('[data-discover-open="i3"]')).toBeTruthy();
+    expect(ideaNames()).toHaveLength(9);
+    expect(card()!.querySelector('ul')!.firstElementChild?.querySelector('h3')?.textContent).toBe(
+      'School uniforms',
     );
-    expect(card()?.getAttribute('data-state')).toBe('slim');
-    expect(ideaNames()).toEqual([]);
-    expect(localStorage.getItem('aeo:discover-topics-hidden:b1')).toBe('1');
   });
 
   it('dismisses an idea with its ×', async () => {
     await render();
     await click(container.querySelector('[data-discover-idea="i3"] button[aria-label]'));
     expect(actions.dismissTopicSuggestion).toHaveBeenCalledWith('i3');
-    expect(ideaNames()).toEqual(['Kids swimwear', 'Organic cotton']);
+    expect(ideaNames()).toHaveLength(9);
+    expect(ideaNames()[0]).toBe('Kids swimwear');
   });
 });

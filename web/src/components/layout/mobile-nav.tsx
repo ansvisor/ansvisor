@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
 import { FootNavLink } from '@/components/layout/foot-nav-link';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
@@ -13,6 +14,7 @@ import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
+  CHAT_FOOT_ITEM,
   CHAT_HREF,
   childLinkHref,
   dashboardNavBadge,
@@ -122,11 +124,6 @@ export function MobileNav() {
       ),
     }))
     .filter((group) => group.items.length > 0);
-  // Reports, under the menu above Connect AI apps rather than in its group (NavItem.foot).
-  const footItems = shownNav.flatMap((group) => group.items).filter((item) => item.foot);
-  const groupNav = shownNav
-    .map((group) => ({ ...group, items: group.items.filter((item) => !item.foot) }))
-    .filter((group) => group.items.length > 0);
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   // Hydration guard — see sidebar.tsx for the rationale; the two
@@ -189,7 +186,7 @@ export function MobileNav() {
               <PortfolioNavLink mobile onNavigate={() => setOpen(false)} />
               {/* The brand's prompts are managed on the Prompts page, which the
                 menu's own Prompts item opens, as the sidebar has it. */}
-              {groupNav.map((group, groupIndex) => (
+              {shownNav.map((group, groupIndex) => (
                 <div key={group.title ?? `group-${groupIndex}`} className="mb-4">
                   {group.title && (
                     <div
@@ -374,14 +371,19 @@ export function MobileNav() {
         {/* Connect AI apps under the menu, as the sidebar has it: it opens its
             window, and this menu closes behind it. */}
         <div className="space-y-1 p-2">
-          {footItems.map((item) => (
+          <FootNavLink
+            item={GUIDE_NAV_ITEM}
+            highlight
+            onNavigate={() => setOpen(false)}
+            className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+          />
+          {showModes && (
             <FootNavLink
-              key={item.href}
-              item={item}
+              item={CHAT_FOOT_ITEM}
               onNavigate={() => setOpen(false)}
               className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
             />
-          ))}
+          )}
           {connectAiApps && (
             <ConnectAiAppsItem
               onOpen={() => setOpen(false)}

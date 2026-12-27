@@ -649,6 +649,7 @@ function PlatformResultGroup({
                     <Button
                       variant={open ? 'secondary' : 'ghost'}
                       size="icon"
+                      data-guide="answer-eye"
                       className="h-6 w-6 justify-self-end"
                       title={open ? t('hideResponse') : t('showResponse')}
                       aria-label={open ? t('hideResponse') : t('showResponse')}

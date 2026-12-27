@@ -353,12 +353,12 @@ describe('MenuAccessSection and the menu’s groups', () => {
       'competitors',
       'traffic',
       'dashboards',
+      'reports',
       '# Execution',
       'action-center',
       'agents',
       'content',
       'audit',
-      'reports',
       '# Bottom of the menu',
       'connect-ai-apps',
     ]);
@@ -398,7 +398,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(box('Everyone sees Action Center')?.disabled).toBe(true);
   });
 
-  it('leaves Agents out while the new Chat is off, and lists Ads after AI Traffic with Ads on, Dashboards closing Analytics', async () => {
+  it('leaves Agents out while the new Chat is off, and lists Ads after AI Traffic with Ads on, Dashboards and Reports closing Analytics', async () => {
     chatOn = false;
     adsOn = true;
     await render();
@@ -406,7 +406,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
     const all = rows();
     expect(all.indexOf('ads')).toBe(all.indexOf('traffic') + 1);
     expect(all.indexOf('dashboards')).toBe(all.indexOf('ads') + 1);
-    expect(all.indexOf('# Execution')).toBe(all.indexOf('dashboards') + 1);
+    expect(all.indexOf('# Execution')).toBe(all.indexOf('reports') + 1);
   });
 });
 
@@ -515,6 +515,7 @@ describe('MenuAccessSection: the preview', () => {
           'competitors',
           'traffic',
           'dashboards',
+          'reports',
         ],
         agency_partner: [],
       },

@@ -145,6 +145,33 @@ export type ImportPromptRowsResult =
   | { error: string; code?: typeof NO_TOPICS };
 
 /**
+ * The brand's prompt set, its oldest, made now when it has none: a brand set
+ * up in two steps (lib/onboarding/two-step-setup.ts) gets its first prompts
+ * from Prompt Suggestions, with none saved in setup.
+ */
+export async function ensurePromptSet(
+  supabase: Client,
+  brandId: string,
+): Promise<{ id: string } | { error: string }> {
+  const { data: set, error } = await supabase
+    .from('prompt_sets')
+    .select('id')
+    .eq('brand_id', brandId)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (error) return { error: error.message };
+  if (set?.id) return { id: set.id as string };
+  const { data: created, error: setErr } = await supabase
+    .from('prompt_sets')
+    .insert({ brand_id: brandId, name: 'Prompts' })
+    .select('id')
+    .single();
+  if (setErr || !created) return { error: setErr?.message ?? 'Failed to create a prompt set.' };
+  return { id: created.id as string };
+}
+
+/**
  * The bulk import's write (PROMPT-005). The rows are checked again here
  * (text, locations, duplicates, plan engines) because the caller is not
  * trusted, then written by one locked database call that stops at the plan's
@@ -165,27 +192,9 @@ export async function importPromptRowsWith(
     return { error: NO_TOPICS_MESSAGE, code: NO_TOPICS };
   }
 
-  let promptSetId: string;
-  {
-    const { data: ps, error } = await supabase
-      .from('prompt_sets')
-      .select('id')
-      .eq('brand_id', brandId)
-      .order('created_at', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (error) return { error: error.message };
-    if (ps?.id) promptSetId = ps.id as string;
-    else {
-      const { data: created, error: setErr } = await supabase
-        .from('prompt_sets')
-        .insert({ brand_id: brandId, name: 'Prompts' })
-        .select('id')
-        .single();
-      if (setErr || !created) return { error: setErr?.message ?? 'Failed to create a prompt set.' };
-      promptSetId = created.id as string;
-    }
-  }
+  const set = await ensurePromptSet(supabase, brandId);
+  if ('error' in set) return { error: set.error };
+  const promptSetId = set.id;
 
   const { organizationId: orgId } = await getBrandContext(supabase, brandId);
   const [plan, { data: brandRow }, existingRead, { data: topicRows }] = await Promise.all([
@@ -279,8 +288,9 @@ export async function importPromptRowsWith(
 
   // Platforms past their tracking slots wait before the first run.
   await settleOrgSlots(orgId, plan);
-  // Their keyword analysis (funnel stage, Demand) within minutes.
-  if (inserted?.length) await askNewPromptVolumes(brandId);
+  // Their keyword analysis (funnel stage, Demand) within minutes, and on the
+  // brand's first day their first answers too.
+  if (inserted?.length) await askNewPromptVolumes(brandId, { firstPicks: true });
   return { imported: (inserted ?? []) as ImportedPromptRow[], duplicates };
 }
 

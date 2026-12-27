@@ -128,6 +128,7 @@ describe('CommandPalette', () => {
       'Prompts',
       'Prompts › Tracked Prompts',
       'Mentions',
+      'Guide',
       'Acme' + messages.commandPalette.currentBrand,
       'Bolt',
     ]);

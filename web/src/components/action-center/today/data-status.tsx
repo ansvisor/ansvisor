@@ -61,10 +61,11 @@ function Watched({ finding }: { finding: WatchedFinding }) {
 }
 
 /**
- * Today's data status (AC maturity plan, PR 4; mockup action-center-1210
- * B): while a brand's data builds up, or a finding is watched until its
- * evidence is mature. Three groups: what can be done now (Today's focus,
- * below), the early findings watched with how far each has come, and when
+ * The data status (AC maturity plan, PR 4; mockup action-center-1210 B):
+ * while a brand's data builds up, or a finding is watched until its
+ * evidence is mature. At the top of Signals, and on Today while there is no
+ * action to do first. Its groups: what can be done now (Today), the early
+ * findings watched with how far each has come, and when
  * the first weekly plan opens. The why sits behind (i). Gone once the data
  * is mature and nothing is watched, or when the read fails.
  */
@@ -73,8 +74,8 @@ export function DataStatusSection({
   nowCount,
 }: {
   read: Promise<TodayDataStatus | null> | null;
-  /** Actions in Today's focus, once it has read. */
-  nowCount: number | null;
+  /** Actions to do now; left out where the actions aren't on the page (Signals). */
+  nowCount?: number;
 }) {
   const t = useTranslations('actionCenter.today.dataStatus');
   const load = useTodayPart(read);
@@ -102,18 +103,12 @@ export function DataStatusSection({
         ) : null
       }
     >
-      <div className={building ? 'grid gap-3 md:grid-cols-3' : 'grid gap-3 md:grid-cols-2'}>
-        <Group part="now" title={t('now.title')} sub={building ? t('now.sub') : undefined}>
-          <p className="text-sm">{nowCount === null ? '…' : t('now.count', { count: nowCount })}</p>
-          {nowCount !== null && nowCount > 0 && (
-            <a
-              href="#today-focus-title"
-              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-            >
-              {t('now.see')}
-            </a>
-          )}
-        </Group>
+      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+        {nowCount !== undefined && (
+          <Group part="now" title={t('now.title')} sub={building ? t('now.sub') : undefined}>
+            <p className="text-sm">{t('now.count', { count: nowCount })}</p>
+          </Group>
+        )}
         <Group
           part="watching"
           title={t('watching.title')}

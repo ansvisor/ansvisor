@@ -167,6 +167,7 @@ export function SourcesStrip({
   return (
     <section
       aria-label={t('label')}
+      data-guide="traffic-sources"
       // The 1px gaps over the border colour draw the lines between cards, in
       // one row of four on a wide screen and two by two below it.
       className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 min-[90rem]:grid-cols-4"

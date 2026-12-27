@@ -76,10 +76,10 @@ describe('DashboardPreview', () => {
       'AI Traffic & Revenue',
       'Ads',
       'Dashboards',
+      'Reports',
       'Action Center',
       'Content',
       'Audit',
-      'Reports',
     ]);
     // The new Chat is a mode beside the logo, as on the real menu, not an item.
     expect(container.querySelector('aside [data-preview-modes]')).not.toBeNull();
@@ -129,7 +129,7 @@ describe('DashboardPreview', () => {
     const hint = container.querySelector('aside [data-nav-group-hint]');
     expect(hint?.textContent).toBe('Track · measure · discover');
     expect(classes(hint)).toEqual(expect.arrayContaining(NAV_GROUP_HINT.split(' ')));
-    expect(container.querySelector('aside [data-preview-mcp]')?.textContent).toBe('MCP');
+    expect(container.querySelector('aside [data-preview-foot]')?.textContent).toBe('GuideChatMCP');
   });
 
   it("lights the brand, as the menu's switcher does, once its website is in", async () => {

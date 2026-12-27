@@ -1,13 +1,13 @@
 ---
 title: Signals in the Action Center
 route: /dashboard/action-center/signals
-keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
+keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-27
+last_checked: 2026-12-27
 owner: Cihan
-app_version: 0.3.0
+app_version: 0.5.0
 approved: true
 sources: [docs/guides/action-center.mdx, docs/guides/ai-traffic-analytics.mdx]
 ---
@@ -20,6 +20,10 @@ Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The ca
 The list's white card holds its filters: the categories (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit), **Platform** and search. The filters stay in view as the rows scroll. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.
 
 **Export CSV**, the download icon beside the range, downloads the signals in view.
+
+## Findings being watched
+
+Above the cards, a bar lists the findings Ansvisor is still watching, and for a new brand how far its data has come, such as **Collecting data · 3/7 runs**. A finding becomes an action only once its evidence is strong enough: a change in AI answers must last about 3 runs, so a one-night drop is never a task. The bar goes away once nothing is waiting.
 
 ## Signal status
 

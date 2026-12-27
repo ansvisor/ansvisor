@@ -10,7 +10,7 @@ import { NAV_ACTIVE_FILL } from './nav-item-classes';
 
 /**
  * Workspace and Chat, the two modes (the redesign): two icons, each named on
- * hover. Workspace comes first, as it is where Ansvisor first opens: Last
+ * hover with what it is for. Workspace comes first, as it is where Ansvisor first opens: Last
  * used (Open Ansvisor in, DEFAULT_OPEN_IN) opens it until the person has been
  * in Chat, and a pick of Workspace always does. Workspace opens the
  * person's home among the areas; Chat opens Chat Home. On Settings neither is
@@ -33,6 +33,7 @@ export function ModeSwitch({
       href: '/dashboard',
       icon: LayoutGrid,
       label: t('modeWorkspace'),
+      hint: t('modeWorkspaceHint'),
       active: current === 'workspace',
     },
     {
@@ -40,6 +41,7 @@ export function ModeSwitch({
       href: CHAT_AGENTIC_HREF,
       icon: Sparkles,
       label: t('modeChat'),
+      hint: t('modeChatHint'),
       active: current === 'chat',
     },
   ];
@@ -54,8 +56,8 @@ export function ModeSwitch({
         vertical && 'flex-col',
       )}
     >
-      {modes.map(({ key, href, icon: Icon, label, active }) => (
-        <HeaderIconAction key={key} label={label}>
+      {modes.map(({ key, href, icon: Icon, label, hint, active }) => (
+        <HeaderIconAction key={key} label={label} hint={hint}>
           <Link
             href={href}
             prefetch={false}

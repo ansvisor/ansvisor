@@ -21,6 +21,7 @@ interface Workspace {
     organization_id: string | null;
     onboarding_completed: boolean;
     role: string;
+    ui_language?: string;
     /** Menu access (00374): the person's own exceptions and work areas. */
     menu_hidden?: string[];
     work_areas?: string[];
@@ -324,6 +325,8 @@ const text = () => container.textContent ?? '';
 /** A workspace, as the cases set it up. */
 function workspace(over: Partial<Workspace> & { status?: string | null; subscribed?: boolean }) {
   const { status = 'active', subscribed = true, ...rest } = over;
+  // The language of their screens is chosen: setup asks for it first otherwise.
+  if (rest.profile) rest.profile = { ui_language: 'en', ...rest.profile };
   ws.current = {
     profile: { organization_id: 'org1', onboarding_completed: true, role: 'admin' },
     org: {
@@ -508,7 +511,12 @@ describe('no redirect loop, and Billing always opens', () => {
   it('an organization that could not be read: no loop', async () => {
     workspace({ org: null });
     expect((await visit('/dashboard')).at).toBe('dashboard');
-    ws.current.profile = { organization_id: 'org1', onboarding_completed: false, role: 'admin' };
+    ws.current.profile = {
+      organization_id: 'org1',
+      onboarding_completed: false,
+      ui_language: 'en',
+      role: 'admin',
+    };
     expect((await visit('/dashboard')).at).toBe('onboarding');
   });
 

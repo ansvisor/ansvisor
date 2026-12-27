@@ -5,6 +5,7 @@ import type { Feature } from '@/config/plans';
 import {
   BROKEN_AREAS,
   DOT_AREAS,
+  DOT_AREA_HREFS,
   DOT_STYLE,
   SEEN_AREAS,
   WAITING_STYLE,
@@ -65,12 +66,12 @@ describe('the areas', () => {
       'agents',
       'audit',
     ]);
-    // Today keeps its own visit and has no dot.
+    // Today keeps its own visit, and its dot is the Actions entry's.
     expect(DOT_AREAS).not.toContain('today');
     const hrefs = dashboardNav.flatMap((group) =>
       group.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)]),
     );
-    for (const area of DOT_AREAS) expect(hrefs).toContain(`/dashboard/${area}`);
+    for (const area of DOT_AREAS) expect(hrefs).toContain(DOT_AREA_HREFS[area]);
   });
 
   it('name a menu entry by its route, and the page shown by its address', () => {
@@ -86,7 +87,11 @@ describe('the areas', () => {
     expect(dotAreaOfPath('/dashboard/content/library')).toBeNull();
     expect(dotAreaOfPath('/dashboard/audit')).toBeNull();
     expect(dotAreaOfHref('/dashboard/agents')).toBe('agents');
-    expect(dotAreaOfPath('/dashboard/action-center/today')).toBeNull();
+    // Actions' three views all count as opening it.
+    expect(dotAreaOfHref('/dashboard/action-center/today')).toBe('action-center/actions');
+    for (const view of ['today', 'playbook', 'actions'])
+      expect(dotAreaOfPath(`/dashboard/action-center/${view}`)).toBe('action-center/actions');
+    expect(dotAreaOfPath('/dashboard/action-center/signals')).toBeNull();
     expect(dotAreaOfPath('/dashboard/prompts-tracked')).toBeNull();
   });
 });

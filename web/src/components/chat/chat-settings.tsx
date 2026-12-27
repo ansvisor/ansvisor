@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { useFocusLabel } from './focus-picker';
 import { CustomRangeFields, useRangeT } from './range/range-picker';
 import { useChatRange } from './range/use-chat-range';
-import { useChatTour } from './tour/chat-tour';
+import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
 
 /**
  * Chat's Settings (CHAT-01 owner update 2026-10-26; CHAT-23
@@ -169,7 +169,7 @@ export function ChatSettings({
 }) {
   const t = useTranslations('chatShell.settings');
   const tf = useTranslations('chatShell.focus');
-  const tour = useChatTour();
+  const guide = useStartGuide();
   const focusLabel = useFocusLabel();
   const router = useRouter();
   const [settings, setSettings] = useState(initial);
@@ -382,25 +382,22 @@ export function ChatSettings({
         />
       </Row>
 
-      {/* The product tour again, from its first topic: it runs in the side panel. */}
-      {tour?.available && settings.panelOnPages && (
-        <Row label={t('tour.label')} note={t('tour.note')}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-action="chatSettings.takeTour"
-            disabled={tour.busy}
-            onClick={() => {
-              track('chat_tour_restarted');
-              void tour.show('visibility', 'everything');
-            }}
-            className="shrink-0"
-          >
-            {t('tour.take')}
-          </Button>
-        </Row>
-      )}
+      {/* The guide over the app again. */}
+      <Row label={t('tour.label')} note={t('tour.note')}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-action="chatSettings.takeTour"
+          disabled={guide.starting}
+          onClick={() => {
+            void guide.start('chat_settings');
+          }}
+          className="shrink-0"
+        >
+          {t('tour.take')}
+        </Button>
+      </Row>
 
       {/* Where a page Chat writes opens (CHAT-25 §3, W4-11; Open here, W4-15b). */}
       <Row label={t('pageOpen.label')} note={t('pageOpen.note')}>

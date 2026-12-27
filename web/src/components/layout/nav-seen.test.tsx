@@ -67,9 +67,15 @@ describe('NavSeen', () => {
     expect(markSeen).toHaveBeenLastCalledWith(BRAND, 'content');
   });
 
-  it('leaves Today to keep its own visit, and pages without a dot alone', async () => {
+  it('counts Today and the Playbook as opening Actions, whose views they are', async () => {
     nav.pathname = '/dashboard/action-center/today';
     await render();
+    expect(markSeen).toHaveBeenLastCalledWith(BRAND, 'action-center/actions');
+    // Today's own visit is Today's to keep.
+    expect(markSeen).not.toHaveBeenCalledWith(BRAND, 'today');
+  });
+
+  it('leaves pages without a dot alone', async () => {
     nav.pathname = '/dashboard/audit';
     await render();
     expect(markSeen).not.toHaveBeenCalled();

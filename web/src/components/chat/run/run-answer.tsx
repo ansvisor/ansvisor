@@ -13,10 +13,10 @@ import { Link } from '@/i18n/navigation';
 import type { Components } from 'react-markdown';
 import { MARKDOWN_COMPONENTS, Markdown } from '@/components/ui/markdown';
 import { opensOneAction, remarkActionRefs } from '@/lib/action-center/action-ref';
-import { remarkCodeActionRefs } from '@/lib/chat/answer-shape';
+import { hasLead, remarkCodeActionRefs, remarkFigureColumns } from '@/lib/chat/answer-shape';
 import type { ClientRun, ClientRunStatus } from '@/lib/chat/run-state';
 import { cn } from '@/lib/utils';
-import { AnswerTable } from './answer-table';
+import { AnswerTable, AnswerTableCell, AnswerTableHead } from './answer-table';
 import { RunLiveLine } from './run-live-line';
 import { RunStepsLine, useDurationWords } from './run-steps-line';
 import { dataUsed, listedSteps, statusLine } from './run-view';
@@ -83,13 +83,15 @@ const ANSWER_MARKDOWN: Partial<Components> = {
     return alt ? <span>{alt}</span> : null;
   },
   table: AnswerTable,
+  th: AnswerTableHead,
+  td: AnswerTableCell,
 };
 
 /**
  * After GFM and line breaks: each "AC-1497" in the text links to its action,
  * one in code marks (`AC-12`) too (UX audit CH-10).
  */
-const ANSWER_PLUGINS = [remarkCodeActionRefs, remarkActionRefs];
+const ANSWER_PLUGINS = [remarkCodeActionRefs, remarkActionRefs, remarkFigureColumns];
 
 /** The agent beside the answer (item 12a): it works, waits on the person, or is still. */
 const avatarState = (status: ClientRunStatus): AgentAvatarState =>
@@ -129,6 +131,7 @@ export function RunAnswer({
   reconnecting = false,
   onRetry,
   onUseAnsvisorLimit,
+  lead,
   cards,
   footer,
   className,
@@ -149,6 +152,8 @@ export function RunAnswer({
    * Ansvisor's key, for an Admin, while the AI limit has room. Never by itself.
    */
   onUseAnsvisorLimit?: () => void;
+  /** What the answer opens with, over its text (a Why card's figures). */
+  lead?: ReactNode;
   /** The run's own cards (an approval, a denial), under the answer. */
   cards?: ReactNode;
   /** What follows a finished answer: next moves and its actions (item 12f). */
@@ -214,9 +219,19 @@ export function RunAnswer({
               {t('thoughtFor', { seconds: Math.max(1, Math.round(run.summary.thoughtMs / 1000)) })}
             </p>
           )}
+          {lead}
           {run.text && (
             // Styled as the app's other AI answers (headings, lists, table cells).
-            <div data-slot="run-text" className="prose prose-sm dark:prose-invert max-w-none">
+            // A Why card before it is its lead already.
+            <div
+              data-slot="run-text"
+              className={cn(
+                'prose prose-sm chat-prose max-w-none dark:prose-invert',
+                !lead &&
+                  hasLead(run.text) &&
+                  '[&>div>p:first-child]:text-[17px] [&>div>p:first-child]:leading-normal [&>div>p:first-child]:font-semibold [&>div>p:first-child]:tracking-[-.01em]',
+              )}
+            >
               <Markdown components={ANSWER_MARKDOWN} remarkPlugins={ANSWER_PLUGINS}>
                 {run.text}
               </Markdown>

@@ -252,6 +252,7 @@ function ProductCard({ card }: { card: ShelfCard }) {
   const t = useTranslations('shopping.shelf');
   return (
     <li
+      data-guide={card.own ? 'shelf-own' : 'shelf-other'}
       className={cn(
         'flex min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-2.5',
         card.own && 'border-primary/60 bg-primary/5 ring-1 ring-primary/40',
@@ -292,7 +293,10 @@ function ProductCard({ card }: { card: ShelfCard }) {
           />
           <span className="truncate">{card.merchant}</span>
           {card.elsewhere && (
-            <span className="shrink-0 text-amber-700 dark:text-amber-400">
+            <span
+              data-guide="not-your-site"
+              className="shrink-0 text-amber-700 dark:text-amber-400"
+            >
               · {t('notYourSite')}
             </span>
           )}

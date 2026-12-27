@@ -572,6 +572,24 @@
       "saved": "カードを保存しました。トライアル終了時にプランが開始されます。",
       "extended": "カードを追加しました。トライアルはさらに{days}日間、最大{prompts}件のPromptで続きます。",
       "payment_failed": "カードは保存されましたが、お支払いが完了しませんでした。トライアルは継続します。"
+    },
+    "plans": {
+      "title": "トライアルの{max}件のプロンプトをすべて追跡中です",
+      "body": "購入者のより多くの質問を追跡し、それぞれでの立ち位置を確認しましょう。",
+      "start": "{plan}を開始",
+      "notReady": "まだ決められませんか？",
+      "keep": "{max}件のまま続ける",
+      "custom": {
+        "name": "エンタープライズと代理店",
+        "price": "お客様専用",
+        "lines": {
+          "prompts": "プロンプト数とブランド数を自由に設定",
+          "platforms": "より多くのAIプラットフォーム",
+          "access": "チーム、役割、シングルサインオン",
+          "export": "データを自社のウェアハウスへ",
+          "agencies": "代理店向け: すべてのクライアントを一か所で"
+        }
+      }
     }
   },
   "readOnly": {
@@ -854,7 +872,6 @@
       "competitorDomainLabel": "競合のウェブサイト",
       "removeCompetitor": "{name}を削除",
       "stateHelp": "AIの回答をこの州向けにローカライズします。全国規模の結果を表示する場合は空のままにしてください。",
-      "languageHelp": "プロンプトを質問する言語です。顧客がAIで使う言語を選んでください。",
       "settingUp": "設定中...",
       "generatingPrompts": "Promptを生成中...",
       "savingPrompts": "Promptを保存中...",
@@ -924,7 +941,8 @@
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
-      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始"
+      "startTracking": "{count, plural, other {#社の競合}}で追跡を開始",
+      "seeIdeas": "プロンプト案を見る"
     },
     "trackingStarts": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
     "saved": "設定を保存しました。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
@@ -959,7 +977,8 @@
       "addYourOwn": "自分で追加",
       "add": "追加",
       "answersADay": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。",
-      "firstAnswers": "完了後、数分で最初の回答が届きます。"
+      "firstAnswers": "完了後、数分で最初の回答が届きます。",
+      "brandReadyCompetitors": "準備完了：次は競合です"
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",
@@ -992,7 +1011,14 @@
       "skip": "スキップ",
       "notSaved": "続行するまで何も保存されません",
       "fromFile": "ファイルから <b>{count}</b> 件の Prompt"
-    }
+    },
+    "language": {
+      "title": "言語を選択してください",
+      "body": "画面とメールの言語です。アカウントメニューからいつでも変更できます。ブランドのターゲット言語は、次のステップで別に設定します。",
+      "continue": "続ける",
+      "failed": "言語を保存できませんでした。もう一度お試しください。"
+    },
+    "trackingStartsWithPick": "次の画面で最初のプロンプトを選ぶと、トラッキングが始まります。最初の回答は数分で届きます。"
   },
   "planOffer": {
     "why": {
@@ -1221,13 +1247,12 @@
     "shopping": "製品の露出度",
     "products": "製品",
     "reports": "レポート",
+    "guide": "ガイド",
     "settings": "設定",
     "analytics": "アナリティクスとデータ",
     "execution": "実行",
     "analyticsHint": "追跡 · 測定 · 発見",
     "executionHint": "実行 · 改善 · 成果",
-    "playbook": "Playbook",
-    "today": "今日",
     "actions": "アクション",
     "signals": "シグナル",
     "agents": "エージェント",
@@ -1240,7 +1265,9 @@
     "unpinSidebar": "サイドバーを自動で隠す",
     "modes": "チャットまたはワークスペース",
     "modeChat": "チャット",
+    "modeChatHint": "質問すると、エージェントが作業します",
     "modeWorkspace": "ワークスペース",
+    "modeWorkspaceHint": "ページとレポート",
     "sectionTabs": "{section}のページ",
     "switchToDark": "ダークモードに切り替え",
     "switchToLight": "ライトモードに切り替え",
@@ -1711,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "すべてのステップが完了",
       "label": "アクションセンターのセクション",
       "playbook": "Playbook",
       "review": "要確認",
@@ -1728,66 +1754,26 @@
       "agentsSubtitle": "エージェントが定期的な作業を自動で行います。本番環境に反映する前には必ず確認を求めます。"
     },
     "today": {
-      "allSignals": "すべてのシグナル",
-      "allActions": "すべてのアクション",
       "backToToday": "「今日」に戻る",
       "updated": "AIの回答を{ago}に更新",
       "noAnswersYet": "AIの回答はまだありません",
       "queue": {
-        "chipsLabel": "ソース別にアクションを表示",
-        "all": "すべて",
         "sources": {
           "lost": "失ったもの",
           "content_plan": "コンテンツプラン",
           "opportunities": "オポチュニティ",
-          "site_audit": "サイト監査",
-          "daily": "今日のおすすめ"
+          "site_audit": "サイト監査"
         },
         "sourceHint": {
           "lost": "回復アクション：失った可視性・引用・トラフィック",
           "content_plan": "コンテンツエディターの下書きから送信",
           "opportunities": "コンテンツ › オポチュニティ、または視認性のオポチュニティから送信",
-          "site_audit": "サイト監査レポートから送信",
-          "daily": "チャットの受信トレイにある今日のおすすめ"
-        },
-        "upNext": "次に · {count}件",
-        "score": "優先度スコア：{score}",
-        "later": "あとで：ほかに{count}件 · ボードで表示",
-        "noneInChip": "フォーカスにも次にも{source}からのアクションはありません。"
-      },
-      "loop": {
-        "label": "現在のループ",
-        "step": "{number} · {name}",
-        "here": "現在地",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AIの回答",
-          "actions": "アクション",
-          "done": "完了",
-          "results": "結果"
-        },
-        "none": "—",
-        "tracked": "{count}件追跡中",
-        "paused": "一時停止中",
-        "updatedToday": "本日更新",
-        "updatedAgo": "{ago}に更新",
-        "answersIn": "{current} / {total}件完了",
-        "starting": "開始中",
-        "notYet": "未着手",
-        "open": "未対応 {count}件",
-        "openBreakdown": "保留中 {onHold}件 · あなたの担当 {mine}件",
-        "doneWeek": "今週 {count}件",
-        "measuring": "{count} 件の変更を測定中",
-        "noChange": "変動なし",
-        "tomorrow": "明日"
+          "site_audit": "サイト監査レポートから送信"
+        }
       },
       "playbook": {
-        "title": "あなたのPlaybook",
-        "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
         "choose": "おすすめのルート: {goal}",
         "chooseAbout": "目標へのルートを選ぶと、データから自動でチェックされる14日間のロードマップが手に入ります。",
-        "who": "通常の担当: {owner}",
-        "goToStep": "ステップへ移動",
         "chooseGoal": "ルートを選ぶ"
       },
       "dataStatus": {
@@ -1799,8 +1785,7 @@
         "now": {
           "title": "今すぐ対応可能",
           "sub": "サイトから測定",
-          "count": "{count, plural, =0 {まだ対応事項はありません} other {未対応のアクション #件}}",
-          "see": "下で確認"
+          "count": "{count, plural, =0 {まだ対応事項はありません} other {未対応のアクション #件}}"
         },
         "watching": {
           "title": "監視中",
@@ -1826,13 +1811,10 @@
       },
       "focus": {
         "title": "今日のフォーカス",
-        "body": "最も効果の高い3つのアクションです。完了またはスキップするまでここに表示されます。",
         "new": "新規",
         "impact": "影響度: {level}",
         "effort": "所要時間: 約{effort}",
         "steps": "{total}ステップ中{done}ステップ完了",
-        "past": "過去: 類似アクション {results} 件中 {improved} 件で結果が改善",
-        "firstStep": "最初のステップ: {step}",
         "start": "開始",
         "continue": "続ける",
         "skip": "今はスキップ",
@@ -1847,19 +1829,6 @@
         "todo": "未着手",
         "in_progress": "進行中",
         "done": "完了"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {今日のフォーカス} other {今日のフォーカス · #件のタスク}}",
-        "time": {
-          "minutes": "約{count}分",
-          "hours": "約{count}時間"
-        },
-        "reason": "最も効果の大きいものから始めましょう：{reason}",
-        "noReason": "最も効果の大きいものから始めましょう。",
-        "allDone": "今日のタスクはすべて完了しました。",
-        "empty": "今は取り組むものがありません。新しいアクションは夜間チェックの後に届きます。",
-        "progress": "{total}件中{done}件完了",
-        "start": "最初のタスクを始める"
       },
       "board": {
         "label": "ステータス別の今日のタスク",
@@ -1905,82 +1874,14 @@
         "yesterday": "昨日{count}件のタスクを完了"
       },
       "stand": {
-        "title": "現在の状況",
-        "change": "昨日比 {change}",
-        "noChange": "昨日から変動なし",
+        "change": "7日間で {change}",
+        "noChange": "7日間で変動なし",
         "pausedLastRun": "トラッキング一時停止中 · 前回の実行 {date}",
         "noRunSince": "{date}以降、新しい実行はありません",
-        "behind": "{count}ブランド中#{rank}位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {全ブランド}}）。{name}のスコアは{gap}高いです。",
-        "ahead": "{count}ブランド中#1位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {全ブランド}}）。{name}よりスコアが{gap}高いです。",
-        "alone": "あなたのPromptsでスコアを獲得した競合はまだいません。",
-        "none": "まだスコアがありません。最新のAI回答のスコアが算出されると、ここに表示されます。",
         "outOf": "/100",
-        "scoreLabel": "Visibilityスコア",
-        "run": "最新の実行（{date}）より"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {大きな変動なし} other {#件の変動}}",
-        "waiting": "{count, plural, =0 {対応待ちはありません} other {#件の対応待ちがあります}}"
-      },
-      "since": {
-        "title": "昨日以降",
-        "titleDay": "{day}以降",
-        "titlePeriod": "過去{days}日間の変化",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "期間",
-          "yesterday": "昨日",
-          "7d": "7日",
-          "30d": "30日"
-        },
-        "infoLabel": "これらの変化について",
-        "info": "AIの回答では1日だけの変動はよくあります。そのため、タスクは複数回の実行にわたって続く変化からのみ作られ、1日の下落からは作られません。昨日の表示は参考情報です。ブランドの最初の1週間は昨日、その後は7日で開きます。",
-        "seen": "{runs}回の実行のうち{seen}回で確認",
-        "lasting": "継続的な変化",
-        "why": "理由",
-        "average": "{days}日間の平均: {score}",
-        "rank": "順位",
-        "quietPeriod": "この期間に大きな変化はありません。",
-        "direction": {
-          "up": "上昇",
-          "down": "下降",
-          "rival": "競合"
-        },
-        "actionAdded": "<link>アクションが追加されました</link>。",
-        "group": {
-          "competitor_leads": "{count}社のライバルが貴社を大幅に上回って言及されています",
-          "competitor_momentum": "{count}社のライバルが急伸しています",
-          "competitor_surge": "{count}社のライバルのVisibilityが急上昇しました",
-          "competitor_crossed": "{count}社のライバルが貴社のVisibilityを上回りました",
-          "competitor_overtaken": "{count}社のライバルを追い抜きました",
-          "other": "{title}および{more, plural, other {他#件の同様の変更}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names}はあなたよりはるかに多く言及されています",
-          "competitor_momentum": "{names}が急成長しています",
-          "competitor_surge": "{names}：可視性が急上昇",
-          "competitor_crossed": "{names}があなたの可視性を上回りました",
-          "competitor_overtaken": "{names}を上回りました"
-        },
-        "names": {
-          "two": "{first}と{second}",
-          "more": "{first}、{second}ほか{more}社"
-        },
-        "groupActions": "{count, plural, other {#件のアクション}}",
-        "showGroup": "{count}件すべて表示",
-        "hideGroup": "非表示",
-        "quiet": {
-          "none": "大きな変動はありません。",
-          "held": "大きな変動はありません。スコアは{score}を維持しました。",
-          "heldCalm": "大きな変化はありません。スコアは{score}のままで、スコアが1を超えて動いた競合他社はありません。",
-          "moved": "大きな変動はありません。現在のスコアは{score}（{change}）です。",
-          "movedCalm": "大きな変化はありません。スコアは{score}（{change}）で、スコアが1を超えて動いた競合他社はありません。",
-          "next": "次の更新は明日の朝です。",
-          "small": "小さな変動は<link>すべてのシグナル</link>で確認できます。"
-        }
+        "scoreLabel": "Visibilityスコア"
       },
       "waiting": {
-        "title": "対応待ち",
         "fix": {
           "searchConsole": "要対応: Search Consoleとの連携が切断されています",
           "analytics": "要対応: Google Analyticsとの連携が切断されています",
@@ -2024,43 +1925,7 @@
           "open": "アイデアを見る"
         },
         "nothing": "対応待ちの項目はありません。",
-        "finish": "やり残しを片付ける絶好の日です: 「{title}」は{total}ステップ中{done}ステップが完了しています。",
-        "continue": "再開する"
-      },
-      "setup": {
-        "title": "セットアップを完了する",
-        "count": "{done} / {total}",
-        "minutes": {
-          "kpis": "1分",
-          "competitors": "2分",
-          "topics": "2分",
-          "prompts": "3分",
-          "gsc": "2分",
-          "ga": "2分",
-          "snippet": "5分",
-          "conversions": "3分",
-          "feed": "3分"
-        },
-        "detail": {
-          "firstVisit": "· 最初のAI訪問 {date}",
-          "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。"
-        },
-        "state": {
-          "new": "未着手",
-          "done": "完了",
-          "skipped": "スキップ済み",
-          "waiting": "データ待機中"
-        },
-        "showAll": "すべてのステップを表示",
-        "showFewer": "一部のみ表示",
-        "hide": "非表示にする",
-        "hideHintBrand": "このブランドの全員に対してセットアップ手順を非表示にします。完了したステップは保持されます。",
-        "hideHintPerson": "あなたのアカウントでこのカードを非表示にします。完了したステップは保持されます。",
-        "hideFailed": "非表示にできませんでした。もう一度お試しください。",
-        "reopen": "はじめに · {count, plural, other {残り#ステップ}}",
-        "reopenHint": "セットアップのステップを再び表示します。",
-        "reopenFailed": "表示できませんでした。もう一度お試しください。",
-        "askFailed": "保存できませんでした。もう一度お試しください。"
+        "finish": "やり残しを片付ける絶好の日です: 「{title}」は{total}ステップ中{done}ステップが完了しています。"
       },
       "conversionSetup": {
         "line": "{count, plural, other {直近7日間のAI訪問 #件}}、計測されたコンバージョン 0件",
@@ -2111,20 +1976,6 @@
           "spots": "あなたのウェブサイトより。{plan}のPromptロケーションの残りは{limit}件中{left}件です。",
           "track": "追跡",
           "failed": "追跡できませんでした。もう一度お試しください。"
-        },
-        "wait": {
-          "title": "待機中のおすすめ",
-          "optional": "・任意",
-          "steps": {
-            "gsc": "Google Search Consoleを連携",
-            "kpis": "今月の目標を1つ設定"
-          },
-          "minutes": {
-            "gsc": "2分",
-            "kpis": "1分"
-          },
-          "tour": "2分間のツアーを見る",
-          "tourMinutes": "2分"
         }
       },
       "lastWeek": {
@@ -2144,8 +1995,6 @@
         "pausedSince": "{date}からトラッキングを一時停止中",
         "loop": {
           "saved": "{count}件保存済み",
-          "paused": "一時停止中",
-          "lastOn": "最終: {date}",
           "waiting": "{count}件待機中",
           "inTrial": "トライアル中{count}件",
           "overTrial": "トライアル期間中"
@@ -2183,7 +2032,12 @@
           "agents": "エージェントはスケジュール通りに再開します",
           "choose": "プランを選択"
         },
-        "chatNote": "チャットでは引き続き過去の回答やデータを閲覧できます。新規の実行、下書き、エージェントの利用には有効なプランが必要です。"
+        "chatNote": "チャットでは引き続き過去の回答やデータを閲覧できます。新規の実行、下書き、エージェントの利用には有効なプランが必要です。",
+        "facts": {
+          "done": "トライアル中の完了",
+          "actions": "未完了のアクション",
+          "prompts": "追跡中のPrompt"
+        }
       }
     },
     "firstRun": {
@@ -5542,6 +5396,69 @@
       "no_meaningful_change": "有意な変化なし",
       "declined": "辞退済み",
       "not_measurable": "測定不可"
+    },
+    "views": {
+      "label": "表示するアクション",
+      "title": "アクション",
+      "today": "今日",
+      "playbook": "Playbook",
+      "all": "すべて",
+      "factsLabel": "ブランドの状況",
+      "lines": {
+        "today": "今やること。役立つ順に並んでいます。",
+        "playbook": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
+        "all": "すべてのアクションを1つのリストで。絞り込み、並べ替え、検索ができます。",
+        "firstDay": "最初のAIの回答が届くまで、ここから始めましょう。"
+      },
+      "facts": {
+        "rank": "順位",
+        "of": "/ {count}",
+        "answers": "最初の回答",
+        "soFar": "これまで",
+        "afterFirst": "最初の回答のあとに表示",
+        "done": "今週の完了",
+        "doneUnit": "{count, plural, other {件のアクション}}",
+        "measuring": "{count} 件の変更を測定中",
+        "playbook": "Playbook",
+        "notStarted": "ルートを選択",
+        "ratio": "{current} / {total}",
+        "steps": "ステップ · {day}日目 / 14日",
+        "allSteps": "ステップ、すべて完了"
+      },
+      "route": "ルート: {route}",
+      "changeRoute": "ルートを変更",
+      "doneSteps": {
+        "count": "{count, plural, other {#ステップ完了}}",
+        "show": "表示",
+        "hide": "非表示"
+      },
+      "groups": {
+        "waiting": "承認待ち",
+        "first": "まずはこれから",
+        "firstAside": "完了またはスキップするまでここに表示されます",
+        "playbook": "Playbookの次のステップ",
+        "playbookAside": "{route} · {day}日目 / 14日",
+        "setup": "セットアップ",
+        "setupAside": "各ステップはデータをもとに自動でチェックされます",
+        "next": "この後の予定"
+      },
+      "firstActions": {
+        "title": "最初のアクションは最初のAIの回答とともに届きます",
+        "progress": "{total}件中{current}件の回答が届きました。毎晩確認し、やることをここに表示します。",
+        "body": "回答を毎晩確認し、やることをここに表示します。"
+      },
+      "guideSetup": "ほかの連携: ガイドのおすすめの設定",
+      "checkWhy": "ビジネスに合わないものは外し、必要なものを追加してください。",
+      "verbs": {
+        "open": "開く",
+        "review": "確認",
+        "see": "表示",
+        "track": "追跡",
+        "swap": "入れ替え",
+        "choose": "選択",
+        "check": "確認",
+        "close": "閉じる"
+      }
     }
   },
   "topicCard": {
@@ -5612,6 +5529,41 @@
   },
   "chatWhy": {
     "aria": "変動の理由",
+    "versus": "{now}（比較：{before}）",
+    "was": "以前は {value}",
+    "promptsChanged": "2つの期間の間に、Promptが{added, number}件追加され、{removed, number}件削除されました。",
+    "beforeNow": "以前 → 現在",
+    "allPrompts": "すべてのPrompt",
+    "samePrompts": "同じPrompt",
+    "namedMost": "回答で最も多く言及（{days}）",
+    "you": "自社",
+    "answersToOpen": "確認できる回答",
+    "notNamed": "言及なし",
+    "place": "自社：{place}番目",
+    "measured": "測定方法",
+    "lead": {
+      "swing": "通常の変動の範囲内です。",
+      "noData": "この期間に追跡した回答はまだありません。",
+      "early": "これが現在の値です。比較できる以前の期間はまだありません。",
+      "few": "まだ回答が少ないため、傾向ではなく最初の兆しです。",
+      "promptsMostly": "主な要因は回答ではなく、Prompt一覧の変更です。",
+      "prompts": "最大の要因：Prompt一覧が変わりました。",
+      "engines": "最大の要因：プラットフォームの追加または削除。",
+      "lostCitations": "最大の要因：失われた引用。",
+      "gainedCitations": "最大の要因：新しい引用。",
+      "rivalIn": "最大の要因：競合が回答に入りました。",
+      "rivalOut": "最大の要因：競合が回答から外れました。",
+      "site": "最大の要因：サイトの変更。",
+      "shifts": "多くのAI回答での小さな変動です。"
+    },
+    "compareFrom": "{day}から比較できます。",
+    "byPlatform": "プラットフォーム別（以前 → 現在）",
+    "lostNamed": "ブランド名が出なくなったPrompts（{count, number}）",
+    "lostCited": "引用されなくなったPrompts（{count, number}）",
+    "wonNamed": "ブランド名が出るようになったPrompts（{count, number}）",
+    "wonCited": "引用されるようになったPrompts（{count, number}）",
+    "rivalGained": "{rival}が上昇",
+    "rivalFell": "{rival}が下降",
     "metrics": {
       "visibility": "可視性",
       "visibility_score": "可視性スコア",
@@ -5620,11 +5572,11 @@
       "citations": "引用率",
       "avg_position": "平均順位"
     },
-    "metricOn": "{engine}の{metric}",
+    "metricOn": "{engine}でのあなたのブランド：{metric}",
+    "metricAll": "あなたのブランド：{metric}",
     "units": {
       "positions": "順位"
     },
-    "change": "{delta} · {days, plural, other {#日間}}",
     "withinSwing": "通常の変動範囲内（このサンプルサイズでは±{band}）",
     "notEnoughData": "データが不足しています",
     "explains": "{delta}の要因",
@@ -6958,7 +6910,12 @@
       "label": "{page}のサイト監査",
       "audited": "監査日: {date}",
       "openReport": "レポートを開く"
-    }
+    },
+    "workDone": {
+      "title": "実行した内容",
+      "count": "{count, plural, other {#件}}"
+    },
+    "tableRows": "{count, plural, other {#行}}"
   },
   "chatComposer": {
     "message": "メッセージ",
@@ -7794,8 +7751,8 @@
         "connectGsc": "Search Consoleを連携",
         "connectGa": "Google Analyticsを連携",
         "tourTitle": "クイックツアーを見ますか？",
-        "tourBody": "見たい内容を選択してください。該当ページを開いて横で解説します。",
-        "everything": "すべて見る",
+        "tourBody": "短いカードで、見るべき場所と始め方を案内します。",
+        "everything": "案内を見る",
         "notNow": "今はしない",
         "dismissFailed": "カードを非表示にできませんでした。もう一度お試しください。"
       },
@@ -8363,7 +8320,7 @@
       },
       "tour": {
         "label": "プロダクトツアー",
-        "note": "各ページを開いて横にChatを表示し、簡単な説明を行います",
+        "note": "アプリの主な部分を示す短いカード",
         "take": "ツアーを開始"
       },
       "failed": "保存できませんでした。もう一度お試しください。"
@@ -13571,10 +13528,10 @@
         "3d": "過去3日間",
         "7d": "過去7日間"
       },
-      "rose": "{platform}：{metric}が{current}（{baseline}から上昇）",
-      "fell": "{platform}：{metric}が{current}（{baseline}から低下）",
-      "positionWorse": "{platform}で平均順位が{change}悪化",
-      "positionBetter": "{platform}で平均順位が{change}改善",
+      "rose": "{platform}でのあなたのブランド：{metric}が{current}（{baseline}から上昇）",
+      "fell": "{platform}でのあなたのブランド：{metric}が{current}（{baseline}から低下）",
+      "positionWorse": "{platform}であなたのブランドの平均順位が{change}悪化",
+      "positionBetter": "{platform}であなたのブランドの平均順位が{change}改善",
       "rivalUp": "{platform}の{name}：{metric}が{current}（{baseline}から上昇）",
       "rivalDown": "{platform}の{name}：{metric}が{current}（{baseline}から低下）",
       "detail": "{window}とその前の28日間の比較 · {answers}件の回答",
@@ -20982,7 +20939,6 @@
       },
       "dismissFailed": "却下できませんでした",
       "title": "Promptの提案",
-      "description": "データと業界トレンドに基づくAIの提案。",
       "clearAllTitle": "下に表示されているすべての提案を却下",
       "clearAll": "すべてクリア",
       "generateNew": "新しい提案を生成",
@@ -21000,18 +20956,56 @@
       "noMatch": "このフィルターに一致する提案はありません。",
       "impressions": "月{impressions}回表示",
       "dismissOne": "提案を却下",
-      "newSuggestionsTitle": "新しいPromptの提案を取得"
+      "newSuggestionsTitle": "新しいPromptの提案を取得",
+      "views": {
+        "label": "Promptまたは新しいトピック",
+        "prompts": "Prompt",
+        "topics": "新しいトピック",
+        "promptsHint": "購入者がAIに尋ねる質問です。",
+        "promptsAdd": "+で追加すると、毎日追跡します。",
+        "topicsHint": "まだ追跡していないトピックです。追加すると専用のPromptも一緒に入ります。"
+      },
+      "welcome": {
+        "title": "購入者がAIに尋ねる{count}件の質問",
+        "body": "最大{max}件を選んでトラッキングできます。毎日AIに質問し、競合と比べた現在地をお見せします。",
+        "bodyNoLimit": "トラッキングする質問を選んでください。毎日AIに質問し、競合と比べた現在地をお見せします。",
+        "step1": "大切な質問を「+」で選ぶ",
+        "step2": "{platforms}に毎日質問します",
+        "step2Any": "AIプラットフォームに毎日質問します",
+        "step3": "誰が挙げられ、何をすべきかがわかります",
+        "showMe": "案内を見る",
+        "lookAround": "自分で見てみる"
+      },
+      "googleKeyword": {
+        "searches": "月{searches}回",
+        "tooltip": "{country}のGoogleでは「{keyword}」が月に約{searches}回検索されています。AIプラットフォームは検索数を公開していません。"
+      },
+      "firstPrompts": {
+        "picked": "{goal}件中{picked}件を選択済み",
+        "hint": "購入者が尋ねそうな質問を選んでください。追加するとすぐにAIに質問します。",
+        "platforms": "毎日質問するプラットフォーム: {platforms}",
+        "change": "変更",
+        "pickRest": "残りをおまかせで選ぶ",
+        "done": "{goal}件すべて選択しました",
+        "doneHint": "AIが回答中です：{total}件中{answered}件が回答済み。結果が揃ったらここでお知らせします。",
+        "ready": "最初の結果が届きました",
+        "readyHint": "追跡中のプロンプトで、AIがあなたについて何と答えたかを確認できます。",
+        "see": "結果を見る",
+        "close": "閉じる",
+        "list": {
+          "title": "Promptリストをすでにお持ちですか？",
+          "hint": "貼り付けるか、ファイルをアップロードしてください。追加したPromptは{goal}件の目標に数えられます。",
+          "add": "自分のリストを追加"
+        }
+      }
     },
     "discover": {
-      "title": "新しい成長領域を見つける",
-      "count": "{count, plural, other {#件のアイデア}}",
+      "count": "{count, plural, other {#件のアイデア}} · 自社データからのものを先に表示",
       "refresh": "新しいトピックのアイデアを取得",
       "refreshing": "トピックを探しています…",
       "refreshFailed": "新しいトピックのアイデアを取得できませんでした。もう一度お試しください。",
       "noneFound": "現在、新しいトピックのアイデアはありません。後でもう一度お試しください。",
       "find": "新しいトピックを探す",
-      "slim": "Promptがまだカバーしていないトピックを見つけます。",
-      "hide": "アイデアを非表示。「新しいトピックを探す」で再表示されます。",
       "fromCatalog": "カタログから",
       "catalogTitle": "在庫のある商品があり、まだどのトピックにも含まれていないカタログのカテゴリです。",
       "fromResearch": "AIリサーチ",
@@ -21020,8 +21014,6 @@
       "whyResearch": "ブランドと業界に関するAIリサーチで見つかりました。どのトピックにも含まれていません。",
       "getPrompts": "Promptのアイデアを取得",
       "howMany": "件数",
-      "more": "さらに{count}件表示",
-      "less": "表示を減らす",
       "newTopic": "新しいトピック",
       "promptCount": "{count, plural, other {#件のPrompt}}",
       "writing": "このトピックのPromptを作成しています…",
@@ -21043,7 +21035,8 @@
       "gone": "このアイデアはすでに追加または却下されています。",
       "fromSearches": "AI検索から",
       "searchesTitle": "AIエンジンがPromptに回答する際に行った検索です。",
-      "whySearch": "AIはPromptに回答する際に「{query}」を{count, plural, other {#回}}検索しました。"
+      "whySearch": "AIはPromptに回答する際に「{query}」を{count, plural, other {#回}}検索しました。",
+      "empty": "今はトピックのアイデアがありません。Promptがまだカバーしていないトピックを見つけましょう。"
     },
     "topicSuggestions": {
       "catalog": {
@@ -21873,7 +21866,10 @@
       "title": "{count, plural, other {#件のPromptをこれらのプラットフォームで追跡しますか？}}",
       "body": "プランに含まれるすべてのプラットフォームが選択されています。不要なものは×で外してください。",
       "cancel": "キャンセル",
-      "confirm": "{count, plural, other {#件を追跡}}"
+      "confirm": "{count, plural, other {#件を追跡}}",
+      "keepTitle": "次のプロンプトをどのプラットフォームで質問しますか？",
+      "keepBody": "このリストから追加するプロンプトを、選んだプラットフォームで質問します。追跡中のものはそのままです。",
+      "keep": "保存"
     },
     "platformChips": {
       "label": "追跡するプラットフォーム",
@@ -22339,8 +22335,6 @@
         "ga": "サイトで閲覧されているページからもトピックとPromptを提案します。",
         "catalog": "トピックのないカテゴリからトピックを、売れ筋商品から購入に関する質問を提案します。"
       },
-      "hide": "データソースを非表示",
-      "connectAll": "データソースを連携",
       "secure": "データは安全に保護され、共有されることはありません。",
       "connected": "連携済み",
       "enabled": "有効",
@@ -22352,10 +22346,8 @@
       "answersName": "AI回答と競合",
       "searchDataName": "当社の検索データ（DataForSEO）",
       "line": {
-        "ready": "提案の準備ができました：",
-        "from": "{sources}をもとにしています。",
+        "from": "提案は{sources}をもとにしています。",
         "invite": "{missing, select, both {GSCとGA4も連携すると、サイトへの検索と訪問も活用して提案します。} gsc {GSCも連携すると、サイトへの検索も活用して提案します。} ga {GA4も連携すると、サイトへの訪問も活用して提案します。} other {}}",
-        "details": "詳細",
         "alwaysOn": "常にオン",
         "byConnecting": "連携して追加",
         "answers": "AI回答",
@@ -22364,7 +22356,8 @@
         "catalog": "カタログ",
         "gsc": "Search Console",
         "ga": "GA4"
-      }
+      },
+      "count": "{count}件のソースから"
     },
     "volumeChart": {
       "empty": "ボリュームデータがありません",
@@ -28916,11 +28909,12 @@
       },
       "step2": {
         "nationwide": "全国（州指定なし）",
-        "region": "地域",
+        "region": "対象の国",
+        "regionTip": "お客様の顧客がいる国です。その国から質問する形でAIに尋ねます。",
         "state": "州・都道府県（任意）",
         "stateHint": "AIの回答をこの地域向けに最適化します。全国の結果を表示する場合は空欄のままにしてください。",
-        "languageHint": "プロンプトを質問する言語です。顧客がAIで使う言語を選んでください。",
-        "language": "言語",
+        "language": "対象の言語",
+        "languageTip": "顧客がAIに質問するときの言語です。Ansvisorの画面の言語ではありません。",
         "settingUp": "設定中..."
       },
       "errors": {
@@ -31242,7 +31236,6 @@
       "keptHint": "完了したステップは保持されます。",
       "goalChanged": "ルートを変更しました。完了したステップは保持されます。",
       "changeFailed": "ルートを変更できませんでした。もう一度お試しください。",
-      "recommendedBecause": "「{goal}」をおすすめします：",
       "unassigned": "担当なし",
       "assigneeLabel": "このステップの担当者",
       "assignedTo": "{name}さんに割り当て済み",
@@ -31255,15 +31248,9 @@
       "started": "Playbookを開始しました",
       "startFailed": "Playbookを開始できませんでした。もう一度お試しください。",
       "doneCount": "{total}ステップ中{complete}ステップが完了",
-      "next": "次のステップ · {owner}",
-      "goToNext": "次のステップへ",
       "allDone": "すべてのステップが完了しました。14日目のレポートを計画できます。",
       "phase": "{n} · {name}",
-      "phaseShort": "フェーズ{n}",
-      "phaseDone": "完了",
       "phaseCount": "{total}件中{complete}件が完了",
-      "showDone": "{count, plural, other {完了済みの#ステップ}}を表示",
-      "hideDone": "完了済みのステップを非表示",
       "minutes": "約{count}分",
       "hours": "約{count, plural, other {#時間}}",
       "waiting": "データ待ち",
@@ -31280,8 +31267,6 @@
       "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。",
       "firstVisit": "· 最初のAI訪問 {date}",
       "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。",
-      "route": "ルート:",
-      "routeInfo": "どのルートも同じ目標につながります。ルートは、どのAIの回答から先に獲得するかを決めます。",
       "seeAllRoutes": "すべてのルートを見る",
       "goalLine": "目標: {goal}"
     },
@@ -32288,5 +32273,3023 @@
     },
     "limit": "1 時間に 5 サイトまで確認できます。1 回の比較で 2 サイト分を使うことがあります。{minutes} 分後にもう一度お試しください。",
     "removal": "結果は確認日の公開ページに基づくもので、企業を評価するものではありません。ご自身のサイトの場合は、<link>結果の削除を依頼</link>できます。"
+  },
+  "guide": {
+    "title": "ガイド",
+    "description": "使い方を見てから、自分のデータで試せます。",
+    "areas": "Ansvisorの各部分",
+    "openArea": "{area}を開く",
+    "docs": "ガイドの全文を読む",
+    "ask": "{area}について質問",
+    "question": "{area}はどう使えばよいですか。最初に何を見ればよいですか。",
+    "next": "次へ：{area}",
+    "more": "その他",
+    "andMore": "ほかにも",
+    "trial": "トライアルには含まれません",
+    "plan": "現在のプランには含まれません",
+    "nextGoal": "次の目標",
+    "headToHead": "1対1の比較",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "誰が何をできるか",
+    "questions": {
+      "chat": "答えが欲しいですか、それとも作業を任せたいですか。",
+      "portfolio": "すべてのブランドの調子はどうですか。",
+      "insights": "AIはあなたを薦めていますか。どのくらいの頻度ですか。",
+      "prompts": "購入者はAIに何を尋ねていますか。",
+      "competitors": "あなたの代わりに誰が挙げられていますか。",
+      "traffic": "AIからの訪問は何をもたらしていますか。",
+      "ads": "AIで見つけてもらうために、どこに広告費を使うべきですか。",
+      "dashboards": "どの数字を共有しますか。",
+      "action-center": "次に何をすべきですか。",
+      "content": "何を書き、何を改善すべきですか。",
+      "audit": "AIはあなたのページを読めますか。",
+      "reports": "チームや顧客に何を送りますか。",
+      "mcp": "ChatGPTやClaudeでAnsvisorを使うには。",
+      "settings": "誰が何を見られて、何が接続されていますか。",
+      "setup": "Ansvisorを最大限に活用するには、何を接続し、何を設定すればよいですか？"
+    },
+    "rows": {
+      "home": {
+        "see": "ブランドのデータを知っているチャットです。"
+      },
+      "panel": {
+        "see": "今いるページの横で開く同じチャットです。"
+      },
+      "inbox": {
+        "see": "承認を待っているものと、あなたへの提案です。"
+      },
+      "skills": {
+        "see": "1ステップで実行できる用意済みの作業です。"
+      },
+      "files": {
+        "see": "チャットが作成し、保存したものです。"
+      },
+      "jobs": {
+        "see": "チャットが後で、または定期的に行う作業です。"
+      },
+      "chatSettings": {
+        "see": "チャットの設定です。"
+      },
+      "portfolio": {
+        "see": "すべてのブランドを並べて表示します。"
+      },
+      "overview": {
+        "see": "スコア、競合の中での順位、変化した点です。"
+      },
+      "mentions": {
+        "see": "AIの回答で、どこで、どんな調子で、誰と並んで挙げられているか。"
+      },
+      "citations": {
+        "see": "あなたの市場でAIが頼りにしているサイトとページです。"
+      },
+      "products": {
+        "see": "AIの買い物の回答に出ている自社商品です。"
+      },
+      "tracked": {
+        "see": "代わりにAIへ尋ねている質問と、回答での順位です。"
+      },
+      "suggestions": {
+        "see": "データ、トピック、ページ、キーワードから作る新しい質問です。"
+      },
+      "topics": {
+        "see": "テーマごとにまとめたPromptです。"
+      },
+      "fanouts": {
+        "see": "AIが回答の前に行う検索です。"
+      },
+      "nextGoal": {
+        "see": "すぐ上にいる競合と、縮めるべき差です。"
+      },
+      "headToHead": {
+        "see": "競合1社との比較を、プラットフォーム別とトピック別に。"
+      },
+      "tOverview": {
+        "see": "AIアシスタントからの訪問とその推移です。"
+      },
+      "tPages": {
+        "see": "AIから訪問されているページです。"
+      },
+      "tLedger": {
+        "see": "AIから来た注文、フォーム、商談です。"
+      },
+      "tGoogle": {
+        "see": "Search Consoleの検索とクリックです。"
+      },
+      "tBots": {
+        "see": "サイトを読んでいるAIボットです。"
+      },
+      "tVisits": {
+        "see": "AIからの最近の訪問を1件ずつ表示します。"
+      },
+      "ads": {
+        "see": "自然に得た回答と広告の回答を並べて表示します。"
+      },
+      "dashboards": {
+        "see": "複数のページのカードを1ページに集めます。"
+      },
+      "actions": {
+        "see": "今日やること、14日間のPlaybook、すべてのアクションを1か所で確認できます。"
+      },
+      "signals": {
+        "see": "最新の結果の後に変わったことです。"
+      },
+      "agents": {
+        "see": "予定や変化に合わせて自動で動く作業です。"
+      },
+      "opportunities": {
+        "see": "AIに挙げられるために書くもの、直すものです。"
+      },
+      "plan": {
+        "see": "次に作る、改善する、守るものを順に並べています。"
+      },
+      "calendar": {
+        "see": "予定と公開を週ごとに表示します。"
+      },
+      "editor": {
+        "see": "データを横に置いてページを書く場所です。"
+      },
+      "faqs": {
+        "see": "既存のページに載せる購入者の質問と答えです。"
+      },
+      "library": {
+        "see": "ここで書いた、または変更したすべてのページです。"
+      },
+      "aOverview": {
+        "see": "スコアの推移と直近の監査です。"
+      },
+      "aPages": {
+        "see": "監査したすべてのページとスコアです。"
+      },
+      "aIssues": {
+        "see": "ページで見つかった問題です。"
+      },
+      "generated": {
+        "see": "後から変わらない数字の記録です。"
+      },
+      "scheduled": {
+        "see": "選んだ曜日に送られる同じレポートです。"
+      },
+      "mcp": {
+        "see": "いつものAIアプリでブランドのデータを使えます。"
+      },
+      "sBrands": {
+        "see": "各ブランドの名前、サイト、国、言語、予定です。"
+      },
+      "sIntegrations": {
+        "see": "Google、サイト、ストア、お使いのツールです。"
+      },
+      "sTeam": {
+        "see": "チームと各人の役割です。"
+      },
+      "sRoles": {
+        "see": "各役割が読める、変えられる、実行できることです。"
+      },
+      "sMenu": {
+        "see": "役割や人ごとに見えるメニューの項目です。"
+      },
+      "sNotifications": {
+        "see": "受け取るメールとアラートです。"
+      },
+      "sBilling": {
+        "see": "プラン、使用量、請求書です。"
+      },
+      "sApi": {
+        "see": "APIと接続したAIアプリのキーです。"
+      }
+    },
+    "roles": {
+      "admin": "すべて。人、役割、請求、キーも含みます。",
+      "manager": "Prompt、競合、コンテンツ、公開、接続。",
+      "analyst": "すべてを読み、アクションに取り組み、下書きを書き、監査を実行します。",
+      "agency_partner": "アナリストと同じ。社外の人向けです。"
+    },
+    "setup": {
+      "title": "おすすめの設定",
+      "progress": "{total}件中{done}件完了",
+      "done": "完了",
+      "actions": {
+        "connect": "接続",
+        "add": "追加",
+        "invite": "招待",
+        "run": "開始",
+        "choose": "選択"
+      },
+      "steps": {
+        "snippet": {
+          "title": "AI Trafficのコードをサイトに追加",
+          "gain": "AIから届く訪問を数えます。AI Trafficはここから始まります。"
+        },
+        "gsc": {
+          "title": "Google Search Consoleを接続",
+          "gain": "プロンプトとコンテンツの案が、すでに検索されている言葉から生まれます。"
+        },
+        "ga": {
+          "title": "Google Analyticsを接続",
+          "gain": "AIからのどの訪問が滞在し、コンバージョンにつながるかがわかります。"
+        },
+        "feed": {
+          "title": "商品カタログを追加",
+          "gain": "ショッピング向けプロンプトが、自社のカテゴリーと商品から作られます。"
+        },
+        "team": {
+          "title": "チームメンバーを招待",
+          "gain": "執筆、公開、レポートの担当者が同じデータを見られます。役割は一人ずつ選べます。"
+        },
+        "keywords": {
+          "title": "Google検索キーワードを追加",
+          "gain": "すでに狙っているキーワードが、追跡できるプロンプトになります。"
+        },
+        "rules": {
+          "title": "コンテンツルールを設定",
+          "gain": "避ける言葉と引用しないサイトを、すべての下書きで守ります。"
+        },
+        "audit": {
+          "title": "最初のサイト監査を実行",
+          "gain": "AIがページを読み、引用するのを妨げているものを見つけます。"
+        },
+        "cms": {
+          "title": "CMSを接続",
+          "gain": "完成した下書きを、コピー＆ペーストなしでWordPressやWebflowなどに送れます。"
+        },
+        "bots": {
+          "title": "AIボットのログを接続",
+          "gain": "サイト自身のログから、どのAIボットがページを読んでいるかがわかります。"
+        },
+        "alerts": {
+          "title": "通知を選択",
+          "gain": "大きな変化をメールまたはSlackで受け取れます。"
+        }
+      }
+    },
+    "takeTour": "ツアーを始める",
+    "howDoI": "やり方を調べる",
+    "noTopic": "検索に一致するトピックはありません。",
+    "tabs": "{area}のタブ",
+    "openTab": "{tab}を開く",
+    "askTopic": "Ask Ansvisor",
+    "topicQuestion": "{topic}：Ansvisorではどうすればいいですか？",
+    "manageOnly": "管理者とマネージャー向け",
+    "clip": {
+      "label": "クリップ：{topic}",
+      "seconds": "{count}秒",
+      "agentName": "週次レポート",
+      "skill": "週次の視認性チェック",
+      "weeklyAsk": "毎週月曜日に週次レポートを送って",
+      "monday": "毎週月曜日 9:00",
+      "praise": "Brewlineは始めやすく、新鮮な豆が届きます。",
+      "critic": "Brewlineは配送が遅いという購入者の声もあります。",
+      "fan1": "エスプレッソ 豆 おすすめ 焙煎したて",
+      "fan2": "エスプレッソ 豆 焙煎日 口コミ",
+      "word1": "焙煎したて",
+      "word2": "焙煎日",
+      "topic1": "エスプレッソ",
+      "topic2": "定期便",
+      "topic3": "ギフト",
+      "tag": "ホリデーキャンペーン",
+      "product": "エスプレッソブレンド 1kg",
+      "faqQ": "1か月スキップできますか。",
+      "faqA": "はい。アカウントからどの配送でもスキップできます。",
+      "fifth": "週次のPrompt 5件で1件分",
+      "tracked2": "2件のPromptを追跡中です",
+      "emailed": "ファイルの準備ができました",
+      "sentDraft": "サイトに下書きとして保存されています",
+      "keyName": "週次ダッシュボード",
+      "play": "再生",
+      "pause": "一時停止",
+      "q1": "初心者向け コーヒー定期便 おすすめ",
+      "q2": "コーヒー定期便 1か月スキップできる",
+      "q3": "エスプレッソ用 コーヒー豆 おすすめ",
+      "q4": "デカフェ コーヒー定期便 おすすめ",
+      "q5": "友達へのプレゼント コーヒー おすすめ",
+      "selected": "2件選択中",
+      "paste": "Promptを1行に1件ずつ貼り付け",
+      "answerStart": "初心者には<mark>Brewline</mark>から始める人が多く、淹れ方に合わせて豆を選んでくれます…",
+      "answerFull": "初心者には<mark>Brewline</mark>から始める人が多く、淹れ方に合わせて豆を選び、配送のたびに内容を変更できます。Northbound Roastersは品ぞろえが豊富ですが、価格は高めです。",
+      "answerMore": "<mark>Brewline</mark>は1か月分をスキップすることもできます。",
+      "startsItself": "最初の回答の取得は自動で始まります。",
+      "moveDrop": "スコアが4ポイント低下",
+      "moveAsk": "なぜスコアが下がったの？",
+      "moveAnswer": "競合2社が「エスプレッソに合う豆」に答えるページを追加し、AIは今それを引用しています。",
+      "chatQ": "今週、どのPromptで負けた？",
+      "chatA": "3件です。最も大きいのは「{prompt}」です。",
+      "chatStep": "アクションセンターに追加",
+      "chatDone": "追加しました。アクションセンターで確認できます。",
+      "actionTitle": "「エスプレッソ用 コーヒー豆 おすすめ」を取り戻す",
+      "actionTask1": "冒頭に短い答えを追加",
+      "actionTask2": "価格と焙煎日を追加",
+      "actionReason": "5件の回答で競合に入れ替わられました。",
+      "actionProof": "手を加えていないPromptより6ポイント多く上昇",
+      "draftIdea": "エスプレッソ用コーヒー豆の選び方ガイド",
+      "draftWhy": "AIが毎日答えている質問ですが、まだ自社の名前は挙がっていません。",
+      "draftText": "エスプレッソには、新鮮な中煎りから深煎りの豆が最適です…",
+      "auditFix1": "最初の段落で質問に答える",
+      "auditFix2": "ページの最終更新日を表示する",
+      "tracked1": "Promptの追跡を始めました",
+      "signalLost": "「エスプレッソ用 コーヒー豆 おすすめ」での引用が減少",
+      "ownAction": "年末商戦の前にギフトガイドを更新する",
+      "agentReady": "エージェントの下書きを確認できます",
+      "goalLine": "この5件の回答で、AIが再び自社ページを引用する",
+      "watchRuns": "夜間チェック 3回中2回",
+      "inputFact": "毎週火曜日に焙煎、翌日に発送",
+      "clientNote": "配送日を追加してください。",
+      "ownRule": "1文は20語以内にする",
+      "rivalKind": "オンラインショップ",
+      "adText": "毎週焙煎する新鮮なエスプレッソ豆。配送はいつでもスキップできます。",
+      "mEdited": "イギリス 初心者向け コーヒー定期便 おすすめ",
+      "mKeyword1": "エスプレッソ 豆 通販",
+      "mKeyword2": "デカフェ 定期便",
+      "mFileName": "4月のレポート",
+      "mNote": "今月、新しいデカフェブレンドを発売しました。",
+      "mAgentAsk": "毎週月曜日に、失ったPromptを確認して",
+      "mRemember": "ギフトボックスは値引きしないと覚えておいて",
+      "mImageAsk": "エスプレッソガイド用の画像を作って",
+      "mTeamShared": "チームも見られるようになりました",
+      "mTestOk": "テストメッセージが届きました",
+      "mSkillName": "月次クライアント報告",
+      "mOffClient": "送信をクリックするまで待機します",
+      "mFeedRead": "カタログに312点の商品があります",
+      "mVoice": "親しみやすく平易に。短い文で。"
+    },
+    "topics": {
+      "own": {
+        "title": "自分のPromptリストを追加する",
+        "s1": "<b>{addPrompt}</b>をクリックし、次に<b>{bulkImport}</b>をクリックします。",
+        "s2": "1行に1件ずつPromptを貼り付けるか、ExcelまたはCSVファイルをアップロードします。<b>{topic}</b>列と<b>{tags}</b>列は任意です。",
+        "s3": "プレビューで<b>{isNew}</b>、<b>{duplicate}</b>、<b>{overLimit}</b>の表示を確認します。",
+        "s4": "<b>{trackOn}</b>でプラットフォームを選び、<b>{importIt}</b>をクリックします。",
+        "why": "重要だとわかっている質問を、一度に最大10,000件まで持ち込めます。"
+      },
+      "pause": {
+        "title": "Promptを一時停止・再開する",
+        "s1": "1件の場合は、そのPromptの…メニューを開き、<b>{pauseTracking}</b>を選びます。",
+        "s2": "複数の場合は、チェックを入れて、表示されるバーの<b>{pause}</b>をクリックします。",
+        "s3": "フィルターに一致するすべてを対象にする場合は、一番上のチェックボックスにチェックを入れ、一致するPromptをすべて選択します。",
+        "s4": "<b>{resume}</b>で追跡を再び始められます。過去の結果は残ります。",
+        "why": "一時停止中のPromptはプランの件数に含まれないため、より良いPromptを入れる余裕ができます。"
+      },
+      "weekly": {
+        "title": "毎日または毎週で追跡する",
+        "s1": "Promptにチェックを入れ、<b>{frequency}</b>をクリックします。",
+        "s2": "<b>{daily}</b>または<b>{weekly}</b>を選び、次に曜日を選びます。",
+        "s3": "変更前後のPromptロケーション数を確認して、保存します。",
+        "why": "週次のPromptは5分の1件として数えるため、同じプランでずっと多く追跡できます。GrowthとEnterpriseで利用できます。"
+      },
+      "answer": {
+        "title": "AIの回答全文を読む",
+        "s1": "Promptの…メニューを開き、<b>{seeAnswers}</b>を選びます。",
+        "s2": "プラットフォームをクリックすると、日ごとの回答が表示されます。",
+        "s3": "日付の目のアイコンをクリックすると、その回答を読めます。",
+        "s4": "<b>{fullPage}</b>をクリックすると、回答全文と情報ソースが表示されます。",
+        "why": "AIが自社と競合について実際に使っている言葉を確認できます。"
+      },
+      "perf": {
+        "title": "パフォーマンスで絞り込む",
+        "s1": "<b>{performance}</b>を開きます。",
+        "s2": "<b>{best}</b>、<b>{good}</b>、<b>{late}</b>、<b>{missing}</b>から選ぶと、自社の立ち位置がわかります。",
+        "s3": "<b>{lost}</b>または<b>{won}</b>を選ぶと、何が変わったかがわかります。",
+        "s4": "<b>{missing}</b>に<b>{choose}</b>の段階を追加すると、自社が出てこない購入直前の質問がわかります。",
+        "why": "伸びしろが最も大きいPromptにすぐたどり着けます。"
+      },
+      "loc": {
+        "title": "他の地域でも追跡する",
+        "s1": "Promptにチェックを入れ、<b>{locations}</b>を開いて<b>{addLocations}</b>を選びます。",
+        "s2": "国、米国の州、都市を選びます。",
+        "s3": "<b>{planUsage}</b>を確認して、保存します。",
+        "s4": "表示を<b>{locations}</b>に切り替えると、地域を並べて比較できます。",
+        "why": "AIが自社を薦めている地域とそうでない地域がわかります。地域ごとにプランの件数に数えられます。"
+      },
+      "tags": {
+        "title": "取り組むPromptにタグを付ける",
+        "s1": "Promptにチェックを入れ、<b>{tags}</b>を開いて<b>{addTags}</b>を選びます。",
+        "s2": "キャンペーン名や製品ラインなど、好きな言葉を入力します。",
+        "s3": "<b>{tags}</b>フィルターを使うと、そのタグのPromptだけを表示できます。",
+        "why": "チーム全員が同じリストで作業できます。1件のPromptにはタグを10個まで付けられます。"
+      },
+      "board": {
+        "title": "ボードで作業を追う",
+        "s1": "表示を<b>{board}</b>に切り替えます。",
+        "s2": "カードのボタンをクリックして、<b>{toDo}</b>から<b>{inProgress}</b>、<b>{done}</b>へ移します。",
+        "s3": "フィルターを使うと、特定のプラットフォームやタグだけを表示できます。",
+        "why": "何に取り組んでいて、何が終わったかを全員が確認できます。"
+      },
+      "search": {
+        "title": "Promptを検索する",
+        "s1": "表の右上にある検索ボタンをクリックします。",
+        "s2": "Promptに含まれる語を入力します。",
+        "s3": "×を押すと消去できます。",
+        "why": "画面に表示されている分だけでなく、すべてのPromptを検索します。"
+      },
+      "cols": {
+        "title": "表示する列を選ぶ",
+        "s1": "<b>{columns}</b>をクリックします。",
+        "s2": "表示する列にチェックを入れ、ドラッグして並べ替えます。",
+        "s3": "管理者とマネージャーは、自分の表示をブランドの全員と共有できます。",
+        "why": "判断に使う数値だけを残せます。"
+      },
+      "demand": {
+        "title": "{demand}と{competition}の意味",
+        "s1": "<b>{demand}</b>は、Promptに含まれる言葉がGoogleでどれだけ検索されているかを、他のPromptと比べて1〜5本のバーで示します。",
+        "s2": "バーにカーソルを合わせると、キーワードと月間検索数が表示されます。",
+        "s3": "<b>{competition}</b>は、Google広告でそのキーワードをめぐって広告主がどれだけ競っているかを示します。",
+        "why": "よく検索されるのにAIの回答に自社が出てこないPromptは、最初に取り組むのに適しています。{demand}にAI上の検索は含まれません。"
+      },
+      "csv": {
+        "title": "Promptをダウンロードする",
+        "s1": "必要なフィルターを設定します。",
+        "s2": "ページ右上のダウンロードアイコン<b>{exportCsv}</b>をクリックします。",
+        "why": "一覧はExcelやGoogleスプレッドシートで開けます。"
+      },
+      "focus": {
+        "title": "全画面で使う",
+        "s1": "パソコンで<b>{focusMode}</b>（検索ボタンの横にある矢印アイコン）をクリックします。",
+        "s2": "ウィンドウ全体を使って表を操作します。",
+        "s3": "Escキーで終了します。",
+        "why": "より多くのPromptを一目で確認できます。"
+      },
+      "auto": {
+        "title": "追跡の仕組み",
+        "s1": "Promptを追加すると、最初の回答の取得が自動で始まります。",
+        "s2": "その後は毎日、または選んだ場合は週1回、同じ質問をします。",
+        "s3": "いつでも戻って確認できます。<b>{tracked}</b>に最新の回答があります。",
+        "why": "実行や予約の操作は不要です。質問、収集、採点はAnsvisorが行います。"
+      },
+      "data": {
+        "title": "データの取得元",
+        "s1": "各Promptを、選んだすべてのプラットフォームに、設定した国で質問します。",
+        "s2": "各回答を読み、自社の名前が出るか、どれだけ早く出るか、どのページが引用されているかを調べます。",
+        "s3": "<b>{visibility}</b>はそれを0〜100で採点します。競合も同じ方法で採点します。",
+        "why": "どの数値も、実際に開いて読めるAIの回答に基づいています。"
+      },
+      "find": {
+        "title": "新しいPromptを探す",
+        "s1": "<b>{findNew}</b>をクリックします。",
+        "s2": "自社のデータ、トピック、ページ、自分のキーワードから、探す場所を選びます。",
+        "s3": "購入者が尋ねそうなものの+を押します。",
+        "why": "推測ではなく、購入者の実際の質問を追跡できます。"
+      },
+      "mSugFilter": {
+        "title": "長いリストを絞り込む",
+        "s1": "<b>{mAllSources}</b>で、アイデアの取得元を選びます。",
+        "s2": "<b>{mAllStages}</b>で、購入までの段階を選びます。",
+        "s3": "商品名などの言葉でリストを検索します。",
+        "why": "今必要なアイデアだけを見て、残りは後回しにできます。"
+      },
+      "mSugData": {
+        "title": "自社データからPromptを探す",
+        "s1": "<b>{findNew}</b>をクリックし、<b>{mStartData}</b>を選びます。",
+        "s2": "Google検索など、<b>{mSource}</b>を1つ選びます。",
+        "s3": "<b>{mHowMany}</b>を選び、<b>{mFindPrompts}</b>をクリックします。",
+        "why": "購入者が実際に検索し、尋ねている内容からアイデアが出ます。"
+      },
+      "newTopic": {
+        "title": "新しいトピックを始める",
+        "s1": "<b>{newTopics}</b>に切り替えます。",
+        "s2": "アイデアを選ぶと、そのPromptが自動で作成されます。",
+        "s3": "必要なものを選びます。トピックがPromptと一緒に追加されます。",
+        "why": "質問がそろった状態で新しい分野に取り組めます。"
+      },
+      "mSugTopic": {
+        "title": "トピックのPromptを作成する",
+        "s1": "<b>{findNew}</b>をクリックし、<b>{mStartTopics}</b>を選びます。",
+        "s2": "トピックにチェックを入れ、<b>{mPerTopic}</b>を設定します。",
+        "s3": "<b>{mGenerate}</b>をクリックし、気に入ったものを残します。",
+        "why": "質問が少ないトピックも、自社の立ち位置がわかるだけの数になります。"
+      },
+      "mSugKeywords": {
+        "title": "キーワードリストをPromptにする",
+        "s1": "<b>{findNew}</b>をクリックし、<b>{mStartKeywords}</b>を選びます。",
+        "s2": "リストを貼り付けるかファイルをアップロードし、<b>{mGroupKeywords}</b>をクリックします。",
+        "s3": "グループを確認し、Promptを作成してもらいます。",
+        "s4": "<b>{mReviewKeywords}</b>をクリックし、必要なものを追跡します。",
+        "why": "Google向けに調べたことが、AIに尋ねられる質問に変わります。"
+      },
+      "mSugEdit": {
+        "title": "追跡前にアイデアを書き直す",
+        "s1": "アイデアの鉛筆アイコンをクリックします。",
+        "s2": "購入者が使いそうな言い方に書き直します。",
+        "s3": "保存して+を押すと、追跡が始まります。",
+        "why": "似た質問ではなく、本当に知りたい質問を追跡できます。"
+      },
+      "mSugAll": {
+        "title": "リスト全体をまとめて追跡する",
+        "s1": "必要なアイデアだけになるようリストを絞り込みます。",
+        "s2": "<b>{mTrackAll}</b>をクリックします。",
+        "s3": "<b>{mTrackOn}</b>でプラットフォームを選び、確定します。",
+        "why": "リスト全体が一度に始まり、ページを離れても続きます。"
+      },
+      "mSugClean": {
+        "title": "使わないアイデアを消す",
+        "s1": "合わないアイデアの×を押します。",
+        "s2": "<b>{mClearAll}</b>をクリックすると、表示中のリストが空になります。",
+        "s3": "<b>{findNew}</b>をクリックして、新しいリストを作ります。",
+        "why": "短いリストのほうが選びやすくなります。"
+      },
+      "mSugLanguage": {
+        "title": "別の言語でアイデアを出す",
+        "s1": "リストの上にある<b>{mIdeaLanguage}</b>を開きます。",
+        "s2": "購入者が使う言語を選びます。",
+        "s3": "<b>{findNew}</b>をクリックすると、その言語でアイデアが出ます。",
+        "why": "人は自分の言語でAIに尋ね、回答も言語によって変わります。"
+      },
+      "mSugCsv": {
+        "title": "アイデアをダウンロードする",
+        "s1": "必要なものだけになるようリストを絞り込みます。",
+        "s2": "右上の<b>{exportCsv}</b>をクリックします。",
+        "why": "アカウントのない人ともリストを共有できます。"
+      },
+      "topicRead": {
+        "title": "勝っている分野と負けている分野を確認する",
+        "s1": "上部の<b>{bestPerformer}</b>と<b>{biggestGap}</b>を確認します。",
+        "s2": "表を<b>{visibility}</b>で並べ替えます。",
+        "s3": "<b>{topCompetitor}</b>で、そのトピックで先行している競合を確認します。",
+        "s4": "トピックをクリックすると、推移とPromptが表示されます。",
+        "why": "次のコンテンツのテーマを決められます。"
+      },
+      "mTopicMover": {
+        "title": "動きのあるトピックを確認する",
+        "s1": "過去30日間を選びます。",
+        "s2": "上部の<b>{mTopMover}</b>を確認します。",
+        "s3": "<b>{mTrendColumn}</b>の線を比べます。",
+        "why": "下がり始めたトピックに、さらに回答を失う前に気づけます。"
+      },
+      "mTopicPage": {
+        "title": "1つのトピックを詳しく見る",
+        "s1": "トピックをクリックすると、専用のページが開きます。",
+        "s2": "選んだ期間の<b>{mTopicTrend}</b>を確認します。",
+        "s3": "<b>{mTopicRivals}</b>で、誰がリードしているかを見ます。",
+        "s4": "<b>{mWeak}</b>にあるPromptに順に取り組みます。",
+        "why": "そのトピックで最初に直すべき質問がわかります。"
+      },
+      "mTopicMap": {
+        "title": "トピックをマップで見る",
+        "s1": "<b>{mMap}</b>に切り替えます。",
+        "s2": "トピックをクリックすると、そのPromptとAIが引用するサイトが表示されます。",
+        "s3": "<b>{mMapClear}</b>をクリックすると、全体の表示に戻ります。",
+        "why": "どのサイトが各トピックの回答のもとになっているかが一目でわかります。"
+      },
+      "mTopicSort": {
+        "title": "重視する数値で並べ替える",
+        "s1": "<b>{mTopicCitations}</b>などの列をクリックします。",
+        "s2": "もう一度クリックすると、順番が逆になります。",
+        "why": "最も弱いトピックや強いトピックが一番上に来ます。"
+      },
+      "topicManage": {
+        "title": "トピックの追加・名前変更・削除",
+        "s1": "<b>{manageTopics}</b>をクリックします。",
+        "s2": "名前を入力してEnterを押すか、トピックの横の鉛筆やゴミ箱のアイコンを使います。",
+        "s3": "トピックを削除しても、そのPromptと結果は残ります。",
+        "why": "トピックが整理されていると、どのレポートも読みやすくなります。"
+      },
+      "mTopicIdeas": {
+        "title": "新しいトピックの案を得る",
+        "s1": "表の下にある<b>{mTopicIdeas}</b>を確認します。",
+        "s2": "全リストを開き、自社で扱う分野を選びます。",
+        "s3": "一緒に追跡するPromptを選びます。",
+        "why": "購入者は尋ねているのに、自分では気づかなかった分野をカバーできます。"
+      },
+      "mTopicCsv": {
+        "title": "トピックをダウンロードする",
+        "s1": "報告したい期間を選びます。",
+        "s2": "右上の<b>{exportCsv}</b>をクリックします。",
+        "why": "数値を自分の表に取り込めます。"
+      },
+      "fanoutRead": {
+        "title": "AIが何を検索しているかを見る",
+        "s1": "<b>{byPrompt}</b>でPromptを開くと、その検索語句が表示されます。",
+        "s2": "<b>{highFrequency}</b>に切り替えると、繰り返し多いものが表示されます。",
+        "why": "AIが情報ソースを探すときに使う言葉がわかります。ChatGPTは検索語句を公開しますが、他のほとんどのプラットフォームは公開しません。"
+      },
+      "fanoutUse": {
+        "title": "検索語句をコンテンツに活かす",
+        "s1": "<b>{words}</b>を開きます。",
+        "s2": "<b>{onSite}</b>にページがない語句を探し、<b>{create}</b>をクリックして作成します。",
+        "s3": "検索語句の+を押すと、Promptとして追跡できます。",
+        "why": "自社のページが、AIが実際に行う検索に答えられるようになります。"
+      },
+      "mFanRepeat": {
+        "title": "繰り返される検索を見つける",
+        "s1": "過去30日間を選びます。",
+        "s2": "<b>{highFrequency}</b>を開きます。",
+        "s3": "最も多く行われた検索から取りかかります。",
+        "why": "何度も行われる検索には、専用のページを作る価値があります。"
+      },
+      "mFanWords": {
+        "title": "AIが加える言葉を確認する",
+        "s1": "<b>{words}</b>を開きます。",
+        "s2": "<b>{mAdded}</b>を探します。AIが自分で加えた言葉です。",
+        "s3": "<b>{mDropped}</b>の付いた言葉は、Promptにはあり、検索にはなかったものです。",
+        "why": "AIが探している言葉を自社のページで使えます。"
+      },
+      "mFanEngine": {
+        "title": "検索をプラットフォーム別に見る",
+        "s1": "<b>{mAllEngines}</b>のままにするか、プラットフォームを1つ選びます。",
+        "s2": "リストでその検索を確認します。",
+        "s3": "<b>{mNotShared}</b>と表示されたプラットフォームは、検索内容を公開していません。",
+        "why": "どのプラットフォームの検索なのかがわかります。"
+      },
+      "mFanCsv": {
+        "title": "検索をダウンロードする",
+        "s1": "必要な期間を選びます。",
+        "s2": "右上の<b>{exportCsv}</b>をクリックします。",
+        "why": "ライターはAnsvisorを開かずにリストを受け取れます。"
+      },
+      "score": {
+        "title": "視認性スコアを読み解く",
+        "s1": "0〜100のスコアと順位を確認します。",
+        "s2": "<b>{seeKpiAnswers}</b>をクリックすると、元になった回答を読めます。",
+        "s3": "<b>{formulas}</b>を開くと、正確な計算方法がわかります。",
+        "why": "スコアは、名前が挙がる頻度、引用される頻度、名前が挙がる早さを組み合わせたものです。"
+      },
+      "vRange": {
+        "title": "期間を変更する",
+        "s1": "タブの右側で7日、30日、90日、または<b>{allTime}</b>を選びます。",
+        "s2": "期間を自分で決めるには、<b>{custom}</b>を押して<b>{dateFrom}</b>と<b>{dateTo}</b>を設定します。",
+        "s3": "すべてのカードがその期間になり、メンションと引用でも同じ期間が保たれます。",
+        "why": "1日だけでは偶然もありますが、7日や30日なら本当の傾向がわかります。"
+      },
+      "vCards": {
+        "title": "主要な数値を動かして固定する",
+        "s1": "行の端の丸い矢印を押すと、12個の数値を順に見られます。",
+        "s2": "カードにカーソルを合わせてピンを押すと、先頭のグループに移ります。",
+        "s3": "固定できるのは5個までです。先頭に置きたい場合は、その前のものの固定を外します。",
+        "why": "いつも追っている数値が、開くたびに最初に表示されます。"
+      },
+      "why": {
+        "title": "スコアが動いた理由を調べる",
+        "s1": "1日ではなく、7日間か30日間を選びます。",
+        "s2": "<b>{moved}</b>を確認します。",
+        "s3": "<b>{askWhy}</b>をクリックすると、わかりやすい言葉で説明が得られます。",
+        "why": "数値だけでなく、原因に対処できます。"
+      },
+      "compare": {
+        "title": "競合と比較する",
+        "s1": "<b>{leaderboard}</b>で、自社より上位の競合と、その差を確認します。",
+        "s2": "<b>{rivals}</b>で、<b>{visibility}</b>、<b>{shareOfVoice}</b>、<b>{position}</b>、<b>{chosenFirst}</b>を切り替えます。",
+        "s3": "<b>{chosenFirst}</b>で、<b>{rivalFirst}</b>を確認します。",
+        "why": "次に追い抜くべき競合と、そのプラットフォームがわかります。"
+      },
+      "platform": {
+        "title": "最も弱いプラットフォームを見つける",
+        "s1": "<b>{byPlatform}</b>に移動します。",
+        "s2": "各行の<b>{visibility}</b>と<b>{change}</b>を比べます。",
+        "s3": "<b>{aiModel}</b>フィルターを使うと、そのプラットフォームだけを表示できます。",
+        "why": "伸びしろが最も大きいところに力を注げます。"
+      },
+      "vLost": {
+        "title": "失ったPromptを確認する",
+        "s1": "7日または30日を選び、<b>{lostWon}</b>のカードを探します。",
+        "s2": "<b>{lostPromptsHalf}</b>をクリックすると、Promptsページに一覧が表示されます。",
+        "s3": "<b>{lostDetail}</b>を押すと、誰に入れ替わられたかと前後の回答を確認できます。",
+        "why": "ゼロからではなく、以前持っていた場所から始められます。"
+      },
+      "vTopics": {
+        "title": "勝ち負けのトピックを見つける",
+        "s1": "<b>{topicMap}</b>を開きます。行がトピック、列がブランドです。",
+        "s2": "<b>{gapToLeader}</b>は、最も強いブランドとの差を示します。",
+        "s3": "トピックをクリックすると、Promptと回答が載ったページが開きます。",
+        "why": "最も後れを取っているトピックに時間を使えます。"
+      },
+      "vFilter": {
+        "title": "一部だけに絞って見る",
+        "s1": "<b>{funnelStage}</b>で<b>{choose}</b>を押すと、購入前に尋ねられる質問だけが残ります。",
+        "s2": "<b>{topic}</b>、<b>{filterRegion}</b>、<b>{aiModel}</b>でさらに絞り込みます。",
+        "s3": "ページのアドレスをコピーして渡すと、相手にも同じフィルターで表示されます。",
+        "why": "全体のスコアだけでは見えない、強い部分と弱い部分がわかります。"
+      },
+      "next": {
+        "title": "次にやることを知る",
+        "s1": "濃い色のカードの<b>{showSuggestions}</b>をクリックします。",
+        "s2": "<b>{nextGoal}</b>と<b>{firstMoves}</b>を確認します。",
+        "s3": "最初の項目から始めます：<b>{buildPlan}</b>、<b>{createContent}</b>、<b>{reviewTrack}</b>のいずれかです。",
+        "why": "自社のデータから選んだ、最初の一手を最大3つ提示します。"
+      },
+      "vTrack": {
+        "title": "足りないPromptを追跡する",
+        "s1": "<b>{opportunitiesCard}</b>を開きます。まだ追跡していないトピックと質問です。",
+        "s2": "トピックの<b>{reviewTrack}</b>を押すと、提案されたPromptが表示されます。",
+        "s3": "合わないもののチェックを外し、残りを追跡するボタンを押します。",
+        "why": "スコアが、購入者の質問をより広くカバーするようになります。"
+      },
+      "all": {
+        "title": "AIの回答をダウンロードする",
+        "s1": "<b>{visibility}</b>を開き、<b>{exportMenu}</b>をクリックします。",
+        "s2": "<b>{exportAll}</b>を選び、最大92日間の期間を指定します。",
+        "s3": "ファイル形式を選び、<b>{startExport}</b>をクリックします。",
+        "s4": "準備ができたらメールでお知らせします。ファイルは7日間保存されます。",
+        "why": "すべての回答の全文が、情報ソースと回答に挙がった競合とあわせて入っています。"
+      },
+      "vTrend": {
+        "title": "スコアの推移を見る",
+        "s1": "スコアのグラフで<b>{rolling}</b>を選ぶと、各点がその日までの期間全体を表します。",
+        "s2": "<b>{trendDaily}</b>は1日ごとに採点するため、日々の変動が大きくなります。",
+        "s3": "線上の印にカーソルを合わせると、その日に完了したアクションが表示されます。",
+        "why": "終えた作業の後にスコアが上がったかどうかがわかります。"
+      },
+      "vPicture": {
+        "title": "グラフを画像として保存する",
+        "s1": "カード右上の画像ボタン<b>{savePicture}</b>を押します。",
+        "s2": "ファイルにするには<b>{downloadPng}</b>、スライドに貼り付けるには<b>{copyImage}</b>を押します。",
+        "why": "スクリーンショットを撮らずに、会議で結果を見せられます。"
+      },
+      "vHealth": {
+        "title": "データに抜けがないか確認する",
+        "s1": "ページの終わり近くにある<b>{dataHealth}</b>を開きます。",
+        "s2": "<b>{missingAnswers}</b>を確認します。この期間にAIプラットフォームが返さなかった回答です。",
+        "s3": "抜けが多いプラットフォームのスコアは、慎重に見てから動きます。",
+        "why": "データの抜けにすぎない低下を追いかけずに済みます。"
+      },
+      "say": {
+        "title": "AIが自社について何と言っているかを読む",
+        "s1": "<b>{summary}</b>で、<b>{saysAboutYou}</b>に移動します。",
+        "s2": "<b>{praise}</b>、<b>{neutral}</b>、<b>{criticism}</b>を切り替えます。",
+        "s3": "<b>{answers}</b>を開くと、すべてを読めます。",
+        "why": "購入者が目にするとおりに、自社ブランドを確認できます。"
+      },
+      "vTone": {
+        "title": "メンションを感情で絞り込む",
+        "s1": "<b>{answers}</b>を開き、<b>{sentiment}</b>を読みたいトーンに設定します。",
+        "s2": "<b>{sortBy}</b>を<b>{mostNegative}</b>にすると、最も厳しい回答が上に来ます。",
+        "s3": "期間を30日に広げて、同じ不満が繰り返されているかを確認します。",
+        "why": "よく出る不満と、一度だけの不満を見分けられます。"
+      },
+      "vRead": {
+        "title": "回答の全文を読む",
+        "s1": "<b>{answers}</b>で行をクリックすると、右側にパネルが開きます。",
+        "s2": "まず自社についての文を読み、次に下の<b>{fullResponse}</b>を読みます。",
+        "s3": "<b>{answerCitations}</b>には、AIが参考にしたページが並びます。",
+        "why": "実際の表現と、そのもとになったページがわかります。"
+      },
+      "skip": {
+        "title": "自社が出てこない回答を確認する",
+        "s1": "<b>{summary}</b>で、すべてのAIの回答を表すバーを確認します。",
+        "s2": "自社の名前が挙がらないとき、どの競合が挙がるかを確認します。",
+        "s3": "フィルターを使うと、それが最も多いプラットフォームやトピックがわかります。",
+        "why": "自社が出てこない回答こそが、伸びしろです。"
+      },
+      "fix": {
+        "title": "批判に対応する",
+        "s1": "<b>{saysAboutYou}</b>で、<b>{criticism}</b>を開きます。",
+        "s2": "引用文の<b>{fix}</b>をクリックします。",
+        "s3": "<b>{actionCenter}</b>で、そのタスクを進めます。",
+        "why": "タスクは、その回答が根拠にした情報ソースに働きかけます。"
+      },
+      "vSend": {
+        "title": "回答を作業に変える",
+        "s1": "<b>{answers}</b>で、変えたい回答にチェックを入れます。",
+        "s2": "表示されるバーの<b>{sendToActionCenter}</b>を押します。",
+        "s3": "アクションセンターを開き、担当者と期日を設定します。",
+        "why": "良くない回答が、忘れられるメモではなくタスクになります。"
+      },
+      "vMentionsCsv": {
+        "title": "メンションをすべてダウンロードする",
+        "s1": "まず期間を選びます。90日、または自分で決める場合は<b>{custom}</b>です。",
+        "s2": "<b>{answers}</b>を開き、ファイルに反映したいフィルターを設定します。",
+        "s3": "<b>{exportCsv}</b>を押します。条件に合う回答が最大5,000件まで入ります。",
+        "s4": "一部だけの場合は、チェックを入れて<b>{exportTicked}</b>を押します。",
+        "why": "メンションを保存したり、ログインしない人と共有したりできます。"
+      },
+      "share": {
+        "title": "わかったことを共有する",
+        "s1": "<b>{copySummary}</b>をクリックすると、そのまま貼り付けられる文章が得られます。",
+        "s2": "<b>{exportCsv}</b>をクリックすると、フィルター条件に合う回答を取得できます。",
+        "why": "チームがすぐに同じ事実を共有できます。"
+      },
+      "vMentionTrend": {
+        "title": "メンションの推移を追う",
+        "s1": "線に十分な点が入るよう、30日または90日を選びます。",
+        "s2": "<b>{mentionTrend}</b>で<b>{mentionRate}</b>を押すと、自社の名前が出る回答の割合が表示されます。",
+        "s3": "<b>{trendNet}</b>を押すと、トーンが良くなっているか悪くなっているかがわかります。",
+        "why": "トーンの緩やかな悪化に、定着する前に気づけます。"
+      },
+      "vWords": {
+        "title": "AIが結び付ける言葉を見る",
+        "s1": "<b>{perception}</b>を開くと、AIが自社と一緒に使う言葉が表示されます。",
+        "s2": "<b>{attributeMap}</b>で、自社の行の特徴を競合と比べます。",
+        "s3": "<b>{attributeGap}</b>は、競合が最も先行している特徴を示します。",
+        "why": "自社ページで何をよりはっきり伝えるべきかがわかります。"
+      },
+      "vBeside": {
+        "title": "一緒に挙がる競合を確認する",
+        "s1": "<b>{summary}</b>を開き、<b>{competitorFraming}</b>を探します。AIが各競合をどう語っているかがわかります。",
+        "s2": "<b>{alsoNamesYou}</b>は、同じ回答に自社の名前も出る頻度を示します。",
+        "s3": "<b>{answers}</b>で<b>{coMentioned}</b>に競合を1社選ぶと、その回答を読めます。",
+        "why": "購入者が誰と、どんな言葉で比べているかがわかります。"
+      },
+      "vCorrect": {
+        "title": "誤った感情判定を直す",
+        "s1": "<b>{answers}</b>で、トーンが正しくない行をクリックします。",
+        "s2": "右側のパネルで<b>{sentimentWrong}</b>を押します。",
+        "s3": "正しいトーンを選び、<b>{saveCorrection}</b>を押します。",
+        "why": "人が読んだとおりの感情が数値に反映されます。"
+      },
+      "pages": {
+        "title": "AIが引用しているページを見る",
+        "s1": "<b>{sources}</b>で、<b>{urls}</b>を開きます。",
+        "s2": "<b>{you}</b>、<b>{competitors}</b>、<b>{thirdParty}</b>を切り替えます。",
+        "s3": "ページをクリックすると、そのページを引用したすべての回答が表示されます。",
+        "why": "自社の市場でAIがどんな種類のページを使っているかがわかります。"
+      },
+      "vCiteRange": {
+        "title": "より長い期間で見る",
+        "s1": "タブの右側で30日、90日、または<b>{allTime}</b>を選びます。",
+        "s2": "キャンペーンや季節に合わせるには、<b>{custom}</b>を押して<b>{dateFrom}</b>と<b>{dateTo}</b>を設定します。",
+        "s3": "表はその期間を集計します。<b>{decay}</b>で低下を見るには数週間分が必要です。",
+        "why": "1日だけの結果ではなく、AIが繰り返し使うページがわかります。"
+      },
+      "vTopUrls": {
+        "title": "最も引用されたURLを見つける",
+        "s1": "30日または90日を選び、<b>{sources}</b>と<b>{urls}</b>を開きます。",
+        "s2": "上の行ほど<b>{citationsCount}</b>が多く、<b>{usage}</b>はそのページを使った回答の割合です。",
+        "s3": "ページをクリックすると、それを引用する回答のPromptとともに開きます。",
+        "why": "自社の分野でAIがすでに信頼しているページから学べます。"
+      },
+      "vOwnBest": {
+        "title": "最も効果のあったページを見る",
+        "s1": "<b>{urls}</b>で<b>{you}</b>を押すと、自社サイトのページだけが残ります。",
+        "s2": "90日を選ぶと、最も引用されたページから順に並びます。",
+        "s3": "一番上のページをクリックして開きます。",
+        "s4": "<b>{promptsBreakdown}</b>で、そのページが答えている質問を確認し、似たページを増やします。",
+        "why": "最も良いページが、次のページの手本になります。"
+      },
+      "vPlaces": {
+        "title": "掲載してもらえるサイトを探す",
+        "s1": "<b>{domains}</b>を開き、<b>{thirdParty}</b>を押します。どのブランドのものでもないサイトです。",
+        "s2": "30日または90日を選び、<b>{usage}</b>の高いサイトから始めます。",
+        "s3": "<b>{urls}</b>を押すと、まとめ記事やレビューなど、AIが読んでいるページがわかります。",
+        "why": "AIがすでに引用しているページに載れば、何度も読まれる可能性があります。"
+      },
+      "gaps": {
+        "title": "自社が載っていないサイトを見つける",
+        "s1": "<b>{gaps}</b>を開きます。",
+        "s2": "引用の多いサイトから始めます。",
+        "s3": "<b>{outreach}</b>を開くと、各サイトのページと、その元になったPromptが表示されます。",
+        "why": "連絡すべきブログ、フォーラム、メディアのリストがすぐに手に入ります。"
+      },
+      "vOutreach": {
+        "title": "アウトリーチリストを作る",
+        "s1": "<b>{outreach}</b>を開きます。競合と一緒に引用され、自社とは一度も引用されていないサイトです。",
+        "s2": "<b>{pagesCited}</b>と<b>{competitorsNamed}</b>を見て、どのページについて連絡するかを決めます。",
+        "s3": "<b>{exportCsv}</b>を押し、チームでリストに取り組みます。",
+        "why": "AIの回答に影響する少数のサイトに絞って連絡できます。"
+      },
+      "decay": {
+        "title": "引用が減っているページを見つける",
+        "s1": "<b>{decay}</b>を開きます。",
+        "s2": "<b>{yours}</b>を選びます。",
+        "s3": "ページをクリックすると、どこで引用されなくなったか、今は誰が引用されているかがわかります。",
+        "why": "回答から消える前に、ページを更新できます。"
+      },
+      "google": {
+        "title": "GoogleとAIを比較する",
+        "s1": "Google Search Consoleを接続します。",
+        "s2": "<b>{googleVsAi}</b>を開きます。",
+        "s3": "Googleで上位なのにAIに引用されていないページを探します。",
+        "why": "こうしたページはすでに力があるため、最初に取り組むのに適しています。"
+      },
+      "vClasses": {
+        "title": "情報ソースの種類を比べる",
+        "s1": "<b>{citationSummary}</b>を開き、<b>{sourceClasses}</b>を探します。自社サイト、他のサイト、ソーシャル、競合、ギャップに分かれています。",
+        "s2": "1つクリックすると、<b>{sources}</b>に該当するサイトが並びます。",
+        "s3": "<b>{citesOverTime}</b>で、自社の割合が伸びているかを日ごとに確認できます。",
+        "why": "自社について語っているのが自社サイトか他のサイトかがわかります。"
+      },
+      "vRivalSources": {
+        "title": "競合を支える情報ソースを見る",
+        "s1": "<b>{gaps}</b>を開き、<b>{byCompetitor}</b>を押します。",
+        "s2": "競合を選ぶと、最も強い情報ソースから順に並びます。",
+        "s3": "<b>{alsoCitesUs}</b>の印で、すでに自社を引用しているサイトがわかります。",
+        "why": "競合を支えるソースと、自社と共通のソースがわかります。"
+      },
+      "vSocial": {
+        "title": "AIが読むコミュニティを見る",
+        "s1": "<b>{social}</b>を開きます。<b>{channels}</b>で、RedditやLinkedInなどの引用数を比べられます。",
+        "s2": "<b>{posts}</b>を押すと、投稿そのものが表示されます。",
+        "s3": "Redditでは<b>{communities}</b>を押すと、AIが最もよく読むグループがわかります。",
+        "why": "AIがすでに参考にしている会話に参加できます。"
+      },
+      "vYoutube": {
+        "title": "AIが引用する動画を見る",
+        "s1": "<b>{youtube}</b>を開くと、AIが引用する動画が引用の多い順に並びます。",
+        "s2": "<b>{others}</b>を押すと、購入者の質問に答えているのが誰の動画かがわかります。",
+        "s3": "自社の動画があれば、管理者かマネージャーが<b>{markOurs}</b>を押すと、<b>{ours}</b>に表示されます。",
+        "why": "自社の分野で、どの動画がAIの回答に届いているかがわかります。"
+      },
+      "vCiteCsv": {
+        "title": "引用をダウンロードする",
+        "s1": "<b>{urls}</b>や<b>{domains}</b>など、必要な表を開きます。",
+        "s2": "期間とフィルターを設定します。ファイルにも反映されます。",
+        "s3": "<b>{exportCsv}</b>を押すと、開いている表がダウンロードされます。",
+        "why": "自分の表計算ソフトで並べ替えや共有ができます。"
+      },
+      "productShelf": {
+        "title": "商品がAIのシェルフに並ばない理由を知る",
+        "s1": "<b>{shelf}</b>を開くと、AIが表示する商品のうち自社が占める割合がわかります。",
+        "s2": "自社が出ていないところで<b>{whyNotYou}</b>をクリックします。",
+        "s3": "<b>{readiness}</b>を開き、商品データに足りないものを補います。",
+        "why": "AIの買い物機能が読む商品データを直せます。"
+      },
+      "vShelfRead": {
+        "title": "自社商品を誰が売っているか見る",
+        "s1": "<b>{shelf}</b>を開きます。各行に、1つの質問でAIが薦めた商品が並びます。",
+        "s2": "<b>{allChannels}</b>の代わりにチャネルを押すと、1つのAIプラットフォームだけを表示できます。",
+        "s3": "<b>{notYourSite}</b>と付いた自社商品は、購入者を別の店に送っています。",
+        "why": "AIが自社商品を見せているのに、別の店で売れているケースがわかります。"
+      },
+      "vProductViews": {
+        "title": "AIが見せない商品を見つける",
+        "s1": "<b>{shopProducts}</b>を開き、30日または90日を選びます。",
+        "s2": "<b>{neverShown}</b>を押すと、どのAIの回答にも出なかった商品が並びます。",
+        "s3": "<b>{notBought}</b>には、クリックされたのに注文されなかった商品が並びます。",
+        "s4": "商品をクリックすると、AIが別の商品を選んだ理由がわかります。",
+        "why": "商品の説明文とページのどちらを直すべきかがわかります。"
+      },
+      "vCategoryPlan": {
+        "title": "カテゴリーの作業を計画する",
+        "s1": "<b>{categories}</b>を開き、カテゴリーごとの自社の割合を確認します。",
+        "s2": "対応が必要なカテゴリーで<b>{planActions}</b>を押します。",
+        "s3": "作業にチェックを入れ、それぞれ<b>{me}</b>か<b>{agent}</b>を選び、<b>{actionCenter}</b>に送ります。",
+        "why": "カテゴリーページやガイド1つで、多くの商品をまとめて後押しできます。"
+      },
+      "vFeed": {
+        "title": "商品フィードを接続する",
+        "s1": "<b>{readiness}</b>を開きます。各行は、AIの買い物機能に必要なものです。",
+        "s2": "チェックの付いていない行には、カタログなど足りないものが示されます。",
+        "s3": "横の<b>{readyConnect}</b>か<b>{addFeed}</b>を押し、設定で取得元を選びます。",
+        "why": "AIが薦められるのは、価格、在庫、ページを読み取れる商品だけです。"
+      },
+      "vProductRivals": {
+        "title": "AIに出る競合商品を見る",
+        "s1": "<b>{shopCompetitors}</b>を開き、AIが各競合の商品を薦める頻度を確認します。",
+        "s2": "商品をクリックすると、右側のパネルにその商品が出た回答が表示されます。",
+        "s3": "<b>{exportCsv}</b>を押して、リストを保存します。",
+        "why": "どの商品、どの価格と比べられているかがわかります。"
+      },
+      "chatAsk": {
+        "title": "質問して、作業を承認する",
+        "s1": "自分の言葉で質問を入力し、Enterを押します。",
+        "s2": "回答を読みます。数値は自社ブランドのデータに基づいています。",
+        "s3": "チャットが何かを変更しようとすると、そのステップが表示されます。<b>{approve}</b>、<b>{editStep}</b>、<b>{skip}</b>のいずれかをクリックします。",
+        "why": "回答も作業も1か所で済み、承認なしに公開されるものはありません。"
+      },
+      "mChatReady": {
+        "title": "用意された質問から始める",
+        "s1": "チャットのホームで<b>{mForYou}</b>を確認します。",
+        "s2": "その日の仕事に合うカードやショートカットをクリックします。",
+        "s3": "質問を読んで送信します。",
+        "why": "何を尋ねればよいか、わからなくても大丈夫です。"
+      },
+      "chatMode": {
+        "title": "チャットにどこまで任せるかを選ぶ",
+        "s1": "<b>{askFirst}</b>：すべてのステップの前に確認します。",
+        "s2": "<b>{auto}</b>：データは自由に読み、変更の前に確認します。",
+        "s3": "<b>{fullAuto}</b>：確認せずに変更します。公開と送信だけは、あなたの操作を待ちます。",
+        "why": "まず1つ目から始め、信頼できるようになったら任せる範囲を広げます。{fullAuto}にはGrowthプランが必要です。"
+      },
+      "chatPage": {
+        "title": "Ansvisorの特定のページについて質問する",
+        "s1": "入力欄の上にある<b>{addPage}</b>をクリックします。",
+        "s2": "{visibility}など、メニューにあるページを選びます。",
+        "s3": "質問を入力します。チャットがそのページのデータを読みます。",
+        "why": "回答が、そのページに表示されている数値と一致します。"
+      },
+      "mChatRange": {
+        "title": "チャットが見る期間を選ぶ",
+        "s1": "メッセージ欄の横にある日付をクリックします。",
+        "s2": "7日、30日、または自分で決めた期間を選びます。",
+        "s3": "質問すると、その期間について回答します。",
+        "why": "1日だけでなく、週や月の単位で比べられます。"
+      },
+      "mChatRef": {
+        "title": "チャットに対象を1つ示す",
+        "s1": "メッセージ欄に@を入力します。",
+        "s2": "<b>{mRef}</b>で、Prompt、ページ、トピック、競合のいずれかを選びます。",
+        "s3": "それについての質問を書いて送信します。",
+        "why": "チャットは選んだものだけを読みます。"
+      },
+      "mChatFile": {
+        "title": "自分のファイルについて質問する",
+        "s1": "メッセージ欄の横にある<b>{mPlus}</b>をクリックします。",
+        "s2": "<b>{mAttach}</b>を選び、文書や画像を指定します。",
+        "s3": "そのファイルについて知りたいことを尋ねます。",
+        "why": "資料やレポートを、AIの数値と並べて見てもらえます。"
+      },
+      "mChatImage": {
+        "title": "ページ用の画像を作る",
+        "s1": "<b>{mPlus}</b>をクリックし、<b>{mImage}</b>を選びます。",
+        "s2": "画像の用途と、描いてほしい内容を伝えます。",
+        "s3": "気に入ったものを保存します。ファイルにも残ります。",
+        "why": "ブランドのスタイルに合った画像を記事に添えられます。"
+      },
+      "mChatTask": {
+        "title": "回答をタスクにする",
+        "s1": "何を直すべきかを尋ね、回答を読みます。",
+        "s2": "実行したい提案の<b>{mSendToAc}</b>をクリックします。",
+        "s3": "<b>{actionCenter}</b>を開き、担当者に割り当てます。",
+        "why": "良い提案がチャットの中に埋もれません。"
+      },
+      "mChatMemory": {
+        "title": "チャットにルールを覚えさせる",
+        "s1": "今後覚えておいてほしいことをメッセージの冒頭に書きます。",
+        "s2": "カードの文を確認し、誰に適用するかを選んで保存します。",
+        "s3": "メモを変更するには、チャットの⋯メニューから<b>{mMemory}</b>を開きます。",
+        "why": "希望は一度伝えるだけで、毎回繰り返す必要がありません。"
+      },
+      "mChatFind": {
+        "title": "以前のチャットを探す",
+        "s1": "チャットリストの一番下にある<b>{mAllChats}</b>を開きます。",
+        "s2": "覚えている言葉を入力します。",
+        "s3": "見つからない場合は<b>{mArchived}</b>を確認します。",
+        "why": "最初からやり直さず、前回の続きから進められます。"
+      },
+      "mChatTidy": {
+        "title": "チャットリストを整理する",
+        "s1": "チャットの横にある⋯メニューを開きます。",
+        "s2": "一番上に残すには<b>{mPin}</b>、名前を変えるには<b>{mRenameChat}</b>を選びます。",
+        "s3": "終わったチャットには<b>{mArchive}</b>を選びます。",
+        "why": "毎週使うチャットをすぐに開けます。"
+      },
+      "mChatShare": {
+        "title": "チャットをチームと共有する",
+        "s1": "チャットの横にある⋯メニューを開きます。",
+        "s2": "<b>{mShareChat}</b>を選ぶと、ワークスペースのメンバーが読めるようになります。",
+        "s3": "自分だけの表示に戻すには<b>{mUnshare}</b>を選びます。",
+        "why": "どうやってその答えにたどり着いたかをチームも確認できます。"
+      },
+      "mChatExport": {
+        "title": "チャットをダウンロードする",
+        "s1": "チャットの横にある⋯メニューを開きます。",
+        "s2": "<b>{mExportChat}</b>を選び、<b>{mDocx}</b>か<b>{mChatPdf}</b>を選びます。",
+        "why": "アカウントのない人にも会話全体を送れます。"
+      },
+      "panelAsk": {
+        "title": "ページを見ながら質問する",
+        "s1": "右上の<b>{askAnsvisor}</b>をクリックするか、Ctrl J（Macでは⌘J）を押します。",
+        "s2": "入力欄の上のチップに、チャットが見ているページ、期間、フィルターが表示されます。",
+        "s3": "「なぜ下がったの？」のように、画面に出ている内容について質問します。",
+        "why": "ページを離れたり、見ているものを説明したりする必要がありません。"
+      },
+      "mPanelChart": {
+        "title": "1つのグラフについて質問する",
+        "s1": "グラフや表の吹き出しアイコンをクリックします。",
+        "s2": "右側にチャットが開きます。どれについての質問かはすでに伝わっています。",
+        "s3": "なぜ動いたのか、次に何をすべきかを尋ねます。",
+        "why": "今見ている数値についての答えが得られます。"
+      },
+      "mPanelSize": {
+        "title": "パネルを広げる",
+        "s1": "<b>{askAnsvisor}</b>を開き、上部のサイズメニューを開きます。",
+        "s2": "長い回答を読むには<b>{mWide}</b>を選びます。",
+        "s3": "<b>{mFullPage}</b>をクリックすると、チャットで続けられます。",
+        "why": "今のページを離れずに表を読めます。"
+      },
+      "mPanelBack": {
+        "title": "以前の質問に戻る",
+        "s1": "<b>{askAnsvisor}</b>を開き、<b>{mChatHistory}</b>をクリックします。",
+        "s2": "続けたいチャットを選びます。",
+        "s3": "話題を変えるときは<b>{mNewChat}</b>をクリックします。",
+        "why": "話題ごとに回答をまとめておけます。"
+      },
+      "inboxOk": {
+        "title": "承認待ちのものを承認する",
+        "s1": "項目を開くと、チャットやエージェントが何をしようとしているかがわかります。",
+        "s2": "承認、変更、またはスキップします。",
+        "why": "決めるとすぐに作業が進みます。"
+      },
+      "mInboxDaily": {
+        "title": "日々の提案を活用する",
+        "s1": "<b>{mDaily}</b>を開きます。",
+        "s2": "それぞれの提案の理由を読み、始めます。",
+        "s3": "後でもう一度見るには<b>{mNotNow}</b>を選びます。",
+        "why": "自社の数値から選ばれた仕事で1日を始められます。"
+      },
+      "mInboxRuns": {
+        "title": "自動で実行されたものを確認する",
+        "s1": "<b>{mRuns}</b>を開きます。",
+        "s2": "赤い点を探します。途中で止まった実行です。",
+        "s3": "実行をクリックすると結果を読めます。",
+        "why": "誰かが結果を待つ前に、失敗に気づけます。"
+      },
+      "mInboxOutside": {
+        "title": "結果をクライアントに送る",
+        "s1": "<b>{mNeedsYou}</b>を開きます。チーム外へのメールはここで待機しています。",
+        "s2": "本文と宛先を確認します。",
+        "s3": "<b>{mSendOutside}</b>をクリックします。送らない場合は外します。",
+        "why": "あなたが読む前に、クライアントに届くことはありません。"
+      },
+      "skillRun": {
+        "title": "用意済みの作業を実行する",
+        "s1": "空のチャット欄に / を入力します。",
+        "s2": "スキルを選ぶか、名前の一部を入力します。",
+        "s3": "チャットに伝えたいことがあれば書き足し、Enterを押します。",
+        "why": "自分で書かなくても、おすすめの手順をそのまま使えます。"
+      },
+      "mSkillFind": {
+        "title": "作業に合うスキルを探す",
+        "s1": "監査やリライトなど、やりたいことを入力します。",
+        "s2": "または<b>{mSkillContent}</b>や<b>{mSkillTechnical}</b>などの分野を選びます。",
+        "s3": "スキルを開いて、何をするものかを確認します。",
+        "why": "手作業でしていることに、使えるスキルがすでにあるかもしれません。"
+      },
+      "mSkillRepeat": {
+        "title": "スキルを毎週実行する",
+        "s1": "スキルの<b>{mSkillSchedule}</b>を選びます。",
+        "s2": "<b>{when}</b>と結果の送り先を設定します。",
+        "s3": "<b>{createSchedule}</b>をクリックします。",
+        "why": "頼む前に作業が終わっています。"
+      },
+      "mSkillToAgent": {
+        "title": "スキルからエージェントを作る",
+        "s1": "スキルの<b>{mSkillAgent}</b>を選びます。",
+        "s2": "開始のきっかけと、任せる範囲を選びます。",
+        "s3": "<b>{turnOn}</b>をクリックします。",
+        "why": "クリックしたときだけでなく、シグナルにも反応して動けます。"
+      },
+      "mSkillOwn": {
+        "title": "自分のスキルを作る",
+        "s1": "<b>{mNewSkill}</b>をクリックし、<b>{mCreateInChat}</b>を選びます。",
+        "s2": "普段の手順を自分の言葉でチャットに伝えます。",
+        "s3": "保存すると<b>{mMine}</b>に入ります。",
+        "why": "チーム全員が毎回同じやり方で作業できます。"
+      },
+      "mSkillLibrary": {
+        "title": "ライブラリからスキルを追加する",
+        "s1": "<b>{mLibrary}</b>を開きます。",
+        "s2": "トピックを選ぶか、言葉で検索します。",
+        "s3": "スキルを追加し、自分のスキルの一覧から実行します。",
+        "why": "ほかの人が使っている方法を、すぐに実行できます。"
+      },
+      "mAgentStart": {
+        "title": "最初のエージェントを選ぶ",
+        "s1": "<b>{mStartHere}</b>を確認します。",
+        "s2": "エージェントの仕事と実行のタイミングを読みます。",
+        "s3": "最も手間が省けるものの<b>{useAgent}</b>をクリックします。",
+        "why": "誰も読まない5つより、役に立つ1つのほうが有益です。"
+      },
+      "agentOn": {
+        "title": "用意済みのエージェントを有効にする",
+        "s1": "<b>{readyToUse}</b>を開き、目的に合うエージェントを探します。",
+        "s2": "<b>{useAgent}</b>をクリックし、いつ動くか、何を許可するかを確認します。",
+        "s3": "<b>{turnOn}</b>をクリックします。それまでは何も実行されません。",
+        "why": "繰り返しの作業は自動で進み、承認が必要なものはあなたを待ちます。"
+      },
+      "mAgentFind": {
+        "title": "自社に合うエージェントを探す",
+        "s1": "<b>{readyToUse}</b>を開きます。",
+        "s2": "目標、事業の種類、業界、役割で絞り込みます。",
+        "s3": "使う前にエージェントを開き、手順を確認します。",
+        "why": "自社のような事業に合うエージェントだけが表示されます。"
+      },
+      "mAgentAsk": {
+        "title": "チャットにエージェントを作ってもらう",
+        "s1": "<b>{mAskAgent}</b>をクリックします。",
+        "s2": "何を、どのくらいの頻度でしてほしいかを伝えます。",
+        "s3": "チャットが示すカードを確認し、承認します。",
+        "why": "設定フォームの使い方を知らなくても大丈夫です。"
+      },
+      "mAgentOwn": {
+        "title": "エージェントを順を追って作る",
+        "s1": "<b>{mNewAgent}</b>をクリックし、実行するスキルを選びます。",
+        "s2": "<b>{mNextForm}</b>をクリックし、開始のきっかけを選びます。",
+        "s3": "変更を1つずつ確認したい場合は<b>{askFirst}</b>を選びます。",
+        "s4": "<b>{turnOn}</b>をクリックします。後で仕上げる場合は<b>{mDraftAgent}</b>をクリックします。",
+        "why": "あなたの仕事を、決めた順番と時間どおりに行ってくれます。"
+      },
+      "mAgentSignal": {
+        "title": "シグナルでエージェントを動かす",
+        "s1": "<b>{mYourAgents}</b>でエージェントを開き、<b>{mEditAgent}</b>をクリックします。",
+        "s2": "スケジュールの横にある<b>{mAddTrigger}</b>をクリックします。",
+        "s3": "数値の変化など、シグナルを選びます。",
+        "why": "月曜日だけでなく、何かが起きたときに動き始めます。"
+      },
+      "mAgentRuns": {
+        "title": "エージェントの作業を確認する",
+        "s1": "<b>{mYourAgents}</b>でエージェントを開きます。",
+        "s2": "<b>{mHistory}</b>で、いつ動き、どう終わったかを確認します。",
+        "s3": "実行を開くと、各ステップをチャットで確認できます。",
+        "why": "仕事の中身を読めば、より安心して任せられます。"
+      },
+      "mAgentPause": {
+        "title": "エージェントを止める・動かす",
+        "s1": "<b>{mYourAgents}</b>を開きます。",
+        "s2": "予定日まで待てないときは<b>{mRunNow}</b>をクリックします。",
+        "s3": "止めるには<b>{mPauseAgent}</b>、続けるには<b>{mResumeAgent}</b>をクリックします。",
+        "why": "裏で動く作業を自分で管理できます。"
+      },
+      "jobMake": {
+        "title": "チャットに作業を定期的に任せる",
+        "s1": "どのチャットでも、「毎週月曜の9:00に週次レポートを送って」のように頼みます。",
+        "s2": "カードで<b>{when}</b>と<b>{deliverTo}</b>を確認します。",
+        "s3": "<b>{createSchedule}</b>をクリックします。",
+        "why": "レポートが自動で届くので、覚えておく必要がありません。"
+      },
+      "mJobLast": {
+        "title": "最新の結果を読む",
+        "s1": "リストでジョブを探し、最後に実行された日時を確認します。",
+        "s2": "<b>{mJobLast}</b>をクリックして、書かれた内容を読みます。",
+        "s3": "今日の新しい結果が必要なら<b>{mJobRun}</b>をクリックします。",
+        "why": "会議の前に最新の答えを用意できます。"
+      },
+      "mJobEdit": {
+        "title": "ジョブの質問を変える",
+        "s1": "ジョブをクリックして開きます。",
+        "s2": "質問を書き直すか、曜日や時刻を変えます。",
+        "s3": "<b>{mJobSave}</b>をクリックします。",
+        "why": "予定が変わっても、ジョブを合わせられます。"
+      },
+      "mJobChanged": {
+        "title": "変化があったときだけ通知を受ける",
+        "s1": "ジョブをクリックして開きます。",
+        "s2": "<b>{mOnlyChanged}</b>にチェックを入れます。",
+        "s3": "<b>{mJobSave}</b>をクリックします。",
+        "why": "新しい情報があるときだけメッセージが届きます。"
+      },
+      "mJobOutside": {
+        "title": "結果をクライアントにメールする",
+        "s1": "ジョブをクリックして開きます。",
+        "s2": "<b>{mOutside}</b>にクライアントのアドレスを追加します。",
+        "s3": "保存します。各メールは、あなたが送信するまで受信トレイで待機します。",
+        "why": "クライアントに定期的に報告でき、内容は先に確認できます。"
+      },
+      "passRival": {
+        "title": "すぐ上の競合を追い抜く",
+        "s1": "<b>{nextGoal}</b>で、すぐ上にいる競合とその差を確認します。",
+        "s2": "<b>{fastest}</b>で、最も差をつけられているプラットフォームとトピックを確認します。",
+        "s3": "<b>{planToPass}</b>をクリックします。依頼文が入力された状態でチャットが開き、そのまま送信できます。",
+        "why": "リスト全体を追うより、近い目標を1つ決めるほうが達成しやすくなります。"
+      },
+      "cRoad": {
+        "title": "トップまでの距離を見る",
+        "s1": "<b>{roadToTop}</b>を確認します。自社と、上にいる各ブランドが並びます。",
+        "s2": "それぞれが何ポイント先にいるかを見ます。",
+        "s3": "まず差の小さいブランドを目標にします。",
+        "why": "順位全体を狙うより、数ポイントを詰めるほうが簡単です。"
+      },
+      "cGoalDates": {
+        "title": "1か月単位で目標を決める",
+        "s1": "<b>{dateRange}</b>で7日または30日を選ぶと、目標もそれに合わせて変わります。",
+        "s2": "<b>{seeOnVisibility}</b>をクリックすると、同じ期間を詳しく確認できます。",
+        "why": "たまたま変わった1日で、目標の相手が変わることはありません。"
+      },
+      "headCompare": {
+        "title": "競合1社と比較する",
+        "s1": "<b>{trackedCompetitors}</b>で競合を1社選びます。",
+        "s2": "プラットフォームとトピックごとに、どちらが先行しているかを確認します。",
+        "s3": "競合が先行しているPromptを開きます。",
+        "why": "競合がどの質問で勝っているかが正確にわかります。"
+      },
+      "rivalAdd": {
+        "title": "適切な競合を追加する",
+        "s1": "<b>{addCompetitor}</b>をクリックします。候補から選ぶ場合は<b>{suggestCompetitors}</b>をクリックします。",
+        "s2": "顧客が実際に自社と比べているブランドを追加します。",
+        "why": "順位やシェアが役に立つかどうかは、比べるブランドで決まります。"
+      },
+      "cStanding": {
+        "title": "自社の順位を確認する",
+        "s1": "<b>{dateRange}</b>で7日または30日を選びます。",
+        "s2": "<b>{trackedCompetitors}</b>で自社のカードを探します。スコアの高い順に並んでいます。",
+        "s3": "横の数値で、前の期間からの変化を確認します。",
+        "why": "誰が上にいて、差が縮まっているかがわかります。"
+      },
+      "cHeadPlatform": {
+        "title": "競合が強いプラットフォームを見つける",
+        "s1": "<b>{trackedCompetitors}</b>で競合を選びます。",
+        "s2": "<b>{platformBreakdown}</b>で、各AIプラットフォームの両社のスコアを見ます。",
+        "s3": "差が最も大きいプラットフォームから始めます。",
+        "why": "すべてではなく、負けている場所に集中できます。"
+      },
+      "cHeadGap": {
+        "title": "差をタスクに変える",
+        "s1": "競合を選んで比較を開きます。",
+        "s2": "相手が勝っているPromptを探します。差の大きい順に並んでいます。",
+        "s3": "<b>{gapToAction}</b>をクリックすると、右側にチャットが開き、依頼文が入力済みになっています。",
+        "why": "負けた質問が、担当者のいる仕事になります。"
+      },
+      "cHeadPrompts": {
+        "title": "差のもとになった回答を読む",
+        "s1": "競合を選び、<b>{byPromptList}</b>を開きます。",
+        "s2": "<b>{widestGap}</b>で並べ替えるか、Promptを検索します。",
+        "s3": "Promptを開き、<b>{viewAnswer}</b>をクリックしてAIの回答を読みます。",
+        "why": "競合が上に来た理由となる表現を確認できます。"
+      },
+      "cHeadWins": {
+        "title": "すでに勝っているところを見る",
+        "s1": "競合を選んで比較を開きます。",
+        "s2": "<b>{youWin}</b>を確認します。リードの大きい順に並んでいます。",
+        "s3": "リードを保てるよう、該当ページを新しく保ちます。",
+        "why": "差を詰めながら、良い回答も守れます。"
+      },
+      "cRivalPages": {
+        "title": "競合の変更を見守る",
+        "s1": "サイトのアドレスが登録されている競合を選びます。",
+        "s2": "<b>{rivalPages}</b>を、自社の回答と並べて週ごとに確認します。",
+        "s3": "競合が上がる直前に変わったページを探します。",
+        "why": "抜かれたことだけでなく、相手が何をしたかがわかります。"
+      },
+      "cRivalTone": {
+        "title": "AIの語り口を比べる",
+        "s1": "各競合のカードで<b>{rivalTone}</b>のバーを探します。",
+        "s2": "緑はポジティブ、グレーは中立、赤はネガティブです。",
+        "s3": "自社のカードのバーと比べます。",
+        "why": "よく名前が出ても、語られ方が悪ければ効果は薄れます。"
+      },
+      "cRivalTypes": {
+        "title": "競合をグループに分ける",
+        "s1": "カードにカーソルを合わせ、タグのアイコンをクリックします。",
+        "s2": "<b>{rivalType}</b>を選ぶか自分で入力し、<b>{saveType}</b>をクリックします。",
+        "s3": "リストの上にある<b>{groupByType}</b>をオンにします。",
+        "why": "直接の競合とマーケットプレイスを分けて見られます。"
+      },
+      "cRivalMerge": {
+        "title": "重複したブランドを統合する",
+        "s1": "<b>{trackedCompetitors}</b>カードの統合アイコンをクリックします。",
+        "s2": "同じ会社の項目を選び、主となるものの<b>{keepThis}</b>を選びます。",
+        "s3": "<b>{mergeIt}</b>をクリックします。後で<b>{unmergeIt}</b>を使えば元に戻せます。",
+        "why": "以降は、どちらの名前が出た回答も1つのブランドとして数えます。"
+      },
+      "cRivalRemove": {
+        "title": "競合を削除する",
+        "s1": "カードにカーソルを合わせ、<b>{removeRival}</b>をクリックします。",
+        "s2": "履歴がどうなるかを読み、<b>{confirmRemove}</b>をクリックします。",
+        "why": "重要なブランドだけを相手に順位が計算されます。"
+      },
+      "cRivalCsv": {
+        "title": "比較をダウンロードする",
+        "s1": "<b>{dateRange}</b>で期間を選びます。",
+        "s2": "リスト、または比較の横にある<b>{exportCsv}</b>をクリックします。",
+        "why": "数値を会議や自分の表に使えます。"
+      },
+      "trafficConnect": {
+        "title": "AIからの訪問を見る",
+        "s1": "<b>{dataSources}</b>で<b>{install}</b>をクリックし、サイトの全ページにコードを追加します。",
+        "s2": "<b>{checkAgain}</b>をクリックし、コードが検出されることを確認します。",
+        "s3": "Google Analyticsの<b>{connect}</b>をクリックすると、エンゲージメントのあった訪問と収益も表示されます。",
+        "why": "どのAIアシスタントから、どのページに人が来ているかがわかります。"
+      },
+      "mTrafRead": {
+        "title": "AIからの訪問数を見る",
+        "s1": "過去30日間を選びます。",
+        "s2": "<b>{mVisits}</b>と、その前の30日間からの変化を確認します。",
+        "s3": "<b>{mTopPlatform}</b>で、最も多く送っているところを見ます。",
+        "why": "AIからの訪問が先月より増えているかがわかります。"
+      },
+      "mTrafValue": {
+        "title": "AI訪問の成果を見る",
+        "s1": "まだの場合は、先にGoogle Analyticsを接続します。",
+        "s2": "<b>{mByAssistant}</b>を開き、ChatGPTやGeminiなどを比べます。",
+        "s3": "<b>{mByPage}</b>を開き、成果につながっているページを確認します。",
+        "why": "訪問数だけでなく、成果まで見えます。"
+      },
+      "mTrafTrend": {
+        "title": "アシスタント別の訪問を追う",
+        "s1": "グラフで<b>{mByPlatformTab}</b>を開きます。",
+        "s2": "日付にカーソルを合わせると、その日の訪問が表示されます。",
+        "s3": "<b>{mVsGoogle}</b>の破線は、変更を加えた日を示します。",
+        "why": "自分の作業の後に何が起きたかがわかります。"
+      },
+      "mTrafGoogle": {
+        "title": "AI訪問とGoogleのクリックを比べる",
+        "s1": "まだの場合は、先にGoogle Search Consoleを接続します。",
+        "s2": "30日を選び、<b>{mVsGoogle}</b>を開きます。",
+        "why": "AIが訪問者を増やしているのか、Googleからの訪問に置き換わっているのかがわかります。"
+      },
+      "mTrafQuality": {
+        "title": "質の良い訪問の送り元を探す",
+        "s1": "上部の<b>{mEngaged}</b>と<b>{mKeyEvents}</b>を確認します。",
+        "s2": "<b>{mPlatformsTable}</b>でアシスタントを比べます。",
+        "s3": "サンプルが少ないと示された数値は参考にしません。",
+        "why": "規模の小さい送り元のほうが、良い顧客を連れてくることもあります。"
+      },
+      "mTrafDeveloper": {
+        "title": "開発者にコードを送る",
+        "s1": "<b>{dataSources}</b>の<b>{install}</b>をクリックします。",
+        "s2": "<b>{mEmailDev}</b>をクリックします。本文は用意されています。",
+        "s3": "サイトに設置されたら<b>{checkAgain}</b>をクリックします。",
+        "why": "アカウントのない人でもコードを設置できます。"
+      },
+      "mTrafExport": {
+        "title": "AIトラフィックをダウンロードする",
+        "s1": "必要な期間を選びます。",
+        "s2": "<b>{mExport}</b>をクリックします。",
+        "s3": "1つのファイルなら<b>{mExcel}</b>、表ごとに分けるなら<b>{mCsvZip}</b>を選びます。",
+        "why": "ページのすべての表が1つのファイルにまとまり、自分のレポートに使えます。"
+      },
+      "trafficPages": {
+        "title": "AIから訪問されていないページを見つける",
+        "s1": "<b>{noAiTraffic}</b>を開くと、価値が高いのにAIからの訪問がないページが表示されます。",
+        "s2": "<b>{citedNotClicked}</b>を開くと、AIが使っているのにクリックされていないページが表示されます。",
+        "s3": "行のボタンを使って次のステップに進みます。",
+        "why": "すでに重要なページを、さらに良くできます。"
+      },
+      "mPagesTop": {
+        "title": "AI訪問者が来るページを見る",
+        "s1": "過去30日間を選びます。",
+        "s2": "<b>{mAllPages}</b>を開きます。",
+        "s3": "各ページの訪問数を<b>{mAiVisibility}</b>と並べて確認します。",
+        "why": "AIからの訪問者を最初に迎えるページがわかります。"
+      },
+      "mPagesBroken": {
+        "title": "AIからのリンク切れを直す",
+        "s1": "<b>{mBrokenLinks}</b>を開きます。AIからの訪問者がページを見つけられなかったリンクです。",
+        "s2": "<b>{mRedirectTo}</b>で、おすすめの転送先ページを確認します。",
+        "s3": "リストをダウンロードして開発者に渡します。",
+        "why": "AIから来た人が、実際にあるページにたどり着けます。"
+      },
+      "mPagesPrompts": {
+        "title": "訪問のもとになった質問を追跡する",
+        "s1": "<b>{mTrafficNoPrompt}</b>を開きます。AIから訪問があるのに、追跡中の質問がないページです。",
+        "s2": "ページの<b>{mPageAddPrompts}</b>をクリックします。",
+        "s3": "合う質問を残して追加します。",
+        "why": "すでに成果が出ているものを追跡できるようになります。"
+      },
+      "mPagesAudit": {
+        "title": "AIに使われないページを調べる",
+        "s1": "<b>{noAiTraffic}</b>を開きます。",
+        "s2": "重要なページの<b>{mAuditPage}</b>をクリックします。",
+        "s3": "監査が終わったら、変更すべき点を読みます。",
+        "why": "AIがそのページを使わない理由がわかります。"
+      },
+      "mPagesSend": {
+        "title": "ページをタスクにする",
+        "s1": "ページの行の端にあるメニューを開きます。",
+        "s2": "<b>{mSendAc}</b>を選びます。",
+        "s3": "<b>{actionCenter}</b>を開き、担当者に割り当てます。",
+        "why": "見つけたことが、担当者のいる仕事になります。"
+      },
+      "ledgerOn": {
+        "title": "AIがもたらした売上を見る",
+        "s1": "<b>{ledger}</b>を開きます。",
+        "s2": "注文、フォーム、商談を数える方法を選び、<b>{turnOnConversions}</b>をクリックします。",
+        "s3": "サイトのコードを、表示された新しいコードに置き換えます。",
+        "why": "AIからの訪問の数だけでなく、その価値も示せます。"
+      },
+      "mLedgerRead": {
+        "title": "回答から売上までを追う",
+        "s1": "過去30日間を選びます。",
+        "s2": "<b>{mLedgerFlow}</b>を確認します。スコア、AIからの訪問、注文やフォームの順に並びます。",
+        "s3": "数値が最も大きく減る段階を探します。",
+        "why": "回答、訪問、ページのどれに取り組むべきかがわかります。"
+      },
+      "mLedgerFind": {
+        "title": "注文やフォームを1件探す",
+        "s1": "<b>{mLedgerOrders}</b>など、表示するものを選びます。",
+        "s2": "<b>{mLedgerSources}</b>で絞り込みます。",
+        "s3": "<b>{mLedgerSearch}</b>にページや記録を入力します。",
+        "why": "売上がどのアシスタントから来たかをたどれます。"
+      },
+      "mLedgerThank": {
+        "title": "コードなしで売上を数える",
+        "s1": "<b>{mThankYou}</b>で<b>{mAddThankPage}</b>をクリックします。",
+        "s2": "購入や登録の後に表示されるページのアドレスを入力します。",
+        "s3": "保存して<b>{mTestIt}</b>をクリックします。",
+        "why": "コードを設置済みなら、開発者に頼まずに集計を始められます。"
+      },
+      "mLedgerPages": {
+        "title": "購入につながるページを見つける",
+        "s1": "<b>{mConvert}</b>を確認します。",
+        "s2": "AIからの訪問者の行動でページを比べます。",
+        "s3": "最も良いページのやり方を、弱いページに取り入れます。",
+        "why": "すでに成果が出ているページから学べます。"
+      },
+      "mLedgerProof": {
+        "title": "変更で得た収益を見る",
+        "s1": "<b>{mLedgerChanges}</b>を探します。",
+        "s2": "各変更の前の30日間と後の30日間を比べます。",
+        "s3": "変更をクリックすると、その作業が開きます。",
+        "why": "公開した作業の成果を示せます。"
+      },
+      "mLedgerDeals": {
+        "title": "AIから始まった商談を見る",
+        "s1": "まだの場合は、設定でHubSpotを接続します。",
+        "s2": "<b>{mPipeline}</b>で、コンタクト、進行中の商談、受注した収益を確認します。",
+        "s3": "その下でAIアシスタントを比べます。",
+        "why": "AIの回答から始まった商談が営業チームにもわかります。Growthプランが必要です。"
+      },
+      "mBotsConnect": {
+        "title": "サイトのボット訪問を接続する",
+        "s1": "<b>{mWhichBots}</b>で、サイトを動かしている場所を選びます。",
+        "s2": "わからない場合は<b>{mBotNotSure}</b>をクリックし、表示された文を開発者に送ります。",
+        "s3": "<b>{mCreateConnection}</b>をクリックし、手順に従います。",
+        "why": "どのAIボットがサイトを読んでいるかがわかります。Growthプランが必要です。"
+      },
+      "mBotsUpload": {
+        "title": "ログファイルで試す",
+        "s1": "サイトのアクセスログをホスティング会社に依頼します。",
+        "s2": "<b>{mUploadLog}</b>をクリックし、ファイルを選びます。",
+        "why": "接続を設定する前に、今日からボットの訪問を確認できます。"
+      },
+      "mBotsTypes": {
+        "title": "ボットの訪問目的を知る",
+        "s1": "過去30日間を選びます。",
+        "s2": "<b>{mBotTypes}</b>にある<b>{mBotTraining}</b>のボットは、モデルの学習のためにページを読みます。",
+        "s3": "<b>{mBotSearch}</b>と<b>{mBotUser}</b>のボットは、その場の回答のためにページを読みます。",
+        "why": "どの訪問が自社ページの回答への掲載につながるかがわかります。"
+      },
+      "mBotsPages": {
+        "title": "重要ページが読まれているか確認",
+        "s1": "<b>{mBotPages}</b>を開きます。",
+        "s2": "リストで最も大切なページを探します。",
+        "s3": "見つからない場合は、サイト内からそのページにリンクされているか確認します。",
+        "why": "読まれないページは、回答に使われません。"
+      },
+      "botsStuck": {
+        "title": "AIボットを妨げているものを見つける",
+        "s1": "まだの場合は、先にサイトのログを接続します。",
+        "s2": "<b>{botsStuckAt}</b>で、<b>{blocked}</b>または<b>{notFound}</b>と表示されたページを確認します。",
+        "s3": "行をクリックすると、エラーの意味と直し方がわかります。",
+        "why": "ボットが開けないページは、AIも使えません。"
+      },
+      "mBotsSend": {
+        "title": "ボットのエラーを担当者に渡す",
+        "s1": "<b>{botsStuckAt}</b>を、<b>{mServerError}</b>などで絞り込みます。",
+        "s2": "行を開き、<b>{mFixTitle}</b>を読みます。",
+        "s3": "<b>{mStuckAdd}</b>をクリックすると、<b>{actionCenter}</b>に入ります。",
+        "why": "エラーに担当者が付き、ボットがページを読めるようになると行は消えます。"
+      },
+      "dashMake": {
+        "title": "チーム用のダッシュボードを作る",
+        "s1": "<b>{newDashboard}</b>をクリックし、空白またはテンプレートから始めます。",
+        "s2": "<b>{editDashboard}</b>をクリックし、<b>{addWidget}</b>で必要な数値を追加します。",
+        "s3": "完成したら<b>{shareWithTeam}</b>をクリックします。それまでは自分にしか見えません。",
+        "why": "全員が同じ数値を1か所で見られます。"
+      },
+      "mDashTemplate": {
+        "title": "テンプレートから始める",
+        "s1": "<b>{newDashboard}</b>をクリックします。",
+        "s2": "上司向けなら<b>{mBoardTemplate}</b>、競合を見守るなら<b>{mRivalTemplate}</b>を選びます。",
+        "s3": "<b>{editDashboard}</b>をクリックすると、中身を自由に変えられます。",
+        "why": "ワンクリックで、数値のそろったページができます。"
+      },
+      "mDashFilter": {
+        "title": "トピックやプラットフォームで絞る",
+        "s1": "<b>{mDash30}</b>など、期間を選びます。",
+        "s2": "<b>{mDashTopics}</b>で、すべてのカードを絞り込みます。",
+        "s3": "<b>{mDashPlatforms}</b>でも同じように絞り込めます。",
+        "why": "1つのダッシュボードで多くの疑問に答えられます。"
+      },
+      "mDashArrange": {
+        "title": "カードを好きなように並べる",
+        "s1": "<b>{editDashboard}</b>をクリックします。",
+        "s2": "カードをドラッグして動かし、サイズを選びます。",
+        "s3": "カードの設定で、専用の期間か<b>{mFollow}</b>を選びます。",
+        "s4": "<b>{mSaveDashboard}</b>をクリックします。",
+        "why": "最初に聞かれる数値を一番上に置けます。"
+      },
+      "mDashNote": {
+        "title": "数値にメモを添える",
+        "s1": "<b>{editDashboard}</b>をクリックし、<b>{addWidget}</b>をクリックします。",
+        "s2": "<b>{mTextNote}</b>を選び、何があったかを書きます。",
+        "s3": "<b>{mSaveDashboard}</b>をクリックします。",
+        "why": "見る人が、数値の横で理由も読めます。"
+      },
+      "mDashPublic": {
+        "title": "クライアントに共有する",
+        "s1": "<b>{editDashboard}</b>の横にあるメニューを開き、<b>{mPublicLink}</b>を選びます。",
+        "s2": "見せる期間を選び、データが必要なら<b>{mAllowCsv}</b>もオンにします。",
+        "s3": "<b>{createLink}</b>をクリックし、すぐにコピーします。",
+        "why": "クライアントはアカウントなしで最新の数値を見られます。"
+      },
+      "mDashLinkOff": {
+        "title": "公開リンクをオフにする",
+        "s1": "<b>{editDashboard}</b>の横にあるメニューを開き、<b>{mPublicLink}</b>を選びます。",
+        "s2": "一覧でリンクを探し、<b>{mTurnOffLink}</b>をクリックします。",
+        "why": "古いリンクはすぐに使えなくなります。"
+      },
+      "mDashDownload": {
+        "title": "数値や画像を取り出す",
+        "s1": "カードのダウンロードアイコンをクリックすると、データをCSVで保存できます。",
+        "s2": "画像アイコンをクリックすると、カードを画像として保存できます。",
+        "why": "グラフをそのままスライドに使えます。"
+      },
+      "reportMake": {
+        "title": "レポートを作る",
+        "s1": "<b>{generateReport}</b>をクリックし、テンプレートを選びます。",
+        "s2": "<b>{dateRange}</b>と<b>{sections}</b>を確認します。",
+        "s3": "一番下の<b>{generateReport}</b>をクリックします。",
+        "why": "レポートの内容は後から変わらないため、月ごとに公平に比較できます。"
+      },
+      "mRepTemplate": {
+        "title": "目的に合うレポートを選ぶ",
+        "s1": "週次、月次、競合、情報ソース、経営向けのカードを読みます。",
+        "s2": "必要なものの<b>{mUseTemplate}</b>をクリックします。",
+        "s3": "準備ができたら開きます。",
+        "why": "読む人それぞれに合ったページを渡せます。"
+      },
+      "mRepDates": {
+        "title": "好きな期間でレポートを作る",
+        "s1": "<b>{generateReport}</b>をクリックし、テンプレートを選びます。",
+        "s2": "<b>{dateRange}</b>で<b>{mPresetCustom}</b>を選び、期間を設定します。",
+        "s3": "<b>{sections}</b>で不要なものを外します。",
+        "why": "月単位だけでなく、キャンペーン期間に合わせたレポートになります。"
+      },
+      "mRepPdf": {
+        "title": "レポートをPDFで保存する",
+        "s1": "レポートの行の端にあるメニューを開きます。",
+        "s2": "<b>{mPdf}</b>を選びます。",
+        "why": "メールに添付したり、印刷したりできます。"
+      },
+      "reportShare": {
+        "title": "レポートをチーム外に共有する",
+        "s1": "レポートを開き、<b>{share}</b>をクリックします。",
+        "s2": "リンクの有効期間を選び、<b>{createLink}</b>をクリックします。",
+        "s3": "リンクはすぐにコピーしてください。表示されるのは一度だけです。",
+        "why": "顧客はアカウントなしで読めます。ほかの情報は見えません。"
+      },
+      "mRepOff": {
+        "title": "レポートの共有をやめる",
+        "s1": "レポートを開き、<b>{share}</b>をクリックします。",
+        "s2": "リンクの横にある<b>{mTurnOffLink}</b>をクリックします。",
+        "why": "クライアントに見せる期間を自分で決められます。"
+      },
+      "mRepName": {
+        "title": "レポートにわかりやすい名前を付ける",
+        "s1": "レポートの行の端にあるメニューを開きます。",
+        "s2": "<b>{mRename}</b>を選び、クライアントにわかる名前を入力します。",
+        "s3": "保存します。数値は元のままです。",
+        "why": "何か月たっても、目的のレポートを見つけられます。"
+      },
+      "mRepImpact": {
+        "title": "作業の成果を見る",
+        "s1": "<b>{mImpact}</b>をクリックします。最初の変更が公開されると表示されます。",
+        "s2": "<b>{mImproved}</b>でリストを絞り込みます。",
+        "s3": "<b>{mLift}</b>で、手を加えていないPromptよりどれだけ良くなったかを確認します。",
+        "why": "終えた作業だけでなく、成果を示せます。"
+      },
+      "mRepProof": {
+        "title": "成果をダウンロードする",
+        "s1": "<b>{mImpact}</b>をクリックし、月を選びます。",
+        "s2": "<b>{mImpactExport}</b>をクリックし、リストをCSVで保存します。",
+        "why": "毎月の報告に成果の証拠を添えられます。"
+      },
+      "mRepBrand": {
+        "title": "レポートに自社ロゴを入れる",
+        "s1": "<b>{mUploadLogo}</b>をクリックし、ファイルを選びます。",
+        "s2": "<b>{mCompanyName}</b>を入力し、<b>{mMainColor}</b>を選びます。",
+        "s3": "保存します。新しいPDFに反映されます。",
+        "why": "クライアントには、あなたの会社名で届きます。設定は管理者が、ホワイトラベル対応のプランで行えます。"
+      },
+      "todayStart": {
+        "title": "1日を始める",
+        "s1": "<b>{waitingForYou}</b>で、承認が必要なものを確認します。",
+        "s2": "<b>{todaysFocus}</b>で、最も効果の大きい3つのアクションを確認します。",
+        "s3": "<b>{startFirst}</b>をクリックします。",
+        "why": "長いリストではなく、最も重要なことから始められます。"
+      },
+      "acOpen": {
+        "title": "アクションを開いて読む",
+        "s1": "アクションのタイトルをクリックすると、右側にパネルが開きます。",
+        "s2": "<b>{whatHappened}</b>で、何が変わり、なぜこの順位なのかを読みます。",
+        "s3": "<b>{doneWhen}</b>でゴールを確認し、<b>{tasks}</b>を開いて手順を見ます。",
+        "why": "始める前に、理由とゴールがわかります。"
+      },
+      "acBasis": {
+        "title": "アクションの根拠を見る",
+        "s1": "アクションのタイトルをクリックし、右側のパネルを開きます。",
+        "s2": "<b>{affectedTab}</b>を開き、関係するPromptとページを確認します。Promptをクリックすると詳細を読めます。",
+        "s3": "<b>{signalsTab}</b>を開き、もとになった変化を確認します。クリックすると詳細が表示されます。",
+        "why": "作業に時間を使う前に、根拠を自分で確かめられます。"
+      },
+      "actionDo": {
+        "title": "アクションを完了して効果を見る",
+        "s1": "一番上のアクションを開き、<b>{whyAction}</b>を読みます。",
+        "s2": "<b>{tasks}</b>のステップを進めます。",
+        "s3": "ステータスを<b>{completed}</b>にします。",
+        "s4": "変更を公開した日を選び、<b>{startMeasuring}</b>をクリックします。",
+        "why": "後日、手を加えていないPromptと比べた変更の効果が{proof}に表示されます。"
+      },
+      "acWhere": {
+        "title": "アクションが生まれる仕組み",
+        "s1": "毎晩、直近7日間をその前の7日間と比べます。最大30日分を見るチェックもあります。",
+        "s2": "見つかった変化がシグナルです。AIの回答の場合、3晩続くとアクションになります。",
+        "s3": "<b>{acSource}</b>フィルターで、チームが送信・追加したアクションと見分けられます。",
+        "why": "AIの回答がたまたま変わった1日が、チームの仕事になることはありません。"
+      },
+      "acRisks": {
+        "title": "まず損失を食い止める",
+        "s1": "<b>{recover}</b>をクリックします。以前は持っていて失った場所です。",
+        "s2": "次に、下がり始めた<b>{protect}</b>と、自社サイトの問題である<b>{fixCategory}</b>を確認します。",
+        "s3": "<b>{priorityScore}</b>の最も高いものから始めます。90以上は<b>{critical}</b>です。",
+        "why": "新しい場所を取るより、失った場所を取り戻すほうが近道なことが多くあります。"
+      },
+      "acGrow": {
+        "title": "チャンスを探る",
+        "s1": "<b>{growth}</b>をクリックします。もっと表示される余地のあるPrompt、トピック、ページです。",
+        "s2": "<b>{compete}</b>をクリックします。競合がリードしている場所です。",
+        "s3": "各行の<b>{priorityScore}</b>を比べ、最も高いものを開きます。",
+        "why": "自社のデータから、重要な順に次の一手を選べます。"
+      },
+      "acAssign": {
+        "title": "アクションをメンバーに任せる",
+        "s1": "アクションを開き、タイトルの下にある<b>{assignee}</b>をクリックします。",
+        "s2": "このブランドを見られるメンバーを選びます。<b>{everyone}</b>は、まだ担当者がいないという意味です。",
+        "s3": "パネルを閉じ、<b>{assignee}</b>フィルターで1人分のアクションを確認します。",
+        "why": "すべてのアクションに担当者が付き、重複や漏れがなくなります。"
+      },
+      "acStatus": {
+        "title": "ステータスと期日を変える",
+        "s1": "アクションのタイトルをクリックし、右側のパネルを開きます。",
+        "s2": "<b>{acStatusField}</b>をクリックし、<b>{acInProgress}</b>など今の状況を選びます。",
+        "s3": "<b>{dueDate}</b>をクリックし、日付を選びます。",
+        "s4": "不要な場合は<b>{acDismissed}</b>を選び、理由を伝えます。",
+        "why": "進み具合がチームに伝わり、期日が来ると「今日」でお知らせします。"
+      },
+      "acBoard": {
+        "title": "ボードでアクションを進める",
+        "s1": "右上で<b>{acBoardView}</b>に切り替えます。",
+        "s2": "<b>{suggested}</b>にある新しいアクションごとに、<b>{accept}</b>、<b>{acAssignButton}</b>、<b>{acDismiss}</b>のいずれかをクリックします。",
+        "s3": "カードの小さなボタンで、<b>{acInProgress}</b>、<b>{completed}</b>の順に進めます。",
+        "why": "待っているもの、進行中のもの、終わったものが一目でわかります。"
+      },
+      "acMonth": {
+        "title": "今月の状況とKPIを見る",
+        "s1": "右上で<b>{acSummaryView}</b>に切り替えます。",
+        "s2": "<b>{startHere}</b>、<b>{atRisk}</b>、<b>{acOpportunities}</b>をクリックすると、その数値に含まれるアクションが並びます。",
+        "s3": "<b>{thisMonth}</b>で、新しく来たもの、終わったもの、止まっているものを確認します。",
+        "s4": "報告には<b>{acCopySummary}</b>をクリックし、目標の確認には<b>{kpis}</b>を開きます。",
+        "why": "手作業で数えなくても、作業の状況を報告できます。"
+      },
+      "acExport": {
+        "title": "アクションをダウンロードする",
+        "s1": "<b>{acSource}</b>や<b>{assignee}</b>などのフィルターを設定します。",
+        "s2": "右上のダウンロードアイコン<b>{exportCsv}</b>をクリックします。",
+        "s3": "1件だけの場合は、アクションを開いてパネルの…ボタンをクリックします。<b>{exportExcel}</b>があります。",
+        "s4": "同じメニューの<b>{copyTicket}</b>を使うと、貼り付け用のテキストをコピーできます。",
+        "why": "担当者と期日の入ったアクションを、自分の表やツールで使えます。"
+      },
+      "acNew": {
+        "title": "自分のアクションを追加する",
+        "s1": "<b>{newAction}</b>をクリックすると、右側にパネルが開きます。",
+        "s2": "タイトルを付けます。カテゴリー、タスク、担当者、期日は任意です。",
+        "s3": "<b>{aboutField}</b>に、関係するPromptやページを追加します。",
+        "s4": "<b>{createAction}</b>をクリックします。",
+        "why": "自分の作業も一緒に並び、Promptやページがあれば成果も測れます。"
+      },
+      "acAgent": {
+        "title": "アクションをエージェントに任せる",
+        "s1": "アクションを開くと、右側にパネルが表示されます。",
+        "s2": "チャットが有効なら<b>{doItForMe}</b>をクリックします。AI使用量を確認し、<b>{doIt}</b>をクリックします。",
+        "s3": "ボタンがない場合は、…メニューを開いて<b>{runAgent}</b>を選びます。",
+        "s4": "エージェントが用意した内容を読み、自分でタスクを完了にします。",
+        "why": "最初の下書きは任せて、完了の判断は自分でできます。"
+      },
+      "routePick": {
+        "title": "14日間のプランに沿って進める",
+        "s1": "3つのルートを読みます。おすすめのルートが理由とともに先頭に表示されます。",
+        "s2": "<b>{startRoute}</b>をクリックします。",
+        "s3": "上から順番にステップを進めます。ステップはデータから自動で完了になります。",
+        "why": "設定から最初の成果まで、次のステップが常にわかります。"
+      },
+      "acSetup": {
+        "title": "Playbookのセットアップを終える",
+        "s1": "<b>{setupPhase}</b>を開きます。接続、Prompt、競合、トピックがあります。",
+        "s2": "ステップのボタンをクリックします。ほとんどはその場で終わります。",
+        "s3": "(i)にカーソルを合わせると、いつ自動で完了になるかを読めます。",
+        "why": "データを接続しておくと、後のステップがすべてうまく進みます。"
+      },
+      "acSteps": {
+        "title": "Playbookのステップを分担する",
+        "s1": "<b>{acList}</b>でステップの<b>{assignStep}</b>をクリックし、メンバーを選びます。",
+        "s2": "不要なステップは<b>{skipStep}</b>をクリックします。後で<b>{bringBack}</b>を使えば戻せます。",
+        "s3": "<b>{acBoardView}</b>に切り替えると、待機中、進行中、完了がわかります。",
+        "why": "マーケティング、コンテンツ、技術の各担当が、14日間での自分の役割を把握できます。"
+      },
+      "acRoute": {
+        "title": "ルートや目標を変える",
+        "s1": "<b>{changeRoute}</b>をクリックすると、3つのルートが並んで表示されます。",
+        "s2": "別のカードの<b>{switchRoute}</b>をクリックします。今のままにするなら<b>{backToPlaybook}</b>をクリックします。",
+        "s3": "ルートの下にある<b>{target}</b>を確認します。<b>{editTarget}</b>をクリックすると自分で設定できます。",
+        "why": "終えたステップは完了のままなので、ルートを変えても最初に戻ることはありません。"
+      },
+      "signalRead": {
+        "title": "変化を理解する",
+        "s1": "シグナルをクリックして開きます。",
+        "s2": "<b>{whatChanged}</b>で、前後の違いを確認します。",
+        "s3": "<b>{evidence}</b>で、元になった回答とページを確認します。",
+        "why": "何が起きたかを把握してから、対応を決められます。"
+      },
+      "acSigFind": {
+        "title": "重要なシグナルを見つける",
+        "s1": "<b>{sigImpact}</b>を開き、<b>{sigHigh}</b>を選びます。",
+        "s2": "カテゴリーを選ぶか、<b>{sigSource}</b>と<b>{sigPlatform}</b>で絞り込みます。",
+        "s3": "リストを保存するには、右上のダウンロードアイコン<b>{exportCsv}</b>をクリックします。",
+        "why": "影響の大きい少数の変化から確認できます。"
+      },
+      "acSigDays": {
+        "title": "シグナルの期間を選ぶ",
+        "s1": "右上で7日、30日、90日のいずれかを選びます。",
+        "s2": "<b>{importantSignals}</b>で、影響の大きいシグナルを前の期間と比べます。",
+        "s3": "<b>{newSignals}</b>と<b>{resolvedSignals}</b>を比べます。",
+        "why": "昨夜の出来事だけでなく、全体が良くなっているかがわかります。"
+      },
+      "acSigAction": {
+        "title": "シグナルからアクションへ進む",
+        "s1": "シグナルをクリックすると、右側にパネルが開きます。",
+        "s2": "<b>{usedBy}</b>までスクロールします。このシグナルをもとにしたアクションです。",
+        "s3": "アクションをクリックして開き、作業を始めます。",
+        "why": "何が変わったかから、何をすべきかへすぐに進めます。"
+      },
+      "acSigClose": {
+        "title": "対応済みのシグナルを閉じる",
+        "s1": "シグナルをクリックすると、右側にパネルが開きます。",
+        "s2": "内容を見たら<b>{acknowledge}</b>をクリックします。シグナルは開いたままです。",
+        "s3": "解決したら<b>{markResolved}</b>、重要でなければ<b>{sigDismiss}</b>をクリックします。",
+        "why": "もとにしたアクションのスコアはすぐに更新され、<b>{reopen}</b>で元に戻せます。"
+      },
+      "acSigWatch": {
+        "title": "まだ監視中のものを見る",
+        "s1": "カードの上にある<b>{beingWatched}</b>を探します。まだアクションになっていない初期の発見です。",
+        "s2": "各行に、あと何回の実行、何晩、何日が必要かが表示されます。",
+        "s3": "この枠がなければ、追加データを待っているものはありません。",
+        "why": "これから来そうなものがわかり、早まって動かずに済みます。"
+      },
+      "cPick": {
+        "title": "最初に書く価値のある案を選ぶ",
+        "s1": "<b>{ideaScore}</b>と<b>{ideaImpact}</b>を比べます。高いものから見る価値があります。",
+        "s2": "案のタイトルをクリックすると、右側にパネルが開きます。",
+        "s3": "<b>{sourceData}</b>で、そのPromptでの自社の可視性と最も強い競合を確認します。",
+        "why": "AIに最も取り上げられていないところに、書く時間を使えます。"
+      },
+      "draftStart": {
+        "title": "アイデアを下書きにする",
+        "s1": "スコアが最も高い機会を開き、重要な理由を読みます。",
+        "s2": "<b>{sendToEditor}</b>をクリックします。",
+        "s3": "<b>{whoDoesIt}</b>で<b>{me}</b>または<b>{agent}</b>を選びます。",
+        "s4": "<b>{agent}</b>を選んだ場合は<b>{startAgent}</b>をクリックします。下書きはあなたの確認を待ちます。",
+        "why": "AIがすでに尋ねられている内容を、自社のデータを横に置いて書けます。"
+      },
+      "cWriteThis": {
+        "title": "エージェントに書いてもらう",
+        "s1": "案の…メニューを開き、<b>{writeThis}</b>をクリックします。",
+        "s2": "月間のAI使用量をどれだけ使うかを読み、開始します。",
+        "s3": "ページがエディターで開き、確認できる状態になります。",
+        "why": "案から完成した下書きまで進み、勝手に公開されることはありません。"
+      },
+      "cStage": {
+        "title": "購入に近い案を見つける",
+        "s1": "リストの上にある<b>{choose}</b>をクリックします。何を買うか選んでいる人の質問です。",
+        "s2": "<b>{hideOnSite}</b>をオンにして、すでに扱っているものを除きます。",
+        "s3": "残りをトピック、タイプ、影響度で絞り込みます。",
+        "why": "まもなく決める人に向けた記事から書けます。"
+      },
+      "cIdeaDates": {
+        "title": "新しい案を見る",
+        "s1": "リストの上にある日付の欄を開き、<b>{last30}</b>を選びます。",
+        "s2": "もう一度開いて<b>{highestScore}</b>を選ぶと、有力な案が上に並びます。",
+        "why": "古いリストを読み直さずに、新しいものだけを確認できます。"
+      },
+      "cNewIdeas": {
+        "title": "新しい案を出してもらう",
+        "s1": "<b>{newIdeas}</b>をクリックします。",
+        "s2": "<b>{ideaFocus}</b>でトピックかPromptを選びます。おまかせにもできます。",
+        "s3": "<b>{howManyIdeas}</b>を設定して開始します。月間のオポチュニティ数に含まれます。",
+        "why": "今取り組んでいる分野の案を、自社の追跡データから得られます。"
+      },
+      "cIdeaBrief": {
+        "title": "ライター向けの構成案を作る",
+        "s1": "案のタイトルをクリックし、右側のパネルを開きます。",
+        "s2": "<b>{buildBrief}</b>をクリックすると、タイトル、見出し構成、キーワードができます。",
+        "s3": "<b>{exportIdea}</b>、<b>{exportIdeaWord}</b>の順にクリックして渡します。",
+        "why": "書き始める前に、ページで答えるべきことがライターに伝わります。"
+      },
+      "cIdeaTeam": {
+        "title": "案をチームに渡す",
+        "s1": "案のタイトルをクリックし、右側のパネルを開きます。",
+        "s2": "<b>{sendIdea}</b>をクリックすると、そこでアクションになります。",
+        "s3": "そこで開き、担当者と期限を選びます。",
+        "why": "案に担当者と期日が付き、進み具合を追えます。"
+      },
+      "cIdeaBoard": {
+        "title": "案をボードで追う",
+        "s1": "リストの上にある<b>{ideaBoard}</b>をクリックします。",
+        "s2": "新しい案から終わった作業まで、各列を確認します。",
+        "s3": "カードをクリックして開きます。作業が進むとカードも動きます。",
+        "why": "止まっている案が一目でわかります。"
+      },
+      "cIdeaSkip": {
+        "title": "不要な案を片付ける",
+        "s1": "新しい案の…メニューを開き、<b>{dismissIdea}</b>をクリックします。",
+        "s2": "理由を選びます。<b>{notRelevant}</b>を選ぶと90日間表示されません。",
+        "s3": "<b>{wrongAngle}</b>を選ぶと、同じニーズに合うより良い案を求められます。",
+        "why": "実際に書く可能性のある案だけがリストに残ります。"
+      },
+      "cIdeaCsv": {
+        "title": "オポチュニティをダウンロードする",
+        "s1": "必要なものだけになるようリストを絞り込みます。",
+        "s2": "右上の<b>{exportCsv}</b>をクリックします。",
+        "why": "自分の表で計画したり、アプリの外でリストを共有したりできます。"
+      },
+      "cIdeaHook": {
+        "title": "案を自分のツールに送る",
+        "s1": "右上の<b>{ideaWebhook}</b>をクリックします。",
+        "s2": "n8n、Make、Zapierのアドレスを<b>{webhookUrl}</b>に貼り付けます。",
+        "s3": "<b>{testWebhook}</b>をクリックし、保存します。",
+        "s4": "後で<b>{deliveries}</b>を開くと、何が送られたかを確認できます。",
+        "why": "チームが普段使っている場所に案が届きます。"
+      },
+      "planTop": {
+        "title": "プランを順に進める",
+        "s1": "7日、30日、90日のいずれかを選びます。",
+        "s2": "一番上の行がそこにある理由を読みます。",
+        "s3": "その行の<b>{createIt}</b>または<b>{optimize}</b>をクリックします。",
+        "why": "得るものや失うものが最も大きいページから順に並んでいます。"
+      },
+      "cPlanFilter": {
+        "title": "作業の種類を選ぶ",
+        "s1": "まだないページには<b>{planCreate}</b>をクリックします。",
+        "s2": "下がり始めたページには<b>{planOptimize}</b>をクリックします。",
+        "s3": "最も引用されているページには<b>{planProtect}</b>をクリックします。",
+        "why": "新しく作るページ、直すページ、守るページを分けて見られます。"
+      },
+      "cPlanAssign": {
+        "title": "ページをメンバーに任せる",
+        "s1": "行の…メニューを開き、<b>{assignTo}</b>をクリックします。",
+        "s2": "下書きがある行では、メンバーを選んで<b>{assignIt}</b>をクリックします。",
+        "s3": "<b>{actionCenter}</b>で、その人のタスクになります。",
+        "why": "誰がどのページを担当するかが全員にわかります。"
+      },
+      "cPlanFirst": {
+        "title": "優先するものを上に置く",
+        "s1": "行の…メニューを開き、<b>{markPriority}</b>をクリックします。",
+        "s2": "その行がリストの一番上に移ります。",
+        "s3": "後でよいものには<b>{hideRow}</b>を使います。<b>{showAgain}</b>で元に戻せます。",
+        "why": "スコアだけでなく、自社の事情に合わせた計画になります。"
+      },
+      "cPlanBoard": {
+        "title": "計画をボードで見る",
+        "s1": "リストの横にある<b>{planBoard}</b>をクリックします。",
+        "s2": "未着手から完成まで、誰が何を担当しているかを見ます。",
+        "s3": "下書きが進むと、カードは自動で動きます。",
+        "why": "執筆待ちやレビュー待ちのページがわかります。"
+      },
+      "cPlanMix": {
+        "title": "AIが引用するページの種類を見る",
+        "s1": "<b>{citedMix}</b>を開きます。",
+        "s2": "自社のトピックでAIが引用しているページの種類を比べます。",
+        "s3": "次の下書きに、同じ種類のページを選びます。",
+        "why": "AIがすでに情報ソースとして使っている形式を選べます。"
+      },
+      "calDay": {
+        "title": "下書きの日を決める",
+        "s1": "<b>{unscheduled}</b>で下書きを探します。",
+        "s2": "日付の上にドラッグします。もう一度ドラッグすると移動できます。",
+        "why": "何がいつ公開されるかをチームで確認できます。"
+      },
+      "cCalDate": {
+        "title": "ドラッグせずに日付を設定する",
+        "s1": "カードの…メニューを開き、<b>{setDate}</b>をクリックします。",
+        "s2": "日付を選びます。",
+        "s3": "同じメニューの<b>{clearDate}</b>を使うと、カレンダーから外れます。",
+        "why": "数週間先のページも2回のクリックで予定できます。"
+      },
+      "cCalView": {
+        "title": "今週の執筆担当を確認する",
+        "s1": "<b>{fourWeeks}</b>と<b>{oneWeek}</b>を切り替えます。",
+        "s2": "<b>{allAuthors}</b>を開き、メンバーかエージェントを選びます。",
+        "s3": "<b>{allStatuses}</b>を開き、完成したものやレビュー中のものだけを表示します。",
+        "why": "予定のない週や詰まりすぎた週に早く気づけます。"
+      },
+      "cCalFile": {
+        "title": "計画を自分のカレンダーに入れる",
+        "s1": "右上の<b>{calendarFile}</b>をクリックします。",
+        "s2": "Googleカレンダー、Outlook、Appleカレンダーでファイルを開きます。",
+        "why": "公開予定日を会議の予定と並べて見られます。"
+      },
+      "cNewPage": {
+        "title": "新しいページを始める",
+        "s1": "上部のプラス記号<b>{newPage}</b>をクリックします。",
+        "s2": "<b>{fromScratch}</b>を選び、オポチュニティ、Prompt、トピックのいずれかを選びます。",
+        "s3": "<b>{whoDoesIt}</b>で<b>{me}</b>か<b>{agent}</b>を選びます。",
+        "s4": "<b>{openEditor}</b>をクリックします。書いてもらう場合は<b>{startAgent}</b>をクリックします。",
+        "why": "白紙からではなく、AIに尋ねられている質問から始められます。"
+      },
+      "cOldPage": {
+        "title": "既存のページを改善する",
+        "s1": "上部のプラス記号<b>{newPage}</b>をクリックします。",
+        "s2": "<b>{improvePage}</b>を選びます。",
+        "s3": "<b>{pageUrl}</b>にアドレスを貼り付け、<b>{importPage}</b>をクリックします。",
+        "why": "成果の出ているページを残し、必要な部分だけを変えられます。"
+      },
+      "cBrief": {
+        "title": "構成案でページを組み立てる",
+        "s1": "右側のパネルで<b>{brief}</b>を開き、<b>{briefRun}</b>をクリックします。",
+        "s2": "<b>{briefEdit}</b>をクリックして、見出し構成を変えます。",
+        "s3": "<b>{briefRewrite}</b>をクリックすると、構成案から新しいページが書かれます。",
+        "why": "本文を書く前に、構成について合意できます。"
+      },
+      "cFixRules": {
+        "title": "ページに足りない点を直す",
+        "s1": "右側のパネルで<b>{rules}</b>を開き、未達成のものを確認します。",
+        "s2": "<b>{fixRules}</b>をクリックします。月間のAI使用量を使います。",
+        "s3": "変更を1つずつ読み、<b>{acceptIt}</b>か<b>{rejectIt}</b>をクリックします。",
+        "why": "編集はエージェントが行い、採用するかはあなたが決めます。"
+      },
+      "cInputs": {
+        "title": "自分しか知らない情報を入れる",
+        "s1": "ページの上にある矢印<b>{nextInput}</b>をクリックします。",
+        "s2": "印の付いた場所に、実際の情報を入力します。",
+        "s3": "なくなるまで繰り返します。エージェントがこれらを作り出すことはありません。",
+        "why": "実際の価格、日付、根拠が載ったページになります。"
+      },
+      "cQuality": {
+        "title": "ページの品質を高める",
+        "s1": "右側のパネルで<b>{quality}</b>を開きます。",
+        "s2": "<b>{eeat}</b>、<b>{trust}</b>、<b>{readability}</b>の3つのスコアを確認します。",
+        "s3": "著者名の追加など、<b>{yourTodos}</b>にあることを行います。",
+        "why": "誰が書いたか、情報がどこから来たかが読者に伝わります。"
+      },
+      "cSources": {
+        "title": "エージェントが使う情報源を選ぶ",
+        "s1": "右側のパネルで<b>{usedSources}</b>を開きます。",
+        "s2": "不要なもののチェックを外すか、<b>{addSource}</b>をクリックします。",
+        "s3": "<b>{rebuildSources}</b>をクリックすると、選んだものから新しい構成案ができます。",
+        "why": "自分で選んだ情報源をもとにしたページになります。"
+      },
+      "cImage": {
+        "title": "ページに画像を追加する",
+        "s1": "ツールバーの<b>{addImage}</b>をクリックします。",
+        "s2": "<b>{generateImage}</b>を開き、描いてほしい内容を説明します。",
+        "s3": "スタイルを選んで生成します。月間のAI使用量を使います。",
+        "s4": "1枚選び、Altテキストを確認して<b>{useImage}</b>をクリックします。",
+        "why": "デザイナーがいなくてもカバー画像を付けられ、AI生成の表示も入ります。"
+      },
+      "cApproval": {
+        "title": "クライアントの承認をもらう",
+        "s1": "上部の<b>{shareApproval}</b>をクリックします。",
+        "s2": "リンクの有効期間を選び、<b>{approvalLink}</b>をクリックしてコピーします。",
+        "s3": "返事はステータスの横に<b>{saysYes}</b>または<b>{wantsChanges}</b>と表示されます。",
+        "why": "クライアントはアカウントなしで読んで返事ができます。"
+      },
+      "editorSend": {
+        "title": "ページをサイトに送る",
+        "s1": "<b>{rules}</b>と<b>{quality}</b>で、残っている項目を確認します。",
+        "s2": "<b>{sendToCms}</b>をクリックし、送り先を選びます。",
+        "s3": "送り先で下書きを確認し、自分で公開します。",
+        "why": "手作業でのコピーは不要で、あなたが決めるまで何も公開されません。"
+      },
+      "cExportPage": {
+        "title": "ページをダウンロードする",
+        "s1": "上部の<b>{exportPage}</b>をクリックし、WordやHTMLなどの形式を選びます。",
+        "s2": "または<b>{copyHtml}</b>をクリックし、サイトに貼り付けます。",
+        "why": "サイトを接続していなくても、どこにでも公開できます。"
+      },
+      "cHistory": {
+        "title": "以前のバージョンに戻す",
+        "s1": "上部の<b>{history}</b>をクリックします。",
+        "s2": "戻したいバージョンを開き、<b>{restoreIt}</b>をクリックします。バージョンは90日間保存されます。",
+        "why": "大きな変更を試しても、後で元に戻せます。"
+      },
+      "cLivePage": {
+        "title": "公開ページの成果を見る",
+        "s1": "右側のパネルで<b>{livePage}</b>を開きます。",
+        "s2": "30日または90日を選び、引用、AIからの訪問、Googleのクリックを確認します。",
+        "s3": "<b>{lostHere}</b>と付いたPromptを探し、この下書きで答えます。",
+        "why": "勝てなくなった質問に合わせてページを更新できます。"
+      },
+      "cOwnRules": {
+        "title": "自分のルールで書く",
+        "s1": "右側のパネルで<b>{rules}</b>を開きます。",
+        "s2": "<b>{writeRule}</b>に、自分の言葉でルールを追加します。",
+        "s3": "<b>{saveRules}</b>をクリックすると、次のページでも同じルールを使えます。",
+        "why": "毎回伝えなくても、どのページも同じ調子で書けます。"
+      },
+      "cFaqPages": {
+        "title": "質問のないページを見つける",
+        "s1": "リストの上にある<b>{noFaq}</b>をクリックします。",
+        "s2": "上から順に始めます。AIに引用され、人が訪れるページが先に並びます。",
+        "why": "すでに重要なページから始められます。"
+      },
+      "faqMake": {
+        "title": "ページに質問と回答を追加する",
+        "s1": "ページにチェックを入れ、<b>{suggestQuestions}</b>をクリックします。",
+        "s2": "質問を読み、必要に応じて直し、<b>{approveQuestions}</b>をクリックします。",
+        "s3": "回答を確認します。事実の確認が必要なところは、こちらからお尋ねします。",
+        "s4": "<b>{sendFaq}</b>をクリックします。サイトには下書きとして届きます。",
+        "why": "購入者が尋ねることに、自社のページが答えられるようになります。"
+      },
+      "cFaqAdd": {
+        "title": "足りないページを追加する",
+        "s1": "<b>{faqAdd}</b>をクリックします。",
+        "s2": "アドレスを1つまたは複数貼り付けて追加します。",
+        "why": "新しいページや見つけにくいページにも質問を用意できます。"
+      },
+      "cFaqFile": {
+        "title": "回答を自分で追加する",
+        "s1": "<b>{faqAnswers}</b>を開き、ページを選びます。",
+        "s2": "<b>{faqDownload}</b>をクリックし、その文章をページに追加します。",
+        "s3": "公開したら<b>{faqCheck}</b>をクリックします。1日1回、自動でも確認します。",
+        "why": "サイトを接続していなくても使えます。"
+      },
+      "cFaqResults": {
+        "title": "質問の効果を見る",
+        "s1": "公開中のページの<b>{faqResults}</b>をクリックします。",
+        "s2": "前の30日間と後の30日間を比べます。",
+        "s3": "期待どおりでなければ、<b>{faqAgain}</b>をクリックして新しい質問を作ります。",
+        "why": "役立つものを残し、そうでないものを入れ替えられます。"
+      },
+      "auditRun": {
+        "title": "ページを確認して直す",
+        "s1": "ページのアドレスを入力し、<b>{runAudit}</b>をクリックします。",
+        "s2": "約30秒で、100点満点のスコアが表示されます。",
+        "s3": "<b>{recommendations}</b>にある変更をサイトに反映します。",
+        "s4": "<b>{rerun}</b>をクリックして、新しいスコアを確認します。",
+        "why": "AIがページを読んで引用するのを妨げているものを直せます。"
+      },
+      "cSiteScore": {
+        "title": "サイトの健全度を知る",
+        "s1": "<b>{siteScore}</b>を確認します。全ページの平均で、100点満点です。",
+        "s2": "<b>{eeatCard}</b>で、多くのページが満たしていない項目を見ます。",
+        "s3": "<b>{auditCategories}</b>で、最も弱い分野を確認します。",
+        "why": "どの修正が最も多くのページに役立つかがわかります。"
+      },
+      "cScoreTime": {
+        "title": "修正の効果を確認する",
+        "s1": "右上で30日または90日を選びます。",
+        "s2": "<b>{scoreOverTime}</b>を確認します。1日ごとに点が1つ付きます。",
+        "s3": "修正後にページを再監査すると、線に反映されます。",
+        "why": "数週間かけてサイトが良くなっているかがわかります。"
+      },
+      "cAutoAudit": {
+        "title": "監査を自動で実行する",
+        "s1": "右上の<b>{auditSettings}</b>をクリックします。",
+        "s2": "<b>{autoAudit}</b>をオンにします。月間の監査回数の一部を使います。",
+        "s3": "<b>{autoEmail}</b>をオンにし、<b>{saveAudit}</b>をクリックします。",
+        "why": "自分で探しに行く前に、新しい問題の知らせが届きます。"
+      },
+      "cAuditsLeft": {
+        "title": "残りの監査回数を確認する",
+        "s1": "<b>{auditsLeft}</b>を確認します。",
+        "s2": "<b>{howItWorks}</b>をクリックすると、自動監査で使われる回数がわかります。",
+        "why": "作業の途中で回数を使い切らずに済みます。"
+      },
+      "auditRead": {
+        "title": "監査レポートを読む",
+        "s1": "ページを開き、スコアと最も弱いカテゴリーを確認します。",
+        "s2": "<b>{onlyIssues}</b>をクリックすると、問題のない項目が隠れます。",
+        "s3": "<b>{comparePrevious}</b>を開くと、良くなった点と悪くなった点がわかります。",
+        "why": "数値だけでなく、何を直すべきかがわかります。"
+      },
+      "cWeakPages": {
+        "title": "先に直すページを見つける",
+        "s1": "各行で<b>{firstScore}</b>と<b>{currentScore}</b>を比べます。",
+        "s2": "低いまま動いていないスコアを探します。",
+        "s3": "ページをクリックしてレポートを開きます。",
+        "why": "問題のないページではなく、弱いページに取り組めます。"
+      },
+      "cAuditFix": {
+        "title": "監査結果をタスクにする",
+        "s1": "ページを開き、レポートを確認します。",
+        "s2": "<b>{recommendations}</b>で、何をなぜ変えるべきかを読みます。",
+        "s3": "<b>{sendToAction}</b>をクリックし、修正をチームに渡します。",
+        "why": "レポートが、実際に誰かが行う作業になります。"
+      },
+      "cAimPage": {
+        "title": "ページをPromptに合わせる",
+        "s1": "ページを開き、レポートを確認します。",
+        "s2": "<b>{targetPrompts}</b>で、このページが答えるべき質問を確認します。",
+        "s3": "合うPromptの横にある<b>{aimHere}</b>をクリックします。",
+        "why": "AIが正しい質問でこのページを引用しているかがわかります。"
+      },
+      "cGoogleReady": {
+        "title": "GoogleのAI向けにページを調べる",
+        "s1": "ページを開き、レポートを確認します。",
+        "s2": "<b>{googleReady}</b>を探します。スコアには含まれません。",
+        "s3": "見つかった点を1つずつ読み、サイトで直します。",
+        "why": "GoogleがAIの回答でこのページを使えない理由がわかります。"
+      },
+      "cPagesAgain": {
+        "title": "修正後にもう一度監査する",
+        "s1": "変更したページにチェックを入れます。",
+        "s2": "<b>{reauditPages}</b>をクリックします。使う監査回数が先に表示されます。",
+        "s3": "終わったら、新しいスコアを比べます。",
+        "why": "多くのページの修正をまとめて確かめられます。"
+      },
+      "cTemplates": {
+        "title": "多くのページをまとめて直す",
+        "s1": "<b>{byTemplate}</b>をクリックします。",
+        "s2": "多くのページのスコアがそろって低いグループを探します。",
+        "s3": "サイトでそのテンプレートを一度だけ直します。",
+        "why": "1つの変更で、同じテンプレートのページがすべて直ることもあります。"
+      },
+      "cPageWork": {
+        "title": "誰が何を直したか追う",
+        "s1": "各ページを<b>{toDo}</b>、<b>{inProgress}</b>、<b>{done}</b>のいずれかに設定します。",
+        "s2": "<b>{auditBoard}</b>をクリックすると、ページがステータス別に並びます。",
+        "s3": "カードを開くと、最新のレポートを確認できます。",
+        "why": "同じページを二重に直すことがなくなります。"
+      },
+      "cPagePast": {
+        "title": "過去の監査を見る",
+        "s1": "ページの横にある矢印をクリックします。",
+        "s2": "以前のスコアを確認し、見たいものを開きます。",
+        "why": "ページがいつ悪くなったかがわかります。"
+      },
+      "cAuditPdf": {
+        "title": "レポートをPDFで共有する",
+        "s1": "ページを開き、レポートを確認します。",
+        "s2": "上部の<b>{savePdf}</b>をクリックし、ファイルを保存します。",
+        "why": "開発者やクライアントが、ログインせずに修正点を受け取れます。"
+      },
+      "cPagesFile": {
+        "title": "監査したページをダウンロードする",
+        "s1": "一部のページにチェックを入れます。何も選ばなければすべてが対象です。",
+        "s2": "<b>{exportPages}</b>をクリックし、CSVかExcelを選びます。",
+        "why": "自分の表でスコアを並べ替えたり共有したりできます。"
+      },
+      "cRivalPage": {
+        "title": "競合のページを監査する",
+        "s1": "自社の代わりにAIが引用しているページのアドレスを貼り付けます。",
+        "s2": "<b>{runAudit}</b>をクリックします。月間の監査を1回分使います。",
+        "s3": "そのレポートを自社ページのものと比べます。",
+        "why": "相手のページにあって自社のページにないものがわかります。"
+      },
+      "cIssueWhy": {
+        "title": "ページが一覧に出る理由を見る",
+        "s1": "<b>{auditPriority}</b>を確認します。高いほど、修正で得られるものが大きくなります。",
+        "s2": "<b>{rivalCited}</b>をクリックすると、AIが他社の名前を挙げるページが表示されます。",
+        "s3": "<b>{noAiVisits}</b>をクリックすると、良いのにAIからの訪問がないページが表示されます。",
+        "why": "監査を使う前に、問題がわかります。"
+      },
+      "issuesBatch": {
+        "title": "多くのページをまとめて確認する",
+        "s1": "確認したいページにチェックを入れます。",
+        "s2": "<b>{auditSelected}</b>をクリックします。今月の監査を何件使うかが先に表示されます。",
+        "s3": "スコアの低いページを開き、<b>{sendToAction}</b>をクリックして修正作業を引き渡します。",
+        "why": "1ページずつ開かなくても、弱いページを早く見つけられます。"
+      },
+      "cPinPages": {
+        "title": "重要なページを優先する",
+        "s1": "売上に関わるページにチェックを入れます。",
+        "s2": "<b>{pinPages}</b>をクリックします。自動監査はそのページから始まります。",
+        "why": "最も重要なページが後回しになりません。"
+      },
+      "cSkipPages": {
+        "title": "重要でないページを除外する",
+        "s1": "ログインや古いキャンペーンなどのページにチェックを入れます。",
+        "s2": "<b>{excludePages}</b>をクリックします。",
+        "s3": "戻したい場合は、表の下にある<b>{restorePages}</b>をクリックします。",
+        "why": "スコアと監査の対象が、本当に必要なページだけになります。"
+      },
+      "mcpConnect": {
+        "title": "いつものAIアプリでAnsvisorを使う",
+        "s1": "上のボタンをクリックし、ClaudeやChatGPTなどのアプリを選びます。",
+        "s2": "手順に沿ってサインインします。キーが必要なアプリではキーを使います。",
+        "s3": "そのアプリで最初の質問をします。",
+        "why": "普段の作業場所で、自社ブランドについて質問できます。"
+      },
+      "mMcpAsk": {
+        "title": "AIに自社の数値を尋ねる",
+        "s1": "MCPのウィンドウを開き、<b>{mTryAsking}</b>を確認します。",
+        "s2": "質問をコピーし、AIアプリに貼り付けます。",
+        "s3": "必要に応じて、表や要約を頼みます。",
+        "why": "普段の仕事場所で数値を確認できます。"
+      },
+      "mMcpRights": {
+        "title": "変更できるアプリを確認する",
+        "s1": "<b>{mConnectedApps}</b>を開きます。",
+        "s2": "各アプリの横にある表示を確認します。<b>{mReadOnly}</b>のアプリは何も変更できません。",
+        "why": "各AIアプリがワークスペースでできることがわかります。"
+      },
+      "mMcpOff": {
+        "title": "使わないアプリの接続を解除する",
+        "s1": "<b>{mConnectedApps}</b>でアプリを探します。",
+        "s2": "<b>{mDisconnect}</b>をクリックし、確定します。",
+        "why": "使われていないアプリがデータを読めなくなります。"
+      },
+      "portfolioRead": {
+        "title": "対応が必要なブランドを見つける",
+        "s1": "<b>{dropsFirst}</b>をクリックすると、下落したブランドが上に並びます。",
+        "s2": "<b>{lostPrompts}</b>を確認します。AIがブランドの名前を挙げなくなった質問です。",
+        "s3": "ブランドをクリックして開きます。",
+        "why": "一覧の先頭ではなく、後退しているブランドから取りかかれます。"
+      },
+      "mPortWork": {
+        "title": "全ブランドの作業を見る",
+        "s1": "<b>{mWork}</b>を開きます。",
+        "s2": "<b>{mDecision}</b>を確認します。まだ誰も採否を決めていない案です。",
+        "s3": "<b>{mStuckFirst}</b>で並べ替え、一番上のブランドを開きます。",
+        "why": "見落としで止まったままのブランドがなくなります。"
+      },
+      "mPortGroup": {
+        "title": "ブランドをクライアント別に分ける",
+        "s1": "ブランドの行にある鉛筆アイコンをクリックします。",
+        "s2": "<b>{mClient}</b>を入力し、担当する<b>{mOwner}</b>を選びます。",
+        "s3": "<b>{mSaveDetails}</b>をクリックします。",
+        "why": "どのブランドを誰が担当しているかが全員にわかります。"
+      },
+      "mPortFilter": {
+        "title": "自分のブランドだけを見る",
+        "s1": "先に、ブランドにクライアントか担当者を設定します。",
+        "s2": "<b>{mAllClients}</b>でクライアントを選びます。",
+        "s3": "または<b>{mAnyone}</b>で人を選びます。",
+        "why": "長い一覧が、今日取り組む数ブランドだけになります。"
+      },
+      "mPortReport": {
+        "title": "複数ブランドのレポートを作る",
+        "s1": "ブランドにチェックを入れます。",
+        "s2": "<b>{mBulkReport}</b>をクリックし、テンプレートを選びます。",
+        "s3": "各ブランドにレポート完成の表示が出るまで待ちます。",
+        "why": "月次のクライアント向けレポートを一度の操作で作れます。"
+      },
+      "mPortPause": {
+        "title": "担当を終えたブランドを止める",
+        "s1": "ブランドにチェックを入れます。",
+        "s2": "<b>{mBulkPause}</b>をクリックして確定します。履歴は残ります。",
+        "why": "Promptの枠を、まだ必要なブランドに使えます。"
+      },
+      "filesFind": {
+        "title": "ファイルを探してダウンロードする",
+        "s1": "種類を選びます。エージェントが作成したものは<b>{fromAgents}</b>で表示できます。",
+        "s2": "必要なファイルにチェックを入れ、<b>{downloadSelected}</b>をクリックします。",
+        "why": "チャットとエージェントが作成したものが1か所にまとまります。"
+      },
+      "mFileOpen": {
+        "title": "ファイルの続きを進める",
+        "s1": "名前の一部を入力してファイルを探します。",
+        "s2": "<b>{mFileOpen}</b>をクリックして、読むか編集します。",
+        "why": "チャットが数週間前に書いた下書きの続きから進められます。"
+      },
+      "mFileFormat": {
+        "title": "別の形式でダウンロードする",
+        "s1": "<b>{mFileDownload}</b>の横にある矢印を開きます。",
+        "s2": "WordやPDFなど、必要な形式を選びます。",
+        "why": "同僚が開ける形式で渡せます。"
+      },
+      "mFileSource": {
+        "title": "ファイルのもとのチャットを探す",
+        "s1": "ファイルの行で<b>{mFromChat}</b>を確認します。",
+        "s2": "チャット名をクリックして開き、変更を頼みます。",
+        "why": "最初から説明し直さずに、ファイルを変更できます。"
+      },
+      "chatPrefs": {
+        "title": "チャットの動作を設定する",
+        "s1": "<b>{answerLanguage}</b>を選びます。",
+        "s2": "どこまで自動で任せるかを選びます。最初は<b>{askFirst}</b>が最も安心です。",
+        "why": "一度設定すれば、新しいチャットすべてに適用されます。"
+      },
+      "mSetMode": {
+        "title": "チャットに任せる範囲を決める",
+        "s1": "<b>{mDefaultMode}</b>を開きます。",
+        "s2": "<b>{askFirst}</b>では変更を1つずつ確認できます。<b>{auto}</b>では小さな作業を自動で進めます。",
+        "why": "新しいチャットが、いつも自分に合った設定で始まります。"
+      },
+      "mSetNotify": {
+        "title": "チャットの通知先を選ぶ",
+        "s1": "<b>{mNotifyMe}</b>を探します。",
+        "s2": "受信トレイだけか、メールでも受け取るかを選びます。",
+        "why": "作業が終わったときや確認待ちのときに気づけます。"
+      },
+      "mSetPages": {
+        "title": "ページのチャットを表示・非表示にする",
+        "s1": "<b>{mEveryPage}</b>を探します。",
+        "s2": "オフにするとパネルのボタンが消え、オンにすると戻ります。",
+        "why": "ページを好みの見た目にできます。"
+      },
+      "mSetActivity": {
+        "title": "チャットの変更内容を見る",
+        "s1": "<b>{mActivity}</b>を開きます。",
+        "s2": "人やアプリの分野で絞り込みます。",
+        "s3": "<b>{mUndo}</b>で変更を取り消すか、<b>{mActExport}</b>をクリックします。",
+        "why": "誰が何を変えたかを常に確認でき、元に戻せます。"
+      },
+      "mSetCan": {
+        "title": "チャットにできることを確認する",
+        "s1": "<b>{mWhatChatCan}</b>を開きます。",
+        "s2": "レポートなど、分野を検索します。",
+        "s3": "読めるもの、変えられるもの、あなたのクリックが必要なものを確認します。",
+        "why": "何を頼めるか、何が自分の判断に残るかがわかります。"
+      },
+      "mSetPolicy": {
+        "title": "チーム全体の範囲を決める",
+        "s1": "<b>{mPolicy}</b>を開きます。",
+        "s2": "ツールを探し、どう実行できるかを選びます。",
+        "s3": "送信と公開は、自分のクリックが必要な設定にします。",
+        "why": "思いがけず社外に出ることがなくなります。設定は管理者が行います。"
+      },
+      "googleSee": {
+        "title": "Google検索をPromptにする",
+        "s1": "<b>{googleConsole}</b>で、どんな検索で自社が見つけられているかを確認します。",
+        "s2": "各行の<b>{nextStep}</b>を確認します。",
+        "s3": "<b>{addPrompts}</b>をクリックすると、同じ質問をAIに尋ねられます。",
+        "why": "すでに流入のある検索で、AIも自社の名前を挙げているかがわかります。"
+      },
+      "mGoogleTaking": {
+        "title": "AIに奪われたクリックを見つける",
+        "s1": "過去30日間を選びます。",
+        "s2": "<b>{mTaking}</b>を確認します。表示は増えたのにクリックが減ったページです。",
+        "s3": "各ページの<b>{nextStep}</b>を確認します。",
+        "why": "AIの回答がクリックの代わりになっていそうなページが見つかります。"
+      },
+      "mGoogleUntracked": {
+        "title": "未追跡のGoogle検索を追跡する",
+        "s1": "<b>{mUntracked}</b>を確認します。検索されているのに、まだAIに尋ねていないものです。",
+        "s2": "購入者が行う検索の<b>{mTrackSearch}</b>をクリックします。",
+        "why": "すでにGoogle検索で来ている質問に、AIがどう答えるかがわかります。"
+      },
+      "mGoogleAnswers": {
+        "title": "GoogleのAI数値を取り込む",
+        "s1": "Google Search ConsoleからAIレポートをCSVでエクスポートします。",
+        "s2": "<b>{mGoogleAnswers}</b>で<b>{mUploadReport}</b>をクリックします。",
+        "s3": "その前の同じ日数と比べます。",
+        "why": "GoogleのAI回答に自社サイトがどれだけ出ているかがわかります。"
+      },
+      "visitsCheck": {
+        "title": "AIからの訪問を確認する",
+        "s1": "<b>{searchPage}</b>にページを入力します。",
+        "s2": "<b>{allPlatforms}</b>から、特定のAIアシスタントだけを表示できます。",
+        "why": "設定が正しく動いていることと、どのページに訪問があったかがすぐにわかります。"
+      },
+      "mVisitsRead": {
+        "title": "AI訪問を1件ずつ読む",
+        "s1": "過去30日間を選びます。",
+        "s2": "各行が1件の訪問です。日時、アシスタント、ページがわかります。",
+        "s3": "予想していなかったページを探します。",
+        "why": "AIからの訪問者が実際にどう来ているかがわかります。"
+      },
+      "mVisitsCsv": {
+        "title": "訪問をダウンロードする",
+        "s1": "期間を選び、<b>{allPlatforms}</b>で必要なプラットフォームを選びます。",
+        "s2": "上部の<b>{mExport}</b>をクリックします。",
+        "s3": "<b>{mExcel}</b>か<b>{mCsvZip}</b>を選びます。",
+        "why": "訪問を自社の記録と照らし合わせられます。"
+      },
+      "libraryFind": {
+        "title": "下書きを探して続きを書く",
+        "s1": "<b>{inReview}</b>をクリックすると、確認待ちのものが表示されます。",
+        "s2": "下書きを開いて仕上げます。",
+        "why": "執筆から公開までの間に、下書きが埋もれることがありません。"
+      },
+      "cLibFilter": {
+        "title": "エージェントの書いたものを探す",
+        "s1": "<b>{madeIn}</b>を開き、下書きが作られた場所を選びます。",
+        "s2": "<b>{createdWhen}</b>を開き、過去30日間を選びます。",
+        "why": "何がいつ書かれたかがわかります。"
+      },
+      "cLibLive": {
+        "title": "ページを公開済みにする",
+        "s1": "下書きの…メニューを開き、<b>{draftStatus}</b>にカーソルを合わせます。",
+        "s2": "<b>{publishedDraft}</b>をクリックし、公開ページのアドレスを入力します。",
+        "why": "Ansvisorでそのページの成果を測れるようになります。"
+      },
+      "cLibSend": {
+        "title": "多くのページをまとめて送る",
+        "s1": "下書きに25件までチェックを入れます。",
+        "s2": "<b>{sendMany}</b>をクリックします。",
+        "s3": "サイトには下書きとして届きます。公開はサイトで行います。",
+        "why": "1ページずつ開かずに、まとめて送れます。"
+      },
+      "cLibExport": {
+        "title": "下書きをダウンロードする",
+        "s1": "タブとフィルターで、必要な下書きを表示します。",
+        "s2": "<b>{libraryExport}</b>をクリックし、<b>{libraryExcel}</b>か<b>{exportWord}</b>を選びます。",
+        "why": "控えを残したり、社外の人に文章を送ったりできます。"
+      },
+      "cLibArchive": {
+        "title": "古い下書きを片付ける",
+        "s1": "下書きの…メニューを開き、<b>{archiveIt}</b>をクリックします。",
+        "s2": "また必要になったら、<b>{archivedTab}</b>を開いて<b>{restoreDraft}</b>を使います。",
+        "why": "作業中のものだけがリストに残ります。"
+      },
+      "reportRepeat": {
+        "title": "レポートを定期的に送る",
+        "s1": "<b>{nextRun}</b>で、次に送られるレポートを確認します。",
+        "s2": "追加するには、<b>{agents}</b>を開いてレポート用のエージェントをオンにします。",
+        "why": "あなたが何もしなくても、チームやクライアントに予定どおり届きます。"
+      },
+      "mSchedLast": {
+        "title": "最後に送ったレポートを開く",
+        "s1": "行の<b>{mLastReport}</b>を確認します。",
+        "s2": "クリックすると、相手が受け取った内容を読めます。",
+        "why": "クライアントに聞かれる前に、相手が見た内容を確認できます。"
+      },
+      "mSchedChange": {
+        "title": "定期レポートを変更・停止する",
+        "s1": "行の<b>{mReportSchedule}</b>と<b>{mReportStatus}</b>を確認します。",
+        "s2": "<b>{mManageAgent}</b>をクリックし、レポートを作るエージェントを開きます。",
+        "s3": "そこで時刻を変えるか、一時停止します。",
+        "why": "会議の予定にレポートを合わせられます。"
+      },
+      "brandBasics": {
+        "title": "ブランドの国と言語を確認する",
+        "s1": "ブランドの<b>{openIt}</b>をクリックします。",
+        "s2": "<b>{region}</b>と<b>{contentLanguage}</b>を確認します。",
+        "s3": "<b>{saveBrand}</b>をクリックします。",
+        "why": "AIの回答は国によって異なるため、ほかのすべてがこの2つで決まります。"
+      },
+      "mBrandNames": {
+        "title": "自社名の表記ゆれも拾う",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックします。",
+        "s2": "<b>{mOtherNames}</b>に、ほかに使われている呼び名を入力します。",
+        "s3": "<b>{saveBrand}</b>をクリックします。",
+        "why": "略称が使われた回答も、自社の分として数えられます。"
+      },
+      "mBrandDomains": {
+        "title": "ほかのサイトのアドレスを追加する",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックし、<b>{mDomains}</b>を開きます。",
+        "s2": "ショップ、ブログ、国別サイトを追加します。",
+        "s3": "メインのサイトに印を付けます。",
+        "why": "どのサイトへのリンクも自社の分として数えられます。"
+      },
+      "mBrandRivals": {
+        "title": "比べる相手を選ぶ",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックし、<b>{mRivalsTab}</b>を開きます。",
+        "s2": "<b>{mAddRival}</b>に名前とサイトを入力します。",
+        "s3": "もう競合ではない会社を削除します。",
+        "why": "本当に競い合っている会社がグラフに表示されます。"
+      },
+      "mBrandFacts": {
+        "title": "ブランドの情報を正しく保つ",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックし、<b>{mFacts}</b>を開きます。",
+        "s2": "サイトから見つかった価格や説明を確認します。",
+        "s3": "正しいものは<b>{mApproveFact}</b>を、変更後は<b>{mReadAgain}</b>をクリックします。",
+        "why": "承認した情報と照らしてコンテンツを確認できます。"
+      },
+      "mBrandRules": {
+        "title": "書くもの全体のルールを決める",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックし、<b>{mRules}</b>を探します。",
+        "s2": "文章の調子、必ず書くこと、決して書かないことを入力します。",
+        "s3": "<b>{mSaveRules}</b>をクリックします。",
+        "why": "エージェントやチャットの下書きが、最初の一文から自社らしくなります。"
+      },
+      "mBrandTime": {
+        "title": "追跡する時刻を選ぶ",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックします。",
+        "s2": "<b>{mTrackTime}</b>で、チームが働く地域の<b>{mTimeZone}</b>を設定します。",
+        "why": "チームの始業時に、新しい回答がそろっています。"
+      },
+      "mBrandLogo": {
+        "title": "ブランドのロゴを追加する",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックします。",
+        "s2": "<b>{mBrandLogo}</b>でファイルを選ぶか、画像のアドレスを貼り付けます。",
+        "why": "そのクライアントのレポートに、クライアント自身のロゴが入ります。"
+      },
+      "mBrandPeople": {
+        "title": "ブランドを開ける人を確認する",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックします。",
+        "s2": "<b>{mPeopleTab}</b>を開き、アクセスできる人を確認します。",
+        "why": "クライアントの情報をもう見るべきでない人に気づけます。"
+      },
+      "mBrandAdd": {
+        "title": "別のブランドを追加する",
+        "s1": "<b>{mAddBrand}</b>をクリックします。",
+        "s2": "名前とサイト、次に国と言語を入力します。",
+        "s3": "トピックと競合を選び、Promptを確認します。",
+        "why": "ブランドごとにPrompt、スコア、アクションを持てます。"
+      },
+      "mBrandPause": {
+        "title": "データを残してブランドを止める",
+        "s1": "ブランドの横にある<b>{openIt}</b>をクリックします。",
+        "s2": "<b>{mPauseTracking}</b>をクリックします。履歴は残ります。",
+        "s3": "再び始めるときは<b>{mResumeTracking}</b>をクリックします。",
+        "why": "シーズン中だけ追跡を止めても、何も失いません。操作は管理者が行えます。"
+      },
+      "googleConnect": {
+        "title": "Googleのデータを接続する",
+        "s1": "<b>{googleConsole}</b>を見つけて、<b>{connect}</b>をクリックします。",
+        "s2": "Googleにログインし、サイトを選びます。",
+        "why": "Promptやコンテンツのアイデアが、実際に検索されている言葉をもとに出るようになります。"
+      },
+      "mIntFind": {
+        "title": "使っているツールを探す",
+        "s1": "<b>{mIntSearch}</b>に名前を入力します。",
+        "s2": "または<b>{mCmsTab}</b>、<b>{mStoresTab}</b>、<b>{mAlertsTab}</b>などのグループを選びます。",
+        "s3": "カードをクリックすると、右側のパネルに設定が開きます。",
+        "why": "自分のツールがAnsvisorで使えるか、数秒でわかります。"
+      },
+      "mIntStatus": {
+        "title": "接続状況を確認する",
+        "s1": "<b>{mConnected}</b>を開きます。",
+        "s2": "<b>{mAttention}</b>を探し、そのカードを開いて接続し直します。",
+        "s3": "<b>{mLocked}</b>は、上位プランが必要なツールの印です。",
+        "why": "数値が止まる前に、切れた接続に気づけます。"
+      },
+      "mIntAnalytics": {
+        "title": "訪問と売上を取り込む",
+        "s1": "<b>{mDataTab}</b>の<b>{mAnalytics}</b>をクリックします。",
+        "s2": "<b>{connect}</b>をクリックし、サイトを見られるGoogleアカウントでログインします。",
+        "s3": "<b>{mPropMap}</b>で、選ばれたサイトを確認します。",
+        "why": "AIからの訪問者がサイトで何をしたかがわかります。"
+      },
+      "mIntProperty": {
+        "title": "ブランドに正しいサイトを割り当てる",
+        "s1": "<b>{googleConsole}</b>か<b>{mAnalytics}</b>をクリックします。",
+        "s2": "<b>{mPropMap}</b>で、ブランドごとにサイトを選びます。",
+        "s3": "サイトが表示されていないブランドから確認します。",
+        "why": "ほかのブランドの数値が表示されることがなくなります。"
+      },
+      "mIntOwnGoogle": {
+        "title": "クライアントのGoogleを使う",
+        "s1": "<b>{mGooglePer}</b>を開きます。",
+        "s2": "クライアントのブランドの横にある<b>{mGoogleChange}</b>をクリックします。",
+        "s3": "クライアントのアカウントを接続するか、接続済みのものを使います。",
+        "why": "クライアントごとに、自分のGoogleアカウントを自分のブランドだけで使えます。"
+      },
+      "mIntCms": {
+        "title": "サイトに下書きを送る",
+        "s1": "<b>{mCmsTab}</b>を開き、WordPressやWebflowなど使っているシステムをクリックします。",
+        "s2": "パネルの手順に従い、<b>{connect}</b>をクリックします。",
+        "s3": "完成したページで<b>{sendToCms}</b>をクリックすると、下書きとして届きます。",
+        "why": "手作業でのコピーが不要になり、公開は自分で行えます。"
+      },
+      "mIntWebflow": {
+        "title": "Webflowの下書きの保存先を選ぶ",
+        "s1": "<b>{mCmsTab}</b>を開き、Webflowをクリックします。",
+        "s2": "パネルで求められるトークンを使って接続します。",
+        "s3": "記事を入れている<b>{mCollection}</b>を選び、保存します。",
+        "why": "下書きがサイトの正しい場所に入ります。"
+      },
+      "mIntSlack": {
+        "title": "Slackチャンネルで知らせを受ける",
+        "s1": "Slackのカードを開き、<b>{mConnectSlack}</b>をクリックします。",
+        "s2": "このブランド用の<b>{mChannel}</b>を選びます。",
+        "s3": "<b>{mDrops}</b>など、送る内容にチェックを入れます。",
+        "s4": "<b>{mSlackTest}</b>をクリックします。",
+        "why": "普段の会話の場所で、チームが低下に気づけます。有料プランが必要です。"
+      },
+      "mIntCatalog": {
+        "title": "商品カタログを追加する",
+        "s1": "<b>{mCatalog}</b>、<b>{mAddFeed}</b>の順にクリックし、フィードのアドレスを貼り付けます。",
+        "s2": "フィードがない場合は、代わりに<b>{mUploadCatalog}</b>をクリックします。",
+        "s3": "<b>{mTopicCats}</b>で、トピックと商品を対応させます。",
+        "why": "Promptやコンテンツで実際の商品名を使えます。フィードは毎日読み込まれます。"
+      },
+      "mIntStore": {
+        "title": "オンラインストアを接続する",
+        "s1": "<b>{mStoresTab}</b>を開き、使っているストアをクリックします。",
+        "s2": "パネルの必要事項を入力し、<b>{mStoreConnect}</b>をクリックします。",
+        "s3": "ストアに大きな変更をしたら、<b>{mSyncNow}</b>をクリックします。",
+        "why": "商品、価格、在庫が自動で最新に保たれます。"
+      },
+      "mIntHubspot": {
+        "title": "CRMでAI訪問者を見る",
+        "s1": "HubSpotのカードを開き、<b>{mConnectHubspot}</b>をクリックします。",
+        "s2": "<b>{mMarkContacts}</b>をオンにします。",
+        "s3": "サイトをHubSpotで運営している場合は、<b>{mHubPages}</b>もオンにします。",
+        "why": "AIの回答から来たコンタクトが営業にわかります。Growthプランが必要です。"
+      },
+      "mIntSheets": {
+        "title": "リストをGoogleの表に送る",
+        "s1": "<b>{mSheets}</b>のカードを開き、自分のGoogleアカウントを接続します。",
+        "s2": "追跡中のPromptか引用のページで、上部の<b>{mSheetsExport}</b>をクリックします。",
+        "s3": "以前作った表のアドレスを貼り付けます。空欄のままなら新しい表ができます。",
+        "why": "チームは1つの表で作業でき、ファイルのアップロードも不要です。"
+      },
+      "mIntDocs": {
+        "title": "DocsやNotionに下書きを送る",
+        "s1": "<b>{mGoogleDocs}</b>か<b>{mNotion}</b>をクリックすると、右側にパネルが開きます。",
+        "s2": "自分のアカウントを接続します。メンバーもそれぞれ自分のものを接続します。",
+        "s3": "エディターで<b>{mEditorExport}</b>を開き、下書きの送り先を選びます。",
+        "why": "編集者が、いつもの場所で下書きを読めます。"
+      },
+      "mIntWebhook": {
+        "title": "ほかのツールに知らせを渡す",
+        "s1": "コンテンツのページで、上部の<b>{mWebhook}</b>を開きます。",
+        "s2": "ツールのアドレスを貼り付け、送る内容にチェックを入れます。",
+        "s3": "<b>{mWebhookTest}</b>をクリックし、<b>{mWebhookSave}</b>をクリックします。",
+        "s4": "<b>{mWebhookLog}</b>で、届いた内容を確認します。",
+        "why": "新しいデータやタスクができると、自社のワークフローが動き始めます。"
+      },
+      "mIntIndex": {
+        "title": "検索エンジンに新ページを知らせる",
+        "s1": "<b>{mCmsTab}</b>を開き、IndexNowをクリックします。",
+        "s2": "<b>{mIndexSetUp}</b>をクリックし、小さなファイルをサイトに置きます。",
+        "s3": "<b>{mIndexCheck}</b>をクリックします。その後は、新しく公開したページが自動で送られます。",
+        "why": "依頼しなくても、新しいページが検索エンジンに伝わります。"
+      },
+      "mIntReporting": {
+        "title": "ほかのレポートで数値を使う",
+        "s1": "<b>{mReportingTab}</b>を開きます。",
+        "s2": "Looker StudioやPower BIなど、使っているツールをクリックします。",
+        "s3": "ガイドに従い、自分のAPIキーを1つ貼り付けます。",
+        "why": "AIの数値を売上や広告と並べて見られます。"
+      },
+      "mIntBuilder": {
+        "title": "AIサイトビルダーとつなぐ",
+        "s1": "<b>{mBuildersTab}</b>を開きます。",
+        "s2": "LovableやReplitなど、使っているものをクリックします。",
+        "s3": "ガイドに従ってAnsvisorに接続します。",
+        "why": "自社の数値をもとに、ビルダーがページを改善します。有料プランが必要です。"
+      },
+      "mIntWarehouse": {
+        "title": "毎日データウェアハウスに送る",
+        "s1": "<b>{mWarehouse}</b>をクリックし、データの送り先を選びます。",
+        "s2": "パネルの案内どおりにアクセスを許可します。パスワードは不要です。",
+        "s3": "<b>{mWarehouseTest}</b>をクリックし、<b>{mWarehouseStart}</b>をクリックします。",
+        "why": "データチームがAIの数値を自社データと組み合わせられます。設定は管理者が、Enterpriseプランで行えます。"
+      },
+      "teamInvite": {
+        "title": "チームメンバーを招待する",
+        "s1": "<b>{inviteMember}</b>をクリックします。",
+        "s2": "メールアドレスを入力し、ロールと担当ブランドを選びます。",
+        "s3": "招待を送ります。相手は届いたメールから参加できます。",
+        "why": "書く人、公開する人、報告する人が同じデータを見られます。"
+      },
+      "mTeamBrands": {
+        "title": "担当ブランドだけを見せる",
+        "s1": "メンバーを探し、その行から<b>{mEditBrands}</b>を開きます。",
+        "s2": "<b>{mAllBrands}</b>の代わりに<b>{mSelBrands}</b>を選びます。",
+        "s3": "担当するブランドにチェックを入れ、保存します。",
+        "why": "クライアントやフリーランスには、担当ブランドだけが見えます。"
+      },
+      "mTeamRole": {
+        "title": "メンバーの権限を変える",
+        "s1": "一覧でメンバーを探します。",
+        "s2": "<b>{mRoleCol}</b>を開き、別のものを選びます。",
+        "why": "それぞれの仕事に必要な権限だけを渡せます。"
+      },
+      "mTeamRequests": {
+        "title": "メンバーの依頼に答える",
+        "s1": "<b>{mRequests}</b>を開きます。",
+        "s2": "誰が何を求めているかを読みます。",
+        "s3": "<b>{mApproveReq}</b>か<b>{mDismissReq}</b>をクリックします。",
+        "why": "埋もれたメッセージのせいで誰かを待たせることがありません。"
+      },
+      "mTeamGroups": {
+        "title": "チーム全体にブランドを共有する",
+        "s1": "<b>{mTeams}</b>を開き、<b>{mNewTeam}</b>をクリックします。",
+        "s2": "ブランドとメンバーを選びます。",
+        "s3": "保存すると、メンバーはすぐにそのブランドを見られます。",
+        "why": "新しい同僚に、一度ですべてのブランドを渡せます。AgencyとEnterpriseのプランで使えます。"
+      },
+      "rolesRead": {
+        "title": "各ロールでできることを確認する",
+        "s1": "<b>{rolesTab}</b>を開きます。",
+        "s2": "行を横に見ると、どのロールでその操作ができるかがわかります。",
+        "why": "各メンバーに、必要最小限のロールを割り当てられます。"
+      },
+      "mRolesSwitch": {
+        "title": "公開できる人を決める",
+        "s1": "<b>{mSwitchPublish}</b>を探し、オンかオフにします。",
+        "s2": "<b>{mSwitchFull}</b>も同じように設定します。",
+        "why": "チームとチャットに任せる範囲を一度で決められます。変更は管理者が行います。"
+      },
+      "mRolesCustom": {
+        "title": "独自のロールを作る",
+        "s1": "<b>{mNewRole}</b>をクリックし、名前を付けます。",
+        "s2": "<b>{mBasedOn}</b>で、もとにするロールを選びます。",
+        "s3": "許可しない操作を外し、<b>{mCreateRole}</b>をクリックします。",
+        "why": "ライターは執筆だけができ、請求情報は見えません。AgencyとEnterpriseのプランで使えます。"
+      },
+      "menuHide": {
+        "title": "不要なメニュー項目を隠す",
+        "s1": "<b>{useSet}</b>をクリックして用意済みのメニューを選ぶか、ロールに見せない項目のチェックを外します。",
+        "s2": "1人だけ変更する場合は、<b>{people}</b>を開きます。",
+        "why": "各メンバーに、自分の仕事に必要な項目だけの短いメニューが表示されます。"
+      },
+      "mMenuPreview": {
+        "title": "ほかの人のメニューを確認する",
+        "s1": "ロールごとに、不要なセクションのチェックを外します。",
+        "s2": "横の<b>{mPreview}</b>を確認します。チェックに合わせて変わります。",
+        "why": "クライアントがログインする前に、何が見えるかを確認できます。"
+      },
+      "mMenuPerson": {
+        "title": "1人のメニューだけを変える",
+        "s1": "<b>{people}</b>を開きます。",
+        "s2": "名前の横にある<b>{mCustomize}</b>をクリックし、必要な項目にチェックを入れます。",
+        "why": "新しいロールを作らずに、1人だけ変えられます。"
+      },
+      "mMenuWho": {
+        "title": "マネージャーに設定を任せる",
+        "s1": "<b>{mWhoCan}</b>を開きます。",
+        "s2": "任せたいマネージャーをオンにします。",
+        "why": "管理者を待たずにメニューを直せます。"
+      },
+      "alertsPick": {
+        "title": "受け取るメールを選ぶ",
+        "s1": "<b>{dailyPulse}</b>など、受け取りたいものにチェックを入れます。",
+        "s2": "<b>{saveEmails}</b>をクリックします。",
+        "why": "大事なことだけが届きます。"
+      },
+      "mNotBrand": {
+        "title": "ブランドごとにメールを選ぶ",
+        "s1": "<b>{mForBrand}</b>を開き、ブランドを選びます。",
+        "s2": "<b>{mMonthly}</b>など、受け取るメールを選びます。",
+        "s3": "<b>{saveEmails}</b>をクリックします。",
+        "why": "担当ブランドの知らせだけを受け取れます。"
+      },
+      "mNotScore": {
+        "title": "スコアの低下を知らせてもらう",
+        "s1": "<b>{mScoreAlert}</b>を開きます。",
+        "s2": "<b>{mAlertBelow}</b>にスコアを入力します。",
+        "s3": "保存します。その値を下回るとメールが届きます。",
+        "why": "毎日確認しなくても、低下に気づけます。"
+      },
+      "mNotChange": {
+        "title": "競合の動きも見張る",
+        "s1": "<b>{mChangeAlerts}</b>を開きます。",
+        "s2": "<b>{mWatchRivals}</b>にチェックを入れ、保存します。",
+        "why": "自社だけでなく、競合が大きく動いたときも知らせが届きます。"
+      },
+      "mNotClient": {
+        "title": "クライアントにサマリーを送る",
+        "s1": "<b>{mOutsideMail}</b>を開きます。",
+        "s2": "<b>{mRecipients}</b>にアドレスを入力します。",
+        "s3": "送る内容を選び、保存します。",
+        "why": "クライアントはアカウントなしで最新情報を受け取れます。設定は管理者が行います。"
+      },
+      "mNotOff": {
+        "title": "メールを減らす",
+        "s1": "<b>{mAllOff}</b>をクリックし、いったんすべて止めます。",
+        "s2": "読むものだけにチェックを入れ、<b>{saveEmails}</b>をクリックします。",
+        "why": "届くのは、実際に開くメールだけになります。"
+      },
+      "planSee": {
+        "title": "使用量を確認する",
+        "s1": "現在のプランと、どれだけ使ったかを確認します。",
+        "s2": "プランを変えずに特定の項目だけ増やすには、<b>{addOns}</b>を開きます。",
+        "why": "上限に達する前に気づけます。"
+      },
+      "mBillUsage": {
+        "title": "AI使用量の内訳を見る",
+        "s1": "<b>{mAiUsage}</b>を確認します。",
+        "s2": "<b>{mWhatUsed}</b>を開き、どの作業が最も使ったかを確認します。",
+        "why": "よく動くエージェントが今月分を使い切りそうなとき、早めにわかります。"
+      },
+      "mBillPlans": {
+        "title": "プランを比べる",
+        "s1": "<b>{mPlans}</b>を開きます。",
+        "s2": "Prompt数やプラットフォームなど、各プランの内容を比べます。",
+        "why": "仕事に必要なものを基準に選べます。"
+      },
+      "mBillInvoice": {
+        "title": "請求書の入手やカードの変更",
+        "s1": "<b>{mInvoices}</b>を開き、必要な月をダウンロードします。",
+        "s2": "<b>{mManageBilling}</b>をクリックし、カード、住所、税務番号を変更します。",
+        "why": "経理担当者に正しい書類を渡せます。表示されるのは管理者だけです。"
+      },
+      "apiKeyMake": {
+        "title": "別のツール用のキーを作成する",
+        "s1": "<b>{newKey}</b>をクリックします。",
+        "s2": "そのキーを使うツールの名前を付けます。",
+        "s3": "すぐにコピーして、安全な場所に保管します。",
+        "why": "ツールごとにキーを分けると、ほかを止めずに1つだけ無効にできます。"
+      },
+      "mApiClient": {
+        "title": "キーでアプリを接続する",
+        "s1": "<b>{newKey}</b>でキーを作成します。",
+        "s2": "<b>{mClientTitle}</b>でアプリを選び、<b>{mCopySetup}</b>をクリックします。",
+        "s3": "アプリの設定に貼り付けます。",
+        "why": "コードを書かずに、アプリを使える状態にできます。"
+      },
+      "mApiEndpoint": {
+        "title": "ツールに入れるアドレスを探す",
+        "s1": "<b>{mEndpoint}</b>を探します。",
+        "s2": "アドレスをコピーし、求めているツールに貼り付けます。",
+        "why": "ヘルプページで調べる必要がありません。"
+      },
+      "mApiRevoke": {
+        "title": "古いキーを無効にする",
+        "s1": "名前と最終使用日でキーを探します。",
+        "s2": "<b>{mRevoke}</b>をクリックし、確定します。",
+        "why": "漏れたキーや忘れられたキーがすぐに使えなくなります。"
+      },
+      "adsSplit": {
+        "title": "広告を出す価値がある場所を見極める",
+        "s1": "自社のページで勝てるPromptと、広告のほうが早く勝てるPromptを確認します。",
+        "s2": "広告がまだ使えない場合は、<b>{adsContact}</b>をクリックして早期アクセスを申し込みます。",
+        "why": "自社のページだけでは勝てない回答にだけ、広告費を使えます。"
+      },
+      "cAdWhy": {
+        "title": "広告がすすめられる理由を見る",
+        "s1": "広告が使える状態で、<b>{adIdeas}</b>を開きます。",
+        "s2": "各Promptに<b>{adEarn}</b>、<b>{adPay}</b>、<b>{adBoth}</b>のいずれかが表示されます。",
+        "s3": "<b>{openAdIdea}</b>をクリックすると、右側のパネルに理由が表示されます。",
+        "why": "費用をかける前に、広告の目的がわかります。"
+      },
+      "cAdDraft": {
+        "title": "ChatGPT広告の下書きを作る",
+        "s1": "広告が使える状態で、<b>{adIdeas}</b>を開き、<b>{adBoth}</b>と付いたPromptを開きます。",
+        "s2": "<b>{adDrafts}</b>をクリックします。承認済みのブランド情報だけが使われます。",
+        "s3": "<b>{adBrief}</b>をクリックし、広告の担当者に渡します。",
+        "why": "確認済みの文章から始められ、広告アカウントには何も送られません。"
+      },
+      "cAdAccount": {
+        "title": "広告の費用を確認する",
+        "s1": "広告が使える状態で、<b>{adAccounts}</b>を開き、<b>{connectAds}</b>をクリックします。",
+        "s2": "ChatGPT Ads Managerのキーを貼り付けます。アカウントは読み取るだけです。",
+        "s3": "<b>{adCampaigns}</b>を開き、30日間または90日間の費用、クリック、コンバージョンを確認します。",
+        "why": "広告費を、無料で得た回答と並べて見られます。"
+      }
+    },
+    "walk": {
+      "together": "一緒にやってみる",
+      "allIn": "{tab}のすべての項目",
+      "showing": "表示中",
+      "done": "完了",
+      "doneCount": "{total}件中{done}件完了",
+      "progress": "ステップ {n}/{total}",
+      "next": "次へ",
+      "start": "始める",
+      "skipStep": "このステップをスキップ",
+      "watchAgain": "もう一度見る",
+      "close": "閉じる",
+      "backToGuide": "ガイドに戻る",
+      "wellDone": "よくできました",
+      "upNext": "次の項目",
+      "notHere": "この項目はまだページに表示されていません。データ、プラン、ロールによって異なる場合があります。",
+      "openDraft": "これは開いた下書きで行います。まず下書きを1つ開いてください。"
+    }
+  },
+  "onboardingGuide": {
+    "progress": "{n} / {total}",
+    "skip": "スキップ",
+    "back": "戻る",
+    "next": "次へ",
+    "done": "完了",
+    "startPicking": "選び始める",
+    "showMe": "案内を見る",
+    "hide": "非表示",
+    "ready": "最初の結果が届きました",
+    "pickFirst": "最初のプロンプトを選びましょう",
+    "steps": {
+      "find": {
+        "title": "もっとアイデアが必要ですか？ここから",
+        "body": "自社のデータ、トピック、ページ、キーワードからプロンプトを見つけられます。最初のリストはもう用意できているので、場所だけ確認してください。"
+      },
+      "pick": {
+        "title": "最も重要な質問を選びましょう",
+        "body": "購入者が尋ねそうな質問で + を押してください。すぐにAIに質問し、その後は毎日質問します。"
+      },
+      "tracked": {
+        "title": "追跡が始まりました",
+        "body": "選んだプロンプトはすべてここにあります。毎日AIに質問し、回答が届くと行が埋まります。離れて後で戻っても大丈夫です。"
+      },
+      "positions": {
+        "title": "現在の位置を確認しましょう",
+        "body": "AIの回答での順位です。ボタンを押すと、プラットフォームごとに確認できます。"
+      },
+      "answers": {
+        "title": "AIが購入者に伝えている内容を読みましょう",
+        "body": "回答の全文を開くと、誰がどの順番で挙げられ、AIがどのページを参考にしたかがわかります。"
+      },
+      "visibility": {
+        "title": "すべてのプロンプトを1つのスコアに",
+        "body": "スコア、順位、先行するブランドがわかります。メンションはAIが自社を挙げた場所、引用はAIが参考にしたページを示します。"
+      },
+      "ask": {
+        "title": "困ったら聞いてください",
+        "body": "どのページについても、お使いの言語で質問できます。例:「自社より上位は誰で、なぜですか？」"
+      }
+    },
+    "execution": {
+      "title": "現在地がわかりました。次は上を目指しましょう。",
+      "body": "始める場所を選んでください。どれも自社の回答データをもとに動きます。",
+      "actionCenter": "次にやることを順番に表示します。",
+      "content": "アイデア、計画、下書き、ページの改善。",
+      "audit": "AIがページを読めるか確認します。"
+    },
+    "finish": {
+      "title": "{brand}の準備ができました",
+      "body": "AnsvisorはAIが自社について語る内容を集め、認知、トラフィック、登録、売上の向上を目指す作業に変えます。",
+      "chain": {
+        "data": "毎日のデータ",
+        "agents": "AIとエージェント",
+        "action": "適切なアクション",
+        "goal": "認知と収益の向上"
+      },
+      "more": "次に見る場所",
+      "locked": "プラン開始後に利用できます",
+      "nextStep": "次のステップを開く",
+      "items": {
+        "team": {
+          "title": "チームを招待",
+          "hint": "一緒に取り組めます"
+        },
+        "integrations": {
+          "title": "連携",
+          "hint": "Search Console、Analytics、CMS"
+        },
+        "competitors": {
+          "title": "競合他社",
+          "hint": "自社の代わりにAIが挙げる相手"
+        },
+        "reports": {
+          "title": "レポート",
+          "hint": "結果をチームと共有"
+        },
+        "dashboards": {
+          "title": "ダッシュボード",
+          "hint": "自分のグラフを1ページに"
+        },
+        "alerts": {
+          "title": "通知",
+          "hint": "大きな変化をお知らせ"
+        },
+        "agents": {
+          "title": "エージェント",
+          "hint": "作業を代わりに行います"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "自社のやり方をエージェントに教える"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "ClaudeやChatGPTで自社データを利用"
+        },
+        "guide": {
+          "title": "ガイド",
+          "hint": "すべてのページの説明"
+        }
+      }
+    }
   }
 }

@@ -250,7 +250,7 @@ function FilterBar({
   const set = (patch: Partial<InsightsFilters>) => onChange({ ...filters, ...patch });
 
   return (
-    <div className="flex flex-wrap items-end gap-2">
+    <div className="flex flex-wrap items-end gap-2" data-guide="insights-filters">
       <TabDateRange
         value={filters.datePreset}
         presets={ALL_DATE_PRESETS as readonly DatePreset[]}

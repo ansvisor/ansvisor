@@ -4,7 +4,7 @@ route: /dashboard
 keywords: [menu dot, green dot, yellow dot, red dot, grey dot, grey ring, new results, needs you, needs attention, working on it, waiting for answers, settings dot, account menu dot]
 synonyms: [what does the dot mean, colored dot, notification dot, badge in the menu, unread]
 plan: all
-updated: 2026-12-16
+updated: 2026-12-27
 last_checked: 2026-12-16
 owner: Cihan
 app_version: 0.3.0
@@ -23,7 +23,7 @@ A yellow dot means something waits for you. It shows on **Actions** in the **Act
 
 ## Red: Needs attention
 
-A red dot with a **!** means something broke and needs fixing. It shows on **AI Traffic & Revenue** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for you**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none.
+A red dot with a **!** means something broke and needs fixing. It shows on **AI Traffic & Revenue** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for your OK**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none.
 
 ## Grey: Working on it
 

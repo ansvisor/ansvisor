@@ -352,6 +352,7 @@ export function TopicsManageSheet({
                                 aria-label={tManage('delete', { name: topic.name })}
                                 title={tManage('delete', { name: topic.name })}
                                 onClick={() => remove(topic)}
+                                data-guide="topic-delete"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>

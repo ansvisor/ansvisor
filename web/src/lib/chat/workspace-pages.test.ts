@@ -29,9 +29,7 @@ describe('workspacePageGroups', () => {
     expect(pagesOf(groups, 'Prompts')).toEqual(
       expect.arrayContaining(['Tracked Prompts', 'Topics', 'Query Fan-outs']),
     );
-    expect(pagesOf(groups, 'Action Center')).toEqual(
-      expect.arrayContaining(['Playbook', 'Today', 'Actions', 'Signals']),
-    );
+    expect(pagesOf(groups, 'Action Center')).toEqual(['Actions', 'Signals', 'Agents']);
     expect(pagesOf(groups, 'Content')).toEqual(
       expect.arrayContaining(['Opportunities', 'Plan', 'Editor', 'Library']),
     );
@@ -43,9 +41,9 @@ describe('workspacePageGroups', () => {
   it('puts one-page areas in their menu group, and leaves Chat out', () => {
     const groups = groupsFor();
     expect(pagesOf(groups, 'Analytics')).toEqual(
-      expect.arrayContaining(['Competitors', 'AI Referral Traffic']),
+      expect.arrayContaining(['Competitors', 'AI Referral Traffic', 'Reports']),
     );
-    expect(pagesOf(groups, 'Execution')).toEqual(expect.arrayContaining(['Site Audit', 'Reports']));
+    expect(pagesOf(groups, 'Execution')).toEqual(expect.arrayContaining(['Site Audit']));
     const all = groups.flatMap((group) => group.pages.map((page) => page.href));
     expect(all).not.toContain('/dashboard/agent');
     expect(all).not.toContain('/dashboard/chat');

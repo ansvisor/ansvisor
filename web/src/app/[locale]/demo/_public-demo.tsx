@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore, type ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  CirclePlay,
   ChartColumn,
   ChartLine,
   FileChartColumn,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import {
+  FOOT_HIGHLIGHT,
   NAV_ACTIVE,
   NAV_ACTIVE_PARENT,
   NAV_GROUP_HINT,
@@ -28,6 +30,7 @@ import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { buttonVariants } from '@/components/ui/button-variants';
 import type { DemoPeriod, PublicDemoSnapshot } from '@/lib/public-demo/snapshot';
 import { cn } from '@/lib/utils';
+import { GuideDemoView } from './_guide';
 import { DemoLockProvider, useDemoLock, type LockedThing } from './_lock';
 import { DEMO_SECTIONS, DemoLogo, type DemoSection, type DemoViewProps } from './_parts';
 import { ActionsView, CitationsView, CompetitorsView, PromptsView, VisibilityView } from './_views';
@@ -38,6 +41,7 @@ const VIEWS: Record<DemoSection, ComponentType<DemoViewProps>> = {
   competitors: CompetitorsView,
   citations: CitationsView,
   actions: ActionsView,
+  guide: GuideDemoView,
 };
 
 const subscribeToHash = (onChange: () => void) => {
@@ -61,6 +65,7 @@ function OpenItem({
   icon: Icon,
   label,
   parent,
+  highlight = false,
 }: {
   section: DemoSection;
   current: DemoSection;
@@ -68,6 +73,8 @@ function OpenItem({
   label: string;
   /** An area's own line over its pages, one of which is shown. */
   parent?: boolean;
+  /** Set apart in gold, as the app's menu has Guide. */
+  highlight?: boolean;
 }) {
   const active = section === current;
   return (
@@ -77,6 +84,7 @@ function OpenItem({
       className={cn(
         NAV_ITEM,
         parent ? NAV_ACTIVE_PARENT : active ? NAV_ACTIVE : cn('text-muted-foreground', NAV_HOVER),
+        highlight && FOOT_HIGHLIGHT,
       )}
     >
       {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
@@ -162,6 +170,7 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
             label={tNav('competitors')}
           />
           <LockedItem what="traffic" icon={ChartLine} label={tNav('traffic')} />
+          <LockedItem what="reports" icon={FileChartColumn} label={tNav('reports')} />
         </div>
         <div className="space-y-0.5">
           <div className="px-2 pb-1.5">
@@ -176,9 +185,18 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
           />
           <LockedItem what="content" icon={FileText} label={tNav('content')} />
           <LockedItem what="audit" icon={Gauge} label={tNav('audit')} />
-          <LockedItem what="reports" icon={FileChartColumn} label={tNav('reports')} />
         </div>
       </nav>
+      {/* At the menu's foot, as in the app. */}
+      <div className="shrink-0 space-y-0.5 border-t px-2 py-2">
+        <OpenItem
+          section="guide"
+          current={section}
+          icon={CirclePlay}
+          label={tNav('guide')}
+          highlight
+        />
+      </div>
       {/* Side by side, or one over the other where a language needs the room. */}
       <div className="flex shrink-0 flex-wrap gap-2 border-t p-3">
         <Link
@@ -195,7 +213,7 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
   );
 }
 
-/** Narrow screens: the logo and Sign in, then the five open pages in one row that scrolls. */
+/** Narrow screens: the logo and Sign in, then the open pages in one row that scrolls. */
 function DemoMobileMenu({ section }: { section: DemoSection }) {
   const t = useTranslations('publicDemo');
   const tNav = useTranslations('nav');
@@ -205,6 +223,7 @@ function DemoMobileMenu({ section }: { section: DemoSection }) {
     competitors: tNav('competitors'),
     citations: tNav('citations'),
     actions: tNav('actionCenter'),
+    guide: tNav('guide'),
   };
   return (
     <div className="menu-surface shrink-0 border-b bg-sidebar lg:hidden">
@@ -260,7 +279,7 @@ function DemoBar({ brand }: { brand: string }) {
 }
 
 /**
- * The public demo (#3839): the app's menu around five of its pages, drawn from
+ * The public demo (#3839): the app's menu around some of its pages and the Guide, drawn from
  * the snapshot it is given. Pages change in the browser only; what the demo
  * doesn't do opens the sign-up dialog (DemoLockProvider).
  */

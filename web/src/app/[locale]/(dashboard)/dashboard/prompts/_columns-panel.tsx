@@ -343,7 +343,10 @@ export function ColumnsPanel({
           </div>
         )}
         {canManage ? (
-          <div className="flex items-start gap-2.5 rounded-lg border bg-muted/30 p-3">
+          <div
+            data-guide="columns-share"
+            className="flex items-start gap-2.5 rounded-lg border bg-muted/30 p-3"
+          >
             <Checkbox
               id="prompt-columns-share"
               className="mt-0.5"
@@ -356,7 +359,9 @@ export function ColumnsPanel({
             </label>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">{t('managersShare')}</p>
+          <p className="text-xs text-muted-foreground" data-guide="columns-share">
+            {t('managersShare')}
+          </p>
         )}
         <div className="flex items-center justify-between border-t pt-3">
           <button

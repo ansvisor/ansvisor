@@ -381,7 +381,7 @@ describe("the order line's word on the page's search", () => {
     const page = pageOf('/dashboard/action-center/actions', [['status', 'completed']]);
     expect(
       pageOrderLine('/dashboard/action-center/actions', ['status'], null, takesOn(page, 'Hi')),
-    ).toContain('read list_action_center_tasks with sort "updated",');
+    ).toContain('read list_action_center_tasks with sort "priority",');
     // Asked for every status, the app leaves the page's status out: the read's "all" says it.
     expect(
       pageOrderLine(
@@ -390,6 +390,6 @@ describe("the order line's word on the page's search", () => {
         null,
         takesOn(page, 'Show actions in all statuses'),
       ),
-    ).toContain('read list_action_center_tasks with status "all" and sort "updated"');
+    ).toContain('read list_action_center_tasks with status "all" and sort "priority"');
   });
 });

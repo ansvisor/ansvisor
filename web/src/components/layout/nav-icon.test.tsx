@@ -74,10 +74,10 @@ const MAIN_ITEMS = [
   ['AI Referral Traffic', 'draw'],
   ['Ads', 'call'],
   ['Dashboards', 'lift'],
+  ['Reports', 'lift'],
   ['Action Center', 'pulse'],
   ['Content', 'write'],
   ['Site Audit', 'swing'],
-  ['Reports', 'lift'],
 ];
 
 let container: HTMLDivElement;
@@ -98,7 +98,12 @@ async function render() {
 }
 
 /** On the sidebar, Connect AI apps (a window, not a page of the menu's config) sits at its foot. */
-const ON_MENU = [...MAIN_ITEMS.map(([, motion]) => motion), 'plug'];
+const ON_MENU = [
+  ...MAIN_ITEMS.map(([, motion]) => motion),
+  // The foot: Guide and MCP; Chat too while it is a mode, not a row.
+  'lift',
+  'plug',
+];
 
 /** Each main item's icon's motion, in menu order (null: an icon with none). */
 const mainMotions = () =>

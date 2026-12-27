@@ -100,6 +100,27 @@ describe('readWhyAnswer', () => {
     expect(db.filters).toContainEqual(['prompt_results', 'brand_id', 'b1']);
   });
 
+  it('opens one of the answers the card offers, by its place', async () => {
+    db.tables.chat_why_analyses = [
+      {
+        run_id: RUN,
+        brand_id: 'b1',
+        result_json: {
+          causes: [],
+          answers: [
+            {
+              prompt: 'p',
+              position: 1,
+              answer: { type: 'answer', id: 'ans-second', date: '2026-10-24', period: 'b' },
+            },
+          ],
+        },
+      },
+    ];
+    expect((await readWhyAnswer(RUN, 1, 'answers', 0))?.engine).toBe('google-aio');
+    expect(await readWhyAnswer(RUN, 1, 'answers', 1)).toBeNull();
+  });
+
   it('opens nothing for a place that isn’t one, an audit row, or another brand’s answer', async () => {
     expect(await readWhyAnswer(RUN, 3, 0, 0)).toBeNull();
     expect(await readWhyAnswer(RUN, 1, 0, 0)).toBeNull();

@@ -181,7 +181,7 @@ export function ActivityLogView({ areas }: { areas: ToolArea[] }) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+      <div data-guide="activity-filters" className="flex flex-wrap items-center gap-2 text-xs">
         {page.isAdmin && (
           <label className="flex items-center gap-1.5">
             <span className="text-muted-foreground">{t('filters.person')}</span>

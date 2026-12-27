@@ -43,7 +43,7 @@ export function MentionsFilterBar({
   const locale = useLocale();
 
   return (
-    <div className="flex flex-wrap items-end gap-2">
+    <div className="flex flex-wrap items-end gap-2" data-guide="mentions-filters">
       <TabDateRange
         value={filters.range}
         presets={PROMPT_RANGE_PRESETS}

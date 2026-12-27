@@ -59,7 +59,7 @@ export function AdsEarlyAccess() {
           <div>
             <h2 className="text-xl font-semibold">{t('title')}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{t('lead')}</p>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-2.5" data-guide="ads-gets">
               {GETS.map((id) => (
                 <li key={id} className="flex gap-2.5 text-sm">
                   <Check

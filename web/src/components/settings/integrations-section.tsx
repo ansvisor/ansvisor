@@ -1769,7 +1769,7 @@ function PropertyMapping({
         </span>
       </div>
       <p className="text-xs text-muted-foreground">{description}</p>
-      <div className="space-y-2">
+      <div data-guide="property-rows" className="space-y-2">
         {rows.map((row) => (
           <div key={row.brandId} className="flex items-center justify-between gap-3">
             <span className="truncate text-sm">{row.brandName}</span>

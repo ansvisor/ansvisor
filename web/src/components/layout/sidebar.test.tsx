@@ -668,8 +668,8 @@ describe('Sidebar', () => {
       expect(container.textContent).not.toContain('Agent Center');
 
       await render(true);
-      const items = [...container.querySelectorAll('a[data-nav-item]')].map((a) =>
-        a.getAttribute('href'),
+      const items = [...container.querySelectorAll('a[data-nav-item]:not([data-nav-foot])')].map(
+        (a) => a.getAttribute('href'),
       );
       expect(items[0]).toBe('/dashboard/agents');
       expect(items).not.toContain('/dashboard/chat');
@@ -905,7 +905,9 @@ describe('Sidebar', () => {
       expect(modes()!.closest('aside > div:first-child')).not.toBeNull();
       expect(modes()!.className).not.toContain('flex-col');
       expect(chatItem()).toBeNull();
-      expect(container.querySelector('a[data-nav-item][href="/dashboard/chat"]')).toBeNull();
+      expect(
+        container.querySelector('a[data-nav-item][href="/dashboard/chat"]:not([data-nav-foot])'),
+      ).toBeNull();
       expect(container.querySelector('a[href="/dashboard/agents"]')).not.toBeNull();
     });
 

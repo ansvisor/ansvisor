@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { dashboardNav } from '@/config/dashboard';
 import {
+  CHAT_FOOT_ITEM,
   CHAT_HREF,
   getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
@@ -27,6 +28,7 @@ import {
 } from '@/lib/dashboard-navigation';
 import { BRAND_VISIBILITY_TABS, inTabBar } from '@/lib/brand-visibility';
 import { getFaviconUrl } from '@/lib/favicon';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { cn } from '@/lib/utils';
 import { useBrandShine } from '@/hooks/use-brand-shine';
 import { isDashboardHomeItem } from '@/config/home';
@@ -39,6 +41,7 @@ import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import {
   MENU_BOTTOM_BUTTON,
   NAV_ACTIVE,
+  FOOT_HIGHLIGHT,
   NAV_ACTIVE_FILL,
   NAV_GROUP_HINT,
   NAV_GROUP_TITLE,
@@ -243,10 +246,22 @@ export function DashboardPreview({
         </div>
 
         <div className="space-y-1 p-2">
-          <span data-preview-mcp className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
-            <NavIcon icon={Plug} />
-            <span className="flex-1 truncate">{tApps('menuLabel')}</span>
-          </span>
+          <div data-preview-foot className="space-y-1">
+            <span className={cn(NAV_ITEM, 'w-full', FOOT_HIGHLIGHT)}>
+              <NavIcon icon={GUIDE_NAV_ITEM.icon} />
+              <span className="flex-1 truncate">{t('guide')}</span>
+            </span>
+            {showModes && (
+              <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
+                <NavIcon icon={CHAT_FOOT_ITEM.icon} />
+                <span className="flex-1 truncate">{t('chat')}</span>
+              </span>
+            )}
+            <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
+              <NavIcon icon={Plug} />
+              <span className="flex-1 truncate">{tApps('menuLabel')}</span>
+            </span>
+          </div>
           <div className="flex items-center justify-between gap-1">
             <span className={BOTTOM_BUTTON}>
               <ChevronsLeft className="h-4 w-4" />

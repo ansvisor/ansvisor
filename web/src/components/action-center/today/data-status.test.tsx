@@ -28,7 +28,7 @@ afterEach(() => {
   container.remove();
 });
 
-async function draw(status: TodayDataStatus | null, nowCount: number | null = 2) {
+async function draw(status: TodayDataStatus | null, nowCount = 2) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">

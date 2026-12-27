@@ -690,6 +690,7 @@ function ActionCard({ action }: { action: DemoAction }) {
 export function ActionsView({ snapshot }: DemoViewProps) {
   const t = useTranslations('publicDemo');
   const tNav = useTranslations('nav');
+  const tViews = useTranslations('actionCenter.views');
   const tBoard = useTranslations('actionCenter.actionsPage.board');
   const tStatus = useTranslations('actionCenter.actionsPage.status');
   const { f } = useDemoFormat();
@@ -710,11 +711,17 @@ export function ActionsView({ snapshot }: DemoViewProps) {
       <DemoTabs
         label={t('actionTabs')}
         tabs={[
-          { label: tNav('playbook'), lock: 'playbook' },
-          { label: tNav('today'), lock: 'today' },
           { label: tNav('actions'), current: true },
           { label: tNav('signals'), lock: 'signals' },
           { label: tNav('agents'), lock: 'agents' },
+        ]}
+      />
+      <DemoTabs
+        label={tViews('label')}
+        tabs={[
+          { label: tViews('today'), lock: 'today' },
+          { label: tViews('playbook'), lock: 'playbook' },
+          { label: tViews('all'), current: true },
         ]}
       />
       <dl className="grid grid-cols-3 gap-3">

@@ -21,7 +21,8 @@ import { Link } from '@/i18n/navigation';
 
 /**
  * Opens the start-plan dialog from anywhere on the page (a limit's window,
- * say). A CustomEvent may name the way picked first (`detail`: a StartWay).
+ * say). A CustomEvent may name the way picked first (`detail`: a StartWay),
+ * or the way and the plan (a StartPlanRequest).
  */
 export const START_PLAN_EVENT = 'aeo:no-card-start-plan';
 
@@ -33,6 +34,24 @@ type StartInterval = 'month' | 'year';
  * a card, start the plan today, or keep the free trial as it is.
  */
 export type StartWay = 'extend' | 'now' | 'keep';
+
+/** The way and the plan the dialog opens on: a plan card's Start. */
+export interface StartPlanRequest {
+  way: StartWay;
+  plan?: StartPlan;
+}
+
+/** What a START_PLAN_EVENT asks for; the way is null for the dialog's own first. */
+export function startRequestOf(detail: unknown): { way: StartWay | null; plan: StartPlan | null } {
+  const asked = (typeof detail === 'object' && detail !== null ? detail : { way: detail }) as {
+    way?: unknown;
+    plan?: unknown;
+  };
+  return {
+    way: asked.way === 'extend' || asked.way === 'now' ? asked.way : null,
+    plan: asked.plan === 'starter' || asked.plan === 'growth' ? asked.plan : null,
+  };
+}
 
 /** The ways the dialog offers: extending only while it's unused. */
 export function startWays(extendable: boolean): StartWay[] {
@@ -95,6 +114,7 @@ export function StartPlanDialog({
   extendable = false,
   trialEndsAt = null,
   trialPlan = null,
+  plan: initialPlan = null,
   way: initialWay,
 }: {
   open: boolean;
@@ -106,6 +126,8 @@ export function StartPlanDialog({
   trialEndsAt?: string | null;
   /** The plan the trial is for: picked first (else Growth). */
   trialPlan?: StartPlan | null;
+  /** The plan it was opened on (a plan card's Start); else the trial's. */
+  plan?: StartPlan | null;
   /** The way picked first; else extending while it's offered. */
   way?: StartWay | null;
 }) {
@@ -127,7 +149,8 @@ export function StartPlanDialog({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset on open
     if (open) setPicked(null);
-  }, [open, initialWay]);
+    if (open && initialPlan) setPlanId(initialPlan);
+  }, [open, initialWay, initialPlan]);
 
   async function go() {
     if (way === 'keep') {

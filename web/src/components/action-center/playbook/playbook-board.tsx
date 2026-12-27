@@ -1,9 +1,7 @@
 'use client';
 
-import { ArrowRight, Check, Clock } from 'lucide-react';
+import { Check, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
-import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { StatusBoard } from '@/components/board/status-board';
 import type { PlaybookView as PlaybookRead } from '@/lib/actions/playbooks';
 import {
@@ -16,7 +14,7 @@ import {
   type PlaybookBoardStep,
 } from '@/lib/playbooks/board';
 import { cn } from '@/lib/utils';
-import { phaseMessages, playbookFor } from '@/lib/playbooks/definitions';
+import { phaseMessages } from '@/lib/playbooks/definitions';
 import type { SiteType } from '@/lib/content/page-types';
 import { StepButton } from './playbook-step';
 import { PromptSuggestionsNote } from './playbook-step-actions';
@@ -28,20 +26,9 @@ const COLUMN_DOT: Record<PlaybookBoardColumn, string> = {
   done: 'bg-green-500',
 };
 
-/** Scroll to a Board card and mark it for a moment. */
-function goToCard(key: string) {
-  const el = document.getElementById(`playbook-card-${key}`);
-  if (!el) return;
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  el.animate?.([{ backgroundColor: 'var(--muted)' }, { backgroundColor: 'transparent' }], {
-    duration: 1600,
-  });
-}
-
 /**
  * Action Center › Playbook as a Board (Plan v3, item 8; `?view=board`):
- * the goal on the dark goal card (the goal, its day of 14, steps done, a bar
- * per step and "Next step"), then the steps in three columns, To do, In
+ * under the route strip the List has, the steps in three columns, To do, In
  * progress and Done, each card "Step N · phase" with who does it, about how
  * long, its count when it has one, and its one main button. Steps tick
  * themselves from the brand's data, so cards don't move by hand; the goal,
@@ -57,65 +44,11 @@ export function PlaybookBoardView({
   /** A step's button was followed (the day-14 report is read when opened from it). */
   onOpen: (step: PlaybookBoardStep['step']) => void;
 }) {
-  const t = useTranslations('playbooks');
   const tBoard = useTranslations('playbooks.board');
   const columns = playbookBoardColumns(playbook.phases);
-  const all = PLAYBOOK_BOARD_COLUMNS.flatMap((column) => columns[column]).sort((a, b) => a.n - b.n);
-  const { option, next, complete, total } = playbook;
 
   return (
     <div className="space-y-4" data-playbook-view="board">
-      <GoalCard
-        aria-labelledby="playbook-board-goal"
-        className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
-      >
-        <div className="min-w-0 space-y-1.5">
-          <GoalEyebrow>{t(`outcomes.${playbookFor(playbook.type).outcome}.measure`)}</GoalEyebrow>
-          <h2 id="playbook-board-goal" className="text-lg font-bold tracking-tight">
-            {t(`outcomes.${playbookFor(playbook.type).outcome}.name`)}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {[
-              `${t('page.route')} ${t(`options.${option.key}.short`)}`,
-              playbook.day !== null ? t('page.day', { day: Math.min(playbook.day, 14) }) : null,
-              t('page.doneCount', { complete, total }),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-          <div className="flex max-w-md gap-1.5 pt-1" aria-hidden="true" data-step-bars>
-            {all.map(({ step }) => {
-              const column = playbookColumnOf(step);
-              return (
-                <span
-                  key={step.key}
-                  data-step-bar={column}
-                  className={cn(
-                    'h-2 flex-1 rounded-full',
-                    column === 'done' && 'bg-green-500',
-                    column === 'in_progress' && 'bg-blue-500',
-                    column === 'todo' && 'bg-muted',
-                  )}
-                />
-              );
-            })}
-          </div>
-        </div>
-        {next ? (
-          <Button
-            size="sm"
-            className={cn(goalMainButton, 'shrink-0 rounded-full')}
-            data-playbook-next={next.key}
-            onClick={() => goToCard(next.key)}
-          >
-            {tBoard('next')}
-            <ArrowRight aria-hidden="true" className="rtl:rotate-180" />
-          </Button>
-        ) : (
-          <p className="text-sm">{t('page.allDone')}</p>
-        )}
-      </GoalCard>
-
       <StatusBoard
         slot="playbook-board"
         label={tBoard('label')}

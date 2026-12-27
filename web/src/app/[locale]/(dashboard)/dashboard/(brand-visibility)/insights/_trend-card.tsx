@@ -290,7 +290,7 @@ export function TrendCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-2">
-        <div ref={chartRef}>
+        <div ref={chartRef} data-guide="trend-chart">
           <VisibilityRateTrendChart
             data={data}
             lines={lines}

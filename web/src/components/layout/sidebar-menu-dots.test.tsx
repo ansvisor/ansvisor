@@ -452,7 +452,7 @@ describe('the mobile menu', () => {
     );
     const sheet = document.body;
     expect(dotted(sheet)).toEqual({
-      '/dashboard/action-center/actions': 'yellow',
+      '/dashboard/action-center/today': 'yellow',
       '/dashboard/prompts/tracked': 'green',
       '/dashboard/prompts/suggestions': 'yellow',
       '/dashboard/insights': 'green',
