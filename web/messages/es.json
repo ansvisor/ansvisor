@@ -30019,6 +30019,10 @@
         "name": "OpenCart",
         "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
+      },
       "magento": {
         "name": "Magento",
         "description": "Los productos de su tienda, leídos con su propio inicio de sesión."

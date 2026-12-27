@@ -30023,6 +30023,10 @@
         "name": "OpenCart",
         "description": "Os produtos da sua loja, lidos com o login dela."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "Os produtos da sua loja, lidos com o login dela."
+      },
       "magento": {
         "name": "Magento",
         "description": "Os produtos da sua loja, lidos com o login dela."

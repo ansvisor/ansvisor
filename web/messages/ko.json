@@ -29996,6 +29996,10 @@
         "name": "OpenCart",
         "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
+      },
       "magento": {
         "name": "Magento",
         "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."

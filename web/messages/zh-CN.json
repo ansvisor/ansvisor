@@ -29969,6 +29969,10 @@
         "name": "OpenCart",
         "description": "您店铺的产品，通过店铺自己的登录读取。"
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "您店铺的产品，通过店铺自己的登录读取。"
+      },
       "magento": {
         "name": "Magento",
         "description": "您店铺的产品，通过店铺自己的登录读取。"

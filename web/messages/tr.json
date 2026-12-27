@@ -30025,6 +30025,10 @@
         "name": "OpenCart",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
       "magento": {
         "name": "Magento",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
