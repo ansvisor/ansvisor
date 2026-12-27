@@ -295,6 +295,7 @@ export function GenerateByTopic({
           // The stage it was written for, kept on the prompt (00610).
           ...(item.stage ? { funnelStage: item.stage } : {}),
         })),
+        'topic',
       );
       if ('error' in result) {
         if (isNoTopics(result)) onNoTopics();

@@ -122,7 +122,9 @@
       "impact": "Etki",
       "score": "Puan",
       "relatedPrompt": "İlgili Prompt",
-      "suggested": "Önerilen"
+      "suggested": "Önerilen",
+      "source": "Kaynak",
+      "sourceDetail": "Kaynak ayrıntısı"
     }
   },
   "docs": {
@@ -21516,7 +21518,8 @@
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
         "lastRun": "Son çalıştırma",
-        "perDay": "Sıklık"
+        "perDay": "Sıklık",
+        "source": "Kaynak"
       },
       "picker": {
         "button": "Sütunlar · {count}",
@@ -21560,7 +21563,8 @@
         "lastRun": "Bu promptun en son kontrol edildiği tarih.",
         "prompt": "İnsanların AI'a sorduğu soru.",
         "topic": "İnsanların AI'a hangi konuda sorduğu.",
-        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar."
+        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar.",
+        "source": "Prompt’un nereden eklendiği: elle yazıldı, içe aktarıldı ya da bir öneriden ve arkasındaki veriden geldi. “Doğrudan eklendi”, kaynağının kaydedilmediği anlamına gelir."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",
@@ -22460,6 +22464,28 @@
       "cellDaily": "{count, plural, one {Günlük} other {Günde #×}}",
       "cellWeekly": "Haftalık · {day}",
       "next": "Sonraki: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Siz eklediniz",
+        "import": "İçe aktarıldı",
+        "library": "Prompt kitaplığı",
+        "setup": "Marka kurulumu",
+        "topic": "Konuya göre",
+        "url": "URL’den",
+        "paa": "Kullanıcılar Bunları da Sordu",
+        "chat": "Sohbet",
+        "mcp": "MCP",
+        "unknown": "Doğrudan eklendi"
+      },
+      "category": "Kategori: {name}",
+      "product": "Ürün: {name}",
+      "suggestedAfter": "{count, plural, one {# cevaptan sonra önerildi} other {# cevaptan sonra önerildi}}",
+      "filterTitle": "Tek bir kaynaktan eklenen prompt’ları gösterir.",
+      "loading": "Kaynaklar okunuyor…",
+      "unavailable": "Kaynaklar şu anda okunamıyor.",
+      "none": "Bu listede {source} kaynağından gelen prompt yok.",
+      "showAll": "Tüm kaynakları göster"
     }
   },
   "promptDemand": {

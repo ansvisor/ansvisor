@@ -136,6 +136,7 @@ export function UntrackedQueriesCard({
         null,
         queries.map((text) => ({ text, topic: '' })),
         engines,
+        'gsc',
       ).catch((err: unknown) => ({
         promptIds: [] as string[],
         error: caughtError(err, t('trackFailed')),

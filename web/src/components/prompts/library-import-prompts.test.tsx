@@ -200,35 +200,39 @@ describe('LibraryImportPrompts', () => {
     await click(button('Add 3 prompts')!);
 
     expect(importPrompts).toHaveBeenCalledTimes(1);
-    expect(importPrompts).toHaveBeenCalledWith('b1', [
-      {
-        idx: 0,
-        text: 'What is CRM software?',
-        topic: 'Getting started',
-        platforms: ['chatgpt-web'],
-        models: ['gpt-5'],
-        regions: ['US'],
-        funnelStage: 'learn',
-      },
-      {
-        idx: 1,
-        text: 'What are the best alternatives to Acme?',
-        topic: null,
-        platforms: ['chatgpt-web'],
-        models: ['gpt-5'],
-        regions: ['US'],
-        funnelStage: 'compare',
-      },
-      {
-        idx: 2,
-        text: 'What is the best CRM software for agencies?',
-        topic: 'Pricing',
-        platforms: ['chatgpt-web'],
-        models: ['gpt-5'],
-        regions: ['US'],
-        funnelStage: 'choose',
-      },
-    ]);
+    expect(importPrompts).toHaveBeenCalledWith(
+      'b1',
+      [
+        {
+          idx: 0,
+          text: 'What is CRM software?',
+          topic: 'Getting started',
+          platforms: ['chatgpt-web'],
+          models: ['gpt-5'],
+          regions: ['US'],
+          funnelStage: 'learn',
+        },
+        {
+          idx: 1,
+          text: 'What are the best alternatives to Acme?',
+          topic: null,
+          platforms: ['chatgpt-web'],
+          models: ['gpt-5'],
+          regions: ['US'],
+          funnelStage: 'compare',
+        },
+        {
+          idx: 2,
+          text: 'What is the best CRM software for agencies?',
+          topic: 'Pricing',
+          platforms: ['chatgpt-web'],
+          models: ['gpt-5'],
+          regions: ['US'],
+          funnelStage: 'choose',
+        },
+      ],
+      'library',
+    );
     expect(toast.success).toHaveBeenCalledWith('3 prompts added', {
       description: 'Analyzing them now.',
     });

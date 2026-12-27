@@ -122,7 +122,9 @@
       "impact": "Auswirkung",
       "score": "Score",
       "relatedPrompt": "Zugehöriger Prompt",
-      "suggested": "Vorgeschlagen"
+      "suggested": "Vorgeschlagen",
+      "source": "Quelle",
+      "sourceDetail": "Details zur Quelle"
     }
   },
   "docs": {
@@ -21528,7 +21530,8 @@
         "runs": "Durchläufe",
         "added": "Hinzugefügt",
         "lastRun": "Letzter Durchlauf",
-        "perDay": "Häufigkeit"
+        "perDay": "Häufigkeit",
+        "source": "Quelle"
       },
       "picker": {
         "button": "Spalten · {count}",
@@ -21572,7 +21575,8 @@
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde.",
         "prompt": "Was Menschen KI fragen.",
         "topic": "Worüber Menschen KI fragen.",
-        "perDay": "Wie oft dieser Prompt auf jeder Plattform gestellt wird: täglich, mehrmals am Tag oder wöchentlich an einem Tag. Ein wöchentlicher Prompt zählt 1/5 seiner Standorte in Ihrem Plan."
+        "perDay": "Wie oft dieser Prompt auf jeder Plattform gestellt wird: täglich, mehrmals am Tag oder wöchentlich an einem Tag. Ein wöchentlicher Prompt zählt 1/5 seiner Standorte in Ihrem Plan.",
+        "source": "Woher der Prompt stammt: eingetippt, importiert oder aus einem Vorschlag samt den Daten dahinter. „Direkt hinzugefügt“ heißt, dass die Quelle nicht erfasst wurde."
       },
       "improving": {
         "label": "{code} · Verbessern",
@@ -22472,6 +22476,28 @@
       "cellDaily": "{count, plural, one {Täglich} other {#× am Tag}}",
       "cellWeekly": "Wöchentlich · {day}",
       "next": "Nächster: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Von Ihnen hinzugefügt",
+        "import": "Importiert",
+        "library": "Prompt-Bibliothek",
+        "setup": "Marken-Einrichtung",
+        "topic": "Nach Thema",
+        "url": "Aus URL",
+        "paa": "Ähnliche Fragen",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Direkt hinzugefügt"
+      },
+      "category": "Kategorie: {name}",
+      "product": "Produkt: {name}",
+      "suggestedAfter": "{count, plural, one {Nach # Antwort vorgeschlagen} other {Nach # Antworten vorgeschlagen}}",
+      "filterTitle": "Zeigt die Prompts, die aus einer Quelle hinzugefügt wurden.",
+      "loading": "Quellen werden gelesen…",
+      "unavailable": "Die Quellen können gerade nicht gelesen werden.",
+      "none": "Kein Prompt in dieser Liste stammt aus der Quelle „{source}“.",
+      "showAll": "Alle Quellen anzeigen"
     }
   },
   "promptDemand": {

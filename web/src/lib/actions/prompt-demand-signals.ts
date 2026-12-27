@@ -75,5 +75,5 @@ export async function trackDemandQuestion(
     }
     if (rows.length < PAGE) break;
   }
-  return trackPagePrompts(brandId, null, [{ text, topic }], engines);
+  return trackPagePrompts(brandId, null, [{ text, topic }], engines, 'paa');
 }

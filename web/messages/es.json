@@ -122,7 +122,9 @@
       "impact": "Impacto",
       "score": "Puntuación",
       "relatedPrompt": "Prompt relacionado",
-      "suggested": "Sugerido"
+      "suggested": "Sugerido",
+      "source": "Fuente",
+      "sourceDetail": "Detalle de la fuente"
     }
   },
   "docs": {
@@ -21522,7 +21524,8 @@
         "runs": "Ejecuciones",
         "added": "Añadido",
         "lastRun": "Última ejecución",
-        "perDay": "Frecuencia"
+        "perDay": "Frecuencia",
+        "source": "Fuente"
       },
       "picker": {
         "button": "Columnas · {count}",
@@ -21566,7 +21569,8 @@
         "lastRun": "Cuándo se comprobó este prompt por última vez.",
         "prompt": "Lo que la gente pregunta a la IA.",
         "topic": "El tema sobre el que la gente pregunta a la IA.",
-        "perDay": "Con qué frecuencia se pregunta este prompt en cada plataforma: a diario, varias veces al día o una vez por semana un día. Un prompt semanal cuenta 1/5 de sus ubicaciones en tu plan."
+        "perDay": "Con qué frecuencia se pregunta este prompt en cada plataforma: a diario, varias veces al día o una vez por semana un día. Un prompt semanal cuenta 1/5 de sus ubicaciones en tu plan.",
+        "source": "De dónde se añadió el prompt: escrito a mano, importado o de una sugerencia y los datos que la respaldan. «Añadido directamente» significa que su fuente no se registró."
       },
       "improving": {
         "label": "{code} · Mejorando",
@@ -22466,6 +22470,28 @@
       "cellDaily": "{count, plural, one {Diaria} other {#× al día}}",
       "cellWeekly": "Semanal · {day}",
       "next": "Próx.: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Añadido por usted",
+        "import": "Importado",
+        "library": "Biblioteca de prompts",
+        "setup": "Configuración de la marca",
+        "topic": "Por tema",
+        "url": "Desde una URL",
+        "paa": "Preguntas relacionadas",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Añadido directamente"
+      },
+      "category": "Categoría: {name}",
+      "product": "Producto: {name}",
+      "suggestedAfter": "{count, plural, one {Sugerido tras # respuesta} other {Sugerido tras # respuestas}}",
+      "filterTitle": "Muestra los prompts añadidos desde una sola fuente.",
+      "loading": "Leyendo las fuentes…",
+      "unavailable": "No se pueden leer las fuentes en este momento.",
+      "none": "Ningún prompt de esta lista procede de {source}.",
+      "showAll": "Mostrar todas las fuentes"
     }
   },
   "promptDemand": {

@@ -12,6 +12,7 @@ import {
   type PromptSuggestionSource,
   type SuggestionSourceData,
 } from '@/lib/prompt-suggestion-source';
+import { pageOrigin, suggestionOrigin } from '@/lib/prompt-origin';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
   NO_ANSWER,
@@ -712,6 +713,7 @@ export async function acceptSuggestion(
     text: edited ?? row.suggested_text,
     category: topic.category,
     sourceData: sourceOfRow(row),
+    addedFrom: suggestionOrigin(row),
     funnelStage: parseFunnelStage(row.funnel_stage as string | null),
   });
   if ('error' in result) {
@@ -816,6 +818,7 @@ export async function trackSuggestions(
       text: edits.get(id) ?? (row.suggested_text as string),
       category: topic.category,
       sourceData: sourceOfRow(row),
+      addedFrom: suggestionOrigin(row),
       funnelStage: parseFunnelStage(row.funnel_stage as string | null),
     });
     if ('error' in result) {
@@ -969,6 +972,7 @@ export async function trackAllSuggestions(
       models: target.models,
       regions: [region],
       funnelStage: parseFunnelStage(row.funnel_stage as string | null),
+      addedFrom: suggestionOrigin(row),
     };
   });
   const made = [...topicOf.values()].map((t) => t.madeTopicId).filter((t): t is string => !!t);
@@ -1081,12 +1085,15 @@ const MAX_PAGE_PROMPTS = 10;
  * yet gets `no_topics` before any topic is made for it: the person adds one.
  * The prompts past the plan's limit are saved waiting for a
  * spot (waitingIds), their page target kept for when they are tracked.
+ * `from`: the callers without a page, Google queries no prompt covers and
+ * People Also Ask questions, kept as the prompts' source (00751).
  */
 export async function trackPagePrompts(
   brandId: string,
   pageUrl: string | null,
   prompts: { text: string; topic: string }[],
   engines?: PickedPromptEngines,
+  from?: 'gsc' | 'paa',
 ): Promise<TrackPagePromptsResult> {
   await assertWritable({ brandId });
   const wanted = (Array.isArray(prompts) ? prompts : [])
@@ -1134,6 +1141,12 @@ export async function trackPagePrompts(
       ...target,
       text: p.text.trim(),
       category: topic ?? (named || undefined),
+      addedFrom:
+        from === 'gsc'
+          ? { source: 'gsc', detail: p.text }
+          : from === 'paa'
+            ? { source: 'paa' }
+            : pageOrigin(pageUrl),
     });
     if ('error' in result) {
       // A topic made for a prompt that wasn't added would sit empty.
