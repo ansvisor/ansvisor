@@ -19,8 +19,21 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
   },
 });
 
-// Public client with anon key — respects RLS
-const supabase = createClient(supabaseUrl, supabaseAnonKey || supabaseServiceRoleKey);
+/**
+ * Create the public (RLS-respecting) Supabase client only when an anon key is
+ * explicitly provided. Never fall back to the service role key, which would
+ * silently bypass Row-Level Security.
+ */
+export function createAnonSupabaseClient({ url, anonKey, create = createClient } = {}) {
+  if (!url || !anonKey) {
+    logger.warn('SUPABASE_ANON_KEY is not set; public RLS-respecting Supabase client is disabled');
+    return null;
+  }
+  return create(url, anonKey);
+}
+
+// Public client with anon key — respects RLS (null if SUPABASE_ANON_KEY is unset)
+const supabase = createAnonSupabaseClient({ url: supabaseUrl, anonKey: supabaseAnonKey });
 
 export { supabaseAdmin, supabase };
 export default supabaseAdmin;
