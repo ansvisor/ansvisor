@@ -17,8 +17,6 @@ describe('the Guide’s topics', () => {
         'why',
       ]);
     }
-    const groups = Object.values(GUIDE_TOPICS).flatMap((list) => list.map((group) => group.id));
-    expect([...new Set(groups)].sort()).toEqual(Object.keys(en.guide.topicGroups).sort());
   });
 
   it.each(TRANSLATED_LOCALES)(

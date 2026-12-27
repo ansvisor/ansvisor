@@ -1,7 +1,7 @@
 ---
 title: Guide to every part of Ansvisor
 route: /dashboard/guide
-keywords: [how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
+keywords: [do it together, step by step on the page, show me where to click, how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
 synonyms: [where do I start, what does this page do, product tour, user manual, how does Ansvisor work]
 plan: all
 updated: 2026-12-27
@@ -9,34 +9,34 @@ last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/components/guide/guide-clip-scenes.tsx, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
+sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/components/guide/guide-clip-scenes.tsx, web/src/components/guide/guide-clips.ts, web/src/components/guide/guide-walk.tsx, web/src/lib/guide-walks.ts, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
 ---
-**Guide**, at the foot of the left menu above **Chat** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**.
+**Guide**, at the foot of the left menu above **Chat** and **MCP**, shows how every part of Ansvisor works, then does it with you on your own pages. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**.
 
-## Read about an area
+## Pick an area
 
-Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then its tabs. **Settings** and **Portfolio** list theirs in a table:
+Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Its tabs are in a row, with a button that opens the page. **Next** at the bottom takes you to the area below.
 
-- **What you see**: what the tab shows.
-- **What to do**: the first useful step there.
-- **Open**: goes straight to the tab.
+The page's address keeps the area, the tab and the topic you're on, so you can send a teammate a link to them.
 
-**Next** at the bottom takes you to the area below. The page's address keeps the area you're on, so you can send a teammate a link to it.
+## Watch how it works
 
-## Follow a how-to
+Each tab opens on one topic, such as adding your own prompt list, and its clip starts by itself. The step it shows is written under the clip and highlighted in the list beside it. The tab's other topics are below as small pictures: click one to watch it.
 
-Most areas also have short how-to topics under their tabs, such as pausing prompts, approving work in Chat, finishing an action or checking a page. Pick a tab, then a topic. It opens with:
+Clips are about ten seconds long. They have no sound, and they repeat until you press the pause button. If your computer is set to reduce motion, press play to start one. The brand in the clips is made up.
 
-- numbered steps, with the buttons named as you see them on the page
-- what it is good for
-- **Try it**, which opens the page
-- **Ask Ansvisor**, which puts a question about it in Chat's box
+Type in **How do I…** to search all the topics of the area.
 
-Type in **How do I…** to search all the topics of the area. The address keeps the topic you opened, so you can send a teammate a link to it.
+## Do it together
 
-## Watch a short clip
+**Do it together** opens the real page and lights up the button to press, with a short note beside it. Press the lit button to go on to the next step.
 
-A topic with a play mark has a clip of about ten seconds beside its steps. There are clips in **Visibility**, **Prompts**, **Chat**, **Action Center**, **Content** and **Audit**. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up.
+- You press every button yourself. The Guide never sends, saves or deletes anything for you.
+- **Skip step** goes past a step, and **Close** ends it.
+- **Watch again** goes back to the clip.
+- If a button isn't on your page yet, the note says so. It can depend on your data, your plan or your role.
+
+At the end, start the next topic or go back to the Guide. Topics you finished get a check mark, and each area on the left counts them. They are kept in this browser only.
 
 ## Set up what we recommend
 
@@ -57,7 +57,7 @@ What you've already done is ticked, from your brand's own data: the AI Traffic c
 
 ## Ask or read more
 
-**Ask about** the area puts a question in Chat's box beside the page. Change it if you like, then send it. **Read the full guide** opens the longer guide on the documentation site.
+**Ask Ansvisor** beside a topic and **Ask about** the area each put a question in Chat's box beside the page. Change it if you like, then send it. **Read the full guide** opens the longer guide on the documentation site.
 
 ## What it leaves out
 

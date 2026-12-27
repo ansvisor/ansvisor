@@ -7,6 +7,10 @@ import { CLIPS } from './guide-clip';
 
 const topics = topicsOf(Object.keys(GUIDE_TOPICS)).map(({ topic }) => topic);
 
+it('every topic has a clip', () => {
+  expect(Object.keys(CLIPS).sort()).toEqual(topics.map((topic) => topic.id).sort());
+});
+
 describe.each(Object.entries(CLIPS))('the %s clip', (id, { beats, Scene }) => {
   it('shows what its pointer presses, in words the messages have', () => {
     const problems: string[] = [];
@@ -27,10 +31,9 @@ describe.each(Object.entries(CLIPS))('the %s clip', (id, { beats, Scene }) => {
   });
 
   it('belongs to one topic, and shows only steps it has, in order', () => {
-    const mine = topics.filter((topic) => topic.clip === id);
-    expect(mine).toHaveLength(1);
+    const topic = topics.find((each) => each.id === id);
     const steps = beats.map((beat) => beat.step);
     expect(steps).toEqual([...steps].sort());
-    expect(Math.max(...steps)).toBeLessThanOrEqual(mine[0].steps);
+    expect(Math.max(...steps)).toBeLessThanOrEqual(topic!.steps);
   });
 });
