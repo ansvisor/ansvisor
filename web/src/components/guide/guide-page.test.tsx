@@ -16,11 +16,13 @@ const state = vi.hoisted(() => ({
   role: 'analyst',
   brandId: null as string | null,
   setup: vi.fn(),
+  push: vi.fn(),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a {...rest}>{children}</a>
   ),
+  useRouter: () => ({ push: state.push }),
 }));
 vi.mock('@/hooks/use-user-role', () => ({
   useUserRole: () => ({
@@ -71,6 +73,7 @@ vi.mock('@/stores/use-brand-store', () => ({
 const tour = vi.hoisted(() => ({ starting: false, start: vi.fn() }));
 vi.mock('@/components/onboarding-guide/use-start-guide', () => ({ useStartGuide: () => tour }));
 
+import { markTopicDone, setWalk } from '@/lib/guide-walk';
 import { GuidePage } from './guide-page';
 
 let container: HTMLDivElement;
@@ -101,6 +104,10 @@ beforeEach(() => {
   state.noCardTrial = false;
   state.panel = null;
   state.openApps.mockReset();
+  state.push.mockReset();
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+  setWalk(null);
   state.role = 'analyst';
   state.brandId = null;
   state.setup.mockReset().mockResolvedValue({ done: ['gsc'], locked: ['bots'] });
@@ -114,9 +121,9 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-it('opens on Chat, and keeps the area picked in the address', () => {
+it('opens on the first area, and keeps the area picked in the address', () => {
   show();
-  expect(area()).toBe('Chat');
+  expect(area()).toBe('Visibility');
   click('Content');
   expect(area()).toBe('Content');
   expect(window.location.search).toBe('?area=content');
@@ -136,20 +143,21 @@ it('opens on the first area when the one in the address is off the menu', () => 
   state.hidden = new Set(['content']);
   window.history.replaceState(null, '', '/?area=content');
   show();
-  expect(area()).toBe('Chat');
+  expect(area()).toBe('Visibility');
   expect(listed()).not.toContain('Content');
 });
 
 it('says what the trial leaves out, with no link to it', () => {
   state.canUse = (feature) => feature !== 'ai_agent';
   state.noCardTrial = true;
+  window.history.replaceState(null, '', '/?area=chat');
   show();
   click('Agents');
   expect(container.textContent).toContain('Not in the trial');
   expect(link('Open Agents')).toBeNull();
-  // Its how-to can still be read, with nowhere to try it.
-  click('Turn on a ready-made agent');
-  expect(link('Try it')).toBeNull();
+  // Its clip can still be watched, with nowhere to do it.
+  expect(container.querySelector('[data-guide-topic="agentOn"]')).not.toBeNull();
+  expect(button('Do it together')).toBeUndefined();
   click('Inbox');
   expect(container.textContent).not.toContain('Not in the trial');
   expect(link('Open Inbox')).not.toBeNull();
@@ -181,6 +189,7 @@ it('ends with Settings: the roles, menu access, and the rest under And more', ()
     'Analyst',
     'Agency partner',
   ]);
+  click('Menu access');
   expect(link('Open Menu access')).not.toBeNull();
   const more = container.querySelector('[data-slot="guide-more-settings"]')!;
   expect([...more.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Activity log']);
@@ -223,19 +232,22 @@ const type = (text: string) =>
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-it('opens a how-to with its steps, and keeps the tab and the topic in the address', () => {
+const card = (id: string) => container.querySelector<HTMLElement>(`[data-guide-card="${id}"]`);
+
+it('opens each tab on its first topic, and a card on its own, kept in the address', () => {
   const fill = vi.fn();
   state.panel = { available: true, fill };
   state.role = 'manager';
   window.history.replaceState(null, '', '/?area=prompts');
   show();
+  expect(topic('own')).not.toBeNull();
   click('Topics');
-  act(() => topic('topicManage').querySelector('button')!.click());
+  expect(topic('topicRead')).not.toBeNull();
+  act(() => card('topicManage')!.click());
   expect(topic('topicManage').querySelectorAll('ol li')).toHaveLength(3);
   expect(topic('topicManage').textContent).toContain('Click Manage topics');
-  expect(topic('topicManage').querySelector('a')?.getAttribute('href')).toBe(
-    '/dashboard/prompts/topics',
-  );
+  expect(card('topicManage')).toBeNull();
+  expect(card('topicRead')).not.toBeNull();
   expect(window.location.search).toBe('?area=prompts&tab=topics&topic=topicManage');
   click('Ask Ansvisor');
   expect(fill).toHaveBeenCalledWith('Add, rename or delete a topic: how do I do this in Ansvisor?');
@@ -244,19 +256,41 @@ it('opens a how-to with its steps, and keeps the tab and the topic in the addres
   expect(window.location.search).toBe('?area=content');
 });
 
-it('opens on the topic in the address', () => {
-  window.history.replaceState(null, '', '/?area=insights&topic=decay');
+it('does a topic together on its own page', () => {
+  state.role = 'manager';
+  window.history.replaceState(null, '', '/?area=prompts&topic=pause');
   show();
-  expect(topic('decay').querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
+  click('Do it together');
+  expect(state.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+  expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBe('pause:0');
+});
+
+it('counts and ticks what was done together', () => {
+  state.role = 'manager';
+  markTopicDone('pause');
+  window.history.replaceState(null, '', '/?area=prompts');
+  show();
+  expect(container.querySelector('[data-guide-area="prompts"]')?.textContent).toMatch(/1\/\d+$/);
+  expect(card('pause')?.textContent).toContain('Done');
+  expect(card('weekly')?.textContent).not.toContain('Done');
+});
+
+it('opens on the topic in the address, in its own area', () => {
+  window.history.replaceState(null, '', '/?topic=decay');
+  show();
+  expect(area()).toBe('Visibility');
+  expect(topic('decay')).not.toBeNull();
 });
 
 it('searches the topics of every tab, by what their steps say', () => {
   window.history.replaceState(null, '', '/?area=prompts');
   show();
   type('high frequency');
-  const found = [...container.querySelectorAll('[data-guide-topic]')];
-  expect(found.map((each) => each.getAttribute('data-guide-topic'))).toEqual(['fanoutRead']);
+  const found = [...container.querySelectorAll('[data-guide-card]')];
+  expect(found.map((each) => each.getAttribute('data-guide-card'))).toEqual(['fanoutRead']);
   expect(found[0].textContent).toContain('Query Fan-outs');
+  act(() => card('fanoutRead')!.click());
+  expect(topic('fanoutRead')).not.toBeNull();
   type('zzz');
   expect(container.textContent).toContain('No topic matches your search.');
 });
@@ -265,31 +299,32 @@ it('sends no one to what they can’t do or open', () => {
   window.history.replaceState(null, '', '/?area=prompts&topic=pause');
   show();
   expect(topic('pause').textContent).toContain('For admins and managers');
-  expect(topic('pause').querySelector('a')).toBeNull();
+  expect(button('Do it together')).toBeUndefined();
   // The answers' export is on Visibility, which is off this menu.
   state.hidden = new Set(['insights']);
   show();
-  act(() => topic('all').querySelector('button')!.click());
-  expect(topic('all').querySelector('a')).toBeNull();
+  act(() => card('all')!.click());
+  expect(button('Do it together')).toBeUndefined();
 });
 
-it('plays a clip beside its steps, lighting the step it shows, until it is paused', () => {
+it('plays its clip, with the step it shows, until it is paused', () => {
   vi.useFakeTimers();
   try {
     window.history.replaceState(null, '', '/?area=prompts&topic=answer');
     show();
     const lit = () =>
-      [...topic('answer').querySelectorAll('ol li')].findIndex((li) =>
-        li.querySelector('.bg-gold'),
-      ) + 1;
+      [...topic('answer').querySelectorAll('ol li')].findIndex((li) => li.matches('[data-now]')) +
+      1;
+    const press = (name: string) =>
+      act(() => container.querySelector<HTMLElement>(`button[aria-label="${name}"]`)!.click());
     expect(lit()).toBe(1);
     act(() => vi.advanceTimersByTime(1700));
     act(() => vi.advanceTimersByTime(1600));
     expect(lit()).toBe(2);
-    click('Pause');
+    press('Pause');
     act(() => vi.advanceTimersByTime(20_000));
     expect(lit()).toBe(2);
-    click('Play');
+    press('Play');
     act(() => vi.advanceTimersByTime(1800));
     expect(lit()).toBe(3);
   } finally {

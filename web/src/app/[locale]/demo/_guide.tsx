@@ -24,6 +24,7 @@ const LOCKS: [string, LockedThing][] = [
   ['/dashboard/chat', 'ask'],
   ['/dashboard/mentions', 'mentions'],
   ['/dashboard/prompts/suggestions', 'suggestPrompts'],
+  ['/dashboard/prompts/tracked', 'addPrompt'],
   ['/dashboard/prompts/topics', 'topics'],
   ['/dashboard/prompts/fan-outs', 'fanouts'],
   ['/dashboard/traffic', 'traffic'],
@@ -35,6 +36,8 @@ const LOCKS: [string, LockedThing][] = [
   ['/dashboard/audit', 'audit'],
   ['/dashboard/reports', 'reports'],
 ];
+const lockOf = (path: string): LockedThing =>
+  LOCKS.find(([page]) => path.startsWith(page))?.[1] ?? 'ask';
 
 function DemoGuideLink({
   href,
@@ -47,13 +50,10 @@ function DemoGuideLink({
 }) {
   const lock = useDemoLock();
   const [path, query] = href.split('?');
-  // An address with more than its page adds something (Add Prompt): sign-up.
+  // An address with more than its page is a tab the demo doesn't have: sign-up.
   const opens = query ? undefined : OPENS[path];
   if (opens) return <a href={`#${opens}`} {...rest} />;
-  const what = query?.startsWith('add=')
-    ? 'addPrompt'
-    : (LOCKS.find(([page]) => path.startsWith(page))?.[1] ?? 'ask');
-  return <button type="button" onClick={() => lock(what)} {...rest} />;
+  return <button type="button" onClick={() => lock(lockOf(path))} {...rest} />;
 }
 
 /** The areas of the demo's own menu, and Chat; the rest are the workspace's. */
@@ -94,6 +94,8 @@ export function GuideDemoView() {
           </DemoGuideLink>
         }
         ask={() => lock('ask')}
+        // Doing it on your own pages starts with having them.
+        onDo={(_topic, href) => lock(lockOf(href))}
         canManage
         inAddress={false}
       />

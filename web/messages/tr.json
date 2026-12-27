@@ -32261,12 +32261,8 @@
   },
   "guide": {
     "title": "Rehber",
-    "description": "Ansvisor’ın her bölümü ne işe yarar ve nasıl kullanılır.",
+    "description": "Nasıl çalıştığını izleyin, sonra kendi verinizle yapın.",
     "areas": "Ansvisor'ın bölümleri",
-    "tab": "Sekme",
-    "see": "Ne görürsünüz",
-    "do": "Ne yaparsınız",
-    "open": "Aç",
     "openArea": "{area} sayfasını aç",
     "docs": "Kılavuzun tamamını oku",
     "ask": "{area} hakkında sor",
@@ -32299,208 +32295,157 @@
     },
     "rows": {
       "home": {
-        "see": "Markanızın verisini bilen bir sohbet kutusu.",
-        "do": "Kendi cümlelerinizle, istediğiniz dilde sorun."
+        "see": "Markanızın verisini bilen bir sohbet kutusu."
       },
       "panel": {
-        "see": "Aynı Sohbet, bulunduğunuz sayfanın yanında.",
-        "do": "Sayfanın sağ üstündeki düğmeye basın."
+        "see": "Aynı Sohbet, bulunduğunuz sayfanın yanında."
       },
       "inbox": {
-        "see": "Onayınızı bekleyenler ve size öneriler.",
-        "do": "Her birini onaylayın, değiştirin ya da geçin."
+        "see": "Onayınızı bekleyenler ve size öneriler."
       },
       "skills": {
-        "see": "Tek adımda çalıştırdığınız hazır işler.",
-        "do": "Sohbet kutusuna / yazıp birini seçin."
+        "see": "Tek adımda çalıştırdığınız hazır işler."
       },
       "files": {
-        "see": "Sohbet'in hazırladığı, sizin kaydettiğiniz dosyalar.",
-        "do": "İndirin ya da kaldığınız yerden sürdürün."
+        "see": "Sohbet'in hazırladığı, sizin kaydettiğiniz dosyalar."
       },
       "jobs": {
-        "see": "Sohbet'in sonra ya da düzenli yaptığı işler.",
-        "do": "\"Her pazartesi haftalık raporu gönder\" deyin."
+        "see": "Sohbet'in sonra ya da düzenli yaptığı işler."
       },
       "chatSettings": {
-        "see": "Sohbet tercihleriniz.",
-        "do": "Sohbet'in nasıl cevap vereceğini ve neler yapabileceğini ayarlayın."
+        "see": "Sohbet tercihleriniz."
       },
       "portfolio": {
-        "see": "Bütün markalarınız yan yana.",
-        "do": "Önce düşen markayı açın."
+        "see": "Bütün markalarınız yan yana."
       },
       "overview": {
-        "see": "Skorunuz, rakipler arasındaki sıranız ve değişenler.",
-        "do": "Her hafta buradan başlayın: nerede değiştiğinize bakın, sonra nedenini açın."
+        "see": "Skorunuz, rakipler arasındaki sıranız ve değişenler."
       },
       "mentions": {
-        "see": "AI cevaplarında adınız nerede, hangi tonda ve kimlerin yanında geçiyor.",
-        "do": "Sizi atlayan ya da yanlış anlatan cevapları okuyun."
+        "see": "AI cevaplarında adınız nerede, hangi tonda ve kimlerin yanında geçiyor."
       },
       "citations": {
-        "see": "AI'ın pazarınızda dayandığı siteler ve sayfalar.",
-        "do": "Rakiplerinizi kaynak gösterip sizi göstermeyen siteleri bulun."
+        "see": "AI'ın pazarınızda dayandığı siteler ve sayfalar."
       },
       "products": {
-        "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor.",
-        "do": "Görünmeyen ürünleri düzeltin."
+        "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor."
       },
       "tracked": {
-        "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz.",
-        "do": "Birini açıp cevapların kendisini okuyun."
+        "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz."
       },
       "suggestions": {
-        "see": "Verinizden, konulardan, sayfalardan ya da anahtar kelimelerden yeni sorular.",
-        "do": "Yeni prompt bulun, işinize yarayanlarda + düğmesine basın."
+        "see": "Verinizden, konulardan, sayfalardan ya da anahtar kelimelerden yeni sorular."
       },
       "topics": {
-        "see": "Konuya göre gruplanmış promptlarınız.",
-        "do": "Hangi konuda önde olduğunuzu, hangisinin çalışma istediğini görün."
+        "see": "Konuya göre gruplanmış promptlarınız."
       },
       "fanouts": {
-        "see": "AI'ın cevap vermeden önce yaptığı aramalar.",
-        "do": "Bu aramalardaki kelimeleri sayfalarınızda kullanın."
+        "see": "AI'ın cevap vermeden önce yaptığı aramalar."
       },
       "nextGoal": {
-        "see": "Hemen üstünüzdeki rakip ve kapatmanız gereken fark.",
-        "do": "Farkı kapatacak işlere bakın."
+        "see": "Hemen üstünüzdeki rakip ve kapatmanız gereken fark."
       },
       "headToHead": {
-        "see": "Siz ve bir rakip; platform platform, konu konu.",
-        "do": "Takip ettiğiniz rakiplerden birini seçin."
+        "see": "Siz ve bir rakip; platform platform, konu konu."
       },
       "tOverview": {
-        "see": "AI asistanlarından gelen ziyaretler ve gidişatı.",
-        "do": "Önce bir kaynak bağlayın; sayfa nasıl yapılacağını gösterir."
+        "see": "AI asistanlarından gelen ziyaretler ve gidişatı."
       },
       "tPages": {
-        "see": "Hangi sayfalarınız AI'dan ziyaret alıyor.",
-        "do": "AI'ın atladığı sayfaları iyileştirin."
+        "see": "Hangi sayfalarınız AI'dan ziyaret alıyor."
       },
       "tLedger": {
-        "see": "AI'dan gelen siparişler, formlar ve satışlar.",
-        "do": "Dolması için dönüşümleri açın."
+        "see": "AI'dan gelen siparişler, formlar ve satışlar."
       },
       "tGoogle": {
-        "see": "Search Console'daki aramalarınız ve tıklamalarınız.",
-        "do": "AI Google trafiğinizi değiştiriyor mu, bakın."
+        "see": "Search Console'daki aramalarınız ve tıklamalarınız."
       },
       "tBots": {
-        "see": "Sitenizi okuyan AI botları.",
-        "do": "Önemli sayfalarınıza ulaşabildiklerini kontrol edin."
+        "see": "Sitenizi okuyan AI botları."
       },
       "tVisits": {
-        "see": "AI'dan gelen son ziyaretler, tek tek.",
-        "do": "Kurulumunuzun çalıştığını kontrol edin."
+        "see": "AI'dan gelen son ziyaretler, tek tek."
       },
       "ads": {
-        "see": "Kazanılan ve ücretli cevaplar yan yana.",
-        "do": "Reklamın, sayfalarınızın yapamadığını nerede yaptığını görün."
+        "see": "Kazanılan ve ücretli cevaplar yan yana."
       },
       "dashboards": {
-        "see": "Birkaç sayfadan kartlar tek sayfada.",
-        "do": "Yeni bir pano açıp raporladığınız kartları ekleyin."
+        "see": "Birkaç sayfadan kartlar tek sayfada."
       },
       "playbook": {
-        "see": "Site türünüze göre bir yol haritası.",
-        "do": "Bir rota seçin. Adımlar verinizden kendiliğinden işaretlenir."
+        "see": "Site türünüze göre bir yol haritası."
       },
       "today": {
-        "see": "Ne değişti, ne yapmalı, sizi ne bekliyor.",
-        "do": "Giriş yaptığınızda ilk burayı açın."
+        "see": "Ne değişti, ne yapmalı, sizi ne bekliyor."
       },
       "actions": {
-        "see": "Her iş, nedeni ve sonucuyla.",
-        "do": "En üsttekini alın."
+        "see": "Her iş, nedeni ve sonucuyla."
       },
       "signals": {
-        "see": "Son sonuçlarınızdan sonra neler değişti.",
-        "do": "Kanıtı görmek için birini açın."
+        "see": "Son sonuçlarınızdan sonra neler değişti."
       },
       "agents": {
-        "see": "Takvime göre ya da bir değişiklik olunca kendi çalışan işler.",
-        "do": "Hazır bir agent ile başlayın."
+        "see": "Takvime göre ya da bir değişiklik olunca kendi çalışan işler."
       },
       "opportunities": {
-        "see": "AI'ın sizi anması için ne yazmalı, neyi değiştirmeli.",
-        "do": "Birini açıp taslak ya da brief başlatın."
+        "see": "AI'ın sizi anması için ne yazmalı, neyi değiştirmeli."
       },
       "plan": {
-        "see": "Sırada ne üretilecek, iyileştirilecek ya da korunacak.",
-        "do": "En üstten başlayın."
+        "see": "Sırada ne üretilecek, iyileştirilecek ya da korunacak."
       },
       "calendar": {
-        "see": "Planlanan ve yayınlananlar, hafta hafta.",
-        "do": "Her taslağa bir gün verin."
+        "see": "Planlanan ve yayınlananlar, hafta hafta."
       },
       "editor": {
-        "see": "Verileriniz yanınızda, sayfanızı yazdığınız yer.",
-        "do": "Taslağı bitirin, sonra sitenize gönderin."
+        "see": "Verileriniz yanınızda, sayfanızı yazdığınız yer."
       },
       "faqs": {
-        "see": "Var olan sayfalarınıza müşteri soruları ve cevapları.",
-        "do": "Sayfaları seçin, soruları onaylayın, taslak olarak gönderin."
+        "see": "Var olan sayfalarınıza müşteri soruları ve cevapları."
       },
       "library": {
-        "see": "Burada yazılan ya da değişen her sayfa.",
-        "do": "Taslağı bulup sürdürün."
+        "see": "Burada yazılan ya da değişen her sayfa."
       },
       "aOverview": {
-        "see": "Skorunuzun zaman içindeki seyri ve son denetim.",
-        "do": "Bir sayfayı kontrol etmek için denetim başlatın."
+        "see": "Skorunuzun zaman içindeki seyri ve son denetim."
       },
       "aPages": {
-        "see": "Denetlediğiniz her sayfa ve skoru.",
-        "do": "Neyi düzelteceğinizi görmek için sayfayı açın."
+        "see": "Denetlediğiniz her sayfa ve skoru."
       },
       "aIssues": {
-        "see": "Sayfalarınızda bulunan sorunlar.",
-        "do": "Önce kritik olanları düzeltin."
+        "see": "Sayfalarınızda bulunan sorunlar."
       },
       "generated": {
-        "see": "Rakamlarınızın hiç değişmeyen bir kopyası.",
-        "do": "Bağlantıyla ya da dosya olarak paylaşın."
+        "see": "Rakamlarınızın hiç değişmeyen bir kopyası."
       },
       "scheduled": {
-        "see": "Aynı rapor, seçtiğiniz günlerde gönderilir.",
-        "do": "Bir kez ayarlamanız yeter."
+        "see": "Aynı rapor, seçtiğiniz günlerde gönderilir."
       },
       "mcp": {
-        "see": "Markanızın verisi, zaten kullandığınız AI uygulamasında.",
-        "do": "Uygulamanızı seçip giriş yapın."
+        "see": "Markanızın verisi, zaten kullandığınız AI uygulamasında."
       },
       "sBrands": {
-        "see": "Her markanın adı, sitesi, ülkesi, dili ve takvimi.",
-        "do": "Önce ülke ve dili kontrol edin."
+        "see": "Her markanın adı, sitesi, ülkesi, dili ve takvimi."
       },
       "sIntegrations": {
-        "see": "Google, siteniz, mağazanız ve kullandığınız araçlar.",
-        "do": "Önce Search Console ve GA4'ü bağlayın."
+        "see": "Google, siteniz, mağazanız ve kullandığınız araçlar."
       },
       "sTeam": {
-        "see": "Ekibiniz ve kimin hangi rolde olduğu.",
-        "do": "Kişileri davet edin, markalarını seçin."
+        "see": "Ekibiniz ve kimin hangi rolde olduğu."
       },
       "sRoles": {
-        "see": "Her rolün neyi okuyup değiştirebildiği ve çalıştırabildiği.",
-        "do": "Herkese işine yeten en küçük rolü verin."
+        "see": "Her rolün neyi okuyup değiştirebildiği ve çalıştırabildiği."
       },
       "sMenu": {
-        "see": "Her rolün ve kişinin gördüğü menü bölümleri.",
-        "do": "Gerekmeyeni gizleyin; sayfaları bağlantıyla yine açılır."
+        "see": "Her rolün ve kişinin gördüğü menü bölümleri."
       },
       "sNotifications": {
-        "see": "Hangi e-posta ve uyarıları aldığınız.",
-        "do": "Haftalıkları bırakın, gerisini kapatın."
+        "see": "Hangi e-posta ve uyarıları aldığınız."
       },
       "sBilling": {
-        "see": "Planınız, kullandıklarınız ve faturalarınız.",
-        "do": "Hakkınız bitince yükseltin ya da ekleyin."
+        "see": "Planınız, kullandıklarınız ve faturalarınız."
       },
       "sApi": {
-        "see": "API ve bağlı AI uygulamaları için anahtarlar.",
-        "do": "Her araç için ayrı anahtar oluşturun."
+        "see": "API ve bağlı AI uygulamaları için anahtarlar."
       }
     },
     "roles": {
@@ -32572,13 +32517,11 @@
     "noTopic": "Aramanızla eşleşen konu yok.",
     "tabs": "{area} sekmeleri",
     "openTab": "{tab} sekmesini aç",
-    "tryIt": "Deneyin",
     "askTopic": "Ask Ansvisor",
     "topicQuestion": "{topic}: Ansvisor’da bunu nasıl yaparım?",
     "manageOnly": "Admin ve yöneticiler için",
     "clip": {
       "label": "Video: {topic}",
-      "seconds": "{count} sn",
       "play": "Oynat",
       "pause": "Duraklat",
       "q1": "yeni başlayanlar için en iyi kahve aboneliği",
@@ -32608,18 +32551,30 @@
       "draftWhy": "AI bunu her gün yanıtlıyor ama henüz adınızı anmıyor.",
       "draftText": "Espresso için en iyi çekirdekler taze, orta ya da koyu kavrulmuş olanlardır…",
       "auditFix1": "Soruyu ilk paragrafta yanıtlayın",
-      "auditFix2": "Sayfanın son güncellenme tarihini gösterin"
-    },
-    "topicGroups": {
-      "start": "Başlangıç",
-      "control": "Takip edilenleri yönetin",
-      "organize": "Bulun ve düzenleyin",
-      "results": "Sonuçları okuyun",
-      "download": "İndirme",
-      "howTo": "Nasıl yapılır",
-      "place": "Yerinizi bilin",
-      "read": "Okuyun",
-      "act": "Harekete geçin"
+      "auditFix2": "Sayfanın son güncellenme tarihini gösterin",
+      "seconds": "{count} sn",
+      "agentName": "Haftalık rapor",
+      "skill": "Haftalık görünürlük kontrolü",
+      "weeklyAsk": "Her pazartesi bana haftalık raporu gönder",
+      "monday": "Her pazartesi, 9:00",
+      "praise": "Brewline ile başlamak kolay, çekirdekleri de taze geliyor.",
+      "critic": "Bazı müşteriler Brewline teslimatlarının geciktiğini söylüyor.",
+      "fan1": "taze kavrulmuş en iyi espresso çekirdeği",
+      "fan2": "espresso çekirdeği kavurma tarihi yorumları",
+      "word1": "taze kavrulmuş",
+      "word2": "kavurma tarihi",
+      "topic1": "Espresso",
+      "topic2": "Abonelikler",
+      "topic3": "Hediyeler",
+      "tag": "Yılbaşı kampanyası",
+      "product": "Espresso harmanı, 1 kg",
+      "faqQ": "Bir ay atlayabilir miyim?",
+      "faqA": "Evet. İstediğiniz teslimatı hesabınızdan atlayabilirsiniz.",
+      "fifth": "5 haftalık prompt 1 sayılır",
+      "tracked2": "2 prompt artık takipte",
+      "emailed": "Dosyanız hazır",
+      "sentDraft": "Sitenizde taslak olarak bekliyor",
+      "keyName": "Haftalık dashboard"
     },
     "topics": {
       "auto": {
@@ -33095,7 +33050,124 @@
         "s2": "Adımlarını izleyip giriş yapın; uygulama anahtar istiyorsa bir anahtar kullanın.",
         "s3": "İlk sorunuzu o uygulamada sorun.",
         "why": "Markanız hakkında, zaten çalıştığınız yerde soru sorarsınız."
+      },
+      "portfolioRead": {
+        "title": "Hangi markanın ilgi beklediğini görün",
+        "s1": "Düşen markaları en üste almak için <b>{dropsFirst}</b> seçeneğine tıklayın.",
+        "s2": "<b>{lostPrompts}</b> sütununa bakın: AI’nin artık markanın adını anmadığı sorular.",
+        "s3": "Açmak için bir markaya tıklayın.",
+        "why": "Listedeki ilk markadan değil, gerileyen markadan başlarsınız."
+      },
+      "filesFind": {
+        "title": "Bir dosyayı bulup indirin",
+        "s1": "Bir tür seçin; ajanların hazırladıkları için <b>{fromAgents}</b> seçeneğine tıklayın.",
+        "s2": "İhtiyacınız olan dosyaları işaretleyin ve <b>{downloadSelected}</b> düğmesine tıklayın.",
+        "why": "Sohbet’in ve ajanların hazırladığı her şey tek yerde durur."
+      },
+      "chatPrefs": {
+        "title": "Sohbet’in nasıl çalışacağını ayarlayın",
+        "s1": "<b>{answerLanguage}</b> ayarını seçin.",
+        "s2": "Tek başına ne kadar iş yapacağını seçin: en güvenli başlangıç <b>{askFirst}</b> seçeneğidir.",
+        "why": "Bir kez ayarlarsınız, her yeni sohbet buna uyar."
+      },
+      "googleSee": {
+        "title": "Google aramalarını prompta dönüştürün",
+        "s1": "<b>{googleConsole}</b> altında, insanların sizi bulmak için ne aradığına bakın.",
+        "s2": "Her satırda <b>{nextStep}</b> sütununa bakın.",
+        "s3": "Aynı soruları AI’ye sormak için <b>{addPrompts}</b> düğmesine tıklayın.",
+        "why": "Zaten ziyaret aldığınız aramalarda AI’nin adınızı anıp anmadığını öğrenirsiniz."
+      },
+      "visitsCheck": {
+        "title": "AI’den gelen bir ziyareti kontrol edin",
+        "s1": "<b>{searchPage}</b> kutusuna bir sayfa yazın.",
+        "s2": "Tek bir AI asistanını görmek için <b>{allPlatforms}</b> filtresini kullanın.",
+        "why": "Kurulumunuzun çalıştığını ve ziyaretçilerin hangi sayfaya geldiğini hemen görürsünüz."
+      },
+      "libraryFind": {
+        "title": "Bir taslağı bulup devam edin",
+        "s1": "Sizi bekleyenleri görmek için <b>{inReview}</b> sekmesine tıklayın.",
+        "s2": "Taslağı açın ve tamamlayın.",
+        "why": "Yazmakla yayınlamak arasında hiçbir taslak kaybolmaz."
+      },
+      "reportRepeat": {
+        "title": "Raporu düzenli olarak gönderin",
+        "s1": "Sırada ne gönderileceğini görmek için <b>{nextRun}</b> sütununa bakın.",
+        "s2": "Yeni bir tane eklemek için <b>{agents}</b> sayfasını açın ve bir rapor ajanını etkinleştirin.",
+        "why": "Ekibiniz ya da müşteriniz raporu siz uğraşmadan zamanında alır."
+      },
+      "brandBasics": {
+        "title": "Markanızın ülkesini ve dilini kontrol edin",
+        "s1": "Markanın yanındaki <b>{openIt}</b> düğmesine tıklayın.",
+        "s2": "<b>{region}</b> ve <b>{contentLanguage}</b> alanlarını kontrol edin.",
+        "s3": "<b>{saveBrand}</b> düğmesine tıklayın.",
+        "why": "AI yanıtları ülkeye göre değişir, bu yüzden geri kalan her şey bu ikisine bağlıdır."
+      },
+      "googleConnect": {
+        "title": "Google verilerinizi bağlayın",
+        "s1": "<b>{googleConsole}</b> kartını bulun ve <b>{connect}</b> düğmesine tıklayın.",
+        "s2": "Google’da oturum açın ve sitenizi seçin.",
+        "why": "Prompt ve içerik fikirleri artık insanların zaten yaptığı aramalardan gelir."
+      },
+      "teamInvite": {
+        "title": "Ekip arkadaşınızı davet edin",
+        "s1": "<b>{inviteMember}</b> düğmesine tıklayın.",
+        "s2": "E-posta adresini yazın, sonra rolünü ve markalarını seçin.",
+        "s3": "Daveti gönderin. E-postadaki bağlantıyla katılır.",
+        "why": "Yazan, yayınlayan ve raporlayan herkes aynı verileri görür."
+      },
+      "rolesRead": {
+        "title": "Her rolün neler yapabildiğini görün",
+        "s1": "<b>{rolesTab}</b> sekmesini açın.",
+        "s2": "Bir işi hangi rollerin yapabildiğini görmek için satır boyunca okuyun.",
+        "why": "Herkese, işine yeten en dar rolü verebilirsiniz."
+      },
+      "menuHide": {
+        "title": "Gerekmeyen menü ögelerini gizleyin",
+        "s1": "Hazır bir menü için <b>{useSet}</b> düğmesine tıklayın ya da bir rolün görmemesi gerekenlerin işaretini kaldırın.",
+        "s2": "Tek bir kişi için değiştirmek üzere <b>{people}</b> görünümünü açın.",
+        "why": "Herkes, yalnızca kendi işinin olduğu daha kısa bir menü görür."
+      },
+      "alertsPick": {
+        "title": "Hangi e-postaları alacağınızı seçin",
+        "s1": "Haberdar olmak istediklerinizi işaretleyin, örneğin <b>{dailyPulse}</b>.",
+        "s2": "<b>{saveEmails}</b> düğmesine tıklayın.",
+        "why": "Yalnızca sizin için önemli olanlardan haberdar olursunuz."
+      },
+      "planSee": {
+        "title": "Ne kadar kullandığınızı görün",
+        "s1": "Planınıza ve ne kadarını kullandığınıza bakın.",
+        "s2": "Plan değiştirmeden tek bir şeyi artırmak için <b>{addOns}</b> sekmesini açın.",
+        "why": "Bir sınıra ulaşmadan önce yaklaştığını görürsünüz."
+      },
+      "adsSplit": {
+        "title": "Reklamın nerede değdiğine karar verin",
+        "s1": "Hangi promptları sayfalarınızın kazanabileceğini, hangilerini reklamın daha hızlı kazanacağını görün.",
+        "s2": "Reklamlar size henüz açık değilse erken erişim istemek için <b>{adsContact}</b> düğmesine tıklayın.",
+        "why": "Yalnızca sayfalarınızın yanıtı tek başına kazanamadığı yerde ödersiniz."
+      },
+      "apiKeyMake": {
+        "title": "Başka bir araç için anahtar oluşturun",
+        "s1": "<b>{newKey}</b> düğmesine tıklayın.",
+        "s2": "Anahtara, onu kullanacak aracın adını verin.",
+        "s3": "Hemen kopyalayın ve güvenli bir yerde saklayın.",
+        "why": "Her araca ayrı anahtar: birini kapatınca diğerleri çalışmaya devam eder."
       }
+    },
+    "walk": {
+      "together": "Birlikte yapalım",
+      "moreIn": "{tab}: daha fazlası",
+      "done": "Tamamlandı",
+      "doneCount": "{done}/{total} tamamlandı",
+      "progress": "Adım {n}/{total}",
+      "next": "İleri",
+      "start": "Başla",
+      "skipStep": "Adımı atla",
+      "watchAgain": "Tekrar izle",
+      "close": "Kapat",
+      "backToGuide": "Rehbere dön",
+      "wellDone": "Tebrikler",
+      "upNext": "Sıradaki",
+      "notHere": "Bu, sayfanızda henüz yok. Verinize, planınıza ya da rolünüze bağlı olabilir."
     }
   },
   "onboardingGuide": {

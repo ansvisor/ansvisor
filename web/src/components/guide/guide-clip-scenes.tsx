@@ -9,16 +9,16 @@ import { cn } from '@/lib/utils';
  * Content and Audit. Every button in them carries the name its own page uses.
  */
 
-function Card({ children, className }: { children: ReactNode; className?: string }) {
+export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn('rounded-lg border bg-card p-2.5', className)}>{children}</div>;
 }
 
-const Title = ({ children }: { children: ReactNode }) => (
+export const Title = ({ children }: { children: ReactNode }) => (
   <p className="truncate text-[13px] font-semibold">{children}</p>
 );
 
 /** A message of the person's, on their side of the chat. */
-function Bubble({ children }: { children: ReactNode }) {
+export function Bubble({ children }: { children: ReactNode }) {
   return (
     <p className="ms-auto w-fit max-w-[85%] rounded-lg bg-[var(--chat-bubble)] px-2.5 py-1.5">
       {children}

@@ -2,9 +2,8 @@
 
 import { useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, ExternalLink, MessageCircleQuestion } from 'lucide-react';
+import { ArrowRight, Check, ExternalLink, MessageCircleQuestion } from 'lucide-react';
 import { GuideTopics, type GuideLink } from '@/components/guide/guide-topics';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
@@ -16,11 +15,13 @@ import {
 } from '@/components/ui/select';
 import { siteConfig } from '@/config/site';
 import type { GuideArea, GuideRow } from '@/lib/guide';
-import { GUIDE_TOPICS } from '@/lib/guide-topics';
+import { topicsOf } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
 // Every way out of the Guide looks alike: a small outlined button.
 const BUTTON = buttonVariants({ variant: 'outline', size: 'sm' });
+
+const NONE: ReadonlySet<string> = new Set();
 
 const pathOf = (href: string) => href.split('?')[0];
 
@@ -38,6 +39,8 @@ export function GuideView({
   openArea,
   ask,
   canManage,
+  done = NONE,
+  onDo,
   inAddress = true,
   children,
 }: {
@@ -52,6 +55,10 @@ export function GuideView({
   /** Puts a question in Chat; none where Chat isn't there. */
   ask?: (question: string) => void;
   canManage: boolean;
+  /** The topics done together to the end, for the counts and ticks. */
+  done?: ReadonlySet<string>;
+  /** Does a topic together on its page; none where there is nothing to do it on. */
+  onDo?: (topic: string, href: string) => void;
   /** Whether the tab and the topic open are kept in the address. */
   inAddress?: boolean;
   /** What an area has besides its tabs (the setup, Settings' roles). */
@@ -63,8 +70,7 @@ export function GuideView({
   const next = areas[areas.indexOf(area) + 1] as GuideArea | undefined;
   const name = tAll(area.label);
   const Icon = area.icon;
-  const hasTopics = area.rows.some((row) => GUIDE_TOPICS[row.id]);
-  // The pages the person can open: a topic's "Try it" goes to no other.
+  // The pages the person can open: a topic is done on no other.
   const pages = new Set(
     areas.flatMap((each) =>
       each.rows.flatMap((row) => (row.href && !lockedLabel(row) ? [pathOf(row.href)] : [])),
@@ -77,6 +83,12 @@ export function GuideView({
     if (last && last.group === each.group) last.areas.push(each);
     else groups.push({ group: each.group, areas: [each] });
   }
+  /** How far the person is in an area's topics; nothing before the first is done. */
+  const progress = (each: GuideArea) => {
+    const topics = topicsOf(each.rows.map((row) => row.id)).map(({ topic }) => topic.id);
+    const count = topics.filter((id) => done.has(id)).length;
+    return count > 0 ? { count, total: topics.length } : null;
+  };
   const groupLabel = (group: NonNullable<GuideArea['group']>) =>
     group === 'more' ? t('more') : tAll(`nav.${group}`);
 
@@ -110,6 +122,7 @@ export function GuideView({
               <ul className="space-y-0.5">
                 {listed.map((each) => {
                   const EachIcon = each.icon;
+                  const so = progress(each);
                   return (
                     <li key={each.id}>
                       <button
@@ -126,6 +139,19 @@ export function GuideView({
                       >
                         <EachIcon className="h-4 w-4 shrink-0" />
                         <span className="min-w-0 flex-1">{tAll(each.label)}</span>
+                        {so && (
+                          <span
+                            role="img"
+                            aria-label={t('walk.doneCount', { done: so.count, total: so.total })}
+                            className="shrink-0 text-xs text-muted-foreground tabular-nums"
+                          >
+                            {so.count === so.total ? (
+                              <Check className="size-3.5" aria-hidden />
+                            ) : (
+                              `${so.count}/${so.total}`
+                            )}
+                          </span>
+                        )}
                       </button>
                     </li>
                   );
@@ -159,7 +185,7 @@ export function GuideView({
             {openArea}
           </div>
 
-          {hasTopics ? (
+          {area.rows.length > 0 && (
             <GuideTopics
               key={area.id}
               area={area}
@@ -168,60 +194,11 @@ export function GuideView({
               OpenLink={OpenLink}
               pages={pages}
               canManage={canManage}
+              done={done}
+              onDo={onDo}
               ask={ask}
               inAddress={inAddress}
             />
-          ) : (
-            area.rows.length > 0 && (
-              <div className="mt-5">
-                <div
-                  aria-hidden
-                  className="hidden gap-4 border-b pb-2 text-xs font-medium text-muted-foreground @3xl:grid @3xl:grid-cols-[9rem_1fr_1fr_auto]"
-                >
-                  <span>{t('tab')}</span>
-                  <span>{t('see')}</span>
-                  <span>{t('do')}</span>
-                  <span className={cn(BUTTON, 'invisible h-0')}>{t('open')}</span>
-                </div>
-                <ul className="divide-y" data-slot="guide-rows">
-                  {area.rows.map((row) => (
-                    <li
-                      key={row.label}
-                      data-guide-row={row.id}
-                      className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 text-sm @3xl:grid-cols-[9rem_1fr_1fr_auto]"
-                    >
-                      <span className="font-medium">
-                        {tAll(row.label)}
-                        {lockedLabel(row) && (
-                          <Badge variant="outline" className="ms-2 @3xl:ms-0 @3xl:mt-1">
-                            {lockedLabel(row)}
-                          </Badge>
-                        )}
-                      </span>
-                      <span className="col-span-2 text-muted-foreground @3xl:col-span-1">
-                        {t(`rows.${row.id}.see`)}
-                      </span>
-                      <span className="col-span-2 @3xl:col-span-1">{t(`rows.${row.id}.do`)}</span>
-                      <span className="col-start-2 row-start-1 text-end @3xl:col-start-4">
-                        {row.href && !lockedLabel(row) ? (
-                          <OpenLink
-                            href={row.href}
-                            aria-label={t('openArea', { area: tAll(row.label) })}
-                            className={cn(BUTTON, '-my-1')}
-                          >
-                            {t('open')}
-                          </OpenLink>
-                        ) : (
-                          <span aria-hidden className={cn(BUTTON, 'invisible -my-1')}>
-                            {t('open')}
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
           )}
 
           {children}

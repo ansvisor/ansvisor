@@ -1,8 +1,17 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronRight, Eye, MousePointer2, Pause, Play, Plus } from 'lucide-react';
+import { Drawn } from '@/components/guide/guide-clip-kit';
+import { DRAWN_CLIPS, type DrawnBeat } from '@/components/guide/guide-clips';
 import {
   Day,
   Key,
@@ -19,7 +28,6 @@ import {
   WhyScene,
 } from '@/components/guide/guide-clip-scenes';
 import { Button } from '@/components/ui/button';
-import type { GuideClipId } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
 /**
@@ -217,8 +225,15 @@ function OwnScene({ beat }: { beat: number }) {
   );
 }
 
-/** Each clip's scene, and what it shows for how long. */
-export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
+interface Clip {
+  beats: Beat[];
+  Scene: Scene;
+  /** The beat its still shows; the third when not given. */
+  still?: number;
+}
+
+/** The clips with a scene of their own, by topic. */
+const SCENES: Record<string, Clip> = {
   answer: {
     Scene: AnswerScene,
     beats: [
@@ -259,7 +274,7 @@ export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
       { ms: 3600, step: 3 },
     ],
   },
-  ask: {
+  chatAsk: {
     Scene: AskScene,
     beats: [
       { ms: 1500, step: 1, at: 'box' },
@@ -269,7 +284,7 @@ export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
       { ms: 2400, step: 3 },
     ],
   },
-  action: {
+  actionDo: {
     Scene: ActionScene,
     beats: [
       { ms: 1700, step: 1, at: 'row' },
@@ -280,7 +295,7 @@ export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
       { ms: 2800, step: 4 },
     ],
   },
-  draft: {
+  draftStart: {
     Scene: DraftScene,
     beats: [
       { ms: 1800, step: 1, at: 'idea' },
@@ -290,7 +305,7 @@ export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
       { ms: 2800, step: 4 },
     ],
   },
-  audit: {
+  auditRun: {
     Scene: AuditScene,
     beats: [
       { ms: 1800, step: 1, at: 'run' },
@@ -302,32 +317,108 @@ export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
   },
 };
 
-const total = (clip: GuideClipId) => CLIPS[clip].beats.reduce((sum, beat) => sum + beat.ms, 0);
+/** A clip from its list of beats (guide-clips.ts): a press takes less time than something to read. */
+function drawn(list: readonly DrawnBeat[]): Clip {
+  const pressed = (blocks: unknown) => /"[!~_]*\*/.test(JSON.stringify(blocks));
+  // The still is the beat with the most on it.
+  const sizes = list.map(({ blocks }) => JSON.stringify(blocks).length);
+  return {
+    still: sizes.indexOf(Math.max(...sizes)),
+    beats: list.map(({ step, blocks }, i) => {
+      const press = pressed(blocks);
+      const ms = i === list.length - 1 ? 2800 : press ? 1900 : 2400;
+      return { ms, step, ...(press && { at: 'press' }) };
+    }),
+    Scene: ({ beat }) => <Drawn blocks={list[beat].blocks} />,
+  };
+}
 
-/** How long a clip is, in whole seconds. */
-export const clipSeconds = (clip: GuideClipId) => Math.round(total(clip) / 1000);
+/** Every topic's clip. */
+export const CLIPS: Readonly<Record<string, Clip>> = {
+  ...Object.fromEntries(Object.entries(DRAWN_CLIPS).map(([id, list]) => [id, drawn(list)])),
+  ...SCENES,
+};
+
+const total = (clip: Clip) => clip.beats.reduce((sum, beat) => sum + beat.ms, 0);
+
+/** How long a topic's clip is, in whole seconds. */
+export const clipSeconds = (topic: string) => Math.round(total(CLIPS[topic]) / 1000);
 
 const wantsStill = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** The size every scene is drawn for; a stage shows it larger or smaller to fit. */
+const WIDTH = 416;
+const HEIGHT = 264;
+
+/** Fits a scene to the width it is given. */
+function useFit() {
+  const frame = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const fit = () => el.clientWidth && setScale(el.clientWidth / WIDTH);
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return { frame, scale };
+}
+
+const STAGE = 'absolute start-0 top-0 p-3 text-[11px] leading-normal select-none';
+const stageStyle = (scale: number) => ({
+  width: WIDTH,
+  height: HEIGHT,
+  transform: `scale(${scale})`,
+});
+
+/** One still of a topic's clip, small, for the topic's card. */
+export function GuideClipStill({ topic }: { topic: string }) {
+  const { beats, Scene, still = Math.min(2, beats.length - 1) } = CLIPS[topic];
+  const { frame, scale } = useFit();
+  return (
+    <div
+      ref={frame}
+      aria-hidden
+      className="relative aspect-[416/240] overflow-hidden border-b bg-background"
+    >
+      <div
+        className={cn(STAGE, 'origin-top-left rtl:origin-top-right')} // rtl-ok: from the side it starts on
+        style={stageStyle(scale)}
+      >
+        <Scene beat={still} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * One clip, playing over and over until it is paused; still at first for
  * someone who asked their computer for less motion. Its picture is hidden
- * from screen readers: the steps beside it say the same in words.
+ * from screen readers: the steps beside it say the same in words. Under it is
+ * the step it shows now.
  */
 export function GuideClip({
-  clip,
+  topic,
   title,
+  step,
   onStep,
 }: {
-  clip: GuideClipId;
+  topic: string;
   title: string;
+  /** What the step it shows now says. */
+  step: (n: number) => ReactNode;
   /** Which step it shows now, to light it in the list. */
   onStep: (step: number) => void;
 }) {
   const t = useTranslations('guide.clip');
-  const { beats, Scene } = CLIPS[clip];
+  const clip = CLIPS[topic];
+  const { beats, Scene } = clip;
+  const { frame, scale } = useFit();
   const [playing, setPlaying] = useState(() => !wantsStill());
   const [beat, setBeat] = useState(0);
   const [pressed, setPressed] = useState(false);
@@ -337,16 +428,16 @@ export function GuideClip({
 
   useEffect(() => onStep(now.step), [now.step, onStep]);
 
-  // The pointer goes to the part of the scene it presses next.
+  // The pointer goes to the part of the scene it presses next, or out of the way.
   useLayoutEffect(() => {
-    const target = now.at && stage.current?.querySelector(`[data-at="${now.at}"]`);
-    if (!target || !stage.current || !pointer.current) return;
-    const frame = stage.current.getBoundingClientRect();
-    const box = target.getBoundingClientRect();
-    const x = box.left - frame.left + box.width / 2;
-    const y = box.top - frame.top + box.height / 2;
+    if (!stage.current || !pointer.current) return;
+    const target = now.at && stage.current.querySelector(`[data-at="${now.at}"]`);
+    const box = stage.current.getBoundingClientRect();
+    const part = target && target.getBoundingClientRect();
+    const x = part ? (part.left - box.left + part.width / 2) / scale : WIDTH - 36;
+    const y = part ? (part.top - box.top + part.height / 2) / scale : HEIGHT - 30;
     pointer.current.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-  }, [beat, now.at]);
+  }, [beat, now.at, scale]);
 
   useEffect(() => {
     if (!playing) return;
@@ -371,43 +462,46 @@ export function GuideClip({
       data-slot="guide-clip"
       className="overflow-hidden rounded-xl border bg-background"
     >
-      <div
-        ref={stage}
-        aria-hidden
-        className="relative h-66 overflow-hidden p-3 text-[11px] leading-normal select-none"
-      >
-        <Scene beat={beat} />
-        <span
-          ref={pointer}
-          className={cn(
-            'pointer-events-none absolute top-0 left-0', // rtl-ok: moved to a measured place on the screen
-            'transition-transform duration-700 ease-in-out motion-reduce:transition-none',
-          )}
-          style={{ transform: 'translate(200px, 220px)' }}
+      <div ref={frame} aria-hidden className="relative aspect-[416/264] overflow-hidden">
+        <div
+          ref={stage}
+          className={cn(STAGE, 'origin-top-left rtl:origin-top-right')} // rtl-ok: from the side it starts on
+          style={stageStyle(scale)}
         >
+          <Scene beat={beat} />
           <span
+            ref={pointer}
             className={cn(
-              'absolute -top-3.5 -left-3.5 size-7', // rtl-ok: centred on the pointer's tip
-              'rounded-full border-2 border-gold transition-[opacity,scale] duration-300',
-              pressed ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
+              'pointer-events-none absolute top-0 left-0', // rtl-ok: moved to a measured place on the screen
+              'transition-transform duration-700 ease-in-out motion-reduce:transition-none',
             )}
-          />
-          <MousePointer2 className="size-4.5 fill-foreground stroke-background" />
-        </span>
+            style={{ transform: 'translate(200px, 220px)' }}
+          >
+            <span
+              className={cn(
+                'absolute -top-3.5 -left-3.5 size-7', // rtl-ok: centred on the pointer's tip
+                'rounded-full border-2 border-gold transition-[opacity,scale] duration-300',
+                pressed ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
+              )}
+            />
+            <MousePointer2 className="size-4.5 fill-foreground stroke-background" />
+          </span>
+        </div>
       </div>
-      <div className="flex items-center gap-2.5 border-t bg-card px-2 py-1.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setPressed(false);
-            setPlaying((p) => !p);
-          }}
+      <div className="flex min-h-16 items-center gap-3 border-t bg-card px-3 py-2">
+        <span
+          aria-hidden
+          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-medium text-[#1c1a17] tabular-nums"
         >
-          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
-          {playing ? t('pause') : t('play')}
-        </Button>
-        <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+          {now.step}
+        </span>
+        <p aria-hidden className="line-clamp-2 min-w-0 flex-1 text-sm">
+          {step(now.step)}
+        </p>
+        <span
+          aria-hidden
+          className="hidden h-1 w-20 shrink-0 overflow-hidden rounded-full bg-muted @xl:block"
+        >
           <span
             className="block h-full rounded-full bg-gold"
             style={{
@@ -416,6 +510,18 @@ export function GuideClip({
             }}
           />
         </span>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={playing ? t('pause') : t('play')}
+          title={playing ? t('pause') : t('play')}
+          onClick={() => {
+            setPressed(false);
+            setPlaying((p) => !p);
+          }}
+        >
+          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+        </Button>
       </div>
     </div>
   );

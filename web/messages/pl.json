@@ -32263,12 +32263,8 @@
   },
   "guide": {
     "title": "Przewodnik",
-    "description": "Do czego służy każda część Ansvisor i jak z niej korzystać.",
+    "description": "Zobacz, jak to działa, a potem zrób to na swoich danych.",
     "areas": "Części Ansvisor",
-    "tab": "Karta",
-    "see": "Co widzisz",
-    "do": "Co zrobić",
-    "open": "Otwórz",
     "openArea": "Otwórz: {area}",
     "docs": "Przeczytaj pełny przewodnik",
     "ask": "Zapytaj: {area}",
@@ -32301,208 +32297,157 @@
     },
     "rows": {
       "home": {
-        "see": "Czat, który zna dane Twojej marki.",
-        "do": "Pytaj własnymi słowami, w dowolnym języku."
+        "see": "Czat, który zna dane Twojej marki."
       },
       "panel": {
-        "see": "Ten sam Czat obok strony, na której jesteś.",
-        "do": "Kliknij go w prawym górnym rogu strony."
+        "see": "Ten sam Czat obok strony, na której jesteś."
       },
       "inbox": {
-        "see": "To, co czeka na Twoją zgodę, i sugestie dla Ciebie.",
-        "do": "Zatwierdź, zmień lub pomiń każdą pozycję."
+        "see": "To, co czeka na Twoją zgodę, i sugestie dla Ciebie."
       },
       "skills": {
-        "see": "Gotowe zadania uruchamiane jednym krokiem.",
-        "do": "Wpisz / w czacie i wybierz jedno."
+        "see": "Gotowe zadania uruchamiane jednym krokiem."
       },
       "files": {
-        "see": "To, co Czat przygotował, a Ty zapisujesz.",
-        "do": "Pobierz lub pracuj dalej od tego miejsca."
+        "see": "To, co Czat przygotował, a Ty zapisujesz."
       },
       "jobs": {
-        "see": "Praca, którą Czat wykona później lub cyklicznie.",
-        "do": "Poproś: „W każdy poniedziałek wyślij mi raport tygodniowy”."
+        "see": "Praca, którą Czat wykona później lub cyklicznie."
       },
       "chatSettings": {
-        "see": "Twoje ustawienia Czatu.",
-        "do": "Określ, jak Czat odpowiada i co może robić."
+        "see": "Twoje ustawienia Czatu."
       },
       "portfolio": {
-        "see": "Wszystkie Twoje marki obok siebie.",
-        "do": "Najpierw otwórz markę, która spadła."
+        "see": "Wszystkie Twoje marki obok siebie."
       },
       "overview": {
-        "see": "Twój wynik, miejsce wśród konkurentów i to, co się zmieniło.",
-        "do": "Zaczynaj tu co tydzień: zobacz, co się ruszyło, a potem dlaczego."
+        "see": "Twój wynik, miejsce wśród konkurentów i to, co się zmieniło."
       },
       "mentions": {
-        "see": "Gdzie odpowiedzi AI Cię wymieniają, jakim tonem i obok kogo.",
-        "do": "Przeczytaj odpowiedzi, które Cię pomijają lub źle opisują."
+        "see": "Gdzie odpowiedzi AI Cię wymieniają, jakim tonem i obok kogo."
       },
       "citations": {
-        "see": "Witryny i strony, na których AI opiera się na Twoim rynku.",
-        "do": "Znajdź witryny, które cytują rywali, a nie Ciebie."
+        "see": "Witryny i strony, na których AI opiera się na Twoim rynku."
       },
       "products": {
-        "see": "Które Twoje produkty pokazują zakupowe odpowiedzi AI.",
-        "do": "Popraw produkty, które się nie pokazują."
+        "see": "Które Twoje produkty pokazują zakupowe odpowiedzi AI."
       },
       "tracked": {
-        "see": "Pytania, które zadajemy AI za Ciebie, z Twoim miejscem w odpowiedziach.",
-        "do": "Otwórz jedno, aby przeczytać same odpowiedzi."
+        "see": "Pytania, które zadajemy AI za Ciebie, z Twoim miejscem w odpowiedziach."
       },
       "suggestions": {
-        "see": "Nowe pytania z Twoich danych, tematów, stron lub słów kluczowych.",
-        "do": "Znajdź nowe prompty i kliknij + przy ważnych."
+        "see": "Nowe pytania z Twoich danych, tematów, stron lub słów kluczowych."
       },
       "topics": {
-        "see": "Twoje prompty pogrupowane według tematu.",
-        "do": "Zobacz, który temat wygrywasz, a który wymaga pracy."
+        "see": "Twoje prompty pogrupowane według tematu."
       },
       "fanouts": {
-        "see": "Wyszukiwania, które AI wykonuje przed odpowiedzią.",
-        "do": "Użyj tych słów na swoich stronach."
+        "see": "Wyszukiwania, które AI wykonuje przed odpowiedzią."
       },
       "nextGoal": {
-        "see": "Rywal tuż nad Tobą i różnica do odrobienia.",
-        "do": "Pracuj nad tym, co zmniejsza różnicę."
+        "see": "Rywal tuż nad Tobą i różnica do odrobienia."
       },
       "headToHead": {
-        "see": "Ty i jeden rywal, platforma po platformie i temat po temacie.",
-        "do": "Wybierz jednego ze śledzonych konkurentów."
+        "see": "Ty i jeden rywal, platforma po platformie i temat po temacie."
       },
       "tOverview": {
-        "see": "Wizyty od asystentów AI i ich trend.",
-        "do": "Najpierw połącz źródło; strona pokaże jak."
+        "see": "Wizyty od asystentów AI i ich trend."
       },
       "tPages": {
-        "see": "Które strony dostają wizyty z AI.",
-        "do": "Popraw strony, które AI pomija."
+        "see": "Które strony dostają wizyty z AI."
       },
       "tLedger": {
-        "see": "Zamówienia, formularze i transakcje, które przyszły z AI.",
-        "do": "Włącz konwersje, aby się wypełnił."
+        "see": "Zamówienia, formularze i transakcje, które przyszły z AI."
       },
       "tGoogle": {
-        "see": "Twoje wyszukiwania i kliknięcia z Search Console.",
-        "do": "Zobacz, czy AI zmienia Twój ruch z Google."
+        "see": "Twoje wyszukiwania i kliknięcia z Search Console."
       },
       "tBots": {
-        "see": "Które boty AI czytają Twoją witrynę.",
-        "do": "Sprawdź, czy docierają do ważnych stron."
+        "see": "Które boty AI czytają Twoją witrynę."
       },
       "tVisits": {
-        "see": "Ostatnie wizyty z AI, jedna po drugiej.",
-        "do": "Sprawdź, czy konfiguracja działa."
+        "see": "Ostatnie wizyty z AI, jedna po drugiej."
       },
       "ads": {
-        "see": "Odpowiedzi zdobyte i płatne obok siebie.",
-        "do": "Zobacz, gdzie reklama daje to, czego nie dają Twoje strony."
+        "see": "Odpowiedzi zdobyte i płatne obok siebie."
       },
       "dashboards": {
-        "see": "Karty z kilku stron na jednej.",
-        "do": "Utwórz pulpit i dodaj karty, które raportujesz."
+        "see": "Karty z kilku stron na jednej."
       },
       "playbook": {
-        "see": "Plan działania dla Twojego typu witryny.",
-        "do": "Wybierz trasę. Kroki zaznaczają się same na podstawie Twoich danych."
+        "see": "Plan działania dla Twojego typu witryny."
       },
       "today": {
-        "see": "Co się zmieniło, co zrobić i co na Ciebie czeka.",
-        "do": "Otwieraj po zalogowaniu."
+        "see": "Co się zmieniło, co zrobić i co na Ciebie czeka."
       },
       "actions": {
-        "see": "Każde zadanie z powodem i wynikiem.",
-        "do": "Weź pierwsze z góry."
+        "see": "Każde zadanie z powodem i wynikiem."
       },
       "signals": {
-        "see": "Co się zmieniło po ostatnich wynikach.",
-        "do": "Otwórz jeden, aby zobaczyć dowód."
+        "see": "Co się zmieniło po ostatnich wynikach."
       },
       "agents": {
-        "see": "Praca, która dzieje się sama, według harmonogramu lub po zmianie.",
-        "do": "Zacznij od gotowego agenta."
+        "see": "Praca, która dzieje się sama, według harmonogramu lub po zmianie."
       },
       "opportunities": {
-        "see": "Co napisać lub zmienić, aby AI Cię wymieniało.",
-        "do": "Otwórz jedną i zacznij szkic lub brief."
+        "see": "Co napisać lub zmienić, aby AI Cię wymieniało."
       },
       "plan": {
-        "see": "Co dalej stworzyć, poprawić lub chronić, po kolei.",
-        "do": "Zacznij od góry."
+        "see": "Co dalej stworzyć, poprawić lub chronić, po kolei."
       },
       "calendar": {
-        "see": "Co jest zaplanowane i opublikowane, tydzień po tygodniu.",
-        "do": "Przypisz każdemu szkicowi dzień."
+        "see": "Co jest zaplanowane i opublikowane, tydzień po tygodniu."
       },
       "editor": {
-        "see": "Miejsce, gdzie piszesz stronę, mając dane obok.",
-        "do": "Dokończ szkic i wyślij go na swoją witrynę."
+        "see": "Miejsce, gdzie piszesz stronę, mając dane obok."
       },
       "faqs": {
-        "see": "Pytania klientów z odpowiedziami na stronach, które już masz.",
-        "do": "Wybierz strony, zatwierdź pytania, wyślij jako szkice."
+        "see": "Pytania klientów z odpowiedziami na stronach, które już masz."
       },
       "library": {
-        "see": "Każda strona napisana lub zmieniona tutaj.",
-        "do": "Znajdź szkic i pisz dalej."
+        "see": "Każda strona napisana lub zmieniona tutaj."
       },
       "aOverview": {
-        "see": "Twój wynik w czasie i ostatni audyt.",
-        "do": "Uruchom audyt, aby sprawdzić stronę."
+        "see": "Twój wynik w czasie i ostatni audyt."
       },
       "aPages": {
-        "see": "Każda sprawdzona strona z wynikiem.",
-        "do": "Otwórz stronę, aby zobaczyć, co poprawić."
+        "see": "Każda sprawdzona strona z wynikiem."
       },
       "aIssues": {
-        "see": "Problemy znalezione na Twoich stronach.",
-        "do": "Najpierw napraw krytyczne."
+        "see": "Problemy znalezione na Twoich stronach."
       },
       "generated": {
-        "see": "Migawka Twoich liczb, która nigdy się nie zmienia.",
-        "do": "Udostępnij ją linkiem lub jako plik."
+        "see": "Migawka Twoich liczb, która nigdy się nie zmienia."
       },
       "scheduled": {
-        "see": "Ten sam raport, wysyłany w wybrane dni.",
-        "do": "Wystarczy ustawić raz."
+        "see": "Ten sam raport, wysyłany w wybrane dni."
       },
       "mcp": {
-        "see": "Dane Twojej marki w aplikacji AI, której już używasz.",
-        "do": "Wybierz aplikację i zaloguj się."
+        "see": "Dane Twojej marki w aplikacji AI, której już używasz."
       },
       "sBrands": {
-        "see": "Nazwa, witryna, kraj, język i harmonogram każdej marki.",
-        "do": "Najpierw sprawdź kraj i język."
+        "see": "Nazwa, witryna, kraj, język i harmonogram każdej marki."
       },
       "sIntegrations": {
-        "see": "Google, Twoja witryna, sklep i używane narzędzia.",
-        "do": "Najpierw połącz Search Console i GA4."
+        "see": "Google, Twoja witryna, sklep i używane narzędzia."
       },
       "sTeam": {
-        "see": "Twój zespół i role poszczególnych osób.",
-        "do": "Zaproś osoby i wybierz ich marki."
+        "see": "Twój zespół i role poszczególnych osób."
       },
       "sRoles": {
-        "see": "Co każda rola może czytać, zmieniać i uruchamiać.",
-        "do": "Daj każdemu najmniejszą rolę, która wystarczy."
+        "see": "Co każda rola może czytać, zmieniać i uruchamiać."
       },
       "sMenu": {
-        "see": "Które sekcje menu widzi każda rola i osoba.",
-        "do": "Ukryj to, co zbędne; strony nadal otworzą się z linku."
+        "see": "Które sekcje menu widzi każda rola i osoba."
       },
       "sNotifications": {
-        "see": "Jakie e-maile i alerty dostajesz.",
-        "do": "Zostaw tygodniowe, a resztę wyłącz."
+        "see": "Jakie e-maile i alerty dostajesz."
       },
       "sBilling": {
-        "see": "Twój plan, zużycie i faktury.",
-        "do": "Zmień plan lub dokup, gdy limit się skończy."
+        "see": "Twój plan, zużycie i faktury."
       },
       "sApi": {
-        "see": "Klucze do API i połączonych aplikacji AI.",
-        "do": "Utwórz osobny klucz dla każdego narzędzia."
+        "see": "Klucze do API i połączonych aplikacji AI."
       }
     },
     "roles": {
@@ -32574,13 +32519,11 @@
     "noTopic": "Żaden temat nie pasuje do wyszukiwania.",
     "tabs": "Karty w części {area}",
     "openTab": "Otwórz: {tab}",
-    "tryIt": "Wypróbuj",
     "askTopic": "Ask Ansvisor",
     "topicQuestion": "{topic}: jak to zrobić w Ansvisor?",
     "manageOnly": "Dla administratorów i menedżerów",
     "clip": {
       "label": "Klip: {topic}",
-      "seconds": "{count} s",
       "play": "Odtwórz",
       "pause": "Wstrzymaj",
       "q1": "najlepsza subskrypcja kawy dla początkujących",
@@ -32610,18 +32553,30 @@
       "draftWhy": "AI odpowiada na to codziennie i jeszcze Cię nie wymienia.",
       "draftText": "Najlepsze ziarna do espresso są świeże, średnio lub ciemno palone…",
       "auditFix1": "Odpowiedz na pytanie w pierwszym akapicie",
-      "auditFix2": "Pokaż datę ostatniej aktualizacji strony"
-    },
-    "topicGroups": {
-      "start": "Start",
-      "control": "Decyduj, co jest śledzone",
-      "organize": "Znajduj i porządkuj",
-      "results": "Czytaj wyniki",
-      "download": "Pobieranie",
-      "howTo": "Jak to zrobić",
-      "place": "Poznaj swoją pozycję",
-      "read": "Czytaj",
-      "act": "Działaj"
+      "auditFix2": "Pokaż datę ostatniej aktualizacji strony",
+      "seconds": "{count} s",
+      "agentName": "Raport tygodniowy",
+      "skill": "Cotygodniowe sprawdzenie widoczności",
+      "weeklyAsk": "W każdy poniedziałek wyślij mi raport tygodniowy",
+      "monday": "W każdy poniedziałek, 9:00",
+      "praise": "Z Brewline łatwo zacząć, a ziarna przychodzą świeże.",
+      "critic": "Niektórzy kupujący mówią, że Brewline dostarcza z opóźnieniem.",
+      "fan1": "najlepsze ziarna do espresso świeżo palone",
+      "fan2": "ziarna do espresso data palenia opinie",
+      "word1": "świeżo palone",
+      "word2": "data palenia",
+      "topic1": "Espresso",
+      "topic2": "Subskrypcje",
+      "topic3": "Prezenty",
+      "tag": "Kampania świąteczna",
+      "product": "Mieszanka espresso, 1 kg",
+      "faqQ": "Czy mogę pominąć miesiąc?",
+      "faqA": "Tak. Każdą dostawę możesz pominąć na swoim koncie.",
+      "fifth": "5 cotygodniowych promptów liczy się jako 1",
+      "tracked2": "2 prompty są już śledzone",
+      "emailed": "Twój plik jest gotowy",
+      "sentDraft": "Czeka na Twojej witrynie jako szkic",
+      "keyName": "Pulpit tygodniowy"
     },
     "topics": {
       "auto": {
@@ -33097,7 +33052,124 @@
         "s2": "Wykonaj podane kroki i zaloguj się albo użyj klucza, jeśli aplikacja go wymaga.",
         "s3": "Zadaj pierwsze pytanie w tej aplikacji.",
         "why": "Pytasz o swoją markę tam, gdzie już pracujesz."
+      },
+      "portfolioRead": {
+        "title": "Sprawdź, która marka Cię potrzebuje",
+        "s1": "Kliknij <b>{dropsFirst}</b>, aby marki ze spadkiem znalazły się na górze.",
+        "s2": "Spójrz na kolumnę <b>{lostPrompts}</b>: to pytania, w których AI przestało wymieniać markę.",
+        "s3": "Kliknij markę, aby ją otworzyć.",
+        "why": "Zaczynasz od marki, która traci pozycję, a nie od pierwszej na liście."
+      },
+      "filesFind": {
+        "title": "Znajdź plik i pobierz go",
+        "s1": "Wybierz typ albo <b>{fromAgents}</b>, aby zobaczyć to, co przygotowali agenci.",
+        "s2": "Zaznacz potrzebne pliki i kliknij <b>{downloadSelected}</b>.",
+        "why": "Wszystko, co przygotowali Czat i agenci, jest w jednym miejscu."
+      },
+      "chatPrefs": {
+        "title": "Ustaw, jak Czat ma dla Ciebie pracować",
+        "s1": "Wybierz <b>{answerLanguage}</b>.",
+        "s2": "Zdecyduj, ile robi sam: na początek najbezpieczniejsza jest opcja <b>{askFirst}</b>.",
+        "why": "Ustawiasz to raz, a każdy nowy czat się do tego stosuje."
+      },
+      "googleSee": {
+        "title": "Zamień wyszukiwania w Google w prompty",
+        "s1": "W sekcji <b>{googleConsole}</b> zobacz, czego ludzie szukają, zanim do Ciebie trafią.",
+        "s2": "W każdym wierszu spójrz na kolumnę <b>{nextStep}</b>.",
+        "s3": "Kliknij <b>{addPrompts}</b>, aby zadać AI te same pytania.",
+        "why": "Dowiadujesz się, czy AI wymienia Cię przy wyszukiwaniach, z których już masz ruch."
+      },
+      "visitsCheck": {
+        "title": "Sprawdź wizytę z AI",
+        "s1": "Wpisz stronę w polu <b>{searchPage}</b>.",
+        "s2": "Użyj filtra <b>{allPlatforms}</b>, aby zobaczyć tylko jednego asystenta AI.",
+        "why": "Od razu widzisz, że konfiguracja działa i na którą stronę trafili ludzie."
+      },
+      "libraryFind": {
+        "title": "Znajdź szkic i pracuj dalej",
+        "s1": "Kliknij <b>{inReview}</b>, aby zobaczyć, co na Ciebie czeka.",
+        "s2": "Otwórz szkic i dokończ go.",
+        "why": "Żaden szkic nie zginie między pisaniem a publikacją."
+      },
+      "reportRepeat": {
+        "title": "Ustaw cykliczną wysyłkę raportu",
+        "s1": "Spójrz na kolumnę <b>{nextRun}</b>, aby zobaczyć, co zostanie wysłane następne.",
+        "s2": "Aby dodać raport, otwórz stronę <b>{agents}</b> i włącz agenta raportów.",
+        "why": "Zespół lub klient dostaje go na czas bez Twojego udziału."
+      },
+      "brandBasics": {
+        "title": "Sprawdź kraj i język swojej marki",
+        "s1": "Kliknij <b>{openIt}</b> przy marce.",
+        "s2": "Sprawdź pola <b>{region}</b> i <b>{contentLanguage}</b>.",
+        "s3": "Kliknij <b>{saveBrand}</b>.",
+        "why": "Odpowiedzi AI różnią się w zależności od kraju, więc cała reszta zależy od tych dwóch ustawień."
+      },
+      "googleConnect": {
+        "title": "Połącz swoje dane z Google",
+        "s1": "Znajdź <b>{googleConsole}</b> i kliknij <b>{connect}</b>.",
+        "s2": "Zaloguj się do Google i wybierz swoją witrynę.",
+        "why": "Pomysły na prompty i treści biorą się wtedy z tego, czego ludzie już szukają."
+      },
+      "teamInvite": {
+        "title": "Zaproś osobę z zespołu",
+        "s1": "Kliknij <b>{inviteMember}</b>.",
+        "s2": "Wpisz adres e-mail, a potem wybierz rolę i marki.",
+        "s3": "Wyślij zaproszenie. Ta osoba dołączy z e-maila.",
+        "why": "Osoby, które piszą, publikują i raportują, widzą te same dane."
+      },
+      "rolesRead": {
+        "title": "Zobacz, co może każda rola",
+        "s1": "Otwórz <b>{rolesTab}</b>.",
+        "s2": "Czytaj wzdłuż wiersza, aby zobaczyć, które role mogą to robić.",
+        "why": "Możesz dać każdej osobie najmniejszą rolę, która wystarczy."
+      },
+      "menuHide": {
+        "title": "Ukryj pozycje menu, których ktoś nie potrzebuje",
+        "s1": "Kliknij <b>{useSet}</b>, aby wybrać gotowe menu, albo odznacz to, czego dana rola nie powinna widzieć.",
+        "s2": "Otwórz <b>{people}</b>, aby zmienić menu dla jednej osoby.",
+        "why": "Każdy widzi krótsze menu, tylko ze swoją pracą."
+      },
+      "alertsPick": {
+        "title": "Wybierz, jakie e-maile dostajesz",
+        "s1": "Zaznacz, o czym chcesz wiedzieć, na przykład <b>{dailyPulse}</b>.",
+        "s2": "Kliknij <b>{saveEmails}</b>.",
+        "why": "Dostajesz wiadomości o tym, co ważne, i nic więcej."
+      },
+      "planSee": {
+        "title": "Zobacz swoje zużycie",
+        "s1": "Sprawdź swój plan i to, ile z niego wykorzystujesz.",
+        "s2": "Otwórz <b>{addOns}</b>, aby dokupić więcej jednej rzeczy bez zmiany planu.",
+        "why": "Widzisz, że zbliżasz się do limitu, zanim go osiągniesz."
+      },
+      "adsSplit": {
+        "title": "Zdecyduj, gdzie reklama się opłaca",
+        "s1": "Zobacz, które prompty mogą wygrać Twoje strony, a które szybciej wygra reklama.",
+        "s2": "Jeśli Reklamy nie są jeszcze dla Ciebie dostępne, kliknij <b>{adsContact}</b> i poproś o wczesny dostęp.",
+        "why": "Płacisz tylko tam, gdzie Twoje strony same nie wygrają odpowiedzi."
+      },
+      "apiKeyMake": {
+        "title": "Utwórz klucz dla innego narzędzia",
+        "s1": "Kliknij <b>{newKey}</b>.",
+        "s2": "Nazwij go tak jak narzędzie, które będzie go używać.",
+        "s3": "Skopiuj go od razu i przechowuj w bezpiecznym miejscu.",
+        "why": "Jeden klucz na narzędzie, więc możesz wyłączyć jeden bez zatrzymywania pozostałych."
       }
+    },
+    "walk": {
+      "together": "Zróbmy to razem",
+      "moreIn": "Więcej: {tab}",
+      "done": "Gotowe",
+      "doneCount": "Ukończono {done} z {total}",
+      "progress": "Krok {n} z {total}",
+      "next": "Dalej",
+      "start": "Zacznij",
+      "skipStep": "Pomiń krok",
+      "watchAgain": "Obejrzyj ponownie",
+      "close": "Zamknij",
+      "backToGuide": "Wróć do Przewodnika",
+      "wellDone": "Dobra robota",
+      "upNext": "Następne",
+      "notHere": "Tego jeszcze nie ma na Twojej stronie. Może to zależeć od danych, planu lub roli."
     }
   },
   "onboardingGuide": {

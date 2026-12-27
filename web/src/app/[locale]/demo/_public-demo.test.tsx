@@ -127,18 +127,18 @@ describe('PublicDemo', () => {
   it('shows the whole Guide: its topics, its clips, and the way to the demo’s own pages', () => {
     open('guide');
     expect(main().querySelector('h2')?.textContent).toBe('Prompts');
-    act(() => button('Read the full AI answers12 s').click());
-    expect(main().querySelector('[data-slot="guide-clip"]')).not.toBeNull();
-    const tryIt = [...main().querySelectorAll('a')].find((a) => a.textContent === 'Try it');
-    expect(tryIt?.getAttribute('href')).toBe('#prompts');
+    act(() => main().querySelector<HTMLElement>('[data-guide-card="answer"]')!.click());
+    expect(main().querySelector('[data-guide-topic="answer"] [data-slot="guide-clip"]')).not.toBe(
+      null,
+    );
+    const openTab = [...main().querySelectorAll('a')].find((a) => a.textContent === 'Open Tracked');
+    expect(openTab?.getAttribute('href')).toBe('#prompts');
     // What the demo doesn't do asks to sign up.
-    act(() => button('Add your own prompt list11 s').click());
-    act(() => button('Try it').click());
+    act(() => button('Do it together').click());
     expect(dialog()?.textContent).toContain('Sign up to add your prompts');
     act(() => button('Keep looking', dialog()!).click());
     const areas = [...main().querySelectorAll('nav button')].map((b) => b.textContent);
     expect(areas).toEqual([
-      'Chat',
       'Visibility',
       'Prompts',
       'Competitors',
@@ -147,6 +147,7 @@ describe('PublicDemo', () => {
       'Action Center',
       'Content',
       'Audit',
+      'Chat',
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });

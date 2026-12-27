@@ -1,30 +1,21 @@
 /**
  * The Guide's how-to topics (the owner, 27 Dec 2026): under a tab of an
- * area, the things people do there, each in a few short steps with
- * what it is good for. The words are `guide.topics.{id}` in the messages:
+ * area, the things people do there. Each is shown by a clip
+ * (components/guide/guide-clips.tsx) and can be done together on the real page
+ * (lib/guide-walks.ts), in a few short steps with what it is good for. The words are `guide.topics.{id}` in the messages:
  * `title`, `s1` to `s{steps}` and `why`. A step names a button as `{addPrompt}`,
  * which is read from the button's own message (GUIDE_NAMES), so the Guide always
  * calls it what the screen does, in every language.
  */
 
-export type GuideClipId = 'answer' | 'pause' | 'own' | 'why' | 'ask' | 'action' | 'draft' | 'audit';
-
 export interface GuideTopic {
   id: string;
   /** How many steps its words have. */
   steps: number;
-  /** Where "Try it" goes; none for what opens from the area's own button. */
+  /** The page it is done on; none for what opens from the area's own button. */
   href?: string;
   /** Only admins and managers can do it. */
   manage?: boolean;
-  /** The short clip that shows it. */
-  clip?: GuideClipId;
-}
-
-export interface GuideTopicGroup {
-  /** Its name: `guide.topicGroups.{id}`. */
-  id: string;
-  topics: GuideTopic[];
 }
 
 const TRACKED = '/dashboard/prompts/tracked';
@@ -41,316 +32,123 @@ const ACTIONS = '/dashboard/action-center';
 const CONTENT = '/dashboard/content';
 const AUDIT = '/dashboard/audit';
 const REPORTS = '/dashboard/reports';
+const SETTINGS = '/dashboard/settings';
 
 /** Opens Add Prompt on Bulk import, on Tracked. */
 export const ADD_LIST_HREF = `${TRACKED}?add=bulk`;
 
 /** By the id of the tab's own row in the Guide (lib/guide.ts). */
-export const GUIDE_TOPICS: Readonly<Record<string, GuideTopicGroup[]>> = {
+export const GUIDE_TOPICS: Readonly<Record<string, readonly GuideTopic[]>> = {
   tracked: [
-    {
-      id: 'start',
-      topics: [
-        { id: 'auto', steps: 3, href: TRACKED },
-        { id: 'own', steps: 4, href: ADD_LIST_HREF, manage: true, clip: 'own' },
-        { id: 'data', steps: 3, href: OVERVIEW },
-      ],
-    },
-    {
-      id: 'control',
-      topics: [
-        { id: 'pause', steps: 4, href: TRACKED, manage: true, clip: 'pause' },
-        { id: 'weekly', steps: 3, href: TRACKED, manage: true },
-        { id: 'loc', steps: 4, href: TRACKED, manage: true },
-      ],
-    },
-    {
-      id: 'organize',
-      topics: [
-        { id: 'search', steps: 3, href: TRACKED },
-        { id: 'perf', steps: 4, href: TRACKED },
-        { id: 'tags', steps: 3, href: TRACKED, manage: true },
-        { id: 'board', steps: 3, href: TRACKED, manage: true },
-        { id: 'cols', steps: 3, href: TRACKED },
-        { id: 'focus', steps: 3, href: TRACKED },
-      ],
-    },
-    {
-      id: 'results',
-      topics: [
-        { id: 'answer', steps: 4, href: TRACKED, clip: 'answer' },
-        { id: 'demand', steps: 3, href: TRACKED },
-      ],
-    },
-    {
-      id: 'download',
-      topics: [
-        { id: 'csv', steps: 2, href: TRACKED },
-        { id: 'all', steps: 4, href: OVERVIEW },
-      ],
-    },
+    { id: 'own', steps: 4, href: ADD_LIST_HREF, manage: true },
+    { id: 'pause', steps: 4, href: TRACKED, manage: true },
+    { id: 'weekly', steps: 3, href: TRACKED, manage: true },
+    { id: 'answer', steps: 4, href: TRACKED },
+    { id: 'perf', steps: 4, href: TRACKED },
+    { id: 'loc', steps: 4, href: TRACKED, manage: true },
+    { id: 'tags', steps: 3, href: TRACKED, manage: true },
+    { id: 'board', steps: 3, href: TRACKED, manage: true },
+    { id: 'search', steps: 3, href: TRACKED },
+    { id: 'cols', steps: 3, href: TRACKED },
+    { id: 'demand', steps: 3, href: TRACKED },
+    { id: 'csv', steps: 2, href: TRACKED },
+    { id: 'all', steps: 4, href: OVERVIEW },
+    { id: 'focus', steps: 3, href: TRACKED },
+    { id: 'auto', steps: 3, href: TRACKED },
+    { id: 'data', steps: 3, href: OVERVIEW },
   ],
   suggestions: [
-    {
-      id: 'howTo',
-      topics: [
-        { id: 'find', steps: 3, href: SUGGESTIONS, manage: true },
-        { id: 'newTopic', steps: 3, href: SUGGESTIONS, manage: true },
-      ],
-    },
+    { id: 'find', steps: 3, href: SUGGESTIONS, manage: true },
+    { id: 'newTopic', steps: 3, href: SUGGESTIONS, manage: true },
   ],
   topics: [
-    {
-      id: 'howTo',
-      topics: [
-        { id: 'topicRead', steps: 4, href: TOPICS },
-        { id: 'topicManage', steps: 3, href: TOPICS, manage: true },
-      ],
-    },
+    { id: 'topicRead', steps: 4, href: TOPICS },
+    { id: 'topicManage', steps: 3, href: TOPICS, manage: true },
   ],
   fanouts: [
-    {
-      id: 'howTo',
-      topics: [
-        { id: 'fanoutRead', steps: 2, href: FANOUTS },
-        { id: 'fanoutUse', steps: 3, href: FANOUTS, manage: true },
-      ],
-    },
+    { id: 'fanoutRead', steps: 2, href: FANOUTS },
+    { id: 'fanoutUse', steps: 3, href: FANOUTS, manage: true },
   ],
   overview: [
-    {
-      id: 'place',
-      topics: [
-        { id: 'score', steps: 3, href: OVERVIEW },
-        { id: 'compare', steps: 3, href: OVERVIEW },
-        { id: 'platform', steps: 3, href: OVERVIEW },
-      ],
-    },
-    {
-      id: 'act',
-      topics: [
-        { id: 'why', steps: 3, href: OVERVIEW, clip: 'why' },
-        { id: 'next', steps: 3, href: OVERVIEW },
-      ],
-    },
+    { id: 'why', steps: 3, href: OVERVIEW },
+    { id: 'score', steps: 3, href: OVERVIEW },
+    { id: 'compare', steps: 3, href: OVERVIEW },
+    { id: 'platform', steps: 3, href: OVERVIEW },
+    { id: 'next', steps: 3, href: OVERVIEW },
   ],
   mentions: [
-    {
-      id: 'read',
-      topics: [
-        { id: 'skip', steps: 3, href: MENTIONS },
-        { id: 'say', steps: 3, href: MENTIONS },
-      ],
-    },
-    {
-      id: 'act',
-      topics: [
-        { id: 'fix', steps: 3, href: MENTIONS, manage: true },
-        { id: 'share', steps: 2, href: MENTIONS },
-      ],
-    },
+    { id: 'skip', steps: 3, href: MENTIONS },
+    { id: 'say', steps: 3, href: MENTIONS },
+    { id: 'fix', steps: 3, href: MENTIONS, manage: true },
+    { id: 'share', steps: 2, href: MENTIONS },
   ],
   citations: [
-    {
-      id: 'read',
-      topics: [
-        { id: 'pages', steps: 3, href: CITATIONS },
-        { id: 'decay', steps: 3, href: CITATIONS },
-      ],
-    },
-    {
-      id: 'act',
-      topics: [
-        { id: 'gaps', steps: 3, href: CITATIONS },
-        { id: 'google', steps: 3, href: CITATIONS },
-      ],
-    },
+    { id: 'pages', steps: 3, href: CITATIONS },
+    { id: 'decay', steps: 3, href: CITATIONS },
+    { id: 'gaps', steps: 3, href: CITATIONS },
+    { id: 'google', steps: 3, href: CITATIONS },
   ],
-  products: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'productShelf', steps: 3, href: '/dashboard/shopping' }],
-    },
-  ],
+  products: [{ id: 'productShelf', steps: 3, href: '/dashboard/shopping' }],
   home: [
-    {
-      id: 'howTo',
-      topics: [
-        { id: 'chatAsk', steps: 3, href: CHAT, clip: 'ask' },
-        { id: 'chatMode', steps: 3, href: CHAT },
-        { id: 'chatPage', steps: 3, href: CHAT },
-      ],
-    },
+    { id: 'chatAsk', steps: 3, href: CHAT },
+    { id: 'chatMode', steps: 3, href: CHAT },
+    { id: 'chatPage', steps: 3, href: CHAT },
   ],
-  panel: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'panelAsk', steps: 3, href: OVERVIEW }],
-    },
-  ],
-  inbox: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'inboxOk', steps: 2, href: `${CHAT}/inbox` }],
-    },
-  ],
-  skills: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'skillRun', steps: 3, href: `${CHAT}/skills` }],
-    },
-  ],
-  agents: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'agentOn', steps: 3, href: '/dashboard/agents', manage: true }],
-    },
-  ],
-  jobs: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'jobMake', steps: 3, href: `${CHAT}/scheduled` }],
-    },
-  ],
-  nextGoal: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'passRival', steps: 3, href: COMPETITORS }],
-    },
-  ],
+  panel: [{ id: 'panelAsk', steps: 3, href: OVERVIEW }],
+  inbox: [{ id: 'inboxOk', steps: 2, href: `${CHAT}/inbox` }],
+  skills: [{ id: 'skillRun', steps: 3, href: `${CHAT}/skills` }],
+  agents: [{ id: 'agentOn', steps: 3, href: '/dashboard/agents', manage: true }],
+  jobs: [{ id: 'jobMake', steps: 3, href: `${CHAT}/scheduled` }],
+  nextGoal: [{ id: 'passRival', steps: 3, href: COMPETITORS }],
   headToHead: [
-    {
-      id: 'howTo',
-      topics: [
-        { id: 'headCompare', steps: 3, href: COMPETITORS },
-        { id: 'rivalAdd', steps: 2, href: COMPETITORS, manage: true },
-      ],
-    },
+    { id: 'headCompare', steps: 3, href: COMPETITORS },
+    { id: 'rivalAdd', steps: 2, href: COMPETITORS, manage: true },
   ],
-  tOverview: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'trafficConnect', steps: 3, href: TRAFFIC, manage: true }],
-    },
-  ],
-  tPages: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'trafficPages', steps: 3, href: `${TRAFFIC}?tab=pages` }],
-    },
-  ],
-  tLedger: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'ledgerOn', steps: 3, href: `${TRAFFIC}?tab=conversions`, manage: true }],
-    },
-  ],
-  tBots: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'botsStuck', steps: 3, href: `${TRAFFIC}?tab=bots` }],
-    },
-  ],
-  dashboards: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'dashMake', steps: 3, href: '/dashboard/dashboards' }],
-    },
-  ],
+  tOverview: [{ id: 'trafficConnect', steps: 3, href: TRAFFIC, manage: true }],
+  tPages: [{ id: 'trafficPages', steps: 3, href: `${TRAFFIC}?tab=pages` }],
+  tLedger: [{ id: 'ledgerOn', steps: 3, href: `${TRAFFIC}?tab=conversions`, manage: true }],
+  tBots: [{ id: 'botsStuck', steps: 3, href: `${TRAFFIC}?tab=bots` }],
+  dashboards: [{ id: 'dashMake', steps: 3, href: '/dashboard/dashboards' }],
   generated: [
-    {
-      id: 'howTo',
-      topics: [
-        { id: 'reportMake', steps: 3, href: REPORTS },
-        { id: 'reportShare', steps: 3, href: REPORTS, manage: true },
-      ],
-    },
+    { id: 'reportMake', steps: 3, href: REPORTS },
+    { id: 'reportShare', steps: 3, href: REPORTS, manage: true },
   ],
-  playbook: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'routePick', steps: 3, href: `${ACTIONS}/playbook`, manage: true }],
-    },
+  playbook: [{ id: 'routePick', steps: 3, href: `${ACTIONS}/playbook`, manage: true }],
+  today: [{ id: 'todayStart', steps: 3, href: `${ACTIONS}/today` }],
+  actions: [{ id: 'actionDo', steps: 4, href: `${ACTIONS}/actions` }],
+  signals: [{ id: 'signalRead', steps: 3, href: `${ACTIONS}/signals` }],
+  opportunities: [{ id: 'draftStart', steps: 4, href: CONTENT }],
+  plan: [{ id: 'planTop', steps: 3, href: `${CONTENT}/plan` }],
+  calendar: [{ id: 'calDay', steps: 2, href: `${CONTENT}/calendar` }],
+  editor: [{ id: 'editorSend', steps: 3, href: `${CONTENT}/editor`, manage: true }],
+  faqs: [{ id: 'faqMake', steps: 4, href: `${CONTENT}/faqs`, manage: true }],
+  aOverview: [{ id: 'auditRun', steps: 4, href: `${AUDIT}?tab=pages` }],
+  aPages: [{ id: 'auditRead', steps: 3, href: `${AUDIT}?tab=pages` }],
+  aIssues: [{ id: 'issuesBatch', steps: 3, href: `${AUDIT}?tab=issues` }],
+  mcp: [{ id: 'mcpConnect', steps: 3 }],
+  portfolio: [{ id: 'portfolioRead', steps: 3, href: '/dashboard/portfolio' }],
+  files: [{ id: 'filesFind', steps: 2, href: `${CHAT}/files` }],
+  chatSettings: [{ id: 'chatPrefs', steps: 2, href: `${CHAT}/settings` }],
+  tGoogle: [{ id: 'googleSee', steps: 3, href: `${TRAFFIC}?tab=google` }],
+  tVisits: [{ id: 'visitsCheck', steps: 2, href: `${TRAFFIC}?tab=visits` }],
+  library: [{ id: 'libraryFind', steps: 2, href: `${CONTENT}/library` }],
+  scheduled: [{ id: 'reportRepeat', steps: 2, href: `${REPORTS}?tab=scheduled` }],
+  sBrands: [{ id: 'brandBasics', steps: 3, href: `${SETTINGS}/brands`, manage: true }],
+  sIntegrations: [
+    { id: 'googleConnect', steps: 2, href: `${SETTINGS}/integrations`, manage: true },
   ],
-  today: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'todayStart', steps: 3, href: `${ACTIONS}/today` }],
-    },
-  ],
-  actions: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'actionDo', steps: 4, href: `${ACTIONS}/actions`, clip: 'action' }],
-    },
-  ],
-  signals: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'signalRead', steps: 3, href: `${ACTIONS}/signals` }],
-    },
-  ],
-  opportunities: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'draftStart', steps: 4, href: CONTENT, clip: 'draft' }],
-    },
-  ],
-  plan: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'planTop', steps: 3, href: `${CONTENT}/plan` }],
-    },
-  ],
-  calendar: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'calDay', steps: 2, href: `${CONTENT}/calendar` }],
-    },
-  ],
-  editor: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'editorSend', steps: 3, href: `${CONTENT}/editor`, manage: true }],
-    },
-  ],
-  faqs: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'faqMake', steps: 4, href: `${CONTENT}/faqs`, manage: true }],
-    },
-  ],
-  aOverview: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'auditRun', steps: 4, href: `${AUDIT}?tab=pages`, clip: 'audit' }],
-    },
-  ],
-  aPages: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'auditRead', steps: 3, href: `${AUDIT}?tab=pages` }],
-    },
-  ],
-  aIssues: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'issuesBatch', steps: 3, href: `${AUDIT}?tab=issues` }],
-    },
-  ],
-  mcp: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'mcpConnect', steps: 3 }],
-    },
-  ],
+  sTeam: [{ id: 'teamInvite', steps: 3, href: `${SETTINGS}/roles-access`, manage: true }],
+  sRoles: [{ id: 'rolesRead', steps: 2, href: `${SETTINGS}/roles-access?view=roles` }],
+  sMenu: [{ id: 'menuHide', steps: 2, href: `${SETTINGS}/menu-access`, manage: true }],
+  sNotifications: [{ id: 'alertsPick', steps: 2, href: `${SETTINGS}/notifications` }],
+  sBilling: [{ id: 'planSee', steps: 2, href: `${SETTINGS}/billing` }],
+  sApi: [{ id: 'apiKeyMake', steps: 3, href: `${SETTINGS}/api-keys`, manage: true }],
+  ads: [{ id: 'adsSplit', steps: 2, href: '/dashboard/ads' }],
 };
 
 /** Every topic of the tabs given, in order. */
 export const topicsOf = (rowIds: readonly string[]): { rowId: string; topic: GuideTopic }[] =>
-  rowIds.flatMap((rowId) =>
-    (GUIDE_TOPICS[rowId] ?? []).flatMap((group) => group.topics.map((topic) => ({ rowId, topic }))),
-  );
+  rowIds.flatMap((rowId) => (GUIDE_TOPICS[rowId] ?? []).map((topic) => ({ rowId, topic })));
 
 /** What a step calls each thing on the screen: the message the screen itself shows. */
 export const GUIDE_NAMES: Readonly<Record<string, string>> = {
@@ -522,4 +320,30 @@ export const GUIDE_NAMES: Readonly<Record<string, string>> = {
   shelf: 'shopping.tabShelf',
   whyNotYou: 'shopping.shelf.whyNot.link',
   readiness: 'shopping.tabReadiness',
+  dropsFirst: 'brands.portfolio.sorts.drops',
+  lostPrompts: 'brands.portfolio.columns.lost',
+  fromAgents: 'chatFiles.filters.agents',
+  downloadSelected: 'chatFiles.downloadSelected',
+  answerLanguage: 'chatShell.settings.language.label',
+  googleConsole: 'traffic.google.title',
+  nextStep: 'traffic.google.taking.columns.next',
+  addPrompts: 'traffic.google.taking.addPrompts',
+  searchPage: 'traffic.searchLabel',
+  allPlatforms: 'traffic.allPlatforms',
+  inReview: 'contentEditor.library.tabs.in_review',
+  agents: 'nav.agents',
+  nextRun: 'reports.scheduled.columns.nextRun',
+  openIt: 'settings.brandsSection.open',
+  region: 'brands.settings.region',
+  contentLanguage: 'brands.settings.contentLanguage',
+  saveBrand: 'brands.settings.saveChanges',
+  inviteMember: 'settings.team_inviteMember',
+  rolesTab: 'settings.teamViews.roles',
+  useSet: 'settings.menuAccess.useSet',
+  people: 'settings.menuAccess.views.people',
+  dailyPulse: 'settings.yourEmails.kinds.daily_pulse.name',
+  saveEmails: 'settings.yourEmails.save',
+  addOns: 'settings.billingTabs.addOns',
+  adsContact: 'ads.earlyAccess.contact',
+  newKey: 'settings.apiKeys_newKey',
 };
