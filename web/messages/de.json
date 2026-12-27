@@ -20960,7 +20960,6 @@
       },
       "dismissFailed": "Verwerfen fehlgeschlagen",
       "title": "Prompt-Vorschläge",
-      "description": "KI-gestützte Vorschläge auf Basis Ihrer Daten und Branchentrends.",
       "clearAllTitle": "Alle unten gelisteten Vorschläge verwerfen",
       "clearAll": "Alle löschen",
       "generateNew": "Neue Vorschläge erzeugen",
@@ -20978,18 +20977,23 @@
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
       "impressions": "{impressions} Impr./Mon.",
       "dismissOne": "Vorschlag verwerfen",
-      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen"
+      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen",
+      "views": {
+        "label": "Prompts oder neue Themen",
+        "prompts": "Prompts",
+        "topics": "Neue Themen",
+        "promptsHint": "Fragen, die Ihre Käufer der KI stellen.",
+        "promptsAdd": "Fügen Sie eine mit + hinzu, und wir verfolgen sie jeden Tag.",
+        "topicsHint": "Themen, die Sie noch nicht verfolgen. Fügen Sie eines hinzu, und es bringt eigene Prompts mit."
+      }
     },
     "discover": {
-      "title": "Neue Wachstumsbereiche entdecken",
-      "count": "{count, plural, one {# Idee} other {# Ideen}}",
+      "count": "{count, plural, one {# Idee} other {# Ideen}} · die aus Ihren eigenen Daten zuerst",
       "refresh": "Neue Themenideen holen",
       "refreshing": "Themen werden gesucht…",
       "refreshFailed": "Neue Themenideen konnten nicht geladen werden. Versuchen Sie es erneut.",
       "noneFound": "Gerade keine neuen Themenideen. Versuchen Sie es später erneut.",
       "find": "Neue Themen finden",
-      "slim": "Finden Sie Themen, die Ihre Prompts noch nicht abdecken.",
-      "hide": "Ideen ausblenden. Neue Themen finden holt sie zurück.",
       "fromCatalog": "Aus Ihrem Katalog",
       "catalogTitle": "Eine Kategorie Ihres Katalogs mit Produkten auf Lager, die noch keines Ihrer Themen abdeckt.",
       "fromResearch": "KI-Recherche",
@@ -20998,8 +21002,6 @@
       "whyResearch": "KI-Recherche zu Ihrer Marke und Branche hat es gefunden; keines Ihrer Themen deckt es ab.",
       "getPrompts": "Prompt-Ideen holen",
       "howMany": "Wie viele",
-      "more": "{count} weitere anzeigen",
-      "less": "Weniger anzeigen",
       "newTopic": "Neues Thema",
       "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
       "writing": "Prompts für dieses Thema werden geschrieben…",
@@ -21021,7 +21023,8 @@
       "gone": "Diese Idee wurde bereits hinzugefügt oder verworfen.",
       "fromSearches": "Aus KI-Suchen",
       "searchesTitle": "Eine Suche, die KI-Engines beim Beantworten Ihrer Prompts durchgeführt haben.",
-      "whySearch": "Die KI hat beim Beantworten Ihrer Prompts {count, plural, one {einmal} other {# Mal}} nach „{query}“ gesucht."
+      "whySearch": "Die KI hat beim Beantworten Ihrer Prompts {count, plural, one {einmal} other {# Mal}} nach „{query}“ gesucht.",
+      "empty": "Gerade keine Themenideen. Finden Sie Themen, die Ihre Prompts noch nicht abdecken."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22317,8 +22320,6 @@
         "ga": "Themen- und Prompt-Vorschläge auch aus den Seiten, die Menschen auf Ihrer Website besuchen.",
         "catalog": "Themen aus Kategorien ohne Thema und Kauffragen zu Ihren Bestsellern."
       },
-      "hide": "Datenquellen ausblenden",
-      "connectAll": "Datenquellen verbinden",
       "secure": "Ihre Daten sind sicher und werden nie geteilt.",
       "connected": "Verbunden",
       "enabled": "Aktiv",
@@ -22330,10 +22331,8 @@
       "answersName": "Ihre KI-Antworten und Wettbewerber",
       "searchDataName": "Unsere Suchdaten (DataForSEO)",
       "line": {
-        "ready": "Vorschläge bereit:",
-        "from": "aus {sources}.",
+        "from": "Vorschläge kommen aus {sources}.",
         "invite": "{missing, select, both {Verbinden Sie auch GSC und GA4; dann nutzt Ansvisor für Vorschläge auch die Suchen und Besuche auf Ihrer Website.} gsc {Verbinden Sie auch GSC; dann nutzt Ansvisor für Vorschläge auch die Suchen, die zu Ihrer Website führen.} ga {Verbinden Sie auch GA4; dann nutzt Ansvisor für Vorschläge auch die Besuche auf Ihrer Website.} other {}}",
-        "details": "Details",
         "alwaysOn": "Immer aktiv",
         "byConnecting": "Per Verbindung hinzufügen",
         "answers": "Ihren KI-Antworten",
@@ -22342,7 +22341,8 @@
         "catalog": "Ihrem Katalog",
         "gsc": "Ihrer Search Console",
         "ga": "Ihrem GA4"
-      }
+      },
+      "count": "Aus {count, plural, one {# Quelle} other {# Quellen}}"
     },
     "volumeChart": {
       "empty": "Keine Volumendaten verfügbar",

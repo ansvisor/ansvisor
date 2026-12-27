@@ -249,7 +249,6 @@ import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
-import { showDataSources } from './_data-sources-panel';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
 import { TrackNowLine, useTrackNow } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
@@ -2675,10 +2674,6 @@ export default function PromptsPage() {
                       }
                     : undefined
                 }
-                onShowSources={() => {
-                  showDataSources();
-                  if (view !== 'suggestions') showSection('all', 'suggestions');
-                }}
               />
             )}
             {tab === 'all' && canManage && (

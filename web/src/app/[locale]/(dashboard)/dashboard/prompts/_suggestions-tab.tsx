@@ -7,9 +7,14 @@ import { getSuggestionSourceStates } from '@/lib/prompt-tab-reads';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
-import { DataSourcesPanel } from './_data-sources-panel';
-import { DiscoverTopicsCard, useTopicIdeas } from './_discover-topics';
-import { SuggestionsCard, type SuggestionsExporter } from './_suggestions-card';
+import { DISCOVER_TOPICS_ID } from '@/lib/topic-ideas';
+import { DataSources } from './_data-sources-panel';
+import { NewTopicsView, useTopicIdeas } from './_discover-topics';
+import {
+  SuggestionsCard,
+  type SuggestionsView,
+  type SuggestionsExporter,
+} from './_suggestions-card';
 
 /** A mapped source whose first sync has not landed yet. */
 export function isAwaitingData(s: SourceState): boolean {
@@ -22,9 +27,10 @@ const POLL_MS = 30_000;
 const MAX_POLLS = 20;
 
 /**
- * The Suggestions tab: the data-sources panel, "Discover new areas" (topic
- * ideas) and the suggestion list, fed by one read of which sources are
- * connected and whether their data has landed.
+ * The Suggestions tab, one card (owner, 27 Dec 2026): the suggestion list,
+ * and behind its switch the topics the brand doesn't track yet, with what
+ * feeds both at its corner. One read says which sources are connected and
+ * whether their data has landed.
  * While a freshly mapped source is still on its first sync the read repeats,
  * so the list can offer a refresh the moment the data arrives.
  */
@@ -93,30 +99,56 @@ export function SuggestionsTab({
     setPolls(0);
   }, [brandId]);
 
-  // "Discover new areas": topic ideas for admins and managers on a plan with
-  // topic suggestions, never on the demo brand. Read beside the prompt list
-  // (prompt-tab-reads): they stand above it, and coming later moved it down.
+  // New topics: ideas for admins and managers on a plan with topic
+  // suggestions, never on the demo brand. Read beside the prompt list
+  // (prompt-tab-reads), so the switch has both counts at once.
   const { canManage } = useUserRole();
   const { canUse } = useFeatureGate();
   const { isDemo } = useDemoBrand();
   const topicIdeasAllowed = canManage && canUse('topic_suggestions') && !isDemo;
   const topicIdeas = useTopicIdeas(brandId, topicIdeasAllowed);
 
+  // The view is in the address: the Topics tab and Today link to New topics.
+  const [view, setView] = useState<SuggestionsView>('prompts');
+  useEffect(() => {
+    const follow = () =>
+      setView(window.location.hash === `#${DISCOVER_TOPICS_ID}` ? 'topics' : 'prompts');
+    follow();
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  }, []);
+  const changeView = (next: SuggestionsView) => {
+    setView(next);
+    const { pathname, search } = window.location;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${pathname}${search}${next === 'topics' ? `#${DISCOVER_TOPICS_ID}` : ''}`,
+    );
+  };
+
   return (
-    <>
-      <DataSourcesPanel states={states} />
-      <DiscoverTopicsCard brandId={brandId} ideas={topicIdeas} onAdded={onAccepted} />
-      <SuggestionsCard
-        brandId={brandId}
-        onAccepted={onAccepted}
-        onAddTopic={onAddTopic}
-        sourceStates={states ?? null}
-        limitActions={limitActions}
-        upgradeAction={upgradeAction}
-        exportRef={exportRef}
-        onLoaded={onLoaded}
-        onCountChange={onCountChange}
-      />
-    </>
+    <SuggestionsCard
+      brandId={brandId}
+      onAccepted={onAccepted}
+      onAddTopic={onAddTopic}
+      sourceStates={states ?? null}
+      sources={<DataSources states={states} />}
+      newTopics={
+        topicIdeasAllowed
+          ? {
+              view,
+              onChange: changeView,
+              count: topicIdeas.loaded ? topicIdeas.ideas.length : null,
+              content: <NewTopicsView brandId={brandId} ideas={topicIdeas} onAdded={onAccepted} />,
+            }
+          : undefined
+      }
+      limitActions={limitActions}
+      upgradeAction={upgradeAction}
+      exportRef={exportRef}
+      onLoaded={onLoaded}
+      onCountChange={onCountChange}
+    />
   );
 }

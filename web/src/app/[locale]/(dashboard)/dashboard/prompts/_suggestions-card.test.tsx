@@ -928,15 +928,61 @@ describe('SuggestionsCard — layout (2026-12-11)', () => {
   const titled = (text: string) =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === text);
 
-  it('puts the search on the title’s line, the language beside the sources, and no New topics', async () => {
+  it('switches between the prompts and New topics, the list kept underneath (owner, 27 Dec 2026)', async () => {
+    viewer.role = 'manager';
+    const onChange = vi.fn();
+    const show = (view: 'prompts' | 'topics') =>
+      act(async () =>
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <SuggestionsCard
+              brandId="b1"
+              onAccepted={onAccepted}
+              sourceStates={null}
+              newTopics={{ view, onChange, count: 10, content: <p data-ideas>Ideas</p> }}
+            />
+          </NextIntlClientProvider>,
+        ),
+      );
+    actions.getPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [suggestion(1), suggestion(2)],
+      stale: false,
+    });
+    await show('prompts');
+    const views = () => [
+      ...container.querySelectorAll<HTMLButtonElement>('[data-slot="suggestions-views"] button'),
+    ];
+    expect(views().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['Prompts2', 'true'],
+      ['New topics10', 'false'],
+    ]);
+    const purpose = () => container.querySelector('[data-slot="suggestions-purpose"]')?.textContent;
+    expect(purpose()).toBe(
+      'Questions your buyers ask AI. Add one with + and we track it every day.',
+    );
+    expect(container.querySelector('[data-ideas]')).toBeNull();
+    await act(async () => views()[1].click());
+    expect(onChange).toHaveBeenCalledWith('topics');
+
+    await show('topics');
+    expect(purpose()).toContain("Subjects you don't track yet.");
+    expect(container.querySelector('[data-ideas]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="suggestions-toolbar"]')).toBeNull();
+    // Still there, out of sight, so nothing picked in it is lost.
+    const contents = [...container.querySelectorAll('[data-slot="card-content"]')];
+    expect(contents.map((el) => el.classList.contains('hidden'))).toEqual([false, true]);
+  });
+
+  it('puts the search above the toolbar, the language beside the sources, and no New topics', async () => {
     viewer.role = 'manager';
     await render(3);
     const header = container.querySelector('[data-slot="card-header"]')!;
     const search = header.querySelector('[data-slot="suggestions-search"]')!;
     // A small search button that opens the field (owner, 22 Dec 2026).
     expect(openSearch(search).placeholder).toMatch(/^Search prompts/);
-    // On the title's row, not in the toolbar below it.
-    expect(search.parentElement?.textContent).toContain('Prompt Suggestions');
+    // On the purpose's row, not in the toolbar below it.
+    expect(search.parentElement?.textContent).toContain('Questions your buyers ask AI.');
     const toolbar = header.querySelector('[data-slot="suggestions-toolbar"]')!;
     expect(toolbar.contains(search)).toBe(false);
     // The toolbar's pickers in order: the sources, then the language.
