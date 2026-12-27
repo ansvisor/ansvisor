@@ -1,6 +1,5 @@
 import { after } from 'next/server';
 import { hasFeature } from '@/config/plans';
-import { SKILL_LIBRARY } from '@/lib/chat/skills/library';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import type { ExportFormat, ExportKind, ImportKind } from './transfers';
 import { admin, detailText, recordActivity } from './record';
@@ -8,10 +7,11 @@ import { admin, detailText, recordActivity } from './record';
 /**
  * How a workspace is used, in its activity log (#3891): agent runs, with
  * the skills they used and how they ended, skills used in Chat, Site Audits
- * started, and data exported and imported. Server only. Names and titles alone: never a prompt, a chat, an agent's
- * instructions or what it wrote. Written on the plans with the log; changes
- * to settings and access are written on every plan (record.ts). None of
- * these throws, so a run ends the same whether its row was written or not.
+ * started, and data exported and imported. Server only. Names and titles
+ * alone: never a prompt, a chat, an agent's instructions or what it wrote.
+ * Written on the plans with the log; changes to settings and access are
+ * written on every plan (record.ts). None of these throws, so a run ends the
+ * same whether its row was written or not.
  *
  * The API server logs what runs there (server/src/lib/activity-usage.js).
  */
@@ -23,6 +23,8 @@ async function logsUsage(organizationId: string): Promise<boolean> {
 
 /** Skills' titles by their /names, in order: Ansvisor's own, else the workspace's; else the name. */
 async function skillTitles(organizationId: string, names: readonly string[]): Promise<string[]> {
+  // Loaded when a skill is named: exports and MCP don't need Chat's library.
+  const { SKILL_LIBRARY } = await import('@/lib/chat/skills/library');
   const titles = new Map(SKILL_LIBRARY.map((skill) => [skill.name, skill.title]));
   const own = names.filter((name) => !titles.has(name));
   if (own.length > 0) {
