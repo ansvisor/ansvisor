@@ -39,6 +39,7 @@ export function SuggestionsTab({
   onAccepted,
   tracked,
   onAddTopic,
+  onAddList,
   limitActions,
   upgradeAction,
   onLoaded,
@@ -51,6 +52,8 @@ export function SuggestionsTab({
   tracked?: number;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
+  /** Opens Add Prompt on Bulk import, for someone with a list of their own. */
+  onAddList?: () => void;
   limitActions?: React.ReactNode;
   /** The locked preview's Upgrade at the plan's prompt limit (#3810), given its label. */
   upgradeAction?: (label: string) => React.ReactNode;
@@ -135,6 +138,7 @@ export function SuggestionsTab({
       brandId={brandId}
       onAccepted={onAccepted}
       onAddTopic={onAddTopic}
+      onAddList={onAddList}
       sourceStates={states ?? null}
       sources={<DataSources states={states} />}
       newTopics={

@@ -204,3 +204,85 @@ it("leaves the setup out for someone who can't change it, and the invite for a m
   expect(listed()[0]).toBe('Recommended setup');
   expect(container.querySelector('[data-guide-setup="team"]')).toBeNull();
 });
+
+const topic = (id: string) => container.querySelector(`[data-guide-topic="${id}"]`)!;
+const type = (text: string) =>
+  act(() => {
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+it('opens a how-to with its steps, and keeps the tab and the topic in the address', () => {
+  const fill = vi.fn();
+  state.panel = { available: true, fill };
+  state.role = 'manager';
+  window.history.replaceState(null, '', '/?area=prompts');
+  show();
+  click('Topics');
+  act(() => topic('topicManage').querySelector('button')!.click());
+  expect(topic('topicManage').querySelectorAll('ol li')).toHaveLength(3);
+  expect(topic('topicManage').textContent).toContain('Click Manage topics');
+  expect(topic('topicManage').querySelector('a')?.getAttribute('href')).toBe(
+    '/dashboard/prompts/topics',
+  );
+  expect(window.location.search).toBe('?area=prompts&tab=topics&topic=topicManage');
+  click('Ask Ansvisor');
+  expect(fill).toHaveBeenCalledWith('Add, rename or delete a topic: how do I do this in Ansvisor?');
+  // Another area starts clean.
+  click('Content');
+  expect(window.location.search).toBe('?area=content');
+});
+
+it('opens on the topic in the address', () => {
+  window.history.replaceState(null, '', '/?area=insights&topic=decay');
+  show();
+  expect(topic('decay').querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
+});
+
+it('searches the topics of every tab, by what their steps say', () => {
+  window.history.replaceState(null, '', '/?area=prompts');
+  show();
+  type('high frequency');
+  const found = [...container.querySelectorAll('[data-guide-topic]')];
+  expect(found.map((each) => each.getAttribute('data-guide-topic'))).toEqual(['fanoutRead']);
+  expect(found[0].textContent).toContain('Query Fan-outs');
+  type('zzz');
+  expect(container.textContent).toContain('No topic matches your search.');
+});
+
+it('sends no one to what they can’t do or open', () => {
+  window.history.replaceState(null, '', '/?area=prompts&topic=pause');
+  show();
+  expect(topic('pause').textContent).toContain('For admins and managers');
+  expect(topic('pause').querySelector('a')).toBeNull();
+  // The answers' export is on Visibility, which is off this menu.
+  state.hidden = new Set(['insights']);
+  show();
+  act(() => topic('all').querySelector('button')!.click());
+  expect(topic('all').querySelector('a')).toBeNull();
+});
+
+it('plays a clip beside its steps, lighting the step it shows, until it is paused', () => {
+  vi.useFakeTimers();
+  try {
+    window.history.replaceState(null, '', '/?area=prompts&topic=answer');
+    show();
+    const lit = () =>
+      [...topic('answer').querySelectorAll('ol li')].findIndex((li) =>
+        li.querySelector('.bg-gold'),
+      ) + 1;
+    expect(lit()).toBe(1);
+    act(() => vi.advanceTimersByTime(1700));
+    act(() => vi.advanceTimersByTime(1600));
+    expect(lit()).toBe(2);
+    click('Pause');
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(lit()).toBe(2);
+    click('Play');
+    act(() => vi.advanceTimersByTime(1800));
+    expect(lit()).toBe(3);
+  } finally {
+    vi.useRealTimers();
+  }
+});

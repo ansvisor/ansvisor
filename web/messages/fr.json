@@ -21063,7 +21063,12 @@
         "ready": "Vos premiers résultats sont prêts",
         "readyHint": "Voyez dans vos prompts suivis ce que l’IA dit de vous.",
         "see": "Voir les résultats",
-        "close": "Fermer"
+        "close": "Fermer",
+        "list": {
+          "title": "Vous avez déjà une liste de Prompts ?",
+          "hint": "Collez-la ou importez un fichier. Vos Prompts comptent dans les {goal}.",
+          "add": "Ajouter ma liste"
+        }
       }
     },
     "discover": {
@@ -32261,7 +32266,7 @@
   },
   "guide": {
     "title": "Guide",
-    "description": "À quoi sert chaque partie d'Ansvisor, dans l'ordre de votre menu.",
+    "description": "À quoi sert chaque partie d’Ansvisor, et comment l’utiliser.",
     "areas": "Parties d'Ansvisor",
     "tab": "Onglet",
     "see": "Ce que vous voyez",
@@ -32567,7 +32572,294 @@
         }
       }
     },
-    "takeTour": "Faire la visite"
+    "takeTour": "Faire la visite",
+    "howDoI": "Comment faire pour…",
+    "noTopic": "Aucun sujet ne correspond à votre recherche.",
+    "tabs": "Onglets de {area}",
+    "openTab": "Ouvrir {tab}",
+    "tryIt": "Essayer",
+    "askTopic": "Ask Ansvisor",
+    "topicQuestion": "{topic} : comment faire dans Ansvisor ?",
+    "manageOnly": "Réservé aux administrateurs et aux managers",
+    "clip": {
+      "label": "Clip : {topic}",
+      "seconds": "{count} s",
+      "play": "Lire",
+      "pause": "Pause",
+      "q1": "meilleur abonnement café pour débutant",
+      "q2": "quel abonnement café permet de sauter un mois",
+      "q3": "meilleur café en grains pour expresso",
+      "q4": "meilleur abonnement café décaféiné",
+      "q5": "meilleur cadeau café pour un ami",
+      "selected": "2 sélectionnés",
+      "paste": "Collez vos Prompts, un par ligne",
+      "answerStart": "Pour débuter, beaucoup choisissent <mark>Brewline</mark>, qui sélectionne le café selon votre façon de le préparer…",
+      "answerFull": "Pour débuter, beaucoup choisissent <mark>Brewline</mark>, qui sélectionne le café selon votre façon de le préparer et permet de modifier chaque livraison. Northbound Roasters offre plus de choix, mais coûte plus cher.",
+      "answerMore": "<mark>Brewline</mark> permet aussi de sauter un mois.",
+      "startsItself": "Les premières réponses se lancent toutes seules."
+    },
+    "topicGroups": {
+      "start": "Démarrer",
+      "control": "Choisir ce qui est suivi",
+      "organize": "Rechercher et organiser",
+      "results": "Lire les résultats",
+      "download": "Télécharger",
+      "howTo": "Modes d’emploi",
+      "place": "Connaître votre position",
+      "read": "Lire",
+      "act": "Agir"
+    },
+    "topics": {
+      "auto": {
+        "title": "Comment fonctionne le suivi",
+        "s1": "Ajoutez un Prompt. Ses premières réponses se lancent toutes seules.",
+        "s2": "Ensuite, nous le reposons chaque jour, ou une fois par semaine si vous préférez.",
+        "s3": "Revenez quand vous voulez : les réponses les plus récentes sont dans <b>{tracked}</b>.",
+        "why": "Vous n’avez rien à lancer ni à programmer. Nous posons les questions, collectons et notons les réponses pour vous."
+      },
+      "own": {
+        "title": "Ajouter votre propre liste de Prompts",
+        "s1": "Cliquez sur <b>{addPrompt}</b>, puis sur <b>{bulkImport}</b>.",
+        "s2": "Collez un Prompt par ligne ou importez un fichier Excel ou CSV. Les colonnes <b>{topic}</b> et <b>{tags}</b> sont facultatives.",
+        "s3": "Vérifiez l’aperçu : <b>{isNew}</b>, <b>{duplicate}</b> ou <b>{overLimit}</b>.",
+        "s4": "Choisissez les plateformes sous <b>{trackOn}</b>, puis cliquez sur <b>{importIt}</b>.",
+        "why": "Apportez les questions dont vous savez déjà qu’elles comptent, jusqu’à 10 000 à la fois."
+      },
+      "data": {
+        "title": "D’où viennent les données",
+        "s1": "Nous posons chaque Prompt sur toutes les plateformes choisies, dans votre pays.",
+        "s2": "Nous lisons chaque réponse : si elle vous nomme, à quel moment et quelles pages elle cite.",
+        "s3": "<b>{visibility}</b> note le tout de 0 à 100, de la même façon pour vos concurrents.",
+        "why": "Chaque chiffre vient de vraies réponses d’IA que vous pouvez ouvrir et lire."
+      },
+      "pause": {
+        "title": "Mettre des Prompts en pause et les reprendre",
+        "s1": "Pour un seul Prompt : ouvrez son menu … et choisissez <b>{pauseTracking}</b>.",
+        "s2": "Pour plusieurs : cochez-les, puis cliquez sur <b>{pause}</b> dans la barre qui apparaît.",
+        "s3": "Pour tous ceux qui correspondent à vos filtres : cochez la case en haut, puis sélectionnez tous les Prompts correspondants.",
+        "s4": "<b>{resume}</b> les relance. Les anciens résultats sont conservés.",
+        "why": "Les Prompts en pause ne comptent pas dans votre offre : vous faites de la place pour de meilleurs."
+      },
+      "weekly": {
+        "title": "Suivi quotidien ou hebdomadaire",
+        "s1": "Cochez les Prompts et cliquez sur <b>{frequency}</b>.",
+        "s2": "Choisissez <b>{daily}</b> ou <b>{weekly}</b>, puis le jour.",
+        "s3": "Vérifiez les lieux de vos Prompts avant et après, puis enregistrez.",
+        "why": "Un Prompt hebdomadaire compte pour un cinquième : la même offre en suit beaucoup plus. Avec Growth et Enterprise."
+      },
+      "loc": {
+        "title": "Suivre dans d’autres lieux",
+        "s1": "Cochez les Prompts, ouvrez <b>{locations}</b> et choisissez <b>{addLocations}</b>.",
+        "s2": "Sélectionnez des pays, des États américains ou des villes.",
+        "s3": "Vérifiez <b>{planUsage}</b>, puis enregistrez.",
+        "s4": "Passez la vue sur <b>{locations}</b> pour les comparer côte à côte.",
+        "why": "Voyez où l’IA vous recommande et où elle ne le fait pas. Chaque lieu compte dans votre offre."
+      },
+      "search": {
+        "title": "Rechercher un Prompt",
+        "s1": "Cliquez sur le bouton de recherche, en haut à droite du tableau.",
+        "s2": "Saisissez un mot du Prompt.",
+        "s3": "Appuyez sur × pour effacer la recherche.",
+        "why": "La recherche porte sur tous vos Prompts, pas seulement sur ceux affichés."
+      },
+      "perf": {
+        "title": "Filtrer par performance",
+        "s1": "Ouvrez <b>{performance}</b>.",
+        "s2": "Choisissez <b>{best}</b>, <b>{good}</b>, <b>{late}</b> ou <b>{missing}</b> pour voir où vous en êtes.",
+        "s3": "Choisissez <b>{lost}</b> ou <b>{won}</b> pour voir ce qui a changé.",
+        "s4": "Ajoutez l’étape <b>{choose}</b> au filtre <b>{missing}</b> : ce sont des questions d’achat où vous n’apparaissez pas.",
+        "why": "Vous allez droit aux Prompts qui ont le plus à vous rapporter."
+      },
+      "tags": {
+        "title": "Taguer les Prompts à travailler",
+        "s1": "Cochez les Prompts, ouvrez <b>{tags}</b> et choisissez <b>{addTags}</b>.",
+        "s2": "Saisissez votre propre mot, par exemple une campagne ou une gamme de produits.",
+        "s3": "Utilisez le filtre <b>{tags}</b> pour n’afficher que ceux-là.",
+        "why": "Toute l’équipe travaille sur la même liste. Un Prompt peut porter jusqu’à 10 tags."
+      },
+      "board": {
+        "title": "Suivre le travail sur le tableau",
+        "s1": "Passez à la vue <b>{board}</b>.",
+        "s2": "Cliquez sur le bouton d’une carte pour la faire passer de <b>{toDo}</b> à <b>{inProgress}</b>, puis à <b>{done}</b>.",
+        "s3": "Utilisez les filtres pour n’afficher qu’une plateforme ou qu’un tag.",
+        "why": "Chacun voit ce qui est en cours et ce qui est terminé."
+      },
+      "cols": {
+        "title": "Choisir vos colonnes",
+        "s1": "Cliquez sur <b>{columns}</b>.",
+        "s2": "Cochez une colonne pour l’afficher et faites-la glisser pour la déplacer.",
+        "s3": "Les administrateurs et les managers peuvent partager leur vue avec toutes les personnes de la marque.",
+        "why": "Ne gardez que les chiffres qui servent à vos décisions."
+      },
+      "focus": {
+        "title": "Utiliser le plein écran",
+        "s1": "Sur un ordinateur, cliquez sur <b>{focusMode}</b>, l’icône à flèches à côté du bouton de recherche.",
+        "s2": "Travaillez avec le tableau sur toute la fenêtre.",
+        "s3": "Appuyez sur Esc pour quitter.",
+        "why": "Vous voyez plus de Prompts d’un coup d’œil."
+      },
+      "answer": {
+        "title": "Lire les réponses IA en entier",
+        "s1": "Ouvrez le menu … d’un Prompt et choisissez <b>{seeAnswers}</b>.",
+        "s2": "Cliquez sur une plateforme pour voir ses réponses, jour par jour.",
+        "s3": "Cliquez sur l’œil d’un jour pour lire la réponse correspondante.",
+        "s4": "Cliquez sur <b>{fullPage}</b> pour voir la réponse entière avec ses sources.",
+        "why": "Vous voyez les mots exacts que l’IA emploie à propos de vous et de vos concurrents."
+      },
+      "demand": {
+        "title": "Ce que signifient {demand} et {competition}",
+        "s1": "<b>{demand}</b> indique à quel point les mots du Prompt sont recherchés sur Google, de 1 à 5 barres, par rapport à vos autres Prompts.",
+        "s2": "Survolez les barres pour voir les mots-clés et leurs recherches mensuelles.",
+        "s3": "<b>{competition}</b> indique à quel point les annonceurs se disputent ces mots-clés sur Google Ads.",
+        "why": "Un Prompt très recherché pour lequel l’IA ne vous cite pas est un bon point de départ. L’indicateur {demand} ne compte pas les recherches faites dans l’IA."
+      },
+      "csv": {
+        "title": "Télécharger vos Prompts",
+        "s1": "Réglez les filtres voulus.",
+        "s2": "Cliquez sur <b>{exportCsv}</b>, l’icône de téléchargement en haut à droite de la page.",
+        "why": "La liste s’ouvre dans Excel ou Google Sheets."
+      },
+      "all": {
+        "title": "Télécharger les réponses IA",
+        "s1": "Ouvrez <b>{visibility}</b>, puis <b>{exportMenu}</b>.",
+        "s2": "Choisissez <b>{exportAll}</b> et une période de 92 jours maximum.",
+        "s3": "Sélectionnez un type de fichier et cliquez sur <b>{startExport}</b>.",
+        "s4": "Nous vous envoyons un e-mail quand il est prêt. Le fichier reste disponible 7 jours.",
+        "why": "Chaque réponse en entier, avec ses sources et les concurrents qu’elle nomme."
+      },
+      "find": {
+        "title": "Trouver de nouveaux Prompts",
+        "s1": "Cliquez sur <b>{findNew}</b>.",
+        "s2": "Choisissez où chercher : vos données, des sujets, des pages ou vos propres mots-clés.",
+        "s3": "Appuyez sur + pour ceux que vos acheteurs poseraient.",
+        "why": "Vous suivez de vraies questions d’achat, pas des suppositions."
+      },
+      "newTopic": {
+        "title": "Lancer un nouveau sujet",
+        "s1": "Passez à <b>{newTopics}</b>.",
+        "s2": "Choisissez une idée : ses Prompts sont rédigés pour vous.",
+        "s3": "Sélectionnez ceux que vous voulez. Le sujet est ajouté avec eux.",
+        "why": "Vous abordez un nouveau thème avec ses questions déjà prêtes."
+      },
+      "topicRead": {
+        "title": "Voir où vous gagnez et où vous perdez",
+        "s1": "Lisez <b>{bestPerformer}</b> et <b>{biggestGap}</b> en haut.",
+        "s2": "Triez le tableau par <b>{visibility}</b>.",
+        "s3": "Regardez <b>{topCompetitor}</b> pour voir qui mène sur chaque sujet.",
+        "s4": "Cliquez sur un sujet pour voir sa tendance et ses Prompts.",
+        "why": "Vous pouvez choisir le thème de votre prochain contenu."
+      },
+      "topicManage": {
+        "title": "Ajouter, renommer ou supprimer un sujet",
+        "s1": "Cliquez sur <b>{manageTopics}</b>.",
+        "s2": "Saisissez un nom et appuyez sur Enter, ou utilisez le crayon ou la corbeille à côté d’un sujet.",
+        "s3": "Supprimer un sujet conserve ses Prompts et leurs résultats.",
+        "why": "Des sujets clairs rendent chaque rapport plus facile à lire."
+      },
+      "fanoutRead": {
+        "title": "Voir ce que l’IA recherche",
+        "s1": "Sous <b>{byPrompt}</b>, ouvrez un Prompt pour voir ses recherches.",
+        "s2": "Passez à <b>{highFrequency}</b> pour voir les plus répétées.",
+        "why": "Vous découvrez les mots que l’IA utilise pour trouver ses sources. ChatGPT communique ses recherches, contrairement à la plupart des autres plateformes."
+      },
+      "fanoutUse": {
+        "title": "Utiliser ces recherches dans votre contenu",
+        "s1": "Ouvrez <b>{words}</b>.",
+        "s2": "Repérez les mots sans page sous <b>{onSite}</b> et cliquez sur <b>{create}</b> pour en rédiger une.",
+        "s3": "Appuyez sur + à côté d’une recherche pour la suivre comme Prompt.",
+        "why": "Vos pages répondent aux recherches que l’IA fait réellement."
+      },
+      "score": {
+        "title": "Lire votre score de visibilité",
+        "s1": "Regardez votre score, de 0 à 100, et votre rang.",
+        "s2": "Cliquez sur <b>{seeKpiAnswers}</b> pour lire les réponses qui l’expliquent.",
+        "s3": "Ouvrez <b>{formulas}</b> pour voir le calcul exact.",
+        "why": "Le score combine la fréquence à laquelle on vous nomme, à laquelle on vous cite et la rapidité avec laquelle votre nom apparaît."
+      },
+      "compare": {
+        "title": "Vous comparer à vos concurrents",
+        "s1": "Consultez le <b>{leaderboard}</b> : qui est devant vous, et de combien.",
+        "s2": "Sous <b>{rivals}</b>, passez de <b>{visibility}</b> à <b>{shareOfVoice}</b>, <b>{position}</b> ou <b>{chosenFirst}</b>.",
+        "s3": "Sous <b>{chosenFirst}</b>, regardez <b>{rivalFirst}</b>.",
+        "why": "Vous savez quel concurrent dépasser ensuite, et sur quelle plateforme."
+      },
+      "platform": {
+        "title": "Trouver votre plateforme la plus faible",
+        "s1": "Allez dans <b>{byPlatform}</b>.",
+        "s2": "Comparez <b>{visibility}</b> et <b>{change}</b> sur chaque ligne.",
+        "s3": "Utilisez le filtre <b>{aiModel}</b> pour n’afficher que cette plateforme.",
+        "why": "Vous concentrez vos efforts là où votre marge de progression est la plus grande."
+      },
+      "why": {
+        "title": "Comprendre pourquoi votre score a bougé",
+        "s1": "Choisissez 7 ou 30 jours, pas un seul jour.",
+        "s2": "Lisez <b>{moved}</b>.",
+        "s3": "Cliquez sur <b>{askWhy}</b> pour obtenir une explication en termes simples.",
+        "why": "Vous agissez sur la cause, pas seulement sur le chiffre."
+      },
+      "next": {
+        "title": "Savoir quoi faire ensuite",
+        "s1": "Cliquez sur <b>{showSuggestions}</b> sur la carte sombre.",
+        "s2": "Lisez <b>{nextGoal}</b> et <b>{firstMoves}</b>.",
+        "s3": "Commencez par la première : <b>{buildPlan}</b>, <b>{createContent}</b> ou <b>{reviewTrack}</b>.",
+        "why": "Jusqu’à trois premières actions, choisies à partir de vos propres données."
+      },
+      "skip": {
+        "title": "Voir les réponses qui vous ignorent",
+        "s1": "Dans <b>{summary}</b>, regardez la barre de toutes les réponses IA.",
+        "s2": "Voyez quel concurrent est nommé quand vous ne l’êtes pas.",
+        "s3": "Utilisez les filtres pour voir sur quelle plateforme ou quel sujet cela arrive le plus.",
+        "why": "Les réponses qui vous ignorent sont votre marge de progression."
+      },
+      "say": {
+        "title": "Lire ce que l’IA dit de vous",
+        "s1": "Dans <b>{summary}</b>, allez à <b>{saysAboutYou}</b>.",
+        "s2": "Passez de <b>{praise}</b> à <b>{neutral}</b> ou <b>{criticism}</b>.",
+        "s3": "Ouvrez <b>{answers}</b> pour tout lire.",
+        "why": "Vous voyez votre marque telle que vos acheteurs la découvrent."
+      },
+      "fix": {
+        "title": "Agir sur une critique",
+        "s1": "Sous <b>{saysAboutYou}</b>, ouvrez <b>{criticism}</b>.",
+        "s2": "Cliquez sur <b>{fix}</b> sur l’extrait cité.",
+        "s3": "Suivez les tâches correspondantes dans <b>{actionCenter}</b>.",
+        "why": "Les tâches portent sur les sources sur lesquelles cette réponse s’est appuyée."
+      },
+      "share": {
+        "title": "Partager ce que vous avez trouvé",
+        "s1": "Cliquez sur <b>{copySummary}</b> pour obtenir un texte prêt à coller.",
+        "s2": "Cliquez sur <b>{exportCsv}</b> pour les réponses correspondant à vos filtres.",
+        "why": "Votre équipe dispose des mêmes faits en quelques secondes."
+      },
+      "pages": {
+        "title": "Voir quelles pages l’IA cite",
+        "s1": "Dans <b>{sources}</b>, ouvrez <b>{urls}</b>.",
+        "s2": "Passez de <b>{you}</b> à <b>{competitors}</b> ou <b>{thirdParty}</b>.",
+        "s3": "Cliquez sur une page pour voir toutes les réponses qui l’ont citée.",
+        "why": "Vous découvrez quels types de pages l’IA utilise sur votre marché."
+      },
+      "decay": {
+        "title": "Repérer les pages qui perdent des citations",
+        "s1": "Ouvrez <b>{decay}</b>.",
+        "s2": "Choisissez <b>{yours}</b>.",
+        "s3": "Cliquez sur une page pour voir quand les citations ont cessé et qui est cité à présent.",
+        "why": "Vous pouvez actualiser une page avant qu’elle ne disparaisse des réponses."
+      },
+      "gaps": {
+        "title": "Trouver les sites qui vous oublient",
+        "s1": "Ouvrez <b>{gaps}</b>.",
+        "s2": "Commencez par les sites les plus cités.",
+        "s3": "Ouvrez <b>{outreach}</b> pour voir leurs pages et les Prompts concernés.",
+        "why": "Vous obtenez une liste prête à l’emploi de blogs, forums et médias à contacter."
+      },
+      "google": {
+        "title": "Comparer Google et l’IA",
+        "s1": "Connectez Google Search Console.",
+        "s2": "Ouvrez <b>{googleVsAi}</b>.",
+        "s3": "Cherchez les pages bien classées sur Google que l’IA ne cite pas.",
+        "why": "Ces pages sont déjà solides : c’est un bon point de départ."
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} sur {total}",

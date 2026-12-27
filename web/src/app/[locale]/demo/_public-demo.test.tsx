@@ -67,8 +67,8 @@ describe('PublicDemo', () => {
   it('draws every page for every period, with no gap in its words or numbers and no request', () => {
     for (const section of DEMO_SECTIONS) {
       open(section);
-      const periods = buttons(main()).filter((b) => b.hasAttribute('aria-pressed'));
-      expect(periods).toHaveLength(section === 'actions' ? 0 : 3);
+      const periods = buttons(main()).filter((b) => /^(24h|7d|30d)$/.test(b.textContent ?? ''));
+      expect(periods).toHaveLength(section === 'actions' || section === 'guide' ? 0 : 3);
       for (const pick of periods.length ? periods : [null]) {
         if (pick) act(() => pick.click());
         expect(main().querySelectorAll('h1')).toHaveLength(1);
@@ -124,8 +124,36 @@ describe('PublicDemo', () => {
     expect(document.querySelector('[role="dialog"][data-open]')).toBeNull();
   });
 
+  it('shows the whole Guide: its topics, its clips, and the way to the demo’s own pages', () => {
+    open('guide');
+    expect(main().querySelector('h2')?.textContent).toBe('Prompts');
+    act(() => button('Read the full AI answers12 s').click());
+    expect(main().querySelector('[data-slot="guide-clip"]')).not.toBeNull();
+    const tryIt = [...main().querySelectorAll('a')].find((a) => a.textContent === 'Try it');
+    expect(tryIt?.getAttribute('href')).toBe('#prompts');
+    // What the demo doesn't do asks to sign up.
+    act(() => button('Add your own prompt list11 s').click());
+    act(() => button('Try it').click());
+    expect(dialog()?.textContent).toContain('Sign up to add your prompts');
+    act(() => button('Keep looking', dialog()!).click());
+    const areas = [...main().querySelectorAll('nav button')].map((b) => b.textContent);
+    expect(areas).toEqual([
+      'Chat',
+      'Visibility',
+      'Prompts',
+      'Competitors',
+      'AI Traffic & Revenue',
+      'Action Center',
+      'Content',
+      'Audit',
+      'Reports',
+    ]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('leaves no button that does nothing', () => {
-    for (const section of DEMO_SECTIONS) {
+    // The Guide's own buttons (areas, tabs, topics) are tested above.
+    for (const section of DEMO_SECTIONS.filter((s) => s !== 'guide')) {
       open(section);
       const count = buttons().length;
       for (let i = 0; i < count; i++) {

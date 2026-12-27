@@ -135,7 +135,7 @@ import { DataSetsSource } from './_data-sets-source';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
 import { FirstListWelcome, FirstListWriting } from './_first-list';
-import { FirstPromptsBar } from './_first-prompts';
+import { FirstPromptsBar, OwnListStrip } from './_first-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -226,6 +226,8 @@ interface Props {
   tracked?: number;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
+  /** Opens Add Prompt on Bulk import, for someone with a list of their own. */
+  onAddList?: () => void;
   /** Connected sources and whether their data has landed; null when unknown. */
   sourceStates: SuggestionSourceStates | null;
   /** Where to go for more prompts (upgrade or contact us), shown in the prompt limit note. */
@@ -315,6 +317,7 @@ export function SuggestionsCard({
   onAccepted,
   tracked,
   onAddTopic,
+  onAddList,
   sourceStates,
   limitActions,
   upgradeAction,
@@ -1788,6 +1791,9 @@ export function SuggestionsCard({
               </Button>
             )}
           </div>
+        )}
+        {!onTopics && !reviewing && loaded && pickingFirst && onAddList && (
+          <OwnListStrip goal={firstGoal} onAdd={onAddList} />
         )}
         {reviewing ? (
           <KeywordImportReview

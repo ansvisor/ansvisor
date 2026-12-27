@@ -1,7 +1,7 @@
 ---
 title: Guide to every part of Ansvisor
 route: /dashboard/guide
-keywords: [recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
+keywords: [how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
 synonyms: [where do I start, what does this page do, product tour, user manual, how does Ansvisor work]
 plan: all
 updated: 2026-12-27
@@ -9,7 +9,7 @@ last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
+sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
 ---
 **Guide**, at the foot of the left menu above **Reports** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**.
 
@@ -22,6 +22,21 @@ Pick an area on the left. In a narrow window, or with Chat open beside the page,
 - **Open**: goes straight to the tab.
 
 **Next** at the bottom takes you to the area below. The page's address keeps the area you're on, so you can send a teammate a link to it.
+
+## Follow a how-to
+
+**Prompts** and **Visibility** also have short how-to topics under each tab, such as pausing prompts, tracking weekly or downloading AI answers. Pick a tab, then a topic. It opens with:
+
+- numbered steps, with the buttons named as you see them on the page
+- what it is good for
+- **Try it**, which opens the page
+- **Ask Ansvisor**, which puts a question about it in Chat's box
+
+Type in **How do I…** to search all the topics of the area. The address keeps the topic you opened, so you can send a teammate a link to it.
+
+## Watch a short clip
+
+A topic with a play mark has a clip of about ten seconds beside its steps. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up.
 
 ## Set up what we recommend
 

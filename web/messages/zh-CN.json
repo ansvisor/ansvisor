@@ -21007,7 +21007,12 @@
         "ready": "您的首批结果已就绪",
         "readyHint": "在已跟踪的 Prompt 中查看 AI 对您的评价。",
         "see": "查看结果",
-        "close": "关闭"
+        "close": "关闭",
+        "list": {
+          "title": "已经有 Prompt 列表了？",
+          "hint": "粘贴或上传文件即可。您添加的 Prompt 会计入 {goal} 个的目标数量。",
+          "add": "添加我的列表"
+        }
       }
     },
     "discover": {
@@ -32205,7 +32210,7 @@
   },
   "guide": {
     "title": "指南",
-    "description": "按菜单顺序，说明 Ansvisor 每个部分的用途。",
+    "description": "了解 Ansvisor 每个部分的用途和用法。",
     "areas": "Ansvisor 的各个部分",
     "tab": "标签页",
     "see": "您会看到",
@@ -32511,7 +32516,294 @@
         }
       }
     },
-    "takeTour": "开始导览"
+    "takeTour": "开始导览",
+    "howDoI": "我该如何…",
+    "noTopic": "没有与您的搜索匹配的主题。",
+    "tabs": "{area}的标签页",
+    "openTab": "打开{tab}",
+    "tryIt": "试一试",
+    "askTopic": "Ask Ansvisor",
+    "topicQuestion": "{topic}：在 Ansvisor 中该怎么做？",
+    "manageOnly": "仅限管理员和经理",
+    "clip": {
+      "label": "短片：{topic}",
+      "seconds": "{count} 秒",
+      "play": "播放",
+      "pause": "暂停",
+      "q1": "新手咖啡订阅推荐",
+      "q2": "可以跳过一个月的咖啡订阅",
+      "q3": "适合做意式浓缩的咖啡豆推荐",
+      "q4": "低因咖啡订阅推荐",
+      "q5": "送朋友的咖啡礼物推荐",
+      "selected": "已选 2 项",
+      "paste": "粘贴 Prompt，每行一个",
+      "answerStart": "对于新手，很多人会从 <mark>Brewline</mark> 开始，它会根据您的冲煮方式挑选咖啡豆…",
+      "answerFull": "对于新手，很多人会从 <mark>Brewline</mark> 开始，它会根据您的冲煮方式挑选咖啡豆，每次配送都可以调整。Northbound Roasters 的选择更多，但价格更高。",
+      "answerMore": "<mark>Brewline</mark> 还可以让您跳过一个月。",
+      "startsItself": "首批回答会自动开始获取。"
+    },
+    "topicGroups": {
+      "start": "入门",
+      "control": "控制跟踪内容",
+      "organize": "查找与整理",
+      "results": "读懂结果",
+      "download": "下载",
+      "howTo": "操作方法",
+      "place": "了解您的位置",
+      "read": "阅读",
+      "act": "行动"
+    },
+    "topics": {
+      "auto": {
+        "title": "跟踪的工作方式",
+        "s1": "添加一个 Prompt，首批回答会自动开始获取。",
+        "s2": "之后我们每天再问一次；如果您选择每周，则每周问一次。",
+        "s3": "随时回来查看：<b>{tracked}</b>中有最新的回答。",
+        "why": "您无需运行或安排任何任务。提问、收集和评分都由我们完成。"
+      },
+      "own": {
+        "title": "添加您自己的 Prompt 列表",
+        "s1": "点击<b>{addPrompt}</b>，然后点击<b>{bulkImport}</b>。",
+        "s2": "每行粘贴一个 Prompt，或上传 Excel 或 CSV 文件。<b>{topic}</b>和<b>{tags}</b>这两列为选填。",
+        "s3": "查看预览中的标记：<b>{isNew}</b>、<b>{duplicate}</b>或<b>{overLimit}</b>。",
+        "s4": "在<b>{trackOn}</b>下选择平台，然后点击<b>{importIt}</b>。",
+        "why": "把您已经知道很重要的问题带进来，一次最多 10,000 个。"
+      },
+      "data": {
+        "title": "数据从哪里来",
+        "s1": "我们在您选择的每个平台上、按您所在的国家/地区提出每个 Prompt。",
+        "s2": "我们阅读每条回答：是否提到您、提到得有多靠前、引用了哪些页面。",
+        "s3": "<b>{visibility}</b>按 0 到 100 为此打分，竞争对手也用同样的方法。",
+        "why": "每个数字都来自您可以打开阅读的真实 AI 回答。"
+      },
+      "pause": {
+        "title": "暂停和恢复 Prompt",
+        "s1": "单个 Prompt：打开它的 … 菜单，选择<b>{pauseTracking}</b>。",
+        "s2": "多个 Prompt：勾选它们，然后在出现的工具栏中点击<b>{pause}</b>。",
+        "s3": "要选中符合筛选条件的全部 Prompt：勾选顶部的复选框，再选择所有匹配的 Prompt。",
+        "s4": "点击<b>{resume}</b>即可重新开始跟踪。过去的结果会保留。",
+        "why": "已暂停的 Prompt 不占套餐额度，您可以为更好的 Prompt 腾出空间。"
+      },
+      "weekly": {
+        "title": "按天或按周跟踪",
+        "s1": "勾选 Prompt，然后点击<b>{frequency}</b>。",
+        "s2": "选择<b>{daily}</b>或<b>{weekly}</b>，再选择星期几。",
+        "s3": "查看更改前后的 Prompt 地区用量，然后保存。",
+        "why": "每周跟踪的 Prompt 按五分之一计算，同一套餐可以跟踪多得多的内容。适用于 Growth 和 Enterprise 套餐。"
+      },
+      "loc": {
+        "title": "在其他地区跟踪",
+        "s1": "勾选 Prompt，打开<b>{locations}</b>并选择<b>{addLocations}</b>。",
+        "s2": "选择国家/地区、美国州或城市。",
+        "s3": "查看<b>{planUsage}</b>，然后保存。",
+        "s4": "将视图切换到<b>{locations}</b>，即可并排比较。",
+        "why": "了解 AI 在哪些地方推荐您、哪些地方没有。每个地区都计入套餐额度。"
+      },
+      "search": {
+        "title": "搜索 Prompt",
+        "s1": "点击表格右上角的搜索按钮。",
+        "s2": "输入 Prompt 中的一个词。",
+        "s3": "按 × 清除。",
+        "why": "搜索范围是您的全部 Prompt，而不仅是屏幕上显示的那些。"
+      },
+      "perf": {
+        "title": "按效果筛选",
+        "s1": "打开<b>{performance}</b>。",
+        "s2": "选择<b>{best}</b>、<b>{good}</b>、<b>{late}</b>或<b>{missing}</b>，查看您所处的位置。",
+        "s3": "选择<b>{lost}</b>或<b>{won}</b>，查看发生了什么变化。",
+        "s4": "在<b>{missing}</b>基础上再加上<b>{choose}</b>阶段：这些是没有提到您的购买类问题。",
+        "why": "直接找到提升空间最大的 Prompt。"
+      },
+      "tags": {
+        "title": "给要处理的 Prompt 添加标签",
+        "s1": "勾选 Prompt，打开<b>{tags}</b>并选择<b>{addTags}</b>。",
+        "s2": "输入您自己的词，例如某个营销活动或产品线。",
+        "s3": "使用<b>{tags}</b>筛选器，只看带这些标签的 Prompt。",
+        "why": "团队基于同一份列表工作。每个 Prompt 最多可带 10 个标签。"
+      },
+      "board": {
+        "title": "在看板上跟进工作",
+        "s1": "将视图切换到<b>{board}</b>。",
+        "s2": "点击卡片上的按钮，将其从<b>{toDo}</b>移到<b>{inProgress}</b>，再移到<b>{done}</b>。",
+        "s3": "使用筛选器只查看某个平台或某个标签。",
+        "why": "每个人都能看到哪些正在处理、哪些已经完成。"
+      },
+      "cols": {
+        "title": "选择显示的列",
+        "s1": "点击<b>{columns}</b>。",
+        "s2": "勾选要显示的列，拖动即可调整顺序。",
+        "s3": "管理员和经理可以将自己的视图分享给该品牌的所有人。",
+        "why": "只保留您做决策时用到的数字。"
+      },
+      "focus": {
+        "title": "使用全屏",
+        "s1": "在电脑上点击<b>{focusMode}</b>，即搜索按钮旁的箭头图标。",
+        "s2": "让表格占满整个窗口进行操作。",
+        "s3": "按 Esc 退出。",
+        "why": "一眼可以看到更多 Prompt。"
+      },
+      "answer": {
+        "title": "阅读完整的 AI 回答",
+        "s1": "打开某个 Prompt 的 … 菜单，选择<b>{seeAnswers}</b>。",
+        "s2": "点击一个平台，按日期查看它的回答。",
+        "s3": "点击某一天的眼睛图标，阅读当天的回答。",
+        "s4": "点击<b>{fullPage}</b>，查看附带来源的完整回答。",
+        "why": "您能看到 AI 描述您和竞争对手时使用的原话。"
+      },
+      "demand": {
+        "title": "{demand}和{competition}的含义",
+        "s1": "<b>{demand}</b>表示 Prompt 中的词在 Google 上的搜索量，相对于您的其他 Prompt 以 1 到 5 格显示。",
+        "s2": "将鼠标悬停在格条上，可查看关键词及其月搜索量。",
+        "s3": "<b>{competition}</b>表示广告主在 Google Ads 上对这些关键词的争夺程度。",
+        "why": "搜索量大而 AI 又没有提到您的 Prompt，是很好的起点。{demand}不包含 AI 上的搜索。"
+      },
+      "csv": {
+        "title": "下载您的 Prompt",
+        "s1": "设置您需要的筛选条件。",
+        "s2": "点击页面右上角的下载图标<b>{exportCsv}</b>。",
+        "why": "列表可用 Excel 或 Google Sheets 打开。"
+      },
+      "all": {
+        "title": "下载 AI 回答",
+        "s1": "打开<b>{visibility}</b>，然后点击<b>{exportMenu}</b>。",
+        "s2": "选择<b>{exportAll}</b>，并设定最长 92 天的日期范围。",
+        "s3": "选择文件类型，然后点击<b>{startExport}</b>。",
+        "s4": "文件准备好后我们会发邮件通知您。文件保留 7 天。",
+        "why": "包含每条回答的全文、来源以及其中提到的竞争对手。"
+      },
+      "find": {
+        "title": "查找新的 Prompt",
+        "s1": "点击<b>{findNew}</b>。",
+        "s2": "选择从哪里查找：您的数据、主题、页面或您自己的关键词。",
+        "s3": "对您的买家可能会问的问题点击 +。",
+        "why": "您跟踪的是真实的购买问题，而不是猜测。"
+      },
+      "newTopic": {
+        "title": "开启新主题",
+        "s1": "切换到<b>{newTopics}</b>。",
+        "s2": "选一个创意：相应的 Prompt 已为您写好。",
+        "s3": "选择您想要的条目，主题会和它们一起添加。",
+        "why": "带着现成的问题进入一个新领域。"
+      },
+      "topicRead": {
+        "title": "查看您在哪里领先、哪里落后",
+        "s1": "查看顶部的<b>{bestPerformer}</b>和<b>{biggestGap}</b>。",
+        "s2": "按<b>{visibility}</b>对表格排序。",
+        "s3": "查看<b>{topCompetitor}</b>，了解该主题由谁领先。",
+        "s4": "点击主题，查看其趋势和 Prompt。",
+        "why": "您可以据此选定下一篇内容的主题。"
+      },
+      "topicManage": {
+        "title": "添加、重命名或删除主题",
+        "s1": "点击<b>{manageTopics}</b>。",
+        "s2": "输入名称后按 Enter，或使用主题旁的铅笔或垃圾桶图标。",
+        "s3": "删除主题后，其 Prompt 和结果仍会保留。",
+        "why": "主题清晰，每份报告都更易读。"
+      },
+      "fanoutRead": {
+        "title": "查看 AI 搜索什么",
+        "s1": "在<b>{byPrompt}</b>下打开某个 Prompt，查看它引发的搜索。",
+        "s2": "切换到<b>{highFrequency}</b>，查看重复最多的搜索。",
+        "why": "您能了解 AI 查找来源时使用的词。ChatGPT 会提供它的搜索词，其他大多数平台不提供。"
+      },
+      "fanoutUse": {
+        "title": "将这些搜索用到您的内容中",
+        "s1": "打开<b>{words}</b>。",
+        "s2": "查看<b>{onSite}</b>一栏，找出没有对应页面的词，点击<b>{create}</b>撰写页面。",
+        "s3": "点击某条搜索旁的 +，即可将其作为 Prompt 跟踪。",
+        "why": "让您的页面回答 AI 实际进行的搜索。"
+      },
+      "score": {
+        "title": "读懂您的可见度分数",
+        "s1": "查看您 0 到 100 的分数和排名。",
+        "s2": "点击<b>{seeKpiAnswers}</b>，阅读分数背后的回答。",
+        "s3": "打开<b>{formulas}</b>查看具体算法。",
+        "why": "该分数综合了您被提及的频率、被引用的频率以及被提及时的靠前程度。"
+      },
+      "compare": {
+        "title": "与竞争对手比较",
+        "s1": "查看<b>{leaderboard}</b>：谁排在您前面，领先多少。",
+        "s2": "在<b>{rivals}</b>下，切换<b>{visibility}</b>、<b>{shareOfVoice}</b>、<b>{position}</b>和<b>{chosenFirst}</b>。",
+        "s3": "在<b>{chosenFirst}</b>下，查看<b>{rivalFirst}</b>。",
+        "why": "您会知道下一个该超越哪个竞争对手，以及在哪个平台上。"
+      },
+      "platform": {
+        "title": "找出您最薄弱的平台",
+        "s1": "前往<b>{byPlatform}</b>。",
+        "s2": "比较每一行的<b>{visibility}</b>和<b>{change}</b>。",
+        "s3": "使用<b>{aiModel}</b>筛选器，只查看该平台。",
+        "why": "把精力投向提升空间最大的地方。"
+      },
+      "why": {
+        "title": "找出分数变动的原因",
+        "s1": "选择 7 天或 30 天，而不是一天。",
+        "s2": "查看<b>{moved}</b>。",
+        "s3": "点击<b>{askWhy}</b>，获得通俗易懂的解释。",
+        "why": "您处理的是原因，而不只是数字。"
+      },
+      "next": {
+        "title": "知道下一步做什么",
+        "s1": "点击深色卡片上的<b>{showSuggestions}</b>。",
+        "s2": "查看<b>{nextGoal}</b>和<b>{firstMoves}</b>。",
+        "s3": "从第一项开始：<b>{buildPlan}</b>、<b>{createContent}</b>或<b>{reviewTrack}</b>。",
+        "why": "根据您自己的数据，最多给出三项首要行动。"
+      },
+      "skip": {
+        "title": "查看遗漏您的回答",
+        "s1": "在<b>{summary}</b>中，查看全部 AI 回答的条形图。",
+        "s2": "看看没有提到您时，提到了哪个竞争对手。",
+        "s3": "使用筛选器，查看这种情况最常出现在哪个平台或主题。",
+        "why": "那些没有提到您的回答，就是您的增长空间。"
+      },
+      "say": {
+        "title": "阅读 AI 如何评价您",
+        "s1": "在<b>{summary}</b>中，前往<b>{saysAboutYou}</b>。",
+        "s2": "在<b>{praise}</b>、<b>{neutral}</b>和<b>{criticism}</b>之间切换。",
+        "s3": "打开<b>{answers}</b>阅读全部内容。",
+        "why": "您能像买家读到的那样看待自己的品牌。"
+      },
+      "fix": {
+        "title": "针对批评采取行动",
+        "s1": "在<b>{saysAboutYou}</b>下打开<b>{criticism}</b>。",
+        "s2": "点击引文上的<b>{fix}</b>。",
+        "s3": "在<b>{actionCenter}</b>中跟进相应任务。",
+        "why": "这些任务针对该回答所依据的来源。"
+      },
+      "share": {
+        "title": "分享您的发现",
+        "s1": "点击<b>{copySummary}</b>，获得可直接粘贴的文字。",
+        "s2": "点击<b>{exportCsv}</b>，获取当前筛选条件下的回答。",
+        "why": "团队几秒钟就能拿到同样的事实。"
+      },
+      "pages": {
+        "title": "查看 AI 引用了哪些页面",
+        "s1": "在<b>{sources}</b>中打开<b>{urls}</b>。",
+        "s2": "在<b>{you}</b>、<b>{competitors}</b>和<b>{thirdParty}</b>之间切换。",
+        "s3": "点击某个页面，查看引用过它的所有回答。",
+        "why": "了解 AI 在您的市场中使用哪类页面。"
+      },
+      "decay": {
+        "title": "发现引用减少的页面",
+        "s1": "打开<b>{decay}</b>。",
+        "s2": "选择<b>{yours}</b>。",
+        "s3": "点击某个页面，查看它在哪里不再被引用，以及现在被引用的是谁。",
+        "why": "您可以在页面从回答中消失之前更新它。"
+      },
+      "gaps": {
+        "title": "找出没有收录您的网站",
+        "s1": "打开<b>{gaps}</b>。",
+        "s2": "从被引用最多的网站开始。",
+        "s3": "打开<b>{outreach}</b>，查看它们的页面以及相关的 Prompt。",
+        "why": "您会得到一份可直接联系的博客、论坛和媒体清单。"
+      },
+      "google": {
+        "title": "比较 Google 与 AI",
+        "s1": "连接 Google Search Console。",
+        "s2": "打开<b>{googleVsAi}</b>。",
+        "s3": "寻找在 Google 上排名靠前但未被 AI 引用的页面。",
+        "why": "这些页面本来就很有实力，适合从它们入手。"
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} / {total}",
