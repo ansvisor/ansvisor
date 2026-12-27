@@ -53,3 +53,7 @@ export const NAV_ITEM =
 /** The menu's bottom row of buttons (collapse, theme, pin): the items' gray, not the button's black. */
 export const MENU_BOTTOM_BUTTON =
   'h-8 w-8 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
+
+/** Guide's gold, in the app's menus and the public demo's. */
+export const FOOT_HIGHLIGHT =
+  'bg-gold/15 font-semibold text-foreground ring-1 ring-gold/50 ring-inset hover:bg-gold/25 hover:text-foreground [&_svg]:fill-gold/40 [&_svg]:text-gold-foreground';

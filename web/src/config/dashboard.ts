@@ -99,13 +99,6 @@ export interface NavItem {
   requiresAds?: boolean;
   /** An outlined "New" pill after the label (NewPill), for a new area: Ads. */
   newPill?: boolean;
-  /**
-   * Shown at the foot of the menu, above Connect AI apps (MCP), not in its
-   * group: Reports (owner, 2026-12-22), so EXECUTION is the three areas
-   * that do the work. It stays in its group everywhere else (menu access,
-   * the sections' lists).
-   */
-  foot?: boolean;
 }
 
 export interface NavGroup {
@@ -119,11 +112,11 @@ export interface NavGroup {
  * no group. ANALYTICS, with Visibility first (the result, owner 2026-12-06),
  * then Prompts (the way in, where a brand with no answers lands:
  * config/home.ts), Competitors, AI Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
- * the Action Center first, as a group of its own tabs (Today, Actions,
- * Signals, Agents, at its own address so its menu section, links and Chat's
- * routes stay, only with the new Chat on and a plan with agents, and
- * History), then Content and Site Audit. Reports is EXECUTION's too, but
- * shown at the foot of the menu, above Connect AI apps (owner, 2026-12-22).
+ * the Action Center first, as a group of its own tabs (Actions, which
+ * holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at its
+ * own address so its menu section, links and Chat's routes stay, only with
+ * the new Chat on and a plan with agents), then Content and Site Audit. Reports closes ANALYTICS, under
+ * Dashboards (owner, 2026-12-27; before, the foot of the menu).
  *
  * The brands page has no item here: the brand switcher above the menu opens
  * it ("Show My All Brands") and the selected brand's settings.
@@ -220,11 +213,19 @@ export const dashboardNav: NavGroup[] = [
         newPill: true,
       },
       // Dashboards (#3643): a brand's own views built from the cards above.
-      // Last of Analytics, every plan.
+      // After the areas they draw on, every plan.
       {
         title: 'Dashboards',
         href: '/dashboard/dashboards',
         icon: LayoutDashboard,
+      },
+      // Reports right under Dashboards (owner, 2026-12-27): both are for
+      // showing results to someone else. Brand Visibility's header also opens
+      // it, on each of its tabs.
+      {
+        title: 'Reports',
+        href: '/dashboard/reports',
+        icon: FileBarChart,
       },
     ],
   },
@@ -237,13 +238,16 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/action-center',
         icon: Target,
         children: [
-          { title: 'Playbook', href: '/dashboard/action-center/playbook' },
-          { title: 'Today', href: '/dashboard/action-center/today' },
           {
             title: 'Actions',
-            href: '/dashboard/action-center/actions',
-            // KPIs opens from Actions › Summary (History moved into Actions, PR 6b).
-            currentOn: ['/dashboard/action-center/kpis'],
+            // Opens on Today; Playbook and All are its other views (lib/action-center/tabs.ts).
+            href: '/dashboard/action-center/today',
+            currentOn: [
+              '/dashboard/action-center/playbook',
+              '/dashboard/action-center/actions',
+              // KPIs opens from Actions › Summary (History moved into Actions, PR 6b).
+              '/dashboard/action-center/kpis',
+            ],
           },
           { title: 'Signals', href: '/dashboard/action-center/signals' },
           {
@@ -297,14 +301,6 @@ export const dashboardNav: NavGroup[] = [
             currentOn: ['/dashboard/audit?tab=opportunities'],
           },
         ],
-      },
-      // Reports draws on both Analytics and Site Audit; Brand Visibility's
-      // header also opens it, on each of its tabs.
-      {
-        title: 'Reports',
-        href: '/dashboard/reports',
-        icon: FileBarChart,
-        foot: true,
       },
     ],
   },

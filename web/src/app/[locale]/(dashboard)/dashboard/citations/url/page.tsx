@@ -544,7 +544,7 @@ export default function CitationUrlDetailPage() {
           </Card>
 
           {/* Prompts breakdown */}
-          <Card>
+          <Card data-guide="prompts-breakdown">
             <CardHeader className="pb-2">
               <div className="flex items-start justify-between gap-2">
                 <CardTitle className="text-sm font-medium">{t('breakdown')}</CardTitle>

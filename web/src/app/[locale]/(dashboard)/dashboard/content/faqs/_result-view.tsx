@@ -192,7 +192,7 @@ export function ResultView({
             ))}
         </PageBanner>
         <CardImageScope range={set.page.url.replace(/^https?:\/\//, '')}>
-          <section data-card="" className="border-b">
+          <section data-card="" className="border-b" data-guide="faq-results">
             <div
               className="flex items-start justify-between gap-2 px-4 pt-3"
               data-card-image="skip"

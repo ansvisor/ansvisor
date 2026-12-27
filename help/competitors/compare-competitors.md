@@ -4,7 +4,7 @@ route: /dashboard/competitors
 keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank, sentiment, competitor sentiment, positive, neutral, negative]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-25
+updated: 2026-12-27
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -128,4 +128,4 @@ Only what Site Audit's checks found and a summary of the page's words are kept, 
 
 ## Which prompts a count is out of
 
-Point at a card's prompt count, such as 12/40 prompts, to see which prompts it's out of: "40 prompts with answers in the last 30 days". It counts the prompts that got an AI answer in the date range, so it changes with the range. A report counts its own period, and Today counts the prompts you track now, active ones only, so their numbers can differ from this one.
+Point at a card's prompt count, such as 12/40 prompts, to see which prompts it's out of: "40 prompts with answers in the last 30 days". It counts the prompts that got an AI answer in the date range, so it changes with the range. A report counts its own period, so its number can differ from this one.

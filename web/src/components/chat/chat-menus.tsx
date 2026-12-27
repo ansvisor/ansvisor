@@ -87,9 +87,10 @@ function EditItems({ chat }: { chat: ChatListItem }) {
 
 /**
  * A chat row's ⋯ (CHAT-23 `chatMenu.rowMore`, G9): shown on the row's hover
- * and focus. Open, Open in new window; then, for the author, Pin, Rename,
- * Share with team, Archive; Delete for the author, or an Admin on a shared
- * chat. Split view and run controls come later.
+ * and focus, and while the Guide does a topic with the person. Open, Open in
+ * new window; then, for the author, Pin, Rename, Share with team, Archive;
+ * Delete for the author, or an Admin on a shared chat. Split view and run
+ * controls come later.
  */
 export function ChatRowMenu({ chat }: { chat: ChatListItem }) {
   const t = useTranslations('chatShell.actions');
@@ -102,7 +103,7 @@ export function ChatRowMenu({ chat }: { chat: ChatListItem }) {
       <DropdownMenuTrigger
         data-action="chatMenu.rowMore"
         aria-label={t('more', { name: chat.title ?? t('untitled') })}
-        className="absolute top-[5px] end-1 hidden h-[22px] w-6 items-center justify-center rounded-md bg-foreground/10 text-[15px] leading-none text-muted-foreground outline-none group-focus-within/row:flex group-hover/row:flex hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[popup-open]:flex"
+        className="absolute top-[5px] end-1 hidden h-[22px] w-6 items-center justify-center rounded-md bg-foreground/10 text-[15px] leading-none text-muted-foreground outline-none group-focus-within/row:flex group-hover/row:flex [[data-guide-walking]_&]:flex hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[popup-open]:flex"
       >
         ⋯
       </DropdownMenuTrigger>

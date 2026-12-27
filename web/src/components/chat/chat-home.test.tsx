@@ -60,11 +60,10 @@ vi.mock('./focus-picker', async (original) => ({
   ...(await original<typeof import('./focus-picker')>()),
   useChatFocus: () => (homeFocus.areas ? { focus: homeFocus.areas, edit: () => undefined } : null),
 }));
-// The product tour's server actions (00486): their own tests.
-vi.mock('@/lib/actions/chat-tour', () => ({
-  showTourTopic: vi.fn(async () => ({ ok: false })),
-  endChatTour: vi.fn(async () => ({ ok: false })),
-  prepareChatTour: vi.fn(async () => undefined),
+vi.mock('@/lib/actions/chat-tour', () => ({ showTourTopic: vi.fn(), endChatTour: vi.fn() }));
+// Where the guide starts depends on whether the brand has answers.
+vi.mock('@/lib/visibility-reads', () => ({
+  getTrackingWindow: vi.fn(async () => ({ lastRunAt: null, activeRun: null })),
 }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
   saveChatFocus: vi.fn(),
@@ -92,7 +91,6 @@ vi.mock('./chat-list-provider', () => ({
 const { ChatHome, ChatHomeView } = await import('./chat-home');
 const { ChatTourProvider } = await import('./tour/chat-tour');
 const { ChatPanelContext } = await import('./panel/chat-panel-context');
-const tourActions = await import('@/lib/actions/chat-tour');
 const { ChatInboxView } = await import('./chat-inbox');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -123,8 +121,6 @@ beforeEach(() => {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
-  vi.mocked(tourActions.showTourTopic).mockClear();
-  vi.mocked(tourActions.prepareChatTour).mockClear();
   nav.push.mockClear();
   gate.isLocked = false;
   gate.openUpgrade.mockClear();
@@ -442,37 +438,13 @@ describe('ChatHome', () => {
     expect(nav.push).toHaveBeenCalledWith('/dashboard/chat/cccccccc-0000-4000-8000-000000000001');
   });
 
-  it('starts the product tour from the welcome card, beside the page, in the side panel', async () => {
-    vi.mocked(tourActions.showTourTopic).mockResolvedValueOnce({ ok: true, chatId: 'tour-1' });
-    const openChat = vi.fn();
-    await render(
-      <ChatPanelContext.Provider value={{ setup: { enabled: true }, openChat } as never}>
-        <ChatTourProvider initial={{ chatId: null, topic: null, finished: false }}>
-          <ChatHome firstName="Alex" welcome="demo" />
-        </ChatTourProvider>
-      </ChatPanelContext.Provider>,
-    );
-    expect(host.querySelector('h1')?.textContent).toBe('Welcome, Alex');
-    // The tour's words in the person's language are made while the card shows.
-    expect(tourActions.prepareChatTour).toHaveBeenCalled();
-    await act(async () => (host.querySelector('[data-topic="content"]') as HTMLElement).click());
-    expect(tourActions.showTourTopic).toHaveBeenCalledWith({
-      topic: 'content',
-      via: 'topic',
-      brandId: BRAND,
-      firstRun: null,
-    });
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/content');
-    expect(openChat).toHaveBeenCalledWith('tour-1');
-  });
-
-  it('opens the page alone without the side panel, and shows no card once the tour ended', async () => {
+  it('starts the guide from the welcome card, and shows no card once the old tour ended', async () => {
     await render(<ChatHome firstName="Alex" welcome="demo" />);
+    expect(host.querySelector('h1')?.textContent).toBe('Welcome, Alex');
     await act(async () =>
       (host.querySelector('[data-action="welcome.tourAll"]') as HTMLElement).click(),
     );
-    expect(nav.push).toHaveBeenCalledWith('/dashboard/insights');
-    expect(tourActions.showTourTopic).not.toHaveBeenCalled();
+    expect(nav.push).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/prompts\//));
 
     await render(
       <ChatPanelContext.Provider value={{ setup: { enabled: true }, openChat: vi.fn() } as never}>

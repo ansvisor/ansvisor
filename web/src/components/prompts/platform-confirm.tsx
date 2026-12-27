@@ -21,7 +21,8 @@ export interface PickedEngines {
   models: string[];
 }
 
-type AskPlatforms = (count: number) => Promise<PickedEngines | null>;
+/** `keep`: the answer is kept for the next prompts, and nothing is tracked by it. */
+type AskPlatforms = (count: number, options?: { keep?: boolean }) => Promise<PickedEngines | null>;
 
 const PlatformConfirmContext = createContext<AskPlatforms | null>(null);
 
@@ -56,15 +57,17 @@ export function PlatformConfirmProvider({ children }: { children: React.ReactNod
   const tChips = useTranslations('prompts.platformChips');
   const choices = usePlanEngineChoices();
   const [count, setCount] = useState<number | null>(null);
+  const [keep, setKeep] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const resolver = useRef<((value: PickedEngines | null) => void) | null>(null);
 
   const askPlatforms = useCallback<AskPlatforms>(
-    (n) =>
+    (n, options) =>
       new Promise((resolve) => {
         resolver.current?.(null);
         resolver.current = resolve;
         setPicked(choices.map((c) => c.id));
+        setKeep(options?.keep === true);
         setCount(n);
       }),
     [choices],
@@ -86,8 +89,8 @@ export function PlatformConfirmProvider({ children }: { children: React.ReactNod
       >
         <DialogContent data-slot="platform-confirm">
           <DialogHeader>
-            <DialogTitle>{t('title', { count: count ?? 0 })}</DialogTitle>
-            <DialogDescription>{t('body')}</DialogDescription>
+            <DialogTitle>{keep ? t('keepTitle') : t('title', { count: count ?? 0 })}</DialogTitle>
+            <DialogDescription>{keep ? t('keepBody') : t('body')}</DialogDescription>
           </DialogHeader>
           <PlatformChips
             label={tChips('label')}
@@ -100,7 +103,7 @@ export function PlatformConfirmProvider({ children }: { children: React.ReactNod
               {t('cancel')}
             </Button>
             <Button onClick={() => finish(enginesOf(picked))} disabled={picked.length === 0}>
-              {t('confirm', { count: count ?? 0 })}
+              {keep ? t('keep') : t('confirm', { count: count ?? 0 })}
             </Button>
           </DialogFooter>
         </DialogContent>

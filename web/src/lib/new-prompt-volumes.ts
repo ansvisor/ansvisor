@@ -16,8 +16,15 @@ export const ASK_TIMEOUT_MS = 3_000;
  * Called only after the prompts were written for a brand the caller may
  * change (its own session's row rules, or a brand already scoped to the
  * caller's organization).
+ *
+ * `firstPicks`: prompts a person added, not setup's own. On a brand's first
+ * day the API also asks them within a minute (server/src/lib/first-picks.js),
+ * so tracking starts with the first prompt picked.
  */
-export async function askNewPromptVolumes(brandId: string | null | undefined): Promise<void> {
+export async function askNewPromptVolumes(
+  brandId: string | null | undefined,
+  { firstPicks = false }: { firstPicks?: boolean } = {},
+): Promise<void> {
   const cronSecret = process.env.CRON_SECRET;
   if (!cronSecret || !brandId) return;
   try {
@@ -27,7 +34,7 @@ export async function askNewPromptVolumes(brandId: string | null | undefined): P
         'Content-Type': 'application/json',
         Authorization: `Bearer ${cronSecret}`,
       },
-      body: JSON.stringify({ brandId }),
+      body: JSON.stringify({ brandId, ...(firstPicks && { firstPicks }) }),
       cache: 'no-store',
       signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
     });

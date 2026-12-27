@@ -45,6 +45,8 @@ import { ActionCenterTabs } from '@/components/action-center/action-center-tabs'
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { isSuperseded, SignalTable } from '@/components/action-center/signal-table';
 import { SignalDrawer } from '@/components/action-center/signal-drawer';
+import { DataStatusSection } from '@/components/action-center/today/data-status';
+import { getTodayDataStatus } from '@/lib/action-center-reads';
 import { Button } from '@/components/ui/button';
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent } from '@/components/ui/card';
@@ -514,6 +516,14 @@ function SignalsContent({ brand }: { brand: Brand }) {
       </HeaderIconAction>
     </>
   );
+  // The findings still gathering evidence, before they open an action.
+  const [statusRead] = useState(() => {
+    const read = getTodayDataStatus(brand.id);
+    // It stays away when its read fails.
+    read.catch(() => {});
+    return read;
+  });
+  const watching = <DataStatusSection read={statusRead} />;
   const imageRange = rangeChipLabel(datePreset, {}, (key, values) => tChatRange(key, values));
   const frame = (body: React.ReactNode) => (
     <CardImageScope range={imageRange}>
@@ -553,16 +563,20 @@ function SignalsContent({ brand }: { brand: Brand }) {
 
   if (!signals?.length && !hasActiveFilters) {
     return frame(
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
-        <Radar className="h-8 w-8 text-muted-foreground" />
-        <h2 className="mt-4 font-semibold">{t('empty.title')}</h2>
-        <p className="mt-1 max-w-md text-sm text-muted-foreground">{t('empty.description')}</p>
+      <div className="space-y-4">
+        {watching}
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
+          <Radar className="h-8 w-8 text-muted-foreground" />
+          <h2 className="mt-4 font-semibold">{t('empty.title')}</h2>
+          <p className="mt-1 max-w-md text-sm text-muted-foreground">{t('empty.description')}</p>
+        </div>
       </div>,
     );
   }
 
   return frame(
     <div className="space-y-4">
+      {watching}
       {summary && (
         <CardImageRow card="signals-figures" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <SummaryCard

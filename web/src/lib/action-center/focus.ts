@@ -189,7 +189,7 @@ export interface StandingRival {
 /** Where the brand stands among the brands its answers name. */
 export interface TodayStanding {
   score: number;
-  /** Since the run before; null without one. */
+  /** From the period before (Today: 7 days against the 7 before); null without one. */
   change: number | null;
   /** 1 for first. */
   rank: number;
@@ -201,7 +201,7 @@ export interface TodayStanding {
   runAt?: string | null;
   /** The brand just above (behind it), or just below when it leads; null alone. */
   neighbour: { name: string; gap: number; ahead: boolean } | null;
-  /** Each competitor's score and change since the run before. */
+  /** Each competitor's score and change from the period before. */
   competitors: { name: string; score: number; change: number | null }[];
 }
 
@@ -233,9 +233,9 @@ function rankPool(
 }
 
 /**
- * The brand's score, its change since the run before, its rank among the
+ * The brand's score, its change from the period before, its rank among the
  * competitors with a score and the gap to the next brand. Null when the
- * brand has no score on the latest run's answers.
+ * brand has no score in the period.
  */
 export function standingFrom(
   current: StandingSummary,

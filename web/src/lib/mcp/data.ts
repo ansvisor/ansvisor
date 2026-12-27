@@ -55,6 +55,7 @@ import {
   withoutTargetIds,
 } from '@/lib/action-center/entity-counts';
 import { affectedOf, affectedSignals, type Affected } from '@/lib/action-center/affected';
+import { eventTaskText, singleTargetName, taskText } from '@/lib/action-center/display';
 import {
   parseTaskDetails,
   withTemplateCheck,
@@ -130,6 +131,7 @@ import type { ScoreRange } from '@/lib/audit/score-range';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { signalCode } from '@/lib/signals/signal-code';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import { ensurePromptSet, planPromptEngines } from '@/lib/prompt-writes';
 import {
   citationPositionsByPrompt,
   summarizeCitationPositions,
@@ -930,17 +932,8 @@ export async function acceptPromptSuggestionFor(
     return { error: MCP_NO_TOPICS_MESSAGE, code: NO_TOPICS };
   }
 
-  const { data: promptSet, error: promptSetError } = await supabaseAdmin
-    .from('prompt_sets')
-    .select('id')
-    .eq('brand_id', brand.id)
-    .order('created_at', { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (promptSetError) throw new Error(promptSetError.message);
-  if (!promptSet) {
-    return { error: 'No prompt set exists for this brand. Create one first.' };
-  }
+  const promptSet = await ensurePromptSet(supabaseAdmin, brand.id);
+  if ('error' in promptSet) return { error: promptSet.error };
 
   const { data: defaults, error: defaultsError } = await supabaseAdmin
     .from('prompts')
@@ -952,12 +945,6 @@ export async function acceptPromptSuggestionFor(
     .maybeSingle();
   if (defaultsError) throw new Error(defaultsError.message);
 
-  const defaultPlatforms =
-    Array.isArray(defaults?.platforms) && defaults.platforms.length > 0
-      ? (defaults.platforms as string[])
-      : ['chatgpt-web'];
-  const defaultModels = Array.isArray(defaults?.models) ? (defaults.models as string[]) : [];
-
   const { data: organization, error: organizationError } = await supabaseAdmin
     .from('organizations')
     .select(ORG_PLAN_COLUMNS)
@@ -967,6 +954,17 @@ export async function acceptPromptSuggestionFor(
   if (!organization) return { error: 'Could not load the organization plan.' };
 
   const plan = planFromOrgRow(organization);
+  // As the brand's newest prompt; with none yet, every platform of the plan.
+  const own = planPromptEngines(plan);
+  const defaultPlatforms =
+    Array.isArray(defaults?.platforms) && defaults.platforms.length > 0
+      ? (defaults.platforms as string[])
+      : own.platforms;
+  const defaultModels = defaults
+    ? Array.isArray(defaults.models)
+      ? (defaults.models as string[])
+      : []
+    : own.models;
   const filtered = filterPromptSuggestionEngines(plan.limits, defaultPlatforms, defaultModels);
   if (filtered.platforms.length === 0 && filtered.models.length === 0) {
     return { error: 'Your plan does not allow any of the default prompt engines.' };
@@ -1072,8 +1070,9 @@ export async function acceptPromptSuggestionFor(
       name: topic.category,
     });
   }
-  // Its keyword analysis (funnel stage, Demand) within minutes.
-  await askNewPromptVolumes(brand.id);
+  // Its keyword analysis (funnel stage, Demand) within minutes, and on the
+  // brand's first day its first answers too.
+  await askNewPromptVolumes(brand.id, { firstPicks: true });
 
   return {
     suggestion_id: suggestionId,
@@ -4428,6 +4427,7 @@ export interface ActionDetailForMcp {
     id: string;
     position: number;
     task_key: string | null;
+    /** As the app shows it: a person's own words, else its template's in English. */
     title: string | null;
     title_params: Record<string, unknown>;
     status: string;
@@ -4481,6 +4481,40 @@ const doneWhenT = createTranslator({
 });
 const templateDoneWhen = (taskKey: string) =>
   doneWhenT.has(taskKey as never) ? doneWhenT(taskKey as never) : null;
+
+/** The tasks' own words (en.json), as the drawer and the export read them. */
+const tasksT = createTranslator({ locale: 'en', messages, namespace: 'actionCenter.actionTasks' });
+/** The plain (key, values) translator display.ts's helpers take. */
+const plainTasksT = Object.assign(
+  (key: string, values?: Record<string, string | number>) => tasksT(key as never, values as never),
+  { has: (key: string) => tasksT.has(key as never) },
+);
+
+/**
+ * A task's title as the drawer words it (taskText): what a person wrote, else
+ * its template's. Only the first is stored (00083), so a generated task's
+ * would read as empty. Null for a key en.json has no words for.
+ */
+function mcpTaskTitle(
+  task: { task_key: string | null; title: string | null },
+  titleParams: Record<string, string | number>,
+  payload: Record<string, unknown>,
+): string | null {
+  if (!task.title?.trim() && task.task_key && !plainTasksT.has(task.task_key)) return null;
+  return (
+    taskText(
+      { taskKey: task.task_key, title: task.title, titleParams },
+      plainTasksT,
+      singleTargetName(payload),
+    ) || null
+  );
+}
+
+/** An event's data, the generated task it is about named as History names it. */
+function mcpEventData(data: Record<string, unknown>): Record<string, unknown> {
+  if (data.title !== null || !data.task) return data;
+  return { ...data, title: eventTaskText(data.task, plainTasksT) || null };
+}
 
 /** A task's details in the snake_case the rest of the MCP output uses. */
 export function mcpTaskDetails(raw: unknown, taskKey: string | null = null) {
@@ -4639,24 +4673,26 @@ export async function getActionFor(
     created_at: action.created_at,
     updated_at: action.updated_at,
     completed_at: action.completed_at ?? null,
-    tasks: (tasksRes.data ?? []).map((t) => ({
-      id: t.id,
-      position: t.position,
-      task_key: t.task_key ?? null,
-      title: t.title ?? null,
-      title_params: (currentTaskParams(
-        (t.title_params ?? {}) as Record<string, string | number>,
-        payload,
-      ) ?? {}) as Record<string, unknown>,
-      status: t.status,
-      skip_reason: t.skip_reason ?? null,
-      mode: t.mode ?? null,
-      permission: t.permission ?? null,
-      depends_on: (t.depends_on ?? []) as string[],
-      // Where, why, how and done-when (AC-004), the exact page, the change and how
-      // it's checked (AC-010); an Improve task's body and evidence.
-      details: mcpTaskDetails(t.details, t.task_key ?? null),
-    })),
+    tasks: (tasksRes.data ?? []).map((t) => {
+      // The count left, as the action's title says it (AC-009).
+      const titleParams =
+        currentTaskParams((t.title_params ?? {}) as Record<string, string | number>, payload) ?? {};
+      return {
+        id: t.id,
+        position: t.position,
+        task_key: t.task_key ?? null,
+        title: mcpTaskTitle(t, titleParams, payload),
+        title_params: titleParams as Record<string, unknown>,
+        status: t.status,
+        skip_reason: t.skip_reason ?? null,
+        mode: t.mode ?? null,
+        permission: t.permission ?? null,
+        depends_on: (t.depends_on ?? []) as string[],
+        // Where, why, how and done-when (AC-004), the exact page, the change and how
+        // it's checked (AC-010); an Improve task's body and evidence.
+        details: mcpTaskDetails(t.details, t.task_key ?? null),
+      };
+    }),
     // Before the signals and events: a result cut for size (chat's fit.ts)
     // shortens the top-level lists, so the prompts' names outlast them (CH-02).
     affected: mcpAffected(affected),
@@ -4670,7 +4706,7 @@ export async function getActionFor(
     ),
     events: (eventsRes.data ?? []).map((e) => ({
       event: e.event,
-      data: (e.data ?? {}) as Record<string, unknown>,
+      data: mcpEventData((e.data ?? {}) as Record<string, unknown>),
       created_at: e.created_at,
     })),
   };

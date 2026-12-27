@@ -292,6 +292,20 @@ describe('refuseDemoBrandWrites', () => {
     }
   });
 
+  it('refuses connecting, changing or disconnecting Directus on a demo brand', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/directus` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/directus` }), method);
+    }
+  });
+
+  it('refuses connecting, changing or disconnecting Payload on a demo brand', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/payload-cms` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/payload-cms` }), method);
+    }
+  });
+
   it('refuses connecting, changing or disconnecting Sanity on a demo brand', async () => {
     for (const method of ['POST', 'PUT', 'DELETE']) {
       expectRefused(await run({ method, path: `/cms/brands/${DEMO}/sanity` }), method);

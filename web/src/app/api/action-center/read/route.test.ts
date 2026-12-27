@@ -21,7 +21,10 @@ const reads = vi.hoisted(() =>
       'getPromptsAreaCard',
       'getKpiSnapshots',
       'getTodayFocus',
-      'getTodayQueue',
+      'getTodayOverview',
+      'getTodayStanding',
+      'getPlaybook',
+      'getTodayDataStatus',
       'getTodayNewAreas',
       'getTodayTopic',
     ].map((name) => [name, vi.fn()]),
@@ -34,7 +37,9 @@ vi.mock('@/lib/actions/suggested-areas', () => reads);
 vi.mock('@/lib/actions/team', () => reads);
 vi.mock('@/lib/actions/today-focus', () => reads);
 vi.mock('@/lib/actions/today-new-areas', () => reads);
-vi.mock('@/lib/actions/today-queue', () => reads);
+vi.mock('@/lib/actions/today', () => reads);
+vi.mock('@/lib/actions/today-data-status', () => reads);
+vi.mock('@/lib/actions/playbooks', () => reads);
 vi.mock('@/lib/actions/today-topic', () => reads);
 
 const { POST } = await import('./route');
@@ -65,8 +70,8 @@ describe('POST /api/action-center/read', () => {
   it('hands a read what it takes after the brand', async () => {
     await post({ read: 'todayFocus', args: [BRAND, null] });
     expect(reads.getTodayFocus).toHaveBeenCalledWith(BRAND, null);
-    await post({ read: 'todayQueue', args: [BRAND, ['a1']] });
-    expect(reads.getTodayQueue).toHaveBeenCalledWith(BRAND, ['a1']);
+    await post({ read: 'todayOverview', args: [BRAND, 'Europe/Istanbul'] });
+    expect(reads.getTodayOverview).toHaveBeenCalledWith(BRAND, 'Europe/Istanbul');
     const window = { dayFrom: '2026-12-01', dayTo: '2026-12-07' };
     await post({ read: 'kpiSnapshots', args: [BRAND, window] });
     expect(reads.getKpiSnapshots).toHaveBeenCalledWith(BRAND, window);
@@ -79,11 +84,11 @@ describe('POST /api/action-center/read', () => {
     expect((await post({ read: 'deleteAction', args: [BRAND] })).status).toBe(400);
     expect((await post({ read: 'actions', args: ['x'] })).status).toBe(400);
     expect((await post({ read: 'actions', args: [BRAND, 'more'] })).status).toBe(400);
-    expect((await post({ read: 'todayQueue', args: [BRAND, 'a1'] })).status).toBe(400);
+    expect((await post({ read: 'todayOverview', args: [BRAND, ['UTC']] })).status).toBe(400);
     user = null;
     expect((await post({ read: 'actions', args: [BRAND] })).status).toBe(401);
     expect(reads.getActions).not.toHaveBeenCalled();
-    expect(reads.getTodayQueue).not.toHaveBeenCalled();
+    expect(reads.getTodayOverview).not.toHaveBeenCalled();
   });
 
   it("answers 500 without the read's own error", async () => {

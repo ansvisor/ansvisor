@@ -40,7 +40,6 @@ import {
 } from '@/lib/action-center/today-board';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { TodayFocusStrip } from './focus-strip';
 import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
 import { getActions, getTodayFocus } from '@/lib/action-center-reads';
 
@@ -52,9 +51,9 @@ const COLUMN_DOT: Record<TodayBoardColumn, string> = {
 };
 
 /**
- * Action Center › Today as a Board (Plan v3, item 8; `?view=board`): the
- * dark "Today's focus" strip, chips that show only some of the cards, and
- * three columns. To do and In progress hold the person's focus, as Today's
+ * Action Center › Today as a Board (Plan v3, item 8; `?view=board`), in
+ * the Actions card: chips that show only some of the cards, and three
+ * columns. To do and In progress hold the person's focus, as Today's
  * focus reads it; Done holds what was completed on the brand today, from
  * the Actions list. A card opens its action with its one main button; it
  * moves to the next column with its small button or by dragging, which
@@ -77,7 +76,6 @@ export function TodayBoardView({
 }) {
   const t = useTranslations('actionCenter.today.board');
   const tActions = useTranslations('actionCenter.actionsPage');
-  const tPriority = useTranslations('actionCenter.actionsPage.priority');
   const tReadOnly = useTranslations('readOnly.actions');
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tTexts = useTranslations('actionCenter.actionTexts');
@@ -162,10 +160,6 @@ export function TodayBoardView({
     { action: tReadOnly('changeActionStatus') },
   );
 
-  const first = [...columns.todo, ...columns.in_progress];
-  const firstReason = first[0]?.action.priorityReason
-    ? priorityReasonText(first[0].action.priorityReason, tPriority)
-    : null;
   const yesterday = listed ? doneYesterday(listed, now, zone) : 0;
   const waitingReview = columns.in_progress.filter(
     (card) => todayPrimary(card) === 'review',
@@ -181,12 +175,6 @@ export function TodayBoardView({
 
   return (
     <div data-today-view="board" className="space-y-4">
-      <TodayFocusStrip
-        open={focus.status === 'ready' ? first : null}
-        done={columns.done.length}
-        reason={firstReason}
-        view="board"
-      />
       {chips.length > 1 && (
         <div role="group" aria-label={t('chipsLabel')} className="flex flex-wrap gap-1.5">
           {chips.map((key) => (
@@ -293,8 +281,8 @@ function TodayCard({
   onMove: (status: ActionStatus) => void;
 }) {
   const t = useTranslations('actionCenter.today.board');
-  const tActions = useTranslations('actionCenter.actionsPage');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
+  const tActions = useTranslations('actionCenter.actionsPage');
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tCategories = useTranslations('actionCenter.actionCategories');
   const locale = intlLocaleOf(useLocale());

@@ -136,9 +136,12 @@ describe('routeRegistry', () => {
     expect(routeRequest('open my agents', routes)?.route.href).toBe('/dashboard/agents');
     const ids = routes.map((r) => r.id);
     expect(ids.indexOf('insights')).toBeLessThan(ids.indexOf('prompts'));
-    expect(ids.indexOf('action-center/playbook')).toBe(ids.indexOf('action-center') + 1);
-    expect(ids.indexOf('action-center/today')).toBe(ids.indexOf('action-center') + 2);
-    // "Actions" opens the Actions tab, not the Action Center.
+    expect(ids.indexOf('action-center/today')).toBe(ids.indexOf('action-center') + 1);
+    expect(ids.indexOf('action-center/playbook')).toBe(ids.indexOf('action-center') + 2);
+    expect(routeRequest('open playbook', routes)?.route.href).toBe(
+      '/dashboard/action-center/playbook',
+    );
+    // "Actions" opens the list of them all, not the Action Center.
     expect(routeRequest('open actions', routes)?.route.href).toBe(
       '/dashboard/action-center/actions',
     );

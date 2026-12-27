@@ -188,7 +188,7 @@ export function ConnectedAppsCard({
                 <div key={app.id} className="flex flex-wrap items-center gap-3 p-3">
                   <Tile app={app} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div data-guide="app-marks" className="flex flex-wrap items-center gap-1.5">
                       <span className="text-sm font-medium">{appName(app)}</span>
                       {app.recognised ? (
                         <Pill tone="ok">

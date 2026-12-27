@@ -1,17 +1,17 @@
 ---
 title: Prompt Suggestions and Track All
 route: /dashboard/prompts/suggestions
-keywords: [locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts, visibility gaps, close gaps, rising on google trends, prompts rivals win, your own keywords, use my keywords, prompt data sets, ansvisor prompt data sets, prompts for my industry, google searches a month]
+keywords: [25 prompts, pick the rest for me, first prompts, keyword behind a suggestion, green label, monthly searches on suggestions, locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts, visibility gaps, close gaps, rising on google trends, prompts rivals win, your own keywords, use my keywords, prompt data sets, ansvisor prompt data sets, prompts for my industry, google searches a month]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions, what chatgpt searched, chatgpt web searches as prompts]
 plan: all
 updated: 2026-12-27
-last_checked: 2026-12-23
+last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx, web/src/lib/prompts/locked-preview.ts, server/src/lib/catalog-suggestions.js, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts, web/src/lib/funnel-stages.ts, server/src/lib/follow-up-suggestions.js, server/src/lib/fanout-suggestions.js, server/src/lib/gap-suggestions.js, server/src/lib/data-set-suggestions.js, server/src/lib/suggestion-source-counts.js]
 ---
-**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it.
+**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself: right after the two-step setup, or a few minutes after your brand's first results come in.
 
 ## Where suggestions come from
 
@@ -27,6 +27,20 @@ Suggestions come from eight sources. The sources filter (**All sources**) shows 
 - **Prompt Data Sets**: prompts for your industry.
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
+
+## Your first 25 prompts
+
+For a new brand's first two weeks, a bar under the list counts the prompts you've picked, such as **8 of 25 picked**, for admins and managers. On a plan that tracks fewer than 25, it counts up to your plan's number.
+
+Press **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. Tracking starts with each one, so you can go on before 25.
+
+**Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts.
+
+## Google searches on your first list
+
+Some prompts of your brand's first list carry a green label, such as **running shoes 12K/mo**: the Google search behind the question, and about how many times a month people in your brand's country make it. Point at it for the full figure.
+
+Only keywords with at least 50 searches a month show, each on one prompt; a prompt without a label can still be worth tracking. These are Google searches, not AI ones: AI engines don't share theirs. Later lists don't carry the label. A self-hosted install needs DataForSEO's keys for it.
 
 ## Questions ChatGPT suggests next
 
@@ -62,19 +76,24 @@ Each source's label has its own colour: **Google Search Console** green, **Googl
 
 ## Your data sources
 
-A line above the list says where your suggestions come from now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, the line asks for it, with **Connect** to **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.
+At the top right of the **Prompt Suggestions** card, **From N sources (i)** says how many sources feed your suggestions now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, **Connect** stands beside it and opens **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.
 
-**Details** opens each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**. Hide the line with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
+Click it for each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**.
 
-## Discover new growth areas
+## Prompts or New topics
 
-Above the list, admins and managers see **Discover new growth areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
+The switch beside the card's title has two views, each with its count:
+
+- **Prompts**: questions your buyers ask AI, for the topics you track. Add one with **+** and we track it.
+- **New topics**: subjects you don't track yet, for admins and managers on a plan with topic suggestions. Add one and it comes with its own prompts.
+
+New topics lists every idea, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. **Find New Topics** gets up to 10 fresh ideas, and **×** dismisses one. Links from the Topics tab and Today open this view.
 
 ## Add a topic with its prompts
 
 **Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
 
-You never need a new topic to add prompts: the suggestions below go to the topics you have.
+You never need a new topic to add prompts: the suggestions under **Prompts** go to the topics you have.
 
 ## Shopping suggestions from your catalog
 
@@ -142,7 +161,7 @@ Open the menu again and the box says how many are picked. **Find prompts** then 
 
 ## What "8 new searches" means
 
-The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out.
+The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out. A source still being counted shows its last number, or a grey bar until its first one is in: you can pick it meanwhile.
 
 ## Start from your own keywords
 

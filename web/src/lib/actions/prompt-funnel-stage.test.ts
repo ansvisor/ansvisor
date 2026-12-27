@@ -184,6 +184,6 @@ describe('the saved prompts’ keyword analysis', () => {
       name: 'Onboarding Prompts',
       prompts: [{ text: 'my own crm question', category: 'CRM', platforms: ['chatgpt-web'] }],
     });
-    expect(askNewPromptVolumes.mock.calls).toEqual([['b1'], ['b1']]);
+    expect(askNewPromptVolumes.mock.calls).toEqual([['b1', { firstPicks: true }], ['b1']]);
   });
 });

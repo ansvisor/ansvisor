@@ -9,7 +9,7 @@ import messages from '../../../messages/en.json';
  * mockup, 2026-11-17): Chat (with the new Chat on, the Chat / Workspace
  * switch at the top, not a row); ANALYTICS (Visibility, Prompts, Competitors,
  * AI Referral Traffic, Ads last); EXECUTION (the Action Center, Content,
- * Audit, Reports); Connect AI apps at its foot. One line per area: the
+ * Audit); Guide, Chat and Connect AI apps at its foot. One line per area: the
  * Action Center's Today, Actions, Signals, Agents and History are the tabs
  * on its page (ActionCenterTabs, tested there). Every other behaviour of
  * the menu stays: collapsing to icons, opening on hover, pinning, the arrow
@@ -153,11 +153,13 @@ describe('the menu', () => {
       'Competitors',
       'AI Traffic & Revenue',
       'Dashboards',
+      'Reports',
       '# Execution',
       'Action Center',
       'Content',
       'Audit',
-      'Reports',
+      'Guide',
+      'Chat',
       'MCP',
     ]);
     expect(container.textContent).not.toContain('More');
@@ -167,24 +169,41 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center/today')).toBeNull();
   });
 
-  it('shows Reports at the menu’s foot, right above MCP, out of EXECUTION', async () => {
+  it('shows Reports under Dashboards, closing ANALYTICS', async () => {
     await render();
-    const reports = link('/dashboard/reports');
-    expect(reports).not.toBeNull();
-    // Not among EXECUTION's areas: in the foot, beside Connect AI apps.
-    expect(reports?.closest('nav')).toBeNull();
-    expect(reports?.hasAttribute('data-nav-foot')).toBe(true);
-    const mcp = container.querySelector('[data-action="connect-ai-apps.open"]');
-    expect(reports?.parentElement).toBe(mcp?.parentElement);
-    expect(reports?.nextElementSibling).toBe(mcp);
+    const all = rows();
+    expect(all.indexOf('Reports')).toBe(all.indexOf('Dashboards') + 1);
+    expect(all.indexOf('# Execution')).toBe(all.indexOf('Reports') + 1);
+    expect(link('/dashboard/reports')?.closest('nav')).not.toBeNull();
   });
 
-  it('keeps Ads after AI Traffic & Revenue, Dashboards closing ANALYTICS, with its New pill, only with Ads on', async () => {
+  it('shows Guide in gold, then Chat, then MCP at the foot', async () => {
+    await render();
+    const guide = link('/dashboard/guide');
+    const chat = container.querySelector('a[data-nav-foot][href="/dashboard/chat"]');
+    expect(guide?.closest('nav')).toBeNull();
+    expect(guide?.className).toContain('bg-gold/15');
+    expect(chat?.className).not.toContain('bg-gold/15');
+    expect(guide?.nextElementSibling).toBe(chat);
+    expect(chat?.nextElementSibling).toBe(
+      container.querySelector('[data-action="connect-ai-apps.open"]'),
+    );
+  });
+
+  it('leaves Chat off the foot when it is off the menu', async () => {
+    await render({ hidden: ['agent'] });
+    expect(link('/dashboard/chat')).toBeNull();
+    expect(link('/dashboard/guide')?.nextElementSibling).toBe(
+      container.querySelector('[data-action="connect-ai-apps.open"]'),
+    );
+  });
+
+  it('keeps Ads after AI Traffic & Revenue, Dashboards and Reports after it, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
     expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
     expect(all.indexOf('Dashboards')).toBe(all.indexOf('Ads') + 1);
-    expect(all.indexOf('# Execution')).toBe(all.indexOf('Dashboards') + 1);
+    expect(all.indexOf('Reports')).toBe(all.indexOf('Dashboards') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
     );
@@ -255,7 +274,9 @@ describe('the menu', () => {
       ['/dashboard/action-center/today', '/dashboard/action-center/today'],
       ['/dashboard/action-center/signals', '/dashboard/action-center/signals'],
       ['/dashboard/agents/new', '/dashboard/agents'],
-      ['/dashboard/action-center/kpis', '/dashboard/action-center/actions'],
+      ['/dashboard/action-center/playbook', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/actions', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/kpis', '/dashboard/action-center/today'],
     ]) {
       nav.pathname = path;
       await render();
@@ -289,8 +310,8 @@ describe('the menu', () => {
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/content');
     await press('ArrowUp');
     await press('ArrowUp');
-    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/dashboards');
-    link('/dashboard/reports')!.focus();
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/reports');
+    container.querySelector<HTMLElement>('a[data-nav-foot][href="/dashboard/chat"]')!.focus();
     await press('ArrowDown');
     expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
     // The last stays where it is.
@@ -334,10 +355,12 @@ describe('the menu', () => {
       '/dashboard/competitors',
       '/dashboard/traffic',
       '/dashboard/dashboards',
+      '/dashboard/reports',
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',
-      '/dashboard/reports',
+      '/dashboard/guide',
+      '/dashboard/chat',
     ]);
   });
 
@@ -369,20 +392,20 @@ describe('the mobile menu', () => {
       '/dashboard/competitors',
       '/dashboard/traffic',
       '/dashboard/ads',
+      '/dashboard/dashboards',
+      '/dashboard/reports',
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',
-      '/dashboard/reports',
+      '/dashboard/guide',
     ];
     const positions = items.map(at);
     expect(positions.every((p) => p > -1)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(
-      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 6),
+      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 4),
     ).toEqual([
-      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
-      '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
       '/dashboard/agents',
     ]);

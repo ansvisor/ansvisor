@@ -7,7 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * menu will; and whether Ads is on (ADS_ENABLED), for the same reason.
  */
 
-const db = vi.hoisted(() => ({ organizationId: null as string | null }));
+const db = vi.hoisted(() => ({
+  organizationId: null as string | null,
+  onboarded: false,
+  language: 'en' as string | null,
+}));
+vi.mock('next/headers', () => ({
+  headers: async () => new Headers({ 'accept-language': 'tr-TR,tr;q=0.9' }),
+}));
+vi.mock('@/components/onboarding/language-step', () => ({ LanguageStep: () => null }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'user-1' } } }) },
@@ -15,7 +23,11 @@ vi.mock('@/lib/supabase/server', () => ({
       select: () => ({
         eq: () => ({
           maybeSingle: async () => ({
-            data: { organization_id: db.organizationId },
+            data: {
+              organization_id: db.organizationId,
+              onboarding_completed: db.onboarded,
+              ui_language: db.language,
+            },
             error: null,
           }),
         }),
@@ -26,6 +38,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 const { default: OnboardingWizardLayout } = await import('./layout');
 const { ChatAgenticProvider } = await import('@/components/providers/chat-agentic-provider');
+const { LanguageStep } = await import('@/components/onboarding/language-step');
 const { AdsProvider } = await import('@/components/providers/ads-provider');
 
 const adsOn = async () => {
@@ -47,6 +60,8 @@ const chatOn = async () => {
 
 beforeEach(() => {
   db.organizationId = 'org-1';
+  db.onboarded = false;
+  db.language = 'en';
   vi.stubEnv('CHAT_AGENTIC', 'true');
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -82,5 +97,26 @@ describe('OnboardingWizardLayout', () => {
     expect(await adsOn()).toBe(true);
     vi.stubEnv('ADS_ENABLED', 'false');
     expect(await adsOn()).toBe(false);
+  });
+
+  it('asks someone new for the language of their screens first, unless they chose one', async () => {
+    const shown = async () =>
+      (await OnboardingWizardLayout({ children: null })) as {
+        type: unknown;
+        props: { automatic?: string; options?: string[] };
+      };
+    db.language = null;
+    const tree = await shown();
+    expect(tree.type).toBe(LanguageStep);
+    // Their browser's, picked already.
+    expect(tree.props.automatic).toBe('tr');
+    expect(tree.props.options).toHaveLength(13);
+
+    db.language = 'tr';
+    expect((await shown()).type).toBe(ChatAgenticProvider);
+    // Someone using the app already keeps Automatic.
+    db.language = null;
+    db.onboarded = true;
+    expect((await shown()).type).toBe(ChatAgenticProvider);
   });
 });

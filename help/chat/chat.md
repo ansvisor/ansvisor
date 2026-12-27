@@ -1,10 +1,10 @@
 ---
 title: Use Chat
 route: /dashboard/chat
-keywords: [chat, save table as picture, chart as picture, copy table image, chats by brand, other brand chats, all brands, ask chat, date range, time range, which time range, default range, last 7d, last 30d, last 24h, custom range, range above the box, add date range, change range, welcome card, preparing your data, quick tour, product tour, task finisher, download answer, save to files, export chat, storage, output card, open in content editor, side panel, chat panel, ctrl j, ask about this, page context, page filters, page dates, as on the page, agent, new chat, open a chat, chat menu, governance, open governance, settings in the chat menu, more, more in the chat menu, where is files, where is scheduled, where are connections, general settings, agents at work, hide menu, inbox, chat home, for you now, weekly report, pin chat, rename chat, share chat, archive chat, delete chat, run mode, full auto, stop chat, steer, attach files, attach image, send image, read pdf, upload failed, reference data, data used, work in parts, working on parts, split into parts, at the same time, retry, error, reconnecting, question, chat asks, recommended option, skip question, next moves, what to do next, add prompts, pause prompts, add topic, rename topic, add competitors, remove competitor, undo, change draft, send to cms, make report, site audit, open page, read web page, fetch page, why did it change, why did visibility drop, explain change, what explains the change, cited before, cited now, since you left, send to action center, add to action, attach to task, ready for review, complete tasks, /tasks, task strip, tasks ready, close tasks, attach to task and mark done, attach only, mark task done, ai limit, part of a job, remaining ai usage, do the first now, shortcuts, slash menu, /start, /analyze, /new-report, /create, /optimize, /opportunities, /audit, /image, get started, create a report, optimize a page, find opportunities, improve with audit, brand facts, approved facts, /facts, /wrongclaim, fact check, api key in message, paste api key, remove key, where pages open, open here, page beside the chat, back to chat, keep working in chat, page version, what changed, placeholder, undo version, show all questions, mark ready, set ready, voice, microphone, speak, dictate, send to webhook, webhook, workflow webhook, audit card, audit in chat, audit score in chat, open report, agents for you, recommended agents, new member, new teammate, hide agents for you, rules pill, quality pill, rules met, check it against the rules, check rules, open rules, optimize, optimize here, optimize page, rewrite page, optimize in content editor, optimize in the editor here, page chip, suggestions from chat, accept suggestion, reject suggestion, action number, ac number, action code, what is ac, open action from answer, action link, most important actions, what should i do first, top actions, action title, signal code, what is s-07, look up a prompt, find a prompt, cited domain, cited page, find a draft, find a report, same numbers as the page, top 5 prompts, first ones on the page, ranks like the page, latest tracking run, these, items on screen, rows on screen, my sort, my search, open tab, this one, open competitor, every page, ask about today, today's focus, first focus card, my agents, agent runs, what did my agent do, action history, closed actions, signals summary, this topic, this product, this report, this prompt, topic page, product page, report page, add workspace page, workspace page, chat with a page, pick a page, chat about tracked prompts, chat about settings, open with chat, open page with chat, keep chatting here]
+keywords: [chat, what i did, answer table, save table as picture, chart as picture, copy table image, chats by brand, other brand chats, all brands, ask chat, date range, time range, which time range, default range, last 7d, last 30d, last 24h, custom range, range above the box, add date range, change range, welcome card, preparing your data, quick tour, product tour, task finisher, download answer, save to files, export chat, storage, output card, open in content editor, side panel, chat panel, ctrl j, ask about this, page context, page filters, page dates, as on the page, agent, new chat, open a chat, chat menu, governance, open governance, settings in the chat menu, more, more in the chat menu, where is files, where is scheduled, where are connections, general settings, agents at work, hide menu, inbox, chat home, for you now, weekly report, pin chat, rename chat, share chat, archive chat, delete chat, run mode, full auto, stop chat, steer, attach files, attach image, send image, read pdf, upload failed, reference data, data used, work in parts, working on parts, split into parts, at the same time, retry, error, reconnecting, question, chat asks, recommended option, skip question, next moves, what to do next, add prompts, pause prompts, add topic, rename topic, add competitors, remove competitor, undo, change draft, send to cms, make report, site audit, open page, read web page, fetch page, why did it change, why did visibility drop, explain change, what explains the change, cited before, cited now, since you left, send to action center, add to action, attach to task, ready for review, complete tasks, /tasks, task strip, tasks ready, close tasks, attach to task and mark done, attach only, mark task done, ai limit, part of a job, remaining ai usage, do the first now, shortcuts, slash menu, /start, /analyze, /new-report, /create, /optimize, /opportunities, /audit, /image, get started, create a report, optimize a page, find opportunities, improve with audit, brand facts, approved facts, /facts, /wrongclaim, fact check, api key in message, paste api key, remove key, where pages open, open here, page beside the chat, back to chat, keep working in chat, page version, what changed, placeholder, undo version, show all questions, mark ready, set ready, voice, microphone, speak, dictate, send to webhook, webhook, workflow webhook, audit card, audit in chat, audit score in chat, open report, agents for you, recommended agents, new member, new teammate, hide agents for you, rules pill, quality pill, rules met, check it against the rules, check rules, open rules, optimize, optimize here, optimize page, rewrite page, optimize in content editor, optimize in the editor here, page chip, suggestions from chat, accept suggestion, reject suggestion, action number, ac number, action code, what is ac, open action from answer, action link, most important actions, what should i do first, top actions, action title, signal code, what is s-07, look up a prompt, find a prompt, cited domain, cited page, find a draft, find a report, same numbers as the page, top 5 prompts, first ones on the page, ranks like the page, latest tracking run, these, items on screen, rows on screen, my sort, my search, open tab, this one, open competitor, every page, ask about today, today's focus, first focus card, my agents, agent runs, what did my agent do, action history, closed actions, signals summary, this topic, this product, this report, this prompt, topic page, product page, report page, add workspace page, workspace page, chat with a page, pick a page, chat about tracked prompts, chat about settings, open with chat, open page with chat, keep chatting here]
 synonyms: [assistant, ai agent, agent chat, ask ansvisor]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-27
 last_checked: 2026-12-18
 owner: Cihan
 app_version: 0.3.0
@@ -12,7 +12,7 @@ approved: true
 sources: [web/messages/en.json, web/src/lib/chat/workspace-pages.ts, web/src/lib/chat/range.ts, web/src/lib/chat/page-scope.ts, web/src/lib/chat/page-order.ts, web/src/lib/chat/page-view.ts, web/src/lib/chat/page-periods.ts, web/src/components/chat/agents-for-you.tsx, web/src/lib/chat/agents-for-you.ts, web/src/lib/actions/agents-for-you.ts, web/src/components/chat/run/run-answer.tsx]
 ---
 
-Chat answers questions about your brand from your Ansvisor data, and can do work for you step by step. Open it from **Chat** in the main menu. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**, whatever your plan, or on the Action Center's **Today** tab when Prompts is off your menu; Chat is one click away. Every chat is saved, so you can come back to it later and pick up where you left off.
+Chat answers questions about your brand from your Ansvisor data, and can do work for you step by step. Open it from **Chat** at the bottom of the left menu, or with the icon at the top. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**, whatever your plan, or on the Action Center's **Today** tab when Prompts is off your menu; Chat is one click away. Every chat is saved, so you can come back to it later and pick up where you left off.
 
 ## Chat Home
 
@@ -36,7 +36,7 @@ Click **×** (**Hide Agents for you**) to hide it on all your devices.
 
 ## The welcome card
 
-In the free trial, and while you explore the demo brand, a welcome card sits above the box on Chat Home, and Home says **Welcome** with your name. In the trial, **Preparing your data** shows your first tracking run and about how long is left, until the first results are in. Admins and managers also see **Connect Search Console** and **Connect Google Analytics**, which open their cards in **Settings › Integrations**; a button goes once its source is connected. **Want a quick tour?** starts the product tour on the topic you pick, or on Visibility with **Show me everything**: the page opens with Chat beside it. **Not now** hides the card for good, and it goes once the tour ends.
+In the free trial, and while you explore the demo brand, a welcome card sits above the box on Chat Home, and Home says **Welcome** with your name. In the trial, **Preparing your data** shows your first tracking run and about how long is left, until the first results are in. Admins and managers also see **Connect Search Console** and **Connect Google Analytics**, which open their cards in **Settings › Integrations**; a button goes once its source is connected. **Want a quick tour?** has **Show me**, which starts short cards over the app's own pages. **Not now** hides the card for good, and it goes once the tour ends.
 
 ## Ask Chat
 
@@ -70,7 +70,7 @@ Chat also sees the open tab, the sort and search you picked, and the items on sc
 
 ## Chats in the panel
 
-Panel chats are saved in **Chat** too. The panel opens on the chat you used in the last 30 minutes, else on your latest chat from this page and brand, even days later. Each draft or report counts as its own page. **New chat** starts fresh.
+Panel chats are saved in **Chat** too. The panel opens on the chat you used in the last 30 minutes, else on your latest chat from this page and brand, even days later. Each draft or report counts as its own page. A chat opens on its latest question. **New chat** starts fresh.
 
 Once the panel has a chat, its **⋯** menu offers **Open as full page**, **Open in new window**, and for your own chats **Pin**, **Rename**, **Share with team**, **Archive** and **Delete**. On the full page, **↙ Back to** the page you came from takes you back there, with the chat in the panel as it is now.
 
@@ -164,7 +164,7 @@ Ask about an action by its code, such as "What is AC-12?", and Chat reads that a
 
 Chat reads what these pages show you:
 
-- **Today**: your focus cards in their order, **Since yesterday**, **Waiting for you**, where you stand and, on Mondays, **Last week**. Asked on Today, "What should I do first?" means your first focus card. Chat reads your own Today, so it answers in your chats, not in an agent's run.
+- **Today**: what waits for your OK, **Do these first** in its order, what changed since yesterday, where you stand and, on Mondays, **Last week**. Asked on Today, "What should I do first?" means the first of **Do these first**. Chat reads your own Today, so it answers in your chats, not in an agent's run.
 - **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.
 - **Past actions**: the actions of any period, by status, type, priority, source or search, newest first, as **Actions › List** lists the closed ones.
 - **Signals**: the summary cards over a period.
@@ -182,7 +182,7 @@ Under the answer, **Action Center tasks** lists up to 4 tasks it takes on and ho
 
 These show Chat's work, not the task's Action Center status. Once the run ends, **Close tasks in Action Center** opens your actions: Chat never marks a task done.
 
-After the tasks, Chat helps with your open set-up steps (**Finish setting up**). It never marks a step done or skips one.
+After the tasks, Chat helps with your open set-up steps. It never marks a step done or skips one.
 
 ## How many tasks one run finishes
 
@@ -274,13 +274,23 @@ Once Chat has read text from outside your workspace in a run, it opens another s
 
 Ask Chat why a number moved, such as "Why did ChatGPT visibility drop last week?". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.
 
-The answer gives both values and the change, first saying when it is within normal swing. It names the day the line broke and what added or removed prompts explain. Then it ranks the causes found in tracked answers, such as a citation lost to a competitor or a worse Site Audit, each with its share of the change and how sure Chat is. Chat never says a cause made it happen.
+The answer starts with what was measured: your number before and now, the platform, topic and prompts that moved, and the competitor that gained. Then come the likely reasons, marked as likely, and one next step. Chat never makes a cause up or says one made it happen. It all comes from scheduled tracking, never a new AI query.
 
-It all comes from scheduled tracking, never a new AI query.
+## When there is little to compare
+
+A day or two is a day's swing, so Chat compares the last 3 days with the 7 before and says so. For a new brand it gives your number now, who is named most, and the day a comparison can start: after 6 tracked days. On few answers it calls the change a first sign, not a trend.
 
 ## What explains the change
 
-Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or how much it took off, such as **about 3.7**, when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**.
+The answer opens with a card: the value now and before, then one sentence on the biggest part of the change. When prompts or platforms were added or removed, **Same prompts** compares only what was tracked in both periods, so a longer prompt list doesn't read as a fall.
+
+Each cause shows its share of the change, or the points it took off it. Open one for its prompts, the page cited before and now, and the day. Each says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. What the causes don't cover shows as **Shifts across AI answers**.
+
+## Where the number moved
+
+**By platform** shows each platform before and now. **Prompts that stopped naming you** and **Prompts that started naming you** list up to five each, with the platform, the answers that named you, and the competitor that moved there. A prompt is listed only when at least 2 namings were expected at its earlier (or new) rate, so a rarely named prompt isn't called lost after a few days. A platform's name opens its prompts.
+
+**Named most in answers** compares you with your three most named competitors, before and now. **Answers to open** lists up to three recent answers. **How this was measured** has the periods, the runs compared and the normal swing.
 
 ## Close a task from what Chat made
 
@@ -445,6 +455,12 @@ Under every finished answer, buttons show their names; in the narrow side panel,
 - **Save to Files** keeps the answer for your whole workspace; it then reads **In Files**. Saved answers count toward your workspace's storage: 1 GB in the free trial, 5 GB on Starter, 25 GB on Growth, and what your contract says on Enterprise. When storage is full, the answer isn't saved, and the button says so.
 
 Every role can copy, download and save answers it can open.
+
+## Read an answer
+
+A finished answer opens with its point, then the details. A table sits on a card that says how many rows it has. Its figures line up on one side, and an action's priority wears the same colors as in the Action Center. In a narrow panel, scroll the table sideways to see every column.
+
+**What I did**, under the answer, lists what Chat made or changed: the drafts and files it wrote, the actions it sent to the Action Center or added to, and the work it scheduled. Each row has its own buttons. An answer that only tells you something has no such card.
 
 ## Save a table or chart as a picture
 

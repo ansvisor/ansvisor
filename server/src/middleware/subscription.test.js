@@ -168,6 +168,8 @@ describe('requireActiveSubscription', () => {
       ['DELETE', '/cms/brands/b1/ghost'],
       ['DELETE', '/cms/brands/b1/contentful'],
       ['DELETE', '/cms/brands/b1/strapi'],
+      ['DELETE', '/cms/brands/b1/directus'],
+      ['DELETE', '/cms/brands/b1/payload-cms'],
       ['DELETE', '/cms/brands/b1/sanity'],
       // A brand's Slack workspace (#2139): nothing more is posted.
       ['DELETE', '/slack/brands/b1'],
@@ -212,9 +214,13 @@ describe('requireActiveSubscription', () => {
       ['POST', '/cms/brands/b1/ghost'],
       ['POST', '/cms/brands/b1/contentful'],
       ['POST', '/cms/brands/b1/strapi'],
+      ['POST', '/cms/brands/b1/directus'],
+      ['POST', '/cms/brands/b1/payload-cms'],
       ['POST', '/cms/brands/b1/sanity'],
       ['PUT', '/cms/brands/b1/contentful'],
       ['PUT', '/cms/brands/b1/strapi'],
+      ['PUT', '/cms/brands/b1/directus'],
+      ['PUT', '/cms/brands/b1/payload-cms'],
       ['PUT', '/cms/brands/b1/sanity'],
       ['DELETE', '/cms/brands/b1/wix/extra'],
       ['POST', '/slack/brands/b1/connect'],
@@ -242,7 +248,7 @@ describe('requireActiveSubscription', () => {
       expect(res.status).toHaveBeenCalledWith(402);
     }
     // Both Google disconnects are one route.
-    expect(COST_STOPPING).toHaveLength(18);
+    expect(COST_STOPPING).toHaveLength(20);
   });
 
   it('lets an organization off a plan delete a brand, and nothing near it', async () => {

@@ -40,6 +40,8 @@ export function lastSend(row: {
       row.target === 'ghost' ||
       row.target === 'contentful' ||
       row.target === 'strapi' ||
+      row.target === 'directus' ||
+      row.target === 'payload_cms' ||
       row.target === 'sanity'
         ? row.target
         : 'webhook',

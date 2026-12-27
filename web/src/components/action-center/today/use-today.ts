@@ -62,7 +62,7 @@ export function useTodayPart<T>(
 }
 
 /** The parts a visit waits on before it counts as seen, with what each counted. */
-export type TodayVisitPart = 'since' | 'focus' | 'waiting' | 'prompts';
+export type TodayVisitPart = 'focus' | 'waiting' | 'prompts';
 
 export interface TodayVisit {
   /** The person's state on the brand: undefined while it reads, null when it couldn't be read. */
@@ -75,8 +75,8 @@ export interface TodayVisit {
 
 /**
  * A visit to Today on a brand: the person's state as it was when they came
- * (`load`, read with Today's other parts: their last visit, for "Since
- * yesterday" and the New tags), and, once each part in `waitFor` has read,
+ * (`load`, read with Today's other parts: their last visit, for the New
+ * tags), and, once each part in `waitFor` has read,
  * the visit kept (markSeen) and today_viewed sent, once per brand. Kept
  * after the reads, so a slot the focus filled on this visit isn't New
  * again on the next.
@@ -108,7 +108,6 @@ export function useTodayVisit(
       const counts = visit.current.counts;
       track('today_viewed', {
         state: 'normal',
-        ...(counts.has('since') ? { since_count: counts.get('since') } : {}),
         ...(counts.has('focus') ? { focus_count: counts.get('focus') } : {}),
         ...(counts.has('waiting') ? { waiting_count: counts.get('waiting') } : {}),
         ...extraRef.current(),

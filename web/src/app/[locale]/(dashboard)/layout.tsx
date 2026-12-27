@@ -70,6 +70,8 @@ import { BrandFreshnessProvider } from '@/components/providers/brand-freshness-p
 import { planEndOf } from '@/lib/billing/tracking-stopped';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
+import { GuideWalkHost } from '@/components/guide/guide-walk-host';
+import { OnboardingGuide } from '@/components/onboarding-guide/onboarding-guide';
 import { InviteNudge } from '@/components/team/invite-nudge';
 import { CatalogReadFinished } from '@/components/layout/catalog-read-finished';
 import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
@@ -602,6 +604,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                   <FirstRunReady />
                                   {/* Share the first finding with a teammate (#3809). */}
                                   <InviteNudge />
+                                  {/* The guided start's card or bar, for a brand it was started on. */}
+                                  <OnboardingGuide />
+                                  {/* A Guide topic done together on the page. */}
+                                  <GuideWalkHost />
                                   {/* A catalog read this browser started, said when it's done. */}
                                   <CatalogReadFinished />
                                 </ChatPanelPage>

@@ -5,8 +5,9 @@ import type { ChatPageSort } from '@/lib/chat/page-view';
 /**
  * How the Actions list orders its rows.
  *
- * One date sort, by the date the list shows (its Updated column), most
- * recent first by default. There used to be a Newest sort too, by when the
+ * By priority unless the person picks another (owner, 27 Dec 2026): what
+ * matters most is on top, as on Today. One date sort, by the date the list
+ * shows (its Updated column), most recent first. There used to be a Newest sort too, by when the
  * action was created: it shows nowhere in the list, so its order read as
  * wrong beside the Updated column, and people couldn't tell it from
  * Recently updated. The Updated and Priority Score headers flip their sort
@@ -22,10 +23,10 @@ export const ACTION_SORTS = [
 ] as const;
 export type ActionSort = (typeof ACTION_SORTS)[number];
 
-export const DEFAULT_ACTION_SORT: ActionSort = 'updated';
+export const DEFAULT_ACTION_SORT: ActionSort = 'priority';
 
 /** What the Sort dropdown offers: a column's first direction each. */
-export const ACTION_SORT_CHOICES: readonly ActionSort[] = ['updated', 'priority', 'due_date'];
+export const ACTION_SORT_CHOICES: readonly ActionSort[] = ['priority', 'updated', 'due_date'];
 
 /** Sorts that old links name: Newest is now the one date sort. */
 const RENAMED: Record<string, ActionSort> = { newest: 'updated' };

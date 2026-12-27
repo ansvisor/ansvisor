@@ -14,7 +14,8 @@ import { useMenuStateStore } from '@/stores/use-menu-state-store';
  * (markSeen, user_brand_state.nav_seen). Mounted once in the dashboard's
  * layout beside GettingStartedPageOpened, so it counts the page however it
  * was reached. Written while read-only and on the demo brand too: it is the
- * person's own UI state. Today keeps its own visit (it reads it first).
+ * person's own UI state. Today keeps its own visit too
+ * (it reads it first), beside the Actions entry's, whose view it is.
  */
 export function NavSeen() {
   const pathname = usePathname();

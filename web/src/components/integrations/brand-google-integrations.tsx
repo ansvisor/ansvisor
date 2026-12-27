@@ -72,7 +72,7 @@ export function IntegrationsTab({ brand }: { brand: Brand }) {
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent data-guide="brand-google" className="space-y-4">
         {products === null ? (
           <div className="space-y-3">
             <Skeleton className="h-28 w-full" />

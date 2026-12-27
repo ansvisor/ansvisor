@@ -285,7 +285,9 @@ export function ChatSettingsSection({ heading = 'chat' }: { heading?: 'chat' | '
                       <TableCell>
                         <ClassBadge cls={row.class} />
                       </TableCell>
-                      <TableCell>
+                      <TableCell
+                        data-guide={row.class === 'execute' ? 'send-policy' : 'tool-policy'}
+                      >
                         {isAdmin && row.choices.length > 0 ? (
                           <PolicyPicker
                             row={row}

@@ -94,7 +94,7 @@ describe('WorkspacePagePicker', () => {
       (b) => b.textContent,
     );
     expect(labels).toEqual(
-      expect.arrayContaining(['Tracked Prompts', 'Today', 'Competitors', 'MCP & API Keys']),
+      expect.arrayContaining(['Tracked Prompts', 'Actions', 'Competitors', 'MCP & API Keys']),
     );
   });
 });

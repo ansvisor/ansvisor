@@ -58,6 +58,7 @@ import {
 } from './composer/chat-composer';
 import { useUserRole } from '@/hooks/use-user-role';
 import { OtherBrandChatNote } from './chat-brand-scope';
+import { WorkDone } from './run/work-done';
 import { ActionSentCard } from './run/action-sent-card';
 import { ScheduleMadeCards } from './run/schedule-made-cards';
 import { ReadyByLine } from './run/ready-by-line';
@@ -131,6 +132,21 @@ const SETTLING = new Set<string>([
   'run.paused_cap',
   'run.stopped',
 ]);
+
+/** Space kept over the latest question as a chat opens on it. */
+const QUESTION_PAD = 12;
+
+/** Scrolls the chat's own box (the side panel's, the editor's or the page's) to its latest question. */
+function showLatestQuestion(list: HTMLElement | null) {
+  const box = list?.closest<HTMLElement>(
+    '[data-slot="panel-scroll"], [data-slot="chat-scroll"], [data-slot="editor-chat-scroll"]',
+  );
+  const asked = list?.querySelectorAll<HTMLElement>(':scope > [data-question]');
+  const latest = asked?.[asked.length - 1];
+  if (!box || !latest) return;
+  const top = latest.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  box.scrollTop = Math.max(0, box.scrollTop + top - QUESTION_PAD);
+}
 
 function turnsOf(thread: ChatThread | null): Turn[] {
   return (thread?.messages ?? []).map((message, i) => {
@@ -237,6 +253,7 @@ export function ChatThreadView({
   afterLast,
   afterTurn,
   markedTurn = null,
+  visible = true,
 }: {
   thread: ChatThread | null;
   variant: ComposerVariant;
@@ -288,6 +305,8 @@ export function ChatThreadView({
   afterTurn?: number;
   /** A turn shown marked for a moment (the tour's turn about the page on screen). */
   markedTurn?: number | null;
+  /** False while its panel is closed: nothing can be scrolled into view yet. */
+  visible?: boolean;
 }) {
   const t = useTranslations('chatPage');
   const tLimit = useTranslations('chatComposer.limit');
@@ -374,6 +393,17 @@ export function ChatThreadView({
   const boxDraft = ownDraft && ownDraft.over === pageDraft ? ownDraft.draft : pageDraft;
 
   const last = turns[turns.length - 1];
+  // Opened, a chat shows its latest question with its answer, never its oldest one, and a
+  // question just sent comes into view. The product tour brings its own turn into view.
+  const list = useRef<HTMLOListElement>(null);
+  const questions = turns.filter((turn) => turn.role === 'user').length;
+  const shownQuestions = useRef(0);
+  const touring = !!afterLast;
+  useEffect(() => {
+    if (!visible || questions === shownQuestions.current) return;
+    shownQuestions.current = questions;
+    if (!touring && questions > 0) showLatestQuestion(list.current);
+  }, [visible, questions, touring]);
   // Home's chat once a message is sent (owner, 2026-11-09): laid out as a chat's own page,
   // its box at the bottom, while the page above gives way (ChatHome).
   const startedOnHome = variant === 'home' && turns.length > 0;
@@ -937,14 +967,14 @@ export function ChatThreadView({
             })
           : empty)}
       {turns.length > 0 && (
-        <ol className="m-0 flex list-none flex-col gap-5 p-0">
+        <ol ref={list} className="m-0 flex list-none flex-col gap-5 p-0">
           {turns.map((turn, index) => [
             turn.role === 'user' ? (
-              <li key={turn.key} className="flex flex-col items-end gap-1.5">
+              <li key={turn.key} data-question="" className="flex flex-col items-end gap-1.5">
                 {turn.files && turn.files.length > 0 && <SentFiles files={turn.files} />}
                 {/* Files alone: no empty bubble under them. */}
                 {(turn.text.trim() || !turn.files?.length) && (
-                  <div className="max-w-[80%] rounded-2xl bg-muted px-4 py-2 text-sm whitespace-pre-wrap">
+                  <div className="max-w-[80%] rounded-2xl rounded-ee-[5px] bg-(--chat-bubble) px-4 py-2 text-[14.5px] [overflow-wrap:anywhere] whitespace-pre-wrap">
                     <span className="sr-only">{t('you')}: </span>
                     {turn.text}
                   </div>
@@ -1274,28 +1304,31 @@ function Answer({
           <ProposalDetails confirm={run.confirm} />
         </ApprovalCard>
       )}
-      {turn.runId && run.why.map((why) => <WhyCard key={why.n} runId={turn.runId!} why={why} />)}
       <AuditCards cards={run.audits} timeZone={turn.timezone} />
       <WhatsNewCards entries={run.whatsNew} />
-      {turn.runId &&
-        run.deliverables.map((deliverable, i) => (
-          <DeliverableCard
-            key={`${deliverable.title}-${i}`}
-            runId={turn.runId!}
-            // Its place among the filed ones, as the server counts them: one not filed has none.
-            n={filedAt[i] ?? 0}
-            deliverable={deliverable}
-            canChange={canChangeTasks}
-            onTasks={onTasks}
-            onTryAgain={onTryAgain}
-            onAsk={onAsk}
-            onOpenHere={onOpenHere}
-          />
+      <WorkDone
+        count={(turn.runId ? run.deliverables.length : 0) + run.sent.length + run.scheduled.length}
+      >
+        {turn.runId &&
+          run.deliverables.map((deliverable, i) => (
+            <DeliverableCard
+              key={`${deliverable.title}-${i}`}
+              runId={turn.runId!}
+              // Its place among the filed ones, as the server counts them: one not filed has none.
+              n={filedAt[i] ?? 0}
+              deliverable={deliverable}
+              canChange={canChangeTasks}
+              onTasks={onTasks}
+              onTryAgain={onTryAgain}
+              onAsk={onAsk}
+              onOpenHere={onOpenHere}
+            />
+          ))}
+        {run.sent.map((sent, i) => (
+          <ActionSentCard key={`${sent.actionNo}-${i}`} sent={sent} />
         ))}
-      {run.sent.map((sent, i) => (
-        <ActionSentCard key={`${sent.actionNo}-${i}`} sent={sent} />
-      ))}
-      <ScheduleMadeCards cards={run.scheduled} />
+        <ScheduleMadeCards cards={run.scheduled} />
+      </WorkDone>
       {run.status === 'paused_cap' && (
         <p className="text-sm text-amber-700 dark:text-amber-400">{t('pausedCap')}</p>
       )}
@@ -1312,6 +1345,11 @@ function Answer({
       reconnecting={reconnecting}
       onRetry={onRetry}
       onUseAnsvisorLimit={onUseAnsvisorLimit}
+      lead={
+        turn.runId && run.why.length > 0
+          ? run.why.map((why) => <WhyCard key={why.n} runId={turn.runId!} why={why} />)
+          : undefined
+      }
       cards={cards}
       footer={
         turn.runId && run.text.trim() ? (

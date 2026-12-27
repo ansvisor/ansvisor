@@ -128,6 +128,7 @@ export function ImpactTab({
           <div
             role="group"
             aria-label={t('periodLabel')}
+            data-guide="live-page-period"
             className="ms-auto flex rounded-lg border p-0.5"
           >
             {IMPACT_PERIODS.map((days) => (
@@ -258,7 +259,7 @@ function ImpactBody({
         />
       </div>
 
-      <section className="space-y-2">
+      <section className="space-y-2" data-guide="live-page-prompts">
         <h4 className="text-xs font-medium text-muted-foreground">
           {t('prompts.title', { count: cited.cur })}
           {lost > 0 && (

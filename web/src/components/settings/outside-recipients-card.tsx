@@ -177,7 +177,10 @@ export function OutsideRecipientsCard() {
                     <p className="text-xs text-muted-foreground">{tOut('hint')}</p>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div
+                  data-guide="outside-options"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2"
+                >
                   <div className="flex items-center gap-2">
                     <span
                       id={`outside-frequency-${brand.brandId}`}

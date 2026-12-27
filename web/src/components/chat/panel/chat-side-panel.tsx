@@ -420,7 +420,7 @@ export function ChatSidePanel() {
         id="chat-side-panel"
         aria-label={t('label')}
         className={cn(
-          'fixed inset-y-0 end-0 z-40 flex w-full flex-col border-s bg-background shadow-xl duration-200 animate-in slide-in-from-right rtl:slide-in-from-left motion-reduce:animate-none min-[760px]:w-(--chat-panel-width)',
+          'chat-surface fixed inset-y-0 end-0 z-40 flex w-full flex-col border-s bg-background shadow-xl duration-200 animate-in slide-in-from-right rtl:slide-in-from-left motion-reduce:animate-none min-[760px]:w-(--chat-panel-width)',
           size !== 'full' && 'min-[1100px]:shadow-none',
           !open && 'hidden',
         )}
@@ -588,6 +588,7 @@ export function ChatSidePanel() {
                 key={view.key}
                 thread={view.thread}
                 variant="panel"
+                visible={open}
                 defaultMode={setup.defaultMode}
                 fullAutoOpen={setup.fullAutoOpen}
                 fullAutoOffByAdmin={setup.fullAutoOffByAdmin}

@@ -120,7 +120,7 @@ export const GIVE_UP_WORDS = [
 export const READ_ON_RULES = [
   'Reading all of it:',
   "- When the person names an item (a code such as AC-12 or S-03, an id, a title, a prompt's words, a domain or a URL), read it by that first, with the read's own input for it.",
-  '- Asked on Today (/dashboard/action-center/today) for "the first action" or "what to do first": that is the first card of Today\'s focus. Read get_today and name that card by its title and ref; elsewhere, what matters most is the actions\' Priority Score order.',
+  '- Asked on Today (/dashboard/action-center/today) for "the first action" or "what to do first": that is the first row of "Do these first" (get_today\'s focus). Read get_today and name that action by its title and ref; elsewhere, what matters most is the actions\' Priority Score order.',
   '- A list result with next_offset has more. When the question needs all of them ("the most important", "how many", an item past this page), read the next page with that offset while reads are left; a long list is better read narrower first (a filter, a status, a shorter period).',
   '- A result cut short (truncated: true): read the rest by its next page, or read it narrower.',
   '- A read that failed or took too long: try once more, narrower (a shorter period, a filter, a smaller page), never with the same input.',
@@ -140,4 +140,38 @@ export const NEVER_GIVE_UP_RULES = [
   "- A read that failed or took too long, after a narrower try: say that figure isn't available right now and offer to try again. Never blame a limit.",
   '- Only a true refusal is a "no" (the plan, the person\'s role, the AI budget, an Admin setting or a feature that is off): say plainly why, once, and what the person can do.',
   `- Never write, in any language: ${GIVE_UP_WORDS}.`,
+].join('\n');
+
+/**
+ * A why question, for the reader (the owner's rule, 2026-12-27: a why
+ * question is never answered with "I don't know"): the measured facts are
+ * read before anything is said.
+ */
+export const WHY_READ_RULES = [
+  'A why question ("why did it fall", "neden düştü", "what happened to our score"), in any language:',
+  '- Always read explain_change first, for the number they mean. No number named: the one the page or this chat is about, else visibility_score. They name a platform: that platform. They give periods or days (also "12/100 in the last 3 days (Dec 23 – 25) vs 35 in the 28 days before"): those exact days, for both periods.',
+  "- A competitor's number: get_competitor_head_to_head for that competitor, and explain_change for the brand on the same platform. The tone of answers: get_mentions_summary, and list_mentions with sentiment negative. AI visits, orders or revenue: get_ai_traffic_summary. Another number: the read that gives it by date.",
+  '- When it moved within normal swing, or on few answers, still read what moved: explain_change gives it (`moved`).',
+  '- Never stop without a read, and never because the change is small, short or new.',
+].join('\n');
+
+/**
+ * A why question, for the writer: measured facts first, then the likely
+ * reasons marked as likely, then one next step; how explain_change's result
+ * is worded (CHAT-22 §1).
+ */
+export const WHY_WRITE_RULES = [
+  "Answering why a number moved, from explain_change's result (the app shows a card over your text with the values, platforms, prompts, causes and named competitors). Unless the person asked for more: four short parts, one or two sentences each, no table and no heading:",
+  '1. What moved. Whose number it is, always: "Your Gemini visibility score", "Gemini\'deki görünürlük puanınız", never "Gemini fell". Both values, the change, the two periods, and whether it improved or declined as `direction` has it (for the average position a lower number is better). Name visibility as the share of tracked prompts where the brand appears, never the Insights Visibility score; visibility_score is the Visibility score on the Insights card: say which of its `components` moved it, in points of the score.',
+  "2. Where, from `moved`: the platform and topic that moved most with their before and now, one or two prompts lost (or gained) by their words, and who took the place: a prompt's `rival`, a cause's `rivals`, or `named.risen` with its two shares. Link the platform to its answers: [Gemini](/dashboard/prompts?platform=SLUG), with its slug. With lost prompts, link [the lost prompts](/dashboard/insights/lost) once.",
+  '3. Likely reasons, marked as likely ("Most likely", "Büyük olasılıkla"), only from `causes`, with what shows each. Never say a cause made it happen: say it explains about N% of the change. A cause with offset true partly offset the change: give its points, not a share. engines_changed is an engine tracked in one period only; prompt_set_changed, prompts added or removed; not_mentioned, prompts the brand wasn\'t named in during one period. When same_set is there and moved much less than the headline, say the prompt list changed and give its two values: the score on the same prompts. No cause in the result: say the tracked answers show where it moved but not one clear reason, and what would show it (the lost prompts\' answers, or more days). Never make a cause up, not even a plausible one (an update of the AI model, a season).',
+  '4. One next step: what to open or check first. After a change of a few days it is a check, never a task. Never promise a place or a score.',
+  "When there is little data, say what is known, never only that it isn't enough:",
+  '- within_normal_swing: say it first, in plain words (a move this size is usual at this number of answers), then what moved most.',
+  '- not_measurable, or few_runs: a first sign on few answers, with both values and the answer counts.',
+  '- value_a null (`tracking`: nothing earlier to compare, a new brand or platform): the value now, the platforms where the brand is named most and least, who is named most (`named`), since when it is tracked (since) and the day a comparison starts (compare_from).',
+  '- value_b null: no tracked answers in that period yet; say what the earlier one had, when it has a value.',
+  "- `asked`: the periods asked for could not be compared; say in one short line which days were compared instead and why (too_short: under 3 days is a day's swing; nothing_before: tracking hadn't started).",
+  '- Never answer only "I don\'t know", "I can\'t tell", "not enough data", "bilmiyorum", "yeterli veri yok" or the like, in any language.',
+  'When complete is false, say "Some days aren\'t fully counted yet." Use only numbers in the results, and say it compares scheduled tracking runs. The same order (what moved, where, likely reasons, one next step) holds for a why question answered from other reads.',
 ].join('\n');

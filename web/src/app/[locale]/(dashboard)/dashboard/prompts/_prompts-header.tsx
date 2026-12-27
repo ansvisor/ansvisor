@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { BarChart3, CreditCard, Download, MoreHorizontal, Plug } from 'lucide-react';
+import { BarChart3, CreditCard, Download, MoreHorizontal } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,7 +26,6 @@ import { formatRegionDisplay } from '@/lib/region';
 import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
-import { useDataSourcesDismissed } from './_data-sources-panel';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
 /**
@@ -84,23 +83,17 @@ export function PromptsExportButton({
 export function PromptsMoreMenu({
   planHref,
   usage,
-  onShowSources,
 }: {
   /** Plan & usage; none on self-hosted, or before the counts are read. */
   planHref?: string;
   /** Show or hide the usage cards; left out off Tracked, where they don't show. */
   usage?: { open: boolean; onToggle: () => void; warning: LocationsWarning | null };
-  /** Brings the hidden data sources panel back, on Suggestions. */
-  onShowSources?: () => void;
 }) {
   const t = useTranslations('prompts.header');
   const tUsage = useTranslations('prompts.usage');
-  const tSources = useTranslations('prompts.dataSources');
   const format = useFormatter();
-  const sourcesHidden = useDataSourcesDismissed();
-  const showSources = onShowSources && sourcesHidden ? onShowSources : undefined;
   // Nothing to offer on this tab: no menu.
-  if (!planHref && !usage && !showSources) return null;
+  if (!planHref && !usage) return null;
   return (
     <DropdownMenu>
       <HeaderIconAction label={t('moreActions')}>
@@ -147,13 +140,6 @@ export function PromptsMoreMenu({
                 </span>
               )}
             </span>
-          </DropdownMenuItem>
-        )}
-        {showSources && (planHref || usage) && <DropdownMenuSeparator />}
-        {showSources && (
-          <DropdownMenuItem onClick={showSources} className="gap-2" data-action="show-sources">
-            <Plug />
-            {tSources('connectAll')}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -223,6 +209,7 @@ export function PromptsTabs({
             href={section.href}
             prefetch={false}
             aria-current={active ? 'page' : undefined}
+            data-guide={section.slug === 'tracked' ? 'tracked' : undefined}
             onClick={(e: MouseEvent) => {
               if (!plainClick(e)) return;
               e.preventDefault();

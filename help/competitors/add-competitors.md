@@ -4,7 +4,7 @@ route: /dashboard/competitors
 keywords: [add competitor, track competitors, suggest competitors, remove competitor, competitor domain, competitors page, competitor type]
 synonyms: [new competitor, follow a rival, competitor list, delete a competitor, where is the competitors page, find competitors, kind of competitor, competitor category, set type]
 plan: all
-updated: 2026-12-09
+updated: 2026-12-27
 last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
@@ -21,7 +21,7 @@ Open **Competitors** from the sidebar, or from **Visibility**:
 - a competitor's name on the Leaderboard, which opens the page with that competitor selected;
 - **Head-to-Head Comparison**, shown in the Leaderboard's place before a brand has competitors.
 
-The **Add at least 3 competitors** step of **Finish setting up**, on the Action Center's **Today** tab, opens it too.
+The competitors step of the **Playbook**, in the Action Center, opens it too.
 
 Only admins and managers add, suggest and remove competitors; other members see the list and the comparison.
 

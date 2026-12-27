@@ -1,26 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACTION_CENTER_ALL,
   ACTION_CENTER_PLAYBOOK,
   ACTION_CENTER_REVIEW,
   ACTION_CENTER_TABS,
   ACTION_CENTER_TODAY,
+  ACTION_VIEW_PAGES,
   actionCenterTabOf,
   agentsWaitingOn,
 } from './tabs';
 
-/** The Action Center's tabs: Playbook, Today, Actions, Signals and Agents; KPIs opens from Actions › Summary. */
+/** The Action Center's tabs: Actions, Signals and Agents, Today, Playbook and All being Actions' views; KPIs opens from Actions › Summary. */
 
 describe('the Action Center tabs', () => {
-  it('are Playbook, Today, Actions, Signals and Agents, Agents at Agent Center’s address', () => {
-    expect(ACTION_CENTER_TABS.map((tab) => tab.key)).toEqual([
-      'playbook',
-      'today',
-      'actions',
-      'signals',
-      'agents',
+  it('are Actions, Signals and Agents, Agents at Agent Center’s address', () => {
+    expect(ACTION_CENTER_TABS.map((tab) => tab.key)).toEqual(['actions', 'signals', 'agents']);
+    // Actions opens on Today; the three views keep their own addresses.
+    expect(ACTION_CENTER_TABS[0].href).toBe(ACTION_CENTER_TODAY);
+    expect(ACTION_VIEW_PAGES.map((view) => [view.key, view.href])).toEqual([
+      ['today', ACTION_CENTER_TODAY],
+      ['playbook', ACTION_CENTER_PLAYBOOK],
+      ['all', ACTION_CENTER_ALL],
     ]);
-    expect(ACTION_CENTER_TABS[0].href).toBe(ACTION_CENTER_PLAYBOOK);
-    expect(ACTION_CENTER_TABS[1].href).toBe(ACTION_CENTER_TODAY);
     expect(ACTION_CENTER_TABS.find((tab) => tab.key === 'agents')?.href).toBe('/dashboard/agents');
     expect(ACTION_CENTER_REVIEW).toBe('/dashboard/action-center/review');
   });
@@ -28,8 +29,8 @@ describe('the Action Center tabs', () => {
 
 describe('actionCenterTabOf', () => {
   it('names the tab a page is under, the pages under it included', () => {
-    expect(actionCenterTabOf('/dashboard/action-center/playbook')).toBe('playbook');
-    expect(actionCenterTabOf('/dashboard/action-center/today')).toBe('today');
+    expect(actionCenterTabOf('/dashboard/action-center/playbook')).toBe('actions');
+    expect(actionCenterTabOf('/dashboard/action-center/today')).toBe('actions');
     expect(actionCenterTabOf('/dashboard/action-center/actions')).toBe('actions');
     expect(actionCenterTabOf('/dashboard/action-center/actions/AC-12')).toBe('actions');
     expect(actionCenterTabOf('/dashboard/action-center/signals')).toBe('signals');

@@ -217,6 +217,17 @@ const finishSetup = vi.hoisted(() =>
   vi.fn(async (): Promise<unknown> => ({ ok: true, jobId: 'job1' })),
 );
 vi.mock('@/lib/actions/setup-after-purchase', () => ({ finishSetupAfterPurchase: finishSetup }));
+// Setup in two steps (two-step-setup.ts) only where a test says so: the four
+// steps are the rest's, on the cloud and self-hosted.
+const flow = vi.hoisted(() => ({ twoSteps: false }));
+vi.mock('@/lib/onboarding/two-step-setup', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/onboarding/two-step-setup')>();
+  return {
+    ...actual,
+    setsUpInTwoSteps: (input: Parameters<typeof actual.setsUpInTwoSteps>[0]) =>
+      flow.twoSteps && actual.setsUpInTwoSteps({ ...input, userId: 'u2' }),
+  };
+});
 vi.mock('@/lib/actions/volumes', () => ({ bootstrapBrandVolumes: vi.fn() }));
 const setup = vi.hoisted(() => ({
   suggestTopics: vi.fn(),
@@ -291,6 +302,7 @@ beforeEach(() => {
   db.profileWriteFails = false;
   db.trackingCode = null;
   db.fromTool = null;
+  flow.twoSteps = false;
   window.localStorage.clear();
   exploreDemo.opening = false;
   resetEnsureOrganization();
@@ -859,7 +871,7 @@ describe('topic suggestions', () => {
     expect(fields).toEqual(['brandName', 'website', 'region', 'language', 'description']);
     // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
     expect(text()).toContain(
-      'The language your prompts are asked in. Pick the one your customers use with AI.',
+      'The language your customers ask AI in, not the language of your Ansvisor screens.',
     );
     await act(async () => button('Continue')!.click());
     await act(async () => {});
@@ -2568,5 +2580,129 @@ describe('setup after purchase', () => {
     expect(
       vi.mocked(track).mock.calls.some(([, props]) => props && 'setup_after_purchase' in props),
     ).toBe(false);
+  });
+});
+
+describe('setup in two steps', () => {
+  const steps = () =>
+    [...container.querySelectorAll('[data-slot="setup-steps"] > li')].map((li) => li.textContent);
+  async function type(id: string, value: string) {
+    const input = container.querySelector<HTMLInputElement>(`#${id}`)!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  /** Step 1 filled in and done. */
+  async function toCompetitors() {
+    await render();
+    await type('brandName', 'Acme');
+    await type('website', 'acme.com');
+    expect(text()).toContain('Ready: next, your competitors');
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+  }
+
+  beforeEach(() => {
+    flow.twoSteps = true;
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ trialAvailable: false, trialDays: 7 })),
+    );
+    db.org = { subscription_status: 'trialing', plan: 'growth' };
+    db.ownBrand = false;
+    db.orgBrandCount = 0;
+    finishSetup.mockResolvedValue({ ok: true, jobId: null });
+    createBrand.mockResolvedValue({
+      brand: {
+        id: 'b1',
+        organizationId: 'org-1',
+        name: 'Acme',
+        slug: 'acme',
+        domains: [{ id: 'd1', brandId: 'b1', domain: 'acme.com', isPrimary: true }],
+      },
+    });
+    setup.suggestTopics.mockResolvedValue({ topics: ['Espresso', 'Grinders'] });
+    setup.suggestCompetitors.mockResolvedValue({
+      competitors: [{ name: 'Rival', domain: 'rival.com' }],
+      isEcommerce: false,
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('goes from the brand to its competitors, saves the topics behind them, and ends on the suggestions', async () => {
+    await toCompetitors();
+    expect(steps()).toHaveLength(2);
+    expect(text()).toContain('Who do you want to beat in AI answers?');
+    expect(createTopics).toHaveBeenCalledWith('b1', ['Espresso', 'Grinders']);
+    expect(setup.generatePromptsFromTopics).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toContain(
+      'Tracking starts with the first prompt you pick',
+    );
+
+    vi.stubGlobal('location', { href: '' });
+    await act(async () => button('See your prompt ideas')!.click());
+    // No prompt yet: no run of nothing. The first prompt picked starts it.
+    expect(finishSetup).toHaveBeenCalledWith('b1', { startTracking: false });
+    expect(window.location.href).toBe('/dashboard/prompts/suggestions?welcome=1');
+    expect(track).toHaveBeenCalledWith('onboarding_finished', {
+      paid: true,
+      setup_after_purchase: true,
+      setup_flow: 'two_steps',
+    });
+  });
+
+  it('goes on to the Topics step, saving nothing, when no topic could be suggested', async () => {
+    setup.suggestTopics.mockRejectedValue(new Error('down'));
+    await toCompetitors();
+    await act(async () => button('See your prompt ideas')!.click());
+    expect(finishSetup).not.toHaveBeenCalled();
+    expect(text()).toContain('Find the topics your customers ask AI about');
+    expect(steps()).toHaveLength(4);
+  });
+
+  it('resumes on the competitors, with the topics suggested only when none are saved', async () => {
+    db.ownBrand = true;
+    db.orgBrandCount = 1;
+    await render();
+    expect(text()).toContain('Who do you want to beat in AI answers?');
+    expect(setup.suggestTopics).not.toHaveBeenCalled();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    getTopics.mockResolvedValueOnce([]);
+    await render();
+    expect(setup.suggestTopics).toHaveBeenCalledOnce();
+    expect(createTopics).toHaveBeenCalledWith('b1', ['Espresso', 'Grinders']);
+  });
+
+  it('keeps the four steps for prompts saved already, or brought from another tool', async () => {
+    db.ownBrand = true;
+    db.orgBrandCount = 1;
+    db.promptSets = [{ id: 's1' }];
+    await render();
+    expect(steps()).toHaveLength(4);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    db.promptSets = [];
+    db.fromTool = 'profound';
+    await render();
+    expect(steps()).toHaveLength(4);
+  });
+
+  it('ends a self-hosted setup on the suggestions too, with no run started', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
+    db.org = null;
+    await toCompetitors();
+    vi.stubGlobal('location', { href: '' });
+    await act(async () => button('See your prompt ideas')!.click());
+    const { triggerTrackingCheck } = await import('@/lib/actions/tracking');
+    expect(triggerTrackingCheck).not.toHaveBeenCalled();
+    expect(window.location.href).toBe('/dashboard/prompts/suggestions?welcome=1');
   });
 });

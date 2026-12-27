@@ -299,7 +299,7 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
               {result.byEngine.length === 0 ? (
                 <p className="px-6 pb-4 text-sm text-muted-foreground">{t('emptyTable')}</p>
               ) : (
-                <Table>
+                <Table data-guide="pipeline-engines">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="ps-6">{t('columns.engine')}</TableHead>

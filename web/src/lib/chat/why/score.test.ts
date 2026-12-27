@@ -201,4 +201,19 @@ describe('the parts’ causes', () => {
     expect(movedScoreCells(cells, 5)).toEqual(['big', 'small']);
     expect(scoreOf(counts(0, 0, 0, 0, 0))).toBeNull();
   });
+
+  it('gives the score on the same prompts when the prompt list changed, and only then', () => {
+    const kept = Array.from({ length: 6 }, (_, i) =>
+      cell(`kept-${i}`, counts(7, 3, 1, 3, 3), counts(7, 3, 1, 3, 3)),
+    );
+    const added = Array.from({ length: 40 }, (_, i) =>
+      cell(`new-${i}`, null, counts(7, 0, 0, 0, 0)),
+    );
+    const input = { periodA: A, periodB: B, daily: [], evidence: new Map() };
+    const out = explainScoreChange({ ...input, cells: [...kept, ...added] });
+    expect(out.delta).toBeLessThan(-20);
+    expect(out.same_set!.value_b).toBe(out.same_set!.value_a);
+    expect(out.same_set!.value_a).toBe(out.value_a);
+    expect(explainScoreChange({ ...input, cells: kept }).same_set).toBeNull();
+  });
 });

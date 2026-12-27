@@ -86,6 +86,9 @@ import {
   type ActionsSummaryFocus,
 } from '@/components/action-center/actions-summary';
 import { ActionCenterHeader } from '@/components/action-center/action-center-header';
+import { ActionsCardHead, ActionsLine, BrandFacts } from '@/components/action-center/actions-card';
+import { useFillViewFacts, useViewFacts } from '@/components/action-center/use-view-facts';
+import { rememberViewFacts } from '@/lib/action-center/view-facts';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { NewActionSheet } from '@/components/action-center/new-action-sheet';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -211,7 +214,7 @@ export default function ActionCenterActionsPage() {
         <ActionsContent key={brand.id} brand={brand} />
       ) : (
         <>
-          <ActionsHeader />
+          <ActionsHeader brand={null} />
           <ActionCenterTabs />
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
@@ -223,11 +226,19 @@ export default function ActionCenterActionsPage() {
   );
 }
 
-/** The Action Center's title, and this tab's line under it (the redesign: one title per area). */
-function ActionsHeader() {
+/** The Action Center's title, and the line Today, Playbook and All share under it. */
+function ActionsHeader({ brand }: { brand: Brand | null }) {
   const t = useTranslations('actionCenter.actionsPage');
-  return <ActionCenterHeader page={t('title')} subtitle={t('subtitle')} />;
+  return (
+    <ActionCenterHeader
+      page={t('title')}
+      subtitle={<ActionsLine brandId={brand?.id ?? null} brand={brand?.name ?? null} />}
+    />
+  );
 }
+
+/** What the facts row needs, when Today hasn't read it this visit. */
+const FILLED_FACTS = ['overview', 'standing', 'playbook'] as const;
 
 function ActionsContent({ brand }: { brand: Brand }) {
   const t = useTranslations('actionCenter.actionsPage');
@@ -255,7 +266,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [assignee, setAssignee] = useState<string>('all');
   const [source, setSource] = useState<ActionSource | 'all'>('all');
   const [worker, setWorker] = useState<ActionWorker | 'all'>('all');
-  // Most recently updated first, by the date the list shows (Updated).
+  // The highest Priority Score first (owner, 27 Dec 2026), as Today picks its three.
   const [sort, setSort] = useState<ActionSort>(DEFAULT_ACTION_SORT);
   const [search, setSearch] = useState('');
   // List, the default, or Board (development plan, item 02): ?view=board.
@@ -267,6 +278,16 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [adding, setAdding] = useState(false);
   const { guard } = useUpgradeGate();
   const tReadOnly = useTranslations('readOnly.actions');
+  const openNewAction = guard(() => setAdding(true), { action: tReadOnly('addActions') });
+  // ?new=1, from Today's and the Playbook's New action: opens the panel once, then leaves the URL.
+  const newRead = useRef(false);
+  useEffect(() => {
+    if (newRead.current || !canManage) return;
+    newRead.current = true;
+    if (readUrlParam('new') !== '1') return;
+    writeUrlParams({ new: '' }, {});
+    openNewAction();
+  }, [canManage, openNewAction]);
   const tRegistry = useTranslations('actionCenter.registry');
   // Rows with a menu change in flight.
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
@@ -783,6 +804,16 @@ function ActionsContent({ brand }: { brand: Brand }) {
   // "Closed this week" counted on the server, read again when the list's
   // own closed rows change; null until read or when the read failed.
   const closedHere = (actions ?? []).filter(CARD_FILTERS.closedWeek).length;
+  // All's count in the switch follows this list; the facts row's others come from Today's read,
+  // or are read here when it wasn't open this visit.
+  useFillViewFacts(brand.id, FILLED_FACTS);
+  const openCount = actions ? actions.filter(isOpen).length : null;
+  const facts = useViewFacts(brand.id);
+  const openFact = facts.openActions;
+  useEffect(() => {
+    if (openCount !== null && openFact !== openCount)
+      rememberViewFacts(brand.id, { openActions: openCount });
+  }, [brand.id, openCount, openFact]);
   const [closedCount, setClosedCount] = useState<number | null>(null);
   // Replaced by the nightly pass with a new action from fresh data (00563).
   const [refreshedCount, setRefreshedCount] = useState<number | null>(null);
@@ -830,38 +861,42 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setSearch('');
   };
 
-  // Header and tabs above every state of the page; `actions` at the tabs' right.
-  // ＋ New action, after the tab's other actions, on every state of the list.
+  // ＋ New action, quiet at the right of the card's head on every state of the list.
   const newActionButton = canManage ? (
     <Button
       type="button"
       size="sm"
-      className="ms-1 gap-1.5"
+      variant="outline"
+      className="gap-1.5"
       data-action="actions.newAction"
-      onClick={guard(() => setAdding(true), { action: tReadOnly('addActions') })}
+      onClick={openNewAction}
     >
       <Plus className="h-4 w-4" />
       {t('newAction.button')}
     </Button>
   ) : null;
-  // On the list itself ＋ New action sits in the filter row, where List and Board
-  // were: those are at the tabs' right, as on Today and the Playbook.
-  const frame = (body: React.ReactNode, actions?: React.ReactNode, newActionInTabs = true) => (
+  const cardHead = <ActionsCardHead brandId={brand.id} view="all" aside={newActionButton} />;
+  // Header, tabs (`actions` at their right) and the facts row above every state of the page.
+  // Loading, failed and empty say so inside the card Today and the Playbook share.
+  const frame = (body: React.ReactNode, actions?: React.ReactNode, inCard = true) => (
     // What is open now: no dates.
     <CardImageScope range="">
       <div className="space-y-6">
-        <ActionsHeader />
-        <ActionCenterTabs
-          actions={
-            actions || (newActionInTabs && newActionButton) ? (
-              <>
-                {actions}
-                {newActionInTabs && newActionButton}
-              </>
-            ) : undefined
-          }
-        />
-        {body}
+        <ActionsHeader brand={brand} />
+        <ActionCenterTabs actions={actions} />
+        <div className="space-y-4">
+          <BrandFacts brandId={brand.id} />
+          {inCard ? (
+            <Card data-slot="actions-card" className="gap-0 py-0">
+              <div className="space-y-4 p-4">
+                {cardHead}
+                {body}
+              </div>
+            </Card>
+          ) : (
+            body
+          )}
+        </div>
         {startNow.confirm}
         {canManage && (
           <NewActionSheet
@@ -929,13 +964,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
   if (isLoading) {
     return frame(
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+        <Skeleton className="h-8 w-full" />
+        <div className="space-y-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-28 w-full" />
-          ))}
-        </div>
-        <div className="space-y-2 rounded-lg border p-4">
-          {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
@@ -968,9 +999,15 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const list = actions ?? [];
   // Only the ticked rows still shown count: a filter or search hides the rest.
   const picked = canManage ? visible.filter((action) => checked.has(action.id)) : [];
+  const focusLabel = (card: CardFocus) =>
+    card === 'closedWeek' ? t('summary.closed', { count: filtered.length }) : t(`cards.${card}`);
   const toggleFocus = (card: CardFocus) => setFocus(focus === card ? null : card);
-  const onSummary = (card: ActionsSummaryFocus) =>
-    card === 'closedWeek' ? showClosedWeek() : toggleFocus(card);
+  // The figures are on Summary: one opens the List on the rows it counted.
+  const onSummary = (card: ActionsSummaryFocus) => {
+    if (card === 'closedWeek') showClosedWeek();
+    else toggleFocus(card);
+    setView('list');
+  };
 
   // Export CSV, the tab's one action: an icon named on hover (the redesign's header).
   const exportAction = (
@@ -996,33 +1033,18 @@ function ActionsContent({ brand }: { brand: Brand }) {
 
   return frame(
     <div className="space-y-4">
-      {/* Each card toggles itself as the table's filter, so a count always
-          has a way back to the rows it came from. */}
-      <ActionsSummary
-        counts={{
-          open: list.filter(isOpen).length,
-          // A first visit marks nothing New, so it says nothing either.
-          newSinceVisit: typeof lastVisit === 'string' ? newIds.size : null,
-          top: summary.top,
-          highest: summary.highest,
-          atRisk: summary.atRisk,
-          opportunities: summary.opportunities,
-          inProgress: summary.inProgress,
-          closedWeek: closedCount,
-          refreshedWeek: refreshedCount,
-        }}
-        focus={focus}
-        onToggle={onSummary}
-      />
-
       {/* The list's card holds its own controls (owner, 11 Dec 2026): the
           categories, view and sort, then the filters and search, as Content's
           Opportunities has them. The rows scroll inside the card, as Tracked
           Prompts' do, so the controls stay in view all the way down. */}
       <Card data-slot="actions-list" className="gap-0 py-0">
-        <div data-slot="actions-toolbar" className="space-y-3 border-b px-4 py-3">
+        <div className="p-4 pb-0">{cardHead}</div>
+        <div
+          data-slot="actions-toolbar"
+          className={cn('space-y-3 border-b px-4 py-3', summaryView && 'hidden')}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={cn('flex flex-wrap items-center gap-2', summaryView && 'hidden')}>
+            <div className="flex flex-wrap items-center gap-2">
               <CategoryPill
                 label={t('allActions')}
                 count={inStatus.length}
@@ -1056,13 +1078,22 @@ function ActionsContent({ brand }: { brand: Brand }) {
                   onRemove={() => setKpi(null)}
                 />
               )}
+              {/* What a figure on Summary counted. */}
+              {focus && (
+                <KpiPill
+                  slot="actions-focus-filter"
+                  label={focusLabel(focus)}
+                  count={filtered.length}
+                  removeLabel={t('filters.clear')}
+                  onRemove={() => setFocus(null)}
+                />
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {newActionButton}
               {/* One choice per column; a header click turns it the other way round, and
                   the trigger names that too ("Least recently updated"). The Board orders
                   each column by the Priority Score. */}
-              {summaryView ? null : board ? (
+              {board ? (
                 <p data-card-image="skip" className="text-xs text-muted-foreground">
                   {t('board.hint')}
                 </p>
@@ -1095,7 +1126,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             </div>
           </div>
 
-          <div className={cn('flex flex-wrap items-center gap-2', summaryView && 'hidden')}>
+          <div className="flex flex-wrap items-center gap-2">
             <FilterSelect
               label={t('filters.priority')}
               value={priority}
@@ -1175,7 +1206,27 @@ function ActionsContent({ brand }: { brand: Brand }) {
         </div>
 
         {summaryView ? (
-          <MonthSummary brandId={brand.id} />
+          <>
+            <div className="p-4 pb-0">
+              <ActionsSummary
+                counts={{
+                  open: list.filter(isOpen).length,
+                  // A first visit marks nothing New, so it says nothing either.
+                  newSinceVisit: typeof lastVisit === 'string' ? newIds.size : null,
+                  top: summary.top,
+                  highest: summary.highest,
+                  atRisk: summary.atRisk,
+                  opportunities: summary.opportunities,
+                  inProgress: summary.inProgress,
+                  closedWeek: closedCount,
+                  refreshedWeek: refreshedCount,
+                }}
+                focus={focus}
+                onToggle={onSummary}
+              />
+            </div>
+            <MonthSummary brandId={brand.id} />
+          </>
         ) : board && (filtered.length > 0 || areaCards) ? (
           <div className="p-4">
             <ActionBoard
@@ -1326,7 +1377,10 @@ function FilterSelect({
   const items = [{ value: 'all', label: allLabel }, ...options];
   return (
     <Select value={value} onValueChange={(v) => onChange(v ?? 'all')} items={items}>
-      <SelectTrigger className="h-8 w-36 text-xs">
+      <SelectTrigger
+        data-guide={options.some((o) => o.value === 'unassigned') ? 'assignee-filter' : undefined}
+        className="h-8 w-36 text-xs"
+      >
         <span className="text-muted-foreground">{label}:</span>
         <SelectValue />
       </SelectTrigger>
@@ -1371,11 +1425,13 @@ function CategoryPill({
 
 /** The KPI chip (?kpi=): on while it shows, the × takes it off. */
 function KpiPill({
+  slot = 'actions-kpi-filter',
   label,
   count,
   removeLabel,
   onRemove,
 }: {
+  slot?: string;
   label: string;
   count: number;
   removeLabel: string;
@@ -1383,7 +1439,7 @@ function KpiPill({
 }) {
   return (
     <span
-      data-slot="actions-kpi-filter"
+      data-slot={slot}
       data-card-image="skip"
       className={cn(
         'flex h-8 items-center gap-1.5 rounded-md border border-transparent ps-3 pe-1 text-xs font-medium dark:border-foreground/30',

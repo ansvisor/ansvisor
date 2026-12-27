@@ -1,6 +1,5 @@
 import { POSITION_SUPPORT_ANSWERS, VISIBILITY_SCORE_WEIGHTS } from '@/lib/visibility-score';
 import {
-  MIN_RUNS,
   causeParts,
   cellCause,
   cellSets,
@@ -12,6 +11,7 @@ import {
   setChangedOf,
   setNames,
   setParts,
+  stableOf,
   tallyCause,
   tracked,
   type CauseKind,
@@ -71,7 +71,8 @@ type Totals = Pick<
   'answers' | 'mentionAnswers' | 'citationAnswers' | 'sumInvPosition' | 'positionCount'
 >;
 
-const totalOf = (list: Totals[]): Totals => ({
+/** Some cells' counts added up. */
+export const totalOf = (list: Totals[]): Totals => ({
   answers: list.reduce((s, c) => s + c.answers, 0),
   mentionAnswers: list.reduce((s, c) => s + c.mentionAnswers, 0),
   citationAnswers: list.reduce((s, c) => s + c.citationAnswers, 0),
@@ -120,8 +121,7 @@ const counted = (c: CellCounts | null): c is CellCounts => tracked(c) && c.answe
 
 /** The stable cells whose own score moved most, by key: those whose answers are read. */
 export function movedScoreCells(cells: WhyCell[], count: number): string[] {
-  return cells
-    .filter((c) => counted(c.a) && counted(c.b) && c.a.runs >= MIN_RUNS && c.b.runs >= MIN_RUNS)
+  return stableOf(cells.filter((c) => counted(c.a) && counted(c.b)))
     .map((c) => ({ key: c.key, moved: Math.abs(scoreOf(c.b!)! - scoreOf(c.a!)!) }))
     .filter((c) => c.moved > 0)
     .sort((x, y) => y.moved - x.moved)
@@ -235,7 +235,7 @@ export function explainScoreChange(input: {
   const noise = noiseOf(delta, se);
 
   const parts = [
-    ...causeParts(tally),
+    ...causeParts(tally, sets.fewRuns),
     ...setParts(cells, sets, {
       engineMix,
       promptMix,
@@ -259,6 +259,8 @@ export function explainScoreChange(input: {
       : part === 'position'
         ? round(positionFactor(t), 2)
         : round((100 * (part === 'mention' ? t.mentionAnswers : t.citationAnswers)) / t.answers);
+  const sameA = scoreOf(totalIn(sets.trackedBoth, 'a'));
+  const sameB = scoreOf(totalIn(sets.trackedBoth, 'b'));
   // The change as the Insights card shows it: between the two rounded scores.
   const shown = valueA === null || valueB === null ? null : round(round(valueB) - round(valueA));
 
@@ -284,6 +286,12 @@ export function explainScoreChange(input: {
       share: setChangedOf(sets) && mixShare !== null ? Math.round(mixShare) : null,
       ...setNames(cells, sets),
     },
+    same_set: setChangedOf(sets)
+      ? {
+          value_a: sameA === null ? null : round(sameA),
+          value_b: sameB === null ? null : round(sameB),
+        }
+      : null,
     components: PARTS.map((part) => ({
       kind: part,
       weight: W[part],
@@ -294,6 +302,7 @@ export function explainScoreChange(input: {
     causes,
     excluded_cells: sets.both.length - stable.length,
     stable_cells: stable.length,
+    ...(sets.fewRuns ? { few_runs: true } : {}),
     unmentioned_cells: {
       a: cells.filter((c) => tracked(c.a) && !counted(c.a)).length,
       b: cells.filter((c) => tracked(c.b) && !counted(c.b)).length,

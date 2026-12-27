@@ -70,6 +70,18 @@ vi.mock('./_suggestion-text', async (original) => {
 // The Business Hub dialog's quota line.
 const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => quota);
+const reads = vi.hoisted(() => ({ getFirstAnswers: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => reads);
+
+// The plan: self-hosted unless a test puts it on a trial without a card.
+const trial = vi.hoisted(() => ({ noCardTrial: false }));
+vi.mock('@/components/providers/plan-provider', async (original) => {
+  const real = await original<typeof import('@/components/providers/plan-provider')>();
+  return {
+    ...real,
+    usePlanContext: () => ({ ...real.usePlanContext(), noCardTrial: trial.noCardTrial }),
+  };
+});
 // Generate by topic's picker reads the brand's topics; its own tests are in _topic-prompts.test.
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn(async () => []) }));
 vi.mock('@/lib/actions/topic', () => topicActions);
@@ -157,6 +169,8 @@ async function render(
     lockedPreview?: LockedPreview | null;
   } = {},
   upgradeAction?: (label: string) => React.ReactNode,
+  tracked?: number,
+  onAddList?: () => void,
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -174,6 +188,8 @@ async function render(
             brandId="b1"
             onAccepted={onAccepted}
             onAddTopic={onAddTopic}
+            onAddList={onAddList}
+            tracked={tracked}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
             upgradeAction={upgradeAction}
@@ -666,6 +682,22 @@ describe('SuggestionsCard — label colours', () => {
     expect(container.textContent).toContain('74k Google searches/mo');
   });
 
+  it("shows the Google search behind a first list's prompt, with its searches a month", async () => {
+    await renderOne({
+      ...suggestion(1),
+      source: 'llm',
+      sourceData: { keyword: 'running shoes', searches: 12_100, region: 'US' },
+    });
+    const label = container.querySelector('[data-slot="google-keyword"]')!;
+    expect(label.textContent).toBe('running shoes12.1k/mo');
+    await act(async () =>
+      label.parentElement!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })),
+    );
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toContain(
+      'on Google about 12,100 times a month',
+    );
+  });
+
   it("marks a catalog suggestion's category and badge gold, as the brand's own", async () => {
     await renderOne({
       ...suggestion(2),
@@ -928,15 +960,61 @@ describe('SuggestionsCard — layout (2026-12-11)', () => {
   const titled = (text: string) =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === text);
 
-  it('puts the search on the title’s line, the language beside the sources, and no New topics', async () => {
+  it('switches between the prompts and New topics, the list kept underneath (owner, 27 Dec 2026)', async () => {
+    viewer.role = 'manager';
+    const onChange = vi.fn();
+    const show = (view: 'prompts' | 'topics') =>
+      act(async () =>
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <SuggestionsCard
+              brandId="b1"
+              onAccepted={onAccepted}
+              sourceStates={null}
+              newTopics={{ view, onChange, count: 10, content: <p data-ideas>Ideas</p> }}
+            />
+          </NextIntlClientProvider>,
+        ),
+      );
+    actions.getPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [suggestion(1), suggestion(2)],
+      stale: false,
+    });
+    await show('prompts');
+    const views = () => [
+      ...container.querySelectorAll<HTMLButtonElement>('[data-slot="suggestions-views"] button'),
+    ];
+    expect(views().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['Prompts2', 'true'],
+      ['New topics10', 'false'],
+    ]);
+    const purpose = () => container.querySelector('[data-slot="suggestions-purpose"]')?.textContent;
+    expect(purpose()).toBe(
+      'Questions your buyers ask AI. Add one with + and we track it every day.',
+    );
+    expect(container.querySelector('[data-ideas]')).toBeNull();
+    await act(async () => views()[1].click());
+    expect(onChange).toHaveBeenCalledWith('topics');
+
+    await show('topics');
+    expect(purpose()).toContain("Subjects you don't track yet.");
+    expect(container.querySelector('[data-ideas]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="suggestions-toolbar"]')).toBeNull();
+    // Still there, out of sight, so nothing picked in it is lost.
+    const contents = [...container.querySelectorAll('[data-slot="card-content"]')];
+    expect(contents.map((el) => el.classList.contains('hidden'))).toEqual([false, true]);
+  });
+
+  it('puts the search above the toolbar, the language beside the sources, and no New topics', async () => {
     viewer.role = 'manager';
     await render(3);
     const header = container.querySelector('[data-slot="card-header"]')!;
     const search = header.querySelector('[data-slot="suggestions-search"]')!;
     // A small search button that opens the field (owner, 22 Dec 2026).
     expect(openSearch(search).placeholder).toMatch(/^Search prompts/);
-    // On the title's row, not in the toolbar below it.
-    expect(search.parentElement?.textContent).toContain('Prompt Suggestions');
+    // On the purpose's row, not in the toolbar below it.
+    expect(search.parentElement?.textContent).toContain('Questions your buyers ask AI.');
     const toolbar = header.querySelector('[data-slot="suggestions-toolbar"]')!;
     expect(toolbar.contains(search)).toBe(false);
     // The toolbar's pickers in order: the sources, then the language.
@@ -1163,6 +1241,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       ga: 0,
       fanout: 214,
       followUp: 6,
+      pending: [],
     });
     const ga = { ...off, configured: true, connected: true, mapped: true };
     await show('', [], { ...store, ga });
@@ -1188,6 +1267,50 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(actions.getSuggestionSourceCounts).toHaveBeenCalledWith('b1');
   });
 
+  it('shows the counts it has at once, and asks again for the ones still being made', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const counts = { gap: 12, gsc: null, ga: null, followUp: 6, dataSets: null };
+      actions.getSuggestionSourceCounts
+        .mockResolvedValueOnce({ ...counts, fanout: null, pending: ['fanout'] })
+        .mockResolvedValueOnce({ ...counts, fanout: 214, pending: [] });
+      await show('', [], store);
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+      const row = (source: string) =>
+        document.body.querySelector<HTMLElement>(`[data-source="${source}"]`)!;
+      expect(row('gap').textContent).toContain('12 to close');
+      expect(row('gap').querySelector('[data-slot="source-counting"]')).toBeNull();
+      // Still counted: it can be picked, with a bar where its count goes.
+      expect(row('fanout').getAttribute('role')).toBe('menuitem');
+      expect(row('fanout').querySelector('[data-slot="source-counting"]')).not.toBeNull();
+
+      await act(async () => vi.advanceTimersByTimeAsync(4000));
+      expect(row('fanout').textContent).toContain('214 searches');
+      await act(async () => vi.advanceTimersByTimeAsync(60_000));
+      expect(actions.getSuggestionSourceCounts).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the stages in view with the button, under the sources that scroll', async () => {
+    await show('', [], store);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    const foot = document.body.querySelector<HTMLElement>('[data-slot="find-prompts-foot"]')!;
+    expect(foot.className).toContain('sticky');
+    expect(foot.querySelectorAll('[data-stage]')).toHaveLength(4);
+    expect(foot.querySelector('[data-action="suggestions.startFind"]')).not.toBeNull();
+    expect(foot.querySelector('[data-source]')).toBeNull();
+  });
+
   it.each([
     [1, '1 new search'],
     [8, '8 new searches'],
@@ -1198,6 +1321,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       ga: null,
       fanout: null,
       followUp: null,
+      pending: [],
     });
     const gsc = { ...off, configured: true, connected: true, mapped: true };
     await show('', [], { ...store, gsc });
@@ -1218,6 +1342,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       ga: null,
       fanout: 12,
       followUp: null,
+      pending: [],
     });
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
     await show('', [], store);
@@ -1252,7 +1377,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       { industry: 'Education', prompts: 412 },
       { industry: 'Fashion & Apparel', prompts: 380 },
     ];
-    const none = { gap: null, gsc: null, ga: null, fanout: null, followUp: null };
+    const none = { gap: null, gsc: null, ga: null, fanout: null, followUp: null, pending: [] };
     const row = () => document.body.querySelector<HTMLElement>('[data-source="data_sets"]')!;
     const industry = () =>
       document.body.querySelector<HTMLElement>('[data-slot="data-set-industry"]');
@@ -2480,5 +2605,112 @@ describe('a long list', () => {
     expect(field.value).toBe('p');
     expect(container.querySelectorAll('ul > li')).toHaveLength(200);
     expect(rowsDrawn.count).toBe(0);
+  });
+});
+
+describe("a new brand's first prompts", () => {
+  const brand = (daysOld: number) =>
+    useBrandStore.setState({
+      brands: [
+        {
+          id: 'b1',
+          language: 'en',
+          createdAt: new Date(Date.now() - daysOld * 86_400_000).toISOString(),
+        } as Brand,
+      ],
+    });
+  const bar = () => container.querySelector('[data-slot="first-prompts"]');
+  const add = async () =>
+    act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="Add to tracked prompts"]')!.click(),
+    );
+  beforeEach(() => {
+    window.localStorage.clear();
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 3 });
+    actions.acceptSuggestion.mockResolvedValue({ success: true });
+    reads.getFirstAnswers.mockReset().mockResolvedValue({ prompts: 25, answered: 0, ready: false });
+    brand(1);
+  });
+  afterEach(() => {
+    trial.noCardTrial = false;
+    useBrandStore.setState({ brands: [] });
+  });
+
+  it('counts them, one more with each +', async () => {
+    await render(30, undefined, {}, undefined, 3);
+    expect(bar()!.textContent).toContain('3 of 25 picked');
+    await add();
+    expect(bar()!.textContent).toContain('4 of 25 picked');
+    expect(bar()!.textContent).toContain('Asked every day on');
+  });
+
+  it('offers to add a list of one’s own until they are picked', async () => {
+    const onAddList = vi.fn();
+    await render(5, undefined, {}, undefined, 3, onAddList);
+    const strip = container.querySelector('[data-slot="own-list"]')!;
+    expect(strip.textContent).toContain('Your prompts count toward the 25.');
+    await act(async () => strip.querySelector('button')!.click());
+    expect(onAddList).toHaveBeenCalledOnce();
+    await render(5, undefined, {}, undefined, 25, onAddList);
+    expect(container.querySelector('[data-slot="own-list"]')).toBeNull();
+  });
+
+  it('is for a new brand only', async () => {
+    brand(40);
+    await render(30, undefined, {}, undefined, 3);
+    expect(bar()).toBeNull();
+  });
+
+  it('picks the rest up to 25', async () => {
+    actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 22), skippedIds: [] });
+    await render(30, undefined, {}, undefined, 3);
+    await act(async () =>
+      [...bar()!.querySelectorAll('button')]
+        .find((b) => b.textContent === 'Pick the rest for me')!
+        .click(),
+    );
+    expect(actions.trackAllSuggestions.mock.lastCall![0]).toHaveLength(22);
+    expect(bar()!.textContent).toContain('All 25 prompts picked');
+  });
+
+  it('leads to Tracked only once their results are in', async () => {
+    vi.useFakeTimers();
+    try {
+      reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 18, ready: false });
+      await render(30, undefined, {}, undefined, 25);
+      expect(bar()!.textContent).toContain('18 of 25 answered');
+      expect(bar()!.querySelector('a')).toBeNull();
+      reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
+      await act(async () => vi.advanceTimersByTimeAsync(15_000));
+      expect(bar()!.textContent).toContain('Your first results are ready');
+      expect(bar()!.querySelector('a')!.textContent).toContain('See results');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says nothing on a visit after the results were in', async () => {
+    reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
+    await render(30, undefined, {}, undefined, 25);
+    expect(bar()).toBeNull();
+  });
+
+  it("opens the plans on + past the trial's limit, and adds nothing", async () => {
+    trial.noCardTrial = true;
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 25 });
+    reads.getFirstAnswers.mockResolvedValue({ prompts: 25, answered: 25, ready: true });
+    actions.acceptSuggestion.mockClear();
+    await render(5, undefined, {}, undefined, 25);
+    expect(bar()).toBeNull();
+    await add();
+    const plans = document.body.querySelector('[data-slot="trial-plans"]')!;
+    expect(plans.textContent).toContain('all 25 prompts of your trial');
+    expect(actions.acceptSuggestion).not.toHaveBeenCalled();
+    const asked = vi.fn();
+    window.addEventListener('aeo:no-card-start-plan', asked, { once: true });
+    await act(async () =>
+      [...plans.querySelectorAll('button')].find((b) => b.textContent === 'Start Growth')!.click(),
+    );
+    expect((asked.mock.calls[0][0] as CustomEvent).detail).toEqual({ way: 'now', plan: 'growth' });
   });
 });

@@ -98,7 +98,7 @@ function PagesTable({ report }: { report: TrafficBots }) {
   const when = (iso: string | null) => (iso ? formatRelative(iso, tCommon) : '—');
   return (
     <>
-      <Table>
+      <Table data-guide="bot-pages">
         <TableHeader>
           <TableRow>
             <TableHead className="ps-6">{t('columns.page')}</TableHead>

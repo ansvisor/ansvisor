@@ -24,6 +24,15 @@ export interface PlaybookBoardStep {
   phase: PlaybookPhaseStatus['phase'];
 }
 
+export type NumberedStep = PlaybookBoardStep;
+
+/** Every step with its number in the playbook, in order. */
+export function numberedSteps(phases: readonly PlaybookPhaseStatus[]): NumberedStep[] {
+  return phases
+    .flatMap((phase) => phase.steps.map((step) => ({ step, phase: phase.phase })))
+    .map((row, index) => ({ ...row, n: index + 1 }));
+}
+
 /** The column a step's state puts it in. */
 export function playbookColumnOf(
   step: Pick<PlaybookStep, 'state' | 'progress'>,
@@ -43,13 +52,7 @@ export function playbookBoardColumns(
     in_progress: [],
     done: [],
   };
-  let n = 0;
-  for (const phase of phases) {
-    for (const step of phase.steps) {
-      n += 1;
-      columns[playbookColumnOf(step)].push({ step, n, phase: phase.phase });
-    }
-  }
+  for (const row of numberedSteps(phases)) columns[playbookColumnOf(row.step)].push(row);
   return columns;
 }
 

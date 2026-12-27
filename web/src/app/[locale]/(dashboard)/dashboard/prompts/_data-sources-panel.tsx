@@ -1,27 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { isCloud } from '@/config/plans';
 import { LABEL_ICON } from '@/lib/label-tones';
-import { cn } from '@/lib/utils';
 import {
   BarChart3,
   Check,
-  ChevronDown,
   Clock,
   ExternalLink,
+  Info,
   Lock,
   MessagesSquare,
   Radar,
   Search,
   ShoppingBag,
-  Sparkles,
-  X,
 } from 'lucide-react';
 import type {
   SourceState as SourceStatus,
@@ -41,10 +38,10 @@ import type {
  * it gets its own wording rather than a tick — and so does mapped-but-not-yet-
  * synced, which produces nothing until its first sync lands.
  *
- * One line since the topic suggestions mockup (the owner, 2026-12-11): the
- * suggestions already work, from the sources that are on, and connecting
- * Search Console or GA4 adds to them; the sources' cards wait behind
- * Details, those always on first, then those to connect.
+ * A small "From N sources" on the Prompt Suggestions card (owner, 27 Dec
+ * 2026; a strip above the list before that): the sources' cards open from it,
+ * those always on first, then those to connect, and Connect stands beside it
+ * while Search Console or GA4 is missing.
  */
 
 type SourceState =
@@ -88,63 +85,6 @@ const SETTINGS_HREF = '/dashboard/settings?tab=integrations';
 /** Settings › Integrations with the product catalog's panel open. */
 const CATALOG_HREF = '/dashboard/settings/integrations?integration=product-catalog';
 
-/** Remembered across visits: a dismissed panel should stay dismissed. */
-const DISMISSED_KEY = 'aeo:suggestion-sources-dismissed';
-
-/** Told when the panel is hidden or brought back, so the "…" menu follows. */
-const SOURCES_EVENT = 'prompts:data-sources';
-
-/** Hidden in this visit, for a browser that keeps nothing (private windows). */
-let hiddenThisVisit = false;
-
-/** Whether this person hid the panel on this device. */
-export function dataSourcesDismissed(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (hiddenThisVisit) return true;
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-/** The panel's ×: hidden, and remembered on this device. */
-function hideDataSources(): void {
-  hiddenThisVisit = true;
-  try {
-    localStorage.setItem(DISMISSED_KEY, '1');
-  } catch {
-    // Remembered for this visit only.
-  }
-  window.dispatchEvent(new Event(SOURCES_EVENT));
-}
-
-/**
- * Brings a hidden panel back: "Connect data sources" in the Prompts "…" menu
- * (owner, 30 Nov 2026: once closed with ×, nothing brought it back). Any
- * source added later (a store, say) shows in the same panel.
- */
-export function showDataSources(): void {
-  hiddenThisVisit = false;
-  try {
-    localStorage.removeItem(DISMISSED_KEY);
-  } catch {
-    // Shown for this visit only.
-  }
-  window.dispatchEvent(new Event(SOURCES_EVENT));
-}
-
-/** Whether the panel is hidden, kept in step as it is hidden or brought back. */
-export function useDataSourcesDismissed(): boolean {
-  const [dismissed, setDismissed] = useState(dataSourcesDismissed);
-  useEffect(() => {
-    const follow = () => setDismissed(dataSourcesDismissed());
-    window.addEventListener(SOURCES_EVENT, follow);
-    return () => window.removeEventListener(SOURCES_EVENT, follow);
-  }, []);
-  return dismissed;
-}
-
 /**
  * The provider's own mark, falling back to a generic icon.
  *
@@ -169,7 +109,7 @@ function SourceMark({ source }: { source: Source }) {
   );
 }
 
-export function DataSourcesPanel({
+export function DataSources({
   states,
 }: {
   /** undefined while loading, null when the read failed. */
@@ -177,13 +117,6 @@ export function DataSourcesPanel({
 }) {
   const t = useTranslations('prompts.dataSources');
   const format = useFormatter();
-  const detailsId = useId();
-  const [open, setOpen] = useState(false);
-  // Read during the initial render rather than from an effect: setting it in
-  // an effect dismisses on a second pass, so a previously hidden panel flashes
-  // into view before disappearing again. Brought back from the "…" menu.
-  const dismissed = useDataSourcesDismissed();
-
   const sources = useMemo<Source[] | null>(() => {
     // Ansvisor Cloud has every source's credentials, so the line is known to
     // show before the read: it is in place from the first frame, its sources
@@ -285,9 +218,7 @@ export function DataSourcesPanel({
     ];
   }, [states, t]);
 
-  const dismiss = useCallback(() => hideDataSources(), []);
-
-  if (dismissed || sources === null) return null;
+  if (sources === null) return null;
 
   // A source the deployment has no credentials for is dropped rather than
   // shown as unavailable: on a self-host without them there is no flow to
@@ -296,10 +227,6 @@ export function DataSourcesPanel({
   // Nothing beyond the brand's own answers: nothing to say or connect.
   if (visible.every((s) => s.key === 'answers')) return null;
 
-  // The line stays put once everything is connected. It is the standing
-  // answer to "what is behind these suggestions", not a prompt to act, and a
-  // reader who connected a source last month should still be able to see that
-  // it is the one doing the work. Dismissing it is the way to hide it.
   const loading = states === undefined;
   const byKey = (key: Source['key']) => visible.find((s) => s.key === key);
   // The sources feeding the suggestions now, in the owner's order: the
@@ -322,87 +249,60 @@ export function DataSourcesPanel({
   const always = visible.filter((s) => !s.connectable);
   const connectable = visible.filter((s) => s.connectable);
 
-  return (
-    <div data-data-sources className="@container relative rounded-lg border bg-card">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 ps-4 pe-12">
-        <Sparkles className={cn('size-4 shrink-0', LABEL_ICON.yours)} aria-hidden />
-        <p className="min-w-[16rem] flex-1 text-sm leading-snug" data-sources-line>
-          <span className="font-medium">{t('line.ready')}</span>{' '}
-          {loading ? (
-            <Skeleton className="inline-block h-3.5 w-64 max-w-full align-middle" />
-          ) : (
-            <span className="text-muted-foreground">
-              {t('line.from', { sources: format.list(feeding) })}
-              {missing && ` ${t('line.invite', { missing })}`}
-            </span>
-          )}
-        </p>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="gap-1 text-muted-foreground"
-            aria-expanded={open}
-            aria-controls={detailsId}
-            onClick={() => setOpen((was) => !was)}
-          >
-            {t('line.details')}
-            <ChevronDown
-              className={cn('size-3.5 transition-transform', open && 'rotate-180')}
-              aria-hidden
-            />
-          </Button>
-          {missing && (
-            <Link href={SETTINGS_HREF} className={buttonVariants({ size: 'sm' })}>
-              {t('connect')}
-            </Link>
-          )}
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label={t('hide')}
-        className="absolute end-2.5 top-2.5 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <X className="size-4" />
-      </button>
+  const count = visible.filter((s) => s.state === 'feeding').length;
 
-      {/* The sources' cards: those always on, then those to connect. */}
-      {open && (
-        <div id={detailsId} className="space-y-3 border-t px-4 py-3">
-          {/* The groups side by side, so the cards sit in one row when they
-              fit (owner, 2026-12-11); a group that doesn't fit goes under. */}
-          <div className="flex flex-wrap gap-3">
-            {[
-              { title: t('line.alwaysOn'), group: always },
-              { title: t('line.byConnecting'), group: connectable },
-            ]
-              .filter(({ group }) => group.length > 0)
-              .map(({ title, group }) => (
-                <div
-                  key={title}
-                  data-source-group
-                  className="min-w-0 space-y-2"
-                  // Each group grows by its cards, so every card is as wide.
-                  style={{ flex: `${group.length} 1 ${group.length * 11}rem` }}
-                >
-                  <p className="text-xs font-medium text-muted-foreground">{title}</p>
-                  {/* As many cards a row as fit at a readable width; the rest wrap. */}
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-                    {group.map((source) => (
-                      <SourceCard key={source.key} source={source} />
-                    ))}
-                  </div>
+  return (
+    <div data-data-sources className="flex shrink-0 items-center gap-2">
+      <Popover>
+        <PopoverTrigger
+          disabled={loading}
+          className="flex h-7 items-center gap-1.5 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-sources-trigger
+        >
+          {loading ? <Skeleton className="h-3.5 w-24" /> : t('count', { count })}
+          <Info className="size-3.5" aria-hidden />
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          className="w-[min(34rem,calc(100vw-2rem))] space-y-3"
+          data-sources-details
+        >
+          <p className="text-sm leading-snug" data-sources-line>
+            {t('line.from', { sources: format.list(feeding) })}
+            {missing && (
+              <span className="text-muted-foreground"> {t('line.invite', { missing })}</span>
+            )}
+          </p>
+          {[
+            { title: t('line.alwaysOn'), group: always },
+            { title: t('line.byConnecting'), group: connectable },
+          ]
+            .filter(({ group }) => group.length > 0)
+            .map(({ title, group }) => (
+              <div key={title} data-source-group className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">{title}</p>
+                {/* As many cards a row as fit at a readable width; the rest wrap. */}
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+                  {group.map((source) => (
+                    <SourceCard key={source.key} source={source} />
+                  ))}
                 </div>
-              ))}
-          </div>
+              </div>
+            ))}
           <p className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             <Lock className="size-3 shrink-0" />
             <span className="truncate">{t('secure')}</span>
           </p>
-        </div>
+        </PopoverContent>
+      </Popover>
+      {missing && (
+        <Link
+          href={SETTINGS_HREF}
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          title={t('line.invite', { missing })}
+        >
+          {t('connect')}
+        </Link>
       )}
     </div>
   );

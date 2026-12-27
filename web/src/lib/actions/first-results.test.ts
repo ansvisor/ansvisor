@@ -6,28 +6,31 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 let rows: unknown[];
+let prompts: unknown[];
 let calls: [string, ...unknown[]][];
 
 vi.mock('@/lib/supabase/scoped', () => ({
   dbClient: vi.fn(async () => ({
     from: (table: string) => {
-      calls = [['from', table]];
+      calls = [...calls, ['from', table]];
       const chain: Record<string, unknown> = {};
-      for (const method of ['select', 'eq', 'neq', 'gte', 'not', 'order']) {
+      for (const method of ['select', 'eq', 'neq', 'gte', 'not', 'in', 'order']) {
         chain[method] = (...args: unknown[]) => (calls.push([method, ...args]), chain);
       }
       chain.limit = (...args: unknown[]) => {
         calls.push(['limit', ...args]);
-        return Promise.resolve({ data: rows, error: null });
+        return Promise.resolve({ data: table === 'prompts' ? prompts : rows, error: null });
       };
       return chain;
     },
   })),
 }));
 
-import { getFirstResults } from './first-results';
+import { getFirstAnswers, getFirstResults } from './first-results';
 
 beforeEach(() => {
+  calls = [];
+  prompts = [];
   rows = [];
 });
 
@@ -61,5 +64,21 @@ describe('getFirstResults', () => {
     expect(calls).toContainEqual(['eq', 'brand_id', 'brand-1']);
     expect(calls).toContainEqual(['neq', 'platform', 'chatgpt-shopping']);
     expect(calls.find(([m]) => m === 'limit')).toEqual(['limit', 2000]);
+  });
+});
+
+describe('getFirstAnswers', () => {
+  it("counts the answers to the brand's first prompts only", async () => {
+    prompts = [{ id: 'p1' }, { id: 'p2' }];
+    rows = [{ prompt_id: 'p1', created_at: new Date().toISOString() }];
+    expect(await getFirstAnswers('b1')).toEqual({ prompts: 2, answered: 1, ready: false });
+    expect(calls).toContainEqual(['eq', 'prompt_sets.brand_id', 'b1']);
+    expect(calls).toContainEqual(['eq', 'brand_id', 'b1']);
+    expect(calls).toContainEqual(['in', 'prompt_id', ['p1', 'p2']]);
+  });
+
+  it('reads no answers with nothing tracked', async () => {
+    expect(await getFirstAnswers('b1')).toEqual({ prompts: 0, answered: 0, ready: false });
+    expect(calls).not.toContainEqual(['from', 'prompt_results']);
   });
 });

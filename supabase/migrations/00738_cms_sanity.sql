@@ -49,7 +49,7 @@ alter table public.brand_cms_connections
   );
 
 comment on table public.brand_cms_credentials is
-  'Send to CMS (#1331, 00294, 00295, 00372, 00695, 00698, 00699, 00730, 00738): a CMS connection''s sign-in (WordPress: the user and the Application Password; Framer: the project''s API key; Wix: the site owner''s API key; GitHub: a fine-grained access token limited to one repository; Ghost: an Admin API key; Contentful: a personal access token; Strapi and Sanity: an API token), encrypted by the API (AES-256-GCM, bound to the connection id). Service role only; removed with its connection.';
+  'Send to CMS (#1331, 00294, 00295, 00372, 00695, 00698, 00699, 00730, 00736, 00737, 00738): a CMS connection''s sign-in (WordPress: the user and the Application Password; Framer: the project''s API key; Wix: the site owner''s API key; GitHub: a fine-grained access token limited to one repository; Ghost: an Admin API key; Contentful: a personal access token; Strapi: an API token; Directus: a static access token; Payload: a user''s API key; Sanity: an API token), encrypted by the API (AES-256-GCM, bound to the connection id). Service role only; removed with its connection.';
 
 alter table public.content_draft_deliveries
   drop constraint if exists content_draft_deliveries_target_check,
@@ -57,9 +57,9 @@ alter table public.content_draft_deliveries
     check (target in ('webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost', 'contentful', 'strapi', 'directus', 'payload_cms', 'sanity'));
 
 comment on column public.content_draft_deliveries.target is
-  'Where the page was sent (00284, 00294, 00295, 00372, 00522, 00695, 00698, 00699, 00730, 00738): the brand''s webhook, its Webflow collection, its WordPress site, its Framer collection, its Wix site''s Blog, its HubSpot blog, its GitHub repository, its Ghost site, its Contentful space, its Strapi collection type or its Sanity dataset.';
+  'Where the page was sent (00284, 00294, 00295, 00372, 00522, 00695, 00698, 00699, 00730, 00736, 00737, 00738): the brand''s webhook, its Webflow collection, its WordPress site, its Framer collection, its Wix site''s Blog, its HubSpot blog, its GitHub repository, its Ghost site, its Contentful space, its Strapi collection type, its Directus collection, its Payload collection or its Sanity dataset.';
 comment on column public.content_draft_deliveries.target_collection is
-  'The Webflow or Framer collection (00284, 00295), the WordPress or Ghost site''s address (00294, 00698), the Wix site''s id (00372), the HubSpot blog''s id (00522), the GitHub repository''s full name (00695), the Contentful space and environment (00699), the Strapi collection type''s API address (00730) or the Sanity project, dataset and document type (00738) the page''s item, post, entry or pull request was written to; its id (a GitHub pull request''s number) is external_id.';
+  'The Webflow or Framer collection (00284, 00295), the WordPress or Ghost site''s address (00294, 00698), the Wix site''s id (00372), the HubSpot blog''s id (00522), the GitHub repository''s full name (00695), the Contentful space and environment (00699), the Strapi collection type''s (00730), the Directus collection''s (00736) or the Payload collection''s (00737) API address, or the Sanity project, dataset and document type (00738) the page''s item, post, entry, document or pull request was written to; its id (a GitHub pull request''s number) is external_id.';
 
 -- ----------------------------------------------------------------------------
 -- As 00730, with Sanity among the CMSs a page isn't sent to twice at once.

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { dataSetIndustry, dataSourceCount, suggestionFrom } from './suggestion-source';
+import {
+  dataSetIndustry,
+  dataSourceCount,
+  pendingSources,
+  suggestionFrom,
+} from './suggestion-source';
 
 describe('suggestionFrom', () => {
   const none = { categories: [], products: [], pages: [] };
@@ -28,7 +33,15 @@ describe('suggestionFrom', () => {
 
 describe('dataSourceCount', () => {
   it('reads each source, follow-ups by their own key, and none before the counts', () => {
-    const counts = { gap: 4, gsc: 3, ga: null, fanout: 120, followUp: 7, dataSets: null };
+    const counts = {
+      gap: 4,
+      gsc: 3,
+      ga: null,
+      fanout: 120,
+      followUp: 7,
+      dataSets: null,
+      pending: [],
+    };
     expect(dataSourceCount(counts, 'gsc')).toBe(3);
     expect(dataSourceCount(counts, 'ga')).toBeNull();
     expect(dataSourceCount(counts, 'fanout')).toBe(120);
@@ -46,5 +59,16 @@ describe('dataSetIndustry', () => {
     expect(dataSetIndustry({ own: 'Education', sets }, 'Gone')).toBe('Education');
     expect(dataSetIndustry({ own: 'Real Estate', sets }, null)).toBeNull();
     expect(dataSetIndustry(null, 'Education')).toBeNull();
+  });
+});
+
+describe('pendingSources', () => {
+  it("gives the API's names as the menu's, without ones it doesn't know", () => {
+    expect(pendingSources(['followUp', 'dataSets', 'fanout', 'other'])).toEqual([
+      'fanout',
+      'follow_up',
+      'data_set',
+    ]);
+    expect(pendingSources(undefined)).toEqual([]);
   });
 });
