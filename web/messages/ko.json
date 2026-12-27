@@ -6991,7 +6991,12 @@
       "label": "{page} 사이트 감사",
       "audited": "감사 일시: {date}",
       "openReport": "보고서 열기"
-    }
+    },
+    "workDone": {
+      "title": "완료한 작업",
+      "count": "{count, plural, other {#건}}"
+    },
+    "tableRows": "{count, plural, other {#개 행}}"
   },
   "chatComposer": {
     "message": "메시지",

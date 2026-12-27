@@ -884,7 +884,8 @@ export function ChatComposer({
           attach(e.dataTransfer.files);
         }}
         className={cn(
-          'relative rounded-[14px] border bg-card shadow-[0_1px_2px_rgba(10,10,10,.04)] transition-colors focus-within:border-foreground/25',
+          // On Chat's ground (chat-surface), a shade under it; elsewhere (the editor), a card.
+          'relative rounded-[14px] border bg-[var(--composer,var(--card))] shadow-[0_1px_2px_rgba(10,10,10,.04)] transition-colors focus-within:border-foreground/25',
           disabled && 'bg-muted/40',
         )}
       >

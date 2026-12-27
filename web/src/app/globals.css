@@ -127,6 +127,14 @@
      elsewhere doesn't move the editor. Muted text on the grey: 5:1. */
   --editor-page: #ffffff;
   --editor-agent-card: #f4f4f5;
+  /* Chat's ground, off-white, with the person's own message a warm step
+     darker and the box they write in between the two (owner, 27 Dec 2026).
+     `chat-surface` puts them on a part of the page. */
+  --chat-page: #faf9f6;
+  --chat-card: #ffffff;
+  --chat-muted: #f4f2ec;
+  --chat-bubble: #e9e4d9;
+  --chat-box: #f3f0e9;
 }
 
 .dark {
@@ -180,6 +188,12 @@
   /* The Content Editor's, as the dark page and muted were before. */
   --editor-page: #1c1a17;
   --editor-agent-card: #262420;
+  /* Dark Chat stays dark: cards a shade over the ground, the box under it. */
+  --chat-page: #1c1a17;
+  --chat-card: #24211d;
+  --chat-muted: #2f2b26;
+  --chat-bubble: #3a352e;
+  --chat-box: #151310;
 }
 
 @layer base {
@@ -260,6 +274,57 @@
    on the off-white menu. Dark mode's is its usual accent. */
 @utility menu-surface {
   --sidebar-accent: var(--sidebar-hover);
+}
+
+/* Chat's ground (--chat-page above): what is on it reads the same tokens as
+   everywhere, with Chat's own values. */
+@utility chat-surface {
+  --background: var(--chat-page);
+  --card: var(--chat-card);
+  --muted: var(--chat-muted);
+  --composer: var(--chat-box);
+}
+
+/* An AI answer's text: the app's own ink in place of the typography
+   plugin's slate, and headings a step over the text, not a page's titles. */
+@utility chat-prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-hr: var(--border);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  /* The same in the dark, which the plugin reads from its own set. */
+  --tw-prose-invert-body: var(--foreground);
+  --tw-prose-invert-headings: var(--foreground);
+  --tw-prose-invert-bold: var(--foreground);
+  --tw-prose-invert-links: var(--foreground);
+  --tw-prose-invert-code: var(--foreground);
+  --tw-prose-invert-counters: var(--muted-foreground);
+  --tw-prose-invert-bullets: var(--muted-foreground);
+  --tw-prose-invert-quotes: var(--foreground);
+  --tw-prose-invert-quote-borders: var(--border);
+  --tw-prose-invert-hr: var(--border);
+  --tw-prose-invert-th-borders: var(--border);
+  --tw-prose-invert-td-borders: var(--border);
+  font-size: 14.5px;
+  line-height: 1.6;
+  & :is(h1, h2, h3, h4) {
+    margin-top: 1.25em;
+    margin-bottom: 0.4em;
+    font-size: 15.5px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  & :is(h1, h2) {
+    font-size: 17px;
+  }
 }
 
 /* A table that scrolls sideways (Table's scrollHint): a thin scrollbar that

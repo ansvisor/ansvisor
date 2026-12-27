@@ -7009,7 +7009,12 @@
       "label": "{page}のサイト監査",
       "audited": "監査日: {date}",
       "openReport": "レポートを開く"
-    }
+    },
+    "workDone": {
+      "title": "実行した内容",
+      "count": "{count, plural, other {#件}}"
+    },
+    "tableRows": "{count, plural, other {#行}}"
   },
   "chatComposer": {
     "message": "メッセージ",
