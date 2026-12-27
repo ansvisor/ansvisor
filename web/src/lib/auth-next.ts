@@ -35,7 +35,8 @@ export function safeNextPath(value: string | null | undefined): string {
   if (/[\\\u0000-\u001f]/.test(value)) return DEFAULT_NEXT;
   try {
     const url = new URL(value, BASE);
-    if (url.origin !== BASE) return DEFAULT_NEXT;
+    // Resolving `.` and `..` can leave a path that starts with `//`.
+    if (url.origin !== BASE || url.pathname.startsWith('//')) return DEFAULT_NEXT;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return DEFAULT_NEXT;
