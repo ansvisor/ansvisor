@@ -7014,7 +7014,12 @@
       "label": "Auditoría del sitio de {page}",
       "audited": "Auditado el {date}",
       "openReport": "Abrir informe"
-    }
+    },
+    "workDone": {
+      "title": "Lo que he hecho",
+      "count": "{count, plural, one {# tarea} many {# tareas} other {# tareas}}"
+    },
+    "tableRows": "{count, plural, one {# fila} other {# filas}}"
   },
   "chatComposer": {
     "message": "Mensaje",

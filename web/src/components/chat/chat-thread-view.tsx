@@ -58,6 +58,7 @@ import {
 } from './composer/chat-composer';
 import { useUserRole } from '@/hooks/use-user-role';
 import { OtherBrandChatNote } from './chat-brand-scope';
+import { WorkDone } from './run/work-done';
 import { ActionSentCard } from './run/action-sent-card';
 import { ScheduleMadeCards } from './run/schedule-made-cards';
 import { ReadyByLine } from './run/ready-by-line';
@@ -973,7 +974,7 @@ export function ChatThreadView({
                 {turn.files && turn.files.length > 0 && <SentFiles files={turn.files} />}
                 {/* Files alone: no empty bubble under them. */}
                 {(turn.text.trim() || !turn.files?.length) && (
-                  <div className="max-w-[80%] rounded-2xl bg-muted px-4 py-2 text-sm whitespace-pre-wrap">
+                  <div className="max-w-[80%] rounded-2xl rounded-ee-[5px] bg-(--chat-bubble) px-4 py-2 text-[14.5px] [overflow-wrap:anywhere] whitespace-pre-wrap">
                     <span className="sr-only">{t('you')}: </span>
                     {turn.text}
                   </div>
@@ -1305,25 +1306,29 @@ function Answer({
       )}
       <AuditCards cards={run.audits} timeZone={turn.timezone} />
       <WhatsNewCards entries={run.whatsNew} />
-      {turn.runId &&
-        run.deliverables.map((deliverable, i) => (
-          <DeliverableCard
-            key={`${deliverable.title}-${i}`}
-            runId={turn.runId!}
-            // Its place among the filed ones, as the server counts them: one not filed has none.
-            n={filedAt[i] ?? 0}
-            deliverable={deliverable}
-            canChange={canChangeTasks}
-            onTasks={onTasks}
-            onTryAgain={onTryAgain}
-            onAsk={onAsk}
-            onOpenHere={onOpenHere}
-          />
+      <WorkDone
+        count={(turn.runId ? run.deliverables.length : 0) + run.sent.length + run.scheduled.length}
+      >
+        {turn.runId &&
+          run.deliverables.map((deliverable, i) => (
+            <DeliverableCard
+              key={`${deliverable.title}-${i}`}
+              runId={turn.runId!}
+              // Its place among the filed ones, as the server counts them: one not filed has none.
+              n={filedAt[i] ?? 0}
+              deliverable={deliverable}
+              canChange={canChangeTasks}
+              onTasks={onTasks}
+              onTryAgain={onTryAgain}
+              onAsk={onAsk}
+              onOpenHere={onOpenHere}
+            />
+          ))}
+        {run.sent.map((sent, i) => (
+          <ActionSentCard key={`${sent.actionNo}-${i}`} sent={sent} />
         ))}
-      {run.sent.map((sent, i) => (
-        <ActionSentCard key={`${sent.actionNo}-${i}`} sent={sent} />
-      ))}
-      <ScheduleMadeCards cards={run.scheduled} />
+        <ScheduleMadeCards cards={run.scheduled} />
+      </WorkDone>
       {run.status === 'paused_cap' && (
         <p className="text-sm text-amber-700 dark:text-amber-400">{t('pausedCap')}</p>
       )}

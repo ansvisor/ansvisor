@@ -7008,7 +7008,12 @@
       "label": "{page} için Site Denetimi",
       "audited": "Denetlendi: {date}",
       "openReport": "Raporu aç"
-    }
+    },
+    "workDone": {
+      "title": "Yaptıklarım",
+      "count": "{count, plural, one {# iş} other {# iş}}"
+    },
+    "tableRows": "{count, plural, one {# satır} other {# satır}}"
   },
   "chatComposer": {
     "message": "Mesaj",

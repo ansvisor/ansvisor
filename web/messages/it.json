@@ -7016,7 +7016,12 @@
       "label": "Audit del sito di {page}",
       "audited": "Sottoposto ad Audit il {date}",
       "openReport": "Apri report"
-    }
+    },
+    "workDone": {
+      "title": "Cosa ho fatto",
+      "count": "{count, plural, one {# attività} many {# attività} other {# attività}}"
+    },
+    "tableRows": "{count, plural, one {# riga} other {# righe}}"
   },
   "chatComposer": {
     "message": "Messaggio",

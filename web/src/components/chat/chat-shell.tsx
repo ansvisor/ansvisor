@@ -405,7 +405,7 @@ function ChatShellFrame({ menuOpen, children }: { menuOpen: boolean; children: R
         inert={chatHidden || undefined}
         style={chatHidden ? unseenWidth : undefined}
         className={cn(
-          'flex min-w-0 flex-col bg-background',
+          'chat-surface flex min-w-0 flex-col bg-background',
           openPage && !stacked ? 'w-[420px] min-w-[300px] border-e' : 'flex-1',
           chatHidden && unseen,
         )}

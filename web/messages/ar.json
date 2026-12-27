@@ -7001,7 +7001,12 @@
       "label": "تدقيق موقع {page}",
       "audited": "تم التدقيق في {date}",
       "openReport": "فتح التقرير"
-    }
+    },
+    "workDone": {
+      "title": "ما أنجزته",
+      "count": "{count, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}"
+    },
+    "tableRows": "{count, plural, zero {# صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفاً} other {# صف}}"
   },
   "chatComposer": {
     "message": "رسالة",
