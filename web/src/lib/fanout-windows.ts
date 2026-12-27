@@ -23,9 +23,11 @@ export interface FanoutWindow {
 }
 
 /**
- * The range cut into windows that meet without overlapping: a day each up
- * to ten days, longer ones for longer ranges, so 90 days stays at fifteen.
- * `until` is inclusive, as the page asks for it.
+ * The range cut into windows that meet without overlapping, oldest first: a
+ * day each for its last ten days, three days each up to a month back, six
+ * beyond. The latest days hold most of a brand's searches, so they are the
+ * ones cut small: one long window of them took as long as all the others
+ * together. 90 days are 27 windows. `until` is inclusive, as the page asks.
  */
 export function fanoutWindows(since: string, until?: string, now = Date.now()): FanoutWindow[] {
   const start = Date.parse(since);
@@ -33,19 +35,19 @@ export function fanoutWindows(since: string, until?: string, now = Date.now()): 
   const asked = until ? Date.parse(until) + 1 : NaN;
   // Nothing was answered in the future: an end there is "up to now".
   const end = asked <= now ? asked : null;
-  const span = Math.max(0, (end ?? now) - start);
-  const days = span / DAY_MS;
-  const step = (days <= 10 ? 1 : days <= 31 ? 3 : 6) * DAY_MS;
-  const count = Math.max(1, Math.ceil(span / step));
-  return Array.from({ length: count }, (_, i) => ({
-    from: new Date(start + i * step).toISOString(),
-    to:
-      i < count - 1
-        ? new Date(start + (i + 1) * step).toISOString()
-        : end === null
-          ? null
-          : new Date(end).toISOString(),
-  }));
+  const last = end ?? now;
+  const windows: FanoutWindow[] = [];
+  let to = last;
+  do {
+    const age = (last - to) / DAY_MS;
+    const from = Math.max(start, to - (age < 10 ? 1 : age < 31 ? 3 : 6) * DAY_MS);
+    windows.unshift({
+      from: new Date(from).toISOString(),
+      to: to === last && end === null ? null : new Date(to).toISOString(),
+    });
+    to = from;
+  } while (to > start);
+  return windows;
 }
 
 /** One window as query_fanout_window answers it. */

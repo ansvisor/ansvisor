@@ -11,8 +11,8 @@ describe('fanoutWindows', () => {
     for (const [days, count] of [
       [1, 1],
       [7, 7],
-      [30, 10],
-      [90, 15],
+      [30, 17],
+      [90, 27],
     ]) {
       const windows = fanoutWindows(ago(days), undefined, now);
       expect(windows).toHaveLength(count);
@@ -20,6 +20,20 @@ describe('fanoutWindows', () => {
       expect(windows.at(-1)!.to).toBeNull();
       windows.slice(1).forEach((w, i) => expect(w.from).toBe(windows[i].to));
     }
+  });
+
+  it('cuts the latest ten days by the day, older ones longer', () => {
+    const days = fanoutWindows(ago(90), undefined, now).map(
+      (w) => ((w.to ? Date.parse(w.to) : now) - Date.parse(w.from)) / DAY,
+    );
+    expect(days.slice(-10)).toEqual(Array(10).fill(1));
+    expect(days.slice(-17, -10)).toEqual(Array(7).fill(3));
+    // The oldest takes what is left of the range.
+    expect(days.slice(0, 10)).toEqual([5, ...Array(9).fill(6)]);
+  });
+
+  it('is one window for a range that starts at its end', () => {
+    expect(fanoutWindows(ago(0), undefined, now)).toEqual([{ from: ago(0), to: null }]);
   });
 
   it('takes in the last moment of a custom range, and never runs past now', () => {

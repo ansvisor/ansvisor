@@ -219,7 +219,9 @@ async function fetchFanoutWindows(
   platforms?: readonly string[],
 ): Promise<FanoutWindowRows[] | null> {
   try {
-    return await mapAtOnce(fanoutWindows(since, until), FANOUT_WINDOWS_AT_ONCE, async (window) => {
+    // The latest first: they are the fullest, and one left for the end is waited for alone.
+    const latestFirst = fanoutWindows(since, until).reverse();
+    const read = await mapAtOnce(latestFirst, FANOUT_WINDOWS_AT_ONCE, async (window) => {
       const { data, error } = await supabase.rpc('query_fanout_window', {
         p_brand_id: brandId,
         p_from: window.from,
@@ -230,6 +232,7 @@ async function fetchFanoutWindows(
       if (!data) throw new Error('no data');
       return data as unknown as FanoutWindowRows;
     });
+    return read.reverse();
   } catch (err) {
     console.warn('[fanout] windows unread, reading the answers:', err);
     return null;
@@ -350,6 +353,11 @@ export async function getQueryFanout(
   const since = Number.isFinite(requested)
     ? new Date(Math.max(requested, earliest)).toISOString()
     : new Date(Date.now() - days * 86_400_000).toISOString();
+
+  // Needed whatever the answers say, so read beside them. A failure is thrown
+  // where it is awaited; until then it must not count as unhandled.
+  const rosterRead = fetchBrandPromptRoster(supabase, brandId);
+  rosterRead.catch(() => {});
 
   // Who each answer named is only on the answers themselves.
   const windows = opts?.presence
@@ -526,10 +534,9 @@ export async function getQueryFanout(
     return { subQueries: [], totalObserved: 0, promptCoverage: [], engines: [], truncated };
   }
 
-  // Independent reads: the last-fan-out lookups overlap the roster's.
   const [engines, roster] = await Promise.all([
     engineCoverage(supabase, brandId, since, byEngine, byQuery),
-    fetchBrandPromptRoster(supabase, brandId),
+    rosterRead,
   ]);
 
   // Prompt text for every prompt with a run in the window — a superset of the

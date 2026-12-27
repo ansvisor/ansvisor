@@ -518,9 +518,9 @@ describe('getQueryFanout through query_fanout_window (00746)', () => {
     const from = new Date(Date.now() - 2 * day + 60_000).toISOString();
     const data = await getQueryFanout('b1', { from });
     expect(rpcCalls).toHaveLength(2);
-    // They meet without overlapping, and the last runs up to now.
-    expect(rpcCalls[0].p_to).toBe(rpcCalls[1].p_from);
-    expect(rpcCalls[1].p_to).toBeUndefined();
+    // The latest is asked for first and runs up to now; they meet without overlapping.
+    expect(rpcCalls[0].p_to).toBeUndefined();
+    expect(rpcCalls[1].p_to).toBe(rpcCalls[0].p_from);
     expect(calls.some((c) => c.table === 'prompt_results' && !c.single)).toBe(false);
     expect(data.subQueries).toEqual([
       expect.objectContaining({
