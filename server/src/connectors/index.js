@@ -6,6 +6,7 @@ import merchantCenter from './merchant-center/index.js';
 import n11 from './n11/index.js';
 import openCart from './opencart/index.js';
 import shopify from './shopify/index.js';
+import shopware from './shopware/index.js';
 import squarespace from './squarespace/index.js';
 import trendyol from './trendyol/index.js';
 import wooCommerce from './woocommerce/index.js';
@@ -75,6 +76,7 @@ export const CONNECTORS = {
   [squarespace.kind]: squarespace,
   [openCart.kind]: openCart,
   [magento.kind]: magento,
+  [shopware.kind]: shopware,
   [trendyol.kind]: trendyol,
   [hepsiburada.kind]: hepsiburada,
   [n11.kind]: n11,
