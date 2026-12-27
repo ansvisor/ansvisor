@@ -20972,6 +20972,10 @@
         "step2Any": "We ask the AI platforms every day",
         "step3": "See who gets named, and what to do about it",
         "start": "Start picking"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mo",
+        "tooltip": "People in {country} search “{keyword}” on Google about {searches} times a month. AI engines don’t share their numbers."
       }
     },
     "discover": {

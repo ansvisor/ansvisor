@@ -20987,6 +20987,10 @@
         "step2Any": "Codziennie pytamy platformy AI",
         "step3": "Zobacz, kto jest wymieniany i co z tym zrobić",
         "start": "Zacznij wybierać"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mies.",
+        "tooltip": "„{keyword}” wyszukuje się w Google około {searches} razy w miesiącu ({country}). Platformy AI nie udostępniają swoich danych."
       }
     },
     "discover": {

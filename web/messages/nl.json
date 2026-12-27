@@ -20993,6 +20993,10 @@
         "step2Any": "We vragen het elke dag aan de AI-platforms",
         "step3": "Zie wie er wordt genoemd en wat u kunt doen",
         "start": "Begin met kiezen"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mnd",
+        "tooltip": "Op Google wordt ongeveer {searches} keer per maand naar “{keyword}” gezocht ({country}). AI-platforms delen hun cijfers niet."
       }
     },
     "discover": {

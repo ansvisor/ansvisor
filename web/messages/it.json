@@ -20993,6 +20993,10 @@
         "step2Any": "Ogni giorno interroghiamo le piattaforme di IA",
         "step3": "Scopri chi viene nominato e cosa fare",
         "start": "Inizia a scegliere"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mese",
+        "tooltip": "“{keyword}” viene cercato su Google circa {searches} volte al mese ({country}). I motori AI non condividono i loro numeri."
       }
     },
     "discover": {

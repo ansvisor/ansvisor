@@ -20968,6 +20968,10 @@
         "step2Any": "매일 AI 플랫폼에 질문합니다",
         "step3": "누가 언급되는지, 무엇을 해야 하는지 확인하세요",
         "start": "선택 시작"
+      },
+      "googleKeyword": {
+        "searches": "월 {searches}회",
+        "tooltip": "{country}에서는 Google에서 “{keyword}”가 월 약 {searches}회 검색됩니다. AI 플랫폼은 자체 수치를 공개하지 않습니다."
       }
     },
     "discover": {

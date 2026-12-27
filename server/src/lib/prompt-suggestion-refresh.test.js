@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const generateObject = vi.fn();
 const getOrgPlan = vi.fn();
@@ -220,6 +220,24 @@ describe('mergeParts', () => {
       'Shoes for flat feet',
       'Trail shoes for winter',
     ]);
+  });
+});
+
+describe("a brand's first list", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('asks the model for the Google keyword behind each prompt, and no later list does', async () => {
+    vi.stubEnv('DATAFORSEO_LOGIN', 'a');
+    vi.stubEnv('DATAFORSEO_PASSWORD', 'b');
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    expect(generateObject.mock.calls[0][0].system).toContain('the short Google search behind');
+    const element = generateObject.mock.calls[0][0].schema.shape.suggestions.element;
+    expect(Object.keys(element.shape)).toContain('keyword');
+
+    generateObject.mockClear();
+    waitingRows = [{ id: 'w1', suggested_text: 'One it has', source: 'llm', status: 'new' }];
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, append: true });
+    expect(generateObject.mock.calls[0][0].system).not.toContain('the short Google search behind');
   });
 });
 

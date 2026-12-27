@@ -20941,6 +20941,10 @@
         "step2Any": "我们每天询问各个 AI 平台",
         "step3": "查看谁被提及，以及该怎么做",
         "start": "开始选择"
+      },
+      "googleKeyword": {
+        "searches": "每月{searches}次",
+        "tooltip": "在{country}，Google 上每月约有 {searches} 次搜索“{keyword}”。AI 平台不公开自己的数据。"
       }
     },
     "discover": {

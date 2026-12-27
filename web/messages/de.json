@@ -20997,6 +20997,10 @@
         "step2Any": "Wir fragen die KI-Plattformen jeden Tag",
         "step3": "Sehen Sie, wer genannt wird und was Sie tun können",
         "start": "Auswahl starten"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/Monat",
+        "tooltip": "In {country} wird „{keyword}“ etwa {searches} Mal im Monat bei Google gesucht. KI-Plattformen geben ihre Zahlen nicht weiter."
       }
     },
     "discover": {

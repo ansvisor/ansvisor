@@ -20991,6 +20991,10 @@
         "step2Any": "Preguntamos cada día a las plataformas de IA",
         "step3": "Vea a quién se nombra y qué hacer al respecto",
         "start": "Empezar a elegir"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mes",
+        "tooltip": "«{keyword}» se busca en Google unas {searches} veces al mes ({country}). Los motores de IA no comparten sus cifras."
       }
     },
     "discover": {

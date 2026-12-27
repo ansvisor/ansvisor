@@ -20997,6 +20997,10 @@
         "step2Any": "Nous interrogeons les plateformes d’IA chaque jour",
         "step3": "Voyez qui est cité et quoi faire",
         "start": "Commencer à choisir"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mois",
+        "tooltip": "« {keyword} » est recherché environ {searches} fois par mois sur Google ({country}). Les moteurs d’IA ne partagent pas leurs chiffres."
       }
     },
     "discover": {
