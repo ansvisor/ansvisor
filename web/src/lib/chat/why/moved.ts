@@ -23,6 +23,18 @@ const MAX_PROMPTS = 5;
 /** Answers a topic needs in each period to be listed: fewer swing by one answer. */
 export const MIN_TOPIC_ANSWERS = 10;
 
+/**
+ * Hits a prompt's silent period would hold at the other period's rate, for
+ * its silence to say something. 2 of 28 answers, then 0 of 3, is that same
+ * rate; so is 1 of 7, then 0 of 7, one time in three. At 2 expected, none at
+ * all comes by chance about one time in seven at most.
+ */
+const MIN_EXPECTED_HITS = 2;
+
+/** Whether no hit in `silent` answers is a change from `hits` in `answers`. */
+export const silenceSays = (hits: number, answers: number, silent: number) =>
+  hits * silent >= MIN_EXPECTED_HITS * answers;
+
 export interface MovedPlatform {
   slug: string;
   /** Null when the platform wasn't tracked in that period, or had nothing to count. */
@@ -144,7 +156,8 @@ export function whereMoved(input: {
     ),
   ).slice(0, MAX_TOPICS);
 
-  // Named (or cited, for the citation rate) at all in one period and not in the other.
+  // Named (or cited, for the citation rate) in one period and not at all in the other,
+  // where its rate says it should have been.
   const by = metric === 'citations' ? ('cited' as const) : ('named' as const);
   const hitsOf = (c: CellCounts) => (by === 'cited' ? c.citationAnswers : c.mentionAnswers);
   const swapped = [...groupBy(cells, (cell) => `${cell.promptId}|${cell.engine}`).values()].flatMap(
@@ -161,7 +174,12 @@ export function whereMoved(input: {
         answers_now: sum('b', (c) => c.answers),
       };
       const both = row.answers_before > 0 && row.answers_now > 0;
-      return both && row.hits_before > 0 !== row.hits_now > 0 ? [row] : [];
+      if (!both || row.hits_before > 0 === row.hits_now > 0) return [];
+      const says =
+        row.hits_before > 0
+          ? silenceSays(row.hits_before, row.answers_before, row.answers_now)
+          : silenceSays(row.hits_now, row.answers_now, row.answers_before);
+      return says ? [row] : [];
     },
   );
   const listOf = (lost: boolean) => {

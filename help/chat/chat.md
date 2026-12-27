@@ -288,7 +288,7 @@ Each cause shows its share of the change, or the points it took off it. Open one
 
 ## Where the number moved
 
-**By platform** shows each platform before and now. **Prompts that stopped naming you** and **Prompts that started naming you** list up to five each, with the platform, the answers that named you, and the competitor that moved there. A platform's name opens its prompts.
+**By platform** shows each platform before and now. **Prompts that stopped naming you** and **Prompts that started naming you** list up to five each, with the platform, the answers that named you, and the competitor that moved there. A prompt is listed only when at least 2 namings were expected at its earlier (or new) rate, so a rarely named prompt isn't called lost after a few days. A platform's name opens its prompts.
 
 **Named most in answers** compares you with your three most named competitors, before and now. **Answers to open** lists up to three recent answers. **How this was measured** has the periods, the runs compared and the normal swing.
 
