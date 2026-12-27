@@ -20995,6 +20995,10 @@
         "step2Any": "Perguntamos às plataformas de IA todos os dias",
         "step3": "Veja quem é citado e o que fazer",
         "start": "Começar a escolher"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/mês",
+        "tooltip": "“{keyword}” é pesquisado no Google cerca de {searches} vezes por mês ({country}). Os mecanismos de IA não divulgam seus números."
       }
     },
     "discover": {

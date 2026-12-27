@@ -38,6 +38,7 @@ import { pickedCandidates } from './catalog/suggestion-picks.js';
 import { storeChoiceRule } from './setup-buying-questions.js';
 import { isLiveKeywordImportRow } from './keyword-groups.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
+import { addKeywordSearches, keywordRule, namesKeywords } from './suggestion-keywords.js';
 import { yearRule } from './current-year.js';
 import {
   BUSINESS_HUB_SOURCE,
@@ -476,10 +477,34 @@ function withStage(schema) {
 const stagedNewSuggestionSchema = withStage(newSuggestionSchema);
 const stagedRatedSuggestionSchema = withStage(ratedSuggestionSchema);
 
-/** The schema a part's answer takes: with relevance when it is rated, a stage when balanced. */
-function suggestionSchema({ rate, stage }) {
-  if (stage === 'balanced') return rate ? stagedRatedSuggestionSchema : stagedNewSuggestionSchema;
-  return rate ? ratedSuggestionSchema : newSuggestionSchema;
+/** A first list's suggestions also name the Google keyword behind each (suggestion-keywords.js). */
+function withKeyword(schema) {
+  return z.object({
+    suggestions: z
+      .array(
+        schema.shape.suggestions.element.extend({
+          keyword: z.string().max(80).optional().describe('The short Google search behind it'),
+        }),
+      )
+      .min(MIN_SUGGESTIONS)
+      .max(SUGGESTIONS_PER_CALL),
+  });
+}
+
+/**
+ * The schema a part's answer takes: with relevance when it is rated, a stage
+ * when balanced, a keyword on a brand's first list.
+ */
+function suggestionSchema({ rate, stage, keywords }) {
+  const schema =
+    stage === 'balanced'
+      ? rate
+        ? stagedRatedSuggestionSchema
+        : stagedNewSuggestionSchema
+      : rate
+        ? ratedSuggestionSchema
+        : newSuggestionSchema;
+  return keywords ? withKeyword(schema) : schema;
 }
 
 const SUGGESTION_TTL_HOURS = 48;
@@ -555,6 +580,7 @@ async function generateSuggestions(
     waitingTexts = [],
     source = 'all',
     picks = null,
+    keywords = false,
   },
 ) {
   const ctx = await loadSuggestionContext(brandId);
@@ -693,6 +719,7 @@ async function generateSuggestions(
         pairCandidates: partOf(pairCandidates, part, parts),
         catalogOnly,
         only,
+        keywords,
       }),
     ),
   );
@@ -715,6 +742,7 @@ async function generateSuggestions(
     productCandidates,
     pairCandidates,
     trackedTexts,
+    brand: ctx.brand,
   };
 }
 
@@ -756,6 +784,7 @@ async function generatePart({
   pairCandidates = [],
   catalogOnly = false,
   only = null,
+  keywords = false,
 }) {
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
@@ -777,7 +806,7 @@ ${yearRule()}
       ? `
 - relevance: a whole number 0-${RELEVANCE_SCALE}. ${RELEVANCE_SCALE} = the brand's core offering, 6 = adjacent but a realistic fit, below 6 = off its business. Be strict.`
       : ''
-  }
+  }${keywords ? `\n${keywordRule(langName)}` : ''}
 ${
   stage
     ? stageRule(stage)
@@ -987,7 +1016,7 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
         attempts += 1;
         return generateObject({
           model: aiModel,
-          schema: suggestionSchema({ rate, stage }),
+          schema: suggestionSchema({ rate, stage, keywords }),
           system,
           prompt: userPrompt,
         });
@@ -1308,8 +1337,11 @@ export async function refreshBrandSuggestions(
       keep,
     });
   }
+  // The brand's first list also names the Google searches behind its prompts.
+  const keywords = await namesKeywords(brandId);
   const {
     suggestions,
+    brand,
     gscCandidates,
     gaCandidates,
     followUpCandidates,
@@ -1329,6 +1361,7 @@ export async function refreshBrandSuggestions(
     waitingTexts,
     source,
     picks,
+    keywords,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
@@ -1353,6 +1386,8 @@ export async function refreshBrandSuggestions(
   const topicIds = await brandTopicIds(brandId, log);
 
   const rows = [];
+  /** The rows with the keyword named for each, on a first list. */
+  const named = [];
   // From one data source alone, only the suggestions it is behind.
   const onlyRowSource = Object.hasOwn(DATA_ONLY_SOURCES, source) ? DATA_ONLY_SOURCES[source] : null;
   for (const s of suggestions) {
@@ -1485,7 +1520,9 @@ export async function refreshBrandSuggestions(
       // as before. "Balanced" keeps the stage the model gave each.
       ...(stage ? { funnel_stage: stage === 'balanced' ? funnelStageOf(s.stage) : stage } : {}),
     });
+    if (keywords) named.push({ row: rows.at(-1), keyword: s.keyword });
   }
+  if (keywords) await addKeywordSearches(named, { brand, log });
 
   const written = await replaceNewSuggestions(
     brandId,

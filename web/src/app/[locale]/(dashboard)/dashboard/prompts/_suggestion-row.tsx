@@ -2,7 +2,7 @@
 
 import { memo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import {
   BarChart3,
   Building2,
@@ -15,6 +15,7 @@ import {
   Radar,
   RotateCw,
   ScanSearch,
+  Search,
   SearchCheck,
   Shield,
   ShoppingBag,
@@ -39,11 +40,14 @@ import {
   gaSourceData,
   gapSourceData,
   dataSetSourceData,
+  googleKeywordSourceData,
   gscSourceData,
   keywordImportSourceData,
   type GaSuggestionSourceData,
+  type GoogleKeywordSuggestionSourceData,
   type GscSuggestionBadge,
 } from '@/lib/prompt-suggestion-source';
+import { regionLabel } from '@/lib/region';
 import { priceText } from '@/lib/shopping/price';
 import { cn } from '@/lib/utils';
 import { LockedAddIcon } from './_locked-preview';
@@ -384,6 +388,36 @@ function SourceBadges({
 }
 
 /**
+ * The Google search behind a question of the brand's first list, and how many
+ * people in its country make it a month (owner, 2026-12-27).
+ */
+function GoogleKeywordBadge({ keyword, searches, region }: GoogleKeywordSuggestionSourceData) {
+  const t = useTranslations('prompts.suggestions.googleKeyword');
+  const locale = useLocale();
+  return (
+    <HoverTip
+      content={t('tooltip', {
+        keyword,
+        searches: formatNumber(searches),
+        country: regionLabel(region, locale),
+      })}
+    >
+      <Badge
+        variant="outline"
+        data-slot="google-keyword"
+        className={cn('max-w-[18rem] gap-1 text-xs font-normal', LABEL_TONE.googleSearches)}
+      >
+        <Search className={cn('h-3 w-3 shrink-0', LABEL_ICON.googleSearches)} />
+        <span className="truncate">{keyword}</span>
+        <span className="shrink-0 font-medium tabular-nums">
+          {t('searches', { searches: formatCompactNumber(searches) })}
+        </span>
+      </Badge>
+    </HoverTip>
+  );
+}
+
+/**
  * One suggestion in the list. A list holds up to 500 of them, so a row is
  * drawn again only when something of its own changes, never for a letter
  * typed in the search or another row's button: the card gives it plain
@@ -430,6 +464,7 @@ export const SuggestionRow = memo(function SuggestionRow({
   const category = catalogSourceData(s);
   const fanout = chatGptFanoutSourceData(s);
   const gap = gapSourceData(s);
+  const googleKeyword = googleKeywordSourceData(s);
   // Narrow card: number, prompt and buttons on one line, the sources under
   // the prompt. Wide card: four columns.
   return (
@@ -453,6 +488,7 @@ export const SuggestionRow = memo(function SuggestionRow({
           )}
           {/* The funnel stage it was written for, when New prompts asked one. */}
           {s.funnelStage && <StageBadge stage={s.funnelStage} />}
+          {googleKeyword && <GoogleKeywordBadge {...googleKeyword} />}
           {/* What a catalog suggestion is about: its product or its category. */}
           {product ? (
             <Badge

@@ -666,6 +666,22 @@ describe('SuggestionsCard — label colours', () => {
     expect(container.textContent).toContain('74k Google searches/mo');
   });
 
+  it("shows the Google search behind a first list's prompt, with its searches a month", async () => {
+    await renderOne({
+      ...suggestion(1),
+      source: 'llm',
+      sourceData: { keyword: 'running shoes', searches: 12_100, region: 'US' },
+    });
+    const label = container.querySelector('[data-slot="google-keyword"]')!;
+    expect(label.textContent).toBe('running shoes12.1k/mo');
+    await act(async () =>
+      label.parentElement!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })),
+    );
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toContain(
+      'on Google about 12,100 times a month',
+    );
+  });
+
   it("marks a catalog suggestion's category and badge gold, as the brand's own", async () => {
     await renderOne({
       ...suggestion(2),

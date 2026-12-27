@@ -20985,6 +20985,10 @@
         "step2Any": "Yapay zekâ platformlarına her gün sorarız",
         "step3": "Kimin önerildiğini ve ne yapmanız gerektiğini görün",
         "start": "Seçmeye başla"
+      },
+      "googleKeyword": {
+        "searches": "{searches}/ay",
+        "tooltip": "{country} içinde Google’da ayda yaklaşık {searches} kez “{keyword}” aranıyor. Yapay zekâ platformları kendi sayılarını paylaşmıyor."
       }
     },
     "discover": {

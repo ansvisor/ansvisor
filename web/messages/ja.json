@@ -20986,6 +20986,10 @@
         "step2Any": "AIプラットフォームに毎日質問します",
         "step3": "誰が挙げられ、何をすべきかがわかります",
         "start": "選び始める"
+      },
+      "googleKeyword": {
+        "searches": "月{searches}回",
+        "tooltip": "{country}のGoogleでは「{keyword}」が月に約{searches}回検索されています。AIプラットフォームは検索数を公開していません。"
       }
     },
     "discover": {
