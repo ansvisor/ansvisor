@@ -123,8 +123,8 @@ export async function getTodayStanding(brandId: string): Promise<TodayStanding |
   const auth = await resolveAgentAuth();
   if (!auth) throw new Error('Not authenticated');
   const window = await getTrackingWindow(brandId);
-  if (!window.runDays) return null;
-  const lastDay = window.runDays.dayTo;
+  const lastDay = window.runDays?.dayTo;
+  if (!lastDay) return null;
   const read = (dateTo: string) =>
     getVisibilitySummaryFor(auth, {
       brandId,
