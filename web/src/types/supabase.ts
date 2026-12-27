@@ -12569,6 +12569,15 @@ export type Database = {
         }
         Returns: Json
       }
+      query_fanout_window: {
+        Args: {
+          p_brand_id: string
+          p_from: string
+          p_platforms?: string[]
+          p_to?: string
+        }
+        Returns: Json
+      }
       refresh_insights_daily: {
         Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
         Returns: undefined

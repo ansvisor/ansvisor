@@ -9,6 +9,12 @@ import { ensurePromptSet, getBrandContext, planPromptEngines } from '@/lib/promp
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { API_BASE_URL } from '@/config/api';
 import { FANOUT_MIN_SILENT_ANSWERS, FANOUT_SHARING_PLATFORMS } from '@/config/fanout-platforms';
+import {
+  FANOUT_WINDOWS_AT_ONCE,
+  fanoutWindows,
+  mapAtOnce,
+  type FanoutWindowRows,
+} from '@/lib/fanout-windows';
 
 /**
  * Query Fan-out (#333) — read + promote actions over the OBSERVED sub-queries
@@ -199,6 +205,40 @@ async function fetchFanoutRows(
   return { rows, truncated: true };
 }
 
+/**
+ * The range added up in the database, window by window (query_fanout_window,
+ * 00746). Null when a window can't be read this way (a database without the
+ * function yet, one that ran out of time): the answers are then read
+ * themselves, as before.
+ */
+async function fetchFanoutWindows(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  since: string,
+  until?: string,
+  platforms?: readonly string[],
+): Promise<FanoutWindowRows[] | null> {
+  try {
+    // The latest first: they are the fullest, and one left for the end is waited for alone.
+    const latestFirst = fanoutWindows(since, until).reverse();
+    const read = await mapAtOnce(latestFirst, FANOUT_WINDOWS_AT_ONCE, async (window) => {
+      const { data, error } = await supabase.rpc('query_fanout_window', {
+        p_brand_id: brandId,
+        p_from: window.from,
+        p_to: window.to ?? undefined,
+        p_platforms: platforms ? [...platforms] : undefined,
+      });
+      if (error) throw new Error(error.message);
+      if (!data) throw new Error('no data');
+      return data as unknown as FanoutWindowRows;
+    });
+    return read.reverse();
+  } catch (err) {
+    console.warn('[fanout] windows unread, reading the answers:', err);
+    return null;
+  }
+}
+
 interface RosterPrompt {
   id: string;
   text: string;
@@ -314,19 +354,31 @@ export async function getQueryFanout(
     ? new Date(Math.max(requested, earliest)).toISOString()
     : new Date(Date.now() - days * 86_400_000).toISOString();
 
+  // Needed whatever the answers say, so read beside them. A failure is thrown
+  // where it is awaited; until then it must not count as unhandled.
+  const rosterRead = fetchBrandPromptRoster(supabase, brandId);
+  rosterRead.catch(() => {});
+
+  // Who each answer named is only on the answers themselves.
+  const windows = opts?.presence
+    ? null
+    : await fetchFanoutWindows(supabase, brandId, since, opts?.to, opts?.platforms);
+
   // No server-side "non-empty" filter: comparing a jsonb column to '[]' through
   // PostgREST is unreliable, and rows with an empty fan-out contribute nothing
   // to the sub-query aggregation below (the item loop skips them) — but they do
   // count toward coverage, which is the whole point of the denominator.
-  const { rows, truncated } = await fetchFanoutRows(
-    supabase,
-    brandId,
-    since,
-    undefined,
-    opts?.to,
-    opts?.platforms,
-    opts?.presence === true,
-  );
+  const { rows, truncated } = windows
+    ? { rows: [], truncated: false }
+    : await fetchFanoutRows(
+        supabase,
+        brandId,
+        since,
+        undefined,
+        opts?.to,
+        opts?.platforms,
+        opts?.presence === true,
+      );
 
   interface Acc {
     display: string;
@@ -433,14 +485,58 @@ export async function getQueryFanout(
     }
   }
 
+  // The same sums, a window at a time.
+  for (const window of windows ?? []) {
+    for (const [promptId, platform, answers, searched] of window.answers) {
+      if (promptId) {
+        const coverage = coverageByPrompt.get(promptId) ?? {
+          totalRuns: 0,
+          runsWithFanout: 0,
+          platforms: new Set<string>(),
+          fanoutPlatforms: new Set<string>(),
+        };
+        coverageByPrompt.set(promptId, coverage);
+        coverage.totalRuns += answers;
+        coverage.runsWithFanout += searched;
+        if (platform) coverage.platforms.add(platform);
+        if (platform && searched > 0) coverage.fanoutPlatforms.add(platform);
+      }
+      if (platform) {
+        const engine = byEngine.get(platform) ?? { answers: 0, answersWithFanout: 0 };
+        byEngine.set(platform, engine);
+        engine.answers += answers;
+        engine.answersWithFanout += searched;
+      }
+    }
+    for (const [raw, answers, engines, promptIds] of window.queries) {
+      const display = normalizeQuery(raw);
+      if (!display) continue;
+      const key = display.toLowerCase();
+      let acc = byQuery.get(key);
+      if (!acc) {
+        acc = {
+          display,
+          engines: new Set(),
+          promptIds: new Set(),
+          answerCount: 0,
+          brandAnswers: 0,
+          rivals: new Map(),
+        };
+        byQuery.set(key, acc);
+      }
+      acc.answerCount += answers;
+      for (const engine of engines) acc.engines.add(engine);
+      for (const id of promptIds) acc.promptIds.add(id);
+    }
+  }
+
   if (byQuery.size === 0 && coverageByPrompt.size === 0) {
     return { subQueries: [], totalObserved: 0, promptCoverage: [], engines: [], truncated };
   }
 
-  // Independent reads: the last-fan-out lookups overlap the roster's.
   const [engines, roster] = await Promise.all([
     engineCoverage(supabase, brandId, since, byEngine, byQuery),
-    fetchBrandPromptRoster(supabase, brandId),
+    rosterRead,
   ]);
 
   // Prompt text for every prompt with a run in the window — a superset of the

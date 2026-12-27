@@ -7,6 +7,8 @@ import {
   type PromptsPageData,
 } from '@/lib/actions/prompt';
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
+import { getQueryFanout } from '@/lib/actions/fanout';
+import { packFanout } from '@/lib/fanout-windows';
 import { getPromptMoves } from '@/lib/actions/lost-prompts';
 import { LOST_PERIODS } from '@/lib/lost-prompts';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
@@ -120,6 +122,16 @@ const platformFigureOptions = z
   .strict()
   .nullish();
 
+// Fan-outs' read: the page's range.
+const fanoutOptions = z
+  .object({
+    days: z.number().int().min(1).max(3650).nullish(),
+    from: z.iso.datetime({ offset: true }).max(40).nullish(),
+    to: z.iso.datetime({ offset: true }).max(40).nullish(),
+    fresh: z.boolean().nullish(),
+  })
+  .strict();
+
 const body = z.discriminatedUnion('read', [
   z.object({
     read: z.literal('pageData'),
@@ -140,6 +152,7 @@ const body = z.discriminatedUnion('read', [
     read: z.literal('citationPositions'),
     args: z.tuple([z.guid(), platformFigureOptions]),
   }),
+  z.object({ read: z.literal('fanout'), args: z.tuple([z.guid(), fanoutOptions]) }),
   z.object({
     read: z.literal('tablePage'),
     args: z.tuple([z.guid(), pageDataOptions, tableQuery]),
@@ -355,6 +368,18 @@ export async function POST(req: Request) {
     run = () =>
       cachedRead(readCacheKey(user.id, brandId, 'citationPositions', key), () =>
         getPromptCitationPositions(brandId, key),
+      );
+  } else if (parsed.data.read === 'fanout') {
+    const [, options] = parsed.data.args;
+    const key = {
+      days: orUndefined(options.days),
+      from: orUndefined(options.from),
+      to: orUndefined(options.to),
+    };
+    if (options.fresh) forgetBrandReads(brandId);
+    run = () =>
+      cachedRead(readCacheKey(user.id, brandId, 'fanout', key), () =>
+        getQueryFanout(brandId, key).then(packFanout),
       );
   } else {
     // The volumes and whether an analysis is running for the brand (null

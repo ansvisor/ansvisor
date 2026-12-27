@@ -204,6 +204,8 @@ We follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/gith
 
 Dependabot opens one grouped pull request a month for GitHub Actions updates (see `.github/dependabot.yml`); review it like any other PR and check CI before merging.
 
+For the packages in `server/` and `web/` it opens pull requests for security fixes only, never for routine version bumps: one per package for minor and patch versions, one for major versions. The alerts behind them are visible to maintainers only, in the repository's Security tab. A known hole in a package we already use doesn't fail your pull request.
+
 ### Checking links
 
 CI checks the links in this file, the README, `docs/` and `help/`:
