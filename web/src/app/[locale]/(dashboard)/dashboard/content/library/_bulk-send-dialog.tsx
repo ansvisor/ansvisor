@@ -125,6 +125,7 @@ export function BulkSendDialog({
     ghost,
     contentful,
     strapi,
+    directus,
     payloadCms,
     target,
     pick,
@@ -158,6 +159,8 @@ export function BulkSendDialog({
   const contentfulType = contentful?.ready ? contentful.type : '';
   const strapiSite = strapi?.ready ? strapi.site : '';
   const strapiType = strapi?.ready ? strapi.type : '';
+  const directusSite = directus?.ready ? directus.site : '';
+  const directusCollection = directus?.ready ? directus.collection : '';
   const payloadCmsSite = payloadCms?.ready ? payloadCms.site : '';
   const payloadCmsType = payloadCms?.ready ? payloadCms.type : '';
 
@@ -361,9 +364,11 @@ export function BulkSendDialog({
                       ? 'inProgressContentful'
                       : to === 'strapi'
                         ? 'inProgressStrapi'
-                        : to === 'payload_cms'
-                          ? 'inProgressPayload'
-                          : 'inProgress',
+                        : to === 'directus'
+                          ? 'inProgressDirectus'
+                          : to === 'payload_cms'
+                            ? 'inProgressPayload'
+                            : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -378,6 +383,7 @@ export function BulkSendDialog({
       !ghost?.ready &&
       !contentful?.ready &&
       !strapi?.ready &&
+      !directus?.ready &&
       !payloadCms?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
@@ -389,6 +395,7 @@ export function BulkSendDialog({
       if (ghost) return tEditor('send.errors.no_webhookGhost');
       if (contentful) return tEditor('send.errors.no_webhookContentful');
       if (strapi) return tEditor('send.errors.no_webhookStrapi');
+      if (directus) return tEditor('send.errors.no_webhookDirectus');
       if (payloadCms) return tEditor('send.errors.no_webhookPayload');
     }
     return tEditor(`send.errors.${code}`);
@@ -434,12 +441,17 @@ export function BulkSendDialog({
                                 })
                               : target === 'strapi'
                                 ? t('descriptionStrapi', { site: strapiSite, type: strapiType })
-                                : target === 'payload_cms'
-                                  ? t('descriptionPayload', {
-                                      site: payloadCmsSite,
-                                      type: payloadCmsType,
+                                : target === 'directus'
+                                  ? t('descriptionDirectus', {
+                                      site: directusSite,
+                                      collection: directusCollection,
                                     })
-                                  : t('description')}
+                                  : target === 'payload_cms'
+                                    ? t('descriptionPayload', {
+                                        site: payloadCmsSite,
+                                        type: payloadCmsType,
+                                      })
+                                    : t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -453,6 +465,7 @@ export function BulkSendDialog({
           ghost ||
           contentful ||
           strapi ||
+          directus ||
           payloadCms) &&
           target &&
           !after && (
@@ -467,6 +480,7 @@ export function BulkSendDialog({
               ghost={ghost}
               contentful={contentful}
               strapi={strapi}
+              directus={directus}
               payloadCms={payloadCms}
               disabled={phase.kind === 'sending'}
               onChange={(next) => {

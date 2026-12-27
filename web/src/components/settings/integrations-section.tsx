@@ -45,6 +45,7 @@ import {
   Package,
   Plug,
   Radar,
+  Boxes,
   Rocket,
   Search,
   ShoppingBag,
@@ -105,6 +106,7 @@ import { FramerCard } from './framer-card';
 import { GhostCard } from './ghost-card';
 import { ContentfulCard } from './contentful-card';
 import { StrapiCard } from './strapi-card';
+import { DirectusCard } from './directus-card';
 import { PayloadCmsCard } from './payload-cms-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
@@ -291,6 +293,7 @@ const STATIC_KEYS = new Set([
   'ghost',
   'contentful',
   'strapi',
+  'directus',
   'payload',
   'indexnow',
   'bing-webmaster-tools',
@@ -644,6 +647,19 @@ export function IntegrationsSection() {
           name="Strapi"
           {...integrationLogo('strapi')}
           icon={<Rocket className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'directus',
+      name: 'Directus',
+      category: 'cms',
+      description: tCards('items.directus'),
+      mark: (
+        <IntegrationMark
+          name="Directus"
+          {...integrationLogo('directus')}
+          icon={<Boxes className={ICON} />}
         />
       ),
     },
@@ -1272,6 +1288,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['strapi']} showing={showing}>
               <StrapiCard />
+            </Panel>
+            <Panel keys={['directus']} showing={showing}>
+              <DirectusCard />
             </Panel>
             <Panel keys={['payload']} showing={showing}>
               <PayloadCmsCard />

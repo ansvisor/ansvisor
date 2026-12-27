@@ -233,6 +233,10 @@ export const DEMO_GUARDED = [
   guard('POST /cms/brands/:brandId/strapi', brandIn('path')),
   guard('PUT /cms/brands/:brandId/strapi', brandIn('path')),
   guard('DELETE /cms/brands/:brandId/strapi', brandIn('path')),
+  // Directus (cms-directus.js, #2163): a connection would reach a real project.
+  guard('POST /cms/brands/:brandId/directus', brandIn('path')),
+  guard('PUT /cms/brands/:brandId/directus', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/directus', brandIn('path')),
   // Payload (cms-payload-cms.js, #2162): a connection would reach a real site.
   guard('POST /cms/brands/:brandId/payload-cms', brandIn('path')),
   guard('PUT /cms/brands/:brandId/payload-cms', brandIn('path')),
@@ -269,6 +273,7 @@ export const DEMO_GUARDED = [
   guard('POST /content-drafts/ghost-status', brandIn('body')),
   guard('POST /content-drafts/contentful-status', brandIn('body')),
   guard('POST /content-drafts/strapi-status', brandIn('body')),
+  guard('POST /content-drafts/directus-status', brandIn('body')),
   guard('POST /content-drafts/payload-cms-status', brandIn('body')),
   guard('POST /content-drafts/hubspot-status', brandIn('body')),
   guard(

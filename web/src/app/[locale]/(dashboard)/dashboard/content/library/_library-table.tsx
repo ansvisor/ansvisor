@@ -478,6 +478,7 @@ function CmsStatusMark({
       status.target === 'ghost' ||
       status.target === 'contentful' ||
       status.target === 'strapi' ||
+      status.target === 'directus' ||
       status.target === 'payload_cms'
       ? `${status.target}.${status.status}`
       : status.status,

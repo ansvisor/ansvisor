@@ -59,6 +59,7 @@ export type CmsTarget =
   | 'ghost'
   | 'contentful'
   | 'strapi'
+  | 'directus'
   | 'payload_cms';
 
 /**
