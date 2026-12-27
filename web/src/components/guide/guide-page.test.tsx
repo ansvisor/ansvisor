@@ -11,7 +11,11 @@ const state = vi.hoisted(() => ({
   hidden: new Set<string>(),
   canUse: (() => true) as (feature: string) => boolean,
   noCardTrial: false,
-  panel: null as null | { available: boolean; fill: (text: string) => void },
+  panel: null as null | {
+    available: boolean;
+    fill: (text: string) => void;
+    show: () => void;
+  },
   openApps: vi.fn(),
   role: 'analyst',
   brandId: null as string | null,
@@ -163,13 +167,21 @@ it('says what the trial leaves out, with no link to it', () => {
   expect(link('Open Inbox')).not.toBeNull();
 });
 
-it('puts a question about the area in Chat’s box, not sent', () => {
+it('opens Chat with a question about the area in its box, not sent', () => {
   const fill = vi.fn();
-  state.panel = { available: true, fill };
+  const showPanel = vi.fn();
+  state.panel = { available: true, fill, show: showPanel };
   window.history.replaceState(null, '', '/?area=prompts');
   show();
   click('Ask about Prompts');
   expect(fill).toHaveBeenCalledWith('How do I use Prompts, and what should I look at first?');
+  expect(showPanel).toHaveBeenCalledOnce();
+});
+
+it('ends a topic left halfway on another page', () => {
+  window.sessionStorage.setItem('ansvisor.guideWalk', 'pages:0');
+  show();
+  expect(window.sessionStorage.getItem('ansvisor.guideWalk')).toBeNull();
 });
 
 it('opens the Connect AI apps window for MCP', () => {
@@ -236,7 +248,8 @@ const card = (id: string) => container.querySelector<HTMLElement>(`[data-guide-c
 
 it('opens each tab on its first topic, and a card on its own, kept in the address', () => {
   const fill = vi.fn();
-  state.panel = { available: true, fill };
+  const showPanel = vi.fn();
+  state.panel = { available: true, fill, show: showPanel };
   state.role = 'manager';
   window.history.replaceState(null, '', '/?area=prompts');
   show();
@@ -251,6 +264,7 @@ it('opens each tab on its first topic, and a card on its own, kept in the addres
   expect(window.location.search).toBe('?area=prompts&tab=topics&topic=topicManage');
   click('Ask Ansvisor');
   expect(fill).toHaveBeenCalledWith('Add, rename or delete a topic: how do I do this in Ansvisor?');
+  expect(showPanel).toHaveBeenCalledOnce();
   // Another area starts clean.
   click('Content');
   expect(window.location.search).toBe('?area=content');

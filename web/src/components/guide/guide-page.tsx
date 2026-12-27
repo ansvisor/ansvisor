@@ -80,6 +80,9 @@ export function GuidePage() {
   // Connecting and filling in are an admin's or a manager's to do.
   const areas = activeBrandId && canManage ? [GUIDE_SETUP_AREA, ...menuAreas] : menuAreas;
 
+  // Back in the Guide, a topic left halfway is over: its card would cover the clips.
+  useEffect(() => setWalk(null), []);
+
   const [openId, setOpenId] = useState('');
   useEffect(() => {
     // The address is read after mount, as the other pages do (lib/url-state).
@@ -149,7 +152,14 @@ export function GuidePage() {
             </Button>
           )
         }
-        ask={chatPanel?.available ? (question) => chatPanel.fill(question) : undefined}
+        ask={
+          chatPanel?.available
+            ? (question) => {
+                chatPanel.fill(question);
+                chatPanel.show();
+              }
+            : undefined
+        }
         canManage={canManage}
         done={done}
         onDo={(topic, href) => {
