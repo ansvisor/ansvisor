@@ -66,11 +66,12 @@ export function formatCompactNumber(value: number, locale: string = formatLocale
   }
   const format = (num: number) => num.toFixed(1).replace(/\.0$/, '');
 
-  if (value >= 1_000_000_000) {
+  // From 999,950 on, one decimal rounds to 1000.0, which belongs to the next unit.
+  if (value >= 999_950_000) {
     return `${format(value / 1_000_000_000)}B`;
   }
 
-  if (value >= 1_000_000) {
+  if (value >= 999_950) {
     return `${format(value / 1_000_000)}M`;
   }
 
