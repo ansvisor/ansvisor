@@ -22,12 +22,42 @@ const BRING_BACK = 12;
 /** What a person scrolls with. */
 const MOVES = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
 
-/** Brings it on screen, with room around it for the card. */
+/** The part of the window it can show in: what scrolls or clips around it, a wide table say, cut off. */
+function roomOf(el: HTMLElement) {
+  const room = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+  for (let at: HTMLElement | null = el; at; at = at.parentElement) {
+    const style = getComputedStyle(at);
+    if (at !== el && /auto|scroll|hidden|clip/.test(`${style.overflowX} ${style.overflowY}`)) {
+      const { left, top, right, bottom } = at.getBoundingClientRect();
+      room.left = Math.max(room.left, left);
+      room.top = Math.max(room.top, top);
+      room.right = Math.min(room.right, right);
+      room.bottom = Math.min(room.bottom, bottom);
+    }
+    // Over the page: nothing around it cuts it.
+    if (style.position === 'fixed') break;
+  }
+  return room;
+}
+
+/** None of it can be seen. */
+function isOff(el: HTMLElement) {
+  const room = roomOf(el);
+  const { left, top, right, bottom } = el.getBoundingClientRect();
+  return top >= room.bottom || bottom <= room.top || left >= room.right || right <= room.left;
+}
+
+/** Brings it on screen, down the page and across a wide table, with room around it for the card. */
 function bring(el: HTMLElement) {
-  const { top, bottom, height } = el.getBoundingClientRect();
-  if (top >= 0 && bottom <= window.innerHeight) return;
-  const block = height > window.innerHeight * 0.6 ? 'start' : 'center';
-  el.scrollIntoView?.({ block, inline: 'nearest' });
+  const room = roomOf(el);
+  const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+  const down = top < room.top || bottom > room.bottom;
+  const across = left < room.left || right > room.right;
+  if (!down && !across) return;
+  el.scrollIntoView?.({
+    block: !down ? 'nearest' : height > window.innerHeight * 0.6 ? 'start' : 'center',
+    inline: !across || width > room.right - room.left ? 'nearest' : 'center',
+  });
 }
 
 /** An open window's or side panel's cover over the page. */
@@ -46,6 +76,9 @@ export function find(selector: string): HTMLElement | null {
     }) ?? null
   );
 }
+
+/** Whether a window or a side panel is over the page. */
+export const isCovered = () => find(COVERS) !== null;
 
 /**
  * Its place in the window, followed as the page moves; null while it isn't
@@ -74,7 +107,7 @@ export function useTargetBox(target: string | (() => HTMLElement | null) | null)
         bring(el);
       }
       let at = el.getBoundingClientRect();
-      if (tries > 0 && (at.top >= window.innerHeight || at.bottom <= 0)) {
+      if (tries > 0 && isOff(el)) {
         tries -= 1;
         bring(el);
         at = el.getBoundingClientRect();
