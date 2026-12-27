@@ -485,7 +485,7 @@ function ResultsCard({ results, day }: { results: PlaybookResults; day: number |
         </h3>
         <p className="text-sm text-muted-foreground">{final ? t('aboutDay14') : t('about')}</p>
       </div>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
         {stats.map((stat) => (
           <div key={stat.key} className="rounded-lg bg-muted/50 px-4 py-3" data-result={stat.key}>
             <dt className="text-sm text-muted-foreground">{stat.label}</dt>

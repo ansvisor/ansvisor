@@ -44,7 +44,7 @@ Each phase lists its open steps and says how many are done. A phase with none le
 
 ## Each step
 
-A row has what to do, who usually does it (**Manager**, **Content team** or **Tech team**), about how long it takes, and its count when it has one, such as prompts or pages ready. Point at the (i) to read why and when it ticks itself. Its button starts the work; the next step's is the dark one. **Grow and measure** steps say **After the first wins** but can be started any time.
+A row has what to do and why, who usually does it (**Manager**, **Content team** or **Tech team**), about how long it takes, and its count when it has one, such as prompts or pages ready. Point at the (i) to read when it ticks itself. Its button starts the work; the next step's is the dark one. **Grow and measure** steps say **After the first wins** but can be started any time.
 
 ## List or Board
 

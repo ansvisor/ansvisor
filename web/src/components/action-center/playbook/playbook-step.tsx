@@ -256,7 +256,7 @@ export function PlaybookStepRow({
       }
     >
       {!complete && actions.some((action) => action.kind === 'add_prompts') && (
-        <PromptSuggestionsNote className="block px-3 pb-2.5 text-[13px] font-medium text-foreground/80" />
+        <PromptSuggestionsNote className="block ps-14 pe-3 pb-2.5 text-[13px] font-medium text-foreground/80" />
       )}
     </ActionRow>
   );
@@ -328,8 +328,8 @@ function StepLink({
       onClick={upgrade ? undefined : onOpen}
       data-action={action.label}
       className={cn(
-        buttonVariants({ variant: action.primary && !upgrade ? 'default' : 'outline' }),
-        'h-8 max-w-full',
+        buttonVariants({ variant: action.primary && !upgrade ? 'default' : 'outline', size: 'sm' }),
+        'max-w-full',
       )}
       title={upgrade ? t('agent_upgrade') : t(action.label)}
     >

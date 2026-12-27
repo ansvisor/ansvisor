@@ -57,7 +57,7 @@ export const PlaybookActionsContext = createContext<PlaybookActionsValue | null>
 /** One trackSuggestions call takes at most this many (its own limit). */
 const TRACK_BATCH = 25;
 
-const chip = 'h-8 max-w-[220px]';
+const chip = 'h-7 max-w-[220px]';
 
 /**
  * A step button's label: the full one, or on a narrow board card only its
@@ -289,7 +289,8 @@ export function AddPromptsButton({
   return (
     <Button
       variant={primary ? 'default' : 'outline'}
-      className="h-8 max-w-full"
+      size="sm"
+      className="max-w-full"
       disabled={adding}
       onClick={guard(() => void addAll(), { action: tActions('addPrompts') })}
       data-action="add_prompts"
@@ -365,7 +366,8 @@ export function AddCompetitorsButton({
     <>
       <Button
         variant={primary ? 'default' : 'outline'}
-        className="h-8 max-w-full"
+        size="sm"
+        className="max-w-full"
         onClick={guard(() => void openDialog(), { action: tActions('addCompetitors') })}
         data-action="add_competitors"
         title={label.title}
@@ -414,7 +416,8 @@ export function ConnectButton({
     <>
       <Button
         variant={action.primary ? 'default' : 'outline'}
-        className="h-8 max-w-full"
+        size="sm"
+        className="max-w-full"
         onClick={() => setOpen(true)}
         data-action={action.label}
         title={label.title}
@@ -458,7 +461,8 @@ export function EditorButton({
     <>
       <Button
         variant={action.primary ? 'default' : 'outline'}
-        className="h-8 max-w-full"
+        size="sm"
+        className="max-w-full"
         onClick={() => {
           onOpen();
           setOpen(true);

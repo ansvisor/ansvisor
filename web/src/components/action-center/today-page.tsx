@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { getTodayStart, type TodayStart } from '@/lib/actions/today-start';
 import { getTodayFirstDay } from '@/lib/actions/today-first-day';
@@ -461,12 +461,13 @@ function WelcomeLine({
   engines: string[];
 }) {
   const t = useTranslations('actionCenter.today.firstDay');
+  const locale = useLocale();
   const parts = [
     firstName ? t('welcomeName', { name: firstName }) : t('welcome'),
     brand,
     engines.length > 0
       ? t('asking', {
-          engines: new Intl.ListFormat('en-US', { type: 'conjunction' }).format(engines),
+          engines: new Intl.ListFormat(locale, { type: 'conjunction' }).format(engines),
         })
       : t('askingGeneric'),
   ];

@@ -102,7 +102,7 @@ export function PlaybookChooser({
           ))}
         </ol>
       </GoalCard>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13.5rem),1fr))] gap-4">
         {options.map((option) => {
           const recommended = option.key === recommendation.option;
           const inProgress = option.key === current;

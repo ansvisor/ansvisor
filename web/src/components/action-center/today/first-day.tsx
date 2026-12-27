@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { ArrowRight, Hourglass, X } from 'lucide-react';
@@ -150,6 +150,7 @@ function PromptsCheck({
   reload: () => void;
 }) {
   const t = useTranslations('actionCenter.today.firstDay.check');
+  const locale = useLocale();
   const tViews = useTranslations('actionCenter.views');
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -234,7 +235,7 @@ function PromptsCheck({
       {open && (
         <div id={panelId} className="space-y-3 border-t px-3 py-3">
           <p className="text-[13px] text-muted-foreground">
-            {engines ? t('body', { engines: listOf(engines) }) : t('bodyGeneric')}
+            {engines ? t('body', { engines: listOf(engines, locale) }) : t('bodyGeneric')}
           </p>
           <ul>
             {prompts.map((prompt) => (
@@ -309,8 +310,8 @@ function PromptsCheck({
 }
 
 /** "ChatGPT and Gemini". */
-function listOf(items: string[]): string {
-  return new Intl.ListFormat('en-US', { type: 'conjunction' }).format(items);
+function listOf(items: string[], locale: string): string {
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
 }
 
 /** "Worth tracking too": suggestions already stored for the brand, with the spots left. */
