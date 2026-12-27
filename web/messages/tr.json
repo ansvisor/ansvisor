@@ -24614,6 +24614,7 @@
     "executiveSummary": "Yönetici Özeti",
     "kpi": {
       "visibilityScore": "Görünürlük skoru",
+      "visibilityRate": "Görünürlük oranı",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Bahsedilen Prompt'lar",
       "promptsWithMentionSub": "{total} Prompt'tan {visible} tanesi",

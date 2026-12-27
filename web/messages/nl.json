@@ -24622,6 +24622,7 @@
     "executiveSummary": "Managementsamenvatting",
     "kpi": {
       "visibilityScore": "Zichtbaarheidsscore",
+      "visibilityRate": "Zichtbaarheidspercentage",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts met een vermelding",
       "promptsWithMentionSub": "{visible} van {total} Prompts",

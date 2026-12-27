@@ -24570,6 +24570,7 @@
     "executiveSummary": "管理层摘要",
     "kpi": {
       "visibilityScore": "可见度得分",
+      "visibilityRate": "可见度率",
       "scoreValue": "{score}/100",
       "promptsWithMention": "被提及的 Prompts",
       "promptsWithMentionSub": "{total} 个 Prompts 中的 {visible} 个",

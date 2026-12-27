@@ -24607,6 +24607,7 @@
     "executiveSummary": "ملخص تنفيذي",
     "kpi": {
       "visibilityScore": "درجة الظهور",
+      "visibilityRate": "معدل الظهور",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts تتضمن ذكرًا",
       "promptsWithMentionSub": "{visible} من {total} Prompts",

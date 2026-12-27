@@ -419,7 +419,7 @@ export function ReportBody({
                   <TableRow>
                     <TableHead>{t('columns.topic')}</TableHead>
                     <TableHead className="w-28 text-end">
-                      {hasTopicVisibilityRate ? t('kpi.visibilityRate') : t('kpi.visibility')}
+                      {hasTopicVisibilityRate ? t('kpi.visibilityRate') : t('kpi.visibilityScore')}
                     </TableHead>
                     <TableHead className="w-24 text-end">{t('columns.change')}</TableHead>
                     <TableHead className="w-24 text-end">{t('columns.results')}</TableHead>
@@ -481,7 +481,7 @@ export function ReportBody({
                               <TableHead className="w-24 text-end">
                                 {hasPromptVisibilityRate
                                   ? t('kpi.visibilityRate')
-                                  : t('kpi.visibility')}
+                                  : t('kpi.visibilityScore')}
                               </TableHead>
                               <TableHead className="w-16 text-end">{t('columns.runs')}</TableHead>
                             </TableRow>

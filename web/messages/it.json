@@ -24622,6 +24622,7 @@
     "executiveSummary": "Riepilogo esecutivo",
     "kpi": {
       "visibilityScore": "Punteggio di visibilità",
+      "visibilityRate": "Tasso di visibilità",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompt con una menzione",
       "promptsWithMentionSub": "{visible} di {total} Prompt",
