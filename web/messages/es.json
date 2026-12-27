@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Continuar con {count, plural, one {# competidor} other {# competidores}}",
-      "startTracking": "Iniciar seguimiento con {count, plural, one {# competidor} other {# competidores}}"
+      "startTracking": "Iniciar seguimiento con {count, plural, one {# competidor} other {# competidores}}",
+      "seeIdeas": "Ver sus ideas de prompts"
     },
     "trackingStarts": "A continuación, elija cómo empezar. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita o adquiera un plan} other {cuando elija un plan}}.",
     "saved": "Configuración guardada. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita o adquiera un plan} other {cuando elija un plan}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Añada los suyos",
       "add": "Añadir",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# respuesta} other {# respuestas}} al día.",
-      "firstAnswers": "Las primeras respuestas llegan pocos minutos después de terminar."
+      "firstAnswers": "Las primeras respuestas llegan pocos minutos después de terminar.",
+      "brandReadyCompetitors": "Listo: ahora, sus competidores"
     },
     "badge": {
       "trial": "Prueba gratuita de {days} días",
@@ -991,7 +993,8 @@
       "skip": "Omitir",
       "notSaved": "No se guarda nada hasta que continúe",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} de su archivo"
-    }
+    },
+    "trackingStartsWithPick": "El seguimiento empieza con el primer prompt que elija en la siguiente pantalla. Las primeras respuestas llegan en minutos."
   },
   "planOffer": {
     "why": {
@@ -20978,6 +20981,16 @@
         "promptsHint": "Preguntas que sus compradores hacen a la IA.",
         "promptsAdd": "Añada una con + y la seguimos cada día.",
         "topicsHint": "Temas que aún no sigue. Añada uno y llega con sus propios prompts."
+      },
+      "welcome": {
+        "title": "{count} preguntas que sus compradores hacen a la IA",
+        "body": "Elija hasta {max} para seguirlas. Las preguntamos a la IA cada día y le mostramos su posición frente a sus competidores.",
+        "bodyNoLimit": "Elija las que quiera seguir. Las preguntamos a la IA cada día y le mostramos su posición frente a sus competidores.",
+        "step1": "Elija con + las preguntas que le importan",
+        "step2": "Preguntamos cada día a {platforms}",
+        "step2Any": "Preguntamos cada día a las plataformas de IA",
+        "step3": "Vea a quién se nombra y qué hacer al respecto",
+        "start": "Empezar a elegir"
       }
     },
     "discover": {

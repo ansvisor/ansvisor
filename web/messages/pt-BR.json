@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "Continuar com {count, plural, one {# concorrente} other {# concorrentes}}",
-      "startTracking": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}"
+      "startTracking": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}",
+      "seeIdeas": "Ver suas ideias de prompts"
     },
     "trackingStarts": "Em seguida, escolha como deseja começar. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
     "saved": "Configuração salva. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
@@ -958,7 +959,8 @@
       "addYourOwn": "Adicione os seus",
       "add": "Adicionar",
       "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# resposta} other {# respostas}} por dia.",
-      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir."
+      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir.",
+      "brandReadyCompetitors": "Pronto: agora, seus concorrentes"
     },
     "badge": {
       "trial": "Teste grátis de {days} dias",
@@ -991,7 +993,8 @@
       "skip": "Pular",
       "notSaved": "Nada é salvo até você continuar",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} do seu arquivo"
-    }
+    },
+    "trackingStartsWithPick": "O monitoramento começa com o primeiro prompt que você escolher na próxima tela. As primeiras respostas chegam em minutos."
   },
   "planOffer": {
     "why": {
@@ -20982,6 +20985,16 @@
         "promptsHint": "Perguntas que seus compradores fazem à IA.",
         "promptsAdd": "Adicione uma com + e nós a acompanhamos todos os dias.",
         "topicsHint": "Assuntos que você ainda não acompanha. Adicione um e ele vem com seus próprios prompts."
+      },
+      "welcome": {
+        "title": "{count} perguntas que seus compradores fazem à IA",
+        "body": "Escolha até {max} para monitorar. Fazemos essas perguntas à IA todos os dias e mostramos sua posição em relação aos concorrentes.",
+        "bodyNoLimit": "Escolha as que quer monitorar. Fazemos essas perguntas à IA todos os dias e mostramos sua posição em relação aos concorrentes.",
+        "step1": "Escolha com + as perguntas que importam para você",
+        "step2": "Perguntamos todos os dias a {platforms}",
+        "step2Any": "Perguntamos às plataformas de IA todos os dias",
+        "step3": "Veja quem é citado e o que fazer",
+        "start": "Começar a escolher"
       }
     },
     "discover": {

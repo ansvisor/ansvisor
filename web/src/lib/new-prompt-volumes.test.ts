@@ -36,6 +36,14 @@ describe('askNewPromptVolumes', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it('says when a person picked them, so a first day asks them at once', async () => {
+    await askNewPromptVolumes('brand-1', { firstPicks: true });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      brandId: 'brand-1',
+      firstPicks: true,
+    });
+  });
+
   it('asks nothing without a brand or the secret', async () => {
     await askNewPromptVolumes(null);
     vi.stubEnv('CRON_SECRET', '');

@@ -8,17 +8,22 @@
  * ended, or no DataForSEO). The caller doesn't wait on it; the ten-minute
  * sweep covers an ask that never arrives.
  *
+ * With `firstPicks` (prompts a person added, not setup's own), a brand on its
+ * first day also has them asked within a minute (lib/first-picks.js).
+ *
  * Mounted in server.js before the authenticated /api routes.
  */
 
 import { Router } from 'express';
 import { z } from 'zod';
+import { queueFirstPicks } from '../lib/first-picks.js';
+import { runTrackingJob } from '../lib/job-runner.js';
 import { queueNewPromptVolumes } from '../lib/new-prompt-volumes.js';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 
 const router = Router();
 
-const body = z.object({ brandId: z.guid() });
+const body = z.object({ brandId: z.guid(), firstPicks: z.boolean().optional() });
 
 router.post('/', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
@@ -30,7 +35,14 @@ router.post('/', async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({ success: false, message: 'brandId must be a uuid' });
   }
-  const { brandId } = parsed.data;
+  const { brandId, firstPicks } = parsed.data;
+
+  // Its own timer and checks: the picks are asked whether or not the
+  // keyword analysis can run.
+  if (firstPicks) {
+    const io = req.app.get('io');
+    queueFirstPicks(brandId, { run: (jobId, options) => runTrackingJob(jobId, io, options) });
+  }
 
   try {
     const queued = await queueNewPromptVolumes(brandId);

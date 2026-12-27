@@ -23,6 +23,7 @@ vi.mock('@/lib/activity-log/record', () => ({
   sessionActorId: vi.fn(async () => 'u1'),
 }));
 vi.mock('@/lib/prompt-writes', () => ({
+  ensurePromptSet: vi.fn(async () => ({ id: 'ps1' })),
   getBrandContext: vi.fn(async () => ({ organizationId: 'o1', region: 'TR' })),
   importPromptRowsWith: importRows,
   planPromptEngines: vi.fn(() => ({ platforms: ['chatgpt-web', 'gemini-web'], models: [] })),

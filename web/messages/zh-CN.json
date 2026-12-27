@@ -923,7 +923,8 @@
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
-      "startTracking": "开始跟踪 {count, plural, other {# 个竞争对手}}"
+      "startTracking": "开始跟踪 {count, plural, other {# 个竞争对手}}",
+      "seeIdeas": "查看提示词建议"
     },
     "trackingStarts": "接下来，请选择开始方式。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
     "saved": "设置已保存。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
@@ -958,7 +959,8 @@
       "addYourOwn": "自行添加",
       "add": "添加",
       "answersADay": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。",
-      "firstAnswers": "完成后几分钟内即可收到首批回答。"
+      "firstAnswers": "完成后几分钟内即可收到首批回答。",
+      "brandReadyCompetitors": "已就绪：接下来是您的竞争对手"
     },
     "badge": {
       "trial": "{days} 天免费试用",
@@ -991,7 +993,8 @@
       "skip": "跳过",
       "notSaved": "在您继续之前不会保存任何内容",
       "fromFile": "来自您文件的 <b>{count}</b> 个 Prompt"
-    }
+    },
+    "trackingStartsWithPick": "您在下一个页面选择第一个提示词后，跟踪随即开始。首批回答会在几分钟内到达。"
   },
   "planOffer": {
     "why": {
@@ -20928,6 +20931,16 @@
         "promptsHint": "您的买家向 AI 提出的问题。",
         "promptsAdd": "用 + 添加，我们每天跟踪。",
         "topicsHint": "您尚未跟踪的主题。添加后会自带相应的 Prompt。"
+      },
+      "welcome": {
+        "title": "买家向 AI 提出的 {count} 个问题",
+        "body": "最多选择 {max} 个进行跟踪。我们每天向 AI 提问，并展示您与竞争对手相比的位置。",
+        "bodyNoLimit": "选择要跟踪的问题。我们每天向 AI 提问，并展示您与竞争对手相比的位置。",
+        "step1": "用 + 选择对您重要的问题",
+        "step2": "我们每天询问 {platforms}",
+        "step2Any": "我们每天询问各个 AI 平台",
+        "step3": "查看谁被提及，以及该怎么做",
+        "start": "开始选择"
       }
     },
     "discover": {

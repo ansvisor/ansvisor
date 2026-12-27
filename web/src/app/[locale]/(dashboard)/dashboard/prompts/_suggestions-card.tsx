@@ -133,6 +133,7 @@ import { GenerateByTopic } from './_topic-prompts';
 import { DataSetsSource } from './_data-sets-source';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
+import { FirstListWelcome, FirstListWriting } from './_first-list';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionRow } from './_suggestion-row';
@@ -1734,16 +1735,16 @@ export function SuggestionsCard({
           </div>
         ) : error ? (
           <SuggestionsLoadError failure={error} onRetry={load} />
+        ) : suggestions.length === 0 && refreshing && !everGenerated ? (
+          <FirstListWriting />
         ) : suggestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-            <p className="text-sm font-medium mb-1">
-              {refreshing && !everGenerated ? t('firstListTitle') : t('emptyTitle')}
-            </p>
+            <p className="text-sm font-medium mb-1">{t('emptyTitle')}</p>
             {canManage ? (
               <>
                 <p className="text-xs text-muted-foreground mb-3 max-w-sm text-balance">
-                  {refreshing && !everGenerated ? t('firstListBody') : t('emptyBody')}
+                  {t('emptyBody')}
                 </p>
                 {languagePicker && <div className="mb-3">{languagePicker}</div>}
                 <Button
@@ -1880,6 +1881,13 @@ export function SuggestionsCard({
           </div>
         )}
         {topicFirst.dialog}
+        {!onTopics && loaded && suggestions.length > 0 && room.read && (
+          <FirstListWelcome
+            count={suggestions.length}
+            room={room.left}
+            platforms={visibleScrapers.map((e) => e.label)}
+          />
+        )}
         {picking && (
           <SuggestionPicksDialog
             brandId={brandId}
