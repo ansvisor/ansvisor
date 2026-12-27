@@ -14,15 +14,21 @@ import {
   readPlanAddOns,
   type AddOnChangeRefusal,
   type PlanAddOnsRead,
+  type PlanAddOnsView,
 } from '@/lib/actions/plan-add-ons';
+import { packCart, type PackCounts } from '@/lib/billing/content-estimate';
 import { cn } from '@/lib/utils';
-import { ContentPackOptions, ContentPackTerms } from './content-pack';
+import { ContentPackOptions, ContentPackTerms, usePackNames } from './content-pack';
+
+/** Enterprise buys top-ups too (00566), when its plan lets this person buy. */
+const buyStateOf = (view: PlanAddOnsView) =>
+  view.state === 'enterprise' ? view.buyState : view.state;
 
 /**
  * Buying a content pack (an AI usage top-up, 00547) in a window: Add pack's
- * and Get more's AI tab. An Admin picks a size and pays it at once, through
- * the same cart as Billing (applyAddOnChange, the plan's tracking and brands
- * left as they are). Starter is told Growth comes with more; every other
+ * and Get more's AI tab. An Admin picks how many of each size and pays them
+ * at once, through the same cart as Billing (applyAddOnChange, the plan's
+ * tracking and brands left as they are). Starter is told Growth comes with more; every other
  * state says why it can't buy.
  */
 export function TopUpPicker({
@@ -39,10 +45,11 @@ export function TopUpPicker({
   const t = useTranslations('aiUsage.getMoreWindow.topUp');
   const tPack = useTranslations('contentPack');
   const tPlan = useTranslations('settings.planAddOns');
+  const packNames = usePackNames();
   // The request is Chat's (chat-access-requests.ts): none with Chat off.
   const canAsk = useChatAgentic() && askAdmin;
   const [read, setRead] = useState<PlanAddOnsRead | undefined>(undefined);
-  const [picked, setPicked] = useState<number | null>(null);
+  const [counts, setCounts] = useState<PackCounts>({});
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -54,10 +61,11 @@ export function TopUpPicker({
       .then((next) => {
         if (cancelled) return;
         setRead(next);
-        // The middle one to start with, as Billing's "Most picked".
-        if (next.ok) {
+        // One of the middle size to start with, for who can buy it.
+        if (next.ok && buyStateOf(next.addOns) === 'open') {
           const options = next.addOns.topUps;
-          setPicked(options[Math.floor(options.length / 2)]?.multiplier ?? null);
+          const middle = options[Math.floor(options.length / 2)];
+          setCounts(middle ? { [middle.multiplier]: 1 } : {});
         }
       });
     return () => {
@@ -83,10 +91,9 @@ export function TopUpPicker({
     );
   }
 
-  // Enterprise buys top-ups too (00566), when its plan lets this person buy.
-  const shownState = view.state === 'enterprise' ? view.buyState : view.state;
+  const shownState = buyStateOf(view);
   const open = shownState === 'open';
-  const option = view.topUps.find((o) => o.multiplier === picked) ?? null;
+  const cart = packCart(view.topUps, counts);
   const money = (cents: number) => formatPackPrice(cents, view.currency);
 
   function refusal(answer: AddOnChangeRefusal): string {
@@ -95,19 +102,19 @@ export function TopUpPicker({
   }
 
   async function pay() {
-    if (!option) return;
+    if (!cart.count) return;
     setBusy(true);
     // An answer that never came back may still have charged: said so, never "failed".
     const answer = await applyAddOnChange({
       trackingUnits: view.current.trackingUnits,
       extraBrands: view.current.extraBrands,
-      topUp: option.multiplier,
-      topUpOnly: true,
+      packs: Object.fromEntries(cart.lines.map((l) => [l.pack.multiplier, l.count])),
+      packsOnly: true,
     }).catch((): AddOnChangeRefusal => ({ ok: false, failure: 'unconfirmed' }));
     setBusy(false);
     setConfirming(false);
     if (answer.ok) {
-      setMessage({ tone: 'ok', text: tPack('done') });
+      setMessage({ tone: 'ok', text: tPack(cart.count > 1 ? 'doneMore' : 'done') });
       onBought?.();
     } else {
       setMessage({ tone: 'error', text: refusal(answer) });
@@ -124,11 +131,11 @@ export function TopUpPicker({
       <ContentPackOptions
         topUps={view.topUps}
         currency={view.currency}
-        picked={picked}
+        counts={counts}
         disabled={!open || busy}
         showUsage={showUsage}
-        onPick={(multiplier) => {
-          setPicked(multiplier);
+        onCount={(multiplier, count) => {
+          setCounts((now) => ({ ...now, [multiplier]: count }));
           setConfirming(false);
         }}
       />
@@ -137,9 +144,9 @@ export function TopUpPicker({
         <div className="min-w-0 flex-1 basis-60">
           <ContentPackTerms renewsOn={view.renewsOn} />
         </div>
-        {open && option && !confirming && (
+        {open && cart.count > 0 && !confirming && (
           <Button size="sm" data-action="topUp.buy" onClick={() => setConfirming(true)}>
-            {t('pay', { price: money(option.priceCents) })}
+            {t('pay', { price: money(cart.cents) })}
           </Button>
         )}
         {canAsk && shownState === 'not_admin' && (
@@ -152,9 +159,14 @@ export function TopUpPicker({
         )}
       </div>
 
-      {open && option && confirming && (
+      {open && cart.count > 0 && confirming && (
         <div role="group" className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm">
-          <p>{t('confirm', { price: money(option.priceCents) })}</p>
+          {cart.count > 1 && (
+            <p className="font-medium">
+              {cart.lines.map((l) => packNames.counted(l.pack.multiplier, l.count)).join(', ')}
+            </p>
+          )}
+          <p>{t('confirm', { price: money(cart.cents) })}</p>
           <div className="flex justify-end gap-2">
             <Button
               variant="outline"
@@ -165,7 +177,7 @@ export function TopUpPicker({
               {t('cancel')}
             </Button>
             <Button size="sm" data-action="topUp.pay" onClick={() => void pay()} disabled={busy}>
-              {busy ? t('paying') : t('pay', { price: money(option.priceCents) })}
+              {busy ? t('paying') : t('pay', { price: money(cart.cents) })}
             </Button>
           </div>
         </div>

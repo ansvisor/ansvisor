@@ -44,8 +44,8 @@ const VIEW: PlanAddOnsView = {
   ],
   brandPriceCents: 2500,
   topUps: [
-    { multiplier: 5, priceCents: 3900, briefs: 50, opportunities: 50 },
-    { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100 },
+    { multiplier: 5, priceCents: 3900, briefs: 50, opportunities: 50, siteAudits: 100 },
+    { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100, siteAudits: 200 },
   ],
   renewsOn: '2026-11-29T10:00:00.000Z',
   buyState: 'open',
@@ -100,6 +100,8 @@ const byText = (text: string) =>
   [...document.querySelectorAll<HTMLElement>('button, a')].find((el) =>
     el.textContent?.includes(text),
   );
+const label = (name: string) =>
+  document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
 async function click(el: HTMLElement | undefined) {
   await act(async () => {
     el!.click();
@@ -137,23 +139,23 @@ describe('the add-ons card', () => {
     expect(text).toContain('Not just any content. Content built on AI search data.');
     const packs = [
       ...document.querySelectorAll(
-        '[role="radiogroup"][aria-label="Content packs"] [role="radio"]',
+        '[role="group"][aria-label="Content packs"] [data-slot="content-pack-size"]',
       ),
     ] as HTMLElement[];
     expect(packs.map((p) => p.textContent)).toEqual([
-      'Small$39Roughly, one of these125 new pages250 optimized pages150 pages with FAQsAlso +50 content opportunities and +50 briefs',
-      'Medium$69Roughly, one of these250 new pages500 optimized pages300 pages with FAQsAlso +100 content opportunities and +100 briefs',
+      'Small$390Roughly, one of these125 new pages250 optimized pages150 pages with FAQsAlso +50 content opportunities and +50 briefs+100 Site Audits',
+      'Medium$690Roughly, one of these250 new pages500 optimized pages300 pages with FAQsAlso +100 content opportunities and +100 briefs+200 Site Audits',
     ]);
-    const checked = () => packs.map((p) => p.getAttribute('aria-checked'));
     const cart = () => document.querySelector('[data-slot="add-ons-cart"]')!.textContent;
-    // The cart is paid as one, so nothing is in it until it's picked.
-    expect(checked()).toEqual(['false', 'false']);
+    // The cart is paid as one, so nothing is in it until it's added.
     expect(cart()).not.toContain('Content pack');
-    await click(packs[1]);
-    expect(checked()).toEqual(['false', 'true']);
-    expect(cart()).toContain('Content pack · MediumUntil Nov 29, 2026$69 once');
-    await click(packs[1]);
-    expect(checked()).toEqual(['false', 'false']);
+    expect(label('One Medium pack fewer').disabled).toBe(true);
+    await click(label('One Medium pack more'));
+    expect(cart()).toContain('Content pack · MediumUntil Nov 29, 2026−+$69 once');
+    await click(label('One Medium pack more'));
+    expect(cart()).toContain('Content pack · Medium × 2Until Nov 29, 2026−+$138 once');
+    await click(label('One Medium pack fewer'));
+    await click(label('One Medium pack fewer'));
     expect(cart()).not.toContain('Content pack');
     // How far a pack goes is on the (i).
     const info = document.querySelector('button[aria-label="What a pack covers"]')!;
@@ -189,7 +191,7 @@ describe('the add-ons card', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 700));
     });
-    expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, topUp: 0 });
+    expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, packs: {} });
     expect(byText('Review and pay')?.textContent).toBe('Review and pay $46.88');
     expect(container.textContent).toContain(
       'Due today: $46.88, only for the days left until Nov 29, 2026. From Nov 29, 2026, you pay the monthly total above.',
@@ -215,20 +217,29 @@ describe('the add-ons card', () => {
     await click(byText('+1,000 prompt locations'));
     for (let i = 0; i < 3; i++)
       await click(document.querySelector<HTMLElement>('[aria-label="One brand more"]')!);
-    await click(byText('Medium'));
+    await click(label('One Medium pack more'));
     expect(container.textContent).toContain('Monthly total from the next renewal $983/mo');
 
     await click(byText('Review and pay'));
-    expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 1000, extraBrands: 3, topUp: 10 });
+    expect(api.preview).toHaveBeenCalledWith({
+      trackingUnits: 1000,
+      extraBrands: 3,
+      packs: { '10': 1 },
+    });
     const dialog = document.body.textContent ?? '';
     expect(dialog).toContain('Due today$558');
+    // Both kinds are in the cart, and nothing is lowered.
+    expect(dialog).toContain(
+      'The rest of this period for slots, extra tracking and brands, and a content pack in full.',
+    );
+    expect(dialog).not.toContain('leave a credit for your next invoices');
     expect(dialog).toContain('$983 a month');
 
     await click(byText('Pay $558'));
     expect(api.apply).toHaveBeenCalledWith({
       trackingUnits: 1000,
       extraBrands: 3,
-      topUp: 10,
+      packs: { '10': 1 },
       prorationDate: 1_800_000_000,
     });
     expect(refresh).toHaveBeenCalled();
@@ -239,6 +250,51 @@ describe('the add-ons card', () => {
     expect(notice.textContent).toContain('Payment complete');
     expect(notice.textContent).toContain('Added: 3 brands, Extra tracking, Content pack · Medium.');
     expect(notice.textContent).toContain('Charged today: $558.');
+  });
+
+  it('takes several packs and sizes, up to 10 of each, and says they are charged once, in full', async () => {
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 4 },
+      dueTodayCents: 46800,
+      totalCents: 24900,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1_800_000_000,
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+    });
+    api.apply.mockResolvedValue({ ok: true, changed: true, limits: { prompts: 200, brands: 4 } });
+    await render();
+    for (let i = 0; i < 12; i++) await click(label('One Small pack more'));
+    // Every + of the size stops there, the cart's too.
+    const more = document.querySelectorAll<HTMLButtonElement>('[aria-label="One Small pack more"]');
+    expect([...more].map((b) => b.disabled)).toEqual([true, true]);
+    await click(label('One Small pack fewer'));
+    await click(label('One Medium pack more'));
+    // Packs alone are their price: said at once, without asking Stripe.
+    expect(byText('Review and pay')?.textContent).toBe('Review and pay $420');
+    expect(container.textContent).toContain('Due today: $420, charged once, in full.');
+    await click(label('One Small pack more'));
+    await click(byText('Review and pay'));
+    expect(api.preview).toHaveBeenCalledExactlyOnceWith({
+      trackingUnits: 0,
+      extraBrands: 0,
+      packs: { '5': 10, '10': 1 },
+    });
+    const dialog = document.querySelector('[data-slot="dialog-content"]')!.textContent;
+    expect(dialog).toContain('Content pack · Small × 10$390 once');
+    expect(dialog).toContain('Content pack · Medium$69 once');
+    expect(dialog).toContain('Charged once, in full.');
+    expect(dialog).not.toContain('The rest of this period');
+    expect(dialog).not.toContain('leave a credit for your next invoices');
+
+    await click(byText('Pay $468'));
+    expect(container.querySelector('[data-slot="add-ons-notice"]')!.textContent).toContain(
+      'Added: Content pack · Small × 10, Content pack · Medium.',
+    );
   });
 
   it('says what was removed and that nothing more is charged', async () => {
@@ -259,6 +315,7 @@ describe('the add-ons card', () => {
     await render({ slots: { ...SLOTS, platforms: [{ ...SLOTS.platforms[1], units: 1 }] } });
     await click(document.querySelector<HTMLElement>('[aria-label="100 fewer Claude slots"]')!);
     await click(byText('Review and pay'));
+    expect(document.body.textContent).toContain('leave a credit for your next invoices');
     await click(
       [...document.querySelectorAll<HTMLElement>('button')].find(
         (b) => b.textContent === 'Confirm',
@@ -423,11 +480,14 @@ describe('the add-ons card', () => {
     expect(api.preview).toHaveBeenCalledWith({
       trackingUnits: 0,
       extraBrands: 0,
-      topUp: 0,
+      packs: {},
       slots: { 'chatgpt-web': 0, 'claude-web': 9 },
     });
     const dialog = document.body.textContent ?? '';
     expect(dialog).toContain('Claude slots900 (+900 added)');
+    expect(dialog).toContain('The rest of this period for slots, extra tracking and brands.');
+    expect(dialog).not.toContain('a content pack in full');
+    expect(dialog).not.toContain('leave a credit for your next invoices');
     expect(dialog).toContain('Volume discount (0.37%)−$2 a month');
   });
 
@@ -587,7 +647,7 @@ describe('the add-ons card', () => {
     expect(cart).toContain('Extra brands');
     expect(cart).toContain('Monthly total from the next renewal $274/mo');
     await click(byText('Review and pay'));
-    expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, topUp: 0 });
+    expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, packs: {} });
   });
 
   it('names an agency contract plan (00618) on its cart line, as Billing does', async () => {

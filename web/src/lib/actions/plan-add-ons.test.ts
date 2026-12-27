@@ -98,6 +98,7 @@ const topUpRow = (multiplier: number, price: number) => ({
   billing: 'one_time',
   grant_prompts: null,
   grant_brands: null,
+  grant_site_audits: multiplier * 20,
   multiplier,
   stripe_price_id: `price_ai_topup_${multiplier}x`,
   stripe_lookup_key: `addon_ai_topup_${multiplier}x`,
@@ -486,19 +487,23 @@ describe('an AI usage top-up', () => {
   const purchases = () => db.tables.add_on_purchases;
 
   it('adds its price in full to what’s due today', async () => {
-    const preview = await previewAddOnChange({ trackingUnits: 100, extraBrands: 0, topUp: 10 });
+    const preview = await previewAddOnChange({
+      trackingUnits: 100,
+      extraBrands: 0,
+      packs: { '10': 1 },
+    });
     expect(preview).toMatchObject({ ok: true, changed: true, dueTodayCents: 4120 + 6900 });
     // Alone: nothing to prorate, no preview asked of Stripe.
     stripeApi.preview.mockClear();
     await expect(
-      previewAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 }),
+      previewAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
     ).resolves.toMatchObject({ ok: true, changed: true, dueTodayCents: 3900 });
     expect(stripeApi.preview).not.toHaveBeenCalled();
   });
 
   it('rides on the plan change, one charge, its purchase pending until the webhook', async () => {
     await expect(
-      applyAddOnChange({ trackingUnits: 100, extraBrands: 0, topUp: 10 }),
+      applyAddOnChange({ trackingUnits: 100, extraBrands: 0, packs: { '10': 1 } }),
     ).resolves.toMatchObject({ ok: true, changed: true });
     expect(purchases()).toEqual([
       expect.objectContaining({
@@ -512,6 +517,7 @@ describe('an AI usage top-up', () => {
     expect(params.add_invoice_items).toEqual([
       {
         price: 'price_ai_topup_10x',
+        quantity: 1,
         metadata: { add_on_purchase_id: purchases()[0].id, organization_id: ORG },
       },
     ]);
@@ -520,7 +526,7 @@ describe('an AI usage top-up', () => {
 
   it('alone is a one-line invoice, paid at once from the card on file', async () => {
     await expect(
-      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 20 }),
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '20': 1 } }),
     ).resolves.toMatchObject({ ok: true, changed: true });
     expect(stripeApi.update).not.toHaveBeenCalled();
     const purchaseId = purchases()[0].id;
@@ -552,7 +558,7 @@ describe('an AI usage top-up', () => {
       ]),
     );
     await expect(
-      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5, topUpOnly: true }),
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 }, packsOnly: true }),
     ).resolves.toMatchObject({ ok: true, changed: true });
     // Nothing reverted: no subscription change, only the top-up's own invoice.
     expect(stripeApi.update).not.toHaveBeenCalled();
@@ -562,20 +568,122 @@ describe('an AI usage top-up', () => {
     );
     // And it never adds one: a snapshot ahead of Stripe changes nothing either.
     stripeApi.retrieve.mockResolvedValue(subscription([planItem()]));
-    await applyAddOnChange({ trackingUnits: 1000, extraBrands: 3, topUp: 5, topUpOnly: true });
+    await applyAddOnChange({
+      trackingUnits: 1000,
+      extraBrands: 3,
+      packs: { '5': 1 },
+      packsOnly: true,
+    });
     expect(stripeApi.update).not.toHaveBeenCalled();
   });
 
   it('only, without a top-up, is refused', async () => {
     await expect(
-      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUpOnly: true }),
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packsOnly: true }),
     ).resolves.toMatchObject({ ok: false, failure: 'unavailable' });
     expect(stripeApi.update).not.toHaveBeenCalled();
   });
 
+  it('takes several packs and sizes in one payment, each at the catalog’s price', async () => {
+    const packs = { '5': 3, '20': 2, '10': 0 };
+    await expect(
+      previewAddOnChange({ trackingUnits: 0, extraBrands: 0, packs }),
+    ).resolves.toMatchObject({ ok: true, changed: true, dueTodayCents: 3 * 3900 + 2 * 12900 });
+
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs, packsOnly: true }),
+    ).resolves.toMatchObject({ ok: true, changed: true });
+    // A purchase per size with its quantity, on one invoice that names them both.
+    expect(purchases()).toEqual([
+      expect.objectContaining({ product_id: 'ai_topup_5x', quantity: 3, status: 'pending' }),
+      expect.objectContaining({ product_id: 'ai_topup_20x', quantity: 2, status: 'pending' }),
+    ]);
+    const ids = purchases().map((p) => p.id as string);
+    expect(purchases().map((p) => p.stripe_invoice_id)).toEqual(['in_topup', 'in_topup']);
+    expect(stripeApi.createInvoice).toHaveBeenCalledTimes(1);
+    expect(stripeApi.createInvoice.mock.calls[0][0].metadata).toEqual({
+      add_on_purchase_id: ids[0],
+      add_on_purchase_ids: ids.join(','),
+      organization_id: ORG,
+    });
+    expect(stripeApi.createInvoiceItem.mock.calls.map(([item]) => item)).toEqual([
+      expect.objectContaining({
+        pricing: { price: 'price_ai_topup_5x' },
+        quantity: 3,
+        metadata: { add_on_purchase_id: ids[0], organization_id: ORG },
+      }),
+      expect.objectContaining({
+        pricing: { price: 'price_ai_topup_20x' },
+        quantity: 2,
+        metadata: { add_on_purchase_id: ids[1], organization_id: ORG },
+      }),
+    ]);
+    expect(stripeApi.pay).toHaveBeenCalledTimes(1);
+  });
+
+  it('several with a plan change ride on it, one line per size', async () => {
+    await applyAddOnChange({ trackingUnits: 100, extraBrands: 0, packs: { '5': 2, '10': 10 } });
+    const ids = purchases().map((p) => p.id);
+    expect(stripeApi.update.mock.calls[0][1].add_invoice_items).toEqual([
+      {
+        price: 'price_ai_topup_5x',
+        quantity: 2,
+        metadata: { add_on_purchase_id: ids[0], organization_id: ORG },
+      },
+      {
+        price: 'price_ai_topup_10x',
+        quantity: 10,
+        metadata: { add_on_purchase_id: ids[1], organization_id: ORG },
+      },
+    ]);
+  });
+
+  it('several, declined: every purchase fails', async () => {
+    stripeApi.pay.mockRejectedValue({ type: 'StripeCardError', message: 'Declined.' });
+    await applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 2, '10': 1 } });
+    expect(purchases().map((p) => p.status)).toEqual(['failed', 'failed']);
+  });
+
+  it('refuses a quantity that isn’t a whole number from 0 to 10, and charges nothing', async () => {
+    const bad = [
+      { '5': 11 },
+      { '5': -1 },
+      { '5': 1.5 },
+      { '5': Number.NaN },
+      { '5': Infinity },
+      { '5': '2' },
+      { '05': 1 },
+      { '5': 1, x: 1 },
+      { '5': { quantity: 1, price_cents: 1 } },
+      [1, 2],
+    ];
+    for (const packs of bad) {
+      const input = { trackingUnits: 0, extraBrands: 0, packs: packs as never };
+      await expect(previewAddOnChange(input)).resolves.toMatchObject({ failure: 'unavailable' });
+      await expect(applyAddOnChange(input)).resolves.toMatchObject({ failure: 'unavailable' });
+    }
+    // One size that isn't sold refuses the whole cart.
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1, '7': 1 } }),
+    ).resolves.toMatchObject({ failure: 'unavailable' });
+    expect(purchases()).toEqual([]);
+    expect(stripeApi.createInvoice).not.toHaveBeenCalled();
+    expect(stripeApi.update).not.toHaveBeenCalled();
+  });
+
+  it('counted at 0 is no change, and never a purchase', async () => {
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 0 } }),
+    ).resolves.toMatchObject({ ok: true, changed: false });
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 0 }, packsOnly: true }),
+    ).resolves.toMatchObject({ ok: false, failure: 'unavailable' });
+    expect(purchases()).toEqual([]);
+  });
+
   it('can be bought again: no monthly cap', async () => {
-    await applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 20 });
-    await applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 20 });
+    await applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '20': 1 } });
+    await applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '20': 1 } });
     expect(purchases()).toHaveLength(2);
     expect(stripeApi.pay).toHaveBeenCalledTimes(2);
   });
@@ -586,43 +694,47 @@ describe('an AI usage top-up', () => {
       statusCode: 402,
       message: 'Your card was declined.',
     });
-    await expect(applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).resolves.toEqual(
-      { ok: false, failure: 'payment_failed', message: 'Your card was declined.' },
-    );
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
+    ).resolves.toEqual({
+      ok: false,
+      failure: 'payment_failed',
+      message: 'Your card was declined.',
+    });
     expect(stripeApi.voidInvoice).toHaveBeenCalledWith('in_topup');
     expect(purchases()[0].status).toBe('failed');
   });
 
   it('unconfirmed when Pay times out: the purchase stays pending for the webhook', async () => {
     stripeApi.pay.mockRejectedValue(new Error('timeout'));
-    await expect(applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).resolves.toEqual(
-      { ok: false, failure: 'unconfirmed' },
-    );
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
+    ).resolves.toEqual({ ok: false, failure: 'unconfirmed' });
     expect(stripeApi.voidInvoice).not.toHaveBeenCalled();
     expect(purchases()[0].status).toBe('pending');
   });
 
   it('failed when the invoice can’t be finalized: Pay was never sent', async () => {
     stripeApi.finalize.mockRejectedValue(new Error('timeout'));
-    await expect(applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).resolves.toEqual(
-      { ok: false, failure: 'failed' },
-    );
+    await expect(
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
+    ).resolves.toEqual({ ok: false, failure: 'failed' });
     expect(stripeApi.pay).not.toHaveBeenCalled();
   });
 
   it('declined with a plan change: nothing changes and the purchase fails', async () => {
     stripeApi.update.mockRejectedValue({ type: 'StripeCardError', message: 'Declined.' });
-    await applyAddOnChange({ trackingUnits: 100, extraBrands: 0, topUp: 5 });
+    await applyAddOnChange({ trackingUnits: 100, extraBrands: 0, packs: { '5': 1 } });
     expect(purchases()[0].status).toBe('failed');
   });
 
   it('isn’t sold when its multiplier isn’t in the catalog, or on Starter', async () => {
     await expect(
-      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 7 }),
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '7': 1 } }),
     ).resolves.toMatchObject({ ok: false, failure: 'unavailable' });
     org().plan = 'starter';
     await expect(
-      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 }),
+      applyAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
     ).resolves.toMatchObject({ ok: false, failure: 'not_growth' });
     expect(purchases()).toEqual([]);
   });
@@ -648,9 +760,9 @@ describe('what Billing shows', () => {
         ],
         brandPriceCents: 2500,
         topUps: [
-          { multiplier: 5, priceCents: 3900 },
-          { multiplier: 10, priceCents: 6900 },
-          { multiplier: 20, priceCents: 12900 },
+          { multiplier: 5, priceCents: 3900, siteAudits: 100 },
+          { multiplier: 10, priceCents: 6900, siteAudits: 200 },
+          { multiplier: 20, priceCents: 12900, siteAudits: 400 },
         ],
         renewsOn: '2026-11-29T10:00:00.000Z',
       },
@@ -883,7 +995,9 @@ describe('tracking slots (00564)', () => {
     expect(
       await previewAddOnChange({ trackingUnits: 0, extraBrands: 1, slots: { 'claude-web': 3 } }),
     ).toMatchObject({ ok: true });
-    expect(await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).toMatchObject({
+    expect(
+      await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
+    ).toMatchObject({
       ok: true,
       dueTodayCents: 3900,
     });
@@ -918,7 +1032,9 @@ describe('tracking slots (00564)', () => {
     });
     expect(stripeApi.update).not.toHaveBeenCalled();
     // A top-up alone still sells; brands stay unlimited.
-    expect(await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).toMatchObject({
+    expect(
+      await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
+    ).toMatchObject({
       ok: true,
       limits: { brands: -1, prompts: -1 },
     });
@@ -946,6 +1062,17 @@ describe('tracking slots (00564)', () => {
       limits: { brands: -1 },
     });
     expect(stripeApi.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('says no Site Audits where the plan has no monthly limit, and says them on a contract with one', async () => {
+    org().plan = 'enterprise';
+    const audits = async () => {
+      const read = await readPlanAddOns();
+      return read.ok ? read.addOns.topUps.map((o) => o.siteAudits) : null;
+    };
+    await expect(audits()).resolves.toEqual([0, 0, 0]);
+    org().plan_overrides = { maxSiteAudits: 1250 };
+    await expect(audits()).resolves.toEqual([100, 200, 400]);
   });
 
   it('offers unlimited Enterprise no extra brands on Billing', async () => {

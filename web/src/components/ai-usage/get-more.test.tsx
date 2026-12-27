@@ -43,9 +43,9 @@ const planAddOns = (state = 'open') => ({
     tiers: [],
     brandPriceCents: 2500,
     topUps: [
-      { multiplier: 5, priceCents: 3900, briefs: 50, opportunities: 50 },
-      { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100 },
-      { multiplier: 20, priceCents: 12900, briefs: 200, opportunities: 200 },
+      { multiplier: 5, priceCents: 3900, briefs: 50, opportunities: 50, siteAudits: 100 },
+      { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100, siteAudits: 200 },
+      { multiplier: 20, priceCents: 12900, briefs: 200, opportunities: 200, siteAudits: 400 },
     ],
     renewsOn: '2026-11-29T10:00:00.000Z',
   },
@@ -181,7 +181,10 @@ const button = (label: string) =>
   [...document.querySelectorAll('button, a')].find((b) => b.textContent?.trim() === label) as
     | HTMLElement
     | undefined;
-const cards = () => [...(dialog()?.querySelectorAll('[role="radio"]') ?? [])] as HTMLElement[];
+const cards = () =>
+  [
+    ...(dialog()?.querySelectorAll('[role="radio"], [data-slot="content-pack-size"]') ?? []),
+  ] as HTMLElement[];
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
@@ -207,7 +210,7 @@ afterEach(() => {
 });
 
 describe('the Get more window', () => {
-  it('shows the plan, the AI limit and the content packs, the middle one picked', async () => {
+  it('shows the plan, the AI limit and the content packs, one of the middle size picked', async () => {
     await openWindow();
     expect(dialog()?.querySelector('h2')?.textContent).toBe('Get more AI credits');
     expect(text()).toContain('Your plan');
@@ -215,11 +218,10 @@ describe('the Get more window', () => {
       'AI usage this month: 18% · Growth · resets Nov 1',
     );
     expect(cards().map((c) => c.textContent)).toEqual([
-      'Small$39Roughly, one of these125 new pages250 optimized pages150 pages with FAQsAlso +50 content opportunities and +50 briefs5x AI usage, for Chat too',
-      'Medium$69Roughly, one of these250 new pages500 optimized pages300 pages with FAQsAlso +100 content opportunities and +100 briefs10x AI usage, for Chat too',
-      'Large$129Roughly, one of these500 new pages1,000 optimized pages600 pages with FAQsAlso +200 content opportunities and +200 briefs20x AI usage, for Chat too',
+      'Small$390Roughly, one of these125 new pages250 optimized pages150 pages with FAQsAlso +50 content opportunities and +50 briefs+100 Site Audits5x AI usage, for Chat too',
+      'Medium$691Roughly, one of these250 new pages500 optimized pages300 pages with FAQsAlso +100 content opportunities and +100 briefs+200 Site Audits10x AI usage, for Chat too',
+      'Large$1290Roughly, one of these500 new pages1,000 optimized pages600 pages with FAQsAlso +200 content opportunities and +200 briefs+400 Site Audits20x AI usage, for Chat too',
     ]);
-    expect(cards()[1].getAttribute('aria-checked')).toBe('true');
     expect(text()).toContain('One payment · until Nov 29, 2026');
     // The retired credit packs and their estimates are gone.
     expect(dialog()?.querySelector('[data-slot="pack-estimates"]')).toBeNull();
@@ -240,7 +242,8 @@ describe('the Get more window', () => {
       limits: { prompts: 300, brands: 5 },
     });
     await openWindow();
-    await click(cards()[2]);
+    await click(cards()[1].querySelectorAll('button')[0]);
+    await click(cards()[2].querySelectorAll('button')[1]);
     await click(button('Pay $129'));
     expect(topUps.applyAddOnChange).not.toHaveBeenCalled();
     expect(text()).toContain('Pay $129 now, from the card on file?');
@@ -248,8 +251,8 @@ describe('the Get more window', () => {
     expect(topUps.applyAddOnChange).toHaveBeenCalledWith({
       trackingUnits: 100,
       extraBrands: 1,
-      topUp: 20,
-      topUpOnly: true,
+      packs: { '20': 1 },
+      packsOnly: true,
     });
     expect(text()).toContain('Pack bought. It counts as soon as the payment is confirmed.');
   });
@@ -349,7 +352,9 @@ describe('the Get more window', () => {
     topUps.readPlanAddOns.mockResolvedValue(planAddOns('not_admin'));
     await openWindow();
     expect(cards()).toHaveLength(3);
-    expect(cards().every((c) => (c as HTMLButtonElement).disabled)).toBe(true);
+    expect(cards().every((c) => [...c.querySelectorAll('button')].every((b) => b.disabled))).toBe(
+      true,
+    );
     expect(button('Pay $69')).toBeUndefined();
     expect(button('Ask your Admin')).toBeDefined();
     expect(asked.text).toBe('Buy a content pack');

@@ -2,10 +2,10 @@
 title: Add-ons: slots, brands and content packs
 route: /dashboard/settings/billing
 keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, content pack, add pack, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
-synonyms: [buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
+synonyms: [several content packs, more site audits, extra audits, buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
 plan: starter
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: true
@@ -40,25 +40,29 @@ On a yearly plan, slots and brands show yearly prices, with 2 months free.
 
 ## Content packs
 
-A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities and briefs.
+A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.
 
 Each size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this.
 
-It is one payment, lasts until your plan renews and doesn't renew itself. You can buy another any time.
+## How many packs you can buy
+
+Use **−** and **+** on each size, up to 10 of each, and mix sizes: it's all one payment, and each pack adds its full amount. Packs last until your plan renews and don't renew themselves. You can buy more any time.
+
+The Site Audits count at once in **Audits this month** on Site Audit. They are all yours: auto-audit keeps only its share of your plan's own audits.
 
 ## Add a content pack from the Content page
 
 1. On **Content**, click **Add pack** on **Your content allowance this month**. It's there before and after a limit is reached, and where an opportunity's brief says the monthly limit is reached.
-2. Pick **Small**, **Medium** or **Large**.
+2. Choose how many of **Small**, **Medium** and **Large** with **−** and **+**. One **Medium** is already picked.
 3. Click **Pay**, then **Pay** again to charge the card on file.
 
-The pack counts as soon as the payment is confirmed. Or buy it in **Settings › Plans & billing**, under **Add-ons**, with your other add-ons: click a size to put it in the cart, and again to take it out.
+They count as soon as the payment is confirmed. Or buy them in **Settings › Plans & billing**, under **Add-ons**, with your other add-ons: **+** puts a pack in the cart, **−** takes it out.
 
 Growth and Enterprise have **Add pack**; Starter gets more by moving to Growth, and a free trial by starting its plan. Only admins pay: others see the packs and can **Ask your Admin**.
 
 ## Review and pay
 
-Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a content pack in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.
+Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, content packs in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.
 
 Only admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first.
 
@@ -76,7 +80,7 @@ You don't have to go to Billing: wherever a limit shows, **Get more AI credits**
 
 ## What the Get more window shows
 
-The window shows your plan and what the next plan would add, and where the limit stands (for example "AI usage this month: 100% · Growth · resets Nov 1" or "Storage 24.6 of 25 GB"). It has two tabs. On **AI credits**, Growth and Enterprise admins pick a content pack, which also adds AI usage for Chat, click **Pay**, then **Pay** again to charge the card on file at once; Starter is offered Growth. On **Storage**, pick a pack and click **Continue to payment**, as below.
+The window shows your plan and what the next plan would add, and where the limit stands (for example "AI usage this month: 100% · Growth · resets Nov 1" or "Storage 24.6 of 25 GB"). It has two tabs. On **AI credits**, Growth and Enterprise admins pick content packs, which also add AI usage for Chat, click **Pay**, then **Pay** again to charge the card on file at once; Starter is offered Growth. On **Storage**, pick a pack and click **Continue to payment**, as below.
 
 On Enterprise, the window also has **Use your own key**: on the other plans, Chat runs on the plan's AI limit and credit packs.
 

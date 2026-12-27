@@ -335,11 +335,13 @@
       "other": "+{multiplier}倍"
     },
     "named": "コンテンツパック · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "目安として、次のいずれか",
     "pages": "新規ページ <b>{count, number}</b>件",
     "optimizations": "ページの最適化 <b>{count, number}</b>件",
     "faqPages": "FAQ付きページ <b>{count, number}</b>件",
     "also": "さらにコンテンツ機会+{opportunities}件、ブリーフ+{briefs}件",
+    "audits": "サイト監査+{count, number}件",
     "usage": "AI使用量{multiplier}倍(チャットを含む)",
     "terms": "一回払い · {date}まで · 自動更新なし",
     "termsNoDate": "一回払い · プラン更新まで · 自動更新なし",
@@ -347,8 +349,11 @@
     "infoText": "数値はおおよその上限です。新規ページ、最適化、FAQは1つのパックを共有します。長いページやチャットはより多く使用します。FAQ付きページ{per}件ごとに、パックのコンテンツ機会も1件使用します。",
     "until": "{date}まで",
     "add": "パックを追加",
+    "fewer": "{pack}パックを1つ減らす",
+    "more": "{pack}パックを1つ増やす",
     "ask": "コンテンツパックを購入",
     "done": "パックを購入しました。お支払いが確認され次第有効になります。",
+    "doneMore": "パックを購入しました。お支払いが確認され次第、すべて有効になります。",
     "briefsUsed": "今回の請求期間のコンテンツブリーフ{limit}件をすべて使用しました。コンテンツパックですぐに追加するか、プランの更新をお待ちください。"
   },
   "aiUsage": {
@@ -11226,6 +11231,7 @@
       "autoPerRun": "自動 · 1回あたり{perRun}ページ",
       "howItWorks": "仕組み",
       "how1": "ご利用のプランには<b>月間{limit}回の監査</b>が含まれています。",
+      "howExtra": "コンテンツパックにより、今の請求月はさらに<b>{extra}</b>回追加されます。",
       "how2": "<b>{share}%</b>が自動で実行されます：請求月の1日、7日、14日、21日、28日に、優先度の高いページに対してそれぞれ<b>{runShare}%</b>が実行されます。",
       "how3": "残りの<b>{rest}%</b>は手動用です：単一のURL、または機会からの一括監査に使用できます。",
       "how4": "{limit}回分をすべて保持するには、<settings>設定</settings>で自動監査をオフにしてください。",
@@ -26453,6 +26459,8 @@
         "brands": "{count, plural, =0 {追加ブランドなし} other {追加ブランド#件}}",
         "dueToday": "本日のお支払い",
         "dueTodayNote": "slots、追加トラッキング、ブランドは今期の残り期間分、コンテンツパックは全額が対象です。",
+        "dueTodayPacks": "1回限りの全額請求です。",
+        "dueTodayPlan": "slots、追加トラッキング、ブランドの今期の残り期間分です。",
         "slots": "{platform}のslots",
         "slotsValue": "{slots}(+{extra}追加)",
         "volumeDiscount": "ボリューム割引({percent}%)",
@@ -26519,7 +26527,9 @@
         "undoAll": "すべての変更を元に戻す",
         "dueToday": "本日のお支払い:今期の残り期間に追加された項目の料金です。「確認してお支払い」に表示されます。",
         "dueTodayAmount": "本日のお支払い: 追加分の今期残り期間として <b>{price}</b>。",
-        "dueTodayUntil": "本日のお支払い: <b>{price}</b>({date}までの残り日数分のみ)。{date}からは上記の{interval, select, year {年間} other {月額}}合計をお支払いいただきます。"
+        "dueTodayUntil": "本日のお支払い: <b>{price}</b>({date}までの残り日数分のみ)。{date}からは上記の{interval, select, year {年間} other {月額}}合計をお支払いいただきます。",
+        "dueTodayPacks": "本日のお支払い: <b>{price}</b>(1回限り、全額)。",
+        "dueTodayMixed": "本日のお支払い: <b>{price}</b>(プランへの追加分は今期の残り期間分、コンテンツパックは全額)。"
       }
     },
     "cancelsOn": "サブスクリプションは {date} に終了します",

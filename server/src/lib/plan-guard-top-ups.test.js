@@ -65,7 +65,12 @@ afterEach(() => {
 describe('applyTopUps', () => {
   const plan = {
     id: 'growth',
-    limits: { improveMonthlyBudgetUsd: 25, maxBriefGenerations: 50, maxOpportunitiesPerMonth: 50 },
+    limits: {
+      improveMonthlyBudgetUsd: 25,
+      maxBriefGenerations: 50,
+      maxOpportunitiesPerMonth: 50,
+      maxSiteAudits: 500,
+    },
   };
 
   it('adds what was bought to the AI budget, briefs and opportunities', () => {
@@ -73,14 +78,16 @@ describe('applyTopUps', () => {
       aiUsd: 50,
       briefs: 100,
       opportunities: 100,
+      siteAudits: 200,
       multiplier: 10,
     });
     expect(topped.limits).toMatchObject({
       improveMonthlyBudgetUsd: 75,
       maxBriefGenerations: 150,
       maxOpportunitiesPerMonth: 150,
+      maxSiteAudits: 700,
     });
-    expect(topped.topUp).toEqual({ multiplier: 10 });
+    expect(topped.topUp).toEqual({ multiplier: 10, siteAudits: 200 });
   });
 
   it('leaves an unlimited limit unlimited, and a plan without top-ups as it is', () => {
@@ -90,6 +97,43 @@ describe('applyTopUps', () => {
         .limits.maxBriefGenerations,
     ).toBe(-1);
     expect(guard.applyTopUps(plan, null)).toBe(plan);
+  });
+});
+
+describe('Site Audits from content packs (00749)', () => {
+  const now = new Date('2026-11-18T12:00:00Z');
+
+  it('raise the limit shown and the one enforced alike, and leave auto-audit its plan share', async () => {
+    const before = await guard.getSiteAuditQuotaStatus('org1', { now });
+    expect(before).toMatchObject({ limit: 500 });
+    expect(before).not.toHaveProperty('extra');
+    topUps = [
+      { ai_usd: '75.00', briefs: 150, opportunities: 150, site_audits: 300, multiplier: 15 },
+      // Bought before packs came with audits: it keeps what it gave.
+      { ai_usd: '25.00', briefs: 50, opportunities: 50, site_audits: 0, multiplier: 5 },
+    ];
+    const quota = await guard.getSiteAuditQuotaStatus('org1', { now });
+    expect(quota).toMatchObject({ limit: 800, extra: 300, remaining: before.remaining + 300 });
+    expect(quota.auto).toEqual(before.auto);
+    await expect(
+      guard.enforceSiteAuditQuota('org1', quota.remaining, { now }),
+    ).resolves.toMatchObject({ remaining: quota.remaining });
+    await expect(
+      guard.enforceSiteAuditQuota('org1', quota.remaining + 1, { now }),
+    ).rejects.toMatchObject({ statusCode: 429 });
+  });
+
+  it('add nothing to a plan without a monthly limit', async () => {
+    org.plan = 'enterprise';
+    topUps = [{ ai_usd: '25.00', briefs: 50, opportunities: 50, site_audits: 100, multiplier: 5 }];
+    const quota = await guard.getSiteAuditQuotaStatus('org1', { now });
+    expect(quota).toMatchObject({ limit: -1, remaining: -1 });
+    // A contract with a limit of its own gets them.
+    org.plan_overrides = { maxSiteAudits: 1250 };
+    await expect(guard.getSiteAuditQuotaStatus('org1', { now })).resolves.toMatchObject({
+      limit: 1350,
+      extra: 100,
+    });
   });
 });
 
