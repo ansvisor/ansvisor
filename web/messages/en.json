@@ -5619,6 +5619,31 @@
   },
   "chatWhy": {
     "aria": "Why did it move",
+    "versus": "{now} vs {before}",
+    "was": "was {value}",
+    "promptsChanged": "{added, plural, =0 {No prompts} one {# prompt} other {# prompts}} added and {removed, number} removed between the two periods.",
+    "beforeNow": "Before → now",
+    "allPrompts": "All prompts",
+    "samePrompts": "Same prompts",
+    "namedMost": "Named most in answers, {days}",
+    "you": "You",
+    "answersToOpen": "Answers to open",
+    "notNamed": "Not named",
+    "place": "You: no. {place}",
+    "measured": "How this was measured",
+    "lead": {
+      "swing": "Within normal swing.",
+      "noData": "Not enough data to say why.",
+      "promptsMostly": "Mostly the changed prompt list, not your answers.",
+      "prompts": "The biggest part: your prompt list changed.",
+      "engines": "The biggest part: a platform was added or dropped.",
+      "lostCitations": "The biggest part: lost citations.",
+      "gainedCitations": "The biggest part: new citations.",
+      "rivalIn": "The biggest part: a competitor entered the answers.",
+      "rivalOut": "The biggest part: a competitor left the answers.",
+      "site": "The biggest part: a change on your site.",
+      "shifts": "Small shifts across many AI answers."
+    },
     "metrics": {
       "visibility": "Visibility",
       "visibility_score": "Visibility score",
@@ -5631,7 +5656,6 @@
     "units": {
       "positions": "positions"
     },
-    "change": "{delta} · {days, plural, one {# day} other {# days}}",
     "withinSwing": "Within normal swing (±{band} at this sample size)",
     "notEnoughData": "Not enough data",
     "explains": "What explains the {delta}",

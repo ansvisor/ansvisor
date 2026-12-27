@@ -5644,6 +5644,31 @@
   },
   "chatWhy": {
     "aria": "Warum hat es sich verändert",
+    "versus": "{now} ggü. {before}",
+    "was": "vorher {value}",
+    "promptsChanged": "Zwischen den beiden Zeiträumen: {added, number} Prompts hinzugefügt, {removed, number} entfernt.",
+    "beforeNow": "Vorher → jetzt",
+    "allPrompts": "Alle Prompts",
+    "samePrompts": "Gleiche Prompts",
+    "namedMost": "Am häufigsten in Antworten genannt, {days}",
+    "you": "Sie",
+    "answersToOpen": "Antworten zum Öffnen",
+    "notNamed": "Nicht genannt",
+    "place": "Sie: Platz {place}",
+    "measured": "So wurde gemessen",
+    "lead": {
+      "swing": "Innerhalb der normalen Schwankung.",
+      "noData": "Nicht genug Daten für eine Erklärung.",
+      "promptsMostly": "Vor allem die geänderte Prompt-Liste, nicht Ihre Antworten.",
+      "prompts": "Der größte Teil: Ihre Prompt-Liste hat sich geändert.",
+      "engines": "Der größte Teil: Eine Plattform kam hinzu oder fiel weg.",
+      "lostCitations": "Der größte Teil: verlorene Zitierungen.",
+      "gainedCitations": "Der größte Teil: neue Zitierungen.",
+      "rivalIn": "Der größte Teil: Ein Mitbewerber kam in die Antworten.",
+      "rivalOut": "Der größte Teil: Ein Mitbewerber fiel aus den Antworten.",
+      "site": "Der größte Teil: eine Änderung auf Ihrer Website.",
+      "shifts": "Kleine Verschiebungen über viele KI-Antworten."
+    },
     "metrics": {
       "visibility": "Sichtbarkeit",
       "visibility_score": "Sichtbarkeitswert",
@@ -5656,7 +5681,6 @@
     "units": {
       "positions": "Positionen"
     },
-    "change": "{delta} · {days, plural, one {# Tag} other {# Tage}}",
     "withinSwing": "Im normalen Schwankungsbereich (±{band} bei dieser Stichprobengröße)",
     "notEnoughData": "Nicht genügend Daten",
     "explains": "Was das {delta} erklärt",

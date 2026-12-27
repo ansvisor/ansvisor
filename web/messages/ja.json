@@ -5633,6 +5633,31 @@
   },
   "chatWhy": {
     "aria": "変動の理由",
+    "versus": "{now}（比較：{before}）",
+    "was": "以前は {value}",
+    "promptsChanged": "2つの期間の間に、Promptが{added, number}件追加され、{removed, number}件削除されました。",
+    "beforeNow": "以前 → 現在",
+    "allPrompts": "すべてのPrompt",
+    "samePrompts": "同じPrompt",
+    "namedMost": "回答で最も多く言及（{days}）",
+    "you": "自社",
+    "answersToOpen": "確認できる回答",
+    "notNamed": "言及なし",
+    "place": "自社：{place}番目",
+    "measured": "測定方法",
+    "lead": {
+      "swing": "通常の変動の範囲内です。",
+      "noData": "理由を示すにはデータが足りません。",
+      "promptsMostly": "主な要因は回答ではなく、Prompt一覧の変更です。",
+      "prompts": "最大の要因：Prompt一覧が変わりました。",
+      "engines": "最大の要因：プラットフォームの追加または削除。",
+      "lostCitations": "最大の要因：失われた引用。",
+      "gainedCitations": "最大の要因：新しい引用。",
+      "rivalIn": "最大の要因：競合が回答に入りました。",
+      "rivalOut": "最大の要因：競合が回答から外れました。",
+      "site": "最大の要因：サイトの変更。",
+      "shifts": "多くのAI回答での小さな変動です。"
+    },
     "metrics": {
       "visibility": "可視性",
       "visibility_score": "可視性スコア",
@@ -5645,7 +5670,6 @@
     "units": {
       "positions": "順位"
     },
-    "change": "{delta} · {days, plural, other {#日間}}",
     "withinSwing": "通常の変動範囲内（このサンプルサイズでは±{band}）",
     "notEnoughData": "データが不足しています",
     "explains": "{delta}の要因",

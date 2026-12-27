@@ -259,6 +259,8 @@ export function explainScoreChange(input: {
       : part === 'position'
         ? round(positionFactor(t), 2)
         : round((100 * (part === 'mention' ? t.mentionAnswers : t.citationAnswers)) / t.answers);
+  const sameA = scoreOf(totalIn(sets.trackedBoth, 'a'));
+  const sameB = scoreOf(totalIn(sets.trackedBoth, 'b'));
   // The change as the Insights card shows it: between the two rounded scores.
   const shown = valueA === null || valueB === null ? null : round(round(valueB) - round(valueA));
 
@@ -284,6 +286,12 @@ export function explainScoreChange(input: {
       share: setChangedOf(sets) && mixShare !== null ? Math.round(mixShare) : null,
       ...setNames(cells, sets),
     },
+    same_set: setChangedOf(sets)
+      ? {
+          value_a: sameA === null ? null : round(sameA),
+          value_b: sameB === null ? null : round(sameB),
+        }
+      : null,
     components: PARTS.map((part) => ({
       kind: part,
       weight: W[part],

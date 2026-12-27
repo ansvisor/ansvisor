@@ -214,6 +214,76 @@ describe('explainChangeFor', () => {
     expect(rpcArgs).toEqual([]);
   });
 
+  it('adds who the last days’ answers name most, and one answer of each kind to open', async () => {
+    lostCells();
+    const day = { brand_id: BRAND, day: '2026-10-17', platform: 'chatgpt-web', region: 'US' };
+    db.tables.insights_brand_daily = [
+      { ...day, model_used: 'gpt-5', answer_count: 60, mention_answers: 6 },
+      { ...day, model_used: 'gpt-5.1', answer_count: 40, mention_answers: 4 },
+      // Another platform's, and a day of the earlier period's.
+      { ...day, platform: 'gemini', model_used: 'g', answer_count: 900, mention_answers: 900 },
+      { ...day, day: '2026-10-08', model_used: 'gpt-5', answer_count: 900, mention_answers: 900 },
+    ];
+    db.tables.insights_competitor_daily = [
+      { ...day, competitor_id: 'c1', model_used: 'gpt-5', answer_count: 30, mention_answers: 30 },
+      { ...day, competitor_id: 'c1', model_used: 'gpt-5.1', answer_count: 24, mention_answers: 24 },
+      { ...day, competitor_id: 'c2', model_used: 'gpt-5', answer_count: 9, mention_answers: 9 },
+      // Merged or deleted: no name to show.
+      { ...day, competitor_id: 'gone', model_used: 'gpt-5', answer_count: 60, mention_answers: 60 },
+    ];
+    db.tables.competitors = [
+      { id: 'c1', brand_id: BRAND, name: 'Lumora', domain: null },
+      { id: 'c2', brand_id: BRAND, name: 'Rival', domain: null },
+      { id: 'c1', brand_id: THEIR_BRAND, name: 'Not ours', domain: null },
+    ];
+    db.tables.prompts = ['p1', 'p2', 'p3'].map((id) => ({
+      id,
+      brand_id: BRAND,
+      text: `text ${id}`,
+    }));
+    const at = (id: string, prompt: string, position: number | null, brand = BRAND) => ({
+      ...answer(id, '2026-10-17T06:00:00Z', []),
+      brand_id: brand,
+      prompt_id: prompt,
+      mention_position: position,
+      mention_count: position === null ? 0 : 1,
+    });
+    db.tables.prompt_results = [
+      at('theirs', 'p1', 1, THEIR_BRAND),
+      at('first', 'p1', 1),
+      at('later', 'p2', 4),
+      at('none', 'p3', null),
+    ];
+    const out = await explainChangeFor(auth, { brandId: BRAND, metric: 'mention_rate' }, NOW);
+    if (!out || 'ok' in out) throw new Error('no analysis');
+    expect(out.analysis.named).toEqual({
+      from: '2026-10-12',
+      to: '2026-10-18',
+      you: 10,
+      rivals: [
+        { name: 'Lumora', rate: 54 },
+        { name: 'Rival', rate: 9 },
+      ],
+    });
+    expect(out.analysis.answers!.map((a) => [a.prompt, a.position, a.answer.id])).toEqual([
+      ['text p1', 1, 'first'],
+      ['text p2', 4, 'later'],
+      ['text p3', null, 'none'],
+    ]);
+  });
+
+  it('keeps the analysis when what the card adds can’t be read', async () => {
+    lostCells();
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    db.failures.insights_brand_daily = { message: 'down' };
+    const out = await explainChangeFor(auth, { brandId: BRAND, metric: 'mention_rate' }, NOW);
+    delete db.failures.insights_brand_daily;
+    said.mockRestore();
+    if (!out || 'ok' in out) throw new Error('no analysis');
+    expect(out.analysis.named).toBeNull();
+    expect(out.analysis.value_b).not.toBeNull();
+  });
+
   it('finds a site change in the moved cells’ answers, read period by period', async () => {
     lostCells();
     db.tables.prompt_results = [

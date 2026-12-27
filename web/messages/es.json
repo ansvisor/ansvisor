@@ -5638,6 +5638,31 @@
   },
   "chatWhy": {
     "aria": "Por qué ha cambiado",
+    "versus": "{now} frente a {before}",
+    "was": "antes {value}",
+    "promptsChanged": "Entre los dos periodos: {added, number} Prompts añadidos y {removed, number} eliminados.",
+    "beforeNow": "Antes → ahora",
+    "allPrompts": "Todos los Prompts",
+    "samePrompts": "Los mismos Prompts",
+    "namedMost": "Los más nombrados en las respuestas, {days}",
+    "you": "Usted",
+    "answersToOpen": "Respuestas para abrir",
+    "notNamed": "No nombrado",
+    "place": "Usted: n.º {place}",
+    "measured": "Cómo se midió",
+    "lead": {
+      "swing": "Dentro de la variación normal.",
+      "noData": "No hay datos suficientes para explicarlo.",
+      "promptsMostly": "Sobre todo el cambio en la lista de Prompts, no sus respuestas.",
+      "prompts": "La mayor parte: su lista de Prompts cambió.",
+      "engines": "La mayor parte: se añadió o se quitó una plataforma.",
+      "lostCitations": "La mayor parte: citas perdidas.",
+      "gainedCitations": "La mayor parte: citas nuevas.",
+      "rivalIn": "La mayor parte: un competidor entró en las respuestas.",
+      "rivalOut": "La mayor parte: un competidor salió de las respuestas.",
+      "site": "La mayor parte: un cambio en su sitio.",
+      "shifts": "Pequeños cambios en muchas respuestas de IA."
+    },
     "metrics": {
       "visibility": "Visibilidad",
       "visibility_score": "Puntuación de visibilidad",
@@ -5650,7 +5675,6 @@
     "units": {
       "positions": "posiciones"
     },
-    "change": "{delta} · {days, plural, one {# día} other {# días}}",
     "withinSwing": "Dentro de la variación normal (±{band} con este tamaño de muestra)",
     "notEnoughData": "No hay suficientes datos",
     "explains": "Qué explica el cambio de {delta}",
