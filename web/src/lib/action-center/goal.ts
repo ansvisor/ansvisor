@@ -5,8 +5,9 @@ import type { StoryFamily } from './story';
  * How far an action's goal ("Done when") reaches: the one place that says so.
  * A goal is a target to measure the action against, never a forecast.
  *
- *  - What was lost, held or broken: all of it. The brand really had those
- *    prompts, pages or visits, so the goal is what it had.
+ *  - What the brand holds now, or can simply fix: all of it.
+ *  - What was lost: LOSS_SHARE of it back. Winning back every lost prompt by
+ *    the goal's date isn't realistic.
  *  - A gap, where the brand isn't yet: the next step from where it is now,
  *    GAP_STEP_SHARE of the items, GAP_STEP_MAX at most, never fewer than one.
  *  - A topic: a rate, not a prompt count. Its prompts are added, paused and
@@ -14,6 +15,8 @@ import type { StoryFamily } from './story';
  *    stale. A fall aims at the rate it fell from, a gap GAP_STEP_POINTS up.
  */
 
+/** Share of the lost items the goal asks back: 5 of 7. */
+export const LOSS_SHARE = 0.7;
 /** Share of a gap's items the goal asks for: 1 in 5. */
 export const GAP_STEP_SHARE = 0.2;
 /** The most items a gap's goal asks for, however big the gap. */
@@ -22,6 +25,15 @@ export const GAP_STEP_MAX = 10;
 export const GAP_STEP_POINTS = 10;
 /** Days to the goal when the action has no due date. */
 export const GOAL_DAYS = 30;
+
+/** Families about something the brand had and lost. */
+const LOSS_FAMILIES: readonly StoryFamily[] = [
+  'citationLoss',
+  'visibilityLoss',
+  'mentionLoss',
+  'trafficLoss',
+  'searchLoss',
+];
 
 /** Families about something the brand doesn't have yet. */
 const GAP_FAMILIES: readonly StoryFamily[] = [
@@ -38,6 +50,7 @@ const GAP_FAMILIES: readonly StoryFamily[] = [
 /** How many of the action's `count` items its goal asks for. */
 export function goalTarget(family: StoryFamily, count: number): number {
   if (count <= 0) return 0;
+  if (LOSS_FAMILIES.includes(family)) return Math.ceil(count * LOSS_SHARE);
   if (!GAP_FAMILIES.includes(family)) return count;
   return Math.min(GAP_STEP_MAX, Math.max(1, Math.ceil(count * GAP_STEP_SHARE)));
 }

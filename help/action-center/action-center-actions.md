@@ -243,7 +243,8 @@ The title's count, **Why this action?** and the **Goal** all count the same prom
 
 The **Goal** is a target to measure the action against, not a forecast. It fits the kind of work:
 
-- **Winning back or keeping**: everything you had. Seven prompts lost their citations, so the goal is all seven.
+- **Winning back**: 70% of what you lost, rounded up. Seven prompts lost their citations, so the goal is 5 of 7.
+- **Keeping or fixing**: all of it.
 - **A topic that fell**: the AI visibility it fell from, such as "back to 40%". It's a rate because a topic's prompts change over time.
 - **A gap**: the next step from where you are now. That is 1 in 5 of the prompts or pages, 10 at most, or 10 points more for a topic.
 - **Sites AI answers cite**: being named on, or linked from, 1 in 5 of the listed sites, 10 at most. The prompts listed with them are examples.

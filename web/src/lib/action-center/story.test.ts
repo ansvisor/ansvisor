@@ -84,13 +84,13 @@ describe('actionStory', () => {
     expect(told.why).toBe(
       '7 prompts in AI Rank Tracker lost their citations to acme.example on Gemini, Google AI Overviews, and ChatGPT between Oct 2 and Oct 9.',
     );
-    // All seven were cited before; 30 days after the action was raised.
-    expect(told.goal).toBe('Citations back on all 7 prompts by Nov 8.');
+    // 70% of 7, rounded up; 30 days after the action was raised.
+    expect(told.goal).toBe('Citations back on ≥5 of 7 prompts by Nov 8.');
   });
 
   it('dates the goal by the due date when the action has one', () => {
     expect(tell(lostSeven, { dueDate: '2026-11-20' })!.goal).toBe(
-      'Citations back on all 7 prompts by Nov 20.',
+      'Citations back on ≥5 of 7 prompts by Nov 20.',
     );
   });
 
@@ -458,7 +458,7 @@ describe('actionStory over the Affected tab’s set (UX audit AC-20, AC-23)', ()
     // Five prompts and the goal out of five; no estimated AI searches (owner, 2026-12-14).
     expect(told.why).toMatch(/^5 prompts in AI Rank Tracker lost/);
     expect(told.why).not.toContain('AI searches');
-    expect(told.goal).toBe('Citations back on all 5 prompts by Nov 8.');
+    expect(told.goal).toBe('Citations back on ≥4 of 5 prompts by Nov 8.');
   });
 });
 
@@ -467,7 +467,7 @@ describe('a passed goal date (UX audit AC-21, decision D9)', () => {
   it('is flagged on an open action once the day has gone, never moved', () => {
     const told = tell(lostSeven)!;
     // Raised Oct 9: the goal day is Nov 8, as the sentence says, and stays so.
-    expect(told.goal).toBe('Citations back on all 7 prompts by Nov 8.');
+    expect(told.goal).toBe('Citations back on ≥5 of 7 prompts by Nov 8.');
     expect(goalDatePassed(told, 'in_progress', now)).toBe(true);
     expect(goalDatePassed(told, 'on_hold', now)).toBe(true);
   });
@@ -622,7 +622,11 @@ describe('goalTarget', () => {
     ['visibilityGap', 1, 1],
     ['visibilityGap', 12, 3],
     ['visibilityGap', 500, 10],
-    ['citationLoss', 60, 60],
+    ['citationLoss', 7, 5],
+    ['citationLoss', 60, 42],
+    ['mentionLoss', 1, 1],
+    ['trafficLoss', 10, 7],
+    ['visibilityGain', 7, 7],
     ['technicalIssue', 4, 4],
     ['visibilityGap', 0, 0],
   ] as [StoryFamily, number, number][])('%s of %i asks for %i', (family, count, target) => {
