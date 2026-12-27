@@ -21051,7 +21051,12 @@
         "ready": "İlk sonuçlarınız hazır",
         "readyHint": "Yapay zekânın sizin için ne dediğini takip edilen promptlarda görün.",
         "see": "Sonuçları gör",
-        "close": "Kapat"
+        "close": "Kapat",
+        "list": {
+          "title": "Hazır bir prompt listeniz mi var?",
+          "hint": "Listeyi yapıştırın ya da dosya yükleyin. Promptlarınız {goal} prompt hedefine sayılır.",
+          "add": "Listemi ekle"
+        }
       }
     },
     "discover": {
@@ -32249,7 +32254,7 @@
   },
   "guide": {
     "title": "Rehber",
-    "description": "Ansvisor'ın her bölümü ne işe yarar, menünüzdeki sırayla.",
+    "description": "Ansvisor’ın her bölümü ne işe yarar ve nasıl kullanılır.",
     "areas": "Ansvisor'ın bölümleri",
     "tab": "Sekme",
     "see": "Ne görürsünüz",
@@ -32555,7 +32560,294 @@
         }
       }
     },
-    "takeTour": "Turu başlat"
+    "takeTour": "Turu başlat",
+    "howDoI": "Nasıl yaparım…",
+    "noTopic": "Aramanızla eşleşen konu yok.",
+    "tabs": "{area} sekmeleri",
+    "openTab": "{tab} sekmesini aç",
+    "tryIt": "Deneyin",
+    "askTopic": "Ask Ansvisor",
+    "topicQuestion": "{topic}: Ansvisor’da bunu nasıl yaparım?",
+    "manageOnly": "Admin ve yöneticiler için",
+    "clip": {
+      "label": "Video: {topic}",
+      "seconds": "{count} sn",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "q1": "yeni başlayanlar için en iyi kahve aboneliği",
+      "q2": "hangi kahve aboneliğinde bir ay atlanabiliyor",
+      "q3": "espresso için en iyi kahve çekirdeği",
+      "q4": "en iyi kafeinsiz kahve aboneliği",
+      "q5": "arkadaşa hediye edilecek en iyi kahve",
+      "selected": "2 seçildi",
+      "paste": "Promptları yapıştırın, her satıra bir tane",
+      "answerStart": "Yeni başlayanların çoğu, demleme yönteminize göre çekirdek seçen <mark>Brewline</mark> ile başlıyor…",
+      "answerFull": "Yeni başlayanların çoğu, demleme yönteminize göre çekirdek seçen ve her teslimatı değiştirmenize izin veren <mark>Brewline</mark> ile başlıyor. Northbound Roasters’ın seçeneği daha fazla ama fiyatı daha yüksek.",
+      "answerMore": "<mark>Brewline</mark> bir ayı atlamanıza da izin veriyor.",
+      "startsItself": "İlk yanıtlar kendiliğinden başlar."
+    },
+    "topicGroups": {
+      "start": "Başlangıç",
+      "control": "Takip edilenleri yönetin",
+      "organize": "Bulun ve düzenleyin",
+      "results": "Sonuçları okuyun",
+      "download": "İndirme",
+      "howTo": "Nasıl yapılır",
+      "place": "Yerinizi bilin",
+      "read": "Okuyun",
+      "act": "Harekete geçin"
+    },
+    "topics": {
+      "auto": {
+        "title": "Takip nasıl çalışır",
+        "s1": "Bir prompt ekleyin. İlk yanıtları kendiliğinden başlar.",
+        "s2": "Sonrasında her gün, isterseniz haftada bir yeniden sorarız.",
+        "s3": "Dilediğiniz zaman geri dönün: en yeni yanıtlar <b>{tracked}</b> sayfasındadır.",
+        "why": "Çalıştırmanız ya da zamanlamanız gereken bir şey yok. Sizin için sorar, toplar ve puanlarız."
+      },
+      "own": {
+        "title": "Kendi prompt listenizi ekleyin",
+        "s1": "<b>{addPrompt}</b> düğmesine, ardından <b>{bulkImport}</b> seçeneğine tıklayın.",
+        "s2": "Her satıra bir prompt yapıştırın ya da bir Excel veya CSV dosyası yükleyin. <b>{topic}</b> ve <b>{tags}</b> sütunları isteğe bağlıdır.",
+        "s3": "Ön izlemeyi kontrol edin: <b>{isNew}</b>, <b>{duplicate}</b> ya da <b>{overLimit}</b>.",
+        "s4": "<b>{trackOn}</b> altında platformları seçin, sonra <b>{importIt}</b> düğmesine tıklayın.",
+        "why": "Önemli olduğunu zaten bildiğiniz soruları getirin, tek seferde 10.000 taneye kadar."
+      },
+      "data": {
+        "title": "Veriler nereden geliyor",
+        "s1": "Her promptu seçtiğiniz her platformda, ülkenizden soruyoruz.",
+        "s2": "Her yanıtı okuyoruz: adınız geçiyor mu, ne kadar erken geçiyor ve hangi sayfalar kaynak gösteriliyor.",
+        "s3": "<b>{visibility}</b> skoru bunu 0 ile 100 arasında puanlar; rakipleriniz için de aynı şekilde.",
+        "why": "Her rakam, açıp okuyabileceğiniz gerçek AI yanıtlarından gelir."
+      },
+      "pause": {
+        "title": "Promptları duraklatın ve sürdürün",
+        "s1": "Tek bir prompt için: … menüsünü açın ve <b>{pauseTracking}</b> seçeneğini seçin.",
+        "s2": "Birkaç prompt için: onları işaretleyin, sonra beliren çubukta <b>{pause}</b> düğmesine tıklayın.",
+        "s3": "Filtrelerinize uyan tüm promptlar için: en üstteki kutuyu işaretleyin, sonra eşleşen tüm promptları seçin.",
+        "s4": "<b>{resume}</b> düğmesi takibi yeniden başlatır. Geçmiş sonuçlar kalır.",
+        "why": "Duraklatılan promptlar planınızdan düşmez, böylece daha iyilerine yer açarsınız."
+      },
+      "weekly": {
+        "title": "Günlük ya da haftalık takip edin",
+        "s1": "Promptları işaretleyin ve <b>{frequency}</b> düğmesine tıklayın.",
+        "s2": "<b>{daily}</b> ya da <b>{weekly}</b> seçeneğini, sonra günü seçin.",
+        "s3": "Önceki ve sonraki prompt konumlarınızı kontrol edip kaydedin.",
+        "why": "Haftalık bir prompt beşte bir sayılır, böylece aynı planla çok daha fazlasını takip edersiniz. Growth ve Enterprise planlarında."
+      },
+      "loc": {
+        "title": "Başka konumlarda takip edin",
+        "s1": "Promptları işaretleyin, <b>{locations}</b> menüsünü açın ve <b>{addLocations}</b> seçeneğini seçin.",
+        "s2": "Ülke, ABD eyaleti ya da şehir seçin.",
+        "s3": "<b>{planUsage}</b> bölümünü kontrol edip kaydedin.",
+        "s4": "Konumları yan yana karşılaştırmak için görünümü <b>{locations}</b> olarak değiştirin.",
+        "why": "AI’nin sizi nerede önerdiğini, nerede önermediğini görün. Her konum planınızdan düşer."
+      },
+      "search": {
+        "title": "Bir prompt arayın",
+        "s1": "Tablonun sağ üstündeki arama düğmesine tıklayın.",
+        "s2": "Prompttan bir kelime yazın.",
+        "s3": "Temizlemek için × işaretine basın.",
+        "why": "Yalnızca ekrandakilerde değil, tüm promptlarınızda arar."
+      },
+      "perf": {
+        "title": "Performansa göre filtreleyin",
+        "s1": "<b>{performance}</b> filtresini açın.",
+        "s2": "Nerede durduğunuzu görmek için <b>{best}</b>, <b>{good}</b>, <b>{late}</b> ya da <b>{missing}</b> seçeneğini seçin.",
+        "s3": "Neyin değiştiğini görmek için <b>{lost}</b> ya da <b>{won}</b> seçeneğini seçin.",
+        "s4": "<b>{missing}</b> filtresine <b>{choose}</b> aşamasını da ekleyin: bunlar adınızın geçmediği satın alma sorularıdır.",
+        "why": "En çok kazanacağınız promptlara doğrudan gidersiniz."
+      },
+      "tags": {
+        "title": "Üzerinde çalışacağınız promptları etiketleyin",
+        "s1": "Promptları işaretleyin, <b>{tags}</b> menüsünü açın ve <b>{addTags}</b> seçeneğini seçin.",
+        "s2": "Kampanya ya da ürün grubu gibi kendi kelimenizi yazın.",
+        "s3": "Yalnızca onları görmek için <b>{tags}</b> filtresini kullanın.",
+        "why": "Ekibiniz aynı listeden çalışır. Bir prompt en fazla 10 etiket alabilir."
+      },
+      "board": {
+        "title": "Çalışmayı panodan izleyin",
+        "s1": "Görünümü <b>{board}</b> olarak değiştirin.",
+        "s2": "Kartı <b>{toDo}</b> sütunundan <b>{inProgress}</b> sütununa, oradan <b>{done}</b> sütununa taşımak için üzerindeki düğmeye tıklayın.",
+        "s3": "Tek bir platformu ya da etiketi görmek için filtreleri kullanın.",
+        "why": "Herkes neyin üzerinde çalışıldığını ve neyin bittiğini görür."
+      },
+      "cols": {
+        "title": "Sütunlarınızı seçin",
+        "s1": "<b>{columns}</b> düğmesine tıklayın.",
+        "s2": "Bir sütunu göstermek için işaretleyin, yerini değiştirmek için sürükleyin.",
+        "s3": "Admin ve yöneticiler kendi görünümlerini markadaki herkesle paylaşabilir.",
+        "why": "Yalnızca karar verirken kullandığınız rakamlar kalsın."
+      },
+      "focus": {
+        "title": "Tam ekran kullanın",
+        "s1": "Bilgisayarda, arama düğmesinin yanındaki ok simgesine, yani <b>{focusMode}</b> düğmesine tıklayın.",
+        "s2": "Tabloyla tüm pencere genişliğinde çalışın.",
+        "s3": "Çıkmak için Esc tuşuna basın.",
+        "why": "Tek bakışta daha fazla prompt görürsünüz."
+      },
+      "answer": {
+        "title": "AI yanıtlarının tamamını okuyun",
+        "s1": "Bir promptun … menüsünü açın ve <b>{seeAnswers}</b> seçeneğini seçin.",
+        "s2": "Yanıtlarını gün gün görmek için bir platforma tıklayın.",
+        "s3": "O günün yanıtını okumak için göz simgesine tıklayın.",
+        "s4": "Yanıtın tamamını kaynaklarıyla görmek için <b>{fullPage}</b> düğmesine tıklayın.",
+        "why": "AI’nin sizin ve rakipleriniz hakkında kullandığı ifadeleri aynen görürsünüz."
+      },
+      "demand": {
+        "title": "{demand} ve {competition} ne demek",
+        "s1": "<b>{demand}</b>, promptun kendi kelimelerinin Google’da ne kadar arandığını, diğer promptlarınıza kıyasla 1 ile 5 çubuk arasında gösterir.",
+        "s2": "Anahtar kelimeleri ve aylık aranma sayılarını görmek için çubukların üzerine gelin.",
+        "s3": "<b>{competition}</b>, reklam verenlerin Google Ads’te bu anahtar kelimeler için ne kadar yarıştığını gösterir.",
+        "why": "İnsanların çok aradığı ama AI’nin sizi atladığı bir prompt, başlamak için iyi bir yerdir. {demand} değeri AI aramalarını saymaz."
+      },
+      "csv": {
+        "title": "Promptlarınızı indirin",
+        "s1": "İstediğiniz filtreleri ayarlayın.",
+        "s2": "Sayfanın sağ üstündeki indirme simgesine, yani <b>{exportCsv}</b> düğmesine tıklayın.",
+        "why": "Liste Excel ya da Google E-Tablolar’da açılır."
+      },
+      "all": {
+        "title": "AI yanıtlarını indirin",
+        "s1": "<b>{visibility}</b> sayfasını, ardından <b>{exportMenu}</b> menüsünü açın.",
+        "s2": "<b>{exportAll}</b> seçeneğini ve en fazla 92 günlük bir tarih aralığını seçin.",
+        "s3": "Dosya türünü seçin ve <b>{startExport}</b> düğmesine tıklayın.",
+        "s4": "Hazır olduğunda size e-posta göndeririz. Dosya 7 gün boyunca saklanır.",
+        "why": "Her yanıtın tamamı, kaynakları ve adı geçen rakiplerle birlikte."
+      },
+      "find": {
+        "title": "Yeni promptlar bulun",
+        "s1": "<b>{findNew}</b> düğmesine tıklayın.",
+        "s2": "Nereden aranacağını seçin: verileriniz, konular, sayfalar ya da kendi anahtar kelimeleriniz.",
+        "s3": "Alıcılarınızın soracağı promptlarda + düğmesine basın.",
+        "why": "Tahminleri değil, gerçek satın alma sorularını takip edersiniz."
+      },
+      "newTopic": {
+        "title": "Yeni bir konu başlatın",
+        "s1": "<b>{newTopics}</b> bölümüne geçin.",
+        "s2": "Bir fikir seçin: promptları sizin için yazılmıştır.",
+        "s3": "İstediklerinizi seçin. Konu da onlarla birlikte eklenir.",
+        "why": "Yeni bir alana soruları hazır olarak girersiniz."
+      },
+      "topicRead": {
+        "title": "Nerede kazanıp nerede kaybettiğinizi görün",
+        "s1": "Üstteki <b>{bestPerformer}</b> ve <b>{biggestGap}</b> kartlarını okuyun.",
+        "s2": "Tabloyu <b>{visibility}</b> sütununa göre sıralayın.",
+        "s3": "Orada kimin önde olduğunu görmek için <b>{topCompetitor}</b> sütununa bakın.",
+        "s4": "Eğilimini ve promptlarını görmek için bir konuya tıklayın.",
+        "why": "Bir sonraki içeriğinizin konusunu seçebilirsiniz."
+      },
+      "topicManage": {
+        "title": "Konu ekleyin, adını değiştirin ya da silin",
+        "s1": "<b>{manageTopics}</b> düğmesine tıklayın.",
+        "s2": "Bir ad yazıp Enter tuşuna basın ya da konunun yanındaki kalem veya çöp kutusu simgesini kullanın.",
+        "s3": "Bir konuyu silmek, promptlarını ve sonuçlarını silmez.",
+        "why": "Net konular her raporun okunmasını kolaylaştırır."
+      },
+      "fanoutRead": {
+        "title": "AI’nin ne aradığını görün",
+        "s1": "<b>{byPrompt}</b> görünümünde, aramalarını görmek için bir promptu açın.",
+        "s2": "En sık tekrarlananlar için <b>{highFrequency}</b> görünümüne geçin.",
+        "why": "AI’nin kaynak bulurken kullandığı kelimeleri öğrenirsiniz. ChatGPT aramalarını paylaşır; diğer platformların çoğu paylaşmaz."
+      },
+      "fanoutUse": {
+        "title": "Bu aramaları içeriğinizde kullanın",
+        "s1": "<b>{words}</b> bölümünü açın.",
+        "s2": "<b>{onSite}</b> sütununda sayfası olmayan kelimeleri bulun ve sayfa yazmak için <b>{create}</b> düğmesine tıklayın.",
+        "s3": "Bir aramayı prompt olarak takip etmek için yanındaki + düğmesine basın.",
+        "why": "Sayfalarınız, AI’nin gerçekten yaptığı aramalara yanıt verir."
+      },
+      "score": {
+        "title": "Görünürlük skorunuzu okuyun",
+        "s1": "0 ile 100 arasındaki skorunuza ve sıranıza bakın.",
+        "s2": "Arkasındaki yanıtları okumak için <b>{seeKpiAnswers}</b> düğmesine tıklayın.",
+        "s3": "Tam hesaplama için <b>{formulas}</b> bölümünü açın.",
+        "why": "Skor; adınızın ne sıklıkla geçtiğini, ne sıklıkla kaynak gösterildiğinizi ve adınızın ne kadar erken geçtiğini birleştirir."
+      },
+      "compare": {
+        "title": "Kendinizi rakiplerinizle karşılaştırın",
+        "s1": "<b>{leaderboard}</b> bölümünü okuyun: kim, ne kadar farkla önünüzde.",
+        "s2": "<b>{rivals}</b> altında <b>{visibility}</b>, <b>{shareOfVoice}</b>, <b>{position}</b> ve <b>{chosenFirst}</b> arasında geçiş yapın.",
+        "s3": "<b>{chosenFirst}</b> altında <b>{rivalFirst}</b> listesine bakın.",
+        "why": "Sırada hangi rakibi, hangi platformda geçmeniz gerektiğini bilirsiniz."
+      },
+      "platform": {
+        "title": "En zayıf platformunuzu bulun",
+        "s1": "<b>{byPlatform}</b> bölümüne gidin.",
+        "s2": "Her satırda <b>{visibility}</b> ve <b>{change}</b> değerlerini karşılaştırın.",
+        "s3": "Yalnızca o platformu görmek için <b>{aiModel}</b> filtresini kullanın.",
+        "why": "Emeğinizi en çok büyüyebileceğiniz yere verirsiniz."
+      },
+      "why": {
+        "title": "Skorunuzun neden değiştiğini öğrenin",
+        "s1": "Tek bir gün yerine 7 ya da 30 gün seçin.",
+        "s2": "<b>{moved}</b> bölümünü okuyun.",
+        "s3": "Sade bir açıklama için <b>{askWhy}</b> düğmesine tıklayın.",
+        "why": "Yalnızca rakam üzerinde değil, nedeni üzerinde çalışırsınız."
+      },
+      "next": {
+        "title": "Sırada ne yapacağınızı bilin",
+        "s1": "Koyu renkli karttaki <b>{showSuggestions}</b> düğmesine tıklayın.",
+        "s2": "<b>{nextGoal}</b> ve <b>{firstMoves}</b> bölümlerini okuyun.",
+        "s3": "İlk maddeyle başlayın: <b>{buildPlan}</b>, <b>{createContent}</b> ya da <b>{reviewTrack}</b>.",
+        "why": "Kendi verilerinizden seçilen en fazla üç ilk adım."
+      },
+      "skip": {
+        "title": "Sizi atlayan yanıtları görün",
+        "s1": "<b>{summary}</b> sekmesinde tüm AI yanıtlarını gösteren çubuğa bakın.",
+        "s2": "Siz yokken hangi rakibin adının geçtiğini görün.",
+        "s3": "Bunun en çok hangi platformda ya da konuda olduğunu görmek için filtreleri kullanın.",
+        "why": "Sizi atlayan yanıtlar, büyüme alanınızdır."
+      },
+      "say": {
+        "title": "AI’nin sizin için ne dediğini okuyun",
+        "s1": "<b>{summary}</b> sekmesinde <b>{saysAboutYou}</b> bölümüne gidin.",
+        "s2": "<b>{praise}</b>, <b>{neutral}</b> ve <b>{criticism}</b> arasında geçiş yapın.",
+        "s3": "Hepsini okumak için <b>{answers}</b> bölümünü açın.",
+        "why": "Markanızı alıcılarınızın okuduğu şekliyle görürsünüz."
+      },
+      "fix": {
+        "title": "Bir eleştiri için harekete geçin",
+        "s1": "<b>{saysAboutYou}</b> altında <b>{criticism}</b> görünümünü açın.",
+        "s2": "Alıntının üzerindeki <b>{fix}</b> düğmesine tıklayın.",
+        "s3": "Görevlerini <b>{actionCenter}</b> sayfasından takip edin.",
+        "why": "Görevler, o yanıtın dayandığı kaynaklar üzerinde çalışır."
+      },
+      "share": {
+        "title": "Bulduklarınızı paylaşın",
+        "s1": "Yapıştırmaya hazır bir metin için <b>{copySummary}</b> düğmesine tıklayın.",
+        "s2": "Filtrelerinize uyan yanıtlar için <b>{exportCsv}</b> düğmesine tıklayın.",
+        "why": "Ekibiniz aynı bilgilere saniyeler içinde ulaşır."
+      },
+      "pages": {
+        "title": "AI’nin hangi sayfaları kaynak gösterdiğini görün",
+        "s1": "<b>{sources}</b> sekmesinde <b>{urls}</b> görünümünü açın.",
+        "s2": "<b>{you}</b>, <b>{competitors}</b> ve <b>{thirdParty}</b> arasında geçiş yapın.",
+        "s3": "Bir sayfayı kaynak gösteren tüm yanıtları görmek için sayfaya tıklayın.",
+        "why": "Pazarınızda AI’nin ne tür sayfalar kullandığını öğrenirsiniz."
+      },
+      "decay": {
+        "title": "Atıf kaybeden sayfaları yakalayın",
+        "s1": "<b>{decay}</b> görünümünü açın.",
+        "s2": "<b>{yours}</b> seçeneğini seçin.",
+        "s3": "Nerede durduğunu ve şimdi orada kimin kaynak gösterildiğini görmek için bir sayfaya tıklayın.",
+        "why": "Bir sayfayı yanıtlardan tamamen kaybolmadan yenileyebilirsiniz."
+      },
+      "gaps": {
+        "title": "Sizi dışarıda bırakan siteleri bulun",
+        "s1": "<b>{gaps}</b> görünümünü açın.",
+        "s2": "En çok kaynak gösterilen sitelerle başlayın.",
+        "s3": "Sayfalarını ve arkasındaki promptları görmek için <b>{outreach}</b> listesini açın.",
+        "why": "İletişime geçebileceğiniz blog, forum ve medya sitelerinin hazır listesini alırsınız."
+      },
+      "google": {
+        "title": "Google’ı AI ile karşılaştırın",
+        "s1": "Google Search Console’u bağlayın.",
+        "s2": "<b>{googleVsAi}</b> görünümünü açın.",
+        "s3": "Google’da iyi sıralanan ama AI’nin kaynak göstermediği sayfaları arayın.",
+        "why": "Bu sayfalar zaten güçlü, bu yüzden başlamak için iyi bir yerdir."
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} / {total}",

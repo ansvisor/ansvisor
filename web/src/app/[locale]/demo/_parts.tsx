@@ -31,6 +31,7 @@ export const DEMO_SECTIONS = [
   'competitors',
   'citations',
   'actions',
+  'guide',
 ] as const;
 export type DemoSection = (typeof DEMO_SECTIONS)[number];
 

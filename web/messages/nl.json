@@ -21059,7 +21059,12 @@
         "ready": "Uw eerste resultaten zijn klaar",
         "readyHint": "Bekijk bij uw gevolgde prompts wat AI over u zegt.",
         "see": "Resultaten bekijken",
-        "close": "Sluiten"
+        "close": "Sluiten",
+        "list": {
+          "title": "Hebt u al een promptlijst?",
+          "hint": "Plak de lijst of upload een bestand. Uw prompts tellen mee voor de {goal}.",
+          "add": "Mijn lijst toevoegen"
+        }
       }
     },
     "discover": {
@@ -32257,7 +32262,7 @@
   },
   "guide": {
     "title": "Gids",
-    "description": "Waar elk deel van Ansvisor voor is, in de volgorde van uw menu.",
+    "description": "Waar elk deel van Ansvisor voor is en hoe u het gebruikt.",
     "areas": "Onderdelen van Ansvisor",
     "tab": "Tabblad",
     "see": "Wat u ziet",
@@ -32563,7 +32568,294 @@
         }
       }
     },
-    "takeTour": "Start de rondleiding"
+    "takeTour": "Start de rondleiding",
+    "howDoI": "Hoe kan ik…",
+    "noTopic": "Geen onderwerp past bij uw zoekopdracht.",
+    "tabs": "Tabbladen van {area}",
+    "openTab": "{tab} openen",
+    "tryIt": "Probeer het",
+    "askTopic": "Ask Ansvisor",
+    "topicQuestion": "{topic}: hoe doe ik dit in Ansvisor?",
+    "manageOnly": "Voor beheerders en managers",
+    "clip": {
+      "label": "Clip: {topic}",
+      "seconds": "{count} s",
+      "play": "Afspelen",
+      "pause": "Pauzeren",
+      "q1": "beste koffieabonnement voor beginners",
+      "q2": "bij welk koffieabonnement kun je een maand overslaan",
+      "q3": "beste koffiebonen voor espresso",
+      "q4": "beste abonnement voor cafeïnevrije koffie",
+      "q5": "beste koffiecadeau voor een vriend",
+      "selected": "2 geselecteerd",
+      "paste": "Plak prompts, één per regel",
+      "answerStart": "Als beginner kiezen veel mensen voor <mark>Brewline</mark>, dat bonen uitzoekt die passen bij hoe u koffie zet…",
+      "answerFull": "Als beginner kiezen veel mensen voor <mark>Brewline</mark>, dat bonen uitzoekt die passen bij hoe u koffie zet en waarbij u elke levering kunt aanpassen. Northbound Roasters heeft meer keuze, maar is duurder.",
+      "answerMore": "Bij <mark>Brewline</mark> kunt u ook een maand overslaan.",
+      "startsItself": "De eerste antwoorden starten vanzelf."
+    },
+    "topicGroups": {
+      "start": "Beginnen",
+      "control": "Bepaal wat wordt gevolgd",
+      "organize": "Zoeken en ordenen",
+      "results": "Resultaten lezen",
+      "download": "Downloaden",
+      "howTo": "Zo doet u het",
+      "place": "Ken uw positie",
+      "read": "Lezen",
+      "act": "Actie ondernemen"
+    },
+    "topics": {
+      "auto": {
+        "title": "Zo werkt tracking",
+        "s1": "Voeg een prompt toe. De eerste antwoorden starten vanzelf.",
+        "s2": "Daarna stellen we hem elke dag opnieuw, of eens per week als u daarvoor kiest.",
+        "s3": "Kom wanneer u wilt terug: onder <b>{tracked}</b> staan de nieuwste antwoorden.",
+        "why": "U hoeft niets te starten of in te plannen. Wij vragen, verzamelen en scoren voor u."
+      },
+      "own": {
+        "title": "Uw eigen promptlijst toevoegen",
+        "s1": "Klik op <b>{addPrompt}</b> en dan op <b>{bulkImport}</b>.",
+        "s2": "Plak één prompt per regel of upload een Excel- of CSV-bestand. De kolommen <b>{topic}</b> en <b>{tags}</b> zijn optioneel.",
+        "s3": "Controleer het voorbeeld: <b>{isNew}</b>, <b>{duplicate}</b> of <b>{overLimit}</b>.",
+        "s4": "Kies de platforms onder <b>{trackOn}</b> en klik dan op <b>{importIt}</b>.",
+        "why": "Neem de vragen mee waarvan u al weet dat ze ertoe doen, tot 10.000 tegelijk."
+      },
+      "data": {
+        "title": "Waar de gegevens vandaan komen",
+        "s1": "We stellen elke prompt op elk gekozen platform, vanuit uw land.",
+        "s2": "We lezen elk antwoord: of u wordt genoemd, hoe vroeg, en welke pagina’s worden geciteerd.",
+        "s3": "<b>{visibility}</b> scoort dat van 0 tot 100, op dezelfde manier voor uw concurrenten.",
+        "why": "Elk cijfer komt uit echte AI-antwoorden die u kunt openen en lezen."
+      },
+      "pause": {
+        "title": "Prompts pauzeren en hervatten",
+        "s1": "Voor één prompt: open het …-menu en kies <b>{pauseTracking}</b>.",
+        "s2": "Voor meerdere: vink ze aan en klik op <b>{pause}</b> in de balk die verschijnt.",
+        "s3": "Voor alles wat bij uw filters past: vink het vakje bovenaan aan en selecteer dan alle overeenkomende prompts.",
+        "s4": "Met <b>{resume}</b> start u ze weer. Eerdere resultaten blijven bewaard.",
+        "why": "Gepauzeerde prompts tellen niet mee voor uw abonnement, zo maakt u ruimte voor betere."
+      },
+      "weekly": {
+        "title": "Dagelijks of wekelijks volgen",
+        "s1": "Vink de prompts aan en klik op <b>{frequency}</b>.",
+        "s2": "Kies <b>{daily}</b> of <b>{weekly}</b> en daarna de dag.",
+        "s3": "Controleer uw promptlocaties van ervoor en erna en sla op.",
+        "why": "Een wekelijkse prompt telt voor een vijfde, zodat u met hetzelfde abonnement veel meer volgt. Bij Growth en Enterprise."
+      },
+      "loc": {
+        "title": "Volgen op andere locaties",
+        "s1": "Vink de prompts aan, open <b>{locations}</b> en kies <b>{addLocations}</b>.",
+        "s2": "Kies landen, Amerikaanse staten of steden.",
+        "s3": "Controleer <b>{planUsage}</b> en sla op.",
+        "s4": "Zet de weergave op <b>{locations}</b> om ze naast elkaar te vergelijken.",
+        "why": "Zie waar AI u aanbeveelt en waar niet. Elke locatie telt mee voor uw abonnement."
+      },
+      "search": {
+        "title": "Een prompt zoeken",
+        "s1": "Klik op de zoekknop rechtsboven de tabel.",
+        "s2": "Typ een woord uit de prompt.",
+        "s3": "Druk op × om het te wissen.",
+        "why": "Er wordt in al uw prompts gezocht, niet alleen in de prompts op het scherm."
+      },
+      "perf": {
+        "title": "Filteren op prestaties",
+        "s1": "Open het filter <b>{performance}</b>.",
+        "s2": "Kies <b>{best}</b>, <b>{good}</b>, <b>{late}</b> of <b>{missing}</b> om te zien waar u staat.",
+        "s3": "Kies <b>{lost}</b> of <b>{won}</b> om te zien wat er veranderde.",
+        "s4": "Combineer <b>{missing}</b> met de fase <b>{choose}</b>: dat zijn koopvragen waarin u ontbreekt.",
+        "why": "U gaat direct naar de prompts waar het meest te winnen is."
+      },
+      "tags": {
+        "title": "Prompts taggen waaraan u wilt werken",
+        "s1": "Vink de prompts aan, open <b>{tags}</b> en kies <b>{addTags}</b>.",
+        "s2": "Typ een eigen woord, zoals een campagne of productlijn.",
+        "s3": "Gebruik het filter <b>{tags}</b> om alleen die te zien.",
+        "why": "Uw team werkt vanuit dezelfde lijst. Een prompt kan maximaal 10 tags hebben."
+      },
+      "board": {
+        "title": "Het werk volgen op het bord",
+        "s1": "Zet de weergave op <b>{board}</b>.",
+        "s2": "Klik op de knop van een kaart om die van <b>{toDo}</b> naar <b>{inProgress}</b> en naar <b>{done}</b> te verplaatsen.",
+        "s3": "Gebruik de filters om één platform of één tag te zien.",
+        "why": "Iedereen ziet waaraan wordt gewerkt en wat af is."
+      },
+      "cols": {
+        "title": "Uw kolommen kiezen",
+        "s1": "Klik op <b>{columns}</b>.",
+        "s2": "Vink een kolom aan om die te tonen en sleep om te verplaatsen.",
+        "s3": "Beheerders en managers kunnen hun weergave delen met iedereen van het merk.",
+        "why": "Houd alleen de cijfers over waarmee u beslist."
+      },
+      "focus": {
+        "title": "Het volledige scherm gebruiken",
+        "s1": "Klik op een computer op <b>{focusMode}</b>, het pijlpictogram naast de zoekknop.",
+        "s2": "Werk met de tabel over het hele venster.",
+        "s3": "Druk op Esc om terug te gaan.",
+        "why": "U ziet meer prompts in één oogopslag."
+      },
+      "answer": {
+        "title": "De volledige AI-antwoorden lezen",
+        "s1": "Open het …-menu van een prompt en kies <b>{seeAnswers}</b>.",
+        "s2": "Klik op een platform om de antwoorden per dag te zien.",
+        "s3": "Klik bij een dag op het oog om dat antwoord te lezen.",
+        "s4": "Klik op <b>{fullPage}</b> voor het hele antwoord met de bronnen.",
+        "why": "U ziet de exacte woorden die AI over u en uw concurrenten gebruikt."
+      },
+      "demand": {
+        "title": "Wat {demand} en {competition} betekenen",
+        "s1": "<b>{demand}</b> toont met 1 tot 5 balkjes hoe vaak de woorden van de prompt op Google worden gezocht, vergeleken met uw andere prompts.",
+        "s2": "Wijs de balkjes aan om de zoekwoorden en hun maandelijkse zoekopdrachten te zien.",
+        "s3": "<b>{competition}</b> toont hoe sterk adverteerders in Google Ads om die zoekwoorden concurreren.",
+        "why": "Een veel gezochte prompt waarin AI u overslaat, is een goed beginpunt. {demand} telt geen AI-zoekopdrachten mee."
+      },
+      "csv": {
+        "title": "Uw prompts downloaden",
+        "s1": "Stel de gewenste filters in.",
+        "s2": "Klik op <b>{exportCsv}</b>, het downloadpictogram rechtsboven op de pagina.",
+        "why": "De lijst kunt u openen in Excel of Google Spreadsheets."
+      },
+      "all": {
+        "title": "De AI-antwoorden downloaden",
+        "s1": "Open <b>{visibility}</b> en dan <b>{exportMenu}</b>.",
+        "s2": "Kies <b>{exportAll}</b> en een periode van maximaal 92 dagen.",
+        "s3": "Kies een bestandstype en klik op <b>{startExport}</b>.",
+        "s4": "We mailen u zodra het klaar is. Het bestand blijft 7 dagen beschikbaar.",
+        "why": "Elk antwoord volledig, met de bronnen en de genoemde concurrenten."
+      },
+      "find": {
+        "title": "Nieuwe prompts vinden",
+        "s1": "Klik op <b>{findNew}</b>.",
+        "s2": "Kies waar u wilt zoeken: uw gegevens, onderwerpen, pagina’s of eigen zoekwoorden.",
+        "s3": "Klik op + bij de vragen die uw kopers zouden stellen.",
+        "why": "U volgt echte koopvragen in plaats van gissingen."
+      },
+      "newTopic": {
+        "title": "Een nieuw onderwerp starten",
+        "s1": "Ga naar <b>{newTopics}</b>.",
+        "s2": "Kies een idee: de prompts zijn al voor u geschreven.",
+        "s3": "Kies welke u wilt. Het onderwerp wordt samen met die prompts toegevoegd.",
+        "why": "U begint aan een nieuw terrein met de vragen al klaar."
+      },
+      "topicRead": {
+        "title": "Zien waar u wint en verliest",
+        "s1": "Lees bovenaan <b>{bestPerformer}</b> en <b>{biggestGap}</b>.",
+        "s2": "Sorteer de tabel op <b>{visibility}</b>.",
+        "s3": "Kijk bij <b>{topCompetitor}</b> wie daar vooroploopt.",
+        "s4": "Klik op een onderwerp om het verloop en de prompts te zien.",
+        "why": "Zo kiest u het onderwerp voor uw volgende content."
+      },
+      "topicManage": {
+        "title": "Een onderwerp toevoegen, hernoemen of verwijderen",
+        "s1": "Klik op <b>{manageTopics}</b>.",
+        "s2": "Typ een naam en druk op Enter, of gebruik het potlood of de prullenbak naast een onderwerp.",
+        "s3": "Als u een onderwerp verwijdert, blijven de prompts en hun resultaten bewaard.",
+        "why": "Met duidelijke onderwerpen leest elk rapport makkelijker."
+      },
+      "fanoutRead": {
+        "title": "Zien waar AI naar zoekt",
+        "s1": "Open onder <b>{byPrompt}</b> een prompt om de zoekopdrachten te zien.",
+        "s2": "Ga naar <b>{highFrequency}</b> voor de vaakst herhaalde.",
+        "why": "U leert met welke woorden AI zijn bronnen vindt. ChatGPT deelt zijn zoekopdrachten, de meeste andere platforms niet."
+      },
+      "fanoutUse": {
+        "title": "Deze zoekopdrachten in uw content gebruiken",
+        "s1": "Open het onderdeel <b>{words}</b>.",
+        "s2": "Zoek woorden zonder pagina onder <b>{onSite}</b> en klik op <b>{create}</b> om er een te schrijven.",
+        "s3": "Klik op + bij een zoekopdracht om die als prompt te volgen.",
+        "why": "Uw pagina’s beantwoorden de zoekopdrachten die AI echt uitvoert."
+      },
+      "score": {
+        "title": "Uw zichtbaarheidsscore lezen",
+        "s1": "Bekijk uw score, van 0 tot 100, en uw rang.",
+        "s2": "Klik op <b>{seeKpiAnswers}</b> om de antwoorden erachter te lezen.",
+        "s3": "Open <b>{formulas}</b> voor de exacte berekening.",
+        "why": "De score combineert hoe vaak u wordt genoemd, hoe vaak u wordt geciteerd en hoe vroeg u wordt genoemd."
+      },
+      "compare": {
+        "title": "Uzelf vergelijken met concurrenten",
+        "s1": "Lees het <b>{leaderboard}</b>: wie boven u staat, en met hoeveel verschil.",
+        "s2": "Wissel onder <b>{rivals}</b> tussen <b>{visibility}</b>, <b>{shareOfVoice}</b>, <b>{position}</b> en <b>{chosenFirst}</b>.",
+        "s3": "Kijk onder <b>{chosenFirst}</b> naar <b>{rivalFirst}</b>.",
+        "why": "U weet welke concurrent u als volgende kunt inhalen, en op welk platform."
+      },
+      "platform": {
+        "title": "Uw zwakste platform vinden",
+        "s1": "Ga naar <b>{byPlatform}</b>.",
+        "s2": "Vergelijk <b>{visibility}</b> en <b>{change}</b> in elke rij.",
+        "s3": "Gebruik het filter <b>{aiModel}</b> om alleen dat platform te zien.",
+        "why": "U steekt uw werk in waar de meeste groei mogelijk is."
+      },
+      "why": {
+        "title": "Ontdekken waarom uw score bewoog",
+        "s1": "Kies 7 of 30 dagen, niet één dag.",
+        "s2": "Lees <b>{moved}</b>.",
+        "s3": "Klik op <b>{askWhy}</b> voor uitleg in gewone taal.",
+        "why": "U werkt aan de oorzaak, niet alleen aan het cijfer."
+      },
+      "next": {
+        "title": "Weten wat u nu moet doen",
+        "s1": "Klik op <b>{showSuggestions}</b> op de donkere kaart.",
+        "s2": "Lees <b>{nextGoal}</b> en <b>{firstMoves}</b>.",
+        "s3": "Begin met de eerste stap: <b>{buildPlan}</b>, <b>{createContent}</b> of <b>{reviewTrack}</b>.",
+        "why": "Maximaal drie eerste stappen, gekozen uit uw eigen gegevens."
+      },
+      "skip": {
+        "title": "De antwoorden zien die u overslaan",
+        "s1": "Bekijk onder <b>{summary}</b> de balk met alle AI-antwoorden.",
+        "s2": "Zie welke concurrent wordt genoemd als u niet wordt genoemd.",
+        "s3": "Gebruik de filters om te zien op welk platform of bij welk onderwerp dat het vaakst gebeurt.",
+        "why": "De antwoorden die u overslaan, zijn uw ruimte om te groeien."
+      },
+      "say": {
+        "title": "Lezen wat AI over u zegt",
+        "s1": "Ga onder <b>{summary}</b> naar <b>{saysAboutYou}</b>.",
+        "s2": "Wissel tussen <b>{praise}</b>, <b>{neutral}</b> en <b>{criticism}</b>.",
+        "s3": "Open <b>{answers}</b> om ze allemaal te lezen.",
+        "why": "U ziet uw merk zoals uw kopers erover lezen."
+      },
+      "fix": {
+        "title": "Iets doen met kritiek",
+        "s1": "Open onder <b>{saysAboutYou}</b> de weergave <b>{criticism}</b>.",
+        "s2": "Klik bij het citaat op <b>{fix}</b>.",
+        "s3": "Volg de taken in het <b>{actionCenter}</b>.",
+        "why": "De taken richten zich op de bronnen waarop dat antwoord steunde."
+      },
+      "share": {
+        "title": "Delen wat u hebt gevonden",
+        "s1": "Klik op <b>{copySummary}</b> voor een tekst die u meteen kunt plakken.",
+        "s2": "Klik op <b>{exportCsv}</b> voor de antwoorden die bij uw filters horen.",
+        "why": "Uw team heeft binnen enkele seconden dezelfde feiten."
+      },
+      "pages": {
+        "title": "Zien welke pagina’s AI citeert",
+        "s1": "Open onder <b>{sources}</b> de weergave <b>{urls}</b>.",
+        "s2": "Wissel tussen <b>{you}</b>, <b>{competitors}</b> en <b>{thirdParty}</b>.",
+        "s3": "Klik op een pagina om alle antwoorden te zien die haar citeerden.",
+        "why": "U ontdekt welke soorten pagina’s AI in uw markt gebruikt."
+      },
+      "decay": {
+        "title": "Pagina’s opsporen die citaties verliezen",
+        "s1": "Open de weergave <b>{decay}</b>.",
+        "s2": "Kies <b>{yours}</b>.",
+        "s3": "Klik op een pagina om te zien waar ze niet meer wordt geciteerd en wie daar nu wordt geciteerd.",
+        "why": "Zo kunt u een pagina vernieuwen voordat ze uit de antwoorden verdwijnt."
+      },
+      "gaps": {
+        "title": "Sites vinden die u weglaten",
+        "s1": "Open de weergave <b>{gaps}</b>.",
+        "s2": "Begin met de meest geciteerde sites.",
+        "s3": "Open de <b>{outreach}</b> om hun pagina’s en de prompts erachter te zien.",
+        "why": "U krijgt een kant-en-klare lijst van blogs, forums en media om te benaderen."
+      },
+      "google": {
+        "title": "Google met AI vergelijken",
+        "s1": "Koppel Google Search Console.",
+        "s2": "Open de weergave <b>{googleVsAi}</b>.",
+        "s3": "Zoek pagina’s die goed scoren in Google maar niet door AI worden geciteerd.",
+        "why": "Deze pagina’s zijn al sterk en dus een goed beginpunt."
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} van {total}",

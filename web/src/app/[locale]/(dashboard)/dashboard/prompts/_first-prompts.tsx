@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowRight, Check, Loader2, X } from 'lucide-react';
+import { ArrowRight, Check, ListPlus, Loader2, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { useFirstAnswers } from '@/hooks/use-first-answers';
@@ -16,6 +16,26 @@ function readHidden(brandId: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Over a new brand's list: someone who already has their prompts can add those instead. */
+export function OwnListStrip({ goal, onAdd }: { goal: number; onAdd: () => void }) {
+  const t = useTranslations('prompts.suggestions.firstPrompts.list');
+  return (
+    <div
+      data-slot="own-list"
+      className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-dashed border-gold bg-gold/10 px-4 py-3"
+    >
+      <div className="min-w-48 flex-1 text-sm">
+        <p className="font-medium">{t('title')}</p>
+        <p className="text-muted-foreground">{t('hint', { goal })}</p>
+      </div>
+      <Button size="sm" variant="outline" onClick={onAdd}>
+        <ListPlus aria-hidden />
+        {t('add')}
+      </Button>
+    </div>
+  );
 }
 
 /**

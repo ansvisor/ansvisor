@@ -21038,7 +21038,12 @@
         "ready": "Your first results are ready",
         "readyHint": "See what AI said about you on Tracked.",
         "see": "See results",
-        "close": "Close"
+        "close": "Close",
+        "list": {
+          "title": "Already have a prompt list?",
+          "hint": "Paste it or upload a file. Your prompts count toward the {goal}.",
+          "add": "Add my list"
+        }
       }
     },
     "discover": {
@@ -32234,7 +32239,7 @@
   },
   "guide": {
     "title": "Guide",
-    "description": "What each part of Ansvisor is for, in the order of your menu.",
+    "description": "What each part of Ansvisor is for, and how to use it.",
     "areas": "Parts of Ansvisor",
     "tab": "Tab",
     "see": "What you see",
@@ -32540,7 +32545,294 @@
         }
       }
     },
-    "takeTour": "Take the tour"
+    "takeTour": "Take the tour",
+    "howDoI": "How do I…",
+    "noTopic": "No topic matches your search.",
+    "tabs": "Tabs of {area}",
+    "openTab": "Open {tab}",
+    "tryIt": "Try it",
+    "askTopic": "Ask Ansvisor",
+    "topicQuestion": "{topic}: how do I do this in Ansvisor?",
+    "manageOnly": "For admins and managers",
+    "clip": {
+      "label": "Clip: {topic}",
+      "seconds": "{count} s",
+      "play": "Play",
+      "pause": "Pause",
+      "q1": "best coffee subscription for beginners",
+      "q2": "which coffee subscription lets you skip a month",
+      "q3": "best coffee beans for espresso",
+      "q4": "best decaf coffee subscription",
+      "q5": "best coffee gift for a friend",
+      "selected": "2 selected",
+      "paste": "Paste prompts, one per line",
+      "answerStart": "For beginners, many people start with <mark>Brewline</mark>, which picks beans for how you brew…",
+      "answerFull": "For beginners, many people start with <mark>Brewline</mark>, which picks beans for how you brew and lets you change each delivery. Northbound Roasters has a wider choice, but costs more.",
+      "answerMore": "<mark>Brewline</mark> also lets you skip a month.",
+      "startsItself": "The first answers start by themselves."
+    },
+    "topicGroups": {
+      "start": "Start",
+      "control": "Control what is tracked",
+      "organize": "Find and organize",
+      "results": "Read the results",
+      "download": "Download",
+      "howTo": "How to",
+      "place": "Know your place",
+      "read": "Read",
+      "act": "Act"
+    },
+    "topics": {
+      "auto": {
+        "title": "How tracking works",
+        "s1": "Add a prompt. Its first answers start by themselves.",
+        "s2": "After that, we ask it again every day, or once a week if you choose so.",
+        "s3": "Come back any time: <b>{tracked}</b> has the newest answers.",
+        "why": "You have nothing to run or schedule. We ask, collect and score for you."
+      },
+      "own": {
+        "title": "Add your own prompt list",
+        "s1": "Click <b>{addPrompt}</b>, then <b>{bulkImport}</b>.",
+        "s2": "Paste one prompt per line, or upload an Excel or CSV file. The <b>{topic}</b> and <b>{tags}</b> columns are optional.",
+        "s3": "Check the preview: <b>{isNew}</b>, <b>{duplicate}</b> or <b>{overLimit}</b>.",
+        "s4": "Choose the platforms under <b>{trackOn}</b>, then click <b>{importIt}</b>.",
+        "why": "Bring the questions you already know matter, up to 10,000 at a time."
+      },
+      "data": {
+        "title": "Where the data comes from",
+        "s1": "We ask each prompt on every platform you picked, in your country.",
+        "s2": "We read each answer: whether it names you, how early, and which pages it cites.",
+        "s3": "<b>{visibility}</b> scores that from 0 to 100, the same way for your competitors.",
+        "why": "Every number comes from real AI answers you can open and read."
+      },
+      "pause": {
+        "title": "Pause and resume prompts",
+        "s1": "For one prompt: open its … menu and choose <b>{pauseTracking}</b>.",
+        "s2": "For several: tick them, then click <b>{pause}</b> in the bar that appears.",
+        "s3": "For all that match your filters: tick the box at the top, then select all matching prompts.",
+        "s4": "<b>{resume}</b> starts them again. Past results stay.",
+        "why": "Paused prompts don't count on your plan, so you make room for better ones."
+      },
+      "weekly": {
+        "title": "Track daily or weekly",
+        "s1": "Tick the prompts and click <b>{frequency}</b>.",
+        "s2": "Choose <b>{daily}</b> or <b>{weekly}</b>, then the day.",
+        "s3": "Check your prompt locations before and after, then save.",
+        "why": "A weekly prompt counts one fifth, so the same plan follows many more. On Growth and Enterprise."
+      },
+      "loc": {
+        "title": "Track in other locations",
+        "s1": "Tick the prompts, open <b>{locations}</b> and choose <b>{addLocations}</b>.",
+        "s2": "Pick countries, US states or cities.",
+        "s3": "Check <b>{planUsage}</b>, then save.",
+        "s4": "Switch the view to <b>{locations}</b> to compare them side by side.",
+        "why": "See where AI recommends you and where it doesn't. Each location counts on your plan."
+      },
+      "search": {
+        "title": "Search for a prompt",
+        "s1": "Click the search button at the top right of the table.",
+        "s2": "Type a word from the prompt.",
+        "s3": "Press × to clear it.",
+        "why": "It searches all your prompts, not only the ones on screen."
+      },
+      "perf": {
+        "title": "Filter by performance",
+        "s1": "Open <b>{performance}</b>.",
+        "s2": "Pick <b>{best}</b>, <b>{good}</b>, <b>{late}</b> or <b>{missing}</b> to see where you stand.",
+        "s3": "Pick <b>{lost}</b> or <b>{won}</b> to see what changed.",
+        "s4": "Add the stage <b>{choose}</b> to <b>{missing}</b>: these are buying questions that leave you out.",
+        "why": "You go straight to the prompts with the most to gain."
+      },
+      "tags": {
+        "title": "Tag the prompts to work on",
+        "s1": "Tick the prompts, open <b>{tags}</b> and choose <b>{addTags}</b>.",
+        "s2": "Type your own word, such as a campaign or a product line.",
+        "s3": "Use the <b>{tags}</b> filter to see only those.",
+        "why": "Your team works from the same list. A prompt can carry up to 10 tags."
+      },
+      "board": {
+        "title": "Follow the work on the board",
+        "s1": "Switch the view to <b>{board}</b>.",
+        "s2": "Click a card's button to move it from <b>{toDo}</b> to <b>{inProgress}</b> to <b>{done}</b>.",
+        "s3": "Use the filters to see one platform or one tag.",
+        "why": "Everyone sees what is being worked on and what is finished."
+      },
+      "cols": {
+        "title": "Choose your columns",
+        "s1": "Click <b>{columns}</b>.",
+        "s2": "Tick a column to show it, and drag it to move it.",
+        "s3": "Admins and managers can share their view with everyone on the brand.",
+        "why": "Keep only the numbers you decide with."
+      },
+      "focus": {
+        "title": "Use the full screen",
+        "s1": "On a computer, click <b>{focusMode}</b>, the arrows icon beside the search button.",
+        "s2": "Work with the table across the whole window.",
+        "s3": "Press Esc to leave.",
+        "why": "You see more prompts at a glance."
+      },
+      "answer": {
+        "title": "Read the full AI answers",
+        "s1": "Open a prompt's … menu and choose <b>{seeAnswers}</b>.",
+        "s2": "Click a platform to see its answers, day by day.",
+        "s3": "Click the eye on a day to read that answer.",
+        "s4": "Click <b>{fullPage}</b> for the whole answer with its sources.",
+        "why": "You see the exact words AI uses about you and your competitors."
+      },
+      "demand": {
+        "title": "What {demand} and {competition} mean",
+        "s1": "<b>{demand}</b> is how much the prompt's own words are searched on Google, from 1 to 5 bars, next to your other prompts.",
+        "s2": "Point at the bars to see the keywords and their monthly searches.",
+        "s3": "<b>{competition}</b> is how much advertisers compete for those keywords on Google Ads.",
+        "why": "A prompt people search a lot, where AI leaves you out, is a good place to start. {demand} doesn't count AI searches."
+      },
+      "csv": {
+        "title": "Download your prompts",
+        "s1": "Set the filters you want.",
+        "s2": "Click <b>{exportCsv}</b>, the download icon at the top right of the page.",
+        "why": "The list opens in Excel or Google Sheets."
+      },
+      "all": {
+        "title": "Download the AI answers",
+        "s1": "Open <b>{visibility}</b>, then <b>{exportMenu}</b>.",
+        "s2": "Choose <b>{exportAll}</b> and a date range of up to 92 days.",
+        "s3": "Pick a file type and click <b>{startExport}</b>.",
+        "s4": "We e-mail you when it's ready. The file stays for 7 days.",
+        "why": "Every answer in full, with its sources and the competitors it names."
+      },
+      "find": {
+        "title": "Find new prompts",
+        "s1": "Click <b>{findNew}</b>.",
+        "s2": "Choose where to look: your data, topics, pages or your own keywords.",
+        "s3": "Press + on the ones your buyers would ask.",
+        "why": "You track real buying questions, not guesses."
+      },
+      "newTopic": {
+        "title": "Start a new topic",
+        "s1": "Switch to <b>{newTopics}</b>.",
+        "s2": "Pick an idea: its prompts are written for you.",
+        "s3": "Choose the ones you want. The topic is added with them.",
+        "why": "You enter a new subject with its questions ready."
+      },
+      "topicRead": {
+        "title": "See where you win and lose",
+        "s1": "Read <b>{bestPerformer}</b> and <b>{biggestGap}</b> at the top.",
+        "s2": "Sort the table by <b>{visibility}</b>.",
+        "s3": "Look at <b>{topCompetitor}</b> to see who leads there.",
+        "s4": "Click a topic to see its trend and its prompts.",
+        "why": "You can pick the subject of your next content."
+      },
+      "topicManage": {
+        "title": "Add, rename or delete a topic",
+        "s1": "Click <b>{manageTopics}</b>.",
+        "s2": "Type a name and press Enter, or use the pencil or the bin beside a topic.",
+        "s3": "Deleting a topic keeps its prompts and their results.",
+        "why": "Clear topics make every report easier to read."
+      },
+      "fanoutRead": {
+        "title": "See what AI searches for",
+        "s1": "Under <b>{byPrompt}</b>, open a prompt to see its searches.",
+        "s2": "Switch to <b>{highFrequency}</b> for the most repeated ones.",
+        "why": "You learn the words AI uses to find its sources. ChatGPT shares its searches; most other platforms don't."
+      },
+      "fanoutUse": {
+        "title": "Use these searches in your content",
+        "s1": "Open <b>{words}</b>.",
+        "s2": "Look for words with no page under <b>{onSite}</b>, and click <b>{create}</b> to write one.",
+        "s3": "Press + on a search to track it as a prompt.",
+        "why": "Your pages answer the searches AI really makes."
+      },
+      "score": {
+        "title": "Read your Visibility score",
+        "s1": "Look at your score, from 0 to 100, and your rank.",
+        "s2": "Click <b>{seeKpiAnswers}</b> to read the answers behind it.",
+        "s3": "Open <b>{formulas}</b> for the exact calculation.",
+        "why": "The score combines how often you're named, how often you're cited and how early you're named."
+      },
+      "compare": {
+        "title": "Compare yourself with competitors",
+        "s1": "Read the <b>{leaderboard}</b>: who is above you, and by how much.",
+        "s2": "Under <b>{rivals}</b>, switch between <b>{visibility}</b>, <b>{shareOfVoice}</b>, <b>{position}</b> and <b>{chosenFirst}</b>.",
+        "s3": "Under <b>{chosenFirst}</b>, look at <b>{rivalFirst}</b>.",
+        "why": "You know which competitor to pass next, and on which platform."
+      },
+      "platform": {
+        "title": "Find your weakest platform",
+        "s1": "Go to <b>{byPlatform}</b>.",
+        "s2": "Compare <b>{visibility}</b> and <b>{change}</b> on each row.",
+        "s3": "Use the <b>{aiModel}</b> filter to see only that platform.",
+        "why": "You put your work where you have the most room to grow."
+      },
+      "why": {
+        "title": "Find out why your score moved",
+        "s1": "Choose 7 or 30 days, not one day.",
+        "s2": "Read <b>{moved}</b>.",
+        "s3": "Click <b>{askWhy}</b> for an explanation in plain words.",
+        "why": "You work on the cause, not only the number."
+      },
+      "next": {
+        "title": "Know what to do next",
+        "s1": "Click <b>{showSuggestions}</b> on the dark card.",
+        "s2": "Read <b>{nextGoal}</b> and <b>{firstMoves}</b>.",
+        "s3": "Start with the first one: <b>{buildPlan}</b>, <b>{createContent}</b> or <b>{reviewTrack}</b>.",
+        "why": "Up to three first moves, chosen from your own data."
+      },
+      "skip": {
+        "title": "See the answers that skip you",
+        "s1": "On <b>{summary}</b>, look at the bar of all AI answers.",
+        "s2": "See which competitor is named when you aren't.",
+        "s3": "Use the filters to see the platform or topic where it happens most.",
+        "why": "The answers that skip you are your room to grow."
+      },
+      "say": {
+        "title": "Read what AI says about you",
+        "s1": "On <b>{summary}</b>, go to <b>{saysAboutYou}</b>.",
+        "s2": "Switch between <b>{praise}</b>, <b>{neutral}</b> and <b>{criticism}</b>.",
+        "s3": "Open <b>{answers}</b> to read all of them.",
+        "why": "You see your brand the way your buyers read about it."
+      },
+      "fix": {
+        "title": "Act on a criticism",
+        "s1": "Under <b>{saysAboutYou}</b>, open <b>{criticism}</b>.",
+        "s2": "Click <b>{fix}</b> on the quote.",
+        "s3": "Follow its tasks in <b>{actionCenter}</b>.",
+        "why": "The tasks work on the sources that answer relied on."
+      },
+      "share": {
+        "title": "Share what you found",
+        "s1": "Click <b>{copySummary}</b> for a text that is ready to paste.",
+        "s2": "Click <b>{exportCsv}</b> for the answers under your filters.",
+        "why": "Your team gets the same facts in seconds."
+      },
+      "pages": {
+        "title": "See which pages AI cites",
+        "s1": "On <b>{sources}</b>, open <b>{urls}</b>.",
+        "s2": "Switch between <b>{you}</b>, <b>{competitors}</b> and <b>{thirdParty}</b>.",
+        "s3": "Click a page to see every answer that cited it.",
+        "why": "You learn which kinds of pages AI uses in your market."
+      },
+      "decay": {
+        "title": "Catch pages that lose citations",
+        "s1": "Open <b>{decay}</b>.",
+        "s2": "Choose <b>{yours}</b>.",
+        "s3": "Click a page to see where it stopped, and who is cited there now.",
+        "why": "You can refresh a page before it disappears from the answers."
+      },
+      "gaps": {
+        "title": "Find the sites that leave you out",
+        "s1": "Open <b>{gaps}</b>.",
+        "s2": "Start with the most cited sites.",
+        "s3": "Open <b>{outreach}</b> to see their pages and the prompts behind them.",
+        "why": "You get a ready list of blogs, forums and media to reach out to."
+      },
+      "google": {
+        "title": "Compare Google with AI",
+        "s1": "Connect Google Search Console.",
+        "s2": "Open <b>{googleVsAi}</b>.",
+        "s3": "Look for pages that rank well on Google but aren't cited by AI.",
+        "why": "These pages are already strong, so they are a good place to start."
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} of {total}",

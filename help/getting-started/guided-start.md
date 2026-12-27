@@ -1,7 +1,7 @@
 ---
 title: The guided start
 route: /dashboard/prompts/suggestions
-keywords: [guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
+keywords: [add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
 synonyms: [show me around, walkthrough, tutorial, onboarding tour]
 plan: starter
 updated: 2026-12-27
@@ -19,6 +19,10 @@ After setup, **Prompt Suggestions** opens with a short window. **Show me** start
 The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. AI is asked each prompt within about a minute; you don't wait for the next day.
 
 With your first 25 picked, or as many as your plan tracks, the bar under the list counts how many AI has answered. When they are in it says *Your first results are ready*, and **See results** opens **Tracked**.
+
+## If you already have a list
+
+Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 25. The line goes away once those are picked.
 
 ## When your first answers arrive
 

@@ -552,6 +552,19 @@ describe('Tracked Prompts on a read-only workspace', () => {
     expect(dialog()).not.toBeNull();
   });
 
+  it('opens Add Prompt on Bulk import for ?add=bulk, once', async () => {
+    query.search = 'add=bulk';
+    window.history.replaceState(null, '', '/dashboard/prompts/tracked?add=bulk');
+    try {
+      await render(false);
+      expect(dialog()?.textContent).toContain('Paste prompts');
+      expect(window.location.search).toBe('');
+    } finally {
+      query.search = '';
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('pauses nothing from the row menu or the bulk bar', async () => {
     await render(true);
     const trigger = container.querySelector<HTMLElement>(

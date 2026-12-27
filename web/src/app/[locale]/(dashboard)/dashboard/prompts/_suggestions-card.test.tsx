@@ -170,6 +170,7 @@ async function render(
   } = {},
   upgradeAction?: (label: string) => React.ReactNode,
   tracked?: number,
+  onAddList?: () => void,
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -187,6 +188,7 @@ async function render(
             brandId="b1"
             onAccepted={onAccepted}
             onAddTopic={onAddTopic}
+            onAddList={onAddList}
             tracked={tracked}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
@@ -2640,6 +2642,17 @@ describe("a new brand's first prompts", () => {
     await add();
     expect(bar()!.textContent).toContain('4 of 25 picked');
     expect(bar()!.textContent).toContain('Asked every day on');
+  });
+
+  it('offers to add a list of one’s own until they are picked', async () => {
+    const onAddList = vi.fn();
+    await render(5, undefined, {}, undefined, 3, onAddList);
+    const strip = container.querySelector('[data-slot="own-list"]')!;
+    expect(strip.textContent).toContain('Your prompts count toward the 25.');
+    await act(async () => strip.querySelector('button')!.click());
+    expect(onAddList).toHaveBeenCalledOnce();
+    await render(5, undefined, {}, undefined, 25, onAddList);
+    expect(container.querySelector('[data-slot="own-list"]')).toBeNull();
   });
 
   it('is for a new brand only', async () => {
