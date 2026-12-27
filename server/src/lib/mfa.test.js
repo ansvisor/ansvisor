@@ -92,10 +92,34 @@ describe('Middleware.decodeToken with two-factor', () => {
 
   it('refuses the socket handshake of an aal1 session with an authenticator', async () => {
     getUser.mockResolvedValue({ data: { user: { id: 'u1', ...VERIFIED } }, error: null });
-    const socket = { handshake: { query: { authorization: jwt({ aal: 'aal1' }) } } };
+    const socket = { handshake: { auth: { token: jwt({ aal: 'aal1' }) } } };
     const next = vi.fn();
     await Middleware.decodeTokenForSocket(socket, next);
     expect(next).toHaveBeenCalledWith(expect.any(Error));
     expect(socket.user).toBeUndefined();
+  });
+
+  it('reads the socket token from the handshake auth, never from the address (#4040)', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: 'u2', factors: [] } }, error: null });
+    const token = jwt({ aal: 'aal1' });
+    const socket = { handshake: { auth: { token } } };
+    const next = vi.fn();
+    await Middleware.decodeTokenForSocket(socket, next);
+    expect(getUser).toHaveBeenCalledWith(token);
+    expect(next).toHaveBeenCalledWith();
+    expect(socket.user.id).toBe('u2');
+
+    getUser.mockClear();
+    for (const handshake of [
+      { query: { authorization: token }, auth: {} },
+      { auth: { token: { a: 1 } } },
+    ]) {
+      const refused = { handshake };
+      const refusedNext = vi.fn();
+      await Middleware.decodeTokenForSocket(refused, refusedNext);
+      expect(refusedNext).toHaveBeenCalledWith(expect.any(Error));
+      expect(refused.user).toBeUndefined();
+    }
+    expect(getUser).not.toHaveBeenCalled();
   });
 });
