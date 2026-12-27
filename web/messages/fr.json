@@ -33519,7 +33519,7 @@
         "title": "Suivre les visites de chaque assistant",
         "s1": "Ouvrez <b>{mByPlatformTab}</b> sur le graphique.",
         "s2": "Survolez un jour pour voir ses visites.",
-        "s3": "Les lignes pointillées marquent les jours où vous avez fait un changement.",
+        "s3": "Dans <b>{mVsGoogle}</b>, les lignes pointillées marquent les jours où vous avez fait un changement.",
         "why": "Vous pouvez voir ce qui s’est passé après votre propre travail."
       },
       "mTrafGoogle": {
@@ -34687,7 +34687,7 @@
       },
       "mBrandTime": {
         "title": "Choisir l’heure du suivi",
-        "s1": "Cliquez sur <b>{openIt}</b> à côté de votre marque, puis sur <b>{mTracking}</b>.",
+        "s1": "Cliquez sur <b>{openIt}</b> à côté de votre marque.",
         "s2": "Sous <b>{mTrackTime}</b>, réglez le <b>{mTimeZone}</b> de votre équipe.",
         "why": "Les nouvelles réponses sont là quand votre équipe commence sa journée."
       },
@@ -34712,7 +34712,7 @@
       },
       "mBrandPause": {
         "title": "Mettre une marque en pause sans pertes",
-        "s1": "Cliquez sur <b>{openIt}</b> à côté de la marque, puis sur <b>{mTracking}</b>.",
+        "s1": "Cliquez sur <b>{openIt}</b> à côté de la marque.",
         "s2": "Cliquez sur <b>{mPauseTracking}</b>. Votre historique est conservé.",
         "s3": "Cliquez sur <b>{mResumeTracking}</b> quand vous recommencez.",
         "why": "Vous arrêtez le suivi le temps d’une saison sans rien perdre. Réservé aux administrateurs."

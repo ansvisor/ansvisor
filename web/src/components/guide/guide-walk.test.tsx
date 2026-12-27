@@ -69,6 +69,7 @@ it('lights the real button, goes on when it is pressed, and ends with the next t
   wait(1000);
   expect(card()?.textContent).toContain('Step 2 of 3');
   press('Next');
+  wait(1000);
   press('Next');
   expect(card()?.textContent).toContain('Well done');
   expect(window.localStorage.getItem('ansvisor.guideDone')).toBe('board');

@@ -156,7 +156,11 @@ function ExcludedList({
   const [open, setOpen] = useState(false);
   if (excluded.length === 0) return null;
   return (
-    <div data-card-image="skip" className="pt-3 text-xs text-muted-foreground">
+    <div
+      data-card-image="skip"
+      className="pt-3 text-xs text-muted-foreground"
+      data-guide="excluded-pages"
+    >
       <span>{t('excluded', { count: excluded.length })}</span>
       {' · '}
       <button

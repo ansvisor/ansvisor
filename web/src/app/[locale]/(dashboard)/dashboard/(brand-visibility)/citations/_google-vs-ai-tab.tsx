@@ -180,7 +180,11 @@ export function GoogleVsAiTab({
     return empty(
       t('notConnected'),
       t('notConnectedBody'),
-      <Link href={SEARCH_CONSOLE_SETTINGS} className={buttonVariants({ size: 'sm' })}>
+      <Link
+        href={SEARCH_CONSOLE_SETTINGS}
+        data-guide="google-connect"
+        className={buttonVariants({ size: 'sm' })}
+      >
         {t('connect')}
       </Link>,
     );
@@ -194,6 +198,7 @@ export function GoogleVsAiTab({
       type="button"
       onClick={() => setView(value)}
       aria-pressed={view === value}
+      data-guide={value === 'googleOnly' ? 'google-only' : undefined}
       className={cn(
         'whitespace-nowrap rounded px-2.5 py-1 transition-colors',
         view === value

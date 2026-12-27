@@ -33509,7 +33509,7 @@
         "title": "Śledź wizyty od każdego asystenta",
         "s1": "Otwórz <b>{mByPlatformTab}</b> na wykresie.",
         "s2": "Najedź na dzień, aby zobaczyć jego wizyty.",
-        "s3": "Linie przerywane oznaczają dni, w których coś zostało zmienione.",
+        "s3": "W widoku <b>{mVsGoogle}</b> linie przerywane oznaczają dni, w których coś zostało zmienione.",
         "why": "Widzisz, co się stało po Twojej pracy."
       },
       "mTrafGoogle": {
@@ -34677,7 +34677,7 @@
       },
       "mBrandTime": {
         "title": "Wybierz, kiedy działa śledzenie",
-        "s1": "Kliknij <b>{openIt}</b> obok swojej marki, a potem <b>{mTracking}</b>.",
+        "s1": "Kliknij <b>{openIt}</b> obok swojej marki.",
         "s2": "W sekcji <b>{mTrackTime}</b> ustaw pole <b>{mTimeZone}</b> zgodnie z miejscem pracy zespołu.",
         "why": "Nowe odpowiedzi czekają, gdy zespół zaczyna dzień."
       },
@@ -34702,7 +34702,7 @@
       },
       "mBrandPause": {
         "title": "Wstrzymaj markę, zachowaj dane",
-        "s1": "Kliknij <b>{openIt}</b> obok marki, a potem <b>{mTracking}</b>.",
+        "s1": "Kliknij <b>{openIt}</b> obok marki.",
         "s2": "Kliknij <b>{mPauseTracking}</b>. Historia zostaje.",
         "s3": "Kliknij <b>{mResumeTracking}</b>, gdy zaczynasz znowu.",
         "why": "Przerywasz śledzenie na sezon i nic nie tracisz. Mogą to zrobić administratorzy."

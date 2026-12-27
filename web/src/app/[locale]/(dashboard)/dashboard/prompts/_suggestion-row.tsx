@@ -642,6 +642,7 @@ export const SuggestionRow = memo(function SuggestionRow({
             variant="ghost"
             className="h-8 w-8 text-muted-foreground"
             onClick={() => onDismiss(s)}
+            data-guide="dismiss-idea"
             disabled={busy}
             title={t('dismissOne')}
             aria-label={t('dismissOne')}

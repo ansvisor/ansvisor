@@ -218,7 +218,7 @@ export function ConversionsSection({
             actions={pagesActions}
           >
             {body(
-              <Table>
+              <Table data-guide="converting-pages">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="ps-6">{t('columns.page')}</TableHead>

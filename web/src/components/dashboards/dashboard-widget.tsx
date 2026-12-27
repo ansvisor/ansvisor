@@ -278,6 +278,7 @@ export function DashboardWidgetView({
                   type="button"
                   className={ICON_BUTTON}
                   aria-label={t('edit.settings', { widget: name })}
+                  data-guide="widget-settings"
                   onClick={editing.onSettings}
                 >
                   <Settings2 className="size-3.5" aria-hidden />

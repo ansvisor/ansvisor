@@ -33492,7 +33492,7 @@
         "title": "Follow visits from each assistant",
         "s1": "Open <b>{mByPlatformTab}</b> on the chart.",
         "s2": "Point at a day to see its visits.",
-        "s3": "Dashed lines mark the days you made a change.",
+        "s3": "On <b>{mVsGoogle}</b>, dashed lines mark the days you made a change.",
         "why": "You can see what happened after your own work."
       },
       "mTrafGoogle": {
@@ -34660,7 +34660,7 @@
       },
       "mBrandTime": {
         "title": "Choose when tracking runs",
-        "s1": "Click <b>{openIt}</b> beside your brand, then <b>{mTracking}</b>.",
+        "s1": "Click <b>{openIt}</b> beside your brand.",
         "s2": "Under <b>{mTrackTime}</b>, set the <b>{mTimeZone}</b> your team works in.",
         "why": "New answers are there when your team starts the day."
       },
@@ -34685,7 +34685,7 @@
       },
       "mBrandPause": {
         "title": "Pause a brand, keep its data",
-        "s1": "Click <b>{openIt}</b> beside the brand, then <b>{mTracking}</b>.",
+        "s1": "Click <b>{openIt}</b> beside the brand.",
         "s2": "Click <b>{mPauseTracking}</b>. Your history stays.",
         "s3": "Click <b>{mResumeTracking}</b> when you start again.",
         "why": "You stop tracking for a season and lose nothing. Admins can do it."

@@ -1248,7 +1248,7 @@ function InviteDialog({
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div data-guide="invite-form" className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="invite-email">{t('team_email')}</Label>
               <Input
@@ -1379,6 +1379,7 @@ function EditBrandsDialog({
             size="sm"
             className="h-7 shrink-0 gap-1.5 px-2 text-xs font-normal text-muted-foreground"
             aria-label={t('editFor', { name })}
+            data-guide="edit-brands"
           >
             <Building2 className="h-3.5 w-3.5" />
             {brandAccessLabel(t, member.brandAccess)}

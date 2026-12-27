@@ -33515,7 +33515,7 @@
         "title": "Bezoeken per assistent volgen",
         "s1": "Open <b>{mByPlatformTab}</b> in de grafiek.",
         "s2": "Wijs een dag aan om de bezoeken te zien.",
-        "s3": "Stippellijnen markeren de dagen waarop u iets veranderde.",
+        "s3": "Bij <b>{mVsGoogle}</b> markeren stippellijnen de dagen waarop u iets veranderde.",
         "why": "U kunt zien wat er na uw eigen werk gebeurde."
       },
       "mTrafGoogle": {
@@ -34683,7 +34683,7 @@
       },
       "mBrandTime": {
         "title": "Kiezen wanneer de tracking loopt",
-        "s1": "Klik naast uw merk op <b>{openIt}</b> en dan op <b>{mTracking}</b>.",
+        "s1": "Klik naast uw merk op <b>{openIt}</b>.",
         "s2": "Stel onder <b>{mTrackTime}</b> de <b>{mTimeZone}</b> in waarin uw team werkt.",
         "why": "Nieuwe antwoorden staan klaar als uw team de dag begint."
       },
@@ -34708,7 +34708,7 @@
       },
       "mBrandPause": {
         "title": "Een merk pauzeren, de gegevens houden",
-        "s1": "Klik naast het merk op <b>{openIt}</b> en dan op <b>{mTracking}</b>.",
+        "s1": "Klik naast het merk op <b>{openIt}</b>.",
         "s2": "Klik op <b>{mPauseTracking}</b>. Uw geschiedenis blijft.",
         "s3": "Klik op <b>{mResumeTracking}</b> als u weer begint.",
         "why": "U stopt een seizoen met tracken en verliest niets. Beheerders kunnen dit doen."

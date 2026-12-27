@@ -718,7 +718,7 @@ function ExportList({
                       )
                     : null;
         return (
-          <div key={e.id} className={cn(columns, 'border-t py-3')}>
+          <div key={e.id} data-guide="export-row" className={cn(columns, 'border-t py-3')}>
             <div className="min-w-0">
               <div className="text-sm font-medium">{dayRange(e.dayFrom, e.dayTo)}</div>
               <div className="mt-0.5 truncate text-xs text-muted-foreground">

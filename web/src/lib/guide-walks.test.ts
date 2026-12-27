@@ -6,6 +6,9 @@ import { GUIDE_WALKS, topicAfter, walkStart } from './guide-walks';
 const topics = topicsOf(Object.keys(GUIDE_TOPICS)).map(({ topic }) => topic);
 const words = en.guide.topics as Record<string, Record<string, string>>;
 
+/** Topics whose words don't name everything that is lit. */
+const WHERE_TO_LOOK = ['csv', 'auto', 'data', 'google', 'cCalFile', 'mIntOwnGoogle', 'mPagesAudit'];
+
 describe('doing a Guide topic together', () => {
   it('is there for every topic with a page', () => {
     const withPage = topics.filter((topic) => topic.href).map((topic) => topic.id);
@@ -24,9 +27,16 @@ describe('doing a Guide topic together', () => {
       if (!name) continue;
       expect(GUIDE_NAMES[name], name).toBeTruthy();
       // What is lit is what the card's words are about, or for these where to look.
-      if (['csv', 'auto', 'data'].includes(id)) continue;
+      if (WHERE_TO_LOOK.includes(id)) continue;
       expect(words[id][`s${step}`], `${id} ${step}`).toContain(`{${name}}`);
     }
+  });
+
+  it('lights a place on the page at every stop', () => {
+    const wordsOnly = Object.entries(GUIDE_WALKS).flatMap(([id, stops]) =>
+      stops.filter((stop) => !stop.name && !stop.at).map((stop) => `${id} ${stop.step}`),
+    );
+    expect(wordsOnly).toEqual([]);
   });
 
   it('offers the next topic of the same tab, and none after the last', () => {

@@ -747,7 +747,7 @@ function DomainsTab({
       <CardContent className="space-y-4">
         {/* Admins and managers write the brand (RLS); others read it. */}
         <fieldset disabled={!canManage} className="min-w-0 space-y-4">
-          <div className="space-y-2">
+          <div data-guide="brand-domains" className="space-y-2">
             {domains.map((d) => (
               <div key={d.id} className="flex items-center gap-3 rounded-lg border px-3 py-2.5">
                 <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -789,7 +789,7 @@ function DomainsTab({
 
           <div className="space-y-2">
             <Label className="text-sm font-medium">{t('addDomain')}</Label>
-            <div className="flex gap-2">
+            <div data-guide="add-domain" className="flex gap-2">
               <Input
                 placeholder={t('domainPlaceholder')}
                 value={newDomain}
@@ -933,7 +933,7 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
           ) : (
             <>
               {competitors.length > 0 && (
-                <div className="space-y-2">
+                <div data-guide="brand-rivals" className="space-y-2">
                   {competitors.map((c) => (
                     <div
                       key={c.id}

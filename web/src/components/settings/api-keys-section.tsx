@@ -156,6 +156,7 @@ export function ApiKeysSection() {
               size="sm"
               variant="ghost"
               className="h-6 px-2"
+              data-guide="copy-endpoint"
               onClick={() => copy(mcpEndpoint)}
             >
               <Copy className="h-3 w-3" />
@@ -198,7 +199,7 @@ export function ApiKeysSection() {
           <p className="text-sm text-muted-foreground py-6 text-center">{t('apiKeys_noKeys')}</p>
         ) : (
           <>
-            <div className="divide-y rounded-md border bg-card">
+            <div data-guide="api-keys-list" className="divide-y rounded-md border bg-card">
               {keys.map((k) => {
                 const revoked = !!k.revoked_at;
                 return (
@@ -312,6 +313,7 @@ export function ApiKeysSection() {
               <Button
                 size="sm"
                 variant="ghost"
+                data-guide="copy-key"
                 onClick={() => revealedToken && copy(revealedToken)}
               >
                 <Copy className="h-4 w-4" />

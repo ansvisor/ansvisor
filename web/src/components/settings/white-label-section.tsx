@@ -304,6 +304,7 @@ export function WhiteLabelSection() {
 
           {view.canEdit ? (
             <Button
+              data-guide="save-white-label"
               onClick={guard(() => void handleSave(), { action: tActions('saveWhiteLabel') })}
               disabled={saving || colorInvalid || !changed}
             >

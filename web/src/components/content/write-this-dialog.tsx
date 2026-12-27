@@ -306,7 +306,10 @@ export function WriteThisConfirm({
           </div>
         )}
         {estimate !== undefined && usage && (
-          <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          <p
+            className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+            data-guide="write-this-usage"
+          >
             {t.rich(estimate >= 1 ? 'usage' : 'usageSmall', {
               estimate: `${Math.round(estimate)}%`,
               used: percentLabel(usage.percentUsed ?? 0),

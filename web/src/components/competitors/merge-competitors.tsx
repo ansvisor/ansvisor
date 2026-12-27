@@ -145,7 +145,11 @@ export function MergeCompetitorsDialog({
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
-        <ul className="max-h-72 space-y-1 overflow-y-auto pe-1" aria-label={t('pickLabel')}>
+        <ul
+          className="max-h-72 space-y-1 overflow-y-auto pe-1"
+          aria-label={t('pickLabel')}
+          data-guide="merge-pick"
+        >
           {competitors.map((c) => {
             const on = selected.includes(c.id);
             const checkboxId = `${groupName}-pick-${c.id}`;

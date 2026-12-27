@@ -183,7 +183,11 @@ export function ReadinessTab({
               {items.map((item) => {
                 const values = copyValues(item);
                 return (
-                  <li key={item.key} className="flex items-start gap-3 px-6 py-3">
+                  <li
+                    key={item.key}
+                    data-guide={item.state === 'pass' ? 'readiness-done' : 'readiness-missing'}
+                    className="flex items-start gap-3 px-6 py-3"
+                  >
                     <span className="mt-0.5 shrink-0">{STATE_ICON[item.state]}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{t(`checks.${item.key}.title`, values)}</p>

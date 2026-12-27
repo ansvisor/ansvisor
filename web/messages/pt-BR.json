@@ -33517,7 +33517,7 @@
         "title": "Acompanhe as visitas de cada assistente",
         "s1": "Abra <b>{mByPlatformTab}</b> no gráfico.",
         "s2": "Passe o cursor sobre um dia para ver as visitas dele.",
-        "s3": "As linhas tracejadas marcam os dias em que você fez uma mudança.",
+        "s3": "Em <b>{mVsGoogle}</b>, as linhas tracejadas marcam os dias em que você fez uma mudança.",
         "why": "Você vê o que aconteceu depois do seu próprio trabalho."
       },
       "mTrafGoogle": {
@@ -34685,7 +34685,7 @@
       },
       "mBrandTime": {
         "title": "Escolha quando o monitoramento roda",
-        "s1": "Clique em <b>{openIt}</b> ao lado da sua marca e depois em <b>{mTracking}</b>.",
+        "s1": "Clique em <b>{openIt}</b> ao lado da sua marca.",
         "s2": "Em <b>{mTrackTime}</b>, defina o <b>{mTimeZone}</b> em que sua equipe trabalha.",
         "why": "As novas respostas estão lá quando sua equipe começa o dia."
       },
@@ -34710,7 +34710,7 @@
       },
       "mBrandPause": {
         "title": "Pause uma marca e guarde os dados",
-        "s1": "Clique em <b>{openIt}</b> ao lado da marca e depois em <b>{mTracking}</b>.",
+        "s1": "Clique em <b>{openIt}</b> ao lado da marca.",
         "s2": "Clique em <b>{mPauseTracking}</b>. Seu histórico fica.",
         "s3": "Clique em <b>{mResumeTracking}</b> quando recomeçar.",
         "why": "Você para de monitorar por uma temporada e não perde nada. Os administradores podem fazer isso."

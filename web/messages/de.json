@@ -33519,7 +33519,7 @@
         "title": "Besuche jedes Assistenten verfolgen",
         "s1": "Öffnen Sie im Diagramm <b>{mByPlatformTab}</b>.",
         "s2": "Zeigen Sie auf einen Tag, um seine Besuche zu sehen.",
-        "s3": "Gestrichelte Linien markieren die Tage, an denen Sie etwas geändert haben.",
+        "s3": "Unter <b>{mVsGoogle}</b> markieren gestrichelte Linien die Tage, an denen Sie etwas geändert haben.",
         "why": "Sie sehen, was nach Ihrer eigenen Arbeit passiert ist."
       },
       "mTrafGoogle": {
@@ -34687,7 +34687,7 @@
       },
       "mBrandTime": {
         "title": "Wählen, wann das Tracking läuft",
-        "s1": "Klicken Sie neben Ihrer Marke auf <b>{openIt}</b> und dann auf <b>{mTracking}</b>.",
+        "s1": "Klicken Sie neben Ihrer Marke auf <b>{openIt}</b>.",
         "s2": "Stellen Sie unter <b>{mTrackTime}</b> die <b>{mTimeZone}</b> ein, in der Ihr Team arbeitet.",
         "why": "Neue Antworten sind da, wenn Ihr Team in den Tag startet."
       },
@@ -34712,7 +34712,7 @@
       },
       "mBrandPause": {
         "title": "Eine Marke pausieren, Daten behalten",
-        "s1": "Klicken Sie neben der Marke auf <b>{openIt}</b> und dann auf <b>{mTracking}</b>.",
+        "s1": "Klicken Sie neben der Marke auf <b>{openIt}</b>.",
         "s2": "Klicken Sie auf <b>{mPauseTracking}</b>. Ihr Verlauf bleibt erhalten.",
         "s3": "Klicken Sie auf <b>{mResumeTracking}</b>, wenn Sie wieder beginnen.",
         "why": "Sie setzen das Tracking eine Saison lang aus und verlieren nichts. Admins können das tun."
