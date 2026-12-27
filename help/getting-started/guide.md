@@ -8,7 +8,7 @@ updated: 2026-12-27
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
-approved: false
+approved: true
 sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
 ---
 **Guide**, at the foot of the left menu above **Reports** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**.
