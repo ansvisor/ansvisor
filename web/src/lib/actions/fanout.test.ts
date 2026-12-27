@@ -44,6 +44,9 @@ let lastFanoutRows: Record<string, string> = {};
 let alwaysFullPage = false;
 let residualError: string | null = null;
 let calls: QueryState[] = [];
+/** query_fanout_window's answer per call; an error by default: the answers are read instead. */
+let windowRows: ((args: Record<string, unknown>) => unknown) | null = null;
+let rpcCalls: Record<string, unknown>[] = [];
 
 function resolveQuery(state: QueryState): {
   data: unknown[] | null;
@@ -132,7 +135,15 @@ vi.mock('@/config/fanout-platforms', async (importOriginal) => ({
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ from: (table: string) => fakeQueryBuilder(table) }),
+  createClient: async () => ({
+    from: (table: string) => fakeQueryBuilder(table),
+    rpc: async (_name: string, args: Record<string, unknown>) => {
+      rpcCalls.push(args);
+      return windowRows
+        ? { data: windowRows(args), error: null }
+        : { data: null, error: { code: 'PGRST202', message: 'no such function' } };
+    },
+  }),
 }));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
@@ -146,6 +157,9 @@ function answer(prompt_id: string | null, queries: unknown, platform = 'copilot'
 const q = (query: string) => ({ query, source_platform: 'copilot' });
 
 beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  windowRows = null;
+  rpcCalls = [];
   calls = [];
   lastFanoutRows = {};
   alwaysFullPage = false;
@@ -480,5 +494,63 @@ describe('getQueryFanout — who the answers named (presence)', () => {
       ],
     });
     expect(of('aeo glossary')).toEqual({ brandAnswers: 0, rivals: [] });
+  });
+});
+
+describe('getQueryFanout through query_fanout_window (00746)', () => {
+  const day = 86_400_000;
+
+  it('adds the windows up, without reading the answers themselves', async () => {
+    windowRows = ({ p_to }) =>
+      p_to
+        ? {
+            answers: [
+              ['p-loud', 'copilot', 2, 1],
+              [null, 'copilot', 1, 1],
+            ],
+            queries: [['AEO tools', 2, ['copilot'], ['p-loud']]],
+          }
+        : {
+            answers: [['p-loud', 'gemini', 3, 0]],
+            queries: [['aeo  Tools', 1, ['gemini'], ['p-quiet']]],
+          };
+    const { getQueryFanout } = await import('./fanout');
+    const from = new Date(Date.now() - 2 * day + 60_000).toISOString();
+    const data = await getQueryFanout('b1', { from });
+    expect(rpcCalls).toHaveLength(2);
+    // They meet without overlapping, and the last runs up to now.
+    expect(rpcCalls[0].p_to).toBe(rpcCalls[1].p_from);
+    expect(rpcCalls[1].p_to).toBeUndefined();
+    expect(calls.some((c) => c.table === 'prompt_results' && !c.single)).toBe(false);
+    expect(data.subQueries).toEqual([
+      expect.objectContaining({
+        query: 'AEO tools',
+        timesSearched: 3,
+        engines: ['copilot', 'gemini'],
+        trackedPromptId: 'p-tracked',
+      }),
+    ]);
+    expect(data.promptCoverage).toEqual([
+      expect.objectContaining({
+        id: 'p-loud',
+        totalRuns: 5,
+        runsWithFanout: 1,
+        platforms: ['copilot', 'gemini'],
+        fanoutPlatforms: ['copilot'],
+      }),
+    ]);
+    expect(data.engines[0]).toMatchObject({
+      platform: 'copilot',
+      answers: 3,
+      answersWithFanout: 2,
+    });
+    expect(data.truncated).toBe(false);
+  });
+
+  it('reads the answers when a window cannot be read', async () => {
+    const { getQueryFanout } = await import('./fanout');
+    const data = await getQueryFanout('b1');
+    expect(calls.some((c) => c.table === 'prompt_results')).toBe(true);
+    expect(data.subQueries.length).toBeGreaterThan(0);
   });
 });
