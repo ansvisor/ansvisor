@@ -5535,6 +5535,28 @@
     "sendFailed": "メッセージを送信できませんでした"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{engine}での{name}：{metric}",
+      "rivalAll": "{name}：{metric}",
+      "lead": {
+        "prompt_list": "主な要因は回答ではなく、Promptリストの変更です。",
+        "same_prompts": "同じPromptでも変化しています。",
+        "cannot_compare": "両方の期間で質問されたPromptが少なく、比較できません。",
+        "no_detail": "この変化は現在、2つの値だけを確認できます。"
+      },
+      "countedAll": "この変化は当時、すべてのPromptで集計されました。",
+      "whereRose": "{name}が最も上昇したPrompt",
+      "whereFell": "{name}が最も下落したPrompt",
+      "noMoved": "単独で大きく変化したPromptはありません。",
+      "tookPlace": "競合が自社の位置を取ったPrompt",
+      "notTaken": "比較したPromptでは、{name}は自社の位置を取っていません。",
+      "noneTook": "確認したPromptでは、自社の位置を取った競合はありません。",
+      "citedNow": "以前はなく、現在引用されているページ",
+      "ownLost": "引用されなくなった自社ページ",
+      "site": "変更があった、引用されている自社ページ",
+      "competitor": "競合",
+      "answers": "{count, plural, other {#件の回答}}"
+    },
     "aria": "変動の理由",
     "versus": "{now}（比較：{before}）",
     "was": "以前は {value}",
@@ -7059,7 +7081,8 @@
         "table": "表",
         "prompt": "Prompt",
         "page": "ページ",
-        "task": "アクションセンターのタスク"
+        "task": "アクションセンターのタスク",
+        "change": "急な変化"
       }
     },
     "plus": {
@@ -13550,7 +13573,8 @@
       "compare": "比較",
       "why": "理由を見る",
       "whyQuestion": "{platform} で自社の{metric}が変わったのはなぜ? {window}は {current}、その前の28日間は {baseline}。回答と、その位置を取った競合を見せて。",
-      "whyRivalQuestion": "{platform} で {name} の{metric}が上がったのはなぜ? {window}は {current}、以前は {baseline}。彼らが自社の位置を取った回答を見せて。",
+      "whyRivalQuestion": "{platform} で {name} の{metric}が上がったのはなぜ? {window}は {current}、その前の28日間は {baseline}。彼らが自社の位置を取った回答を見せて。",
+      "chatDays": "{days}とその前の28日間の比較",
       "close": "この変化を1週間非表示",
       "moreBoth": "さらに上昇 {up} 件 · 下落 {down} 件を表示",
       "moreUp": "さらに上昇 {count} 件を表示",

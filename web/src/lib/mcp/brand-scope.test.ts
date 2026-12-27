@@ -66,6 +66,7 @@ const { getContentDraftPackageFor } = await import('./content-package');
 const { getContentPlanFor } = await import('./content-plan');
 const extra = await import('./visibility-extra-reads');
 const { explainChangeFor } = await import('./why');
+const { explainFor } = await import('./why-alert');
 const { createMcpServer } = await import('./server');
 const { listActionsByCodeFor, listActionsPageFor } = await import('./action-center-reads');
 const today = await import('./today-reads');
@@ -203,6 +204,15 @@ describe("a Selected-brands key on a brand that wasn't shared", () => {
     [
       'explainChangeFor',
       () => explainChangeFor(SELECTED, { brandId: 'b1', metric: 'mention_rate' }),
+    ],
+    // One sharp change, and a competitor's number.
+    [
+      'explainFor (a change)',
+      () => explainFor(SELECTED, { brandId: 'b1', metric: 'visibility_score', alertId: 'a1' }),
+    ],
+    [
+      'explainFor (a competitor)',
+      () => explainFor(SELECTED, { brandId: 'b1', metric: 'visibility_score', competitor: 'c1' }),
     ],
     ['listTaskReviewsFor', () => taskReviews.listTaskReviewsFor(SELECTED, { brandId: 'b1' })],
     // The MCP reads Chat wraps too (chat/registry/mcp-wrapped-reads.ts).

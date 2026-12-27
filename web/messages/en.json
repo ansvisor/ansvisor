@@ -5521,6 +5521,28 @@
     "sendFailed": "Failed to send message"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} on {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Mostly the changed prompt list, not the answers.",
+        "same_prompts": "It moved on the same prompts too.",
+        "cannot_compare": "Too few prompts were asked in both periods to compare them.",
+        "no_detail": "Only the two values can be read for this change now."
+      },
+      "countedAll": "This change was counted over every prompt at the time.",
+      "whereRose": "Where {name} rose most",
+      "whereFell": "Where {name} fell most",
+      "noMoved": "No single prompt moved much.",
+      "tookPlace": "Where a competitor took your place",
+      "notTaken": "{name} didn't take your place on the prompts compared.",
+      "noneTook": "No competitor took your place on the prompts read.",
+      "citedNow": "Cited now, not before",
+      "ownLost": "Your pages no longer cited",
+      "site": "Your cited pages that changed",
+      "competitor": "Competitor",
+      "answers": "{count, plural, one {# answer} other {# answers}}"
+    },
     "aria": "Why did it move",
     "versus": "{now} vs {before}",
     "was": "was {value}",
@@ -7045,7 +7067,8 @@
         "table": "Table",
         "prompt": "Prompt",
         "page": "Page",
-        "task": "Action Center task"
+        "task": "Action Center task",
+        "change": "Sharp change"
       }
     },
     "plus": {
@@ -13536,7 +13559,8 @@
       "compare": "Compare",
       "why": "See why",
       "whyQuestion": "Why did our {metric} change on {platform}: {current} in the {window} vs {baseline} in the 28 days before? Show me the answers and the rival that took the spot.",
-      "whyRivalQuestion": "Why did {name}'s {metric} rise on {platform}: {current} in the {window} vs {baseline} before? Show me the answers where they took our spot.",
+      "whyRivalQuestion": "Why did {name}'s {metric} rise on {platform}: {current} in the {window} vs {baseline} in the 28 days before? Show me the answers where they took our spot.",
+      "chatDays": "{days} vs the 28 days before",
       "close": "Hide this change for a week",
       "moreBoth": "Show {up} more up · {down} more down",
       "moreUp": "Show {count} more up",

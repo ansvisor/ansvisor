@@ -41,6 +41,8 @@ import { foldGrid, rankWithYou } from '@/lib/competitors/grid-rank';
 import {
   COMPETITOR_DATE_PRESETS,
   COMPETITORS_DEFAULT_RANGE,
+  VIEW_COMPARISON,
+  VIEW_PARAM,
   competitorComparisonWindow,
   latestRunWindow,
 } from '@/lib/competitors/range';
@@ -2058,6 +2060,24 @@ export default function CompetitorsPage() {
   useEffect(() => {
     if (selectedCompetitorId) revealHeading();
   }, [selectedCompetitorId, revealHeading]);
+  // ?view=comparison (Compare on a sharp change): the page goes to the head-to-head
+  // once, when it and everything above it are read, so nothing moves it after. A
+  // person who scrolls, clicks or types first stays where they are.
+  const [comparisonFromLink, setComparisonFromLink] = useState(false);
+  useEffect(() => {
+    if (readUrlParam(VIEW_PARAM) !== VIEW_COMPARISON) return;
+    writeUrlParams({ [VIEW_PARAM]: null });
+    setComparisonFromLink(true);
+  }, []);
+  useEffect(() => {
+    if (!comparisonFromLink) return;
+    const stay = () => setComparisonFromLink(false);
+    const events = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const;
+    for (const event of events) window.addEventListener(event, stay, { passive: true });
+    return () => {
+      for (const event of events) window.removeEventListener(event, stay);
+    };
+  }, [comparisonFromLink]);
   // The grid's groups shown whole ("Show N more"), by their key; folded at first.
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [h2hData, setH2hData] = useState<HeadToHeadData | null>(null);
@@ -2394,6 +2414,22 @@ export default function CompetitorsPage() {
   } else if (goalReadKey) {
     goalTopics = 'loading';
   }
+
+  const comparisonSettled =
+    comparisonRead &&
+    !comparisonLoading &&
+    !sentimentLoading &&
+    selectedCompetitorId !== null &&
+    h2hOf === selectedCompetitorId &&
+    !h2hLoading &&
+    goalTopics !== 'loading' &&
+    !goalTopicsPending;
+  useEffect(() => {
+    if (!comparisonFromLink || !comparisonSettled) return;
+    setComparisonFromLink(false);
+    revealComparison.current = true;
+    revealHeading();
+  }, [comparisonFromLink, comparisonSettled, revealHeading]);
 
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its period, the
   // competitors listed by id with their domains, and the one open for the head-to-head (its id

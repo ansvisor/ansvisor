@@ -1094,6 +1094,49 @@ describe('the folded grid, and the head-to-head brought into view on a pick', ()
     expect(document.activeElement).not.toBe(heading());
   });
 
+  const atComparison =
+    '/?competitor=c19&preset=custom&from=2026-12-22&to=2026-12-24&view=comparison';
+
+  it('opens at the comparison once it is read, on the link’s days, and drops the parameter', async () => {
+    const tracking = await import('@/lib/visibility-reads');
+    await withScores(85);
+    let ready: (value: unknown) => void = () => {};
+    const read = vi.mocked(tracking.getCompetitorComparison);
+    const comparison = await read('b1', { days: {} } as never);
+    read.mockReturnValue(new Promise((resolve) => (ready = resolve)) as never);
+    window.history.replaceState(null, '', atComparison);
+    await render(false);
+    // Still reading what is above it: nothing scrolls yet.
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    await act(async () => ready(comparison));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: 'smooth', block: 'start' });
+    expect(document.activeElement).toBe(heading());
+    expect(heading()!.textContent).toContain('Rival 19');
+    expect(read.mock.lastCall![1]).toMatchObject({
+      days: { dayFrom: '2026-12-22', dayTo: '2026-12-24' },
+    });
+    expect(window.location.search).toBe(
+      '?competitor=c19&preset=custom&from=2026-12-22&to=2026-12-24',
+    );
+  });
+
+  it('stays where the person is when they scroll before the comparison is read', async () => {
+    const tracking = await import('@/lib/visibility-reads');
+    await withScores(85);
+    let ready: (value: unknown) => void = () => {};
+    const read = vi.mocked(tracking.getCompetitorComparison);
+    const comparison = await read('b1', { days: {} } as never);
+    read.mockReturnValue(new Promise((resolve) => (ready = resolve)) as never);
+    window.history.replaceState(null, '', atComparison);
+    await render(false);
+    await act(async () => void window.dispatchEvent(new Event('wheel')));
+    await act(async () => ready(comparison));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(heading()).not.toBeNull();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it('scrolls the head-to-head’s heading to the top on a click, and moves focus there', async () => {
     await withScores(85);
     await render(false);

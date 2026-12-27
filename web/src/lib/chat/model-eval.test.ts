@@ -131,7 +131,10 @@ vi.mock('./model-menu', () => ({
   readProviderChoices: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/mcp/pages', () => ({ openPageFor: fakes.openPage }));
-vi.mock('@/lib/mcp/why', () => ({ explainChangeFor: fakes.explain }));
+vi.mock('@/lib/mcp/why', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  explainChangeFor: fakes.explain,
+}));
 // Every step is held and charged here: what it used is counted, never billed.
 vi.mock('./budget', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./budget')>()),
