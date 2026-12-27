@@ -2617,7 +2617,9 @@ describe("a new brand's first prompts", () => {
     });
   const bar = () => container.querySelector('[data-slot="first-prompts"]');
   const add = async () =>
-    act(async () => container.querySelector<HTMLElement>('[aria-label="Add to tracked prompts"]')!.click());
+    act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="Add to tracked prompts"]')!.click(),
+    );
   beforeEach(() => {
     window.localStorage.clear();
     quota.getLocationQuota.mockResolvedValue({ maxPrompts: 25, used: 3 });
