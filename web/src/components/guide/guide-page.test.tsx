@@ -68,6 +68,9 @@ vi.mock('@/stores/use-brand-store', () => ({
     read({ brands: [], activeBrandId: state.brandId }),
 }));
 
+const tour = vi.hoisted(() => ({ starting: false, start: vi.fn() }));
+vi.mock('@/components/onboarding-guide/use-start-guide', () => ({ useStartGuide: () => tour }));
+
 import { GuidePage } from './guide-page';
 
 let container: HTMLDivElement;

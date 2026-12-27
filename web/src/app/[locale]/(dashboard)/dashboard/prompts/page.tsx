@@ -6049,6 +6049,7 @@ function AllPromptsTab({
                               size="xs"
                               variant="outline"
                               aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              data-guide="positions"
                               onClick={() => openPositionsPanel(p.id)}
                             >
                               {tFirstResults('seeAnswer')}
@@ -6060,6 +6061,7 @@ function AllPromptsTab({
                               size="icon-xs"
                               variant="outline"
                               aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              data-guide="positions"
                               title={tPrompts('table.seePositions')}
                               onClick={() => openPositionsPanel(p.id)}
                             >

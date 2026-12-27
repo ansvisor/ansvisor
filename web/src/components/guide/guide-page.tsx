@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, ExternalLink, MessageCircleQuestion } from 'lucide-react';
+import { ArrowRight, ExternalLink, MessageCircleQuestion, Play } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { dashboardNav } from '@/config/dashboard';
 import { siteConfig } from '@/config/site';
@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { isEcommerceBrand } from '@/lib/brand-visibility';
@@ -69,6 +70,7 @@ export function GuidePage() {
   const openApps = useConnectAiAppsStore((s) => s.setOpen);
 
   const { canManage, canAdmin } = useUserRole();
+  const tour = useStartGuide();
 
   const menuAreas = guideAreas(nav, {
     brandPrefs: { ecommerce: isEcommerceBrand(activeBrand) },
@@ -123,6 +125,18 @@ export function GuidePage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
           <p className="text-muted-foreground">{t('description')}</p>
+          {activeBrandId && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-3"
+              disabled={tour.starting}
+              onClick={() => void tour.start('guide')}
+            >
+              <Play />
+              {t('takeTour')}
+            </Button>
+          )}
         </div>
       </HeaderWithAiUsage>
 

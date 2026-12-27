@@ -7848,8 +7848,8 @@
         "connectGsc": "Conectar Search Console",
         "connectGa": "Conectar Google Analytics",
         "tourTitle": "Quer fazer um tour rápido?",
-        "tourBody": "Escolha o que gostaria de ver. Vou abrir a página e explicar tudo ao seu lado.",
-        "everything": "Mostrar tudo",
+        "tourBody": "Alguns cartões curtos mostram o que olhar e por onde começar.",
+        "everything": "Mostrar",
         "notNow": "Agora não",
         "dismissFailed": "Não foi possível ocultar o card. Tente novamente."
       },
@@ -8417,7 +8417,7 @@
       },
       "tour": {
         "label": "Tour pelo produto",
-        "note": "Abre cada página com o Chat ao lado, explicada em poucas linhas",
+        "note": "Cartões curtos que apontam as partes principais do aplicativo",
         "take": "Fazer o tour"
       },
       "failed": "Não foi possível salvar. Tente novamente."
@@ -21037,7 +21037,8 @@
         "step2": "Perguntamos todos os dias a {platforms}",
         "step2Any": "Perguntamos às plataformas de IA todos os dias",
         "step3": "Veja quem é citado e o que fazer",
-        "start": "Começar a escolher"
+        "showMe": "Mostrar",
+        "lookAround": "Vou explorar por conta própria"
       },
       "googleKeyword": {
         "searches": "{searches}/mês",
@@ -32553,6 +32554,111 @@
         "alerts": {
           "title": "Escolha seus alertas",
           "gain": "Saiba das grandes mudanças por e-mail ou no Slack."
+        }
+      }
+    },
+    "takeTour": "Fazer o tour"
+  },
+  "onboardingGuide": {
+    "progress": "{n} de {total}",
+    "skip": "Pular",
+    "back": "Voltar",
+    "next": "Avançar",
+    "done": "Concluir",
+    "startPicking": "Começar a escolher",
+    "showMe": "Mostrar",
+    "hide": "Ocultar",
+    "ready": "Seus primeiros resultados estão prontos",
+    "pickFirst": "Escolha seus primeiros prompts",
+    "steps": {
+      "find": {
+        "title": "Precisa de mais ideias? Comece aqui",
+        "body": "Encontre prompts a partir dos seus dados, tópicos, páginas ou palavras-chave. Sua primeira lista já está aqui, então é só dar uma olhada."
+      },
+      "pick": {
+        "title": "Escolha as perguntas mais importantes",
+        "body": "Pressione + nas perguntas que seus compradores fariam. Perguntamos à IA na hora e depois todos os dias."
+      },
+      "tracked": {
+        "title": "O acompanhamento começou",
+        "body": "Cada prompt escolhido fica aqui. A IA é consultada todos os dias e as linhas se preenchem conforme as respostas chegam. Você pode sair e voltar."
+      },
+      "positions": {
+        "title": "Veja em que posição você está",
+        "body": "Seu lugar nas respostas da IA. Pressione o botão para ver em cada plataforma."
+      },
+      "answers": {
+        "title": "Leia o que a IA diz aos seus compradores",
+        "body": "Abra as respostas completas: quem é citado, em que ordem e em quais páginas a IA se baseou."
+      },
+      "visibility": {
+        "title": "Todos os seus prompts em uma pontuação",
+        "body": "Sua pontuação, sua posição e quem está à frente. Menções mostra onde a IA cita você; Citações, em quais páginas ela se baseia."
+      },
+      "ask": {
+        "title": "Travou? É só perguntar",
+        "body": "Pergunte sobre qualquer página, no seu idioma. Por exemplo: “Quem está na minha frente, e por quê?”"
+      }
+    },
+    "execution": {
+      "title": "Você sabe onde está. Agora, suba.",
+      "body": "Escolha por onde começar. Tudo parte das suas próprias respostas.",
+      "actionCenter": "O que fazer a seguir, em ordem.",
+      "content": "Ideias, um plano, rascunhos e correções de páginas.",
+      "audit": "Verifica se a IA consegue ler suas páginas."
+    },
+    "finish": {
+      "title": "Tudo pronto, {brand}",
+      "body": "O Ansvisor reúne o que a IA diz sobre você e transforma isso em trabalho voltado a mais visibilidade, tráfego, cadastros e vendas.",
+      "chain": {
+        "data": "Dados todos os dias",
+        "agents": "IA e agentes",
+        "action": "A ação certa",
+        "goal": "Mais visibilidade e receita"
+      },
+      "more": "O que fazer agora",
+      "locked": "Abre quando seu plano começar",
+      "nextStep": "Abrir meu próximo passo",
+      "items": {
+        "team": {
+          "title": "Convide sua equipe",
+          "hint": "Trabalhem juntos"
+        },
+        "integrations": {
+          "title": "Integrações",
+          "hint": "Search Console, Analytics, seu CMS"
+        },
+        "competitors": {
+          "title": "Concorrentes",
+          "hint": "Quem a IA cita no seu lugar"
+        },
+        "reports": {
+          "title": "Relatórios",
+          "hint": "Compartilhe resultados com a equipe"
+        },
+        "dashboards": {
+          "title": "Painéis",
+          "hint": "Seus próprios gráficos em uma página"
+        },
+        "alerts": {
+          "title": "Notificações",
+          "hint": "Saiba das grandes mudanças"
+        },
+        "agents": {
+          "title": "Agentes",
+          "hint": "Eles fazem o trabalho por você"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Ensine seu jeito aos agentes"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Seus dados no Claude ou no ChatGPT"
+        },
+        "guide": {
+          "title": "Guia",
+          "hint": "Cada página, explicada"
         }
       }
     }

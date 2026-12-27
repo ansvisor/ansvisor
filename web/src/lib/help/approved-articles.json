@@ -2297,7 +2297,7 @@
         },
         {
           "heading": "The welcome card",
-          "text": "In the free trial, and while you explore the demo brand, a welcome card sits above the box on Chat Home, and Home says **Welcome** with your name. In the trial, **Preparing your data** shows your first tracking run and about how long is left, until the first results are in. Admins and managers also see **Connect Search Console** and **Connect Google Analytics**, which open their cards in **Settings › Integrations**; a button goes once its source is connected. **Want a quick tour?** starts the product tour on the topic you pick, or on Visibility with **Show me everything**: the page opens with Chat beside it. **Not now** hides the card for good, and it goes once the tour ends."
+          "text": "In the free trial, and while you explore the demo brand, a welcome card sits above the box on Chat Home, and Home says **Welcome** with your name. In the trial, **Preparing your data** shows your first tracking run and about how long is left, until the first results are in. Admins and managers also see **Connect Search Console** and **Connect Google Analytics**, which open their cards in **Settings › Integrations**; a button goes once its source is connected. **Want a quick tour?** has **Show me**, which starts short cards over the app's own pages. **Not now** hides the card for good, and it goes once the tour ends."
         },
         {
           "heading": "Ask Chat",
@@ -2657,7 +2657,7 @@
         },
         {
           "heading": "Product tour",
-          "text": "**Take the tour**, under **Product tour**, starts the product tour again from its first topic: each page opens with Chat beside it, explaining the page in a few lines. It shows only while **Open Chat on every page** is on, since the tour runs in that side panel.\n\nWorkspace rules, such as which tools Chat may use on its own, are in the **Tool policy** tab; only Admins change them."
+          "text": "**Take the tour**, under **Product tour**, starts the guide over the app again: short cards that point at the main parts, one at a time.\n\nWorkspace rules, such as which tools Chat may use on its own, are in the **Tool policy** tab; only Admins change them."
         }
       ]
     },
@@ -3106,73 +3106,6 @@
         {
           "heading": "Your own API key, usage and plan",
           "text": "The bottom of the menu shows:\n\n- **Use your own API key**: on Enterprise, **Included in your plan** opens **Settings › AI Providers**, where an Admin saves keys. A key saved before Chat started works until the date shown. On other plans, own keys come with Enterprise. Models that run on your own key say **Your key**.\n- **Your plan**, with **See plans**.\n- **AI usage this month**: a bar with how much of this month's AI limit your workspace has used, and when it resets. From 80%, a dot on the model button says so: amber, red once used up."
-        }
-      ]
-    },
-    {
-      "id": "chat/product-tour",
-      "title": "Take the product tour",
-      "route": "/dashboard/chat",
-      "keywords": [
-        "product tour",
-        "take the tour",
-        "quick tour",
-        "show me everything",
-        "ansvisor tour",
-        "next topic",
-        "another topic",
-        "end the tour"
-      ],
-      "synonyms": [
-        "walkthrough",
-        "guided tour",
-        "show me around",
-        "how to get started",
-        "restart the tour",
-        "tour again"
-      ],
-      "plan": "all",
-      "updated": "2026-11-15",
-      "sections": [
-        {
-          "heading": null,
-          "text": "The product tour shows you Ansvisor's main pages one at a time. Each topic opens its page with Chat in the side panel beside it, where a few short lines explain what the page shows. The tour's text is written ahead, so it uses none of your AI usage. In the free trial, and while you explore the demo brand, Chat Home offers it on its welcome card."
-        },
-        {
-          "heading": "Start the tour",
-          "text": "On Chat Home's welcome card, **Want a quick tour?** lists the topics. Pick one to start there, or click **Show me everything** to start with the first. **Not now** hides the card for good; you can still take the tour later from Chat's settings."
-        },
-        {
-          "heading": "The topics",
-          "text": "The tour has five topics, in this order:\n\n- **Visibility**: the Visibility page and its Overview, Mentions and Citations tabs.\n- **Topics and prompts**: the Prompts page, with Tracked Prompts, Topics and Prompt Suggestions.\n- **Positions and locations**: Tracked Prompts' Positions column and its Locations view.\n- **Content**: Content's Opportunities, Plan and Library.\n- **Connections**: Settings › Integrations, for Google Search Console, Google Analytics and your CMS."
-        },
-        {
-          "heading": "Move through the tour",
-          "text": "The panel says where you are, such as **Ansvisor tour · 2 of 5**. Under each explanation:\n\n- **Next** opens the next topic's page, with the panel still open.\n- On Prompts, **Suggest prompts for me** asks Chat for prompt ideas, as any question does.\n- **Another topic** lists the other topics to jump to.\n- **End the tour** ends it with one last line on where to find Chat from now on."
-        },
-        {
-          "heading": "The panel on every page",
-          "text": "While the tour is on, every page you open, from the menu too, opens with Chat beside it on the tour. On a page the tour explained, the panel brings that page's explanation into view and marks it for a moment, with the tour's chips under it. On the page itself, the part it explains, such as Visibility's score cards or the Search Console card, is outlined in amber for a few seconds. On a topic's page it hasn't explained yet, **Show me this page** explains it. On other pages the panel stays on the latest explanation.\n\nIf you close the panel, it stays closed on the next pages until you open Chat again or click one of the tour's chips."
-        },
-        {
-          "heading": "While your first results come in",
-          "text": "If your brand's first tracking run is still going, each explanation ends with a line saying your first results are still coming in, with about how long is left when known. Visibility, Prompts and Content say the same where they have nothing to show yet."
-        },
-        {
-          "heading": "Ask your own questions",
-          "text": "You can type a question in the panel at any point of the tour. It goes to Chat like any other question, in the same chat, and uses AI as usual; on the demo brand, asking opens the plans. The tour's chips come back under the answer, so you can go on."
-        },
-        {
-          "heading": "The tour in your language",
-          "text": "The tour follows **Answer language** in Chat's settings. With a language picked there, its lines come in that language; the names of pages, tabs and buttons stay as the app shows them, in English. With **Same as my question**, the tour is in English."
-        },
-        {
-          "heading": "Take the tour again",
-          "text": "The tour is kept as a chat named **Ansvisor tour** in your chats, so you can read it again. To take it again, open **Settings › General** in the chat menu and click **Take the tour** under **Product tour**. It starts from the first topic and adds to the same chat."
-        },
-        {
-          "heading": "When the tour isn't offered",
-          "text": "The tour runs in Chat's side panel. If you turned off **Open Chat on every page** in Chat's settings, the welcome card's topics only open their pages, and **Take the tour** doesn't show."
         }
       ]
     },
@@ -5089,7 +5022,7 @@
         },
         {
           "heading": "Setup in two steps",
-          "text": "Some workspaces, and every self-hosted install, set up in two steps:\n\n1. **Brand**: name, website, target country and target language.\n2. **Competitors**: tick the rivals to compare with, or add your own.\n\nTopics are chosen from your site meanwhile; change them any time in **Prompts › Topics**. If none can be found, the longer setup asks for them.\n\n**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window says how it works; **Start picking** closes it. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.\n\nBringing prompts from another tool? Use **Import** on **Tracked Prompts**."
+          "text": "Some workspaces, and every self-hosted install, set up in two steps:\n\n1. **Brand**: name, website, target country and target language.\n2. **Competitors**: tick the rivals to compare with, or add your own.\n\nTopics are chosen from your site meanwhile; change them any time in **Prompts › Topics**. If none can be found, the longer setup asks for them.\n\n**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window says how it works; **Show me** starts a short guide, **I'll look around** closes it. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.\n\nBringing prompts from another tool? Use **Import** on **Tracked Prompts**."
         },
         {
           "heading": "On the cloud: the trial starts by itself",

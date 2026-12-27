@@ -16,8 +16,7 @@ import { hideCard } from '@/lib/actions/user-brand-state';
 import { markPromptsChecked, type TodayFirstDay } from '@/lib/actions/today-first-day';
 import { isCardHidden } from '@/lib/user-brand-state';
 import { PROMPTS_CHECK_STEP } from '@/lib/action-center/first-day';
-import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
-import { useChatTour } from '@/components/chat/tour/chat-tour';
+import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
 import { Button } from '@/components/ui/button';
 import { TodaySection, TodaySkeleton } from './today-parts';
 import { useTodayRead, type TodayLoad, type TodayVisit } from './use-today';
@@ -32,8 +31,7 @@ const WAIT_STEPS = ['gsc', 'kpis'] as const;
  * its first run is stamped: "Check the prompts we track for you" (remove
  * any that don't fit, add one, Looks good), "Worth tracking too" from the
  * suggestions already stored for the brand (hidden when there are none),
- * and "While you wait": the set-up steps still open and, with the new Chat
- * on, the 2-minute tour. Removing, adding and tracking are for admins and
+ * and "While you wait": the set-up steps still open and the 2-minute guide. Removing, adding and tracking are for admins and
  * managers, as on Tracked Prompts.
  */
 export function FirstDayView({
@@ -280,18 +278,15 @@ function WorthTracking({ data, reload }: { data: TodayFirstDay; reload: () => vo
   );
 }
 
-/** "While you wait · optional": open set-up steps, and the tour with Chat on. */
+/** "While you wait · optional": open set-up steps, and the guide over the app. */
 function WhileYouWait({ brandId }: { brandId: string }) {
   const t = useTranslations('actionCenter.today.firstDay.wait');
-  const chatOn = useChatAgentic();
-  const tour = useChatTour();
+  const guide = useStartGuide();
   const steps = useTodayRead(brandId, () => getGettingStarted(brandId));
   const all = steps.status === 'ready' && steps.data ? steps.data.steps : [];
   const open = WAIT_STEPS.flatMap(
     (key) => all.find((step) => step.key === key && step.state === 'new') ?? [],
   );
-  const withTour = chatOn && Boolean(tour?.available);
-  if (open.length === 0 && !withTour) return null;
   return (
     <TodaySection
       part="wait"
@@ -316,18 +311,17 @@ function WhileYouWait({ brandId }: { brandId: string }) {
             </Link>
           </li>
         ))}
-        {withTour && (
-          <li>
-            <button
-              type="button"
-              onClick={() => void tour!.show('visibility', 'everything')}
-              className="flex w-full justify-between gap-2 text-start hover:underline"
-            >
-              <span>{t('tour')}</span>
-              <span className="text-muted-foreground">{t('tourMinutes')}</span>
-            </button>
-          </li>
-        )}
+        <li>
+          <button
+            type="button"
+            disabled={guide.starting}
+            onClick={() => void guide.start('first_day')}
+            className="flex w-full justify-between gap-2 text-start hover:underline"
+          >
+            <span>{t('tour')}</span>
+            <span className="text-muted-foreground">{t('tourMinutes')}</span>
+          </button>
+        </li>
       </ul>
     </TodaySection>
   );

@@ -332,6 +332,7 @@ export function PromptPositionsSheet({
             // The answers behind these positions, one click away.
             <Link
               href={promptAnswersHref(prompt.id)}
+              data-guide="answers"
               className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-fit')}
             >
               <MessageSquareText />

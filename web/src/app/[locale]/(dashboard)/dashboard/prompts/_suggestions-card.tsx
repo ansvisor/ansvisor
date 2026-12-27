@@ -1988,6 +1988,7 @@ export function SuggestionsCard({
         {topicFirst.dialog}
         {!onTopics && loaded && suggestions.length > 0 && room.read && (
           <FirstListWelcome
+            brandId={brandId}
             count={suggestions.length}
             room={room.left}
             platforms={visibleScrapers.map((e) => e.label)}

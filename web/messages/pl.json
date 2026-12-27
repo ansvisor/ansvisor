@@ -7840,8 +7840,8 @@
         "connectGsc": "Połącz Search Console",
         "connectGa": "Połącz Google Analytics",
         "tourTitle": "Chcesz krótki przewodnik?",
-        "tourBody": "Wybierz, co chcesz zobaczyć. Otworzę stronę i wyjaśnię wszystko na bieżąco.",
-        "everything": "Pokaż mi wszystko",
+        "tourBody": "Kilka krótkich kart pokaże, na co patrzeć i od czego zacząć.",
+        "everything": "Pokaż",
         "notNow": "Nie teraz",
         "dismissFailed": "Nie udało się ukryć karty. Spróbuj ponownie."
       },
@@ -8409,7 +8409,7 @@
       },
       "tour": {
         "label": "Przewodnik po produkcie",
-        "note": "Otwiera każdą stronę z Czatem obok, wyjaśnioną w kilku linijkach",
+        "note": "Krótkie karty wskazujące główne części aplikacji",
         "take": "Rozpocznij przewodnik"
       },
       "failed": "Nie udało się zapisać. Spróbuj ponownie."
@@ -21029,7 +21029,8 @@
         "step2": "Codziennie pytamy: {platforms}",
         "step2Any": "Codziennie pytamy platformy AI",
         "step3": "Zobacz, kto jest wymieniany i co z tym zrobić",
-        "start": "Zacznij wybierać"
+        "showMe": "Pokaż",
+        "lookAround": "Rozejrzę się"
       },
       "googleKeyword": {
         "searches": "{searches}/mies.",
@@ -32545,6 +32546,111 @@
         "alerts": {
           "title": "Wybierz powiadomienia",
           "gain": "Dowiaduj się o dużych zmianach e-mailem lub na Slacku."
+        }
+      }
+    },
+    "takeTour": "Zobacz wprowadzenie"
+  },
+  "onboardingGuide": {
+    "progress": "{n} z {total}",
+    "skip": "Pomiń",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "done": "Gotowe",
+    "startPicking": "Zacznij wybierać",
+    "showMe": "Pokaż",
+    "hide": "Ukryj",
+    "ready": "Twoje pierwsze wyniki są gotowe",
+    "pickFirst": "Wybierz pierwsze prompty",
+    "steps": {
+      "find": {
+        "title": "Potrzebujesz więcej pomysłów? Zacznij tutaj",
+        "body": "Znajdź prompty na podstawie swoich danych, tematów, stron lub słów kluczowych. Pierwsza lista już tu jest, więc tylko się rozejrzyj."
+      },
+      "pick": {
+        "title": "Wybierz najważniejsze pytania",
+        "body": "Naciśnij + przy pytaniach, które zadaliby Twoi kupujący. Pytamy AI od razu, a potem codziennie."
+      },
+      "tracked": {
+        "title": "Śledzenie ruszyło",
+        "body": "Tu są wszystkie wybrane prompty. AI dostaje je codziennie, a wiersze wypełniają się wraz z odpowiedziami. Możesz wyjść i wrócić później."
+      },
+      "positions": {
+        "title": "Zobacz, gdzie jesteś",
+        "body": "Twoje miejsce w odpowiedziach AI. Naciśnij przycisk, aby zobaczyć je na każdej platformie."
+      },
+      "answers": {
+        "title": "Przeczytaj, co AI mówi Twoim kupującym",
+        "body": "Otwórz pełne odpowiedzi: kto jest wymieniony, w jakiej kolejności i na jakich stronach oparło się AI."
+      },
+      "visibility": {
+        "title": "Wszystkie prompty w jednym wyniku",
+        "body": "Twój wynik, pozycja i kto jest przed Tobą. Wzmianki pokazuje, gdzie AI Cię wymienia, a Cytowania, na jakich stronach się opiera."
+      },
+      "ask": {
+        "title": "Utknąłeś? Po prostu zapytaj",
+        "body": "Pytaj o dowolną stronę w swoim języku. Na przykład: „Kto jest przede mną i dlaczego?”"
+      }
+    },
+    "execution": {
+      "title": "Wiesz, gdzie jesteś. Teraz w górę.",
+      "body": "Wybierz, od czego zacząć. Wszystko opiera się na Twoich odpowiedziach.",
+      "actionCenter": "Co zrobić dalej, po kolei.",
+      "content": "Pomysły, plan, szkice i poprawki stron.",
+      "audit": "Sprawdza, czy AI może odczytać Twoje strony."
+    },
+    "finish": {
+      "title": "Wszystko gotowe, {brand}",
+      "body": "Ansvisor zbiera to, co AI mówi o Tobie, i zamienia to w pracę nastawioną na większą widoczność, ruch, rejestracje i sprzedaż.",
+      "chain": {
+        "data": "Dane każdego dnia",
+        "agents": "AI i agenci",
+        "action": "Właściwe działanie",
+        "goal": "Większa widoczność i przychody"
+      },
+      "more": "Co dalej",
+      "locked": "Dostępne po rozpoczęciu planu",
+      "nextStep": "Otwórz mój następny krok",
+      "items": {
+        "team": {
+          "title": "Zaproś zespół",
+          "hint": "Pracujcie razem"
+        },
+        "integrations": {
+          "title": "Integracje",
+          "hint": "Search Console, Analytics, Twój CMS"
+        },
+        "competitors": {
+          "title": "Konkurencja",
+          "hint": "Kogo AI wymienia zamiast Ciebie"
+        },
+        "reports": {
+          "title": "Raporty",
+          "hint": "Udostępnij wyniki zespołowi"
+        },
+        "dashboards": {
+          "title": "Pulpity",
+          "hint": "Własne wykresy na jednej stronie"
+        },
+        "alerts": {
+          "title": "Powiadomienia",
+          "hint": "Dowiaduj się o dużych zmianach"
+        },
+        "agents": {
+          "title": "Agenci",
+          "hint": "Wykonują pracę za Ciebie"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Naucz agentów swojego sposobu"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Twoje dane w Claude lub ChatGPT"
+        },
+        "guide": {
+          "title": "Przewodnik",
+          "hint": "Każda strona z objaśnieniem"
         }
       }
     }

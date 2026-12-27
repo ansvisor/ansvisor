@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { setGuide } from '@/lib/onboarding/guide';
 import { WELCOME_PARAM } from '@/lib/onboarding/two-step-setup';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 
@@ -53,13 +54,15 @@ export function FirstListWriting() {
 /**
  * The welcome after setup, once the list is there. `count`: the questions
  * listed; `room`: how many the plan can still track, null for no limit;
- * `platforms`: where they are asked, by name.
+ * `platforms`: where they are asked, by name. "Show me" starts the guide.
  */
 export function FirstListWelcome({
+  brandId,
   count,
   room,
   platforms,
 }: {
+  brandId: string;
   count: number;
   room: number | null;
   platforms: string[];
@@ -102,8 +105,16 @@ export function FirstListWelcome({
           ))}
         </ol>
         <DialogFooter>
-          <Button onClick={close}>
-            {t('start')}
+          <Button variant="outline" onClick={close}>
+            {t('lookAround')}
+          </Button>
+          <Button
+            onClick={() => {
+              close();
+              setGuide(brandId, { step: 'find', off: false });
+            }}
+          >
+            {t('showMe')}
             <ArrowRight data-icon="inline-end" />
           </Button>
         </DialogFooter>

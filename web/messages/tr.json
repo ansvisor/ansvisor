@@ -7838,8 +7838,8 @@
         "connectGsc": "Search Console'u Bağla",
         "connectGa": "Google Analytics'i Bağla",
         "tourTitle": "Hızlı bir tura ne dersiniz?",
-        "tourBody": "Görmek istediğiniz şeyleri seçin. Sayfayı açıp yanı başınızda açıklayayım.",
-        "everything": "Bana her şeyi göster",
+        "tourBody": "Birkaç kısa kart nereye bakacağınızı ve nereden başlayacağınızı gösterir.",
+        "everything": "Göster",
         "notNow": "Şimdi değil",
         "dismissFailed": "Kart gizlenemedi. Tekrar deneyin."
       },
@@ -8407,7 +8407,7 @@
       },
       "tour": {
         "label": "Ürün turu",
-        "note": "Her sayfayı yanında Chat ile açar ve birkaç satırda açıklar",
+        "note": "Uygulamanın ana bölümlerini gösteren kısa kartlar",
         "take": "Tura katıl"
       },
       "failed": "Kaydedilemedi. Tekrar deneyin."
@@ -21027,7 +21027,8 @@
         "step2": "Her gün şu platformlara sorarız: {platforms}",
         "step2Any": "Yapay zekâ platformlarına her gün sorarız",
         "step3": "Kimin önerildiğini ve ne yapmanız gerektiğini görün",
-        "start": "Seçmeye başla"
+        "showMe": "Göster",
+        "lookAround": "Kendim bakacağım"
       },
       "googleKeyword": {
         "searches": "{searches}/ay",
@@ -32543,6 +32544,111 @@
         "alerts": {
           "title": "Bildirimlerinizi seçin",
           "gain": "Büyük değişiklikleri e-postayla veya Slack'ten öğrenin."
+        }
+      }
+    },
+    "takeTour": "Turu başlat"
+  },
+  "onboardingGuide": {
+    "progress": "{n} / {total}",
+    "skip": "Atla",
+    "back": "Geri",
+    "next": "İleri",
+    "done": "Bitti",
+    "startPicking": "Seçmeye başla",
+    "showMe": "Göster",
+    "hide": "Gizle",
+    "ready": "İlk sonuçlarınız hazır",
+    "pickFirst": "İlk promptlarınızı seçin",
+    "steps": {
+      "find": {
+        "title": "Daha fazla fikir mi gerekiyor? Buradan başlayın",
+        "body": "Kendi verilerinizden, konularınızdan, sayfalarınızdan veya anahtar kelimelerinizden prompt bulun. İlk listeniz zaten burada, şimdilik bir göz atın yeter."
+      },
+      "pick": {
+        "title": "En önemli soruları seçin",
+        "body": "Alıcılarınızın soracağı sorularda + düğmesine basın. Yapay zekâya hemen, sonra da her gün sorarız."
+      },
+      "tracked": {
+        "title": "Takip başladı",
+        "body": "Seçtiğiniz her prompt burada durur. Her biri yapay zekâya her gün sorulur, yanıtlar geldikçe satırlar dolar. Çıkıp sonra dönebilirsiniz."
+      },
+      "positions": {
+        "title": "Nerede olduğunuzu görün",
+        "body": "Yapay zekâ yanıtlarındaki yeriniz. Her platformda görmek için düğmeye basın."
+      },
+      "answers": {
+        "title": "Yapay zekânın alıcılarınıza ne dediğini okuyun",
+        "body": "Yanıtların tamamını açın: kimin adı geçiyor, hangi sırada ve yapay zekâ hangi sayfalara dayanmış."
+      },
+      "visibility": {
+        "title": "Bütün promptlarınız tek puanda",
+        "body": "Puanınız, sıranız ve önünüzde kim var. Bahsedilmeler yapay zekânın adınızı nerede andığını, Atıflar hangi sayfalara dayandığını gösterir."
+      },
+      "ask": {
+        "title": "Takıldınız mı? Sorun yeter",
+        "body": "Herhangi bir sayfayı kendi dilinizde sorun. Örneğin: “Kim benim önümde ve neden?”"
+      }
+    },
+    "execution": {
+      "title": "Nerede olduğunuzu biliyorsunuz. Şimdi yükselin.",
+      "body": "Nereden başlayacağınızı seçin. Hepsi kendi yanıtlarınızdan çalışır.",
+      "actionCenter": "Sırada ne yapmanız gerektiği, sırasıyla.",
+      "content": "Fikirler, plan, taslaklar ve sayfa düzeltmeleri.",
+      "audit": "Yapay zekânın sayfalarınızı okuyabildiğini kontrol eder."
+    },
+    "finish": {
+      "title": "Hazırsınız, {brand}",
+      "body": "Ansvisor, yapay zekânın sizin hakkınızda söylediklerini toplar ve bunları daha fazla görünürlük, trafik, kayıt ve satışı hedefleyen işlere dönüştürür.",
+      "chain": {
+        "data": "Her gün veri",
+        "agents": "Yapay zekâ ve ajanlar",
+        "action": "Doğru aksiyon",
+        "goal": "Daha fazla görünürlük ve gelir"
+      },
+      "more": "Sırada ne var",
+      "locked": "Planınız başlayınca açılır",
+      "nextStep": "Sıradaki adımımı aç",
+      "items": {
+        "team": {
+          "title": "Ekibinizi davet edin",
+          "hint": "Birlikte çalışın"
+        },
+        "integrations": {
+          "title": "Entegrasyonlar",
+          "hint": "Search Console, Analytics, CMS’iniz"
+        },
+        "competitors": {
+          "title": "Rakipler",
+          "hint": "Yapay zekâ sizin yerinize kimi söylüyor"
+        },
+        "reports": {
+          "title": "Raporlar",
+          "hint": "Sonuçları ekibinizle paylaşın"
+        },
+        "dashboards": {
+          "title": "Dashboard'lar",
+          "hint": "Kendi grafikleriniz tek sayfada"
+        },
+        "alerts": {
+          "title": "Bildirimler",
+          "hint": "Büyük değişikliklerden haberdar olun"
+        },
+        "agents": {
+          "title": "Ajanlar",
+          "hint": "İşi sizin için yaparlar"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Ajanlara kendi yönteminizi öğretin"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Verileriniz Claude veya ChatGPT’de"
+        },
+        "guide": {
+          "title": "Rehber",
+          "hint": "Her sayfanın açıklaması"
         }
       }
     }

@@ -29,7 +29,13 @@ async function show(address: string, props: Partial<Parameters<typeof FirstListW
   await act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <FirstListWelcome count={100} room={25} platforms={['ChatGPT', 'Gemini']} {...props} />
+        <FirstListWelcome
+          brandId="b1"
+          count={100}
+          room={25}
+          platforms={['ChatGPT', 'Gemini']}
+          {...props}
+        />
       </NextIntlClientProvider>,
     ),
   );
@@ -44,10 +50,11 @@ describe('FirstListWelcome', () => {
     expect(welcome()?.textContent).toContain('We ask ChatGPT and Gemini every day');
 
     const start = [...document.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Start picking'),
+      b.textContent?.includes('Show me'),
     )!;
     await act(async () => start.click());
     expect(window.location.search).toBe('');
+    expect(window.localStorage.getItem('ansvisor.guide.b1')).toBe('find');
   });
 
   it('names no limit where the plan has none', async () => {

@@ -7850,8 +7850,8 @@
         "connectGsc": "Search Console verbinden",
         "connectGa": "Google Analytics verbinden",
         "tourTitle": "Möchten Sie eine kurze Tour?",
-        "tourBody": "Wählen Sie aus, was Sie sehen möchten. Ich öffne die Seite und erkläre sie direkt an Ihrer Seite.",
-        "everything": "Alles zeigen",
+        "tourBody": "Ein paar kurze Karten zeigen Ihnen, worauf Sie achten und wo Sie beginnen.",
+        "everything": "Zeigen",
         "notNow": "Nicht jetzt",
         "dismissFailed": "Karte konnte nicht ausgeblendet werden. Bitte versuchen Sie es erneut."
       },
@@ -8419,7 +8419,7 @@
       },
       "tour": {
         "label": "Produkttour",
-        "note": "Öffnet jede Seite mit Chat an der Seite, in wenigen Zeilen erklärt",
+        "note": "Kurze Karten, die auf die wichtigsten Teile der App zeigen",
         "take": "Tour starten"
       },
       "failed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
@@ -21039,7 +21039,8 @@
         "step2": "Wir fragen jeden Tag {platforms}",
         "step2Any": "Wir fragen die KI-Plattformen jeden Tag",
         "step3": "Sehen Sie, wer genannt wird und was Sie tun können",
-        "start": "Auswahl starten"
+        "showMe": "Zeigen",
+        "lookAround": "Ich sehe mich selbst um"
       },
       "googleKeyword": {
         "searches": "{searches}/Monat",
@@ -32555,6 +32556,111 @@
         "alerts": {
           "title": "Benachrichtigungen auswählen",
           "gain": "Erfahren Sie per E-Mail oder in Slack von großen Änderungen."
+        }
+      }
+    },
+    "takeTour": "Tour starten"
+  },
+  "onboardingGuide": {
+    "progress": "{n} von {total}",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "startPicking": "Auswahl starten",
+    "showMe": "Zeigen",
+    "hide": "Ausblenden",
+    "ready": "Ihre ersten Ergebnisse sind da",
+    "pickFirst": "Wählen Sie Ihre ersten Prompts",
+    "steps": {
+      "find": {
+        "title": "Mehr Ideen? Hier geht es los",
+        "body": "Finden Sie Prompts aus Ihren eigenen Daten, Themen, Seiten oder Keywords. Ihre erste Liste ist schon da, sehen Sie sich einfach um."
+      },
+      "pick": {
+        "title": "Wählen Sie die wichtigsten Fragen",
+        "body": "Drücken Sie + bei Fragen, die Ihre Käufer stellen würden. Wir fragen die KI sofort und dann täglich."
+      },
+      "tracked": {
+        "title": "Das Tracking läuft",
+        "body": "Jeder ausgewählte Prompt steht hier. Die KI wird täglich gefragt, und die Zeilen füllen sich mit den Antworten. Sie können gehen und später zurückkommen."
+      },
+      "positions": {
+        "title": "Sehen Sie, wo Sie stehen",
+        "body": "Ihr Platz in den KI-Antworten. Drücken Sie die Schaltfläche, um ihn je Plattform zu sehen."
+      },
+      "answers": {
+        "title": "Lesen Sie, was KI Ihren Käufern sagt",
+        "body": "Öffnen Sie die vollständigen Antworten: wer genannt wird, in welcher Reihenfolge und auf welche Seiten sich die KI stützt."
+      },
+      "visibility": {
+        "title": "Alle Ihre Prompts in einem Wert",
+        "body": "Ihr Wert, Ihr Rang und wer vorne liegt. Erwähnungen zeigt, wo KI Sie nennt, Zitierungen, auf welche Seiten sie sich stützt."
+      },
+      "ask": {
+        "title": "Sie kommen nicht weiter? Fragen Sie einfach",
+        "body": "Fragen Sie zu jeder Seite, in Ihrer Sprache. Zum Beispiel: „Wer liegt vor mir und warum?“"
+      }
+    },
+    "execution": {
+      "title": "Sie wissen, wo Sie stehen. Jetzt geht es nach oben.",
+      "body": "Wählen Sie, wo Sie beginnen. Alles baut auf Ihren eigenen Antworten auf.",
+      "actionCenter": "Was als Nächstes zu tun ist, der Reihe nach.",
+      "content": "Ideen, ein Plan, Entwürfe und Seitenkorrekturen.",
+      "audit": "Prüft, ob KI Ihre Seiten lesen kann."
+    },
+    "finish": {
+      "title": "Sie sind startklar, {brand}",
+      "body": "Ansvisor sammelt, was KI über Sie sagt, und macht daraus Aufgaben, die auf mehr Sichtbarkeit, Traffic, Anmeldungen und Verkäufe zielen.",
+      "chain": {
+        "data": "Täglich Daten",
+        "agents": "KI und Agenten",
+        "action": "Die richtige Aktion",
+        "goal": "Mehr Sichtbarkeit und Umsatz"
+      },
+      "more": "Wie es weitergeht",
+      "locked": "Verfügbar, sobald Ihr Plan startet",
+      "nextStep": "Meinen nächsten Schritt öffnen",
+      "items": {
+        "team": {
+          "title": "Team einladen",
+          "hint": "Gemeinsam daran arbeiten"
+        },
+        "integrations": {
+          "title": "Integrationen",
+          "hint": "Search Console, Analytics, Ihr CMS"
+        },
+        "competitors": {
+          "title": "Mitbewerber",
+          "hint": "Wen KI statt Ihnen nennt"
+        },
+        "reports": {
+          "title": "Berichte",
+          "hint": "Ergebnisse mit dem Team teilen"
+        },
+        "dashboards": {
+          "title": "Dashboards",
+          "hint": "Ihre eigenen Diagramme auf einer Seite"
+        },
+        "alerts": {
+          "title": "Benachrichtigungen",
+          "hint": "Von großen Änderungen erfahren"
+        },
+        "agents": {
+          "title": "Agenten",
+          "hint": "Sie erledigen die Arbeit für Sie"
+        },
+        "skills": {
+          "title": "Skills",
+          "hint": "Bringen Sie Agenten Ihre Arbeitsweise bei"
+        },
+        "mcp": {
+          "title": "MCP",
+          "hint": "Ihre Daten in Claude oder ChatGPT"
+        },
+        "guide": {
+          "title": "Leitfaden",
+          "hint": "Jede Seite erklärt"
         }
       }
     }

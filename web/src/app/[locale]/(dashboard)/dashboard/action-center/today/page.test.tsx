@@ -178,8 +178,8 @@ vi.mock('@/lib/actions/prompt', () => ({
   addPromptToBrand: reads.addPromptToBrand,
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => ({ acceptSuggestion: reads.acceptSuggestion }));
-const tour = { available: true, show: vi.fn(async () => {}) };
-vi.mock('@/components/chat/tour/chat-tour', () => ({ useChatTour: () => tour }));
+const guide = { starting: false, start: vi.fn(async () => {}) };
+vi.mock('@/components/onboarding-guide/use-start-guide', () => ({ useStartGuide: () => guide }));
 vi.mock('@/lib/actions/playbooks', () => ({ getPlaybook: reads.getPlaybook }));
 vi.mock('@/lib/actions/today-data-status', () => ({
   getTodayDataStatus: reads.getTodayDataStatus,
@@ -1696,7 +1696,7 @@ describe('Action Center › Today', () => {
       expect(reads.getTodayFirstDay).toHaveBeenCalledTimes(2);
     });
 
-    it('offers the open set-up steps and, with Chat on, the tour while the person waits', async () => {
+    it('offers the open set-up steps and the tour while the person waits', async () => {
       await draw();
       const wait = container.querySelector('[data-today-part="wait"]')!;
       expect([...wait.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
@@ -1705,16 +1705,14 @@ describe('Action Center › Today', () => {
         'Take the 2-minute tour2 min',
       ]);
       await act(async () => button('Take the 2-minute tour2 min')?.click());
-      expect(tour.show).toHaveBeenCalledWith('visibility', 'everything');
+      expect(guide.start).toHaveBeenCalledWith('first_day');
     });
 
-    it('hides Worth tracking too without suggestions, and the tour without Chat', async () => {
-      chatOn = false;
+    it('hides Worth tracking too without suggestions', async () => {
       canManage = false;
       reads.getTodayFirstDay.mockResolvedValue({ ...firstDay, suggestions: [], spots: null });
       await draw();
       expect(titles()).toEqual(['Check the prompts we track for you', 'While you wait · optional']);
-      expect(text('[data-today-part="wait"]')).not.toContain('tour');
       // Anyone else can't remove or add, and Looks good hides the check for them.
       expect(container.querySelector('[data-prompt-id="p1"] button')).toBeNull();
       expect(button('+ Add a prompt')).toBeUndefined();
