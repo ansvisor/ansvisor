@@ -13,8 +13,12 @@ describe('isAllowedOrigin', () => {
     expect(isAllowedOrigin('https://app.example.com/prompts?tab=1#top', allowed)).toBe(true);
   });
 
-  it('compares hostnames only, ignoring scheme, port and case', () => {
-    expect(isAllowedOrigin('http://APP.example.com:8443/x', allowed)).toBe(true);
+  it('compares full origins: ignores case and default ports, rejects mismatched scheme or port', () => {
+    expect(isAllowedOrigin('https://APP.example.com/x', allowed)).toBe(true);
+    expect(isAllowedOrigin('https://app.example.com:443/x', allowed)).toBe(true);
+    expect(isAllowedOrigin('http://app.example.com/x', allowed)).toBe(false);
+    expect(isAllowedOrigin('https://app.example.com:8443/x', allowed)).toBe(false);
+    expect(isAllowedOrigin('http://APP.example.com:8443/x', allowed)).toBe(false);
   });
 
   it('rejects a different host', () => {
