@@ -119,6 +119,15 @@ function lostCitationTexts(signal: Signal, t: Translator): { title: string; desc
 }
 
 export function signalTexts(signal: Signal, t: Translator): { title: string; description: string } {
+  const texts = kindTexts(signal, t);
+  // A week-on-week change counted on the prompts asked in both weeks says so;
+  // one found before that rule doesn't have the mark.
+  return signal.payload?.samePrompts === true
+    ? { ...texts, description: `${texts.description} ${t('samePrompts')}` }
+    : texts;
+}
+
+function kindTexts(signal: Signal, t: Translator): { title: string; description: string } {
   if (isLibrarySignalKind(signal.kind)) return librarySignalTexts(signal, t);
   if (signal.kind === 'lost_citations') return lostCitationTexts(signal, t);
   const p = signal.payload;

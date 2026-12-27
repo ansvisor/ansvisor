@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Obliczone na promptach zadanych w obu tygodniach.",
       "sharp_drop": {
         "title": "Widoczność gwałtownie spadła",
         "description": "Twoja widoczność wynosiła {from}% odpowiedzi, teraz to {to}%."
@@ -5556,6 +5557,28 @@
     "sendFailed": "Nie udało się wysłać wiadomości"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} na {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Głównie zmieniona lista promptów, a nie odpowiedzi.",
+        "same_prompts": "Zmiana widoczna jest też na tych samych promptach.",
+        "cannot_compare": "Zbyt mało promptów zadano w obu okresach, aby je porównać.",
+        "no_detail": "Dla tej zmiany można teraz odczytać tylko dwie wartości."
+      },
+      "countedAll": "Tę zmianę policzono wtedy na wszystkich promptach.",
+      "whereRose": "{name}: gdzie wzrost był największy",
+      "whereFell": "{name}: gdzie spadek był największy",
+      "noMoved": "Żaden pojedynczy prompt nie zmienił się znacząco.",
+      "tookPlace": "Gdzie konkurent zajął Twoje miejsce",
+      "notTaken": "{name}: Twoje miejsce nie zostało zajęte w porównanych promptach.",
+      "noneTook": "Żaden konkurent nie zajął Twojego miejsca w odczytanych promptach.",
+      "citedNow": "Cytowane teraz, wcześniej nie",
+      "ownLost": "Twoje strony, które nie są już cytowane",
+      "site": "Twoje cytowane strony, które się zmieniły",
+      "competitor": "Konkurent",
+      "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}"
+    },
     "aria": "Dlaczego nastąpiła zmiana",
     "versus": "{now} wobec {before}",
     "was": "wcześniej {value}",
@@ -7080,7 +7103,8 @@
         "table": "Tabela",
         "prompt": "Prompt",
         "page": "Strona",
-        "task": "Zadanie Centrum akcji"
+        "task": "Zadanie Centrum akcji",
+        "change": "Gwałtowna zmiana"
       }
     },
     "plus": {
@@ -13571,7 +13595,8 @@
       "compare": "Porównaj",
       "why": "Zobacz dlaczego",
       "whyQuestion": "Dlaczego nasza {metric} zmieniła się na {platform}: {current} w okresie {window} wobec {baseline} w 28 dniach wcześniej? Pokaż odpowiedzi i konkurenta, który zajął miejsce.",
-      "whyRivalQuestion": "Dlaczego {metric} marki {name} wzrosła na {platform}: {current} w okresie {window} wobec {baseline} wcześniej? Pokaż odpowiedzi, w których zajęli nasze miejsce.",
+      "whyRivalQuestion": "Dlaczego {metric} marki {name} wzrosła na {platform}: {current} w okresie {window} wobec {baseline} w 28 dniach wcześniej? Pokaż odpowiedzi, w których zajęli nasze miejsce.",
+      "chatDays": "{days} vs 28 dni wcześniej",
       "close": "Ukryj tę zmianę na tydzień",
       "moreBoth": "Pokaż jeszcze {up} w górę · {down} w dół",
       "moreUp": "Pokaż jeszcze {count} w górę",

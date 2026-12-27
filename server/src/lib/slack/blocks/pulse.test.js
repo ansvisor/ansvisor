@@ -87,7 +87,7 @@ describe('pulseMessage', () => {
       ].join('\n'),
     );
     expect(blocks[4].text.text).toBe(
-      '*Needs attention*\n• *Fabrikam* surged from 10 (the 7 days before) to 22 (the last 7 days)',
+      '*Needs attention*\n• *Fabrikam* surged from 10 (the 7 days before) to 22 (the last 7 days), on the prompts asked in both',
     );
     expect(blocks[5].text.text).toBe(
       '<https://app.test/dashboard/insights|Open Visibility>  ·  <https://app.test/dashboard/settings?tab=notifications|Pulse settings>',

@@ -77,6 +77,23 @@ export function contextChips(
 }
 
 /**
+ * The page's chips with a question's own days and platform in place of its
+ * dates and filters (See why on a sharp change): the page and brand stay, and
+ * none of the page's filters go with a question that isn't about them. Those
+ * the person took off (`removed`) stay off, the page's under them too.
+ */
+export function chipsAbout(
+  chips: readonly ChatContextChip[],
+  own: readonly ChatContextChip[],
+  removed: ReadonlySet<string> = new Set(),
+): ChatContextChip[] {
+  return [
+    ...chips.filter((chip) => chip.key !== 'dates' && !chip.key.startsWith('filter:')),
+    ...own.filter((chip) => !removed.has(chip.key)),
+  ];
+}
+
+/**
  * The menu entry a page is under, by the longest route that holds it (a
  * topic's page is under Topics): its title, for the menu's translations;
  * null off the menu (Settings, Brands). Today and Agents are the Action

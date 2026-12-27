@@ -119,6 +119,131 @@ async function render(value: ChatWhy = why) {
   });
 }
 
+/** A competitor's rise that is mostly the prompt list's (See why on Overview). */
+const rivalRise: ChatWhy = {
+  ...why,
+  metric: 'visibility_score',
+  periodA: { from: '2026-11-20', to: '2026-12-17' },
+  periodB: { from: '2026-12-18', to: '2026-12-24' },
+  valueA: 18,
+  valueB: 30.1,
+  delta: 12.1,
+  direction: 'improved',
+  causes: [],
+  remainder: { kind: 'unexplained', points: 0, share: null },
+  prompts: { added: 2100, removed: 0 },
+  answers: [{ prompt: 'best aeo tool', position: null }],
+  engines: ['google-ai-mode'],
+  change: {
+    subject: { kind: 'competitor', name: 'Lumora' },
+    metric: 'visibility',
+    platform: 'google-ai-mode',
+    found_by_check: true,
+    bad_news: true,
+    counted_over: 'all_prompts',
+    verdict: 'prompt_list',
+    same_prompts: { prompts: 400, value_a: 18, value_b: 18.4 },
+    all_prompts: { value_a: 18, value_b: 30.1 },
+    list: { added: 2100, removed: 0, value_on_added: 33 },
+    tracked_from: null,
+    moved: {
+      by: 'named',
+      up: true,
+      total: 1,
+      rows: [
+        {
+          prompt: 'best aeo tool',
+          slug: 'google-ai-mode',
+          hits_before: 2,
+          answers_before: 28,
+          hits_now: 6,
+          answers_now: 7,
+          open: 0,
+        },
+      ],
+    },
+    took_place: { total: 0, rows: [] },
+    pages: {
+      cited_now: [{ url: 'lumora.example/guide', owner: 'competitor', answers: 6, prompts: 1 }],
+      own_lost: [],
+      prompts_read: 1,
+    },
+    site: [],
+  },
+};
+
+describe('WhyCard on one sharp change', () => {
+  it('shows the competitor’s own figures, the prompt list first, and that it took no place', async () => {
+    await render(rivalRise);
+    const text = container.textContent ?? '';
+    expect(text).toContain('Lumora on Google AI Mode: Visibility');
+    expect(text).not.toContain('Your brand on');
+    expect(text).toContain('Dec 18 – Dec 24 vs Nov 20 – Dec 17');
+    expect(text).toContain('30.1/100was 18▲ 12.1');
+    // Their rise is bad news.
+    expect(container.querySelector('.text-red-600')!.textContent).toBe('▲ 12.1');
+    expect(text).toContain('Mostly the changed prompt list, not the answers.');
+    expect(text).toContain('2,100 prompts added');
+    expect(text).toContain('Same prompts18 → 18.4');
+    expect(text).toContain('Where Lumora rose most');
+    expect(text).toContain('2/28 → 6/7');
+    expect(text).toContain("Lumora didn't take your place on the prompts compared.");
+    expect(text).toContain('lumora.example/guideCompetitor · 6 answers');
+
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-action="why.openEvidence"]')!.click(),
+    );
+    expect(fetchMock.mock.calls[0]).toEqual([
+      `/api/chat/runs/${RUN}/why/1/answers/0`,
+      expect.anything(),
+    ]);
+  });
+
+  it('shows where a competitor took the place on the brand’s own fall', async () => {
+    await render({
+      ...rivalRise,
+      valueA: 34.5,
+      valueB: 12.1,
+      delta: -22.4,
+      direction: 'declined',
+      prompts: { added: 0, removed: 0 },
+      change: {
+        ...rivalRise.change!,
+        subject: { kind: 'brand', name: 'Acme' },
+        platform: 'gemini-web',
+        counted_over: 'same_prompts',
+        verdict: 'same_prompts',
+        list: { added: 0, removed: 0, value_on_added: null },
+        moved: { ...rivalRise.change!.moved, up: false },
+        took_place: {
+          total: 1,
+          rows: [
+            {
+              prompt: 'best aeo tool',
+              slug: 'gemini-web',
+              rival: 'Lumora',
+              you_before: 20,
+              you_now: 0,
+              rival_before: 3,
+              rival_now: 3,
+              answers_before: 28,
+              answers_now: 3,
+              open: 0,
+            },
+          ],
+        },
+      },
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('Your brand on Gemini: Visibility');
+    expect(text).toContain('12.1/100was 34.5▼ 22.4');
+    expect(text).toContain('It moved on the same prompts too.');
+    expect(text).toContain('Where Acme fell most');
+    expect(text).toContain('Lumora 3/28 → 3/3 · You 20/28 → 0/3');
+    expect(text).not.toContain('Before → now');
+  });
+});
+
 describe('WhyCard', () => {
   it('gives the metric’s two values and its change, then what explains it', async () => {
     await render();

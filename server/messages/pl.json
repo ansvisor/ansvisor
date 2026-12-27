@@ -329,6 +329,7 @@
     "deadline": "Część {plan} nadal pracuje: oto, na jakim etapie jest teraz każdy z nich. Kontynuują pracę."
   },
   "pulse": {
+    "samePrompts": "Obliczone na promptach zadanych w obu tygodniach.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "ostatnich 7 dni",

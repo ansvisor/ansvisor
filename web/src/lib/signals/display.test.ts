@@ -36,6 +36,20 @@ const signal = (over: Partial<Signal>): Signal => ({
 });
 
 describe('signalTexts', () => {
+  it('says when a change was counted on the prompts asked in both weeks, and only then', () => {
+    const drop = signal({
+      payload: { entity: 'platforms', targets: [{ id: 'gemini', label: 'Gemini' }] },
+      previousValue: 30,
+      currentValue: 18,
+    });
+    const line = 'Counted on the prompts asked in both weeks.';
+    expect(signalTexts(drop, tTexts).description).not.toContain(line);
+    const marked = { ...drop, payload: { ...drop.payload, samePrompts: true } };
+    expect(signalTexts(marked, tTexts).description).toBe(
+      `Your mention rate fell from 30% to 18% against the week before. ${line}`,
+    );
+  });
+
   it('names the competitor ahead on a lead when the payload has it, and keeps the old copy without', () => {
     const topic = signal({
       category: 'competitor',

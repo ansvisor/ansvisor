@@ -418,7 +418,9 @@
         "find signal by number",
         "being watched",
         "collecting data",
-        "early findings"
+        "early findings",
+        "added prompts",
+        "same prompts"
       ],
       "synonyms": [
         "alerts",
@@ -427,7 +429,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -440,6 +442,10 @@
         {
           "heading": "Findings being watched",
           "text": "Above the cards, a bar lists the findings Ansvisor is still watching, and for a new brand how far its data has come, such as **Collecting data · 3/7 runs**. A finding becomes an action only once its evidence is strong enough: a change in AI answers must last about 3 runs, so a one-night drop is never a task. The bar goes away once nothing is waiting."
+        },
+        {
+          "heading": "Week against week",
+          "text": "A fall or a rise from one week to the next is counted on the prompts asked in both weeks, on the same platform and location: visibility drops, coverage of a topic, a platform's mention rate, a competitor gaining or passing you. Adding, pausing or removing prompts raises no signal on its own. A prompt needs answers on 3 days of the earlier week to be compared, so new prompts join in after about a week.\n\nBecause of this, a signal's numbers can differ from Visibility › Overview, which counts every prompt. The signal says **Counted on the prompts asked in both weeks**. Older signals without that line were counted on every prompt."
         },
         {
           "heading": "Signal status",
@@ -2135,6 +2141,9 @@
         "why did it change",
         "why did visibility drop",
         "explain change",
+        "see why",
+        "sharp change",
+        "why did a competitor rise",
         "what explains the change",
         "cited before",
         "cited now",
@@ -2287,7 +2296,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -2452,6 +2461,10 @@
         {
           "heading": "Why a number changed",
           "text": "Ask Chat why a number moved, such as \"Why did ChatGPT visibility drop last week?\". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.\n\nThe answer starts with what was measured: your number before and now, the platform, topic and prompts that moved, and the competitor that gained. Then come the likely reasons, marked as likely, and one next step. Chat never makes a cause up or says one made it happen. It all comes from scheduled tracking, never a new AI query."
+        },
+        {
+          "heading": "Why one sharp change happened",
+          "text": "**See why** on a line of **Sharp changes** in **Visibility › Overview** asks about that change only: its brand or competitor, metric, AI platform and days, with the values on the line. You can also type it, such as \"Why did Rival's Visibility rise on Gemini in the last 3 days vs the 28 days before?\". The card shows the competitor's figures, not yours, the prompts they rose most on, and where they took your place, or that they didn't."
         },
         {
           "heading": "When there is little to compare",

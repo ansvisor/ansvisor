@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "仅按两周都询问过的提示词计算。",
       "sharp_drop": {
         "title": "可见度急剧下降",
         "description": "之前在 {from}% 的回答中可见，现在为 {to}%。"
@@ -5510,6 +5511,28 @@
     "sendFailed": "发送消息失败"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} 在 {engine}：{metric}",
+      "rivalAll": "{name}：{metric}",
+      "lead": {
+        "prompt_list": "主要是 Prompt 列表发生了变化，而不是回答。",
+        "same_prompts": "在相同的 Prompt 上也有变化。",
+        "cannot_compare": "两个时段都提问过的 Prompt 太少，无法比较。",
+        "no_detail": "此变化目前只能读取两个数值。"
+      },
+      "countedAll": "此变化当时按全部 Prompt 统计。",
+      "whereRose": "{name} 上升最多的地方",
+      "whereFell": "{name} 下降最多的地方",
+      "noMoved": "没有单个 Prompt 变化很大。",
+      "tookPlace": "竞争对手占据您位置的地方",
+      "notTaken": "在所比较的 Prompt 上，{name} 没有占据您的位置。",
+      "noneTook": "在所读取的 Prompt 上，没有竞争对手占据您的位置。",
+      "citedNow": "现在被引用、之前没有的页面",
+      "ownLost": "不再被引用的您的页面",
+      "site": "有变化的您的被引用页面",
+      "competitor": "竞争对手",
+      "answers": "{count, plural, other {# 个回答}}"
+    },
     "aria": "变动原因",
     "versus": "{now}，对比 {before}",
     "was": "之前为 {value}",
@@ -7034,7 +7057,8 @@
         "table": "表格",
         "prompt": "Prompt",
         "page": "页面",
-        "task": "行动中心任务"
+        "task": "行动中心任务",
+        "change": "急剧变化"
       }
     },
     "plus": {
@@ -13525,7 +13549,8 @@
       "compare": "比较",
       "why": "查看原因",
       "whyQuestion": "为什么我们在 {platform} 上的{metric}发生了变化:{window} {current},之前 28 天 {baseline}?给我看回答和占据这个位置的竞争对手。",
-      "whyRivalQuestion": "为什么 {name} 在 {platform} 上的{metric}上升了:{window} {current},之前 {baseline}?给我看他们占据我们位置的回答。",
+      "whyRivalQuestion": "为什么 {name} 在 {platform} 上的{metric}上升了:{window} {current},之前 28 天 {baseline}?给我看他们占据我们位置的回答。",
+      "chatDays": "{days}对比之前 28 天",
       "close": "隐藏此变化一周",
       "moreBoth": "再显示 {up} 个上升 · {down} 个下降",
       "moreUp": "再显示 {count} 个上升",
