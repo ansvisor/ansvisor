@@ -245,7 +245,7 @@ describe('requireActiveSubscription', () => {
       expect(res.status).toHaveBeenCalledWith(402);
     }
     // Both Google disconnects are one route.
-    expect(COST_STOPPING).toHaveLength(18);
+    expect(COST_STOPPING).toHaveLength(19);
   });
 
   it('lets an organization off a plan delete a brand, and nothing near it', async () => {
