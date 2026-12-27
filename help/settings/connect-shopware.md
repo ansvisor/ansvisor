@@ -8,7 +8,7 @@ updated: 2026-12-27
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
-approved: false
+approved: true
 sources: [CONNECTORS.md, server/src/connectors/shopware/index.js]
 ---
 
