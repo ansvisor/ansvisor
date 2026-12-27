@@ -10,3 +10,55 @@ updates:
           - "*"
     commit-message:
       prefix: chore
+
+  # The packages of server/ (npm) and web/ (yarn): security fixes only. A limit
+  # of 0 turns routine version bumps off; it doesn't apply to security updates,
+  # which run when an alert has a fix, whatever the schedule says. Each package
+  # gets at most two grouped pull requests: the fixes that should merge as they
+  # are, and the major versions, which can break something and need a closer look.
+  #
+  # Needs Dependabot alerts and security updates switched on in the
+  # repository's settings (Advanced Security).
+  - package-ecosystem: npm
+    directory: /server
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      server-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      server-security-major:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - major
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      web-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      web-security-major:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - major
+    commit-message:
+      prefix: chore
