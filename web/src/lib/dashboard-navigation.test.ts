@@ -142,6 +142,7 @@ describe('the Ads item', () => {
       'AI Referral Traffic',
       'Ads',
       'Dashboards',
+      'Reports',
     ]);
     const hrefs = dashboardNav.flatMap((group) => group.items.map((item) => item.href));
     expect(hrefs.indexOf('/dashboard/ads')).toBe(hrefs.indexOf('/dashboard/traffic') + 1);
@@ -482,8 +483,9 @@ describe('the simplified menu', () => {
         '/dashboard/traffic',
         '/dashboard/ads',
         '/dashboard/dashboards',
+        '/dashboard/reports',
       ],
-      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit', '/dashboard/reports'],
+      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit'],
     ]);
   });
 
@@ -614,10 +616,7 @@ describe('visibleNavGroups', () => {
       .flatMap((group) => group.items)
       .filter((item) => shouldShowDashboardNavItem(item, prefs, new Set(['content']), true, all));
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
-    expect(items(['content'])[2]).toEqual([
-      'Execution',
-      ['Action Center', 'Site Audit', 'Reports'],
-    ]);
+    expect(items(['content'])[2]).toEqual(['Execution', ['Action Center', 'Site Audit']]);
   });
 
   it('drops a group whose items are all off, title and all', () => {
@@ -634,12 +633,13 @@ describe('the Connect AI apps line', () => {
   });
 });
 
-// Dashboards (#3643): a brand's own views, last of Analytics, on every plan.
+// Dashboards (#3643): a brand's own views, before Reports, which closes Analytics; on every plan.
 describe('the Dashboards item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
 
-  it('closes Analytics, on every plan, with its own label', () => {
-    expect(analytics.at(-1)).toEqual({
+  it('sits above Reports, last of Analytics, on every plan, with its own label', () => {
+    expect(analytics.at(-1)?.title).toBe('Reports');
+    expect(analytics.at(-2)).toEqual({
       title: 'Dashboards',
       href: '/dashboard/dashboards',
       icon: LayoutDashboard,

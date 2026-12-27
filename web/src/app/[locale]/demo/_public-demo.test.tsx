@@ -143,10 +143,10 @@ describe('PublicDemo', () => {
       'Prompts',
       'Competitors',
       'AI Traffic & Revenue',
+      'Reports',
       'Action Center',
       'Content',
       'Audit',
-      'Reports',
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });

@@ -11,7 +11,7 @@ app_version: 0.5.0
 approved: true
 sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
 ---
-**Guide**, at the foot of the left menu above **Reports** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**.
+**Guide**, at the foot of the left menu above **Chat** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**.
 
 ## Read about an area
 

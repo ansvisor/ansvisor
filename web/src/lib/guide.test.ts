@@ -45,10 +45,10 @@ describe('the Guide', () => {
       'traffic',
       'ads',
       'dashboards',
+      'reports',
       'action-center',
       'content',
       'audit',
-      'reports',
       'mcp',
       'settings',
     ]);

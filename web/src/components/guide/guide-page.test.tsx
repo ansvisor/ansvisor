@@ -121,7 +121,7 @@ it('opens on Chat, and keeps the area picked in the address', () => {
 });
 
 it('opens on the area in the address, and Next goes to the one below it', () => {
-  window.history.replaceState(null, '', '/?area=audit');
+  window.history.replaceState(null, '', '/?area=dashboards');
   show();
   click('Next: Reports');
   expect(area()).toBe('Reports');

@@ -68,18 +68,18 @@ describe('menuSectionOf', () => {
 
 describe('MENU_SECTIONS', () => {
   // Chat first, then Analytics with Visibility first (owner, 2026-12-06); Ads (ADS-01) follows
-  // AI Referral Traffic and Dashboards (#3643) close Analytics. Then Execution: the Action Center
+  // AI Referral Traffic and Dashboards (#3643) and Reports close Analytics. Then Execution: the Action Center
   // and its Agents first (the owner's mockup, 2026-11-17).
   it('lists the left menu, Chat, Analytics, then Execution with the Action Center and Agents first', () => {
     expect(MENU_SECTIONS.slice(0, 2)).toEqual(['agent', 'insights']);
     expect(MENU_SECTIONS.indexOf('ads')).toBe(MENU_SECTIONS.indexOf('traffic') + 1);
     expect(MENU_SECTIONS.slice(MENU_SECTIONS.indexOf('ads') + 1)).toEqual([
       'dashboards',
+      'reports',
       ALWAYS_ON_SECTION,
       'agents',
       'content',
       'audit',
-      'reports',
       // The foot of the menu: the Connect AI apps (MCP) button.
       CONNECT_AI_APPS_SECTION,
     ]);
@@ -199,7 +199,7 @@ describe('hiddenMenuSections', () => {
   it('shows a section for a person although the role hides it, and hides one it shows', () => {
     expect(
       hidden({ roleHidden: ['content', 'audit'], shown: ['audit'], hidden: ['reports'] }),
-    ).toEqual(['content', 'reports']);
+    ).toEqual(['reports', 'content']);
   });
 
   it('narrows the menu to the work areas', () => {
@@ -510,7 +510,7 @@ describe('readRoleHidden', () => {
 describe('cleanMenuSections', () => {
   it('keeps known sections once, in the menu’s order, without Action Center', () => {
     expect(cleanMenuSections(['reports', 'nope', 'content', 'reports', ALWAYS_ON_SECTION])).toEqual(
-      ['content', 'reports'],
+      ['reports', 'content'],
     );
   });
 });
