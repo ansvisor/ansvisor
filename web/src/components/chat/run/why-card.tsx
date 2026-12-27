@@ -14,6 +14,8 @@ import type { WhyAnswer } from '@/lib/chat/why/answer';
 import { whyLead, type ChatWhy, type ChatWhyCause } from '@/lib/chat/why/view';
 import { intlLocaleOf } from '@/lib/format';
 import { platformName } from '@/lib/signals/names';
+import { Link } from '@/i18n/navigation';
+import type { MovedPrompt } from '@/lib/chat/why/moved';
 import { cn } from '@/lib/utils';
 
 /**
@@ -86,8 +88,8 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   const metric = t(`metrics.${why.metric}`);
   const label =
     why.engines.length === 1
-      ? t('metricOn', { engine: platformName(why.engines[0]), metric: metric.toLowerCase() })
-      : metric;
+      ? t('metricOn', { engine: platformName(why.engines[0]), metric })
+      : t('metricAll', { metric });
   // A score change is a plain number (#3815): only positions carry a unit.
   const unit = why.unit === 'pts' ? '' : t(`units.${why.unit}`);
   const withUnit = (n: string) => (unit ? `${n} ${unit}` : n);
@@ -138,6 +140,7 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   const same = why.same ?? null;
   const prompts = why.prompts ?? { added: 0, removed: 0 };
   const answers = why.answers ?? [];
+  const platforms = (why.moved?.platforms ?? []).filter((p) => p.before !== null || p.now !== null);
   const score = why.metric === 'visibility_score';
 
   return (
@@ -178,6 +181,11 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
           {t('withinSwing', { band: withUnit(one(2 * why.se)) })}
         </p>
       )}
+      {lead === 'early' && isDay(why.compareFrom) && (
+        <p className="mt-0.5 text-muted-foreground">
+          {t('compareFrom', { day: day(why.compareFrom, locale) })}
+        </p>
+      )}
       {(prompts.added > 0 || prompts.removed > 0) && (
         <p className="mt-0.5 text-muted-foreground">{t('promptsChanged', prompts)}</p>
       )}
@@ -200,6 +208,48 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
             tone={toneOf(same.a, same.b)}
           />
         </Part>
+      )}
+
+      {/* One platform is the headline itself. */}
+      {platforms.length > 1 && (
+        <Part title={t('byPlatform')}>
+          {platforms.slice(0, MOVED_PLATFORMS).map((platform) => (
+            <Meter
+              key={platform.slug}
+              label={platformName(platform.slug)}
+              href={answersHref(platform.slug)}
+              value={platform.now ?? 0}
+              max={Math.max(
+                lowerIsBetter ? 1 : 10,
+                ...platforms.flatMap((p) => [p.before ?? 0, p.now ?? 0]),
+              )}
+              text={`${platform.before ?? '—'} → ${platform.now ?? '—'}`}
+              tone={
+                platform.before === null || platform.now === null
+                  ? 'flat'
+                  : toneOf(platform.before, platform.now)
+              }
+            />
+          ))}
+        </Part>
+      )}
+
+      {why.moved && (
+        <>
+          <MovedPrompts
+            title={t(why.moved.by === 'cited' ? 'lostCited' : 'lostNamed', {
+              count: why.moved.lost.total,
+            })}
+            prompts={why.moved.lost.prompts}
+            lost
+          />
+          <MovedPrompts
+            title={t(why.moved.by === 'cited' ? 'wonCited' : 'wonNamed', {
+              count: why.moved.gained.total,
+            })}
+            prompts={why.moved.gained.prompts}
+          />
+        </>
       )}
 
       {delta && (why.causes.length > 0 || why.remainder.points !== 0) && (
@@ -229,9 +279,19 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
       {why.named && why.named.rivals.length > 0 && (
         <Part title={t('namedMost', { days: span(why.named, locale) })}>
           {why.named.rivals.map((rival) => (
-            <Meter key={rival.name} label={rival.name} value={rival.rate} text={`${rival.rate}%`} />
+            <Meter
+              key={rival.name}
+              label={rival.name}
+              value={rival.rate}
+              text={sharesText(rival.before, rival.rate)}
+            />
           ))}
-          <Meter label={t('you')} value={why.named.you} text={`${why.named.you}%`} strong />
+          <Meter
+            label={t('you')}
+            value={why.named.you}
+            text={sharesText(why.named.before?.you, why.named.you)}
+            strong
+          />
         </Part>
       )}
 
@@ -350,6 +410,51 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   );
 }
 
+/** Platforms shown, the most moved first. */
+const MOVED_PLATFORMS = 5;
+
+const answersHref = (platform: string) =>
+  `/dashboard/prompts?platform=${encodeURIComponent(platform)}`;
+
+/** "20% → 34%", or the later share alone when the earlier one wasn't read. */
+const sharesText = (before: number | undefined, now: number) =>
+  before === undefined ? `${now}%` : `${before}% → ${now}%`;
+
+/** The prompts whose answers stopped (or started) naming the brand; nothing without any. */
+function MovedPrompts({
+  title,
+  prompts,
+  lost = false,
+}: {
+  title: string;
+  prompts: MovedPrompt[];
+  lost?: boolean;
+}) {
+  const t = useTranslations('chatWhy');
+  if (prompts.length === 0) return null;
+  return (
+    <Part title={title}>
+      <ul className="divide-y">
+        {prompts.map((row) => (
+          <li key={`${row.prompt}-${row.slug}`} className="py-1.5 break-words">
+            <span className="block">{row.prompt}</span>
+            <span className="block text-xs text-muted-foreground">
+              <Link
+                href={answersHref(row.slug)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {platformName(row.slug)}
+              </Link>
+              {` · ${row.hits_before}/${row.answers_before} → ${row.hits_now}/${row.answers_now}`}
+              {row.rival && ` · ${t(lost ? 'rivalGained' : 'rivalFell', { rival: row.rival })}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Part>
+  );
+}
+
 /** A titled part of the card. */
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -374,8 +479,11 @@ function Meter({
   text,
   tone = 'flat',
   strong = false,
+  href,
 }: {
   label: string;
+  /** Where its answers are. */
+  href?: string;
   value: number;
   max?: number;
   text: string;
@@ -385,7 +493,13 @@ function Meter({
   return (
     <div className="mb-1.5 grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-2.5 last:mb-0">
       <span className={cn('truncate', strong && 'font-semibold')} title={label}>
-        {label}
+        {href ? (
+          <Link href={href} className="underline-offset-2 hover:underline">
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
       </span>
       <i aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-muted">
         <i
@@ -431,7 +545,9 @@ function CauseRow({
   const t = useTranslations('chatWhy');
   const locale = useLocale();
   const page = pathOf(cause.urls[0]);
-  const title = t(`kinds.${cause.kind}`, { page });
+  const kind = t(`kinds.${cause.kind}`, { page });
+  // Who entered or left, by name.
+  const title = cause.rivals?.length ? `${kind} · ${cause.rivals.join(', ')}` : kind;
   const confidence = t(`confidence.${cause.confidence}`);
   const now = cause.rows.find((row) => row.now)?.now;
   const citing = cause.rows.filter((row) => row.now === now).length;

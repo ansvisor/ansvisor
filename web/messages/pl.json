@@ -5544,7 +5544,9 @@
     "measured": "Jak to zmierzono",
     "lead": {
       "swing": "W granicach normalnych wahań.",
-      "noData": "Za mało danych, aby to wyjaśnić.",
+      "noData": "W tym okresie nie ma jeszcze śledzonych odpowiedzi.",
+      "early": "To Twoja obecna wartość. Nie ma jeszcze wcześniejszego okresu do porównania.",
+      "few": "Na razie mało odpowiedzi: to pierwszy sygnał, nie trend.",
       "promptsMostly": "Głównie zmieniona lista promptów, a nie Twoje odpowiedzi.",
       "prompts": "Największa część: zmieniła się lista promptów.",
       "engines": "Największa część: dodano lub usunięto platformę.",
@@ -5555,6 +5557,14 @@
       "site": "Największa część: zmiana na Twojej stronie.",
       "shifts": "Drobne przesunięcia w wielu odpowiedziach AI."
     },
+    "compareFrom": "Porównanie będzie możliwe od {day}.",
+    "byPlatform": "Według platformy, wcześniej → teraz",
+    "lostNamed": "Prompts, które przestały Cię wymieniać ({count, number})",
+    "lostCited": "Prompts, które przestały Cię cytować ({count, number})",
+    "wonNamed": "Prompts, które zaczęły Cię wymieniać ({count, number})",
+    "wonCited": "Prompts, które zaczęły Cię cytować ({count, number})",
+    "rivalGained": "{rival}: wzrost w tym miejscu",
+    "rivalFell": "{rival}: spadek w tym miejscu",
     "metrics": {
       "visibility": "Widoczność",
       "visibility_score": "Wskaźnik widoczności",
@@ -5563,7 +5573,8 @@
       "citations": "Wskaźnik cytowań",
       "avg_position": "Średnia pozycja"
     },
-    "metricOn": "{engine} – {metric}",
+    "metricOn": "Twoja marka na {engine}: {metric}",
+    "metricAll": "Twoja marka: {metric}",
     "units": {
       "positions": "pozycji"
     },

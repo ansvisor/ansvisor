@@ -5525,7 +5525,9 @@
     "measured": "측정 방법",
     "lead": {
       "swing": "정상 변동 범위입니다.",
-      "noData": "이유를 설명하기에 데이터가 부족합니다.",
+      "noData": "이 기간에는 아직 추적된 답변이 없습니다.",
+      "early": "현재 값입니다. 비교할 이전 기간이 아직 없습니다.",
+      "few": "아직 답변이 적습니다. 추세가 아니라 첫 신호입니다.",
       "promptsMostly": "답변이 아니라 주로 프롬프트 목록의 변경 때문입니다.",
       "prompts": "가장 큰 부분: 프롬프트 목록이 바뀌었습니다.",
       "engines": "가장 큰 부분: 플랫폼이 추가되거나 빠졌습니다.",
@@ -5536,6 +5538,14 @@
       "site": "가장 큰 부분: 사이트의 변경.",
       "shifts": "많은 AI 답변에 걸친 작은 변동입니다."
     },
+    "compareFrom": "{day}부터 비교할 수 있습니다.",
+    "byPlatform": "플랫폼별, 이전 → 현재",
+    "lostNamed": "더 이상 브랜드를 언급하지 않는 Prompts ({count, number})",
+    "lostCited": "더 이상 브랜드를 인용하지 않는 Prompts ({count, number})",
+    "wonNamed": "브랜드를 언급하기 시작한 Prompts ({count, number})",
+    "wonCited": "브랜드를 인용하기 시작한 Prompts ({count, number})",
+    "rivalGained": "{rival} 상승",
+    "rivalFell": "{rival} 하락",
     "metrics": {
       "visibility": "가시성",
       "visibility_score": "가시성 점수",
@@ -5544,7 +5554,8 @@
       "citations": "인용률",
       "avg_position": "평균 순위"
     },
-    "metricOn": "{engine} {metric}",
+    "metricOn": "{engine}의 내 브랜드: {metric}",
+    "metricAll": "내 브랜드: {metric}",
     "units": {
       "positions": "순위"
     },

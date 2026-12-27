@@ -5550,7 +5550,9 @@
     "measured": "Hoe dit is gemeten",
     "lead": {
       "swing": "Binnen de normale schommeling.",
-      "noData": "Niet genoeg gegevens om dit te verklaren.",
+      "noData": "Nog geen gevolgde antwoorden in deze periode.",
+      "early": "Dit is uw huidige waarde. Er is nog geen eerdere periode om mee te vergelijken.",
+      "few": "Nog weinig antwoorden: een eerste teken, geen trend.",
       "promptsMostly": "Vooral de gewijzigde promptlijst, niet uw antwoorden.",
       "prompts": "Het grootste deel: uw promptlijst is gewijzigd.",
       "engines": "Het grootste deel: een platform toegevoegd of weggevallen.",
@@ -5561,6 +5563,14 @@
       "site": "Het grootste deel: een wijziging op uw site.",
       "shifts": "Kleine verschuivingen in veel AI-antwoorden."
     },
+    "compareFrom": "Vergelijken kan vanaf {day}.",
+    "byPlatform": "Per platform, eerst → nu",
+    "lostNamed": "Prompts die u niet meer noemen ({count, number})",
+    "lostCited": "Prompts die u niet meer citeren ({count, number})",
+    "wonNamed": "Prompts die u nu wel noemen ({count, number})",
+    "wonCited": "Prompts die u nu wel citeren ({count, number})",
+    "rivalGained": "{rival} steeg daar",
+    "rivalFell": "{rival} daalde daar",
     "metrics": {
       "visibility": "Zichtbaarheid",
       "visibility_score": "Zichtbaarheidsscore",
@@ -5569,7 +5579,8 @@
       "citations": "Citatiepercentage",
       "avg_position": "Gemiddelde positie"
     },
-    "metricOn": "{engine} {metric}",
+    "metricOn": "Uw merk op {engine}: {metric}",
+    "metricAll": "Uw merk: {metric}",
     "units": {
       "positions": "posities"
     },

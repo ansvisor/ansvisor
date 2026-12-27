@@ -5529,7 +5529,9 @@
     "measured": "How this was measured",
     "lead": {
       "swing": "Within normal swing.",
-      "noData": "Not enough data to say why.",
+      "noData": "No tracked answers in this period yet.",
+      "early": "This is your number now. There is no earlier period to compare it with yet.",
+      "few": "Few answers so far: a first sign, not a trend.",
       "promptsMostly": "Mostly the changed prompt list, not your answers.",
       "prompts": "The biggest part: your prompt list changed.",
       "engines": "The biggest part: a platform was added or dropped.",
@@ -5540,6 +5542,14 @@
       "site": "The biggest part: a change on your site.",
       "shifts": "Small shifts across many AI answers."
     },
+    "compareFrom": "A comparison can start on {day}.",
+    "byPlatform": "By platform, before → now",
+    "lostNamed": "Prompts that stopped naming you ({count, number})",
+    "lostCited": "Prompts that stopped citing you ({count, number})",
+    "wonNamed": "Prompts that started naming you ({count, number})",
+    "wonCited": "Prompts that started citing you ({count, number})",
+    "rivalGained": "{rival} gained there",
+    "rivalFell": "{rival} fell there",
     "metrics": {
       "visibility": "Visibility",
       "visibility_score": "Visibility score",
@@ -5548,7 +5558,8 @@
       "citations": "Citation rate",
       "avg_position": "Average position"
     },
-    "metricOn": "{engine} {metric}",
+    "metricOn": "Your brand on {engine}: {metric}",
+    "metricAll": "Your brand: {metric}",
     "units": {
       "positions": "positions"
     },
