@@ -10,8 +10,17 @@ const nextConfig: NextConfig = {
   // machine, smaller than CI's runner, it is the likely reason two
   // production builds failed on 13 Dec 2026 while CI's build passed.
   typescript: { ignoreBuildErrors: true },
-  // Temporary, for measuring (tmp-build-memory.yml).
-  experimental: JSON.parse(process.env.X || '{}'),
+  // Keeps the production build inside Vercel's 8 GB build machine. On 27 Dec
+  // 2026 a build ran out of memory there after compiling for 22 minutes.
+  // Measured on CI's runner (#4079): the peak goes from about 6.8 GB to
+  // 5.3 GB, and the build takes about a minute either way.
+  experimental: {
+    // Without the cache on disk; compiling from it was no faster on CI.
+    turbopackFileSystemCacheForBuild: false,
+    // One worker reads the pages' data while the compiler still holds its
+    // memory, not one per core.
+    cpus: 1,
+  },
   // The Docker image (web/Dockerfile) runs the self-contained server that
   // `output: 'standalone'` writes to .next/standalone; its builder stage sets
   // NEXT_OUTPUT. Other builds (Vercel, `yarn build`) keep the default output.
