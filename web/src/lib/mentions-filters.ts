@@ -144,3 +144,19 @@ export function mentionsQuery(filters: MentionsFilters): MentionsQuery | null {
   if (filters.q.trim()) query.search = filters.q.trim();
   return query;
 }
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The moments a read covers, as mentions_list (00239) takes them: whole UTC
+ * days ending on the last one, or the exact window under two days. `end` is
+ * left out of the window.
+ */
+export function mentionsWindow(query: MentionsQuery, now = new Date()): { start: Date; end: Date } {
+  const to = query.to ? new Date(query.to) : now;
+  const from = new Date(Math.min(new Date(query.from).getTime(), to.getTime()));
+  const days = Math.max(1, Math.ceil((to.getTime() - from.getTime()) / DAY_MS - 1 / 24));
+  if (days < 2) return { start: from, end: new Date(to.getTime() + 1) };
+  const lastDay = Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate());
+  return { start: new Date(lastDay - (days - 1) * DAY_MS), end: new Date(lastDay + DAY_MS) };
+}

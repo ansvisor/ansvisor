@@ -32,6 +32,7 @@ import { queueFanoutIntents } from './fanout-intent-cache.js';
 import { classifyMerchant } from './merchant-detection.js';
 import { catalogIndexFor, matchCard } from './catalog/card-match.js';
 import { noteAnswerOutsideRun } from './out-of-run-rollups.js';
+import { saveNameNote } from './name-notes.js';
 
 /**
  * @param {object} args
@@ -102,6 +103,18 @@ export async function handleScraperResult({
     brandId,
     createdAt: inserted.created_at,
     citations: aiResponse.citations,
+  });
+
+  // A note when the answer likely means something else with the brand's name
+  // (#3533). It changes none of the figures above. Never throws.
+  await saveNameNote({
+    promptResultId: inserted.id,
+    promptId,
+    brandId,
+    createdAt: inserted.created_at,
+    aiResponse,
+    mentionCount: metrics.mentionCount,
+    brandInfo,
   });
 
   // Best-effort normalization of any shopping cards on this result.

@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { stripEntityMarkup } from '@/lib/entity-markup';
 import { answerHighlightNames } from '@/lib/answer-highlight';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { NameNote } from './name-note';
 import { HighlightedAnswer } from './highlighted-answer';
 import { formatSearchQuerySource, visibleSearchQueries } from './query-fanout';
 
@@ -57,6 +58,7 @@ export function ResponseDetail({
   return (
     <div className={compact ? 'space-y-4' : 'space-y-6'}>
       <Section title={t('response')} compact={compact}>
+        <NameNote brandId={result.brandId} note={result.nameNote} className="mb-4" />
         <div className={cn('relative', folded && 'max-h-72 overflow-hidden')}>
           <HighlightedAnswer response={response} names={names} />
           {folded && (

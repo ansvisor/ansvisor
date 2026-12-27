@@ -18,6 +18,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { NameNote } from '@/components/results/name-note';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -263,6 +264,7 @@ export function ResponseDrawer({
                   <mark className={MARK_CLASS.brand}>{t('legendBrand')}</mark>
                   <mark className={MARK_CLASS.competitor}>{t('legendCompetitor')}</mark>
                 </p>
+                <NameNote brandId={brandId} note={row.nameNote} />
               </Section>
 
               <Section title={t('coMentioned')}>

@@ -1,5 +1,6 @@
 'use server';
 
+import { readNameNotes } from '@/lib/name-notes-read';
 import { DEFAULT_WEEKLY_DAY, isWeeklyDay } from '@/lib/weekly-tracking';
 import { unstable_cache } from 'next/cache';
 import { dbClient, withDbClient } from '@/lib/supabase/scoped';
@@ -2047,11 +2048,15 @@ export async function getPromptResultById(resultId: string): Promise<PromptResul
   if (!data) return null;
 
   const row = data as Record<string, unknown>;
-  const { data: promptData } = await supabase
-    .from('prompts')
-    .select('text, category, topic_id')
-    .eq('id', row.prompt_id as string)
-    .single();
+  const [{ data: promptData }, notes] = await Promise.all([
+    supabase
+      .from('prompts')
+      .select('text, category, topic_id')
+      .eq('id', row.prompt_id as string)
+      .single(),
+    readNameNotes(supabase, row.brand_id as string, { resultId }),
+  ]);
+  const nameNote = (row.mention_count as number) > 0 ? notes.get(resultId) : undefined;
 
   const prompt = promptData as unknown as Record<string, unknown> | null;
 
@@ -2070,6 +2075,7 @@ export async function getPromptResultById(resultId: string): Promise<PromptResul
 
   return {
     ...mapResultRow(row),
+    ...(nameNote ? { nameNote } : {}),
     promptText: (prompt?.text as string) ?? '',
     promptCategory: (prompt?.category as string | null) ?? undefined,
     topicId: (prompt?.topic_id as string | null) ?? undefined,
@@ -2213,15 +2219,19 @@ export async function getPromptDetail(
   if (opts?.dateFrom) resultQuery = resultQuery.gte('created_at', opts.dateFrom);
   const expandedDateTo = expandDateToEndOfDay(opts?.dateTo);
   if (expandedDateTo) resultQuery = resultQuery.lte('created_at', expandedDateTo);
-  const { data: resultRows, error: resultError } = await resultQuery
-    .order('created_at', { ascending: false })
-    .limit(opts?.limit ?? 500);
+  const [{ data: resultRows, error: resultError }, nameNotes] = await Promise.all([
+    resultQuery.order('created_at', { ascending: false }).limit(opts?.limit ?? 500),
+    readNameNotes(supabase, brandId, { promptId }),
+  ]);
 
   if (resultError) throw new Error(resultError.message);
 
   const rows = (resultRows ?? []) as unknown as Record<string, unknown>[];
   const results: PromptResultWithText[] = rows.map((row) => ({
     ...mapResultRow(row),
+    ...((row.mention_count as number) > 0 && nameNotes.has(row.id as string)
+      ? { nameNote: nameNotes.get(row.id as string) }
+      : {}),
     promptText: prompt.text as string,
     promptCategory: (prompt.category as string | null) ?? undefined,
     topicId: (prompt.topic_id as string | null) ?? undefined,

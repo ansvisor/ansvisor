@@ -35524,5 +35524,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "May refer to another {brand}.",
+    "tag": "May refer to another {brand}",
+    "site": "The answer links the name to {host}, not your site.",
+    "person": "The answer describes the name as a person.",
+    "place": "The answer describes the name as a place.",
+    "count": "{count, plural, one {# of these answers may refer to another {brand}.} other {# of these answers may refer to another {brand}.}}",
+    "show": "Show",
+    "showAll": "Show all",
+    "filter": "Answers shown",
+    "infoLabel": "About this note",
+    "info": "AI may mean something else with the same name. The answer still counts in your figures. Organization markup with sameAs links on your site, and a Wikidata entry, help AI tell you apart."
   }
 }

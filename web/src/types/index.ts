@@ -206,7 +206,16 @@ export interface PromptResult {
   searchQueries?: ObservedSearchQuery[];
   /** 1-based place of the brand among the brands the answer names (00038); null when not named. */
   mentionPosition?: number | null;
+  /** Set when the brand's name likely means something else in this answer (#3533). */
+  nameNote?: NameNote;
   createdAt: string;
+}
+
+/** Why an answer's brand name likely means another company, a person or a place (00749). */
+export interface NameNote {
+  reason: 'site' | 'person' | 'place';
+  /** The other company's site, for 'site'; null otherwise. */
+  host: string | null;
 }
 
 export interface CompetitorMention {

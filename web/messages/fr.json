@@ -35551,5 +35551,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "Peut désigner un autre {brand}.",
+    "tag": "Peut désigner un autre {brand}",
+    "site": "La réponse associe ce nom à {host}, pas à votre site.",
+    "person": "La réponse décrit ce nom comme une personne.",
+    "place": "La réponse décrit ce nom comme un lieu.",
+    "count": "{count, plural, one {# de ces réponses peut désigner un autre {brand}.} other {# de ces réponses peuvent désigner un autre {brand}.}}",
+    "show": "Afficher",
+    "showAll": "Tout afficher",
+    "filter": "Réponses affichées",
+    "infoLabel": "À propos de cette note",
+    "info": "L'IA parle peut-être d'autre chose portant le même nom. La réponse compte toujours dans vos chiffres. Un balisage Organization avec des liens sameAs sur votre site et une fiche Wikidata aident l'IA à vous distinguer."
   }
 }

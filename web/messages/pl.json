@@ -35541,5 +35541,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "Może chodzić o inne {brand}.",
+    "tag": "Może chodzić o inne {brand}",
+    "site": "Odpowiedź łączy tę nazwę z {host}, a nie z Twoją witryną.",
+    "person": "Odpowiedź opisuje tę nazwę jako osobę.",
+    "place": "Odpowiedź opisuje tę nazwę jako miejsce.",
+    "count": "{count, plural, one {W # z tych odpowiedzi może chodzić o inne {brand}.} few {W # z tych odpowiedzi może chodzić o inne {brand}.} many {W # z tych odpowiedzi może chodzić o inne {brand}.} other {W # z tych odpowiedzi może chodzić o inne {brand}.}}",
+    "show": "Pokaż",
+    "showAll": "Pokaż wszystkie",
+    "filter": "Pokazane odpowiedzi",
+    "infoLabel": "O tej uwadze",
+    "info": "AI może mieć na myśli coś innego o tej samej nazwie. Odpowiedź nadal liczy się w Twoich danych. Znaczniki Organization z linkami sameAs w witrynie i wpis w Wikidata pomagają AI Cię odróżnić."
   }
 }

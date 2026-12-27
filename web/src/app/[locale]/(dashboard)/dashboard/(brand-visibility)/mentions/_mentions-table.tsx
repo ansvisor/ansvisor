@@ -34,6 +34,7 @@ export function MentionsTable({
   selected,
   onSelect,
   onOpen,
+  brandName = null,
 }: {
   rows: MentionRow[];
   names: MentionNames;
@@ -44,9 +45,12 @@ export function MentionsTable({
   /** Ticks or unticks answers; the header box takes every row on the page. */
   onSelect: (ids: string[], on: boolean) => void;
   onOpen: (row: MentionRow) => void;
+  /** The brand's name, for the tag on answers where it likely means something else. */
+  brandName?: string | null;
 }) {
   const t = useTranslations('mentions.table');
   const tActions = useTranslations('mentions.actions');
+  const tName = useTranslations('nameNote');
   const ticked = rows.filter((r) => selected.has(r.id)).length;
   const locale = useLocale();
   // No sentiment column when staff turned the brand's sentiment off (00622).
@@ -150,6 +154,11 @@ export function MentionsTable({
                   <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     <Highlighted text={row.excerpt} names={names} />
                   </span>
+                  {row.nameNote && brandName && (
+                    <span className="mt-1 inline-block rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                      {tName('tag', { brand: brandName })}
+                    </span>
+                  )}
                 </TableCell>
                 {sentimentShown && (
                   <TableCell>

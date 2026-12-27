@@ -13,6 +13,7 @@ import {
   type ExportFact,
 } from '@/lib/mentions-export';
 import { mentionsQuery, type MentionsFilters } from '@/lib/mentions-filters';
+import { withoutBracketNote } from '@/lib/brand-aliases';
 import { exportFileWord } from '@/lib/white-label/export-name';
 import { mentionPlatformLabel, wholeNet } from '@/lib/mentions-headline';
 import { NO_COMPETITOR, type MentionsList, type MentionsTableState } from '@/lib/mentions-list';
@@ -89,6 +90,7 @@ export function useMentionsExport({
   const tBrandVisibility = useTranslations('brandVisibility');
   const tFilters = useTranslations('mentions.filters');
   const tTable = useTranslations('mentions.table');
+  const tName = useTranslations('nameNote');
   const tSentiment = useTranslations('mentions.overview.sentiment');
   const tHeadline = useTranslations('mentions.overview.headline');
   const tKpi = useTranslations('mentions.overview.kpi');
@@ -158,6 +160,9 @@ export function useMentionsExport({
           ? [{ label: tTable('sentiment'), value: tSentiment(table.sentiment) }]
           : []),
         ...(table.competitor ? [{ label: tTable('coMentioned'), value: competitor }] : []),
+        ...(table.otherName
+          ? [{ label: tName('filter'), value: tName('tag', { brand: withoutBracketNote(brand) }) }]
+          : []),
         { label: t('facts.responses'), value: overview.current.answers },
         // The card's Total mentions (every time a response names the brand),
         // then the responses the rows below are.

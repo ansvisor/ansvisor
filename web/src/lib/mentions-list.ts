@@ -1,4 +1,4 @@
-import type { Sentiment } from '@/types';
+import type { NameNote, Sentiment } from '@/types';
 
 /**
  * The Mentions tab's table (MS-07): one row per answer naming the brand, as
@@ -25,6 +25,8 @@ export interface MentionsTableState {
   sort: MentionSort;
   /** Empty for no grouping. */
   group: MentionGroup | '';
+  /** Only the answers whose brand name likely means something else (#3533). */
+  otherName?: boolean;
 }
 
 export const DEFAULT_MENTIONS_TABLE: MentionsTableState = {
@@ -46,6 +48,7 @@ export function readMentionsTable(search: URLSearchParams): MentionsTableState {
     competitor: search.get('with') ?? '',
     sort: pick(search.get('sort'), MENTION_SORTS) || DEFAULT_MENTIONS_TABLE.sort,
     group: pick(search.get('group'), MENTION_GROUPS),
+    ...(search.get('names') === 'other' ? { otherName: true } : {}),
   };
 }
 
@@ -56,6 +59,7 @@ export function mentionsTableParams(state: MentionsTableState): Record<string, s
     with: state.competitor || null,
     sort: state.sort === DEFAULT_MENTIONS_TABLE.sort ? null : state.sort,
     group: state.group || null,
+    names: state.otherName ? 'other' : null,
   };
 }
 
@@ -83,6 +87,8 @@ export interface MentionRow {
   /** With grouping on: the row's group and the group's size over every page. */
   groupKey: string | null;
   groupCount: number | null;
+  /** Set when the brand's name likely means something else in this answer (#3533). */
+  nameNote?: NameNote;
 }
 
 export interface MentionsList {
@@ -92,6 +98,8 @@ export interface MentionsList {
   rows: MentionRow[];
   /** The names the brand is matched by (name and domains), for highlighting. */
   brandTerms: string[];
+  /** Mentions under the same filters whose brand name likely means something else (#3533). */
+  otherNames?: number;
 }
 
 type Raw = Record<string, unknown>;

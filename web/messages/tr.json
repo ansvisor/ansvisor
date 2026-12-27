@@ -35539,5 +35539,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "Başka bir {brand} anlamına geliyor olabilir.",
+    "tag": "Başka bir {brand} olabilir",
+    "site": "Yanıt bu adı sizin sitenize değil, {host} sitesine bağlıyor.",
+    "person": "Yanıt bu addan bir kişi olarak söz ediyor.",
+    "place": "Yanıt bu addan bir yer olarak söz ediyor.",
+    "count": "{count, plural, one {Bu yanıtlardan # tanesi başka bir {brand} anlamına geliyor olabilir.} other {Bu yanıtlardan # tanesi başka bir {brand} anlamına geliyor olabilir.}}",
+    "show": "Göster",
+    "showAll": "Tümünü göster",
+    "filter": "Gösterilen yanıtlar",
+    "infoLabel": "Bu not hakkında",
+    "info": "AI aynı adı taşıyan başka bir şeyden söz ediyor olabilir. Yanıt, rakamlarınızda sayılmaya devam eder. Sitenizde sameAs bağlantıları olan Organization işaretlemesi ve bir Wikidata kaydı, AI'ın sizi ayırt etmesine yardımcı olur."
   }
 }

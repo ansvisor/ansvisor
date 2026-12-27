@@ -2,9 +2,9 @@
 title: Visibility’s Mentions tab
 route: /dashboard/mentions
 keywords: [mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
-synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
+synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view, may refer to another, brand name confusion, wrong company with my name, same name as another brand]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-28
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -40,6 +40,14 @@ Every change compares the selected period with the period of the same length jus
 ## Answers view
 
 The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel.
+
+## May refer to another brand with your name
+
+An answer can name your brand while it means another company, a person or a place with the same name. When a new answer points clearly that way, a quiet note says **May refer to another** and your name, with the reason: the answer links the name to another company's site, or describes it as a person or a town. The note is on the answer and on its row in **Answers**. Above the table, a line counts them; **Show** lists only those, and **Show all** goes back. When in doubt, no note shows, and answers from before this check have none. The note never changes your mentions, visibility or sentiment.
+
+## Help AI tell your brand apart
+
+Three things help when AI mixes your brand up with another. Add **Organization** markup to your home page, with your name, logo and address. In it, list your official profiles under **sameAs**, such as LinkedIn, Wikipedia and Wikidata. If your brand qualifies for a **Wikidata** entry, make sure it exists and names your site as its official website. **Site Audit** checks all three: see **Organization profile links (sameAs)** and **Brand entity in Wikidata** in its report. AI engines take time to pick such changes up, so watch the count over weeks, not days. If the note names a site that is yours, add it on the **Domains** tab of your brand's settings, and the note goes away.
 
 ## When sentiment is off for a brand
 

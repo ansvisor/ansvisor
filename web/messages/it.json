@@ -35547,5 +35547,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "Potrebbe riferirsi a un altro {brand}.",
+    "tag": "Potrebbe riferirsi a un altro {brand}",
+    "site": "La risposta collega il nome a {host}, non al tuo sito.",
+    "person": "La risposta descrive il nome come una persona.",
+    "place": "La risposta descrive il nome come un luogo.",
+    "count": "{count, plural, one {# di queste risposte potrebbe riferirsi a un altro {brand}.} other {# di queste risposte potrebbero riferirsi a un altro {brand}.}}",
+    "show": "Mostra",
+    "showAll": "Mostra tutte",
+    "filter": "Risposte mostrate",
+    "infoLabel": "Informazioni su questa nota",
+    "info": "L'IA potrebbe intendere altro con lo stesso nome. La risposta continua a contare nei tuoi dati. Il markup Organization con link sameAs sul tuo sito e una voce Wikidata aiutano l'IA a distinguerti."
   }
 }

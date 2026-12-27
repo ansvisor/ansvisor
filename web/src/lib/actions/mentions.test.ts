@@ -13,6 +13,7 @@ function query(table: string) {
     eq: (...args: unknown[]) => (tableCalls.push(['eq', ...args]), q),
     order: (...args: unknown[]) => (tableCalls.push(['order', ...args]), q),
     limit: (...args: unknown[]) => (tableCalls.push(['limit', ...args]), q),
+    in: async (...args: unknown[]) => (tableCalls.push(['in', ...args]), tableResults[table]),
     maybeSingle: async () => tableResults[table] ?? tableResult,
   };
   return q;
@@ -37,10 +38,16 @@ import {
   overrideMentionSentiment,
   sendMentionsToActionCenter,
 } from './mentions';
+const { readNotedMentions } = vi.hoisted(() => ({ readNotedMentions: vi.fn() }));
+vi.mock('@/lib/name-notes-read', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  readNotedMentions,
+}));
 import { DEFAULT_MENTIONS_TABLE } from '@/lib/mentions-list';
 
 beforeEach(() => {
   rpc.mockReset();
+  readNotedMentions.mockReset().mockResolvedValue([]);
   rpc.mockImplementation(async () => result);
   from.mockClear();
   tableCalls.length = 0;
@@ -185,6 +192,44 @@ describe('listMentions', () => {
     await expect(listMentions('b1', { from: 'f' }, DEFAULT_MENTIONS_TABLE, 0)).rejects.toThrow(
       'statement timeout',
     );
+  });
+});
+
+describe('answers that likely mean something else with the name (#3533)', () => {
+  const nameNote = { reason: 'place', host: null };
+  const noted = { id: 'r1', promptId: 'p1', excerpt: '', nameNote };
+
+  it('counts them and marks their rows, without changing the total', async () => {
+    result = { data: { total: 7, prompts: 2, rows: [{ id: 'r1' }, { id: 'r2' }] }, error: null };
+    readNotedMentions.mockResolvedValue([noted]);
+    const list = await listMentions('b1', { from: 'f' }, DEFAULT_MENTIONS_TABLE, 0);
+    expect(list).toMatchObject({ total: 7, otherNames: 1 });
+    expect(list?.rows[0].nameNote).toEqual(nameNote);
+    expect(list?.rows[1]).not.toHaveProperty('nameNote');
+  });
+
+  it('shows the table without them when their read fails', async () => {
+    result = { data: { total: 7, prompts: 2, rows: [{ id: 'r1' }] }, error: null };
+    readNotedMentions.mockRejectedValue(new Error('no such table'));
+    const list = await listMentions('b1', { from: 'f' }, DEFAULT_MENTIONS_TABLE, 0);
+    expect(list).toMatchObject({ total: 7, otherNames: 0 });
+  });
+
+  it('lists and exports only them, with their passage', async () => {
+    readNotedMentions.mockResolvedValue([noted]);
+    tableResults.brands = { data: { name: 'Acme', brand_domains: [] }, error: null };
+    tableResults.prompt_results = {
+      data: [{ id: 'r1', response: 'Acme is a town in the north.' }],
+      error: null,
+    };
+    const table = { ...DEFAULT_MENTIONS_TABLE, otherName: true };
+    const list = await listMentions('b1', { from: 'f' }, table, 0);
+    expect(rpc).not.toHaveBeenCalled();
+    expect(list).toMatchObject({ total: 1, prompts: 1, otherNames: 1 });
+    expect(list?.rows[0].excerpt).toBe('Acme is a town in the north.');
+    expect(tableCalls).toContainEqual(['in', 'id', ['r1']]);
+    expect(tableCalls).toContainEqual(['eq', 'brand_id', 'b1']);
+    expect((await exportMentions('b1', { from: 'f' }, table))?.rows).toHaveLength(1);
   });
 });
 

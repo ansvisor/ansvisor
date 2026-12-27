@@ -24,6 +24,7 @@ describe('the table controls in the URL', () => {
       with: null,
       sort: null,
       group: null,
+      names: null,
     });
     expect(
       mentionsTableParams({
@@ -32,7 +33,19 @@ describe('the table controls in the URL', () => {
         sort: 'oldest',
         group: 'prompt',
       }),
-    ).toEqual({ sentiment: 'neutral', with: 'none', sort: 'oldest', group: 'prompt' });
+    ).toEqual({
+      sentiment: 'neutral',
+      with: 'none',
+      sort: 'oldest',
+      group: 'prompt',
+      names: null,
+    });
+  });
+
+  it('keeps the other-name view in the URL', () => {
+    const state = readMentionsTable(new URLSearchParams('names=other'));
+    expect(state).toEqual({ ...DEFAULT_MENTIONS_TABLE, otherName: true });
+    expect(mentionsTableParams(state).names).toBe('other');
   });
 });
 

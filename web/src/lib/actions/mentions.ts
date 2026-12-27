@@ -11,6 +11,7 @@ import {
   MENTIONS_PAGE_SIZE,
   parseMentionsList,
   parseSentimentOverride,
+  type MentionRow,
   type MentionSentiment,
   type MentionsList,
   type MentionsTableState,
@@ -18,6 +19,7 @@ import {
 } from '@/lib/mentions-list';
 import { parseMentionsOverview, type MentionsOverview } from '@/lib/mentions-overview';
 import { parseMentionsPerception, type MentionsPerception } from '@/lib/mentions-perception';
+import { pageOfNameNotes, readNotedMentions } from '@/lib/name-notes-read';
 import type { Citation } from '@/types';
 import { assertWritable } from '@/lib/subscription-guard';
 
@@ -64,15 +66,68 @@ export async function listMentions(
   page: number,
 ): Promise<MentionsList | null> {
   const supabase = await dbClient();
-  const [list, brandTerms] = await Promise.all([
+  if (table.otherName) {
+    const [noted, brandTerms] = await Promise.all([
+      readNotedMentions(supabase, brandId, query, table),
+      readBrandTerms(supabase, brandId),
+    ]);
+    const rows = pageOfNameNotes(noted, page);
+    return withExcerpts(supabase, brandId, noted, rows, brandTerms);
+  }
+  const [list, brandTerms, noted] = await Promise.all([
     timed('page', () => readMentionsPage(supabase, brandId, query, table, page)),
     timed('brandTerms', () => readBrandTerms(supabase, brandId)),
+    // The likely other names among them (#3533): a note, so never an error.
+    timed('otherNames', () => readNotedMentions(supabase, brandId, query, table).catch(() => [])),
   ]);
   if (list.error?.code === 'PGRST202') return null;
   if (list.error) throw new Error(list.error.message);
 
   const parsed = parseMentionsList(list.data, (response) => mentionExcerpt(response, brandTerms));
-  return parsed ? { ...parsed, brandTerms } : null;
+  if (!parsed) return null;
+  const notes = new Map(noted.map((row) => [row.id, row.nameNote]));
+  return {
+    ...parsed,
+    rows: parsed.rows.map((row) => {
+      const nameNote = notes.get(row.id);
+      return nameNote ? { ...row, nameNote } : row;
+    }),
+    brandTerms,
+    otherNames: noted.length,
+  };
+}
+
+/** The flagged answers as the table's list: its rows with the passage around the brand's name. */
+async function withExcerpts(
+  supabase: Supabase,
+  brandId: string,
+  noted: MentionRow[],
+  rows: MentionRow[],
+  brandTerms: string[],
+): Promise<MentionsList> {
+  const texts = new Map<string, string>();
+  for (let i = 0; i < rows.length; i += MENTIONS_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('prompt_results')
+      .select('id, response')
+      .eq('brand_id', brandId)
+      .in(
+        'id',
+        rows.slice(i, i + MENTIONS_PAGE_SIZE).map((row) => row.id),
+      );
+    if (error) throw new Error(error.message);
+    for (const answer of data ?? []) texts.set(answer.id, answer.response ?? '');
+  }
+  return {
+    total: noted.length,
+    prompts: new Set(noted.map((row) => row.promptId)).size,
+    rows: rows.map((row) => ({
+      ...row,
+      excerpt: mentionExcerpt(texts.get(row.id) ?? '', brandTerms),
+    })),
+    brandTerms,
+    otherNames: noted.length,
+  };
 }
 
 /** The table's pages Export CSV reads at once. */
@@ -93,6 +148,13 @@ export async function exportMentions(
 ): Promise<MentionsList | null> {
   const supabase = await createClient();
   const flat: MentionsTableState = { ...table, group: '' };
+  if (table.otherName) {
+    const [noted, brandTerms] = await Promise.all([
+      readNotedMentions(supabase, brandId, query, flat),
+      readBrandTerms(supabase, brandId),
+    ]);
+    return withExcerpts(supabase, brandId, noted, noted, brandTerms);
+  }
   const [first, brandTerms] = await Promise.all([
     readMentionsPage(supabase, brandId, query, flat, 0),
     readBrandTerms(supabase, brandId),

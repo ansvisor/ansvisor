@@ -35495,5 +35495,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "可能指的是另一个 {brand}。",
+    "tag": "可能是另一个 {brand}",
+    "site": "该回答将此名称关联到 {host}，而不是您的网站。",
+    "person": "该回答将此名称描述为一个人。",
+    "place": "该回答将此名称描述为一个地点。",
+    "count": "{count, plural, other {这些回答中有 # 条可能指的是另一个 {brand}。}}",
+    "show": "显示",
+    "showAll": "显示全部",
+    "filter": "显示的回答",
+    "infoLabel": "关于此提示",
+    "info": "AI 所指的可能是同名的其他事物。该回答仍计入您的数据。在网站上添加带有 sameAs 链接的 Organization 标记，以及建立 Wikidata 条目，有助于 AI 区分您的品牌。"
   }
 }

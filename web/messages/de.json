@@ -35551,5 +35551,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "Meint möglicherweise ein anderes {brand}.",
+    "tag": "Möglicherweise ein anderes {brand}",
+    "site": "Die Antwort verknüpft den Namen mit {host}, nicht mit Ihrer Website.",
+    "person": "Die Antwort beschreibt den Namen als Person.",
+    "place": "Die Antwort beschreibt den Namen als Ort.",
+    "count": "{count, plural, one {# dieser Antworten meint möglicherweise ein anderes {brand}.} other {# dieser Antworten meinen möglicherweise ein anderes {brand}.}}",
+    "show": "Anzeigen",
+    "showAll": "Alle anzeigen",
+    "filter": "Angezeigte Antworten",
+    "infoLabel": "Über diesen Hinweis",
+    "info": "Die KI meint möglicherweise etwas anderes mit demselben Namen. Die Antwort zählt weiterhin in Ihren Zahlen. Organization-Markup mit sameAs-Links auf Ihrer Website und ein Wikidata-Eintrag helfen der KI, Sie zu unterscheiden."
   }
 }

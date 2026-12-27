@@ -32,6 +32,8 @@ import type { MentionNames } from './_mention-parts';
 import { MentionsTable } from './_mentions-table';
 import { ResponseDrawer } from './_response-drawer';
 import { useMentionActions } from './_use-mention-actions';
+import { useNotedBrandName } from '@/components/results/name-note';
+import { InfoTip } from '@/components/settings/info-tip';
 import type { useMentionsExport } from './_use-mentions-export';
 import { scheduleRead } from './_read-delay';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
@@ -83,6 +85,8 @@ export function MentionsListTab({
   const tActions = useTranslations('mentions.actions');
   const tExport = useTranslations('mentions.export');
   const tSentiment = useTranslations('mentions.overview.sentiment');
+  const tName = useTranslations('nameNote');
+  const brandName = useNotedBrandName(brandId);
   const query = useMemo(() => mentionsQuery(filters), [filters]);
 
   // The table's controls, read from the URL once after mount.
@@ -320,6 +324,24 @@ export function MentionsListTab({
     </div>
   );
 
+  // The answers whose brand name likely means something else (#3533): a note
+  // beside the table, which no figure counts. It arrives with the table's page.
+  const otherNames = shownList?.otherNames ?? 0;
+  const nameLine = brandName && (otherNames > 0 || (shownList && table.otherName)) && (
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+      <span>{tName('count', { count: otherNames, brand: brandName })}</span>
+      <InfoTip label={tName('infoLabel')} text={tName('info')} />
+      <button
+        type="button"
+        aria-pressed={!!table.otherName}
+        className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        onClick={() => patch({ otherName: !table.otherName })}
+      >
+        {table.otherName ? tName('showAll') : tName('show')}
+      </button>
+    </p>
+  );
+
   let body: React.ReactNode;
   if (!query) body = <Message>{t('pickDates')}</Message>;
   else if (!loaded || loaded.brandId !== brandId) body = <TableSkeleton />;
@@ -351,6 +373,7 @@ export function MentionsListTab({
           selected={selected}
           onSelect={select}
           onOpen={setOpen}
+          brandName={brandName}
         />
         <TablePager
           page={pager.page}
@@ -367,6 +390,7 @@ export function MentionsListTab({
   return (
     <section aria-label={t('sectionLabel')} data-card="box" className="flex flex-col gap-3">
       {controls}
+      {nameLine}
       {selectedRows.length > 0 && (
         <div
           role="region"

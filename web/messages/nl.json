@@ -35547,5 +35547,18 @@
         }
       }
     }
+  },
+  "nameNote": {
+    "title": "Verwijst mogelijk naar een andere {brand}.",
+    "tag": "Mogelijk een andere {brand}",
+    "site": "Het antwoord koppelt de naam aan {host}, niet aan uw site.",
+    "person": "Het antwoord beschrijft de naam als een persoon.",
+    "place": "Het antwoord beschrijft de naam als een plaats.",
+    "count": "{count, plural, one {# van deze antwoorden verwijst mogelijk naar een andere {brand}.} other {# van deze antwoorden verwijzen mogelijk naar een andere {brand}.}}",
+    "show": "Tonen",
+    "showAll": "Alles tonen",
+    "filter": "Getoonde antwoorden",
+    "infoLabel": "Over deze opmerking",
+    "info": "AI bedoelt mogelijk iets anders met dezelfde naam. Het antwoord telt nog steeds mee in uw cijfers. Organization-markup met sameAs-links op uw site en een Wikidata-item helpen AI u te onderscheiden."
   }
 }

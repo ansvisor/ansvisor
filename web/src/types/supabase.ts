@@ -8937,6 +8937,48 @@ export type Database = {
           },
         ]
       }
+      prompt_result_name_notes: {
+        Row: {
+          brand_id: string
+          created_at: string
+          host: string | null
+          prompt_id: string
+          prompt_result_id: string
+          reason: string
+        }
+        Insert: {
+          brand_id: string
+          created_at: string
+          host?: string | null
+          prompt_id: string
+          prompt_result_id: string
+          reason: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          host?: string | null
+          prompt_id?: string
+          prompt_result_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prompt_result_name_notes_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prompt_result_name_notes_prompt_result_id_fkey"
+            columns: ["prompt_result_id"]
+            isOneToOne: true
+            referencedRelation: "prompt_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prompt_result_shopping_cards: {
         Row: {
           brand_id: string

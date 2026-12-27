@@ -675,4 +675,61 @@ describe('MentionsListTab', () => {
     await settle();
     expect(container.textContent).toContain('Choose a start or end date to see the mentions.');
   });
+
+  describe('answers that likely mean something else with the name (#3533)', () => {
+    const nameNote = { reason: 'site' as const, host: 'acmeplumbing.example' };
+    beforeEach(() => {
+      useBrandStore.setState({ brands: [{ id: 'b1', name: 'Acme Coffee (EU)' } as Brand] });
+      getMentionResponse.mockResolvedValue({
+        response: 'Acme Coffee.',
+        citations: [],
+        override: null,
+      });
+    });
+    afterEach(() => useBrandStore.setState({ brands: [] }));
+
+    it('counts them above the table, tags their rows, and says why in the drawer', async () => {
+      listMentions.mockResolvedValue(
+        list({ otherNames: 1, rows: [row({ nameNote }), row({ id: 'r2' })] }),
+      );
+      render(tab());
+      await settle();
+      expect(container.textContent).toContain(
+        '1 of these answers may refer to another Acme Coffee.',
+      );
+      const rows = [...container.querySelectorAll<HTMLElement>('tbody tr')];
+      expect(rows[0].textContent).toContain('May refer to another Acme Coffee');
+      expect(rows[1].textContent).not.toContain('May refer');
+      act(() => rows[0].click());
+      await settle();
+      const note = document.body.querySelector('[data-slot="name-note"]');
+      expect(note?.textContent).toContain(
+        'The answer links the name to acmeplumbing.example, not your site.',
+      );
+      expect(unnamedControls(container)).toEqual([]);
+    });
+
+    it('lists only them with Show, and every answer again with Show all', async () => {
+      listMentions.mockResolvedValue(list({ otherNames: 1, rows: [row({ nameNote })] }));
+      render(tab());
+      await settle();
+      const button = (name: string) =>
+        [...container.querySelectorAll('button')].find((b) => b.textContent === name)!;
+      act(() => button('Show').click());
+      await settle();
+      expect(listMentions.mock.lastCall?.[2]).toMatchObject({ otherName: true });
+      expect(window.location.search).toContain('names=other');
+      act(() => button('Show all').click());
+      await settle();
+      expect(listMentions.mock.lastCall?.[2]).toMatchObject({ otherName: false });
+      expect(window.location.search).not.toContain('names=');
+    });
+
+    it('shows no line when there are none', async () => {
+      listMentions.mockResolvedValue(list({ otherNames: 0 }));
+      render(tab());
+      await settle();
+      expect(container.textContent).not.toContain('may refer to another');
+    });
+  });
 });
