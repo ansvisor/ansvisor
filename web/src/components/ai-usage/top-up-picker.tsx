@@ -142,7 +142,7 @@ export function TopUpPicker({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60">
-          <ContentPackTerms renewsOn={view.renewsOn} />
+          <ContentPackTerms until={view.packsUntil} />
         </div>
         {open && cart.count > 0 && !confirming && (
           <Button size="sm" data-action="topUp.buy" onClick={() => setConfirming(true)}>

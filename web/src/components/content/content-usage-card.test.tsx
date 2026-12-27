@@ -43,6 +43,7 @@ const view = (state = 'open') => ({
       { multiplier: 20, priceCents: 12900, briefs: 200, opportunities: 200, siteAudits: 400 },
     ],
     renewsOn: '2027-01-14T10:00:00.000Z',
+    packsUntil: '2027-01-14T10:00:00.000Z',
   },
 });
 

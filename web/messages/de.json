@@ -344,7 +344,7 @@
     "audits": "+{count, number} Website-Audits",
     "usage": "{multiplier}x KI-Nutzung, auch für den Chat",
     "terms": "Einmalzahlung · bis {date} · verlängert sich nicht",
-    "termsNoDate": "Einmalzahlung · bis zur Tarifverlängerung · verlängert sich nicht",
+    "termsNoDate": "Einmalzahlung · nur für den aktuellen Abrechnungsmonat · verlängert sich nicht",
     "info": "Wofür ein Paket reicht",
     "infoText": "Die Zahlen sind ungefähre Obergrenzen. Neue Seiten, Optimierungen und FAQ teilen sich ein Paket. Längere Seiten und der Chat verbrauchen mehr davon. Je {per} Seiten mit FAQ verbrauchen außerdem eine seiner Content-Opportunities.",
     "until": "Bis {date}",
@@ -354,7 +354,7 @@
     "ask": "Ein Content-Paket kaufen",
     "done": "Paket gekauft. Es zählt, sobald die Zahlung bestätigt ist.",
     "doneMore": "Pakete gekauft. Sie zählen, sobald die Zahlung bestätigt ist.",
-    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten, bis sich Ihr Tarif verlängert."
+    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten auf den nächsten Abrechnungsmonat."
   },
   "aiUsage": {
     "meter": {
@@ -384,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Betrag wird dem aktuellen Zeitraum bis zur Verlängerung Ihres Tarifs hinzugefügt.",
+        "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Kauf zählt nur im aktuellen Abrechnungsmonat.",
         "pay": "{price} bezahlen",
         "cancel": "Abbrechen",
         "paying": "Zahlung läuft…",

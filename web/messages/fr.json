@@ -344,7 +344,7 @@
     "audits": "+{count, number} audits de site",
     "usage": "Utilisation de l'IA ×{multiplier}, Chat compris",
     "terms": "Paiement unique · jusqu'au {date} · sans renouvellement",
-    "termsNoDate": "Paiement unique · jusqu'au renouvellement du forfait · sans renouvellement",
+    "termsNoDate": "Paiement unique · pour le mois de facturation en cours uniquement · sans renouvellement",
     "info": "Ce que couvre un pack",
     "infoText": "Les chiffres sont des plafonds approximatifs. Nouvelles pages, optimisations et FAQ se partagent un même pack. Les pages longues et le Chat en consomment davantage. Chaque groupe de {per} pages avec FAQ utilise aussi une de ses opportunités de contenu.",
     "until": "Jusqu'au {date}",
@@ -354,7 +354,7 @@
     "ask": "Acheter un pack de contenu",
     "done": "Pack acheté. Il compte dès que le paiement est confirmé.",
     "doneMore": "Packs achetés. Ils comptent dès que le paiement est confirmé.",
-    "briefsUsed": "Vous avez utilisé les {limit} briefs de contenu de cette période de facturation. Un pack de contenu en ajoute tout de suite, ou attendez le renouvellement de votre forfait."
+    "briefsUsed": "Vous avez utilisé les {limit} briefs de contenu de cette période de facturation. Un pack de contenu en ajoute tout de suite, ou attendez votre prochain mois de facturation."
   },
   "aiUsage": {
     "meter": {
@@ -384,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Payer {price} maintenant avec la carte enregistrée ? Cette recharge s'ajoute à la période en cours jusqu'au renouvellement de votre forfait.",
+        "confirm": "Payer {price} maintenant avec la carte enregistrée ? Cet achat compte uniquement pour le mois de facturation en cours.",
         "pay": "Payer {price}",
         "cancel": "Annuler",
         "paying": "Paiement en cours…",

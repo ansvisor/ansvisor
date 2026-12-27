@@ -29,6 +29,7 @@ import {
   type RecurringAddOnRow,
 } from '@/lib/billing/add-on-sync';
 import { resolveAddOnPrice } from '@/lib/billing/add-on-prices';
+import { quotaWindowEnd } from '@/lib/billing/quota-window';
 import { MAX_PACKS_PER_SIZE, type PackCounts } from '@/lib/billing/content-estimate';
 import {
   currentAddOns,
@@ -60,8 +61,8 @@ import {
  *
  * Content packs (AI usage top-ups: +5x, +10x, +20x) can be in the same cart,
  * up to MAX_PACKS_PER_SIZE of each size (00749): one payment, added to this
- * period's AI usage, briefs, opportunities and Site Audits until the plan
- * renews (00546 usage_top_ups), and bought again any time. With a tier or
+ * billing month's AI usage, briefs, opportunities and Site Audits, on a yearly
+ * plan too (00546 usage_top_ups), and bought again any time. With a tier or
  * brands they ride on the same update (add_invoice_items), so the cart is
  * one charge; alone, they are an invoice of a line per size, paid at once.
  * Either way each size is a purchase with its quantity, which waits as
@@ -875,8 +876,10 @@ export interface PlanAddOnsView {
     /** The Site Audits it adds; 0 on a plan without a monthly limit, which has them all. */
     siteAudits: number;
   }[];
-  /** When the plan renews: a top-up lasts until then. */
+  /** When the plan renews. */
   renewsOn: string | null;
+  /** When a content pack bought now ends: with the billing month, on a yearly plan too. */
+  packsUntil: string;
   /** How far an active plan lets this person buy, whatever the plan (Enterprise's state is 'enterprise'). */
   buyState: PlanSlotsView['state'];
   /** The organization's plan, for the cart's first line. */
@@ -1063,6 +1066,7 @@ export async function readPlanAddOns(): Promise<PlanAddOnsRead> {
         brandPriceCents: base.maxBrands < 0 ? null : (brand?.price_cents ?? null),
         topUps,
         renewsOn: (org.subscription_ends_at as string | null) ?? null,
+        packsUntil: quotaWindowEnd(org.subscription_ends_at as string | null).toISOString(),
         buyState: running,
         planId,
         planPriceCents,

@@ -344,7 +344,7 @@
     "audits": "+{count, number} site denetimi",
     "usage": "{multiplier}x AI kullanımı, Sohbet dahil",
     "terms": "Tek ödeme · {date} tarihine kadar · yenilenmez",
-    "termsNoDate": "Tek ödeme · planınız yenilenene kadar · yenilenmez",
+    "termsNoDate": "Tek ödeme · yalnızca içinde bulunduğunuz fatura ayı için · yenilenmez",
     "info": "Bir paket neye yeter",
     "infoText": "Sayılar yaklaşık üst sınırdır. İçerik, optimizasyon ve SSS aynı paketi paylaşır. Uzun sayfalar ve Sohbet daha fazlasını kullanır. SSS yazılan her {per} sayfa, paketin içerik fırsatlarından da birini kullanır.",
     "until": "{date} tarihine kadar",
@@ -354,7 +354,7 @@
     "ask": "İçerik paketi satın al",
     "done": "Paket satın alındı. Ödeme onaylanır onaylanmaz geçerli olur.",
     "doneMore": "Paketler satın alındı. Ödeme onaylanır onaylanmaz geçerli olurlar.",
-    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz planınızın yenilenmesini bekleyin."
+    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz bir sonraki fatura ayınızı bekleyin."
   },
   "aiUsage": {
     "meter": {
@@ -384,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Planınız yenilenene kadar bu döneme eklenir.",
+        "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Yalnızca içinde bulunduğunuz fatura ayında geçerlidir.",
         "pay": "{price} öde",
         "cancel": "İptal",
         "paying": "Ödeniyor…",

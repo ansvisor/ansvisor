@@ -48,6 +48,7 @@ const VIEW: PlanAddOnsView = {
     { multiplier: 10, priceCents: 6900, briefs: 100, opportunities: 100, siteAudits: 200 },
   ],
   renewsOn: '2026-11-29T10:00:00.000Z',
+  packsUntil: '2026-11-29T10:00:00.000Z',
   buyState: 'open',
   planId: 'growth',
   planPriceCents: 24900,
@@ -162,6 +163,15 @@ describe('the add-ons card', () => {
     expect(document.getElementById(info.getAttribute('aria-describedby')!)!.textContent).toContain(
       'Every 3 pages with FAQs also use one of its content opportunities.',
     );
+  });
+
+  it('ends a pack with the billing month on a yearly plan, not at its renewal', async () => {
+    await render({ interval: 'year', renewsOn: '2027-06-29T10:00:00.000Z' });
+    await click(label('One Medium pack more'));
+    const cart = document.querySelector('[data-slot="add-ons-cart"]')!.textContent;
+    expect(container.textContent).toContain("One payment · until Nov 29, 2026 · doesn't renew");
+    expect(cart).toContain('Content pack · MediumUntil Nov 29, 2026');
+    expect(container.textContent).not.toContain('Jun 29, 2027');
   });
 
   it('writes the renewal day in the interface language', async () => {

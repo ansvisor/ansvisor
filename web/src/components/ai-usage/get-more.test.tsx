@@ -48,6 +48,7 @@ const planAddOns = (state = 'open') => ({
       { multiplier: 20, priceCents: 12900, briefs: 200, opportunities: 200, siteAudits: 400 },
     ],
     renewsOn: '2026-11-29T10:00:00.000Z',
+    packsUntil: '2026-11-29T10:00:00.000Z',
   },
 });
 const ai = vi.hoisted(() => ({ usage: null as AiUsage | null, refresh: vi.fn() }));

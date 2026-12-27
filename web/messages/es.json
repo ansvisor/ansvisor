@@ -344,7 +344,7 @@
     "audits": "+{count, number} auditorías del sitio",
     "usage": "{multiplier}x de uso de IA, también para el Chat",
     "terms": "Un solo pago · hasta {date} · no se renueva",
-    "termsNoDate": "Un solo pago · hasta que se renueve su plan · no se renueva",
+    "termsNoDate": "Un solo pago · solo para el mes de facturación actual · no se renueva",
     "info": "Para qué alcanza un paquete",
     "infoText": "Las cifras son límites máximos aproximados. Las páginas nuevas, las optimizaciones y las FAQ comparten un mismo paquete. Las páginas más largas y el Chat consumen más. Cada {per} páginas con FAQ usan también una de sus oportunidades de contenido.",
     "until": "Hasta el {date}",
@@ -354,7 +354,7 @@
     "ask": "Comprar un paquete de contenido",
     "done": "Paquete comprado. Cuenta en cuanto se confirme el pago.",
     "doneMore": "Paquetes comprados. Cuentan en cuanto se confirme el pago.",
-    "briefsUsed": "Ha usado los {limit} briefs de contenido de este periodo de facturación. Un paquete de contenido añade más ahora, o espere a que se renueve su plan."
+    "briefsUsed": "Ha usado los {limit} briefs de contenido de este periodo de facturación. Un paquete de contenido añade más ahora, o espere al próximo mes de facturación."
   },
   "aiUsage": {
     "meter": {
@@ -384,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "¿Pagar {price} ahora con la tarjeta registrada? Se suma a este periodo hasta que se renueve su plan.",
+        "confirm": "¿Pagar {price} ahora con la tarjeta registrada? Cuenta solo en el mes de facturación actual.",
         "pay": "Pagar {price}",
         "cancel": "Cancelar",
         "paying": "Pagando…",

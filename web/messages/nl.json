@@ -344,7 +344,7 @@
     "audits": "+{count, number} site-audits",
     "usage": "{multiplier}x AI-gebruik, ook voor Chat",
     "terms": "Eenmalige betaling · tot {date} · wordt niet verlengd",
-    "termsNoDate": "Eenmalige betaling · tot uw abonnement wordt verlengd · wordt niet verlengd",
+    "termsNoDate": "Eenmalige betaling · alleen voor de huidige factureringsmaand · wordt niet verlengd",
     "info": "Waar een pakket genoeg voor is",
     "infoText": "De aantallen zijn geschatte bovengrenzen. Nieuwe pagina's, optimalisaties en FAQ's delen één pakket. Langere pagina's en Chat gebruiken er meer van. Elke {per} pagina's met FAQ gebruiken ook één van de contentkansen.",
     "until": "Tot {date}",
@@ -354,7 +354,7 @@
     "ask": "Een contentpakket kopen",
     "done": "Pakket gekocht. Het telt zodra de betaling is bevestigd.",
     "doneMore": "Pakketten gekocht. Ze tellen zodra de betaling is bevestigd.",
-    "briefsUsed": "U hebt alle {limit} contentbriefings van deze factureringsperiode gebruikt. Een contentpakket voegt er nu meer toe, of wacht tot uw abonnement wordt verlengd."
+    "briefsUsed": "U hebt alle {limit} contentbriefings van deze factureringsperiode gebruikt. Een contentpakket voegt er nu meer toe, of wacht tot uw volgende factureringsmaand."
   },
   "aiUsage": {
     "meter": {
@@ -384,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Nu {price} betalen met de opgeslagen kaart? Dit wordt toegevoegd aan deze periode tot uw abonnement wordt verlengd.",
+        "confirm": "Nu {price} betalen met de opgeslagen kaart? Dit telt alleen in de huidige factureringsmaand.",
         "pay": "Betaal {price}",
         "cancel": "Annuleren",
         "paying": "Betalen…",

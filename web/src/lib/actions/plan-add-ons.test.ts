@@ -769,6 +769,22 @@ describe('what Billing shows', () => {
     });
   });
 
+  it('says when a pack ends: the renewal on a monthly plan, the billing month’s end on a yearly one', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T12:00:00Z') });
+    try {
+      org().subscription_ends_at = '2027-01-14T10:00:00.000Z';
+      await expect(readPlanAddOns()).resolves.toMatchObject({
+        addOns: { renewsOn: '2027-01-14T10:00:00.000Z', packsUntil: '2027-01-14T10:00:00.000Z' },
+      });
+      org().subscription_ends_at = '2027-07-14T10:00:00.000Z';
+      await expect(readPlanAddOns()).resolves.toMatchObject({
+        addOns: { renewsOn: '2027-07-14T10:00:00.000Z', packsUntil: '2027-01-14T10:00:00.000Z' },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows yearly prices on a yearly plan', async () => {
     stripeApi.retrieve.mockResolvedValue(subscription([planItem('year')]));
     const read = await readPlanAddOns();

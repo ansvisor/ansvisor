@@ -160,12 +160,12 @@ export function ContentPackOptions({
 }
 
 /** "One payment · until Jan 14, 2027 · doesn't renew", and how far a pack goes on its (i). */
-export function ContentPackTerms({ renewsOn }: { renewsOn: string | null }) {
+export function ContentPackTerms({ until }: { until: string | null }) {
   const t = useTranslations('contentPack');
   const locale = intlLocaleOf(useLocale());
   return (
     <p className="text-xs text-muted-foreground">
-      {renewsOn ? t('terms', { date: formatDate(renewsOn, locale) }) : t('termsNoDate')}{' '}
+      {until ? t('terms', { date: formatDate(until, locale) }) : t('termsNoDate')}{' '}
       <InfoTip label={t('info')} text={t('infoText', { per: FAQ_PAGES_PER_CONTENT })} />
     </p>
   );

@@ -344,7 +344,7 @@
     "audits": "+{count, number} audytów witryny",
     "usage": "{multiplier}x użycia AI, także w Chacie",
     "terms": "Jednorazowa płatność · do {date} · nie odnawia się",
-    "termsNoDate": "Jednorazowa płatność · do odnowienia planu · nie odnawia się",
+    "termsNoDate": "Jednorazowa płatność · tylko na bieżący miesiąc rozliczeniowy · nie odnawia się",
     "info": "Na co wystarcza pakiet",
     "infoText": "Liczby to przybliżone górne limity. Nowe strony, optymalizacje i FAQ korzystają z jednego pakietu. Dłuższe strony i Chat zużywają go więcej. Każde {per} strony z FAQ zużywają też jedną z szans na treści w pakiecie.",
     "until": "Do {date}",
@@ -354,7 +354,7 @@
     "ask": "Kup pakiet treści",
     "done": "Pakiet kupiony. Liczy się od razu po potwierdzeniu płatności.",
     "doneMore": "Pakiety kupione. Liczą się od razu po potwierdzeniu płatności.",
-    "briefsUsed": "Wykorzystano wszystkie briefy treści w tym okresie rozliczeniowym ({limit}). Pakiet treści doda kolejne od razu, możesz też poczekać na odnowienie planu."
+    "briefsUsed": "Wykorzystano wszystkie briefy treści w tym okresie rozliczeniowym ({limit}). Pakiet treści doda kolejne od razu, możesz też poczekać na następny miesiąc rozliczeniowy."
   },
   "aiUsage": {
     "meter": {
@@ -384,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Zapłacić teraz {price} zapisaną kartą? Doładowanie zostanie dodane do bieżącego okresu, do czasu odnowienia planu.",
+        "confirm": "Zapłacić teraz {price} zapisaną kartą? Zakup liczy się tylko w bieżącym miesiącu rozliczeniowym.",
         "pay": "Zapłać {price}",
         "cancel": "Anuluj",
         "paying": "Płacenie…",

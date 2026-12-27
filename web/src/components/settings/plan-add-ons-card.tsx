@@ -461,7 +461,7 @@ function PlanAddOnsBody({
             </Card>
           )}
 
-          {/* Content pack: an AI usage top-up, one payment until the plan renews. */}
+          {/* Content pack: an AI usage top-up, one payment for this billing month. */}
           {addOns.topUps.length > 0 && (
             <Card>
               <CardHeader>
@@ -476,7 +476,7 @@ function PlanAddOnsBody({
                   disabled={!buyOpen}
                   onCount={setPacks}
                 />
-                <ContentPackTerms renewsOn={addOns.renewsOn} />
+                <ContentPackTerms until={addOns.packsUntil} />
               </CardContent>
             </Card>
           )}
@@ -621,7 +621,7 @@ function PlanAddOnsBody({
                   <CartLine
                     key={pack.multiplier}
                     label={packNames.counted(pack.multiplier, count)}
-                    sub={renews ? tPack('until', { date: renews }) : undefined}
+                    sub={tPack('until', { date: formatDate(addOns.packsUntil, locale) })}
                     price={t('topUp.once', { price: money(cents) })}
                     onFewer={() => setPacks(pack.multiplier, count - 1)}
                     onMore={() => setPacks(pack.multiplier, count + 1)}

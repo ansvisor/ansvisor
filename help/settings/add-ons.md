@@ -34,7 +34,7 @@ The more slots you add, the less each costs: 5% off the part of your monthly slo
 
 - **Extra tracking:** no longer sold; slots replace it. A workspace that has a tier keeps it, and can remove it.
 - **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.
-- **Content pack:** one payment for more content until your plan renews, as below.
+- **Content pack:** one payment for more content this billing month, as below.
 
 On a yearly plan, slots and brands show yearly prices, with 2 months free.
 
@@ -46,7 +46,7 @@ Each size says roughly what it is enough for: new pages, optimized pages **or** 
 
 ## How many packs you can buy
 
-Use **−** and **+** on each size, up to 10 of each, and mix sizes: it's all one payment, and each pack adds its full amount. Packs last until your plan renews and don't renew themselves. You can buy more any time.
+Use **−** and **+** on each size, up to 10 of each, and mix sizes: it's all one payment, and each pack adds its full amount. Packs count in the billing month you buy them in, on yearly plans too, and don't renew. The date under the sizes says when that month ends. You can buy more any time.
 
 The Site Audits count at once in **Audits this month** on Site Audit. They are all yours: auto-audit keeps only its share of your plan's own audits.
 

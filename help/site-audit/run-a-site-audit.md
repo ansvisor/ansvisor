@@ -71,7 +71,7 @@ A page is audited at the address your site itself uses, with or without www. Sit
 
 ## Your monthly audits
 
-Each completed audit uses one of your plan's monthly audits. An audit still running already counts; a failed one doesn't. The **Audits this month** card shows what's left. Content packs, on Growth and Enterprise, add more until your plan renews; auto-audit doesn't use those. Plans without a monthly limit show **Unlimited** on the card.
+Each completed audit uses one of your plan's monthly audits. An audit still running already counts; a failed one doesn't. The **Audits this month** card shows what's left. Content packs, on Growth and Enterprise, add more for the current billing month; auto-audit doesn't use those. Plans without a monthly limit show **Unlimited** on the card.
 
 ## How auto-audit works
 
