@@ -146,6 +146,7 @@ export function OnboardingGuide() {
   if (!brandId || !step || walking) return null;
 
   const progress = t('progress', { n: GUIDE_STEPS.indexOf(step) + 1, total: GUIDE_COUNT });
+  const before = stepBefore(step);
   const back = () => {
     go(before, 'back');
     const path = before && GUIDE_PLACES[before].path;
@@ -220,7 +221,6 @@ export function OnboardingGuide() {
   }
 
   if (!box && alone !== step) return null;
-  const before = stepBefore(step);
   // A step asks for a press, but nobody has to: Next goes past it, and past
   // the side panel that press opens.
   const onNext = () => {

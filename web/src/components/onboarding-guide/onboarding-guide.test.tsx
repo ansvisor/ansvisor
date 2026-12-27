@@ -201,6 +201,22 @@ describe('OnboardingGuide', () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
   });
 
+  it('goes back from the work to the score, also from another page', async () => {
+    await show('execution', '/dashboard/insights', '<div data-tour="visibility">Score</div>');
+    await press('Back');
+    await look();
+    expect(kept()).toBe('visibility');
+    expect(document.querySelector('[data-slot="guide-execution"]')).toBeNull();
+    expect(card()!.textContent).toContain('6 of 8');
+    expect(nav.push).not.toHaveBeenCalled();
+
+    nav.path = '/dashboard/content';
+    await act(async () => setGuide('b1', { step: 'execution', off: false }));
+    await press('Back');
+    expect(kept()).toBe('visibility');
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/insights');
+  });
+
   it('goes from the score to the work, then ends on the ways on', async () => {
     useBrandStore.setState({ brands: [{ id: 'b1', name: 'Acme' } as Brand] });
     await show('visibility', '/dashboard/insights', '<div data-tour="visibility">Score</div>');
