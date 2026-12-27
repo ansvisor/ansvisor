@@ -25495,7 +25495,10 @@
         "integration": "연동",
         "share": "공유 링크",
         "notification": "알림",
-        "agent": "에이전트 및 스킬"
+        "agent": "에이전트 및 스킬",
+        "site_audit": "사이트 감사",
+        "export": "파일 내보내기",
+        "import": "가져오기"
       },
       "columns": {
         "when": "시간",
@@ -25619,6 +25622,16 @@
           "run_ended": "{name} 에이전트를 실행했습니다",
           "run_ended_deleted": "이후 삭제된 에이전트를 실행했습니다",
           "skill_used": "{name} 스킬을 사용했습니다"
+        },
+        "export": {
+          "downloaded": "데이터를 파일로 내보냈습니다",
+          "sent": "데이터를 {app}(으)로 내보냈습니다"
+        },
+        "import": {
+          "added": "데이터를 가져왔습니다"
+        },
+        "site_audit": {
+          "started": "{count, plural, other {#개 페이지}}의 사이트 감사를 시작했습니다"
         }
       },
       "streamHttps": "HTTPS 엔드포인트",
@@ -25663,7 +25676,34 @@
         "agent": "다른 에이전트가 시작함"
       },
       "runSkills": "{count, plural, other {스킬: {list}}}",
-      "skillPickedByChat": "채팅이 선택함"
+      "skillPickedByChat": "채팅이 선택함",
+      "transferRows": "{count, plural, other {#개 행}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "추천",
+        "topics": "주제",
+        "fanouts": "Fan-out",
+        "answers": "답변",
+        "citations": "인용",
+        "mentions": "멘션",
+        "competitors": "경쟁사",
+        "products": "제품",
+        "traffic": "AI 트래픽",
+        "audit": "사이트 감사",
+        "opportunities": "콘텐츠 기회",
+        "content": "콘텐츠",
+        "signals": "시그널",
+        "actions": "액션",
+        "reports": "보고서",
+        "dashboards": "대시보드",
+        "ads": "광고",
+        "chat": "채팅",
+        "activity_log": "활동 로그",
+        "keywords": "키워드",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI 봇 로그",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM으로 스트리밍",

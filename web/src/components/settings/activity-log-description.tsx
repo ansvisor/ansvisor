@@ -4,6 +4,12 @@ import { useCallback } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { CMS_NAMES } from '@/lib/content/cms-names';
 import { INTEGRATION_NAMES } from '@/lib/activity-log/integration-names';
+import {
+  EXPORT_APPS,
+  EXPORT_FORMATS,
+  TRANSFER_KINDS,
+  isExportFormat,
+} from '@/lib/activity-log/transfers';
 import { isNotificationKind } from '@/lib/notification-preferences';
 import { LOG_STREAM_NAMES } from '@/lib/log-stream';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
@@ -91,6 +97,21 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
       const texts = () => {
         const list = Array.isArray(d.texts) ? d.texts.map(str).filter(Boolean) : [];
         return list.length > 0 ? list.join(' · ') : null;
+      };
+
+      // Data taken out or brought in: "Prompts · CSV · 120 rows", as far as the row says it.
+      const transfer = () => {
+        const kind = TRANSFER_KINDS.find((k) => k === d.kind);
+        const rows = num(d.rows);
+        return (
+          [
+            kind ? t(`transferKinds.${kind}`) : null,
+            isExportFormat(d.format) ? EXPORT_FORMATS[d.format] : null,
+            rows === null ? null : t('transferRows', { count: rows }),
+          ]
+            .filter(Boolean)
+            .join(' · ') || null
+        );
       };
 
       // How often prompts run now: "Weekly · Mon", "Daily" or "2× a day".
@@ -290,6 +311,23 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             detail: how.join(' · ') || null,
           };
         }
+        case 'site_audit.started':
+          return {
+            text: t('actions.site_audit.started', { count: num(d.count) ?? 1 }),
+            detail: d.via === 'mcp' ? t('via.mcp') : null,
+          };
+        // Data taken out or brought in: its kind, format and rows (transfers.ts).
+        case 'export.downloaded':
+          return { text: t('actions.export.downloaded'), detail: transfer() };
+        case 'export.sent':
+          return {
+            text: t('actions.export.sent', {
+              app: EXPORT_APPS[str(d.app) as keyof typeof EXPORT_APPS] ?? t('anApp'),
+            }),
+            detail: transfer(),
+          };
+        case 'import.added':
+          return { text: t('actions.import.added'), detail: transfer() };
         case 'data.export_started':
           return {
             text:

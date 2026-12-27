@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import type { ContentAuthor } from '@/lib/content/authors';
 import {
   DRAFT_EXPORT_FORMATS,
@@ -410,6 +411,7 @@ export function ExportDialog({
         ),
         draftExportFileName(name, format, await exportFileWord()),
       );
+      noteExport(brandId, 'content', format);
     } catch (err) {
       console.error('Failed to export the page:', err);
       toast.error(serverError(err, t('failed')));

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { ANSWER_EXPORT_FORMATS, type AnswerExportFormat } from '@/lib/chat/export';
 import { exportAnswer } from '@/lib/chat/export-file';
 import { readRunAnswer } from '@/lib/chat/file-store';
@@ -35,6 +36,15 @@ export async function GET(req: Request, { params }: Params) {
     if (!read) return runFailure(404, 'not_found', 'not_found', 'Not found');
     const file = await exportAnswer(read.answer, format);
     if (!file) return runFailure(404, 'not_found', 'format', 'Not offered for this answer');
+    logAfterAnswer(() =>
+      logExport({
+        organizationId: actor.organizationId,
+        brandId: read.brandId,
+        userId: actor.userId,
+        kind: 'chat',
+        format: format,
+      }),
+    );
     return new NextResponse(Buffer.from(file.body), {
       headers: {
         'Content-Type': file.contentType,

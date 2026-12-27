@@ -13,6 +13,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { noteExport } from '@/lib/activity-log/note-transfer';
+import { useBrandStore } from '@/stores/use-brand-store';
 import type { ActionDetail, ActionItem } from '@/lib/actions/action-center';
 import { getOpportunity, getOpportunityBasket } from '@/lib/actions/content';
 import {
@@ -277,16 +279,19 @@ export function useActionExport({
     if (next !== 'all') setTool(next);
   };
 
-  const csvFile = (data: ActionExport) =>
+  const csvFile = (data: ActionExport) => {
     saveBlob(
       new Blob([BYTE_ORDER_MARK, actionCsv(data)], { type: 'text/csv;charset=utf-8;' }),
       actionExportFileName(data, 'csv'),
     );
+    noteExport(useBrandStore.getState().activeBrandId, 'actions', 'csv');
+  };
 
   const excelFile = async (data: ActionExport) => {
     // Loaded on demand: the writer is only needed when someone asks for a file.
     const { default: writeXlsxFile } = await import('write-excel-file/browser');
     await writeXlsxFile(actionWorkbook(data, tExport)).toFile(actionExportFileName(data, 'xlsx'));
+    noteExport(useBrandStore.getState().activeBrandId, 'actions', 'xlsx');
   };
 
   const disabled = !detail || isBusy;

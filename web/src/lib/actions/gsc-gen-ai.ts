@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { assertWritable } from '@/lib/subscription-guard';
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
+import { sessionActorId } from '@/lib/activity-log/record';
+import { logAfterAnswer, logImport } from '@/lib/activity-log/usage';
 import { isManager } from '@/lib/session-role';
 import { utcDay } from '@/lib/dates';
 import { GSC_GEN_AI_MAX_DAYS, GSC_GEN_AI_MAX_PAGES } from '@/lib/gsc-gen-ai-import';
@@ -55,13 +57,37 @@ export async function saveGscGenAiUpload(
     return { ok: false, error: 'failed' };
   }
   const result = (data ?? {}) as Record<string, unknown>;
+  const days = Number(result.days) || 0;
+  const pages = Number(result.pages) || 0;
+  noteGscImport(supabase, brandId, days + pages);
   return {
     ok: true,
-    days: Number(result.days) || 0,
-    pages: Number(result.pages) || 0,
+    days,
+    pages,
     periodStart: String(result.periodStart ?? ''),
     periodEnd: String(result.periodEnd ?? ''),
   };
+}
+
+/** The upload in the activity log (#3891): its rows, in the brand's own workspace, read as the person. */
+function noteGscImport(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  rows: number,
+): void {
+  logAfterAnswer(async () => {
+    try {
+      const [userId, { data }] = await Promise.all([
+        sessionActorId(supabase),
+        supabase.from('brands').select('organization_id').eq('id', brandId).maybeSingle(),
+      ]);
+      const organizationId = data?.organization_id as string | undefined;
+      if (!userId || !organizationId) return;
+      await logImport({ organizationId, brandId, userId, kind: 'search_console', rows });
+    } catch (err) {
+      console.error('Activity log: could not write an import:', err);
+    }
+  });
 }
 
 export interface GscGenAiTotals {

@@ -15,6 +15,7 @@ let server;
 let baseUrl;
 let auditsModule;
 let nextId;
+let logged;
 
 const BRAND = '33333333-3333-3333-3333-333333333333';
 const NOW = Date.now();
@@ -99,6 +100,9 @@ async function startApp() {
     getOrgIdForUser: vi.fn(),
     PlanLimitError: class PlanLimitError extends Error {},
   }));
+  vi.doMock('../lib/activity-usage.js', () => ({
+    logAuditsStarted: async (start) => logged.push(start),
+  }));
   // An audit job that never gets its page: each start stays running, and
   // each job (each audit that can use a credit) reads its page once.
   vi.doMock('../lib/audit/context.js', async (importOriginal) => ({
@@ -139,6 +143,7 @@ beforeEach(async () => {
   audits = [];
   fetched = [];
   nextId = 0;
+  logged = [];
   enforce = vi.fn(async () => ({ remaining: 10 }));
   await startApp();
 });
@@ -174,6 +179,10 @@ describe('POST /api/audits: one running audit per page', () => {
     expect(first.audit.id).toBe(second.audit.id);
     expect(audits).toHaveLength(1);
     expect(await jobsStarted()).toBe(1);
+    // In the activity log once, as the audit that started (#3891).
+    expect(logged).toEqual([
+      { orgId: 'org-1', brandId: BRAND, actorId: 'u1', auditIds: [first.audit.id] },
+    ]);
   });
 
   it('reads /pricing, /pricing/ and ?utm= as one page: one audit, one credit', async () => {
@@ -213,6 +222,7 @@ describe('POST /api/audits: one running audit per page', () => {
     });
     expect(audits).toHaveLength(1);
     expect(enforce).not.toHaveBeenCalled();
+    expect(logged).toEqual([]);
   });
 
   it('starts a new audit when asked to audit again, or once the minutes have passed', async () => {
@@ -284,6 +294,9 @@ describe('POST /api/audits/bulk: one running audit per page', () => {
     expect(body.recent).toEqual([
       { url: 'https://acme.com/b', auditId: 'done-1', finishedAt: minutesAgo(2) },
     ]);
+    // The activity log counts the page started, and the answer doesn't carry its id twice.
+    expect(logged.map((l) => l.auditIds)).toEqual([[body.audits[0].id]]);
+    expect(body).not.toHaveProperty('startedIds');
 
     const again = await post({ urls: ['https://acme.com/b'], force: true }, '/bulk');
     expect((await again.json()).audits.map((a) => a.url)).toEqual(['https://acme.com/b']);
@@ -324,6 +337,8 @@ describe('startAutoAudits', () => {
 
     expect(enforce).toHaveBeenCalledWith('org-1', 1, { source: 'auto' });
     expect(auditIds).toHaveLength(1);
+    // Nobody started it: not in the activity log.
+    expect(logged).toEqual([]);
     expect(audits.find((a) => a.id === auditIds[0]).url).toBe('https://acme.com/b');
   });
 });

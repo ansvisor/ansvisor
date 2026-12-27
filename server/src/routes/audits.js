@@ -14,6 +14,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
+import { logAuditsStarted } from '../lib/activity-usage.js';
 import logger from '../lib/logger.js';
 import { MANAGER_ROLES, assertAllBrands, assertBrandAccess, assertRole } from '../lib/access.js';
 import {
@@ -734,8 +735,9 @@ function uniquePages(urls) {
  * Start audits of several pages of a brand, as startPages does. The quota is
  * checked for the pages started, so either every one is queued or none is
  * (PlanLimitError). Repeat spellings of one page are audited once. Returns
- * the running rows (started now or already running) and the pages audited
- * in the last minutes, left out unless `force`.
+ * the running rows (started now or already running), the pages audited
+ * in the last minutes, left out unless `force`, and the ids of the audits
+ * started now.
  */
 export async function createAndQueueAudits(brandId, urls, orgId, { force = false } = {}) {
   const { created, running, recent } = await startPages(brandId, uniquePages(urls), orgId, {
@@ -746,7 +748,11 @@ export async function createAndQueueAudits(brandId, urls, orgId, { force = false
   for (const row of created) {
     runInBulkPool(() => runAuditJob(row.id, brandId, row.url, orgId, 'user', siteFiles));
   }
-  return { audits: [...created, ...running].map((row) => assembleAudit(row, [])), recent };
+  return {
+    audits: [...created, ...running].map((row) => assembleAudit(row, [])),
+    recent,
+    startedIds: created.map((row) => row.id),
+  };
 }
 
 /**
@@ -817,6 +823,10 @@ router.post('/', requireFeature('content_optimization'), async (req, res) => {
     const { orgId } = await assertBrandAccess(brandId, userId);
     const started = await createAndRunAudit(brandId, url, orgId, { force: force === true });
     if (started.recent) return res.status(409).json(recentAuditBody(started.recent));
+    // One already running was logged when it started.
+    if (!started.alreadyRunning) {
+      void logAuditsStarted({ orgId, brandId, actorId: userId, auditIds: [started.audit.id] });
+    }
     return res.status(202).json({
       success: true,
       audit: started.audit,
@@ -854,7 +864,10 @@ router.post('/bulk', requireFeature('content_optimization'), async (req, res) =>
 
   try {
     const { orgId } = await assertBrandAccess(brandId, userId);
-    const { audits, recent } = await createAndQueueAudits(brandId, urls, orgId, { force });
+    const { audits, recent, startedIds } = await createAndQueueAudits(brandId, urls, orgId, {
+      force,
+    });
+    void logAuditsStarted({ orgId, brandId, actorId: userId, auditIds: startedIds });
     return res.status(202).json({ success: true, audits, recent });
   } catch (err) {
     if (err instanceof PlanLimitError) {
