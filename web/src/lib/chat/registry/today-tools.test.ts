@@ -83,7 +83,7 @@ describe('the rows for Today, Agents, History and the Signals summary', () => {
       get_action_history: '/dashboard/action-center/actions',
       get_signals_summary: '/dashboard/action-center/signals',
     });
-    expect(row('get_today').description).toContain('Action Center › Today');
+    expect(row('get_today').description).toContain('Action Center › Actions › Today');
     expect(row('list_my_agents').description).toContain('Action Center › Agents');
     expect(row('list_agent_runs').description).toContain('Runs tab');
     expect(row('get_action_history').description).toContain('Status Completed or Dismissed');
@@ -95,7 +95,7 @@ describe('the rows for Today, Agents, History and the Signals summary', () => {
       '"The first action", "what should I do first" or "my first card" asked on Today means the first card of its focus (focus.cards[0])',
     );
     expect(READ_ON_RULES).toContain(
-      'Asked on Today (/dashboard/action-center/today) for "the first action" or "what to do first": that is the first card of Today\'s focus. Read get_today',
+      'Asked on Today (/dashboard/action-center/today) for "the first action" or "what to do first": that is the first row of "Do these first" (get_today\'s focus). Read get_today',
     );
     // The rest of the priority rules stay: elsewhere, the Priority Score's order.
     expect(READ_ON_RULES).toContain("what matters most is the actions' Priority Score order");
