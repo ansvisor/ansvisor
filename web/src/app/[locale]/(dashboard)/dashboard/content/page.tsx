@@ -73,6 +73,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { PanelSizeButtons, useSheetSize } from '@/components/ui/panel-size';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { cn } from '@/lib/utils';
 import { useAiText } from '@/hooks/use-ai-text';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -1035,6 +1036,7 @@ export default function ContentPage() {
       );
       link.click();
       URL.revokeObjectURL(url);
+      noteExport(activeBrandId, 'opportunities', 'csv', rows.length);
     } catch (err) {
       console.error('Failed to export opportunities:', err);
       toast.error(serverError(err, t('exportError')));

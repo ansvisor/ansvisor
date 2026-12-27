@@ -12,6 +12,7 @@ import {
   type QueryFanoutData,
   type FanoutSubQuery,
 } from '@/lib/actions/fanout';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { readQueryFanout } from '@/lib/prompts-reads';
 import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import type { PromptRange } from '@/config/prompt-options';
@@ -489,7 +490,8 @@ export function QueryFanoutTab({
     );
     link.click();
     URL.revokeObjectURL(url);
-  }, [brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
+    noteExport(brandId, 'fanouts', 'csv', filteredSubQueries.length);
+  }, [brandId, brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
 
   return (
     <div className="space-y-4">

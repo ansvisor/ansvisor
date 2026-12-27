@@ -13527,7 +13527,7 @@
       "title": "Sterke veranderingen",
       "held": "aangehouden over de laatste 3 of 7 dagen vs. de 28 dagen ervoor",
       "infoLabel": "Over sterke veranderingen",
-      "info": "Eén keer per dag gecontroleerd na de laatste run van het merk. Elk AI-platform wordt afzonderlijk vergeleken, dus één afwijkende dag verschijnt hier nooit. Een verandering blijft 7 dagen staan. Drempels stelt u in via Instellingen › Meldingen.",
+      "info": "Eén keer per dag gecontroleerd na de laatste run van het merk. Elk AI-platform wordt afzonderlijk vergeleken, dus één afwijkende dag verschijnt hier nooit. Alleen prompts die in beide periodes zijn gesteld tellen mee, dus prompts toevoegen of pauzeren verschijnt niet als verandering. Een verandering blijft 7 dagen staan. Drempels stelt u in via Instellingen › Meldingen.",
       "settings": "Meldingsinstellingen",
       "counts": "<rise>{up} omhoog</rise> · <fall>{down} omlaag</fall>",
       "metrics": {
@@ -24628,6 +24628,7 @@
     "executiveSummary": "Managementsamenvatting",
     "kpi": {
       "visibilityScore": "Zichtbaarheidsscore",
+      "visibilityRate": "Zichtbaarheidspercentage",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts met een vermelding",
       "promptsWithMentionSub": "{visible} van {total} Prompts",
@@ -25526,7 +25527,10 @@
         "integration": "Integraties",
         "share": "Deellinks",
         "notification": "Meldingen",
-        "agent": "Agents en vaardigheden"
+        "agent": "Agents en vaardigheden",
+        "site_audit": "Site-audit",
+        "export": "Bestandsexports",
+        "import": "Imports"
       },
       "columns": {
         "when": "Wanneer",
@@ -25650,6 +25654,16 @@
           "run_ended": "Heeft de agent {name} uitgevoerd",
           "run_ended_deleted": "Heeft een inmiddels verwijderde agent uitgevoerd",
           "skill_used": "Heeft de vaardigheid {name} gebruikt"
+        },
+        "export": {
+          "downloaded": "Heeft gegevens naar een bestand geëxporteerd",
+          "sent": "Heeft gegevens naar {app} geëxporteerd"
+        },
+        "import": {
+          "added": "Heeft gegevens geïmporteerd"
+        },
+        "site_audit": {
+          "started": "Heeft een site-audit van {count, plural, one {# pagina} other {# pagina's}} gestart"
         }
       },
       "streamHttps": "HTTPS-endpoint",
@@ -25694,7 +25708,34 @@
         "agent": "Gestart door een andere agent"
       },
       "runSkills": "{count, plural, one {Vaardigheid: {list}} other {Vaardigheden: {list}}}",
-      "skillPickedByChat": "Gekozen door Chat"
+      "skillPickedByChat": "Gekozen door Chat",
+      "transferRows": "{count, plural, one {# rij} other {# rijen}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggesties",
+        "topics": "Onderwerpen",
+        "fanouts": "Fan-outs",
+        "answers": "Antwoorden",
+        "citations": "Citaten",
+        "mentions": "Vermeldingen",
+        "competitors": "Concurrenten",
+        "products": "Producten",
+        "traffic": "AI-verkeer",
+        "audit": "Site-audit",
+        "opportunities": "Contentkansen",
+        "content": "Content",
+        "signals": "Signalen",
+        "actions": "Acties",
+        "reports": "Rapporten",
+        "dashboards": "Dashboards",
+        "ads": "Advertenties",
+        "chat": "Chat",
+        "activity_log": "Activiteitenlog",
+        "keywords": "Zoekwoorden",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI-botlogs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream naar je SIEM",
@@ -26117,7 +26158,7 @@
       "new": "Nieuw",
       "description": "Krijg een melding wanneer de cijfers van een merk of concurrent sterk veranderen op een AI-platform. Eén keer per dag gecontroleerd na de laatste run van het merk: de laatste 3 en 7 dagen tegenover de 28 dagen ervoor, zodat één afwijkende dag nooit een melding geeft.",
       "infoLabel": "Hoe veranderingen worden gevonden",
-      "info": "Elk AI-platform wordt afzonderlijk vergeleken. Een verandering wordt één keer gemeld; dezelfde beweging wordt 7 dagen niet opnieuw gemeld. Een periode met te weinig antwoorden wordt niet vergeleken.",
+      "info": "Elk AI-platform wordt afzonderlijk vergeleken. Alleen prompts die in beide periodes zijn gesteld tellen mee, dus prompts toevoegen of pauzeren verschijnt niet als verandering. Een verandering wordt één keer gemeld; dezelfde beweging wordt 7 dagen niet opnieuw gemeld. Een periode met te weinig antwoorden wordt niet vergeleken.",
       "competitorsTracked": "{count, plural, =0 {Geen concurrenten gevolgd} one {# concurrent gevolgd} other {# concurrenten gevolgd}}",
       "toggle": "Veranderingsmeldingen voor {brand}",
       "on": "Aan",

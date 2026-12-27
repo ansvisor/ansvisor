@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { exportMentions, getMentionsOverview } from '@/lib/actions/mentions';
 import {
   mentionsCsv,
@@ -174,6 +175,7 @@ export function useMentionsExport({
         }),
         mentionsExportFileName(slug, new Date(), await exportFileWord()),
       );
+      noteExport(brandId, 'mentions', 'csv', list.rows.length);
       if (capped) toast.warning(t('capped', shown));
     } catch (err) {
       toast.error(serverError(err, t('exportFailed')));

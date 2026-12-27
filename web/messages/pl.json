@@ -13521,7 +13521,7 @@
       "title": "Gwałtowne zmiany",
       "held": "utrzymujące się w ostatnich 3 lub 7 dniach w porównaniu z 28 dniami wcześniej",
       "infoLabel": "O gwałtownych zmianach",
-      "info": "Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki. Każda platforma AI jest porównywana osobno, więc jeden nietypowy dzień nigdy się tu nie pojawi. Zmiana jest widoczna przez 7 dni. Progi ustawisz w Ustawienia › Powiadomienia.",
+      "info": "Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki. Każda platforma AI jest porównywana osobno, więc jeden nietypowy dzień nigdy się tu nie pojawi. Liczą się tylko prompty zadawane w obu okresach, więc dodanie lub wstrzymanie promptów nie jest pokazywane jako zmiana. Zmiana jest widoczna przez 7 dni. Progi ustawisz w Ustawienia › Powiadomienia.",
       "settings": "Ustawienia alertów",
       "counts": "<rise>{up} w górę</rise> · <fall>{down} w dół</fall>",
       "metrics": {
@@ -24622,6 +24622,7 @@
     "executiveSummary": "Podsumowanie wykonawcze",
     "kpi": {
       "visibilityScore": "Wynik widoczności",
+      "visibilityRate": "Wskaźnik widoczności",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts z wzmianką",
       "promptsWithMentionSub": "{visible} z {total} Prompts",
@@ -25520,7 +25521,10 @@
         "integration": "Integracje",
         "share": "Linki do udostępniania",
         "notification": "Powiadomienia",
-        "agent": "Agenci i umiejętności"
+        "agent": "Agenci i umiejętności",
+        "site_audit": "Audyt witryny",
+        "export": "Eksporty plików",
+        "import": "Importy"
       },
       "columns": {
         "when": "Kiedy",
@@ -25644,6 +25648,16 @@
           "run_ended": "Uruchomiono agenta {name}",
           "run_ended_deleted": "Uruchomiono agenta, którego później usunięto",
           "skill_used": "Użyto umiejętności {name}"
+        },
+        "export": {
+          "downloaded": "Wyeksportowano dane do pliku",
+          "sent": "Wyeksportowano dane do {app}"
+        },
+        "import": {
+          "added": "Zaimportowano dane"
+        },
+        "site_audit": {
+          "started": "Rozpoczęto audyt witryny: {count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25688,7 +25702,34 @@
         "agent": "Uruchomiony przez innego agenta"
       },
       "runSkills": "{count, plural, one {Umiejętność: {list}} few {Umiejętności: {list}} many {Umiejętności: {list}} other {Umiejętności: {list}}}",
-      "skillPickedByChat": "Wybrana przez Czat"
+      "skillPickedByChat": "Wybrana przez Czat",
+      "transferRows": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Sugestie",
+        "topics": "Tematy",
+        "fanouts": "Zapytania fan-out",
+        "answers": "Odpowiedzi",
+        "citations": "Cytowania",
+        "mentions": "Wzmianki",
+        "competitors": "Konkurenci",
+        "products": "Produkty",
+        "traffic": "Ruch z AI",
+        "audit": "Audyt witryny",
+        "opportunities": "Okazje na treści",
+        "content": "Treści",
+        "signals": "Sygnały",
+        "actions": "Działania",
+        "reports": "Raporty",
+        "dashboards": "Pulpity",
+        "ads": "Reklamy",
+        "chat": "Czat",
+        "activity_log": "Dziennik aktywności",
+        "keywords": "Słowa kluczowe",
+        "business_hub": "Business Hub",
+        "bot_logs": "Logi botów AI",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Strumień do Twojego SIEM",
@@ -26111,7 +26152,7 @@
       "new": "Nowość",
       "description": "Dowiedz się, gdy wskaźniki marki lub konkurenta gwałtownie zmienią się na platformie AI. Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki: ostatnie 3 i 7 dni w porównaniu z 28 dniami wcześniej, więc jeden nietypowy dzień nigdy nie wywoła alertu.",
       "infoLabel": "Jak wykrywane są zmiany",
-      "info": "Każda platforma AI jest porównywana osobno. O zmianie informujemy raz; o tej samej zmianie nie informujemy ponownie przez 7 dni. Okres ze zbyt małą liczbą odpowiedzi nie jest porównywany.",
+      "info": "Każda platforma AI jest porównywana osobno. Liczą się tylko prompty zadawane w obu okresach, więc dodanie lub wstrzymanie promptów nie jest pokazywane jako zmiana. O zmianie informujemy raz; o tej samej zmianie nie informujemy ponownie przez 7 dni. Okres ze zbyt małą liczbą odpowiedzi nie jest porównywany.",
       "competitorsTracked": "{count, plural, =0 {Brak śledzonych konkurentów} one {# śledzony konkurent} few {# śledzonych konkurentów} many {# śledzonych konkurentów} other {# śledzonego konkurenta}}",
       "toggle": "Alerty o zmianach dla {brand}",
       "on": "Włączone",

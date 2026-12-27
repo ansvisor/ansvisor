@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/compone
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { readImpactReport, type ImpactRange, type ImpactReport } from '@/lib/actions/impact-report';
 import { saveBlob } from '@/lib/download';
 import { formatMoney, intlLocaleOf } from '@/lib/format';
@@ -164,8 +165,9 @@ export function ImpactReportView() {
     });
     const name = `ansvisor-impact-${month.year}-${String(month.month + 1).padStart(2, '0')}.csv`;
     saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
+    noteExport(brandId, 'reports', 'csv', report.rows.length);
     toast(t('exported', { name }));
-  }, [report, month, t]);
+  }, [brandId, report, month, t]);
 
   if (!brandId) {
     return <p className="py-10 text-center text-sm text-muted-foreground">{t('noBrand')}</p>;

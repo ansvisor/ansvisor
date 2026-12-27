@@ -13502,7 +13502,7 @@
       "title": "급격한 변화",
       "held": "최근 3일 또는 7일 동안 유지됨, 그 전 28일 대비",
       "infoLabel": "급격한 변화 안내",
-      "info": "브랜드의 마지막 실행 후 하루에 한 번 확인합니다. AI 플랫폼마다 따로 비교하므로 하루만 튀는 값은 여기에 표시되지 않습니다. 변화는 7일 동안 표시됩니다. 기준값은 설정 › 알림에서 정합니다.",
+      "info": "브랜드의 마지막 실행 후 하루에 한 번 확인합니다. AI 플랫폼마다 따로 비교하므로 하루만 튀는 값은 여기에 표시되지 않습니다. 두 기간 모두에서 질문한 프롬프트만 집계하므로, 프롬프트를 추가하거나 일시 중지해도 변화로 표시되지 않습니다. 변화는 7일 동안 표시됩니다. 기준값은 설정 › 알림에서 정합니다.",
       "settings": "알림 설정",
       "counts": "<rise>상승 {up}</rise> · <fall>하락 {down}</fall>",
       "metrics": {
@@ -24603,6 +24603,7 @@
     "executiveSummary": "경영진 요약 보고서",
     "kpi": {
       "visibilityScore": "가시성 점수",
+      "visibilityRate": "가시성 비율",
       "scoreValue": "{score}/100",
       "promptsWithMention": "언급된 Prompts",
       "promptsWithMentionSub": "전체 {total}개 중 {visible}개 Prompts",
@@ -25501,7 +25502,10 @@
         "integration": "연동",
         "share": "공유 링크",
         "notification": "알림",
-        "agent": "에이전트 및 스킬"
+        "agent": "에이전트 및 스킬",
+        "site_audit": "사이트 감사",
+        "export": "파일 내보내기",
+        "import": "가져오기"
       },
       "columns": {
         "when": "시간",
@@ -25625,6 +25629,16 @@
           "run_ended": "{name} 에이전트를 실행했습니다",
           "run_ended_deleted": "이후 삭제된 에이전트를 실행했습니다",
           "skill_used": "{name} 스킬을 사용했습니다"
+        },
+        "export": {
+          "downloaded": "데이터를 파일로 내보냈습니다",
+          "sent": "데이터를 {app}(으)로 내보냈습니다"
+        },
+        "import": {
+          "added": "데이터를 가져왔습니다"
+        },
+        "site_audit": {
+          "started": "{count, plural, other {#개 페이지}}의 사이트 감사를 시작했습니다"
         }
       },
       "streamHttps": "HTTPS 엔드포인트",
@@ -25669,7 +25683,34 @@
         "agent": "다른 에이전트가 시작함"
       },
       "runSkills": "{count, plural, other {스킬: {list}}}",
-      "skillPickedByChat": "채팅이 선택함"
+      "skillPickedByChat": "채팅이 선택함",
+      "transferRows": "{count, plural, other {#개 행}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "추천",
+        "topics": "주제",
+        "fanouts": "Fan-out",
+        "answers": "답변",
+        "citations": "인용",
+        "mentions": "멘션",
+        "competitors": "경쟁사",
+        "products": "제품",
+        "traffic": "AI 트래픽",
+        "audit": "사이트 감사",
+        "opportunities": "콘텐츠 기회",
+        "content": "콘텐츠",
+        "signals": "시그널",
+        "actions": "액션",
+        "reports": "보고서",
+        "dashboards": "대시보드",
+        "ads": "광고",
+        "chat": "채팅",
+        "activity_log": "활동 로그",
+        "keywords": "키워드",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI 봇 로그",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM으로 스트리밍",
@@ -26092,7 +26133,7 @@
       "new": "새 기능",
       "description": "브랜드나 경쟁사의 수치가 AI 플랫폼에서 급격히 바뀌면 알려 드립니다. 브랜드의 마지막 실행 후 하루에 한 번, 최근 3일과 7일을 그 전 28일과 비교하므로 하루만 튀는 값으로는 알림이 가지 않습니다.",
       "infoLabel": "변화를 찾는 방법",
-      "info": "AI 플랫폼마다 따로 비교합니다. 변화는 한 번만 알리며, 같은 변화는 7일 동안 다시 알리지 않습니다. 답변이 너무 적은 기간은 비교하지 않습니다.",
+      "info": "AI 플랫폼마다 따로 비교합니다. 두 기간 모두에서 질문한 프롬프트만 집계하므로, 프롬프트를 추가하거나 일시 중지해도 변화로 표시되지 않습니다. 변화는 한 번만 알리며, 같은 변화는 7일 동안 다시 알리지 않습니다. 답변이 너무 적은 기간은 비교하지 않습니다.",
       "competitorsTracked": "{count, plural, =0 {추적 중인 경쟁사 없음} other {경쟁사 #개 추적 중}}",
       "toggle": "{brand} 변화 알림",
       "on": "켜짐",

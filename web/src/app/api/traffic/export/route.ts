@@ -18,6 +18,7 @@ import {
   getTrafficVisitsForExport,
   getUntrackedGoogleQueries,
 } from '@/lib/actions/traffic';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { getExportBranding } from '@/lib/actions/white-label';
 import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
 import { utcDay } from '@/lib/dates';
@@ -89,7 +90,7 @@ export async function GET(req: Request) {
 
   const { data: brand } = await supabase
     .from('brands')
-    .select('id, name, slug')
+    .select('id, name, slug, organization_id')
     .eq('id', q.brandId)
     .maybeSingle();
   if (!brand) return Response.json({ error: 'not_found' }, { status: 404 });
@@ -261,6 +262,17 @@ export async function GET(req: Request) {
       body = zipSync(files);
     }
 
+    const organizationId = brand.organization_id as string;
+    logAfterAnswer(() =>
+      logExport({
+        organizationId,
+        brandId: q.brandId,
+        userId: user.id,
+        kind: 'traffic',
+        format: q.format,
+        rows: q.section ? trafficTable(q.section, data, label).rows.length : undefined,
+      }),
+    );
     return new Response(body, {
       headers: {
         'Content-Type': CONTENT_TYPES[q.format],

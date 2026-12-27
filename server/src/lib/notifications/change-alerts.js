@@ -1,3 +1,4 @@
+import { resolve } from '../../config/action-engine.js';
 import { computeAiVisibilityScore } from '../../config/visibility-score.js';
 
 /**
@@ -14,8 +15,13 @@ import { computeAiVisibilityScore } from '../../config/visibility-score.js';
  * A single day is never compared on its own: AI answers swing day to day,
  * and a change must hold across several runs (owner rule, 12-18).
  *
+ * Like for like (00748): the sums count only the pairs (a prompt on a
+ * platform in a location) asked in both windows, each weighing the same in
+ * both, so adding, pausing or rescheduling prompts is no change. A platform
+ * left with fewer than MIN_PAIRS pairs is not compared.
+ *
  * A side is compared only on enough answers (the brand's min_answers, on
- * both sides). A move at or past the brand's threshold, either way, is a
+ * both sides, of those pairs). A move at or past the brand's threshold, either way, is a
  * change; of the two windows the larger move is kept. The same subject,
  * platform and metric moving the same way again within COOLDOWN_DAYS is not
  * told again. Nothing here suggests an action: the alert states the change
@@ -54,6 +60,13 @@ export const DEFAULT_SETTINGS = Object.freeze({
   min_answers: 30,
 });
 
+/**
+ * The fewest pairs asked in both windows for a platform to be compared: what
+ * the pulse and the Action Center ask of a platform before its rate is a
+ * rate (config/action-engine.js, platformMinPrompts).
+ */
+export const MIN_PAIRS = resolve().detection.platformMinPrompts;
+
 /** The window each compared window is measured against. */
 const BASELINE_OF = Object.freeze({ '3d': 'base_3d', '7d': 'base_7d' });
 
@@ -73,7 +86,7 @@ export function daysBefore(day, n) {
 
 /**
  * A metric's value on one side, with the sample it stands on; null when the
- * side can't say (too few answers, columns not yet written, no sentiment).
+ * side can't say (too few pairs or answers, columns not yet written, no sentiment).
  *
  * @param {string} metric
  * @param {object} row change_alert_sums' row for the subject, platform and window
@@ -84,7 +97,7 @@ export function daysBefore(day, n) {
  * @returns {{ value: number, sample: number } | null}
  */
 export function metricValue(metric, row, { allMentions, minAnswers, sentiment, links = row }) {
-  if (!row) return null;
+  if (!row || num(row.pairs) < MIN_PAIRS) return null;
   const answers = num(row.answers);
   if (answers < minAnswers) return null;
   switch (metric) {

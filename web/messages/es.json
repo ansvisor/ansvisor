@@ -13525,7 +13525,7 @@
       "title": "Cambios bruscos",
       "held": "mantenidos en los últimos 3 o 7 días frente a los 28 días anteriores",
       "infoLabel": "Sobre los cambios bruscos",
-      "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
+      "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
       "settings": "Configuración de alertas",
       "counts": "<rise>{up} suben</rise> · <fall>{down} bajan</fall>",
       "metrics": {
@@ -24626,6 +24626,7 @@
     "executiveSummary": "Resumen ejecutivo",
     "kpi": {
       "visibilityScore": "Puntuación de Visibilidad",
+      "visibilityRate": "Tasa de Visibilidad",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts con una mención",
       "promptsWithMentionSub": "{visible} de {total} Prompts",
@@ -25524,7 +25525,10 @@
         "integration": "Integraciones",
         "share": "Enlaces para compartir",
         "notification": "Notificaciones",
-        "agent": "Agentes y habilidades"
+        "agent": "Agentes y habilidades",
+        "site_audit": "Auditoría del sitio",
+        "export": "Exportaciones de archivos",
+        "import": "Importaciones"
       },
       "columns": {
         "when": "Cuándo",
@@ -25648,6 +25652,16 @@
           "run_ended": "Ejecutó el agente {name}",
           "run_ended_deleted": "Ejecutó un agente que ya se eliminó",
           "skill_used": "Usó la habilidad {name}"
+        },
+        "export": {
+          "downloaded": "Exportó datos a un archivo",
+          "sent": "Exportó datos a {app}"
+        },
+        "import": {
+          "added": "Importó datos"
+        },
+        "site_audit": {
+          "started": "Inició una auditoría del sitio de {count, plural, one {# página} other {# páginas}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25692,7 +25706,34 @@
         "agent": "Iniciado por otro agente"
       },
       "runSkills": "{count, plural, one {Habilidad: {list}} other {Habilidades: {list}}}",
-      "skillPickedByChat": "Elegida por el Chat"
+      "skillPickedByChat": "Elegida por el Chat",
+      "transferRows": "{count, plural, one {# fila} other {# filas}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Sugerencias",
+        "topics": "Temas",
+        "fanouts": "Fan-outs",
+        "answers": "Respuestas",
+        "citations": "Citas",
+        "mentions": "Menciones",
+        "competitors": "Competidores",
+        "products": "Productos",
+        "traffic": "Tráfico de IA",
+        "audit": "Auditoría del sitio",
+        "opportunities": "Oportunidades de contenido",
+        "content": "Contenido",
+        "signals": "Señales",
+        "actions": "Acciones",
+        "reports": "Informes",
+        "dashboards": "Paneles",
+        "ads": "Anuncios",
+        "chat": "Chat",
+        "activity_log": "Registro de actividad",
+        "keywords": "Palabras clave",
+        "business_hub": "Business Hub",
+        "bot_logs": "Registros de bots de IA",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Transmitir a tu SIEM",
@@ -26115,7 +26156,7 @@
       "new": "Nuevo",
       "description": "Reciba un aviso cuando las cifras de una marca o de un competidor cambien bruscamente en una plataforma de IA. Se comprueba una vez al día tras la última ejecución de la marca: los últimos 3 y 7 días frente a los 28 días anteriores, así que un día atípico nunca genera una alerta.",
       "infoLabel": "Cómo se detectan los cambios",
-      "info": "Cada plataforma de IA se compara por separado. Un cambio se avisa una sola vez; el mismo movimiento no se vuelve a avisar durante 7 días. Un periodo con muy pocas respuestas no se compara.",
+      "info": "Cada plataforma de IA se compara por separado. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se avisa una sola vez; el mismo movimiento no se vuelve a avisar durante 7 días. Un periodo con muy pocas respuestas no se compara.",
       "competitorsTracked": "{count, plural, =0 {No se monitorizan competidores} one {# competidor monitorizado} other {# competidores monitorizados}}",
       "toggle": "Alertas de cambios para {brand}",
       "on": "Activadas",

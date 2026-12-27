@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { BYTE_ORDER_MARK } from '@/lib/action-center/export';
 import {
   exportAdsEditor,
@@ -32,7 +33,7 @@ import { saveBlob } from '@/lib/download';
  * with its rows and any final URL replaced. Shown only to those the server
  * lets export, as the decision menu is; the server logs each one.
  */
-function useAdsExport(read: () => Promise<AdsExportFile>) {
+function useAdsExport(brandId: string, read: () => Promise<AdsExportFile>) {
   const t = useTranslations('ads.exports');
   const [busy, setBusy] = useState(false);
   const run = async () => {
@@ -40,6 +41,7 @@ function useAdsExport(read: () => Promise<AdsExportFile>) {
     try {
       const { fileName, csv, rowCount, prompts, droppedUrls } = await read();
       saveBlob(new Blob([BYTE_ORDER_MARK, csv], { type: 'text/csv;charset=utf-8;' }), fileName);
+      noteExport(brandId, 'ads', 'csv', rowCount);
       toast.success(t('done', { rows: rowCount, prompts }), {
         description: droppedUrls > 0 ? t('dropped', { count: droppedUrls }) : undefined,
       });
@@ -57,7 +59,7 @@ type Scope = { brandId: string; period: AdsPeriod };
 /** Opportunities' Export (`ads.export`): the rows under the decision filter, for Google Ads Editor. */
 export function AdsExportMenu({ brandId, period, decision }: Scope & { decision: AdsFilter }) {
   const t = useTranslations('ads');
-  const { busy, run } = useAdsExport(() => exportAdsEditor(brandId, decision, period));
+  const { busy, run } = useAdsExport(brandId, () => exportAdsEditor(brandId, decision, period));
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -81,7 +83,9 @@ export function AdsExportMenu({ brandId, period, decision }: Scope & { decision:
 /** The drawer's Export this prompt (`ads.exportOne`), as the menu's. */
 export function AdsExportOne({ brandId, period, promptId }: Scope & { promptId: string }) {
   const t = useTranslations('ads.exports');
-  const { busy, run } = useAdsExport(() => exportAdsOpportunity(brandId, promptId, period));
+  const { busy, run } = useAdsExport(brandId, () =>
+    exportAdsOpportunity(brandId, promptId, period),
+  );
   return (
     <Button variant="outline" data-action="ads.exportOne" disabled={busy} onClick={run}>
       {t('one')}

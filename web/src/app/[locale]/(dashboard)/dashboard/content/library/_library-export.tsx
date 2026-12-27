@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LoadingDots } from '@/components/ui/loading-dots';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { BYTE_ORDER_MARK } from '@/lib/action-center/export';
 import { assigneeLabel } from '@/lib/action-center/display';
 import { getContentDraftPages, type DraftPage } from '@/lib/actions/content-drafts';
@@ -108,6 +109,7 @@ export function useLibraryExport(brandId: string | null) {
       } else {
         saveBlob(await libraryDocx(items, await exportAuthor()), fileName);
       }
+      noteExport(brandId, 'content', format, items.length);
     } catch (err) {
       console.error('Failed to export the Library:', err);
       toast.error(serverError(err, t('export.failed')));
@@ -140,6 +142,7 @@ export function useLibraryExport(brandId: string | null) {
         ),
         draftExportFileName(title, format, await exportFileWord()),
       );
+      noteExport(brandId, 'content', format);
     } catch (err) {
       console.error('Failed to export the draft:', err);
       toast.error(serverError(err, t('export.failed')));

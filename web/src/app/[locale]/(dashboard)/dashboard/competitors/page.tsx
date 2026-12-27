@@ -11,6 +11,7 @@ import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state
 import { useUserRole } from '@/hooks/use-user-role';
 import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { addCompetitor, deleteCompetitor } from '@/lib/actions/competitor';
 import type { CompetitorTimeline } from '@/lib/competitor-timeline';
 import { CompetitorTimelineCard } from './_timeline-card';
@@ -2593,6 +2594,7 @@ export default function CompetitorsPage() {
       toCsv(rows, BENCHMARK_EXPORT_HEADERS),
       await exportFileName(`${brand.slug}_competitors_${today}.csv`),
     );
+    noteExport(brand.id, 'competitors', 'csv', rows.length);
   }
 
   async function exportHeadToHead() {
@@ -2614,6 +2616,7 @@ export default function CompetitorsPage() {
         `${brand.slug}_head-to-head_${slugify(selectedCompetitor.name)}_${today}.csv`,
       ),
     );
+    noteExport(brand.id, 'competitors', 'csv', rows.length);
   }
 
   if (loading) {

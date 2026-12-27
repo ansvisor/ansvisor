@@ -195,7 +195,7 @@ describe('ChatFiles', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     await render();
     await click(rows()[0].querySelector<HTMLElement>('[data-action="files.copy"]')!);
-    expect(fetchMock).toHaveBeenCalledWith('/api/chat/files/a?format=md');
+    expect(fetchMock).toHaveBeenCalledWith('/api/chat/files/a?format=md&copy=1');
     expect(writeText).toHaveBeenCalledWith('# FAQ');
     expect(toast).toHaveBeenCalledWith('Copied');
 

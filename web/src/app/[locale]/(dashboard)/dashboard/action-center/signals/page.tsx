@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import type { Brand } from '@/types';
 import {
@@ -345,7 +346,8 @@ function SignalsContent({ brand }: { brand: Brand }) {
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [brand.slug, visible, tTexts, tCategories, t]);
+    noteExport(brand.id, 'signals', 'csv', rows.length);
+  }, [brand.id, brand.slug, visible, tTexts, tCategories, t]);
 
   // The list shows copies of one finding as one row, and the counts follow.
   const groups = useMemo(() => groupSignals(visible), [visible]);

@@ -13506,7 +13506,7 @@
       "title": "Sharp changes",
       "held": "held over the last 3 or 7 days vs the 28 days before",
       "infoLabel": "About sharp changes",
-      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
+      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
       "settings": "Alert settings",
       "counts": "<rise>{up} up</rise> · <fall>{down} down</fall>",
       "metrics": {
@@ -24607,6 +24607,7 @@
     "executiveSummary": "Executive Summary",
     "kpi": {
       "visibilityScore": "Visibility score",
+      "visibilityRate": "Visibility rate",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts with a mention",
       "promptsWithMentionSub": "{visible} of {total} prompts",
@@ -25505,7 +25506,10 @@
         "integration": "Integrations",
         "share": "Share links",
         "notification": "Notifications",
-        "agent": "Agents and skills"
+        "agent": "Agents and skills",
+        "site_audit": "Site Audit",
+        "export": "File exports",
+        "import": "Imports"
       },
       "columns": {
         "when": "When",
@@ -25629,6 +25633,16 @@
           "run_ended": "Ran the agent {name}",
           "run_ended_deleted": "Ran an agent since deleted",
           "skill_used": "Used the skill {name}"
+        },
+        "export": {
+          "downloaded": "Exported data to a file",
+          "sent": "Exported data to {app}"
+        },
+        "import": {
+          "added": "Imported data"
+        },
+        "site_audit": {
+          "started": "Started a Site Audit of {count, plural, one {# page} other {# pages}}"
         }
       },
       "streamHttps": "HTTPS endpoint",
@@ -25673,7 +25687,34 @@
         "agent": "Started by another agent"
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
-      "skillPickedByChat": "Picked by Chat"
+      "skillPickedByChat": "Picked by Chat",
+      "transferRows": "{count, plural, one {# row} other {# rows}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggestions",
+        "topics": "Topics",
+        "fanouts": "Fan-outs",
+        "answers": "Answers",
+        "citations": "Citations",
+        "mentions": "Mentions",
+        "competitors": "Competitors",
+        "products": "Products",
+        "traffic": "AI Traffic",
+        "audit": "Site Audit",
+        "opportunities": "Content opportunities",
+        "content": "Content",
+        "signals": "Signals",
+        "actions": "Actions",
+        "reports": "Reports",
+        "dashboards": "Dashboards",
+        "ads": "Ads",
+        "chat": "Chat",
+        "activity_log": "Activity log",
+        "keywords": "Keywords",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI bot logs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream to your SIEM",
@@ -26096,7 +26137,7 @@
       "new": "New",
       "description": "Hear when a brand's or a competitor's numbers move sharply on an AI platform. Checked once a day after the brand's last run: the last 3 and 7 days against the 28 days before, so one odd day never alerts.",
       "infoLabel": "How changes are found",
-      "info": "Each AI platform is compared on its own. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
+      "info": "Each AI platform is compared on its own. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
       "competitorsTracked": "{count, plural, =0 {No competitors tracked} one {# competitor tracked} other {# competitors tracked}}",
       "toggle": "Change alerts for {brand}",
       "on": "On",

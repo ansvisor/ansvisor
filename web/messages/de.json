@@ -13531,7 +13531,7 @@
       "title": "Starke Veränderungen",
       "held": "über die letzten 3 oder 7 Tage anhaltend, im Vergleich zu den 28 Tagen davor",
       "infoLabel": "Über starke Veränderungen",
-      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
+      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
       "settings": "Benachrichtigungseinstellungen",
       "counts": "<rise>{up} hoch</rise> · <fall>{down} runter</fall>",
       "metrics": {
@@ -24632,6 +24632,7 @@
     "executiveSummary": "Executive Summary",
     "kpi": {
       "visibilityScore": "Sichtbarkeitsscore",
+      "visibilityRate": "Sichtbarkeitsrate",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts mit Erwähnung",
       "promptsWithMentionSub": "{visible} von {total} Prompts",
@@ -25530,7 +25531,10 @@
         "integration": "Integrationen",
         "share": "Freigabelinks",
         "notification": "Benachrichtigungen",
-        "agent": "Agenten und Skills"
+        "agent": "Agenten und Skills",
+        "site_audit": "Website-Audit",
+        "export": "Dateiexporte",
+        "import": "Importe"
       },
       "columns": {
         "when": "Wann",
@@ -25654,6 +25658,16 @@
           "run_ended": "Hat den Agenten {name} ausgeführt",
           "run_ended_deleted": "Hat einen inzwischen gelöschten Agenten ausgeführt",
           "skill_used": "Hat den Skill {name} verwendet"
+        },
+        "export": {
+          "downloaded": "Hat Daten in eine Datei exportiert",
+          "sent": "Hat Daten nach {app} exportiert"
+        },
+        "import": {
+          "added": "Hat Daten importiert"
+        },
+        "site_audit": {
+          "started": "Hat ein Website-Audit für {count, plural, one {# Seite} other {# Seiten}} gestartet"
         }
       },
       "streamHttps": "HTTPS-Endpunkt",
@@ -25698,7 +25712,34 @@
         "agent": "Von einem anderen Agenten gestartet"
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
-      "skillPickedByChat": "Vom Chat ausgewählt"
+      "skillPickedByChat": "Vom Chat ausgewählt",
+      "transferRows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Vorschläge",
+        "topics": "Themen",
+        "fanouts": "Fan-outs",
+        "answers": "Antworten",
+        "citations": "Zitierungen",
+        "mentions": "Erwähnungen",
+        "competitors": "Mitbewerber",
+        "products": "Produkte",
+        "traffic": "KI-Traffic",
+        "audit": "Website-Audit",
+        "opportunities": "Content-Chancen",
+        "content": "Inhalte",
+        "signals": "Signale",
+        "actions": "Aktionen",
+        "reports": "Berichte",
+        "dashboards": "Dashboards",
+        "ads": "Anzeigen",
+        "chat": "Chat",
+        "activity_log": "Aktivitätsprotokoll",
+        "keywords": "Keywords",
+        "business_hub": "Business Hub",
+        "bot_logs": "KI-Bot-Logs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "An Ihr SIEM streamen",
@@ -26121,7 +26162,7 @@
       "new": "Neu",
       "description": "Erfahren Sie, wenn sich die Zahlen einer Marke oder eines Wettbewerbers auf einer KI-Plattform stark verändern. Einmal täglich nach dem letzten Durchlauf der Marke geprüft: die letzten 3 und 7 Tage im Vergleich zu den 28 Tagen davor, ein einzelner Ausreißertag löst also nie eine Warnung aus.",
       "infoLabel": "Wie Veränderungen erkannt werden",
-      "info": "Jede KI-Plattform wird für sich verglichen. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
+      "info": "Jede KI-Plattform wird für sich verglichen. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
       "competitorsTracked": "{count, plural, =0 {Keine Wettbewerber getrackt} one {# Wettbewerber getrackt} other {# Wettbewerber getrackt}}",
       "toggle": "Veränderungswarnungen für {brand}",
       "on": "An",

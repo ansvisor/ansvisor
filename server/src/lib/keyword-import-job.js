@@ -23,6 +23,7 @@
 import { generateObject } from 'ai';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
+import { logImport } from './activity-usage.js';
 import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveAiBudget } from './plan-guard.js';
@@ -397,6 +398,13 @@ export async function groupImport(imp) {
       with_volume: withVolume,
       groups: groups.filter((g) => !g.other).length,
       topic_groups: topicOf.filter((t) => t.id).length,
+    });
+    void logImport({
+      orgId: imp.organization_id,
+      brandId: imp.brand_id,
+      actorId: imp.created_by,
+      kind: 'keywords',
+      rows: keywords.length,
     });
     await dropUnwritten(imp.brand_id, {
       before: imp.created_at,

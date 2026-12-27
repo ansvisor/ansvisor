@@ -13519,7 +13519,7 @@
       "title": "Keskin değişimler",
       "held": "son 3 veya 7 gündür süren (önceki 28 güne göre)",
       "infoLabel": "Keskin değişimler hakkında",
-      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
+      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
       "settings": "Uyarı ayarları",
       "counts": "<rise>{up} yükseliş</rise> · <fall>{down} düşüş</fall>",
       "metrics": {
@@ -24620,6 +24620,7 @@
     "executiveSummary": "Yönetici Özeti",
     "kpi": {
       "visibilityScore": "Görünürlük skoru",
+      "visibilityRate": "Görünürlük oranı",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Bahsedilen Prompt'lar",
       "promptsWithMentionSub": "{total} Prompt'tan {visible} tanesi",
@@ -25518,7 +25519,10 @@
         "integration": "Entegrasyonlar",
         "share": "Paylaşım linkleri",
         "notification": "Bildirimler",
-        "agent": "Ajanlar ve yetenekler"
+        "agent": "Ajanlar ve yetenekler",
+        "site_audit": "Site Denetimi",
+        "export": "Dosya dışa aktarmaları",
+        "import": "İçe aktarmalar"
       },
       "columns": {
         "when": "Ne zaman",
@@ -25642,6 +25646,16 @@
           "run_ended": "{name} ajanını çalıştırdı",
           "run_ended_deleted": "Sonradan silinen bir ajanı çalıştırdı",
           "skill_used": "{name} yeteneğini kullandı"
+        },
+        "export": {
+          "downloaded": "Verileri bir dosyaya aktardı",
+          "sent": "Verileri dışa aktardı: {app}"
+        },
+        "import": {
+          "added": "Veri içe aktardı"
+        },
+        "site_audit": {
+          "started": "{count, plural, one {# sayfa} other {# sayfa}} için Site Denetimi başlattı"
         }
       },
       "streamHttps": "HTTPS uç noktası",
@@ -25686,7 +25700,34 @@
         "agent": "Başka bir ajan başlattı"
       },
       "runSkills": "{count, plural, one {Yetenek: {list}} other {Yetenekler: {list}}}",
-      "skillPickedByChat": "Chat seçti"
+      "skillPickedByChat": "Chat seçti",
+      "transferRows": "{count, plural, one {# satır} other {# satır}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Öneriler",
+        "topics": "Konular",
+        "fanouts": "Fan-out'lar",
+        "answers": "Yanıtlar",
+        "citations": "Atıflar",
+        "mentions": "Bahsedilmeler",
+        "competitors": "Rakipler",
+        "products": "Ürünler",
+        "traffic": "AI Trafik",
+        "audit": "Site Denetimi",
+        "opportunities": "İçerik fırsatları",
+        "content": "İçerik",
+        "signals": "Sinyaller",
+        "actions": "Aksiyonlar",
+        "reports": "Raporlar",
+        "dashboards": "Dashboard'lar",
+        "ads": "Reklamlar",
+        "chat": "Sohbet",
+        "activity_log": "Etkinlik kaydı",
+        "keywords": "Anahtar Kelimeler",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI bot logları",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM’inize aktarın",
@@ -26109,7 +26150,7 @@
       "new": "Yeni",
       "description": "Bir markanın veya rakibin bir AI platformundaki sayıları keskin biçimde değiştiğinde haberiniz olsun. Markanın son çalıştırmasından sonra günde bir kez kontrol edilir: son 3 ve 7 gün, önceki 28 günle karşılaştırılır; böylece tek bir sıra dışı gün asla uyarı oluşturmaz.",
       "infoLabel": "Değişimler nasıl bulunur",
-      "info": "Her AI platformu kendi içinde karşılaştırılır. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
+      "info": "Her AI platformu kendi içinde karşılaştırılır. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
       "competitorsTracked": "{count, plural, =0 {Takip edilen rakip yok} one {# rakip takip ediliyor} other {# rakip takip ediliyor}}",
       "toggle": "{brand} için değişim uyarıları",
       "on": "Açık",

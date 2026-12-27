@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SETTINGS,
+  MIN_PAIRS,
   changeAlertPayload,
   dayToCheck,
   daysBefore,
@@ -29,6 +30,7 @@ function row(subject, platform, window, over = {}) {
     sum_position: 100,
     citation_links: 200,
     complete: true,
+    pairs: 20,
     ...over,
   };
 }
@@ -69,6 +71,12 @@ describe('metricValue', () => {
     ).toBeNull();
   });
 
+  it('says nothing on too few pairs asked in both periods, however many answers', () => {
+    expect(MIN_PAIRS).toBe(10);
+    expect(metricValue('visibility', row('brand', 'x', '3d', { pairs: 9 }), ctx)).toBeNull();
+    expect(metricValue('visibility', row('brand', 'x', '3d', { pairs: 10 }), ctx)).not.toBeNull();
+  });
+
   it('skips sentiment when the brand has it off, and columns not yet written', () => {
     const r = row('brand', 'x', '3d');
     expect(metricValue('negative_sentiment', r, { ...ctx, sentiment: false })).toBeNull();
@@ -95,6 +103,16 @@ describe('detectChanges', () => {
       baseline: 40.4,
     });
     expect(visibility[0].change).toBeLessThanOrEqual(-10);
+  });
+
+  it('tells nothing on a platform with too few pairs left, for the brand or a rival', () => {
+    const three = { mention_answers: 5, position_count: 5, total_mentions: 5 };
+    const sums = (pairs) => [
+      ...steady('brand', 'gemini', { base: { pairs }, three }),
+      ...steady(RIVAL, 'gemini', { base: { pairs }, three }),
+    ];
+    expect(detectChanges({ sums: sums(MIN_PAIRS), settings, competitors })).not.toEqual([]);
+    expect(detectChanges({ sums: sums(MIN_PAIRS - 1), settings, competitors })).toEqual([]);
   });
 
   it('keeps nothing under the threshold', () => {

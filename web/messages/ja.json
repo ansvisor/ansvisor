@@ -13520,7 +13520,7 @@
       "title": "急な変化",
       "held": "過去3日間または7日間に続いた変化（その前の28日間との比較）",
       "infoLabel": "急な変化について",
-      "info": "ブランドの最後の実行後に1日1回確認します。AIプラットフォームごとに個別に比較するため、1日だけの異常値がここに表示されることはありません。変化は7日間表示されます。しきい値は 設定 › 通知 で設定します。",
+      "info": "ブランドの最後の実行後に1日1回確認します。AIプラットフォームごとに個別に比較するため、1日だけの異常値がここに表示されることはありません。両方の期間で質問したプロンプトだけを数えるため、プロンプトの追加や一時停止は変化として表示されません。変化は7日間表示されます。しきい値は 設定 › 通知 で設定します。",
       "settings": "アラート設定",
       "counts": "<rise>上昇 {up}</rise> · <fall>下落 {down}</fall>",
       "metrics": {
@@ -24621,6 +24621,7 @@
     "executiveSummary": "エグゼクティブサマリー",
     "kpi": {
       "visibilityScore": "可視性スコア",
+      "visibilityRate": "可視化率",
       "scoreValue": "{score}/100",
       "promptsWithMention": "言及のあるPrompts",
       "promptsWithMentionSub": "{total}件中{visible}件のPrompts",
@@ -25519,7 +25520,10 @@
         "integration": "連携",
         "share": "共有リンク",
         "notification": "通知",
-        "agent": "エージェントとスキル"
+        "agent": "エージェントとスキル",
+        "site_audit": "サイト監査",
+        "export": "ファイルのエクスポート",
+        "import": "インポート"
       },
       "columns": {
         "when": "日時",
@@ -25643,6 +25647,16 @@
           "run_ended": "エージェント「{name}」を実行しました",
           "run_ended_deleted": "その後削除されたエージェントを実行しました",
           "skill_used": "スキル「{name}」を使用しました"
+        },
+        "export": {
+          "downloaded": "データをファイルにエクスポートしました",
+          "sent": "データを{app}にエクスポートしました"
+        },
+        "import": {
+          "added": "データをインポートしました"
+        },
+        "site_audit": {
+          "started": "{count, plural, other {#ページ}}のサイト監査を開始しました"
         }
       },
       "streamHttps": "HTTPS エンドポイント",
@@ -25687,7 +25701,34 @@
         "agent": "別のエージェントが開始"
       },
       "runSkills": "{count, plural, other {スキル: {list}}}",
-      "skillPickedByChat": "チャットが選択"
+      "skillPickedByChat": "チャットが選択",
+      "transferRows": "{count, plural, other {#行}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "候補",
+        "topics": "トピック",
+        "fanouts": "Fan-out",
+        "answers": "回答",
+        "citations": "引用",
+        "mentions": "メンション",
+        "competitors": "競合他社",
+        "products": "製品",
+        "traffic": "AIトラフィック",
+        "audit": "サイト監査",
+        "opportunities": "コンテンツの機会",
+        "content": "コンテンツ",
+        "signals": "シグナル",
+        "actions": "アクション",
+        "reports": "レポート",
+        "dashboards": "ダッシュボード",
+        "ads": "広告",
+        "chat": "チャット",
+        "activity_log": "アクティビティログ",
+        "keywords": "キーワード",
+        "business_hub": "Business Hub",
+        "bot_logs": "AIボットのログ",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM へのストリーミング",
@@ -26110,7 +26151,7 @@
       "new": "新機能",
       "description": "AIプラットフォームでブランドまたは競合の数値が急に動いたときに通知を受け取れます。ブランドの最後の実行後に1日1回、過去3日間と7日間をその前の28日間と比較するため、1日だけの異常値でアラートが出ることはありません。",
       "infoLabel": "変化の検出方法",
-      "info": "AIプラットフォームごとに個別に比較します。変化は1回だけ通知され、同じ動きは7日間再通知されません。回答数が少なすぎる期間は比較しません。",
+      "info": "AIプラットフォームごとに個別に比較します。両方の期間で質問したプロンプトだけを数えるため、プロンプトの追加や一時停止は変化として表示されません。変化は1回だけ通知され、同じ動きは7日間再通知されません。回答数が少なすぎる期間は比較しません。",
       "competitorsTracked": "{count, plural, =0 {追跡中の競合なし} other {#件の競合を追跡中}}",
       "toggle": "{brand}の変化アラート",
       "on": "オン",

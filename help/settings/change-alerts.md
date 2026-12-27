@@ -1,11 +1,11 @@
 ---
 title: Change alerts
 route: /dashboard/settings/notifications
-keywords: [change alerts, changes in the weekly summary, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
+keywords: [change alerts, same prompts compared, changes in the weekly summary, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
 synonyms: [tell me when visibility drops, competitor alert, ranking drop e-mail, anomaly alert, sudden change warning]
 plan: starter
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -16,7 +16,7 @@ Change alerts tell a brand's team when its numbers, or a competitor's, move shar
 
 ## How a change is found
 
-Once a day, after the brand's last run, Ansvisor compares each AI platform on its own. It looks at the last 3 days and the last 7 days, each against the 28 days before, so one odd day never alerts. A window with fewer answers than you set is not compared. The same move is not told again for 7 days.
+Once a day, after the brand's last run, Ansvisor compares each AI platform on its own. It looks at the last 3 days and the last 7 days, each against the 28 days before, so one odd day never alerts. It compares like for like: only prompts asked in both periods, on the same platform and in the same location, count, each with the same weight in both. Adding, pausing or moving prompts to weekly is therefore not shown as a change. A new prompt joins once it was asked on 3 days of the 28. A platform with fewer than 10 such prompts, or a window with fewer answers than you set, is not compared. Your visibility score on **Overview** still counts every prompt. The same move is not told again for 7 days.
 
 ## Set the thresholds
 

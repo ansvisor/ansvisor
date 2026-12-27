@@ -19,6 +19,8 @@ const { addCompetitors, getCompetitors } = vi.hoisted(() => ({
   addCompetitors: vi.fn(),
   getCompetitors: vi.fn(),
 }));
+const { noteTransfer } = vi.hoisted(() => ({ noteTransfer: vi.fn() }));
+vi.mock('@/lib/activity-log/note-transfer', () => ({ noteTransfer }));
 vi.mock('@/lib/actions/competitor', () => ({ addCompetitors, getCompetitors }));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 vi.mock('sonner', () => ({
@@ -477,6 +479,13 @@ describe('BulkImportPrompts: coming from another tool', () => {
     await act(async () => button('Import')!.click());
     expect(importPrompts).not.toHaveBeenCalled();
     expect(addCompetitors).toHaveBeenCalledWith('b1', [{ name: 'Rival', domain: 'rival.com' }]);
+    // In the activity log as an import: how many, never which (#3891).
+    expect(noteTransfer).toHaveBeenCalledWith({
+      direction: 'import',
+      brandId: 'b1',
+      kind: 'competitors',
+      rows: 1,
+    });
   });
 
   it('hands the rows to setup without saving any', async () => {

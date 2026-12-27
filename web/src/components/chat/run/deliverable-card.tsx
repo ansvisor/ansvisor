@@ -138,7 +138,7 @@ export function DeliverableCard({
     try {
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       // Safari copies only within the click: the item is written at once, its text to come.
-      const text = fetch(fileUrl('md')).then(async (res) => {
+      const text = fetch(`${fileUrl('md')}&copy=1`).then(async (res) => {
         if (!res.ok) throw new Error('Not read');
         return new Blob([await res.text()], { type: 'text/plain' });
       });

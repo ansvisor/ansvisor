@@ -8,6 +8,7 @@ import { AlertCircle, Download, ListChecks, Loader2, Plus, Search, X } from 'luc
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import type { ChatPageFilter } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -755,6 +756,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
       new Blob([BYTE_ORDER_MARK, csv], { type: 'text/csv;charset=utf-8;' }),
       await exportFileName(`${slug}_actions_${date}.csv`),
     );
+    noteExport(brand.id, 'actions', 'csv', visible.length);
   }, [brand.id, brand.slug, visible, tTexts, tCategories, t, serverError]);
 
   // The pills count what the Status filter keeps, so All matches the table

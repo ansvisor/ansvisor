@@ -13527,7 +13527,7 @@
       "title": "Variazioni nette",
       "held": "mantenute negli ultimi 3 o 7 giorni rispetto ai 28 giorni precedenti",
       "infoLabel": "Informazioni sulle variazioni nette",
-      "info": "Verificate una volta al giorno dopo l’ultima esecuzione del brand. Ogni piattaforma IA è confrontata separatamente, quindi un singolo giorno anomalo non compare mai qui. Una variazione resta elencata per 7 giorni. Le soglie si impostano in Impostazioni › Notifiche.",
+      "info": "Verificate una volta al giorno dopo l’ultima esecuzione del brand. Ogni piattaforma IA è confrontata separatamente, quindi un singolo giorno anomalo non compare mai qui. Contano solo i prompt eseguiti in entrambi i periodi, quindi aggiungere prompt o metterli in pausa non risulta come una variazione. Una variazione resta elencata per 7 giorni. Le soglie si impostano in Impostazioni › Notifiche.",
       "settings": "Impostazioni avvisi",
       "counts": "<rise>{up} in salita</rise> · <fall>{down} in calo</fall>",
       "metrics": {
@@ -24628,6 +24628,7 @@
     "executiveSummary": "Riepilogo esecutivo",
     "kpi": {
       "visibilityScore": "Punteggio di visibilità",
+      "visibilityRate": "Tasso di visibilità",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompt con una menzione",
       "promptsWithMentionSub": "{visible} di {total} Prompt",
@@ -25526,7 +25527,10 @@
         "integration": "Integrazioni",
         "share": "Link di condivisione",
         "notification": "Notifiche",
-        "agent": "Agenti e competenze"
+        "agent": "Agenti e competenze",
+        "site_audit": "Audit del sito",
+        "export": "Esportazioni di file",
+        "import": "Importazioni"
       },
       "columns": {
         "when": "Quando",
@@ -25650,6 +25654,16 @@
           "run_ended": "Ha eseguito l'agente {name}",
           "run_ended_deleted": "Ha eseguito un agente poi eliminato",
           "skill_used": "Ha usato la competenza {name}"
+        },
+        "export": {
+          "downloaded": "Ha esportato dati in un file",
+          "sent": "Ha esportato dati in {app}"
+        },
+        "import": {
+          "added": "Ha importato dati"
+        },
+        "site_audit": {
+          "started": "Ha avviato un audit del sito su {count, plural, one {# pagina} other {# pagine}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25694,7 +25708,34 @@
         "agent": "Avviato da un altro agente"
       },
       "runSkills": "{count, plural, one {Competenza: {list}} other {Competenze: {list}}}",
-      "skillPickedByChat": "Scelta dalla Chat"
+      "skillPickedByChat": "Scelta dalla Chat",
+      "transferRows": "{count, plural, one {# riga} other {# righe}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggerimenti",
+        "topics": "Temi",
+        "fanouts": "Fan-out",
+        "answers": "Risposte",
+        "citations": "Citazioni",
+        "mentions": "Menzioni",
+        "competitors": "Concorrenti",
+        "products": "Prodotti",
+        "traffic": "Traffico IA",
+        "audit": "Audit del sito",
+        "opportunities": "Opportunità di contenuto",
+        "content": "Contenuti",
+        "signals": "Segnali",
+        "actions": "Azioni",
+        "reports": "Report",
+        "dashboards": "Dashboard",
+        "ads": "Annunci",
+        "chat": "Chat",
+        "activity_log": "Registro attività",
+        "keywords": "Parole chiave",
+        "business_hub": "Business Hub",
+        "bot_logs": "Log dei bot IA",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Invia in streaming al tuo SIEM",
@@ -26117,7 +26158,7 @@
       "new": "Nuovo",
       "description": "Ricevi un avviso quando i numeri di un brand o di un concorrente cambiano nettamente su una piattaforma IA. Verificato una volta al giorno dopo l’ultima esecuzione del brand: gli ultimi 3 e 7 giorni rispetto ai 28 giorni precedenti, così un singolo giorno anomalo non genera mai un avviso.",
       "infoLabel": "Come vengono rilevate le variazioni",
-      "info": "Ogni piattaforma IA è confrontata separatamente. Una variazione viene segnalata una volta; la stessa variazione non viene segnalata di nuovo per 7 giorni. Un periodo con troppe poche risposte non viene confrontato.",
+      "info": "Ogni piattaforma IA è confrontata separatamente. Contano solo i prompt eseguiti in entrambi i periodi, quindi aggiungere prompt o metterli in pausa non risulta come una variazione. Una variazione viene segnalata una volta; la stessa variazione non viene segnalata di nuovo per 7 giorni. Un periodo con troppe poche risposte non viene confrontato.",
       "competitorsTracked": "{count, plural, =0 {Nessun concorrente monitorato} one {# concorrente monitorato} other {# concorrenti monitorati}}",
       "toggle": "Avvisi di variazione per {brand}",
       "on": "Attivi",
