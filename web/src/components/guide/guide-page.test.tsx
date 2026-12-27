@@ -90,7 +90,10 @@ const listed = () =>
 const button = (name: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === name);
 const click = (name: string) => act(() => button(name)!.click());
-const link = (name: string) => container.querySelector(`a[aria-label="${name}"]`);
+const link = (name: string) =>
+  [...container.querySelectorAll('a')].find(
+    (a) => (a.getAttribute('aria-label') ?? a.textContent) === name,
+  ) ?? null;
 
 beforeEach(() => {
   state.hidden = new Set();
@@ -117,6 +120,7 @@ it('opens on Chat, and keeps the area picked in the address', () => {
   click('Content');
   expect(area()).toBe('Content');
   expect(window.location.search).toBe('?area=content');
+  click('Calendar');
   expect(link('Open Calendar')?.getAttribute('href')).toBe('/dashboard/content/calendar');
 });
 
@@ -140,8 +144,14 @@ it('says what the trial leaves out, with no link to it', () => {
   state.canUse = (feature) => feature !== 'ai_agent';
   state.noCardTrial = true;
   show();
+  click('Agents');
   expect(container.textContent).toContain('Not in the trial');
   expect(link('Open Agents')).toBeNull();
+  // Its how-to can still be read, with nowhere to try it.
+  click('Turn on a ready-made agent');
+  expect(link('Try it')).toBeNull();
+  click('Inbox');
+  expect(container.textContent).not.toContain('Not in the trial');
   expect(link('Open Inbox')).not.toBeNull();
 });
 

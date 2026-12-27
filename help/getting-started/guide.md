@@ -1,7 +1,7 @@
 ---
 title: Guide to every part of Ansvisor
 route: /dashboard/guide
-keywords: [how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
+keywords: [how to use chat, how to finish an action, how to write a draft, how to audit a page, how to topics, short videos, clips, how do I, recommended setup, what should I connect, invite teammates, setup checklist, guide, how to use, what is each page for, tabs explained, menu explained, learn the product]
 synonyms: [where do I start, what does this page do, product tour, user manual, how does Ansvisor work]
 plan: all
 updated: 2026-12-27
@@ -9,13 +9,13 @@ last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
+sources: [web/src/components/guide/guide-page.tsx, web/src/lib/guide.ts, web/src/lib/guide-topics.ts, web/src/components/guide/guide-topics.tsx, web/src/components/guide/guide-clip.tsx, web/src/components/guide/guide-clip-scenes.tsx, web/src/lib/guide-setup.ts, web/src/components/guide/guide-setup.tsx]
 ---
 **Guide**, at the foot of the left menu above **Chat** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**.
 
 ## Read about an area
 
-Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then lists its tabs:
+Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then its tabs. **Settings** and **Portfolio** list theirs in a table:
 
 - **What you see**: what the tab shows.
 - **What to do**: the first useful step there.
@@ -25,7 +25,7 @@ Pick an area on the left. In a narrow window, or with Chat open beside the page,
 
 ## Follow a how-to
 
-**Prompts** and **Visibility** also have short how-to topics under each tab, such as pausing prompts, tracking weekly or downloading AI answers. Pick a tab, then a topic. It opens with:
+Most areas also have short how-to topics under their tabs, such as pausing prompts, approving work in Chat, finishing an action or checking a page. Pick a tab, then a topic. It opens with:
 
 - numbered steps, with the buttons named as you see them on the page
 - what it is good for
@@ -36,7 +36,7 @@ Type in **How do I…** to search all the topics of the area. The address keeps 
 
 ## Watch a short clip
 
-A topic with a play mark has a clip of about ten seconds beside its steps. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up.
+A topic with a play mark has a clip of about ten seconds beside its steps. There are clips in **Visibility**, **Prompts**, **Chat**, **Action Center**, **Content** and **Audit**. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up.
 
 ## Set up what we recommend
 

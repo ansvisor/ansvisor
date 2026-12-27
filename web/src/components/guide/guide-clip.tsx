@@ -1,15 +1,23 @@
 'use client';
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronRight, Eye, MousePointer2, Pause, Play, Plus } from 'lucide-react';
+import {
+  Day,
+  Key,
+  Mark,
+  Pill,
+  PromptLines,
+  type SceneProps,
+} from '@/components/guide/guide-clip-parts';
+import {
+  ActionScene,
+  AskScene,
+  AuditScene,
+  DraftScene,
+  WhyScene,
+} from '@/components/guide/guide-clip-scenes';
 import { Button } from '@/components/ui/button';
 import type { GuideClipId } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
@@ -29,115 +37,7 @@ interface Beat {
   at?: string;
 }
 
-type Scene = ComponentType<{ beat: number }>;
-
-function Line({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={cn(
-        'grid grid-cols-[14px_minmax(0,1fr)_auto_64px_14px] items-center gap-2 border-t px-2.5 py-2 first:border-t-0',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Box({ on, at }: { on?: boolean; at?: string }) {
-  return (
-    <span
-      data-at={at}
-      className={cn('size-3 rounded-[4px] border border-muted-foreground', on && 'bg-foreground')}
-    />
-  );
-}
-
-function Pill({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'grey' }) {
-  return (
-    <span
-      className={cn(
-        'rounded-full px-1.5 py-px text-[10px] whitespace-nowrap',
-        tone === 'green'
-          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-          : 'bg-muted text-muted-foreground',
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function Key({ children, main, at }: { children: ReactNode; main?: boolean; at?: string }) {
-  return (
-    <span
-      data-at={at}
-      className={cn(
-        'inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium whitespace-nowrap',
-        main ? 'bg-primary text-primary-foreground' : 'border bg-muted text-foreground',
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-const Mark = (chunks: ReactNode) => (
-  <mark className="rounded-sm bg-emerald-100 px-0.5 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-    {chunks}
-  </mark>
-);
-
-function PromptLines({
-  rows,
-}: {
-  rows: {
-    text: string;
-    score: number | null;
-    state?: 'paused' | 'new';
-    on?: boolean;
-    id?: string;
-  }[];
-}) {
-  const t = useTranslations('prompts');
-  const tCommon = useTranslations('common');
-  return (
-    <div className="overflow-hidden rounded-lg border bg-card">
-      <Line className="text-muted-foreground">
-        <Box />
-        <span>{tCommon('prompt')}</span>
-        <span />
-        <span className="truncate">{t('columns.labels.visibility')}</span>
-        <span />
-      </Line>
-      {rows.map((row) => (
-        <Line key={row.text}>
-          <Box on={row.on} at={row.id && `${row.id}-box`} />
-          <span className="truncate">{row.text}</span>
-          <Pill tone={row.state === 'paused' ? 'grey' : 'green'}>
-            {t(`status.${row.state ?? 'active'}`)}
-          </Pill>
-          {row.score === null ? (
-            <span className="text-muted-foreground">–</span>
-          ) : (
-            <span className="flex items-center gap-1.5 tabular-nums">
-              {row.score}
-              <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-                <span
-                  className="block h-full rounded-full bg-amber-500"
-                  style={{ width: `${row.score}%` }}
-                />
-              </span>
-            </span>
-          )}
-          <span data-at={row.id && `${row.id}-menu`} className="text-center">
-            …
-          </span>
-        </Line>
-      ))}
-    </div>
-  );
-}
+type Scene = ComponentType<SceneProps>;
 
 function AnswerScene({ beat }: { beat: number }) {
   const tCommon = useTranslations('common');
@@ -214,11 +114,6 @@ function AnswerScene({ beat }: { beat: number }) {
       </p>
     </div>
   );
-}
-
-/** A day the clip shows, counted back from a fixed one: a clip needs no clock. */
-function Day({ ago }: { ago: number }) {
-  return <span className="tabular-nums">{`2026-12-${28 - ago}`}</span>;
 }
 
 function PauseScene({ beat }: { beat: number }) {
@@ -322,7 +217,8 @@ function OwnScene({ beat }: { beat: number }) {
   );
 }
 
-const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
+/** Each clip's scene, and what it shows for how long. */
+export const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
   answer: {
     Scene: AnswerScene,
     beats: [
@@ -351,6 +247,56 @@ const CLIPS: Record<GuideClipId, { beats: Beat[]; Scene: Scene }> = {
       { ms: 1700, step: 2, at: 'paste' },
       { ms: 1800, step: 3 },
       { ms: 1600, step: 4, at: 'import' },
+      { ms: 2600, step: 4 },
+    ],
+  },
+  why: {
+    Scene: WhyScene,
+    beats: [
+      { ms: 1700, step: 1, at: 'week' },
+      { ms: 3000, step: 2 },
+      { ms: 1700, step: 3, at: 'ask' },
+      { ms: 3600, step: 3 },
+    ],
+  },
+  ask: {
+    Scene: AskScene,
+    beats: [
+      { ms: 1500, step: 1, at: 'box' },
+      { ms: 1900, step: 1, at: 'send' },
+      { ms: 2800, step: 2 },
+      { ms: 2300, step: 3, at: 'approve' },
+      { ms: 2400, step: 3 },
+    ],
+  },
+  action: {
+    Scene: ActionScene,
+    beats: [
+      { ms: 1700, step: 1, at: 'row' },
+      { ms: 2300, step: 1 },
+      { ms: 1900, step: 2, at: 'task' },
+      { ms: 1800, step: 3, at: 'completed' },
+      { ms: 2000, step: 4, at: 'measure' },
+      { ms: 2800, step: 4 },
+    ],
+  },
+  draft: {
+    Scene: DraftScene,
+    beats: [
+      { ms: 1800, step: 1, at: 'idea' },
+      { ms: 2300, step: 2, at: 'editor' },
+      { ms: 1700, step: 3, at: 'agent' },
+      { ms: 1700, step: 4, at: 'start' },
+      { ms: 2800, step: 4 },
+    ],
+  },
+  audit: {
+    Scene: AuditScene,
+    beats: [
+      { ms: 1800, step: 1, at: 'run' },
+      { ms: 2200, step: 2 },
+      { ms: 2800, step: 3 },
+      { ms: 1700, step: 4, at: 'rerun' },
       { ms: 2600, step: 4 },
     ],
   },

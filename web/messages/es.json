@@ -32597,7 +32597,24 @@
       "answerStart": "Quienes empiezan suelen elegir <mark>Brewline</mark>, que selecciona el café según cómo lo prepare…",
       "answerFull": "Quienes empiezan suelen elegir <mark>Brewline</mark>, que selecciona el café según cómo lo prepare y permite cambiar cada envío. Northbound Roasters tiene más variedad, pero cuesta más.",
       "answerMore": "<mark>Brewline</mark> también permite saltarse un mes.",
-      "startsItself": "Las primeras respuestas empiezan solas."
+      "startsItself": "Las primeras respuestas empiezan solas.",
+      "moveDrop": "Su puntuación bajó 4 puntos",
+      "moveAsk": "¿Por qué bajó mi puntuación?",
+      "moveAnswer": "Dos rivales añadieron páginas que responden a «mejor café en grano para espresso». La IA las cita ahora.",
+      "chatQ": "¿Qué Prompts perdimos esta semana?",
+      "chatA": "Perdió 3. El más importante es «{prompt}».",
+      "chatStep": "Añadirlo al Centro de acciones",
+      "chatDone": "Añadido. Está en su Centro de acciones.",
+      "actionTitle": "Recuperar «mejor café en grano para espresso»",
+      "actionTask1": "Añadir una respuesta breve al principio",
+      "actionTask2": "Añadir precios y fechas de tueste",
+      "actionReason": "Un rival ocupó su lugar en 5 respuestas.",
+      "actionProof": "Sube 6 puntos más que los Prompts que no tocó",
+      "draftIdea": "Mejor café en grano para espresso: guía de compra",
+      "draftWhy": "La IA responde a esto cada día y aún no le nombra.",
+      "draftText": "El mejor café para espresso es fresco y de tueste medio a oscuro…",
+      "auditFix1": "Responder a la pregunta en el primer párrafo",
+      "auditFix2": "Mostrar cuándo se actualizó la página"
     },
     "topicGroups": {
       "start": "Empezar",
@@ -32859,6 +32876,231 @@
         "s2": "Abra <b>{googleVsAi}</b>.",
         "s3": "Busque páginas bien posicionadas en Google que la IA no cita.",
         "why": "Estas páginas ya son sólidas, así que son un buen punto de partida."
+      },
+      "productShelf": {
+        "title": "Vea por qué un producto no aparece en el escaparate de la IA",
+        "s1": "Abra <b>{shelf}</b> para ver su cuota entre los productos que muestra la IA.",
+        "s2": "Haga clic en <b>{whyNotYou}</b> allí donde usted no aparece.",
+        "s3": "Abra <b>{readiness}</b> y corrija lo que les falta a los datos de sus productos.",
+        "why": "Corrige los datos de producto que leen las compras con IA."
+      },
+      "chatAsk": {
+        "title": "Haga una pregunta y apruebe el trabajo",
+        "s1": "Escriba su pregunta con sus propias palabras y pulse Enter.",
+        "s2": "Lea la respuesta. Las cifras proceden de los datos de su marca.",
+        "s3": "Cuando el Chat quiere cambiar algo, le muestra el paso. Haga clic en <b>{approve}</b>, <b>{editStep}</b> u <b>{skip}</b>.",
+        "why": "Obtiene la respuesta y el trabajo en un solo lugar, y nada se publica sin usted."
+      },
+      "chatMode": {
+        "title": "Elija cuánto hace el Chat por su cuenta",
+        "s1": "<b>{askFirst}</b>: el Chat pregunta antes de cada paso.",
+        "s2": "<b>{auto}</b>: el Chat lee libremente y pregunta antes de cambiar algo.",
+        "s3": "<b>{fullAuto}</b>: el Chat hace cambios sin preguntar. Aun así, espera a que usted publique o envíe.",
+        "why": "Empiece por el primero y dé más margen al Chat a medida que confíe en él. El modo «{fullAuto}» requiere el plan Growth."
+      },
+      "chatPage": {
+        "title": "Pregunte sobre una página de Ansvisor",
+        "s1": "Encima del cuadro de texto, haga clic en <b>{addPage}</b>.",
+        "s2": "Elija una página de su menú, como {visibility}.",
+        "s3": "Haga su pregunta. El Chat lee los datos de esa página.",
+        "why": "La respuesta coincide con las cifras que ve en esa página."
+      },
+      "panelAsk": {
+        "title": "Pregunte mientras mira una página",
+        "s1": "Haga clic en <b>{askAnsvisor}</b>, arriba a la derecha, o pulse Ctrl J (⌘J en un Mac).",
+        "s2": "Las etiquetas encima del cuadro de texto muestran qué mira el Chat: la página, sus fechas y sus filtros.",
+        "s3": "Pregunte sobre lo que tiene en pantalla, por ejemplo: «¿Por qué ha bajado esto?».",
+        "why": "No tiene que salir de la página ni explicar lo que ve."
+      },
+      "inboxOk": {
+        "title": "Apruebe lo que está pendiente",
+        "s1": "Abra un elemento para ver qué quiere hacer el Chat o un agente.",
+        "s2": "Apruébelo, cámbielo u omítalo.",
+        "why": "El trabajo sigue en cuanto usted decide."
+      },
+      "skillRun": {
+        "title": "Ejecute una tarea ya preparada",
+        "s1": "Escriba / en un cuadro de chat vacío.",
+        "s2": "Elija una habilidad o escriba parte de su nombre.",
+        "s3": "Añada lo que el Chat deba saber y pulse Enter.",
+        "why": "Obtiene los pasos que recomendamos sin tener que escribirlos."
+      },
+      "agentOn": {
+        "title": "Active un agente ya preparado",
+        "s1": "Abra <b>{readyToUse}</b> y busque un agente para su tarea.",
+        "s2": "Haga clic en <b>{useAgent}</b> y revise cuándo se ejecuta y qué puede hacer.",
+        "s3": "Haga clic en <b>{turnOn}</b>. Antes de eso no se ejecuta nada.",
+        "why": "El trabajo repetitivo se hace solo, y lo que necesita su visto bueno le espera."
+      },
+      "jobMake": {
+        "title": "Haga que el Chat repita una tarea",
+        "s1": "Pídalo en cualquier chat, por ejemplo: «Cada lunes a las 9:00, envíame el informe semanal».",
+        "s2": "En la tarjeta, revise <b>{when}</b> y <b>{deliverTo}</b>.",
+        "s3": "Haga clic en <b>{createSchedule}</b>.",
+        "why": "El informe le llega solo, así no tiene que acordarse."
+      },
+      "passRival": {
+        "title": "Supere al competidor que tiene por encima",
+        "s1": "Lea <b>{nextGoal}</b>: quién está justo por encima de usted y por cuánto.",
+        "s2": "Mire <b>{fastest}</b>: la plataforma y los temas donde más ventaja le llevan.",
+        "s3": "Haga clic en <b>{planToPass}</b>. El Chat se abre con la petición lista para enviar.",
+        "why": "Un objetivo cercano es más fácil de alcanzar que una lista entera."
+      },
+      "headCompare": {
+        "title": "Compárese con un competidor",
+        "s1": "En <b>{trackedCompetitors}</b>, elija un competidor.",
+        "s2": "Vea quién va por delante en cada plataforma y tema.",
+        "s3": "Abra los Prompts en los que están por delante de usted.",
+        "why": "Ve exactamente qué preguntas ganan."
+      },
+      "rivalAdd": {
+        "title": "Añada los competidores adecuados",
+        "s1": "Haga clic en <b>{addCompetitor}</b>, o en <b>{suggestCompetitors}</b> para elegir entre nuestras ideas.",
+        "s2": "Añada las marcas con las que sus clientes le comparan de verdad.",
+        "why": "Su puesto y su cuota solo son útiles si se compara con las marcas adecuadas."
+      },
+      "trafficConnect": {
+        "title": "Vea las visitas que le llegan de la IA",
+        "s1": "En <b>{dataSources}</b>, haga clic en <b>{install}</b> y añada el código a todas las páginas de su sitio.",
+        "s2": "Haga clic en <b>{checkAgain}</b> para confirmar que lo detectamos.",
+        "s3": "Haga clic en <b>{connect}</b> en Google Analytics para añadir las visitas con interacción y los ingresos.",
+        "why": "Ve qué asistentes de IA le envían personas, y a qué páginas."
+      },
+      "trafficPages": {
+        "title": "Encuentre las páginas a las que la IA no envía visitas",
+        "s1": "Abra <b>{noAiTraffic}</b>: sus páginas valiosas sin ninguna visita de la IA.",
+        "s2": "Abra <b>{citedNotClicked}</b>: páginas que la IA usa, pero en las que nadie hace clic.",
+        "s3": "Use el botón de la fila para dar el siguiente paso.",
+        "why": "Mejora las páginas que ya son importantes para usted."
+      },
+      "ledgerOn": {
+        "title": "Vea las ventas que trae la IA",
+        "s1": "Abra <b>{ledger}</b>.",
+        "s2": "Elija cómo contar pedidos, formularios o acuerdos y haga clic en <b>{turnOnConversions}</b>.",
+        "s3": "Sustituya el código de su sitio por el nuevo que se le da.",
+        "why": "Puede mostrar cuánto valen las visitas de la IA, no solo cuántas hubo."
+      },
+      "botsStuck": {
+        "title": "Descubra qué frena a los bots de IA",
+        "s1": "Conecte primero los registros de su sitio, si aún no lo ha hecho.",
+        "s2": "Mire <b>{botsStuckAt}</b>: páginas con el estado <b>{blocked}</b> o <b>{notFound}</b>.",
+        "s3": "Haga clic en una fila para ver qué significa el error y cómo corregirlo.",
+        "why": "La IA no puede usar una página que sus bots no pueden abrir."
+      },
+      "dashMake": {
+        "title": "Cree un panel para su equipo",
+        "s1": "Haga clic en <b>{newDashboard}</b> y empiece desde cero o con una plantilla.",
+        "s2": "Haga clic en <b>{editDashboard}</b> y después en <b>{addWidget}</b> para añadir las cifras que necesita.",
+        "s3": "Haga clic en <b>{shareWithTeam}</b> cuando esté listo. Hasta entonces, solo lo ve usted.",
+        "why": "Todos miran las mismas cifras en un solo lugar."
+      },
+      "reportMake": {
+        "title": "Cree un informe",
+        "s1": "Haga clic en <b>{generateReport}</b> y elija una plantilla.",
+        "s2": "Revise <b>{dateRange}</b> y <b>{sections}</b>.",
+        "s3": "Haga clic en <b>{generateReport}</b>, en la parte inferior.",
+        "why": "Un informe nunca cambia, así que puede comparar los meses de forma justa."
+      },
+      "reportShare": {
+        "title": "Comparta un informe fuera de su equipo",
+        "s1": "Abra el informe y haga clic en <b>{share}</b>.",
+        "s2": "Elija cuánto tiempo funciona el enlace y haga clic en <b>{createLink}</b>.",
+        "s3": "Copie el enlace enseguida: solo se muestra una vez.",
+        "why": "Sus clientes pueden leerlo sin una cuenta, y no ven nada más."
+      },
+      "routePick": {
+        "title": "Siga un plan de 14 días",
+        "s1": "Lea las tres rutas. La recomendada aparece primero, con el motivo.",
+        "s2": "Haga clic en <b>{startRoute}</b>.",
+        "s3": "Haga clic en <b>{goToNext}</b> y siga los pasos en orden. Se marcan solos con sus datos.",
+        "why": "Siempre sabe cuál es el siguiente paso, desde la configuración hasta los primeros resultados."
+      },
+      "todayStart": {
+        "title": "Empiece el día",
+        "s1": "Mire <b>{waitingForYou}</b> para ver qué necesita su visto bueno.",
+        "s2": "Lea <b>{todaysFocus}</b>: las tres acciones con mayor efecto.",
+        "s3": "Haga clic en <b>{startFirst}</b>.",
+        "why": "Empieza por lo más importante, no por una lista larga."
+      },
+      "actionDo": {
+        "title": "Termine una acción y vea su efecto",
+        "s1": "Abra la primera acción y lea <b>{whyAction}</b>",
+        "s2": "Siga los pasos de <b>{tasks}</b>.",
+        "s3": "Cambie su estado a <b>{completed}</b>.",
+        "s4": "Elija el día en que se publicó el cambio y haga clic en <b>{startMeasuring}</b>.",
+        "why": "Más adelante, {proof} muestra qué logró el cambio, en comparación con los Prompts que no tocó."
+      },
+      "signalRead": {
+        "title": "Entienda un cambio",
+        "s1": "Haga clic en una señal para abrirla.",
+        "s2": "Lea <b>{whatChanged}</b>: antes y después.",
+        "s3": "Consulte <b>{evidence}</b> para ver las respuestas y páginas que hay detrás.",
+        "why": "Sabe qué pasó antes de decidir qué hacer."
+      },
+      "draftStart": {
+        "title": "Convierta una idea en un borrador",
+        "s1": "Abra la oportunidad con la puntuación más alta y lea por qué importa.",
+        "s2": "Haga clic en <b>{sendToEditor}</b>.",
+        "s3": "En <b>{whoDoesIt}</b>, elija <b>{me}</b> o <b>{agent}</b>.",
+        "s4": "Con <b>{agent}</b>, haga clic en <b>{startAgent}</b>. El borrador espera su revisión.",
+        "why": "Escribe sobre lo que ya se pregunta a la IA, con sus propios datos al lado."
+      },
+      "planTop": {
+        "title": "Avance por el plan",
+        "s1": "Elija 7, 30 o 90 días.",
+        "s2": "Lea por qué la primera fila está ahí.",
+        "s3": "Haga clic en su botón <b>{createIt}</b> u <b>{optimize}</b>.",
+        "why": "La lista pone primero las páginas con más que ganar o perder."
+      },
+      "calDay": {
+        "title": "Asigne un día a un borrador",
+        "s1": "Busque el borrador en <b>{unscheduled}</b>.",
+        "s2": "Arrástrelo a un día. Vuelva a arrastrarlo para moverlo.",
+        "why": "Su equipo ve qué se publica y cuándo."
+      },
+      "editorSend": {
+        "title": "Envíe una página a su sitio",
+        "s1": "Revise lo que queda pendiente en <b>{rules}</b> y <b>{quality}</b>.",
+        "s2": "Haga clic en <b>{sendToCms}</b> y elija el destino.",
+        "s3": "Revísela allí como borrador y publíquela usted.",
+        "why": "Sin copiar a mano, y nada se publica antes de que usted lo diga."
+      },
+      "faqMake": {
+        "title": "Añada preguntas y respuestas a una página",
+        "s1": "Marque sus páginas y haga clic en <b>{suggestQuestions}</b>.",
+        "s2": "Lea las preguntas, cambie lo que quiera y haga clic en <b>{approveQuestions}</b>.",
+        "s3": "Revise las respuestas. Si nos falta un dato, se lo preguntamos.",
+        "s4": "Haga clic en <b>{sendFaq}</b>. Llega a su sitio como borrador.",
+        "why": "Sus páginas responden a lo que preguntan sus compradores."
+      },
+      "auditRun": {
+        "title": "Revise una página y corríjala",
+        "s1": "Escriba la dirección de la página y haga clic en <b>{runAudit}</b>.",
+        "s2": "En unos 30 segundos ve su puntuación sobre 100.",
+        "s3": "Haga en su sitio los cambios de <b>{recommendations}</b>.",
+        "s4": "Haga clic en <b>{rerun}</b> para ver la nueva puntuación.",
+        "why": "Corrige lo que impide que la IA lea y cite la página."
+      },
+      "auditRead": {
+        "title": "Lea un informe de auditoría",
+        "s1": "Abra una página para ver su puntuación y su categoría más débil.",
+        "s2": "Haga clic en <b>{onlyIssues}</b> para ocultar lo que ya está bien.",
+        "s3": "Abra <b>{comparePrevious}</b> para ver qué mejoró o empeoró.",
+        "why": "Ve qué corregir, no solo una cifra."
+      },
+      "issuesBatch": {
+        "title": "Revise muchas páginas a la vez",
+        "s1": "Marque las páginas que quiere revisar.",
+        "s2": "Haga clic en <b>{auditSelected}</b>. Primero le indica cuántas auditorías de este mes usará.",
+        "s3": "Abra una página débil y haga clic en <b>{sendToAction}</b> para pasar sus correcciones.",
+        "why": "Encuentra pronto las páginas débiles, sin abrirlas una a una."
+      },
+      "mcpConnect": {
+        "title": "Use Ansvisor en su app de IA",
+        "s1": "Haga clic en el botón de arriba y elija su app, como Claude o ChatGPT.",
+        "s2": "Siga sus pasos e inicie sesión, o use una clave si la app la necesita.",
+        "s3": "Haga su primera pregunta en esa app.",
+        "why": "Pregunta por su marca donde ya trabaja."
       }
     }
   },
