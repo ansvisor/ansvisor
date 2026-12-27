@@ -99,30 +99,42 @@ export async function getTodayOverview(
   };
 }
 
+/** The days the score covers, and the days before them it is compared with. */
+const STANDING_DAYS = 7;
+
+/** `day` (YYYY-MM-DD, UTC) moved by whole days. */
+function shiftDay(day: string, by: number): string {
+  const at = new Date(`${day}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + by);
+  return at.toISOString().slice(0, 10);
+}
+
 /**
- * Where the brand stands after its latest run: its score, the change since
- * the run before, its rank among its primary rivals (else every competitor
- * named in enough prompts, AC-02), the gap to the next brand, and when that
- * run finished (D7). The overview read behind Chat's get_overview_summary
- * (lib/mcp/overview-reads.ts), with the person's session, over the latest
- * run's days and the run's before them. Null before the first run or
- * without a score; throws on a failed read.
+ * Where the brand stands: its score over the 7 days up to its latest run,
+ * the change from the 7 days before (one day's change is mostly noise), its
+ * rank among its primary rivals (else every competitor named in enough
+ * prompts, AC-02), the gap to the next brand, and when the latest run
+ * finished (D7). The overview read behind Chat's get_overview_summary
+ * (lib/mcp/overview-reads.ts), with the person's session, from the daily
+ * totals. Null before the first run or without a score; throws on a failed
+ * read.
  */
 export async function getTodayStanding(brandId: string): Promise<TodayStanding | null> {
   const auth = await resolveAgentAuth();
   if (!auth) throw new Error('Not authenticated');
   const window = await getTrackingWindow(brandId);
   if (!window.runDays) return null;
-  const read = (days: { dayFrom?: string; dayTo?: string }) =>
+  const lastDay = window.runDays.dayTo;
+  const read = (dateTo: string) =>
     getVisibilitySummaryFor(auth, {
       brandId,
-      dateFrom: days.dayFrom,
-      dateTo: days.dayTo,
+      dateFrom: shiftDay(dateTo, 1 - STANDING_DAYS),
+      dateTo,
       everyCompetitor: true,
     });
   const [current, previous, rivals] = await Promise.all([
-    read(window.runDays),
-    window.previousRunDays ? read(window.previousRunDays) : null,
+    read(lastDay),
+    read(shiftDay(lastDay, -STANDING_DAYS)),
     readPrimaryRivals(brandId),
   ]);
   if (!current) return null;

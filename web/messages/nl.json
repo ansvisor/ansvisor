@@ -1874,8 +1874,8 @@
         "yesterday": "Gisteren {count, plural, one {1 taak} other {# taken}} afgerond"
       },
       "stand": {
-        "change": "{change} sinds gisteren",
-        "noChange": "geen wijziging sinds gisteren",
+        "change": "{change} in 7 dagen",
+        "noChange": "geen wijziging in 7 dagen",
         "pausedLastRun": "tracking gepauzeerd · laatste run {date}",
         "noRunSince": "geen nieuwe run sinds {date}",
         "outOf": "/100",

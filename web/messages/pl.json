@@ -1874,8 +1874,8 @@
         "yesterday": "Wczoraj zrobione: {count, plural, one {1 zadanie} few {# zadania} many {# zadań} other {# zadania}}"
       },
       "stand": {
-        "change": "{change} od wczoraj",
-        "noChange": "bez zmian od wczoraj",
+        "change": "{change} w ciągu 7 dni",
+        "noChange": "bez zmian w ciągu 7 dni",
         "pausedLastRun": "śledzenie wstrzymane · ostatnie uruchomienie {date}",
         "noRunSince": "brak nowego uruchomienia od {date}",
         "outOf": "/100",

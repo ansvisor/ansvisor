@@ -1874,8 +1874,8 @@
         "yesterday": "어제 작업 {count}개 완료"
       },
       "stand": {
-        "change": "어제 대비 {change}",
-        "noChange": "어제 대비 변화 없음",
+        "change": "7일간 {change}",
+        "noChange": "7일간 변화 없음",
         "pausedLastRun": "트래킹 일시중지됨 · 마지막 실행 {date}",
         "noRunSince": "{date} 이후 새 실행 없음",
         "outOf": "/100",

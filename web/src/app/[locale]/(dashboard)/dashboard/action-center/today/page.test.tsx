@@ -466,7 +466,7 @@ describe('Action Center › Today', () => {
     );
     expect(container.querySelector('[data-testid="tabs"]')).not.toBeNull();
     expect(facts()).toEqual([
-      'Visibility score53.9 /100 +0.4 since yesterday',
+      'Visibility score53.9 /100 +0.4 in 7 days',
       'Rank#2 of 5',
       'Done this week1 action',
       'Playbook–',

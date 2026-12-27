@@ -1874,8 +1874,8 @@
         "yesterday": "昨天完成了 {count} 项任务"
       },
       "stand": {
-        "change": "较昨日 {change}",
-        "noChange": "较昨日无变化",
+        "change": "7 天内 {change}",
+        "noChange": "7 天内无变化",
         "pausedLastRun": "追踪已暂停 · 最后一次运行 {date}",
         "noRunSince": "自 {date} 起没有新的运行",
         "outOf": "/100",
