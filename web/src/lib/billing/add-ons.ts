@@ -33,6 +33,12 @@ export async function loadStripe(): Promise<Stripe | null> {
 /** The metadata key that names the add_on_purchases row on a pack's Stripe objects. */
 export const ADD_ON_PURCHASE_KEY = 'add_on_purchase_id';
 
+/**
+ * Beside it on an invoice for several purchases (content packs of more than
+ * one size, 00749): all their ids, separated by commas.
+ */
+export const ADD_ON_PURCHASES_KEY = 'add_on_purchase_ids';
+
 /** CHAT-18's packs (00413): AI credits and storage, on Settings › Billing › Add-ons. */
 export type AddOnKind = 'ai' | 'storage';
 
@@ -63,6 +69,8 @@ export interface AddOnProductRow {
   /** AI top-up: the briefs and opportunities it adds this period. */
   grant_briefs: number | null;
   grant_opportunities: number | null;
+  /** AI top-up: the Site Audits it adds this period (00749). */
+  grant_site_audits: number | null;
   /** AI top-up: its "+Nx". */
   multiplier: number | null;
   valid_months: number | null;
@@ -82,7 +90,7 @@ export interface AddOnProductRow {
 export type AddOnPackRow = AddOnProductRow & { kind: AddOnKind };
 
 export const ADD_ON_PRODUCT_COLUMNS =
-  'id, kind, name, price_cents, currency, billing, grant_ai_usd, grant_bytes, grant_prompts, grant_brands, grant_briefs, grant_opportunities, multiplier, valid_months, stripe_lookup_key, stripe_price_id, sale, plans, active, highlight, sort';
+  'id, kind, name, price_cents, currency, billing, grant_ai_usd, grant_bytes, grant_prompts, grant_brands, grant_briefs, grant_opportunities, grant_site_audits, multiplier, valid_months, stripe_lookup_key, stripe_price_id, sale, plans, active, highlight, sort';
 
 /**
  * An add-on is sold only while it is active, sold in the product (not
@@ -128,6 +136,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function purchaseIdOf(metadata: Record<string, string> | null | undefined): string | null {
   const id = metadata?.[ADD_ON_PURCHASE_KEY];
   return typeof id === 'string' && UUID.test(id) ? id : null;
+}
+
+/** Every purchase a Stripe object's metadata names, each once; none when it isn't a pack's. */
+export function purchaseIdsOf(metadata: Record<string, string> | null | undefined): string[] {
+  const first = purchaseIdOf(metadata);
+  if (!first) return [];
+  const all = (metadata?.[ADD_ON_PURCHASES_KEY] ?? '').split(',').filter((id) => UUID.test(id));
+  return [...new Set([first, ...all])];
 }
 
 /**

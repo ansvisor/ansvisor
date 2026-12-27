@@ -335,21 +335,26 @@
       "other": "+{multiplier}배"
     },
     "named": "콘텐츠 팩 · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "대략 다음 중 하나",
     "pages": "새 페이지 <b>{count, number}</b>개",
     "optimizations": "페이지 최적화 <b>{count, number}</b>개",
     "faqPages": "FAQ 페이지 <b>{count, number}</b>개",
     "also": "콘텐츠 기회 +{opportunities}개와 브리프 +{briefs}개도 추가",
+    "audits": "사이트 감사 +{count, number}회",
     "usage": "AI 사용량 {multiplier}배, 채팅 포함",
     "terms": "1회 결제 · {date}까지 · 갱신되지 않음",
-    "termsNoDate": "1회 결제 · 플랜 갱신 시까지 · 갱신되지 않음",
+    "termsNoDate": "1회 결제 · 이번 결제 월에만 적용 · 갱신되지 않음",
     "info": "팩으로 할 수 있는 일",
     "infoText": "숫자는 대략적인 상한입니다. 새 페이지, 최적화, FAQ는 하나의 팩을 함께 사용합니다. 긴 페이지와 채팅은 더 많이 사용합니다. FAQ 페이지 {per}개마다 팩의 콘텐츠 기회도 1개 사용합니다.",
     "until": "{date}까지",
     "add": "팩 추가",
+    "fewer": "{pack} 팩 1개 줄이기",
+    "more": "{pack} 팩 1개 늘리기",
     "ask": "콘텐츠 팩 구매",
     "done": "팩을 구매했습니다. 결제가 확인되는 즉시 적용됩니다.",
-    "briefsUsed": "이번 결제 기간의 콘텐츠 브리프 {limit}개를 모두 사용했습니다. 콘텐츠 팩으로 지금 추가하거나 플랜이 갱신될 때까지 기다려 주세요."
+    "doneMore": "팩을 구매했습니다. 결제가 확인되는 즉시 모두 적용됩니다.",
+    "briefsUsed": "이번 결제 기간의 콘텐츠 브리프 {limit}개를 모두 사용했습니다. 콘텐츠 팩으로 지금 추가하거나 다음 결제 월까지 기다려 주세요."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "등록된 카드로 지금 {price}를 결제하시겠습니까? 요금제가 갱신될 때까지 이번 기간에 추가됩니다.",
+        "confirm": "등록된 카드로 지금 {price}를 결제하시겠습니까? 이번 결제 월에만 적용됩니다.",
         "pay": "{price} 결제",
         "cancel": "취소",
         "paying": "결제 중…",
@@ -11208,6 +11213,7 @@
       "autoPerRun": "자동 · 실행당 {perRun}개 페이지",
       "howItWorks": "이용 방식",
       "how1": "현재 플랜에는 <b>월 {limit}회의 감사</b>가 포함되어 있습니다.",
+      "howExtra": "콘텐츠 팩으로 이번 결제 월에 <b>{extra}</b>회가 추가됩니다.",
       "how2": "<b>{share}%</b>는 자동으로 실행됩니다. 결제 주기의 1일, 7일, 14일, 21일, 28일에 우선순위가 가장 높은 페이지를 대상으로 각각 <b>{runShare}%</b>씩 진행됩니다.",
       "how3": "나머지 <b>{rest}%</b>는 직접 사용할 수 있습니다. 개별 URL을 감사하거나 기회 탭에서 대량으로 실행하세요.",
       "how4": "{limit}회를 모두 보유하려면 <settings>설정</settings>에서 자동 감사를 끄세요.",
@@ -26476,6 +26482,8 @@
         "brands": "{count, plural, =0 {추가 브랜드 없음} other {추가 브랜드 #개}}",
         "dueToday": "오늘 결제 금액",
         "dueTodayNote": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼, 콘텐츠 팩은 전액이 청구됩니다.",
+        "dueTodayPacks": "전액이 한 번만 청구됩니다.",
+        "dueTodayPlan": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼 청구됩니다.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} 추가)",
         "volumeDiscount": "볼륨 할인 ({percent}%)",
@@ -26542,7 +26550,9 @@
         "undoAll": "모든 변경 사항 취소",
         "dueToday": "오늘 결제 금액: 이번 기간의 남은 기간 동안 추가된 항목의 요금이며, 검토 및 결제 화면에 표시됩니다.",
         "dueTodayAmount": "오늘 결제: 추가 항목의 이번 기간 남은 기간분 <b>{price}</b>.",
-        "dueTodayUntil": "오늘 결제: <b>{price}</b>, {date}까지 남은 일수분만 결제됩니다. {date}부터는 위의 {interval, select, year {연간} other {월간}} 합계를 결제합니다."
+        "dueTodayUntil": "오늘 결제: <b>{price}</b>, {date}까지 남은 일수분만 결제됩니다. {date}부터는 위의 {interval, select, year {연간} other {월간}} 합계를 결제합니다.",
+        "dueTodayPacks": "오늘 결제: <b>{price}</b>, 전액이 한 번만 청구됩니다.",
+        "dueTodayMixed": "오늘 결제: <b>{price}</b>. 요금제 추가 항목은 이번 기간의 남은 기간분, 콘텐츠 팩은 전액입니다."
       }
     },
     "cancelsOn": "구독이 {date}에 종료됩니다",

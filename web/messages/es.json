@@ -335,21 +335,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Paquete de contenido · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Aproximadamente, una de estas opciones",
     "pages": "<b>{count, number}</b> páginas nuevas",
     "optimizations": "<b>{count, number}</b> páginas optimizadas",
     "faqPages": "<b>{count, number}</b> páginas con FAQ",
     "also": "Además, +{opportunities} oportunidades de contenido y +{briefs} briefs",
+    "audits": "+{count, number} auditorías del sitio",
     "usage": "{multiplier}x de uso de IA, también para el Chat",
     "terms": "Un solo pago · hasta {date} · no se renueva",
-    "termsNoDate": "Un solo pago · hasta que se renueve su plan · no se renueva",
+    "termsNoDate": "Un solo pago · solo para el mes de facturación actual · no se renueva",
     "info": "Para qué alcanza un paquete",
     "infoText": "Las cifras son límites máximos aproximados. Las páginas nuevas, las optimizaciones y las FAQ comparten un mismo paquete. Las páginas más largas y el Chat consumen más. Cada {per} páginas con FAQ usan también una de sus oportunidades de contenido.",
     "until": "Hasta el {date}",
     "add": "Añadir paquete",
+    "fewer": "Un paquete menos: {pack}",
+    "more": "Un paquete más: {pack}",
     "ask": "Comprar un paquete de contenido",
     "done": "Paquete comprado. Cuenta en cuanto se confirme el pago.",
-    "briefsUsed": "Ha usado los {limit} briefs de contenido de este periodo de facturación. Un paquete de contenido añade más ahora, o espere a que se renueve su plan."
+    "doneMore": "Paquetes comprados. Cuentan en cuanto se confirme el pago.",
+    "briefsUsed": "Ha usado los {limit} briefs de contenido de este periodo de facturación. Un paquete de contenido añade más ahora, o espere al próximo mes de facturación."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "¿Pagar {price} ahora con la tarjeta registrada? Se suma a este periodo hasta que se renueve su plan.",
+        "confirm": "¿Pagar {price} ahora con la tarjeta registrada? Cuenta solo en el mes de facturación actual.",
         "pay": "Pagar {price}",
         "cancel": "Cancelar",
         "paying": "Pagando…",
@@ -11231,6 +11236,7 @@
       "autoPerRun": "Automático · {perRun} páginas por ejecución",
       "howItWorks": "Cómo funciona",
       "how1": "Su plan incluye <b>{limit} auditorías al mes</b>.",
+      "howExtra": "Los paquetes de contenido añaden <b>{extra}</b> más en este mes de facturación.",
       "how2": "El <b>{share}%</b> se ejecuta automáticamente: <b>{runShare}%</b> los días 1, 7, 14, 21 y 28 de su mes de facturación, en las páginas de máxima prioridad.",
       "how3": "El otro <b>{rest}%</b> queda para usted: una sola URL o en lote desde Oportunidades.",
       "how4": "Desactive la auditoría automática en <settings>Configuración</settings> para conservar las {limit}.",
@@ -26499,6 +26505,8 @@
         "brands": "{count, plural, =0 {Sin marcas adicionales} one {# marca adicional} other {# marcas adicionales}}",
         "dueToday": "A pagar hoy",
         "dueTodayNote": "El resto de este periodo por slots, seguimiento extra y marcas, y un paquete de contenido completo.",
+        "dueTodayPacks": "Se cobra una sola vez, completo.",
+        "dueTodayPlan": "El resto de este periodo por slots, seguimiento extra y marcas.",
         "slots": "Slots de {platform}",
         "slotsValue": "{slots} (+{extra} añadidos)",
         "volumeDiscount": "Descuento por volumen ({percent}%)",
@@ -26565,7 +26573,9 @@
         "undoAll": "Deshacer todos los cambios",
         "dueToday": "A pagar hoy: los elementos añadidos durante el resto de este periodo, que se muestran en Revisar y pagar.",
         "dueTodayAmount": "A pagar hoy: <b>{price}</b> por lo añadido, por el resto de este periodo.",
-        "dueTodayUntil": "A pagar hoy: <b>{price}</b>, solo por los días que quedan hasta el {date}. Desde el {date}, pagas el total {interval, select, year {anual} other {mensual}} de arriba."
+        "dueTodayUntil": "A pagar hoy: <b>{price}</b>, solo por los días que quedan hasta el {date}. Desde el {date}, pagas el total {interval, select, year {anual} other {mensual}} de arriba.",
+        "dueTodayPacks": "A pagar hoy: <b>{price}</b>, un solo cobro, completo.",
+        "dueTodayMixed": "A pagar hoy: <b>{price}</b>, por el resto de este periodo para lo que se añade a su plan, y los paquetes de contenido completos."
       }
     },
     "cancelsOn": "La suscripción finaliza el {date}",

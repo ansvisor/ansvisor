@@ -335,21 +335,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Content-Paket · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Ungefähr eines davon",
     "pages": "<b>{count, number}</b> neue Seiten",
     "optimizations": "<b>{count, number}</b> optimierte Seiten",
     "faqPages": "<b>{count, number}</b> Seiten mit FAQ",
     "also": "Außerdem +{opportunities} Content-Opportunities und +{briefs} Briefings",
+    "audits": "+{count, number} Website-Audits",
     "usage": "{multiplier}x KI-Nutzung, auch für den Chat",
     "terms": "Einmalzahlung · bis {date} · verlängert sich nicht",
-    "termsNoDate": "Einmalzahlung · bis zur Tarifverlängerung · verlängert sich nicht",
+    "termsNoDate": "Einmalzahlung · nur für den aktuellen Abrechnungsmonat · verlängert sich nicht",
     "info": "Wofür ein Paket reicht",
     "infoText": "Die Zahlen sind ungefähre Obergrenzen. Neue Seiten, Optimierungen und FAQ teilen sich ein Paket. Längere Seiten und der Chat verbrauchen mehr davon. Je {per} Seiten mit FAQ verbrauchen außerdem eine seiner Content-Opportunities.",
     "until": "Bis {date}",
     "add": "Paket hinzufügen",
+    "fewer": "Ein Paket weniger: {pack}",
+    "more": "Ein Paket mehr: {pack}",
     "ask": "Ein Content-Paket kaufen",
     "done": "Paket gekauft. Es zählt, sobald die Zahlung bestätigt ist.",
-    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten, bis sich Ihr Tarif verlängert."
+    "doneMore": "Pakete gekauft. Sie zählen, sobald die Zahlung bestätigt ist.",
+    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten auf den nächsten Abrechnungsmonat."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Betrag wird dem aktuellen Zeitraum bis zur Verlängerung Ihres Tarifs hinzugefügt.",
+        "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Kauf zählt nur im aktuellen Abrechnungsmonat.",
         "pay": "{price} bezahlen",
         "cancel": "Abbrechen",
         "paying": "Zahlung läuft…",
@@ -11237,6 +11242,7 @@
       "autoPerRun": "Automatisch · {perRun} Seiten pro Durchlauf",
       "howItWorks": "So funktioniert es",
       "how1": "Ihr Tarif umfasst <b>{limit} Audits pro Monat</b>.",
+      "howExtra": "Content-Pakete ergänzen in diesem Abrechnungsmonat <b>{extra}</b> weitere.",
       "how2": "<b>{share} %</b> laufen automatisch: <b>{runShare} %</b> an den Tagen 1, 7, 14, 21 und 28 Ihres Abrechnungsmonats auf den Seiten mit höchster Priorität.",
       "how3": "Die anderen <b>{rest} %</b> stehen Ihnen frei zur Verfügung: für eine einzelne URL oder per Massenprüfung aus den Opportunities.",
       "how4": "Deaktivieren Sie das automatische Audit in den <settings>Einstellungen</settings>, um alle {limit} zu behalten.",
@@ -26505,6 +26511,8 @@
         "brands": "{count, plural, =0 {Keine zusätzlichen Marken} one {# zusätzliche Marke} other {# zusätzliche Marken}}",
         "dueToday": "Heute fällig",
         "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie ein Content-Paket in voller Höhe.",
+        "dueTodayPacks": "Wird einmalig und in voller Höhe berechnet.",
+        "dueTodayPlan": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} hinzugefügt)",
         "volumeDiscount": "Mengenrabatt ({percent} %)",
@@ -26571,7 +26579,9 @@
         "undoAll": "Alle Änderungen rückgängig machen",
         "dueToday": "Heute fällig: die hinzugefügten Positionen für den Rest dieses Zeitraums, angezeigt unter „Prüfen und bezahlen“.",
         "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
-        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben."
+        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben.",
+        "dueTodayPacks": "Heute fällig: <b>{price}</b>, einmalig und in voller Höhe.",
+        "dueTodayMixed": "Heute fällig: <b>{price}</b>, für die Posten Ihres Tarifs der Rest dieses Zeitraums, Content-Pakete in voller Höhe."
       }
     },
     "cancelsOn": "Abonnement endet am {date}",

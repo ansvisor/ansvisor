@@ -335,21 +335,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Content pack · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Roughly, one of these",
     "pages": "<b>{count, number}</b> new pages",
     "optimizations": "<b>{count, number}</b> optimized pages",
     "faqPages": "<b>{count, number}</b> pages with FAQs",
     "also": "Also +{opportunities} content opportunities and +{briefs} briefs",
+    "audits": "+{count, number} Site Audits",
     "usage": "{multiplier}x AI usage, for Chat too",
     "terms": "One payment · until {date} · doesn't renew",
-    "termsNoDate": "One payment · until your plan renews · doesn't renew",
+    "termsNoDate": "One payment · this billing month only · doesn't renew",
     "info": "What a pack covers",
     "infoText": "The numbers are rough upper limits. New pages, optimizations and FAQs share one pack. Longer pages and Chat use more of it. Every {per} pages with FAQs also use one of its content opportunities.",
     "until": "Until {date}",
     "add": "Add pack",
+    "fewer": "One {pack} pack fewer",
+    "more": "One {pack} pack more",
     "ask": "Buy a content pack",
     "done": "Pack bought. It counts as soon as the payment is confirmed.",
-    "briefsUsed": "You've used all {limit} content briefs of this billing period. A content pack adds more now, or wait until your plan renews."
+    "doneMore": "Packs bought. They count as soon as the payment is confirmed.",
+    "briefsUsed": "You've used all {limit} content briefs of this billing period. A content pack adds more now, or wait for your next billing month."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +384,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Pay {price} now, from the card on file? It adds to this period until your plan renews.",
+        "confirm": "Pay {price} now, from the card on file? It counts in your current billing month only.",
         "pay": "Pay {price}",
         "cancel": "Cancel",
         "paying": "Paying…",
@@ -11212,6 +11217,7 @@
       "autoPerRun": "Auto · {perRun} pages a run",
       "howItWorks": "How it works",
       "how1": "Your plan includes <b>{limit} audits a month</b>.",
+      "howExtra": "Content packs add <b>{extra}</b> more this billing month.",
       "how2": "<b>{share}%</b> runs automatically: <b>{runShare}%</b> on days 1, 7, 14, 21 and 28 of your billing month, on the top-priority pages.",
       "how3": "The other <b>{rest}%</b> is yours: a single URL, or in bulk from Opportunities.",
       "how4": "Turn auto-audit off in <settings>Settings</settings> to keep all {limit}.",
@@ -26480,6 +26486,8 @@
         "brands": "{count, plural, =0 {No extra brands} one {# extra brand} other {# extra brands}}",
         "dueToday": "Due today",
         "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and a content pack in full.",
+        "dueTodayPacks": "Charged once, in full.",
+        "dueTodayPlan": "The rest of this period for slots, extra tracking and brands.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} added)",
         "volumeDiscount": "Volume discount ({percent}%)",
@@ -26546,7 +26554,9 @@
         "undoAll": "Undo all changes",
         "dueToday": "Due today: the added items for the rest of this period, shown on Review and pay.",
         "dueTodayAmount": "Due today: <b>{price}</b> for the added items, for the rest of this period.",
-        "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above."
+        "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above.",
+        "dueTodayPacks": "Due today: <b>{price}</b>, charged once, in full.",
+        "dueTodayMixed": "Due today: <b>{price}</b>. The added items for the rest of this period, and content packs in full."
       }
     },
     "cancelsOn": "Subscription ends on {date}",
