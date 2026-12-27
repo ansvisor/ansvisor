@@ -63,6 +63,17 @@ In Supabase dashboard → **Authentication → URL Configuration**:
 
 Optionally enable OAuth providers (Google, GitHub) under **Authentication → Providers** if you want social sign-in.
 
+### Links in e-mails
+
+Supabase sends the password reset e-mails, and the invitations for people who don't have an account yet. Their links need a token that Supabase's default templates leave out; without it, they end on the sign-in page with `error=auth_confirm_missing_params`. In Supabase dashboard → **Authentication → Emails**, set the link's address (its `href`) in two templates:
+
+- **Invite user**: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite`
+- **Reset password**: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
+
+<Note>
+  Supabase's built-in e-mail service only sends to members of your Supabase organization, and new projects on the Free plan can't edit templates while they use it. [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) lifts both limits. Until you have it, share the invitation link that the app shows when you invite someone.
+</Note>
+
 ## Storage (optional)
 
 If you'll let users upload brand logos, create a public storage bucket called `brand-logos`. The web app handles upload/access automatically once it exists.

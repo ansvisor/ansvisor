@@ -5,7 +5,7 @@ import {
   nextFromCookie,
   nextFromRequest,
   safeNextPath,
-  safeRedirectUrl,
+  safeRedirectPath,
   signInNextPath,
 } from './auth-next';
 
@@ -45,30 +45,24 @@ describe('safeNextPath', () => {
   });
 });
 
-describe('safeRedirectUrl', () => {
+describe('safeRedirectPath', () => {
   const origin = 'https://app.example.com';
   afterEach(() => vi.unstubAllEnvs());
 
   it('keeps a path on this site, with its query and hash', () => {
-    expect(safeRedirectUrl('/reset-password', origin)).toBe(
-      'https://app.example.com/reset-password',
-    );
-    expect(safeRedirectUrl('/dashboard/settings?tab=notifications#team', origin)).toBe(
-      'https://app.example.com/dashboard/settings?tab=notifications#team',
+    expect(safeRedirectPath('/reset-password', origin)).toBe('/reset-password');
+    expect(safeRedirectPath('/dashboard/settings?tab=notifications#team', origin)).toBe(
+      '/dashboard/settings?tab=notifications#team',
     );
   });
 
-  it("keeps a whole URL only on the request's or the app's own origin", () => {
+  it("takes a whole URL's path only on the request's or the app's own origin", () => {
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://www.app.example.com/');
-    expect(safeRedirectUrl('https://app.example.com/invite/t1', origin)).toBe(
-      'https://app.example.com/invite/t1',
+    expect(safeRedirectPath('https://app.example.com/invite/t1', origin)).toBe('/invite/t1');
+    expect(safeRedirectPath('https://www.app.example.com/invite/t1?x=1', origin)).toBe(
+      '/invite/t1?x=1',
     );
-    expect(safeRedirectUrl('https://www.app.example.com/invite/t1?x=1', origin)).toBe(
-      'https://www.app.example.com/invite/t1?x=1',
-    );
-    expect(safeRedirectUrl('https://user@app.example.com/invite/t1', origin)).toBe(
-      'https://app.example.com/invite/t1',
-    );
+    expect(safeRedirectPath('https://user@app.example.com/invite/t1', origin)).toBe('/invite/t1');
   });
 
   it('sends anything else to the dashboard', () => {
@@ -87,9 +81,7 @@ describe('safeRedirectUrl', () => {
       'https://app.example.com:8443/dashboard',
       'https://%zz',
     ]) {
-      expect(safeRedirectUrl(value, origin), String(value)).toBe(
-        `https://app.example.com${DEFAULT_NEXT}`,
-      );
+      expect(safeRedirectPath(value, origin), String(value)).toBe(DEFAULT_NEXT);
     }
   });
 });
