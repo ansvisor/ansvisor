@@ -13,12 +13,14 @@ import {
 import { useLanguageLabel } from '@/components/settings/language-field';
 import { useCanSuggestTranslation } from '@/components/settings/suggest-translation';
 import { useUiLanguage } from '@/hooks/use-ui-language';
-import { LOCALE_NAMES, type AnyUiLocale } from '@/i18n/locales';
+import { LOCALE_NAMES, TRANSLATED_LOCALES, type AnyUiLocale } from '@/i18n/locales';
+import { automaticLocale } from '@/lib/i18n/resolve-locale';
 
 /**
  * The account menu's Language item (LOC-005): the person's own languages, each
- * in its own name, one click from any screen. `open` is whether the menu is
- * open: the list is read when it first opens. In a language but English,
+ * in its own name, one click from any screen. The languages are listed at
+ * once; `open` is whether the menu is open: the person's pick (the check mark)
+ * is read then, and a slow or failed read doesn't hold the list back. In a language but English,
  * "Suggest a better translation" (LOC-009) closes the menu and calls
  * `onSuggest`, which opens the form outside it.
  */
@@ -29,8 +31,13 @@ export function UserMenuLanguage({ open, onSuggest }: { open: boolean; onSuggest
   const canSuggest = useCanSuggestTranslation();
   const { state, saving, pick } = useUiLanguage(open);
 
+  // Until it is read, the browser's own list, which the server reads it from too.
+  const automatic =
+    state?.automatic ??
+    automaticLocale(typeof navigator === 'undefined' ? null : navigator.languages?.join(','));
+
   async function choose(locale: AnyUiLocale | null) {
-    if (locale === state?.selected) return;
+    if (state && locale === state.selected) return;
     if (!(await pick(locale))) toast.error(tLanguage('saveFailed'));
   }
 
@@ -42,7 +49,7 @@ export function UserMenuLanguage({ open, onSuggest }: { open: boolean; onSuggest
       onClick={() => void choose(locale)}
     >
       <span className="flex-1">{text}</span>
-      {(state?.selected ?? null) === locale && <Check className="text-primary" aria-hidden />}
+      {state && state.selected === locale && <Check className="text-primary" aria-hidden />}
     </DropdownMenuItem>
   );
 
@@ -53,14 +60,8 @@ export function UserMenuLanguage({ open, onSuggest }: { open: boolean; onSuggest
         <span className="flex-1">{t('language')}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-56">
-        {state ? (
-          <>
-            {row(null, tLanguage('automatic', { language: LOCALE_NAMES[state.automatic] }))}
-            {state.options.map((locale) => row(locale, label(locale)))}
-          </>
-        ) : (
-          <DropdownMenuItem disabled>{tLanguage('loading')}</DropdownMenuItem>
-        )}
+        {row(null, tLanguage('automatic', { language: LOCALE_NAMES[automatic] }))}
+        {(state?.options ?? TRANSLATED_LOCALES).map((locale) => row(locale, label(locale)))}
         {canSuggest && onSuggest && (
           <>
             <DropdownMenuSeparator />

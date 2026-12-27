@@ -26196,7 +26196,6 @@
       "label": "Idioma",
       "automatic": "Automático ({language})",
       "hint": "El idioma de las pantallas de Ansvisor, solo para usted. El idioma del contenido de sus marcas no cambia.",
-      "loading": "Cargando idiomas…",
       "moreSoon": "Pronto habrá más idiomas.",
       "preview": "El personal y las versiones de prueba también ven los idiomas que aún no tienen traducción. Muestran inglés donde falta texto.",
       "saved": "Idioma guardado",

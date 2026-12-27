@@ -26177,7 +26177,6 @@
       "label": "Language",
       "automatic": "Automatic ({language})",
       "hint": "The language of Ansvisor’s screens, for you only. Your brands’ content language doesn’t change.",
-      "loading": "Loading languages…",
       "moreSoon": "More languages are on the way.",
       "preview": "Staff and test builds also see the languages that have no translation yet. They show English where text is missing.",
       "saved": "Language saved",
