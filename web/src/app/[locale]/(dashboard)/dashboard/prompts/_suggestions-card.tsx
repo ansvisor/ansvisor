@@ -408,10 +408,13 @@ export function SuggestionsCard({
   const textOf = (s: PromptSuggestion) => editedTexts[s.id] ?? s.suggestedText;
   // A link can ask for its dialog (?source=business_hub&hub=1), once the list says it's on.
   const hubAsked = useRef(false);
+  // The Guide's link to the person's own keywords (?keywords=1).
+  const keywordsAsked = useRef(false);
   // A link can open the list on a source (?source=data).
   useEffect(() => {
     setSourceFilter(readUrlChoice<SourceFilter>('source', SOURCE_FILTERS, 'all'));
     hubAsked.current = readUrlParam('hub') === '1';
+    keywordsAsked.current = readUrlParam('keywords') === '1';
   }, []);
   const [search, setSearch] = useState('');
   // The language new suggestions are written in: the brand's until the
@@ -565,6 +568,12 @@ export function SuggestionsCard({
     hubAsked.current = false;
     setHubOpen(true);
   }, [canUseHub]);
+  useEffect(() => {
+    if (!canManage || !keywordsAsked.current) return;
+    keywordsAsked.current = false;
+    openKeywords(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canManage]);
 
   /** By topic's unticked prompts join the list at its top (owner, 2026-12-14). */
   const handleKept = (kept: PromptSuggestion[]) => {

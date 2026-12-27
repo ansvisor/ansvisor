@@ -32212,7 +32212,8 @@
       "audit": "Kann die KI Ihre Seiten lesen?",
       "reports": "Was schicken Sie Ihrem Team oder Kunden?",
       "mcp": "Wie nutzen Sie Ansvisor in ChatGPT oder Claude?",
-      "settings": "Wer sieht was, und was ist verbunden?"
+      "settings": "Wer sieht was, und was ist verbunden?",
+      "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?"
     },
     "rows": {
       "home": {
@@ -32425,6 +32426,64 @@
       "manager": "Prompts, Wettbewerber, Inhalte, Veröffentlichen und Verbindungen.",
       "analyst": "Liest alles, arbeitet an Aktionen, schreibt Entwürfe und startet Audits.",
       "agency_partner": "Dasselbe wie Analyst, für Personen außerhalb Ihres Unternehmens."
+    },
+    "setup": {
+      "title": "Empfohlene Einrichtung",
+      "progress": "{done} von {total} erledigt",
+      "done": "Erledigt",
+      "actions": {
+        "connect": "Verbinden",
+        "add": "Hinzufügen",
+        "invite": "Einladen",
+        "run": "Starten",
+        "choose": "Auswählen"
+      },
+      "steps": {
+        "snippet": {
+          "title": "AI-Traffic-Code in Ihre Website einbauen",
+          "gain": "Zählt die Besuche, die KI Ihnen schickt. Damit beginnt AI Traffic."
+        },
+        "gsc": {
+          "title": "Google Search Console verbinden",
+          "gain": "Prompt- und Inhaltsideen entstehen aus dem, wonach Menschen schon suchen, um Sie zu finden."
+        },
+        "ga": {
+          "title": "Google Analytics verbinden",
+          "gain": "Zeigt, welche KI-Besuche bleiben und konvertieren."
+        },
+        "feed": {
+          "title": "Produktkatalog hinzufügen",
+          "gain": "Shopping-Prompts entstehen aus Ihren eigenen Kategorien und Produkten."
+        },
+        "team": {
+          "title": "Teammitglieder einladen",
+          "gain": "Wer schreibt, veröffentlicht und berichtet, sieht dieselben Daten. Sie wählen die Rolle jeder Person."
+        },
+        "keywords": {
+          "title": "Ihre Google-Keywords hinzufügen",
+          "gain": "Aus den Keywords, auf die Sie schon setzen, werden Prompts, die Sie verfolgen können."
+        },
+        "rules": {
+          "title": "Inhaltsregeln festlegen",
+          "gain": "Zu vermeidende Wörter und nie zitierte Websites, in jedem Entwurf beachtet."
+        },
+        "audit": {
+          "title": "Erstes Website-Audit starten",
+          "gain": "Findet, was KI daran hindert, Ihre Seiten zu lesen und zu zitieren."
+        },
+        "cms": {
+          "title": "CMS verbinden",
+          "gain": "Senden Sie fertige Entwürfe ohne Kopieren an WordPress, Webflow und weitere."
+        },
+        "bots": {
+          "title": "KI-Bot-Logs verbinden",
+          "gain": "Zeigt anhand der Logs Ihrer Website, welche KI-Bots Ihre Seiten lesen."
+        },
+        "alerts": {
+          "title": "Benachrichtigungen auswählen",
+          "gain": "Erfahren Sie per E-Mail oder in Slack von großen Änderungen."
+        }
+      }
     }
   }
 }

@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { dashboardNav } from '@/config/dashboard';
 import { siteConfig } from '@/config/site';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { GuideSetup } from '@/components/guide/guide-setup';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { useAdsOnMenu } from '@/components/providers/ads-provider';
@@ -24,8 +25,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useUserRole } from '@/hooks/use-user-role';
 import { isEcommerceBrand } from '@/lib/brand-visibility';
-import { GUIDE_SETTINGS_SECTIONS, guideAreas, type GuideArea, type GuideRow } from '@/lib/guide';
+import {
+  GUIDE_SETTINGS_SECTIONS,
+  GUIDE_SETUP_AREA,
+  guideAreas,
+  type GuideArea,
+  type GuideRow,
+} from '@/lib/guide';
+import { guideSetupSteps } from '@/lib/guide-setup';
 import { showsConnectAiApps } from '@/lib/menu-access';
 import { hasPortfolio } from '@/lib/portfolio';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -59,7 +68,9 @@ export function GuidePage() {
   const chatPanel = useChatPanel();
   const openApps = useConnectAiAppsStore((s) => s.setOpen);
 
-  const areas = guideAreas(nav, {
+  const { canManage, canAdmin } = useUserRole();
+
+  const menuAreas = guideAreas(nav, {
     brandPrefs: { ecommerce: isEcommerceBrand(activeBrand) },
     hiddenSections,
     chatAgentic,
@@ -69,6 +80,9 @@ export function GuidePage() {
     mcp: showsConnectAiApps(hiddenSections),
     settings: new Set(settingsItems.map((item) => item.id)),
   });
+
+  // Connecting and filling in are an admin's or a manager's to do.
+  const areas = activeBrandId && canManage ? [GUIDE_SETUP_AREA, ...menuAreas] : menuAreas;
 
   const [openId, setOpenId] = useState('');
   useEffect(() => {
@@ -186,7 +200,7 @@ export function GuidePage() {
                 <p className="text-sm text-muted-foreground">{t(`questions.${area.id}`)}</p>
               </div>
             </div>
-            {area.href ? (
+            {area.id === 'setup' ? null : area.href ? (
               <Button size="sm" nativeButton={false} render={<Link href={area.href} />}>
                 {t('openArea', { area: name })}
               </Button>
@@ -197,54 +211,71 @@ export function GuidePage() {
             )}
           </div>
 
-          <div className="mt-5">
-            <div
-              aria-hidden
-              className="hidden gap-4 border-b pb-2 text-xs font-medium text-muted-foreground @3xl:grid @3xl:grid-cols-[9rem_1fr_1fr_auto]"
-            >
-              <span>{t('tab')}</span>
-              <span>{t('see')}</span>
-              <span>{t('do')}</span>
-              <span className="invisible">{t('open')}</span>
+          {area.id === 'setup' && activeBrandId && (
+            <GuideSetup
+              brandId={activeBrandId}
+              steps={guideSetupSteps({
+                brandId: activeBrandId,
+                sellsOnline: isEcommerceBrand(activeBrand),
+                canInvite: canAdmin,
+                teamSection: settingsItems.some((item) => item.id === 'team')
+                  ? 'team'
+                  : 'roles-access',
+              })}
+              lockedLabel={noCardTrial ? t('trial') : t('plan')}
+            />
+          )}
+
+          {area.rows.length > 0 && (
+            <div className="mt-5">
+              <div
+                aria-hidden
+                className="hidden gap-4 border-b pb-2 text-xs font-medium text-muted-foreground @3xl:grid @3xl:grid-cols-[9rem_1fr_1fr_auto]"
+              >
+                <span>{t('tab')}</span>
+                <span>{t('see')}</span>
+                <span>{t('do')}</span>
+                <span className="invisible">{t('open')}</span>
+              </div>
+              <ul className="divide-y" data-slot="guide-rows">
+                {area.rows.map((row) => (
+                  <li
+                    key={row.label}
+                    data-guide-row={row.id}
+                    className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 text-sm @3xl:grid-cols-[9rem_1fr_1fr_auto]"
+                  >
+                    <span className="font-medium">
+                      {tAll(row.label)}
+                      {locked(row) && (
+                        <Badge variant="outline" className="ms-2 @3xl:ms-0 @3xl:mt-1">
+                          {noCardTrial ? t('trial') : t('plan')}
+                        </Badge>
+                      )}
+                    </span>
+                    <span className="col-span-2 text-muted-foreground @3xl:col-span-1">
+                      {t(`rows.${row.id}.see`)}
+                    </span>
+                    <span className="col-span-2 @3xl:col-span-1">{t(`rows.${row.id}.do`)}</span>
+                    <span className="col-start-2 row-start-1 text-end @3xl:col-start-4">
+                      {row.href && !locked(row) ? (
+                        <Link
+                          href={row.href}
+                          aria-label={t('openArea', { area: tAll(row.label) })}
+                          className={LINK}
+                        >
+                          {t('open')}
+                        </Link>
+                      ) : (
+                        <span aria-hidden className="invisible">
+                          {t('open')}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="divide-y" data-slot="guide-rows">
-              {area.rows.map((row) => (
-                <li
-                  key={row.label}
-                  data-guide-row={row.id}
-                  className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 text-sm @3xl:grid-cols-[9rem_1fr_1fr_auto]"
-                >
-                  <span className="font-medium">
-                    {tAll(row.label)}
-                    {locked(row) && (
-                      <Badge variant="outline" className="ms-2 @3xl:ms-0 @3xl:mt-1">
-                        {noCardTrial ? t('trial') : t('plan')}
-                      </Badge>
-                    )}
-                  </span>
-                  <span className="col-span-2 text-muted-foreground @3xl:col-span-1">
-                    {t(`rows.${row.id}.see`)}
-                  </span>
-                  <span className="col-span-2 @3xl:col-span-1">{t(`rows.${row.id}.do`)}</span>
-                  <span className="col-start-2 row-start-1 text-end @3xl:col-start-4">
-                    {row.href && !locked(row) ? (
-                      <Link
-                        href={row.href}
-                        aria-label={t('openArea', { area: tAll(row.label) })}
-                        className={LINK}
-                      >
-                        {t('open')}
-                      </Link>
-                    ) : (
-                      <span aria-hidden className="invisible">
-                        {t('open')}
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          )}
 
           {area.id === 'settings' && (
             <div className="mt-5 space-y-5">
@@ -277,7 +308,7 @@ export function GuidePage() {
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-4">
-            {chatPanel?.available && (
+            {chatPanel?.available && area.id !== 'setup' && (
               <Button
                 variant="outline"
                 size="sm"

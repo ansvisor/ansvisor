@@ -32206,7 +32206,8 @@
       "audit": "¿Puede la IA leer sus páginas?",
       "reports": "¿Qué envía a su equipo o cliente?",
       "mcp": "¿Cómo se usa Ansvisor en ChatGPT o Claude?",
-      "settings": "¿Quién ve qué, y qué está conectado?"
+      "settings": "¿Quién ve qué, y qué está conectado?",
+      "setup": "¿Qué debe conectar y completar para sacar el máximo partido a Ansvisor?"
     },
     "rows": {
       "home": {
@@ -32419,6 +32420,64 @@
       "manager": "Prompts, competidores, contenido, publicación y conexiones.",
       "analyst": "Lee todo, trabaja en acciones, escribe borradores y lanza auditorías.",
       "agency_partner": "Lo mismo que un analista, para personas ajenas a su empresa."
+    },
+    "setup": {
+      "title": "Configuración recomendada",
+      "progress": "{done} de {total} completados",
+      "done": "Listo",
+      "actions": {
+        "connect": "Conectar",
+        "add": "Añadir",
+        "invite": "Invitar",
+        "run": "Iniciar",
+        "choose": "Elegir"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Añadir el código de AI Traffic a su sitio",
+          "gain": "Cuenta las visitas que le envía la IA. AI Traffic empieza con él."
+        },
+        "gsc": {
+          "title": "Conectar Google Search Console",
+          "gain": "Las ideas de prompts y contenido salen de lo que la gente ya busca para encontrarle."
+        },
+        "ga": {
+          "title": "Conectar Google Analytics",
+          "gain": "Muestra qué visitas de la IA se quedan y convierten."
+        },
+        "feed": {
+          "title": "Añadir su catálogo de productos",
+          "gain": "Los prompts de compra salen de sus propias categorías y productos."
+        },
+        "team": {
+          "title": "Invitar a su equipo",
+          "gain": "Quienes escriben, publican e informan ven los mismos datos. Usted elige el rol de cada persona."
+        },
+        "keywords": {
+          "title": "Añadir sus palabras clave de Google",
+          "gain": "Las palabras clave que ya trabaja se convierten en prompts que puede seguir."
+        },
+        "rules": {
+          "title": "Definir sus reglas de contenido",
+          "gain": "Palabras que evitar y sitios que nunca citar, aplicados en cada borrador."
+        },
+        "audit": {
+          "title": "Iniciar su primera auditoría del sitio",
+          "gain": "Encuentra lo que impide que la IA lea y cite sus páginas."
+        },
+        "cms": {
+          "title": "Conectar su CMS",
+          "gain": "Envíe los borradores terminados a WordPress, Webflow y otros sin copiar y pegar."
+        },
+        "bots": {
+          "title": "Conectar sus registros de bots de IA",
+          "gain": "Muestra qué bots de IA leen sus páginas, según los registros de su sitio."
+        },
+        "alerts": {
+          "title": "Elegir sus alertas",
+          "gain": "Entérese de los grandes cambios por correo electrónico o en Slack."
+        }
+      }
     }
   }
 }

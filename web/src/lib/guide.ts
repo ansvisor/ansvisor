@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Briefcase, Plug, Settings } from 'lucide-react';
+import { Briefcase, ListChecks, Plug, Settings } from 'lucide-react';
 import type { NavChild, NavGroup, NavItem } from '@/config/dashboard';
 import type { Feature } from '@/config/plans';
 import type { PaletteGates } from '@/lib/command-palette';
@@ -20,6 +20,7 @@ import { PORTFOLIO_PATH } from '@/lib/portfolio';
  */
 
 export type GuideAreaId =
+  | 'setup'
   | 'chat'
   | 'portfolio'
   | 'insights'
@@ -54,7 +55,7 @@ export interface GuideArea {
   /** The menu heading it is under: a key of `nav`, null for none. */
   group: 'analytics' | 'execution' | 'more' | null;
   icon: ComponentType<{ className?: string }>;
-  /** Null for MCP, which opens a window rather than a page. */
+  /** Null for MCP, which opens a window rather than a page, and for the setup, read here. */
   href: string | null;
   rows: GuideRow[];
   /** Its guide on the documentation site. */
@@ -138,6 +139,16 @@ const PAGE_ROWS: Record<string, { id: string; label: string }> = {
   '/dashboard/audit': { id: 'aOverview', label: 'nav.overview' },
   '/dashboard/audit?tab=pages': { id: 'aPages', label: 'nav.auditPages' },
   '/dashboard/audit?tab=issues': { id: 'aIssues', label: 'nav.auditIssues' },
+};
+
+/** "Recommended setup", first in the list for those who can connect things (lib/guide-setup.ts). */
+export const GUIDE_SETUP_AREA: GuideArea = {
+  id: 'setup',
+  label: 'guide.setup.title',
+  group: null,
+  icon: ListChecks,
+  href: null,
+  rows: [],
 };
 
 /** The menu's areas the Guide explains, by address. */

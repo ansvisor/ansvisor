@@ -13,12 +13,23 @@ const state = vi.hoisted(() => ({
   noCardTrial: false,
   panel: null as null | { available: boolean; fill: (text: string) => void },
   openApps: vi.fn(),
+  role: 'analyst',
+  brandId: null as string | null,
+  setup: vi.fn(),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a {...rest}>{children}</a>
   ),
 }));
+vi.mock('@/hooks/use-user-role', () => ({
+  useUserRole: () => ({
+    role: state.role,
+    canManage: state.role === 'admin' || state.role === 'manager',
+    canAdmin: state.role === 'admin',
+  }),
+}));
+vi.mock('@/lib/actions/guide-setup', () => ({ getGuideSetup: state.setup }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -53,7 +64,8 @@ vi.mock('@/stores/use-connect-ai-apps-store', () => ({
   useConnectAiAppsStore: (read: (s: unknown) => unknown) => read({ setOpen: state.openApps }),
 }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (read: (s: unknown) => unknown) => read({ brands: [], activeBrandId: null }),
+  useBrandStore: (read: (s: unknown) => unknown) =>
+    read({ brands: [], activeBrandId: state.brandId }),
 }));
 
 import { GuidePage } from './guide-page';
@@ -83,6 +95,9 @@ beforeEach(() => {
   state.noCardTrial = false;
   state.panel = null;
   state.openApps.mockReset();
+  state.role = 'analyst';
+  state.brandId = null;
+  state.setup.mockReset().mockResolvedValue({ done: ['gsc'], locked: ['bots'] });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -157,4 +172,32 @@ it('ends with Settings: the roles, menu access, and the rest under And more', ()
   const more = container.querySelector('[data-slot="guide-more-settings"]')!;
   expect([...more.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Activity log']);
   expect(container.textContent).not.toContain('Next:');
+});
+
+it('opens on the recommended setup for an admin, ticked from the brand', async () => {
+  state.role = 'admin';
+  state.brandId = 'b1';
+  await act(async () => show());
+  expect(area()).toBe('Recommended setup');
+  expect(state.setup).toHaveBeenCalledWith('b1');
+  const row = (key: string) => container.querySelector(`[data-guide-setup="${key}"]`);
+  expect(row('gsc')?.textContent).toContain('Done');
+  expect(row('team')?.querySelector('a')?.getAttribute('href')).toBe(
+    '/dashboard/settings/roles-access',
+  );
+  // The plan has no bot logs: no way in, and not counted.
+  expect(row('bots')?.querySelector('a')).toBeNull();
+  expect(container.textContent).toContain('1 of 9 done');
+  // Not a store: no catalog.
+  expect(row('feed')).toBeNull();
+});
+
+it("leaves the setup out for someone who can't change it, and the invite for a manager", async () => {
+  state.brandId = 'b1';
+  show();
+  expect(listed()).not.toContain('Recommended setup');
+  state.role = 'manager';
+  await act(async () => show());
+  expect(listed()[0]).toBe('Recommended setup');
+  expect(container.querySelector('[data-guide-setup="team"]')).toBeNull();
 });

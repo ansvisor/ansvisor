@@ -32200,7 +32200,8 @@
       "audit": "AI sayfalarınızı okuyabiliyor mu?",
       "reports": "Ekibinize ya da müşterinize ne gönderiyorsunuz?",
       "mcp": "Ansvisor'ı ChatGPT ya da Claude içinde nasıl kullanırsınız?",
-      "settings": "Kim neyi görür, neler bağlı?"
+      "settings": "Kim neyi görür, neler bağlı?",
+      "setup": "Ansvisor'dan en çok verimi almak için neleri bağlamalı ve doldurmalısınız?"
     },
     "rows": {
       "home": {
@@ -32413,6 +32414,64 @@
       "manager": "Promptlar, rakipler, içerik, yayınlama ve bağlantılar.",
       "analyst": "Her şeyi okur, aksiyonlarda çalışır, taslak yazar, denetim başlatır.",
       "agency_partner": "Analist ile aynı; şirketinizin dışındaki kişiler için."
+    },
+    "setup": {
+      "title": "Önerilen kurulum",
+      "progress": "{total} adımın {done} tanesi tamam",
+      "done": "Tamam",
+      "actions": {
+        "connect": "Bağla",
+        "add": "Ekle",
+        "invite": "Davet et",
+        "run": "Başlat",
+        "choose": "Seç"
+      },
+      "steps": {
+        "snippet": {
+          "title": "AI Traffic kodunu sitenize ekleyin",
+          "gain": "Yapay zekânın size gönderdiği ziyaretleri sayar. AI Traffic onunla başlar."
+        },
+        "gsc": {
+          "title": "Google Search Console'u bağlayın",
+          "gain": "Prompt ve içerik fikirleri, insanların sizi bulmak için yaptığı aramalardan gelir."
+        },
+        "ga": {
+          "title": "Google Analytics'i bağlayın",
+          "gain": "Yapay zekâdan gelen hangi ziyaretlerin kaldığını ve dönüştüğünü gösterir."
+        },
+        "feed": {
+          "title": "Ürün kataloğunuzu ekleyin",
+          "gain": "Alışveriş promptları kendi kategorilerinizden ve ürünlerinizden gelir."
+        },
+        "team": {
+          "title": "Ekip arkadaşlarınızı davet edin",
+          "gain": "Yazan, yayınlayan ve raporlayan herkes aynı veriyi görür. Rollerini siz seçersiniz."
+        },
+        "keywords": {
+          "title": "Google arama kelimelerinizi ekleyin",
+          "gain": "Zaten hedeflediğiniz kelimeler, takip edebileceğiniz promptlara dönüşür."
+        },
+        "rules": {
+          "title": "İçerik kurallarınızı belirleyin",
+          "gain": "Kullanılmayacak kelimeler ve kaynak gösterilmeyecek siteler, her taslakta uygulanır."
+        },
+        "audit": {
+          "title": "İlk site denetiminizi yapın",
+          "gain": "Yapay zekânın sayfalarınızı okumasını ve alıntılamasını neyin engellediğini bulur."
+        },
+        "cms": {
+          "title": "CMS'inizi bağlayın",
+          "gain": "Biten taslakları kopyalayıp yapıştırmadan WordPress, Webflow ve diğerlerine gönderin."
+        },
+        "bots": {
+          "title": "Yapay zekâ bot kayıtlarınızı bağlayın",
+          "gain": "Sitenizin kendi kayıtlarından, hangi yapay zekâ botlarının sayfalarınızı okuduğunu gösterir."
+        },
+        "alerts": {
+          "title": "Bildirimlerinizi seçin",
+          "gain": "Büyük değişiklikleri e-postayla veya Slack'ten öğrenin."
+        }
+      }
     }
   }
 }

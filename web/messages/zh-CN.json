@@ -32156,7 +32156,8 @@
       "audit": "AI 能读懂您的页面吗？",
       "reports": "您向团队或客户发送什么？",
       "mcp": "如何在 ChatGPT 或 Claude 中使用 Ansvisor？",
-      "settings": "谁能看到什么，连接了什么？"
+      "settings": "谁能看到什么，连接了什么？",
+      "setup": "应该连接和填写哪些内容，才能充分发挥 Ansvisor 的作用？"
     },
     "rows": {
       "home": {
@@ -32369,6 +32370,64 @@
       "manager": "Prompt、竞争对手、内容、发布和连接。",
       "analyst": "可查看全部内容，处理行动，撰写草稿并运行审计。",
       "agency_partner": "与分析师相同，适用于公司外部的人员。"
+    },
+    "setup": {
+      "title": "推荐设置",
+      "progress": "已完成 {done}/{total}",
+      "done": "已完成",
+      "actions": {
+        "connect": "连接",
+        "add": "添加",
+        "invite": "邀请",
+        "run": "运行",
+        "choose": "选择"
+      },
+      "steps": {
+        "snippet": {
+          "title": "将 AI Traffic 代码添加到您的网站",
+          "gain": "统计 AI 为您带来的访问。AI Traffic 由此开始。"
+        },
+        "gsc": {
+          "title": "连接 Google Search Console",
+          "gain": "提示词和内容创意来自人们已经用来找到您的搜索。"
+        },
+        "ga": {
+          "title": "连接 Google Analytics",
+          "gain": "显示哪些来自 AI 的访问会停留并转化。"
+        },
+        "feed": {
+          "title": "添加产品目录",
+          "gain": "购物提示词来自您自己的类别和产品。"
+        },
+        "team": {
+          "title": "邀请团队成员",
+          "gain": "负责撰写、发布和报告的人看到相同的数据。每个人的角色由您选择。"
+        },
+        "keywords": {
+          "title": "添加您的 Google 搜索关键词",
+          "gain": "您已在投入的关键词会变成可跟踪的提示词。"
+        },
+        "rules": {
+          "title": "设置内容规则",
+          "gain": "要避免的词语和绝不引用的网站，每篇草稿都会遵守。"
+        },
+        "audit": {
+          "title": "运行首次网站审核",
+          "gain": "找出阻碍 AI 读取和引用您页面的问题。"
+        },
+        "cms": {
+          "title": "连接您的 CMS",
+          "gain": "无需复制粘贴，即可将完成的草稿发送到 WordPress、Webflow 等平台。"
+        },
+        "bots": {
+          "title": "连接 AI 机器人日志",
+          "gain": "根据您网站自己的日志，显示哪些 AI 机器人读取了您的页面。"
+        },
+        "alerts": {
+          "title": "选择提醒",
+          "gain": "通过电子邮件或 Slack 了解重大变化。"
+        }
+      }
     }
   }
 }

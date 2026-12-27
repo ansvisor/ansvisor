@@ -161,7 +161,9 @@ export default function BrandSettingsPage({ params, searchParams }: PageProps) {
             brand={brand}
             onUpdate={(updated) => updateBrandStore(brand.id, updated)}
           />
-          <ContentRulesCard brandId={brand.id} />
+          <div id="content-rules" className="scroll-mt-20">
+            <ContentRulesCard brandId={brand.id} />
+          </div>
           <TrackingTimeCard
             brand={brand}
             onUpdate={(updated) => updateBrandStore(brand.id, updated)}

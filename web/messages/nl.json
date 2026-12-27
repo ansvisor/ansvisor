@@ -32208,7 +32208,8 @@
       "audit": "Kan AI uw pagina's lezen?",
       "reports": "Wat stuurt u naar uw team of klant?",
       "mcp": "Hoe gebruikt u Ansvisor in ChatGPT of Claude?",
-      "settings": "Wie ziet wat, en wat is gekoppeld?"
+      "settings": "Wie ziet wat, en wat is gekoppeld?",
+      "setup": "Wat kunt u het beste koppelen en invullen om alles uit Ansvisor te halen?"
     },
     "rows": {
       "home": {
@@ -32421,6 +32422,64 @@
       "manager": "Prompts, concurrenten, content, publiceren en koppelingen.",
       "analyst": "Leest alles, werkt aan acties, schrijft concepten en start audits.",
       "agency_partner": "Hetzelfde als een analist, voor mensen buiten uw bedrijf."
+    },
+    "setup": {
+      "title": "Aanbevolen instellingen",
+      "progress": "{done} van {total} klaar",
+      "done": "Klaar",
+      "actions": {
+        "connect": "Koppelen",
+        "add": "Toevoegen",
+        "invite": "Uitnodigen",
+        "run": "Starten",
+        "choose": "Kiezen"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Voeg de AI Traffic-code toe aan uw site",
+          "gain": "Telt de bezoeken die AI u stuurt. AI Traffic begint ermee."
+        },
+        "gsc": {
+          "title": "Koppel Google Search Console",
+          "gain": "Ideeën voor prompts en content komen uit wat mensen al zoeken om u te vinden."
+        },
+        "ga": {
+          "title": "Koppel Google Analytics",
+          "gain": "Laat zien welke AI-bezoeken blijven en converteren."
+        },
+        "feed": {
+          "title": "Voeg uw productcatalogus toe",
+          "gain": "Shoppingprompts komen uit uw eigen categorieën en producten."
+        },
+        "team": {
+          "title": "Nodig uw collega's uit",
+          "gain": "Wie schrijft, publiceert en rapporteert ziet dezelfde gegevens. U kiest ieders rol."
+        },
+        "keywords": {
+          "title": "Voeg uw Google-zoekwoorden toe",
+          "gain": "De zoekwoorden waar u al op mikt, worden prompts die u kunt volgen."
+        },
+        "rules": {
+          "title": "Stel uw contentregels in",
+          "gain": "Woorden om te vermijden en sites om nooit te citeren, gevolgd in elk concept."
+        },
+        "audit": {
+          "title": "Start uw eerste site-audit",
+          "gain": "Vindt wat AI belet om uw pagina's te lezen en te citeren."
+        },
+        "cms": {
+          "title": "Koppel uw CMS",
+          "gain": "Stuur voltooide concepten naar WordPress, Webflow en meer zonder kopiëren en plakken."
+        },
+        "bots": {
+          "title": "Koppel uw AI-botlogs",
+          "gain": "Laat via de logs van uw site zien welke AI-bots uw pagina's lezen."
+        },
+        "alerts": {
+          "title": "Kies uw meldingen",
+          "gain": "Hoor via e-mail of Slack over grote veranderingen."
+        }
+      }
     }
   }
 }

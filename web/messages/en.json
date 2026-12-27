@@ -32185,7 +32185,8 @@
       "audit": "Can AI read your pages?",
       "reports": "What do you send to your team or client?",
       "mcp": "How do you use Ansvisor in ChatGPT or Claude?",
-      "settings": "Who sees what, and what is connected?"
+      "settings": "Who sees what, and what is connected?",
+      "setup": "What should you connect and fill in to get the most out of Ansvisor?"
     },
     "rows": {
       "home": {
@@ -32398,6 +32399,64 @@
       "manager": "Prompts, competitors, content, publishing and connections.",
       "analyst": "Reads everything, works on actions, writes drafts and runs audits.",
       "agency_partner": "The same as an analyst, for people outside your company."
+    },
+    "setup": {
+      "title": "Recommended setup",
+      "progress": "{done} of {total} done",
+      "done": "Done",
+      "actions": {
+        "connect": "Connect",
+        "add": "Add",
+        "invite": "Invite",
+        "run": "Run",
+        "choose": "Choose"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Add the AI Traffic code to your site",
+          "gain": "Counts the visits AI sends you. AI Traffic starts with it."
+        },
+        "gsc": {
+          "title": "Connect Google Search Console",
+          "gain": "Prompt and content ideas come from what people already search to find you."
+        },
+        "ga": {
+          "title": "Connect Google Analytics",
+          "gain": "Shows which AI visits stay and convert."
+        },
+        "feed": {
+          "title": "Add your product catalog",
+          "gain": "Shopping prompts come from your own categories and products."
+        },
+        "team": {
+          "title": "Invite your teammates",
+          "gain": "The people who write, publish and report see the same data. You choose each one's role."
+        },
+        "keywords": {
+          "title": "Add your Google Search keywords",
+          "gain": "The keywords you already target become prompts you can track."
+        },
+        "rules": {
+          "title": "Set your content rules",
+          "gain": "Words to avoid and sites never to cite, followed in every draft."
+        },
+        "audit": {
+          "title": "Run your first site audit",
+          "gain": "Finds what keeps AI from reading and quoting your pages."
+        },
+        "cms": {
+          "title": "Connect your CMS",
+          "gain": "Send finished drafts to WordPress, Webflow and more without copying and pasting."
+        },
+        "bots": {
+          "title": "Connect your AI bot logs",
+          "gain": "Shows which AI bots read your pages, from your site's own logs."
+        },
+        "alerts": {
+          "title": "Choose your alerts",
+          "gain": "Hear about big changes by e-mail or in Slack."
+        }
+      }
     }
   }
 }

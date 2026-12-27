@@ -32202,7 +32202,8 @@
       "audit": "Czy AI potrafi przeczytać Twoje strony?",
       "reports": "Co wysyłasz zespołowi lub klientowi?",
       "mcp": "Jak używać Ansvisor w ChatGPT lub Claude?",
-      "settings": "Kto co widzi i co jest połączone?"
+      "settings": "Kto co widzi i co jest połączone?",
+      "setup": "Co połączyć i uzupełnić, żeby jak najlepiej korzystać z Ansvisor?"
     },
     "rows": {
       "home": {
@@ -32415,6 +32416,64 @@
       "manager": "Prompty, konkurenci, treści, publikowanie i połączenia.",
       "analyst": "Czyta wszystko, pracuje nad działaniami, pisze szkice i uruchamia audyty.",
       "agency_partner": "To samo co analityk, dla osób spoza Twojej firmy."
+    },
+    "setup": {
+      "title": "Zalecana konfiguracja",
+      "progress": "Gotowe: {done} z {total}",
+      "done": "Gotowe",
+      "actions": {
+        "connect": "Połącz",
+        "add": "Dodaj",
+        "invite": "Zaproś",
+        "run": "Uruchom",
+        "choose": "Wybierz"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Dodaj kod AI Traffic do swojej strony",
+          "gain": "Liczy wizyty, które wysyła Ci AI. Od niego zaczyna się AI Traffic."
+        },
+        "gsc": {
+          "title": "Połącz Google Search Console",
+          "gain": "Pomysły na prompty i treści pochodzą z tego, czego ludzie już szukają, żeby Cię znaleźć."
+        },
+        "ga": {
+          "title": "Połącz Google Analytics",
+          "gain": "Pokazuje, które wizyty z AI zostają i konwertują."
+        },
+        "feed": {
+          "title": "Dodaj katalog produktów",
+          "gain": "Prompty zakupowe powstają z Twoich własnych kategorii i produktów."
+        },
+        "team": {
+          "title": "Zaproś zespół",
+          "gain": "Osoby, które piszą, publikują i raportują, widzą te same dane. Ty wybierasz rolę każdej z nich."
+        },
+        "keywords": {
+          "title": "Dodaj swoje słowa kluczowe z Google",
+          "gain": "Słowa kluczowe, na które już stawiasz, stają się promptami do śledzenia."
+        },
+        "rules": {
+          "title": "Ustal zasady treści",
+          "gain": "Słowa do unikania i strony, których nigdy nie cytować, przestrzegane w każdym szkicu."
+        },
+        "audit": {
+          "title": "Uruchom pierwszy audyt strony",
+          "gain": "Znajduje to, co przeszkadza AI czytać i cytować Twoje strony."
+        },
+        "cms": {
+          "title": "Połącz swój CMS",
+          "gain": "Wysyłaj gotowe szkice do WordPressa, Webflow i innych bez kopiowania i wklejania."
+        },
+        "bots": {
+          "title": "Połącz logi botów AI",
+          "gain": "Pokazuje na podstawie logów Twojej strony, które boty AI czytają Twoje podstrony."
+        },
+        "alerts": {
+          "title": "Wybierz powiadomienia",
+          "gain": "Dowiaduj się o dużych zmianach e-mailem lub na Slacku."
+        }
+      }
     }
   }
 }

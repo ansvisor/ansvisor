@@ -32183,7 +32183,8 @@
       "audit": "AI가 우리 페이지를 읽을 수 있나요?",
       "reports": "팀이나 고객에게 무엇을 보내시나요?",
       "mcp": "ChatGPT나 Claude에서 Ansvisor를 어떻게 쓰나요?",
-      "settings": "누가 무엇을 보고, 무엇이 연결되어 있나요?"
+      "settings": "누가 무엇을 보고, 무엇이 연결되어 있나요?",
+      "setup": "Ansvisor를 최대한 활용하려면 무엇을 연결하고 입력해야 하나요?"
     },
     "rows": {
       "home": {
@@ -32396,6 +32397,64 @@
       "manager": "Prompt, 경쟁사, 콘텐츠, 게시, 연결.",
       "analyst": "모두 읽고, 액션을 처리하고, 초안을 쓰고, 감사를 실행합니다.",
       "agency_partner": "분석가와 같으며, 회사 밖 사람을 위한 역할입니다."
+    },
+    "setup": {
+      "title": "권장 설정",
+      "progress": "{total}개 중 {done}개 완료",
+      "done": "완료",
+      "actions": {
+        "connect": "연결",
+        "add": "추가",
+        "invite": "초대",
+        "run": "시작",
+        "choose": "선택"
+      },
+      "steps": {
+        "snippet": {
+          "title": "사이트에 AI Traffic 코드 추가",
+          "gain": "AI가 보내는 방문을 집계합니다. AI Traffic은 여기서 시작됩니다."
+        },
+        "gsc": {
+          "title": "Google Search Console 연결",
+          "gain": "프롬프트와 콘텐츠 아이디어가 사람들이 이미 검색하는 내용에서 나옵니다."
+        },
+        "ga": {
+          "title": "Google Analytics 연결",
+          "gain": "AI에서 온 어떤 방문이 머물고 전환되는지 보여 줍니다."
+        },
+        "feed": {
+          "title": "제품 카탈로그 추가",
+          "gain": "쇼핑 프롬프트가 자사 카테고리와 제품에서 나옵니다."
+        },
+        "team": {
+          "title": "팀원 초대",
+          "gain": "작성, 게시, 보고를 맡은 사람들이 같은 데이터를 봅니다. 각자의 역할은 직접 선택합니다."
+        },
+        "keywords": {
+          "title": "Google 검색 키워드 추가",
+          "gain": "이미 공략 중인 키워드가 추적할 수 있는 프롬프트가 됩니다."
+        },
+        "rules": {
+          "title": "콘텐츠 규칙 설정",
+          "gain": "피할 단어와 인용하지 않을 사이트를 모든 초안에서 지킵니다."
+        },
+        "audit": {
+          "title": "첫 사이트 감사 시작",
+          "gain": "AI가 페이지를 읽고 인용하지 못하게 막는 요소를 찾습니다."
+        },
+        "cms": {
+          "title": "CMS 연결",
+          "gain": "완성된 초안을 복사해 붙여넣지 않고 WordPress, Webflow 등으로 보냅니다."
+        },
+        "bots": {
+          "title": "AI 봇 로그 연결",
+          "gain": "사이트 자체 로그로 어떤 AI 봇이 페이지를 읽는지 보여 줍니다."
+        },
+        "alerts": {
+          "title": "알림 선택",
+          "gain": "큰 변화를 이메일이나 Slack으로 받아 보세요."
+        }
+      }
     }
   }
 }

@@ -32212,7 +32212,8 @@
       "audit": "L'IA peut-elle lire vos pages ?",
       "reports": "Qu'envoyez-vous à votre équipe ou à votre client ?",
       "mcp": "Comment utiliser Ansvisor dans ChatGPT ou Claude ?",
-      "settings": "Qui voit quoi, et qu'est-ce qui est connecté ?"
+      "settings": "Qui voit quoi, et qu'est-ce qui est connecté ?",
+      "setup": "Que connecter et renseigner pour tirer le meilleur parti d’Ansvisor ?"
     },
     "rows": {
       "home": {
@@ -32425,6 +32426,64 @@
       "manager": "Prompts, concurrents, contenu, publication et connexions.",
       "analyst": "Lit tout, travaille sur les actions, rédige des brouillons et lance des audits.",
       "agency_partner": "Comme un analyste, pour des personnes extérieures à votre entreprise."
+    },
+    "setup": {
+      "title": "Configuration recommandée",
+      "progress": "{done} sur {total} terminées",
+      "done": "Terminé",
+      "actions": {
+        "connect": "Connecter",
+        "add": "Ajouter",
+        "invite": "Inviter",
+        "run": "Lancer",
+        "choose": "Choisir"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Ajouter le code AI Traffic à votre site",
+          "gain": "Compte les visites que l’IA vous envoie. AI Traffic commence par là."
+        },
+        "gsc": {
+          "title": "Connecter Google Search Console",
+          "gain": "Les idées de prompts et de contenus viennent de ce que les gens recherchent déjà pour vous trouver."
+        },
+        "ga": {
+          "title": "Connecter Google Analytics",
+          "gain": "Montre quelles visites issues de l’IA restent et convertissent."
+        },
+        "feed": {
+          "title": "Ajouter votre catalogue de produits",
+          "gain": "Les prompts d’achat viennent de vos propres catégories et produits."
+        },
+        "team": {
+          "title": "Inviter vos collègues",
+          "gain": "Ceux qui écrivent, publient et font les rapports voient les mêmes données. Vous choisissez le rôle de chacun."
+        },
+        "keywords": {
+          "title": "Ajouter vos mots-clés Google",
+          "gain": "Les mots-clés que vous visez déjà deviennent des prompts à suivre."
+        },
+        "rules": {
+          "title": "Définir vos règles de contenu",
+          "gain": "Mots à éviter et sites à ne jamais citer, respectés dans chaque brouillon."
+        },
+        "audit": {
+          "title": "Lancer votre premier audit de site",
+          "gain": "Trouve ce qui empêche l’IA de lire et de citer vos pages."
+        },
+        "cms": {
+          "title": "Connecter votre CMS",
+          "gain": "Envoyez les brouillons terminés vers WordPress, Webflow et d’autres sans copier-coller."
+        },
+        "bots": {
+          "title": "Connecter vos journaux de bots IA",
+          "gain": "Montre quels bots IA lisent vos pages, d’après les journaux de votre site."
+        },
+        "alerts": {
+          "title": "Choisir vos alertes",
+          "gain": "Soyez informé des grands changements par e-mail ou dans Slack."
+        }
+      }
     }
   }
 }
