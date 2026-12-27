@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // machine, smaller than CI's runner, it is the likely reason two
   // production builds failed on 13 Dec 2026 while CI's build passed.
   typescript: { ignoreBuildErrors: true },
+  // Temporary, for measuring (tmp-build-memory.yml).
+  experimental: JSON.parse(process.env.X || '{}'),
   // The Docker image (web/Dockerfile) runs the self-contained server that
   // `output: 'standalone'` writes to .next/standalone; its builder stage sets
   // NEXT_OUTPUT. Other builds (Vercel, `yarn build`) keep the default output.
