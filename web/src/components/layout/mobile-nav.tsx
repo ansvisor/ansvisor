@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
 import { FootNavLink } from '@/components/layout/foot-nav-link';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
@@ -374,6 +375,11 @@ export function MobileNav() {
         {/* Connect AI apps under the menu, as the sidebar has it: it opens its
             window, and this menu closes behind it. */}
         <div className="space-y-1 p-2">
+          <FootNavLink
+            item={GUIDE_NAV_ITEM}
+            onNavigate={() => setOpen(false)}
+            className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+          />
           {footItems.map((item) => (
             <FootNavLink
               key={item.href}

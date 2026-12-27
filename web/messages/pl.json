@@ -1241,6 +1241,7 @@
     "shopping": "Widoczność produktów",
     "products": "Produkty",
     "reports": "Raporty",
+    "guide": "Przewodnik",
     "settings": "Ustawienia",
     "analytics": "Analityka i dane",
     "execution": "Realizacja",
@@ -32214,5 +32215,314 @@
     },
     "limit": "Możesz sprawdzić 5 witryn na godzinę, a porównanie może zużyć dwie z nich. Spróbuj ponownie za {minutes} min.",
     "removal": "Wyniki pochodzą z publicznych stron w dniu sprawdzenia i nie oceniają firm. Jeśli witryna należy do Ciebie, możesz <link>poprosić nas o usunięcie jej wyniku</link>."
+  },
+  "guide": {
+    "title": "Przewodnik",
+    "description": "Do czego służy każda część Ansvisor, w kolejności Twojego menu.",
+    "areas": "Części Ansvisor",
+    "tab": "Karta",
+    "see": "Co widzisz",
+    "do": "Co zrobić",
+    "open": "Otwórz",
+    "openArea": "Otwórz: {area}",
+    "docs": "Przeczytaj pełny przewodnik",
+    "ask": "Zapytaj: {area}",
+    "question": "Jak korzystać z części „{area}” i na co spojrzeć najpierw?",
+    "next": "Dalej: {area}",
+    "more": "Więcej",
+    "andMore": "I nie tylko",
+    "trial": "Niedostępne w okresie próbnym",
+    "plan": "Niedostępne w Twoim planie",
+    "nextGoal": "Twój następny cel",
+    "headToHead": "Jeden na jednego",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Kto co może",
+    "questions": {
+      "chat": "Chcesz odpowiedzi czy gotowej pracy?",
+      "portfolio": "Jak radzą sobie wszystkie Twoje marki?",
+      "insights": "Czy AI Cię poleca i jak często?",
+      "prompts": "O co Twoi klienci pytają AI?",
+      "competitors": "Kto jest wymieniany zamiast Ciebie?",
+      "traffic": "Co dają Ci wizyty z AI?",
+      "ads": "Gdzie warto płacić za widoczność w AI?",
+      "dashboards": "Jakimi liczbami się dzielisz?",
+      "action-center": "Co zrobić teraz?",
+      "content": "Co napisać lub poprawić?",
+      "audit": "Czy AI potrafi przeczytać Twoje strony?",
+      "reports": "Co wysyłasz zespołowi lub klientowi?",
+      "mcp": "Jak używać Ansvisor w ChatGPT lub Claude?",
+      "settings": "Kto co widzi i co jest połączone?",
+      "setup": "Co połączyć i uzupełnić, żeby jak najlepiej korzystać z Ansvisor?"
+    },
+    "rows": {
+      "home": {
+        "see": "Czat, który zna dane Twojej marki.",
+        "do": "Pytaj własnymi słowami, w dowolnym języku."
+      },
+      "panel": {
+        "see": "Ten sam Czat obok strony, na której jesteś.",
+        "do": "Kliknij go w prawym górnym rogu strony."
+      },
+      "inbox": {
+        "see": "To, co czeka na Twoją zgodę, i sugestie dla Ciebie.",
+        "do": "Zatwierdź, zmień lub pomiń każdą pozycję."
+      },
+      "skills": {
+        "see": "Gotowe zadania uruchamiane jednym krokiem.",
+        "do": "Wpisz / w czacie i wybierz jedno."
+      },
+      "files": {
+        "see": "To, co Czat przygotował, a Ty zapisujesz.",
+        "do": "Pobierz lub pracuj dalej od tego miejsca."
+      },
+      "jobs": {
+        "see": "Praca, którą Czat wykona później lub cyklicznie.",
+        "do": "Poproś: „W każdy poniedziałek wyślij mi raport tygodniowy”."
+      },
+      "chatSettings": {
+        "see": "Twoje ustawienia Czatu.",
+        "do": "Określ, jak Czat odpowiada i co może robić."
+      },
+      "portfolio": {
+        "see": "Wszystkie Twoje marki obok siebie.",
+        "do": "Najpierw otwórz markę, która spadła."
+      },
+      "overview": {
+        "see": "Twój wynik, miejsce wśród konkurentów i to, co się zmieniło.",
+        "do": "Zaczynaj tu co tydzień: zobacz, co się ruszyło, a potem dlaczego."
+      },
+      "mentions": {
+        "see": "Gdzie odpowiedzi AI Cię wymieniają, jakim tonem i obok kogo.",
+        "do": "Przeczytaj odpowiedzi, które Cię pomijają lub źle opisują."
+      },
+      "citations": {
+        "see": "Witryny i strony, na których AI opiera się na Twoim rynku.",
+        "do": "Znajdź witryny, które cytują rywali, a nie Ciebie."
+      },
+      "products": {
+        "see": "Które Twoje produkty pokazują zakupowe odpowiedzi AI.",
+        "do": "Popraw produkty, które się nie pokazują."
+      },
+      "tracked": {
+        "see": "Pytania, które zadajemy AI za Ciebie, z Twoim miejscem w odpowiedziach.",
+        "do": "Otwórz jedno, aby przeczytać same odpowiedzi."
+      },
+      "suggestions": {
+        "see": "Nowe pytania z Twoich danych, tematów, stron lub słów kluczowych.",
+        "do": "Znajdź nowe prompty i kliknij + przy ważnych."
+      },
+      "topics": {
+        "see": "Twoje prompty pogrupowane według tematu.",
+        "do": "Zobacz, który temat wygrywasz, a który wymaga pracy."
+      },
+      "fanouts": {
+        "see": "Wyszukiwania, które AI wykonuje przed odpowiedzią.",
+        "do": "Użyj tych słów na swoich stronach."
+      },
+      "nextGoal": {
+        "see": "Rywal tuż nad Tobą i różnica do odrobienia.",
+        "do": "Pracuj nad tym, co zmniejsza różnicę."
+      },
+      "headToHead": {
+        "see": "Ty i jeden rywal, platforma po platformie i temat po temacie.",
+        "do": "Wybierz jednego ze śledzonych konkurentów."
+      },
+      "tOverview": {
+        "see": "Wizyty od asystentów AI i ich trend.",
+        "do": "Najpierw połącz źródło; strona pokaże jak."
+      },
+      "tPages": {
+        "see": "Które strony dostają wizyty z AI.",
+        "do": "Popraw strony, które AI pomija."
+      },
+      "tLedger": {
+        "see": "Zamówienia, formularze i transakcje, które przyszły z AI.",
+        "do": "Włącz konwersje, aby się wypełnił."
+      },
+      "tGoogle": {
+        "see": "Twoje wyszukiwania i kliknięcia z Search Console.",
+        "do": "Zobacz, czy AI zmienia Twój ruch z Google."
+      },
+      "tBots": {
+        "see": "Które boty AI czytają Twoją witrynę.",
+        "do": "Sprawdź, czy docierają do ważnych stron."
+      },
+      "tVisits": {
+        "see": "Ostatnie wizyty z AI, jedna po drugiej.",
+        "do": "Sprawdź, czy konfiguracja działa."
+      },
+      "ads": {
+        "see": "Odpowiedzi zdobyte i płatne obok siebie.",
+        "do": "Zobacz, gdzie reklama daje to, czego nie dają Twoje strony."
+      },
+      "dashboards": {
+        "see": "Karty z kilku stron na jednej.",
+        "do": "Utwórz pulpit i dodaj karty, które raportujesz."
+      },
+      "playbook": {
+        "see": "Plan działania dla Twojego typu witryny.",
+        "do": "Wybierz trasę. Kroki zaznaczają się same na podstawie Twoich danych."
+      },
+      "today": {
+        "see": "Co się zmieniło, co zrobić i co na Ciebie czeka.",
+        "do": "Otwieraj po zalogowaniu."
+      },
+      "actions": {
+        "see": "Każde zadanie z powodem i wynikiem.",
+        "do": "Weź pierwsze z góry."
+      },
+      "signals": {
+        "see": "Co się zmieniło po ostatnich wynikach.",
+        "do": "Otwórz jeden, aby zobaczyć dowód."
+      },
+      "agents": {
+        "see": "Praca, która dzieje się sama, według harmonogramu lub po zmianie.",
+        "do": "Zacznij od gotowego agenta."
+      },
+      "opportunities": {
+        "see": "Co napisać lub zmienić, aby AI Cię wymieniało.",
+        "do": "Otwórz jedną i zacznij szkic lub brief."
+      },
+      "plan": {
+        "see": "Co dalej stworzyć, poprawić lub chronić, po kolei.",
+        "do": "Zacznij od góry."
+      },
+      "calendar": {
+        "see": "Co jest zaplanowane i opublikowane, tydzień po tygodniu.",
+        "do": "Przypisz każdemu szkicowi dzień."
+      },
+      "editor": {
+        "see": "Miejsce, gdzie piszesz stronę, mając dane obok.",
+        "do": "Dokończ szkic i wyślij go na swoją witrynę."
+      },
+      "faqs": {
+        "see": "Pytania klientów z odpowiedziami na stronach, które już masz.",
+        "do": "Wybierz strony, zatwierdź pytania, wyślij jako szkice."
+      },
+      "library": {
+        "see": "Każda strona napisana lub zmieniona tutaj.",
+        "do": "Znajdź szkic i pisz dalej."
+      },
+      "aOverview": {
+        "see": "Twój wynik w czasie i ostatni audyt.",
+        "do": "Uruchom audyt, aby sprawdzić stronę."
+      },
+      "aPages": {
+        "see": "Każda sprawdzona strona z wynikiem.",
+        "do": "Otwórz stronę, aby zobaczyć, co poprawić."
+      },
+      "aIssues": {
+        "see": "Problemy znalezione na Twoich stronach.",
+        "do": "Najpierw napraw krytyczne."
+      },
+      "generated": {
+        "see": "Migawka Twoich liczb, która nigdy się nie zmienia.",
+        "do": "Udostępnij ją linkiem lub jako plik."
+      },
+      "scheduled": {
+        "see": "Ten sam raport, wysyłany w wybrane dni.",
+        "do": "Wystarczy ustawić raz."
+      },
+      "mcp": {
+        "see": "Dane Twojej marki w aplikacji AI, której już używasz.",
+        "do": "Wybierz aplikację i zaloguj się."
+      },
+      "sBrands": {
+        "see": "Nazwa, witryna, kraj, język i harmonogram każdej marki.",
+        "do": "Najpierw sprawdź kraj i język."
+      },
+      "sIntegrations": {
+        "see": "Google, Twoja witryna, sklep i używane narzędzia.",
+        "do": "Najpierw połącz Search Console i GA4."
+      },
+      "sTeam": {
+        "see": "Twój zespół i role poszczególnych osób.",
+        "do": "Zaproś osoby i wybierz ich marki."
+      },
+      "sRoles": {
+        "see": "Co każda rola może czytać, zmieniać i uruchamiać.",
+        "do": "Daj każdemu najmniejszą rolę, która wystarczy."
+      },
+      "sMenu": {
+        "see": "Które sekcje menu widzi każda rola i osoba.",
+        "do": "Ukryj to, co zbędne; strony nadal otworzą się z linku."
+      },
+      "sNotifications": {
+        "see": "Jakie e-maile i alerty dostajesz.",
+        "do": "Zostaw tygodniowe, a resztę wyłącz."
+      },
+      "sBilling": {
+        "see": "Twój plan, zużycie i faktury.",
+        "do": "Zmień plan lub dokup, gdy limit się skończy."
+      },
+      "sApi": {
+        "see": "Klucze do API i połączonych aplikacji AI.",
+        "do": "Utwórz osobny klucz dla każdego narzędzia."
+      }
+    },
+    "roles": {
+      "admin": "Wszystko, także osoby, role, rozliczenia i klucze.",
+      "manager": "Prompty, konkurenci, treści, publikowanie i połączenia.",
+      "analyst": "Czyta wszystko, pracuje nad działaniami, pisze szkice i uruchamia audyty.",
+      "agency_partner": "To samo co analityk, dla osób spoza Twojej firmy."
+    },
+    "setup": {
+      "title": "Zalecana konfiguracja",
+      "progress": "Gotowe: {done} z {total}",
+      "done": "Gotowe",
+      "actions": {
+        "connect": "Połącz",
+        "add": "Dodaj",
+        "invite": "Zaproś",
+        "run": "Uruchom",
+        "choose": "Wybierz"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Dodaj kod AI Traffic do swojej strony",
+          "gain": "Liczy wizyty, które wysyła Ci AI. Od niego zaczyna się AI Traffic."
+        },
+        "gsc": {
+          "title": "Połącz Google Search Console",
+          "gain": "Pomysły na prompty i treści pochodzą z tego, czego ludzie już szukają, żeby Cię znaleźć."
+        },
+        "ga": {
+          "title": "Połącz Google Analytics",
+          "gain": "Pokazuje, które wizyty z AI zostają i konwertują."
+        },
+        "feed": {
+          "title": "Dodaj katalog produktów",
+          "gain": "Prompty zakupowe powstają z Twoich własnych kategorii i produktów."
+        },
+        "team": {
+          "title": "Zaproś zespół",
+          "gain": "Osoby, które piszą, publikują i raportują, widzą te same dane. Ty wybierasz rolę każdej z nich."
+        },
+        "keywords": {
+          "title": "Dodaj swoje słowa kluczowe z Google",
+          "gain": "Słowa kluczowe, na które już stawiasz, stają się promptami do śledzenia."
+        },
+        "rules": {
+          "title": "Ustal zasady treści",
+          "gain": "Słowa do unikania i strony, których nigdy nie cytować, przestrzegane w każdym szkicu."
+        },
+        "audit": {
+          "title": "Uruchom pierwszy audyt strony",
+          "gain": "Znajduje to, co przeszkadza AI czytać i cytować Twoje strony."
+        },
+        "cms": {
+          "title": "Połącz swój CMS",
+          "gain": "Wysyłaj gotowe szkice do WordPressa, Webflow i innych bez kopiowania i wklejania."
+        },
+        "bots": {
+          "title": "Połącz logi botów AI",
+          "gain": "Pokazuje na podstawie logów Twojej strony, które boty AI czytają Twoje podstrony."
+        },
+        "alerts": {
+          "title": "Wybierz powiadomienia",
+          "gain": "Dowiaduj się o dużych zmianach e-mailem lub na Slacku."
+        }
+      }
+    }
   }
 }
