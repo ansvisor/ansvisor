@@ -6966,7 +6966,12 @@
       "label": "{page} 的 Site Audit",
       "audited": "审计时间：{date}",
       "openReport": "打开报告"
-    }
+    },
+    "workDone": {
+      "title": "我完成的工作",
+      "count": "{count, plural, other {# 项}}"
+    },
+    "tableRows": "{count, plural, other {# 行}}"
   },
   "chatComposer": {
     "message": "消息",

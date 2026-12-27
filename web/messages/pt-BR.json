@@ -7020,7 +7020,12 @@
       "label": "Auditoria do site de {page}",
       "audited": "Auditado em {date}",
       "openReport": "Abrir relatório"
-    }
+    },
+    "workDone": {
+      "title": "O que eu fiz",
+      "count": "{count, plural, one {# tarefa} many {# tarefas} other {# tarefas}}"
+    },
+    "tableRows": "{count, plural, one {# linha} other {# linhas}}"
   },
   "chatComposer": {
     "message": "Mensagem",

@@ -7012,7 +7012,12 @@
       "label": "Audyt witryny dla {page}",
       "audited": "Zaudytowano {date}",
       "openReport": "Otwórz raport"
-    }
+    },
+    "workDone": {
+      "title": "Co zostało zrobione",
+      "count": "{count, plural, one {# zadanie} few {# zadania} many {# zadań} other {# zadania}}"
+    },
+    "tableRows": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}"
   },
   "chatComposer": {
     "message": "Wiadomość",

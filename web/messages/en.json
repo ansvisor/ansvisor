@@ -6997,7 +6997,12 @@
       "label": "Site Audit of {page}",
       "audited": "Audited {date}",
       "openReport": "Open report"
-    }
+    },
+    "workDone": {
+      "title": "What I did",
+      "count": "{count, plural, one {# thing} other {# things}}"
+    },
+    "tableRows": "{count, plural, one {# row} other {# rows}}"
   },
   "chatComposer": {
     "message": "Message",

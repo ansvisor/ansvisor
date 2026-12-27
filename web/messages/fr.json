@@ -7022,7 +7022,12 @@
       "label": "Audit de site de {page}",
       "audited": "Audité le {date}",
       "openReport": "Ouvrir le rapport"
-    }
+    },
+    "workDone": {
+      "title": "Ce que j’ai fait",
+      "count": "{count, plural, one {# tâche} many {# tâches} other {# tâches}}"
+    },
+    "tableRows": "{count, plural, one {# ligne} other {# lignes}}"
   },
   "chatComposer": {
     "message": "Message",

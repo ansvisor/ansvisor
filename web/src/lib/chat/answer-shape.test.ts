@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isContentAnswer, remarkCodeActionRefs } from './answer-shape';
+import { hasLead, isContentAnswer, remarkCodeActionRefs } from './answer-shape';
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
 
@@ -38,5 +38,26 @@ describe('what an answer is (UX audit CH-10, CH-11)', () => {
       ['inlineCode', 'AC-12 done'],
     ]);
     expect(tree.children[1]).toEqual({ type: 'code', value: 'AC-3' });
+  });
+});
+
+describe('hasLead', () => {
+  it('is a short plain paragraph first', () => {
+    expect(hasLead('Win back the citations you lost.\n\nMore.')).toBe(true);
+    expect(hasLead('**Win back** the citations.')).toBe(true);
+  });
+
+  it('is never a heading, a list, a table or a long paragraph', () => {
+    for (const text of [
+      '## Top',
+      '- one\n- two',
+      '- one',
+      '1. one',
+      '| a |\n| - |',
+      '',
+      'w '.repeat(100),
+    ]) {
+      expect(hasLead(text)).toBe(false);
+    }
   });
 });

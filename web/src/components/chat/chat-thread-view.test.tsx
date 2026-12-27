@@ -1698,7 +1698,8 @@ describe('ChatThreadView', () => {
       expect(card.querySelector('a')!.getAttribute('href')).toBe(
         '/dashboard/action-center/actions/a1',
       );
-      expect(card.querySelector('a')!.textContent).toBe('Open in Action Center');
+      expect(card.querySelector('a')!.textContent).toBe('Open');
+      expect(card.querySelector('a')!.getAttribute('aria-label')).toBe('Open in Action Center');
     });
   });
 

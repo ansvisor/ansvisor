@@ -7018,7 +7018,12 @@
       "label": "Site-audit van {page}",
       "audited": "Gecontroleerd op {date}",
       "openReport": "Rapport openen"
-    }
+    },
+    "workDone": {
+      "title": "Wat ik heb gedaan",
+      "count": "{count, plural, one {# taak} other {# taken}}"
+    },
+    "tableRows": "{count, plural, one {# rij} other {# rijen}}"
   },
   "chatComposer": {
     "message": "Bericht",
