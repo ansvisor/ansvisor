@@ -5267,6 +5267,111 @@
       ]
     },
     {
+      "id": "getting-started/guide",
+      "title": "Guide to every part of Ansvisor",
+      "route": "/dashboard/guide",
+      "keywords": [
+        "recommended setup",
+        "what should I connect",
+        "invite teammates",
+        "setup checklist",
+        "guide",
+        "how to use",
+        "what is each page for",
+        "tabs explained",
+        "menu explained",
+        "learn the product"
+      ],
+      "synonyms": [
+        "where do I start",
+        "what does this page do",
+        "product tour",
+        "user manual",
+        "how does Ansvisor work"
+      ],
+      "plan": "all",
+      "updated": "2026-12-27",
+      "sections": [
+        {
+          "heading": null,
+          "text": "**Guide**, at the foot of the left menu above **Reports** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**."
+        },
+        {
+          "heading": "Read about an area",
+          "text": "Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then lists its tabs:\n\n- **What you see**: what the tab shows.\n- **What to do**: the first useful step there.\n- **Open**: goes straight to the tab.\n\n**Next** at the bottom takes you to the area below. The page's address keeps the area you're on, so you can send a teammate a link to it."
+        },
+        {
+          "heading": "Set up what we recommend",
+          "text": "**Recommended setup** comes first for admins and managers. Each line says what you gain and has one button:\n\n- the AI Traffic code on your site\n- Google Search Console and Google Analytics\n- your product catalog, for online stores\n- your teammates, invited by an admin\n- your Google Search keywords\n- your content rules, such as words to avoid\n- your first site audit\n- your CMS, such as WordPress or Webflow\n- your AI bot logs\n- your alerts, by e-mail or in Slack\n\nWhat you've already done is ticked, from your brand's own data: the AI Traffic code after the first visit from AI, the bot logs after the first request. Do them in any order. AI bot logs aren't on the Starter plan or in the trial."
+        },
+        {
+          "heading": "Ask or read more",
+          "text": "**Ask about** the area puts a question in Chat's box beside the page. Change it if you like, then send it. **Read the full guide** opens the longer guide on the documentation site."
+        },
+        {
+          "heading": "What it leaves out",
+          "text": "The Guide lists only what is on your own menu. **Products** shows for online stores, **Portfolio** once you can see two brands or more. A part your trial or plan doesn't include says so."
+        },
+        {
+          "heading": "Settings and roles",
+          "text": "**Settings** comes last. It covers your brands, integrations, team, notifications and plan. **Who can do what** sums up the four roles, and **Menu access** is where admins hide menu sections someone doesn't need. The other sections are linked under **And more**."
+        }
+      ]
+    },
+    {
+      "id": "getting-started/guided-start",
+      "title": "The guided start",
+      "route": "/dashboard/prompts/suggestions",
+      "keywords": [
+        "guided start",
+        "onboarding guide",
+        "show me",
+        "skip the guide",
+        "first steps",
+        "first results are ready",
+        "take the tour",
+        "product tour",
+        "quick tour",
+        "tour again",
+        "restart the tour",
+        "i'll look around"
+      ],
+      "synonyms": [
+        "show me around",
+        "walkthrough",
+        "tutorial",
+        "onboarding tour"
+      ],
+      "plan": "starter",
+      "updated": "2026-12-27",
+      "sections": [
+        {
+          "heading": null,
+          "text": "After setup, **Prompt Suggestions** opens with a short window. **Show me** starts the guide: small cards that point at the real buttons, one at a time. **I'll look around** leaves you on the page without it."
+        },
+        {
+          "heading": "Pick your prompts",
+          "text": "The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. It goes on when you open **Tracked**."
+        },
+        {
+          "heading": "When your first answers arrive",
+          "text": "On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility**, with all your prompts in one score. On another page, a small bar says *Your first results are ready*; **Show me** takes you there."
+        },
+        {
+          "heading": "From the results to the work",
+          "text": "A window then offers **Action Center**, **Content** and **Audit**: pick one and its page opens. The next card points at **Ask Ansvisor**, for a question about any page.\n\nThe last window shows where to go next: invite your team, connect your data, competitors, reports and more. A lock marks what opens when your plan starts. **Open my next step** goes to the Action Center."
+        },
+        {
+          "heading": "Skip it or go back",
+          "text": "**Back** shows the card before. **Skip**, or the bar's **×**, puts the guide away. Your place is kept in this browser, for each brand."
+        },
+        {
+          "heading": "Take it again",
+          "text": "Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, on Today's first day, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts."
+        }
+      ]
+    },
+    {
       "id": "getting-started/light-and-dark-mode",
       "title": "Switch between light and dark mode",
       "route": "/dashboard",

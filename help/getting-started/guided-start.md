@@ -8,7 +8,7 @@ updated: 2026-12-27
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
-approved: false
+approved: true
 sources: [web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx, web/src/components/onboarding-guide/guide-windows.tsx]
 ---
 
