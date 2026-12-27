@@ -33,7 +33,7 @@ See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name yo
   </tr>
 </table>
 
-[Ansvisor official website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Ansvisor official website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [Guides](https://www.ansvisor.com/guides?utm_source=github&utm_medium=readme) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
@@ -77,6 +77,8 @@ Prompts are the questions your buyers ask AI. Start from what they really ask, n
   </tr>
 </table>
 
+Step by step: [group prompts by topic to see where you win](https://www.ansvisor.com/guides/organize-prompts-by-topic?utm_source=github&utm_medium=readme).
+
 ## See where AI recommends you, and where it picks rivals
 
 Every answer that names you or a rival, with the sources behind it. **Visibility** shows where you're named on 13 AI platforms, every day, and why it changed:
@@ -98,6 +100,8 @@ Every answer that names you or a rival, with the sources behind it. **Visibility
   </tr>
 </table>
 
+Step by step: [find out why your AI visibility dropped](https://www.ansvisor.com/guides/why-ai-visibility-dropped?utm_source=github&utm_medium=readme).
+
 ## Know what to do next to get recommended
 
 Changes become a short, ranked list, each with why and when it's done.
@@ -108,6 +112,8 @@ Changes become a short, ranked list, each with why and when it's done.
     <td width="50%" valign="top"><img src=".github/assets/readme/today.jpg" alt="Action Center Today view" /><p><b>Today</b>: what changed this week, what waits for your OK, and today&rsquo;s focus.</p></td>
   </tr>
 </table>
+
+Step by step: [start each day with the three most useful actions](https://www.ansvisor.com/guides/daily-ai-visibility-routine?utm_source=github&utm_medium=readme).
 
 ## Get cited: content and site fixes AI trusts
 
@@ -131,6 +137,8 @@ Most tools stop at a dashboard. Ansvisor finds the gaps, writes the pages and ch
 | New pages or optimizations | 25 or 50      | 125 or 250    |
 | Site audits                | 100           | 500           |
 
+Step by step: [turn a content opportunity into a draft](https://www.ansvisor.com/guides/turn-content-idea-into-draft?utm_source=github&utm_medium=readme).
+
 ## Let AI agents do the work
 
 <table>
@@ -153,6 +161,8 @@ claude mcp add --transport http ansvisor https://app.ansvisor.com/api/mcp
 See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for ChatGPT, Cursor and other clients, and [`skills/`](./skills) for ready-made agent skills.
 
 Building a site with Lovable, v0, Bolt, Cursor or Webflow? The free [AI search kit](https://docs.ansvisor.com/guides/ai-search-kit/overview) makes it ready for AI search from the start.
+
+Step by step: [set up agents for work that repeats](https://www.ansvisor.com/guides/set-up-ai-search-agents?utm_source=github&utm_medium=readme).
 
 ## Works with the tools you already use
 
