@@ -122,7 +122,9 @@
       "impact": "Impact",
       "score": "Score",
       "relatedPrompt": "Related Prompt",
-      "suggested": "Suggested"
+      "suggested": "Suggested",
+      "source": "Source",
+      "sourceDetail": "Source detail"
     }
   },
   "docs": {
@@ -21509,7 +21511,8 @@
         "runs": "Runs",
         "added": "Added",
         "lastRun": "Last run",
-        "perDay": "Frequency"
+        "perDay": "Frequency",
+        "source": "Source"
       },
       "picker": {
         "button": "Columns · {count}",
@@ -21553,7 +21556,8 @@
         "lastRun": "When this prompt was last checked.",
         "prompt": "What people ask AI.",
         "topic": "The subject people ask AI about.",
-        "perDay": "How often this prompt is asked on each platform: daily, more than once a day, or weekly on one day. A weekly prompt counts 1/5 of its locations on your plan."
+        "perDay": "How often this prompt is asked on each platform: daily, more than once a day, or weekly on one day. A weekly prompt counts 1/5 of its locations on your plan.",
+        "source": "Where the prompt was added from: typed in, imported, or a suggestion and the data behind it. “Added directly” means its source wasn’t recorded."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
@@ -22453,6 +22457,28 @@
       "cellDaily": "{count, plural, one {Daily} other {#× a day}}",
       "cellWeekly": "Weekly · {day}",
       "next": "Next {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Added by hand",
+        "import": "Imported",
+        "library": "Prompt library",
+        "setup": "Brand setup",
+        "topic": "By topic",
+        "url": "From URL",
+        "paa": "People Also Ask",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Added directly"
+      },
+      "category": "Category: {name}",
+      "product": "Product: {name}",
+      "suggestedAfter": "{count, plural, one {Suggested after # answer} other {Suggested after # answers}}",
+      "filterTitle": "Show the prompts added from one source.",
+      "loading": "Reading the sources…",
+      "unavailable": "The sources can't be read right now.",
+      "none": "No prompt in this list came from {source}.",
+      "showAll": "Show all sources"
     }
   },
   "promptDemand": {

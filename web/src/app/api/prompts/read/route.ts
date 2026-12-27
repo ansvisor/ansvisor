@@ -27,6 +27,8 @@ import {
   includedPlatformsOf,
   platformFigures,
 } from '@/lib/prompt-platform-filter';
+import { PROMPT_ORIGIN_IDS } from '@/lib/prompt-origin';
+import { readBrandPromptOrigins } from '@/lib/prompt-origin-read';
 import { STAGE_FILTERS } from '@/lib/prompt-stage-filter';
 
 /**
@@ -65,6 +67,9 @@ const tableQuery = z
     board: z.boolean(),
     /** The platform filter: one platform's prompts and figures; null for every platform. */
     platform: z.enum(PLATFORM_FILTER_IDS as [string, ...string[]]).nullish(),
+    /** The source filter, and whether the page needs the sources (00751). */
+    source: z.enum(PROMPT_ORIGIN_IDS).nullish(),
+    sources: z.boolean().optional(),
     /**
      * With the volumes and the moves: Demand, the stage menu's counts, Lost
      * and Won's. Off, the page waits for neither unless its rows follow them.
@@ -152,6 +157,8 @@ const body = z.discriminatedUnion('read', [
     read: z.literal('citationPositions'),
     args: z.tuple([z.guid(), platformFigureOptions]),
   }),
+  // The Source column and its filter (00751).
+  z.object({ read: z.literal('origins'), args: z.tuple([z.guid()]) }),
   z.object({ read: z.literal('fanout'), args: z.tuple([z.guid(), fanoutOptions]) }),
   z.object({
     read: z.literal('tablePage'),
@@ -255,6 +262,21 @@ export async function POST(req: Request) {
       getPromptPlatformFigures(brandId, key),
     );
   };
+  // Where each prompt was added from, through the minute's cache, only for a
+  // page that shows or filters by it. A failed read leaves the column empty,
+  // but not the filter: its rows can't be told apart then.
+  const originsFor = async (query: TableQuery) => {
+    if (!query.sources && !query.source) return null;
+    try {
+      return await cachedRead(readCacheKey(user.id, brandId, 'origins', null), () =>
+        readBrandPromptOrigins(supabase, brandId),
+      );
+    } catch (err) {
+      if (query.source) throw err;
+      console.error('[prompts/read] sources read failed, rendering without them:', err);
+      return null;
+    }
+  };
   type TableQuery = z.infer<typeof tableQuery>;
   type Volumes = Awaited<ReturnType<typeof volumesFor>>;
   // What a page waits for beside the roster: the volumes and the moves when
@@ -263,6 +285,9 @@ export async function POST(req: Request) {
     query.volumes || needsVolumes(query as PromptTableQuery) ? volumesFor() : null;
   const movesOf = (query: TableQuery, options: PageDataOptions) =>
     query.volumes || needsMoves(query as PromptTableQuery) ? movesFor(options) : null;
+  // The sources start beside the roster, after it: a `fresh` roster forgets
+  // the brand's reads first. tablePageOf waits for the same read.
+  const readAhead = (query: TableQuery) => void originsFor(query).catch(() => {});
   const tablePageOf = async (
     data: PromptsPageData,
     volumes: Volumes | null,
@@ -271,6 +296,7 @@ export async function POST(req: Request) {
     options: PageDataOptions,
   ) => {
     const platform = query.platform ?? null;
+    const origins = await originsFor(query);
     // A platform picked: its own figures stand in for every platform's.
     const figures = platform
       ? platformFigures(
@@ -292,6 +318,7 @@ export async function POST(req: Request) {
       moveSets(moves, platform),
       // From every platform's Positions dots, before a platform's stand in.
       includedPlatformsOf(data.positions),
+      origins,
     );
     return query.volumes ? page : { ...page, partial: true };
   };
@@ -312,6 +339,7 @@ export async function POST(req: Request) {
           roster(options),
           table ? volumesOf(table) : null,
           table ? movesOf(table, options) : null,
+          table && readAhead(table),
         ]);
         const now = Date.now();
         const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
@@ -338,6 +366,7 @@ export async function POST(req: Request) {
         roster(options),
         volumesOf(query),
         movesOf(query, options),
+        readAhead(query),
       ]);
       if (!all) return tablePageOf(data, volumes, query, moves, options);
       // The same page, long enough for every row.
@@ -369,6 +398,9 @@ export async function POST(req: Request) {
       cachedRead(readCacheKey(user.id, brandId, 'citationPositions', key), () =>
         getPromptCitationPositions(brandId, key),
       );
+  } else if (parsed.data.read === 'origins') {
+    // Not cached: read again as soon as a prompt is added.
+    run = () => readBrandPromptOrigins(supabase, brandId);
   } else if (parsed.data.read === 'fanout') {
     const [, options] = parsed.data.args;
     const key = {

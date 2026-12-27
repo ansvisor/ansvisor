@@ -192,7 +192,7 @@ export function LibraryImportPrompts({
         models: modelChoices.filter((c) => engines.includes(c.id)).map((c) => c.id),
         region: defaultRegion,
       });
-      const result = await importPrompts(brandId, rows);
+      const result = await importPrompts(brandId, rows, 'library');
       if ('error' in result) {
         setError(serverError(result, result.error));
         return;

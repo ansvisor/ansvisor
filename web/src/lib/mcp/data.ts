@@ -111,9 +111,10 @@ import {
   topicForSuggestion,
 } from '@/lib/topics/suggested-topics';
 import { NO_TOPICS, brandHasTopics } from '@/lib/topics-required';
+import { suggestionOrigin } from '@/lib/prompt-origin';
 import {
   promptSourceData,
-  sourceDataRefused,
+  writeWithoutRefused,
   type PromptSuggestionSource,
   type SuggestionSourceData,
 } from '@/lib/prompt-suggestion-source';
@@ -1020,16 +1021,21 @@ export async function acceptPromptSuggestionFor(
     models: filtered.models,
     ...(waiting ? waitingPromptColumns() : { is_active: true }),
   };
-  const insertPrompt = (withSource: boolean) =>
-    supabaseAdmin
-      .from('prompts')
-      .insert(withSource && sourceData ? { ...promptRow, source_data: sourceData } : promptRow)
-      .select('id, text')
-      .single();
-  let { data: prompt, error: promptError } = await insertPrompt(true);
-  if (sourceData && sourceDataRefused(promptError)) {
-    ({ data: prompt, error: promptError } = await insertPrompt(false));
-  }
+  // And where the suggestion came from, for Tracked Prompts' Source column (00751).
+  const addedFrom = suggestionOrigin(suggestion);
+  const { data: prompt, error: promptError } = await writeWithoutRefused(
+    [...(sourceData ? ['source_data'] : []), ...(addedFrom ? ['added_from'] : [])],
+    (kept) =>
+      supabaseAdmin
+        .from('prompts')
+        .insert({
+          ...promptRow,
+          ...(kept.has('source_data') ? { source_data: sourceData } : {}),
+          ...(kept.has('added_from') ? { added_from: { ...addedFrom } } : {}),
+        })
+        .select('id, text')
+        .single(),
+  );
   if (promptError || !prompt) {
     await takeBackTopic();
     return { error: promptError?.message ?? 'Failed to add the prompt.' };

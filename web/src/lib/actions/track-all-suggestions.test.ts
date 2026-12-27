@@ -181,6 +181,11 @@ describe('trackAllSuggestions', () => {
     expect(result.skippedIds).toEqual(['s3']);
     expect(result.trackedIds).toEqual(['s1', 's2']);
     expect(sourced.map((s) => s.id)).toEqual(['p2']);
+    // Both go in with their source, for Tracked Prompts' Source column (00751).
+    expect(importRows.mock.calls[0][2].map((r: { addedFrom?: unknown }) => !!r.addedFrom)).toEqual([
+      true,
+      true,
+    ]);
   });
 
   it('passes on a brand without topics', async () => {

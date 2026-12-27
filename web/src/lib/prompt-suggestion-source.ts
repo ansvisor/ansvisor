@@ -493,15 +493,22 @@ export function columnRefused(
 }
 
 /**
- * A prompt's source the database turned down: one without 00525 has no
- * prompts.source_data (PGRST204 on a write, the web deployed ahead of its
- * migration), or its check refused it (23514). The prompt is then added
- * without it: where it came from never stops it being tracked.
+ * Writes a prompt with the optional `columns` its database may not have yet:
+ * one the database refuses (columnRefused) is left out and the write tried
+ * again, so the prompt is added without it. `write` puts in the columns still
+ * `kept`.
  */
-export function sourceDataRefused(
-  error: { code?: string; message?: string } | null | undefined,
-): boolean {
-  return columnRefused(error, 'source_data');
+export async function writeWithoutRefused<
+  R extends { error: { code?: string; message?: string } | null },
+>(columns: readonly string[], write: (kept: ReadonlySet<string>) => PromiseLike<R>): Promise<R> {
+  const kept = new Set(columns);
+  for (;;) {
+    const result = await write(kept);
+    const refused = [...kept].find((column) => columnRefused(result.error, column));
+    if (!refused) return result;
+    console.warn(`[prompts] ${refused} not kept:`, result.error?.message);
+    kept.delete(refused);
+  }
 }
 
 /**

@@ -122,7 +122,9 @@
       "impact": "Impact",
       "score": "Score",
       "relatedPrompt": "Gerelateerde Prompt",
-      "suggested": "Voorgesteld"
+      "suggested": "Voorgesteld",
+      "source": "Bron",
+      "sourceDetail": "Details van de bron"
     }
   },
   "docs": {
@@ -21530,7 +21532,8 @@
         "runs": "Runs",
         "added": "Toegevoegd",
         "lastRun": "Laatste run",
-        "perDay": "Frequentie"
+        "perDay": "Frequentie",
+        "source": "Bron"
       },
       "picker": {
         "button": "Kolommen · {count}",
@@ -21574,7 +21577,8 @@
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
         "prompt": "Wat mensen aan AI vragen.",
         "topic": "Het onderwerp waarover mensen AI vragen stellen.",
-        "perDay": "Hoe vaak deze prompt op elk platform wordt gesteld: dagelijks, meerdere keren per dag of wekelijks op één dag. Een wekelijkse prompt telt 1/5 van zijn locaties in je abonnement."
+        "perDay": "Hoe vaak deze prompt op elk platform wordt gesteld: dagelijks, meerdere keren per dag of wekelijks op één dag. Een wekelijkse prompt telt 1/5 van zijn locaties in je abonnement.",
+        "source": "Waar de prompt vandaan komt: getypt, geïmporteerd of uit een suggestie en de gegevens erachter. ‘Rechtstreeks toegevoegd’ betekent dat de bron niet is vastgelegd."
       },
       "improving": {
         "label": "{code} · Verbeteren",
@@ -22474,6 +22478,28 @@
       "cellDaily": "{count, plural, one {Dagelijks} other {#× per dag}}",
       "cellWeekly": "Wekelijks · {day}",
       "next": "Volgende: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Handmatig toegevoegd",
+        "import": "Geïmporteerd",
+        "library": "Promptbibliotheek",
+        "setup": "Merkconfiguratie",
+        "topic": "Op onderwerp",
+        "url": "Vanaf URL",
+        "paa": "Mensen vragen ook",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Rechtstreeks toegevoegd"
+      },
+      "category": "Categorie: {name}",
+      "product": "Product: {name}",
+      "suggestedAfter": "{count, plural, one {Voorgesteld na # antwoord} other {Voorgesteld na # antwoorden}}",
+      "filterTitle": "Toont de prompts die vanuit één bron zijn toegevoegd.",
+      "loading": "Bronnen worden gelezen…",
+      "unavailable": "De bronnen kunnen nu niet worden gelezen.",
+      "none": "Geen prompt in deze lijst komt van {source}.",
+      "showAll": "Alle bronnen tonen"
     }
   },
   "promptDemand": {

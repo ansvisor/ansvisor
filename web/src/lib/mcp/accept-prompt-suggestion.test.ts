@@ -223,7 +223,13 @@ describe('acceptPromptSuggestionFor', () => {
     expect(promptRows[0]).toMatchObject({ category: 'GEO Software', topic_id: 't1' });
   });
 
-  it('names no source for any other suggestion', async () => {
+  it('keeps where the suggestion came from, for the Source column (00751)', async () => {
+    topic = { id: 't1' };
+    await acceptPromptSuggestionFor(auth, 's1');
+    expect(promptRows[0].added_from).toEqual({ source: expect.any(String) });
+  });
+
+  it('names no source_data for any other suggestion', async () => {
     topic = { id: 't1' };
     await acceptPromptSuggestionFor(auth, 's1');
     expect('source_data' in promptRows[0]).toBe(false);

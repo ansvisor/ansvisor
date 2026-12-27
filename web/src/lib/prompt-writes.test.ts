@@ -161,6 +161,36 @@ describe('addTopicPromptsWith', () => {
  * it, which keeps it on the prompt (00610); none for a row without one or
  * with one the app doesn't know.
  */
+describe('where added prompts came from (prompts.added_from, 00751)', () => {
+  const sentSources = async (origin?: Parameters<typeof addTopicPromptsWith>[6]) => {
+    plan.maxPrompts = 10;
+    const sent: Row[] = [];
+    const run = db.rpcs.import_prompts;
+    db.rpcs.import_prompts = (args) => {
+      sent.push(...(args.p_rows as Row[]));
+      return run(args);
+    };
+    const texts = ['crm with a free plan', 'crm for a two-person team'];
+    await addTopicPromptsWith(client(), BRAND, TOPIC, texts, undefined, undefined, origin);
+    return sent.map((r) => r.added_from);
+  };
+
+  it('sends Chat and MCP by name, and a topic’s prompts with the topic', async () => {
+    expect(await sentSources({ source: 'mcp' })).toEqual([{ source: 'mcp' }, { source: 'mcp' }]);
+  });
+
+  it('leaves a stored suggestion’s prompt to the suggestion', async () => {
+    expect(await sentSources({ source: 'topic', suggested: ['CRM with a  free plan'] })).toEqual([
+      undefined,
+      { source: 'topic', detail: 'Pricing' },
+    ]);
+  });
+
+  it('sends none when the caller names none', async () => {
+    expect(await sentSources()).toEqual([undefined, undefined]);
+  });
+});
+
 describe('importPromptRowsWith', () => {
   it('sends each row’s funnel stage', async () => {
     const { importPromptRowsWith } = await import('./prompt-writes');

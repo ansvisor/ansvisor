@@ -70,6 +70,7 @@ const pageReads = vi.hoisted(() => ({
   readPromptTablePage: vi.fn(),
   readMatchingPrompts: vi.fn(),
   readPromptPlatformFigures: vi.fn(),
+  readPromptOrigins: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
@@ -320,6 +321,7 @@ beforeEach(() => {
   pageReads.readPromptVolumes.mockReset().mockImplementation(volumesFromPageData);
   pageReads.readPromptTablePage.mockReset();
   pageReads.readPromptPlatformFigures.mockReset();
+  pageReads.readPromptOrigins.mockReset().mockResolvedValue(null);
   visibilityReads.getBrandFilterOptions
     .mockReset()
     .mockImplementation(async () => ({ regions: filterOptions.regions }));
@@ -2904,11 +2906,11 @@ describe('the Prompt column: always readable, in full', () => {
     expect(filters.lastElementChild).toBe(suggest);
     expect(suggest.className).toContain('ms-auto');
     expect(suggest.className).toContain('shrink-0');
-    // The filters in order: Status, Performance, Stage, then Work, the first to move into More.
+    // The filters in order: Status, Performance, Stage, Work, then Source, the first to move into More.
     const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
       (el) => el.dataset.filterKey,
     );
-    expect(keys).toEqual(['status', 'performance', 'stage', 'work']);
+    expect(keys).toEqual(['status', 'performance', 'stage', 'work', 'source']);
     // No filter keeps a fixed width: each is as wide as its choice.
     for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
       expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
@@ -3573,6 +3575,80 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
     expect(shown()).toEqual(['p1', 'p2']);
     expect(chips().some((c) => c?.startsWith('Platform'))).toBe(false);
+  });
+});
+
+describe('the Source column and filter (00751)', () => {
+  const other: Prompt = { ...prompt, id: 'p2', text: 'Best espresso beans?' };
+  const show = (hidden: string[]) =>
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, other] }],
+      visibility: {},
+      positions: {},
+      tableViews: { mine: { order: ['source', 'positions'], hidden }, brand: null },
+    });
+  const shown = () =>
+    [prompt, other].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
+  const pick = async (name: string) => {
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-source-filter]')!.click(),
+    );
+    await act(async () => {});
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.startsWith(name),
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    pageReads.readPromptOrigins.mockResolvedValue({
+      p1: { source: 'gsc', detail: 'coffee subscription' },
+      p2: { source: 'unknown' },
+    });
+  });
+
+  it('stays hidden, and reads nothing, until someone shows it', async () => {
+    show(['source']);
+    await render(false);
+    expect(container.querySelector('[data-prompt-source]')).toBeNull();
+    expect(pageReads.readPromptOrigins).not.toHaveBeenCalled();
+  });
+
+  it("names each prompt's source, with what it came from under it", async () => {
+    show([]);
+    await render(false);
+    expect(pageReads.readPromptOrigins).toHaveBeenCalledTimes(1);
+    const cell = cellOf(prompt, 'Source');
+    expect(cell.textContent).toBe('Google Search Consolecoffee subscription');
+    expect(cell.querySelector('[title="coffee subscription"]')?.className).toContain('truncate');
+    expect(cellOf(other, 'Source').textContent).toBe('Added directly');
+  });
+
+  it('shows a dash when the sources can’t be read', async () => {
+    show([]);
+    pageReads.readPromptOrigins.mockRejectedValue(new Error('timeout'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await render(false);
+    expect(cellOf(prompt, 'Source').textContent).toBe('—');
+    expect(shown()).toEqual(['p1', 'p2']);
+  });
+
+  it('lists only the sources the brand has, read as the menu opens, and keeps one’s prompts', async () => {
+    show(['source']);
+    await render(false);
+    await pick('Google Search Console');
+    expect(pageReads.readPromptOrigins).toHaveBeenCalledTimes(1);
+    expect(shown()).toEqual(['p1']);
+    const chip = container.querySelector<HTMLElement>('[data-filter-chip="source"]')!;
+    expect(chip.textContent).toBe('Source: Google Search Console');
+    await act(async () => chip.querySelector('button')!.click());
+    expect(shown()).toEqual(['p1', 'p2']);
   });
 });
 

@@ -346,6 +346,8 @@ describe('trackTopicPrompts', () => {
       'topic-1',
       ['decaf idea p1', 'is decaf coffee safe'],
       undefined,
+      // The stored idea was the agents'; the other was written for the topic.
+      { source: 'topic', suggested: ['decaf idea p1'] },
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];

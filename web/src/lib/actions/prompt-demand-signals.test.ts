@@ -55,6 +55,7 @@ describe('trackDemandQuestion', () => {
       null,
       [{ text: 'How do I track my brand in ChatGPT?', topic: 'Monitoring' }],
       undefined,
+      'paa',
     );
   });
 

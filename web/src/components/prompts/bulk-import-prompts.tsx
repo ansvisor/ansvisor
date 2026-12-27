@@ -480,7 +480,7 @@ export function BulkImportPrompts({
       for (const [n, chunk] of chunks(rows, IMPORT_CHUNK_SIZE).entries()) {
         let result: Awaited<ReturnType<typeof importPrompts>>;
         try {
-          result = await importPrompts(brandId, chunk);
+          result = await importPrompts(brandId, chunk, 'import');
         } catch {
           result = { error: t('failed') };
         }

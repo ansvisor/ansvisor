@@ -12,6 +12,7 @@ import {
   tipLimit,
   topicsWithoutPrompts,
   withDefaultPicks,
+  pickOrigin,
 } from './onboarding-prompt-picks';
 
 const group = (topic: string, n: number) => ({
@@ -288,5 +289,20 @@ describe('going back to Topics', () => {
     expect(kept.map((g) => g.topic)).toEqual(['a', 'g']);
     expect(kept[1].prompts).toEqual([]);
     expect(tickedPerTopic(kept)).toEqual([3, 0]);
+  });
+});
+
+describe('pickOrigin', () => {
+  it('says whether a prompt was typed, came from a file or was written by the set-up', () => {
+    expect(pickOrigin({ text: 'a', picked: true, typed: true }, 'CRM')).toEqual({
+      source: 'manual',
+    });
+    expect(pickOrigin({ text: 'a', picked: true, fromFile: true }, 'CRM')).toEqual({
+      source: 'import',
+    });
+    expect(pickOrigin({ text: 'a', picked: true }, 'CRM')).toEqual({
+      source: 'setup',
+      detail: 'CRM',
+    });
   });
 });
