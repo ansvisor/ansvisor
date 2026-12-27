@@ -47,7 +47,12 @@ export interface AffectedPage {
 export interface Affected {
   prompts: AffectedPrompt[];
   pages: AffectedPage[];
-  /** How many in all: a grouped finding names its first 50 and counts the rest. */
+  /**
+   * How many in all: a grouped finding names its first 50 and counts the
+   * rest. A cited site's prompts are examples of the answers citing it, not
+   * what the action is about, and one prompt's answers cite many sites: they
+   * are listed, never counted, so this can be 0 with rows above it.
+   */
   promptTotal: number;
   pageTotal: number;
   /** The AI engines involved (slugs), and the brand's pages that lost a citation, for the chips. */
@@ -55,6 +60,9 @@ export interface Affected {
   lostPages: string[];
   competitors: string[];
   topics: string[];
+  /** Sites AI answers cite, by domain, and how many in all. */
+  sources: string[];
+  sourceTotal: number;
 }
 
 /** A new, empty list: each call fills its own arrays. */
@@ -67,6 +75,8 @@ const empty = (): Affected => ({
   lostPages: [],
   competitors: [],
   topics: [],
+  sources: [],
+  sourceTotal: 0,
 });
 
 const add = (list: string[], ...items: string[]) => {
@@ -148,6 +158,10 @@ export function affectedOf(
     if (keys.size > 0) out.pages = out.pages.filter((row) => !keys.has(row.url));
     out.pageTotal = Math.max(0, out.pageTotal - (listed - out.pages.length));
     if (count > 0 && out.pages.length > 0) out.pageTotal = count;
+  }
+  // The title's count, when fewer of its sites are still named by a signal.
+  if (payload.targetEntity === 'sources' && out.sources.length > 0) {
+    out.sourceTotal = Math.max(count, out.sources.length);
   }
   if (payload.targetEntity === 'competitors') {
     const names = strings(payload.removedLabels);
@@ -233,6 +247,9 @@ function keptRows(
     // As the title counts them: every topic the action kept, not only those
     // its open signals still name ("8 topics" in the title, "3 topics" below).
     out.topics = kept.map((e) => e.label ?? e.key);
+  } else if (entity === 'sources') {
+    out.sources = kept.map((e) => e.label ?? e.key);
+    out.sourceTotal = Math.max(count, out.sources.length);
   }
   return out;
 }
@@ -241,6 +258,8 @@ function affectedOfSignals(signals: Signal[]): Affected {
   const prompts = new Map<string, AffectedPrompt>();
   const pages = new Map<string, AffectedPage>();
   const out: Affected = empty();
+  /** Rows some finding is about, not only a cited site's example. */
+  const counted = new Set<AffectedPrompt>();
   let promptExtra = 0;
   let pageExtra = 0;
 
@@ -267,6 +286,7 @@ function affectedOfSignals(signals: Signal[]): Affected {
   };
 
   for (const signal of signals) {
+    const bySite = signal.payload?.entity === 'sources';
     const value = (key: Parameters<typeof signalWhereValue>[1]) => signalWhereValue(signal, key);
     const mine: AffectedPrompt[] = [];
 
@@ -284,7 +304,8 @@ function affectedOfSignals(signals: Signal[]): Affected {
       // A list cut at its first 50 counts the rest. A bare count with no
       // names (a topic's prompts, ids only) is left to what lists them, so a
       // count is never shown with nothing behind it.
-      if (many.items.length > 0) promptExtra += Math.max(0, many.total - many.items.length);
+      if (many.items.length > 0 && !bySite)
+        promptExtra += Math.max(0, many.total - many.items.length);
     }
 
     // Per prompt, where a competitor is ahead.
@@ -294,6 +315,7 @@ function affectedOfSignals(signals: Signal[]): Affected {
       for (const item of positions.items) {
         const row = promptRow(item.promptId, item.promptText);
         if (!row) continue;
+        counted.add(row);
         add(row.platforms, item.platform);
         row.leaders.push({
           competitor: positions.competitor,
@@ -308,9 +330,13 @@ function affectedOfSignals(signals: Signal[]): Affected {
     if (mentions?.type === 'mentions') {
       for (const item of mentions.items) {
         const row = promptRow(item.promptId, item.promptText);
-        if (row) add(row.platforms, ...item.platforms);
+        if (!row) continue;
+        counted.add(row);
+        add(row.platforms, ...item.platforms);
       }
     }
+
+    if (!bySite) for (const row of mine) counted.add(row);
 
     // What the signal says about all its prompts at once.
     const platforms = value('platforms');
@@ -371,6 +397,10 @@ function affectedOfSignals(signals: Signal[]): Affected {
     const competitor = value('competitor');
     if (competitor?.type === 'text') add(out.competitors, competitor.text);
     if (competitor?.type === 'list') add(out.competitors, ...competitor.items);
+    if (bySite) {
+      const domain = value('domain');
+      if (domain?.type === 'text') add(out.sources, domain.text);
+    }
     const topic = value('topic');
     if (topic?.type === 'text') add(out.topics, topic.text);
     if (topic?.type === 'list') add(out.topics, ...topic.items);
@@ -378,7 +408,8 @@ function affectedOfSignals(signals: Signal[]): Affected {
 
   out.prompts = [...prompts.values()];
   out.pages = [...pages.values()];
-  out.promptTotal = out.prompts.length + promptExtra;
+  out.promptTotal = counted.size + promptExtra;
+  out.sourceTotal = out.sources.length;
   out.pageTotal = out.pages.length + pageExtra;
   for (const row of out.prompts) add(out.platforms, ...row.platforms);
   return out;
@@ -459,10 +490,13 @@ function affectedFromPayload(payload: Record<string, unknown>): Affected {
       add(out.competitors, label);
     } else if (entity === 'topics') {
       add(out.topics, label);
+    } else if (entity === 'sources') {
+      add(out.sources, label);
     }
   }
   out.promptTotal = out.prompts.length;
   out.pageTotal = out.pages.length;
+  out.sourceTotal = out.sources.length;
   add(out.platforms, ...platforms);
   return out;
 }
@@ -490,6 +524,7 @@ export function affectedCounts(affected: Affected): {
   platforms: number;
   competitors: number;
   topics: number;
+  sources: number;
 } {
   const pages = new Set([...affected.pages.map((p) => p.url), ...affected.lostPages]);
   // Engines (chatgpt-web) and the sites AI visits come from (chatgpt.com) by
@@ -504,13 +539,16 @@ export function affectedCounts(affected: Affected): {
     platforms: platforms.size,
     competitors: affected.competitors.length,
     topics: affected.topics.length,
+    sources: affected.sourceTotal,
   };
 }
 
 /** What the Affected tab's label counts: its rows, or the names it lists. */
 export function affectedTotal(affected: Affected): number {
   const rows = affected.promptTotal + affected.pageTotal;
-  return rows > 0 ? rows : affected.competitors.length + affected.topics.length;
+  return rows > 0
+    ? rows
+    : affected.competitors.length + affected.topics.length + affected.sourceTotal;
 }
 
 /**
@@ -519,10 +557,13 @@ export function affectedTotal(affected: Affected): number {
  * prompts names those and counts them all, as the tab does.
  */
 export function affectedSummary(affected: Affected): { count: number; items: string[] } {
-  const rows = [...affected.prompts.map((p) => p.text), ...affected.pages.map((p) => p.url)];
+  // Without a prompt total its prompts are a cited site's examples: the sites are what it counts.
+  const prompts = affected.promptTotal > 0 ? affected.prompts : [];
+  const rows = [...prompts.map((p) => p.text), ...affected.pages.map((p) => p.url)];
   return {
     count: affectedTotal(affected),
-    items: rows.length > 0 ? rows : [...affected.competitors, ...affected.topics],
+    items:
+      rows.length > 0 ? rows : [...affected.sources, ...affected.competitors, ...affected.topics],
   };
 }
 
@@ -554,7 +595,8 @@ export type AffectedChipEntity =
   | 'pages'
   | 'platforms'
   | 'competitors'
-  | 'topics';
+  | 'topics'
+  | 'sources';
 
 /**
  * The drawer header's chips: each count and the tab that lists what it
@@ -572,7 +614,14 @@ export function affectedChips(
   if (signals.length > 0) {
     chips.push({ entity: 'signals', count: supporting || signals.length, tab: 'signals' });
   }
-  for (const entity of ['prompts', 'pages', 'platforms', 'competitors', 'topics'] as const) {
+  for (const entity of [
+    'prompts',
+    'pages',
+    'sources',
+    'platforms',
+    'competitors',
+    'topics',
+  ] as const) {
     if (counts[entity] > 0) chips.push({ entity, count: counts[entity], tab: 'affected' });
   }
   return chips;

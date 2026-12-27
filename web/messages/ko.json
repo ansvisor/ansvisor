@@ -3356,6 +3356,7 @@
         "affectedPage": "페이지",
         "affectedCompetitor": "경쟁사",
         "affectedTopic": "토픽",
+        "affectedSource": "사이트",
         "type": "유형",
         "entity": "영향을 받는 항목",
         "signal": "시그널",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, other {페이지}}",
           "platforms": "{count, plural, other {플랫폼}}",
           "competitors": "{count, plural, other {경쟁사 #개}}",
-          "topics": "{count, plural, other {주제 #개}}"
+          "topics": "{count, plural, other {주제 #개}}",
+          "sources": "{count, plural, other {사이트}}"
         },
         "tabs": {
           "overview": "개요",
@@ -3427,6 +3429,8 @@
           "issues": "문제",
           "competitors": "경쟁사",
           "topics": "주제",
+          "sources": "사이트",
+          "examplePrompts": "Prompt 예시",
           "more": "{total}개 중 {shown}개 표시 중",
           "empty": "이 작업에 대해 기록된 항목이 없습니다.",
           "demand": "수요"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, other {#개 Prompt}}",
             "pages": "{count, plural, other {#개 페이지}}",
             "topics": "{count, plural, other {#개 주제}} 내 Prompt",
+            "sources": "{count, plural, other {#개 사이트}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label}의 프롬프트",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, other {개 프롬프트}}",
             "pages": "{count, plural, other {개 페이지}}",
-            "topics": "{count, plural, other {개 주제}}"
+            "topics": "{count, plural, other {개 주제}}",
+            "sources": "{count, plural, other {개 사이트}}"
           },
           "scope": {
             "all": "{count, plural, other {총 #{noun}}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "AI 답변에서 브랜드 언급이 중단되었습니다{platforms}{when}.",
             "mentionGap": "{subject}에 대한 AI 답변에서 인용 없이 브랜드만 언급되었습니다{platforms}{when}.",
             "mentionGapAll": "AI 답변에서 인용 없이 브랜드만 언급되었습니다{platforms}{when}.",
+            "sourcePresence": "AI 답변이 인용하지만 귀하의 브랜드는 언급하지 않는 사이트: {subject}.",
+            "sourceRare": "AI 답변이 자주 인용하지만 귀하의 브랜드는 드물게 언급하는 사이트: {subject}.",
+            "sourceLinks": "귀하의 브랜드를 언급하는 AI 답변이 인용하는 사이트: {subject}.",
+            "topicLoss": "{subject}에 대한 AI 가시성이 감소했습니다{fromTo}{when}.",
+            "topicGap": "{subject}에 대한 AI 가시성이 {hasRate, select, yes {{now}%입니다} other {낮습니다}}.",
             "competitorBehind": "{named, select, yes {{competitor}{competitors, plural, other {이(가)}}} other {경쟁업체가}} {subject}에서 귀하보다 앞서 있습니다{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor}{competitors, plural, other {이(가)}}} other {경쟁업체가}} 귀하보다 앞서 있습니다{platforms}{when}.",
             "competitorAhead": "{subject}에서 {competitor}보다 앞서 나갔습니다{platforms}{when}.",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "사이트의 AI 방문 수가 감소했습니다{fromTo}{when}.",
             "trafficGap": "{subject}{count, plural, other {이(가)}} 기대치보다 적은 AI 방문을 유치하고 있습니다{when}.",
             "trafficGapAll": "페이지가 기대치보다 적은 AI 방문을 유치하고 있습니다{when}.",
+            "noAiVisits": "{subject}에 AI 유입 방문이 없습니다.",
             "trafficGain": "{subject}의 AI 방문 수가 증가했습니다{fromTo}{when}.",
             "trafficGainAll": "사이트의 AI 방문 수가 증가했습니다{fromTo}{when}.",
             "searchLoss": "{subject}의 Google 검색 클릭수가 감소했습니다{when}.",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "{date}까지 AI 답변{platforms}에서 다시 언급.",
             "mentionGap": "{date}까지 {scope}에서 단순 언급을 넘어 인용 획득.",
             "mentionGapAll": "{date}까지 AI 답변{platforms}에서 단순 언급을 넘어 인용 획득.",
+            "sourcePresence": "{date}까지 {scope}에서 브랜드 언급 획득.",
+            "sourceLinks": "{date}까지 {scope}에서 내 페이지로 연결되는 링크 획득.",
+            "topicLoss": "{date}까지 {subject}에 대한 AI 가시성을 {hasRate, select, yes {{target}%로} other {이전 수준으로}} 복구.",
+            "topicGap": "{date}까지 {subject}에 대한 AI 가시성 {hasRate, select, yes {{target}% 달성} other {{points}%p 향상}}.",
             "competitorBehind": "{date}까지 {scope}에서 {competitor} 앞서기.",
             "competitorBehindAll": "{date}까지{platforms} {competitor}에 다시 앞서기.",
             "competitorAhead": "{date}까지 {scope}에서 {competitor}보다 계속 앞서기.",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "{date}까지 {hasVisits, select, yes {AI 방문수를 {before}(으)로 복구} other {AI 방문수 회복}}.",
             "trafficGap": "{date}까지 {scope}의 AI 유입 방문 수 증가.",
             "trafficGapAll": "{date}까지 페이지의 AI 유입 방문 수 증가.",
+            "noAiVisits": "{date}까지 {scope}에 첫 AI 유입 방문 발생.",
             "trafficGain": "{date}까지 {hasVisits, select, yes {{subject}의 AI 유입 방문 수를 {now} 이상으로 유지} other {{scope}의 AI 유입 방문 수 유지}}.",
             "trafficGainAll": "{date}까지 {hasVisits, select, yes {AI 유입 방문 수를 {now} 이상으로 유지} other {AI 유입 방문 수 유지}}.",
             "searchLoss": "{date}까지 {scope}의 검색 클릭 수 회복.",

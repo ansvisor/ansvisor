@@ -3356,6 +3356,7 @@
         "affectedPage": "Strona",
         "affectedCompetitor": "Konkurent",
         "affectedTopic": "Temat",
+        "affectedSource": "Witryna",
         "type": "Typ",
         "entity": "Dotyczy",
         "signal": "Sygnał",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, one {strona} few {strony} many {stron} other {strony}}",
           "platforms": "{count, plural, one {platforma} few {platformy} many {platform} other {platformy}}",
           "competitors": "{count, plural, one {konkurent} few {konkurentów} many {konkurentów} other {konkurenta}}",
-          "topics": "{count, plural, one {temat} few {tematy} many {tematów} other {tematu}}"
+          "topics": "{count, plural, one {temat} few {tematy} many {tematów} other {tematu}}",
+          "sources": "{count, plural, one {witryna} few {witryny} many {witryn} other {witryny}}"
         },
         "tabs": {
           "overview": "Przegląd",
@@ -3427,6 +3429,8 @@
           "issues": "Problemy",
           "competitors": "Konkurenci",
           "topics": "Tematy",
+          "sources": "Witryny",
+          "examplePrompts": "Przykładowe prompty",
           "more": "Wyświetlanie {shown} z {total}",
           "empty": "Brak zarejestrowanych danych dla tej akcji.",
           "demand": "Popyt"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",
             "pages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
             "topics": "prompty w {count, plural, one {# temacie} few {# tematach} many {# tematach} other {# tematu}}",
+            "sources": "{count, plural, one {# witryna} few {# witryny} many {# witryn} other {# witryny}}",
             "prompt": "„{label}”",
             "page": "{label}",
             "topic": "prompty w: {label}",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} few {prompty} many {promptów} other {promptów}}",
             "pages": "{count, plural, one {strona} few {strony} many {stron} other {stron}}",
-            "topics": "{count, plural, one {temat} few {tematy} many {tematów} other {tematów}}"
+            "topics": "{count, plural, one {temat} few {tematy} many {tematów} other {tematów}}",
+            "sources": "{count, plural, one {witryna} few {witryny} many {witryn} other {witryny}}"
           },
           "scope": {
             "all": "{count, plural, =2 {oba {noun}} other {wszystkie # {noun}}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "Odpowiedzi AI przestały wymieniać Twoją markę{platforms}{when}.",
             "mentionGap": "Odpowiedzi AI na temat: {subject} wymieniają Twoją markę bez podawania źródła{platforms}{when}.",
             "mentionGapAll": "Odpowiedzi AI wymieniają Twoją markę bez podawania źródła{platforms}{when}.",
+            "sourcePresence": "Witryny cytowane w odpowiedziach AI, które nie wymieniają Twojej marki: {subject}.",
+            "sourceRare": "Witryny często cytowane w odpowiedziach AI, które rzadko wymieniają Twoją markę: {subject}.",
+            "sourceLinks": "Witryny cytowane w odpowiedziach AI, które wymieniają Twoją markę: {subject}.",
+            "topicLoss": "Twoja widoczność w AI spadła{fromTo}{when}: {subject}.",
+            "topicGap": "{hasRate, select, yes {Twoja widoczność w AI wynosi {now}%} other {Twoja widoczność w AI jest niska}}: {subject}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {wyprzedza} few {wyprzedzają} many {wyprzedza} other {wyprzedzają}} Cię} other {Konkurent wyprzedza Cię}} w temacie: {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {wyprzedza} few {wyprzedzają} many {wyprzedza} other {wyprzedzają}} Cię} other {Konkurent wyprzedza Cię}}{platforms}{when}.",
             "competitorAhead": "Wyprzedzasz konkurenta {competitor} w temacie: {subject}{platforms}{when}.",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "Wizyty z AI na Twojej stronie spadły{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {przyciąga} few {przyciągają} many {przyciąga} other {przyciągają}} mniej wizyt z AI niż {count, plural, one {może} few {mogą} many {może} other {mogą}}{when}.",
             "trafficGapAll": "Twoje strony przyciągają mniej wizyt z AI, niż mogłyby{when}.",
+            "noAiVisits": "{subject}: brak wizyt z AI.",
             "trafficGain": "Wizyty z AI na {subject} wzrosły{fromTo}{when}.",
             "trafficGainAll": "Wizyty z AI na Twojej stronie wzrosły{fromTo}{when}.",
             "searchLoss": "Liczba kliknięć z wyszukiwarki Google na {subject} spadła{when}.",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "Ponowne wymienienie w odpowiedziach AI{platforms} do {date}.",
             "mentionGap": "Cytowanie, a nie tylko wymienianie, w {scope} do {date}.",
             "mentionGapAll": "Cytowanie, a nie tylko wymienianie, w odpowiedziach AI{platforms} do {date}.",
+            "sourcePresence": "Wzmianki o Twojej marce do {date}: {scope}.",
+            "sourceLinks": "Linki do Twoich stron do {date}: {scope}.",
+            "topicLoss": "{hasRate, select, yes {Powrót widoczności w AI do {target}%} other {Powrót widoczności w AI do wcześniejszego poziomu}} do {date}: {subject}.",
+            "topicGap": "{hasRate, select, yes {Widoczność w AI na poziomie {target}%} other {Widoczność w AI wyższa o {points} punktów procentowych}} do {date}: {subject}.",
             "competitorBehind": "Wyprzedzenie {competitor} w {scope} do {date}.",
             "competitorBehindAll": "Ponowne wyprzedzenie {competitor}{platforms} do {date}.",
             "competitorAhead": "Utrzymanie przewagi nad {competitor} w {scope} do {date}.",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "{hasVisits, select, yes {Powrót wizyt z AI do poziomu {before}} other {Powrót wizyt z AI}} do {date}.",
             "trafficGap": "Więcej wizyt z AI na {scope} do {date}.",
             "trafficGapAll": "Więcej wizyt z AI na Twoich stronach do {date}.",
+            "noAiVisits": "Pierwsze wizyty z AI do {date}: {scope}.",
             "trafficGain": "{hasVisits, select, yes {Wizyty z AI na {subject} na poziomie {now} lub wyższym} other {Wizyty z AI utrzymane na {scope}}} do {date}.",
             "trafficGainAll": "{hasVisits, select, yes {Wizyty z AI na poziomie {now} lub wyższym} other {Wizyty z AI utrzymane}} do {date}.",
             "searchLoss": "Odzyskane kliknięcia z wyszukiwarki na {scope} do {date}.",

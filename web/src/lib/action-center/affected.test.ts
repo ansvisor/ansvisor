@@ -387,6 +387,7 @@ describe('affectedCounts', () => {
       platforms: 1,
       competitors: 0,
       topics: 0,
+      sources: 0,
     });
     expect(affectedTotal(affected)).toBe(2);
   });
@@ -524,6 +525,8 @@ describe('affectedSummary', () => {
     lostPages: [],
     competitors: [],
     topics: [],
+    sources: [],
+    sourceTotal: 0,
     ...over,
   });
   const prompt = (text: string) => ({
@@ -563,5 +566,17 @@ describe('affectedSummary', () => {
       affectedSummary(affected({ competitors: ['Trade Coffee'], topics: ['Subscriptions'] })),
     ).toEqual({ count: 2, items: ['Trade Coffee', 'Subscriptions'] });
     expect(affectedSummary(affected({}))).toEqual({ count: 0, items: [] });
+  });
+
+  it('names the cited sites, not the example prompts listed with them', () => {
+    expect(
+      affectedSummary(
+        affected({
+          prompts: [prompt('Best coffee subscription?')],
+          sources: ['reviews.example', 'forum.example'],
+          sourceTotal: 2,
+        }),
+      ),
+    ).toEqual({ count: 2, items: ['reviews.example', 'forum.example'] });
   });
 });

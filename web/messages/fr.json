@@ -3356,6 +3356,7 @@
         "affectedPage": "Page",
         "affectedCompetitor": "Concurrent",
         "affectedTopic": "Sujet",
+        "affectedSource": "Site",
         "type": "Type",
         "entity": "Affecté",
         "signal": "Signal",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, one {page} other {pages}}",
           "platforms": "{count, plural, one {plateforme} other {plateformes}}",
           "competitors": "{count, plural, one {concurrent} other {concurrents}}",
-          "topics": "{count, plural, one {sujet} other {sujets}}"
+          "topics": "{count, plural, one {sujet} other {sujets}}",
+          "sources": "{count, plural, one {site} other {sites}}"
         },
         "tabs": {
           "overview": "Aperçu",
@@ -3427,6 +3429,8 @@
           "issues": "Problèmes",
           "competitors": "Concurrents",
           "topics": "Sujets",
+          "sources": "Sites",
+          "examplePrompts": "Exemples de prompts",
           "more": "Affichage de {shown} sur {total}",
           "empty": "Rien d'enregistré à lister pour cette action.",
           "demand": "Demande"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# page} other {# pages}}",
             "topics": "prompts dans {count, plural, one {# sujet} other {# sujets}}",
+            "sources": "{count, plural, one {# site} other {# sites}}",
             "prompt": "« {label} »",
             "page": "{label}",
             "topic": "prompts dans {label}",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {page} other {pages}}",
-            "topics": "{count, plural, one {thématique} other {thématiques}}"
+            "topics": "{count, plural, one {thématique} other {thématiques}}",
+            "sources": "{count, plural, one {site} other {sites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {les deux {noun}} other {les # {noun}}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "Les réponses de l'IA ne mentionnent plus votre marque{platforms}{when}.",
             "mentionGap": "Les réponses de l'IA pour {subject} mentionnent votre marque sans vous citer{platforms}{when}.",
             "mentionGapAll": "Les réponses de l'IA mentionnent votre marque sans vous citer{platforms}{when}.",
+            "sourcePresence": "Les réponses IA citent {subject} et ne vous mentionnent pas.",
+            "sourceRare": "Les réponses IA citent souvent {subject} et vous mentionnent rarement.",
+            "sourceLinks": "Les réponses IA qui vous mentionnent citent {subject}.",
+            "topicLoss": "Votre visibilité IA pour {subject} a chuté{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Votre visibilité IA pour {subject} est de {now} %} other {Votre visibilité IA pour {subject} est faible}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {est} other {sont}}} other {Un concurrent est}} devant vous sur {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {est} other {sont}}} other {Un concurrent est}} devant vous{platforms}{when}.",
             "competitorAhead": "Vous êtes passé devant {competitor} sur {subject}{platforms}{when}.",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "Les visites IA vers votre site ont diminué{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {génère} other {génèrent}} moins de visites IA que prévu{when}.",
             "trafficGapAll": "Vos pages génèrent moins de visites IA que prévu{when}.",
+            "noAiVisits": "{subject} {count, plural, one {ne reçoit} other {ne reçoivent}} aucune visite IA.",
             "trafficGain": "Les visites IA vers {subject} ont augmenté{fromTo}{when}.",
             "trafficGainAll": "Les visites IA vers votre site ont augmenté{fromTo}{when}.",
             "searchLoss": "Les clics issus de la recherche Google vers {subject} ont diminué{when}.",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "À nouveau mentionné dans les réponses de l'IA{platforms} d'ici le {date}.",
             "mentionGap": "Cité, et pas seulement mentionné, sur {scope} d'ici le {date}.",
             "mentionGapAll": "Cité, et pas seulement mentionné, dans les réponses de l'IA{platforms} d'ici le {date}.",
+            "sourcePresence": "Être mentionné sur {scope} d'ici le {date}.",
+            "sourceLinks": "Obtenir des liens vers vos pages depuis {scope} d'ici le {date}.",
+            "topicLoss": "{hasRate, select, yes {Visibilité IA pour {subject} revenue à {target} %} other {Visibilité IA pour {subject} revenue à son niveau précédent}} d'ici le {date}.",
+            "topicGap": "{hasRate, select, yes {Visibilité IA pour {subject} à {target} %} other {Visibilité IA pour {subject} en hausse de {points} points}} d'ici le {date}.",
             "competitorBehind": "Devant {competitor} sur {scope} d'ici le {date}.",
             "competitorBehindAll": "À nouveau devant {competitor}{platforms} d'ici le {date}.",
             "competitorAhead": "Toujours devant {competitor} sur {scope} jusqu'au {date}.",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "{hasVisits, select, yes {Visites IA revenues à {before}} other {Visites IA rétablies}} d'ici le {date}.",
             "trafficGap": "Plus de visites IA vers {scope} d'ici le {date}.",
             "trafficGapAll": "Plus de visites IA vers vos pages d'ici le {date}.",
+            "noAiVisits": "Premières visites IA vers {scope} d'ici le {date}.",
             "trafficGain": "{hasVisits, select, yes {Visites IA vers {subject} à {now} ou plus} other {Visites IA maintenues sur {scope}}} jusqu'au {date}.",
             "trafficGainAll": "{hasVisits, select, yes {Visites IA à {now} ou plus} other {Visites IA maintenues}} jusqu'au {date}.",
             "searchLoss": "Retrouver les clics de recherche sur {scope} d'ici le {date}.",

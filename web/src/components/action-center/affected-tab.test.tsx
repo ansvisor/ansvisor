@@ -54,6 +54,8 @@ const base: Affected = {
   lostPages: [],
   competitors: [],
   topics: [],
+  sources: [],
+  sourceTotal: 0,
 };
 
 const headers = () => [...container.querySelectorAll('th')].map((th) => th.textContent);
@@ -162,6 +164,34 @@ describe('AffectedTab', () => {
     );
     expect(container.textContent).toContain('60 prompts');
     expect(container.textContent).toContain('Showing 1 of 60');
+  });
+
+  it('lists the cited sites, and their prompts as examples without a count', () => {
+    render(
+      <AffectedTab
+        affected={{
+          ...base,
+          sources: ['reviews.example', 'forum.example'],
+          sourceTotal: 2,
+          prompts: [
+            {
+              id: 'p1',
+              text: 'One',
+              platforms: [],
+              lostPages: [],
+              citedInstead: [],
+              leaders: [],
+              topics: [],
+            },
+          ],
+        }}
+        demand={null}
+      />,
+    );
+    expect(container.textContent).toContain('Sites');
+    expect(container.textContent).toContain('reviews.example');
+    expect(container.textContent).toContain('Example prompts');
+    expect(container.textContent).not.toContain('1 prompt');
   });
 });
 

@@ -3356,6 +3356,7 @@
         "affectedPage": "页面",
         "affectedCompetitor": "竞争对手",
         "affectedTopic": "主题",
+        "affectedSource": "网站",
         "type": "类型",
         "entity": "受影响对象",
         "signal": "信号",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, other {个页面}}",
           "platforms": "{count, plural, other {个平台}}",
           "competitors": "{count, plural, other {个竞争对手}}",
-          "topics": "{count, plural, other {个主题}}"
+          "topics": "{count, plural, other {个主题}}",
+          "sources": "{count, plural, other {个网站}}"
         },
         "tabs": {
           "overview": "概览",
@@ -3427,6 +3429,8 @@
           "issues": "问题",
           "competitors": "竞争对手",
           "topics": "主题",
+          "sources": "网站",
+          "examplePrompts": "Prompt 示例",
           "more": "显示 {shown} / {total}",
           "empty": "此操作暂无记录可列出。",
           "demand": "需求"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, other {# 个 Prompt}}",
             "pages": "{count, plural, other {# 个页面}}",
             "topics": "{count, plural, other {# 个主题中的 Prompt}}",
+            "sources": "{count, plural, other {# 个网站}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} 中的 Prompt",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, other {Prompt}}",
             "pages": "{count, plural, other {页面}}",
-            "topics": "{count, plural, other {主题}}"
+            "topics": "{count, plural, other {主题}}",
+            "sources": "{count, plural, other {网站}}"
           },
           "scope": {
             "all": "{count, plural, =2 {两个{noun}} other {全部 # 个{noun}}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "AI 回答不再提及您的品牌{platforms}{when}。",
             "mentionGap": "针对{subject}的 AI 回答提及了您的品牌，但未引用您的网站{platforms}{when}。",
             "mentionGapAll": "AI 回答提及了您的品牌，但未引用您的网站{platforms}{when}。",
+            "sourcePresence": "AI 回答引用了{subject}，但未提及您的品牌。",
+            "sourceRare": "AI 回答经常引用{subject}，但很少提及您的品牌。",
+            "sourceLinks": "提及您品牌的 AI 回答引用了{subject}。",
+            "topicLoss": "您在{subject}上的 AI 可见度下降了{fromTo}{when}。",
+            "topicGap": "您在{subject}上的 AI 可见度{hasRate, select, yes {为 {now}%} other {较低}}。",
             "competitorBehind": "{named, select, yes {{competitor}{competitors, plural, other {}}} other {有竞争对手}}在{subject}上领先于您{platforms}{when}。",
             "competitorBehindAll": "{named, select, yes {{competitor}{competitors, plural, other {}}} other {有竞争对手}}领先于您{platforms}{when}。",
             "competitorAhead": "您在{subject}上超越了{competitor}{platforms}{when}。",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "您网站的 AI 访问量出现下降{fromTo}{when}。",
             "trafficGap": "{subject}{count, plural, other {吸引的 AI 访问量低于预期}}{when}。",
             "trafficGapAll": "您的页面获取的 AI 访问量低于其潜在预期{when}。",
+            "noAiVisits": "{subject}没有 AI 访问。",
             "trafficGain": "{subject}的 AI 访问量出现增长{fromTo}{when}。",
             "trafficGainAll": "您网站的 AI 访问量出现增长{fromTo}{when}。",
             "searchLoss": "{subject} 的 Google 搜索点击量{when}出现下滑。",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "在 {date} 前重新在 AI 回答{platforms}中被提及。",
             "mentionGap": "在 {date} 前在 {scope} 上获得引用，而不仅是被提及。",
             "mentionGapAll": "在 {date} 前被 AI 回答{platforms}引用，而不仅是提及。",
+            "sourcePresence": "在 {date} 前在 {scope} 上被提及。",
+            "sourceLinks": "在 {date} 前从 {scope} 获得指向您页面的链接。",
+            "topicLoss": "在 {date} 前将{subject}的 AI 可见度恢复至{hasRate, select, yes { {target}%} other {之前的水平}}。",
+            "topicGap": "在 {date} 前将{subject}的 AI 可见度{hasRate, select, yes {提升至 {target}%} other {提高 {points} 个百分点}}。",
             "competitorBehind": "在 {date} 前于 {scope} 上领先 {competitor}。",
             "competitorBehindAll": "在 {date} 前重回领先 {competitor}{platforms} 的地位。",
             "competitorAhead": "在 {date} 前继续保持在 {scope} 上领先 {competitor}。",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "在 {date} 前{hasVisits, select, yes {使 AI 访问量恢复到 {before}} other {使 AI 访问量恢复}}。",
             "trafficGap": "在 {date} 前为 {scope} 带来更多 AI 访问量。",
             "trafficGapAll": "在 {date} 前为您的页面带来更多 AI 访问量。",
+            "noAiVisits": "在 {date} 前为 {scope} 带来首批 AI 访问。",
             "trafficGain": "在 {date} 前{hasVisits, select, yes {使 {subject} 的 AI 访问量保持在 {now} 或更高} other {保持 {scope} 上的 AI 访问量}}。",
             "trafficGainAll": "在 {date} 前{hasVisits, select, yes {使 AI 访问量保持在 {now} 或更高} other {保持 AI 访问量}}。",
             "searchLoss": "在 {date} 前恢复 {scope} 上的搜索点击量。",

@@ -3356,6 +3356,7 @@
         "affectedPage": "الصفحة",
         "affectedCompetitor": "المنافس",
         "affectedTopic": "الموضوع",
+        "affectedSource": "موقع",
         "type": "النوع",
         "entity": "المتأثر",
         "signal": "الإشارة",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, zero {صفحات} one {صفحة} two {صفحتان} few {صفحات} many {صفحة} other {صفحة}}",
           "platforms": "{count, plural, zero {منصات} one {منصة} two {منصتان} few {منصات} many {منصة} other {منصة}}",
           "competitors": "{count, plural, zero {منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافساً} other {# منافس}}",
-          "topics": "{count, plural, zero {موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعاً} other {# موضوع}}"
+          "topics": "{count, plural, zero {موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعاً} other {# موضوع}}",
+          "sources": "{count, plural, zero {مواقع} one {موقع} two {موقعان} few {مواقع} many {موقعًا} other {موقع}}"
         },
         "tabs": {
           "overview": "نظرة عامة",
@@ -3427,6 +3429,8 @@
           "issues": "المشكلات",
           "competitors": "المنافسون",
           "topics": "المواضيع",
+          "sources": "المواقع",
+          "examplePrompts": "أمثلة على Prompts",
           "more": "يتم عرض {shown} من أصل {total}",
           "empty": "لا يوجد ما يمكن إدراجه لهذا الإجراء.",
           "demand": "الطلب"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
             "pages": "{count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
             "topics": "Prompts في {count, plural, zero {# موضوع} one {موضوع واحد} two {موضوعين} few {# مواضيع} many {# موضوعاً} other {# موضوع}}",
+            "sources": "{count, plural, zero {# موقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}}",
             "prompt": "\"{label}\"",
             "page": "{label}",
             "topic": "Prompts في {label}",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, zero {Prompts} one {Prompt} two {Prompts} few {Prompts} many {Prompts} other {Prompts}}",
             "pages": "{count, plural, zero {صفحة} one {صفحة} two {صفحتان} few {صفحات} many {صفحة} other {صفحة}}",
-            "topics": "{count, plural, zero {موضوع} one {موضوع} two {موضوعان} few {مواضيع} many {موضوعاً} other {موضوع}}"
+            "topics": "{count, plural, zero {موضوع} one {موضوع} two {موضوعان} few {مواضيع} many {موضوعاً} other {موضوع}}",
+            "sources": "{count, plural, zero {موقع} one {موقع} two {موقعين} few {مواقع} many {موقعًا} other {موقع}}"
           },
           "scope": {
             "all": "{count, plural, =2 {كلا الـ {noun}} other {جميع الـ {noun} البالغ عددها #}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "توقفت إجابات الذكاء الاصطناعي عن ذكر علامتك التجارية{platforms}{when}.",
             "mentionGap": "تذكر إجابات الذكاء الاصطناعي لـ {subject} علامتك التجارية دون الإشارة إلى المصدر{platforms}{when}.",
             "mentionGapAll": "تذكر إجابات الذكاء الاصطناعي علامتك التجارية دون الإشارة إلى المصدر{platforms}{when}.",
+            "sourcePresence": "تستشهد إجابات الذكاء الاصطناعي بـ {subject} ولا تذكر علامتك التجارية.",
+            "sourceRare": "تستشهد إجابات الذكاء الاصطناعي كثيرًا بـ {subject} ونادرًا ما تذكر علامتك التجارية.",
+            "sourceLinks": "إجابات الذكاء الاصطناعي التي تذكر علامتك التجارية تستشهد بـ {subject}.",
+            "topicLoss": "انخفض ظهورك في الذكاء الاصطناعي لـ {subject}{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {ظهورك في الذكاء الاصطناعي لـ {subject} هو {now}%} other {ظهورك في الذكاء الاصطناعي لـ {subject} منخفض}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, zero {يتقدم عليك} one {يتقدم عليك} two {يتقدمان عليك} few {يتقدمون عليك} many {يتقدمون عليك} other {يتقدم عليك}}} other {هناك منافس يتقدم عليك}} في {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, zero {يتقدم عليك} one {يتقدم عليك} two {يتقدمان عليك} few {يتقدمون عليك} many {يتقدمون عليك} other {يتقدم عليك}}} other {هناك منافس يتقدم عليك}}{platforms}{when}.",
             "competitorAhead": "لقد تقدمت على {competitor} في {subject}{platforms}{when}.",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "انخفضت زيارات الذكاء الاصطناعي إلى موقعك{fromTo}{when}.",
             "trafficGap": "{count, plural, zero {يجذب} one {يجذب} two {يجذبان} few {تجذب} many {تجذب} other {يجذب}} {subject} زيارات ذكاء اصطناعي أقل مما {count, plural, zero {يمكنه} one {يمكنه} two {يمكنهما} few {يمكنها} many {يمكنها} other {يمكنه}}{when}.",
             "trafficGapAll": "تجذب صفحاتك زيارات ذكاء اصطناعي أقل مما يمكنها{when}.",
+            "noAiVisits": "لا توجد زيارات من الذكاء الاصطناعي إلى {subject}.",
             "trafficGain": "ارتفعت زيارات الذكاء الاصطناعي إلى {subject}{fromTo}{when}.",
             "trafficGainAll": "ارتفعت زيارات الذكاء الاصطناعي إلى موقعك{fromTo}{when}.",
             "searchLoss": "انخفضت نقرات بحث Google إلى {subject}{when}.",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "إعادة الذكر بالاسم في إجابات الذكاء الاصطناعي{platforms} بحلول {date}.",
             "mentionGap": "الحصول على اقتباس، وليس مجرد ذكر، في {scope} بحلول {date}.",
             "mentionGapAll": "الحصول على اقتباس، وليس مجرد ذكر، في إجابات الذكاء الاصطناعي{platforms} بحلول {date}.",
+            "sourcePresence": "ذكر علامتك التجارية في {scope} بحلول {date}.",
+            "sourceLinks": "الحصول على روابط إلى صفحاتك من {scope} بحلول {date}.",
+            "topicLoss": "{hasRate, select, yes {استعادة الظهور في الذكاء الاصطناعي لـ {subject} إلى {target}%} other {استعادة المستوى السابق للظهور في الذكاء الاصطناعي لـ {subject}}} بحلول {date}.",
+            "topicGap": "{hasRate, select, yes {وصول الظهور في الذكاء الاصطناعي لـ {subject} إلى {target}%} other {زيادة الظهور في الذكاء الاصطناعي لـ {subject} بمقدار {points} نقاط}} بحلول {date}.",
             "competitorBehind": "التقدم على {competitor} في {scope} بحلول {date}.",
             "competitorBehindAll": "استعادة التقدم على {competitor}{platforms} بحلول {date}.",
             "competitorAhead": "مواصلة التقدم على {competitor} في {scope} حتى {date}.",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "{hasVisits, select, yes {استعادة زيارات الذكاء الاصطناعي لتبلغ {before}} other {استعادة زيارات الذكاء الاصطناعي}} بحلول {date}.",
             "trafficGap": "المزيد من زيارات الذكاء الاصطناعي إلى {scope} بحلول {date}.",
             "trafficGapAll": "المزيد من زيارات الذكاء الاصطناعي إلى صفحاتك بحلول {date}.",
+            "noAiVisits": "أول زيارات من الذكاء الاصطناعي إلى {scope} بحلول {date}.",
             "trafficGain": "{hasVisits, select, yes {زيارات الذكاء الاصطناعي إلى {subject} عند {now} أو أكثر} other {الحفاظ على زيارات الذكاء الاصطناعي إلى {scope}}} حتى {date}.",
             "trafficGainAll": "{hasVisits, select, yes {زيارات الذكاء الاصطناعي عند {now} أو أكثر} other {الحفاظ على زيارات الذكاء الاصطناعي}} حتى {date}.",
             "searchLoss": "استعادة نقرات البحث إلى {scope} بحلول {date}.",

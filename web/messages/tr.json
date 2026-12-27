@@ -3356,6 +3356,7 @@
         "affectedPage": "Sayfa",
         "affectedCompetitor": "Rakip",
         "affectedTopic": "Konu",
+        "affectedSource": "Site",
         "type": "Tür",
         "entity": "Etkilenen",
         "signal": "Sinyal",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, one {sayfa} other {sayfa}}",
           "platforms": "{count, plural, one {platform} other {platform}}",
           "competitors": "{count, plural, one {rakip} other {rakip}}",
-          "topics": "{count, plural, one {konu} other {konu}}"
+          "topics": "{count, plural, one {konu} other {konu}}",
+          "sources": "{count, plural, one {site} other {site}}"
         },
         "tabs": {
           "overview": "Genel Bakış",
@@ -3427,6 +3429,8 @@
           "issues": "Sorunlar",
           "competitors": "Rakipler",
           "topics": "Konular",
+          "sources": "Siteler",
+          "examplePrompts": "Örnek promptlar",
           "more": "{total} değerden {shown} kadarı gösteriliyor",
           "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi.",
           "demand": "Talep"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompt}}",
             "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
             "topics": "{count, plural, one {# konudaki} other {# konudaki}} promptlar",
+            "sources": "{count, plural, one {# site} other {# site}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} konusundaki promptlar",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompt}}",
             "pages": "{count, plural, one {sayfa} other {sayfa}}",
-            "topics": "{count, plural, one {konu} other {konu}}"
+            "topics": "{count, plural, one {konu} other {konu}}",
+            "sources": "{count, plural, one {site} other {site}}"
           },
           "scope": {
             "all": "{count, plural, =2 {her iki {noun}} other {tüm # {noun}}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "AI yanıtları markanızdan bahsetmeyi bıraktı{platforms}{when}.",
             "mentionGap": "{subject} için verilen AI yanıtları size atıfta bulunmadan markanızdan bahsediyor{platforms}{when}.",
             "mentionGapAll": "Yapay zeka yanıtları markanızdan size atıfta bulunmadan bahsediyor{platforms}{when}.",
+            "sourcePresence": "AI yanıtlarında kaynak gösterilen ama sizin anılmadığınız yerler: {subject}.",
+            "sourceRare": "AI yanıtlarında sık kaynak gösterilen ama sizin nadiren anıldığınız yerler: {subject}.",
+            "sourceLinks": "Sizi anan AI yanıtlarında kaynak gösterilen yerler: {subject}.",
+            "topicLoss": "{subject} için AI görünürlüğünüz{when}{fromTo} düştü.",
+            "topicGap": "{subject} için AI görünürlüğünüz {hasRate, select, yes {%{now}} other {düşük}}.",
             "competitorBehind": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} {subject} için verilen AI yanıtlarında sizin önünüzde{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} sizin önünüzde{platforms}{when}.",
             "competitorAhead": "{subject} için verilen AI yanıtlarında {competitor} önüne geçtiniz{platforms}{when}.",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "Sitenize yönelik yapay zeka ziyaretleri düştü{fromTo}{when}.",
             "trafficGap": "{subject}{when} alabileceği {count, plural, one {AI ziyaretinden} other {AI ziyaretlerinden}} daha azını alıyor.",
             "trafficGapAll": "Sayfalarınız alabileceğinden daha az yapay zeka ziyareti alıyor{when}.",
+            "noAiVisits": "{subject} hiç AI ziyareti almıyor.",
             "trafficGain": "{subject} için yapay zeka ziyaretleri arttı{fromTo}{when}.",
             "trafficGainAll": "Sitenize yönelik yapay zeka ziyaretleri arttı{fromTo}{when}.",
             "searchLoss": "{subject} için Google arama tıklamaları düştü{when}.",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "{date} tarihine kadar{platforms} AI yanıtlarında yeniden adından bahsedilme.",
             "mentionGap": "{date} tarihine kadar {scope} üzerinde yalnızca adı geçmeyip atıfta bulunulma.",
             "mentionGapAll": "{date} tarihine kadar yapay zeka yanıtlarında{platforms} yalnızca anılmakla kalmayıp atıf da yapılması.",
+            "sourcePresence": "{date} tarihine kadar adınızın geçmesi: {scope}.",
+            "sourceLinks": "{date} tarihine kadar sayfalarınıza bağlantı verilmesi: {scope}.",
+            "topicLoss": "{date} tarihine kadar {subject} için AI görünürlüğünün yeniden {hasRate, select, yes {%{target}} other {eski}} düzeyine çıkması.",
+            "topicGap": "{date} tarihine kadar {subject} için AI görünürlüğünün {hasRate, select, yes {%{target} düzeyine çıkması} other {{points} puan artması}}.",
             "competitorBehind": "{date} tarihine kadar {scope} genelinde {competitor} önünde olmak.",
             "competitorBehindAll": "{date} tarihine kadar {competitor}{platforms} karşısında yeniden önde.",
             "competitorAhead": "{date} tarihine kadar {competitor} karşısında {scope} üzerinde hâlâ önde.",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "{date} tarihine kadar {hasVisits, select, yes {AI ziyaretleri yeniden {before} seviyesinde} other {AI ziyaretleri yeniden eski seviyesinde}}.",
             "trafficGap": "{date} tarihine kadar {scope} için daha fazla AI ziyareti.",
             "trafficGapAll": "{date} tarihine kadar sayfalarınıza daha fazla AI ziyareti.",
+            "noAiVisits": "{date} tarihine kadar {scope} için ilk AI ziyaretleri.",
             "trafficGain": "{date} tarihine kadar {hasVisits, select, yes {{subject} için AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri {scope} üzerinde korundu}}.",
             "trafficGainAll": "{date} tarihine kadar {hasVisits, select, yes {AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri korundu}}.",
             "searchLoss": "{date} tarihine kadar {scope} üzerindeki arama tıklamaları geri kazanıldı.",

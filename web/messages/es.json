@@ -3356,6 +3356,7 @@
         "affectedPage": "Página",
         "affectedCompetitor": "Competidor",
         "affectedTopic": "Tema",
+        "affectedSource": "Sitio",
         "type": "Tipo",
         "entity": "Afectado",
         "signal": "Señal",
@@ -3379,7 +3380,8 @@
           "pages": "{count, plural, one {página} other {páginas}}",
           "platforms": "{count, plural, one {plataforma} other {plataformas}}",
           "competitors": "{count, plural, one {competidor} other {competidores}}",
-          "topics": "{count, plural, one {tema} other {temas}}"
+          "topics": "{count, plural, one {tema} other {temas}}",
+          "sources": "{count, plural, one {sitio} other {sitios}}"
         },
         "tabs": {
           "overview": "Información general",
@@ -3427,6 +3429,8 @@
           "issues": "Problemas",
           "competitors": "Competidores",
           "topics": "Temas",
+          "sources": "Sitios",
+          "examplePrompts": "Prompts de ejemplo",
           "more": "Mostrando {shown} de {total}",
           "empty": "No hay nada registrado que listar para esta acción.",
           "demand": "Demanda"
@@ -3460,6 +3464,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# página} other {# páginas}}",
             "topics": "prompts en {count, plural, one {# tema} other {# temas}}",
+            "sources": "{count, plural, one {# sitio} other {# sitios}}",
             "prompt": "«{label}»",
             "page": "{label}",
             "topic": "prompts en {label}",
@@ -3468,7 +3473,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {página} other {páginas}}",
-            "topics": "{count, plural, one {tema} other {temas}}"
+            "topics": "{count, plural, one {tema} other {temas}}",
+            "sources": "{count, plural, one {sitio} other {sitios}}"
           },
           "scope": {
             "all": "{count, plural, =2 {ambos {noun}} other {los # {noun}}}",
@@ -3502,6 +3508,11 @@
             "mentionLossAll": "Las respuestas de IA dejaron de nombrar a su marca{platforms}{when}.",
             "mentionGap": "Las respuestas de IA para {subject} nombran a su marca sin incluir Citas hacia usted{platforms}{when}.",
             "mentionGapAll": "Las respuestas de IA nombran a su marca sin incluir Citas hacia usted{platforms}{when}.",
+            "sourcePresence": "Las respuestas de IA citan {subject} y no mencionan su marca.",
+            "sourceRare": "Las respuestas de IA citan a menudo {subject} y rara vez mencionan su marca.",
+            "sourceLinks": "Las respuestas de IA que mencionan su marca citan {subject}.",
+            "topicLoss": "Su visibilidad en IA para {subject} disminuyó{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Su visibilidad en IA para {subject} es del {now}%} other {Su visibilidad en IA para {subject} es baja}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {está} other {están}}} other {Un competidor está}} por delante de usted en {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {está} other {están}}} other {Un competidor está}} por delante de usted{platforms}{when}.",
             "competitorAhead": "Usted superó a {competitor} en {subject}{platforms}{when}.",
@@ -3510,6 +3521,7 @@
             "trafficLossAll": "Las visitas de IA a su sitio cayeron{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {atrae} other {atraen}} menos visitas de IA de las que {count, plural, one {podría} other {podrían}}{when}.",
             "trafficGapAll": "Sus páginas atraen menos visitas de IA de las que podrían{when}.",
+            "noAiVisits": "{subject} no {count, plural, one {recibe} other {reciben}} visitas de IA.",
             "trafficGain": "Las visitas de IA a {subject} aumentaron{fromTo}{when}.",
             "trafficGainAll": "Las visitas de IA a su sitio aumentaron{fromTo}{when}.",
             "searchLoss": "Los clics de búsqueda de Google hacia {subject} cayeron{when}.",
@@ -3542,6 +3554,10 @@
             "mentionLossAll": "Volver a ser mencionado en las respuestas de IA{platforms} para el {date}.",
             "mentionGap": "Aparecer con Citas, no solo mencionado, en {scope} para el {date}.",
             "mentionGapAll": "Aparecer con Citas, no solo mencionado, en las respuestas de IA{platforms} para el {date}.",
+            "sourcePresence": "Aparecer mencionado en {scope} para el {date}.",
+            "sourceLinks": "Conseguir enlaces a sus páginas desde {scope} para el {date}.",
+            "topicLoss": "{hasRate, select, yes {Recuperar la visibilidad en IA para {subject} hasta el {target}%} other {Recuperar el nivel anterior de visibilidad en IA para {subject}}} para el {date}.",
+            "topicGap": "{hasRate, select, yes {Alcanzar una visibilidad en IA del {target}% para {subject}} other {Aumentar {points} puntos la visibilidad en IA para {subject}}} para el {date}.",
             "competitorBehind": "Superar a {competitor} en {scope} para el {date}.",
             "competitorBehindAll": "Volver a superar a {competitor}{platforms} para el {date}.",
             "competitorAhead": "Seguir por delante de {competitor} en {scope} hasta el {date}.",
@@ -3550,6 +3566,7 @@
             "trafficLossAll": "{hasVisits, select, yes {Recuperar las visitas de IA hasta {before}} other {Recuperar las visitas de IA}} para el {date}.",
             "trafficGap": "Más visitas de IA a {scope} para el {date}.",
             "trafficGapAll": "Más visitas de IA a sus páginas para el {date}.",
+            "noAiVisits": "Primeras visitas de IA a {scope} para el {date}.",
             "trafficGain": "{hasVisits, select, yes {Visitas de IA a {subject} en {now} o más} other {Visitas de IA mantenidas en {scope}}} hasta el {date}.",
             "trafficGainAll": "{hasVisits, select, yes {Visitas de IA en {now} o más} other {Visitas de IA mantenidas}} hasta el {date}.",
             "searchLoss": "Clics de búsqueda recuperados en {scope} para el {date}.",

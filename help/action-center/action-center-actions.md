@@ -4,12 +4,12 @@ route: /dashboard/action-center/actions
 keywords: [actions, source, action source, where did this action come from, source filter, worked by, agent filter, results by kind, scorecard in summary, summary view, month summary, copy summary, who did the work, stuck actions, measured results, affected demand, demand column, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities, waiting work, audit pages waiting, content opportunities waiting, suggested, suggested actions, accept action, to do, take on an action, all actions, today playbook all, do these first]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
+sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/lib/action-center/goal.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run. The **Actions** tab shows them in three views: **Today**, **Playbook** and **All**. This article is about **All**, the whole list.
@@ -237,7 +237,19 @@ An open action's tabs:
 - **Signals**: the evidence. Click one to open it on the Signals tab.
 - **History**: every change, from status and assignee changes to tasks updated or sent.
 
-The title's count, **Why this action?** and the **Goal**'s "5 of 7 prompts" all count the same prompts as the **Affected** tab. No action shows estimated AI searches.
+The title's count, **Why this action?** and the **Goal** all count the same prompts, pages or sites as the **Affected** tab. No action shows estimated AI searches.
+
+## How the goal is set
+
+The **Goal** is a target to measure the action against, not a forecast. It fits the kind of work:
+
+- **Winning back or keeping**: everything you had. Seven prompts lost their citations, so the goal is all seven.
+- **A topic that fell**: the AI visibility it fell from, such as "back to 40%". It's a rate because a topic's prompts change over time.
+- **A gap**: the next step from where you are now. That is 1 in 5 of the prompts or pages, 10 at most, or 10 points more for a topic.
+- **Sites AI answers cite**: being named on, or linked from, 1 in 5 of the listed sites, 10 at most. The prompts listed with them are examples.
+- **Pages with no AI visits**: their first ones.
+
+Prompts you delete or pause leave the count.
 
 ## A topic action's prompts and pages
 
