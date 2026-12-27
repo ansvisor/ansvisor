@@ -24615,6 +24615,7 @@
     "executiveSummary": "エグゼクティブサマリー",
     "kpi": {
       "visibilityScore": "可視性スコア",
+      "visibilityRate": "可視化率",
       "scoreValue": "{score}/100",
       "promptsWithMention": "言及のあるPrompts",
       "promptsWithMentionSub": "{total}件中{visible}件のPrompts",

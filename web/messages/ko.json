@@ -24597,6 +24597,7 @@
     "executiveSummary": "경영진 요약 보고서",
     "kpi": {
       "visibilityScore": "가시성 점수",
+      "visibilityRate": "가시성 비율",
       "scoreValue": "{score}/100",
       "promptsWithMention": "언급된 Prompts",
       "promptsWithMentionSub": "전체 {total}개 중 {visible}개 Prompts",

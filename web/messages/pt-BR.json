@@ -24624,6 +24624,7 @@
     "executiveSummary": "Resumo executivo",
     "kpi": {
       "visibilityScore": "Pontuação de Visibilidade",
+      "visibilityRate": "Taxa de Visibilidade",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts com menção",
       "promptsWithMentionSub": "{visible} de {total} Prompts",

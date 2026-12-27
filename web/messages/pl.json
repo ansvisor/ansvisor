@@ -24616,6 +24616,7 @@
     "executiveSummary": "Podsumowanie wykonawcze",
     "kpi": {
       "visibilityScore": "Wynik widoczności",
+      "visibilityRate": "Wskaźnik widoczności",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts z wzmianką",
       "promptsWithMentionSub": "{visible} z {total} Prompts",

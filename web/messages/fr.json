@@ -24626,6 +24626,7 @@
     "executiveSummary": "Synthèse générale",
     "kpi": {
       "visibilityScore": "Score de visibilité",
+      "visibilityRate": "Taux de Visibilité",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts avec une mention",
       "promptsWithMentionSub": "{visible} Prompts sur {total}",

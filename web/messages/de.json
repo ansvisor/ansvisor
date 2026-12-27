@@ -24626,6 +24626,7 @@
     "executiveSummary": "Executive Summary",
     "kpi": {
       "visibilityScore": "Sichtbarkeitsscore",
+      "visibilityRate": "Sichtbarkeitsrate",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts mit Erwähnung",
       "promptsWithMentionSub": "{visible} von {total} Prompts",
