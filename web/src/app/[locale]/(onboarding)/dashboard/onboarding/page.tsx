@@ -1877,11 +1877,20 @@ export default function OnboardingPage() {
               </SetupField>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                {/* Always set (a default market), so ticked from the start. */}
+                {/* Always set (a default market), so ticked from the start. Named
+                    as the customers', not the app's own language (owner, 27 Dec 2026). */}
                 <SetupField
                   number={3}
                   htmlFor="region"
-                  label={tNewBrand('step2.region')}
+                  label={
+                    <>
+                      {tNewBrand('step2.region')}
+                      <InfoTip
+                        label={tNewBrand('step2.region')}
+                        text={tNewBrand('step2.regionTip')}
+                      />
+                    </>
+                  }
                   state="done"
                 >
                   <SearchSelect
@@ -1902,7 +1911,15 @@ export default function OnboardingPage() {
                 <SetupField
                   number={4}
                   htmlFor="language"
-                  label={tNewBrand('step2.language')}
+                  label={
+                    <>
+                      {tNewBrand('step2.language')}
+                      <InfoTip
+                        label={tNewBrand('step2.language')}
+                        text={tNewBrand('step2.languageTip')}
+                      />
+                    </>
+                  }
                   state="done"
                 >
                   <SearchSelect
@@ -1916,10 +1933,6 @@ export default function OnboardingPage() {
                     aria-label={tNewBrand('step2.language')}
                   />
                 </SetupField>
-                {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
-                <p className="-mt-3 text-xs text-muted-foreground sm:col-span-2">
-                  {tSetup('setup.languageHelp')}
-                </p>
               </div>
 
               {region === 'US' && (

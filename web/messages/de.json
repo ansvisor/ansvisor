@@ -854,7 +854,6 @@
       "competitorDomainLabel": "Website des Wettbewerbers",
       "removeCompetitor": "{name} entfernen",
       "stateHelp": "Lokalisiert KI-Antworten auf dieses Bundesland/diesen Staat. Für bundesweite Ergebnisse leer lassen.",
-      "languageHelp": "Die Sprache, in der Ihre Prompts gestellt werden. Wählen Sie die, die Ihre Kunden mit KI nutzen.",
       "settingUp": "Wird eingerichtet...",
       "generatingPrompts": "Prompts werden generiert...",
       "savingPrompts": "Prompts werden gespeichert...",
@@ -28803,11 +28802,12 @@
       },
       "step2": {
         "nationwide": "Landesweit (kein Bundesland)",
-        "region": "Region",
+        "region": "Zielland",
+        "regionTip": "Das Land, in dem Ihre Kunden sind: Wir fragen die KI so, als kämen die Fragen von dort.",
         "state": "Bundesland/Kanton (optional)",
         "stateHint": "Lokalisiert KI-Antworten auf diese Region. Für bundesweite Ergebnisse leer lassen.",
-        "languageHint": "Die Sprache, in der Ihre Prompts gestellt werden. Wählen Sie die, die Ihre Kunden mit KI nutzen.",
-        "language": "Sprache",
+        "language": "Zielsprache",
+        "languageTip": "Die Sprache, in der Ihre Kunden die KI fragen, nicht die Sprache Ihrer Ansvisor-Oberfläche.",
         "settingUp": "Wird eingerichtet..."
       },
       "errors": {
