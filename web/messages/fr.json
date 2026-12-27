@@ -21014,7 +21014,8 @@
         "step2": "Nous interrogeons chaque jour {platforms}",
         "step2Any": "Nous interrogeons les plateformes d’IA chaque jour",
         "step3": "Voyez qui est cité et quoi faire",
-        "start": "Commencer à choisir"
+        "showMe": "Montrez-moi",
+        "lookAround": "Je regarde par moi-même"
       },
       "googleKeyword": {
         "searches": "{searches}/mois",
@@ -32224,5 +32225,43 @@
     },
     "limit": "Vous pouvez vérifier 5 sites par heure, et une comparaison peut en utiliser deux. Réessayez dans {minutes} min.",
     "removal": "Les résultats viennent des pages publiques le jour de la vérification et n'évaluent pas les entreprises. Si un site est le vôtre, vous pouvez <link>nous demander de retirer son résultat</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} sur {total}",
+    "skip": "Passer",
+    "back": "Retour",
+    "next": "Suivant",
+    "done": "Terminé",
+    "startPicking": "Commencer à choisir",
+    "showMe": "Montrez-moi",
+    "hide": "Masquer",
+    "ready": "Vos premiers résultats sont prêts",
+    "pickFirst": "Choisissez vos premiers prompts",
+    "steps": {
+      "find": {
+        "title": "Besoin d’autres idées ? Commencez ici",
+        "body": "Trouvez des prompts à partir de vos données, sujets, pages ou mots-clés. Votre première liste est déjà là, jetez simplement un œil."
+      },
+      "pick": {
+        "title": "Choisissez les questions qui comptent le plus",
+        "body": "Appuyez sur + pour les questions que poseraient vos acheteurs. Nous interrogeons l’IA tout de suite, puis chaque jour."
+      },
+      "tracked": {
+        "title": "Le suivi a commencé",
+        "body": "Chaque prompt choisi se trouve ici. L’IA est interrogée chaque jour et les lignes se remplissent au fil des réponses. Vous pouvez partir et revenir."
+      },
+      "positions": {
+        "title": "Voyez où vous en êtes",
+        "body": "Votre place dans les réponses de l’IA. Appuyez sur le bouton pour la voir sur chaque plateforme."
+      },
+      "answers": {
+        "title": "Lisez ce que l’IA dit à vos acheteurs",
+        "body": "Ouvrez les réponses complètes : qui est cité, dans quel ordre et sur quelles pages l’IA s’est appuyée."
+      },
+      "visibility": {
+        "title": "Tous vos prompts en un seul score",
+        "body": "Votre score, votre rang et qui est devant. Mentions montre où l’IA vous nomme, Citations sur quelles pages elle s’appuie."
+      }
+    }
   }
 }

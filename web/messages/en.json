@@ -20989,7 +20989,8 @@
         "step2": "We ask {platforms} every day",
         "step2Any": "We ask the AI platforms every day",
         "step3": "See who gets named, and what to do about it",
-        "start": "Start picking"
+        "showMe": "Show me",
+        "lookAround": "I’ll look around"
       },
       "googleKeyword": {
         "searches": "{searches}/mo",
@@ -32197,5 +32198,43 @@
     },
     "limit": "You can check 5 sites an hour, and a comparison can use two of them. Try again in {minutes} min.",
     "removal": "Results come from public pages on the day of the check and don't rate the companies. If a site is yours, you can <link>ask us to remove its result</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} of {total}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "startPicking": "Start picking",
+    "showMe": "Show me",
+    "hide": "Hide",
+    "ready": "Your first results are ready",
+    "pickFirst": "Pick your first prompts",
+    "steps": {
+      "find": {
+        "title": "Need more ideas? Start here",
+        "body": "Find prompts from your own data, topics, pages or keywords. Your first list is already here, so just have a look."
+      },
+      "pick": {
+        "title": "Pick the questions that matter most",
+        "body": "Press + on questions your buyers would ask. We ask AI right away, then every day."
+      },
+      "tracked": {
+        "title": "Tracking has started",
+        "body": "Every prompt you pick lives here. AI is asked each one daily, and rows fill in as answers arrive. You can leave and come back."
+      },
+      "positions": {
+        "title": "See where you stand",
+        "body": "Your place in AI answers. Press the button to see it on each platform."
+      },
+      "answers": {
+        "title": "Read what AI tells your buyers",
+        "body": "Open the full answers: who is named, in what order and which pages AI relied on."
+      },
+      "visibility": {
+        "title": "All your prompts in one score",
+        "body": "Your score, your rank and who is ahead. Mentions shows where AI names you, Citations which pages it relies on."
+      }
+    }
   }
 }

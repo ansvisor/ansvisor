@@ -1,0 +1,141 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../messages/en.json';
+import { setGuide, type GuideStep } from '@/lib/onboarding/guide';
+import { useBrandStore } from '@/stores/use-brand-store';
+
+/** The guided start: its card beside the real button, its bar on other pages. */
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const nav = vi.hoisted(() => ({ path: '', push: vi.fn() }));
+vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => nav.path,
+  useRouter: () => ({ push: nav.push }),
+}));
+const reads = vi.hoisted(() => ({ getTrackingWindow: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => reads);
+vi.mock('@/lib/actions/tracking', () => ({ getJobStatus: vi.fn() }));
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
+
+const { OnboardingGuide } = await import('./onboarding-guide');
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  nav.push.mockReset();
+  reads.getTrackingWindow.mockReset().mockResolvedValue({ lastRunAt: null });
+  window.localStorage.clear();
+  useBrandStore.setState({ activeBrandId: 'b1' });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 10,
+    top: 10,
+    width: 40,
+    height: 20,
+  } as DOMRect);
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+async function show(step: GuideStep | null, path: string, page = '') {
+  nav.path = path;
+  const main = document.createElement('main');
+  main.innerHTML = page;
+  document.body.appendChild(main);
+  if (step) setGuide('b1', { step, off: false });
+  await act(async () =>
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <OnboardingGuide />
+      </NextIntlClientProvider>,
+    ),
+  );
+  await act(async () => vi.advanceTimersByTime(600));
+}
+const look = () => act(async () => vi.advanceTimersByTime(600));
+const card = () => document.querySelector('[data-slot="onboarding-guide"]');
+const bar = () => document.querySelector('[data-slot="guide-bar"]');
+const press = (label: string) =>
+  act(async () =>
+    [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click(),
+  );
+const kept = () => window.localStorage.getItem('ansvisor.guide.b1');
+
+const SUGGESTIONS = '/dashboard/prompts/suggestions';
+const TRACKED = '/dashboard/prompts/tracked';
+const LIST =
+  '<button data-action="suggestions.findPrompts">Find</button><button data-guide="pick">+</button>';
+
+describe('OnboardingGuide', () => {
+  it('shows nothing for a brand whose guide was not started', async () => {
+    await show(null, SUGGESTIONS, LIST);
+    expect(card()).toBeNull();
+    expect(bar()).toBeNull();
+  });
+
+  it('goes from finding to picking, and steps aside at the first +', async () => {
+    await show('find', SUGGESTIONS, LIST);
+    expect(card()!.textContent).toContain('Need more ideas? Start here');
+    await press('Next');
+    await look();
+    expect(card()!.textContent).toContain('Pick the questions that matter most');
+    await press('+');
+    await look();
+    expect(kept()).toBe('tracked');
+    expect(card()).toBeNull();
+    expect(bar()).toBeNull();
+  });
+
+  it('is put away by Skip, its place kept', async () => {
+    await show('pick', SUGGESTIONS, LIST);
+    await press('Skip');
+    expect(kept()).toBe('off:pick');
+    expect(card()).toBeNull();
+  });
+
+  it('waits under an open window', async () => {
+    await show('find', SUGGESTIONS, `${LIST}<div data-slot="dialog-overlay"></div>`);
+    expect(card()).toBeNull();
+    document.querySelector('[data-slot="dialog-overlay"]')!.remove();
+    await look();
+    expect(card()).not.toBeNull();
+  });
+
+  it('says on other pages that the first results are ready, only once they are', async () => {
+    await show('positions', '/dashboard/content');
+    expect(bar()).toBeNull();
+    reads.getTrackingWindow.mockResolvedValue({ lastRunAt: '2026-12-27T00:00:00Z' });
+    await show('positions', '/dashboard/competitors');
+    expect(bar()!.textContent).toContain('Your first results are ready');
+    await press('Show me');
+    expect(nav.push).toHaveBeenCalledWith(TRACKED);
+  });
+
+  it('follows into the side panel, and back when it closes', async () => {
+    await show('positions', TRACKED, '<button data-guide="positions">p</button>');
+    await press('p');
+    const sheet = document.createElement('div');
+    sheet.innerHTML =
+      '<div data-slot="sheet-overlay"></div><div role="dialog"><a data-guide="answers">See</a></div>';
+    document.body.appendChild(sheet);
+    await look();
+    expect(card()!.textContent).toContain('Read what AI tells your buyers');
+    sheet.remove();
+    await look();
+    await look();
+    expect(card()!.textContent).toContain('See where you stand');
+  });
+});

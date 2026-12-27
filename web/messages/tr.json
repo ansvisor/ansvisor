@@ -21002,7 +21002,8 @@
         "step2": "Her gün şu platformlara sorarız: {platforms}",
         "step2Any": "Yapay zekâ platformlarına her gün sorarız",
         "step3": "Kimin önerildiğini ve ne yapmanız gerektiğini görün",
-        "start": "Seçmeye başla"
+        "showMe": "Göster",
+        "lookAround": "Kendim bakacağım"
       },
       "googleKeyword": {
         "searches": "{searches}/ay",
@@ -32212,5 +32213,43 @@
     },
     "limit": "Saatte 5 site kontrol edebilirsiniz, bir karşılaştırma bunun ikisini kullanabilir. {minutes} dk sonra yeniden deneyin.",
     "removal": "Sonuçlar kontrol günündeki herkese açık sayfalara dayanır, şirketleri puanlamaz. Site sizinse <link>sonucun kaldırılmasını isteyebilirsiniz</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} / {total}",
+    "skip": "Atla",
+    "back": "Geri",
+    "next": "İleri",
+    "done": "Bitti",
+    "startPicking": "Seçmeye başla",
+    "showMe": "Göster",
+    "hide": "Gizle",
+    "ready": "İlk sonuçlarınız hazır",
+    "pickFirst": "İlk promptlarınızı seçin",
+    "steps": {
+      "find": {
+        "title": "Daha fazla fikir mi gerekiyor? Buradan başlayın",
+        "body": "Kendi verilerinizden, konularınızdan, sayfalarınızdan veya anahtar kelimelerinizden prompt bulun. İlk listeniz zaten burada, şimdilik bir göz atın yeter."
+      },
+      "pick": {
+        "title": "En önemli soruları seçin",
+        "body": "Alıcılarınızın soracağı sorularda + düğmesine basın. Yapay zekâya hemen, sonra da her gün sorarız."
+      },
+      "tracked": {
+        "title": "Takip başladı",
+        "body": "Seçtiğiniz her prompt burada durur. Her biri yapay zekâya her gün sorulur, yanıtlar geldikçe satırlar dolar. Çıkıp sonra dönebilirsiniz."
+      },
+      "positions": {
+        "title": "Nerede olduğunuzu görün",
+        "body": "Yapay zekâ yanıtlarındaki yeriniz. Her platformda görmek için düğmeye basın."
+      },
+      "answers": {
+        "title": "Yapay zekânın alıcılarınıza ne dediğini okuyun",
+        "body": "Yanıtların tamamını açın: kimin adı geçiyor, hangi sırada ve yapay zekâ hangi sayfalara dayanmış."
+      },
+      "visibility": {
+        "title": "Bütün promptlarınız tek puanda",
+        "body": "Puanınız, sıranız ve önünüzde kim var. Bahsedilmeler yapay zekânın adınızı nerede andığını, Atıflar hangi sayfalara dayandığını gösterir."
+      }
+    }
   }
 }

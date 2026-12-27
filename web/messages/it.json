@@ -21010,7 +21010,8 @@
         "step2": "Ogni giorno interroghiamo {platforms}",
         "step2Any": "Ogni giorno interroghiamo le piattaforme di IA",
         "step3": "Scopri chi viene nominato e cosa fare",
-        "start": "Inizia a scegliere"
+        "showMe": "Mostrami",
+        "lookAround": "Do un’occhiata da solo"
       },
       "googleKeyword": {
         "searches": "{searches}/mese",
@@ -32220,5 +32221,43 @@
     },
     "limit": "Puoi controllare 5 siti all'ora e un confronto può usarne due. Riprova tra {minutes} min.",
     "removal": "I risultati vengono dalle pagine pubbliche nel giorno del controllo e non valutano le aziende. Se un sito è tuo, puoi <link>chiederci di rimuovere il suo risultato</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} di {total}",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "done": "Fatto",
+    "startPicking": "Inizia a scegliere",
+    "showMe": "Mostrami",
+    "hide": "Nascondi",
+    "ready": "I tuoi primi risultati sono pronti",
+    "pickFirst": "Scegli i tuoi primi prompt",
+    "steps": {
+      "find": {
+        "title": "Ti servono altre idee? Inizia da qui",
+        "body": "Trova prompt dai tuoi dati, argomenti, pagine o parole chiave. Il tuo primo elenco è già qui, dai solo un’occhiata."
+      },
+      "pick": {
+        "title": "Scegli le domande più importanti",
+        "body": "Premi + sulle domande che farebbero i tuoi acquirenti. Interroghiamo l’IA subito e poi ogni giorno."
+      },
+      "tracked": {
+        "title": "Il monitoraggio è iniziato",
+        "body": "Ogni prompt scelto si trova qui. L’IA viene interrogata ogni giorno e le righe si riempiono con le risposte. Puoi uscire e tornare."
+      },
+      "positions": {
+        "title": "Scopri a che punto sei",
+        "body": "Il tuo posto nelle risposte dell’IA. Premi il pulsante per vederlo su ogni piattaforma."
+      },
+      "answers": {
+        "title": "Leggi cosa dice l’IA ai tuoi acquirenti",
+        "body": "Apri le risposte complete: chi viene nominato, in che ordine e su quali pagine si è basata l’IA."
+      },
+      "visibility": {
+        "title": "Tutti i tuoi prompt in un punteggio",
+        "body": "Il tuo punteggio, la tua posizione e chi è davanti. Menzioni mostra dove l’IA ti nomina, Citazioni su quali pagine si basa."
+      }
+    }
   }
 }

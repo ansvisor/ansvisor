@@ -209,6 +209,7 @@ export function PromptsTabs({
             href={section.href}
             prefetch={false}
             aria-current={active ? 'page' : undefined}
+            data-guide={section.slug === 'tracked' ? 'tracked' : undefined}
             onClick={(e: MouseEvent) => {
               if (!plainClick(e)) return;
               e.preventDefault();

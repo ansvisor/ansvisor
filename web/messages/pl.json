@@ -21004,7 +21004,8 @@
         "step2": "Codziennie pytamy: {platforms}",
         "step2Any": "Codziennie pytamy platformy AI",
         "step3": "Zobacz, kto jest wymieniany i co z tym zrobić",
-        "start": "Zacznij wybierać"
+        "showMe": "Pokaż",
+        "lookAround": "Rozejrzę się"
       },
       "googleKeyword": {
         "searches": "{searches}/mies.",
@@ -32214,5 +32215,43 @@
     },
     "limit": "Możesz sprawdzić 5 witryn na godzinę, a porównanie może zużyć dwie z nich. Spróbuj ponownie za {minutes} min.",
     "removal": "Wyniki pochodzą z publicznych stron w dniu sprawdzenia i nie oceniają firm. Jeśli witryna należy do Ciebie, możesz <link>poprosić nas o usunięcie jej wyniku</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} z {total}",
+    "skip": "Pomiń",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "done": "Gotowe",
+    "startPicking": "Zacznij wybierać",
+    "showMe": "Pokaż",
+    "hide": "Ukryj",
+    "ready": "Twoje pierwsze wyniki są gotowe",
+    "pickFirst": "Wybierz pierwsze prompty",
+    "steps": {
+      "find": {
+        "title": "Potrzebujesz więcej pomysłów? Zacznij tutaj",
+        "body": "Znajdź prompty na podstawie swoich danych, tematów, stron lub słów kluczowych. Pierwsza lista już tu jest, więc tylko się rozejrzyj."
+      },
+      "pick": {
+        "title": "Wybierz najważniejsze pytania",
+        "body": "Naciśnij + przy pytaniach, które zadaliby Twoi kupujący. Pytamy AI od razu, a potem codziennie."
+      },
+      "tracked": {
+        "title": "Śledzenie ruszyło",
+        "body": "Tu są wszystkie wybrane prompty. AI dostaje je codziennie, a wiersze wypełniają się wraz z odpowiedziami. Możesz wyjść i wrócić później."
+      },
+      "positions": {
+        "title": "Zobacz, gdzie jesteś",
+        "body": "Twoje miejsce w odpowiedziach AI. Naciśnij przycisk, aby zobaczyć je na każdej platformie."
+      },
+      "answers": {
+        "title": "Przeczytaj, co AI mówi Twoim kupującym",
+        "body": "Otwórz pełne odpowiedzi: kto jest wymieniony, w jakiej kolejności i na jakich stronach oparło się AI."
+      },
+      "visibility": {
+        "title": "Wszystkie prompty w jednym wyniku",
+        "body": "Twój wynik, pozycja i kto jest przed Tobą. Wzmianki pokazuje, gdzie AI Cię wymienia, a Cytowania, na jakich stronach się opiera."
+      }
+    }
   }
 }

@@ -21014,7 +21014,8 @@
         "step2": "Wir fragen jeden Tag {platforms}",
         "step2Any": "Wir fragen die KI-Plattformen jeden Tag",
         "step3": "Sehen Sie, wer genannt wird und was Sie tun können",
-        "start": "Auswahl starten"
+        "showMe": "Zeigen",
+        "lookAround": "Ich sehe mich selbst um"
       },
       "googleKeyword": {
         "searches": "{searches}/Monat",
@@ -32224,5 +32225,43 @@
     },
     "limit": "Sie können 5 Websites pro Stunde prüfen, ein Vergleich kann zwei davon verbrauchen. Versuchen Sie es in {minutes} Min. erneut.",
     "removal": "Die Ergebnisse beruhen auf öffentlichen Seiten am Tag der Prüfung und bewerten nicht die Unternehmen. Gehört eine Website Ihnen, können Sie <link>uns bitten, ihr Ergebnis zu entfernen</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} von {total}",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "startPicking": "Auswahl starten",
+    "showMe": "Zeigen",
+    "hide": "Ausblenden",
+    "ready": "Ihre ersten Ergebnisse sind da",
+    "pickFirst": "Wählen Sie Ihre ersten Prompts",
+    "steps": {
+      "find": {
+        "title": "Mehr Ideen? Hier geht es los",
+        "body": "Finden Sie Prompts aus Ihren eigenen Daten, Themen, Seiten oder Keywords. Ihre erste Liste ist schon da, sehen Sie sich einfach um."
+      },
+      "pick": {
+        "title": "Wählen Sie die wichtigsten Fragen",
+        "body": "Drücken Sie + bei Fragen, die Ihre Käufer stellen würden. Wir fragen die KI sofort und dann täglich."
+      },
+      "tracked": {
+        "title": "Das Tracking läuft",
+        "body": "Jeder ausgewählte Prompt steht hier. Die KI wird täglich gefragt, und die Zeilen füllen sich mit den Antworten. Sie können gehen und später zurückkommen."
+      },
+      "positions": {
+        "title": "Sehen Sie, wo Sie stehen",
+        "body": "Ihr Platz in den KI-Antworten. Drücken Sie die Schaltfläche, um ihn je Plattform zu sehen."
+      },
+      "answers": {
+        "title": "Lesen Sie, was KI Ihren Käufern sagt",
+        "body": "Öffnen Sie die vollständigen Antworten: wer genannt wird, in welcher Reihenfolge und auf welche Seiten sich die KI stützt."
+      },
+      "visibility": {
+        "title": "Alle Ihre Prompts in einem Wert",
+        "body": "Ihr Wert, Ihr Rang und wer vorne liegt. Erwähnungen zeigt, wo KI Sie nennt, Zitierungen, auf welche Seiten sie sich stützt."
+      }
+    }
   }
 }

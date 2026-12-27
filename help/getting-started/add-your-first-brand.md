@@ -22,7 +22,7 @@ Some workspaces, and every self-hosted install, set up in two steps:
 
 Topics are chosen from your site meanwhile; change them any time in **Prompts › Topics**. If none can be found, the longer setup asks for them.
 
-**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window says how it works; **Start picking** closes it. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.
+**See your prompt ideas** opens **Prompt Suggestions**, where up to 100 questions your buyers ask AI are written, in about a minute. A short window says how it works; **Show me** starts a short guide, **I'll look around** closes it. Add a question with **+**. Tracking starts within a minute of your first picks, and the answers arrive within minutes. On your first day, prompts you add later are asked the same way; after that, new prompts wait for the nightly run.
 
 Bringing prompts from another tool? Use **Import** on **Tracked Prompts**.
 

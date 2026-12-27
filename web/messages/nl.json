@@ -21010,7 +21010,8 @@
         "step2": "We vragen het elke dag aan {platforms}",
         "step2Any": "We vragen het elke dag aan de AI-platforms",
         "step3": "Zie wie er wordt genoemd en wat u kunt doen",
-        "start": "Begin met kiezen"
+        "showMe": "Laat zien",
+        "lookAround": "Ik kijk zelf rond"
       },
       "googleKeyword": {
         "searches": "{searches}/mnd",
@@ -32220,5 +32221,43 @@
     },
     "limit": "Je kunt 5 sites per uur controleren en een vergelijking kan er twee gebruiken. Probeer het over {minutes} min. opnieuw.",
     "removal": "De resultaten komen van openbare pagina's op de dag van de controle en beoordelen de bedrijven niet. Is een site van jou, dan kun je <link>ons vragen het resultaat te verwijderen</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} van {total}",
+    "skip": "Overslaan",
+    "back": "Terug",
+    "next": "Volgende",
+    "done": "Klaar",
+    "startPicking": "Begin met kiezen",
+    "showMe": "Laat zien",
+    "hide": "Verbergen",
+    "ready": "Uw eerste resultaten zijn klaar",
+    "pickFirst": "Kies uw eerste prompts",
+    "steps": {
+      "find": {
+        "title": "Meer ideeën nodig? Begin hier",
+        "body": "Vind prompts uit uw eigen gegevens, onderwerpen, pagina’s of zoekwoorden. Uw eerste lijst staat al klaar, dus kijk gewoon even rond."
+      },
+      "pick": {
+        "title": "Kies de belangrijkste vragen",
+        "body": "Druk op + bij vragen die uw kopers zouden stellen. We vragen het AI meteen en daarna elke dag."
+      },
+      "tracked": {
+        "title": "Het volgen is begonnen",
+        "body": "Elke gekozen prompt staat hier. AI krijgt elke vraag dagelijks en de rijen vullen zich met de antwoorden. U kunt weggaan en later terugkomen."
+      },
+      "positions": {
+        "title": "Bekijk waar u staat",
+        "body": "Uw plaats in AI-antwoorden. Druk op de knop om die per platform te zien."
+      },
+      "answers": {
+        "title": "Lees wat AI uw kopers vertelt",
+        "body": "Open de volledige antwoorden: wie wordt genoemd, in welke volgorde en op welke pagina’s AI zich baseerde."
+      },
+      "visibility": {
+        "title": "Al uw prompts in één score",
+        "body": "Uw score, uw positie en wie voorop ligt. Vermeldingen toont waar AI u noemt, Citaten op welke pagina’s AI zich baseert."
+      }
+    }
   }
 }

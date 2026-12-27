@@ -21008,7 +21008,8 @@
         "step2": "Preguntamos cada día a {platforms}",
         "step2Any": "Preguntamos cada día a las plataformas de IA",
         "step3": "Vea a quién se nombra y qué hacer al respecto",
-        "start": "Empezar a elegir"
+        "showMe": "Mostrar",
+        "lookAround": "Miraré por mi cuenta"
       },
       "googleKeyword": {
         "searches": "{searches}/mes",
@@ -32218,5 +32219,43 @@
     },
     "limit": "Puedes comprobar 5 sitios por hora y una comparación puede usar dos. Vuelve a intentarlo en {minutes} min.",
     "removal": "Los resultados salen de páginas públicas el día de la comprobación y no valoran a las empresas. Si un sitio es tuyo, puedes <link>pedirnos que quitemos su resultado</link>."
+  },
+  "onboardingGuide": {
+    "progress": "{n} de {total}",
+    "skip": "Omitir",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "done": "Listo",
+    "startPicking": "Empezar a elegir",
+    "showMe": "Mostrar",
+    "hide": "Ocultar",
+    "ready": "Sus primeros resultados están listos",
+    "pickFirst": "Elija sus primeros prompts",
+    "steps": {
+      "find": {
+        "title": "¿Necesita más ideas? Empiece aquí",
+        "body": "Encuentre prompts a partir de sus datos, temas, páginas o palabras clave. Su primera lista ya está aquí, así que solo eche un vistazo."
+      },
+      "pick": {
+        "title": "Elija las preguntas más importantes",
+        "body": "Pulse + en las preguntas que harían sus compradores. Preguntamos a la IA enseguida y después cada día."
+      },
+      "tracked": {
+        "title": "El seguimiento ha empezado",
+        "body": "Cada prompt que elige está aquí. Se pregunta a la IA cada día y las filas se llenan a medida que llegan las respuestas. Puede salir y volver."
+      },
+      "positions": {
+        "title": "Vea en qué posición está",
+        "body": "Su lugar en las respuestas de la IA. Pulse el botón para verlo en cada plataforma."
+      },
+      "answers": {
+        "title": "Lea lo que la IA dice a sus compradores",
+        "body": "Abra las respuestas completas: a quién nombra, en qué orden y en qué páginas se basó la IA."
+      },
+      "visibility": {
+        "title": "Todos sus prompts en una puntuación",
+        "body": "Su puntuación, su posición y quién va por delante. Menciones muestra dónde le nombra la IA; Citas, en qué páginas se basa."
+      }
+    }
   }
 }

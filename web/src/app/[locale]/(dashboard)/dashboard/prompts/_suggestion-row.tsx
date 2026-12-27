@@ -626,6 +626,7 @@ export const SuggestionRow = memo(function SuggestionRow({
               // A full plan: said before the click that it's saved waiting.
               title={planFull ? tRoom('savedWaiting') : t('addOne')}
               aria-label={t('addOne')}
+              data-guide="pick"
             >
               {busy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
