@@ -1012,6 +1012,12 @@
       "notSaved": "Rien n'est enregistré avant que vous continuiez",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} de votre fichier"
     },
+    "language": {
+      "title": "Choisissez votre langue",
+      "body": "La langue de vos écrans et de vos e-mails. Vous pouvez la changer à tout moment dans le menu du compte. La langue cible de votre marque vous sera demandée ensuite, séparément.",
+      "continue": "Continuer",
+      "failed": "Votre langue n'a pas pu être enregistrée. Réessayez."
+    },
     "trackingStartsWithPick": "Le suivi commence avec le premier prompt que vous choisissez à l’écran suivant. Les premières réponses arrivent en quelques minutes."
   },
   "planOffer": {

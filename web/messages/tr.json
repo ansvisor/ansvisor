@@ -1012,6 +1012,12 @@
       "notSaved": "Siz devam edene kadar hiçbir şey kaydedilmez",
       "fromFile": "Dosyanızdan <b>{count}</b> Prompt"
     },
+    "language": {
+      "title": "Dilinizi seçin",
+      "body": "Ekranlarınızın ve e-postalarınızın dili. Hesap menüsünden istediğiniz zaman değiştirebilirsiniz. Markanızın hedef dili sonraki adımda ayrıca sorulur.",
+      "continue": "Devam et",
+      "failed": "Diliniz kaydedilemedi. Tekrar deneyin."
+    },
     "trackingStartsWithPick": "Takip, sonraki ekranda seçeceğiniz ilk promptla başlar. İlk cevaplar dakikalar içinde gelir."
   },
   "planOffer": {

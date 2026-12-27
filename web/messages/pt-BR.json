@@ -1012,6 +1012,12 @@
       "notSaved": "Nada é salvo até você continuar",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} do seu arquivo"
     },
+    "language": {
+      "title": "Escolha seu idioma",
+      "body": "O idioma das suas telas e dos seus e-mails. Você pode mudar quando quiser no menu da conta. O idioma-alvo da sua marca é pedido depois, separadamente.",
+      "continue": "Continuar",
+      "failed": "Não foi possível salvar seu idioma. Tente novamente."
+    },
     "trackingStartsWithPick": "O monitoramento começa com o primeiro prompt que você escolher na próxima tela. As primeiras respostas chegam em minutos."
   },
   "planOffer": {

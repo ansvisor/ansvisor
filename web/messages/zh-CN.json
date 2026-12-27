@@ -1012,6 +1012,12 @@
       "notSaved": "在您继续之前不会保存任何内容",
       "fromFile": "来自您文件的 <b>{count}</b> 个 Prompt"
     },
+    "language": {
+      "title": "选择您的语言",
+      "body": "这是您的界面和邮件所用的语言，可随时在账户菜单中更改。品牌的目标语言会在下一步单独设置。",
+      "continue": "继续",
+      "failed": "无法保存您的语言，请重试。"
+    },
     "trackingStartsWithPick": "您在下一个页面选择第一个提示词后，跟踪随即开始。首批回答会在几分钟内到达。"
   },
   "planOffer": {

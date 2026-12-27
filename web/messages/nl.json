@@ -1012,6 +1012,12 @@
       "notSaved": "Er wordt niets opgeslagen totdat je doorgaat",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} uit je bestand"
     },
+    "language": {
+      "title": "Kies uw taal",
+      "body": "De taal van uw schermen en e-mails. U kunt deze altijd wijzigen in het accountmenu. De doeltaal van uw merk wordt hierna apart gevraagd.",
+      "continue": "Doorgaan",
+      "failed": "Uw taal kon niet worden opgeslagen. Probeer het opnieuw."
+    },
     "trackingStartsWithPick": "Het volgen begint met de eerste prompt die u op het volgende scherm kiest. De eerste antwoorden komen binnen enkele minuten."
   },
   "planOffer": {

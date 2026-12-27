@@ -1012,6 +1012,12 @@
       "notSaved": "Nic nie zostanie zapisane, dopóki nie przejdziesz dalej",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} few {Prompty} many {Promptów} other {Promptu}} z Twojego pliku"
     },
+    "language": {
+      "title": "Wybierz swój język",
+      "body": "Język ekranów i e-maili. Możesz go zmienić w każdej chwili w menu konta. O język docelowy marki zapytamy osobno w następnym kroku.",
+      "continue": "Dalej",
+      "failed": "Nie udało się zapisać języka. Spróbuj ponownie."
+    },
     "trackingStartsWithPick": "Śledzenie zacznie się od pierwszego promptu, który wybierzesz na następnym ekranie. Pierwsze odpowiedzi pojawią się w ciągu kilku minut."
   },
   "planOffer": {
