@@ -35455,20 +35455,27 @@
         "body": "Yanıtların tamamını açın: kimin adı geçiyor, hangi sırada ve yapay zekâ hangi sayfalara dayanmış."
       },
       "visibility": {
-        "title": "Bütün promptlarınız tek puanda",
-        "body": "Puanınız, sıranız ve önünüzde kim var. Bahsedilmeler yapay zekânın adınızı nerede andığını, Atıflar hangi sayfalara dayandığını gösterir."
+        "title": "Bütün promptlarınız tek yerde",
+        "body": "Yapay zekânın sizi nasıl gördüğü, tek bakışta."
       },
       "ask": {
         "title": "Takıldınız mı? Sorun yeter",
         "body": "Herhangi bir sayfayı kendi dilinizde sorun. Örneğin: “Kim benim önümde ve neden?”"
       }
     },
+    "tabs": {
+      "overview": "Puanınız, sıranız ve önünüzde kim var.",
+      "mentions": "Yapay zekâ adınızı nerede anıyor, sizden nasıl söz ediyor.",
+      "citations": "Yapay zekâ hangi sayfalara dayanıyor: sizinkiler ve başkalarınınkiler."
+    },
     "execution": {
-      "title": "Nerede olduğunuzu biliyorsunuz. Şimdi yükselin.",
-      "body": "Nereden başlayacağınızı seçin. Hepsi kendi yanıtlarınızdan çalışır.",
+      "title": "Sonuçlarınız hazır. Şimdi birlikte iyileştirelim.",
+      "body": "{overview}, {mentions} ve {citations} nasıl gittiğinizi gösterir. İyileştirme işi burada başlar.",
       "actionCenter": "Sırada ne yapmanız gerektiği, sırasıyla.",
       "content": "Fikirler, plan, taslaklar ve sayfa düzeltmeleri.",
-      "audit": "Yapay zekânın sayfalarınızı okuyabildiğini kontrol eder."
+      "audit": "Yapay zekânın sayfalarınızı okuyabildiğini kontrol eder.",
+      "open": "{area} sayfasını aç",
+      "explore": "İncelemeye devam et"
     },
     "finish": {
       "title": "Hazırsınız, {brand}",

@@ -5394,11 +5394,11 @@
         },
         {
           "heading": "When your first answers arrive",
-          "text": "On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility**, with all your prompts in one score. On another page, a small bar says *Your first results are ready*; **Show me** takes you there."
+          "text": "On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility** and says what each tab shows: **Overview**, **Mentions** and **Citations**. On another page, a small bar says *Your first results are ready*; **Show me** takes you there."
         },
         {
           "heading": "From the results to the work",
-          "text": "A window then offers **Action Center**, **Content** and **Audit**: pick one and its page opens. The next card points at **Ask Ansvisor**, for a question about any page.\n\nThe last window shows where to go next: invite your team, connect your data, competitors, reports and more. A lock marks what opens when your plan starts. **Open my next step** goes to the Action Center."
+          "text": "The next card points at **Execution** in the menu. **Open Action Center** starts the work there; **Content** and **Audit** open from the same card. **Keep exploring** closes the guide and leaves you on the page.\n\nIf you opened one, the next card points at **Ask Ansvisor**, for a question about any page.\n\nThe last window shows where to go next: invite your team, connect your data, competitors, reports and more. A lock marks what opens when your plan starts. **Open my next step** goes to the Action Center."
         },
         {
           "heading": "Skip it or go back",

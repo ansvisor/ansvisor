@@ -26,11 +26,13 @@ Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk impo
 
 ## When your first answers arrive
 
-On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility**, with all your prompts in one score. On another page, a small bar says *Your first results are ready*; **Show me** takes you there.
+On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility** and says what each tab shows: **Overview**, **Mentions** and **Citations**. On another page, a small bar says *Your first results are ready*; **Show me** takes you there.
 
 ## From the results to the work
 
-A window then offers **Action Center**, **Content** and **Audit**: pick one and its page opens. The next card points at **Ask Ansvisor**, for a question about any page.
+The next card points at **Execution** in the menu. **Open Action Center** starts the work there; **Content** and **Audit** open from the same card. **Keep exploring** closes the guide and leaves you on the page.
+
+If you opened one, the next card points at **Ask Ansvisor**, for a question about any page.
 
 The last window shows where to go next: invite your team, connect your data, competitors, reports and more. A lock marks what opens when your plan starts. **Open my next step** goes to the Action Center.
 

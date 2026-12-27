@@ -35440,20 +35440,27 @@
         "body": "Open the full answers: who is named, in what order and which pages AI relied on."
       },
       "visibility": {
-        "title": "All your prompts in one score",
-        "body": "Your score, your rank and who is ahead. Mentions shows where AI names you, Citations which pages it relies on."
+        "title": "All your prompts in one place",
+        "body": "One picture of how AI sees you."
       },
       "ask": {
         "title": "Stuck? Just ask",
         "body": "Ask about any page, in your language. Try: “Who is ahead of me, and why?”"
       }
     },
+    "tabs": {
+      "overview": "Your score, your rank and who is ahead.",
+      "mentions": "Where AI names you, and how it talks about you.",
+      "citations": "Which pages AI relies on, yours and others’."
+    },
     "execution": {
-      "title": "You know where you stand. Now move up.",
-      "body": "Pick where to start. Each one works from your own answers.",
+      "title": "Your results are in. Let’s improve them.",
+      "body": "{overview}, {mentions} and {citations} show how you’re doing. The work to improve it starts here.",
       "actionCenter": "What to do next, in order.",
       "content": "Ideas, a plan, drafts and page fixes.",
-      "audit": "Checks that AI can read your pages."
+      "audit": "Checks that AI can read your pages.",
+      "open": "Open {area}",
+      "explore": "Keep exploring"
     },
     "finish": {
       "title": "You’re ready, {brand}",

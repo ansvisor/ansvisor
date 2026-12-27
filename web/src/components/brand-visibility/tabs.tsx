@@ -139,7 +139,11 @@ export function BrandVisibilityTabs({
     return !section || !hiddenSections.has(section);
   });
   return (
-    <nav aria-label={t('label')} className={cn(AREA_TABS, 'flex-nowrap overflow-x-auto')}>
+    <nav
+      data-guide="visibility-tabs"
+      aria-label={t('label')}
+      className={cn(AREA_TABS, 'flex-nowrap overflow-x-auto')}
+    >
       {tabs.map(({ id, href }) => {
         const active = id === tabBarTabOf(current);
         return (

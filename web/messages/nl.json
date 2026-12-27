@@ -35463,20 +35463,27 @@
         "body": "Open de volledige antwoorden: wie wordt genoemd, in welke volgorde en op welke pagina’s AI zich baseerde."
       },
       "visibility": {
-        "title": "Al uw prompts in één score",
-        "body": "Uw score, uw positie en wie voorop ligt. Vermeldingen toont waar AI u noemt, Citaten op welke pagina’s AI zich baseert."
+        "title": "Al uw prompts op één plek",
+        "body": "Eén beeld van hoe AI u ziet."
       },
       "ask": {
         "title": "Vastgelopen? Vraag het gewoon",
         "body": "Stel een vraag over elke pagina, in uw taal. Bijvoorbeeld: “Wie staat er voor mij, en waarom?”"
       }
     },
+    "tabs": {
+      "overview": "Uw score, uw positie en wie voorop ligt.",
+      "mentions": "Waar AI u noemt en hoe het over u praat.",
+      "citations": "Op welke pagina’s AI zich baseert, die van u en van anderen."
+    },
     "execution": {
-      "title": "U weet waar u staat. Nu omhoog.",
-      "body": "Kies waar u begint. Alles werkt vanuit uw eigen antwoorden.",
+      "title": "Uw resultaten zijn binnen. Laten we ze verbeteren.",
+      "body": "{overview}, {mentions} en {citations} laten zien hoe u ervoor staat. Het werk om dat te verbeteren begint hier.",
       "actionCenter": "Wat u hierna doet, op volgorde.",
       "content": "Ideeën, een plan, concepten en paginaverbeteringen.",
-      "audit": "Controleert of AI uw pagina’s kan lezen."
+      "audit": "Controleert of AI uw pagina’s kan lezen.",
+      "open": "{area} openen",
+      "explore": "Verder verkennen"
     },
     "finish": {
       "title": "U bent klaar, {brand}",

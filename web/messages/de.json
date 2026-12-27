@@ -35467,20 +35467,27 @@
         "body": "Öffnen Sie die vollständigen Antworten: wer genannt wird, in welcher Reihenfolge und auf welche Seiten sich die KI stützt."
       },
       "visibility": {
-        "title": "Alle Ihre Prompts in einem Wert",
-        "body": "Ihr Wert, Ihr Rang und wer vorne liegt. Erwähnungen zeigt, wo KI Sie nennt, Zitierungen, auf welche Seiten sie sich stützt."
+        "title": "Alle Ihre Prompts an einem Ort",
+        "body": "Ein Gesamtbild davon, wie KI Sie sieht."
       },
       "ask": {
         "title": "Sie kommen nicht weiter? Fragen Sie einfach",
         "body": "Fragen Sie zu jeder Seite, in Ihrer Sprache. Zum Beispiel: „Wer liegt vor mir und warum?“"
       }
     },
+    "tabs": {
+      "overview": "Ihr Wert, Ihr Rang und wer vorne liegt.",
+      "mentions": "Wo KI Sie nennt und wie sie über Sie spricht.",
+      "citations": "Auf welche Seiten sich KI stützt, Ihre und die anderer."
+    },
     "execution": {
-      "title": "Sie wissen, wo Sie stehen. Jetzt geht es nach oben.",
-      "body": "Wählen Sie, wo Sie beginnen. Alles baut auf Ihren eigenen Antworten auf.",
+      "title": "Ihre Ergebnisse sind da. Verbessern wir sie gemeinsam.",
+      "body": "{overview}, {mentions} und {citations} zeigen, wie es für Sie läuft. Die Arbeit daran beginnt hier.",
       "actionCenter": "Was als Nächstes zu tun ist, der Reihe nach.",
       "content": "Ideen, ein Plan, Entwürfe und Seitenkorrekturen.",
-      "audit": "Prüft, ob KI Ihre Seiten lesen kann."
+      "audit": "Prüft, ob KI Ihre Seiten lesen kann.",
+      "open": "{area} öffnen",
+      "explore": "Weiter erkunden"
     },
     "finish": {
       "title": "Sie sind startklar, {brand}",

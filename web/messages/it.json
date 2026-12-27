@@ -35463,20 +35463,27 @@
         "body": "Apri le risposte complete: chi viene nominato, in che ordine e su quali pagine si è basata l’IA."
       },
       "visibility": {
-        "title": "Tutti i tuoi prompt in un punteggio",
-        "body": "Il tuo punteggio, la tua posizione e chi è davanti. Menzioni mostra dove l’IA ti nomina, Citazioni su quali pagine si basa."
+        "title": "Tutti i tuoi prompt in un unico posto",
+        "body": "Un quadro completo di come ti vede l’IA."
       },
       "ask": {
         "title": "Bloccato? Chiedi",
         "body": "Chiedi di qualsiasi pagina, nella tua lingua. Per esempio: “Chi è davanti a me, e perché?”"
       }
     },
+    "tabs": {
+      "overview": "Il tuo punteggio, la tua posizione e chi è davanti.",
+      "mentions": "Dove l’IA ti nomina e come parla di te.",
+      "citations": "Su quali pagine si basa l’IA, le tue e quelle degli altri."
+    },
     "execution": {
-      "title": "Sai a che punto sei. Ora sali.",
-      "body": "Scegli da dove iniziare. Tutto parte dalle tue risposte.",
+      "title": "I tuoi risultati sono pronti. Miglioriamoli insieme.",
+      "body": "{overview}, {mentions} e {citations} mostrano come stai andando. Il lavoro per migliorare inizia qui.",
       "actionCenter": "Cosa fare dopo, in ordine.",
       "content": "Idee, un piano, bozze e correzioni delle pagine.",
-      "audit": "Verifica che l’IA possa leggere le tue pagine."
+      "audit": "Verifica che l’IA possa leggere le tue pagine.",
+      "open": "Apri {area}",
+      "explore": "Continua a esplorare"
     },
     "finish": {
       "title": "Tutto pronto, {brand}",

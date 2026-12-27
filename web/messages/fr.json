@@ -35467,20 +35467,27 @@
         "body": "Ouvrez les réponses complètes : qui est cité, dans quel ordre et sur quelles pages l’IA s’est appuyée."
       },
       "visibility": {
-        "title": "Tous vos prompts en un seul score",
-        "body": "Votre score, votre rang et qui est devant. Mentions montre où l’IA vous nomme, Citations sur quelles pages elle s’appuie."
+        "title": "Tous vos prompts au même endroit",
+        "body": "Une vue d’ensemble de la façon dont l’IA vous voit."
       },
       "ask": {
         "title": "Bloqué ? Demandez",
         "body": "Posez une question sur n’importe quelle page, dans votre langue. Par exemple : « Qui est devant moi, et pourquoi ? »"
       }
     },
+    "tabs": {
+      "overview": "Votre score, votre rang et qui est devant.",
+      "mentions": "Où l’IA vous nomme et comment elle parle de vous.",
+      "citations": "Sur quelles pages l’IA s’appuie, les vôtres et celles des autres."
+    },
     "execution": {
-      "title": "Vous savez où vous en êtes. Passez à la suite.",
-      "body": "Choisissez par où commencer. Tout part de vos propres réponses.",
+      "title": "Vos résultats sont là. Améliorons-les ensemble.",
+      "body": "{overview}, {mentions} et {citations} montrent où vous en êtes. Le travail pour progresser commence ici.",
       "actionCenter": "Ce qu’il faut faire ensuite, dans l’ordre.",
       "content": "Idées, plan, brouillons et corrections de pages.",
-      "audit": "Vérifie que l’IA peut lire vos pages."
+      "audit": "Vérifie que l’IA peut lire vos pages.",
+      "open": "Ouvrir {area}",
+      "explore": "Continuer à explorer"
     },
     "finish": {
       "title": "Vous êtes prêt, {brand}",

@@ -562,7 +562,12 @@ export function Sidebar({
                 <SidebarSettingsMenu compact={compact} prefetchOnIntent={prefetchOnIntent} />
               ) : (
                 visibleNav.map((group, i) => (
-                  <div key={i} className="mb-4">
+                  <div
+                    key={i}
+                    // The guided start points at it (lib/onboarding/guide).
+                    data-guide={group.title === 'Execution' ? 'execution' : undefined}
+                    className="mb-4"
+                  >
                     {/* A titled group's label. Groups don't fold: the menu is short,
                 every area one line. Icons alone (compact) have no titles. */}
                     {group.title && !compact && (
