@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Counted on the prompts asked in both weeks.",
       "sharp_drop": {
         "title": "Visibility dropped sharply",
         "description": "You were visible in {from}% of responses, now {to}%."

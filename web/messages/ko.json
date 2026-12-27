@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "두 주 모두 질문한 프롬프트만으로 계산했습니다.",
       "sharp_drop": {
         "title": "가시성이 급격히 떨어졌습니다",
         "description": "응답의 {from}%에 노출되었으나 현재는 {to}%입니다."

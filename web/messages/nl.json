@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Berekend op de prompts die in beide weken zijn gesteld.",
       "sharp_drop": {
         "title": "Zichtbaarheid sterk gedaald",
         "description": "U was zichtbaar in {from}% van de antwoorden, nu in {to}%."

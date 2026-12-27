@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "仅按两周都询问过的提示词计算。",
       "sharp_drop": {
         "title": "可见度急剧下降",
         "description": "之前在 {from}% 的回答中可见，现在为 {to}%。"

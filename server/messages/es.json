@@ -329,6 +329,7 @@
     "deadline": "Algunos de {plan} siguen trabajando: aquí está el punto en que se encuentra cada uno ahora. Continúan en marcha."
   },
   "pulse": {
+    "samePrompts": "Calculado con los prompts consultados en ambas semanas.",
     "titleWeek": "Resumen semanal",
     "titleDay": "Resumen diario",
     "windowWeek": "los últimos 7 días",

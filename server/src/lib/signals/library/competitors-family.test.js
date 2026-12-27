@@ -31,6 +31,7 @@ const ctx = (liveIds) => ({
   sources: new Set(['tracking', 'competitors']),
   week: {},
   dimensions: async () => dims,
+  samePrompts: async () => dims,
   prompts: async () => [],
   promptTexts: async () => new Map(),
   ...(liveIds ? { liveCompetitorIds: async () => new Set(liveIds) } : {}),

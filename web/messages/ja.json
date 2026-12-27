@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "両方の週で質問したプロンプトのみで集計しています。",
       "sharp_drop": {
         "title": "可視性が急激に低下しました",
         "description": "以前は回答の{from}%で表示されていましたが、現在は{to}%です。"

@@ -2556,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Calculado com os prompts consultados nas duas semanas.",
       "sharp_drop": {
         "title": "Queda acentuada na Visibilidade",
         "description": "Você estava visível em {from}% das respostas, agora em {to}%."

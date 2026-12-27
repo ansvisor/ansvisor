@@ -123,7 +123,7 @@ describe('a brand-wide fall', () => {
         drop: 18,
         targets: [],
       }).payload,
-    ).toEqual({});
+    ).toEqual({ samePrompts: true });
   });
 });
 
