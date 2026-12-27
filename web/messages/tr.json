@@ -32591,7 +32591,24 @@
       "answerStart": "Yeni başlayanların çoğu, demleme yönteminize göre çekirdek seçen <mark>Brewline</mark> ile başlıyor…",
       "answerFull": "Yeni başlayanların çoğu, demleme yönteminize göre çekirdek seçen ve her teslimatı değiştirmenize izin veren <mark>Brewline</mark> ile başlıyor. Northbound Roasters’ın seçeneği daha fazla ama fiyatı daha yüksek.",
       "answerMore": "<mark>Brewline</mark> bir ayı atlamanıza da izin veriyor.",
-      "startsItself": "İlk yanıtlar kendiliğinden başlar."
+      "startsItself": "İlk yanıtlar kendiliğinden başlar.",
+      "moveDrop": "Skorunuz 4 puan düştü",
+      "moveAsk": "Skorum neden düştü?",
+      "moveAnswer": "İki rakip, “espresso için en iyi çekirdek” sorusunu yanıtlayan sayfalar ekledi. AI artık onları kaynak gösteriyor.",
+      "chatQ": "Bu hafta hangi promptları kaybettik?",
+      "chatA": "3 tane kaybettiniz. En büyüğü “{prompt}”.",
+      "chatStep": "Aksiyon Merkezi’ne ekle",
+      "chatDone": "Eklendi. Aksiyon Merkezi’nizde.",
+      "actionTitle": "“Espresso için en iyi kahve çekirdeği” promptunu geri kazanın",
+      "actionTask1": "En üste kısa bir cevap ekleyin",
+      "actionTask2": "Fiyatları ve kavurma tarihlerini ekleyin",
+      "actionReason": "5 yanıtta yerinizi bir rakip aldı.",
+      "actionProof": "Dokunmadığınız promptlardan 6 puan fazla arttı",
+      "draftIdea": "Espresso için en iyi kahve çekirdeği: satın alma rehberi",
+      "draftWhy": "AI bunu her gün yanıtlıyor ama henüz adınızı anmıyor.",
+      "draftText": "Espresso için en iyi çekirdekler taze, orta ya da koyu kavrulmuş olanlardır…",
+      "auditFix1": "Soruyu ilk paragrafta yanıtlayın",
+      "auditFix2": "Sayfanın son güncellenme tarihini gösterin"
     },
     "topicGroups": {
       "start": "Başlangıç",
@@ -32853,6 +32870,231 @@
         "s2": "<b>{googleVsAi}</b> görünümünü açın.",
         "s3": "Google’da iyi sıralanan ama AI’nin kaynak göstermediği sayfaları arayın.",
         "why": "Bu sayfalar zaten güçlü, bu yüzden başlamak için iyi bir yerdir."
+      },
+      "productShelf": {
+        "title": "Bir ürünün AI’nin rafında neden olmadığını görün",
+        "s1": "AI’nin gösterdiği ürünler içindeki payınızı görmek için <b>{shelf}</b> bölümünü açın.",
+        "s2": "Yer almadığınız satırlarda <b>{whyNotYou}</b> düğmesine tıklayın.",
+        "s3": "<b>{readiness}</b> bölümünü açın ve ürün verilerinizdeki eksikleri tamamlayın.",
+        "why": "Yapay zekâ alışverişinin okuduğu ürün verilerini düzeltirsiniz."
+      },
+      "chatAsk": {
+        "title": "Soru sorun ve işi onaylayın",
+        "s1": "Sorunuzu kendi cümlelerinizle yazıp Enter tuşuna basın.",
+        "s2": "Yanıtı okuyun. Rakamlar markanızın verilerinden gelir.",
+        "s3": "Sohbet bir şeyi değiştirmek istediğinde adımı gösterir. <b>{approve}</b>, <b>{editStep}</b> ya da <b>{skip}</b> düğmesine tıklayın.",
+        "why": "Yanıtı da işi de tek yerde alırsınız ve siz olmadan hiçbir şey yayına girmez."
+      },
+      "chatMode": {
+        "title": "Sohbet’in tek başına ne kadar iş yapacağını seçin",
+        "s1": "<b>{askFirst}</b>: Sohbet her adımdan önce sorar.",
+        "s2": "<b>{auto}</b>: Sohbet verileri serbestçe okur, bir şeyi değiştirmeden önce sorar.",
+        "s3": "<b>{fullAuto}</b>: Sohbet sormadan değişiklik yapar. Yayınlamak ya da göndermek için yine sizi bekler.",
+        "why": "İlkiyle başlayın, güvendikçe Sohbet’e daha fazla alan tanıyın. {fullAuto} için Growth planı gerekir."
+      },
+      "chatPage": {
+        "title": "Tek bir Ansvisor sayfası hakkında sorun",
+        "s1": "Kutunun üstünde <b>{addPage}</b> düğmesine tıklayın.",
+        "s2": "Menünüzden bir sayfa seçin, örneğin {visibility}.",
+        "s3": "Sorunuzu sorun. Sohbet o sayfanın verilerini okur.",
+        "why": "Yanıt, o sayfada gördüğünüz rakamlarla aynıdır."
+      },
+      "panelAsk": {
+        "title": "Bir sayfaya bakarken sorun",
+        "s1": "Sağ üstteki <b>{askAnsvisor}</b> düğmesine tıklayın ya da Ctrl J tuşlarına basın (Mac’te ⌘J).",
+        "s2": "Kutunun üstündeki etiketler Sohbet’in neye baktığını gösterir: sayfa, tarihleri ve filtreleri.",
+        "s3": "Ekranınızda gördüğünüzü sorun, örneğin “Bu neden düştü?”",
+        "why": "Sayfadan ayrılmanız ya da gördüğünüzü anlatmanız gerekmez."
+      },
+      "inboxOk": {
+        "title": "Bekleyenleri onaylayın",
+        "s1": "Sohbet’in ya da bir ajanın ne yapmak istediğini görmek için bir öğeyi açın.",
+        "s2": "Onaylayın, değiştirin ya da atlayın.",
+        "why": "Siz karar verir vermez iş devam eder."
+      },
+      "skillRun": {
+        "title": "Hazır bir işi çalıştırın",
+        "s1": "Boş sohbet kutusuna / yazın.",
+        "s2": "Bir beceri seçin ya da adının bir kısmını yazın.",
+        "s3": "Sohbet’in bilmesi gerekenleri ekleyin, sonra Enter tuşuna basın.",
+        "why": "Önerdiğimiz adımları kendiniz yazmadan alırsınız."
+      },
+      "agentOn": {
+        "title": "Hazır bir ajanı etkinleştirin",
+        "s1": "<b>{readyToUse}</b> bölümünü açın ve işinize uygun bir ajan bulun.",
+        "s2": "<b>{useAgent}</b> düğmesine tıklayın; ne zaman çalışacağını ve neler yapabileceğini kontrol edin.",
+        "s3": "<b>{turnOn}</b> düğmesine tıklayın. Bundan önce hiçbir şey çalışmaz.",
+        "why": "Tekrarlanan işler kendiliğinden yapılır, onayınız gerekenler sizi bekler."
+      },
+      "jobMake": {
+        "title": "Sohbet bir işi düzenli yapsın",
+        "s1": "Herhangi bir sohbette isteyin, örneğin “Her pazartesi 9:00’da bana haftalık raporu gönder”.",
+        "s2": "Kartta <b>{when}</b> ve <b>{deliverTo}</b> alanlarını kontrol edin.",
+        "s3": "<b>{createSchedule}</b> düğmesine tıklayın.",
+        "why": "Rapor size gelir, aklınızda tutmanız gerekmez."
+      },
+      "passRival": {
+        "title": "Hemen üstünüzdeki rakibi geçin",
+        "s1": "<b>{nextGoal}</b> bölümünü okuyun: hemen üstünüzde kim var ve fark ne kadar.",
+        "s2": "<b>{fastest}</b> bölümüne bakın: sizi en çok geride bıraktıkları platform ve konular.",
+        "s3": "<b>{planToPass}</b> düğmesine tıklayın. Sohbet, gönderilmeye hazır istekle açılır.",
+        "why": "Yakın tek bir hedefe ulaşmak, uzun bir listeyi bitirmekten kolaydır."
+      },
+      "headCompare": {
+        "title": "Kendinizi tek bir rakiple karşılaştırın",
+        "s1": "<b>{trackedCompetitors}</b> altında bir rakip seçin.",
+        "s2": "Her platformda ve konuda kimin önde olduğunu görün.",
+        "s3": "Sizden önde oldukları promptları açın.",
+        "why": "Hangi soruları kazandıklarını tam olarak görürsünüz."
+      },
+      "rivalAdd": {
+        "title": "Doğru rakipleri ekleyin",
+        "s1": "<b>{addCompetitor}</b> düğmesine, fikirlerimizden seçmek için <b>{suggestCompetitors}</b> düğmesine tıklayın.",
+        "s2": "Müşterilerinizin sizi gerçekten karşılaştırdığı markaları ekleyin.",
+        "why": "Sıranız ve payınız, ancak karşılaştırdığınız markalar doğruysa işe yarar."
+      },
+      "trafficConnect": {
+        "title": "AI’dan gelen ziyaretlerinizi görün",
+        "s1": "<b>{dataSources}</b> altında <b>{install}</b> düğmesine tıklayın ve kodu sitenizin her sayfasına ekleyin.",
+        "s2": "Kodu gördüğümüzden emin olmak için <b>{checkAgain}</b> düğmesine tıklayın.",
+        "s3": "Etkileşimli ziyaretleri ve geliri eklemek için Google Analytics satırında <b>{connect}</b> düğmesine tıklayın.",
+        "why": "Hangi AI asistanlarının hangi sayfalarınıza ziyaretçi gönderdiğini görürsünüz."
+      },
+      "trafficPages": {
+        "title": "AI’nin ziyaretçi göndermediği sayfaları bulun",
+        "s1": "<b>{noAiTraffic}</b> bölümünü açın: AI’dan hiç ziyaret almayan değerli sayfalarınız.",
+        "s2": "<b>{citedNotClicked}</b> bölümünü açın: AI’nin kullandığı ama kimsenin tıklamadığı sayfalar.",
+        "s3": "Sonraki adım için satırdaki düğmeyi kullanın.",
+        "why": "Sizin için zaten önemli olan sayfaları iyileştirirsiniz."
+      },
+      "ledgerOn": {
+        "title": "AI’nin getirdiği satışları görün",
+        "s1": "<b>{ledger}</b> sekmesini açın.",
+        "s2": "Siparişleri, formları ya da satış anlaşmalarını saymanın bir yolunu seçin, sonra <b>{turnOnConversions}</b> düğmesine tıklayın.",
+        "s3": "Sitenizdeki kodu size verilen yeni kodla değiştirin.",
+        "why": "AI ziyaretlerinin yalnızca sayısını değil, değerini de gösterebilirsiniz."
+      },
+      "botsStuck": {
+        "title": "AI botlarını neyin durdurduğunu bulun",
+        "s1": "Henüz yapmadıysanız önce sitenizin loglarını bağlayın.",
+        "s2": "<b>{botsStuckAt}</b> bölümüne bakın: <b>{blocked}</b> ya da <b>{notFound}</b> olarak işaretlenen sayfalar.",
+        "s3": "Hatanın ne anlama geldiğini ve nasıl düzeltileceğini görmek için bir satıra tıklayın.",
+        "why": "AI, botlarının açamadığı bir sayfayı kullanamaz."
+      },
+      "dashMake": {
+        "title": "Ekibiniz için bir dashboard hazırlayın",
+        "s1": "<b>{newDashboard}</b> düğmesine tıklayın; boş bir sayfayla ya da bir şablonla başlayın.",
+        "s2": "<b>{editDashboard}</b> düğmesine, sonra ihtiyacınız olan rakamlar için <b>{addWidget}</b> düğmesine tıklayın.",
+        "s3": "Hazır olduğunda <b>{shareWithTeam}</b> düğmesine tıklayın. O zamana kadar yalnızca siz görürsünüz.",
+        "why": "Herkes aynı rakamlara tek yerden bakar."
+      },
+      "reportMake": {
+        "title": "Rapor hazırlayın",
+        "s1": "<b>{generateReport}</b> düğmesine tıklayın ve bir şablon seçin.",
+        "s2": "<b>{dateRange}</b> ve <b>{sections}</b> alanlarını kontrol edin.",
+        "s3": "Alttaki <b>{generateReport}</b> düğmesine tıklayın.",
+        "why": "Rapor sonradan değişmez, böylece ayları adil biçimde karşılaştırırsınız."
+      },
+      "reportShare": {
+        "title": "Raporu ekibinizin dışıyla paylaşın",
+        "s1": "Raporu açın ve <b>{share}</b> düğmesine tıklayın.",
+        "s2": "Bağlantının ne kadar süre çalışacağını seçin, sonra <b>{createLink}</b> düğmesine tıklayın.",
+        "s3": "Bağlantıyı hemen kopyalayın: yalnızca bir kez gösterilir.",
+        "why": "Müşterileriniz raporu hesap açmadan okur, başka hiçbir şeyi görmez."
+      },
+      "routePick": {
+        "title": "14 günlük bir planı izleyin",
+        "s1": "Üç rotayı okuyun. Önerilen rota, nedeniyle birlikte en başta gelir.",
+        "s2": "<b>{startRoute}</b> düğmesine tıklayın.",
+        "s3": "<b>{goToNext}</b> düğmesine tıklayın ve adımları sırayla yapın. Adımlar verilerinizden kendiliğinden işaretlenir.",
+        "why": "Kurulumdan ilk sonuçlara kadar sıradaki adımı hep bilirsiniz."
+      },
+      "todayStart": {
+        "title": "Güne başlayın",
+        "s1": "Onayınız gerekenler için <b>{waitingForYou}</b> bölümüne bakın.",
+        "s2": "<b>{todaysFocus}</b> bölümünü okuyun: etkisi en büyük üç aksiyon.",
+        "s3": "<b>{startFirst}</b> düğmesine tıklayın.",
+        "why": "Uzun bir liste yerine en önemli işle başlarsınız."
+      },
+      "actionDo": {
+        "title": "Bir aksiyonu bitirin ve etkisini görün",
+        "s1": "En üstteki aksiyonu açın ve <b>{whyAction}</b> bölümünü okuyun.",
+        "s2": "<b>{tasks}</b> altındaki adımları yapın.",
+        "s3": "Durumunu <b>{completed}</b> olarak ayarlayın.",
+        "s4": "Değişikliğin yayına girdiği günü seçin ve <b>{startMeasuring}</b> düğmesine tıklayın.",
+        "why": "{proof} bölümü daha sonra, dokunmadığınız promptlara kıyasla değişikliğin ne sağladığını gösterir."
+      },
+      "signalRead": {
+        "title": "Bir değişikliği anlayın",
+        "s1": "Açmak için bir sinyale tıklayın.",
+        "s2": "<b>{whatChanged}</b> bölümünü okuyun: önce ve sonra.",
+        "s3": "Arkasındaki yanıtları ve sayfaları görmek için <b>{evidence}</b> bölümüne bakın.",
+        "why": "Ne yapacağınıza karar vermeden önce ne olduğunu bilirsiniz."
+      },
+      "draftStart": {
+        "title": "Bir fikri taslağa dönüştürün",
+        "s1": "Skoru en yüksek fırsatı açın ve neden önemli olduğunu okuyun.",
+        "s2": "<b>{sendToEditor}</b> düğmesine tıklayın.",
+        "s3": "<b>{whoDoesIt}</b> altında <b>{me}</b> ya da <b>{agent}</b> seçeneğini seçin.",
+        "s4": "<b>{agent}</b> seçeneğinde <b>{startAgent}</b> düğmesine tıklayın. Taslak incelemenizi bekler.",
+        "why": "AI’ye zaten sorulan konuları, kendi verileriniz yanınızdayken yazarsınız."
+      },
+      "planTop": {
+        "title": "Planı sırayla uygulayın",
+        "s1": "7, 30 ya da 90 gün seçin.",
+        "s2": "İlk satırın neden orada olduğunu okuyun.",
+        "s3": "O satırda <b>{createIt}</b> ya da <b>{optimize}</b> düğmesine tıklayın.",
+        "why": "Liste, en çok kazanacağınız ya da kaybedeceğiniz sayfaları başa koyar."
+      },
+      "calDay": {
+        "title": "Bir taslağa gün verin",
+        "s1": "Taslağı <b>{unscheduled}</b> altında bulun.",
+        "s2": "Bir güne sürükleyin. Taşımak için yeniden sürükleyin.",
+        "why": "Ekibiniz neyin ne zaman çıkacağını görür."
+      },
+      "editorSend": {
+        "title": "Bir sayfayı sitenize gönderin",
+        "s1": "<b>{rules}</b> ve <b>{quality}</b> altında nelerin açık kaldığını kontrol edin.",
+        "s2": "<b>{sendToCms}</b> düğmesine tıklayın ve nereye gideceğini seçin.",
+        "s3": "Orada taslak olarak kontrol edin, sonra kendiniz yayınlayın.",
+        "why": "Elle kopyalamazsınız ve siz söylemeden hiçbir şey yayına girmez."
+      },
+      "faqMake": {
+        "title": "Bir sayfaya soru ve cevap ekleyin",
+        "s1": "Sayfalarınızı işaretleyin ve <b>{suggestQuestions}</b> düğmesine tıklayın.",
+        "s2": "Soruları okuyun, istediğinizi değiştirin ve <b>{approveQuestions}</b> düğmesine tıklayın.",
+        "s3": "Cevapları kontrol edin. Bir bilgiye ihtiyacımız olursa size sorarız.",
+        "s4": "<b>{sendFaq}</b> düğmesine tıklayın. Sitenize taslak olarak ulaşır.",
+        "why": "Sayfalarınız, alıcılarınızın sorduklarını cevaplar."
+      },
+      "auditRun": {
+        "title": "Bir sayfayı kontrol edip düzeltin",
+        "s1": "Sayfanın adresini yazın ve <b>{runAudit}</b> düğmesine tıklayın.",
+        "s2": "Yaklaşık 30 saniye içinde 100 üzerinden skorunu görürsünüz.",
+        "s3": "<b>{recommendations}</b> altındaki değişiklikleri sitenizde yapın.",
+        "s4": "Yeni skoru görmek için <b>{rerun}</b> düğmesine tıklayın.",
+        "why": "AI’nin sayfayı okumasını ve kaynak göstermesini engelleyenleri düzeltirsiniz."
+      },
+      "auditRead": {
+        "title": "Denetim raporunu okuyun",
+        "s1": "Skorunu ve en zayıf kategorisini görmek için bir sayfayı açın.",
+        "s2": "Zaten iyi olanları gizlemek için <b>{onlyIssues}</b> düğmesine tıklayın.",
+        "s3": "Neyin iyileştiğini ya da kötüleştiğini görmek için <b>{comparePrevious}</b> bölümünü açın.",
+        "why": "Yalnızca bir rakam değil, neyi düzelteceğinizi görürsünüz."
+      },
+      "issuesBatch": {
+        "title": "Birçok sayfayı aynı anda kontrol edin",
+        "s1": "Kontrol etmek istediğiniz sayfaları işaretleyin.",
+        "s2": "<b>{auditSelected}</b> düğmesine tıklayın. Önce bu ayki denetimlerinizden kaçını kullanacağını söyler.",
+        "s3": "Zayıf bir sayfayı açın ve düzeltmelerini aktarmak için <b>{sendToAction}</b> düğmesine tıklayın.",
+        "why": "Zayıf sayfaları tek tek açmadan, erkenden bulursunuz."
+      },
+      "mcpConnect": {
+        "title": "Ansvisor’ı AI uygulamanızda kullanın",
+        "s1": "Yukarıdaki düğmeye tıklayın ve uygulamanızı seçin, örneğin Claude ya da ChatGPT.",
+        "s2": "Adımlarını izleyip giriş yapın; uygulama anahtar istiyorsa bir anahtar kullanın.",
+        "s3": "İlk sorunuzu o uygulamada sorun.",
+        "why": "Markanız hakkında, zaten çalıştığınız yerde soru sorarsınız."
       }
     }
   },

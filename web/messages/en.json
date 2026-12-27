@@ -32576,7 +32576,24 @@
       "answerStart": "For beginners, many people start with <mark>Brewline</mark>, which picks beans for how you brew…",
       "answerFull": "For beginners, many people start with <mark>Brewline</mark>, which picks beans for how you brew and lets you change each delivery. Northbound Roasters has a wider choice, but costs more.",
       "answerMore": "<mark>Brewline</mark> also lets you skip a month.",
-      "startsItself": "The first answers start by themselves."
+      "startsItself": "The first answers start by themselves.",
+      "moveDrop": "Your score fell 4 points",
+      "moveAsk": "Why did my score fall?",
+      "moveAnswer": "Two rivals added pages that answer “best beans for espresso”. AI cites them now.",
+      "chatQ": "Which prompts did we lose this week?",
+      "chatA": "You lost 3. The biggest one is “{prompt}”.",
+      "chatStep": "Add it to the Action Center",
+      "chatDone": "Added. It is in your Action Center.",
+      "actionTitle": "Win back “best coffee beans for espresso”",
+      "actionTask1": "Add a short answer at the top",
+      "actionTask2": "Add prices and roast dates",
+      "actionReason": "A rival took your place in 5 answers.",
+      "actionProof": "Up 6 points more than prompts you didn't touch",
+      "draftIdea": "Best coffee beans for espresso: a buyer's guide",
+      "draftWhy": "AI answers this every day and does not name you yet.",
+      "draftText": "The best beans for espresso are fresh, medium to dark roasts…",
+      "auditFix1": "Answer the question in the first paragraph",
+      "auditFix2": "Show when the page was last updated"
     },
     "topicGroups": {
       "start": "Start",
@@ -32838,6 +32855,231 @@
         "s2": "Open <b>{googleVsAi}</b>.",
         "s3": "Look for pages that rank well on Google but aren't cited by AI.",
         "why": "These pages are already strong, so they are a good place to start."
+      },
+      "productShelf": {
+        "title": "See why a product is not on AI's shelf",
+        "s1": "Open <b>{shelf}</b> to see your share of the products AI shows.",
+        "s2": "Click <b>{whyNotYou}</b> where you are missing.",
+        "s3": "Open <b>{readiness}</b> and fix what your product data lacks.",
+        "why": "You fix the product data AI shopping reads."
+      },
+      "chatAsk": {
+        "title": "Ask a question and approve the work",
+        "s1": "Type your question in your own words and press Enter.",
+        "s2": "Read the answer. Its numbers come from your brand's data.",
+        "s3": "When Chat wants to change something, it shows the step. Click <b>{approve}</b>, <b>{editStep}</b> or <b>{skip}</b>.",
+        "why": "You get the answer and the work in one place, and nothing goes live without you."
+      },
+      "chatMode": {
+        "title": "Choose how much Chat does alone",
+        "s1": "<b>{askFirst}</b>: Chat asks before every step.",
+        "s2": "<b>{auto}</b>: Chat reads freely and asks before it changes anything.",
+        "s3": "<b>{fullAuto}</b>: Chat makes changes without asking. It still waits for you to publish or send.",
+        "why": "Start with the first one and give Chat more room as you trust it. {fullAuto} needs the Growth plan."
+      },
+      "chatPage": {
+        "title": "Ask about one page of Ansvisor",
+        "s1": "Above the box, click <b>{addPage}</b>.",
+        "s2": "Pick a page from your menu, such as {visibility}.",
+        "s3": "Ask your question. Chat reads that page's data.",
+        "why": "The answer matches the numbers you see on that page."
+      },
+      "panelAsk": {
+        "title": "Ask while you look at a page",
+        "s1": "Click <b>{askAnsvisor}</b> at the top right, or press Ctrl J (⌘J on a Mac).",
+        "s2": "The chips above the box show what Chat looks at: the page, its dates and filters.",
+        "s3": "Ask about what is on your screen, such as \"Why did this drop?\"",
+        "why": "You don't have to leave the page or explain what you see."
+      },
+      "inboxOk": {
+        "title": "Approve what is waiting",
+        "s1": "Open an item to see what Chat or an agent wants to do.",
+        "s2": "Approve it, change it or skip it.",
+        "why": "Work goes on as soon as you decide."
+      },
+      "skillRun": {
+        "title": "Run a ready-made task",
+        "s1": "Type / in an empty chat box.",
+        "s2": "Pick a skill, or type part of its name.",
+        "s3": "Add anything Chat should know, then press Enter.",
+        "why": "You get the steps we recommend without writing them yourself."
+      },
+      "agentOn": {
+        "title": "Turn on a ready-made agent",
+        "s1": "Open <b>{readyToUse}</b> and find an agent for your job.",
+        "s2": "Click <b>{useAgent}</b> and check when it runs and what it may do.",
+        "s3": "Click <b>{turnOn}</b>. Nothing runs before that.",
+        "why": "Repeated work gets done by itself, and what needs your OK waits for you."
+      },
+      "jobMake": {
+        "title": "Have Chat repeat a job",
+        "s1": "Ask in any chat, such as \"Every Monday at 9:00, send me the weekly report\".",
+        "s2": "On the card, check <b>{when}</b> and <b>{deliverTo}</b>.",
+        "s3": "Click <b>{createSchedule}</b>.",
+        "why": "The report comes to you, so you don't have to remember it."
+      },
+      "passRival": {
+        "title": "Pass the competitor above you",
+        "s1": "Read <b>{nextGoal}</b>: who is right above you and by how much.",
+        "s2": "Look at <b>{fastest}</b>: the platform and topics where they lead you most.",
+        "s3": "Click <b>{planToPass}</b>. Chat opens with the request ready to send.",
+        "why": "One close goal is easier to reach than a whole list."
+      },
+      "headCompare": {
+        "title": "Compare yourself with one competitor",
+        "s1": "Under <b>{trackedCompetitors}</b>, pick a competitor.",
+        "s2": "See who leads on each platform and topic.",
+        "s3": "Open the prompts where they are ahead of you.",
+        "why": "You see exactly which questions they win."
+      },
+      "rivalAdd": {
+        "title": "Add the right competitors",
+        "s1": "Click <b>{addCompetitor}</b>, or <b>{suggestCompetitors}</b> to pick from our ideas.",
+        "s2": "Add the brands your customers really compare you with.",
+        "why": "Your rank and share are only as useful as the brands you compare with."
+      },
+      "trafficConnect": {
+        "title": "See your visits from AI",
+        "s1": "Under <b>{dataSources}</b>, click <b>{install}</b> and add the code to every page of your site.",
+        "s2": "Click <b>{checkAgain}</b> to make sure we see it.",
+        "s3": "Click <b>{connect}</b> on Google Analytics to add engaged visits and revenue.",
+        "why": "You see which AI assistants send you people, and to which pages."
+      },
+      "trafficPages": {
+        "title": "Find pages AI does not send people to",
+        "s1": "Open <b>{noAiTraffic}</b>: your valuable pages with no AI visit.",
+        "s2": "Open <b>{citedNotClicked}</b>: pages AI uses, but nobody clicks.",
+        "s3": "Use the button on the row to take the next step.",
+        "why": "You improve the pages that already matter to you."
+      },
+      "ledgerOn": {
+        "title": "See the sales AI brings",
+        "s1": "Open <b>{ledger}</b>.",
+        "s2": "Pick a way to count orders, forms or deals, then click <b>{turnOnConversions}</b>.",
+        "s3": "Replace the code on your site with the new one it gives you.",
+        "why": "You can show what AI visits are worth, not only how many there were."
+      },
+      "botsStuck": {
+        "title": "Find what stops AI bots",
+        "s1": "Connect your site's logs first, if you haven't.",
+        "s2": "Look at <b>{botsStuckAt}</b>: pages marked <b>{blocked}</b> or <b>{notFound}</b>.",
+        "s3": "Click a row to see what the error means and how to fix it.",
+        "why": "AI can't use a page its bots can't open."
+      },
+      "dashMake": {
+        "title": "Build a dashboard for your team",
+        "s1": "Click <b>{newDashboard}</b> and start blank or from a template.",
+        "s2": "Click <b>{editDashboard}</b>, then <b>{addWidget}</b> for the numbers you need.",
+        "s3": "Click <b>{shareWithTeam}</b> when it is ready. Until then only you see it.",
+        "why": "Everyone looks at the same numbers in one place."
+      },
+      "reportMake": {
+        "title": "Make a report",
+        "s1": "Click <b>{generateReport}</b> and pick a template.",
+        "s2": "Check the <b>{dateRange}</b> and the <b>{sections}</b>.",
+        "s3": "Click <b>{generateReport}</b> at the bottom.",
+        "why": "A report never changes, so you can compare months fairly."
+      },
+      "reportShare": {
+        "title": "Share a report outside your team",
+        "s1": "Open the report and click <b>{share}</b>.",
+        "s2": "Pick how long the link works, then click <b>{createLink}</b>.",
+        "s3": "Copy the link right away: it is shown only once.",
+        "why": "Clients can read it without an account, and see nothing else."
+      },
+      "routePick": {
+        "title": "Follow a 14-day plan",
+        "s1": "Read the three routes. The recommended one comes first, with the reason.",
+        "s2": "Click <b>{startRoute}</b>.",
+        "s3": "Click <b>{goToNext}</b> and do the steps in order. They tick themselves from your data.",
+        "why": "You always know the next step, from set-up to first results."
+      },
+      "todayStart": {
+        "title": "Start your day",
+        "s1": "Check <b>{waitingForYou}</b> for what needs your OK.",
+        "s2": "Read <b>{todaysFocus}</b>: the three actions with the biggest effect.",
+        "s3": "Click <b>{startFirst}</b>.",
+        "why": "You start with what matters most instead of a long list."
+      },
+      "actionDo": {
+        "title": "Finish an action and see its effect",
+        "s1": "Open the top action and read <b>{whyAction}</b>",
+        "s2": "Do the steps under <b>{tasks}</b>.",
+        "s3": "Set its status to <b>{completed}</b>.",
+        "s4": "Pick the day the change went live and click <b>{startMeasuring}</b>.",
+        "why": "{proof} later shows what the change did, against prompts you didn't touch."
+      },
+      "signalRead": {
+        "title": "Understand a change",
+        "s1": "Click a signal to open it.",
+        "s2": "Read <b>{whatChanged}</b>: before and after.",
+        "s3": "Check <b>{evidence}</b> to see the answers and pages behind it.",
+        "why": "You know what happened before you decide what to do."
+      },
+      "draftStart": {
+        "title": "Turn an idea into a draft",
+        "s1": "Open the opportunity with the highest score and read why it matters.",
+        "s2": "Click <b>{sendToEditor}</b>.",
+        "s3": "Under <b>{whoDoesIt}</b>, choose <b>{me}</b> or <b>{agent}</b>.",
+        "s4": "With <b>{agent}</b>, click <b>{startAgent}</b>. The draft waits for your review.",
+        "why": "You write about what AI is already asked, with your own data beside you."
+      },
+      "planTop": {
+        "title": "Work through the plan",
+        "s1": "Pick 7, 30 or 90 days.",
+        "s2": "Read why the first row is there.",
+        "s3": "Click <b>{createIt}</b> or <b>{optimize}</b> on it.",
+        "why": "The list puts the pages with the most to win or lose first."
+      },
+      "calDay": {
+        "title": "Give a draft a day",
+        "s1": "Find the draft under <b>{unscheduled}</b>.",
+        "s2": "Drag it onto a day. Drag it again to move it.",
+        "why": "Your team sees what comes out and when."
+      },
+      "editorSend": {
+        "title": "Send a page to your site",
+        "s1": "Check what is open under <b>{rules}</b> and <b>{quality}</b>.",
+        "s2": "Click <b>{sendToCms}</b> and pick where it goes.",
+        "s3": "Check it there as a draft, then publish it yourself.",
+        "why": "No copying by hand, and nothing goes live before you say so."
+      },
+      "faqMake": {
+        "title": "Add questions and answers to a page",
+        "s1": "Tick your pages and click <b>{suggestQuestions}</b>.",
+        "s2": "Read the questions, change what you like and click <b>{approveQuestions}</b>.",
+        "s3": "Check the answers. Where we need a fact, we ask you.",
+        "s4": "Click <b>{sendFaq}</b>. It reaches your site as a draft.",
+        "why": "Your pages answer what your buyers ask."
+      },
+      "auditRun": {
+        "title": "Check a page and fix it",
+        "s1": "Type the page's address and click <b>{runAudit}</b>.",
+        "s2": "In about 30 seconds you see its score out of 100.",
+        "s3": "Make the changes under <b>{recommendations}</b> on your site.",
+        "s4": "Click <b>{rerun}</b> to see the new score.",
+        "why": "You fix what keeps AI from reading and citing the page."
+      },
+      "auditRead": {
+        "title": "Read an audit report",
+        "s1": "Open a page to see its score and its weakest category.",
+        "s2": "Click <b>{onlyIssues}</b> to hide what is already fine.",
+        "s3": "Open <b>{comparePrevious}</b> to see what got better or worse.",
+        "why": "You see what to fix, not only a number."
+      },
+      "issuesBatch": {
+        "title": "Check many pages at once",
+        "s1": "Tick the pages you want to check.",
+        "s2": "Click <b>{auditSelected}</b>. It first says how many of this month's audits it uses.",
+        "s3": "Open a weak page and click <b>{sendToAction}</b> to hand over its fixes.",
+        "why": "You find weak pages early, without opening them one by one."
+      },
+      "mcpConnect": {
+        "title": "Use Ansvisor in your AI app",
+        "s1": "Click the button above and pick your app, such as Claude or ChatGPT.",
+        "s2": "Follow its steps and sign in, or use a key where the app needs one.",
+        "s3": "Ask your first question in that app.",
+        "why": "You ask about your brand where you already work."
       }
     }
   },

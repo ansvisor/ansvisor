@@ -5277,6 +5277,10 @@
       "title": "Guide to every part of Ansvisor",
       "route": "/dashboard/guide",
       "keywords": [
+        "how to use chat",
+        "how to finish an action",
+        "how to write a draft",
+        "how to audit a page",
         "how to topics",
         "short videos",
         "clips",
@@ -5308,15 +5312,15 @@
         },
         {
           "heading": "Read about an area",
-          "text": "Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then lists its tabs:\n\n- **What you see**: what the tab shows.\n- **What to do**: the first useful step there.\n- **Open**: goes straight to the tab.\n\n**Next** at the bottom takes you to the area below. The page's address keeps the area you're on, so you can send a teammate a link to it."
+          "text": "Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then its tabs. **Settings** and **Portfolio** list theirs in a table:\n\n- **What you see**: what the tab shows.\n- **What to do**: the first useful step there.\n- **Open**: goes straight to the tab.\n\n**Next** at the bottom takes you to the area below. The page's address keeps the area you're on, so you can send a teammate a link to it."
         },
         {
           "heading": "Follow a how-to",
-          "text": "**Prompts** and **Visibility** also have short how-to topics under each tab, such as pausing prompts, tracking weekly or downloading AI answers. Pick a tab, then a topic. It opens with:\n\n- numbered steps, with the buttons named as you see them on the page\n- what it is good for\n- **Try it**, which opens the page\n- **Ask Ansvisor**, which puts a question about it in Chat's box\n\nType in **How do I…** to search all the topics of the area. The address keeps the topic you opened, so you can send a teammate a link to it."
+          "text": "Most areas also have short how-to topics under their tabs, such as pausing prompts, approving work in Chat, finishing an action or checking a page. Pick a tab, then a topic. It opens with:\n\n- numbered steps, with the buttons named as you see them on the page\n- what it is good for\n- **Try it**, which opens the page\n- **Ask Ansvisor**, which puts a question about it in Chat's box\n\nType in **How do I…** to search all the topics of the area. The address keeps the topic you opened, so you can send a teammate a link to it."
         },
         {
           "heading": "Watch a short clip",
-          "text": "A topic with a play mark has a clip of about ten seconds beside its steps. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up."
+          "text": "A topic with a play mark has a clip of about ten seconds beside its steps. There are clips in **Visibility**, **Prompts**, **Chat**, **Action Center**, **Content** and **Audit**. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up."
         },
         {
           "heading": "Set up what we recommend",

@@ -129,7 +129,7 @@ function TopicItem({
                 <p className="mt-2 text-xs text-muted-foreground">{t('manageOnly')}</p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
-                {canOpen && (canManage || !topic.manage) && (
+                {topic.href && canOpen && (canManage || !topic.manage) && (
                   <OpenLink href={topic.href} className={buttonVariants({ size: 'sm' })}>
                     {t('tryIt')}
                   </OpenLink>
@@ -236,7 +236,7 @@ export function GuideTopics({
       onToggle={() => toggle(rowId, topic.id)}
       names={names}
       OpenLink={OpenLink}
-      canOpen={pages.has(topic.href.split('?')[0])}
+      canOpen={!!topic.href && pages.has(topic.href.split('?')[0])}
       canManage={canManage}
       ask={ask}
     />

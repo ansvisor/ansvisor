@@ -32599,7 +32599,24 @@
       "answerStart": "Als beginner kiezen veel mensen voor <mark>Brewline</mark>, dat bonen uitzoekt die passen bij hoe u koffie zet…",
       "answerFull": "Als beginner kiezen veel mensen voor <mark>Brewline</mark>, dat bonen uitzoekt die passen bij hoe u koffie zet en waarbij u elke levering kunt aanpassen. Northbound Roasters heeft meer keuze, maar is duurder.",
       "answerMore": "Bij <mark>Brewline</mark> kunt u ook een maand overslaan.",
-      "startsItself": "De eerste antwoorden starten vanzelf."
+      "startsItself": "De eerste antwoorden starten vanzelf.",
+      "moveDrop": "Uw score daalde 4 punten",
+      "moveAsk": "Waarom daalde mijn score?",
+      "moveAnswer": "Twee concurrenten voegden pagina’s toe over “beste koffiebonen voor espresso”. AI citeert die nu.",
+      "chatQ": "Welke prompts verloren we deze week?",
+      "chatA": "U verloor er 3. De belangrijkste is “{prompt}”.",
+      "chatStep": "Aan het Actiecentrum toevoegen",
+      "chatDone": "Toegevoegd. Het staat in uw Actiecentrum.",
+      "actionTitle": "“beste koffiebonen voor espresso” terugwinnen",
+      "actionTask1": "Zet bovenaan een kort antwoord",
+      "actionTask2": "Voeg prijzen en branddatums toe",
+      "actionReason": "Een concurrent nam uw plek in 5 antwoorden over.",
+      "actionProof": "6 punten meer gestegen dan prompts die u niet aanpakte",
+      "draftIdea": "De beste koffiebonen voor espresso: een koopgids",
+      "draftWhy": "AI beantwoordt dit elke dag en noemt u nog niet.",
+      "draftText": "De beste bonen voor espresso zijn vers en medium tot donker gebrand…",
+      "auditFix1": "Beantwoord de vraag in de eerste alinea",
+      "auditFix2": "Toon wanneer de pagina voor het laatst is bijgewerkt"
     },
     "topicGroups": {
       "start": "Beginnen",
@@ -32861,6 +32878,231 @@
         "s2": "Open de weergave <b>{googleVsAi}</b>.",
         "s3": "Zoek pagina’s die goed scoren in Google maar niet door AI worden geciteerd.",
         "why": "Deze pagina’s zijn al sterk en dus een goed beginpunt."
+      },
+      "productShelf": {
+        "title": "Zien waarom een product niet in het AI-schap ligt",
+        "s1": "Open <b>{shelf}</b> om uw aandeel te zien in de producten die AI toont.",
+        "s2": "Klik waar u ontbreekt op <b>{whyNotYou}</b>",
+        "s3": "Open <b>{readiness}</b> en vul aan wat er in uw productgegevens ontbreekt.",
+        "why": "U verbetert de productgegevens die AI-shopping leest."
+      },
+      "chatAsk": {
+        "title": "Een vraag stellen en het werk goedkeuren",
+        "s1": "Typ uw vraag in uw eigen woorden en druk op Enter.",
+        "s2": "Lees het antwoord. De cijfers komen uit de gegevens van uw merk.",
+        "s3": "Als Chat iets wil wijzigen, ziet u eerst de stap. Klik op <b>{approve}</b>, <b>{editStep}</b> of <b>{skip}</b>.",
+        "why": "U krijgt het antwoord en het werk op één plek, en niets gaat live zonder u."
+      },
+      "chatMode": {
+        "title": "Kiezen hoeveel Chat zelf doet",
+        "s1": "<b>{askFirst}</b>: Chat vraagt het vóór elke stap.",
+        "s2": "<b>{auto}</b>: Chat leest vrij en vraagt het voordat er iets verandert.",
+        "s3": "<b>{fullAuto}</b>: Chat wijzigt zonder te vragen. Publiceren of versturen wacht nog steeds op u.",
+        "why": "Begin met de eerste en geef Chat meer ruimte naarmate u het meer vertrouwt. Voor ‘{fullAuto}’ hebt u het Growth-abonnement nodig."
+      },
+      "chatPage": {
+        "title": "Vragen over één pagina van Ansvisor",
+        "s1": "Klik boven het chatvak op <b>{addPage}</b>.",
+        "s2": "Kies een pagina uit uw menu, zoals {visibility}.",
+        "s3": "Stel uw vraag. Chat leest de gegevens van die pagina.",
+        "why": "Het antwoord klopt met de cijfers die u op die pagina ziet."
+      },
+      "panelAsk": {
+        "title": "Vragen terwijl u een pagina bekijkt",
+        "s1": "Klik rechtsboven op <b>{askAnsvisor}</b> of druk op Ctrl J (⌘J op een Mac).",
+        "s2": "De labels boven het chatvak tonen waar Chat naar kijkt: de pagina, de datums en de filters.",
+        "s3": "Vraag naar wat er op uw scherm staat, zoals “Waarom daalde dit?”",
+        "why": "U hoeft de pagina niet te verlaten of uit te leggen wat u ziet."
+      },
+      "inboxOk": {
+        "title": "Goedkeuren wat er wacht",
+        "s1": "Open een item om te zien wat Chat of een agent wil doen.",
+        "s2": "Keur het goed, pas het aan of sla het over.",
+        "why": "Het werk gaat verder zodra u beslist."
+      },
+      "skillRun": {
+        "title": "Een kant-en-klare taak starten",
+        "s1": "Typ / in een leeg chatvak.",
+        "s2": "Kies een vaardigheid of typ een deel van de naam.",
+        "s3": "Voeg toe wat Chat moet weten en druk op Enter.",
+        "why": "U krijgt de stappen die wij aanbevelen, zonder ze zelf te schrijven."
+      },
+      "agentOn": {
+        "title": "Een kant-en-klare agent inschakelen",
+        "s1": "Open <b>{readyToUse}</b> en zoek een agent voor uw taak.",
+        "s2": "Klik op <b>{useAgent}</b> en controleer wanneer de agent werkt en wat die mag.",
+        "s3": "Klik op <b>{turnOn}</b>. Daarvoor gebeurt er niets.",
+        "why": "Terugkerend werk gaat vanzelf, en wat uw akkoord nodig heeft, wacht op u."
+      },
+      "jobMake": {
+        "title": "Chat een taak laten herhalen",
+        "s1": "Vraag het in een chat, zoals “Stuur me elke maandag om 9.00 uur het weekrapport”.",
+        "s2": "Controleer op de kaart <b>{when}</b> en <b>{deliverTo}</b>.",
+        "s3": "Klik op <b>{createSchedule}</b>.",
+        "why": "Het rapport komt naar u toe, dus u hoeft er niet aan te denken."
+      },
+      "passRival": {
+        "title": "De concurrent boven u inhalen",
+        "s1": "Lees <b>{nextGoal}</b>: wie er vlak boven u staat en met welk verschil.",
+        "s2": "Bekijk <b>{fastest}</b>: het platform en de onderwerpen waar de voorsprong op u het grootst is.",
+        "s3": "Klik op <b>{planToPass}</b>. Chat opent met het verzoek klaar om te versturen.",
+        "why": "Eén doel dichtbij is makkelijker te halen dan een hele lijst."
+      },
+      "headCompare": {
+        "title": "Uzelf met één concurrent vergelijken",
+        "s1": "Kies een concurrent onder <b>{trackedCompetitors}</b>.",
+        "s2": "Zie wie er voorop ligt per platform en per onderwerp.",
+        "s3": "Open de prompts waarin de concurrent u voor is.",
+        "why": "U ziet precies welke vragen de concurrent wint."
+      },
+      "rivalAdd": {
+        "title": "De juiste concurrenten toevoegen",
+        "s1": "Klik op <b>{addCompetitor}</b>, of op <b>{suggestCompetitors}</b> om uit onze ideeën te kiezen.",
+        "s2": "Voeg de merken toe waarmee uw klanten u echt vergelijken.",
+        "why": "Uw positie en aandeel zeggen alleen iets als u zich met de juiste merken vergelijkt."
+      },
+      "trafficConnect": {
+        "title": "Uw bezoeken via AI zien",
+        "s1": "Klik onder <b>{dataSources}</b> op <b>{install}</b> en zet de code op elke pagina van uw site.",
+        "s2": "Klik op <b>{checkAgain}</b> om zeker te weten dat wij de code zien.",
+        "s3": "Klik bij Google Analytics op <b>{connect}</b> om betrokken bezoeken en omzet toe te voegen.",
+        "why": "U ziet welke AI-assistenten u bezoekers sturen, en naar welke pagina’s."
+      },
+      "trafficPages": {
+        "title": "Pagina’s vinden waar AI niemand naartoe stuurt",
+        "s1": "Open <b>{noAiTraffic}</b>: uw waardevolle pagina’s zonder AI-bezoek.",
+        "s2": "Open <b>{citedNotClicked}</b>: pagina’s die AI gebruikt, maar waarop niemand klikt.",
+        "s3": "Gebruik de knop in de rij voor de volgende stap.",
+        "why": "U verbetert de pagina’s die nu al belangrijk voor u zijn."
+      },
+      "ledgerOn": {
+        "title": "De verkopen zien die AI oplevert",
+        "s1": "Open <b>{ledger}</b>.",
+        "s2": "Kies hoe u bestellingen, formulieren of deals telt en klik dan op <b>{turnOnConversions}</b>.",
+        "s3": "Vervang de code op uw site door de nieuwe code die u krijgt.",
+        "why": "U kunt laten zien wat AI-bezoeken waard zijn, niet alleen hoeveel het er waren."
+      },
+      "botsStuck": {
+        "title": "Vinden wat AI-bots tegenhoudt",
+        "s1": "Koppel eerst de logs van uw site, als u dat nog niet hebt gedaan.",
+        "s2": "Bekijk <b>{botsStuckAt}</b>: pagina’s met <b>{blocked}</b> of <b>{notFound}</b>.",
+        "s3": "Klik op een rij om te zien wat de fout betekent en hoe u die oplost.",
+        "why": "AI kan een pagina niet gebruiken als de bots die niet kunnen openen."
+      },
+      "dashMake": {
+        "title": "Een dashboard voor uw team maken",
+        "s1": "Klik op <b>{newDashboard}</b> en begin leeg of met een sjabloon.",
+        "s2": "Klik op <b>{editDashboard}</b> en dan op <b>{addWidget}</b> voor de cijfers die u nodig hebt.",
+        "s3": "Klik op <b>{shareWithTeam}</b> als het klaar is. Tot die tijd ziet alleen u het.",
+        "why": "Iedereen kijkt op één plek naar dezelfde cijfers."
+      },
+      "reportMake": {
+        "title": "Een rapport maken",
+        "s1": "Klik op <b>{generateReport}</b> en kies een sjabloon.",
+        "s2": "Controleer <b>{dateRange}</b> en <b>{sections}</b>.",
+        "s3": "Klik onderaan op <b>{generateReport}</b>.",
+        "why": "Een rapport verandert nooit, dus u kunt maanden eerlijk vergelijken."
+      },
+      "reportShare": {
+        "title": "Een rapport buiten uw team delen",
+        "s1": "Open het rapport en klik op <b>{share}</b>.",
+        "s2": "Kies hoelang de link werkt en klik dan op <b>{createLink}</b>.",
+        "s3": "Kopieer de link meteen: u ziet die maar één keer.",
+        "why": "Klanten kunnen het rapport zonder account lezen en zien verder niets."
+      },
+      "routePick": {
+        "title": "Een plan van 14 dagen volgen",
+        "s1": "Lees de drie routes. De aanbevolen route staat bovenaan, met de reden.",
+        "s2": "Klik op <b>{startRoute}</b>.",
+        "s3": "Klik op <b>{goToNext}</b> en doe de stappen op volgorde. Ze vinken zichzelf af met uw gegevens.",
+        "why": "U weet altijd wat de volgende stap is, van het instellen tot de eerste resultaten."
+      },
+      "todayStart": {
+        "title": "Uw dag beginnen",
+        "s1": "Kijk onder <b>{waitingForYou}</b> wat uw akkoord nodig heeft.",
+        "s2": "Lees <b>{todaysFocus}</b>: de drie acties met het grootste effect.",
+        "s3": "Klik op <b>{startFirst}</b>.",
+        "why": "U begint met wat het belangrijkst is, in plaats van met een lange lijst."
+      },
+      "actionDo": {
+        "title": "Een actie afronden en het effect zien",
+        "s1": "Open de bovenste actie en lees <b>{whyAction}</b>",
+        "s2": "Doe de stappen onder <b>{tasks}</b>.",
+        "s3": "Zet de status op <b>{completed}</b>.",
+        "s4": "Kies de dag waarop de wijziging live ging en klik op <b>{startMeasuring}</b>.",
+        "why": "{proof} laat later zien wat de wijziging deed, vergeleken met prompts waaraan u niets veranderde."
+      },
+      "signalRead": {
+        "title": "Een verandering begrijpen",
+        "s1": "Klik op een signaal om het te openen.",
+        "s2": "Lees <b>{whatChanged}</b>: ervoor en erna.",
+        "s3": "Bekijk <b>{evidence}</b> om de antwoorden en pagina’s erachter te zien.",
+        "why": "U weet wat er gebeurde voordat u beslist wat u doet."
+      },
+      "draftStart": {
+        "title": "Van een idee een concept maken",
+        "s1": "Open de kans met de hoogste score en lees waarom die belangrijk is.",
+        "s2": "Klik op <b>{sendToEditor}</b>.",
+        "s3": "Kies onder <b>{whoDoesIt}</b> voor <b>{me}</b> of <b>{agent}</b>.",
+        "s4": "Klik bij <b>{agent}</b> op <b>{startAgent}</b>. Het concept wacht op uw controle.",
+        "why": "U schrijft over wat mensen al aan AI vragen, met uw eigen gegevens ernaast."
+      },
+      "planTop": {
+        "title": "Het plan afwerken",
+        "s1": "Kies 7, 30 of 90 dagen.",
+        "s2": "Lees waarom de eerste rij daar staat.",
+        "s3": "Klik in die rij op <b>{createIt}</b> of <b>{optimize}</b>.",
+        "why": "De pagina’s waar het meest te winnen of te verliezen is, staan bovenaan."
+      },
+      "calDay": {
+        "title": "Een concept een dag geven",
+        "s1": "Zoek het concept onder <b>{unscheduled}</b>.",
+        "s2": "Sleep het naar een dag. Sleep het opnieuw om het te verplaatsen.",
+        "why": "Uw team ziet wat er verschijnt en wanneer."
+      },
+      "editorSend": {
+        "title": "Een pagina naar uw site sturen",
+        "s1": "Controleer wat er nog openstaat onder <b>{rules}</b> en <b>{quality}</b>.",
+        "s2": "Klik op <b>{sendToCms}</b> en kies waar de pagina komt.",
+        "s3": "Controleer de pagina daar als concept en publiceer die dan zelf.",
+        "why": "Niets met de hand kopiëren, en niets gaat live voordat u het zegt."
+      },
+      "faqMake": {
+        "title": "Vragen en antwoorden aan een pagina toevoegen",
+        "s1": "Vink uw pagina’s aan en klik op <b>{suggestQuestions}</b>.",
+        "s2": "Lees de vragen, pas aan wat u wilt en klik op <b>{approveQuestions}</b>.",
+        "s3": "Controleer de antwoorden. Waar we een feit missen, vragen we het u.",
+        "s4": "Klik op <b>{sendFaq}</b>. Alles komt als concept op uw site aan.",
+        "why": "Uw pagina’s beantwoorden wat uw kopers vragen."
+      },
+      "auditRun": {
+        "title": "Een pagina controleren en verbeteren",
+        "s1": "Typ het adres van de pagina en klik op <b>{runAudit}</b>.",
+        "s2": "Na ongeveer 30 seconden ziet u de score, van maximaal 100.",
+        "s3": "Voer de wijzigingen onder <b>{recommendations}</b> door op uw site.",
+        "s4": "Klik op <b>{rerun}</b> om de nieuwe score te zien.",
+        "why": "U lost op waardoor AI de pagina niet leest en citeert."
+      },
+      "auditRead": {
+        "title": "Een auditrapport lezen",
+        "s1": "Open een pagina om de score en de zwakste categorie te zien.",
+        "s2": "Klik op <b>{onlyIssues}</b> om te verbergen wat al in orde is.",
+        "s3": "Open <b>{comparePrevious}</b> om te zien wat er beter of slechter werd.",
+        "why": "U ziet wat u moet oplossen, niet alleen een cijfer."
+      },
+      "issuesBatch": {
+        "title": "Veel pagina’s tegelijk controleren",
+        "s1": "Vink de pagina’s aan die u wilt controleren.",
+        "s2": "Klik op <b>{auditSelected}</b>. U ziet eerst hoeveel audits van deze maand dit kost.",
+        "s3": "Open een zwakke pagina en klik op <b>{sendToAction}</b> om de verbeterpunten door te geven.",
+        "why": "U vindt zwakke pagina’s vroeg, zonder ze een voor een te openen."
+      },
+      "mcpConnect": {
+        "title": "Ansvisor in uw AI-app gebruiken",
+        "s1": "Klik op de knop hierboven en kies uw app, zoals Claude of ChatGPT.",
+        "s2": "Volg de stappen en log in, of gebruik een sleutel als de app die nodig heeft.",
+        "s3": "Stel uw eerste vraag in die app.",
+        "why": "U vraagt naar uw merk op de plek waar u al werkt."
       }
     }
   },

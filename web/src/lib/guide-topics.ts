@@ -1,20 +1,20 @@
 /**
- * The Guide's how-to topics (the owner, 27 Dec 2026): under a tab of Prompts
- * and Visibility, the things people do there, each in a few short steps with
+ * The Guide's how-to topics (the owner, 27 Dec 2026): under a tab of an
+ * area, the things people do there, each in a few short steps with
  * what it is good for. The words are `guide.topics.{id}` in the messages:
  * `title`, `s1` to `s{steps}` and `why`. A step names a button as `{addPrompt}`,
  * which is read from the button's own message (GUIDE_NAMES), so the Guide always
  * calls it what the screen does, in every language.
  */
 
-export type GuideClipId = 'answer' | 'pause' | 'own';
+export type GuideClipId = 'answer' | 'pause' | 'own' | 'why' | 'ask' | 'action' | 'draft' | 'audit';
 
 export interface GuideTopic {
   id: string;
   /** How many steps its words have. */
   steps: number;
-  /** Where "Try it" goes. */
-  href: string;
+  /** Where "Try it" goes; none for what opens from the area's own button. */
+  href?: string;
   /** Only admins and managers can do it. */
   manage?: boolean;
   /** The short clip that shows it. */
@@ -34,6 +34,13 @@ const FANOUTS = '/dashboard/prompts/fan-outs';
 const OVERVIEW = '/dashboard/insights';
 const MENTIONS = '/dashboard/mentions';
 const CITATIONS = '/dashboard/citations';
+const CHAT = '/dashboard/chat';
+const COMPETITORS = '/dashboard/competitors';
+const TRAFFIC = '/dashboard/traffic';
+const ACTIONS = '/dashboard/action-center';
+const CONTENT = '/dashboard/content';
+const AUDIT = '/dashboard/audit';
+const REPORTS = '/dashboard/reports';
 
 /** Opens Add Prompt on Bulk import, on Tracked. */
 export const ADD_LIST_HREF = `${TRACKED}?add=bulk`;
@@ -122,7 +129,7 @@ export const GUIDE_TOPICS: Readonly<Record<string, GuideTopicGroup[]>> = {
     {
       id: 'act',
       topics: [
-        { id: 'why', steps: 3, href: OVERVIEW },
+        { id: 'why', steps: 3, href: OVERVIEW, clip: 'why' },
         { id: 'next', steps: 3, href: OVERVIEW },
       ],
     },
@@ -157,6 +164,184 @@ export const GUIDE_TOPICS: Readonly<Record<string, GuideTopicGroup[]>> = {
         { id: 'gaps', steps: 3, href: CITATIONS },
         { id: 'google', steps: 3, href: CITATIONS },
       ],
+    },
+  ],
+  products: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'productShelf', steps: 3, href: '/dashboard/shopping' }],
+    },
+  ],
+  home: [
+    {
+      id: 'howTo',
+      topics: [
+        { id: 'chatAsk', steps: 3, href: CHAT, clip: 'ask' },
+        { id: 'chatMode', steps: 3, href: CHAT },
+        { id: 'chatPage', steps: 3, href: CHAT },
+      ],
+    },
+  ],
+  panel: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'panelAsk', steps: 3, href: OVERVIEW }],
+    },
+  ],
+  inbox: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'inboxOk', steps: 2, href: `${CHAT}/inbox` }],
+    },
+  ],
+  skills: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'skillRun', steps: 3, href: `${CHAT}/skills` }],
+    },
+  ],
+  agents: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'agentOn', steps: 3, href: '/dashboard/agents', manage: true }],
+    },
+  ],
+  jobs: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'jobMake', steps: 3, href: `${CHAT}/scheduled` }],
+    },
+  ],
+  nextGoal: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'passRival', steps: 3, href: COMPETITORS }],
+    },
+  ],
+  headToHead: [
+    {
+      id: 'howTo',
+      topics: [
+        { id: 'headCompare', steps: 3, href: COMPETITORS },
+        { id: 'rivalAdd', steps: 2, href: COMPETITORS, manage: true },
+      ],
+    },
+  ],
+  tOverview: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'trafficConnect', steps: 3, href: TRAFFIC, manage: true }],
+    },
+  ],
+  tPages: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'trafficPages', steps: 3, href: `${TRAFFIC}?tab=pages` }],
+    },
+  ],
+  tLedger: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'ledgerOn', steps: 3, href: `${TRAFFIC}?tab=conversions`, manage: true }],
+    },
+  ],
+  tBots: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'botsStuck', steps: 3, href: `${TRAFFIC}?tab=bots` }],
+    },
+  ],
+  dashboards: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'dashMake', steps: 3, href: '/dashboard/dashboards' }],
+    },
+  ],
+  generated: [
+    {
+      id: 'howTo',
+      topics: [
+        { id: 'reportMake', steps: 3, href: REPORTS },
+        { id: 'reportShare', steps: 3, href: REPORTS, manage: true },
+      ],
+    },
+  ],
+  playbook: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'routePick', steps: 3, href: `${ACTIONS}/playbook`, manage: true }],
+    },
+  ],
+  today: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'todayStart', steps: 3, href: `${ACTIONS}/today` }],
+    },
+  ],
+  actions: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'actionDo', steps: 4, href: `${ACTIONS}/actions`, clip: 'action' }],
+    },
+  ],
+  signals: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'signalRead', steps: 3, href: `${ACTIONS}/signals` }],
+    },
+  ],
+  opportunities: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'draftStart', steps: 4, href: CONTENT, clip: 'draft' }],
+    },
+  ],
+  plan: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'planTop', steps: 3, href: `${CONTENT}/plan` }],
+    },
+  ],
+  calendar: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'calDay', steps: 2, href: `${CONTENT}/calendar` }],
+    },
+  ],
+  editor: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'editorSend', steps: 3, href: `${CONTENT}/editor`, manage: true }],
+    },
+  ],
+  faqs: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'faqMake', steps: 4, href: `${CONTENT}/faqs`, manage: true }],
+    },
+  ],
+  aOverview: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'auditRun', steps: 4, href: `${AUDIT}?tab=pages`, clip: 'audit' }],
+    },
+  ],
+  aPages: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'auditRead', steps: 3, href: `${AUDIT}?tab=pages` }],
+    },
+  ],
+  aIssues: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'issuesBatch', steps: 3, href: `${AUDIT}?tab=issues` }],
+    },
+  ],
+  mcp: [
+    {
+      id: 'howTo',
+      topics: [{ id: 'mcpConnect', steps: 3 }],
     },
   ],
 };
@@ -261,4 +446,80 @@ export const GUIDE_NAMES: Readonly<Record<string, string>> = {
   outreach: 'citations.page.tabOutreach',
   googleVsAi: 'citations.googleVsAi.tab',
   tracked: 'prompts.header.view.tracked',
+  askFirst: 'chatComposer.mode.ask_first',
+  auto: 'chatComposer.mode.auto',
+  fullAuto: 'chatComposer.mode.full_auto',
+  addPage: 'chatPagePicker.add',
+  approve: 'agentic.approvalCard.approve',
+  skip: 'agentic.approvalCard.skip',
+  editStep: 'agentic.approvalCard.edit',
+  askAnsvisor: 'chatPanel.askChat',
+  run: 'chatSkills.page.run',
+  readyToUse: 'chatAgents.center.tabs.ready',
+  useAgent: 'chatAgents.ready.use',
+  turnOn: 'chatAgents.form.turnOn',
+  createSchedule: 'chatSchedules.card.submit',
+  when: 'chatSchedules.card.when',
+  deliverTo: 'chatSchedules.card.deliver',
+  fastest: 'competitors.goal.fastest',
+  planToPass: 'competitors.goal.plan',
+  trackedCompetitors: 'competitors.trackedCompetitors',
+  addCompetitor: 'competitors.addCompetitor',
+  suggestCompetitors: 'competitors.suggestCompetitors',
+  dataSources: 'traffic.sources.label',
+  install: 'traffic.sources.install',
+  checkAgain: 'traffic.snippetCheck.checkAgain',
+  connect: 'traffic.sources.connect',
+  noAiTraffic: 'traffic.pageList.tabs.noAiTraffic.label',
+  citedNotClicked: 'traffic.pageList.tabs.citedNotClicked.label',
+  ledger: 'traffic.tabs.conversions',
+  turnOnConversions: 'traffic.ledger.empty.ways.thank_you_page.turnOn',
+  botsStuckAt: 'traffic.botReport.stuck.title',
+  blocked: 'traffic.botReport.stuck.kinds.blocked',
+  notFound: 'traffic.botReport.stuck.kinds.missing',
+  newDashboard: 'dashboards.new',
+  editDashboard: 'dashboards.edit.start',
+  addWidget: 'dashboards.edit.add',
+  shareWithTeam: 'dashboards.team.share',
+  generateReport: 'reports.generateReport',
+  dateRange: 'reports.dateRange',
+  sections: 'reports.sectionsLabel',
+  share: 'reports.share',
+  createLink: 'reportShare.create',
+  startRoute: 'playbooks.page.startWith',
+  goToNext: 'playbooks.page.goToNext',
+  waitingForYou: 'actionCenter.today.waiting.title',
+  todaysFocus: 'actionCenter.today.focus.title',
+  startFirst: 'actionCenter.today.strip.start',
+  whyAction: 'actionCenter.actionsPage.drawer.why',
+  tasks: 'actionCenter.actionsPage.drawer.tabs.tasks',
+  completed: 'actionCenter.actionsPage.status.completed',
+  startMeasuring: 'actionCenter.wentLive.start',
+  proof: 'actionCenter.proof.title',
+  whatChanged: 'actionCenter.signalsPage.drawer.whatChanged',
+  evidence: 'actionCenter.signalsPage.drawer.evidence',
+  sendToEditor: 'content.sendToEditor',
+  whoDoesIt: 'contentEditor.newContent.who.label',
+  me: 'contentEditor.newContent.who.me.title',
+  agent: 'contentEditor.newContent.who.agent.title',
+  startAgent: 'contentEditor.newContent.start.startAgent',
+  createIt: 'contentEditor.plan.actions.create',
+  optimize: 'contentEditor.plan.actions.optimize',
+  unscheduled: 'contentEditor.calendar.unscheduled.title',
+  rules: 'contentEditor.editor.panel.segments.rules',
+  quality: 'contentEditor.editor.panel.segments.quality',
+  sendToCms: 'contentEditor.editor.send.button',
+  suggestQuestions: 'content.faqs.pages.suggest',
+  approveQuestions: 'content.faqs.questions.approve',
+  sendFaq: 'content.faqs.answers.send',
+  runAudit: 'audit.runAudit',
+  recommendations: 'audit.aiRecommendations',
+  rerun: 'audit.reaudit',
+  onlyIssues: 'audit.onlyIssues',
+  comparePrevious: 'audit.comparison.title',
+  auditSelected: 'audit.opportunities.auditSelected',
+  sendToAction: 'audit.sendToAction.button',
+  shelf: 'shopping.tabShelf',
+  whyNotYou: 'shopping.shelf.whyNot.link',
+  readiness: 'shopping.tabReadiness',
 };
