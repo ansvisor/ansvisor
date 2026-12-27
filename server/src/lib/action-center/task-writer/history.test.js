@@ -1,8 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
-import { pastRound } from './history.js';
+import { loadPastRounds, pastRound } from './history.js';
 
-// pastRound reads nothing; the client only has to load without credentials.
-vi.mock('../../../config/supabase.js', () => ({ default: {} }));
+// pastRound reads nothing; loadPastRounds reads these rows, whatever it asks.
+const rows = vi.hoisted(() => ({ actions: [], action_tasks: [] }));
+vi.mock('../../../config/supabase.js', () => ({
+  default: {
+    from: (table) => {
+      const chain = {
+        then: (done) => Promise.resolve({ data: rows[table], error: null }).then(done),
+      };
+      for (const method of ['select', 'eq', 'in', 'is', 'order', 'limit'])
+        chain[method] = () => chain;
+      return chain;
+    },
+  },
+}));
 
 /**
  * An earlier round as the task writer reads it (learning B5): what was done,
@@ -71,5 +83,18 @@ describe('pastRound', () => {
         [{ task_key: 'refresh_content', status: 'todo' }],
       ),
     ).toEqual({ closed: '2026-08-02', dismissed: true, reason: 'wrong_data' });
+  });
+});
+
+describe('loadPastRounds', () => {
+  it('leaves out the rounds the nightly pass closed itself: nobody worked on or turned them down', async () => {
+    rows.actions = ['replaced', 'signals_resolved', 'not_now'].map((reason) => ({
+      id: reason,
+      status: 'dismissed',
+      dismiss_reason: reason,
+      updated_at: '2026-08-02T00:00:00Z',
+    }));
+    const rounds = await loadPastRounds({ id: 'a1', brand_id: 'b1', kind: 'recover_visibility' });
+    expect(rounds.map((round) => round.reason)).toEqual(['not_now']);
   });
 });

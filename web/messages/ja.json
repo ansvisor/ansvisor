@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, other {#件のシグナル}}",
         "signalResolved": "シグナル解消済み、要確認",
+        "closedSignalsResolved": "終了: シグナル解消済み",
         "prompts": "{count, plural, other {#件のPrompt}}",
         "pages": "{count, plural, other {#ページ}}",
         "sources": "{count, plural, other {# 件のソース}}",
@@ -3605,6 +3606,7 @@
           "reopened": "アクションが再開されました — 条件が再度発生しています",
           "replaced": "同じ種類の新しいアクションに置き換えられました（30日間誰も取り組んでいませんでした）",
           "replaces": "30日間誰も取り組んでいなかった同じ種類の古いアクションの代わりに作成されました",
+          "signals_resolved": "自動的に終了しました（元になったシグナルがすべて解消され、誰も着手していませんでした）",
           "signals_linked": "{count, plural, other {# 件の新しいシグナル}}をリンクしました",
           "status_changed": "ステータスが「{to}」に変更されました",
           "assigned": "担当者が変更されました",
@@ -5302,6 +5304,7 @@
         "triggeredBy": "{count, plural, other {#件のシグナル}}から統合されました",
         "dismissedBecause": "却下理由: {reason}",
         "replaced": "同じ種類の新しいアクションに置き換えられました。30日間誰もこのアクションに取り組んでいなかったため、新しい発見から新しいアクションが作成されました。",
+        "signalsResolved": "自動的に終了しました（元になったシグナルがすべて解消され、誰も着手していませんでした）。問題が再発した場合は、新しいアクションが作成されます。",
         "readings": "終了後の測定結果: {list}",
         "reading": "{day}日目: {outcome}",
         "finalOn": "最終測定日は{day}日目です。",

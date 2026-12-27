@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getActionResult } from '@/lib/actions/action-history';
 import { FINAL_READING_DAY, type ActionResult } from '@/lib/action-center/history';
+import { isPassClosedReason } from '@/lib/action-center/registry';
 import { cn } from '@/lib/utils';
 
 /**
@@ -106,11 +107,16 @@ export function ActionResultSection({ brandId, actionId }: { brandId: string; ac
       {item.status === 'dismissed' && item.dismissReason === 'replaced' && (
         <p className="mt-1 text-xs">{t('drawer.replaced')}</p>
       )}
-      {item.status === 'dismissed' && item.dismissReason && item.dismissReason !== 'replaced' && (
-        <p className="mt-1 text-xs">
-          {t('drawer.dismissedBecause', { reason: tDismiss(`${item.dismissReason}.label`) })}
-        </p>
+      {item.status === 'dismissed' && item.dismissReason === 'signals_resolved' && (
+        <p className="mt-1 text-xs">{t('drawer.signalsResolved')}</p>
       )}
+      {item.status === 'dismissed' &&
+        item.dismissReason &&
+        !isPassClosedReason(item.dismissReason) && (
+          <p className="mt-1 text-xs">
+            {t('drawer.dismissedBecause', { reason: tDismiss(`${item.dismissReason}.label`) })}
+          </p>
+        )}
       {!!item.readings?.length && (
         <p className="mt-1 text-xs" data-slot="action-result-readings">
           {t('drawer.readings', {

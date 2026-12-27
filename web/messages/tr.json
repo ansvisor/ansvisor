@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 sinyal} other {# sinyal}}",
         "signalResolved": "Sinyal çözüldü, inceleyin",
+        "closedSignalsResolved": "Kapandı: sinyaller çözüldü",
         "prompts": "{count, plural, one {1 Prompt} other {# Prompt}}",
         "pages": "{count, plural, one {1 sayfa} other {# sayfa}}",
         "sources": "{count, plural, one {# kaynak} other {# kaynak}}",
@@ -3605,6 +3606,7 @@
           "reopened": "Aksiyon yeniden açıldı — koşulu tekrar tetikleniyor",
           "replaced": "Aynı türden daha yeni bir aksiyonla değiştirildi: 30 gündür kimse bu aksiyon üzerinde çalışmamıştı",
           "replaces": "30 gündür kimsenin üzerinde çalışmadığı aynı türden eski bir aksiyonun yerine açıldı",
+          "signals_resolved": "Kendiliğinden kapandı: arkasındaki tüm sinyaller çözülmüştü ve kimse üzerinde çalışmaya başlamamıştı",
           "signals_linked": "{count, plural, one {1 yeni sinyal} other {# yeni sinyal}} bağlandı",
           "status_changed": "Durum {to} olarak değiştirildi",
           "assigned": "Atanan kişi değiştirildi",
@@ -5301,6 +5303,7 @@
         "triggeredBy": "{count, plural, one {# sinyalden} other {# sinyalden}} birleştirildi",
         "dismissedBecause": "Göz ardı edildi: {reason}.",
         "replaced": "Aynı türden daha yeni bir aksiyonla değiştirildi: 30 gündür kimse bu aksiyon üzerinde çalışmamıştı, bu yüzden yeni bulgular yeni bir aksiyon açtı.",
+        "signalsResolved": "Kendiliğinden kapandı: arkasındaki tüm sinyaller çözülmüştü ve kimse üzerinde çalışmaya başlamamıştı. Sorun geri gelirse yeni bir aksiyon açılır.",
         "readings": "Kapandıktan sonraki okumalar: {list}.",
         "reading": "{day}. gün, {outcome}",
         "finalOn": "Son okuma {day}. günde.",

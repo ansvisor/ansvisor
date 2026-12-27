@@ -159,6 +159,14 @@ describe('listActionHistoryFor results', () => {
     expect((await row())?.dismiss_reason).toBeNull();
   });
 
+  it.each(['signals_resolved', 'replaced'])(
+    'says the nightly run closed one itself: %s',
+    async (reason) => {
+      actionRows = [{ ...action(null, null), status: 'dismissed', dismiss_reason: reason }];
+      expect((await row())?.dismiss_reason).toBe(reason);
+    },
+  );
+
   it('gives no reason to one that is no longer dismissed', async () => {
     actionRows = [{ ...action('improved', null), dismiss_reason: 'not_now' }];
     expect((await row())?.dismiss_reason).toBeNull();

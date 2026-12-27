@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 signal} other {# signaux}}",
         "signalResolved": "Signal résolu, à vérifier",
+        "closedSignalsResolved": "Fermée : signaux résolus",
         "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
         "pages": "{count, plural, one {1 page} other {# pages}}",
         "sources": "{count, plural, one {# source} other {# sources}}",
@@ -3605,6 +3606,7 @@
           "reopened": "Action rouverte — sa condition se déclenche à nouveau",
           "replaced": "Remplacée par une action plus récente du même type : personne n'y avait travaillé depuis 30 jours",
           "replaces": "Ouverte à la place d'une action plus ancienne du même type sur laquelle personne n'avait travaillé depuis 30 jours",
+          "signals_resolved": "Fermée automatiquement : tous les signaux à son origine étaient résolus et personne n'avait commencé à y travailler",
           "signals_linked": "{count, plural, one {1 nouveau signal associé} other {# nouveaux signaux associés}}",
           "status_changed": "Statut changé en {to}",
           "assigned": "Attribution modifiée",
@@ -5313,6 +5315,7 @@
         "triggeredBy": "Consolidé à partir de {count, plural, one {# signal} other {# signaux}}",
         "dismissedBecause": "Ignorée : {reason}.",
         "replaced": "Remplacée par une action plus récente du même type : personne n'y avait travaillé depuis 30 jours, les nouveaux constats en ont donc ouvert une nouvelle.",
+        "signalsResolved": "Fermée automatiquement : tous les signaux à son origine étaient résolus et personne n'avait commencé à y travailler. Si le problème revient, une nouvelle action s'ouvrira.",
         "readings": "Relevés après clôture : {list}.",
         "reading": "jour {day}, {outcome}",
         "finalOn": "Le relevé final a lieu au jour {day}.",

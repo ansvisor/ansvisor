@@ -332,6 +332,14 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     staleAfterDays: 30,
 
     /**
+     * How long the last of an action's signals must have been resolved before
+     * an action nobody touched closes by itself (action-center/
+     * close-resolved.js). A few nights, so a value that dips back under its
+     * threshold and returns doesn't close and reopen the same work.
+     */
+    closeResolvedAfterDays: 3,
+
+    /**
      * How many new actions one brand may be given in a day.
      *
      * A ceiling, not a target. Today it binds on nothing: eight definitions

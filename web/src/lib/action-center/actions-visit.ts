@@ -54,11 +54,16 @@ export function closedSince(now: Date): string {
  * the same rows on the server.
  */
 export function isClosedThisWeek(
-  action: { status: ActionStatus; updatedAt: string; replaced?: boolean },
+  action: {
+    status: ActionStatus;
+    updatedAt: string;
+    replaced?: boolean;
+    signalsResolved?: boolean;
+  },
   now: Date,
 ): boolean {
-  // A refreshed action was replaced by the nightly pass, not closed by anyone.
-  if (action.replaced) return false;
+  // The nightly pass closed it, replaced or its signals resolved, not anyone.
+  if (action.replaced || action.signalsResolved) return false;
   if (!CLOSED_ACTION_STATUSES.includes(action.status)) return false;
   const updated = Date.parse(action.updatedAt);
   return !Number.isNaN(updated) && updated >= Date.parse(closedSince(now));

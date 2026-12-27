@@ -9,7 +9,7 @@ last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/lib/action-center/goal.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
+sources: [docs/guides/action-center.mdx, web/src/lib/action-center/source.ts, web/src/lib/action-center/goal.ts, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/close-resolved.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js, web/src/components/action-center/action-result-section.tsx]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run. The **Actions** tab shows them in three views: **Today**, **Playbook** and **All**. This article is about **All**, the whole list.
@@ -71,7 +71,7 @@ The **Open actions** card on **Summary** reads like "55 open actions", "3 new si
 - **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; the chip's **×** goes back.
 - **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.
 
-Actions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**.
+Actions the nightly run closed itself aren't in **Closed this week**. Closed ones stay under **Status: All**, with why in **History**.
 
 ## When a finding becomes an action
 
@@ -215,7 +215,14 @@ An action that has stayed **New** for 30 days, with no one assigning, editing, s
 
 If it still matters, click **Keep** in the open action, or **Still relevant** in the row menu. The hint and label go, its 30 days start again, and History says who kept it. Any other change to the action, or moving it out of New, clears the label too. If it no longer matters, click **Dismiss**.
 
-An open action whose signals have all resolved shows **Signal resolved, review** instead of a signal count. It stays open: check whether the work is done, then complete or dismiss it.
+## Actions whose signals resolved
+
+When every signal behind an action has resolved, the problem is over:
+
+- **Nobody had started**: the nightly run closes it 3 days after the last signal resolved. It moves to **Dismissed** with the tag **Closed: signals resolved**, and its **History** says why. It doesn't count as completed, as dismissed by you or in your results. If the problem comes back, a new action opens.
+- **Someone had started**: it stays open and shows **Signal resolved, review**. Check whether the work is done, then complete or dismiss it.
+
+Started means anything a person or an agent did: assigning it, setting a date, accepting it, **Keep**, changing a task, running an agent or making a draft. Actions you sent from another page or added by hand never close on their own.
 
 ## Replaced actions
 

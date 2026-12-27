@@ -168,7 +168,7 @@
         },
         {
           "heading": "New and closed actions",
-          "text": "The **Open actions** card on **Summary** reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; the chip's **×** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
+          "text": "The **Open actions** card on **Summary** reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; the chip's **×** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions the nightly run closed itself aren't in **Closed this week**. Closed ones stay under **Status: All**, with why in **History**."
         },
         {
           "heading": "When a finding becomes an action",
@@ -232,7 +232,11 @@
         },
         {
           "heading": "Stale actions",
-          "text": "An action that has stayed **New** for 30 days, with no one assigning, editing, sending or updating its tasks, is marked **Stale** each night. It isn't closed or dismissed: its row keeps one status, **New**, with \"No update in 44 d\" under it, the open action shows a **Stale** label, and the **Status** filter's **Stale** lists them all.\n\nIf it still matters, click **Keep** in the open action, or **Still relevant** in the row menu. The hint and label go, its 30 days start again, and History says who kept it. Any other change to the action, or moving it out of New, clears the label too. If it no longer matters, click **Dismiss**.\n\nAn open action whose signals have all resolved shows **Signal resolved, review** instead of a signal count. It stays open: check whether the work is done, then complete or dismiss it."
+          "text": "An action that has stayed **New** for 30 days, with no one assigning, editing, sending or updating its tasks, is marked **Stale** each night. It isn't closed or dismissed: its row keeps one status, **New**, with \"No update in 44 d\" under it, the open action shows a **Stale** label, and the **Status** filter's **Stale** lists them all.\n\nIf it still matters, click **Keep** in the open action, or **Still relevant** in the row menu. The hint and label go, its 30 days start again, and History says who kept it. Any other change to the action, or moving it out of New, clears the label too. If it no longer matters, click **Dismiss**."
+        },
+        {
+          "heading": "Actions whose signals resolved",
+          "text": "When every signal behind an action has resolved, the problem is over:\n\n- **Nobody had started**: the nightly run closes it 3 days after the last signal resolved. It moves to **Dismissed** with the tag **Closed: signals resolved**, and its **History** says why. It doesn't count as completed, as dismissed by you or in your results. If the problem comes back, a new action opens.\n- **Someone had started**: it stays open and shows **Signal resolved, review**. Check whether the work is done, then complete or dismiss it.\n\nStarted means anything a person or an agent did: assigning it, setting a date, accepting it, **Keep**, changing a task, running an agent or making a draft. Actions you sent from another page or added by hand never close on their own."
         },
         {
           "heading": "Replaced actions",
@@ -248,7 +252,7 @@
         },
         {
           "heading": "How the goal is set",
-          "text": "The **Goal** is a target to measure the action against, not a forecast. It fits the kind of work:\n\n- **Winning back or keeping**: everything you had. Seven prompts lost their citations, so the goal is all seven.\n- **A topic that fell**: the AI visibility it fell from, such as \"back to 40%\". It's a rate because a topic's prompts change over time.\n- **A gap**: the next step from where you are now. That is 1 in 5 of the prompts or pages, 10 at most, or 10 points more for a topic.\n- **Sites AI answers cite**: being named on, or linked from, 1 in 5 of the listed sites, 10 at most. The prompts listed with them are examples.\n- **Pages with no AI visits**: their first ones.\n\nPrompts you delete or pause leave the count."
+          "text": "The **Goal** is a target to measure the action against, not a forecast. It fits the kind of work:\n\n- **Winning back**: 70% of what you lost, rounded up. Seven prompts lost their citations, so the goal is 5 of 7.\n- **Keeping or fixing**: all of it.\n- **A topic that fell**: the AI visibility it fell from, such as \"back to 40%\". It's a rate because a topic's prompts change over time.\n- **A gap**: the next step from where you are now. That is 1 in 5 of the prompts or pages, 10 at most, or 10 points more for a topic.\n- **Sites AI answers cite**: being named on, or linked from, 1 in 5 of the listed sites, 10 at most. The prompts listed with them are examples.\n- **Pages with no AI visits**: their first ones.\n\nPrompts you delete or pause leave the count."
         },
         {
           "heading": "A topic action's prompts and pages",

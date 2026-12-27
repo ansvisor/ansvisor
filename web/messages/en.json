@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 signal} other {# signals}}",
         "signalResolved": "Signal resolved, review",
+        "closedSignalsResolved": "Closed: signals resolved",
         "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
         "pages": "{count, plural, one {1 page} other {# pages}}",
         "sources": "{count, plural, one {# source} other {# sources}}",
@@ -3605,6 +3606,7 @@
           "reopened": "Action reopened — its condition is firing again",
           "replaced": "Replaced by a newer action of the same kind: nobody had worked on this one for 30 days",
           "replaces": "Opened in place of an older action of the same kind that nobody had worked on for 30 days",
+          "signals_resolved": "Closed on its own: every signal behind it had resolved, and nobody had started on it",
           "signals_linked": "{count, plural, one {1 new signal} other {# new signals}} linked",
           "status_changed": "Status changed to {to}",
           "assigned": "Assignee changed",
@@ -5288,6 +5290,7 @@
         "triggeredBy": "Consolidated from {count, plural, one {# signal} other {# signals}}",
         "dismissedBecause": "Dismissed: {reason}.",
         "replaced": "Replaced by a newer action of the same kind: nobody had worked on this one for 30 days, so tonight's findings opened a new one.",
+        "signalsResolved": "Closed on its own: every signal behind it had resolved, and nobody had started on it. If the problem comes back, a new action opens.",
         "readings": "Read after it closed: {list}.",
         "reading": "day {day}, {outcome}",
         "finalOn": "The final reading is on day {day}.",
