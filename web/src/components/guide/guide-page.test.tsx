@@ -189,6 +189,7 @@ it('ends with Settings: the roles, menu access, and the rest under And more', ()
     'Analyst',
     'Agency partner',
   ]);
+  click('Menu access');
   expect(link('Open Menu access')).not.toBeNull();
   const more = container.querySelector('[data-slot="guide-more-settings"]')!;
   expect([...more.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Activity log']);

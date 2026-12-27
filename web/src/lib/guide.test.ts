@@ -73,7 +73,6 @@ describe('the Guide', () => {
       for (const row of area.rows) {
         expect(text(row.label), row.label).toEqual(expect.any(String));
         expect(text(`guide.rows.${row.id}.see`), row.id).toEqual(expect.any(String));
-        expect(text(`guide.rows.${row.id}.do`), row.id).toEqual(expect.any(String));
       }
     }
   });

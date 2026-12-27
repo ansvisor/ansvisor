@@ -17,12 +17,14 @@ describe('doing a Guide topic together', () => {
     const { steps } = topics.find((topic) => topic.id === id)!;
     const order = stops.map((stop) => stop.step);
     expect(order).toEqual([...order].sort());
-    expect(order[0]).toBe(1);
+    // Pausing starts at its second step: the first is for one prompt only.
+    expect(order[0]).toBe(id === 'pause' ? 2 : 1);
     expect(order.at(-1)).toBe(steps);
     for (const { name, step } of stops) {
       if (!name) continue;
       expect(GUIDE_NAMES[name], name).toBeTruthy();
-      // What is lit is what the card's words are about.
+      // What is lit is what the card's words are about, or for these where to look.
+      if (['csv', 'auto', 'data'].includes(id)) continue;
       expect(words[id][`s${step}`], `${id} ${step}`).toContain(`{${name}}`);
     }
   });

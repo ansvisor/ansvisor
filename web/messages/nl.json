@@ -32269,12 +32269,8 @@
   },
   "guide": {
     "title": "Gids",
-    "description": "Waar elk deel van Ansvisor voor is en hoe u het gebruikt.",
+    "description": "Bekijk hoe het werkt en doe het daarna met uw eigen gegevens.",
     "areas": "Onderdelen van Ansvisor",
-    "tab": "Tabblad",
-    "see": "Wat u ziet",
-    "do": "Wat u doet",
-    "open": "Openen",
     "openArea": "{area} openen",
     "docs": "Lees de volledige handleiding",
     "ask": "Vraag over {area}",
@@ -32307,208 +32303,157 @@
     },
     "rows": {
       "home": {
-        "see": "Een chatvak dat de gegevens van uw merk kent.",
-        "do": "Vraag in uw eigen woorden, in elke taal."
+        "see": "Een chatvak dat de gegevens van uw merk kent."
       },
       "panel": {
-        "see": "Dezelfde Chat naast de pagina waarop u bent.",
-        "do": "Klik erop rechtsboven op een pagina."
+        "see": "Dezelfde Chat naast de pagina waarop u bent."
       },
       "inbox": {
-        "see": "Wat op uw akkoord wacht, en suggesties voor u.",
-        "do": "Keur elk item goed, pas het aan of sla het over."
+        "see": "Wat op uw akkoord wacht, en suggesties voor u."
       },
       "skills": {
-        "see": "Kant-en-klare taken die u in één stap start.",
-        "do": "Typ / in het chatvak en kies er een."
+        "see": "Kant-en-klare taken die u in één stap start."
       },
       "files": {
-        "see": "Wat Chat maakte en u bewaarde.",
-        "do": "Download het of ga ermee verder."
+        "see": "Wat Chat maakte en u bewaarde."
       },
       "jobs": {
-        "see": "Werk dat Chat later of herhaald doet.",
-        "do": "Vraag: \"Stuur me elke maandag het weekrapport\"."
+        "see": "Werk dat Chat later of herhaald doet."
       },
       "chatSettings": {
-        "see": "Uw voorkeuren voor Chat.",
-        "do": "Stel in hoe Chat antwoordt en wat het mag."
+        "see": "Uw voorkeuren voor Chat."
       },
       "portfolio": {
-        "see": "Al uw merken naast elkaar.",
-        "do": "Open eerst het merk dat daalde."
+        "see": "Al uw merken naast elkaar."
       },
       "overview": {
-        "see": "Uw score, uw plek tussen concurrenten en wat er veranderde.",
-        "do": "Begin hier elke week: zie wat er bewoog en daarna waarom."
+        "see": "Uw score, uw plek tussen concurrenten en wat er veranderde."
       },
       "mentions": {
-        "see": "Waar AI-antwoorden u noemen, op welke toon en naast wie.",
-        "do": "Lees de antwoorden die u overslaan of verkeerd beschrijven."
+        "see": "Waar AI-antwoorden u noemen, op welke toon en naast wie."
       },
       "citations": {
-        "see": "De sites en pagina's waarop AI in uw markt steunt.",
-        "do": "Vind sites die uw concurrenten citeren en u niet."
+        "see": "De sites en pagina's waarop AI in uw markt steunt."
       },
       "products": {
-        "see": "Welke van uw producten AI-winkelantwoorden tonen.",
-        "do": "Verbeter de producten die niet verschijnen."
+        "see": "Welke van uw producten AI-winkelantwoorden tonen."
       },
       "tracked": {
-        "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden.",
-        "do": "Open er een om de antwoorden zelf te lezen."
+        "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden."
       },
       "suggestions": {
-        "see": "Nieuwe vragen uit uw gegevens, onderwerpen, pagina's of zoekwoorden.",
-        "do": "Zoek nieuwe prompts en klik op + bij de belangrijke."
+        "see": "Nieuwe vragen uit uw gegevens, onderwerpen, pagina's of zoekwoorden."
       },
       "topics": {
-        "see": "Uw prompts gegroepeerd per onderwerp.",
-        "do": "Zie welk onderwerp u wint en welk werk vraagt."
+        "see": "Uw prompts gegroepeerd per onderwerp."
       },
       "fanouts": {
-        "see": "De zoekopdrachten die AI uitvoert voordat het antwoordt.",
-        "do": "Gebruik die woorden op uw pagina's."
+        "see": "De zoekopdrachten die AI uitvoert voordat het antwoordt."
       },
       "nextGoal": {
-        "see": "De concurrent vlak boven u en het gat dat u moet dichten.",
-        "do": "Werk aan wat het gat dicht."
+        "see": "De concurrent vlak boven u en het gat dat u moet dichten."
       },
       "headToHead": {
-        "see": "U en één concurrent, per platform en per onderwerp.",
-        "do": "Kies een van de concurrenten die u volgt."
+        "see": "U en één concurrent, per platform en per onderwerp."
       },
       "tOverview": {
-        "see": "Bezoeken van AI-assistenten en hun verloop.",
-        "do": "Koppel eerst een bron; de pagina laat zien hoe."
+        "see": "Bezoeken van AI-assistenten en hun verloop."
       },
       "tPages": {
-        "see": "Welke pagina's AI-bezoeken krijgen.",
-        "do": "Verbeter de pagina's die AI overslaat."
+        "see": "Welke pagina's AI-bezoeken krijgen."
       },
       "tLedger": {
-        "see": "Bestellingen, formulieren en deals die van AI kwamen.",
-        "do": "Zet conversies aan om het te vullen."
+        "see": "Bestellingen, formulieren en deals die van AI kwamen."
       },
       "tGoogle": {
-        "see": "Uw zoekopdrachten en klikken uit Search Console.",
-        "do": "Zie of AI uw Google-verkeer verandert."
+        "see": "Uw zoekopdrachten en klikken uit Search Console."
       },
       "tBots": {
-        "see": "Welke AI-bots uw site lezen.",
-        "do": "Controleer of ze uw belangrijke pagina's bereiken."
+        "see": "Welke AI-bots uw site lezen."
       },
       "tVisits": {
-        "see": "De laatste bezoeken van AI, een voor een.",
-        "do": "Controleer of uw instelling werkt."
+        "see": "De laatste bezoeken van AI, een voor een."
       },
       "ads": {
-        "see": "Verdiende en betaalde antwoorden naast elkaar.",
-        "do": "Zie waar een advertentie toevoegt wat uw pagina's niet doen."
+        "see": "Verdiende en betaalde antwoorden naast elkaar."
       },
       "dashboards": {
-        "see": "Kaarten van meerdere pagina's op één pagina.",
-        "do": "Maak een dashboard en voeg de kaarten toe waarover u rapporteert."
+        "see": "Kaarten van meerdere pagina's op één pagina."
       },
       "playbook": {
-        "see": "Een stappenplan voor uw soort site.",
-        "do": "Kies een route. Stappen vinken zichzelf af met uw gegevens."
+        "see": "Een stappenplan voor uw soort site."
       },
       "today": {
-        "see": "Wat er veranderde, wat te doen is en wat op u wacht.",
-        "do": "Open het wanneer u inlogt."
+        "see": "Wat er veranderde, wat te doen is en wat op u wacht."
       },
       "actions": {
-        "see": "Elke taak met de reden en het resultaat.",
-        "do": "Pak de bovenste."
+        "see": "Elke taak met de reden en het resultaat."
       },
       "signals": {
-        "see": "Wat er veranderde na uw laatste resultaten.",
-        "do": "Open er een om het bewijs te zien."
+        "see": "Wat er veranderde na uw laatste resultaten."
       },
       "agents": {
-        "see": "Werk dat vanzelf loopt, op schema of bij een verandering.",
-        "do": "Begin met een kant-en-klare agent."
+        "see": "Werk dat vanzelf loopt, op schema of bij een verandering."
       },
       "opportunities": {
-        "see": "Wat u kunt schrijven of wijzigen zodat AI u noemt.",
-        "do": "Open er een en start een concept of een briefing."
+        "see": "Wat u kunt schrijven of wijzigen zodat AI u noemt."
       },
       "plan": {
-        "see": "Wat u hierna maakt, verbetert of beschermt, op volgorde.",
-        "do": "Begin bovenaan."
+        "see": "Wat u hierna maakt, verbetert of beschermt, op volgorde."
       },
       "calendar": {
-        "see": "Wat gepland en gepubliceerd is, week na week.",
-        "do": "Geef elk concept een dag."
+        "see": "Wat gepland en gepubliceerd is, week na week."
       },
       "editor": {
-        "see": "Waar u een pagina schrijft met uw gegevens ernaast.",
-        "do": "Maak het concept af en stuur het naar uw site."
+        "see": "Waar u een pagina schrijft met uw gegevens ernaast."
       },
       "faqs": {
-        "see": "Vragen van kopers beantwoord op pagina's die u al hebt.",
-        "do": "Kies pagina's, keur vragen goed, stuur als concepten."
+        "see": "Vragen van kopers beantwoord op pagina's die u al hebt."
       },
       "library": {
-        "see": "Elke pagina die hier is geschreven of gewijzigd.",
-        "do": "Zoek een concept en ga verder."
+        "see": "Elke pagina die hier is geschreven of gewijzigd."
       },
       "aOverview": {
-        "see": "Uw score door de tijd en de laatste audit.",
-        "do": "Start een audit om een pagina te controleren."
+        "see": "Uw score door de tijd en de laatste audit."
       },
       "aPages": {
-        "see": "Elke gecontroleerde pagina met de score.",
-        "do": "Open een pagina om te zien wat u moet oplossen."
+        "see": "Elke gecontroleerde pagina met de score."
       },
       "aIssues": {
-        "see": "De problemen die op uw pagina's zijn gevonden.",
-        "do": "Los eerst de kritieke op."
+        "see": "De problemen die op uw pagina's zijn gevonden."
       },
       "generated": {
-        "see": "Een momentopname van uw cijfers die nooit verandert.",
-        "do": "Deel het via een link of als bestand."
+        "see": "Een momentopname van uw cijfers die nooit verandert."
       },
       "scheduled": {
-        "see": "Hetzelfde rapport, verstuurd op de dagen die u kiest.",
-        "do": "Eén keer instellen is genoeg."
+        "see": "Hetzelfde rapport, verstuurd op de dagen die u kiest."
       },
       "mcp": {
-        "see": "De gegevens van uw merk in de AI-app die u al gebruikt.",
-        "do": "Kies uw app en log in."
+        "see": "De gegevens van uw merk in de AI-app die u al gebruikt."
       },
       "sBrands": {
-        "see": "Naam, site, land, taal en schema van elk merk.",
-        "do": "Controleer eerst het land en de taal."
+        "see": "Naam, site, land, taal en schema van elk merk."
       },
       "sIntegrations": {
-        "see": "Google, uw site, uw winkel en uw tools.",
-        "do": "Koppel eerst Search Console en GA4."
+        "see": "Google, uw site, uw winkel en uw tools."
       },
       "sTeam": {
-        "see": "Uw team en wie welke rol heeft.",
-        "do": "Nodig mensen uit en kies hun merken."
+        "see": "Uw team en wie welke rol heeft."
       },
       "sRoles": {
-        "see": "Wat elke rol kan lezen, wijzigen en uitvoeren.",
-        "do": "Geef iedereen de kleinste rol die past."
+        "see": "Wat elke rol kan lezen, wijzigen en uitvoeren."
       },
       "sMenu": {
-        "see": "Welke menuonderdelen elke rol en persoon ziet.",
-        "do": "Verberg wat iemand niet nodig heeft; de pagina's openen nog via een link."
+        "see": "Welke menuonderdelen elke rol en persoon ziet."
       },
       "sNotifications": {
-        "see": "Welke e-mails en meldingen u krijgt.",
-        "do": "Houd de wekelijkse en zet de rest uit."
+        "see": "Welke e-mails en meldingen u krijgt."
       },
       "sBilling": {
-        "see": "Uw abonnement, uw verbruik en uw facturen.",
-        "do": "Neem een hoger abonnement of koop bij als het opraakt."
+        "see": "Uw abonnement, uw verbruik en uw facturen."
       },
       "sApi": {
-        "see": "Sleutels voor de API en gekoppelde AI-apps.",
-        "do": "Maak één sleutel per tool."
+        "see": "Sleutels voor de API en gekoppelde AI-apps."
       }
     },
     "roles": {
@@ -32580,13 +32525,11 @@
     "noTopic": "Geen onderwerp past bij uw zoekopdracht.",
     "tabs": "Tabbladen van {area}",
     "openTab": "{tab} openen",
-    "tryIt": "Probeer het",
     "askTopic": "Ask Ansvisor",
     "topicQuestion": "{topic}: hoe doe ik dit in Ansvisor?",
     "manageOnly": "Voor beheerders en managers",
     "clip": {
       "label": "Clip: {topic}",
-      "seconds": "{count} s",
       "play": "Afspelen",
       "pause": "Pauzeren",
       "q1": "beste koffieabonnement voor beginners",
@@ -32616,18 +32559,30 @@
       "draftWhy": "AI beantwoordt dit elke dag en noemt u nog niet.",
       "draftText": "De beste bonen voor espresso zijn vers en medium tot donker gebrand…",
       "auditFix1": "Beantwoord de vraag in de eerste alinea",
-      "auditFix2": "Toon wanneer de pagina voor het laatst is bijgewerkt"
-    },
-    "topicGroups": {
-      "start": "Beginnen",
-      "control": "Bepaal wat wordt gevolgd",
-      "organize": "Zoeken en ordenen",
-      "results": "Resultaten lezen",
-      "download": "Downloaden",
-      "howTo": "Zo doet u het",
-      "place": "Ken uw positie",
-      "read": "Lezen",
-      "act": "Actie ondernemen"
+      "auditFix2": "Toon wanneer de pagina voor het laatst is bijgewerkt",
+      "seconds": "{count} s",
+      "agentName": "Weekrapport",
+      "skill": "Wekelijkse zichtbaarheidscheck",
+      "weeklyAsk": "Stuur me elke maandag het weekrapport",
+      "monday": "Elke maandag, 9:00",
+      "praise": "Beginnen met Brewline is makkelijk en de bonen komen vers aan.",
+      "critic": "Sommige kopers zeggen dat Brewline laat levert.",
+      "fan1": "beste espressobonen vers gebrand",
+      "fan2": "espressobonen branddatum reviews",
+      "word1": "vers gebrand",
+      "word2": "branddatum",
+      "topic1": "Espresso",
+      "topic2": "Abonnementen",
+      "topic3": "Cadeaus",
+      "tag": "Feestdagencampagne",
+      "product": "Espressomelange, 1 kg",
+      "faqQ": "Kan ik een maand overslaan?",
+      "faqA": "Ja. U kunt elke levering overslaan in uw account.",
+      "fifth": "5 wekelijkse prompts tellen als 1",
+      "tracked2": "2 prompts worden nu gevolgd",
+      "emailed": "Uw bestand is klaar",
+      "sentDraft": "Staat als concept klaar op uw site",
+      "keyName": "Weekdashboard"
     },
     "topics": {
       "auto": {
@@ -33103,7 +33058,124 @@
         "s2": "Volg de stappen en log in, of gebruik een sleutel als de app die nodig heeft.",
         "s3": "Stel uw eerste vraag in die app.",
         "why": "U vraagt naar uw merk op de plek waar u al werkt."
+      },
+      "portfolioRead": {
+        "title": "Zien welk merk u nodig heeft",
+        "s1": "Klik op <b>{dropsFirst}</b> om de merken die daalden bovenaan te zetten.",
+        "s2": "Bekijk <b>{lostPrompts}</b>: de vragen waarbij AI het merk niet meer noemt.",
+        "s3": "Klik op een merk om het te openen.",
+        "why": "U begint met het merk dat terrein verliest, niet met het eerste op de lijst."
+      },
+      "filesFind": {
+        "title": "Een bestand vinden en downloaden",
+        "s1": "Kies een type, of <b>{fromAgents}</b> voor wat agents hebben gemaakt.",
+        "s2": "Vink de bestanden aan die u nodig hebt en klik op <b>{downloadSelected}</b>.",
+        "why": "Wat Chat en agents maakten, blijft op één plek."
+      },
+      "chatPrefs": {
+        "title": "Instellen hoe Chat voor u werkt",
+        "s1": "Kies de <b>{answerLanguage}</b>.",
+        "s2": "Kies hoeveel Chat zelfstandig doet: <b>{askFirst}</b> is het veiligste begin.",
+        "why": "U stelt het één keer in en elke nieuwe chat houdt zich eraan."
+      },
+      "googleSee": {
+        "title": "Van Google-zoekopdrachten prompts maken",
+        "s1": "Kijk onder <b>{googleConsole}</b> waarop mensen zoeken als ze u vinden.",
+        "s2": "Bekijk <b>{nextStep}</b> in elke rij.",
+        "s3": "Klik op <b>{addPrompts}</b> om AI dezelfde vragen te stellen.",
+        "why": "U ontdekt of AI u noemt bij de zoekopdrachten waarmee mensen u al vinden."
+      },
+      "visitsCheck": {
+        "title": "Een bezoek van AI controleren",
+        "s1": "Typ een pagina onder <b>{searchPage}</b>.",
+        "s2": "Gebruik <b>{allPlatforms}</b> om maar één AI-assistent te zien.",
+        "why": "U ziet meteen dat uw instelling werkt en op welke pagina mensen binnenkwamen."
+      },
+      "libraryFind": {
+        "title": "Een concept vinden en verdergaan",
+        "s1": "Klik op <b>{inReview}</b> om te zien wat op u wacht.",
+        "s2": "Open het concept en maak het af.",
+        "why": "Er raakt geen concept kwijt tussen schrijven en publiceren."
+      },
+      "reportRepeat": {
+        "title": "Een rapport regelmatig laten versturen",
+        "s1": "Kijk onder <b>{nextRun}</b> wat er hierna wordt verstuurd.",
+        "s2": "Wilt u er een toevoegen? Open <b>{agents}</b> en zet een rapportagent aan.",
+        "why": "Uw team of klant krijgt het op tijd, zonder dat u iets doet."
+      },
+      "brandBasics": {
+        "title": "Land en taal van uw merk controleren",
+        "s1": "Klik bij het merk op <b>{openIt}</b>.",
+        "s2": "Controleer <b>{region}</b> en <b>{contentLanguage}</b>.",
+        "s3": "Klik op <b>{saveBrand}</b>.",
+        "why": "AI-antwoorden verschillen per land, dus al het andere hangt van deze twee af."
+      },
+      "googleConnect": {
+        "title": "Uw Google-gegevens koppelen",
+        "s1": "Zoek <b>{googleConsole}</b> en klik op <b>{connect}</b>.",
+        "s2": "Log in bij Google en kies uw site.",
+        "why": "Ideeën voor prompts en content komen dan uit wat mensen al zoeken."
+      },
+      "teamInvite": {
+        "title": "Een teamlid uitnodigen",
+        "s1": "Klik op <b>{inviteMember}</b>.",
+        "s2": "Typ het e-mailadres en kies dan een rol en de merken.",
+        "s3": "Verstuur de uitnodiging. Uw teamlid doet mee via de e-mail.",
+        "why": "Iedereen die schrijft, publiceert en rapporteert, ziet dezelfde gegevens."
+      },
+      "rolesRead": {
+        "title": "Zien wat elke rol mag",
+        "s1": "Open <b>{rolesTab}</b>.",
+        "s2": "Lees een rij van links naar rechts om te zien welke rollen dit mogen.",
+        "why": "Zo geeft u iedereen de kleinste rol die past."
+      },
+      "menuHide": {
+        "title": "Menu-items verbergen die iemand niet nodig heeft",
+        "s1": "Klik op <b>{useSet}</b> voor een kant-en-klaar menu, of vink uit wat een rol niet hoeft te zien.",
+        "s2": "Open <b>{people}</b> om het voor één persoon te wijzigen.",
+        "why": "Iedereen ziet een korter menu met alleen het eigen werk."
+      },
+      "alertsPick": {
+        "title": "Kiezen welke e-mails u krijgt",
+        "s1": "Vink aan waarover u bericht wilt krijgen, zoals <b>{dailyPulse}</b>.",
+        "s2": "Klik op <b>{saveEmails}</b>.",
+        "why": "U hoort wat belangrijk is en verder niets."
+      },
+      "planSee": {
+        "title": "Zien wat u hebt gebruikt",
+        "s1": "Bekijk uw abonnement en hoeveel u ervan hebt gebruikt.",
+        "s2": "Open <b>{addOns}</b> om van één onderdeel meer te nemen zonder van abonnement te wisselen.",
+        "why": "U ziet een limiet aankomen voordat u die bereikt."
+      },
+      "adsSplit": {
+        "title": "Bepalen waar een advertentie de moeite waard is",
+        "s1": "Zie welke prompts uw pagina’s kunnen winnen en welke een advertentie sneller wint.",
+        "s2": "Is Advertenties voor u nog niet beschikbaar? Klik op <b>{adsContact}</b> om vroege toegang te vragen.",
+        "why": "U betaalt alleen waar uw pagina’s het antwoord niet zelf kunnen winnen."
+      },
+      "apiKeyMake": {
+        "title": "Een sleutel voor een andere tool maken",
+        "s1": "Klik op <b>{newKey}</b>.",
+        "s2": "Geef de sleutel de naam van de tool die hem gaat gebruiken.",
+        "s3": "Kopieer hem meteen en bewaar hem op een veilige plek.",
+        "why": "Eén sleutel per tool, zodat u er een kunt uitzetten zonder de andere te stoppen."
       }
+    },
+    "walk": {
+      "together": "Samen doen",
+      "moreIn": "Meer in {tab}",
+      "done": "Klaar",
+      "doneCount": "{done} van {total} klaar",
+      "progress": "Stap {n} van {total}",
+      "next": "Volgende",
+      "start": "Starten",
+      "skipStep": "Stap overslaan",
+      "watchAgain": "Opnieuw bekijken",
+      "close": "Sluiten",
+      "backToGuide": "Terug naar de Gids",
+      "wellDone": "Goed gedaan",
+      "upNext": "Hierna",
+      "notHere": "Dit staat nog niet op uw pagina. Dat kan aan uw gegevens, uw abonnement of uw rol liggen."
     }
   },
   "onboardingGuide": {

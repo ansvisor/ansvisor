@@ -5277,6 +5277,9 @@
       "title": "Guide to every part of Ansvisor",
       "route": "/dashboard/guide",
       "keywords": [
+        "do it together",
+        "step by step on the page",
+        "show me where to click",
         "how to use chat",
         "how to finish an action",
         "how to write a draft",
@@ -5308,19 +5311,19 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Guide**, at the foot of the left menu above **Chat** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**."
+          "text": "**Guide**, at the foot of the left menu above **Chat** and **MCP**, shows how every part of Ansvisor works, then does it with you on your own pages. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**."
         },
         {
-          "heading": "Read about an area",
-          "text": "Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Each area opens with the question it answers, then its tabs. **Settings** and **Portfolio** list theirs in a table:\n\n- **What you see**: what the tab shows.\n- **What to do**: the first useful step there.\n- **Open**: goes straight to the tab.\n\n**Next** at the bottom takes you to the area below. The page's address keeps the area you're on, so you can send a teammate a link to it."
+          "heading": "Pick an area",
+          "text": "Pick an area on the left. In a narrow window, or with Chat open beside the page, pick it from the list at the top. Its tabs are in a row, with a button that opens the page. **Next** at the bottom takes you to the area below.\n\nThe page's address keeps the area, the tab and the topic you're on, so you can send a teammate a link to them."
         },
         {
-          "heading": "Follow a how-to",
-          "text": "Most areas also have short how-to topics under their tabs, such as pausing prompts, approving work in Chat, finishing an action or checking a page. Pick a tab, then a topic. It opens with:\n\n- numbered steps, with the buttons named as you see them on the page\n- what it is good for\n- **Try it**, which opens the page\n- **Ask Ansvisor**, which puts a question about it in Chat's box\n\nType in **How do I…** to search all the topics of the area. The address keeps the topic you opened, so you can send a teammate a link to it."
+          "heading": "Watch how it works",
+          "text": "Each tab opens on one topic, such as adding your own prompt list, and its clip starts by itself. The step it shows is written under the clip and highlighted in the list beside it. The tab's other topics are below as small pictures: click one to watch it.\n\nClips are about ten seconds long. They have no sound, and they repeat until you press the pause button. If your computer is set to reduce motion, press play to start one. The brand in the clips is made up.\n\nType in **How do I…** to search all the topics of the area."
         },
         {
-          "heading": "Watch a short clip",
-          "text": "A topic with a play mark has a clip of about ten seconds beside its steps. There are clips in **Visibility**, **Prompts**, **Chat**, **Action Center**, **Content** and **Audit**. The step it shows is highlighted. Clips have no sound, and they repeat until you press **Pause**. If your computer is set to reduce motion, press **Play** to start one. The brand in the clips is made up."
+          "heading": "Do it together",
+          "text": "**Do it together** opens the real page and lights up the button to press, with a short note beside it. Press the lit button to go on to the next step.\n\n- You press every button yourself. The Guide never sends, saves or deletes anything for you.\n- **Skip step** goes past a step, and **Close** ends it.\n- **Watch again** goes back to the clip.\n- If a button isn't on your page yet, the note says so. It can depend on your data, your plan or your role.\n\nAt the end, start the next topic or go back to the Guide. Topics you finished get a check mark, and each area on the left counts them. They are kept in this browser only."
         },
         {
           "heading": "Set up what we recommend",
@@ -5328,7 +5331,7 @@
         },
         {
           "heading": "Ask or read more",
-          "text": "**Ask about** the area puts a question in Chat's box beside the page. Change it if you like, then send it. **Read the full guide** opens the longer guide on the documentation site."
+          "text": "**Ask Ansvisor** beside a topic and **Ask about** the area each put a question in Chat's box beside the page. Change it if you like, then send it. **Read the full guide** opens the longer guide on the documentation site."
         },
         {
           "heading": "What it leaves out",
