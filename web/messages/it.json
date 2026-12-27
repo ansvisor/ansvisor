@@ -992,6 +992,12 @@
       "skip": "Salta",
       "notSaved": "Non viene salvato nulla finché non continui",
       "fromFile": "<b>{count}</b> Prompt dal tuo file"
+    },
+    "language": {
+      "title": "Scegli la tua lingua",
+      "body": "La lingua delle tue schermate e delle tue e-mail. Puoi cambiarla quando vuoi dal menu dell'account. La lingua di destinazione del tuo brand viene chiesta dopo, a parte.",
+      "continue": "Continua",
+      "failed": "Non è stato possibile salvare la lingua. Riprova."
     }
   },
   "planOffer": {

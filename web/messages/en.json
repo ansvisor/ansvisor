@@ -992,6 +992,12 @@
       "skip": "Skip",
       "notSaved": "Nothing is saved until you continue",
       "fromFile": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} from your file"
+    },
+    "language": {
+      "title": "Choose your language",
+      "body": "The language of your screens and e-mails. Change it any time in the account menu. Your brand's target language is a separate choice, on the next step.",
+      "continue": "Continue",
+      "failed": "Your language couldn't be saved. Try again."
     }
   },
   "planOffer": {

@@ -1,11 +1,11 @@
 ---
 title: Change the language of Ansvisor
 route: /dashboard/settings/language
-keywords: [language, interface language, change language, translate, my language, display language]
+keywords: [language, choose your language, language before setup, interface language, change language, translate, my language, display language]
 synonyms: [switch language, app language, screen language, use Ansvisor in another language, language on the sign-up page, language on the log-in page]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-11-30
+updated: 2026-12-27
+last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -22,6 +22,10 @@ The languages are English, Türkçe, Deutsch, Français, Español, Italiano, Por
 ## Before you sign in
 
 You can also pick a language before you sign in, with the language button at the top of the **Sign up** and **Log in** pages: a globe and the name of the current language. It lists the languages in their own names, with a check on the current one. The page switches to the one you pick, and it is saved as your language the first time you sign in, unless you have already chosen one.
+
+## When you set up your account
+
+If you didn't pick a language on the **Sign up** page, **Choose your language** opens before setup. Your browser's language is picked already: press **Continue**, or choose another one first. Setup, the rest of the app and your e-mails then come in it. Your brand's **Target Language**, the one your customers ask AI in, is a separate field on the **Brand** step.
 
 ## Dates and numbers
 

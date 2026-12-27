@@ -992,6 +992,12 @@
       "skip": "Überspringen",
       "notSaved": "Gespeichert wird erst, wenn Sie fortfahren",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} aus Ihrer Datei"
+    },
+    "language": {
+      "title": "Wählen Sie Ihre Sprache",
+      "body": "Die Sprache Ihrer Oberfläche und E-Mails. Sie können sie jederzeit im Kontomenü ändern. Die Zielsprache Ihrer Marke wird danach separat abgefragt.",
+      "continue": "Weiter",
+      "failed": "Ihre Sprache konnte nicht gespeichert werden. Versuchen Sie es erneut."
     }
   },
   "planOffer": {

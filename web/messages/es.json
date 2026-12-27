@@ -992,6 +992,12 @@
       "skip": "Omitir",
       "notSaved": "No se guarda nada hasta que continúe",
       "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} de su archivo"
+    },
+    "language": {
+      "title": "Elija su idioma",
+      "body": "El idioma de sus pantallas y correos. Puede cambiarlo cuando quiera en el menú de la cuenta. El idioma objetivo de su marca se pide después, por separado.",
+      "continue": "Continuar",
+      "failed": "No se pudo guardar su idioma. Inténtelo de nuevo."
     }
   },
   "planOffer": {
