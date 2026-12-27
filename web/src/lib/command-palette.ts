@@ -9,6 +9,7 @@ import {
   visibleNavChildren,
   visibleNavGroups,
 } from '@/lib/dashboard-navigation';
+import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 
 /**
  * The command palette (Cmd/Ctrl+K, #3464): the pages of the person's own
@@ -40,7 +41,7 @@ export interface PaletteGates {
  * sidebar (plan, brand, menu access, Chat and Ads), each area followed by
  * its pages. An area the plan locks (shown locked in the menu, cloud only)
  * is left out with its pages, as its page doesn't open. A page at the area's
- * own address (Visibility › Overview) is the area's.
+ * own address (Visibility › Overview) is the area's. The Guide is last.
  */
 export function palettePages(nav: readonly NavGroup[], gates: PaletteGates): PalettePage[] {
   const { brandPrefs, hiddenSections, chatAgentic, canUse, ads, isCloud } = gates;
@@ -65,6 +66,7 @@ export function palettePages(nav: readonly NavGroup[], gates: PaletteGates): Pal
       }
     }
   }
+  add({ href: GUIDE_NAV_ITEM.href, title: GUIDE_NAV_ITEM.title, icon: GUIDE_NAV_ITEM.icon });
   return pages;
 }
 

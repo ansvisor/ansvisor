@@ -1221,6 +1221,7 @@
     "shopping": "Ürün Görünürlüğü",
     "products": "Ürünler",
     "reports": "Raporlar",
+    "guide": "Rehber",
     "settings": "Ayarlar",
     "analytics": "Analitik ve Veri",
     "execution": "Aksiyonlar",
@@ -32163,5 +32164,255 @@
     },
     "limit": "Saatte 5 site kontrol edebilirsiniz, bir karşılaştırma bunun ikisini kullanabilir. {minutes} dk sonra yeniden deneyin.",
     "removal": "Sonuçlar kontrol günündeki herkese açık sayfalara dayanır, şirketleri puanlamaz. Site sizinse <link>sonucun kaldırılmasını isteyebilirsiniz</link>."
+  },
+  "guide": {
+    "title": "Rehber",
+    "description": "Ansvisor'ın her bölümü ne işe yarar, menünüzdeki sırayla.",
+    "areas": "Ansvisor'ın bölümleri",
+    "tab": "Sekme",
+    "see": "Ne görürsünüz",
+    "do": "Ne yaparsınız",
+    "open": "Aç",
+    "openArea": "{area} sayfasını aç",
+    "docs": "Kılavuzun tamamını oku",
+    "ask": "{area} hakkında sor",
+    "question": "{area} bölümünü nasıl kullanırım, önce neye bakmalıyım?",
+    "next": "Sıradaki: {area}",
+    "more": "Diğer",
+    "andMore": "Ve dahası",
+    "trial": "Denemede yok",
+    "plan": "Planınızda yok",
+    "nextGoal": "Sıradaki hedefiniz",
+    "headToHead": "Bire bir",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Kim ne yapabilir",
+    "questions": {
+      "chat": "Bir cevap mı istiyorsunuz, işin yapılmasını mı?",
+      "portfolio": "Bütün markalarınız ne durumda?",
+      "insights": "AI sizi öneriyor mu, ne sıklıkla?",
+      "prompts": "Müşterileriniz AI'a ne soruyor?",
+      "competitors": "Sizin yerinize kimin adı geçiyor?",
+      "traffic": "AI'dan gelen ziyaretler size ne kazandırıyor?",
+      "ads": "AI'da görünmek için nerede reklam vermelisiniz?",
+      "dashboards": "Hangi rakamları paylaşıyorsunuz?",
+      "action-center": "Sırada ne yapmalısınız?",
+      "content": "Ne yazmalı, neyi iyileştirmelisiniz?",
+      "audit": "AI sayfalarınızı okuyabiliyor mu?",
+      "reports": "Ekibinize ya da müşterinize ne gönderiyorsunuz?",
+      "mcp": "Ansvisor'ı ChatGPT ya da Claude içinde nasıl kullanırsınız?",
+      "settings": "Kim neyi görür, neler bağlı?"
+    },
+    "rows": {
+      "home": {
+        "see": "Markanızın verisini bilen bir sohbet kutusu.",
+        "do": "Kendi cümlelerinizle, istediğiniz dilde sorun."
+      },
+      "panel": {
+        "see": "Aynı Sohbet, bulunduğunuz sayfanın yanında.",
+        "do": "Sayfanın sağ üstündeki düğmeye basın."
+      },
+      "inbox": {
+        "see": "Onayınızı bekleyenler ve size öneriler.",
+        "do": "Her birini onaylayın, değiştirin ya da geçin."
+      },
+      "skills": {
+        "see": "Tek adımda çalıştırdığınız hazır işler.",
+        "do": "Sohbet kutusuna / yazıp birini seçin."
+      },
+      "files": {
+        "see": "Sohbet'in hazırladığı, sizin kaydettiğiniz dosyalar.",
+        "do": "İndirin ya da kaldığınız yerden sürdürün."
+      },
+      "jobs": {
+        "see": "Sohbet'in sonra ya da düzenli yaptığı işler.",
+        "do": "\"Her pazartesi haftalık raporu gönder\" deyin."
+      },
+      "chatSettings": {
+        "see": "Sohbet tercihleriniz.",
+        "do": "Sohbet'in nasıl cevap vereceğini ve neler yapabileceğini ayarlayın."
+      },
+      "portfolio": {
+        "see": "Bütün markalarınız yan yana.",
+        "do": "Önce düşen markayı açın."
+      },
+      "overview": {
+        "see": "Skorunuz, rakipler arasındaki sıranız ve değişenler.",
+        "do": "Her hafta buradan başlayın: nerede değiştiğinize bakın, sonra nedenini açın."
+      },
+      "mentions": {
+        "see": "AI cevaplarında adınız nerede, hangi tonda ve kimlerin yanında geçiyor.",
+        "do": "Sizi atlayan ya da yanlış anlatan cevapları okuyun."
+      },
+      "citations": {
+        "see": "AI'ın pazarınızda dayandığı siteler ve sayfalar.",
+        "do": "Rakiplerinizi kaynak gösterip sizi göstermeyen siteleri bulun."
+      },
+      "products": {
+        "see": "AI alışveriş cevaplarında hangi ürünleriniz çıkıyor.",
+        "do": "Görünmeyen ürünleri düzeltin."
+      },
+      "tracked": {
+        "see": "Sizin için AI'a sorduğumuz sorular ve cevaplardaki yeriniz.",
+        "do": "Birini açıp cevapların kendisini okuyun."
+      },
+      "suggestions": {
+        "see": "Verinizden, konulardan, sayfalardan ya da anahtar kelimelerden yeni sorular.",
+        "do": "Yeni prompt bulun, işinize yarayanlarda + düğmesine basın."
+      },
+      "topics": {
+        "see": "Konuya göre gruplanmış promptlarınız.",
+        "do": "Hangi konuda önde olduğunuzu, hangisinin çalışma istediğini görün."
+      },
+      "fanouts": {
+        "see": "AI'ın cevap vermeden önce yaptığı aramalar.",
+        "do": "Bu aramalardaki kelimeleri sayfalarınızda kullanın."
+      },
+      "nextGoal": {
+        "see": "Hemen üstünüzdeki rakip ve kapatmanız gereken fark.",
+        "do": "Farkı kapatacak işlere bakın."
+      },
+      "headToHead": {
+        "see": "Siz ve bir rakip; platform platform, konu konu.",
+        "do": "Takip ettiğiniz rakiplerden birini seçin."
+      },
+      "tOverview": {
+        "see": "AI asistanlarından gelen ziyaretler ve gidişatı.",
+        "do": "Önce bir kaynak bağlayın; sayfa nasıl yapılacağını gösterir."
+      },
+      "tPages": {
+        "see": "Hangi sayfalarınız AI'dan ziyaret alıyor.",
+        "do": "AI'ın atladığı sayfaları iyileştirin."
+      },
+      "tLedger": {
+        "see": "AI'dan gelen siparişler, formlar ve satışlar.",
+        "do": "Dolması için dönüşümleri açın."
+      },
+      "tGoogle": {
+        "see": "Search Console'daki aramalarınız ve tıklamalarınız.",
+        "do": "AI Google trafiğinizi değiştiriyor mu, bakın."
+      },
+      "tBots": {
+        "see": "Sitenizi okuyan AI botları.",
+        "do": "Önemli sayfalarınıza ulaşabildiklerini kontrol edin."
+      },
+      "tVisits": {
+        "see": "AI'dan gelen son ziyaretler, tek tek.",
+        "do": "Kurulumunuzun çalıştığını kontrol edin."
+      },
+      "ads": {
+        "see": "Kazanılan ve ücretli cevaplar yan yana.",
+        "do": "Reklamın, sayfalarınızın yapamadığını nerede yaptığını görün."
+      },
+      "dashboards": {
+        "see": "Birkaç sayfadan kartlar tek sayfada.",
+        "do": "Yeni bir pano açıp raporladığınız kartları ekleyin."
+      },
+      "playbook": {
+        "see": "Site türünüze göre bir yol haritası.",
+        "do": "Bir rota seçin. Adımlar verinizden kendiliğinden işaretlenir."
+      },
+      "today": {
+        "see": "Ne değişti, ne yapmalı, sizi ne bekliyor.",
+        "do": "Giriş yaptığınızda ilk burayı açın."
+      },
+      "actions": {
+        "see": "Her iş, nedeni ve sonucuyla.",
+        "do": "En üsttekini alın."
+      },
+      "signals": {
+        "see": "Son sonuçlarınızdan sonra neler değişti.",
+        "do": "Kanıtı görmek için birini açın."
+      },
+      "agents": {
+        "see": "Takvime göre ya da bir değişiklik olunca kendi çalışan işler.",
+        "do": "Hazır bir agent ile başlayın."
+      },
+      "opportunities": {
+        "see": "AI'ın sizi anması için ne yazmalı, neyi değiştirmeli.",
+        "do": "Birini açıp taslak ya da brief başlatın."
+      },
+      "plan": {
+        "see": "Sırada ne üretilecek, iyileştirilecek ya da korunacak.",
+        "do": "En üstten başlayın."
+      },
+      "calendar": {
+        "see": "Planlanan ve yayınlananlar, hafta hafta.",
+        "do": "Her taslağa bir gün verin."
+      },
+      "editor": {
+        "see": "Verileriniz yanınızda, sayfanızı yazdığınız yer.",
+        "do": "Taslağı bitirin, sonra sitenize gönderin."
+      },
+      "faqs": {
+        "see": "Var olan sayfalarınıza müşteri soruları ve cevapları.",
+        "do": "Sayfaları seçin, soruları onaylayın, taslak olarak gönderin."
+      },
+      "library": {
+        "see": "Burada yazılan ya da değişen her sayfa.",
+        "do": "Taslağı bulup sürdürün."
+      },
+      "aOverview": {
+        "see": "Skorunuzun zaman içindeki seyri ve son denetim.",
+        "do": "Bir sayfayı kontrol etmek için denetim başlatın."
+      },
+      "aPages": {
+        "see": "Denetlediğiniz her sayfa ve skoru.",
+        "do": "Neyi düzelteceğinizi görmek için sayfayı açın."
+      },
+      "aIssues": {
+        "see": "Sayfalarınızda bulunan sorunlar.",
+        "do": "Önce kritik olanları düzeltin."
+      },
+      "generated": {
+        "see": "Rakamlarınızın hiç değişmeyen bir kopyası.",
+        "do": "Bağlantıyla ya da dosya olarak paylaşın."
+      },
+      "scheduled": {
+        "see": "Aynı rapor, seçtiğiniz günlerde gönderilir.",
+        "do": "Bir kez ayarlamanız yeter."
+      },
+      "mcp": {
+        "see": "Markanızın verisi, zaten kullandığınız AI uygulamasında.",
+        "do": "Uygulamanızı seçip giriş yapın."
+      },
+      "sBrands": {
+        "see": "Her markanın adı, sitesi, ülkesi, dili ve takvimi.",
+        "do": "Önce ülke ve dili kontrol edin."
+      },
+      "sIntegrations": {
+        "see": "Google, siteniz, mağazanız ve kullandığınız araçlar.",
+        "do": "Önce Search Console ve GA4'ü bağlayın."
+      },
+      "sTeam": {
+        "see": "Ekibiniz ve kimin hangi rolde olduğu.",
+        "do": "Kişileri davet edin, markalarını seçin."
+      },
+      "sRoles": {
+        "see": "Her rolün neyi okuyup değiştirebildiği ve çalıştırabildiği.",
+        "do": "Herkese işine yeten en küçük rolü verin."
+      },
+      "sMenu": {
+        "see": "Her rolün ve kişinin gördüğü menü bölümleri.",
+        "do": "Gerekmeyeni gizleyin; sayfaları bağlantıyla yine açılır."
+      },
+      "sNotifications": {
+        "see": "Hangi e-posta ve uyarıları aldığınız.",
+        "do": "Haftalıkları bırakın, gerisini kapatın."
+      },
+      "sBilling": {
+        "see": "Planınız, kullandıklarınız ve faturalarınız.",
+        "do": "Hakkınız bitince yükseltin ya da ekleyin."
+      },
+      "sApi": {
+        "see": "API ve bağlı AI uygulamaları için anahtarlar.",
+        "do": "Her araç için ayrı anahtar oluşturun."
+      }
+    },
+    "roles": {
+      "admin": "Her şey; kişiler, roller, faturalama ve anahtarlar dahil.",
+      "manager": "Promptlar, rakipler, içerik, yayınlama ve bağlantılar.",
+      "analyst": "Her şeyi okur, aksiyonlarda çalışır, taslak yazar, denetim başlatır.",
+      "agency_partner": "Analist ile aynı; şirketinizin dışındaki kişiler için."
+    }
   }
 }

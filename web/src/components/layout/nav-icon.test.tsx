@@ -98,7 +98,13 @@ async function render() {
 }
 
 /** On the sidebar, Connect AI apps (a window, not a page of the menu's config) sits at its foot. */
-const ON_MENU = [...MAIN_ITEMS.map(([, motion]) => motion), 'plug'];
+const ON_MENU = [
+  ...MAIN_ITEMS.slice(0, -1).map(([, motion]) => motion),
+  // The foot: Guide, Reports, MCP.
+  'lift',
+  'lift',
+  'plug',
+];
 
 /** Each main item's icon's motion, in menu order (null: an icon with none). */
 const mainMotions = () =>
