@@ -102747,10 +102747,10 @@ comment on function public.query_fanout_window(uuid, timestamptz, timestamptz, t
   'A brand''s observed query fan-out over [p_from, p_to), per search and per prompt and platform (00746). Read by Prompts > Fan-outs.';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00749_prompt_result_name_notes.sql
+-- migrations/00750_prompt_result_name_notes.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00749: answers that likely mean something else with the brand's name (#3533)
+-- 00750: answers that likely mean something else with the brand's name (#3533)
 -- ============================================================================
 -- An answer can name the brand while it means another company, a person or a
 -- place called the same. The entities each answer names are kept since 00653;
@@ -102805,7 +102805,7 @@ create policy "prompt_result_name_notes: member read"
   using (brand_id in (select public.user_brand_ids()));
 
 comment on table public.prompt_result_name_notes is
-  'Answers whose brand name likely means another company, a person or a place (#3533, 00749), one row each, judged by fixed rules when the answer is stored. A note beside the figures: it changes none.';
+  'Answers whose brand name likely means another company, a person or a place (#3533, 00750), one row each, judged by fixed rules when the answer is stored. A note beside the figures: it changes none.';
 
 reset lock_timeout;
 

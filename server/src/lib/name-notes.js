@@ -1,6 +1,6 @@
 /**
  * Keeps which answers likely mean something else with the brand's name
- * (prompt_result_name_notes, 00749; #3533). One small row per flagged answer,
+ * (prompt_result_name_notes, 00750; #3533). One small row per flagged answer,
  * none for the others, so the app counts them without reading every answer's
  * entities. Best effort: the answer is stored already, and a note that fails
  * to save (or an API deployed before the table) must never fail it.

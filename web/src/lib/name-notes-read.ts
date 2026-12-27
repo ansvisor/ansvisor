@@ -11,7 +11,7 @@ import type { CompetitorMention, NameNote } from '@/types';
 
 /**
  * The answers whose brand name likely means another company, a person or a
- * place (prompt_result_name_notes, 00749; #3533). The server judges each
+ * place (prompt_result_name_notes, 00750; #3533). The server judges each
  * answer when it stores it (server/src/lib/brand-confusion.js). Read with the
  * caller's client, so row-level security keeps them to the caller's brands,
  * and always by brand.
@@ -50,7 +50,7 @@ async function readBrandDomains(supabase: Supabase, brandId: string): Promise<st
 
 /**
  * The notes of one answer, or of one prompt's answers, by answer id. Empty on
- * a failed read (a web build before 00749): the answer shows without its note.
+ * a failed read (a web build before 00750): the answer shows without its note.
  */
 export async function readNameNotes(
   supabase: Supabase,

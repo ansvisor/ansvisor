@@ -211,7 +211,7 @@ export interface PromptResult {
   createdAt: string;
 }
 
-/** Why an answer's brand name likely means another company, a person or a place (00749). */
+/** Why an answer's brand name likely means another company, a person or a place (00750). */
 export interface NameNote {
   reason: 'site' | 'person' | 'place';
   /** The other company's site, for 'site'; null otherwise. */

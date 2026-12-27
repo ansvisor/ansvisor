@@ -9,6 +9,8 @@
 
 /** Tables a demo brand never has rows in, and why. */
 export const SKIPPED = {
+  prompt_result_name_notes:
+    "Answers that may mean something else with the brand's name (00750): judged when a real answer is stored; a demo brand's sample answers all mean the brand.",
   cloro_pending_tasks: "Tracking's queue of scraper tasks: a demo brand is never tracked.",
   tracking_cell_misses:
     "Tracking's empty answer cells, kept for the same-day catch-up (00692): a demo brand is never tracked.",
