@@ -34,7 +34,7 @@ interface StepPlace {
   path?: `/dashboard/${string}`;
   /** What its card points at there; none for a window of its own. */
   target?: string;
-  /** The person goes on by pressing it, not with Next. */
+  /** Pressing it goes on too, beside Next. */
   press?: true;
 }
 
