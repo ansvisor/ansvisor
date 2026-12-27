@@ -63,7 +63,15 @@ describe('BrandFacts', () => {
   it('says the score, the rank, what was done and where the playbook is', async () => {
     rememberViewFacts('b1', {
       lastRunAt: '2026-12-27T00:10:00Z',
-      standing: { rank: 3, of: 9, score: 41.3, change: -1.2, neighbour: null },
+      standing: {
+        rank: 3,
+        of: 9,
+        score: 41.3,
+        change: -1.2,
+        set: 'rivals',
+        neighbour: null,
+        competitors: [],
+      },
       doneThisWeek: 0,
       measuring: 0,
       playbook: PLAYBOOK,
