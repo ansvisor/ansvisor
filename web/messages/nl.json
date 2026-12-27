@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 signaal} other {# signalen}}",
         "signalResolved": "Signaal opgelost, controleren",
+        "closedSignalsResolved": "Gesloten: signalen opgelost",
         "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
         "pages": "{count, plural, one {1 pagina} other {# pagina's}}",
         "sources": "{count, plural, one {# bron} other {# bronnen}}",
@@ -3588,6 +3589,7 @@
           "reopened": "Actie heropend — de voorwaarde is weer actief",
           "replaced": "Vervangen door een nieuwere actie van hetzelfde soort: niemand had er 30 dagen aan gewerkt",
           "replaces": "Geopend in plaats van een oudere actie van hetzelfde soort waar 30 dagen niemand aan had gewerkt",
+          "signals_resolved": "Automatisch gesloten: alle onderliggende signalen waren opgelost en niemand was eraan begonnen",
           "signals_linked": "{count, plural, one {1 nieuw signaal} other {# nieuwe signalen}} gekoppeld",
           "status_changed": "Status gewijzigd in {to}",
           "assigned": "Toegewezene gewijzigd",
@@ -5292,6 +5294,7 @@
         "triggeredBy": "Samengevoegd uit {count, plural, one {# signaal} other {# signalen}}",
         "dismissedBecause": "Afgewezen: {reason}.",
         "replaced": "Vervangen door een nieuwere actie van hetzelfde soort: niemand had er 30 dagen aan gewerkt, dus de nieuwe bevindingen openden een nieuwe.",
+        "signalsResolved": "Automatisch gesloten: alle onderliggende signalen waren opgelost en niemand was eraan begonnen. Als het probleem terugkomt, wordt er een nieuwe actie geopend.",
         "readings": "Meting na afronding: {list}.",
         "reading": "dag {day}, {outcome}",
         "finalOn": "De definitieve meting is op dag {day}.",

@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 sygnał} few {# sygnały} many {# sygnałów} other {# sygnałów}}",
         "signalResolved": "Sygnał rozwiązany, sprawdź",
+        "closedSignalsResolved": "Zamknięte: sygnały rozwiązane",
         "prompts": "{count, plural, one {1 Prompt} few {# Prompty} many {# Promptów} other {# Promptów}}",
         "pages": "{count, plural, one {1 strona} few {# strony} many {# stron} other {# stron}}",
         "sources": "{count, plural, one {# źródło} few {# źródła} many {# źródeł} other {# źródeł}}",
@@ -3588,6 +3589,7 @@
           "reopened": "Działanie wznowione — jego warunek został ponownie spełniony",
           "replaced": "Zastąpione nowszym działaniem tego samego rodzaju: nikt nad nim nie pracował od 30 dni",
           "replaces": "Otwarte w miejsce starszego działania tego samego rodzaju, nad którym nikt nie pracował od 30 dni",
+          "signals_resolved": "Zamknięte automatycznie: wszystkie sygnały, z których powstało, zostały rozwiązane i nikt nie zaczął nad nim pracować",
           "signals_linked": "{count, plural, one {Połączono 1 nowy sygnał} few {Połączono # nowe sygnały} many {Połączono # nowych sygnałów} other {Połączono # nowego sygnału}}",
           "status_changed": "Zmieniono status na: {to}",
           "assigned": "Zmieniono osobę przypisaną",
@@ -5286,6 +5288,7 @@
         "triggeredBy": "Skonsolidowano z {count, plural, one {# sygnału} few {# sygnałów} many {# sygnałów} other {# sygnałów}}",
         "dismissedBecause": "Odrzucono: {reason}.",
         "replaced": "Zastąpione nowszym działaniem tego samego rodzaju: nikt nad nim nie pracował od 30 dni, więc nowe ustalenia otworzyły nowe.",
+        "signalsResolved": "Zamknięte automatycznie: wszystkie sygnały, z których powstało, zostały rozwiązane i nikt nie zaczął nad nim pracować. Jeśli problem wróci, otworzy się nowe działanie.",
         "readings": "Odczyt po zakończeniu: {list}.",
         "reading": "dzień {day}, {outcome}",
         "finalOn": "Ostateczny odczyt nastąpi w dniu {day}.",

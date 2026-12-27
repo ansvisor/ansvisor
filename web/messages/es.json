@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 señal} other {# señales}}",
         "signalResolved": "Señal resuelta, revisar",
+        "closedSignalsResolved": "Cerrada: señales resueltas",
         "prompts": "{count, plural, one {1 Prompt} other {# Prompts}}",
         "pages": "{count, plural, one {1 página} other {# páginas}}",
         "sources": "{count, plural, one {# fuente} other {# fuentes}}",
@@ -3588,6 +3589,7 @@
           "reopened": "Acción reabierta — su condición se está activando de nuevo",
           "replaced": "Sustituida por una acción más reciente del mismo tipo: nadie había trabajado en ella en 30 días",
           "replaces": "Abierta en lugar de una acción anterior del mismo tipo en la que nadie había trabajado en 30 días",
+          "signals_resolved": "Cerrada automáticamente: todas las señales que la originaron se habían resuelto y nadie había empezado a trabajar en ella",
           "signals_linked": "{count, plural, one {1 señal nueva vinculada} other {# señales nuevas vinculadas}}",
           "status_changed": "Estado cambiado a {to}",
           "assigned": "Persona asignada cambiada",
@@ -5290,6 +5292,7 @@
         "triggeredBy": "Consolidado a partir de {count, plural, one {# señal} other {# señales}}",
         "dismissedBecause": "Descartado: {reason}.",
         "replaced": "Sustituida por una acción más reciente del mismo tipo: nadie había trabajado en ella en 30 días, así que los nuevos hallazgos abrieron una nueva.",
+        "signalsResolved": "Cerrada automáticamente: todas las señales que la originaron se habían resuelto y nadie había empezado a trabajar en ella. Si el problema vuelve, se abrirá una acción nueva.",
         "readings": "Lectura tras su cierre: {list}.",
         "reading": "día {day}, {outcome}",
         "finalOn": "La lectura final es el día {day}.",

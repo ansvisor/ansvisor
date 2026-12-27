@@ -69,9 +69,9 @@ import {
   type ConfidenceLevel,
 } from '@/lib/action-center/priority';
 import {
-  dismissReasonOf,
+  closedReasonOf,
   missingDismissReason,
-  type ActionDismissReason,
+  type ActionClosedReason,
 } from '@/lib/action-center/registry';
 import { locationCode, isValidLocation } from '@/lib/region';
 import type { DemandLevel } from '@/lib/prompt-demand';
@@ -4422,8 +4422,8 @@ export interface ActionDetailForMcp {
   outcome: string | null;
   /** Its change net of the brand's prompts it didn't touch (learning B2); null when not netted. */
   net_of_control: McpNetOfControl | null;
-  /** Why it was dismissed, as the person said (learning A5); null otherwise. */
-  dismiss_reason: ActionDismissReason | null;
+  /** Why it was dismissed: the person's reason (learning A5) or the nightly pass's; null otherwise. */
+  dismiss_reason: ActionClosedReason | null;
   payload: Record<string, unknown>;
   kpi_keys: string[];
   assignee: { id: string; full_name: string | null } | null;
@@ -4668,7 +4668,7 @@ export async function getActionFor(
     outcome: action.outcome ?? null,
     net_of_control: netOfControl(action.validation),
     // Only while it is dismissed: another status leaves an earlier reason in place.
-    dismiss_reason: action.status === 'dismissed' ? dismissReasonOf(action.dismiss_reason) : null,
+    dismiss_reason: action.status === 'dismissed' ? closedReasonOf(action.dismiss_reason) : null,
     // Without the up to a thousand ids a group keeps for its count: `affected` lists them.
     // Nor the estimated AI searches it keeps for ranking (withoutAiVolumes).
     payload: withoutAiVolumes(withoutTargetIds({ payload }).payload),
@@ -4870,8 +4870,8 @@ export interface ActionHistoryRow {
   reading_day: number | null;
   /** Its change net of the brand's prompts it didn't touch (learning B2); null when not netted. */
   net_of_control: McpNetOfControl | null;
-  /** Why it was dismissed, as the person said (learning A5); null otherwise. */
-  dismiss_reason: ActionDismissReason | null;
+  /** Why it was dismissed: the person's reason (learning A5) or the nightly pass's; null otherwise. */
+  dismiss_reason: ActionClosedReason | null;
 }
 
 /** An action's change net of a control basket's (learning B2). */
@@ -4992,7 +4992,7 @@ export async function actionHistoryPageFor(
       reading_day: days.length ? Math.max(...days) : null,
       net_of_control: netOfControl(validation),
       // Only while it is dismissed: another status leaves an earlier reason in place.
-      dismiss_reason: r.status === 'dismissed' ? dismissReasonOf(r.dismiss_reason) : null,
+      dismiss_reason: r.status === 'dismissed' ? closedReasonOf(r.dismiss_reason) : null,
     };
   });
   return { rows, total };

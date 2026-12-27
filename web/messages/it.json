@@ -2977,6 +2977,7 @@
       "tags": {
         "signals": "{count, plural, one {1 segnale} other {# segnali}}",
         "signalResolved": "Segnale risolto, da rivedere",
+        "closedSignalsResolved": "Chiusa: segnali risolti",
         "prompts": "{count, plural, one {1 prompt} other {# prompt}}",
         "pages": "{count, plural, one {1 pagina} other {# pagine}}",
         "sources": "{count, plural, one {# fonte} other {# fonti}}",
@@ -3588,6 +3589,7 @@
           "reopened": "Azione riaperta — la sua condizione si sta verificando di nuovo",
           "replaced": "Sostituita da un'azione più recente dello stesso tipo: nessuno ci lavorava da 30 giorni",
           "replaces": "Aperta al posto di un'azione più vecchia dello stesso tipo su cui nessuno lavorava da 30 giorni",
+          "signals_resolved": "Chiusa automaticamente: tutti i segnali all'origine erano risolti e nessuno aveva iniziato a lavorarci",
           "signals_linked": "{count, plural, one {1 nuovo segnale collegato} other {# nuovi segnali collegati}}",
           "status_changed": "Stato modificato in {to}",
           "assigned": "Assegnatario modificato",
@@ -5292,6 +5294,7 @@
         "triggeredBy": "Consolidato da {count, plural, one {# segnale} other {# segnali}}",
         "dismissedBecause": "Ignorato: {reason}.",
         "replaced": "Sostituita da un'azione più recente dello stesso tipo: nessuno ci lavorava da 30 giorni, quindi i nuovi riscontri ne hanno aperta una nuova.",
+        "signalsResolved": "Chiusa automaticamente: tutti i segnali all'origine erano risolti e nessuno aveva iniziato a lavorarci. Se il problema si ripresenta, si apre una nuova azione.",
         "readings": "Rilevato dopo la chiusura: {list}.",
         "reading": "giorno {day}, {outcome}",
         "finalOn": "La rilevazione finale è prevista per il giorno {day}.",
