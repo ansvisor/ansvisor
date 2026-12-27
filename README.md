@@ -288,6 +288,10 @@ It starts a local database with a sample brand, runs the app and prints the logi
 
 Deploys the web app and the API from `render.yaml`; you bring a Supabase project. See the [Render guide](https://docs.ansvisor.com/self-host/render).
 
+### Or run it on Kubernetes
+
+The Helm chart in [`deploy/helm/ansvisor`](deploy/helm/ansvisor) runs the web app, the API and the daily tracking job; you bring a Supabase project and build the two images. See the [Kubernetes guide](https://docs.ansvisor.com/self-host/kubernetes).
+
 ### Or open it in GitHub Codespaces
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
@@ -399,6 +403,7 @@ ansvisor/
 ├── server/              # Express backend (Node.js ESM)
 ├── supabase/            # Database migrations and config
 ├── scripts/             # Version management tooling
+├── deploy/helm/         # Helm chart for Kubernetes
 ├── docker-compose.yml   # Containerized deployment
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md

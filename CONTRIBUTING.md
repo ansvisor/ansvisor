@@ -38,6 +38,7 @@ ansvisor/
 ├── supabase/            # Database migrations and config
 ├── help/                # Product Help articles Chat answers from (help/README.md)
 ├── scripts/             # Version management tooling
+├── deploy/helm/         # Helm chart for Kubernetes
 ├── docker-compose.yml   # Containerized deployment
 ├── CHANGELOG.md
 └── LICENSE
@@ -313,19 +314,19 @@ A workspace has four roles: admin, manager, analyst and agency partner. Daily wo
 
 ## Versioning
 
-All three `package.json` files (root, `web/`, `server/`) share the same version. Use the provided scripts to manage versions:
+All three `package.json` files (root, `web/`, `server/`), the image tags in `docker-compose.yml` and the Helm chart (`deploy/helm/ansvisor/Chart.yaml`) share the same version. Use the provided scripts to manage versions:
 
 ```bash
 # Check that all versions match
 npm run version:check
 
-# Bump version (updates all three package.json files)
+# Bump version (updates all of them)
 npm run version:bump -- patch   # 0.1.0 → 0.1.1
 npm run version:bump -- minor   # 0.1.0 → 0.2.0
 npm run version:bump -- major   # 0.1.0 → 1.0.0
 ```
 
-Do not edit version numbers in `package.json` files manually.
+Do not edit these version numbers manually.
 
 ## Reporting Issues
 
