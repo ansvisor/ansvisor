@@ -1486,6 +1486,17 @@ describe('a Content Quality read for an agent run (AUTONOMOUS-GO-LIVE §6.2)', (
     expect(ledger).toEqual([expect.objectContaining({ cost_usd: 0.01 })]);
   });
 
+  it('writes a read the local model answers under its own name, at no cost', async () => {
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', '');
+    const reserve = budget.agentRunReserve('o1', { runId: RUN, agentRunId: AGENT_RUN });
+    const meter = await reserve({ modelId: 'google/gemini-3-flash-preview', holdUsd: 0.004 });
+    expect(rpcCalls.at(-1).args).toMatchObject({ p_model: 'local/llama3.1', p_cost: 0 });
+    await meter.charge({ inputTokens: 1000, outputTokens: 200 });
+    expect(ledger).toEqual([expect.objectContaining({ model: 'local/llama3.1', cost_usd: 0 })]);
+  });
+
   it('refuses a read past the run’s cap, as its steps are', async () => {
     ledger.push({
       id: 'used',

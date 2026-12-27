@@ -22,6 +22,7 @@
  * cost.
  */
 
+import { isLocalModel } from './local-model.js';
 import { syncedPriceFor } from './model-price-cache.js';
 
 export const MODEL_PRICES = {
@@ -64,6 +65,9 @@ export const CACHE_WRITE_MULTIPLIER = 1.25;
 
 export const FALLBACK_PRICE = { input: 5, output: 25 };
 
+/** A model on the operator's own server (local-model.js): no one bills its tokens. */
+const LOCAL_PRICE = { input: 0, output: 0 };
+
 /**
  * A typical generation, used to estimate "generations left" before an org
  * has any history, and the least a call holds on the budget before it runs
@@ -103,6 +107,7 @@ function usableSynced(modelId, price) {
  * table hasn't.
  */
 export function priceFor(modelId, { promptTokens = 0, synced = false } = {}) {
+  if (isLocalModel(modelId)) return LOCAL_PRICE;
   if (synced && !isDirectModel(modelId)) {
     const price = syncedPriceFor(modelId, { promptTokens });
     if (usableSynced(modelId, price)) return price;

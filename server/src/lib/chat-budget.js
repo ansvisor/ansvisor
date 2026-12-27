@@ -50,6 +50,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { chatAgenticEnabled } from './chat-flag.js';
 import { drawCredits } from './ai-credits.js';
 import { cacheSplit, generationCostUsd } from './improve-cost.js';
+import { effectiveModelId, isLocalModel } from './local-model.js';
 import { syncedRow } from './model-price-cache.js';
 import {
   CHAT_AI_FEATURES,
@@ -498,7 +499,10 @@ export function chatRunReserve(orgId, { runId, scheduleId = null }) {
 }
 
 function runStepReserve(orgId, { feature, runId, agentRunId = null, scheduleId = null }) {
-  return async ({ modelId, holdUsd = null }) => {
+  return async ({ modelId: askedModelId, holdUsd: askedHoldUsd = null }) => {
+    // As reserveAiBudget: a read the local model answers is written as its own, at $0.
+    const modelId = effectiveModelId(askedModelId);
+    const holdUsd = isLocalModel(modelId) ? 0 : askedHoldUsd;
     const hold = () =>
       reserveChatStep(orgId, { feature, modelId, runId, agentRunId, scheduleId, holdUsd });
     let usageId = await hold();

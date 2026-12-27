@@ -5,5 +5,7 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.js'],
     setupFiles: ['src/test-messages-dir.js'],
+    // A developer's own local model (server/.env) never answers for the models the tests name.
+    env: { LOCAL_AI_BASE_URL: '' },
   },
 });

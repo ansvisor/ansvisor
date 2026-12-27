@@ -148,6 +148,13 @@ describe('the clustering model', () => {
     ]);
   });
 
+  it('is the local model, once, on a server with only that', () => {
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    expect(clusterModelIds(['local'])).toEqual(['local/llama3.1']);
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', 'local/qwen3:8b');
+    expect(clusterModelIds(['local'])).toEqual(['local/qwen3:8b']);
+  });
+
   it("groups a topic's prompts on Claude Haiku with Claude's settings", async () => {
     available = ['anthropic', 'google'];
     generateObject.mockResolvedValue({

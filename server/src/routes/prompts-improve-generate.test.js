@@ -96,6 +96,7 @@ vi.mock('../lib/action-center/from-prompt-improve.js', () => ({
 }));
 
 const { default: router } = await import('./prompts.js');
+const { resolveModel } = await import('../lib/ai-provider.js');
 
 let server;
 let baseUrl;
@@ -130,6 +131,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await new Promise((resolve) => server.close(resolve));
 });
 
@@ -152,6 +154,17 @@ describe('POST /api/prompts/:promptId/improve', () => {
     expect(generateObject.mock.calls[0][0].prompt).toContain(
       'Earlier Improve rounds on this prompt, newest first:',
     );
+  });
+
+  it('names the local model where that one answers for a model without a key', async () => {
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('IMPROVE_SUGGESTION_MODEL', 'google/gemini-3-flash-preview');
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', 'local/qwen3:8b');
+    loadImproveRounds.mockResolvedValue([]);
+    expect((await build()).status).toBe(200);
+    expect(resolveModel).toHaveBeenLastCalledWith('local/qwen3:8b');
+    expect(getImproveQuotaStatus).toHaveBeenLastCalledWith('o1', 'local/qwen3:8b');
   });
 
   it('still writes the suggestions when the earlier rounds cannot be read', async () => {

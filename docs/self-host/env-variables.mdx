@@ -60,6 +60,8 @@ Fed to the Express API + workers.
 | `ANTHROPIC_API_KEY` | optional* | Anthropic key |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | optional* | Google Gemini key (server-side name differs from web) |
 | `OPENROUTER_API_KEY` | optional | OpenRouter key: one key for many vendors' models. Lets the analysis tasks (such as suggestions, Site Audit signals and sentiment) use model ids that start with `openrouter/`, e.g. `openrouter/anthropic/claude-haiku-4.5`. It can't run prompt tracking, which needs each provider's own web search. With it set and `SENTIMENT_MODEL` unset, brand sentiment is answered by a cheaper decision model through OpenRouter, falling back to `openai/gpt-5-mini`. Requests ask OpenRouter for providers that don't keep or train on the data. Default: unset. A change applies after a restart. |
+| `LOCAL_AI_BASE_URL` | optional | The address of a model server you run yourself, such as Ollama, LM Studio or vLLM: any that speaks OpenAI's Chat Completions. Ollama's is `http://localhost:11434/v1`, with the `/v1`. The analysis tasks can then use model ids that start with `local/`, and a task whose own model has no key on this server runs on the local one: see [Use a local model](#use-a-local-model). It can't run prompt tracking. Default: unset. A change applies after a restart. |
+| `LOCAL_AI_API_KEY` | optional | The key that server asks for, if it asks for one (vLLM's `--api-key`, for example). Ollama needs none. Default: unset. A change applies after a restart. |
 | `DEFAULT_SUGGESTION_MODEL` | optional | Default LLM for AI suggestions (default: `google/gemini-3-flash-preview`) |
 | `TOPIC_SUGGESTION_MODEL` | optional | LLM for topic suggestions |
 | `PROMPT_SUGGESTION_MODEL` | optional | LLM for prompt suggestions |
@@ -128,6 +130,28 @@ Fed to the Express API + workers.
 <Note>
 **Where connection tokens live.** The sign-ins made through Composio (Search Console, Google Analytics, Merchant Center, Google Sheets, Webflow and Slack) are kept by Composio Cloud, under your own Composio account: your database stores only which Composio account each connection uses, never its OAuth or API tokens, and every call to those services goes through Composio. If your install must not send tokens to a third party, leave the `COMPOSIO_*` variables unset: those cards then say "not configured" and the rest of Ansvisor works. The sign-ins Ansvisor keeps itself (stores, WordPress, Framer and Wix) are encrypted in your database with `CONNECTOR_CREDENTIALS_KEY`.
 </Note>
+
+## Use a local model
+
+The server's analysis tasks (such as suggestions, sentiment, Site Audit's AI checks, briefs and translations) can run on a model you host: no AI bill, and the text they read goes to your own machine instead of an AI provider. With [Ollama](https://ollama.com):
+
+```bash
+ollama pull llama3.1
+```
+
+```bash
+# server/.env
+LOCAL_AI_BASE_URL=http://localhost:11434/v1
+```
+
+Restart the server. With no AI key set, every analysis task now runs on `llama3.1`, and the server's log names each model it answers for.
+
+- **Another model:** set `DEFAULT_SUGGESTION_MODEL=local/<name>`, with the name your server lists it under (`ollama list`, or its `/v1/models` address), e.g. `local/qwen3:8b`. LM Studio and vLLM need this: without it, the tasks ask for `llama3.1`.
+- **Next to other AI keys:** a task whose model you have a key for stays with that provider. Set the task's own variable to move it, e.g. `SENTIMENT_MODEL=local/llama3.1`. A task set to a local model never falls back to a hosted one.
+- **In Docker:** `localhost` is the container itself, so use `http://host.docker.internal:11434/v1`. On Linux, also add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `server` service in `docker-compose.yml`, and start Ollama with `OLLAMA_HOST=0.0.0.0` so that it answers the container. Ollama asks for no key: keep its port closed to the internet.
+- **Long prompts:** on a machine with less than 24 GB of GPU memory, Ollama's context is 4,096 tokens, and it cuts a longer prompt without an error. Start it with `OLLAMA_CONTEXT_LENGTH=16384` so that long pages are read whole.
+- **Model size:** small models keep to the format Ansvisor asks for but judge less well, and big ones may be too slow: a call waits between 30 seconds and 5 minutes for its answer, depending on the task.
+- **Not covered:** prompt tracking, which asks the AI platforms themselves, and Chat and the Agent, which have their own keys. A local model has no web search of its own: suggestions use the search provider you set (such as `TAVILY_API_KEY`), else what the model knows.
 
 ## Tips for production
 

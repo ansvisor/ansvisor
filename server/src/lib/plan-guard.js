@@ -17,6 +17,7 @@ import {
   typicalCostUsd,
 } from './improve-cost.js';
 import { FAQ_PAGES_PER_CONTENT } from '../config/faqs.js';
+import { effectiveModelId, isLocalModel } from './local-model.js';
 import { logger } from './logger.js';
 import { chatAgenticEnabled } from './chat-flag.js';
 import { creditRoomUsd, creditsLeftUsd, drawCredits } from './ai-credits.js';
@@ -482,19 +483,24 @@ export async function getImproveQuotaStatus(orgId, modelId, { readOnly = false }
  * The call's team (00673): the team of `userId`, else of the person the
  * request is for (team-ai-share.js). Its rows keep the team, and with a share
  * the hold must fit the team's part too: past it, teamShareUsedUp (429).
+ *
+ * A call the local model answers (local-model.js) is held and written under
+ * that model's id, at $0: no one bills it, whichever model it was asked of.
  */
 export async function reserveAiBudget(
   orgId,
   {
     feature,
-    modelId,
+    modelId: askedModelId,
     promptId = null,
     actionId = null,
     draftId = null,
-    holdUsd = null,
+    holdUsd: askedHoldUsd = null,
     userId = undefined,
   },
 ) {
+  const modelId = effectiveModelId(askedModelId);
+  const holdUsd = isLocalModel(modelId) ? 0 : askedHoldUsd;
   const plan = await resolveOrgPlanByOrgId(orgId);
   const budget = plan.limits.improveMonthlyBudgetUsd ?? -1;
   const team = await actorTeam(orgId, userId);

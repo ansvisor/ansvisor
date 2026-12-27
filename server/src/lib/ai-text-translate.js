@@ -3,6 +3,7 @@ import { generateText } from 'ai';
 import supabaseAdmin from '../config/supabase.js';
 import { readableBrandIds } from './access.js';
 import { resolveModel } from './ai-provider.js';
+import { effectiveModelId, isLocalModel } from './local-model.js';
 import { logger } from './logger.js';
 
 /**
@@ -255,13 +256,15 @@ Answer with only this JSON: {"items":[{"id":"…","text":"…"}]}, one entry per
 
 /** One batch translated: { id: text } for the items the model answered. */
 async function translateBatch(batch, locale) {
+  const modelId = effectiveModelId(translateModelId());
   const { text } = await generateText({
-    model: resolveModel(translateModelId()),
+    model: resolveModel(modelId),
     system: systemPrompt(locale),
     prompt: JSON.stringify({ items: batch.map(({ id, text: source }) => ({ id, text: source })) }),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
-    // Translation needs no long reasoning: keep it short, and cheap.
-    providerOptions: { openai: { reasoningEffort: 'low' } },
+    // Translation needs no long reasoning: keep it short, and cheap. Not asked
+    // of a local model: Ollama turns the call away when the model can't reason.
+    providerOptions: isLocalModel(modelId) ? undefined : { openai: { reasoningEffort: 'low' } },
     abortSignal: AbortSignal.timeout(CALL_TIMEOUT_MS),
   });
   const reply = parseJsonReply(text);
