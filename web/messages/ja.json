@@ -5543,7 +5543,9 @@
     "measured": "測定方法",
     "lead": {
       "swing": "通常の変動の範囲内です。",
-      "noData": "理由を示すにはデータが足りません。",
+      "noData": "この期間に追跡した回答はまだありません。",
+      "early": "これが現在の値です。比較できる以前の期間はまだありません。",
+      "few": "まだ回答が少ないため、傾向ではなく最初の兆しです。",
       "promptsMostly": "主な要因は回答ではなく、Prompt一覧の変更です。",
       "prompts": "最大の要因：Prompt一覧が変わりました。",
       "engines": "最大の要因：プラットフォームの追加または削除。",
@@ -5554,6 +5556,14 @@
       "site": "最大の要因：サイトの変更。",
       "shifts": "多くのAI回答での小さな変動です。"
     },
+    "compareFrom": "{day}から比較できます。",
+    "byPlatform": "プラットフォーム別（以前 → 現在）",
+    "lostNamed": "ブランド名が出なくなったPrompts（{count, number}）",
+    "lostCited": "引用されなくなったPrompts（{count, number}）",
+    "wonNamed": "ブランド名が出るようになったPrompts（{count, number}）",
+    "wonCited": "引用されるようになったPrompts（{count, number}）",
+    "rivalGained": "{rival}が上昇",
+    "rivalFell": "{rival}が下降",
     "metrics": {
       "visibility": "可視性",
       "visibility_score": "可視性スコア",
@@ -5562,7 +5572,8 @@
       "citations": "引用率",
       "avg_position": "平均順位"
     },
-    "metricOn": "{engine}の{metric}",
+    "metricOn": "{engine}でのあなたのブランド：{metric}",
+    "metricAll": "あなたのブランド：{metric}",
     "units": {
       "positions": "順位"
     },

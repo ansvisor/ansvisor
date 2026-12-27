@@ -5542,7 +5542,9 @@
     "measured": "Nasıl ölçüldü",
     "lead": {
       "swing": "Normal dalgalanma içinde.",
-      "noData": "Nedenini söylemek için yeterli veri yok.",
+      "noData": "Bu dönemde henüz takip edilen cevap yok.",
+      "early": "Şu anki değeriniz bu. Karşılaştırılacak daha eski bir dönem henüz yok.",
+      "few": "Şimdilik az cevap var: bu bir ilk işaret, eğilim değil.",
       "promptsMostly": "Çoğu değişen prompt listesinden, cevaplarınızdan değil.",
       "prompts": "En büyük pay: prompt listeniz değişti.",
       "engines": "En büyük pay: bir platform eklendi veya çıkarıldı.",
@@ -5553,6 +5555,14 @@
       "site": "En büyük pay: sitenizdeki bir değişiklik.",
       "shifts": "Birçok yapay zekâ cevabında küçük kaymalar."
     },
+    "compareFrom": "Karşılaştırma {day} tarihinde başlayabilir.",
+    "byPlatform": "Platforma göre, önce → şimdi",
+    "lostNamed": "Sizi artık anmayan Prompts ({count, number})",
+    "lostCited": "Size artık atıf yapmayan Prompts ({count, number})",
+    "wonNamed": "Sizi anmaya başlayan Prompts ({count, number})",
+    "wonCited": "Size atıf yapmaya başlayan Prompts ({count, number})",
+    "rivalGained": "{rival} burada yükseldi",
+    "rivalFell": "{rival} burada geriledi",
     "metrics": {
       "visibility": "Görünürlük",
       "visibility_score": "Görünürlük puanı",
@@ -5561,7 +5571,8 @@
       "citations": "Atıf oranı",
       "avg_position": "Ortalama sıra"
     },
-    "metricOn": "{engine} {metric}",
+    "metricOn": "{engine} üzerinde markanız: {metric}",
+    "metricAll": "Markanız: {metric}",
     "units": {
       "positions": "sıra"
     },

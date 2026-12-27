@@ -5498,7 +5498,9 @@
     "measured": "衡量方式",
     "lead": {
       "swing": "在正常波动范围内。",
-      "noData": "数据不足，无法说明原因。",
+      "noData": "此时段还没有跟踪到的回答。",
+      "early": "这是您当前的数值，还没有更早的时段可供比较。",
+      "few": "目前回答较少：这是初步迹象，不是趋势。",
       "promptsMostly": "主要是 Prompt 列表变了，而不是您的回答。",
       "prompts": "最大的部分：您的 Prompt 列表有变化。",
       "engines": "最大的部分：新增或移除了一个平台。",
@@ -5509,6 +5511,14 @@
       "site": "最大的部分：您网站上的变化。",
       "shifts": "许多 AI 回答中的小幅变动。"
     },
+    "compareFrom": "可从 {day} 开始比较。",
+    "byPlatform": "按平台，之前 → 现在",
+    "lostNamed": "不再提及您的 Prompts（{count, number}）",
+    "lostCited": "不再引用您的 Prompts（{count, number}）",
+    "wonNamed": "开始提及您的 Prompts（{count, number}）",
+    "wonCited": "开始引用您的 Prompts（{count, number}）",
+    "rivalGained": "{rival} 在此上升",
+    "rivalFell": "{rival} 在此下降",
     "metrics": {
       "visibility": "可见度",
       "visibility_score": "可见度得分",
@@ -5517,7 +5527,8 @@
       "citations": "引用率",
       "avg_position": "平均排名"
     },
-    "metricOn": "{engine} {metric}",
+    "metricOn": "您的品牌在 {engine}：{metric}",
+    "metricAll": "您的品牌：{metric}",
     "units": {
       "positions": "位"
     },

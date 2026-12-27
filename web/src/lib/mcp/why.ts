@@ -11,12 +11,14 @@ import {
   type DayCounts,
   type EvidenceRef,
   type WhyAnswerRef,
+  type WhyAsked,
   type WhyCell,
   type WhyMetric,
   type WhyNamed,
   type WhyResult,
 } from '@/lib/chat/why/explain';
 import { explainScoreChange, movedScoreCells } from '@/lib/chat/why/score';
+import { whereMoved } from '@/lib/chat/why/moved';
 import { competitorDomainRows } from '@/lib/competitor-merge';
 
 /**
@@ -53,6 +55,8 @@ const NAMED_RIVALS = 3;
 const NAMED_PAGES = 10;
 /** Prompts of a topic the answers to open are looked for in. */
 const TOPIC_PROMPTS = 100;
+/** Pages of the brand's prompts read for their words and topics, at most. */
+const PROMPT_PAGES = 10;
 /** How far back an audit before the periods counts. */
 const AUDIT_LOOKBACK_DAYS = 90;
 /**
@@ -113,17 +117,48 @@ const isDay = (value: string) =>
   !Number.isNaN(dayOf(value)) &&
   isoDay(dayOf(value)) === value;
 
+const NOT_YET = 'The later period can’t start after today: those days aren’t tracked yet.';
+
+/**
+ * With nothing tracked in the earlier period (a new brand, prompt list or
+ * platform), the tracked days themselves: their last half, 7 days at most,
+ * against as many before. Null under 6 days (3 a side).
+ */
+export function periodsWithin(
+  days: string[],
+): { a: { from: string; to: string }; b: { from: string; to: string } } | null {
+  const list = [...new Set(days)].sort();
+  const size = Math.min(PERIOD_DAYS, Math.floor(list.length / 2));
+  if (size < MIN_PERIOD_DAYS) return null;
+  const later = list.slice(-size);
+  const earlier = list.slice(-2 * size, -size);
+  return {
+    a: { from: earlier[0], to: earlier[size - 1] },
+    b: { from: later[0], to: later[size - 1] },
+  };
+}
+
 /**
  * The two periods and the series: the person's, or around the day they named,
- * or the last 7 complete days against the 7 before. Throws
- * ExplainChangeInputError for days that aren't, periods that overlap, run
- * backwards, are long, reach past yesterday, or a later one under 3 days.
+ * or the last 7 complete days against the 7 before. A later period under 3
+ * days ("yesterday") can't tell a move from a day's swing: it is widened
+ * back to 3, against the 7 days before when the earlier one is in the way,
+ * and `asked` keeps what was asked. Periods given may end today (a sharp
+ * change is checked after the day's last run, so its days can), never later.
+ * Throws ExplainChangeInputError for days that aren't, periods that overlap,
+ * run backwards, are long, or start after today.
  */
 export function whyPeriods(
   params: Pick<ExplainChangeParams, 'periods' | 'around'>,
   now = Date.now(),
-): { a: { from: string; to: string }; b: { from: string; to: string }; seriesFrom: string } {
-  const yesterday = dayOf(isoDay(now)) - DAY_MS;
+): {
+  a: { from: string; to: string };
+  b: { from: string; to: string };
+  seriesFrom: string;
+  asked?: WhyAsked;
+} {
+  const today = dayOf(isoDay(now));
+  const yesterday = today - DAY_MS;
   let a: { from: string; to: string };
   let b: { from: string; to: string };
   if (params.periods) {
@@ -136,6 +171,7 @@ export function whyPeriods(
   } else if (params.around) {
     if (!isDay(params.around)) throw new ExplainChangeInputError('That day isn’t a date.');
     const day = dayOf(params.around);
+    if (day > today) throw new ExplainChangeInputError(NOT_YET);
     a = { from: isoDay(day - PERIOD_DAYS * DAY_MS), to: isoDay(day - DAY_MS) };
     b = { from: isoDay(day), to: isoDay(Math.min(day + (PERIOD_DAYS - 1) * DAY_MS, yesterday)) };
   } else {
@@ -148,28 +184,34 @@ export function whyPeriods(
   if (![a.from, a.to, b.from, b.to].every(isDay)) {
     throw new ExplainChangeInputError('A day isn’t a date.');
   }
-  // First, so a day the person named today or later says why (around: b would end before it starts).
-  if (dayOf(b.from) > yesterday || dayOf(b.to) > yesterday) {
-    throw new ExplainChangeInputError(
-      'The later period can’t go past yesterday: today isn’t tracked yet.',
-    );
-  }
+  if (dayOf(b.from) > today) throw new ExplainChangeInputError(NOT_YET);
+  // "This week" asked before it ends; today named as the day it moved: up to the days there are.
+  if (params.around && b.to < b.from) b = { from: isoDay(yesterday), to: isoDay(yesterday) };
+  else if (dayOf(b.to) > today) b = { ...b, to: isoDay(today) };
   if (a.from > a.to || b.from > b.to) {
     throw new ExplainChangeInputError('A period ends before it starts.');
   }
-  if (a.to >= b.from) {
+  if (a.to >= b.from && !params.around) {
     throw new ExplainChangeInputError('The earlier period has to end before the later one starts.');
   }
   if (daysBetween(a.from, a.to) > MAX_PERIOD_DAYS || daysBetween(b.from, b.to) > MAX_PERIOD_DAYS) {
     throw new ExplainChangeInputError(`A period is ${MAX_PERIOD_DAYS} days at most.`);
   }
+  let asked: WhyAsked | undefined;
   if (daysBetween(b.from, b.to) + 1 < MIN_PERIOD_DAYS) {
-    throw new ExplainChangeInputError(
-      `The later period needs at least ${MIN_PERIOD_DAYS} days of tracking to tell a change from a day's swing.`,
-    );
+    asked = {
+      a,
+      b: params.around ? { from: params.around, to: params.around } : b,
+      why: 'too_short',
+    };
+    b = { from: isoDay(dayOf(b.to) - (MIN_PERIOD_DAYS - 1) * DAY_MS), to: b.to };
+    if (a.to >= b.from || params.around) {
+      const start = dayOf(b.from);
+      a = { from: isoDay(start - PERIOD_DAYS * DAY_MS), to: isoDay(start - DAY_MS) };
+    }
   }
   const seriesFrom = isoDay(dayOf(b.to) - (SERIES_DAYS - 1) * DAY_MS);
-  return { a, b, seriesFrom };
+  return { a, b, seriesFrom, ...(asked ? { asked } : {}) };
 }
 
 interface RpcCell {
@@ -294,20 +336,36 @@ export async function explainChangeFor(
         .map((slug) => slug.trim())
         .filter(Boolean)
     : [];
-  const { data, error } = await supabaseAdmin.rpc('chat_why_cells', {
-    p_brand_id: params.brandId,
-    p_a_from: periods.a.from,
-    p_a_to: periods.a.to,
-    p_b_from: periods.b.from,
-    p_b_to: periods.b.to,
-    p_series_from: periods.seriesFrom,
-    p_models: models.length > 0 ? models : null,
-    p_region: params.region ?? null,
-    p_topic_id: params.topicId ?? null,
-  });
-  if (error) throw new Error(`Could not read the tracking counts: ${error.message}`);
-  const read = (data ?? {}) as { cells?: RpcCell[]; daily?: RpcDay[]; complete?: boolean };
-  const rows = (read.cells ?? []).filter((row) => !LEFT_OUT_PLATFORMS.has(row.platform ?? ''));
+  const readCells = async () => {
+    const { data, error } = await supabaseAdmin.rpc('chat_why_cells', {
+      p_brand_id: params.brandId,
+      p_a_from: periods.a.from,
+      p_a_to: periods.a.to,
+      p_b_from: periods.b.from,
+      p_b_to: periods.b.to,
+      p_series_from: periods.seriesFrom,
+      p_models: models.length > 0 ? models : null,
+      p_region: params.region ?? null,
+      p_topic_id: params.topicId ?? null,
+    });
+    if (error) throw new Error(`Could not read the tracking counts: ${error.message}`);
+    const read = (data ?? {}) as { cells?: RpcCell[]; daily?: RpcDay[]; complete?: boolean };
+    return {
+      read,
+      rows: (read.cells ?? []).filter((row) => !LEFT_OUT_PLATFORMS.has(row.platform ?? '')),
+    };
+  };
+  let { read, rows } = await readCells();
+  const trackedDays = (read.daily ?? []).filter((day) => n(day.runs) > 0).map((day) => day.day);
+  const nothingBefore = rows.length > 0 && !rows.some((row) => row.period === 'a');
+  if (nothingBefore) {
+    const within = periodsWithin(trackedDays);
+    if (within) {
+      const asked = periods.asked ?? { a: periods.a, b: periods.b, why: 'nothing_before' as const };
+      periods = { ...within, seriesFrom: periods.seriesFrom, asked };
+      ({ read, rows } = await readCells());
+    }
+  }
 
   const engines = new Set(rows.map(whyEngineOf));
   const dataAsOf = rows.reduce<string | null>(
@@ -319,14 +377,14 @@ export async function explainChangeFor(
   for (const row of rows) if (n(row.runs) > 0) enginesIn[row.period].add(whyEngineOf(row));
   const inBothPeriods = (engine: string) => enginesIn.a.has(engine) && enginesIn.b.has(engine);
 
-  const cellsOf = (from: RpcCell[]) => {
+  const cellsOf = (from: RpcCell[], metric = params.metric) => {
     const out = new Map<string, Cell>();
     for (const row of from) {
-      const key = keyFor(params.metric, row);
+      const key = keyFor(metric, row);
       const cell = out.get(key) ?? {
         key,
         promptId: row.prompt_id,
-        engine: params.metric === 'visibility' ? 'all' : whyEngineOf(row),
+        engine: metric === 'visibility' ? 'all' : whyEngineOf(row),
         a: null,
         b: null,
         platforms: new Set<string>(),
@@ -343,6 +401,10 @@ export async function explainChangeFor(
   };
   const cells = cellsOf(rows);
   const list = [...cells.values()];
+  // Prompt × platform × location whatever the metric: where it moved.
+  const places = [
+    ...(params.metric === 'visibility' ? cellsOf(rows, 'mention_rate') : cells).values(),
+  ];
   // What the periods are compared on: visibility's prompts recounted on the
   // engines in both periods, the others' cells of those engines.
   const same =
@@ -350,7 +412,7 @@ export async function explainChangeFor(
       ? cellsOf(rows.filter((row) => inBothPeriods(whyEngineOf(row))))
       : new Map([...cells].filter(([, cell]) => inBothPeriods(cell.engine)));
   const sameList = [...same.values()];
-  const moved =
+  const movedKeys =
     params.metric === 'visibility_score'
       ? movedScoreCells(sameList, EVIDENCE_CELLS)
       : movedCells(params.metric, sameList, EVIDENCE_CELLS);
@@ -381,6 +443,10 @@ export async function explainChangeFor(
     from: isoDay(Math.max(dayOf(periods.b.from), dayOf(periods.b.to) - (LATEST_DAYS - 1) * DAY_MS)),
     to: periods.b.to,
   };
+  const earlier = {
+    from: isoDay(Math.max(dayOf(periods.a.from), dayOf(periods.a.to) - (LATEST_DAYS - 1) * DAY_MS)),
+    to: periods.a.to,
+  };
   const view: LatestScope = {
     brandId: params.brandId,
     ...latest,
@@ -389,19 +455,21 @@ export async function explainChangeFor(
     // The topic's prompts; null reads every one.
     prompts: params.topicId ? [...new Set(rows.map((row) => row.prompt_id))] : null,
   };
-  const [evidence, named, answers] = await Promise.all([
+  const [evidence, named, answers, prompts] = await Promise.all([
     readEvidence({
       brandId: params.brandId,
       metric: params.metric,
-      cells: moved.map((key) => same.get(key)!).filter(Boolean),
+      cells: movedKeys.map((key) => same.get(key)!).filter(Boolean),
       periods,
       ownSites,
       competitorSites,
     }),
     // What the card adds to the analysis: without it, the analysis stands.
-    readNamed(view).catch(notRead('named', null)),
+    readNamed(view, earlier).catch(notRead('named', null)),
     readLatestAnswers(view).catch(notRead('answers', [])),
+    readPrompts(params.brandId).catch(notRead('prompts', new Map() as PromptWords)),
   ]);
+  const moved = whereMoved({ metric: params.metric, cells: places, prompts, evidence });
 
   const why = {
     metric: params.metric,
@@ -429,8 +497,25 @@ export async function explainChangeFor(
   // The Insights score blends three rates (why/score.ts); the others are one each.
   const analysis =
     params.metric === 'visibility_score' ? explainScoreChange(why) : explainChange(why);
+  const since = trackedDays.length > 0 ? [...trackedDays].sort()[0] : null;
   return {
-    analysis: { ...analysis, named, answers },
+    analysis: {
+      ...analysis,
+      named,
+      answers,
+      moved,
+      ...(periods.asked ? { asked: periods.asked } : {}),
+      // Nothing earlier to compare with: what would show it is more days, from this one on.
+      ...(analysis.value_a === null && analysis.value_b !== null
+        ? {
+            tracking: {
+              since,
+              days: new Set(trackedDays).size,
+              compare_from: since ? isoDay(dayOf(since) + 2 * MIN_PERIOD_DAYS * DAY_MS) : null,
+            },
+          }
+        : {}),
+    },
     scope: {
       brand: brand.name as string,
       engines: [...engines].sort(),
@@ -464,13 +549,85 @@ const notRead =
     return none;
   };
 
+type PromptWords = Map<string, { text: string; topic: string | null }>;
+
+/** The brand's prompts in their words, each with its topic's name. */
+async function readPrompts(brandId: string): Promise<PromptWords> {
+  const out: PromptWords = new Map();
+  const { data: topics, error: topicError } = await supabaseAdmin
+    .from('topics')
+    .select('id, name')
+    .eq('brand_id', brandId);
+  if (topicError) throw new Error(topicError.message);
+  const nameOf = new Map(
+    ((topics ?? []) as { id: string; name: string }[]).map((topic) => [topic.id, topic.name]),
+  );
+  for (let page = 0; page < PROMPT_PAGES; page += 1) {
+    const { data, error } = await supabaseAdmin
+      .from('prompts')
+      .select('id, text, topic_id')
+      .eq('brand_id', brandId)
+      .order('id', { ascending: true })
+      .range(page * EVIDENCE_PAGE, (page + 1) * EVIDENCE_PAGE - 1);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as { id: string; text: string; topic_id: string | null }[];
+    for (const row of rows) {
+      out.set(row.id, { text: row.text, topic: nameOf.get(row.topic_id ?? '') ?? null });
+    }
+    if (rows.length < EVIDENCE_PAGE) break;
+  }
+  return out;
+}
+
+/** How often some days' answers named the brand and each competitor, by its id. */
+interface NamedShares {
+  you: number;
+  rivals: Map<string, number>;
+}
+
 /**
- * How often the last days' answers named the brand and each competitor, from
- * the daily rollups. None for a topic (they aren't kept by prompt), without
- * answers, or when there are more rows than are read.
+ * How often the last days' answers named the brand and each competitor, and
+ * how often they did in the earlier period's last days: who took the place.
+ * None for a topic (the rollups aren't kept by prompt), without answers, or
+ * when there are more rows than are read.
  */
-async function readNamed(scope: LatestScope): Promise<WhyNamed | null> {
+async function readNamed(
+  scope: LatestScope,
+  earlier: { from: string; to: string },
+): Promise<WhyNamed | null> {
   if (scope.prompts || scope.platforms.length === 0) return null;
+  const [now, before, names] = await Promise.all([
+    readShares(scope),
+    readShares({ ...scope, ...earlier }).catch(notRead('earlier named', null)),
+    supabaseAdmin.from('competitors').select('id, name').eq('brand_id', scope.brandId),
+  ]);
+  if (names.error) throw new Error(names.error.message);
+  if (!now) return null;
+  // A deleted or merged competitor has no row here, and isn't shown.
+  const all = ((names.data ?? []) as { id: string; name: string }[]).map(({ id, name }) => ({
+    name,
+    rate: now.rivals.get(id) ?? 0,
+    ...(before ? { before: before.rivals.get(id) ?? 0 } : {}),
+  }));
+  const risen = before
+    ? all
+        .map(({ name, rate, before: was = 0 }) => ({ name, before: was, now: rate }))
+        .filter((rival) => rival.now > rival.before)
+        .sort((x, y) => y.now - y.before - (x.now - x.before) || x.name.localeCompare(y.name))[0]
+    : undefined;
+  return {
+    from: scope.from,
+    to: scope.to,
+    you: now.you,
+    rivals: all
+      .filter((rival) => rival.rate > 0)
+      .sort((x, y) => y.rate - x.rate || x.name.localeCompare(y.name))
+      .slice(0, NAMED_RIVALS),
+    ...(before ? { before: { ...earlier, you: before.you }, risen: risen ?? null } : {}),
+  };
+}
+
+async function readShares(scope: LatestScope): Promise<NamedShares | null> {
   const totals = async (table: 'insights_brand_daily' | 'insights_competitor_daily') => {
     const competitors = table === 'insights_competitor_daily';
     const out: { competitor_id?: string; answer_count: number; mention_answers: number }[] = [];
@@ -501,12 +658,10 @@ async function readNamed(scope: LatestScope): Promise<WhyNamed | null> {
     }
     return null;
   };
-  const [brand, rivals, names] = await Promise.all([
+  const [brand, rivals] = await Promise.all([
     totals('insights_brand_daily'),
     totals('insights_competitor_daily'),
-    supabaseAdmin.from('competitors').select('id, name').eq('brand_id', scope.brandId),
   ]);
-  if (names.error) throw new Error(names.error.message);
   const answers = (brand ?? []).reduce((sum, row) => sum + n(row.answer_count), 0);
   if (!rivals || answers === 0) return null;
   const share = (count: number) => Math.min(100, Math.round((1000 * count) / answers) / 10);
@@ -516,15 +671,8 @@ async function readNamed(scope: LatestScope): Promise<WhyNamed | null> {
     byRival.set(id, (byRival.get(id) ?? 0) + n(row.mention_answers));
   }
   return {
-    from: scope.from,
-    to: scope.to,
     you: share((brand ?? []).reduce((sum, row) => sum + n(row.mention_answers), 0)),
-    // A deleted or merged competitor has no row here, and isn't shown.
-    rivals: ((names.data ?? []) as { id: string; name: string }[])
-      .map(({ id, name }) => ({ name, rate: share(byRival.get(id) ?? 0) }))
-      .filter((rival) => rival.rate > 0)
-      .sort((x, y) => y.rate - x.rate || x.name.localeCompare(y.name))
-      .slice(0, NAMED_RIVALS),
+    rivals: new Map([...byRival].map(([id, count]) => [id, share(count)])),
   };
 }
 
@@ -683,7 +831,16 @@ async function readEvidence(input: {
 
   // The cells, by prompt, in batches of a few prompts.
   const prompts = [...new Set(input.cells.map((cell) => cell.promptId))];
+  // Only competitors tracked today are named: an answer keeps a deleted one's name.
+  const { data: live, error: liveError } = await supabaseAdmin
+    .from('competitors')
+    .select('name')
+    .eq('brand_id', input.brandId);
+  if (liveError) throw new Error(`Could not read the competitors: ${liveError.message}`);
+  const liveNames = new Set(((live ?? []) as { name: string }[]).map((row) => row.name));
   const named = new Map<string, { a: number; b: number; totalA: number; totalB: number }>();
+  // Each competitor's answers in a cell, per period.
+  const rivalsIn = new Map<string, Map<string, { a: number; b: number }>>();
   const ownCited = new Map<string, string>();
   for (let i = 0; i < prompts.length; i += EVIDENCE_BATCH) {
     const inBatch = new Set(prompts.slice(i, i + EVIDENCE_BATCH));
@@ -700,8 +857,16 @@ async function readEvidence(input: {
         const count = named.get(key) ?? { a: 0, b: 0, totalA: 0, totalB: 0 };
         if (period === 'a') count.totalA += 1;
         else count.totalB += 1;
-        if ((row.competitor_mentions ?? []).some((c) => (c.mention_count ?? 0) > 0))
-          count[period] += 1;
+        const rivals = (row.competitor_mentions ?? []).filter((c) => (c.mention_count ?? 0) > 0);
+        if (rivals.length > 0) count[period] += 1;
+        const inCell = rivalsIn.get(key) ?? new Map<string, { a: number; b: number }>();
+        for (const name of new Set(rivals.map((c) => c.name))) {
+          if (!liveNames.has(name)) continue;
+          const hits = inCell.get(name) ?? { a: 0, b: 0 };
+          hits[period] += 1;
+          inCell.set(name, hits);
+        }
+        rivalsIn.set(key, inCell);
         named.set(key, count);
         const ref: EvidenceRef = {
           type: 'answer',
@@ -731,6 +896,11 @@ async function readEvidence(input: {
     const evidence = out.get(key)!;
     evidence.competitorRateA = count.totalA > 0 ? count.a / count.totalA : 0;
     evidence.competitorRateB = count.totalB > 0 ? count.b / count.totalB : 0;
+    evidence.rivals = [...(rivalsIn.get(key) ?? [])].map(([name, hits]) => ({
+      name,
+      a: count.totalA > 0 ? hits.a / count.totalA : 0,
+      b: count.totalB > 0 ? hits.b / count.totalB : 0,
+    }));
   }
 
   // One audit pair per page, the pages told apart before the cut.

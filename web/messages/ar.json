@@ -5535,7 +5535,9 @@
     "measured": "كيف تم القياس",
     "lead": {
       "swing": "ضمن التذبذب الطبيعي.",
-      "noData": "لا توجد بيانات كافية لتوضيح السبب.",
+      "noData": "لا توجد إجابات متتبَّعة في هذه الفترة بعد.",
+      "early": "هذه قيمتك الحالية. لا توجد فترة سابقة لمقارنتها بها بعد.",
+      "few": "الإجابات قليلة حتى الآن: إشارة أولى وليست اتجاهًا.",
       "promptsMostly": "غالبًا بسبب تغيّر قائمة Prompts، وليس إجاباتك.",
       "prompts": "الجزء الأكبر: تغيّرت قائمة Prompts لديك.",
       "engines": "الجزء الأكبر: أُضيفت منصة أو أُزيلت.",
@@ -5546,6 +5548,14 @@
       "site": "الجزء الأكبر: تغيير في موقعك.",
       "shifts": "تغيّرات صغيرة عبر إجابات كثيرة للذكاء الاصطناعي."
     },
+    "compareFrom": "يمكن أن تبدأ المقارنة في {day}.",
+    "byPlatform": "حسب المنصة، قبل ← الآن",
+    "lostNamed": "Prompts لم تعد تذكرك ({count, number})",
+    "lostCited": "Prompts لم تعد تستشهد بك ({count, number})",
+    "wonNamed": "Prompts بدأت تذكرك ({count, number})",
+    "wonCited": "Prompts بدأت تستشهد بك ({count, number})",
+    "rivalGained": "ارتفع {rival} هناك",
+    "rivalFell": "انخفض {rival} هناك",
     "metrics": {
       "visibility": "الظهور",
       "visibility_score": "نقاط الظهور",
@@ -5554,7 +5564,8 @@
       "citations": "معدل الاستشهاد",
       "avg_position": "متوسط الترتيب"
     },
-    "metricOn": "{metric} على {engine}",
+    "metricOn": "علامتك على {engine}: {metric}",
+    "metricAll": "علامتك: {metric}",
     "units": {
       "positions": "مراتب"
     },
