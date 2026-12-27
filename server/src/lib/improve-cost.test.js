@@ -33,6 +33,15 @@ describe('generationCostUsd', () => {
     );
   });
 
+  it('charges nothing for a model on the operator’s own server', () => {
+    expect(
+      generationCostUsd('local/llama3.1', { inputTokens: 1_000_000, outputTokens: 1_000_000 }),
+    ).toBe(0);
+    expect(typicalCostUsd('local/qwen3:8b')).toBe(0);
+    // Only there: the same name at a hosted provider is still an unknown model.
+    expect(priceFor('openrouter/local/llama3.1')).toBe(FALLBACK_PRICE);
+  });
+
   it('prices an OpenRouter id as the model it routes to', () => {
     expect(priceFor('openrouter/google/gemini-3-flash-preview')).toBe(
       MODEL_PRICES['google/gemini-3-flash-preview'],

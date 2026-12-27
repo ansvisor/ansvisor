@@ -24,6 +24,7 @@ import { DEFAULT_MODEL, getAvailableProviders, resolveModel } from './ai-provide
 import { getLanguageName } from './languages.js';
 import supabaseAdmin from '../config/supabase.js';
 import { chunkIds, selectInChunks } from './chunked-in.js';
+import { modelsToTry } from './local-model.js';
 import { logger } from './logger.js';
 import { objectOptions } from './structured-output.js';
 
@@ -166,14 +167,15 @@ const CLUSTER_MAX_TOKENS = 16_000;
  * The models a call tries, in turn: PROMPT_CLUSTER_MODEL, else Claude Haiku
  * with an Anthropic key; then the default (DEFAULT_SUGGESTION_MODEL, else
  * ai-provider's), so a failing model doesn't stop clustering until someone
- * finds the setting.
+ * finds the setting. With a local model, modelsToTry (local-model.js) says
+ * which of these it answers.
  */
 export function clusterModelIds(available = getAvailableProviders()) {
   const fallback = process.env.DEFAULT_SUGGESTION_MODEL || DEFAULT_MODEL;
   const first =
     process.env.PROMPT_CLUSTER_MODEL ||
     (available.includes('anthropic') ? CLUSTER_CLAUDE : fallback);
-  return [...new Set([first, fallback])];
+  return modelsToTry([first, fallback]);
 }
 
 /** generateObject on each of clusterModelIds in turn, until one answers. */

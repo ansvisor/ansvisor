@@ -6,6 +6,7 @@
 import { createOpenAI } from '@ai-sdk/openai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { effectiveModelId } from './local-model.js';
 
 const providers = {};
 
@@ -47,6 +48,31 @@ export function openRouterFetch(routing, own) {
       ...init,
       body: JSON.stringify({ ...body, provider: { ...kept, ...routing } }),
     });
+  };
+}
+
+/**
+ * A fetch for the local server that says where it looked when no answer
+ * comes: Node's own error is "fetch failed", and for `localhost` even its
+ * cause has no text. It is thrown as a plain error, which the AI SDK doesn't
+ * try twice more over 6 seconds. A call stopped by its own time limit keeps
+ * its error.
+ *
+ * @param {string} baseURL
+ * @returns {typeof fetch}
+ */
+function localFetch(baseURL) {
+  return async (input, init) => {
+    try {
+      return await globalThis.fetch(input, init);
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      const reason = err.cause?.message || err.cause?.code || err.message;
+      throw new Error(
+        `The local AI server at ${baseURL} (LOCAL_AI_BASE_URL) didn't answer: ${reason}`,
+        { cause: err },
+      );
+    }
   };
 }
 
@@ -96,6 +122,20 @@ if (process.env.OPENROUTER_API_KEY) {
   providers.openrouter = (modelId, options) => openrouter.chat(modelId, options);
 }
 
+// A server the operator runs: Ollama, LM Studio, vLLM and most others speak
+// OpenAI's Chat Completions, so it is wired as OpenRouter is, with .chat().
+// "local/llama3.1" is the model that server lists as "llama3.1". Analysis
+// tasks only, as OpenRouter: tracking needs the providers' own web search.
+if (process.env.LOCAL_AI_BASE_URL) {
+  const local = createOpenAI({
+    // The SDK wants a key; most local servers take any.
+    apiKey: process.env.LOCAL_AI_API_KEY || 'local',
+    baseURL: process.env.LOCAL_AI_BASE_URL,
+    fetch: localFetch(process.env.LOCAL_AI_BASE_URL),
+  });
+  providers.local = (modelId, options) => local.chat(modelId, options);
+}
+
 /**
  * The model resolveModel() gives without one named or DEFAULT_SUGGESTION_MODEL
  * set: Gemini 3 Flash, as .env.example sets. It was openai/gpt-5-mini until
@@ -104,13 +144,15 @@ if (process.env.OPENROUTER_API_KEY) {
 export const DEFAULT_MODEL = 'google/gemini-3-flash-preview';
 
 /**
- * Resolve a "provider/model" string into a Vercel AI SDK model instance
- * @param {string} modelString - e.g. "openai/gpt-4o-mini", "anthropic/claude-sonnet-4-20250514", "google/gemini-pro"
+ * Resolve a "provider/model" string into a Vercel AI SDK model instance. One
+ * whose provider has no key here is the local model, when LOCAL_AI_BASE_URL
+ * is set (local-model.js effectiveModelId).
+ * @param {string} modelString - e.g. "openai/gpt-4o-mini", "anthropic/claude-sonnet-4-20250514", "google/gemini-pro", "local/llama3.1"
  * @returns AI SDK model instance
  */
 export function resolveModel(modelString, options) {
   const defaultModel = process.env.DEFAULT_SUGGESTION_MODEL || DEFAULT_MODEL;
-  const target = modelString || defaultModel;
+  const target = effectiveModelId(modelString || defaultModel);
 
   const [providerName, ...modelParts] = target.split('/');
   const modelId = modelParts.join('/');

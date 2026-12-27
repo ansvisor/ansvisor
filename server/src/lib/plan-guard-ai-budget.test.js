@@ -71,7 +71,7 @@ beforeEach(async () => {
       },
     },
   }));
-  vi.doMock('./logger.js', () => ({ logger: { error: vi.fn() } }));
+  vi.doMock('./logger.js', () => ({ logger: { error: vi.fn(), info: vi.fn() } }));
   guard = await import('./plan-guard.js');
 });
 
@@ -262,6 +262,36 @@ describe('reserveAiBudget', () => {
         value: expect.objectContaining({ feature: 'content', cost_usd: expect.any(Number) }),
       }),
     ]);
+  });
+
+  it('writes a call the local model answers under its own name, at no cost', async () => {
+    delete process.env.IS_CLOUD;
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', '');
+    try {
+      vi.resetModules();
+      guard = await import('./plan-guard.js');
+      const ask = (holdUsd) =>
+        guard.reserveAiBudget('o1', {
+          feature: 'quality',
+          modelId: 'google/gemini-3-flash-preview',
+          holdUsd,
+        });
+      await (await ask()).charge(usage);
+      // A call a Stop aborted is written at what a hold would be: nothing too.
+      await (await ask()).keep();
+      await (await ask(0.002)).keep();
+
+      expect(ops.map((op) => [op.value.model, op.value.cost_usd])).toEqual([
+        ['local/llama3.1', 0],
+        ['local/llama3.1', 0],
+        ['local/llama3.1', 0],
+      ]);
+      expect(ops[0].value.input_tokens).toBe(7000);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

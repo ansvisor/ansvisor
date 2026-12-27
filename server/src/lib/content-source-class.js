@@ -4,6 +4,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { resolveModel } from './ai-provider.js';
 import { CONTENT_READ_MAX_TOKENS, contentReadModelId } from './content-brief.js';
 import { QUALITY_CALLS_PER_DAY, qualityCallsToday } from './content-quality-calls.js';
+import { effectiveModelId } from './local-model.js';
 import { logger } from './logger.js';
 import { PlanLimitError, reserveAiBudget } from './plan-guard.js';
 import { objectOptions } from './structured-output.js';
@@ -52,14 +53,15 @@ const CALL_TIMEOUT_MS = 30_000;
  * The model Quality's reads use (the sources' kinds, the claims, the page
  * read, the brand's facts): QUALITY_CHECK_MODEL, else the Content Editor's
  * read model (contentReadModelId: Claude Haiku with an Anthropic key), else
- * the one they ran on before.
+ * the one they ran on before. A local model that answers for it gives its own
+ * id (local-model.js): the reads are kept with the name of what read them.
  */
 export function sourceClassModelId() {
-  return (
+  return effectiveModelId(
     process.env.QUALITY_CHECK_MODEL ||
-    contentReadModelId(
-      () => process.env.DEFAULT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview',
-    )
+      contentReadModelId(
+        () => process.env.DEFAULT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview',
+      ),
   );
 }
 

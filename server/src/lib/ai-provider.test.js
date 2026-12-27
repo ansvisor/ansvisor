@@ -14,8 +14,26 @@ const AI_KEYS = [
   'GOOGLE_GENERATIVE_AI_API_KEY',
   'OPENROUTER_API_KEY',
   'OPENROUTER_BASE_URL',
+  'LOCAL_AI_BASE_URL',
+  'LOCAL_AI_API_KEY',
   'DEFAULT_SUGGESTION_MODEL',
 ];
+
+const LOCAL = { LOCAL_AI_BASE_URL: 'http://localhost:11434/v1' };
+
+/** A Chat Completions answer saying "ok". */
+const okResponse = () =>
+  new globalThis.Response(
+    JSON.stringify({
+      id: 'gen-1',
+      object: 'chat.completion',
+      created: 0,
+      model: 'm',
+      choices: [{ index: 0, message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    }),
+    { status: 200, headers: { 'content-type': 'application/json' } },
+  );
 
 describe('ai-provider registry', () => {
   const saved = {};
@@ -149,6 +167,124 @@ describe('ai-provider registry', () => {
 
     expect(webSearchTools('openrouter/google/gemini-3-flash')).toBeNull();
     expect(webSearchTools('google/gemini-3-flash-preview')).toBeNull();
+  });
+
+  it('registers local only when its address is set', async () => {
+    const without = await loadWith({ LOCAL_AI_API_KEY: 'k' });
+    expect(without.getAvailableProviders()).not.toContain('local');
+    expect(() => without.resolveModel('local/llama3.1')).toThrow(/"local" is not configured/);
+
+    const withAddress = await loadWith(LOCAL);
+    expect(withAddress.getAvailableProviders()).toEqual(['local']);
+    expect(withAddress.resolveModel('local/llama3.1').provider).toBe('openai.chat');
+    // Ollama's names can hold a slash of their own.
+    expect(withAddress.resolveModel('local/hf.co/acme/llama:Q4_K_M').modelId).toBe(
+      'hf.co/acme/llama:Q4_K_M',
+    );
+  });
+
+  it('answers every analysis call with the local model when only its address is set', async () => {
+    const { resolveModel, webSearchTools } = await loadWith(LOCAL);
+
+    for (const asked of [
+      undefined,
+      'google/gemini-3-flash-preview',
+      'google/gemini-3.8-flash',
+      'openrouter/google/gemini-3.8-flash',
+      'anthropic/claude-haiku-5-5',
+      'openai/gpt-5',
+    ]) {
+      const model = resolveModel(asked);
+      expect([asked, model.provider, model.modelId]).toEqual([asked, 'openai.chat', 'llama3.1']);
+    }
+    // No hosted search goes along: the local server couldn't run it.
+    expect(webSearchTools('google/gemini-3-flash-preview')).toBeNull();
+  });
+
+  it('answers with the local model DEFAULT_SUGGESTION_MODEL names, and keeps a provider with a key', async () => {
+    const { resolveModel } = await loadWith({
+      ...LOCAL,
+      DEFAULT_SUGGESTION_MODEL: 'local/qwen3:8b',
+      ANTHROPIC_API_KEY: 'sk-ant-test',
+    });
+
+    expect(resolveModel().modelId).toBe('qwen3:8b');
+    expect(resolveModel('google/gemini-3-flash-preview').modelId).toBe('qwen3:8b');
+    expect(resolveModel('anthropic/claude-haiku-4-5').provider).toBe('anthropic.messages');
+  });
+
+  it('still refuses a provider it does not know with a local model set', async () => {
+    const { resolveModel } = await loadWith(LOCAL);
+
+    expect(() => resolveModel('gogle/gemini-3-flash')).toThrow(/"gogle" is not configured.*local/);
+  });
+
+  it('sends a local call to its address, with LOCAL_AI_API_KEY when there is one', async () => {
+    const fetchMock = vi.fn(async () => okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const { generateText } = await import('ai');
+      const ask = async (env) => {
+        const { resolveModel } = await loadWith(env);
+        return generateText({ model: resolveModel('google/gemini-3-flash-preview'), prompt: 'Hi' });
+      };
+
+      expect((await ask(LOCAL)).text).toBe('ok');
+      await ask({ ...LOCAL, LOCAL_AI_API_KEY: 'secret' });
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(String(url)).toBe('http://localhost:11434/v1/chat/completions');
+      expect(JSON.parse(init.body).model).toBe('llama3.1');
+      const sent = new globalThis.Headers(fetchMock.mock.calls[1][1].headers);
+      expect(sent.get('authorization')).toBe('Bearer secret');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('says where it looked when the local server is unreachable, and asks once', async () => {
+    // What Node gives when nothing listens on either of localhost's addresses:
+    // an AggregateError whose message is empty.
+    const refused = Object.assign(new AggregateError([]), { code: 'ECONNREFUSED' });
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('fetch failed', { cause: refused });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const { resolveModel } = await loadWith(LOCAL);
+      const { generateText } = await import('ai');
+
+      await expect(generateText({ model: resolveModel(), prompt: 'Hi' })).rejects.toThrow(
+        "The local AI server at http://localhost:11434/v1 (LOCAL_AI_BASE_URL) didn't answer: ECONNREFUSED",
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps the error of a local call stopped by the caller's time limit", async () => {
+    vi.stubGlobal(
+      'fetch',
+      (_url, { signal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason));
+        }),
+    );
+    try {
+      const { resolveModel } = await loadWith(LOCAL);
+      const { generateText } = await import('ai');
+
+      await expect(
+        generateText({
+          model: resolveModel(),
+          prompt: 'Hi',
+          abortSignal: globalThis.AbortSignal.timeout(5),
+        }),
+      ).rejects.toMatchObject({ name: 'TimeoutError' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

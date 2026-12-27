@@ -187,6 +187,16 @@ describe('readSourceClasses', () => {
     });
   });
 
+  it('keeps a read with the name of the local model that answered it', async () => {
+    vi.stubEnv('LOCAL_AI_BASE_URL', 'http://localhost:11434/v1');
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
+    vi.stubEnv('DEFAULT_SUGGESTION_MODEL', 'google/gemini-3-flash-preview');
+    await read(['roaster.example']);
+    expect(upserts).toEqual([
+      [expect.objectContaining({ host: 'roaster.example', model: 'local/llama3.1' })],
+    ]);
+  });
+
   it('holds each call on the meter it is given, for an agent run (AUTONOMOUS-GO-LIVE §6.2)', async () => {
     const meter = { charge: vi.fn(), release: vi.fn(), keep: vi.fn() };
     const reserve = vi.fn(async () => meter);

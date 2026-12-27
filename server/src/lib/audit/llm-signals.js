@@ -26,6 +26,7 @@ import { resolveModel } from '../ai-provider.js';
 import { signalsByKey } from './rubric.js';
 import { readVerdicts, saveVerdicts } from './llm-verdicts.js';
 import { authorFacts } from './author-facts.js';
+import { effectiveModelId } from '../local-model.js';
 import { withRetry } from '../retry.js';
 import { logger } from '../logger.js';
 
@@ -100,9 +101,13 @@ Judge only from the provided page text and facts. Do not assume content you cann
  */
 export const LLM_SIGNALS_TYPICAL_TOKENS = { inputTokens: 5_000, outputTokens: 1_500 };
 
-/** The configured model: AUDIT_LLM_MODEL, else the pinned default. */
+/**
+ * The configured model: AUDIT_LLM_MODEL, else the pinned default. A local
+ * model that answers for it gives its own id (local-model.js): its verdicts
+ * must not be read back as the hosted model's.
+ */
 export function auditLlmModel() {
-  return process.env.AUDIT_LLM_MODEL || DEFAULT_MODEL;
+  return effectiveModelId(process.env.AUDIT_LLM_MODEL || DEFAULT_MODEL);
 }
 
 let aliasWarned = false;

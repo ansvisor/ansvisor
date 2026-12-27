@@ -7,6 +7,7 @@ import { resolveModel } from '../lib/ai-provider.js';
 import { normalizeIntentQuery } from '../lib/intent-extraction.js';
 import { classifyAndCache } from '../lib/fanout-intent-cache.js';
 import { getLanguageName, isLanguageCode } from '../lib/languages.js';
+import { effectiveModelId } from '../lib/local-model.js';
 import {
   PlanLimitError,
   enforceFeature,
@@ -1043,11 +1044,12 @@ function publicQuota(q) {
   };
 }
 
+/** The model that writes Improve's set, as it answers here: the set keeps its name. */
 function improveModelId() {
-  return (
+  return effectiveModelId(
     process.env.IMPROVE_SUGGESTION_MODEL ||
-    process.env.DEFAULT_SUGGESTION_MODEL ||
-    'google/gemini-3-flash-preview'
+      process.env.DEFAULT_SUGGESTION_MODEL ||
+      'google/gemini-3-flash-preview',
   );
 }
 
