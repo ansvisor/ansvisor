@@ -1,9 +1,12 @@
 'use client';
 
-import { Check, Clock, RotateCw, UserRound } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Check, Clock } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
+import { InfoTip } from '@/components/settings/info-tip';
+import { ActionRow, ROW_LINK, RowBadge, RowTag } from '../action-rows';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { stepActionHref } from '@/lib/playbooks/links';
 import type { DoneRule, StepAction } from '@/lib/playbooks/definitions';
@@ -48,20 +51,23 @@ const OWNER_TONE: Record<PlaybookStep['owner'], string> = {
 };
 
 /**
- * One step of the playbook: what to do and why, who does it and about how
- * long, how it ticks itself, its progress when it counts something, and
- * the buttons that start the work. A done or skipped step keeps its line
- * and loses its buttons; a skipped one can be brought back. A step whose
- * data has a line says it (step.detail): the snippet's first AI visit
- * beside its title, Turn on conversions' AI visits of the last 7 days in
- * place of its why.
+ * One step of the playbook as a compact row: what to do, who does it and
+ * why, its count or about how long it takes, and the buttons that start the
+ * work, one word each. How it ticks itself sits behind the (i). A done or
+ * skipped step keeps its line and loses its buttons; a skipped one can be
+ * brought back. A step whose data has a line says it (step.detail): the
+ * snippet's first AI visit beside its title, Turn on conversions' AI visits
+ * of the last 7 days in place of its why.
  *
- * Its status box (Plan v3, item 8): a tick when done, a clock while its
- * data is on its way, blue once its count has started, empty to do. It has
- * one main button at most; a long label ends in "…" so nothing moves.
+ * Its badge is its number (`badge` puts another there), a tick when done, a
+ * clock while its data is on its way, blue once its count has started. It
+ * has one main button at most, black only on the row that comes first
+ * (`lead`).
  */
 export function PlaybookStepRow({
   step,
+  badge,
+  lead = false,
   canManage,
   agentsOn,
   busy,
@@ -69,6 +75,10 @@ export function PlaybookStepRow({
   onOpen,
 }: {
   step: PlaybookStep;
+  /** Its number in the playbook, or what stands for it. */
+  badge: ReactNode;
+  /** The row to start with: its main button is the black one. */
+  lead?: boolean;
   /** Admins and managers: they skip a step (00584). */
   canManage: boolean;
   /** Agents are on the workspace's plan and menu. */
@@ -100,43 +110,60 @@ export function PlaybookStepRow({
   const progressKind = step.done.kind as keyof typeof PROGRESS_KINDS;
   const showProgress = step.progress && progressKind in PROGRESS_KINDS && !complete;
   const underWay = step.state === 'open' && playbookColumnOf(step) === 'in_progress';
-  const actions = oneMainButton(step.actions);
+  const actions = oneMainButton(step.actions).map((action) => ({
+    ...action,
+    primary: Boolean(action.primary) && lead,
+  }));
+  const button = (action: StepAction) => (
+    <StepButton
+      key={action.label}
+      action={action}
+      step={step}
+      agentsOn={agentsOn}
+      onOpen={onOpen}
+      short
+    />
+  );
+  const title = t(`steps.${step.key}.title`);
 
   return (
-    <li
+    <ActionRow
       id={`playbook-step-${step.key}`}
       data-step={step.key}
       data-state={step.state}
-      className="grid scroll-mt-24 grid-cols-[28px_minmax(0,1fr)] gap-x-3 gap-y-3 border-t py-5 first:border-t-0 sm:grid-cols-[28px_minmax(0,1fr)_auto] sm:gap-x-6"
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'mt-0.5 flex size-6 items-center justify-center rounded-full border',
-          step.state === 'done' &&
-            'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500',
-          step.state === 'skipped' && 'border-dashed text-muted-foreground',
-          step.state === 'waiting' && 'border-amber-500 text-amber-600 dark:text-amber-400',
-          underWay && 'border-blue-500 bg-blue-500/15 dark:border-blue-400 dark:bg-blue-400/15',
-        )}
-        data-step-status={underWay ? 'in_progress' : step.state}
-      >
-        {step.state === 'done' ? (
-          <Check className="size-3.5" strokeWidth={3} />
-        ) : step.state === 'waiting' ? (
-          <Clock className="size-3.5" />
-        ) : null}
-      </span>
-      <div className="min-w-0 space-y-2">
-        <h3
+      className={complete ? 'border-dashed' : undefined}
+      badge={
+        <RowBadge
+          data-step-status={underWay ? 'in_progress' : step.state}
           className={cn(
-            'flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-snug',
-            complete && 'text-muted-foreground',
+            step.state === 'done' &&
+              'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500',
+            step.state === 'skipped' && 'border-dashed text-muted-foreground',
+            step.state === 'waiting' && 'border-amber-500 text-amber-600 dark:text-amber-400',
+            underWay && 'border-blue-500 bg-blue-500/15 dark:border-blue-400 dark:bg-blue-400/15',
           )}
         >
-          <span className={cn(step.state === 'done' && 'line-through decoration-1')}>
-            {t(`steps.${step.key}.title`)}
-          </span>
+          {step.state === 'done' ? (
+            <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+          ) : step.state === 'waiting' ? (
+            <Clock className="size-3.5" aria-hidden="true" />
+          ) : (
+            badge
+          )}
+        </RowBadge>
+      }
+      title={
+        <span
+          className={cn(
+            complete && 'text-muted-foreground',
+            step.state === 'done' && 'line-through decoration-1',
+          )}
+        >
+          {title}
+        </span>
+      }
+      tags={
+        <>
           {detail?.kind === 'first_visit' && (
             <span className="text-[13px] font-normal text-muted-foreground" data-step-detail>
               {t('page.firstVisit', {
@@ -144,27 +171,48 @@ export function PlaybookStepRow({
               })}
             </span>
           )}
-          {tag && (
-            <span className="inline-flex h-5 items-center rounded-full border px-1.5 text-[11px] font-semibold text-muted-foreground">
-              {tag}
-            </span>
+          {tag && <RowTag>{tag}</RowTag>}
+          {!complete && (
+            <RowTag className="gap-1.5">
+              <span
+                aria-hidden="true"
+                className={cn('size-1.5 rounded-full', OWNER_TONE[step.owner])}
+              />
+              {assignee && !canManage ? (
+                <span data-assignee>{t('page.assignedTo', { name: assignee })}</span>
+              ) : (
+                t(`owners.${step.owner}`)
+              )}
+            </RowTag>
           )}
-        </h3>
-        {!complete && (
-          <p className="max-w-2xl text-sm leading-relaxed text-foreground/75">
-            {detail?.kind === 'recent_visits'
-              ? t('page.recentVisits', { count: detail.count })
-              : t(`steps.${step.key}.why`)}
-          </p>
-        )}
-        {step.state === 'later' && (
-          <p className="text-sm text-muted-foreground">{t('page.laterHint')}</p>
-        )}
-        {showProgress && step.progress && (
-          <div className="flex max-w-md items-center gap-3" data-progress>
+          {!complete && (
+            <InfoTip
+              label={title}
+              text={[
+                t(`doneWhen.${step.done.kind}`, doneWhenValues(step.done)),
+                ...(step.state === 'later' ? [t('page.laterHint')] : []),
+              ]}
+            />
+          )}
+        </>
+      }
+      why={
+        complete
+          ? null
+          : detail?.kind === 'recent_visits'
+            ? t('page.recentVisits', { count: detail.count })
+            : t(`steps.${step.key}.why`)
+      }
+      meta={
+        complete ? null : showProgress && step.progress ? (
+          <div className="space-y-1" data-progress>
+            <span className="block tabular-nums">
+              {t(`progress.${progressKind}`, step.progress)}
+            </span>
             <div
-              className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+              className="h-1 overflow-hidden rounded-full bg-muted max-sm:hidden"
               role="progressbar"
+              aria-label={t(`progress.${progressKind}`, step.progress)}
               aria-valuemin={0}
               aria-valuemax={step.progress.target}
               aria-valuenow={step.progress.value}
@@ -177,91 +225,40 @@ export function PlaybookStepRow({
                 style={{ width: `${(step.progress.value / step.progress.target) * 100}%` }}
               />
             </div>
-            <span className="shrink-0 text-sm font-medium tabular-nums">
-              {t(`progress.${progressKind}`, step.progress)}
-            </span>
           </div>
-        )}
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5 text-[13px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">
-            <span className={cn('size-2 rounded-full', OWNER_TONE[step.owner])} />
-            {t(`owners.${step.owner}`)}
-          </span>
-          {assignee && !canManage && (
-            <span className="inline-flex items-center gap-1" data-assignee>
-              <UserRound className="size-3.5" aria-hidden="true" />
-              {t('page.assignedTo', { name: assignee })}
-            </span>
-          )}
-          {time && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5" aria-hidden="true" />
-              {time}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1">
-            <RotateCw className="size-3.5" aria-hidden="true" />
-            {t(`doneWhen.${step.done.kind}`, doneWhenValues(step.done))}
-          </span>
-          {!complete && actions.some((action) => action.kind === 'add_prompts') && (
-            <PromptSuggestionsNote className="font-medium text-foreground/80" />
-          )}
-        </p>
-      </div>
-      {!complete && step.state !== 'waiting' ? (
-        <div className="col-start-2 flex flex-col gap-2.5 sm:col-start-3 sm:w-[300px] sm:items-end">
-          {/* The buttons that do the work first; giving it to a person and skipping on a quieter line under them. */}
-          <div className="flex flex-wrap gap-2 sm:justify-end">
-            {actions
-              .filter((action) => action.kind !== 'assign')
-              .map((action) => (
-                <StepButton
-                  key={action.label}
-                  action={action}
-                  step={step}
-                  agentsOn={agentsOn}
-                  onOpen={onOpen}
-                />
-              ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-            {actions
-              .filter((action) => action.kind === 'assign')
-              .map((action) => (
-                <StepButton
-                  key={action.label}
-                  action={action}
-                  step={step}
-                  agentsOn={agentsOn}
-                  onOpen={onOpen}
-                />
-              ))}
+        ) : (
+          time
+        )
+      }
+      buttons={
+        !complete && step.state !== 'waiting' ? (
+          <>
             {canManage && step.owner !== 'auto' && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => onSkip(true)}
                 title={t('page.skipHint')}
-                className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+                className={ROW_LINK}
               >
                 {t('page.skip')}
               </button>
             )}
-          </div>
-        </div>
-      ) : step.state === 'skipped' && canManage ? (
-        <div className="col-start-2 sm:col-start-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onSkip(false)}
-            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-50"
-          >
+            {actions.filter((action) => action.kind === 'assign').map(button)}
+            {/* The main one last, where every row's main button is. */}
+            {[...actions.filter((action) => action.kind !== 'assign')].reverse().map(button)}
+          </>
+        ) : step.state === 'skipped' && canManage ? (
+          <button type="button" disabled={busy} onClick={() => onSkip(false)} className={ROW_LINK}>
             {t('page.unskip')}
           </button>
-        </div>
-      ) : null}
-    </li>
+        ) : null
+      }
+    >
+      {!complete && actions.some((action) => action.kind === 'add_prompts') && (
+        <PromptSuggestionsNote className="block px-3 pb-2.5 text-[13px] font-medium text-foreground/80" />
+      )}
+    </ActionRow>
   );
 }
 

@@ -41,8 +41,6 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   Reports: 'reports',
   Guide: 'guide',
   // The Action Center's entries.
-  Playbook: 'playbook',
-  Today: 'today',
   Actions: 'actions',
   Signals: 'signals',
   Agents: 'agents',

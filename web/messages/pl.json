@@ -1253,8 +1253,6 @@
     "execution": "Realizacja",
     "analyticsHint": "Śledź · mierz · odkrywaj",
     "executionHint": "Działaj · ulepszaj · wygrywaj",
-    "playbook": "Playbook",
-    "today": "Dzisiaj",
     "actions": "Działania",
     "signals": "Sygnały",
     "agents": "Agenci",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "Wszystkie kroki wykonane",
       "label": "Sekcje Action Center",
       "playbook": "Playbook",
       "review": "Wymaga weryfikacji",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "Agenci wykonują dla Ciebie powtarzalne zadania. Każdy z nich pyta o zgodę przed wprowadzeniem zmian."
     },
     "today": {
-      "allSignals": "Wszystkie sygnały",
-      "allActions": "Wszystkie działania",
       "backToToday": "Wróć do: Dzisiaj",
       "updated": "Odpowiedzi AI zaktualizowano {ago}",
       "noAnswersYet": "brak jeszcze odpowiedzi AI",
       "queue": {
-        "chipsLabel": "Pokaż działania ze źródła",
-        "all": "Wszystkie",
         "sources": {
           "lost": "Stracone",
           "content_plan": "Plan treści",
           "opportunities": "Szanse",
-          "site_audit": "Audyt witryny",
-          "daily": "Codzienna sugestia"
+          "site_audit": "Audyt witryny"
         },
         "sourceHint": {
           "lost": "Działanie typu Odzyskiwanie: utracona widoczność, cytowania lub ruch",
           "content_plan": "Wysłane z wersji roboczej w Edytorze treści",
           "opportunities": "Wysłane z Treści › Szanse lub z szansy w Widoczności",
-          "site_audit": "Wysłane z raportu Audytu witryny",
-          "daily": "Dzisiejsza codzienna sugestia dla Ciebie w Skrzynce odbiorczej Czatu"
-        },
-        "upNext": "Następne · {count}",
-        "score": "Wynik priorytetu: {score}",
-        "later": "Później: jeszcze {count} · Pokaż na Tablicy",
-        "noneInChip": "Brak działań ze źródła {source} w priorytetach ani w następnych."
-      },
-      "loop": {
-        "label": "Twoja pętla",
-        "step": "{number} · {name}",
-        "here": "jesteś tutaj",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "Odpowiedzi AI",
-          "actions": "Działania",
-          "done": "Ukończono",
-          "results": "Wyniki"
-        },
-        "none": "—",
-        "tracked": "Śledzone: {count}",
-        "paused": "Wstrzymano",
-        "updatedToday": "Zaktualizowano dzisiaj",
-        "updatedAgo": "Zaktualizowano {ago}",
-        "answersIn": "{current} z {total} zebranych",
-        "starting": "Rozpoczynanie",
-        "notYet": "Jeszcze nie",
-        "open": "Otwarte: {count}",
-        "openBreakdown": "{onHold} wstrzymanych · {mine} Twoich",
-        "doneWeek": "W tym tygodniu: {count}",
-        "measuring": "{count, plural, one {# zmiana w pomiarze} few {# zmiany w pomiarze} many {# zmian w pomiarze} other {# zmiany w pomiarze}}",
-        "noChange": "bez zmian",
-        "tomorrow": "Jutro"
+          "site_audit": "Wysłane z raportu Audytu witryny"
+        }
       },
       "playbook": {
-        "title": "Twój playbook",
-        "progress": "{goal} · Dzień {day} z 14 · {complete} z {total} kroków wykonanych",
         "choose": "Polecana ścieżka: {goal}",
         "chooseAbout": "Wybierz ścieżkę do celu i otrzymaj 14-dniowy plan, którego kroki odhaczają się same na podstawie Twoich danych.",
-        "who": "Zwykle robi to: {owner}",
-        "goToStep": "Przejdź do kroku",
         "chooseGoal": "Wybierz ścieżkę"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "Gotowe teraz",
           "sub": "Zmierzone w Twojej witrynie",
-          "count": "{count, plural, =0 {Na razie nic do zrobienia} one {# otwarte działanie} few {# otwarte działania} many {# otwartych działań} other {# otwartego działania}}",
-          "see": "Zobacz poniżej"
+          "count": "{count, plural, =0 {Na razie nic do zrobienia} one {# otwarte działanie} few {# otwarte działania} many {# otwartych działań} other {# otwartego działania}}"
         },
         "watching": {
           "title": "Obserwowane",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "Dzisiejsze priorytety",
-        "body": "Twoje 3 działania o największym wpływie. Pozostaną tutaj, dopóki ich nie ukończysz lub nie pominiesz.",
         "new": "Nowe",
         "impact": "Wpływ: {level}",
         "effort": "około {effort}",
         "steps": "Ukończono {done} z {total} kroków",
-        "past": "Wcześniej: {improved} z {results} podobnych działań poprawiło wyniki",
-        "firstStep": "Pierwszy krok: {step}",
         "start": "Rozpocznij",
         "continue": "Kontynuuj",
         "skip": "Pomiń na razie",
@@ -1876,19 +1829,6 @@
         "todo": "Do zrobienia",
         "in_progress": "W toku",
         "done": "Zrobione"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {Dzisiejszy fokus} one {Dzisiejszy fokus · 1 zadanie} few {Dzisiejszy fokus · # zadania} many {Dzisiejszy fokus · # zadań} other {Dzisiejszy fokus · # zadania}}",
-        "time": {
-          "minutes": "około {count} min",
-          "hours": "około {count} godz."
-        },
-        "reason": "Zacznij od tego o największym wpływie: {reason}",
-        "noReason": "Zacznij od tego o największym wpływie.",
-        "allDone": "Wszystko na dziś zrobione.",
-        "empty": "Teraz nie ma na czym się skupić. Nowe działania pojawią się po nocnym sprawdzeniu.",
-        "progress": "Zrobione: {done} z {total}",
-        "start": "Zacznij pierwsze zadanie"
       },
       "board": {
         "label": "Dzisiejsze zadania według statusu",
@@ -1934,82 +1874,14 @@
         "yesterday": "Wczoraj zrobione: {count, plural, one {1 zadanie} few {# zadania} many {# zadań} other {# zadania}}"
       },
       "stand": {
-        "title": "Twój status",
         "change": "{change} od wczoraj",
         "noChange": "bez zmian od wczoraj",
         "pausedLastRun": "śledzenie wstrzymane · ostatnie uruchomienie {date}",
         "noRunSince": "brak nowego uruchomienia od {date}",
-        "behind": "#{rank} z {count} {set, select, rivals {w porównaniu z Twoimi głównymi rywalami} competitors {w porównaniu z konkurentami wymienionymi w co najmniej {min} promptach} other {marek}}. {name} ma wynik wyższy o {gap}.",
-        "ahead": "#1 z {count} {set, select, rivals {w porównaniu z Twoimi głównymi rywalami} competitors {w porównaniu z konkurentami wymienionymi w co najmniej {min} promptach} other {marek}}. Twój wynik jest wyższy niż {name} o {gap}.",
-        "alone": "Żaden konkurent nie uzyskał jeszcze wyniku dla Twoich promptów.",
-        "none": "Brak wyniku. Pojawi się tutaj, gdy najnowsze odpowiedzi AI zostaną ocenione.",
         "outOf": "/100",
-        "scoreLabel": "Wynik widoczności",
-        "run": "Z ostatniego uruchomienia, {date}"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {brak większych zmian} one {# zmiana} few {# zmiany} many {# zmian} other {# zmian}}",
-        "waiting": "{count, plural, =0 {nic nie czeka} one {# sprawa czeka na Ciebie} few {# sprawy czekają na Ciebie} many {# spraw czeka na Ciebie} other {# spraw czeka na Ciebie}}"
-      },
-      "since": {
-        "title": "Od wczoraj",
-        "titleDay": "Od: {day}",
-        "titlePeriod": "Zmiany z ostatnich {days} dni",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "Okres",
-          "yesterday": "Wczoraj",
-          "7d": "7 dni",
-          "30d": "30 dni"
-        },
-        "infoLabel": "O tych zmianach",
-        "info": "Wahania z jednego dnia są w odpowiedziach AI normalne. Dlatego zadania powstają tylko ze zmian, które utrzymują się przez kilka przebiegów, nigdy ze spadku z jednego dnia. Widok Wczoraj jest tylko informacyjny. W pierwszym tygodniu marki otwiera się Wczoraj, potem 7 dni.",
-        "seen": "Widoczne w {seen} z {runs, plural, one {# przebiegu} few {# przebiegów} many {# przebiegów} other {# przebiegu}}",
-        "lasting": "Trwała zmiana",
-        "why": "Dlaczego?",
-        "average": "Średnia z {days} dni: {score}",
-        "rank": "Pozycja",
-        "quietPeriod": "Brak dużych zmian w tym okresie.",
-        "direction": {
-          "up": "W górę",
-          "down": "W dół",
-          "rival": "Konkurent"
-        },
-        "actionAdded": "<link>Dodano działanie</link>.",
-        "group": {
-          "competitor_leads": "Rywale ({count}) są wspominani znacznie częściej niż Ty",
-          "competitor_momentum": "Rywale ({count}) szybko zyskują",
-          "competitor_surge": "Widoczność rywali ({count}) gwałtownie wzrosła",
-          "competitor_crossed": "Rywale ({count}) wyprzedzili Cię pod względem widoczności",
-          "competitor_overtaken": "Wyprzedzasz rywali ({count})",
-          "other": "{title} i {more, plural, one {# podobna zmiana} few {# podobne zmiany} many {# podobnych zmian} other {# podobnej zmiany}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names} są wymieniani znacznie częściej niż Ty",
-          "competitor_momentum": "{names} szybko rosną",
-          "competitor_surge": "{names}: gwałtowny wzrost widoczności",
-          "competitor_crossed": "{names} wyprzedzili Twoją widoczność",
-          "competitor_overtaken": "Wyprzedzono: {names}"
-        },
-        "names": {
-          "two": "{first} i {second}",
-          "more": "{first}, {second} i {more} więcej"
-        },
-        "groupActions": "{count, plural, one {# działanie} few {# działania} many {# działań} other {# działania}}",
-        "showGroup": "Pokaż wszystkie ({count})",
-        "hideGroup": "Ukryj",
-        "quiet": {
-          "none": "Brak większych zmian.",
-          "held": "Brak większych zmian. Twój wynik utrzymał się na poziomie {score}.",
-          "heldCalm": "Bez dużych zmian. Twój wynik utrzymał się na poziomie {score}, a wynik żadnego konkurenta nie zmienił się o więcej niż 1.",
-          "moved": "Brak większych zmian. Twój wynik wynosi {score} ({change}).",
-          "movedCalm": "Bez dużych zmian. Twój wynik to {score} ({change}), a wynik żadnego konkurenta nie zmienił się o więcej niż 1.",
-          "next": "Następna aktualizacja jutro rano.",
-          "small": "Niewielkie zmiany znajdują się w sekcji <link>wszystkie sygnały</link>."
-        }
+        "scoreLabel": "Wynik widoczności"
       },
       "waiting": {
-        "title": "Czeka na Ciebie",
         "fix": {
           "searchConsole": "Napraw to: Google Search Console jest odłączone",
           "analytics": "Napraw to: Google Analytics jest odłączone",
@@ -2053,43 +1925,7 @@
           "open": "Zobacz pomysły"
         },
         "nothing": "Nic na Ciebie nie czeka.",
-        "finish": "Dobry dzień na dokończenie: „{title}” ma ukończone {done} z {total} kroków.",
-        "continue": "Kontynuuj"
-      },
-      "setup": {
-        "title": "Dokończ konfigurację",
-        "count": "{done} z {total}",
-        "minutes": {
-          "kpis": "1 min",
-          "competitors": "2 min",
-          "topics": "2 min",
-          "prompts": "3 min",
-          "gsc": "2 min",
-          "ga": "2 min",
-          "snippet": "5 min",
-          "conversions": "3 min",
-          "feed": "3 min"
-        },
-        "detail": {
-          "firstVisit": "· pierwsza wizyta z AI {date}",
-          "recentVisits": "Przychodzą wizyty z AI: {count} w ostatnich 7 dniach. Ile z nich zamieniło się w klientów? Dwa sposoby bez kodu, 3 minuty."
-        },
-        "state": {
-          "new": "Do zrobienia",
-          "done": "Ukończono",
-          "skipped": "Pominięto",
-          "waiting": "Oczekiwanie na dane"
-        },
-        "showAll": "Pokaż wszystkie kroki",
-        "showFewer": "Pokaż mniej",
-        "hide": "Ukryj",
-        "hideHintBrand": "Ukrywa kroki konfiguracji dla wszystkich w tej marce. Ukończone kroki pozostaną oznaczone jako zrobione.",
-        "hideHintPerson": "Ukrywa tę kartę dla Ciebie. Ukończone kroki pozostaną oznaczone jako zrobione.",
-        "hideFailed": "Nie udało się ukryć. Spróbuj ponownie.",
-        "reopen": "Pierwsze kroki · {count, plural, one {został # krok} few {zostały # kroki} many {zostało # kroków} other {zostało # kroku}}",
-        "reopenHint": "Ponownie pokazuje kroki konfiguracji.",
-        "reopenFailed": "Nie udało się pokazać. Spróbuj ponownie.",
-        "askFailed": "Nie udało się zapisać. Spróbuj ponownie."
+        "finish": "Dobry dzień na dokończenie: „{title}” ma ukończone {done} z {total} kroków."
       },
       "conversionSetup": {
         "line": "{count, plural, one {# wizyta z AI} few {# wizyty z AI} many {# wizyt z AI} other {# wizyty z AI}} w ostatnich 7 dniach, 0 zmierzonych konwersji",
@@ -2140,20 +1976,6 @@
           "spots": "Z Twojej witryny. Pozostało {left} z {limit} lokalizacji promptów w planie {plan}.",
           "track": "Śledź",
           "failed": "Nie udało się rozpocząć śledzenia. Spróbuj ponownie."
-        },
-        "wait": {
-          "title": "W międzyczasie",
-          "optional": "· opcjonalnie",
-          "steps": {
-            "gsc": "Połącz z Google Search Console",
-            "kpis": "Ustaw jeden cel na ten miesiąc"
-          },
-          "minutes": {
-            "gsc": "2 min",
-            "kpis": "1 min"
-          },
-          "tour": "Rozpocznij 2-minutowy przewodnik",
-          "tourMinutes": "2 min"
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "śledzenie wstrzymane od {date}",
         "loop": {
           "saved": "Zapisano: {count}",
-          "paused": "Wstrzymano",
-          "lastOn": "ostatnio {date}",
           "waiting": "Oczekujące: {count}",
           "inTrial": "{count} w okresie próbnym",
           "overTrial": "w trakcie okresu próbnego"
@@ -2212,7 +2032,12 @@
           "agents": "Agenci wznowią pracę zgodnie ze swoim harmonogramem",
           "choose": "Wybierz plan"
         },
-        "chatNote": "Czat może nadal odczytywać Twoje wcześniejsze odpowiedzi i dane. Nowe uruchomienia, wersje robocze i agenci wymagają aktywnego planu."
+        "chatNote": "Czat może nadal odczytywać Twoje wcześniejsze odpowiedzi i dane. Nowe uruchomienia, wersje robocze i agenci wymagają aktywnego planu.",
+        "facts": {
+          "done": "Zrobione w okresie próbnym",
+          "actions": "Otwarte działania",
+          "prompts": "Śledzone Prompty"
+        }
       }
     },
     "firstRun": {
@@ -5572,6 +5397,69 @@
       "no_meaningful_change": "Bez znaczącej zmiany",
       "declined": "Odrzucono",
       "not_measurable": "Niemierzalne"
+    },
+    "views": {
+      "label": "Które działania pokazać",
+      "title": "Działania",
+      "today": "Dzisiaj",
+      "playbook": "Playbook",
+      "all": "Wszystkie",
+      "factsLabel": "Jak radzi sobie marka",
+      "lines": {
+        "today": "Co zrobić teraz, od najbardziej przydatnych.",
+        "playbook": "Twoja 14-dniowa mapa drogowa. Każdy krok odznacza się sam na podstawie Twoich danych.",
+        "all": "Wszystkie działania na jednej liście. Filtruj, sortuj lub szukaj.",
+        "firstDay": "Zacznij tutaj, gdy napływają pierwsze odpowiedzi AI."
+      },
+      "facts": {
+        "rank": "Pozycja",
+        "of": "z {count}",
+        "answers": "Pierwsze odpowiedzi",
+        "soFar": "do tej pory",
+        "afterFirst": "po pierwszych odpowiedziach",
+        "done": "Zrobione w tym tygodniu",
+        "doneUnit": "{count, plural, one {działanie} few {działania} many {działań} other {działania}}",
+        "measuring": "{count, plural, one {# zmiana w pomiarze} few {# zmiany w pomiarze} many {# zmian w pomiarze} other {# zmiany w pomiarze}}",
+        "playbook": "Playbook",
+        "notStarted": "wybierz ścieżkę",
+        "ratio": "{current} z {total}",
+        "steps": "kroków · dzień {day} z 14",
+        "allSteps": "kroków, wszystkie ukończone"
+      },
+      "route": "Twoja ścieżka: {route}",
+      "changeRoute": "Zmień ścieżkę",
+      "doneSteps": {
+        "count": "{count, plural, one {# ukończony krok} few {# ukończone kroki} many {# ukończonych kroków} other {# ukończonego kroku}}",
+        "show": "Pokaż",
+        "hide": "Ukryj"
+      },
+      "groups": {
+        "waiting": "Czeka na Twoją zgodę",
+        "first": "Zrób to najpierw",
+        "firstAside": "Pozostaną tutaj, dopóki ich nie ukończysz lub nie pominiesz",
+        "playbook": "Następne w Twoim Playbooku",
+        "playbookAside": "{route} · dzień {day} z 14",
+        "setup": "Konfiguracja",
+        "setupAside": "Każdy krok odznacza się sam na podstawie Twoich danych",
+        "next": "Co dalej"
+      },
+      "firstActions": {
+        "title": "Pierwsze działania pojawią się z pierwszymi odpowiedziami AI",
+        "progress": "Zebrane odpowiedzi: {current} z {total}. Sprawdzamy je co noc i wypisujemy tutaj, co zrobić.",
+        "body": "Sprawdzamy odpowiedzi co noc i wypisujemy tutaj, co zrobić."
+      },
+      "guideSetup": "Więcej do połączenia: Zalecana konfiguracja w Przewodniku",
+      "checkWhy": "Usuń te, które nie pasują do Twojej firmy, albo dodaj własne.",
+      "verbs": {
+        "open": "Otwórz",
+        "review": "Przejrzyj",
+        "see": "Zobacz",
+        "track": "Śledź",
+        "swap": "Zamień",
+        "choose": "Wybierz",
+        "check": "Sprawdź",
+        "close": "Zamknij"
+      }
     }
   },
   "topicCard": {
@@ -31214,7 +31102,6 @@
       "keptHint": "Wykonane kroki zostają zachowane.",
       "goalChanged": "Ścieżka zmieniona. Wykonane kroki zostają.",
       "changeFailed": "Nie udało się zmienić ścieżki. Spróbuj ponownie.",
-      "recommendedBecause": "Polecamy „{goal}”:",
       "unassigned": "Nikt",
       "assigneeLabel": "Kto wykonuje ten krok",
       "assignedTo": "Przypisano do: {name}",
@@ -31227,15 +31114,9 @@
       "started": "Playbook rozpoczęty",
       "startFailed": "Nie udało się rozpocząć playbooka. Spróbuj ponownie.",
       "doneCount": "Ukończono {complete} z {total} kroków",
-      "next": "Następny krok · {owner}",
-      "goToNext": "Przejdź do następnego kroku",
       "allDone": "Wszystkie kroki są ukończone. Raport z 14. dnia jest gotowy do zaplanowania.",
       "phase": "{n} · {name}",
-      "phaseShort": "Etap {n}",
-      "phaseDone": "Ukończony",
       "phaseCount": "Ukończono {complete} z {total}",
-      "showDone": "Pokaż {count, plural, one {# ukończony krok} few {# ukończone kroki} many {# ukończonych kroków} other {# ukończonego kroku}}",
-      "hideDone": "Ukryj ukończone kroki",
       "minutes": "~{count} min",
       "hours": "~{count, plural, one {# godz.} few {# godz.} many {# godz.} other {# godz.}}",
       "waiting": "Czekam na dane",
@@ -31252,8 +31133,6 @@
       "noBrand": "Wybierz markę, aby zobaczyć jej playbook.",
       "firstVisit": "· pierwsza wizyta z AI {date}",
       "recentVisits": "Przychodzą wizyty z AI: {count} w ostatnich 7 dniach. Ile z nich zamieniło się w klientów? Dwa sposoby bez kodu, 3 minuty.",
-      "route": "Twoja ścieżka:",
-      "routeInfo": "Każda ścieżka prowadzi do tego samego celu. Ścieżka wybiera, które odpowiedzi AI zdobywasz najpierw.",
       "seeAllRoutes": "Zobacz wszystkie ścieżki",
       "goalLine": "Cel: {goal}"
     },
@@ -32404,17 +32283,9 @@
         "see": "Karty z kilku stron na jednej.",
         "do": "Utwórz pulpit i dodaj karty, które raportujesz."
       },
-      "playbook": {
-        "see": "Plan działania dla Twojego typu witryny.",
-        "do": "Wybierz trasę. Kroki zaznaczają się same na podstawie Twoich danych."
-      },
-      "today": {
-        "see": "Co się zmieniło, co zrobić i co na Ciebie czeka.",
-        "do": "Otwieraj po zalogowaniu."
-      },
       "actions": {
-        "see": "Każde zadanie z powodem i wynikiem.",
-        "do": "Weź pierwsze z góry."
+        "see": "Co zrobić dzisiaj, Twój 14-dniowy Playbook i wszystkie działania w jednym miejscu.",
+        "do": "Otwieraj po zalogowaniu i zaczynaj od góry."
       },
       "signals": {
         "see": "Co się zmieniło po ostatnich wynikach.",
@@ -33008,7 +32879,7 @@
         "title": "Realizuj plan na 14 dni",
         "s1": "Przeczytaj trzy ścieżki. Zalecana jest pierwsza, razem z uzasadnieniem.",
         "s2": "Kliknij <b>{startRoute}</b>.",
-        "s3": "Kliknij <b>{goToNext}</b> i wykonuj kroki po kolei. Zaznaczają się same na podstawie Twoich danych.",
+        "s3": "Wykonuj kroki po kolei, od góry. Zaznaczają się same na podstawie Twoich danych.",
         "why": "Zawsze znasz następny krok, od konfiguracji po pierwsze wyniki."
       },
       "todayStart": {

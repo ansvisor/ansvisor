@@ -17,6 +17,7 @@ const OPENS: Record<string, DemoSection> = {
   '/dashboard/prompts/tracked': 'prompts',
   '/dashboard/competitors': 'competitors',
   '/dashboard/action-center': 'actions',
+  '/dashboard/action-center/today': 'actions',
   '/dashboard/action-center/actions': 'actions',
 };
 /** What the sign-up dialog says for the others: the page's own, else its area's. */
@@ -29,7 +30,6 @@ const LOCKS: [string, LockedThing][] = [
   ['/dashboard/traffic', 'traffic'],
   ['/dashboard/agents', 'agents'],
   ['/dashboard/action-center/playbook', 'playbook'],
-  ['/dashboard/action-center/today', 'today'],
   ['/dashboard/action-center/signals', 'signals'],
   ['/dashboard/content', 'content'],
   ['/dashboard/audit', 'audit'],

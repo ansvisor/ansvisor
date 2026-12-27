@@ -164,7 +164,7 @@ Ask about an action by its code, such as "What is AC-12?", and Chat reads that a
 
 Chat reads what these pages show you:
 
-- **Today**: your focus cards in their order, **Since yesterday**, **Waiting for you**, where you stand and, on Mondays, **Last week**. Asked on Today, "What should I do first?" means your first focus card. Chat reads your own Today, so it answers in your chats, not in an agent's run.
+- **Today**: what waits for your OK, **Do these first** in its order, what changed since yesterday, where you stand and, on Mondays, **Last week**. Asked on Today, "What should I do first?" means the first of **Do these first**. Chat reads your own Today, so it answers in your chats, not in an agent's run.
 - **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.
 - **Past actions**: the actions of any period, by status, type, priority, source or search, newest first, as **Actions › List** lists the closed ones.
 - **Signals**: the summary cards over a period.
@@ -182,7 +182,7 @@ Under the answer, **Action Center tasks** lists up to 4 tasks it takes on and ho
 
 These show Chat's work, not the task's Action Center status. Once the run ends, **Close tasks in Action Center** opens your actions: Chat never marks a task done.
 
-After the tasks, Chat helps with your open set-up steps (**Finish setting up**). It never marks a step done or skips one.
+After the tasks, Chat helps with your open set-up steps. It never marks a step done or skips one.
 
 ## How many tasks one run finishes
 

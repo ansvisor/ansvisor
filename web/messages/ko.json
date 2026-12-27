@@ -1253,8 +1253,6 @@
     "execution": "실행",
     "analyticsHint": "추적 · 측정 · 발견",
     "executionHint": "실행 · 개선 · 성과",
-    "playbook": "Playbook",
-    "today": "오늘",
     "actions": "액션",
     "signals": "시그널",
     "agents": "에이전트",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "모든 단계 완료",
       "label": "Action Center 섹션",
       "playbook": "Playbook",
       "review": "검토 필요",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "에이전트가 반복 작업을 대신 처리합니다. 모든 작업은 적용 전 확인을 거칩니다."
     },
     "today": {
-      "allSignals": "모든 신호",
-      "allActions": "모든 작업",
       "backToToday": "오늘로 돌아가기",
       "updated": "AI 답변 업데이트됨({ago})",
       "noAnswersYet": "아직 AI 답변이 없습니다",
       "queue": {
-        "chipsLabel": "출처별로 작업 보기",
-        "all": "전체",
         "sources": {
           "lost": "잃은 자리",
           "content_plan": "콘텐츠 플랜",
           "opportunities": "기회",
-          "site_audit": "사이트 감사",
-          "daily": "일일 제안"
+          "site_audit": "사이트 감사"
         },
         "sourceHint": {
           "lost": "복구 작업: 잃은 가시성, 인용 또는 트래픽",
           "content_plan": "콘텐츠 편집기의 초안에서 보냄",
           "opportunities": "콘텐츠 › 기회 또는 가시성의 기회에서 보냄",
-          "site_audit": "사이트 감사 보고서에서 보냄",
-          "daily": "채팅 받은 편지함의 오늘 일일 제안"
-        },
-        "upNext": "다음 · {count}개",
-        "score": "우선순위 점수: {score}",
-        "later": "나중에: {count}개 더 · 보드에서 보기",
-        "noneInChip": "집중 과제와 다음 작업에 {source}에서 온 작업이 없습니다."
-      },
-      "loop": {
-        "label": "내 루프",
-        "step": "{number}단계 · {name}",
-        "here": "현재 위치",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AI 답변",
-          "actions": "작업",
-          "done": "완료",
-          "results": "결과"
-        },
-        "none": "—",
-        "tracked": "{count}개 추적 중",
-        "paused": "일시중지됨",
-        "updatedToday": "오늘 업데이트됨",
-        "updatedAgo": "업데이트됨({ago})",
-        "answersIn": "{total}개 중 {current}개 완료",
-        "starting": "시작 중",
-        "notYet": "아직 없음",
-        "open": "열림 {count}개",
-        "openBreakdown": "보류 {onHold}건 · 내 작업 {mine}건",
-        "doneWeek": "이번 주 {count}개",
-        "measuring": "변경 {count}개 측정 중",
-        "noChange": "변화 없음",
-        "tomorrow": "내일"
+          "site_audit": "사이트 감사 보고서에서 보냄"
+        }
       },
       "playbook": {
-        "title": "나의 Playbook",
-        "progress": "{goal} · {day}일째 / 14일 · {total}단계 중 {complete}단계 완료",
         "choose": "추천 경로: {goal}",
         "chooseAbout": "목표로 가는 경로를 고르면 데이터로 단계가 자동 체크되는 14일 로드맵을 받습니다.",
-        "who": "보통 담당: {owner}",
-        "goToStep": "단계로 이동",
         "chooseGoal": "경로 선택"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "지금 바로 가능",
           "sub": "내 사이트에서 측정",
-          "count": "{count, plural, =0 {아직 할 일이 없습니다} other {열린 작업 #개}}",
-          "see": "아래에서 보기"
+          "count": "{count, plural, =0 {아직 할 일이 없습니다} other {열린 작업 #개}}"
         },
         "watching": {
           "title": "관찰 중",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "오늘의 집중 과제",
-        "body": "영향력이 가장 큰 3가지 조치입니다. 완료하거나 건너뛸 때까지 여기에 유지됩니다.",
         "new": "신규",
         "impact": "{level} 영향도",
         "effort": "약 {effort}",
         "steps": "{total}단계 중 {done}단계 완료",
-        "past": "이전: 유사한 작업 {results}개 중 {improved}개가 결과를 개선",
-        "firstStep": "첫 번째 단계: {step}",
         "start": "시작",
         "continue": "계속",
         "skip": "지금은 건너뛰기",
@@ -1876,19 +1829,6 @@
         "todo": "할 일",
         "in_progress": "진행 중",
         "done": "완료"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {오늘의 집중} other {오늘의 집중 · 작업 #개}}",
-        "time": {
-          "minutes": "약 {count}분",
-          "hours": "약 {count}시간"
-        },
-        "reason": "영향이 가장 큰 것부터 시작하세요: {reason}",
-        "noReason": "영향이 가장 큰 것부터 시작하세요.",
-        "allDone": "오늘 할 일을 모두 마쳤습니다.",
-        "empty": "지금은 집중할 항목이 없습니다. 새 액션은 야간 점검 후에 도착합니다.",
-        "progress": "{total}개 중 {done}개 완료",
-        "start": "첫 작업 시작"
       },
       "board": {
         "label": "상태별 오늘의 작업",
@@ -1934,82 +1874,14 @@
         "yesterday": "어제 작업 {count}개 완료"
       },
       "stand": {
-        "title": "현재 상태",
         "change": "어제 대비 {change}",
         "noChange": "어제 대비 변화 없음",
         "pausedLastRun": "트래킹 일시중지됨 · 마지막 실행 {date}",
         "noRunSince": "{date} 이후 새 실행 없음",
-        "behind": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #{rank}위. {name}의 점수가 {gap} 더 높습니다.",
-        "ahead": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #1위. {name}보다 점수가 {gap} 더 높습니다.",
-        "alone": "아직 프롬프트에서 점수를 얻은 경쟁업체가 없습니다.",
-        "none": "아직 점수가 없습니다. 최신 AI 답변이 채점되면 여기에 표시됩니다.",
         "outOf": "/100",
-        "scoreLabel": "가시성 점수",
-        "run": "최근 실행 기준, {date}"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, other {변화 #건}}",
-        "waiting": "{count, plural, other {확인할 항목 #개}}"
-      },
-      "since": {
-        "title": "어제 이후",
-        "titleDay": "{day} 이후",
-        "titlePeriod": "최근 {days}일간의 변화",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "기간",
-          "yesterday": "어제",
-          "7d": "7일",
-          "30d": "30일"
-        },
-        "infoLabel": "이 변화에 대해",
-        "info": "AI 답변에서 하루 동안의 변동은 흔합니다. 그래서 작업은 여러 실행에 걸쳐 지속된 변화에서만 만들어지며, 하루의 하락에서는 만들어지지 않습니다. 어제 보기는 참고용입니다. 브랜드의 첫 주에는 어제로, 그 후에는 7일로 열립니다.",
-        "seen": "{runs}회 실행 중 {seen}회 확인",
-        "lasting": "지속적인 변화",
-        "why": "이유",
-        "average": "{days}일 평균: {score}",
-        "rank": "순위",
-        "quietPeriod": "이 기간에는 큰 변화가 없습니다.",
-        "direction": {
-          "up": "상승",
-          "down": "하락",
-          "rival": "경쟁업체"
-        },
-        "actionAdded": "<link>조치 항목이 추가되었습니다</link>.",
-        "group": {
-          "competitor_leads": "경쟁사 {count}곳의 언급량이 훨씬 더 많습니다",
-          "competitor_momentum": "경쟁사 {count}곳이 빠르게 치고 올라오고 있습니다",
-          "competitor_surge": "경쟁사 {count}곳의 가시성이 급증했습니다",
-          "competitor_crossed": "경쟁사 {count}곳이 가시성에서 앞서갔습니다",
-          "competitor_overtaken": "경쟁사 {count}곳을 추월했습니다",
-          "other": "{title} 및 {more, plural, other {유사한 변경 사항 #개}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names}이(가) 나보다 훨씬 더 많이 언급됩니다",
-          "competitor_momentum": "{names}이(가) 빠르게 성장하고 있습니다",
-          "competitor_surge": "{names}: 가시성 급상승",
-          "competitor_crossed": "{names}이(가) 내 가시성을 앞질렀습니다",
-          "competitor_overtaken": "{names}을(를) 앞질렀습니다"
-        },
-        "names": {
-          "two": "{first}, {second}",
-          "more": "{first}, {second} 외 {more}곳"
-        },
-        "groupActions": "{count, plural, other {작업 #개}}",
-        "showGroup": "전체 {count}개 표시",
-        "hideGroup": "숨기기",
-        "quiet": {
-          "none": "큰 변화가 없습니다.",
-          "held": "큰 변화가 없습니다. 내 점수는 {score}점으로 유지되었습니다.",
-          "heldCalm": "큰 변화가 없습니다. 점수는 {score}(으)로 유지되었고, 1보다 크게 움직인 경쟁사 점수는 없습니다.",
-          "moved": "큰 변화가 없습니다. 현재 점수는 {score}점({change})입니다.",
-          "movedCalm": "큰 변화가 없습니다. 현재 점수는 {score}({change})이며, 1보다 크게 움직인 경쟁사 점수는 없습니다.",
-          "next": "다음 업데이트는 내일 아침입니다.",
-          "small": "작은 변동 사항은 <link>모든 시그널</link>에서 확인할 수 있습니다."
-        }
+        "scoreLabel": "가시성 점수"
       },
       "waiting": {
-        "title": "확인 필요",
         "fix": {
           "searchConsole": "문제 해결 필요: Search Console 연결이 끊어짐",
           "analytics": "문제 해결 필요: Google Analytics 연결이 끊어짐",
@@ -2053,43 +1925,7 @@
           "open": "아이디어 보기"
         },
         "nothing": "대기 중인 항목이 없습니다.",
-        "finish": "마무리하기 좋은 날입니다: “{title}”의 {total}단계 중 {done}단계가 완료되었습니다.",
-        "continue": "계속하기"
-      },
-      "setup": {
-        "title": "설정 완료하기",
-        "count": "{total}개 중 {done}개",
-        "minutes": {
-          "kpis": "1분",
-          "competitors": "2분",
-          "topics": "2분",
-          "prompts": "3분",
-          "gsc": "2분",
-          "ga": "2분",
-          "snippet": "5분",
-          "conversions": "3분",
-          "feed": "3분"
-        },
-        "detail": {
-          "firstVisit": "· 첫 AI 방문 {date}",
-          "recentVisits": "AI 방문이 들어오고 있습니다: 최근 7일 동안 {count}회. 몇 명이 고객이 되었을까요? 코드 없는 방법 두 가지, 3분이면 됩니다."
-        },
-        "state": {
-          "new": "할 일",
-          "done": "완료",
-          "skipped": "건너뜀",
-          "waiting": "데이터 대기 중"
-        },
-        "showAll": "모든 단계 표시",
-        "showFewer": "간략히 표시",
-        "hide": "숨기기",
-        "hideHintBrand": "이 브랜드의 모든 사용자에게 설정 단계를 숨깁니다. 이미 완료한 단계는 완료 상태로 유지됩니다.",
-        "hideHintPerson": "본인에게만 이 카드를 숨깁니다. 이미 완료한 단계는 완료 상태로 유지됩니다.",
-        "hideFailed": "숨기지 못했습니다. 다시 시도해 주세요.",
-        "reopen": "시작하기 · {count, plural, other {#단계 남음}}",
-        "reopenHint": "설정 단계를 다시 표시합니다.",
-        "reopenFailed": "표시하지 못했습니다. 다시 시도해 주세요.",
-        "askFailed": "저장하지 못했습니다. 다시 시도해 주세요."
+        "finish": "마무리하기 좋은 날입니다: “{title}”의 {total}단계 중 {done}단계가 완료되었습니다."
       },
       "conversionSetup": {
         "line": "{count, plural, other {최근 7일 AI 방문 #회}}, 측정된 전환 0건",
@@ -2140,20 +1976,6 @@
           "spots": "웹사이트 기반. {plan} 플랜에서 Prompt 위치 {limit}개 중 {left}개 남음.",
           "track": "추적",
           "failed": "추적할 수 없습니다. 다시 시도해 주세요."
-        },
-        "wait": {
-          "title": "기다리는 동안",
-          "optional": "· 선택 사항",
-          "steps": {
-            "gsc": "Google Search Console 연결",
-            "kpis": "이번 달 목표 1개 설정"
-          },
-          "minutes": {
-            "gsc": "2분",
-            "kpis": "1분"
-          },
-          "tour": "2분 둘러보기 시작하기",
-          "tourMinutes": "2분"
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "{date}부터 추적 일시중지됨",
         "loop": {
           "saved": "{count}개 저장됨",
-          "paused": "일시중지됨",
-          "lastOn": "마지막 실행: {date}",
           "waiting": "{count}개 대기 중",
           "inTrial": "체험 기간 동안 {count}개",
           "overTrial": "체험 기간 동안"
@@ -2212,7 +2032,12 @@
           "agents": "에이전트가 일정에 맞춰 재개됩니다",
           "choose": "요금제 선택하기"
         },
-        "chatNote": "채팅에서는 이전 답변과 데이터를 계속 조회할 수 있습니다. 새로운 실행, 초안 작성 및 에이전트 이용에는 활성 요금제가 필요합니다."
+        "chatNote": "채팅에서는 이전 답변과 데이터를 계속 조회할 수 있습니다. 새로운 실행, 초안 작성 및 에이전트 이용에는 활성 요금제가 필요합니다.",
+        "facts": {
+          "done": "체험 기간에 완료",
+          "actions": "진행할 작업",
+          "prompts": "추적 중인 Prompt"
+        }
       }
     },
     "firstRun": {
@@ -5553,6 +5378,69 @@
       "no_meaningful_change": "유의미한 변화 없음",
       "declined": "거부됨",
       "not_measurable": "측정 불가"
+    },
+    "views": {
+      "label": "볼 작업 선택",
+      "title": "작업",
+      "today": "오늘",
+      "playbook": "Playbook",
+      "all": "전체",
+      "factsLabel": "브랜드 현황",
+      "lines": {
+        "today": "지금 할 일을 가장 유용한 순서로 보여 줍니다.",
+        "playbook": "14일 로드맵입니다. 각 단계는 데이터를 바탕으로 자동으로 체크됩니다.",
+        "all": "모든 작업을 한 목록에서 필터링, 정렬, 검색하세요.",
+        "firstDay": "첫 AI 답변이 도착하는 동안 여기서 시작하세요."
+      },
+      "facts": {
+        "rank": "순위",
+        "of": "/ {count}",
+        "answers": "첫 답변",
+        "soFar": "현재까지",
+        "afterFirst": "첫 답변 이후 표시",
+        "done": "이번 주 완료",
+        "doneUnit": "{count, plural, other {개 작업}}",
+        "measuring": "변경 {count}개 측정 중",
+        "playbook": "Playbook",
+        "notStarted": "경로를 선택하세요",
+        "ratio": "{current} / {total}",
+        "steps": "단계 · {day}일째 / 14일",
+        "allSteps": "단계, 모두 완료"
+      },
+      "route": "경로: {route}",
+      "changeRoute": "경로 변경",
+      "doneSteps": {
+        "count": "{count, plural, other {#개 단계 완료}}",
+        "show": "보기",
+        "hide": "숨기기"
+      },
+      "groups": {
+        "waiting": "승인 대기 중",
+        "first": "먼저 할 일",
+        "firstAside": "완료하거나 건너뛸 때까지 여기에 유지됩니다",
+        "playbook": "Playbook 다음 단계",
+        "playbookAside": "{route} · {day}일째 / 14일",
+        "setup": "설정",
+        "setupAside": "각 단계는 데이터를 바탕으로 자동으로 체크됩니다",
+        "next": "다음 예정"
+      },
+      "firstActions": {
+        "title": "첫 작업은 첫 AI 답변과 함께 도착합니다",
+        "progress": "답변 {total}개 중 {current}개가 도착했습니다. 매일 밤 확인해 할 일을 여기에 표시합니다.",
+        "body": "답변을 매일 밤 확인해 할 일을 여기에 표시합니다."
+      },
+      "guideSetup": "추가 연결: 가이드의 권장 설정",
+      "checkWhy": "비즈니스에 맞지 않는 항목은 제거하고 직접 추가하세요.",
+      "verbs": {
+        "open": "열기",
+        "review": "검토",
+        "see": "보기",
+        "track": "추적",
+        "swap": "교체",
+        "choose": "선택",
+        "check": "확인",
+        "close": "닫기"
+      }
     }
   },
   "topicCard": {
@@ -31195,7 +31083,6 @@
       "keptHint": "완료한 단계는 유지됩니다.",
       "goalChanged": "경로를 바꿨습니다. 완료한 단계는 유지됩니다.",
       "changeFailed": "경로를 바꾸지 못했습니다. 다시 시도하세요.",
-      "recommendedBecause": "“{goal}” 목표를 추천합니다:",
       "unassigned": "담당자 없음",
       "assigneeLabel": "이 단계를 맡을 사람",
       "assignedTo": "{name}님에게 지정됨",
@@ -31208,15 +31095,9 @@
       "started": "Playbook을 시작했어요",
       "startFailed": "Playbook을 시작할 수 없었어요. 다시 시도해 주세요.",
       "doneCount": "{total}단계 중 {complete}단계 완료",
-      "next": "다음 단계 · {owner}",
-      "goToNext": "다음 단계로 이동",
       "allDone": "모든 단계를 완료했어요. 14일째 보고서를 계획할 수 있습니다.",
       "phase": "{n} · {name}",
-      "phaseShort": "{n}단계",
-      "phaseDone": "완료",
       "phaseCount": "{total}개 중 {complete}개 완료",
-      "showDone": "완료된 {count, plural, other {#개 단계}} 보기",
-      "hideDone": "완료된 단계 숨기기",
       "minutes": "약 {count}분",
       "hours": "약 {count, plural, other {#시간}}",
       "waiting": "데이터 대기 중",
@@ -31233,8 +31114,6 @@
       "noBrand": "브랜드를 선택하면 해당 Playbook이 표시됩니다.",
       "firstVisit": "· 첫 AI 방문 {date}",
       "recentVisits": "AI 방문이 들어오고 있습니다: 최근 7일 동안 {count}회. 몇 명이 고객이 되었을까요? 코드 없는 방법 두 가지, 3분이면 됩니다.",
-      "route": "경로:",
-      "routeInfo": "모든 경로는 같은 목표로 이어집니다. 경로는 어떤 AI 답변을 먼저 얻을지 정합니다.",
       "seeAllRoutes": "모든 경로 보기",
       "goalLine": "목표: {goal}"
     },
@@ -32385,17 +32264,9 @@
         "see": "여러 페이지의 카드를 한 페이지에 모읍니다.",
         "do": "대시보드를 만들고 보고할 카드를 추가하세요."
       },
-      "playbook": {
-        "see": "사이트 유형에 맞는 로드맵입니다.",
-        "do": "경로를 고르세요. 단계는 데이터에 따라 자동으로 완료됩니다."
-      },
-      "today": {
-        "see": "달라진 점, 할 일, 기다리는 일입니다.",
-        "do": "로그인하면 먼저 여세요."
-      },
       "actions": {
-        "see": "각 작업과 그 이유, 결과입니다.",
-        "do": "맨 위부터 시작하세요."
+        "see": "오늘 할 일, 14일 Playbook, 모든 작업을 한곳에서 볼 수 있습니다.",
+        "do": "로그인하면 먼저 열고 맨 위부터 시작하세요."
       },
       "signals": {
         "see": "최근 결과 이후 달라진 점입니다.",
@@ -32989,7 +32860,7 @@
         "title": "14일 계획 따라가기",
         "s1": "세 가지 경로를 읽어 보세요. 추천 경로가 이유와 함께 맨 앞에 나옵니다.",
         "s2": "<b>{startRoute}</b> 버튼을 클릭하세요.",
-        "s3": "<b>{goToNext}</b> 버튼을 클릭하고 단계를 순서대로 진행하세요. 단계는 데이터에 따라 자동으로 완료됩니다.",
+        "s3": "맨 위부터 단계를 순서대로 진행하세요. 단계는 데이터에 따라 자동으로 완료됩니다.",
         "why": "설정부터 첫 성과까지 다음 단계를 항상 알 수 있습니다."
       },
       "todayStart": {

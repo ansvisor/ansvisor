@@ -4,7 +4,7 @@ route: /dashboard/reports/impact
 keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai, visibility rose with proof, revenue of a proven change]
 synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-27
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -17,7 +17,7 @@ The icon appears once the brand has shipped its first change: a page your CMS co
 
 ## What shipped means
 
-A change is shipped once it went live: published to your CMS, or marked as live when you complete its action in Action Center (**Start measuring**, with the day it went live). A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today's focus**, where you can start an action.
+A change is shipped once it went live: published to your CMS, or marked as live when you complete its action in Action Center (**Start measuring**, with the day it went live). A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today**, where you can start an action.
 
 ## How a change is measured
 

@@ -14,7 +14,6 @@ import { dbClient } from '@/lib/supabase/scoped';
 import { effectiveTimeZone } from '@/lib/time-zone';
 import { dayWindow, todayRevenueOf, yesterdayIn, type TodayRevenue } from '@/lib/today-revenue';
 import type { TodayStanding } from '@/lib/action-center/focus';
-import type { ChangePeriod } from '@/lib/action-center/since';
 import type { TodayDataStatus } from '@/lib/action-center/data-status';
 import type { GettingStartedStatus } from '@/lib/getting-started/steps';
 import type { UserBrandState } from '@/lib/user-brand-state';
@@ -28,11 +27,13 @@ export interface TodayStart {
   overview: Promise<TodayOverview>;
   state: Promise<UserBrandState | null>;
   focus: Promise<FocusCard[] | null>;
+  /** The changes since the last visit: for Chat's get_today only (Signals lists them on the page). */
   changes: Promise<TodayChanges | null>;
   waiting: Promise<TodayWaiting | null>;
+  /** Getting started's steps: for Chat's get_today only (the playbook's setup phase has them). */
   setup: Promise<GettingStartedStatus | null>;
   standing: Promise<TodayStanding | null>;
-  /** The playbook's next step, first on Today: on the first day too. */
+  /** The playbook's next steps: on the first day too, its setup steps. */
   playbook: Promise<PlaybookView | null>;
   /** How far the brand's data has come, and the findings watched until then. */
   dataStatus: Promise<TodayDataStatus | null>;
@@ -47,18 +48,17 @@ export interface TodayStart {
  * call. The browser runs Server Actions one at a time, so Today's parts,
  * each asked for on its own, read one after another; here they start
  * together on the server, and each part comes back as soon as it has
- * read. The focus and the changes read from the person's last visit, the
- * changes over `period`, the person's last pick (null: the brand's default),
- * and the normal day's parts start once the overview says the brand has
- * answers (a failed overview reads them, as the page then shows the normal
- * day). Each part fails on its own, and only its part stays away.
+ * read. The focus and the changes read from the person's last visit, and
+ * the normal day's parts start once the overview says the brand has answers
+ * (a failed overview reads them, as the page then shows the normal day).
+ * `hidden` is the menu sections the person doesn't see, for the changes and
+ * the setup steps Chat reads; null, as the page asks, reads neither. Each part fails on its own, and only its part stays away.
  */
 export async function getTodayStart(
   brandId: string,
   browserZone: string | null,
-  hidden: string[],
+  hidden: string[] | null,
   ended: boolean,
-  period: ChangePeriod | null = null,
 ): Promise<TodayStart> {
   const overview = getTodayOverview(brandId, browserZone);
   const state = readUserBrandState(brandId);
@@ -75,9 +75,11 @@ export async function getTodayStart(
     overview,
     state,
     focus: on(['normal', 'ended'], async () => getTodayFocus(brandId, await seenAt)),
-    changes: on(['normal'], async () => getTodayChanges(brandId, await seenAt, hidden, period)),
+    changes: on(hidden ? ['normal'] : [], async () =>
+      getTodayChanges(brandId, await seenAt, hidden ?? [], null),
+    ),
     waiting: on(['normal'], () => getTodayWaiting(brandId, browserZone)),
-    setup: on(['normal'], () => getGettingStarted(brandId)),
+    setup: on(hidden ? ['normal'] : [], () => getGettingStarted(brandId)),
     standing: on(['normal'], () => getTodayStanding(brandId)),
     playbook: on(['normal', 'day1'], () => getPlaybook(brandId)),
     dataStatus: on(['normal'], () => getTodayDataStatus(brandId)),

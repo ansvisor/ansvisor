@@ -51,7 +51,6 @@
         "notion",
         "copy as ticket",
         "today",
-        "todays focus",
         "agent work",
         "i approve first",
         "agent starts on its own",
@@ -106,7 +105,10 @@
         "suggested actions",
         "accept action",
         "to do",
-        "take on an action"
+        "take on an action",
+        "all actions",
+        "today playbook all",
+        "do these first"
       ],
       "synonyms": [
         "did my change work",
@@ -130,19 +132,19 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
-          "text": "An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one \"Capture AI traffic\" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab."
+          "text": "An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one \"Capture AI traffic\" action with six linked signals, not six rows. New actions are added after the daily tracking run. The **Actions** tab shows them in three views: **Today**, **Playbook** and **All**. This article is about **All**, the whole list."
         },
         {
-          "heading": "Today's focus",
-          "text": "What to do today is on the **Today** tab: **Today's focus** lists your three highest-impact open actions that are yours or no one's yet, ranked as your daily suggestion in Chat is. That's the **Priority Score**, plus a little for each day an action has waited and for writing you can start in the Content Editor now. The **Actions** tab lists every open action; sort it by Priority to see what comes next."
+          "heading": "What to do first",
+          "text": "What to do now is on **Today**: **Do these first** lists your three highest-impact open actions that are yours or no one's yet, ranked as your daily suggestion in Chat is. That's the **Priority Score**, plus a little for each day an action has waited and for writing you can start in the Content Editor now. **All** lists every open action, highest Priority Score first."
         },
         {
           "heading": "Agent work",
-          "text": "When Chat is on, the **Agent work** gear beside **Today's focus** sets how far your workspace's agents go without a person:\n\n- **I approve first**, where every workspace starts: each change an agent makes waits for someone's OK.\n- **Agent starts on its own**: each agent follows its own mode, **Ask me first**, **Auto** or **Full auto**.\n\nEither way, agents always ask before publishing or sending. The exception is an agent an Admin has allowed to publish and send on its own. Only Admins change the setting; everyone sees it, with who changed it last and when. The panel opens above the gear, clear of the focus rows' buttons. It is also in **Settings › Chat**."
+          "text": "When Chat is on, the **Agent work** gear beside **Do these first** on Today sets how far your workspace's agents go without a person:\n\n- **I approve first**, where every workspace starts: each change an agent makes waits for someone's OK.\n- **Agent starts on its own**: each agent follows its own mode, **Ask me first**, **Auto** or **Full auto**.\n\nEither way, agents always ask before publishing or sending. The exception is an agent an Admin has allowed to publish and send on its own. Only Admins change the setting; everyone sees it, with who changed it last and when. The panel opens above the gear, clear of the rows' buttons. It is also in **Settings › Chat**."
         },
         {
           "heading": "Action categories",
@@ -154,11 +156,11 @@
         },
         {
           "heading": "Summary cards",
-          "text": "Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities** to narrow the table to what it counts, and click it again to clear it.\n\n- **Open actions**: how many are open, a bar splitting them into at risk (red), opportunities (green) and the rest, and a line with **closed this week**, **in progress** and **refreshed this week**. Click **in progress** to list the actions someone is working on.\n- **Start here**: your top actions, the five highest-priority open ones, with the highest priority level among open actions, such as **Critical**.\n- **At risk**: open Recover and Fix actions, with their share of the open ones.\n- **Opportunities**: open Growth actions, with their share."
+          "text": "Four cards open **Summary**, beside **List** and **Board**. Click **Start here**, **At risk** or **Opportunities** to see the actions it counts on the **List**; the chip's **×** there clears it.\n\n- **Open actions**: how many are open, a bar splitting them into at risk (red), opportunities (green) and the rest, and a line with **closed this week**, **in progress** and **refreshed this week**. Click **in progress** to list the actions someone is working on.\n- **Start here**: your top actions, the five highest-priority open ones, with the highest priority level among open actions, such as **Critical**.\n- **At risk**: open Recover and Fix actions, with their share of the open ones.\n- **Opportunities**: open Growth actions, with their share."
         },
         {
           "heading": "Filters",
-          "text": "The list's white card holds its filters: the category chips, **New action** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee**, **Source**, **Worked by** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
+          "text": "The list's card has **New action** beside the views, then its filters: the category chips and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee**, **Source**, **Worked by** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number beside **All**; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
         },
         {
           "heading": "Where an action came from",
@@ -166,7 +168,7 @@
         },
         {
           "heading": "New and closed actions",
-          "text": "The **Open actions** card reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
+          "text": "The **Open actions** card on **Summary** reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; the chip's **×** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
         },
         {
           "heading": "When a finding becomes an action",
@@ -182,11 +184,11 @@
         },
         {
           "heading": "Sort the list",
-          "text": "The list opens on **Recently updated**: the most recently changed action first, by the date in the **Updated** column. **Sort** also offers **Priority**, the highest Priority Score first, and **Due date**, the soonest first.\n\nClick the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.\n\nFilters and the sort are kept in the page's address, so a sorted, filtered view can be shared."
+          "text": "The list opens on **Priority**: the highest Priority Score first. **Sort** also offers **Recently updated**, the most recently changed action first, by the date in the **Updated** column, and **Due date**, the soonest first.\n\nClick the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.\n\nFilters and the sort are kept in the page's address, so a sorted, filtered view can be shared."
         },
         {
           "heading": "Board view",
-          "text": "**List** and **Board**, at the right of the tabs, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **List** with **Status: Completed**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, source, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
+          "text": "**List** and **Board**, at the right of the tabs, switch how **All** shows the actions. It starts on **List**; a Board link opens on it.\n\nThe Board's columns are **Suggested**, **To do**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **List** with **Status: Completed**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its titles stay in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the score, source, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. Its button moves it on: **To do** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's."
         },
         {
           "heading": "Suggested and To do",
@@ -198,7 +200,7 @@
         },
         {
           "heading": "Summary view",
-          "text": "**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen. It's for an account manager or an executive and only reads; the list's filters don't apply to it.\n\n- **Came in**: actions created this month.\n- **Taken on**: actions accepted from Suggested or sent here by a person this month.\n- **Done**: actions completed this month.\n- **Stuck**: open actions that are stale or past their due date.\n\n**Who did the work** splits the month's done actions three ways: agents on their own, agents with the team (an agent prepared it and a person approved or finished it), and the team alone.\n\n**Measured results** lists the latest done actions whose result was measured as better: a higher position or more citations. Nothing is estimated.\n\n**Copy summary** copies these lines for a report or a chat."
+          "text": "**Summary**, beside **List** and **Board**, shows this month so far for the brand on one screen, under the four cards. It's for an account manager or an executive and only reads; the list's filters don't apply to it.\n\n- **Came in**: actions created this month.\n- **Taken on**: actions accepted from Suggested or sent here by a person this month.\n- **Done**: actions completed this month.\n- **Stuck**: open actions that are stale or past their due date.\n\n**Who did the work** splits the month's done actions three ways: agents on their own, agents with the team (an agent prepared it and a person approved or finished it), and the team alone.\n\n**Measured results** lists the latest done actions whose result was measured as better: a higher position or more citations. Nothing is estimated.\n\n**Copy summary** copies these lines for a report or a chat."
         },
         {
           "heading": "Results by kind in Summary",
@@ -226,7 +228,7 @@
         },
         {
           "heading": "Add an action yourself",
-          "text": "Admins and managers can add work of their own with **New action**, beside the category chips (at the right of the tabs while the list is empty). Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
+          "text": "Admins and managers can add work of their own with **New action**, at the right of the **Actions** card on every view. Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
         },
         {
           "heading": "Stale actions",
@@ -270,7 +272,7 @@
         },
         {
           "heading": "Assign work",
-          "text": "An action with no one on it belongs to **Everyone** in the workspace until someone takes it. Pick a teammate in the action's **Assignee** field, and set a **Due date** if it has one: click the date to open a calendar in your language, pick a day with the mouse or the arrow keys and Enter, or use **Today**; **Clear** removes it. The date saves as you pick it. The **Assignee** filter on the Actions tab shows one person's actions, or **Everyone** for the unassigned ones."
+          "text": "An action with no one on it belongs to **Everyone** in the workspace until someone takes it. Pick a teammate in the action's **Assignee** field, and set a **Due date** if it has one: click the date to open a calendar in your language, pick a day with the mouse or the arrow keys and Enter, or use **Today**; **Clear** removes it. The date saves as you pick it. The **Assignee** filter on **All** shows one person's actions, or **Everyone** for the unassigned ones."
         },
         {
           "heading": "Export actions",
@@ -352,7 +354,10 @@
         "signals",
         "kpis",
         "history",
-        "prioritized work"
+        "prioritized work",
+        "today",
+        "playbook",
+        "all actions"
       ],
       "synonyms": [
         "to-do list",
@@ -362,15 +367,15 @@
         "home page"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
-          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics & Data** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
+          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics & Data** group: it opens on **Today**, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
         },
         {
           "heading": "The tabs",
-          "text": "Every tab is titled **Action Center**, with a line about the tab under it. At the right of the tabs sit the tab's date range and its actions, such as **Export CSV**; a less used action shows as an icon that names itself when you point at it.\n\n- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- Past actions are on **Actions › List** (**Status: Completed**); the month and **Results by kind** on **Summary**, where **KPIs** opens.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
+          "text": "Every tab is titled **Action Center**, with a line about the tab under it. At the right of the tabs sit the tab's date range and its actions, such as **Export CSV**; a less used action shows as an icon that names itself when you point at it.\n\n- **Actions**: the work, in one card with three views. **Today** is what to do now, **Playbook** your 14-day road map, and **All** every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n\nPast actions are in **All** with **Status: Completed**; the month and **Results by kind** are on **All › Summary**, where **KPIs** opens.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for your OK** on Today."
         },
         {
           "heading": "How the work flows",
@@ -382,7 +387,7 @@
         },
         {
           "heading": "A weekly routine",
-          "text": "Start each day from **Today's focus**, and work from the **Start here** card on **Actions** each week. Assign each action, set a due date, and close it as **Completed** when its tasks are done, so History can measure the result."
+          "text": "Start each day from **Do these first** on **Today**, and look over **All** each week. Assign each action, set a due date, and close it as **Completed** when its tasks are done, so History can measure the result."
         }
       ]
     },
@@ -402,7 +407,10 @@
         "lost citation",
         "signal status",
         "signal code",
-        "find signal by number"
+        "find signal by number",
+        "being watched",
+        "collecting data",
+        "early findings"
       ],
       "synonyms": [
         "alerts",
@@ -411,7 +419,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -420,6 +428,10 @@
         {
           "heading": "Cards and filters",
           "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it. A thin line tops each card: yellow on Total, else orange.\n\nThe list's white card holds its filters: the categories (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit), **Platform** and search. The filters stay in view as the rows scroll. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range, downloads the signals in view."
+        },
+        {
+          "heading": "Findings being watched",
+          "text": "Above the cards, a bar lists the findings Ansvisor is still watching, and for a new brand how far its data has come, such as **Collecting data · 3/7 runs**. A finding becomes an action only once its evidence is strong enough: a change in AI answers must last about 3 runs, so a one-night drop is never a task. The bar goes away once nothing is waiting."
         },
         {
           "heading": "Signal status",
@@ -468,7 +480,7 @@
         "urgency"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -484,7 +496,7 @@
         },
         {
           "heading": "Past success",
-          "text": "On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as **Results by kind** on **Actions › Summary** counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.\n\nWith two results or more, the **Actions** list shows the track next to the score, for example **4 of 7 worked**; hover it for the full sentence. Today's focus cards say it too. It's a count of what happened, never a forecast."
+          "text": "On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as **Results by kind** on **Actions › Summary** counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.\n\nWith two results or more, the **Actions** list shows the track next to the score, for example **4 of 7 worked**; hover it for the full sentence. It's a count of what happened, never a forecast."
         },
         {
           "heading": "When the score changes",
@@ -711,7 +723,7 @@
     },
     {
       "id": "action-center/getting-started-steps",
-      "title": "Finish setting up: the 7 set-up steps",
+      "title": "The set-up steps of a new brand",
       "route": "/dashboard/action-center/today",
       "keywords": [
         "getting started",
@@ -719,27 +731,26 @@
         "setup steps",
         "onboarding checklist",
         "new brand",
-        "hide setup",
-        "show setup again",
         "product feed",
         "product catalog",
         "turn on conversions",
-        "first ai visit"
+        "first ai visit",
+        "recommended setup",
+        "setup phase"
       ],
       "synonyms": [
         "first steps",
         "setup list",
         "where do I start",
         "onboarding",
-        "bring back getting started",
-        "reopen setup card"
+        "finish setting up card"
       ],
       "plan": "all",
-      "updated": "2026-12-13",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
-          "text": "These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done."
+          "text": "The steps that set a brand up are the **Setup** phase of the **Playbook**, a view of the Action Center's **Actions** tab. Each one has its button and ticks itself from your data. On a brand's first day **Today** lists the open ones first; after that, the next two open steps show there under **Next in your playbook**. **Guide › Recommended setup** lists everything worth connecting."
         },
         {
           "heading": "The 7 steps",
@@ -751,19 +762,19 @@
         },
         {
           "heading": "Turn on conversions",
-          "text": "Once the snippet has seen AI visits, admins and managers get one more step right after it: **Turn on conversions**, with how many AI visits came in the last 7 days. Conversions show how many of those visitors filled a form or ordered. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way, each with its button. Two need no code: connect Google Analytics, or add a thank-you page. The step ticks itself once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order."
+          "text": "Once the snippet has seen AI visits, admins and managers get one more step right after it: **Turn on conversions**, with how many AI visits came in the last 7 days. Conversions show how many of those visitors filled a form or ordered. Its button opens **AI Traffic › Revenue ledger**, which lists every way, each with its button. Two need no code: connect Google Analytics, or add a thank-you page. The step ticks itself once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order."
         },
         {
           "heading": "Search Console and Analytics",
           "text": "**Connect Google Search Console** and **Connect Google Analytics** are optional. A skipped one counts as done, and you can still connect later from Settings. Without either one, prompt and content suggestions are less accurate."
         },
         {
-          "heading": "Hide the card",
-          "text": "**Hide** takes the card away. For admins and managers it hides the steps for everyone on the brand; for anyone else, only for themselves. Steps you finished stay done.\n\nTo bring it back, click **Getting started · 2 steps left** next to the date line at the top of Today. The link shows while the card is hidden and steps are left. If an admin or manager hid the steps for the brand, only an admin or manager can bring them back.\n\nA brand added to an organization that already has one asks first, on Today, whether to run the set-up steps for it."
+          "heading": "Skip a step",
+          "text": "Admins and managers can **Skip for now** any step. It counts as complete and moves to the line of done steps at the end of the list; **Show** opens that line, and **Bring back** returns the step. Steps you finished stay done."
         },
         {
           "heading": "Steps are not actions",
-          "text": "The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Today's focus**, and opening Visibility, your AI answers, Mentions, Citations and AI Traffic & Revenue needs no step of its own."
+          "text": "The set-up steps are not actions: they have no Priority Score and never come from signals. Your first work on content comes from **Do these first** on Today, and opening Visibility, your AI answers, Mentions, Citations and AI Traffic & Revenue needs no step of its own."
         }
       ]
     },
@@ -890,11 +901,11 @@
         "incomplete tasks"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
-          "text": "A task the AI writes without its **URL**, its **Change**, **Done when** or **How we check** doesn't reach the action's task list. It waits on the Action Center's **Needs review** page instead, with what it misses. Admins and managers open it from **Waiting for you** on the **Today** tab; only they review tasks."
+          "text": "A task the AI writes without its **URL**, its **Change**, **Done when** or **How we check** doesn't reach the action's task list. It waits on the Action Center's **Needs review** page instead, with what it misses. Admins and managers open it from **Waiting for your OK** on **Today**; only they review tasks."
         },
         {
           "heading": "Approve a task",
@@ -912,7 +923,7 @@
     },
     {
       "id": "action-center/today",
-      "title": "Today in the Action Center",
+      "title": "Today: what to do now",
       "route": "/dashboard/action-center/today",
       "keywords": [
         "today",
@@ -926,32 +937,19 @@
         "done today",
         "let the agent do it",
         "review and approve",
-        "start the first task",
         "agent can do",
         "assigned to me",
         "done yesterday",
         "open a new area",
         "see topic ideas",
-        "playbook tab",
         "your playbook",
         "next step",
-        "todays focus",
-        "since yesterday",
-        "changes in the last 7 days",
-        "lasting change",
-        "seen in runs",
-        "30 days",
         "waiting for you",
         "finish setting up",
-        "where you stand",
         "rank",
-        "primary rivals",
         "visibility score",
         "new area to track",
         "waiting because the plan is full",
-        "up next",
-        "later",
-        "source chips",
         "daily suggestion",
         "where an action came from",
         "collecting data",
@@ -970,7 +968,13 @@
         "yesterday ai brought",
         "ai revenue yesterday",
         "orders from ai yesterday",
-        "revenue ledger line"
+        "revenue ledger line",
+        "actions tab",
+        "today playbook all",
+        "waiting for your ok",
+        "do these first",
+        "next in your playbook",
+        "facts row"
       ],
       "synonyms": [
         "start page",
@@ -980,79 +984,75 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
-          "text": "**Today** is the **Action Center**'s home tab: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead."
+          "text": "**Today** is the first view of the **Actions** tab in the **Action Center**: what to do now for one brand, in one list. **Action Center**, first under **Execution** in the main menu, always opens here. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead."
         },
         {
-          "heading": "The tabs",
-          "text": "The Action Center has five tabs: **Playbook**, **Today**, **Actions**, **Signals** and **Agents**. **Playbook** is your brand's 14-day road map: the Action Center opens there until your first wins are done, then here. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **Actions › Summary**; past actions are on **Actions › List**. Admins and managers open **Needs review** from **Waiting for you** on Today.\n\nBeside **Agents** is how many of your agent runs wait for you."
+          "heading": "Actions, Signals and Agents",
+          "text": "The Action Center has three tabs: **Actions**, **Signals** and **Agents**. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu; beside it is how many of your agent runs wait for you.\n\nThe **Actions** card switches between three views, each with its count:\n\n- **Today**: what to do now.\n- **Playbook**: your brand's 14-day road map, with how many steps are left.\n- **All**: every action in one table, with how many are open.\n\n**KPIs** opens from **All › Summary**, and past actions are in **All** with **Status: Completed**. What changed is on **Signals**."
         },
         {
           "heading": "The top of the page",
-          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change). A thin coloured line tops each step: green on **AI answers**, yellow on **Actions**, orange on **Results** and blue-grey on the others."
+          "text": "The top line has the date, the brand and when AI answers last came in. Under the tabs, one thin row says how the brand is doing. It is the same on **Today**, **Playbook** and **All**:\n\n- **Visibility score**: out of 100 from the latest run, and its change since the run before.\n- **Rank**: among your **Direct competitor** brands or, with none marked, competitors named in 10+ prompts.\n- **Done this week**: actions completed this week. Beside it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**.\n- **Playbook**: the steps done and the day of the 14, or **choose a route** before it starts.\n\nA dash means there is nothing to show yet. To ask about any of it, use **Ask Ansvisor** in the header."
         },
         {
           "heading": "What AI brought yesterday",
-          "text": "When the **Revenue ledger** has something for yesterday, a line near the top of Today says what AI visitors brought, such as **Yesterday AI brought 3 orders, ₺5,630**. Orders show their revenue in the currency most of them came in; other currencies are counted, never added together. Forms, Google Analytics purchases or key events, and HubSpot deals won or opened follow on their own, never added to the orders. Yesterday is the date before today on your clock, with the figures the ledger shows for that date. Click the line to open **AI Traffic › Revenue ledger**. Everyone who can open the brand sees it; with nothing yesterday, it doesn't show."
+          "text": "When the **Revenue ledger** has something for yesterday, a line under the card on Today says what AI visitors brought, such as **Yesterday AI brought 3 orders, ₺5,630**. Orders show their revenue in the currency most of them came in; other currencies are counted, never added together. Forms, Google Analytics purchases or key events, and HubSpot deals won or opened follow on their own, never added to the orders. Yesterday is the date before today on your clock, with the figures the ledger shows for that date. Click the line to open **AI Traffic › Revenue ledger**. Everyone who can open the brand sees it; with nothing yesterday, it doesn't show."
         },
         {
           "heading": "AI visits with no conversions measured",
-          "text": "For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line above **Waiting for you** says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show, and it never shows beside the line about what AI brought yesterday."
+          "text": "For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line under the card says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show, and it never shows beside the line about what AI brought yesterday."
         },
         {
-          "heading": "Waiting for you and Where you stand",
-          "text": "Under the loop strip sit two cards (stacked on a narrow screen):\n\n- **Waiting for you**: this brand's agent work waiting for your OK, drafts waiting for your review (whoever wrote them, linked to **Library › In review**), tasks due today or overdue, weekly reminders, and for admins and managers, tasks in **Needs review** and new prompt ideas from Search Console or Analytics. Sections off your menu are left out.\n- **Where you stand**: your Visibility score out of 100 from the latest run, dated, its change since the run before, your rank among primary rivals (marked **Direct competitor**) or, with none marked, competitors named in 10+ prompts, and the gap to the next brand. Before a score is in, it says so.\n\nEach card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Ansvisor** in the header, on every page."
+          "heading": "Waiting for your OK",
+          "text": "**Waiting for your OK** comes first on Today, and only when something waits. Each row has one button that opens it:\n\n- agent work waiting for your OK\n- drafts waiting for review, whoever wrote them\n- tasks due today or overdue, and weekly reminders\n- for admins and managers: tasks in **Needs review**, new prompt ideas from Search Console or Analytics, and prompts waiting because the plan is full\n\nWhat broke, such as a failed agent run, comes first. Sections off your menu are left out."
         },
         {
           "heading": "A paused brand, or no new run",
-          "text": "For a paused brand, or one whose last run finished more than 36 hours ago, **Where you stand** shows the day of that run in place of the change, and **Results** in the loop shows the score without one: nothing new came in to move it. A paused brand's **Prompts** cell says **Paused**."
+          "text": "For a paused brand, or one whose last run finished more than 36 hours ago, **Visibility score** shows the day of that run in place of the change: nothing new came in to move it."
         },
         {
-          "heading": "Today's focus on the List",
-          "text": "On the **List**, the work comes first: under the line about what AI brought yesterday sits the dark **Today's focus** strip (how many tasks, about how long those left take, how many are done today, and **Start the first task**), then **Today's focus** itself. Each row starts with a status box: empty for to do, blue for in progress, green with a tick for done. Each has one main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) that keeps its place; a long label ends in \"…\". Tasks completed today follow the open ones, with the time they were done and \"Result will be measured on the next runs\". After a plan ends, the strip and done rows don't show."
+          "heading": "Do these first",
+          "text": "**Do these first** shows your three highest-impact actions, picked as Chat's daily suggestion picks them, highest impact first, then by priority. They stay until you finish them.\n\nEach row has the Priority Score, the title, where the action came from, why it matters and how many of its steps are done. **Start**, **Continue** or **Review** opens it. **Let the agent do it** shows when an agent can do the first step. **Skip** hides an action from Today for 7 days without changing it. A new one is marked **New**.\n\nWhat was completed today follows the open rows, with the time and \"Result will be measured on the next runs\"."
         },
         {
-          "heading": "Today's focus",
-          "text": "It runs across the page, at the top of the List.\n\n**Today's focus** shows your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**."
+          "heading": "Where the changes are",
+          "text": "What moved is on the other pages, so Today keeps to the work. **Signals** lists every change with its evidence, over 7, 30 or 90 days. **Brand Visibility › Overview** sums up what moved under your goal, and **Visibility › Lost this week** lists what slipped. You can also ask Chat \"What changed since yesterday?\".\n\nSingle-day swings are normal in AI answers, so one bad night is never a task on its own."
         },
         {
-          "heading": "Changes in the last 7 days",
-          "text": "Up to 5 rows of the biggest changes over the period you pick: **Yesterday**, **7 days** or **30 days**. A brand's first week opens on **Yesterday**, then on **7 days**; your pick is remembered.\n\n- Each row is marked **Up**, **Down** or **Rival** and says how many of the period's runs it was seen in (\"Seen in 5 of 5 runs\").\n- **Lasting change**: seen in 3 or more runs in a row, up to the latest.\n- **Why?** opens the signal; click a row to open its action.\n- Over 7 or 30 days, a line shows your average score against the period before and your rank move (#6 → #3).\n\nSingle-day swings are normal in AI answers, so **Yesterday** is for information only. Changes of one kind share a row; **Show all** lists each. Rival rows name them: **Acme, Bravo and 1 more**. Low-impact ones are in **All signals**."
-        },
-        {
-          "heading": "Up next, Later and the source chips",
-          "text": "Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its status box, Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.\n\nEach action is tagged with where it came from, and the chips above the focus show only those:\n\n- **Lost**: a Recover action, about visibility, citations or traffic you lost.\n- **Content Plan**: sent from a draft in the Content Editor.\n- **Opportunities**: sent from **Content › Opportunities** or a Visibility opportunity.\n- **Site Audit**: sent from a Site Audit report.\n- **Daily suggestion**: today's suggestion for you in the Chat Inbox.\n\nA chip shows only when an action has that source. Actions the nightly check raised on its own are under **All**. The chips don't change the order."
+          "heading": "What comes after the first three",
+          "text": "Open **All** on the same card: it lists every open action, highest Priority Score first, so the ones after Today's three follow in order. Each row says where the action came from, and the **Source** filter lists one source's actions, such as **Site Audit** or **Content**."
         },
         {
           "heading": "List or Board",
-          "text": "At the right of the tabs, **List** and **Board** switch how Today shows your work, as on the Actions tab. **List** is the page described above and is where Today opens. The choice is kept in the page's address, so a refresh or a shared link keeps it."
+          "text": "At the right of the tabs, **List** and **Board** switch how Today shows your work, as on **Playbook** and **All**. **List** is the page described above and is where Today opens. The choice is kept in the page's address, so a refresh or a shared link keeps it."
         },
         {
           "heading": "Today's Board",
-          "text": "**Board** shows the dark **Today's focus** strip (how many tasks today has, about how long those left take, why to start with the first, how many are done, and **Start the first task**), then three columns:\n\n- **To do** and **In progress**: your focus, the same actions **Today's focus** lists.\n- **Done**: actions completed on the brand today, on your clock. A done card says its result will be measured on the next runs.\n\nChips show only what an agent can do, high impact, a category or what is assigned to you. A card's main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) opens it. Drag a card, or use its small button, to change its status; completing asks when the change went live. Under the board, how many tasks were done yesterday."
+          "text": "**Board** shows your work in three columns:\n\n- **To do** and **In progress**: the same actions **Do these first** lists.\n- **Done**: actions completed on the brand today, on your clock. A done card says its result will be measured on the next runs.\n\nChips show only what an agent can do, high impact, a category or what is assigned to you. A card's main button (**Let the agent do it**, **Review and approve**, **Continue** or **Start**) opens it. Drag a card, or use its small button, to change its status; completing asks when the change went live. Under the board, how many tasks were done yesterday."
         },
         {
-          "heading": "Your playbook",
-          "text": "Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a route is picked, it names the recommended route to your goal and **Choose a route** opens the choice. It shows on a brand's first day too, and is gone once every step is done."
+          "heading": "Next in your playbook",
+          "text": "The last group on Today has the next two open steps of your 14-day playbook, with the same buttons as on **Playbook**: do the step, or **Skip for now**. Before a route is picked, one row names the recommended route and **Choose** opens the choice. The group is gone once every step is done. To give a step to a teammate, open **Playbook**."
         },
         {
-          "heading": "Finish setting up",
-          "text": "The set-up steps (the AI traffic snippet, turning on conversions once AI visits come in, KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back."
+          "heading": "Set-up steps",
+          "text": "The set-up steps, such as the AI traffic snippet, competitors, topics, Search Console and Analytics, are the **Setup** phase of your **Playbook**. The next open ones show on Today under **Next in your playbook**. More to connect is in **Guide › Recommended setup**."
         },
         {
           "heading": "Prompts waiting · plan full",
-          "text": "When your plan's prompt locations are all in use, prompts you add are saved as **Waiting · plan full**: kept, but not tracked. Admins and managers see them under **Waiting for you**, with **Make room**, and on Starter, **See Growth**. A waiting prompt never starts by itself when a prompt location frees up; Today says \"1 prompt location free\" instead, so you pick which one to track.\n\n**Make room** opens Tracked Prompts and lists prompts you could pause, least useful first: low demand, and AI rarely names you there. Your other brands' prompts are listed too, since the limit is shared. A prompt in several locations needs that many prompt locations. **Pause it and track this one** does both at once; if tracking fails, the paused prompts are tracked again."
+          "text": "When your plan's prompt locations are all in use, prompts you add are saved as **Waiting · plan full**: kept, but not tracked. Admins and managers see them under **Waiting for your OK**, with **Swap**, and on Starter, **See Growth**. A waiting prompt never starts by itself when a prompt location frees up; Today says \"1 prompt location free\" instead, so you pick which one to track.\n\n**Swap** opens Tracked Prompts and lists prompts you could pause, least useful first: low demand, and AI rarely names you there. Your other brands' prompts are listed too, since the limit is shared. A prompt in several locations needs that many prompt locations. **Pause it and track this one** does both at once; if tracking fails, the paused prompts are tracked again."
         },
         {
           "heading": "A brand's first day",
-          "text": "Before the first answers are in, Today asks you to check the prompts we track for you: remove any that don't fit, add your own, then **Looks good**. Suggestions already stored for the brand show under **Worth tracking too**, and **While you wait** lists the set-up steps left and Chat's tour."
+          "text": "Before the first answers are in, Today lists the setup, with how many answers have come in:\n\n- **Check the prompts we track for you**: **Check** opens the list on the page. Remove any that don't fit, add your own, then **Looks good**. Suggestions already stored for the brand show under **Worth tracking too**.\n- The playbook's open set-up steps, each with its button, then choosing a route.\n\n**Coming next** says your first actions come with your first AI answers. Steps already done fold into one line, and **Recommended setup in Guide** lists more to connect."
         },
         {
           "heading": "While your data builds up",
-          "text": "For a new brand, a bar at the top of Today says how far its data has come, such as **Collecting data · 3/7 runs**. Ansvisor opens an action only once its evidence is strong enough:\n\n- **Ready now**: Site Audit fixes and urgent alerts, measured from your site. They don't wait.\n- **Being watched**: early findings from AI answers, not actions yet. Each says how far it has come, such as \"3/7 runs\". Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform.\n- **Weekly plan**: your first weekly plan opens on run 7.\n\nSearch Console, Analytics and AI traffic trends wait for 28 days of data, and a drop across your brand opens once it has held 3 nights. Until then the bar lists them as watched. It goes away once nothing is waiting."
+          "text": "For a new brand, a bar on **Signals**, and on Today while nothing is there to do first, says how far its data has come, such as **Collecting data · 3/7 runs**. Ansvisor opens an action only once its evidence is strong enough:\n\n- **Ready now**: Site Audit fixes and urgent alerts, measured from your site. They don't wait.\n- **Being watched**: early findings from AI answers, not actions yet. Each says how far it has come, such as \"3/7 runs\". Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform.\n- **Weekly plan**: your first weekly plan opens on run 7.\n\nSearch Console, Analytics and AI traffic trends wait for 28 days of data, and a drop across your brand opens once it has held 3 nights. Until then the bar lists them as watched. It goes away when nothing waits."
         },
         {
           "heading": "Changes must last before an action opens",
@@ -1060,19 +1060,19 @@
         },
         {
           "heading": "Mondays",
-          "text": "On Mondays, once the brand has a full week of answers, **Last week** sums up visibility against the week before, the actions done and the results that came in, with a link to Reports. The focus reads **This week's focus**."
+          "text": "On Mondays, once the brand has a full week of answers, **Last week** sums up visibility against the week before, the actions done and the results that came in, with a link to Reports. It sits under the card."
         },
         {
           "heading": "Open a new area",
-          "text": "In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the focus, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **New topics** on Prompt Suggestions, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place."
+          "text": "In a brand's first two weeks, admins and managers may see **Next step: Open a new area** under the card, when topic ideas are waiting on **Prompts › Suggestions**. It says how many of your catalog's categories no topic covers, or names the ideas. **See topic ideas** opens **New topics** on Prompt Suggestions, where one click adds a topic with its prompts; the first answers come within 24 hours. **Not now** hides it for you for 30 days. From the third week, **New area to track** takes its place."
         },
         {
           "heading": "New area to track",
-          "text": "On your Monday, or once today's focus is finished, admins and managers may see **New area to track** under the focus: one topic you don't track yet, when what Ansvisor already has makes a strong case for it. That is a catalog category with 3 or more products, 3 or more Search Console or Analytics prompt ideas about it, or prompt ideas from ChatGPT Business Hub. The card says why, and how many prompt locations it needs and has left on your plan. It waits until your workspace is two weeks old.\n\n**Suggest 5 prompts** adds the topic and lists the prompt ideas you already have for it; with none, it writes 5. Tick the ones to track: past your plan's prompt locations, they are saved as waiting. **Not now** hides that topic for you for 30 days."
+          "text": "On your Monday, or once **Do these first** is finished, admins and managers may see **New area to track** under the card: one topic you don't track yet, when what Ansvisor already has makes a strong case for it. That is a catalog category with 3 or more products, 3 or more Search Console or Analytics prompt ideas about it, or prompt ideas from ChatGPT Business Hub. The card says why, and how many prompt locations it needs and has left on your plan. It waits until your workspace is two weeks old.\n\n**Suggest 5 prompts** adds the topic and lists the prompt ideas you already have for it; with none, it writes 5. Tick the ones to track: past your plan's prompt locations, they are saved as waiting. **Not now** hides that topic for you for 30 days."
         },
         {
           "heading": "After a plan or trial ends",
-          "text": "Tracking stops, and Today shows one card instead: your plan or free trial ended, with **See plans** for an admin. Everything you set up stays, and a plan brings Today back."
+          "text": "Tracking stops, and Today says your plan or free trial ended, with **See plans** for an admin. The row at the top shows what the trial brought: your score, what was done, the open actions and the prompts saved. The open actions stay listed under **Ready when you pick a plan**. Everything you set up stays, and a plan brings Today back."
         }
       ]
     },
@@ -2371,11 +2371,11 @@
         },
         {
           "heading": "Ask about Today, your agents and their runs, and past actions over any range",
-          "text": "Chat reads what these pages show you:\n\n- **Today**: your focus cards in their order, **Since yesterday**, **Waiting for you**, where you stand and, on Mondays, **Last week**. Asked on Today, \"What should I do first?\" means your first focus card. Chat reads your own Today, so it answers in your chats, not in an agent's run.\n- **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.\n- **Past actions**: the actions of any period, by status, type, priority, source or search, newest first, as **Actions › List** lists the closed ones.\n- **Signals**: the summary cards over a period."
+          "text": "Chat reads what these pages show you:\n\n- **Today**: what waits for your OK, **Do these first** in its order, what changed since yesterday, where you stand and, on Mondays, **Last week**. Asked on Today, \"What should I do first?\" means the first of **Do these first**. Chat reads your own Today, so it answers in your chats, not in an agent's run.\n- **Agents**: your agents by tab (**Mine**, **Workspace**, **Paused**, **Archived**), each with its schedule, mode and last run, and one agent's runs on this brand: when each ran, how it ended, and which wait for your OK. Only agents you can see.\n- **Past actions**: the actions of any period, by status, type, priority, source or search, newest first, as **Actions › List** lists the closed ones.\n- **Signals**: the summary cards over a period."
         },
         {
           "heading": "Work through your Action Center tasks",
-          "text": "Type **/tasks**, or click **Complete tasks** under **For you now** on Chat Home, and Chat works through the brand's Action Center tasks: those due this week first, highest Priority Score first.\n\nUnder the answer, **Action Center tasks** lists up to 4 tasks it takes on and how many are ready (\"1 of 3 ready\"). Each row shows the task, \"Priority 86 · Fix\" and where Chat's work stands:\n\n- **Queued**: not started yet.\n- **Writing**: Chat is working on it now.\n- **Ready for review**: Chat finished its part, for you to check.\n- **Done**: you completed it in Action Center.\n\nThese show Chat's work, not the task's Action Center status. Once the run ends, **Close tasks in Action Center** opens your actions: Chat never marks a task done.\n\nAfter the tasks, Chat helps with your open set-up steps (**Finish setting up**). It never marks a step done or skips one."
+          "text": "Type **/tasks**, or click **Complete tasks** under **For you now** on Chat Home, and Chat works through the brand's Action Center tasks: those due this week first, highest Priority Score first.\n\nUnder the answer, **Action Center tasks** lists up to 4 tasks it takes on and how many are ready (\"1 of 3 ready\"). Each row shows the task, \"Priority 86 · Fix\" and where Chat's work stands:\n\n- **Queued**: not started yet.\n- **Writing**: Chat is working on it now.\n- **Ready for review**: Chat finished its part, for you to check.\n- **Done**: you completed it in Action Center.\n\nThese show Chat's work, not the task's Action Center status. Once the run ends, **Close tasks in Action Center** opens your actions: Chat never marks a task done.\n\nAfter the tasks, Chat helps with your open set-up steps. It never marks a step done or skips one."
         },
         {
           "heading": "How many tasks one run finishes",
@@ -3316,7 +3316,7 @@
         "skills directory"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -3364,7 +3364,7 @@
         },
         {
           "heading": "The Ansvisor skills",
-          "text": "Win back lost citations, Complete this week’s tasks, Quality pass, FAQ from fan-outs, Weekly report, Beat a competitor, Refresh for this year, Ready to publish, AI shopping readiness, Fix wrong claims about us, Answer-first rewrite, Brand facts check, Comparison page, Translate a page, Buyer questions, How AI compares us, No clear leader, Who AI recommends by market, Listing gaps, Rival brief, Site audit fixes, Setup guide, Fan-out gaps, Prompt portfolio, 30-day plan, Weekly content plan, Seasonal prompts, AI traffic and sign-ups and Customers and revenue from AI.\n\n**Setup guide** (**/setup**) walks you through the open set-up steps of **Finish setting up**, then recommends 3 to 5 ready-to-use agents for your brand's site type and your work areas, each linked to its card in **Action Center › Agents**. It never turns an agent on. It is the skill of the **Onboarding & Help** agent."
+          "text": "Win back lost citations, Complete this week’s tasks, Quality pass, FAQ from fan-outs, Weekly report, Beat a competitor, Refresh for this year, Ready to publish, AI shopping readiness, Fix wrong claims about us, Answer-first rewrite, Brand facts check, Comparison page, Translate a page, Buyer questions, How AI compares us, No clear leader, Who AI recommends by market, Listing gaps, Rival brief, Site audit fixes, Setup guide, Fan-out gaps, Prompt portfolio, 30-day plan, Weekly content plan, Seasonal prompts, AI traffic and sign-ups and Customers and revenue from AI.\n\n**Setup guide** (**/setup**) walks you through the open set-up steps of your **Playbook**, then recommends 3 to 5 ready-to-use agents for your brand's site type and your work areas, each linked to its card in **Action Center › Agents**. It never turns an agent on. It is the skill of the **Onboarding & Help** agent."
         },
         {
           "heading": "Fan-out gaps",
@@ -3750,7 +3750,7 @@
         "set type"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -3758,7 +3758,7 @@
         },
         {
           "heading": "Open the Competitors page",
-          "text": "Open **Competitors** from the sidebar, or from **Visibility**:\n\n- **Head-to-Head** on the **Leaderboard** card;\n- a competitor's name on the Leaderboard, which opens the page with that competitor selected;\n- **Head-to-Head Comparison**, shown in the Leaderboard's place before a brand has competitors.\n\nThe **Add at least 3 competitors** step of **Finish setting up**, on the Action Center's **Today** tab, opens it too.\n\nOnly admins and managers add, suggest and remove competitors; other members see the list and the comparison."
+          "text": "Open **Competitors** from the sidebar, or from **Visibility**:\n\n- **Head-to-Head** on the **Leaderboard** card;\n- a competitor's name on the Leaderboard, which opens the page with that competitor selected;\n- **Head-to-Head Comparison**, shown in the Leaderboard's place before a brand has competitors.\n\nThe competitors step of the **Playbook**, in the Action Center, opens it too.\n\nOnly admins and managers add, suggest and remove competitors; other members see the list and the comparison."
         },
         {
           "heading": "Add a competitor",
@@ -3833,7 +3833,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -3905,7 +3905,7 @@
         },
         {
           "heading": "Which prompts a count is out of",
-          "text": "Point at a card's prompt count, such as 12/40 prompts, to see which prompts it's out of: \"40 prompts with answers in the last 30 days\". It counts the prompts that got an AI answer in the date range, so it changes with the range. A report counts its own period, and Today counts the prompts you track now, active ones only, so their numbers can differ from this one."
+          "text": "Point at a card's prompt count, such as 12/40 prompts, to see which prompts it's out of: \"40 prompts with answers in the last 30 days\". It counts the prompts that got an AI answer in the date range, so it changes with the range. A report counts its own period, so its number can differ from this one."
         }
       ]
     },
@@ -5155,7 +5155,7 @@
         "unread"
       ],
       "plan": "all",
-      "updated": "2026-12-16",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -5171,7 +5171,7 @@
         },
         {
           "heading": "Red: Needs attention",
-          "text": "A red dot with a **!** means something broke and needs fixing. It shows on **AI Traffic & Revenue** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for you**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none."
+          "text": "A red dot with a **!** means something broke and needs fixing. It shows on **AI Traffic & Revenue** when Search Console or Google Analytics is disconnected, on **Audit** when the latest audit found your site blocking AI crawlers, on **Library** in **Content** when a page didn't reach your CMS, and on **Agents** when the latest run of one of your agents failed. Opening the page doesn't clear it: it goes once the problem is fixed. **Today** lists it first under **Waiting for your OK**, with a link to fix it. Only admins and managers see red dots, and the demo brand shows none."
         },
         {
           "heading": "Grey: Working on it",
@@ -5395,7 +5395,7 @@
         },
         {
           "heading": "Take it again",
-          "text": "Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, on Today's first day, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts."
+          "text": "Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts."
         }
       ]
     },
@@ -7245,7 +7245,7 @@
         "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -7253,7 +7253,7 @@
         },
         {
           "heading": "What shipped means",
-          "text": "A change is shipped once it went live: published to your CMS, or marked as live when you complete its action in Action Center (**Start measuring**, with the day it went live). A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today's focus**, where you can start an action."
+          "text": "A change is shipped once it went live: published to your CMS, or marked as live when you complete its action in Action Center (**Start measuring**, with the day it went live). A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today**, where you can start an action."
         },
         {
           "heading": "How a change is measured",

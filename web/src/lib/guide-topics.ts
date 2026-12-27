@@ -266,22 +266,14 @@ export const GUIDE_TOPICS: Readonly<Record<string, GuideTopicGroup[]>> = {
       ],
     },
   ],
-  playbook: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'routePick', steps: 3, href: `${ACTIONS}/playbook`, manage: true }],
-    },
-  ],
-  today: [
-    {
-      id: 'howTo',
-      topics: [{ id: 'todayStart', steps: 3, href: `${ACTIONS}/today` }],
-    },
-  ],
   actions: [
     {
       id: 'howTo',
-      topics: [{ id: 'actionDo', steps: 4, href: `${ACTIONS}/actions`, clip: 'action' }],
+      topics: [
+        { id: 'todayStart', steps: 3, href: `${ACTIONS}/today` },
+        { id: 'actionDo', steps: 4, href: `${ACTIONS}/actions`, clip: 'action' },
+        { id: 'routePick', steps: 3, href: `${ACTIONS}/playbook`, manage: true },
+      ],
     },
   ],
   signals: [
@@ -487,10 +479,9 @@ export const GUIDE_NAMES: Readonly<Record<string, string>> = {
   share: 'reports.share',
   createLink: 'reportShare.create',
   startRoute: 'playbooks.page.startWith',
-  goToNext: 'playbooks.page.goToNext',
-  waitingForYou: 'actionCenter.today.waiting.title',
-  todaysFocus: 'actionCenter.today.focus.title',
-  startFirst: 'actionCenter.today.strip.start',
+  waitingForYou: 'actionCenter.views.groups.waiting',
+  todaysFocus: 'actionCenter.views.groups.first',
+  startFirst: 'actionCenter.today.focus.start',
   whyAction: 'actionCenter.actionsPage.drawer.why',
   tasks: 'actionCenter.actionsPage.drawer.tabs.tasks',
   completed: 'actionCenter.actionsPage.status.completed',

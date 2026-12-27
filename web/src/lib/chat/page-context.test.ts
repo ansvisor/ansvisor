@@ -56,11 +56,13 @@ describe('menuTitleOf', () => {
     expect(menuTitleOf('/dashboard/settings/team')).toBeNull();
   });
 
-  it('names the page as the menu does: Today and Agents are the Action Center’s', () => {
+  it('names the page as the menu does: Today and Playbook are in Actions', () => {
     expect(menuTitleOf('/dashboard/agents/abc')).toBe('Agents');
     expect(menuTitleOf('/dashboard/action-center/actions')).toBe('Actions');
-    expect(menuTitleOf('/dashboard/action-center/today')).toBe('Today');
-    expect(menuTitleOf('/dashboard/action-center/kpis')).toBe('Action Center');
+    expect(menuTitleOf('/dashboard/action-center/today')).toBe('Actions');
+    expect(menuTitleOf('/dashboard/action-center/playbook')).toBe('Actions');
+    expect(menuTitleOf('/dashboard/action-center/kpis')).toBe('Actions');
+    expect(menuTitleOf('/dashboard/action-center/review')).toBe('Action Center');
     expect(menuTitleOf('/dashboard/mentions')).toBe('Mentions');
   });
 });

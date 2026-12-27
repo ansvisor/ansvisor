@@ -794,7 +794,7 @@ describe("prompts ranked by the Prompts page's Visibility", () => {
 // ─── The lists' default order ───────────────────────────────────────────────
 
 describe("the page's default order, for its first rows", () => {
-  it('reads the Actions list as it opens: every status, most recently updated first', async () => {
+  it('reads the Actions list as it opens: every status, highest Priority Score first', async () => {
     const at = (h: number) => new Date(NOW.getTime() - h * 60 * MIN).toISOString();
     const rows = [
       { n: 1, status: 'completed', updated: at(1), priority: 20 },
@@ -833,10 +833,15 @@ describe("the page's default order, for its first rows", () => {
     };
     // The page's own comparator over the same actions.
     const page = rows
-      .map((r) => ({ id: r.id, actionNo: r.action_no, updatedAt: r.updated_at }))
+      .map((r) => ({
+        id: r.id,
+        actionNo: r.action_no,
+        updatedAt: r.updated_at,
+        priorityScore: r.priority_score,
+      }))
       .sort(compareActions(DEFAULT_ACTION_SORT) as never);
     expect(chat.actions.map((a) => a.id)).toEqual(page.map((a) => a.id));
-    expect(chat.note).toContain('most recently updated first');
+    expect(chat.note).toContain('highest Priority Score first');
     // The read's own default, for "what should I do first": open ones by priority.
     const first = (await run(order.tool, { brand_id: BRAND })) as { actions: { id: string }[] };
     expect(first.actions.map((a) => a.id)).toEqual([2, 5, 6, 3].map((n) => uuid('ac000000', n)));
@@ -883,11 +888,11 @@ describe("the page's default order, for its first rows", () => {
 
   it("tells the models the page's order, and nothing on a page whose read already has it", () => {
     expect(pageOrderLine('/dashboard/action-center/actions')).toContain(
-      'read list_action_center_tasks with status "all" and sort "updated"',
+      'read list_action_center_tasks with status "all" and sort "priority"',
     );
     // Filtered to a status, the page shows that one: its filter fills the read's status.
     expect(pageOrderLine('/dashboard/action-center/actions', ['status'])).toContain(
-      'read list_action_center_tasks with sort "updated",',
+      'read list_action_center_tasks with sort "priority",',
     );
     expect(pageOrderLine('/dashboard/action-center/actions')).toContain(
       'For "what matters most" or "what should I do first", its own order',

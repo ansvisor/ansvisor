@@ -1253,8 +1253,6 @@
     "execution": "Uitvoering",
     "analyticsHint": "Volgen · meten · ontdekken",
     "executionHint": "Handelen · verbeteren · winnen",
-    "playbook": "Playbook",
-    "today": "Vandaag",
     "actions": "Acties",
     "signals": "Signalen",
     "agents": "Agents",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "Alle stappen gedaan",
       "label": "Secties van Action Center",
       "playbook": "Playbook",
       "review": "Beoordeling vereist",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "Agents doen terugkerend werk voor u. Ze vragen altijd eerst om bevestiging voordat er iets live gaat."
     },
     "today": {
-      "allSignals": "Alle signalen",
-      "allActions": "Alle acties",
       "backToToday": "Terug naar Vandaag",
       "updated": "AI-antwoorden {ago} bijgewerkt",
       "noAnswersYet": "nog geen AI-antwoorden",
       "queue": {
-        "chipsLabel": "Toon de acties uit",
-        "all": "Alle",
         "sources": {
           "lost": "Verloren",
           "content_plan": "Contentplanning",
           "opportunities": "Kansen",
-          "site_audit": "Site-audit",
-          "daily": "Dagelijkse suggestie"
+          "site_audit": "Site-audit"
         },
         "sourceHint": {
           "lost": "Een Herstellen-actie: zichtbaarheid, citaten of verkeer dat u kwijt bent",
           "content_plan": "Verstuurd vanuit een concept in de Content-editor",
           "opportunities": "Verstuurd vanuit Content › Kansen of een Zichtbaarheid-kans",
-          "site_audit": "Verstuurd vanuit een Site-audit-rapport",
-          "daily": "Uw dagelijkse suggestie van vandaag in de Chat-inbox"
-        },
-        "upNext": "Hierna · {count}",
-        "score": "Prioriteitsscore: {score}",
-        "later": "Later: nog {count} · Toon op het Bord",
-        "noneInChip": "Niets uit {source} in uw focus of hierna."
-      },
-      "loop": {
-        "label": "Uw cyclus",
-        "step": "{number} · {name}",
-        "here": "u bent hier",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AI-antwoorden",
-          "actions": "Acties",
-          "done": "Klaar",
-          "results": "Resultaten"
-        },
-        "none": "—",
-        "tracked": "{count} gevolgd",
-        "paused": "Gepauzeerd",
-        "updatedToday": "Vandaag bijgewerkt",
-        "updatedAgo": "{ago} bijgewerkt",
-        "answersIn": "{current} van {total} binnen",
-        "starting": "Begint",
-        "notYet": "Nog niet",
-        "open": "{count} open",
-        "openBreakdown": "{onHold} in de wacht · {mine} van u",
-        "doneWeek": "{count} deze week",
-        "measuring": "{count, plural, one {# wijziging wordt gemeten} other {# wijzigingen worden gemeten}}",
-        "noChange": "geen wijziging",
-        "tomorrow": "Morgen"
+          "site_audit": "Verstuurd vanuit een Site-audit-rapport"
+        }
       },
       "playbook": {
-        "title": "Uw playbook",
-        "progress": "{goal} · Dag {day} van 14 · {complete} van {total} stappen gedaan",
         "choose": "Aanbevolen route: {goal}",
         "chooseAbout": "Kies een route naar uw doel en krijg een stappenplan van 14 dagen waarvan de stappen zichzelf afvinken uit uw data.",
-        "who": "Meestal gedaan door: {owner}",
-        "goToStep": "Naar de stap",
         "chooseGoal": "Kies een route"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "Nu klaar",
           "sub": "Gemeten op uw site",
-          "count": "{count, plural, =0 {Nog niets te doen} one {# actie open} other {# acties open}}",
-          "see": "Zie hieronder"
+          "count": "{count, plural, =0 {Nog niets te doen} one {# actie open} other {# acties open}}"
         },
         "watching": {
           "title": "Onder observatie",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "Focus van vandaag",
-        "body": "Uw 3 acties met de meeste impact. Ze blijven hier staan totdat u ze afrondt of overslaat.",
         "new": "Nieuw",
         "impact": "{level} impact",
         "effort": "ongeveer {effort}",
         "steps": "{done} van {total} stappen voltooid",
-        "past": "Eerder: {improved} van {results} vergelijkbare acties verbeterden de resultaten",
-        "firstStep": "Eerste stap: {step}",
         "start": "Starten",
         "continue": "Doorgaan",
         "skip": "Nu overslaan",
@@ -1876,19 +1829,6 @@
         "todo": "Te doen",
         "in_progress": "Bezig",
         "done": "Klaar"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {Focus van vandaag} one {Focus van vandaag · 1 taak} other {Focus van vandaag · # taken}}",
-        "time": {
-          "minutes": "ongeveer {count} min",
-          "hours": "ongeveer {count} u"
-        },
-        "reason": "Begin met die met de meeste impact: {reason}",
-        "noReason": "Begin met die met de meeste impact.",
-        "allDone": "Alles voor vandaag is klaar.",
-        "empty": "Nu niets om op te focussen. Nieuwe acties komen na de nachtelijke controle.",
-        "progress": "{done} van {total} klaar",
-        "start": "Begin met de eerste taak"
       },
       "board": {
         "label": "Taken van vandaag per status",
@@ -1934,82 +1874,14 @@
         "yesterday": "Gisteren {count, plural, one {1 taak} other {# taken}} afgerond"
       },
       "stand": {
-        "title": "Hoe u ervoor staat",
         "change": "{change} sinds gisteren",
         "noChange": "geen wijziging sinds gisteren",
         "pausedLastRun": "tracking gepauzeerd · laatste run {date}",
         "noRunSince": "geen nieuwe run sinds {date}",
-        "behind": "#{rank} van {count} {set, select, rivals {met uw belangrijkste rivalen} competitors {met concurrenten genoemd in {min}+ prompts} other {merken}}. {name} scoort {gap} hoger.",
-        "ahead": "#1 van {count} {set, select, rivals {met uw belangrijkste rivalen} competitors {met concurrenten genoemd in {min}+ prompts} other {merken}}. U scoort {gap} hoger dan {name}.",
-        "alone": "Er heeft nog geen concurrent gescoord op uw Prompts.",
-        "none": "Nog geen score. Deze verschijnt hier zodra uw nieuwste AI-antwoorden zijn beoordeeld.",
         "outOf": "/100",
-        "scoreLabel": "Zichtbaarheidsscore",
-        "run": "Van de laatste run, {date}"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {geen grote wijzigingen} one {# wijziging} other {# wijzigingen}}",
-        "waiting": "{count, plural, =0 {niets wachtend} one {# item wacht op u} other {# items wachten op u}}"
-      },
-      "since": {
-        "title": "Sinds gisteren",
-        "titleDay": "Sinds {day}",
-        "titlePeriod": "Wijzigingen in de afgelopen {days} dagen",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "Periode",
-          "yesterday": "Gisteren",
-          "7d": "7 dagen",
-          "30d": "30 dagen"
-        },
-        "infoLabel": "Over deze wijzigingen",
-        "info": "Schommelingen op één dag zijn normaal in AI-antwoorden. Taken komen daarom alleen uit wijzigingen die meerdere runs aanhouden, nooit uit de daling van één dag. Gisteren is alleen ter informatie. De eerste week van een merk opent op Gisteren, daarna op 7 dagen.",
-        "seen": "Gezien in {seen} van {runs, plural, one {# run} other {# runs}}",
-        "lasting": "Blijvende wijziging",
-        "why": "Waarom?",
-        "average": "Gemiddelde over {days} dagen: {score}",
-        "rank": "Positie",
-        "quietPeriod": "Geen grote wijzigingen in deze periode.",
-        "direction": {
-          "up": "Omhoog",
-          "down": "Omlaag",
-          "rival": "Concurrent"
-        },
-        "actionAdded": "<link>Er is een actie toegevoegd</link>.",
-        "group": {
-          "competitor_leads": "{count} rivalen worden veel vaker genoemd dan u",
-          "competitor_momentum": "{count} rivalen winnen snel terrein",
-          "competitor_surge": "Zichtbaarheid van {count} rivalen sterk gestegen",
-          "competitor_crossed": "{count} rivalen hebben uw zichtbaarheid ingehaald",
-          "competitor_overtaken": "U heeft {count} rivalen ingehaald",
-          "other": "{title} en {more, plural, one {# vergelijkbare verandering} other {# vergelijkbare veranderingen}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names} worden veel vaker genoemd dan u",
-          "competitor_momentum": "{names} groeien snel",
-          "competitor_surge": "{names}: zichtbaarheid sterk gestegen",
-          "competitor_crossed": "{names} hebben uw zichtbaarheid ingehaald",
-          "competitor_overtaken": "U heeft {names} ingehaald"
-        },
-        "names": {
-          "two": "{first} en {second}",
-          "more": "{first}, {second} en {more} meer"
-        },
-        "groupActions": "{count, plural, one {# actie} other {# acties}}",
-        "showGroup": "Toon alle {count}",
-        "hideGroup": "Verbergen",
-        "quiet": {
-          "none": "Geen grote wijzigingen.",
-          "held": "Geen grote wijzigingen. Uw score bleef gelijk op {score}.",
-          "heldCalm": "Geen grote veranderingen. Uw score bleef op {score} en bij geen enkele concurrent veranderde de score met meer dan 1.",
-          "moved": "Geen grote wijzigingen. Uw score is {score} ({change}).",
-          "movedCalm": "Geen grote veranderingen. Uw score is {score} ({change}) en bij geen enkele concurrent veranderde de score met meer dan 1.",
-          "next": "Volgende update morgenochtend.",
-          "small": "Kleine verschuivingen staan in <link>alle signalen</link>."
-        }
+        "scoreLabel": "Zichtbaarheidsscore"
       },
       "waiting": {
-        "title": "Wachtend op u",
         "fix": {
           "searchConsole": "Los dit op: Google Search Console is niet verbonden",
           "analytics": "Los dit op: Google Analytics is niet verbonden",
@@ -2053,43 +1925,7 @@
           "open": "Ideeën bekijken"
         },
         "nothing": "Er wacht niets op u.",
-        "finish": "Een goede dag om er een af te ronden: “{title}” heeft {done} van de {total} stappen voltooid.",
-        "continue": "Verdergaan"
-      },
-      "setup": {
-        "title": "Instellen voltooien",
-        "count": "{done} van {total}",
-        "minutes": {
-          "kpis": "1 min",
-          "competitors": "2 min",
-          "topics": "2 min",
-          "prompts": "3 min",
-          "gsc": "2 min",
-          "ga": "2 min",
-          "snippet": "5 min",
-          "conversions": "3 min",
-          "feed": "3 min"
-        },
-        "detail": {
-          "firstVisit": "· eerste AI-bezoek op {date}",
-          "recentVisits": "Er komen AI-bezoeken binnen: {count} in de afgelopen 7 dagen. Hoeveel werden er klant? Twee manieren zonder code, 3 minuten."
-        },
-        "state": {
-          "new": "Te doen",
-          "done": "Voltooid",
-          "skipped": "Overgeslagen",
-          "waiting": "Wachten op gegevens"
-        },
-        "showAll": "Alle stappen tonen",
-        "showFewer": "Minder tonen",
-        "hide": "Verbergen",
-        "hideHintBrand": "Verbergt de installatiestappen voor iedereen binnen dit merk. Voltooide stappen blijven bewaard.",
-        "hideHintPerson": "Verbergt deze kaart voor u. Voltooide stappen blijven bewaard.",
-        "hideFailed": "Verbergen is mislukt. Probeer het opnieuw.",
-        "reopen": "Aan de slag · {count, plural, one {nog # stap} other {nog # stappen}}",
-        "reopenHint": "Toont de instelstappen opnieuw.",
-        "reopenFailed": "Tonen is mislukt. Probeer het opnieuw.",
-        "askFailed": "Opslaan is mislukt. Probeer het opnieuw."
+        "finish": "Een goede dag om er een af te ronden: “{title}” heeft {done} van de {total} stappen voltooid."
       },
       "conversionSetup": {
         "line": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}} in de afgelopen 7 dagen, 0 gemeten conversies",
@@ -2140,20 +1976,6 @@
           "spots": "Van uw website. Nog {left} van de {limit} promptlocaties over op {plan}.",
           "track": "Volgen",
           "failed": "Kon niet worden gevolgd. Probeer het opnieuw."
-        },
-        "wait": {
-          "title": "Terwijl u wacht",
-          "optional": "· optioneel",
-          "steps": {
-            "gsc": "Google Search Console koppelen",
-            "kpis": "Stel één doel in voor deze maand"
-          },
-          "minutes": {
-            "gsc": "2 min",
-            "kpis": "1 min"
-          },
-          "tour": "Volg de rondleiding van 2 minuten",
-          "tourMinutes": "2 min."
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "tracking gepauzeerd sinds {date}",
         "loop": {
           "saved": "{count} opgeslagen",
-          "paused": "Gepauzeerd",
-          "lastOn": "laatst op {date}",
           "waiting": "{count} in de wacht",
           "inTrial": "{count} in de proefperiode",
           "overTrial": "tijdens de proefperiode"
@@ -2212,7 +2032,12 @@
           "agents": "Agents hervatten volgens hun schema",
           "choose": "Kies een abonnement"
         },
-        "chatNote": "Chat kan uw eerdere antwoorden en gegevens nog steeds inzien. Voor nieuwe runs, concepten en agents is een actief abonnement nodig."
+        "chatNote": "Chat kan uw eerdere antwoorden en gegevens nog steeds inzien. Voor nieuwe runs, concepten en agents is een actief abonnement nodig.",
+        "facts": {
+          "done": "Gedaan in de proefperiode",
+          "actions": "Open acties",
+          "prompts": "Gevolgde prompts"
+        }
       }
     },
     "firstRun": {
@@ -5578,6 +5403,69 @@
       "no_meaningful_change": "Geen noemenswaardige verandering",
       "declined": "Afgewezen",
       "not_measurable": "Niet meetbaar"
+    },
+    "views": {
+      "label": "Welke acties u ziet",
+      "title": "Acties",
+      "today": "Vandaag",
+      "playbook": "Playbook",
+      "all": "Alle",
+      "factsLabel": "Hoe het merk ervoor staat",
+      "lines": {
+        "today": "Wat u nu kunt doen, het nuttigste eerst.",
+        "playbook": "Uw stappenplan van 14 dagen. Elke stap wordt vanzelf afgevinkt op basis van uw data.",
+        "all": "Alle acties in één lijst. Filter, sorteer of zoek erin.",
+        "firstDay": "Begin hier terwijl uw eerste AI-antwoorden binnenkomen."
+      },
+      "facts": {
+        "rank": "Positie",
+        "of": "van {count}",
+        "answers": "Eerste antwoorden",
+        "soFar": "tot nu toe",
+        "afterFirst": "na de eerste antwoorden",
+        "done": "Deze week gedaan",
+        "doneUnit": "{count, plural, one {actie} other {acties}}",
+        "measuring": "{count, plural, one {# wijziging wordt gemeten} other {# wijzigingen worden gemeten}}",
+        "playbook": "Playbook",
+        "notStarted": "kies een route",
+        "ratio": "{current} van {total}",
+        "steps": "stappen · dag {day} van 14",
+        "allSteps": "stappen, allemaal klaar"
+      },
+      "route": "Uw route: {route}",
+      "changeRoute": "Route wijzigen",
+      "doneSteps": {
+        "count": "{count, plural, one {# stap klaar} other {# stappen klaar}}",
+        "show": "Tonen",
+        "hide": "Verbergen"
+      },
+      "groups": {
+        "waiting": "Wacht op uw akkoord",
+        "first": "Doe deze eerst",
+        "firstAside": "Ze blijven hier totdat u ze afrondt of overslaat",
+        "playbook": "Hierna in uw Playbook",
+        "playbookAside": "{route} · dag {day} van 14",
+        "setup": "Instellen",
+        "setupAside": "Elke stap wordt vanzelf afgevinkt op basis van uw data",
+        "next": "Wat er komt"
+      },
+      "firstActions": {
+        "title": "Uw eerste acties komen met uw eerste AI-antwoorden",
+        "progress": "{current} van {total} antwoorden zijn binnen. We controleren ze elke nacht en zetten hier wat u kunt doen.",
+        "body": "We controleren de antwoorden elke nacht en zetten hier wat u kunt doen."
+      },
+      "guideSetup": "Meer te koppelen: Aanbevolen instellingen in de Gids",
+      "checkWhy": "Verwijder wat niet bij uw bedrijf past of voeg er zelf toe.",
+      "verbs": {
+        "open": "Openen",
+        "review": "Controleren",
+        "see": "Bekijken",
+        "track": "Volgen",
+        "swap": "Wisselen",
+        "choose": "Kiezen",
+        "check": "Controleren",
+        "close": "Sluiten"
+      }
     }
   },
   "topicCard": {
@@ -31220,7 +31108,6 @@
       "keptHint": "De stappen die u hebt gedaan blijven bewaard.",
       "goalChanged": "Route gewijzigd. Gedane stappen blijven bewaard.",
       "changeFailed": "De route kon niet worden gewijzigd. Probeer het opnieuw.",
-      "recommendedBecause": "We adviseren „{goal}”:",
       "unassigned": "Niemand",
       "assigneeLabel": "Wie deze stap doet",
       "assignedTo": "Toegewezen aan {name}",
@@ -31233,15 +31120,9 @@
       "started": "Playbook gestart",
       "startFailed": "De playbook kon niet worden gestart. Probeer het opnieuw.",
       "doneCount": "{complete} van {total} stappen klaar",
-      "next": "Volgende stap · {owner}",
-      "goToNext": "Naar de volgende stap",
       "allDone": "Alle stappen zijn klaar. Uw rapport voor dag 14 kan worden gepland.",
       "phase": "{n} · {name}",
-      "phaseShort": "Fase {n}",
-      "phaseDone": "Klaar",
       "phaseCount": "{complete} van {total} klaar",
-      "showDone": "{count, plural, one {# voltooide stap} other {# voltooide stappen}} tonen",
-      "hideDone": "Voltooide stappen verbergen",
       "minutes": "~{count} min",
       "hours": "~{count, plural, one {# uur} other {# uur}}",
       "waiting": "Wachten op data",
@@ -31258,8 +31139,6 @@
       "noBrand": "Kies een merk om de playbook ervan te zien.",
       "firstVisit": "· eerste AI-bezoek op {date}",
       "recentVisits": "Er komen AI-bezoeken binnen: {count} in de afgelopen 7 dagen. Hoeveel werden er klant? Twee manieren zonder code, 3 minuten.",
-      "route": "Uw route:",
-      "routeInfo": "Elke route leidt naar hetzelfde doel. De route bepaalt welke AI-antwoorden u eerst wint.",
       "seeAllRoutes": "Alle routes bekijken",
       "goalLine": "Doel: {goal}"
     },
@@ -32410,17 +32289,9 @@
         "see": "Kaarten van meerdere pagina's op één pagina.",
         "do": "Maak een dashboard en voeg de kaarten toe waarover u rapporteert."
       },
-      "playbook": {
-        "see": "Een stappenplan voor uw soort site.",
-        "do": "Kies een route. Stappen vinken zichzelf af met uw gegevens."
-      },
-      "today": {
-        "see": "Wat er veranderde, wat te doen is en wat op u wacht.",
-        "do": "Open het wanneer u inlogt."
-      },
       "actions": {
-        "see": "Elke taak met de reden en het resultaat.",
-        "do": "Pak de bovenste."
+        "see": "Wat u vandaag kunt doen, uw Playbook van 14 dagen en alle acties, op één plek.",
+        "do": "Open het wanneer u inlogt en begin bovenaan."
       },
       "signals": {
         "see": "Wat er veranderde na uw laatste resultaten.",
@@ -33014,7 +32885,7 @@
         "title": "Een plan van 14 dagen volgen",
         "s1": "Lees de drie routes. De aanbevolen route staat bovenaan, met de reden.",
         "s2": "Klik op <b>{startRoute}</b>.",
-        "s3": "Klik op <b>{goToNext}</b> en doe de stappen op volgorde. Ze vinken zichzelf af met uw gegevens.",
+        "s3": "Doe de stappen op volgorde, van boven naar beneden. Ze vinken zichzelf af met uw gegevens.",
         "why": "U weet altijd wat de volgende stap is, van het instellen tot de eerste resultaten."
       },
       "todayStart": {

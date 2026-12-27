@@ -1,10 +1,26 @@
-/** Action Center › Today: where the Action Center opens. */
+/** Actions › Today: where the Action Center opens, and where its Actions tab leads. */
 export const ACTION_CENTER_TODAY = '/dashboard/action-center/today';
 
-/** Action Center › Playbook: the first tab, the brand's 14-day road map (lib/playbooks). */
+/** Actions › Playbook: the brand's 14-day road map (lib/playbooks). */
 export const ACTION_CENTER_PLAYBOOK = '/dashboard/action-center/playbook';
 
-/** KPIs' page: one of History's views, not a tab of its own. */
+/** Actions › All: every action, with its filters. */
+export const ACTION_CENTER_ALL = '/dashboard/action-center/actions';
+
+/**
+ * The Actions tab's three views, in the switch's order (owner, 27 Dec 2026:
+ * one place for the work). Each keeps its own address, so links, Chat and
+ * bookmarks to it still open it.
+ */
+export const ACTION_VIEW_PAGES = [
+  { key: 'today', href: ACTION_CENTER_TODAY },
+  { key: 'playbook', href: ACTION_CENTER_PLAYBOOK },
+  { key: 'all', href: ACTION_CENTER_ALL },
+] as const;
+
+export type ActionViewKey = (typeof ACTION_VIEW_PAGES)[number]['key'];
+
+/** KPIs' page: opened from Actions › Summary, not a tab of its own. */
 export const ACTION_CENTER_KPIS = '/dashboard/action-center/kpis';
 
 /**
@@ -15,20 +31,16 @@ export const ACTION_CENTER_KPIS = '/dashboard/action-center/kpis';
 export const ACTION_CENTER_REVIEW = '/dashboard/action-center/review';
 
 /**
- * The Action Center's tabs, in order: Playbook first, Today, then Actions, Signals,
- * Agents and History. Agents is Agent Center, at its own address
+ * The Action Center's tabs, in order: Actions, Signals, Agents. Actions opens
+ * on Today and holds Today, Playbook and All (ACTION_VIEW_PAGES), and is the
+ * tab shown on KPIs. Agents is Agent Center, at its own address
  * (/dashboard/agents), so its menu section, its links and Chat's routes to
  * it stay as they are; it shows only with the new Chat on, a plan with
- * agents and its section on the person's menu. KPIs is no tab: it opens
- * from Actions › Summary, and Actions is the tab shown on its page. History is
- * no tab any more: its past actions are on Actions › List and its Scorecard on
- * Summary (unified work, PR 6b); its old address leads to the List. Needs review is no tab
- * either: its page stays, reached from Today.
+ * agents and its section on the person's menu. History's old address leads
+ * to All. Needs review is no tab: its page stays, reached from Today.
  */
 export const ACTION_CENTER_TABS = [
-  { key: 'playbook', href: ACTION_CENTER_PLAYBOOK },
-  { key: 'today', href: ACTION_CENTER_TODAY },
-  { key: 'actions', href: '/dashboard/action-center/actions' },
+  { key: 'actions', href: ACTION_CENTER_TODAY },
   { key: 'signals', href: '/dashboard/action-center/signals' },
   { key: 'agents', href: '/dashboard/agents' },
 ] as const;
@@ -55,8 +67,12 @@ export const AGENTS_SECTION = 'agents';
 const under = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** The tab a page is under: its own, Actions on KPIs, and none off the tabs (Needs review). */
+/** The tab a page is under: Actions on its three views and KPIs, and none off the tabs (Needs review). */
 export function actionCenterTabOf(pathname: string): ActionCenterTabKey | null {
-  if (under(pathname, ACTION_CENTER_KPIS)) return 'actions';
+  if (
+    under(pathname, ACTION_CENTER_KPIS) ||
+    ACTION_VIEW_PAGES.some((view) => under(pathname, view.href))
+  )
+    return 'actions';
   return ACTION_CENTER_TABS.find((tab) => under(pathname, tab.href))?.key ?? null;
 }

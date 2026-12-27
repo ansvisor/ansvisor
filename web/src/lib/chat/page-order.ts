@@ -151,9 +151,9 @@ export const PAGE_ORDERS: Readonly<Record<string, PageOrder>> = {
   '/dashboard/action-center/actions': {
     tool: 'list_action_center_tasks',
     noun: 'its actions',
-    input: { sort: 'updated' },
+    input: { sort: 'priority' },
     unfiltered: { status: 'all' },
-    words: 'most recently updated first',
+    words: 'highest Priority Score first',
     readDefault: 'open actions, highest Priority Score first',
     sort: actionSort,
   },

@@ -150,7 +150,7 @@ export function PromptSuggestionsNote({ className }: { className?: string }) {
  */
 export function StepAssignPicker({ step }: { step: PlaybookStep }) {
   const t = useTranslations('playbooks.page');
-  const tAct = useTranslations('playbooks.actions');
+  const tShort = useTranslations('playbooks.actionsShort');
   const tActions = useTranslations('readOnly.actions');
   const ctx = useContext(PlaybookActionsContext);
   const { guard } = useUpgradeGate();
@@ -190,7 +190,7 @@ export function StepAssignPicker({ step }: { step: PlaybookStep }) {
         { action: tActions('assignActions') },
       )}
       items={[
-        { value: 'unassigned', label: tAct('assign') },
+        { value: 'unassigned', label: tShort('assign') },
         ...members.map((member) => ({ value: member.userId, label: memberLabel(member) })),
       ]}
     >
@@ -202,7 +202,7 @@ export function StepAssignPicker({ step }: { step: PlaybookStep }) {
         data-action="assign"
       >
         <UserRound aria-hidden className="size-3.5 text-muted-foreground" />
-        <SelectValue placeholder={tAct('assign')} />
+        <SelectValue placeholder={tShort('assign')} />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="unassigned">{t('unassigned')}</SelectItem>

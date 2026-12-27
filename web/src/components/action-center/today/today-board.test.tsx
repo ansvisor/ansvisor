@@ -8,7 +8,7 @@ import type { FocusCard } from '@/lib/actions/today-focus';
 import { TodayBoardView } from './today-board';
 
 /**
- * Today's Board (Plan v3, item 8): the dark focus strip, the chips, and the
+ * Today's Board (Plan v3, item 8): the chips, and the
  * focus in To do and In progress, today's completed actions in Done. A
  * card's small button moves it on as the Actions board does.
  */
@@ -140,20 +140,6 @@ describe('TodayBoardView', () => {
     );
     expect(column('done').textContent).toContain('Result will be measured on the next runs');
     expect(column('done').querySelector('a')).toBeNull();
-  });
-
-  it('shows the dark strip: tasks, time left, progress and the first task', async () => {
-    const first = action('a');
-    await draw(
-      [focusCard(first), focusCard(action('b'), { effort: '~30m' })],
-      [first, action('c', { status: 'completed', updatedAt: '2026-12-18T07:40:00Z' })],
-    );
-    const strip = container.querySelector('[data-today-strip="board"]')!;
-    expect(strip.textContent).toContain("Today's focus · 3 tasks · about 45 min");
-    expect(strip.textContent).toContain('1 of 3 done');
-    expect(
-      strip.querySelector('[data-action="today.strip.start"]')?.getAttribute('href'),
-    ).toContain('action=a');
   });
 
   it('shows only the cards under a chip', async () => {

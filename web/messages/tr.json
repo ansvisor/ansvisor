@@ -1253,8 +1253,6 @@
     "execution": "Aksiyonlar",
     "analyticsHint": "Takip et · ölç · keşfet",
     "executionHint": "Uygula · iyileştir · kazan",
-    "playbook": "Playbook",
-    "today": "Bugün",
     "actions": "Aksiyonlar",
     "signals": "Sinyaller",
     "agents": "Ajanlar",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "Tüm adımlar tamamlandı",
       "label": "Aksiyon Merkezi bölümleri",
       "playbook": "Playbook",
       "review": "İnceleme gerekiyor",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "Ajanlar sizin için yinelenen işleri yürütür. Her biri herhangi bir şey yayına girmeden önce onayınızı ister."
     },
     "today": {
-      "allSignals": "Tüm sinyaller",
-      "allActions": "Tüm aksiyonlar",
       "backToToday": "Bugün'e Geri Dön",
       "updated": "AI yanıtları {ago} güncellendi",
       "noAnswersYet": "henüz AI yanıtı yok",
       "queue": {
-        "chipsLabel": "Aksiyonları kaynağına göre göster",
-        "all": "Tümü",
         "sources": {
           "lost": "Kaybedilenler",
           "content_plan": "İçerik Planı",
           "opportunities": "Fırsatlar",
-          "site_audit": "Site Denetimi",
-          "daily": "Günlük öneri"
+          "site_audit": "Site Denetimi"
         },
         "sourceHint": {
           "lost": "Bir Kurtarma aksiyonu: kaybettiğiniz görünürlük, atıflar ya da trafik",
           "content_plan": "İçerik Düzenleyici'deki bir taslaktan gönderildi",
           "opportunities": "İçerik › Fırsatlar'dan ya da bir Görünürlük fırsatından gönderildi",
-          "site_audit": "Bir Site Denetimi raporundan gönderildi",
-          "daily": "Chat Gelen Kutusu'nda bugün size önerilen aksiyon"
-        },
-        "upNext": "Sırada · {count}",
-        "score": "Öncelik Skoru: {score}",
-        "later": "Sonra: {count} aksiyon daha · Panoda göster",
-        "noneInChip": "Odağınızda ya da sırada {source} kaynaklı bir aksiyon yok."
-      },
-      "loop": {
-        "label": "Döngünüz",
-        "step": "{number} · {name}",
-        "here": "buradasınız",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AI yanıtları",
-          "actions": "Aksiyonlar",
-          "done": "Tamamlandı",
-          "results": "Sonuçlar"
-        },
-        "none": "—",
-        "tracked": "{count} takip ediliyor",
-        "paused": "Duraklatıldı",
-        "updatedToday": "Bugün güncellendi",
-        "updatedAgo": "{ago} güncellendi",
-        "answersIn": "{current} / {total} hazır",
-        "starting": "Başlatılıyor",
-        "notYet": "Henüz değil",
-        "open": "{count} açık",
-        "openBreakdown": "{onHold} beklemede · {mine} sizde",
-        "doneWeek": "bu hafta {count}",
-        "measuring": "{count, plural, one {# değişiklik ölçülüyor} other {# değişiklik ölçülüyor}}",
-        "noChange": "değişiklik yok",
-        "tomorrow": "Yarın"
+          "site_audit": "Bir Site Denetimi raporundan gönderildi"
+        }
       },
       "playbook": {
-        "title": "Playbook’unuz",
-        "progress": "{goal} · Gün {day} / 14 · {total} adımdan {complete} tamamlandı",
         "choose": "Önerilen yol: {goal}",
         "chooseAbout": "Hedefinize giden bir yol seçin; adımları verilerinizle kendiliğinden işaretlenen 14 günlük bir yol haritası alın.",
-        "who": "Genellikle yapan: {owner}",
-        "goToStep": "Adıma git",
         "chooseGoal": "Bir yol seçin"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "Şimdi yapılabilir",
           "sub": "Sitenizden ölçüldü",
-          "count": "{count, plural, =0 {Henüz yapılacak bir şey yok} one {# açık aksiyon} other {# açık aksiyon}}",
-          "see": "Aşağıya bakın"
+          "count": "{count, plural, =0 {Henüz yapılacak bir şey yok} one {# açık aksiyon} other {# açık aksiyon}}"
         },
         "watching": {
           "title": "İzleniyor",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "Bugünün odağı",
-        "body": "En yüksek etkiye sahip 3 aksiyonunuz. Siz tamamlayana veya atlayana kadar burada kalırlar.",
         "new": "Yeni",
         "impact": "{level} etki",
         "effort": "yaklaşık {effort}",
         "steps": "{total} adımdan {done} tanesi tamamlandı",
-        "past": "Önceki: benzer {results} aksiyonun {improved} tanesi sonuçları iyileştirdi",
-        "firstStep": "İlk adım: {step}",
         "start": "Başlat",
         "continue": "Devam et",
         "skip": "Şimdilik atla",
@@ -1876,19 +1829,6 @@
         "todo": "Yapılacak",
         "in_progress": "Devam ediyor",
         "done": "Tamamlandı"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {Bugünün odağı} one {Bugünün odağı · 1 iş} other {Bugünün odağı · # iş}}",
-        "time": {
-          "minutes": "yaklaşık {count} dk",
-          "hours": "yaklaşık {count} sa"
-        },
-        "reason": "En etkili olanla başlayın: {reason}",
-        "noReason": "En etkili olanla başlayın.",
-        "allDone": "Bugünün işlerinin hepsi bitti.",
-        "empty": "Şu an odaklanacak bir şey yok. Yeni aksiyonlar gece kontrolünden sonra gelir.",
-        "progress": "{total} işin {done} tanesi tamamlandı",
-        "start": "İlk işe başla"
       },
       "board": {
         "label": "Bugünün işleri duruma göre",
@@ -1934,82 +1874,14 @@
         "yesterday": "Dün {count, plural, one {1 iş} other {# iş}} tamamlandı"
       },
       "stand": {
-        "title": "Mevcut durumunuz",
         "change": "dünden bu yana {change}",
         "noChange": "dünden bu yana değişiklik yok",
         "pausedLastRun": "takip duraklatıldı · son çalıştırma {date}",
         "noRunSince": "{date} tarihinden beri yeni çalıştırma yok",
-        "behind": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #{rank}. sıradasınız. {name} sizden {gap} daha yüksek skor alıyor.",
-        "ahead": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #1. sıradasınız. Skorunuz {name} markasından {gap} daha yüksek.",
-        "alone": "Henüz hiçbir rakip promptlarınızda puan almadı.",
-        "none": "Henüz puan yok. En son AI yanıtlarınız puanlandığında burada görünecektir.",
         "outOf": "/100",
-        "scoreLabel": "Görünürlük puanı",
-        "run": "En son çalıştırmadan, {date}"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {büyük bir değişiklik yok} one {# değişiklik} other {# değişiklik}}",
-        "waiting": "{count, plural, =0 {bekleyen bir şey yok} one {sizi bekleyen # işlem} other {sizi bekleyen # işlem}}"
-      },
-      "since": {
-        "title": "Dünden bu yana",
-        "titleDay": "{day} gününden bu yana",
-        "titlePeriod": "Son {days} günde değişenler",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "Dönem",
-          "yesterday": "Dün",
-          "7d": "7 gün",
-          "30d": "30 gün"
-        },
-        "infoLabel": "Bu değişimler hakkında",
-        "info": "Tek günlük iniş çıkışlar AI yanıtlarında olağandır. Bu yüzden işler yalnız birkaç çalıştırma boyunca süren değişimlerden çıkar, tek günlük düşüşten değil. Dün görünümü yalnız bilgi verir. Markanın ilk haftasında varsayılan Dün, sonra 7 gün.",
-        "seen": "{runs} çalıştırmanın {seen} tanesinde görüldü",
-        "lasting": "Kalıcı değişim",
-        "why": "Neden?",
-        "average": "{days} günün ortalaması: {score}",
-        "rank": "Sıra",
-        "quietPeriod": "Bu dönemde büyük bir değişim yok.",
-        "direction": {
-          "up": "Yukarı",
-          "down": "Aşağı",
-          "rival": "Rakip"
-        },
-        "actionAdded": "<link>Bir aksiyon eklendi</link>.",
-        "group": {
-          "competitor_leads": "{count} rakip sizden çok daha fazla anılıyor",
-          "competitor_momentum": "{count} rakip hızla yükseliyor",
-          "competitor_surge": "{count} rakibin görünürlüğü fırladı",
-          "competitor_crossed": "{count} rakip görünürlüğünüzü geçti",
-          "competitor_overtaken": "{count} rakibi geride bıraktınız",
-          "other": "{title} ve {more, plural, one {# benzer değişiklik} other {# benzer değişiklik}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names} sizden çok daha fazla anılıyor",
-          "competitor_momentum": "{names} hızla yükseliyor",
-          "competitor_surge": "{names}: görünürlük fırladı",
-          "competitor_crossed": "{names} görünürlüğünüzü geçti",
-          "competitor_overtaken": "{names} rakiplerini geride bıraktınız"
-        },
-        "names": {
-          "two": "{first} ve {second}",
-          "more": "{first}, {second} ve {more} rakip daha"
-        },
-        "groupActions": "{count, plural, one {# aksiyon} other {# aksiyon}}",
-        "showGroup": "Tümünü göster ({count})",
-        "hideGroup": "Gizle",
-        "quiet": {
-          "none": "Büyük bir değişiklik yok.",
-          "held": "Büyük bir değişiklik yok. Puanınız {score} seviyesinde kaldı.",
-          "heldCalm": "Büyük bir değişiklik yok. Skorunuz {score} seviyesinde kaldı ve hiçbir rakibin skoru 1'den fazla değişmedi.",
-          "moved": "Büyük bir değişiklik yok. Puanınız: {score} ({change}).",
-          "movedCalm": "Büyük bir değişiklik yok. Skorunuz: {score} ({change}) ve hiçbir rakibin skoru 1'den fazla değişmedi.",
-          "next": "Sonraki güncelleme yarın sabah.",
-          "small": "Küçük hareketler <link>tüm sinyaller</link> içinde yer alır."
-        }
+        "scoreLabel": "Görünürlük puanı"
       },
       "waiting": {
-        "title": "Sizi bekleyenler",
         "fix": {
           "searchConsole": "Bunu düzeltin: Search Console bağlantısı kesildi",
           "analytics": "Bunu düzeltin: Google Analytics bağlantısı kesildi",
@@ -2053,43 +1925,7 @@
           "open": "Fikirleri gör"
         },
         "nothing": "Bekleyen bir şey yok.",
-        "finish": "Birini tamamlamak için harika bir gün: \"{title}\" için {total} adımdan {done} tanesi tamamlandı.",
-        "continue": "Devam et"
-      },
-      "setup": {
-        "title": "Kurulumu tamamlayın",
-        "count": "{done} / {total}",
-        "minutes": {
-          "kpis": "1 dk",
-          "competitors": "2 dk",
-          "topics": "2 dk",
-          "prompts": "3 dk",
-          "gsc": "2 dk",
-          "ga": "2 dk",
-          "snippet": "5 dk",
-          "conversions": "3 dk",
-          "feed": "3 dk"
-        },
-        "detail": {
-          "firstVisit": "· ilk AI ziyareti {date}",
-          "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer."
-        },
-        "state": {
-          "new": "Yapılacak",
-          "done": "Tamamlandı",
-          "skipped": "Atlandı",
-          "waiting": "Veri bekleniyor"
-        },
-        "showAll": "Tüm adımları göster",
-        "showFewer": "Daha az göster",
-        "hide": "Gizle",
-        "hideHintBrand": "Bu markadaki herkes için kurulum adımlarını gizler. Tamamladığınız adımlar geçerli kalır.",
-        "hideHintPerson": "Bu kartı sizin için gizler. Tamamladığınız adımlar geçerli kalır.",
-        "hideFailed": "Gizlenemedi. Tekrar deneyin.",
-        "reopen": "Başlarken · {count, plural, one {# adım kaldı} other {# adım kaldı}}",
-        "reopenHint": "Kurulum adımlarını yeniden gösterir.",
-        "reopenFailed": "Gösterilemedi. Tekrar deneyin.",
-        "askFailed": "Kaydedilemedi. Tekrar deneyin."
+        "finish": "Birini tamamlamak için harika bir gün: \"{title}\" için {total} adımdan {done} tanesi tamamlandı."
       },
       "conversionSetup": {
         "line": "{count, plural, one {Son 7 günde # AI ziyareti} other {Son 7 günde # AI ziyareti}}, 0 ölçülen dönüşüm",
@@ -2140,20 +1976,6 @@
           "spots": "Web sitenizden. {plan} planında {limit} prompt konumundan {left} kaldı.",
           "track": "İzle",
           "failed": "İzlenemedi. Tekrar deneyin."
-        },
-        "wait": {
-          "title": "Beklerken",
-          "optional": "· isteğe bağlı",
-          "steps": {
-            "gsc": "Google Search Console'u bağlayın",
-            "kpis": "Bu ay için bir hedef belirleyin"
-          },
-          "minutes": {
-            "gsc": "2 dk.",
-            "kpis": "1 dk."
-          },
-          "tour": "2 dakikalık tura katılın",
-          "tourMinutes": "2 dk."
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "{date} tarihinden beri izleme duraklatıldı",
         "loop": {
           "saved": "{count} kaydedildi",
-          "paused": "Duraklatıldı",
-          "lastOn": "en son {date} tarihinde",
           "waiting": "{count} bekliyor",
           "inTrial": "deneme sürümünde {count}",
           "overTrial": "deneme süresi boyunca"
@@ -2212,7 +2032,12 @@
           "agents": "Temsilciler planlarına göre devam eder",
           "choose": "Bir plan seçin"
         },
-        "chatNote": "Sohbet geçmiş yanıtlarınızı ve verilerinizi okumaya devam edebilir. Yeni çalıştırmalar, taslaklar ve temsilciler için aktif bir plan gerekir."
+        "chatNote": "Sohbet geçmiş yanıtlarınızı ve verilerinizi okumaya devam edebilir. Yeni çalıştırmalar, taslaklar ve temsilciler için aktif bir plan gerekir.",
+        "facts": {
+          "done": "Denemede tamamlanan",
+          "actions": "Açık aksiyonlar",
+          "prompts": "Takip edilen Prompt'lar"
+        }
       }
     },
     "firstRun": {
@@ -5570,6 +5395,69 @@
       "no_meaningful_change": "Belirgin bir değişiklik yok",
       "declined": "Düştü",
       "not_measurable": "Ölçülemez"
+    },
+    "views": {
+      "label": "Hangi aksiyonları görmek istersiniz",
+      "title": "Aksiyonlar",
+      "today": "Bugün",
+      "playbook": "Playbook",
+      "all": "Tümü",
+      "factsLabel": "Markanın durumu",
+      "lines": {
+        "today": "Şimdi ne yapmalı, en faydalısı en üstte.",
+        "playbook": "14 günlük yol haritanız. Her adım verilerinizden kendiliğinden işaretlenir.",
+        "all": "Bütün aksiyonlar tek listede. Filtreleyin, sıralayın veya arayın.",
+        "firstDay": "İlk AI yanıtlarınız gelirken buradan başlayın."
+      },
+      "facts": {
+        "rank": "Sıra",
+        "of": "/ {count}",
+        "answers": "İlk yanıtlar",
+        "soFar": "şimdiye kadar",
+        "afterFirst": "ilk yanıtlardan sonra",
+        "done": "Bu hafta tamamlanan",
+        "doneUnit": "{count, plural, one {aksiyon} other {aksiyon}}",
+        "measuring": "{count, plural, one {# değişiklik ölçülüyor} other {# değişiklik ölçülüyor}}",
+        "playbook": "Playbook",
+        "notStarted": "bir yol seçin",
+        "ratio": "{current} / {total}",
+        "steps": "adım · gün {day} / 14",
+        "allSteps": "adım, hepsi tamam"
+      },
+      "route": "Yolunuz: {route}",
+      "changeRoute": "Yolu değiştir",
+      "doneSteps": {
+        "count": "{count, plural, one {# adım tamamlandı} other {# adım tamamlandı}}",
+        "show": "Göster",
+        "hide": "Gizle"
+      },
+      "groups": {
+        "waiting": "Onayınızı bekleyenler",
+        "first": "Önce bunları yapın",
+        "firstAside": "Siz tamamlayana veya atlayana kadar burada kalırlar",
+        "playbook": "Playbook'unuzda sıradaki",
+        "playbookAside": "{route} · gün {day} / 14",
+        "setup": "Kurulum",
+        "setupAside": "Her adım verilerinizden kendiliğinden işaretlenir",
+        "next": "Sırada ne var"
+      },
+      "firstActions": {
+        "title": "İlk aksiyonlarınız ilk AI yanıtlarıyla gelir",
+        "progress": "{total} yanıttan {current} tanesi geldi. Yanıtları her gece kontrol edip yapılacakları burada listeleriz.",
+        "body": "Yanıtları her gece kontrol edip yapılacakları burada listeleriz."
+      },
+      "guideSetup": "Bağlanabilecek diğerleri: Rehber'de Önerilen kurulum",
+      "checkWhy": "İşinize uymayanları çıkarın veya kendinizinkini ekleyin.",
+      "verbs": {
+        "open": "Aç",
+        "review": "İncele",
+        "see": "Gör",
+        "track": "İzle",
+        "swap": "Değiştir",
+        "choose": "Seç",
+        "check": "Kontrol et",
+        "close": "Kapat"
+      }
     }
   },
   "topicCard": {
@@ -31212,7 +31100,6 @@
       "keptHint": "Tamamladığınız adımlar korunur.",
       "goalChanged": "Yol değişti. Tamamladığınız adımlar korunur.",
       "changeFailed": "Yol değiştirilemedi. Tekrar deneyin.",
-      "recommendedBecause": "“{goal}” hedefini öneriyoruz:",
       "unassigned": "Kimse",
       "assigneeLabel": "Bu adımı kim yapıyor",
       "assignedTo": "{name} kişisine atandı",
@@ -31225,15 +31112,9 @@
       "started": "Playbook başlatıldı",
       "startFailed": "Playbook başlatılamadı. Tekrar deneyin.",
       "doneCount": "{complete} / {total} adım tamamlandı",
-      "next": "Sonraki adım · {owner}",
-      "goToNext": "Sonraki adıma git",
       "allDone": "Tüm adımlar tamamlandı. 14. gün raporunuz planlanmaya hazır.",
       "phase": "{n} · {name}",
-      "phaseShort": "Aşama {n}",
-      "phaseDone": "Tamamlandı",
       "phaseCount": "{complete} / {total} tamamlandı",
-      "showDone": "{count, plural, one {# tamamlanan adımı} other {# tamamlanan adımı}} göster",
-      "hideDone": "Tamamlanan adımları gizle",
       "minutes": "~{count} dk",
       "hours": "~{count, plural, one {# saat} other {# saat}}",
       "waiting": "Veri bekleniyor",
@@ -31250,8 +31131,6 @@
       "noBrand": "Playbook'unu görmek için bir marka seçin.",
       "firstVisit": "· ilk AI ziyareti {date}",
       "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer.",
-      "route": "Yolunuz:",
-      "routeInfo": "Her yol aynı hedefe gider. Yol, önce hangi yapay zeka cevaplarını kazanacağınızı seçer.",
       "seeAllRoutes": "Tüm yolları gör",
       "goalLine": "Hedef: {goal}"
     },
@@ -32402,17 +32281,9 @@
         "see": "Birkaç sayfadan kartlar tek sayfada.",
         "do": "Yeni bir pano açıp raporladığınız kartları ekleyin."
       },
-      "playbook": {
-        "see": "Site türünüze göre bir yol haritası.",
-        "do": "Bir rota seçin. Adımlar verinizden kendiliğinden işaretlenir."
-      },
-      "today": {
-        "see": "Ne değişti, ne yapmalı, sizi ne bekliyor.",
-        "do": "Giriş yaptığınızda ilk burayı açın."
-      },
       "actions": {
-        "see": "Her iş, nedeni ve sonucuyla.",
-        "do": "En üsttekini alın."
+        "see": "Bugün ne yapmalı, 14 günlük playbook'unuz ve bütün aksiyonlar tek yerde.",
+        "do": "Giriş yaptığınızda ilk burayı açın ve en üstten başlayın."
       },
       "signals": {
         "see": "Son sonuçlarınızdan sonra neler değişti.",
@@ -33006,7 +32877,7 @@
         "title": "14 günlük bir planı izleyin",
         "s1": "Üç rotayı okuyun. Önerilen rota, nedeniyle birlikte en başta gelir.",
         "s2": "<b>{startRoute}</b> düğmesine tıklayın.",
-        "s3": "<b>{goToNext}</b> düğmesine tıklayın ve adımları sırayla yapın. Adımlar verilerinizden kendiliğinden işaretlenir.",
+        "s3": "Adımları yukarıdan aşağı sırayla yapın. Adımlar verilerinizden kendiliğinden işaretlenir.",
         "why": "Kurulumdan ilk sonuçlara kadar sıradaki adımı hep bilirsiniz."
       },
       "todayStart": {

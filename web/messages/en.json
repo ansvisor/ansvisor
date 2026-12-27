@@ -1253,8 +1253,6 @@
     "execution": "Execution",
     "analyticsHint": "Track · measure · discover",
     "executionHint": "Act · improve · win",
-    "playbook": "Playbook",
-    "today": "Today",
     "actions": "Actions",
     "signals": "Signals",
     "agents": "Agents",
@@ -1740,7 +1738,6 @@
       }
     },
     "tabs": {
-      "playbookDone": "Every step is done",
       "label": "Action Center sections",
       "playbook": "Playbook",
       "review": "Needs review",
@@ -1757,66 +1754,26 @@
       "agentsSubtitle": "Agents do recurring work for you. Each one asks before anything goes live."
     },
     "today": {
-      "allSignals": "All signals",
-      "allActions": "All actions",
       "backToToday": "Back to Today",
       "updated": "AI answers updated {ago}",
       "noAnswersYet": "no AI answers yet",
       "queue": {
-        "chipsLabel": "Show the actions from",
-        "all": "All",
         "sources": {
           "lost": "Lost",
           "content_plan": "Content Plan",
           "opportunities": "Opportunities",
-          "site_audit": "Site Audit",
-          "daily": "Daily suggestion"
+          "site_audit": "Site Audit"
         },
         "sourceHint": {
           "lost": "A Recover action: visibility, citations or traffic you lost",
           "content_plan": "Sent from a draft in the Content Editor",
           "opportunities": "Sent from Content › Opportunities or a Visibility opportunity",
-          "site_audit": "Sent from a Site Audit report",
-          "daily": "Today's daily suggestion for you in the Chat Inbox"
-        },
-        "upNext": "Up next · {count}",
-        "score": "Priority Score: {score}",
-        "later": "Later: {count} more · Show on the Board",
-        "noneInChip": "Nothing from {source} in your focus or up next."
-      },
-      "loop": {
-        "label": "Your loop",
-        "step": "{number} · {name}",
-        "here": "you are here",
-        "steps": {
-          "prompts": "Prompts",
-          "answers": "AI answers",
-          "actions": "Actions",
-          "done": "Done",
-          "results": "Results"
-        },
-        "none": "—",
-        "tracked": "{count} tracked",
-        "paused": "Paused",
-        "updatedToday": "Updated today",
-        "updatedAgo": "Updated {ago}",
-        "answersIn": "{current} of {total} in",
-        "starting": "Starting",
-        "notYet": "Not yet",
-        "open": "{count} open",
-        "openBreakdown": "{onHold} on hold · {mine} yours",
-        "doneWeek": "{count} this week",
-        "measuring": "{count, plural, one {# change being measured} other {# changes being measured}}",
-        "noChange": "no change",
-        "tomorrow": "Tomorrow"
+          "site_audit": "Sent from a Site Audit report"
+        }
       },
       "playbook": {
-        "title": "Your playbook",
-        "progress": "{goal} · Day {day} of 14 · {complete} of {total} steps done",
         "choose": "Recommended route: {goal}",
         "chooseAbout": "Pick a route to your goal and get a 14-day road map whose steps tick themselves from your data.",
-        "who": "Usually done by: {owner}",
-        "goToStep": "Go to the step",
         "chooseGoal": "Choose a route"
       },
       "dataStatus": {
@@ -1828,8 +1785,7 @@
         "now": {
           "title": "Ready now",
           "sub": "Measured from your site",
-          "count": "{count, plural, =0 {Nothing to do yet} one {# action open} other {# actions open}}",
-          "see": "See below"
+          "count": "{count, plural, =0 {Nothing to do yet} one {# action open} other {# actions open}}"
         },
         "watching": {
           "title": "Being watched",
@@ -1855,13 +1811,10 @@
       },
       "focus": {
         "title": "Today's focus",
-        "body": "Your 3 highest-impact actions. They stay here until you finish or skip them.",
         "new": "New",
         "impact": "{level} impact",
         "effort": "about {effort}",
         "steps": "{done} of {total} steps done",
-        "past": "Before: {improved} of {results} similar actions improved results",
-        "firstStep": "First step: {step}",
         "start": "Start",
         "continue": "Continue",
         "skip": "Skip for now",
@@ -1876,19 +1829,6 @@
         "todo": "To do",
         "in_progress": "In progress",
         "done": "Done"
-      },
-      "strip": {
-        "title": "{count, plural, =0 {Today's focus} one {Today's focus · 1 task} other {Today's focus · # tasks}}",
-        "time": {
-          "minutes": "about {count} min",
-          "hours": "about {count} h"
-        },
-        "reason": "Start with the one with most impact: {reason}",
-        "noReason": "Start with the one with most impact.",
-        "allDone": "Everything for today is done.",
-        "empty": "Nothing to focus on right now. New actions arrive after the nightly check.",
-        "progress": "{done} of {total} done",
-        "start": "Start the first task"
       },
       "board": {
         "label": "Today's tasks by status",
@@ -1934,82 +1874,14 @@
         "yesterday": "{count, plural, one {1 task} other {# tasks}} done yesterday"
       },
       "stand": {
-        "title": "Where you stand",
         "change": "{change} since yesterday",
         "noChange": "no change since yesterday",
         "pausedLastRun": "tracking paused · last run {date}",
         "noRunSince": "no new run since {date}",
-        "behind": "#{rank} of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. {name} scores {gap} more.",
-        "ahead": "#1 of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. You score {gap} more than {name}.",
-        "alone": "No competitor scored on your prompts yet.",
-        "none": "No score yet. It shows here once your latest AI answers are scored.",
         "outOf": "/100",
-        "scoreLabel": "Visibility score",
-        "run": "From the latest run, {date}"
-      },
-      "summary": {
-        "changes": "{title}: {count, plural, =0 {no big changes} one {# change} other {# changes}}",
-        "waiting": "{count, plural, =0 {nothing waiting} one {# thing waiting for you} other {# things waiting for you}}"
-      },
-      "since": {
-        "title": "Since yesterday",
-        "titleDay": "Since {day}",
-        "titlePeriod": "Changes in the last {days} days",
-        "titleCount": "{title} · {count}",
-        "periods": {
-          "label": "Period",
-          "yesterday": "Yesterday",
-          "7d": "7 days",
-          "30d": "30 days"
-        },
-        "infoLabel": "About these changes",
-        "info": "Single-day swings are normal in AI answers. So tasks come only from changes that last several runs, never from one day's drop. Yesterday is for information only. A brand's first week opens on Yesterday, then on 7 days.",
-        "seen": "Seen in {seen} of {runs, plural, one {# run} other {# runs}}",
-        "lasting": "Lasting change",
-        "why": "Why?",
-        "average": "{days}-day average: {score}",
-        "rank": "Rank",
-        "quietPeriod": "No big changes in this period.",
-        "direction": {
-          "up": "Up",
-          "down": "Down",
-          "rival": "Rival"
-        },
-        "actionAdded": "<link>An action was added</link>.",
-        "group": {
-          "competitor_leads": "{count} rivals are mentioned far more than you",
-          "competitor_momentum": "{count} rivals are gaining fast",
-          "competitor_surge": "{count} rivals' visibility surged",
-          "competitor_crossed": "{count} rivals passed your visibility",
-          "competitor_overtaken": "You overtook {count} rivals",
-          "other": "{title} and {more, plural, one {# similar change} other {# similar changes}}"
-        },
-        "groupNamed": {
-          "competitor_leads": "{names} are mentioned far more than you",
-          "competitor_momentum": "{names} are gaining fast",
-          "competitor_surge": "{names}: visibility surged",
-          "competitor_crossed": "{names} passed your visibility",
-          "competitor_overtaken": "You overtook {names}"
-        },
-        "names": {
-          "two": "{first} and {second}",
-          "more": "{first}, {second} and {more} more"
-        },
-        "groupActions": "{count, plural, one {# action} other {# actions}}",
-        "showGroup": "Show all {count}",
-        "hideGroup": "Hide",
-        "quiet": {
-          "none": "No big changes.",
-          "held": "No big changes. Your score held at {score}.",
-          "heldCalm": "No big changes. Your score held at {score}, and no competitor's score moved by more than 1.",
-          "moved": "No big changes. Your score is {score} ({change}).",
-          "movedCalm": "No big changes. Your score is {score} ({change}), and no competitor's score moved by more than 1.",
-          "next": "Next update tomorrow morning.",
-          "small": "Small moves are in <link>all signals</link>."
-        }
+        "scoreLabel": "Visibility score"
       },
       "waiting": {
-        "title": "Waiting for you",
         "fix": {
           "searchConsole": "Fix this: Search Console is disconnected",
           "analytics": "Fix this: Google Analytics is disconnected",
@@ -2053,43 +1925,7 @@
           "open": "See ideas"
         },
         "nothing": "Nothing is waiting for you.",
-        "finish": "A good day to finish one: “{title}” has {done} of {total} steps done.",
-        "continue": "Continue it"
-      },
-      "setup": {
-        "title": "Finish setting up",
-        "count": "{done} of {total}",
-        "minutes": {
-          "kpis": "1 min",
-          "competitors": "2 min",
-          "topics": "2 min",
-          "prompts": "3 min",
-          "gsc": "2 min",
-          "ga": "2 min",
-          "snippet": "5 min",
-          "conversions": "3 min",
-          "feed": "3 min"
-        },
-        "detail": {
-          "firstVisit": "· first AI visit {date}",
-          "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes."
-        },
-        "state": {
-          "new": "To do",
-          "done": "Done",
-          "skipped": "Skipped",
-          "waiting": "Waiting for data"
-        },
-        "showAll": "Show all steps",
-        "showFewer": "Show fewer",
-        "hide": "Hide",
-        "hideHintBrand": "Hides the set-up steps for everyone on this brand. Steps you finished stay done.",
-        "hideHintPerson": "Hides this card for you. Steps you finished stay done.",
-        "hideFailed": "Couldn't hide it. Try again.",
-        "reopen": "Getting started · {count, plural, one {# step left} other {# steps left}}",
-        "reopenHint": "Shows the set-up steps again.",
-        "reopenFailed": "Couldn't show it. Try again.",
-        "askFailed": "Couldn't save that. Try again."
+        "finish": "A good day to finish one: “{title}” has {done} of {total} steps done."
       },
       "conversionSetup": {
         "line": "{count, plural, one {# AI visit} other {# AI visits}} in the last 7 days, 0 measured conversions",
@@ -2140,20 +1976,6 @@
           "spots": "From your website. {left} of {limit} prompt locations left on {plan}.",
           "track": "Track",
           "failed": "Couldn't track it. Try again."
-        },
-        "wait": {
-          "title": "While you wait",
-          "optional": "· optional",
-          "steps": {
-            "gsc": "Connect Google Search Console",
-            "kpis": "Set one goal for this month"
-          },
-          "minutes": {
-            "gsc": "2 min",
-            "kpis": "1 min"
-          },
-          "tour": "Take the 2-minute tour",
-          "tourMinutes": "2 min"
         }
       },
       "lastWeek": {
@@ -2173,8 +1995,6 @@
         "pausedSince": "tracking paused since {date}",
         "loop": {
           "saved": "{count} saved",
-          "paused": "Paused",
-          "lastOn": "last on {date}",
           "waiting": "{count} waiting",
           "inTrial": "{count} in the trial",
           "overTrial": "over the trial"
@@ -2212,7 +2032,12 @@
           "agents": "Agents resume on their schedule",
           "choose": "Choose a plan"
         },
-        "chatNote": "Chat can still read your past answers and data. New runs, drafts and agents need an active plan."
+        "chatNote": "Chat can still read your past answers and data. New runs, drafts and agents need an active plan.",
+        "facts": {
+          "done": "Done in the trial",
+          "actions": "Open actions",
+          "prompts": "Tracked prompts"
+        }
       }
     },
     "firstRun": {
@@ -5557,6 +5382,69 @@
       "no_meaningful_change": "No meaningful change",
       "declined": "Declined",
       "not_measurable": "Not measurable"
+    },
+    "views": {
+      "label": "Which actions to see",
+      "title": "Actions",
+      "today": "Today",
+      "playbook": "Playbook",
+      "all": "All",
+      "factsLabel": "How the brand is doing",
+      "lines": {
+        "today": "What to do now, most useful first.",
+        "playbook": "Your 14-day road map. Each step ticks itself from your data.",
+        "all": "Every action in one list. Filter, sort or search it.",
+        "firstDay": "Start here while your first AI answers arrive."
+      },
+      "facts": {
+        "rank": "Rank",
+        "of": "of {count}",
+        "answers": "First answers",
+        "soFar": "so far",
+        "afterFirst": "after the first answers",
+        "done": "Done this week",
+        "doneUnit": "{count, plural, one {action} other {actions}}",
+        "measuring": "{count, plural, one {# change being measured} other {# changes being measured}}",
+        "playbook": "Playbook",
+        "notStarted": "choose a route",
+        "ratio": "{current} of {total}",
+        "steps": "steps · day {day} of 14",
+        "allSteps": "steps, all done"
+      },
+      "route": "Your route: {route}",
+      "changeRoute": "Change route",
+      "doneSteps": {
+        "count": "{count, plural, one {# step done} other {# steps done}}",
+        "show": "Show",
+        "hide": "Hide"
+      },
+      "groups": {
+        "waiting": "Waiting for your OK",
+        "first": "Do these first",
+        "firstAside": "They stay here until you finish or skip them",
+        "playbook": "Next in your playbook",
+        "playbookAside": "{route} · day {day} of 14",
+        "setup": "Setup",
+        "setupAside": "Each step ticks itself from your data",
+        "next": "Coming next"
+      },
+      "firstActions": {
+        "title": "Your first actions come with your first AI answers",
+        "progress": "{current} of {total} answers are in. We check them every night and list what to do here.",
+        "body": "We check the answers every night and list what to do here."
+      },
+      "guideSetup": "More to connect: Recommended setup in Guide",
+      "checkWhy": "Remove any that don't fit your business, or add your own.",
+      "verbs": {
+        "open": "Open",
+        "review": "Review",
+        "see": "See",
+        "track": "Track",
+        "swap": "Swap",
+        "choose": "Choose",
+        "check": "Check",
+        "close": "Close"
+      }
     }
   },
   "topicCard": {
@@ -31197,19 +31085,12 @@
       "keptHint": "The steps you've done are kept.",
       "goalChanged": "Route changed. The steps you've done are kept.",
       "changeFailed": "The route couldn't be changed. Try again.",
-      "recommendedBecause": "We recommend \"{goal}\":",
       "started": "Playbook started",
       "startFailed": "The playbook couldn't be started. Try again.",
       "doneCount": "{complete} of {total} steps done",
-      "next": "Next step · {owner}",
-      "goToNext": "Go to the next step",
       "allDone": "Every step is done. Your day-14 report is ready to plan.",
       "phase": "{n} · {name}",
-      "phaseShort": "Phase {n}",
-      "phaseDone": "Done",
       "phaseCount": "{complete} of {total} done",
-      "showDone": "Show {count, plural, one {# completed step} other {# completed steps}}",
-      "hideDone": "Hide completed steps",
       "minutes": "~{count} min",
       "hours": "~{count, plural, one {# hour} other {# hours}}",
       "waiting": "Waiting for data",
@@ -31235,8 +31116,6 @@
       "connectAbout": "Connect here. The step ticks itself once the connection is in.",
       "firstVisit": "· first AI visit {date}",
       "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes.",
-      "route": "Your route:",
-      "routeInfo": "Every route leads to the same goal. The route picks which AI answers you win first.",
       "seeAllRoutes": "See all routes",
       "goalLine": "Goal: {goal}"
     },
@@ -32387,17 +32266,9 @@
         "see": "Cards from several pages on one page.",
         "do": "Press New dashboard and add the cards you report on."
       },
-      "playbook": {
-        "see": "A road map for your kind of site.",
-        "do": "Pick a route. Steps tick themselves from your data."
-      },
-      "today": {
-        "see": "What changed, what to do and what waits for you.",
-        "do": "Open it when you sign in."
-      },
       "actions": {
-        "see": "Each piece of work with its reason and its result.",
-        "do": "Take the top one."
+        "see": "What to do today, your 14-day playbook and every action, in one place.",
+        "do": "Open it when you sign in and start at the top."
       },
       "signals": {
         "see": "What changed after your latest results.",
@@ -32991,7 +32862,7 @@
         "title": "Follow a 14-day plan",
         "s1": "Read the three routes. The recommended one comes first, with the reason.",
         "s2": "Click <b>{startRoute}</b>.",
-        "s3": "Click <b>{goToNext}</b> and do the steps in order. They tick themselves from your data.",
+        "s3": "Do the steps from the top, in order. They tick themselves from your data.",
         "why": "You always know the next step, from set-up to first results."
       },
       "todayStart": {

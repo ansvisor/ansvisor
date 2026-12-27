@@ -1,69 +1,138 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { X } from 'lucide-react';
+import { ArrowRight, Hourglass, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { useUserRole } from '@/hooks/use-user-role';
 import { addPromptToBrand, setPromptActive } from '@/lib/actions/prompt';
 import { acceptSuggestion } from '@/lib/actions/prompt-suggestions';
-import { getGettingStarted } from '@/lib/actions/getting-started';
+import type { PlaybookView } from '@/lib/actions/playbooks';
 import { hideCard } from '@/lib/actions/user-brand-state';
 import { markPromptsChecked, type TodayFirstDay } from '@/lib/actions/today-first-day';
 import { isCardHidden } from '@/lib/user-brand-state';
 import { PROMPTS_CHECK_STEP } from '@/lib/action-center/first-day';
-import { useStartGuide } from '@/components/onboarding-guide/use-start-guide';
+import { useFirstRun } from '@/hooks/use-first-run';
+import { numberedSteps } from '@/lib/playbooks/board';
 import { Button } from '@/components/ui/button';
-import { TodaySection, TodaySkeleton } from './today-parts';
-import { useTodayRead, type TodayLoad, type TodayVisit } from './use-today';
+import { ActionGroup, ActionRow, RowBadge } from '../action-rows';
+import { DoneSteps } from '../playbook/done-steps';
+import { ChooseRouteRow, PlaybookStepRows, openSetupSteps } from './next-steps';
+import type { TodayLoad, TodayVisit } from './use-today';
 
 const TRACKED_HREF = '/dashboard/prompts/tracked';
 
-/** The set-up steps "While you wait" offers, with the words the mockup gives them. */
-const WAIT_STEPS = ['gsc', 'kpis'] as const;
+/** Guide › Recommended setup. */
+const GUIDE_SETUP_HREF = '/dashboard/guide?area=setup';
 
 /**
- * Today on a brand's first day (mockup Bugun-ilk-gun), before
- * its first run is stamped: "Check the prompts we track for you" (remove
- * any that don't fit, add one, Looks good), "Worth tracking too" from the
- * suggestions already stored for the brand (hidden when there are none),
- * and "While you wait": the set-up steps still open and the 2-minute guide. Removing, adding and tracking are for admins and
- * managers, as on Tracked Prompts.
+ * Today on a brand's first day, before its first run is stamped, in the
+ * Actions card: the setup to do now, "Check the prompts we track for you"
+ * first (Check unfolds them: remove any that don't fit, add one, Looks good;
+ * "Worth tracking too" from the suggestions already stored), then the
+ * playbook's open setup steps and, before a route is picked, picking one;
+ * then a line that the first actions come with the first answers. The steps
+ * done fold into the last line, which leads to the Guide's Recommended
+ * setup. Removing, adding and tracking are for admins and managers, as on
+ * Tracked Prompts.
  */
 export function FirstDayView({
   brandId,
   visit,
   load,
   reload,
+  playbook,
+  onPlaybookChanged,
 }: {
   brandId: string;
   visit: TodayVisit;
   load: TodayLoad<TodayFirstDay>;
   reload: () => void;
+  /** The brand's playbook; null when it can't be read. */
+  playbook: PlaybookView | null;
+  onPlaybookChanged: () => void;
 }) {
+  const t = useTranslations('actionCenter.views');
+  const { canManage } = useUserRole();
+  const firstRun = useFirstRun();
   const { settle } = visit;
   const settled = load.status === 'loading' ? null : load.status;
   const count = load.status === 'ready' ? load.data.total : null;
   useEffect(() => {
     if (settled) settle('prompts', count);
   }, [settled, count, settle]);
+  const [showDone, setShowDone] = useState(false);
 
   const data = load.status === 'ready' ? load.data : null;
+  const steps = openSetupSteps(playbook);
+  const done = playbook
+    ? numberedSteps(playbook.phases).filter(
+        ({ step }) => step.state === 'done' || step.state === 'skipped',
+      )
+    : [];
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-      {load.status === 'failed' ? (
-        <div />
-      ) : (
-        <PromptsCheck brandId={brandId} visit={visit} data={data} reload={reload} />
-      )}
-      <div className="space-y-4">
-        {data && data.suggestions.length > 0 && <WorthTracking data={data} reload={reload} />}
-        <WhileYouWait brandId={brandId} />
-      </div>
+    <div className="space-y-4" data-first-day>
+      <ActionGroup part="setup" title={t('groups.setup')} aside={t('groups.setupAside')}>
+        <ul className="space-y-1.5">
+          {data && <PromptsCheck brandId={brandId} visit={visit} data={data} reload={reload} />}
+          {playbook && (
+            <PlaybookStepRows
+              brandId={brandId}
+              playbook={playbook}
+              steps={steps}
+              badge={() => <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />}
+              onChanged={onPlaybookChanged}
+            />
+          )}
+          {playbook && !playbook.started && <ChooseRouteRow playbook={playbook} />}
+        </ul>
+      </ActionGroup>
+      <ActionGroup part="next" title={t('groups.next')}>
+        <ul>
+          <ActionRow
+            badge={
+              <RowBadge>
+                <Hourglass className="size-3.5" aria-hidden="true" />
+              </RowBadge>
+            }
+            title={t('firstActions.title')}
+            why={
+              firstRun?.progress
+                ? t('firstActions.progress', firstRun.progress)
+                : t('firstActions.body')
+            }
+          />
+        </ul>
+      </ActionGroup>
+      <DoneSteps
+        count={done.length}
+        shown={showDone}
+        onShow={setShowDone}
+        after={
+          canManage ? (
+            <Link
+              href={GUIDE_SETUP_HREF}
+              data-guide-setup
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {t('guideSetup')}
+            </Link>
+          ) : null
+        }
+      >
+        {playbook && (
+          <PlaybookStepRows
+            brandId={brandId}
+            playbook={playbook}
+            steps={done}
+            onChanged={onPlaybookChanged}
+          />
+        )}
+      </DoneSteps>
     </div>
   );
 }
@@ -77,10 +146,13 @@ function PromptsCheck({
 }: {
   brandId: string;
   visit: TodayVisit;
-  data: TodayFirstDay | null;
+  data: TodayFirstDay;
   reload: () => void;
 }) {
   const t = useTranslations('actionCenter.today.firstDay.check');
+  const tViews = useTranslations('actionCenter.views');
+  const panelId = useId();
+  const [open, setOpen] = useState(false);
   const serverError = useServerErrorText();
   const { canManage } = useUserRole();
   const [removed, setRemoved] = useState<string[]>([]);
@@ -91,8 +163,8 @@ function PromptsCheck({
   const [done, setDone] = useState(false);
 
   const hiddenForMe = visit.state ? isCardHidden(visit.state.hidden, PROMPTS_CHECK_STEP) : false;
-  if (done || hiddenForMe || data?.checked) return null;
-  const engines = data?.engines.length ? data.engines : null;
+  if (done || hiddenForMe || data.checked) return null;
+  const engines = data.engines.length ? data.engines : null;
 
   const remove = async (id: string) => {
     setRemoved((ids) => [...ids, id]);
@@ -107,7 +179,7 @@ function PromptsCheck({
 
   const add = async (event: FormEvent) => {
     event.preventDefault();
-    if (!data || !text.trim()) return;
+    if (!text.trim()) return;
     // The platforms first (owner, 2026-12-23): nothing starts until picked.
     const picked = await askPlatforms(1);
     if (!picked) return;
@@ -141,17 +213,29 @@ function PromptsCheck({
     setDone(true);
   };
 
-  const prompts = (data?.prompts ?? []).filter((prompt) => !removed.includes(prompt.id));
+  const prompts = data.prompts.filter((prompt) => !removed.includes(prompt.id));
   return (
-    <TodaySection
-      part="prompts"
+    <ActionRow
+      data-today-part="prompts"
+      badge={<RowBadge>{data.total}</RowBadge>}
       title={t('title')}
-      sub={engines ? t('body', { engines: listOf(engines) }) : t('bodyGeneric')}
+      why={tViews('checkWhy')}
+      buttons={
+        <Button
+          size="sm"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((was) => !was)}
+        >
+          {open ? tViews('verbs.close') : tViews('verbs.check')}
+        </Button>
+      }
     >
-      {!data ? (
-        <TodaySkeleton lines={4} />
-      ) : (
-        <>
+      {open && (
+        <div id={panelId} className="space-y-3 border-t px-3 py-3">
+          <p className="text-[13px] text-muted-foreground">
+            {engines ? t('body', { engines: listOf(engines) }) : t('bodyGeneric')}
+          </p>
           <ul>
             {prompts.map((prompt) => (
               <li
@@ -217,9 +301,10 @@ function PromptsCheck({
               {t('looksGood')}
             </Button>
           </div>
-        </>
+          {data.suggestions.length > 0 && <WorthTracking data={data} reload={reload} />}
+        </div>
       )}
-    </TodaySection>
+    </ActionRow>
   );
 }
 
@@ -252,11 +337,13 @@ function WorthTracking({ data, reload }: { data: TodayFirstDay; reload: () => vo
     reload();
   };
   return (
-    <TodaySection
-      part="worth"
-      title={t('title')}
-      sub={data.spots ? t('spots', data.spots) : t('body')}
-    >
+    <div data-today-part="worth" className="space-y-2 border-t pt-3">
+      <div>
+        <p className="text-sm font-medium">{t('title')}</p>
+        <p className="text-[13px] text-muted-foreground">
+          {data.spots ? t('spots', data.spots) : t('body')}
+        </p>
+      </div>
       <ul className="space-y-2.5 text-sm">
         {data.suggestions.map((suggestion) => (
           <li key={suggestion.id} className="flex items-center justify-between gap-3">
@@ -274,55 +361,6 @@ function WorthTracking({ data, reload }: { data: TodayFirstDay; reload: () => vo
           </li>
         ))}
       </ul>
-    </TodaySection>
-  );
-}
-
-/** "While you wait · optional": open set-up steps, and the guide over the app. */
-function WhileYouWait({ brandId }: { brandId: string }) {
-  const t = useTranslations('actionCenter.today.firstDay.wait');
-  const guide = useStartGuide();
-  const steps = useTodayRead(brandId, () => getGettingStarted(brandId));
-  const all = steps.status === 'ready' && steps.data ? steps.data.steps : [];
-  const open = WAIT_STEPS.flatMap(
-    (key) => all.find((step) => step.key === key && step.state === 'new') ?? [],
-  );
-  return (
-    <TodaySection
-      part="wait"
-      title={
-        <>
-          {t('title')} <span className="font-normal text-muted-foreground">{t('optional')}</span>
-        </>
-      }
-    >
-      <ul className="space-y-2 text-sm">
-        {open.map((step) => (
-          <li key={step.key}>
-            <Link
-              href={step.href}
-              onClick={() => track('today_setup_step_clicked', { step: step.key })}
-              className="flex justify-between gap-2 hover:underline"
-            >
-              <span>{t(`steps.${step.key as (typeof WAIT_STEPS)[number]}`)}</span>
-              <span className="text-muted-foreground">
-                {t(`minutes.${step.key as (typeof WAIT_STEPS)[number]}`)}
-              </span>
-            </Link>
-          </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            disabled={guide.starting}
-            onClick={() => void guide.start('first_day')}
-            className="flex w-full justify-between gap-2 text-start hover:underline"
-          >
-            <span>{t('tour')}</span>
-            <span className="text-muted-foreground">{t('tourMinutes')}</span>
-          </button>
-        </li>
-      </ul>
-    </TodaySection>
+    </div>
   );
 }

@@ -14,18 +14,18 @@ const ACTIONS = '/dashboard/action-center/actions';
 
 describe("the page's chosen sort", () => {
   it('beats the default, mapped to the read’s sort', () => {
-    const line = pageOrderLine(ACTIONS, [], { sort: { key: 'priority', dir: 'desc' } })!;
+    const line = pageOrderLine(ACTIONS, [], { sort: { key: 'updated', dir: 'desc' } })!;
     expect(line).toContain(
-      'The page lists its actions, highest Priority Score first, as the person sorted it.',
+      'The page lists its actions, most recently updated first, as the person sorted it.',
     );
-    expect(line).toContain('read list_action_center_tasks with status "all" and sort "priority"');
-    expect(line).not.toContain('sort "updated"');
-    // The default without a sort, as before.
-    expect(pageOrderLine(ACTIONS)).toContain('sort "updated"');
+    expect(line).toContain('read list_action_center_tasks with status "all" and sort "updated"');
+    expect(line).not.toContain('sort "priority"');
+    // The default without a sort: the highest Priority Score first.
+    expect(pageOrderLine(ACTIONS)).toContain('sort "priority"');
     // A status on the page keeps its own status.
-    expect(
-      pageOrderLine(ACTIONS, ['status'], { sort: { key: 'priority', dir: 'desc' } }),
-    ).toContain('read list_action_center_tasks with sort "priority",');
+    expect(pageOrderLine(ACTIONS, ['status'], { sort: { key: 'updated', dir: 'desc' } })).toContain(
+      'read list_action_center_tasks with sort "updated",',
+    );
   });
 
   it("stays words for a sort the read doesn't take, the rows read by their refs", () => {
