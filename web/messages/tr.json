@@ -26190,7 +26190,6 @@
       "label": "Dil",
       "automatic": "Otomatik ({language})",
       "hint": "Ansvisor ekranlarının dili, yalnızca sizin için geçerlidir. Markalarınızın içerik dili değişmez.",
-      "loading": "Diller yükleniyor…",
       "moreSoon": "Daha fazla dil yolda.",
       "preview": "Personel ve test sürümleri henüz çevirisi olmayan dilleri de görebilir. Metnin eksik olduğu yerlerde İngilizce gösterilir.",
       "saved": "Dil kaydedildi",

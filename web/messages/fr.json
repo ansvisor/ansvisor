@@ -26202,7 +26202,6 @@
       "label": "Langue",
       "automatic": "Automatique ({language})",
       "hint": "La langue des écrans d'Ansvisor, pour vous uniquement. La langue du contenu de vos marques ne change pas.",
-      "loading": "Chargement des langues…",
       "moreSoon": "D'autres langues arrivent bientôt.",
       "preview": "L'équipe interne et les versions de test ont également accès aux langues non encore traduites. L'anglais est affiché lorsque la traduction est manquante.",
       "saved": "Langue enregistrée",

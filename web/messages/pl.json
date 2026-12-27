@@ -26192,7 +26192,6 @@
       "label": "Język",
       "automatic": "Automatyczny ({language})",
       "hint": "Język ekranów Ansvisor, tylko dla Ciebie. Język treści Twoich marek nie ulega zmianie.",
-      "loading": "Wczytywanie języków…",
       "moreSoon": "Kolejne języki są w drodze.",
       "preview": "Pracownicy i wersje testowe widzą również języki bez tłumaczenia. Brakujące teksty wyświetlają się w języku angielskim.",
       "saved": "Język został zapisany",

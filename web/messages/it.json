@@ -26198,7 +26198,6 @@
       "label": "Lingua",
       "automatic": "Automatica ({language})",
       "hint": "La lingua delle schermate di Ansvisor, solo per Lei. La lingua dei contenuti dei Suoi brand non cambia.",
-      "loading": "Caricamento delle lingue…",
       "moreSoon": "Altre lingue sono in arrivo.",
       "preview": "Il personale e le versioni di test visualizzano anche le lingue che non hanno ancora una traduzione. Mostrano il testo in inglese dove manca la traduzione.",
       "saved": "Lingua salvata",
