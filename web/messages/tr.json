@@ -13513,7 +13513,7 @@
       "title": "Keskin değişimler",
       "held": "son 3 veya 7 gündür süren (önceki 28 güne göre)",
       "infoLabel": "Keskin değişimler hakkında",
-      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
+      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
       "settings": "Uyarı ayarları",
       "counts": "<rise>{up} yükseliş</rise> · <fall>{down} düşüş</fall>",
       "metrics": {
@@ -26144,7 +26144,7 @@
       "new": "Yeni",
       "description": "Bir markanın veya rakibin bir AI platformundaki sayıları keskin biçimde değiştiğinde haberiniz olsun. Markanın son çalıştırmasından sonra günde bir kez kontrol edilir: son 3 ve 7 gün, önceki 28 günle karşılaştırılır; böylece tek bir sıra dışı gün asla uyarı oluşturmaz.",
       "infoLabel": "Değişimler nasıl bulunur",
-      "info": "Her AI platformu kendi içinde karşılaştırılır. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
+      "info": "Her AI platformu kendi içinde karşılaştırılır. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
       "competitorsTracked": "{count, plural, =0 {Takip edilen rakip yok} one {# rakip takip ediliyor} other {# rakip takip ediliyor}}",
       "toggle": "{brand} için değişim uyarıları",
       "on": "Açık",

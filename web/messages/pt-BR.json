@@ -13523,7 +13523,7 @@
       "title": "Mudanças bruscas",
       "held": "mantidas nos últimos 3 ou 7 dias vs. os 28 dias anteriores",
       "infoLabel": "Sobre mudanças bruscas",
-      "info": "Verificado uma vez por dia após a última execução da marca. Cada plataforma de IA é comparada separadamente, então um dia atípico nunca aparece aqui. Uma mudança fica listada por 7 dias. Os limites são definidos em Configurações › Notificações.",
+      "info": "Verificado uma vez por dia após a última execução da marca. Cada plataforma de IA é comparada separadamente, então um dia atípico nunca aparece aqui. Só contam os prompts consultados nos dois períodos, então adicionar ou pausar prompts não aparece como mudança. Uma mudança fica listada por 7 dias. Os limites são definidos em Configurações › Notificações.",
       "settings": "Configurações de alerta",
       "counts": "<rise>{up} em alta</rise> · <fall>{down} em queda</fall>",
       "metrics": {
@@ -26154,7 +26154,7 @@
       "new": "Novo",
       "description": "Saiba quando os números de uma marca ou de um concorrente mudam bruscamente em uma plataforma de IA. Verificado uma vez por dia após a última execução da marca: os últimos 3 e 7 dias em comparação com os 28 dias anteriores, então um dia atípico nunca gera alerta.",
       "infoLabel": "Como as mudanças são encontradas",
-      "info": "Cada plataforma de IA é comparada separadamente. Uma mudança é avisada uma vez; a mesma variação não é avisada de novo por 7 dias. Uma janela com poucas respostas não é comparada.",
+      "info": "Cada plataforma de IA é comparada separadamente. Só contam os prompts consultados nos dois períodos, então adicionar ou pausar prompts não aparece como mudança. Uma mudança é avisada uma vez; a mesma variação não é avisada de novo por 7 dias. Uma janela com poucas respostas não é comparada.",
       "competitorsTracked": "{count, plural, =0 {Nenhum concorrente monitorado} one {# concorrente monitorado} other {# concorrentes monitorados}}",
       "toggle": "Alertas de mudança para {brand}",
       "on": "Ativado",

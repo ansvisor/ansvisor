@@ -157,6 +157,7 @@ const sums = (dayNegative) =>
     sum_position: 100,
     citation_links: 200,
     complete: true,
+    pairs: 20,
   }));
 
 const NOW = new Date('2026-12-24T10:00:00Z');

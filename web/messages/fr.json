@@ -13525,7 +13525,7 @@
       "title": "Changements marqués",
       "held": "maintenus sur les 3 ou 7 derniers jours par rapport aux 28 jours précédents",
       "infoLabel": "À propos des changements marqués",
-      "info": "Vérifié une fois par jour après la dernière exécution de la marque. Chaque plateforme d'IA est comparée séparément, donc un jour atypique n'apparaît jamais ici. Un changement reste listé 7 jours. Les seuils se règlent dans Paramètres › Notifications.",
+      "info": "Vérifié une fois par jour après la dernière exécution de la marque. Chaque plateforme d'IA est comparée séparément, donc un jour atypique n'apparaît jamais ici. Seuls les prompts posés sur les deux périodes comptent : ajouter des prompts ou les mettre en pause n'apparaît donc pas comme un changement. Un changement reste listé 7 jours. Les seuils se règlent dans Paramètres › Notifications.",
       "settings": "Paramètres des alertes",
       "counts": "<rise>{up} en hausse</rise> · <fall>{down} en baisse</fall>",
       "metrics": {
@@ -26156,7 +26156,7 @@
       "new": "Nouveau",
       "description": "Soyez prévenu quand les chiffres d'une marque ou d'un concurrent bougent fortement sur une plateforme d'IA. Vérifié une fois par jour après la dernière exécution de la marque : les 3 et 7 derniers jours par rapport aux 28 jours précédents, donc un jour atypique ne déclenche jamais d'alerte.",
       "infoLabel": "Comment les changements sont détectés",
-      "info": "Chaque plateforme d'IA est comparée séparément. Un changement est signalé une fois ; le même mouvement n'est pas signalé à nouveau pendant 7 jours. Une période avec trop peu de réponses n'est pas comparée.",
+      "info": "Chaque plateforme d'IA est comparée séparément. Seuls les prompts posés sur les deux périodes comptent : ajouter des prompts ou les mettre en pause n'apparaît donc pas comme un changement. Un changement est signalé une fois ; le même mouvement n'est pas signalé à nouveau pendant 7 jours. Une période avec trop peu de réponses n'est pas comparée.",
       "competitorsTracked": "{count, plural, =0 {Aucun concurrent suivi} one {# concurrent suivi} other {# concurrents suivis}}",
       "toggle": "Alertes de changement pour {brand}",
       "on": "Activées",
