@@ -152,9 +152,9 @@ export function placeCard(
     Math.max(EDGE, Math.min(value, room - size - EDGE));
   const left = inside(target.left, card.width, view.width);
   const under = target.top + target.height + GAP;
-  if (under + card.height + EDGE <= view.height) return { left, top: under };
+  if (under >= EDGE && under + card.height + EDGE <= view.height) return { left, top: under };
   const over = target.top - GAP - card.height;
-  if (over >= EDGE) return { left, top: over };
+  if (over >= EDGE && over + card.height + EDGE <= view.height) return { left, top: over };
   const beside = target.left - GAP - card.width;
   if (beside >= EDGE) return { left: beside, top: inside(target.top, card.height, view.height) };
   return { left, top: inside(under, card.height, view.height) };
