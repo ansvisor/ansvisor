@@ -74,7 +74,17 @@ describe('add_prompts over MCP', () => {
       added: [{ id: 'p2', text: 'best crm' }],
       skipped: [],
     });
-    expect(h.addPrompts).toHaveBeenCalledWith(ADMIN, 'brand-1', 'topic-1', ['best crm']);
+    expect(h.addPrompts).toHaveBeenCalledWith(
+      ADMIN,
+      'brand-1',
+      'topic-1',
+      ['best crm'],
+      undefined,
+      undefined,
+      {
+        source: 'mcp',
+      },
+    );
   });
 
   it("answers not found for a brand that isn't the caller's, and refuses a member", async () => {

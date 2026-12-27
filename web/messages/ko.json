@@ -122,7 +122,9 @@
       "impact": "영향도",
       "score": "점수",
       "relatedPrompt": "관련 Prompt",
-      "suggested": "추천일"
+      "suggested": "추천일",
+      "source": "소스",
+      "sourceDetail": "소스 세부 정보"
     }
   },
   "docs": {
@@ -21505,7 +21507,8 @@
         "runs": "실행 수",
         "added": "추가됨",
         "lastRun": "최근 실행",
-        "perDay": "빈도"
+        "perDay": "빈도",
+        "source": "소스"
       },
       "picker": {
         "button": "열 · {count}",
@@ -21549,7 +21552,8 @@
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다.",
         "prompt": "사람들이 AI에게 묻는 것.",
         "topic": "사람들이 AI에게 묻는 주제.",
-        "perDay": "이 Prompt를 각 플랫폼에서 질문하는 빈도: 매일, 하루 여러 번, 또는 주 1회 지정한 요일. 주간 Prompt는 플랜에서 위치의 1/5로 계산됩니다."
+        "perDay": "이 Prompt를 각 플랫폼에서 질문하는 빈도: 매일, 하루 여러 번, 또는 주 1회 지정한 요일. 주간 Prompt는 플랜에서 위치의 1/5로 계산됩니다.",
+        "source": "Prompt가 추가된 경로입니다. 직접 입력, 가져오기, 또는 제안과 그 근거 데이터를 보여 줍니다. ‘바로 추가됨’은 소스가 기록되지 않았다는 뜻입니다."
       },
       "improving": {
         "label": "{code} · 개선 중",
@@ -22449,6 +22453,28 @@
       "cellDaily": "{count, plural, one {매일} other {하루 #회}}",
       "cellWeekly": "매주 · {day}",
       "next": "다음: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "직접 입력",
+        "import": "가져옴",
+        "library": "Prompt 라이브러리",
+        "setup": "브랜드 설정",
+        "topic": "토픽별",
+        "url": "URL에서",
+        "paa": "다른 사용자가 함께 찾은 질문",
+        "chat": "채팅",
+        "mcp": "MCP",
+        "unknown": "바로 추가됨"
+      },
+      "category": "카테고리: {name}",
+      "product": "제품: {name}",
+      "suggestedAfter": "답변 {count}개 후 제안됨",
+      "filterTitle": "한 소스에서 추가된 Prompt만 표시합니다.",
+      "loading": "소스를 읽는 중…",
+      "unavailable": "지금은 소스를 읽을 수 없습니다.",
+      "none": "이 목록에는 ‘{source}’에서 추가된 Prompt가 없습니다.",
+      "showAll": "모든 소스 표시"
     }
   },
   "promptDemand": {

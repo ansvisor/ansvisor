@@ -183,6 +183,7 @@ describe('addIdeaWithPrompts', () => {
       'topic-new',
       fivePrompts.slice(0, 2),
       undefined,
+      { source: 'topic' },
     );
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/api\/topics\/suggestions\/s1\/accept$/);
@@ -203,6 +204,7 @@ describe('addIdeaWithPrompts', () => {
       'topic-old',
       [fivePrompts[0]],
       undefined,
+      { source: 'topic' },
     );
   });
 

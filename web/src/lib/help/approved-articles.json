@@ -6610,6 +6610,14 @@
         "clear selection",
         "tracked prompts",
         "citation position column",
+        "source column",
+        "source filter",
+        "where a prompt came from",
+        "prompt source",
+        "added by hand",
+        "added directly",
+        "imported prompts",
+        "prompts from search console",
         "visibility change",
         "visibility arrow",
         "score went up",
@@ -6744,7 +6752,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -6768,7 +6776,7 @@
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
+          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags**, **Work** and **Source**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Source** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
         },
         {
           "heading": "Prompt statuses",
@@ -6829,6 +6837,10 @@
         {
           "heading": "Citation position column",
           "text": "**Citation position** starts hidden: show it from **Columns** or the **+** at the end of the header. It shows where your site sits, on average, among the sources of the prompt's answers that cite it, over the selected range and location; 1 means your page is the first source. Lower is better. A green arrow shows it moved up against the period before, a red one that it moved down. Hover it for each platform's figure. With the platform filter set, it shows that platform's. A prompt whose answers don't cite your site shows a dash."
+        },
+        {
+          "heading": "See where a prompt came from",
+          "text": "**Source** starts hidden: show it from **Columns** or the **+** at the end of the header. It says where each prompt was added from, and under it what it came from when that's known:\n\n- **Added by hand**, **Imported**, **Prompt library**, **By topic**, **From URL** or **Brand setup**.\n- A suggestion's data, such as **Google Search Console** with the search, **Product catalog** with the category or product, or **ChatGPT fan-outs** with how many answers.\n- **Chat** or **MCP**, when you asked an assistant to add it.\n\nPrompts added before this column show the suggestion they came from. When nothing was recorded, it says **Added directly**.\n\nThe source filter (**All sources**), last on the filters' line or in **More**, shows one source's prompts, with how many each has. It lists only the sources your prompts have."
         },
         {
           "heading": "What each column means",
@@ -6908,7 +6920,7 @@
         },
         {
           "heading": "Open a prompt or act on it",
-          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts."
+          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from."
         }
       ]
     },

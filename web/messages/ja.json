@@ -122,7 +122,9 @@
       "impact": "影響度",
       "score": "スコア",
       "relatedPrompt": "関連するPrompt",
-      "suggested": "提案日時"
+      "suggested": "提案日時",
+      "source": "ソース",
+      "sourceDetail": "ソースの詳細"
     }
   },
   "docs": {
@@ -21523,7 +21525,8 @@
         "runs": "実行回数",
         "added": "追加日時",
         "lastRun": "最終実行日時",
-        "perDay": "頻度"
+        "perDay": "頻度",
+        "source": "ソース"
       },
       "picker": {
         "button": "列 · {count}",
@@ -21567,7 +21570,8 @@
         "lastRun": "このPromptが最後に確認された日時です。",
         "prompt": "人々がAIに尋ねること。",
         "topic": "人々がAIに尋ねるテーマ。",
-        "perDay": "このPromptを各プラットフォームで質問する頻度：毎日、1日に複数回、または週1回の指定曜日。週次のPromptは、ロケーションの1/5としてプランにカウントされます。"
+        "perDay": "このPromptを各プラットフォームで質問する頻度：毎日、1日に複数回、または週1回の指定曜日。週次のPromptは、ロケーションの1/5としてプランにカウントされます。",
+        "source": "Promptの追加元です。手入力、インポート、または提案とその元になったデータを示します。「直接追加」は、追加元が記録されていないことを意味します。"
       },
       "improving": {
         "label": "{code} · 改善中",
@@ -22467,6 +22471,28 @@
       "cellDaily": "{count, plural, one {毎日} other {1日#回}}",
       "cellWeekly": "毎週 · {day}",
       "next": "次回：{day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "手動で追加",
+        "import": "インポート",
+        "library": "Prompt ライブラリ",
+        "setup": "ブランドの初期設定",
+        "topic": "トピック別",
+        "url": "URL から",
+        "paa": "他の人はこちらも質問",
+        "chat": "チャット",
+        "mcp": "MCP",
+        "unknown": "直接追加"
+      },
+      "category": "カテゴリー: {name}",
+      "product": "商品: {name}",
+      "suggestedAfter": "{count} 件の回答の後に提案",
+      "filterTitle": "1 つのソースから追加されたPromptを表示します。",
+      "loading": "ソースを読み込んでいます…",
+      "unavailable": "現在、ソースを読み込めません。",
+      "none": "この一覧に「{source}」から追加されたPromptはありません。",
+      "showAll": "すべてのソースを表示"
     }
   },
   "promptDemand": {

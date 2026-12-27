@@ -101,13 +101,19 @@ import {
 } from '@/lib/prompt-writes';
 import { captureForSessionUser } from '@/lib/posthog-server';
 import {
-  columnRefused,
-  sourceDataRefused,
   validPromptSourceData,
+  writeWithoutRefused,
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import type { TablesInsert } from '@/types/supabase';
+import {
+  importOrigin,
+  validPromptOrigin,
+  type ImportOrigin,
+  type PromptOrigin,
+} from '@/lib/prompt-origin';
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
@@ -298,6 +304,8 @@ interface SavePromptSetInput {
     /** Countries and tags from another tool's file (#3841); none: the brand's location. */
     regions?: string[];
     tags?: string[];
+    /** Where it was added from (prompts.added_from, 00751); checked before it is written. */
+    addedFrom?: PromptOrigin | null;
   }[];
 }
 
@@ -427,9 +435,9 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
       }),
     );
 
-    const rows = [];
-    /** Each row's funnel stage, by place (00610). */
-    const stages: (FunnelStage | null | undefined)[] = [];
+    const rows: TablesInsert<'prompts'>[] = [];
+    /** Each row's funnel stage (00610) and source (00751), by place. */
+    const extras: { stage: FunnelStage | null | undefined; origin: PromptOrigin | null }[] = [];
     let activeSeen = 0;
     const anyTags = input.prompts.some((p) => p.tags?.length);
     for (const p of input.prompts) {
@@ -455,21 +463,27 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
         ...(anyTags ? { tags: normalizeTags(p.tags ?? []) } : {}),
         ...(waits ? waitingPromptColumns() : { is_active: active }),
       });
-      stages.push(p.funnelStage);
+      extras.push({ stage: p.funnelStage, origin: validPromptOrigin(p.addedFrom) });
     }
 
-    let { data: prompts, error: promptError } = await supabase
-      .from('prompts')
-      .insert(rows.map((row, i) => ({ ...row, ...stageColumn(stages[i]) })))
-      .select();
-    // Before 00610 the stages aren't kept; the prompts are saved anyway.
-    if (columnRefused(promptError, 'funnel_stage')) {
-      console.warn('[prompts] funnel_stage not kept:', promptError?.message);
-      ({ data: prompts, error: promptError } = await supabase
-        .from('prompts')
-        .insert(rows)
-        .select());
-    }
+    // Before 00610 the stages aren't kept, before 00751 the sources; the
+    // prompts are saved anyway.
+    const { data: prompts, error: promptError } = await writeWithoutRefused(
+      ['funnel_stage', 'added_from'],
+      (kept) =>
+        supabase
+          .from('prompts')
+          .insert(
+            rows.map((row, i) => ({
+              ...row,
+              ...(kept.has('funnel_stage') ? stageColumn(extras[i].stage) : {}),
+              ...(kept.has('added_from') && extras[i].origin
+                ? { added_from: { ...extras[i].origin } }
+                : {}),
+            })),
+          )
+          .select(),
+    );
 
     if (promptError) return { error: promptError.message };
     insertedPrompts = (prompts as Record<string, unknown>[]) ?? [];
@@ -1128,6 +1142,8 @@ interface AddPromptInput {
    * suggestion (prompts.funnel_stage, 00610).
    */
   funnelStage?: FunnelStage | null;
+  /** Where it was added from (prompts.added_from, 00751); checked before it is written. */
+  addedFrom?: PromptOrigin | null;
 }
 
 /**
@@ -1227,29 +1243,26 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
   // (00610).
   const sourceData = validPromptSourceData(input.sourceData);
   const stage = parseFunnelStage(input.funnelStage);
-  let withSource = !!sourceData;
-  let withStage = !!stage;
-  const insert = () =>
-    supabase
-      .from('prompts')
-      .insert({
-        ...row,
-        ...(withSource ? { source_data: sourceData } : {}),
-        ...(withStage ? { funnel_stage: stage } : {}),
-      })
-      .select()
-      .single();
-  let { data, error } = await insert();
-  if (withSource && sourceDataRefused(error)) {
-    console.warn('[prompts] source_data not kept:', error?.message);
-    withSource = false;
-    ({ data, error } = await insert());
-  }
-  if (withStage && columnRefused(error, 'funnel_stage')) {
-    console.warn('[prompts] funnel_stage not kept:', error?.message);
-    withStage = false;
-    ({ data, error } = await insert());
-  }
+  // And where it was added from, for the Source column (00751).
+  const addedFrom = validPromptOrigin(input.addedFrom);
+  const { data, error } = await writeWithoutRefused(
+    [
+      ...(sourceData ? ['source_data'] : []),
+      ...(stage ? ['funnel_stage'] : []),
+      ...(addedFrom ? ['added_from'] : []),
+    ],
+    (kept) =>
+      supabase
+        .from('prompts')
+        .insert({
+          ...row,
+          ...(kept.has('source_data') ? { source_data: sourceData } : {}),
+          ...(kept.has('funnel_stage') ? { funnel_stage: stage } : {}),
+          ...(kept.has('added_from') ? { added_from: { ...addedFrom } } : {}),
+        })
+        .select()
+        .single(),
+  );
 
   if (error || !data) {
     return { error: error?.message ?? 'Failed to add prompt' };
@@ -1329,6 +1342,7 @@ export async function addPromptToBrand(
     category: input.category,
     platforms: input.platforms,
     models: input.models ?? [],
+    addedFrom: { source: 'manual' },
   });
   if ('error' in result) return { error: result.error, code: result.code };
 
@@ -1489,11 +1503,13 @@ export type ImportPromptsResult =
  *
  * Past the limit, the rest are saved waiting for a spot (p_over_limit
  * 'wait', 00535) and listed in `waitingIdx`; they aren't tracked, so they
- * get no first run.
+ * get no first run. `from`: what they were added with (Add prompt's list, a
+ * file, the library, By topic), kept as each prompt's source (00751).
  */
 export async function importPrompts(
   brandId: string,
   rows: ImportPromptRow[],
+  from: ImportOrigin = 'manual',
 ): Promise<ImportPromptsResult> {
   await assertWritable({ brandId });
   if (rows.length === 0) return { importedIdx: [], promptIds: [], analysisStarted: false };
@@ -1506,7 +1522,12 @@ export async function importPrompts(
     };
   }
   const supabase = await createClient();
-  const result = await importPromptRowsWith(supabase, brandId, rows);
+  const result = await importPromptRowsWith(
+    supabase,
+    brandId,
+    // By the path alone: a row's own say isn't taken.
+    rows.map((row) => ({ ...row, addedFrom: importOrigin(from, row.topic) })),
+  );
   if ('error' in result) return result;
   const imported = result.imported;
   // Only the tracked ones get a first run: a waiting prompt isn't tracked.
@@ -1538,17 +1559,24 @@ export type { AddTopicPromptsResult } from '@/lib/prompt-writes';
  * through addTopicPromptsWith (lib/prompt-writes): the same checks and the
  * same locked write that stops at the plan's locations as importPrompts; the
  * first run is started here, with the person's session. A text the brand already
- * tracks is skipped (the natural key, §11c). Errors come back as values (#427).
+ * tracks is skipped (the natural key, §11c). `origin`: prompts written for
+ * the topic on a screen rather than by Chat (addTopicPromptsWith's). Errors
+ * come back as values (#427).
  */
 export async function addTopicPrompts(
   brandId: string,
   topicId: string,
   texts: string[],
   engines?: PickedPromptEngines,
+  origin?: { source: 'topic'; suggested?: string[] },
 ): Promise<AddTopicPromptsResult> {
   try {
     await assertWritable({ brandId });
-    return await addPromptsToTopic(brandId, topicId, texts, cleanPickedEngines(engines));
+    const suggested = Array.isArray(origin?.suggested) ? origin.suggested : [];
+    return await addPromptsToTopic(brandId, topicId, texts, cleanPickedEngines(engines), {
+      source: origin?.source === 'topic' ? 'topic' : 'chat',
+      suggested: suggested.filter((text) => typeof text === 'string'),
+    });
   } catch (err) {
     console.error('Failed to add prompts from Chat:', err);
     return { ok: false, reason: 'failed', message: 'The prompts couldn’t be added. Try again.' };
@@ -1560,6 +1588,7 @@ async function addPromptsToTopic(
   topicId: string,
   texts: string[],
   engines?: PickedPromptEngines,
+  origin?: Parameters<typeof addTopicPromptsWith>[6],
 ): Promise<AddTopicPromptsResult> {
   const supabase = await createClient();
   if (!(await isManager(supabase))) {
@@ -1579,6 +1608,7 @@ async function addPromptsToTopic(
       return started;
     },
     engines,
+    origin,
   );
   if (result.ok) {
     await logPromptChange(supabase, 'added', brandId, () => [

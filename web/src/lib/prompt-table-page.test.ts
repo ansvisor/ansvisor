@@ -189,3 +189,40 @@ describe('buildPromptRosterSummary', () => {
     expect(summary.unseen).toEqual({ id: 'p1', text: 'prompt 1' });
   });
 });
+
+describe('the Source column and filter (00751)', () => {
+  const origins = Object.fromEntries(
+    prompts.map((p, i) => [p.id, { source: i < 3 ? ('gsc' as const) : ('manual' as const) }]),
+  );
+
+  it('says nothing of the sources until they are asked for', () => {
+    const page = buildPromptTablePage(data, query, NOW, null, null, origins);
+    expect('origins' in page).toBe(false);
+    expect('sourceCounts' in page).toBe(false);
+  });
+
+  it("gives its rows' sources and every source's count, whichever is picked", () => {
+    const asked = { ...query, pageSize: 50, sources: true };
+    const all = buildPromptTablePage(data, asked, NOW, null, null, origins);
+    expect(Object.keys(all.origins!)).toHaveLength(50);
+    expect(all.sourceCounts).toEqual({ gsc: 3, manual: 247 });
+    const picked = buildPromptTablePage(
+      data,
+      { ...asked, source: 'gsc' },
+      NOW,
+      null,
+      null,
+      origins,
+    );
+    expect(picked.rows.map((p) => p.id).sort()).toEqual(['p0', 'p1', 'p2']);
+    expect(picked.total).toBe(3);
+    expect(picked.sourceCounts).toEqual({ gsc: 3, manual: 247 });
+  });
+
+  it('answers null for both when the sources could not be read', () => {
+    const page = buildPromptTablePage(data, { ...query, sources: true }, NOW);
+    expect(page.origins).toBeNull();
+    expect(page.sourceCounts).toBeNull();
+    expect(page.total).toBe(250);
+  });
+});

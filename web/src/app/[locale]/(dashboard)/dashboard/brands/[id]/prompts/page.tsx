@@ -276,6 +276,7 @@ export default function PromptsPage() {
             category: p.category,
             platforms: defaultPlatforms,
             models: defaultModels,
+            addedFrom: { source: 'topic', detail: p.category },
           })),
         });
         if ('error' in result) {
@@ -293,6 +294,7 @@ export default function PromptsPage() {
               category: p.category,
               platforms: defaultPlatforms,
               models: defaultModels,
+              addedFrom: { source: 'topic', detail: p.category },
             }),
           ),
         );
@@ -336,6 +338,7 @@ export default function PromptsPage() {
         category: manualCategory,
         platforms: manualScrapers,
         models: manualModels,
+        addedFrom: { source: 'manual' as const },
       };
 
       let waiting = false;

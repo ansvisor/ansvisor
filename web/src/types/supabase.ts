@@ -9391,6 +9391,7 @@ export type Database = {
       }
       prompts: {
         Row: {
+          added_from: Json | null
           category: string | null
           created_at: string
           daily_runs: number
@@ -9412,6 +9413,7 @@ export type Database = {
           work_status: string | null
         }
         Insert: {
+          added_from?: Json | null
           category?: string | null
           created_at?: string
           daily_runs?: number
@@ -9433,6 +9435,7 @@ export type Database = {
           work_status?: string | null
         }
         Update: {
+          added_from?: Json | null
           category?: string | null
           created_at?: string
           daily_runs?: number
@@ -11261,6 +11264,10 @@ export type Database = {
           prompts: number
           received: number
         }[]
+      }
+      brand_prompt_sources: {
+        Args: { p_brand_id: string }
+        Returns: Json
       }
       brand_prompts_columns: {
         Args: { p_brand_id: string }

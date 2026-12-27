@@ -708,7 +708,13 @@ export async function trackFanoutQuery(
       await getOrgPlan((await getBrandContext(supabase, brandId)).organizationId, supabase),
     );
 
-  const created = await addPromptToSet({ promptSetId: set.id, text, platforms, models });
+  const created = await addPromptToSet({
+    promptSetId: set.id,
+    text,
+    platforms,
+    models,
+    addedFrom: { source: 'fan_outs' },
+  });
   if ('error' in created) return { error: created.error, code: created.code };
 
   revalidatePath('/dashboard/prompts');
