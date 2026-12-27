@@ -6,11 +6,16 @@ import { ACTING_USER_HEADER, authenticateActingUser, carriesActingSecret } from 
 import { MFA_REQUIRED, needsMfaCode } from '../lib/mfa.js';
 
 class Middleware {
+  /**
+   * The session token comes in the handshake's `auth` ({ token }), which
+   * Socket.IO sends in a message of its own. Never in the query string (#4040):
+   * proxies and access logs keep addresses.
+   */
   async decodeTokenForSocket(socket, next) {
     try {
-      const token = socket?.handshake?.query?.authorization;
+      const token = socket?.handshake?.auth?.token;
 
-      if (!token) {
+      if (!token || typeof token !== 'string') {
         return next(new Error('Missing authorization token'));
       }
 
