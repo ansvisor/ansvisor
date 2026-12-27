@@ -79,6 +79,7 @@ const NO_PICTURE: Record<string, string> = {
   'components/chat/agents/agent-detail.tsx': "an agent's AI allowance",
   'components/content/new-content-dialog.tsx': 'a dialog',
   'components/first-run/segmented-progress.tsx': "a run's progress",
+  'components/onboarding-guide/onboarding-guide.tsx': 'the guide over the app',
   'components/pitch/convert-pitch-dialog.tsx': 'a dialog',
   'components/prompts/bulk-import-prompts.tsx': 'an import preview',
   'components/ui/table.tsx': 'the table every card draws with',
