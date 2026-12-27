@@ -60,7 +60,7 @@ describe('SourceCell', () => {
       messages.prompts.suggestions.chatGptFollowUp.filter,
       'Suggested after 1 answer',
     ]);
-    expect(await lines({ source: 'manual' })).toEqual(['Added by you']);
+    expect(await lines({ source: 'manual' })).toEqual(['Added by hand']);
   });
 
   it('waits with dots, and shows a dash when there is nothing to say', async () => {
@@ -91,7 +91,7 @@ describe('SourceFilter', () => {
   it('lists the sources the brand has, with their counts', async () => {
     expect(await open({ gsc: 1200, manual: 0 })).toEqual([
       'All sources',
-      'Added by you0',
+      'Added by hand0',
       'Google Search Console1,200',
     ]);
   });

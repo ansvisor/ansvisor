@@ -6614,7 +6614,7 @@
         "source filter",
         "where a prompt came from",
         "prompt source",
-        "added by you",
+        "added by hand",
         "added directly",
         "imported prompts",
         "prompts from search console",
@@ -6840,7 +6840,7 @@
         },
         {
           "heading": "See where a prompt came from",
-          "text": "**Source** starts hidden: show it from **Columns** or the **+** at the end of the header. It says where each prompt was added from, and under it what it came from when that's known:\n\n- **Added by you**, **Imported**, **Prompt library**, **By topic**, **From URL** or **Brand setup**.\n- A suggestion's data, such as **Google Search Console** with the search, **Product catalog** with the category or product, or **ChatGPT fan-outs** with how many answers.\n- **Chat** or **MCP**, when you asked an assistant to add it.\n\nPrompts added before this column show the suggestion they came from. When nothing was recorded, it says **Added directly**.\n\nThe source filter (**All sources**), last on the filters' line or in **More**, shows one source's prompts, with how many each has. It lists only the sources your prompts have."
+          "text": "**Source** starts hidden: show it from **Columns** or the **+** at the end of the header. It says where each prompt was added from, and under it what it came from when that's known:\n\n- **Added by hand**, **Imported**, **Prompt library**, **By topic**, **From URL** or **Brand setup**.\n- A suggestion's data, such as **Google Search Console** with the search, **Product catalog** with the category or product, or **ChatGPT fan-outs** with how many answers.\n- **Chat** or **MCP**, when you asked an assistant to add it.\n\nPrompts added before this column show the suggestion they came from. When nothing was recorded, it says **Added directly**.\n\nThe source filter (**All sources**), last on the filters' line or in **More**, shows one source's prompts, with how many each has. It lists only the sources your prompts have."
         },
         {
           "heading": "What each column means",

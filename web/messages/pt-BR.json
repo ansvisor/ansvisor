@@ -22477,7 +22477,7 @@
     },
     "origin": {
       "names": {
-        "manual": "Adicionado por você",
+        "manual": "Adicionado manualmente",
         "import": "Importado",
         "library": "Biblioteca de prompts",
         "setup": "Configuração da marca",

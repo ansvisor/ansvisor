@@ -22423,7 +22423,7 @@
     },
     "origin": {
       "names": {
-        "manual": "由你添加",
+        "manual": "手动添加",
         "import": "已导入",
         "library": "Prompt 库",
         "setup": "品牌设置",

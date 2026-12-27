@@ -22454,7 +22454,7 @@
     },
     "origin": {
       "names": {
-        "manual": "Added by you",
+        "manual": "Added by hand",
         "import": "Imported",
         "library": "Prompt library",
         "setup": "Brand setup",
