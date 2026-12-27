@@ -38,6 +38,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   // Products' section where menu access lists the sections.
   'Product Visibility': 'shopping',
   Reports: 'reports',
+  Guide: 'guide',
   // The Action Center's entries.
   Playbook: 'playbook',
   Today: 'today',

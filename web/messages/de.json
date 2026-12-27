@@ -1241,6 +1241,7 @@
     "shopping": "Produktsichtbarkeit",
     "products": "Produkte",
     "reports": "Berichte",
+    "guide": "Leitfaden",
     "settings": "Einstellungen",
     "analytics": "Analysen & Daten",
     "execution": "Ausführung",
@@ -32225,6 +32226,315 @@
     },
     "limit": "Sie können 5 Websites pro Stunde prüfen, ein Vergleich kann zwei davon verbrauchen. Versuchen Sie es in {minutes} Min. erneut.",
     "removal": "Die Ergebnisse beruhen auf öffentlichen Seiten am Tag der Prüfung und bewerten nicht die Unternehmen. Gehört eine Website Ihnen, können Sie <link>uns bitten, ihr Ergebnis zu entfernen</link>."
+  },
+  "guide": {
+    "title": "Leitfaden",
+    "description": "Wofür jeder Teil von Ansvisor da ist, in der Reihenfolge Ihres Menüs.",
+    "areas": "Bereiche von Ansvisor",
+    "tab": "Tab",
+    "see": "Was Sie sehen",
+    "do": "Was Sie tun",
+    "open": "Öffnen",
+    "openArea": "{area} öffnen",
+    "docs": "Vollständige Anleitung lesen",
+    "ask": "Nach {area} fragen",
+    "question": "Wie nutze ich {area}, und was sollte ich zuerst ansehen?",
+    "next": "Weiter: {area}",
+    "more": "Mehr",
+    "andMore": "Und mehr",
+    "trial": "Nicht in der Testphase",
+    "plan": "Nicht in Ihrem Tarif",
+    "nextGoal": "Ihr nächstes Ziel",
+    "headToHead": "Direktvergleich",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Wer was darf",
+    "questions": {
+      "chat": "Möchten Sie eine Antwort oder die Arbeit erledigt haben?",
+      "portfolio": "Wie stehen alle Ihre Marken da?",
+      "insights": "Empfiehlt die KI Sie, und wie oft?",
+      "prompts": "Was fragen Ihre Käufer die KI?",
+      "competitors": "Wer wird statt Ihnen genannt?",
+      "traffic": "Was bringen Ihnen KI-Besuche?",
+      "ads": "Wo lohnt es sich, für Sichtbarkeit in der KI zu zahlen?",
+      "dashboards": "Welche Zahlen teilen Sie?",
+      "action-center": "Was sollten Sie als Nächstes tun?",
+      "content": "Was sollten Sie schreiben oder verbessern?",
+      "audit": "Kann die KI Ihre Seiten lesen?",
+      "reports": "Was schicken Sie Ihrem Team oder Kunden?",
+      "mcp": "Wie nutzen Sie Ansvisor in ChatGPT oder Claude?",
+      "settings": "Wer sieht was, und was ist verbunden?",
+      "setup": "Was sollten Sie verbinden und ausfüllen, um das Beste aus Ansvisor herauszuholen?"
+    },
+    "rows": {
+      "home": {
+        "see": "Ein Chatfeld, das die Daten Ihrer Marke kennt.",
+        "do": "Fragen Sie in eigenen Worten, in jeder Sprache."
+      },
+      "panel": {
+        "see": "Derselbe Chat neben der Seite, auf der Sie sind.",
+        "do": "Drücken Sie es oben rechts auf einer Seite."
+      },
+      "inbox": {
+        "see": "Was auf Ihr OK wartet, und Vorschläge für Sie.",
+        "do": "Genehmigen, ändern oder überspringen Sie jeden Punkt."
+      },
+      "skills": {
+        "see": "Fertige Aufgaben, die Sie in einem Schritt starten.",
+        "do": "Tippen Sie / ins Chatfeld und wählen Sie eine."
+      },
+      "files": {
+        "see": "Was der Chat erstellt hat und Sie gespeichert haben.",
+        "do": "Laden Sie es herunter oder machen Sie damit weiter."
+      },
+      "jobs": {
+        "see": "Arbeit, die der Chat später oder regelmäßig erledigt.",
+        "do": "Sagen Sie: „Schick mir jeden Montag den Wochenbericht“."
+      },
+      "chatSettings": {
+        "see": "Ihre Einstellungen für den Chat.",
+        "do": "Legen Sie fest, wie der Chat antwortet und was er darf."
+      },
+      "portfolio": {
+        "see": "Alle Ihre Marken nebeneinander.",
+        "do": "Öffnen Sie zuerst die Marke, die gefallen ist."
+      },
+      "overview": {
+        "see": "Ihr Score, Ihr Rang unter den Wettbewerbern und was sich geändert hat.",
+        "do": "Beginnen Sie jede Woche hier: Sehen Sie, wo sich etwas bewegt hat, und dann warum."
+      },
+      "mentions": {
+        "see": "Wo KI-Antworten Sie nennen, in welchem Ton und neben wem.",
+        "do": "Lesen Sie die Antworten, die Sie auslassen oder falsch beschreiben."
+      },
+      "citations": {
+        "see": "Die Websites und Seiten, auf die sich die KI in Ihrem Markt stützt.",
+        "do": "Finden Sie Websites, die Ihre Wettbewerber zitieren und Sie nicht."
+      },
+      "products": {
+        "see": "Welche Ihrer Produkte KI-Shopping-Antworten zeigen.",
+        "do": "Verbessern Sie die Produkte, die nicht erscheinen."
+      },
+      "tracked": {
+        "see": "Die Fragen, die wir der KI für Sie stellen, mit Ihrem Platz in den Antworten.",
+        "do": "Öffnen Sie eine, um die Antworten selbst zu lesen."
+      },
+      "suggestions": {
+        "see": "Neue Fragen aus Ihren Daten, Themen, Seiten oder Keywords.",
+        "do": "Suchen Sie neue Prompts und drücken Sie + bei den wichtigen."
+      },
+      "topics": {
+        "see": "Ihre Prompts nach Thema gruppiert.",
+        "do": "Sehen Sie, welches Thema Sie gewinnen und welches Arbeit braucht."
+      },
+      "fanouts": {
+        "see": "Die Suchen, die die KI vor der Antwort ausführt.",
+        "do": "Verwenden Sie deren Wörter auf Ihren Seiten."
+      },
+      "nextGoal": {
+        "see": "Der Wettbewerber direkt über Ihnen und der Abstand zu ihm.",
+        "do": "Arbeiten Sie an dem, was den Abstand schließt."
+      },
+      "headToHead": {
+        "see": "Sie und ein Wettbewerber, Plattform für Plattform und Thema für Thema.",
+        "do": "Wählen Sie einen Ihrer verfolgten Wettbewerber."
+      },
+      "tOverview": {
+        "see": "Besuche von KI-Assistenten und ihr Verlauf.",
+        "do": "Verbinden Sie zuerst eine Quelle; die Seite zeigt, wie."
+      },
+      "tPages": {
+        "see": "Welche Seiten KI-Besuche bekommen.",
+        "do": "Verbessern Sie die Seiten, die die KI übergeht."
+      },
+      "tLedger": {
+        "see": "Bestellungen, Formulare und Abschlüsse, die von der KI kamen.",
+        "do": "Aktivieren Sie Conversions, damit es sich füllt."
+      },
+      "tGoogle": {
+        "see": "Ihre Suchen und Klicks aus der Search Console.",
+        "do": "Sehen Sie, ob die KI Ihren Google-Traffic verändert."
+      },
+      "tBots": {
+        "see": "Welche KI-Bots Ihre Website lesen.",
+        "do": "Prüfen Sie, ob sie Ihre wichtigen Seiten erreichen."
+      },
+      "tVisits": {
+        "see": "Die letzten Besuche von der KI, einzeln.",
+        "do": "Prüfen Sie, ob Ihre Einrichtung funktioniert."
+      },
+      "ads": {
+        "see": "Verdiente und bezahlte Antworten nebeneinander.",
+        "do": "Sehen Sie, wo eine Anzeige leistet, was Ihre Seiten nicht schaffen."
+      },
+      "dashboards": {
+        "see": "Karten von mehreren Seiten auf einer Seite.",
+        "do": "Legen Sie ein Dashboard an und fügen Sie die Karten hinzu, über die Sie berichten."
+      },
+      "playbook": {
+        "see": "Ein Fahrplan für Ihre Art von Website.",
+        "do": "Wählen Sie eine Route. Schritte haken sich anhand Ihrer Daten selbst ab."
+      },
+      "today": {
+        "see": "Was sich geändert hat, was zu tun ist und was auf Sie wartet.",
+        "do": "Öffnen Sie es, wenn Sie sich anmelden."
+      },
+      "actions": {
+        "see": "Jede Aufgabe mit ihrem Grund und ihrem Ergebnis.",
+        "do": "Nehmen Sie die oberste."
+      },
+      "signals": {
+        "see": "Was sich seit Ihren letzten Ergebnissen geändert hat.",
+        "do": "Öffnen Sie eines, um den Beleg zu sehen."
+      },
+      "agents": {
+        "see": "Arbeit, die von selbst läuft, nach Zeitplan oder bei einer Änderung.",
+        "do": "Beginnen Sie mit einem fertigen Agenten."
+      },
+      "opportunities": {
+        "see": "Was Sie schreiben oder ändern sollten, damit die KI Sie nennt.",
+        "do": "Öffnen Sie eine und starten Sie einen Entwurf oder ein Briefing."
+      },
+      "plan": {
+        "see": "Was als Nächstes zu erstellen, zu verbessern oder zu schützen ist.",
+        "do": "Arbeiten Sie von oben nach unten."
+      },
+      "calendar": {
+        "see": "Was geplant und veröffentlicht ist, Woche für Woche.",
+        "do": "Geben Sie jedem Entwurf einen Tag."
+      },
+      "editor": {
+        "see": "Wo Sie eine Seite schreiben, mit Ihren Daten daneben.",
+        "do": "Stellen Sie den Entwurf fertig und senden Sie ihn an Ihre Website."
+      },
+      "faqs": {
+        "see": "Käuferfragen, beantwortet auf Seiten, die Sie schon haben.",
+        "do": "Seiten wählen, Fragen freigeben, als Entwürfe senden."
+      },
+      "library": {
+        "see": "Jede hier geschriebene oder geänderte Seite.",
+        "do": "Finden Sie einen Entwurf und machen Sie weiter."
+      },
+      "aOverview": {
+        "see": "Ihr Score im Zeitverlauf und das letzte Audit.",
+        "do": "Starten Sie ein Audit, um eine Seite zu prüfen."
+      },
+      "aPages": {
+        "see": "Jede geprüfte Seite mit ihrem Score.",
+        "do": "Öffnen Sie eine Seite, um zu sehen, was zu beheben ist."
+      },
+      "aIssues": {
+        "see": "Die auf Ihren Seiten gefundenen Probleme.",
+        "do": "Beheben Sie zuerst die kritischen."
+      },
+      "generated": {
+        "see": "Eine Momentaufnahme Ihrer Zahlen, die sich nie ändert.",
+        "do": "Teilen Sie sie per Link oder als Datei."
+      },
+      "scheduled": {
+        "see": "Derselbe Bericht, gesendet an den Tagen Ihrer Wahl.",
+        "do": "Einmal einrichten genügt."
+      },
+      "mcp": {
+        "see": "Die Daten Ihrer Marke in der KI-App, die Sie schon nutzen.",
+        "do": "Wählen Sie Ihre App und melden Sie sich an."
+      },
+      "sBrands": {
+        "see": "Name, Website, Land, Sprache und Zeitplan jeder Marke.",
+        "do": "Prüfen Sie zuerst Land und Sprache."
+      },
+      "sIntegrations": {
+        "see": "Google, Ihre Website, Ihr Shop und Ihre Tools.",
+        "do": "Verbinden Sie zuerst Search Console und GA4."
+      },
+      "sTeam": {
+        "see": "Ihr Team und wer welche Rolle hat.",
+        "do": "Laden Sie Personen ein und wählen Sie ihre Marken."
+      },
+      "sRoles": {
+        "see": "Was jede Rolle lesen, ändern und ausführen darf.",
+        "do": "Geben Sie jeder Person die kleinste passende Rolle."
+      },
+      "sMenu": {
+        "see": "Welche Menübereiche jede Rolle und Person sieht.",
+        "do": "Blenden Sie aus, was jemand nicht braucht; per Link öffnen sich die Seiten weiterhin."
+      },
+      "sNotifications": {
+        "see": "Welche E-Mails und Hinweise Sie bekommen.",
+        "do": "Behalten Sie die wöchentlichen und schalten Sie den Rest aus."
+      },
+      "sBilling": {
+        "see": "Ihr Tarif, Ihr Verbrauch und Ihre Rechnungen.",
+        "do": "Wechseln Sie den Tarif oder buchen Sie nach, wenn es knapp wird."
+      },
+      "sApi": {
+        "see": "Schlüssel für die API und verbundene KI-Apps.",
+        "do": "Legen Sie pro Tool einen Schlüssel an."
+      }
+    },
+    "roles": {
+      "admin": "Alles, auch Personen, Rollen, Abrechnung und Schlüssel.",
+      "manager": "Prompts, Wettbewerber, Inhalte, Veröffentlichen und Verbindungen.",
+      "analyst": "Liest alles, arbeitet an Aktionen, schreibt Entwürfe und startet Audits.",
+      "agency_partner": "Dasselbe wie Analyst, für Personen außerhalb Ihres Unternehmens."
+    },
+    "setup": {
+      "title": "Empfohlene Einrichtung",
+      "progress": "{done} von {total} erledigt",
+      "done": "Erledigt",
+      "actions": {
+        "connect": "Verbinden",
+        "add": "Hinzufügen",
+        "invite": "Einladen",
+        "run": "Starten",
+        "choose": "Auswählen"
+      },
+      "steps": {
+        "snippet": {
+          "title": "AI-Traffic-Code in Ihre Website einbauen",
+          "gain": "Zählt die Besuche, die KI Ihnen schickt. Damit beginnt AI Traffic."
+        },
+        "gsc": {
+          "title": "Google Search Console verbinden",
+          "gain": "Prompt- und Inhaltsideen entstehen aus dem, wonach Menschen schon suchen, um Sie zu finden."
+        },
+        "ga": {
+          "title": "Google Analytics verbinden",
+          "gain": "Zeigt, welche KI-Besuche bleiben und konvertieren."
+        },
+        "feed": {
+          "title": "Produktkatalog hinzufügen",
+          "gain": "Shopping-Prompts entstehen aus Ihren eigenen Kategorien und Produkten."
+        },
+        "team": {
+          "title": "Teammitglieder einladen",
+          "gain": "Wer schreibt, veröffentlicht und berichtet, sieht dieselben Daten. Sie wählen die Rolle jeder Person."
+        },
+        "keywords": {
+          "title": "Ihre Google-Keywords hinzufügen",
+          "gain": "Aus den Keywords, auf die Sie schon setzen, werden Prompts, die Sie verfolgen können."
+        },
+        "rules": {
+          "title": "Inhaltsregeln festlegen",
+          "gain": "Zu vermeidende Wörter und nie zitierte Websites, in jedem Entwurf beachtet."
+        },
+        "audit": {
+          "title": "Erstes Website-Audit starten",
+          "gain": "Findet, was KI daran hindert, Ihre Seiten zu lesen und zu zitieren."
+        },
+        "cms": {
+          "title": "CMS verbinden",
+          "gain": "Senden Sie fertige Entwürfe ohne Kopieren an WordPress, Webflow und weitere."
+        },
+        "bots": {
+          "title": "KI-Bot-Logs verbinden",
+          "gain": "Zeigt anhand der Logs Ihrer Website, welche KI-Bots Ihre Seiten lesen."
+        },
+        "alerts": {
+          "title": "Benachrichtigungen auswählen",
+          "gain": "Erfahren Sie per E-Mail oder in Slack von großen Änderungen."
+        }
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} von {total}",

@@ -1241,6 +1241,7 @@
     "shopping": "Productzichtbaarheid",
     "products": "Producten",
     "reports": "Rapporten",
+    "guide": "Gids",
     "settings": "Instellingen",
     "analytics": "Analyses & data",
     "execution": "Uitvoering",
@@ -32221,6 +32222,315 @@
     },
     "limit": "Je kunt 5 sites per uur controleren en een vergelijking kan er twee gebruiken. Probeer het over {minutes} min. opnieuw.",
     "removal": "De resultaten komen van openbare pagina's op de dag van de controle en beoordelen de bedrijven niet. Is een site van jou, dan kun je <link>ons vragen het resultaat te verwijderen</link>."
+  },
+  "guide": {
+    "title": "Gids",
+    "description": "Waar elk deel van Ansvisor voor is, in de volgorde van uw menu.",
+    "areas": "Onderdelen van Ansvisor",
+    "tab": "Tabblad",
+    "see": "Wat u ziet",
+    "do": "Wat u doet",
+    "open": "Openen",
+    "openArea": "{area} openen",
+    "docs": "Lees de volledige handleiding",
+    "ask": "Vraag over {area}",
+    "question": "Hoe gebruik ik {area}, en waar kijk ik het eerst naar?",
+    "next": "Volgende: {area}",
+    "more": "Meer",
+    "andMore": "En meer",
+    "trial": "Niet in de proefperiode",
+    "plan": "Niet in uw abonnement",
+    "nextGoal": "Uw volgende doel",
+    "headToHead": "Een-op-een",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Wie wat mag",
+    "questions": {
+      "chat": "Wilt u een antwoord, of het werk gedaan?",
+      "portfolio": "Hoe doen al uw merken het?",
+      "insights": "Raadt AI u aan, en hoe vaak?",
+      "prompts": "Wat vragen uw kopers aan AI?",
+      "competitors": "Wie wordt er in uw plaats genoemd?",
+      "traffic": "Wat leveren AI-bezoeken u op?",
+      "ads": "Waar kunt u het best betalen om in AI gezien te worden?",
+      "dashboards": "Welke cijfers deelt u?",
+      "action-center": "Wat moet u nu doen?",
+      "content": "Wat moet u schrijven of verbeteren?",
+      "audit": "Kan AI uw pagina's lezen?",
+      "reports": "Wat stuurt u naar uw team of klant?",
+      "mcp": "Hoe gebruikt u Ansvisor in ChatGPT of Claude?",
+      "settings": "Wie ziet wat, en wat is gekoppeld?",
+      "setup": "Wat kunt u het beste koppelen en invullen om alles uit Ansvisor te halen?"
+    },
+    "rows": {
+      "home": {
+        "see": "Een chatvak dat de gegevens van uw merk kent.",
+        "do": "Vraag in uw eigen woorden, in elke taal."
+      },
+      "panel": {
+        "see": "Dezelfde Chat naast de pagina waarop u bent.",
+        "do": "Klik erop rechtsboven op een pagina."
+      },
+      "inbox": {
+        "see": "Wat op uw akkoord wacht, en suggesties voor u.",
+        "do": "Keur elk item goed, pas het aan of sla het over."
+      },
+      "skills": {
+        "see": "Kant-en-klare taken die u in één stap start.",
+        "do": "Typ / in het chatvak en kies er een."
+      },
+      "files": {
+        "see": "Wat Chat maakte en u bewaarde.",
+        "do": "Download het of ga ermee verder."
+      },
+      "jobs": {
+        "see": "Werk dat Chat later of herhaald doet.",
+        "do": "Vraag: \"Stuur me elke maandag het weekrapport\"."
+      },
+      "chatSettings": {
+        "see": "Uw voorkeuren voor Chat.",
+        "do": "Stel in hoe Chat antwoordt en wat het mag."
+      },
+      "portfolio": {
+        "see": "Al uw merken naast elkaar.",
+        "do": "Open eerst het merk dat daalde."
+      },
+      "overview": {
+        "see": "Uw score, uw plek tussen concurrenten en wat er veranderde.",
+        "do": "Begin hier elke week: zie wat er bewoog en daarna waarom."
+      },
+      "mentions": {
+        "see": "Waar AI-antwoorden u noemen, op welke toon en naast wie.",
+        "do": "Lees de antwoorden die u overslaan of verkeerd beschrijven."
+      },
+      "citations": {
+        "see": "De sites en pagina's waarop AI in uw markt steunt.",
+        "do": "Vind sites die uw concurrenten citeren en u niet."
+      },
+      "products": {
+        "see": "Welke van uw producten AI-winkelantwoorden tonen.",
+        "do": "Verbeter de producten die niet verschijnen."
+      },
+      "tracked": {
+        "see": "De vragen die we AI voor u stellen, met uw plek in de antwoorden.",
+        "do": "Open er een om de antwoorden zelf te lezen."
+      },
+      "suggestions": {
+        "see": "Nieuwe vragen uit uw gegevens, onderwerpen, pagina's of zoekwoorden.",
+        "do": "Zoek nieuwe prompts en klik op + bij de belangrijke."
+      },
+      "topics": {
+        "see": "Uw prompts gegroepeerd per onderwerp.",
+        "do": "Zie welk onderwerp u wint en welk werk vraagt."
+      },
+      "fanouts": {
+        "see": "De zoekopdrachten die AI uitvoert voordat het antwoordt.",
+        "do": "Gebruik die woorden op uw pagina's."
+      },
+      "nextGoal": {
+        "see": "De concurrent vlak boven u en het gat dat u moet dichten.",
+        "do": "Werk aan wat het gat dicht."
+      },
+      "headToHead": {
+        "see": "U en één concurrent, per platform en per onderwerp.",
+        "do": "Kies een van de concurrenten die u volgt."
+      },
+      "tOverview": {
+        "see": "Bezoeken van AI-assistenten en hun verloop.",
+        "do": "Koppel eerst een bron; de pagina laat zien hoe."
+      },
+      "tPages": {
+        "see": "Welke pagina's AI-bezoeken krijgen.",
+        "do": "Verbeter de pagina's die AI overslaat."
+      },
+      "tLedger": {
+        "see": "Bestellingen, formulieren en deals die van AI kwamen.",
+        "do": "Zet conversies aan om het te vullen."
+      },
+      "tGoogle": {
+        "see": "Uw zoekopdrachten en klikken uit Search Console.",
+        "do": "Zie of AI uw Google-verkeer verandert."
+      },
+      "tBots": {
+        "see": "Welke AI-bots uw site lezen.",
+        "do": "Controleer of ze uw belangrijke pagina's bereiken."
+      },
+      "tVisits": {
+        "see": "De laatste bezoeken van AI, een voor een.",
+        "do": "Controleer of uw instelling werkt."
+      },
+      "ads": {
+        "see": "Verdiende en betaalde antwoorden naast elkaar.",
+        "do": "Zie waar een advertentie toevoegt wat uw pagina's niet doen."
+      },
+      "dashboards": {
+        "see": "Kaarten van meerdere pagina's op één pagina.",
+        "do": "Maak een dashboard en voeg de kaarten toe waarover u rapporteert."
+      },
+      "playbook": {
+        "see": "Een stappenplan voor uw soort site.",
+        "do": "Kies een route. Stappen vinken zichzelf af met uw gegevens."
+      },
+      "today": {
+        "see": "Wat er veranderde, wat te doen is en wat op u wacht.",
+        "do": "Open het wanneer u inlogt."
+      },
+      "actions": {
+        "see": "Elke taak met de reden en het resultaat.",
+        "do": "Pak de bovenste."
+      },
+      "signals": {
+        "see": "Wat er veranderde na uw laatste resultaten.",
+        "do": "Open er een om het bewijs te zien."
+      },
+      "agents": {
+        "see": "Werk dat vanzelf loopt, op schema of bij een verandering.",
+        "do": "Begin met een kant-en-klare agent."
+      },
+      "opportunities": {
+        "see": "Wat u kunt schrijven of wijzigen zodat AI u noemt.",
+        "do": "Open er een en start een concept of een briefing."
+      },
+      "plan": {
+        "see": "Wat u hierna maakt, verbetert of beschermt, op volgorde.",
+        "do": "Begin bovenaan."
+      },
+      "calendar": {
+        "see": "Wat gepland en gepubliceerd is, week na week.",
+        "do": "Geef elk concept een dag."
+      },
+      "editor": {
+        "see": "Waar u een pagina schrijft met uw gegevens ernaast.",
+        "do": "Maak het concept af en stuur het naar uw site."
+      },
+      "faqs": {
+        "see": "Vragen van kopers beantwoord op pagina's die u al hebt.",
+        "do": "Kies pagina's, keur vragen goed, stuur als concepten."
+      },
+      "library": {
+        "see": "Elke pagina die hier is geschreven of gewijzigd.",
+        "do": "Zoek een concept en ga verder."
+      },
+      "aOverview": {
+        "see": "Uw score door de tijd en de laatste audit.",
+        "do": "Start een audit om een pagina te controleren."
+      },
+      "aPages": {
+        "see": "Elke gecontroleerde pagina met de score.",
+        "do": "Open een pagina om te zien wat u moet oplossen."
+      },
+      "aIssues": {
+        "see": "De problemen die op uw pagina's zijn gevonden.",
+        "do": "Los eerst de kritieke op."
+      },
+      "generated": {
+        "see": "Een momentopname van uw cijfers die nooit verandert.",
+        "do": "Deel het via een link of als bestand."
+      },
+      "scheduled": {
+        "see": "Hetzelfde rapport, verstuurd op de dagen die u kiest.",
+        "do": "Eén keer instellen is genoeg."
+      },
+      "mcp": {
+        "see": "De gegevens van uw merk in de AI-app die u al gebruikt.",
+        "do": "Kies uw app en log in."
+      },
+      "sBrands": {
+        "see": "Naam, site, land, taal en schema van elk merk.",
+        "do": "Controleer eerst het land en de taal."
+      },
+      "sIntegrations": {
+        "see": "Google, uw site, uw winkel en uw tools.",
+        "do": "Koppel eerst Search Console en GA4."
+      },
+      "sTeam": {
+        "see": "Uw team en wie welke rol heeft.",
+        "do": "Nodig mensen uit en kies hun merken."
+      },
+      "sRoles": {
+        "see": "Wat elke rol kan lezen, wijzigen en uitvoeren.",
+        "do": "Geef iedereen de kleinste rol die past."
+      },
+      "sMenu": {
+        "see": "Welke menuonderdelen elke rol en persoon ziet.",
+        "do": "Verberg wat iemand niet nodig heeft; de pagina's openen nog via een link."
+      },
+      "sNotifications": {
+        "see": "Welke e-mails en meldingen u krijgt.",
+        "do": "Houd de wekelijkse en zet de rest uit."
+      },
+      "sBilling": {
+        "see": "Uw abonnement, uw verbruik en uw facturen.",
+        "do": "Neem een hoger abonnement of koop bij als het opraakt."
+      },
+      "sApi": {
+        "see": "Sleutels voor de API en gekoppelde AI-apps.",
+        "do": "Maak één sleutel per tool."
+      }
+    },
+    "roles": {
+      "admin": "Alles, ook personen, rollen, facturering en sleutels.",
+      "manager": "Prompts, concurrenten, content, publiceren en koppelingen.",
+      "analyst": "Leest alles, werkt aan acties, schrijft concepten en start audits.",
+      "agency_partner": "Hetzelfde als een analist, voor mensen buiten uw bedrijf."
+    },
+    "setup": {
+      "title": "Aanbevolen instellingen",
+      "progress": "{done} van {total} klaar",
+      "done": "Klaar",
+      "actions": {
+        "connect": "Koppelen",
+        "add": "Toevoegen",
+        "invite": "Uitnodigen",
+        "run": "Starten",
+        "choose": "Kiezen"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Voeg de AI Traffic-code toe aan uw site",
+          "gain": "Telt de bezoeken die AI u stuurt. AI Traffic begint ermee."
+        },
+        "gsc": {
+          "title": "Koppel Google Search Console",
+          "gain": "Ideeën voor prompts en content komen uit wat mensen al zoeken om u te vinden."
+        },
+        "ga": {
+          "title": "Koppel Google Analytics",
+          "gain": "Laat zien welke AI-bezoeken blijven en converteren."
+        },
+        "feed": {
+          "title": "Voeg uw productcatalogus toe",
+          "gain": "Shoppingprompts komen uit uw eigen categorieën en producten."
+        },
+        "team": {
+          "title": "Nodig uw collega's uit",
+          "gain": "Wie schrijft, publiceert en rapporteert ziet dezelfde gegevens. U kiest ieders rol."
+        },
+        "keywords": {
+          "title": "Voeg uw Google-zoekwoorden toe",
+          "gain": "De zoekwoorden waar u al op mikt, worden prompts die u kunt volgen."
+        },
+        "rules": {
+          "title": "Stel uw contentregels in",
+          "gain": "Woorden om te vermijden en sites om nooit te citeren, gevolgd in elk concept."
+        },
+        "audit": {
+          "title": "Start uw eerste site-audit",
+          "gain": "Vindt wat AI belet om uw pagina's te lezen en te citeren."
+        },
+        "cms": {
+          "title": "Koppel uw CMS",
+          "gain": "Stuur voltooide concepten naar WordPress, Webflow en meer zonder kopiëren en plakken."
+        },
+        "bots": {
+          "title": "Koppel uw AI-botlogs",
+          "gain": "Laat via de logs van uw site zien welke AI-bots uw pagina's lezen."
+        },
+        "alerts": {
+          "title": "Kies uw meldingen",
+          "gain": "Hoor via e-mail of Slack over grote veranderingen."
+        }
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} van {total}",

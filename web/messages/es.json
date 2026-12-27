@@ -1241,6 +1241,7 @@
     "shopping": "Visibilidad del producto",
     "products": "Productos",
     "reports": "Informes",
+    "guide": "Guía",
     "settings": "Configuración",
     "analytics": "Analítica y datos",
     "execution": "Ejecución",
@@ -32219,6 +32220,315 @@
     },
     "limit": "Puedes comprobar 5 sitios por hora y una comparación puede usar dos. Vuelve a intentarlo en {minutes} min.",
     "removal": "Los resultados salen de páginas públicas el día de la comprobación y no valoran a las empresas. Si un sitio es tuyo, puedes <link>pedirnos que quitemos su resultado</link>."
+  },
+  "guide": {
+    "title": "Guía",
+    "description": "Para qué sirve cada parte de Ansvisor, en el orden de su menú.",
+    "areas": "Partes de Ansvisor",
+    "tab": "Pestaña",
+    "see": "Qué ve",
+    "do": "Qué hacer",
+    "open": "Abrir",
+    "openArea": "Abrir {area}",
+    "docs": "Leer la guía completa",
+    "ask": "Preguntar sobre {area}",
+    "question": "¿Cómo uso {area} y qué debería mirar primero?",
+    "next": "Siguiente: {area}",
+    "more": "Más",
+    "andMore": "Y más",
+    "trial": "No incluido en la prueba",
+    "plan": "No incluido en su plan",
+    "nextGoal": "Su próximo objetivo",
+    "headToHead": "Cara a cara",
+    "panel": "Ask Ansvisor",
+    "rolesTitle": "Quién puede hacer qué",
+    "questions": {
+      "chat": "¿Quiere una respuesta o el trabajo hecho?",
+      "portfolio": "¿Cómo van todas sus marcas?",
+      "insights": "¿Le recomienda la IA, y con qué frecuencia?",
+      "prompts": "¿Qué preguntan sus compradores a la IA?",
+      "competitors": "¿A quién nombran en su lugar?",
+      "traffic": "¿Qué le aportan las visitas de la IA?",
+      "ads": "¿Dónde conviene pagar para aparecer en la IA?",
+      "dashboards": "¿Qué cifras comparte?",
+      "action-center": "¿Qué debería hacer ahora?",
+      "content": "¿Qué debería escribir o mejorar?",
+      "audit": "¿Puede la IA leer sus páginas?",
+      "reports": "¿Qué envía a su equipo o cliente?",
+      "mcp": "¿Cómo se usa Ansvisor en ChatGPT o Claude?",
+      "settings": "¿Quién ve qué, y qué está conectado?",
+      "setup": "¿Qué debe conectar y completar para sacar el máximo partido a Ansvisor?"
+    },
+    "rows": {
+      "home": {
+        "see": "Un chat que conoce los datos de su marca.",
+        "do": "Pregunte con sus palabras, en cualquier idioma."
+      },
+      "panel": {
+        "see": "El mismo Chat junto a la página en la que está.",
+        "do": "Púlselo arriba a la derecha de una página."
+      },
+      "inbox": {
+        "see": "Lo que espera su visto bueno y sugerencias para usted.",
+        "do": "Apruebe, cambie u omita cada una."
+      },
+      "skills": {
+        "see": "Tareas listas que se ejecutan en un paso.",
+        "do": "Escriba / en el chat y elija una."
+      },
+      "files": {
+        "see": "Lo que el Chat creó y usted guardó.",
+        "do": "Descárguelo o siga a partir de ahí."
+      },
+      "jobs": {
+        "see": "Trabajo que el Chat hace más tarde o de forma repetida.",
+        "do": "Pida: «Cada lunes, envíame el informe semanal»."
+      },
+      "chatSettings": {
+        "see": "Sus preferencias del Chat.",
+        "do": "Defina cómo responde el Chat y qué puede hacer."
+      },
+      "portfolio": {
+        "see": "Todas sus marcas, una junto a otra.",
+        "do": "Abra primero la marca que bajó."
+      },
+      "overview": {
+        "see": "Su puntuación, su puesto entre los competidores y qué cambió.",
+        "do": "Empiece aquí cada semana: vea dónde hubo cambios y después por qué."
+      },
+      "mentions": {
+        "see": "Dónde le nombran las respuestas de IA, en qué tono y junto a quién.",
+        "do": "Lea las respuestas que le omiten o le describen mal."
+      },
+      "citations": {
+        "see": "Los sitios y páginas en los que se apoya la IA en su mercado.",
+        "do": "Encuentre sitios que citan a sus rivales y no a usted."
+      },
+      "products": {
+        "see": "Qué productos suyos muestran las respuestas de compra de la IA.",
+        "do": "Corrija los productos que no aparecen."
+      },
+      "tracked": {
+        "see": "Las preguntas que hacemos a la IA por usted, con su puesto en las respuestas.",
+        "do": "Abra una para leer las respuestas."
+      },
+      "suggestions": {
+        "see": "Preguntas nuevas a partir de sus datos, temas, páginas o palabras clave.",
+        "do": "Busque nuevos prompts y pulse + en los que importan."
+      },
+      "topics": {
+        "see": "Sus prompts agrupados por tema.",
+        "do": "Vea qué tema gana y cuál necesita trabajo."
+      },
+      "fanouts": {
+        "see": "Las búsquedas que hace la IA antes de responder.",
+        "do": "Use sus palabras en sus páginas."
+      },
+      "nextGoal": {
+        "see": "El rival justo por encima de usted y la distancia que falta.",
+        "do": "Trabaje en lo que cierra esa distancia."
+      },
+      "headToHead": {
+        "see": "Usted y un rival, plataforma a plataforma y tema a tema.",
+        "do": "Elija uno de sus competidores seguidos."
+      },
+      "tOverview": {
+        "see": "Las visitas de asistentes de IA y su tendencia.",
+        "do": "Conecte primero una fuente; la página muestra cómo."
+      },
+      "tPages": {
+        "see": "Qué páginas reciben visitas de la IA.",
+        "do": "Mejore las páginas que la IA pasa por alto."
+      },
+      "tLedger": {
+        "see": "Pedidos, formularios y ventas que llegaron de la IA.",
+        "do": "Active las conversiones para llenarlo."
+      },
+      "tGoogle": {
+        "see": "Sus búsquedas y clics de Search Console.",
+        "do": "Vea si la IA está cambiando su tráfico de Google."
+      },
+      "tBots": {
+        "see": "Qué bots de IA leen su sitio.",
+        "do": "Compruebe que llegan a sus páginas clave."
+      },
+      "tVisits": {
+        "see": "Las últimas visitas de la IA, una a una.",
+        "do": "Compruebe que su configuración funciona."
+      },
+      "ads": {
+        "see": "Respuestas ganadas y de pago, una junto a otra.",
+        "do": "Vea dónde un anuncio aporta lo que sus páginas no logran."
+      },
+      "dashboards": {
+        "see": "Tarjetas de varias páginas en una sola.",
+        "do": "Cree un panel y añada las tarjetas que usa en sus informes."
+      },
+      "playbook": {
+        "see": "Una hoja de ruta para su tipo de sitio.",
+        "do": "Elija una ruta. Los pasos se marcan solos con sus datos."
+      },
+      "today": {
+        "see": "Qué cambió, qué hacer y qué le espera.",
+        "do": "Ábralo al iniciar sesión."
+      },
+      "actions": {
+        "see": "Cada tarea con su motivo y su resultado.",
+        "do": "Empiece por la primera."
+      },
+      "signals": {
+        "see": "Qué cambió tras sus últimos resultados.",
+        "do": "Abra una para ver la prueba."
+      },
+      "agents": {
+        "see": "Trabajo que se hace solo, con horario o cuando algo cambia.",
+        "do": "Empiece con un agente ya preparado."
+      },
+      "opportunities": {
+        "see": "Qué escribir o cambiar para que la IA le nombre.",
+        "do": "Abra una y empiece un borrador o un brief."
+      },
+      "plan": {
+        "see": "Qué crear, mejorar o proteger después, en orden.",
+        "do": "Empiece por arriba."
+      },
+      "calendar": {
+        "see": "Lo planificado y lo publicado, semana a semana.",
+        "do": "Asigne un día a cada borrador."
+      },
+      "editor": {
+        "see": "Donde escribe una página con sus datos al lado.",
+        "do": "Termine el borrador y envíelo a su sitio."
+      },
+      "faqs": {
+        "see": "Preguntas de compradores respondidas en páginas que ya tiene.",
+        "do": "Elija páginas, apruebe preguntas y envíe como borradores."
+      },
+      "library": {
+        "see": "Cada página escrita o modificada aquí.",
+        "do": "Busque un borrador y continúe."
+      },
+      "aOverview": {
+        "see": "Su puntuación a lo largo del tiempo y la última auditoría.",
+        "do": "Lance una auditoría para revisar una página."
+      },
+      "aPages": {
+        "see": "Cada página auditada, con su puntuación.",
+        "do": "Abra una página para ver qué corregir."
+      },
+      "aIssues": {
+        "see": "Los problemas encontrados en sus páginas.",
+        "do": "Corrija primero los críticos."
+      },
+      "generated": {
+        "see": "Una foto fija de sus cifras que nunca cambia.",
+        "do": "Compártala con un enlace o como archivo."
+      },
+      "scheduled": {
+        "see": "El mismo informe, enviado los días que elija.",
+        "do": "Configúrelo una sola vez."
+      },
+      "mcp": {
+        "see": "Los datos de su marca en la app de IA que ya usa.",
+        "do": "Elija su app e inicie sesión."
+      },
+      "sBrands": {
+        "see": "Nombre, sitio, país, idioma y horario de cada marca.",
+        "do": "Compruebe primero el país y el idioma."
+      },
+      "sIntegrations": {
+        "see": "Google, su sitio, su tienda y las herramientas que usa.",
+        "do": "Conecte primero Search Console y GA4."
+      },
+      "sTeam": {
+        "see": "Su equipo y quién tiene cada rol.",
+        "do": "Invite a personas y elija sus marcas."
+      },
+      "sRoles": {
+        "see": "Qué puede leer, cambiar y ejecutar cada rol.",
+        "do": "Dé a cada persona el rol más limitado que le sirva."
+      },
+      "sMenu": {
+        "see": "Qué secciones del menú ve cada rol y persona.",
+        "do": "Oculte lo que alguien no necesita; sus páginas siguen abriéndose con un enlace."
+      },
+      "sNotifications": {
+        "see": "Qué correos y alertas recibe.",
+        "do": "Conserve los semanales y desactive el resto."
+      },
+      "sBilling": {
+        "see": "Su plan, lo que ha usado y sus facturas.",
+        "do": "Mejore el plan o añada más cuando se agote."
+      },
+      "sApi": {
+        "see": "Claves para la API y las apps de IA conectadas.",
+        "do": "Cree una clave por herramienta."
+      }
+    },
+    "roles": {
+      "admin": "Todo, incluidos personas, roles, facturación y claves.",
+      "manager": "Prompts, competidores, contenido, publicación y conexiones.",
+      "analyst": "Lee todo, trabaja en acciones, escribe borradores y lanza auditorías.",
+      "agency_partner": "Lo mismo que un analista, para personas ajenas a su empresa."
+    },
+    "setup": {
+      "title": "Configuración recomendada",
+      "progress": "{done} de {total} completados",
+      "done": "Listo",
+      "actions": {
+        "connect": "Conectar",
+        "add": "Añadir",
+        "invite": "Invitar",
+        "run": "Iniciar",
+        "choose": "Elegir"
+      },
+      "steps": {
+        "snippet": {
+          "title": "Añadir el código de AI Traffic a su sitio",
+          "gain": "Cuenta las visitas que le envía la IA. AI Traffic empieza con él."
+        },
+        "gsc": {
+          "title": "Conectar Google Search Console",
+          "gain": "Las ideas de prompts y contenido salen de lo que la gente ya busca para encontrarle."
+        },
+        "ga": {
+          "title": "Conectar Google Analytics",
+          "gain": "Muestra qué visitas de la IA se quedan y convierten."
+        },
+        "feed": {
+          "title": "Añadir su catálogo de productos",
+          "gain": "Los prompts de compra salen de sus propias categorías y productos."
+        },
+        "team": {
+          "title": "Invitar a su equipo",
+          "gain": "Quienes escriben, publican e informan ven los mismos datos. Usted elige el rol de cada persona."
+        },
+        "keywords": {
+          "title": "Añadir sus palabras clave de Google",
+          "gain": "Las palabras clave que ya trabaja se convierten en prompts que puede seguir."
+        },
+        "rules": {
+          "title": "Definir sus reglas de contenido",
+          "gain": "Palabras que evitar y sitios que nunca citar, aplicados en cada borrador."
+        },
+        "audit": {
+          "title": "Iniciar su primera auditoría del sitio",
+          "gain": "Encuentra lo que impide que la IA lea y cite sus páginas."
+        },
+        "cms": {
+          "title": "Conectar su CMS",
+          "gain": "Envíe los borradores terminados a WordPress, Webflow y otros sin copiar y pegar."
+        },
+        "bots": {
+          "title": "Conectar sus registros de bots de IA",
+          "gain": "Muestra qué bots de IA leen sus páginas, según los registros de su sitio."
+        },
+        "alerts": {
+          "title": "Elegir sus alertas",
+          "gain": "Entérese de los grandes cambios por correo electrónico o en Slack."
+        }
+      }
+    }
   },
   "onboardingGuide": {
     "progress": "{n} de {total}",
