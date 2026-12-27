@@ -29,6 +29,11 @@ export interface DataSourceCounts {
   followUp: number | null;
   /** The industries with a published data set, and the brand's own industry. */
   dataSets: PromptDataSets | null;
+  /**
+   * The sources still being counted: their count here is the last one, or
+   * null, and asking again brings the new one.
+   */
+  pending: (DataSource | 'data_set')[];
 }
 
 export interface PromptDataSets {
@@ -50,6 +55,15 @@ export function dataSetIndustry(
 export function dataSourceCount(counts: DataSourceCounts | null, source: DataSource) {
   if (!counts) return null;
   return source === 'follow_up' ? counts.followUp : counts[source];
+}
+
+/** The API's names of the sources still being counted, as the menu's; others are left out. */
+export function pendingSources(names: unknown): DataSourceCounts['pending'] {
+  if (!Array.isArray(names)) return [];
+  const known = names.map((n) =>
+    n === 'followUp' ? 'follow_up' : n === 'dataSets' ? 'data_set' : n,
+  );
+  return ([...DATA_SOURCES, 'data_set'] as const).filter((s) => known.includes(s));
 }
 
 /** The refusal of a list from one data source when it has nothing yet (the API's NO_SOURCE_DATA). */

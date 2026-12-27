@@ -200,8 +200,9 @@ router.post(
  * How many candidates each data source has for Find New Prompts' source menu
  * (owner, 2026-12-24): { gsc, ga, fanout, followUp }, each a number or null
  * when it couldn't be counted (lib/suggestion-source-counts.js), and
- * `dataSets`, the industries with a published data set. Stored data
- * only: no model call.
+ * `dataSets`, the industries with a published data set. Answers in about a
+ * second and a half: `pending` names the sources still being counted, which
+ * show their last count meanwhile. Stored data only: no model call.
  */
 router.get(
   '/suggestions/:brandId/source-counts',

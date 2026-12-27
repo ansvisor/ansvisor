@@ -232,6 +232,9 @@ export type SuggestionsExporter = () => Promise<ExportTable>;
  * (lib/suggestion-top-up.js), which also keeps it to once a day.
  */
 const TOP_UP_BELOW = 20;
+/** The menu's counts still being made: how often they're asked for again, and how many times. */
+const COUNTS_AGAIN_MS = 4000;
+const COUNTS_ASKS = 12;
 
 const SOURCE_NAMES = { gsc: 'Search Console', ga: 'Analytics' } as const;
 
@@ -337,13 +340,31 @@ export function SuggestionsCard({
   // for the brand and again after a new list (owner, 2026-12-24).
   const [sourceCounts, setSourceCounts] = useState<DataSourceCounts | null>(null);
   const countsRead = useRef<string | null>(null);
+  const countsAgain = useRef<ReturnType<typeof setTimeout> | null>(null);
   const readSourceCounts = () => {
     if (countsRead.current === brandId) return;
     countsRead.current = brandId;
-    void getSuggestionSourceCounts(brandId).then((counts) => {
-      if (countsRead.current === brandId) setSourceCounts(counts);
-    });
+    if (countsAgain.current) clearTimeout(countsAgain.current);
+    // The API answers in a second or two and goes on counting the slow
+    // sources, so it is asked again until none is left, or for a minute.
+    const ask = (left: number) =>
+      getSuggestionSourceCounts(brandId).then((counts) => {
+        if (countsRead.current !== brandId) return;
+        // Asked again in vain: what is shown stays, no longer as counting.
+        setSourceCounts((prev) => counts ?? (prev && { ...prev, pending: [] }));
+        if (!counts?.pending.length) return;
+        if (left > 0) countsAgain.current = setTimeout(() => void ask(left - 1), COUNTS_AGAIN_MS);
+        else setSourceCounts({ ...counts, pending: [] });
+      });
+    void ask(COUNTS_ASKS);
   };
+  useEffect(
+    () => () => {
+      countsRead.current = null;
+      if (countsAgain.current) clearTimeout(countsAgain.current);
+    },
+    [brandId],
+  );
   useEffect(() => {
     countsRead.current = null;
     setSourceCounts(null);
@@ -1330,6 +1351,13 @@ export function SuggestionsCard({
                             >
                               <Icon className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])} />
                               {name}
+                              {n === null && sourceCounts?.pending.includes(source) && (
+                                <span
+                                  aria-hidden
+                                  data-slot="source-counting"
+                                  className="ms-auto h-3 w-16 animate-pulse rounded bg-muted motion-reduce:animate-none"
+                                />
+                              )}
                               {n !== null && (
                                 <span className="ms-auto whitespace-nowrap ps-2 text-xs tabular-nums text-muted-foreground">
                                   {t(`from.counts.${source}`, { count: n })}
@@ -1347,11 +1375,11 @@ export function SuggestionsCard({
                           onIndustry={setPickedIndustry}
                         />
                       </DropdownMenuGroup>
-                      <DropdownMenuSeparator />
                       {listSource === 'fanout' ? (
                         // ChatGPT's searches come in as it ran them: no AI, so
                         // no stage to write them for (owner, 2026-12-24).
                         <DropdownMenuGroup data-slot="find-prompts-fanout">
+                          <DropdownMenuSeparator />
                           <DropdownMenuLabel className="flex items-center justify-between gap-2">
                             {t('from.fanoutTitle')}
                             <InfoTip

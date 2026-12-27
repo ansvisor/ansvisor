@@ -1163,6 +1163,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       ga: 0,
       fanout: 214,
       followUp: 6,
+      pending: [],
     });
     const ga = { ...off, configured: true, connected: true, mapped: true };
     await show('', [], { ...store, ga });
@@ -1188,6 +1189,50 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(actions.getSuggestionSourceCounts).toHaveBeenCalledWith('b1');
   });
 
+  it('shows the counts it has at once, and asks again for the ones still being made', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const counts = { gap: 12, gsc: null, ga: null, followUp: 6, dataSets: null };
+      actions.getSuggestionSourceCounts
+        .mockResolvedValueOnce({ ...counts, fanout: null, pending: ['fanout'] })
+        .mockResolvedValueOnce({ ...counts, fanout: 214, pending: [] });
+      await show('', [], store);
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+      const row = (source: string) =>
+        document.body.querySelector<HTMLElement>(`[data-source="${source}"]`)!;
+      expect(row('gap').textContent).toContain('12 to close');
+      expect(row('gap').querySelector('[data-slot="source-counting"]')).toBeNull();
+      // Still counted: it can be picked, with a bar where its count goes.
+      expect(row('fanout').getAttribute('role')).toBe('menuitem');
+      expect(row('fanout').querySelector('[data-slot="source-counting"]')).not.toBeNull();
+
+      await act(async () => vi.advanceTimersByTimeAsync(4000));
+      expect(row('fanout').textContent).toContain('214 searches');
+      await act(async () => vi.advanceTimersByTimeAsync(60_000));
+      expect(actions.getSuggestionSourceCounts).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the stages in view with the button, under the sources that scroll', async () => {
+    await show('', [], store);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    const foot = document.body.querySelector<HTMLElement>('[data-slot="find-prompts-foot"]')!;
+    expect(foot.className).toContain('sticky');
+    expect(foot.querySelectorAll('[data-stage]')).toHaveLength(4);
+    expect(foot.querySelector('[data-action="suggestions.startFind"]')).not.toBeNull();
+    expect(foot.querySelector('[data-source]')).toBeNull();
+  });
+
   it.each([
     [1, '1 new search'],
     [8, '8 new searches'],
@@ -1198,6 +1243,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       ga: null,
       fanout: null,
       followUp: null,
+      pending: [],
     });
     const gsc = { ...off, configured: true, connected: true, mapped: true };
     await show('', [], { ...store, gsc });
@@ -1218,6 +1264,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       ga: null,
       fanout: 12,
       followUp: null,
+      pending: [],
     });
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
     await show('', [], store);
@@ -1252,7 +1299,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       { industry: 'Education', prompts: 412 },
       { industry: 'Fashion & Apparel', prompts: 380 },
     ];
-    const none = { gap: null, gsc: null, ga: null, fanout: null, followUp: null };
+    const none = { gap: null, gsc: null, ga: null, fanout: null, followUp: null, pending: [] };
     const row = () => document.body.querySelector<HTMLElement>('[data-source="data_sets"]')!;
     const industry = () =>
       document.body.querySelector<HTMLElement>('[data-slot="data-set-industry"]');
