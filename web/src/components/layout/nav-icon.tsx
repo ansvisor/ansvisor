@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import {
   BarChart3,
-  BookOpen,
+  CirclePlay,
   FileBarChart,
   FileText,
   Gauge,
@@ -46,7 +46,7 @@ export const NAV_ICON_MOTIONS: ReadonlyMap<Icon, NavIconMotion> = new Map<Icon, 
   [Megaphone, 'call'], // Ads: the megaphone tips up.
   [FileText, 'write'], // Content: the lines write in, one after another.
   [FileBarChart, 'lift'], // Reports: the page lifts a little.
-  [BookOpen, 'lift'], // Guide: the book lifts a little, as Reports' page does.
+  [CirclePlay, 'lift'], // Guide: the play button lifts a little, as Reports' page does.
   [LayoutDashboard, 'lift'], // Dashboards: the tiles lift a little, as Reports' page does.
   [Gauge, 'swing'], // Site Audit: the needle swings back and settles.
   [Users, 'nudge'], // Competitors: the two people shift a little.

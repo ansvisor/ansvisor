@@ -43,11 +43,11 @@ describe('the menu’s sections', () => {
       'traffic',
       'ads',
       'dashboards',
+      'reports',
       'action-center',
       'agents',
       'content',
       'audit',
-      'reports',
       // The foot of the menu: Connect AI apps (MCP), a section since 2026-11-30.
       'connect-ai-apps',
     ]);

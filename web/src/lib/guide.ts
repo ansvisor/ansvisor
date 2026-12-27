@@ -218,7 +218,6 @@ function rowsOf(item: NavItem, id: GuideAreaId, children: NavChild[], agentic: b
 export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideArea[] {
   const { brandPrefs, hiddenSections, chatAgentic, canUse, ads } = gates;
   const areas: GuideArea[] = [];
-  const foot: GuideArea[] = [];
   for (const group of visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)) {
     for (const item of group.items) {
       const area = AREAS[item.href];
@@ -230,9 +229,8 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
       });
       const entry: GuideArea = {
         ...area,
-        group: item.foot
-          ? 'more'
-          : group.title === 'Analytics'
+        group:
+          group.title === 'Analytics'
             ? 'analytics'
             : group.title === 'Execution'
               ? 'execution'
@@ -241,7 +239,7 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
         href: navItemHref(item, chatAgentic),
         rows: rowsOf(item, area.id, children, chatAgentic),
       };
-      (item.foot ? foot : areas).push(entry);
+      areas.push(entry);
     }
   }
   if (gates.portfolio) {
@@ -255,7 +253,6 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
       rows: [{ id: 'portfolio', label: 'brands.portfolio.title', href: PORTFOLIO_PATH }],
     });
   }
-  areas.push(...foot);
   if (gates.mcp) {
     areas.push({
       id: 'mcp',

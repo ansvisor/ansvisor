@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, type ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-  BookOpen,
+  CirclePlay,
   ChartColumn,
   ChartLine,
   FileChartColumn,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import {
+  FOOT_HIGHLIGHT,
   NAV_ACTIVE,
   NAV_ACTIVE_PARENT,
   NAV_GROUP_HINT,
@@ -64,6 +65,7 @@ function OpenItem({
   icon: Icon,
   label,
   parent,
+  highlight = false,
 }: {
   section: DemoSection;
   current: DemoSection;
@@ -71,6 +73,8 @@ function OpenItem({
   label: string;
   /** An area's own line over its pages, one of which is shown. */
   parent?: boolean;
+  /** Set apart in gold, as the app's menu has Guide. */
+  highlight?: boolean;
 }) {
   const active = section === current;
   return (
@@ -80,6 +84,7 @@ function OpenItem({
       className={cn(
         NAV_ITEM,
         parent ? NAV_ACTIVE_PARENT : active ? NAV_ACTIVE : cn('text-muted-foreground', NAV_HOVER),
+        highlight && FOOT_HIGHLIGHT,
       )}
     >
       {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
@@ -165,6 +170,7 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
             label={tNav('competitors')}
           />
           <LockedItem what="traffic" icon={ChartLine} label={tNav('traffic')} />
+          <LockedItem what="reports" icon={FileChartColumn} label={tNav('reports')} />
         </div>
         <div className="space-y-0.5">
           <div className="px-2 pb-1.5">
@@ -183,8 +189,13 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
       </nav>
       {/* At the menu's foot, as in the app. */}
       <div className="shrink-0 space-y-0.5 border-t px-2 py-2">
-        <OpenItem section="guide" current={section} icon={BookOpen} label={tNav('guide')} />
-        <LockedItem what="reports" icon={FileChartColumn} label={tNav('reports')} />
+        <OpenItem
+          section="guide"
+          current={section}
+          icon={CirclePlay}
+          label={tNav('guide')}
+          highlight
+        />
       </div>
       {/* Side by side, or one over the other where a language needs the room. */}
       <div className="flex shrink-0 flex-wrap gap-2 border-t p-3">

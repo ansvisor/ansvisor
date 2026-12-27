@@ -5,22 +5,26 @@ import type { NavItem } from '@/config/dashboard';
 import { Link, usePathname } from '@/i18n/navigation';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { getDashboardNavLabel, isNavItemActive } from '@/lib/dashboard-navigation';
+import { FOOT_HIGHLIGHT } from '@/components/layout/nav-item-classes';
 import { cn } from '@/lib/utils';
 
 /**
- * A menu item shown at the menu's foot, above Connect AI apps (MCP), rather
- * than in its group (NavItem.foot): Reports. It looks and hovers like the
- * Connect AI apps button beside it, and the arrow keys reach it as a link.
+ * A link at the menu's foot, above Connect AI apps (MCP): Guide and Chat. It
+ * looks and hovers like the Connect AI apps button beside it, and the arrow
+ * keys reach it as a link. `highlight` sets it apart in the logo's gold:
+ * Guide (owner, 27 Dec 2026), where someone new finds how things work.
  */
 export function FootNavLink({
   item,
   compact = false,
+  highlight = false,
   onNavigate,
   className,
 }: {
   item: NavItem;
   /** Icons only: the collapsed sidebar. Its name is the tooltip. */
   compact?: boolean;
+  highlight?: boolean;
   /** Also called on click: the phone's menu closes. */
   onNavigate?: () => void;
   className?: string;
@@ -43,6 +47,7 @@ export function FootNavLink({
         active && 'bg-sidebar-accent text-sidebar-accent-foreground',
         compact && 'justify-center',
         className,
+        highlight && FOOT_HIGHLIGHT,
       )}
     >
       <NavIcon icon={item.icon} />

@@ -43,9 +43,9 @@ describe('workspacePageGroups', () => {
   it('puts one-page areas in their menu group, and leaves Chat out', () => {
     const groups = groupsFor();
     expect(pagesOf(groups, 'Analytics')).toEqual(
-      expect.arrayContaining(['Competitors', 'AI Referral Traffic']),
+      expect.arrayContaining(['Competitors', 'AI Referral Traffic', 'Reports']),
     );
-    expect(pagesOf(groups, 'Execution')).toEqual(expect.arrayContaining(['Site Audit', 'Reports']));
+    expect(pagesOf(groups, 'Execution')).toEqual(expect.arrayContaining(['Site Audit']));
     const all = groups.flatMap((group) => group.pages.map((page) => page.href));
     expect(all).not.toContain('/dashboard/agent');
     expect(all).not.toContain('/dashboard/chat');

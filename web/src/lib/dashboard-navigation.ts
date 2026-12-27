@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import type { BrandPrefKey, NavChild, NavGroup, NavItem } from '@/config/dashboard';
 import type { Feature } from '@/config/plans';
 import { CONNECT_AI_APPS_ENTRY, menuSectionOf } from '@/lib/menu-access';
@@ -282,6 +283,17 @@ export const CHAT_HREF = '/dashboard/agent';
 
 /** Chat's address with the new Chat on for the workspace (CHAT_AGENTIC, CHAT-01 item 1). */
 export const CHAT_AGENTIC_HREF = '/dashboard/chat';
+
+/**
+ * Chat at the menu's foot, right above Connect AI apps (owner, 27 Dec 2026:
+ * few people found it by the icon at the top alone). Shown while that icon
+ * is (showsModeSwitch); otherwise Chat is a row of the menu already.
+ */
+export const CHAT_FOOT_ITEM: NavItem = {
+  title: 'Chat',
+  href: CHAT_AGENTIC_HREF,
+  icon: Sparkles,
+};
 
 /**
  * Where a menu item links. With the new Chat on, Chat opens /dashboard/chat
