@@ -211,13 +211,14 @@ function rowsOf(item: NavItem, id: GuideAreaId, children: NavChild[], agentic: b
 }
 
 /**
- * The areas the Guide lists for a person: Chat, Portfolio, then their menu's
- * items in its order, then what is at the menu's foot, and Settings last. An
- * extension's own item isn't among them: the Guide has no words for it.
+ * The areas the Guide lists for a person: Portfolio, then their menu's items
+ * in its order, then what is at the menu's foot (Chat above MCP), and Settings
+ * last. An extension's own item isn't among them: the Guide has no words for it.
  */
 export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideArea[] {
   const { brandPrefs, hiddenSections, chatAgentic, canUse, ads } = gates;
   const areas: GuideArea[] = [];
+  let chat: GuideArea | null = null;
   for (const group of visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)) {
     for (const item of group.items) {
       const area = AREAS[item.href];
@@ -239,12 +240,12 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
         href: navItemHref(item, chatAgentic),
         rows: rowsOf(item, area.id, children, chatAgentic),
       };
-      areas.push(entry);
+      if (area.id === 'chat') chat = { ...entry, group: 'more' };
+      else areas.push(entry);
     }
   }
   if (gates.portfolio) {
-    const afterChat = areas[0]?.id === 'chat' ? 1 : 0;
-    areas.splice(afterChat, 0, {
+    areas.unshift({
       id: 'portfolio',
       label: 'brands.portfolio.title',
       group: null,
@@ -253,6 +254,7 @@ export function guideAreas(nav: readonly NavGroup[], gates: GuideGates): GuideAr
       rows: [{ id: 'portfolio', label: 'brands.portfolio.title', href: PORTFOLIO_PATH }],
     });
   }
+  if (chat) areas.push(chat);
   if (gates.mcp) {
     areas.push({
       id: 'mcp',

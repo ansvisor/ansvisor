@@ -5308,7 +5308,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Guide**, at the foot of the left menu above **Chat** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it starts with **Chat**, follows your own menu from top to bottom and ends with **Settings**."
+          "text": "**Guide**, at the foot of the left menu above **Chat** and **MCP**, says what every part of Ansvisor is for. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**."
         },
         {
           "heading": "Read about an area",

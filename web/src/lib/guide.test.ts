@@ -35,9 +35,8 @@ const text = (key: string) =>
   key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown>)?.[part], en);
 
 describe('the Guide', () => {
-  it('lists Chat first, then the menu in its order, and Settings last', () => {
+  it('lists the menu in its order, then Chat above MCP, and Settings last', () => {
     expect(ids()).toEqual([
-      'chat',
       'portfolio',
       'insights',
       'prompts',
@@ -49,6 +48,7 @@ describe('the Guide', () => {
       'action-center',
       'content',
       'audit',
+      'chat',
       'mcp',
       'settings',
     ]);

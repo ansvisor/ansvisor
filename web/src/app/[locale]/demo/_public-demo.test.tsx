@@ -138,7 +138,6 @@ describe('PublicDemo', () => {
     act(() => button('Keep looking', dialog()!).click());
     const areas = [...main().querySelectorAll('nav button')].map((b) => b.textContent);
     expect(areas).toEqual([
-      'Chat',
       'Visibility',
       'Prompts',
       'Competitors',
@@ -147,6 +146,7 @@ describe('PublicDemo', () => {
       'Action Center',
       'Content',
       'Audit',
+      'Chat',
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });

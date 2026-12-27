@@ -114,9 +114,9 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-it('opens on Chat, and keeps the area picked in the address', () => {
+it('opens on the first area, and keeps the area picked in the address', () => {
   show();
-  expect(area()).toBe('Chat');
+  expect(area()).toBe('Visibility');
   click('Content');
   expect(area()).toBe('Content');
   expect(window.location.search).toBe('?area=content');
@@ -136,13 +136,14 @@ it('opens on the first area when the one in the address is off the menu', () => 
   state.hidden = new Set(['content']);
   window.history.replaceState(null, '', '/?area=content');
   show();
-  expect(area()).toBe('Chat');
+  expect(area()).toBe('Visibility');
   expect(listed()).not.toContain('Content');
 });
 
 it('says what the trial leaves out, with no link to it', () => {
   state.canUse = (feature) => feature !== 'ai_agent';
   state.noCardTrial = true;
+  window.history.replaceState(null, '', '/?area=chat');
   show();
   click('Agents');
   expect(container.textContent).toContain('Not in the trial');
