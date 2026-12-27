@@ -1,7 +1,29 @@
 import { useTranslations } from 'next-intl';
-import { ArrowUp, Check } from 'lucide-react';
+import {
+  ArrowUp,
+  BarChart3,
+  Briefcase,
+  Check,
+  ChevronRight,
+  FileBarChart,
+  FileText,
+  Gauge,
+  Globe,
+  LayoutDashboard,
+  LineChart,
+  Megaphone,
+  Pin,
+  Plug,
+  Settings,
+  Sparkles,
+  Target,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { Bubble, Card, Title } from '@/components/guide/guide-clip-scenes';
 import { Box, Key, Pill } from '@/components/guide/guide-clip-parts';
+import type { GuideAreaId, GuidePlace } from '@/lib/guide';
 import { GUIDE_NAMES } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
@@ -19,8 +41,9 @@ export type Block =
   | { is: 'title' | 'text' | 'note' | 'say' | 'quote' | 'done' | 'open' | 'chat'; word: string }
   | { is: 'keys' | 'menu'; words: string[] }
   | { is: 'rows'; rows: string[][] }
-  | { is: 'card'; blocks: Block[] }
+  | { is: 'card' | 'side'; blocks: Block[] }
   | { is: 'columns'; columns: string[][] }
+  | { is: 'tiles'; tiles: [word: string, value: string][]; next?: string }
   | { is: 'field'; label?: string; word: string }
   | { is: 'score'; score: number; by?: number }
   | { is: 'trend'; down?: boolean };
@@ -41,7 +64,15 @@ export const keys = (...words: string[]): Block => ({ is: 'keys', words });
 export const menu = (...words: string[]): Block => ({ is: 'menu', words });
 export const rows = (...lines: string[][]): Block => ({ is: 'rows', rows: lines });
 export const card = (...blocks: Block[]): Block => ({ is: 'card', blocks });
+/** A panel that comes in from the side, over the page. */
+export const side = (...blocks: Block[]): Block => ({ is: 'side', blocks });
 export const columns = (...lists: string[][]): Block => ({ is: 'columns', columns: lists });
+/** Key figures side by side, each with its pin: `*` pressed, `!` pinned. The round button slides on. */
+export const tiles = (next: string, ...list: [word: string, value: string][]): Block => ({
+  is: 'tiles',
+  tiles: list,
+  next,
+});
 export const field = (word: string, label?: string): Block => ({ is: 'field', word, label });
 export const score = (value: number, by?: number): Block => ({ is: 'score', score: value, by });
 export const trend = (down?: boolean): Block => ({ is: 'trend', down });
@@ -209,6 +240,9 @@ function One({ block }: { block: Block }) {
           <Blocks blocks={block.blocks} />
         </Card>
       );
+    case 'side':
+      // Drawn over the page, not on it.
+      return null;
     case 'columns':
       return (
         <div className="flex gap-1.5">
@@ -223,6 +257,44 @@ function One({ block }: { block: Block }) {
               {cards.length === 0 && <p className="h-10" />}
             </div>
           ))}
+        </div>
+      );
+    case 'tiles':
+      return (
+        <div className="relative flex gap-1.5">
+          {block.tiles.map(([each, value]) => {
+            const { at, marks } = read(each);
+            return (
+              <div key={each} className="min-w-0 flex-1 rounded-lg border bg-card p-2">
+                <p className="flex items-center gap-1">
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                    {word(each)}
+                  </span>
+                  <span data-at={at} className="shrink-0 p-0.5">
+                    <Pin
+                      className={cn(
+                        'size-3',
+                        marks.includes('!')
+                          ? 'fill-gold text-gold'
+                          : at
+                            ? 'text-foreground'
+                            : 'text-muted-foreground/60',
+                      )}
+                    />
+                  </span>
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
+              </div>
+            );
+          })}
+          {block.next && (
+            <span
+              data-at={read(block.next).at}
+              className="absolute -end-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-popover shadow-md"
+            >
+              <ChevronRight className="size-3.5 rtl:-scale-x-100" />
+            </span>
+          )}
         </div>
       );
     case 'field': {
@@ -275,32 +347,84 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-const BARE: ReadonlySet<Block['is']> = new Set(['title', 'keys', 'open']);
-/** Where each line of the drawn menu ends, and which one is open. */
-const MENU = ['w-5', 'w-6', 'w-4', 'w-6', 'w-5', 'w-4', 'w-6'];
+/** The menu's areas as the app draws them, icons only, in its order; Ads for its own clips alone. */
+const MENU: readonly (readonly [GuideAreaId, LucideIcon])[] = [
+  ['portfolio', Briefcase],
+  ['insights', BarChart3],
+  ['prompts', Globe],
+  ['competitors', Users],
+  ['traffic', LineChart],
+  ['ads', Megaphone],
+  ['dashboards', LayoutDashboard],
+  ['reports', FileBarChart],
+  ['action-center', Target],
+  ['content', FileText],
+  ['audit', Gauge],
+  ['chat', Sparkles],
+  ['mcp', Plug],
+  ['settings', Settings],
+];
+
+/** The rest of the page, in grey: as many lines as there is room for. */
+const REST = ['w-3/5', 'w-1/2', 'w-2/3', 'w-2/5', 'w-1/2', 'w-3/5'];
 
 /**
- * One beat of a clip: a small window of the app with its blocks in it. Where
- * there are only buttons, grey lines stand for the rest of the page.
+ * One beat of a clip: a small window of the app, on the page it is about. The
+ * menu shows where that is, its name is at the top, the blocks are on it, and
+ * grey lines stand for the rest of the page.
  */
-export function Drawn({ blocks }: { blocks: Block[] }) {
+export function Drawn({ blocks, place }: { blocks: Block[]; place: GuidePlace }) {
+  const word = useWord();
+  const area = word(place.areaLabel);
+  const tab = word(place.label);
+  // A first title that only names the page is already said at the top.
+  const panel = blocks.find(
+    (block): block is Extract<Block, { blocks: Block[] }> => block.is === 'side',
+  );
+  const page = blocks.filter((block) => block !== panel);
+  const [first] = page;
+  const said = first?.is === 'title' && [area, tab].includes(word(first.word));
   return (
-    <div className="flex h-full overflow-hidden rounded-xl border bg-card shadow-sm">
-      <div className="w-10 shrink-0 space-y-2.5 border-e bg-background px-2 pt-4">
-        {MENU.map((width, i) => (
+    <div className="relative flex h-full overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="flex w-8 shrink-0 flex-col items-center justify-between border-e bg-background py-2">
+        {MENU.filter(([id]) => id !== 'ads' || place.area === 'ads').map(([id, Icon]) => (
           <span
-            key={i}
-            className={cn('block h-1.5 rounded-full', width, i === 2 ? 'bg-gold' : 'bg-border')}
-          />
+            key={id}
+            className={cn(
+              'rounded p-0.5 text-muted-foreground/60',
+              id === place.area && 'bg-gold text-[#1c1a17]',
+            )}
+          >
+            <Icon className="size-2.5" />
+          </span>
         ))}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3">
-        <Blocks blocks={blocks} />
-        {blocks.every(({ is }) => BARE.has(is)) &&
-          ['w-full', 'w-11/12', 'w-full', 'w-4/5', 'w-2/3'].map((width, i) => (
-            <span key={i} className={cn('block h-2 rounded-full bg-muted', width)} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2 px-3 pt-2">
+        <p className="flex shrink-0 items-baseline gap-1.5 border-b pb-1.5">
+          <span className="truncate font-semibold">{area}</span>
+          {tab !== area && <span className="truncate text-muted-foreground">{tab}</span>}
+        </p>
+        <Blocks blocks={said ? page.slice(1) : page} />
+        <div className="min-h-0 flex-1 overflow-hidden">
+          {REST.map((width, i) => (
+            <div key={i} className="flex items-center justify-between py-2.5">
+              <span className={cn('h-1.5 rounded-full bg-muted', width)} />
+              <span className="h-1.5 w-8 rounded-full bg-muted" />
+            </div>
           ))}
+        </div>
       </div>
+      {panel && (
+        <>
+          <span className="absolute inset-0 bg-foreground/10" />
+          <div className="absolute inset-y-0 end-0 w-[74%] space-y-2 border-s bg-card p-3 shadow-xl">
+            <span className="flex justify-end text-muted-foreground">
+              <X className="size-3" />
+            </span>
+            <Blocks blocks={panel.blocks} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

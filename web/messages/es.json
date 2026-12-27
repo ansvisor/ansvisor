@@ -32453,16 +32453,34 @@
       "draftWhy": "La IA responde a esto cada día y aún no le nombra.",
       "draftText": "El mejor café para espresso es fresco y de tueste medio a oscuro…",
       "auditFix1": "Responder a la pregunta en el primer párrafo",
-      "auditFix2": "Mostrar cuándo se actualizó la página"
+      "auditFix2": "Mostrar cuándo se actualizó la página",
+      "tracked1": "El Prompt ya se sigue",
+      "signalLost": "Bajaron las citas en «mejor café en grano para espresso»",
+      "ownAction": "Actualizar nuestra guía de regalos antes de las fiestas",
+      "agentReady": "El borrador del agente está listo para usted",
+      "goalLine": "La IA vuelve a citar su página en estas 5 respuestas",
+      "watchRuns": "2 de 3 comprobaciones nocturnas",
+      "inputFact": "Tostado cada martes, enviado al día siguiente",
+      "clientNote": "Añadan nuestros días de entrega, por favor.",
+      "ownRule": "Frases de menos de 20 palabras",
+      "rivalKind": "Tienda en línea",
+      "adText": "Café en grano para espresso, tostado cada semana. Sáltese un envío cuando quiera.",
+      "mEdited": "mejor suscripción de café para principiantes en el Reino Unido",
+      "mKeyword1": "café en grano para espresso online",
+      "mKeyword2": "suscripción descafeinado",
+      "mFileName": "Informe de abril",
+      "mNote": "Este mes lanzamos la nueva mezcla descafeinada.",
+      "mAgentAsk": "Revisa nuestros Prompts perdidos cada lunes",
+      "mRemember": "Recuerda que nunca hacemos descuentos en cajas regalo",
+      "mImageAsk": "Crea una imagen para la guía de espresso",
+      "mTeamShared": "Su equipo ya puede verlo",
+      "mTestOk": "Llegó el mensaje de prueba",
+      "mSkillName": "Resumen mensual para clientes",
+      "mOffClient": "Espera hasta que haga clic en Enviar",
+      "mFeedRead": "Hay 312 productos en su catálogo",
+      "mVoice": "Cercano y sencillo. Frases cortas."
     },
     "topics": {
-      "auto": {
-        "title": "Cómo funciona el seguimiento",
-        "s1": "Añada un Prompt. Sus primeras respuestas empiezan solas.",
-        "s2": "Después, lo volvemos a preguntar cada día, o una vez por semana si así lo prefiere.",
-        "s3": "Vuelva cuando quiera: en <b>{tracked}</b> están las respuestas más recientes.",
-        "why": "No tiene que ejecutar ni programar nada. Nosotros preguntamos, recopilamos y puntuamos por usted."
-      },
       "own": {
         "title": "Añada su propia lista de Prompts",
         "s1": "Haga clic en <b>{addPrompt}</b> y después en <b>{bulkImport}</b>.",
@@ -32470,13 +32488,6 @@
         "s3": "Revise la vista previa: <b>{isNew}</b>, <b>{duplicate}</b> o <b>{overLimit}</b>.",
         "s4": "Elija las plataformas en <b>{trackOn}</b> y haga clic en <b>{importIt}</b>.",
         "why": "Traiga las preguntas que ya sabe que importan, hasta 10.000 a la vez."
-      },
-      "data": {
-        "title": "De dónde salen los datos",
-        "s1": "Hacemos cada Prompt en todas las plataformas que haya elegido, en su país.",
-        "s2": "Leemos cada respuesta: si le nombra, en qué momento y qué páginas cita.",
-        "s3": "<b>{visibility}</b> puntúa todo eso de 0 a 100, igual para sus competidores.",
-        "why": "Cada cifra procede de respuestas reales de IA que puede abrir y leer."
       },
       "pause": {
         "title": "Pausar y reanudar Prompts",
@@ -32493,20 +32504,13 @@
         "s3": "Compruebe las ubicaciones de sus Prompts antes y después, y guarde.",
         "why": "Un Prompt semanal cuenta como una quinta parte, así el mismo plan sigue muchos más. En Growth y Enterprise."
       },
-      "loc": {
-        "title": "Seguimiento en otras ubicaciones",
-        "s1": "Marque los Prompts, abra <b>{locations}</b> y elija <b>{addLocations}</b>.",
-        "s2": "Elija países, estados de EE. UU. o ciudades.",
-        "s3": "Revise <b>{planUsage}</b> y guarde.",
-        "s4": "Cambie la vista a <b>{locations}</b> para compararlas en paralelo.",
-        "why": "Vea dónde le recomienda la IA y dónde no. Cada ubicación cuenta en su plan."
-      },
-      "search": {
-        "title": "Buscar un Prompt",
-        "s1": "Haga clic en el botón de búsqueda, arriba a la derecha de la tabla.",
-        "s2": "Escriba una palabra del Prompt.",
-        "s3": "Pulse × para borrar la búsqueda.",
-        "why": "Busca en todos sus Prompts, no solo en los que se ven en pantalla."
+      "answer": {
+        "title": "Lea las respuestas de IA completas",
+        "s1": "Abra el menú … de un Prompt y elija <b>{seeAnswers}</b>.",
+        "s2": "Haga clic en una plataforma para ver sus respuestas, día a día.",
+        "s3": "Haga clic en el ojo de un día para leer esa respuesta.",
+        "s4": "Haga clic en <b>{fullPage}</b> para ver la respuesta entera con sus fuentes.",
+        "why": "Ve las palabras exactas que usa la IA sobre usted y sus competidores."
       },
       "perf": {
         "title": "Filtrar por rendimiento",
@@ -32515,6 +32519,14 @@
         "s3": "Elija <b>{lost}</b> o <b>{won}</b> para ver qué ha cambiado.",
         "s4": "Añada la etapa <b>{choose}</b> a <b>{missing}</b>: son preguntas de compra en las que no aparece.",
         "why": "Va directo a los Prompts donde más puede ganar."
+      },
+      "loc": {
+        "title": "Seguimiento en otras ubicaciones",
+        "s1": "Marque los Prompts, abra <b>{locations}</b> y elija <b>{addLocations}</b>.",
+        "s2": "Elija países, estados de EE. UU. o ciudades.",
+        "s3": "Revise <b>{planUsage}</b> y guarde.",
+        "s4": "Cambie la vista a <b>{locations}</b> para compararlas en paralelo.",
+        "why": "Vea dónde le recomienda la IA y dónde no. Cada ubicación cuenta en su plan."
       },
       "tags": {
         "title": "Etiquete los Prompts en los que trabajar",
@@ -32530,27 +32542,19 @@
         "s3": "Use los filtros para ver una sola plataforma o etiqueta.",
         "why": "Todos ven en qué se está trabajando y qué está terminado."
       },
+      "search": {
+        "title": "Buscar un Prompt",
+        "s1": "Haga clic en el botón de búsqueda, arriba a la derecha de la tabla.",
+        "s2": "Escriba una palabra del Prompt.",
+        "s3": "Pulse × para borrar la búsqueda.",
+        "why": "Busca en todos sus Prompts, no solo en los que se ven en pantalla."
+      },
       "cols": {
         "title": "Elija sus columnas",
         "s1": "Haga clic en <b>{columns}</b>.",
         "s2": "Marque una columna para mostrarla y arrástrela para moverla.",
         "s3": "Los administradores y gestores pueden compartir su vista con todas las personas de la marca.",
         "why": "Quédese solo con las cifras que usa para decidir."
-      },
-      "focus": {
-        "title": "Use la pantalla completa",
-        "s1": "En un ordenador, haga clic en <b>{focusMode}</b>, el icono de flechas junto al botón de búsqueda.",
-        "s2": "Trabaje con la tabla en toda la ventana.",
-        "s3": "Pulse Esc para salir.",
-        "why": "Ve más Prompts de un vistazo."
-      },
-      "answer": {
-        "title": "Lea las respuestas de IA completas",
-        "s1": "Abra el menú … de un Prompt y elija <b>{seeAnswers}</b>.",
-        "s2": "Haga clic en una plataforma para ver sus respuestas, día a día.",
-        "s3": "Haga clic en el ojo de un día para leer esa respuesta.",
-        "s4": "Haga clic en <b>{fullPage}</b> para ver la respuesta entera con sus fuentes.",
-        "why": "Ve las palabras exactas que usa la IA sobre usted y sus competidores."
       },
       "demand": {
         "title": "Qué significan {demand} y {competition}",
@@ -32565,13 +32569,26 @@
         "s2": "Haga clic en <b>{exportCsv}</b>, el icono de descarga arriba a la derecha de la página.",
         "why": "La lista se abre en Excel o en Hojas de cálculo de Google."
       },
-      "all": {
-        "title": "Descargue las respuestas de IA",
-        "s1": "Abra <b>{visibility}</b> y después <b>{exportMenu}</b>.",
-        "s2": "Elija <b>{exportAll}</b> y un intervalo de fechas de hasta 92 días.",
-        "s3": "Seleccione un tipo de archivo y haga clic en <b>{startExport}</b>.",
-        "s4": "Le avisamos por correo cuando esté listo. El archivo se conserva 7 días.",
-        "why": "Cada respuesta completa, con sus fuentes y los competidores que nombra."
+      "focus": {
+        "title": "Use la pantalla completa",
+        "s1": "En un ordenador, haga clic en <b>{focusMode}</b>, el icono de flechas junto al botón de búsqueda.",
+        "s2": "Trabaje con la tabla en toda la ventana.",
+        "s3": "Pulse Esc para salir.",
+        "why": "Ve más Prompts de un vistazo."
+      },
+      "auto": {
+        "title": "Cómo funciona el seguimiento",
+        "s1": "Añada un Prompt. Sus primeras respuestas empiezan solas.",
+        "s2": "Después, lo volvemos a preguntar cada día, o una vez por semana si así lo prefiere.",
+        "s3": "Vuelva cuando quiera: en <b>{tracked}</b> están las respuestas más recientes.",
+        "why": "No tiene que ejecutar ni programar nada. Nosotros preguntamos, recopilamos y puntuamos por usted."
+      },
+      "data": {
+        "title": "De dónde salen los datos",
+        "s1": "Hacemos cada Prompt en todas las plataformas que haya elegido, en su país.",
+        "s2": "Leemos cada respuesta: si le nombra, en qué momento y qué páginas cita.",
+        "s3": "<b>{visibility}</b> puntúa todo eso de 0 a 100, igual para sus competidores.",
+        "why": "Cada cifra procede de respuestas reales de IA que puede abrir y leer."
       },
       "find": {
         "title": "Encuentre nuevos Prompts",
@@ -32580,12 +32597,75 @@
         "s3": "Pulse + en los que harían sus compradores.",
         "why": "Monitoriza preguntas de compra reales, no suposiciones."
       },
+      "mSugFilter": {
+        "title": "Ordene una lista larga",
+        "s1": "Elija de dónde salieron las ideas en <b>{mAllSources}</b>.",
+        "s2": "Elija una etapa de compra en <b>{mAllStages}</b>.",
+        "s3": "Busque una palabra en la lista, como el nombre de un producto.",
+        "why": "Ve las ideas que necesita ahora y deja el resto para después."
+      },
+      "mSugData": {
+        "title": "Obtenga Prompts de sus propios datos",
+        "s1": "Haga clic en <b>{findNew}</b> y elija <b>{mStartData}</b>.",
+        "s2": "Elija una <b>{mSource}</b>, como sus búsquedas de Google.",
+        "s3": "Indique <b>{mHowMany}</b> quiere y haga clic en <b>{mFindPrompts}</b>.",
+        "why": "Las ideas salen de lo que sus compradores ya buscan y preguntan."
+      },
       "newTopic": {
         "title": "Empiece un tema nuevo",
         "s1": "Cambie a <b>{newTopics}</b>.",
         "s2": "Elija una idea: sus Prompts ya vienen redactados.",
         "s3": "Seleccione los que quiera. El tema se añade con ellos.",
         "why": "Entra en un asunto nuevo con las preguntas ya preparadas."
+      },
+      "mSugTopic": {
+        "title": "Escriba Prompts para un tema",
+        "s1": "Haga clic en <b>{findNew}</b> y elija <b>{mStartTopics}</b>.",
+        "s2": "Marque sus temas y ajuste <b>{mPerTopic}</b>.",
+        "s3": "Haga clic en <b>{mGenerate}</b> y quédese con los que le gusten.",
+        "why": "Un tema con pocos Prompts pasa a tener suficientes para mostrarle cómo está."
+      },
+      "mSugKeywords": {
+        "title": "Convierta sus palabras clave en Prompts",
+        "s1": "Haga clic en <b>{findNew}</b> y elija <b>{mStartKeywords}</b>.",
+        "s2": "Pegue su lista o suba un archivo y haga clic en <b>{mGroupKeywords}</b>.",
+        "s3": "Revise los grupos y pida que se escriban sus Prompts.",
+        "s4": "Haga clic en <b>{mReviewKeywords}</b> y siga los que quiera.",
+        "why": "El trabajo que hizo para Google se convierte en preguntas que la gente hace a la IA."
+      },
+      "mSugEdit": {
+        "title": "Cambie antes el texto de una idea",
+        "s1": "Haga clic en el lápiz de una idea.",
+        "s2": "Reescríbala como lo dirían sus compradores.",
+        "s3": "Guárdela y pulse + para seguirla.",
+        "why": "Sigue la pregunta exacta que le importa, no una parecida."
+      },
+      "mSugAll": {
+        "title": "Siga una lista entera de una vez",
+        "s1": "Filtre la lista hasta dejar las ideas que quiere.",
+        "s2": "Haga clic en <b>{mTrackAll}</b>.",
+        "s3": "Elija las plataformas en <b>{mTrackOn}</b> y confirme.",
+        "why": "Toda la lista empieza de una vez y continúa aunque salga de la página."
+      },
+      "mSugClean": {
+        "title": "Quite las ideas que no usará",
+        "s1": "Pulse × en una idea que no encaje.",
+        "s2": "Haga clic en <b>{mClearAll}</b> para vaciar lo que aparece en la lista.",
+        "s3": "Haga clic en <b>{findNew}</b> para tener una lista nueva.",
+        "why": "Es más fácil elegir en una lista corta."
+      },
+      "mSugLanguage": {
+        "title": "Obtenga ideas en otro idioma",
+        "s1": "Abra <b>{mIdeaLanguage}</b> encima de la lista.",
+        "s2": "Elija el idioma que usan sus compradores.",
+        "s3": "Haga clic en <b>{findNew}</b> para recibir ideas en ese idioma.",
+        "why": "La gente pregunta a la IA en su propio idioma, y las respuestas cambian de uno a otro."
+      },
+      "mSugCsv": {
+        "title": "Descargue las ideas",
+        "s1": "Filtre la lista hasta dejar lo que necesita.",
+        "s2": "Haga clic en <b>{exportCsv}</b>, arriba a la derecha.",
+        "why": "Puede compartir la lista con alguien que no tiene cuenta."
       },
       "topicRead": {
         "title": "Vea dónde gana y dónde pierde",
@@ -32595,12 +32675,53 @@
         "s4": "Haga clic en un tema para ver su tendencia y sus Prompts.",
         "why": "Puede elegir el tema de su próximo contenido."
       },
+      "mTopicMover": {
+        "title": "Vea qué temas se mueven",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Lea <b>{mTopMover}</b>, en la parte superior.",
+        "s3": "Compare las líneas de <b>{mTrendColumn}</b>.",
+        "why": "Detecta un tema que baja antes de que le cueste más respuestas."
+      },
+      "mTopicPage": {
+        "title": "Estudie un tema a fondo",
+        "s1": "Haga clic en un tema. Se abre su propia página.",
+        "s2": "Siga <b>{mTopicTrend}</b> en los días que eligió.",
+        "s3": "Vea quién va por delante en <b>{mTopicRivals}</b>.",
+        "s4": "Trabaje los Prompts de <b>{mWeak}</b>.",
+        "why": "Sabe qué preguntas corregir primero en ese tema."
+      },
+      "mTopicMap": {
+        "title": "Vea los temas en un mapa",
+        "s1": "Cambie a <b>{mMap}</b>.",
+        "s2": "Haga clic en un tema para ver sus Prompts y los sitios que cita la IA.",
+        "s3": "Haga clic en <b>{mMapClear}</b> para volver a verlo todo.",
+        "why": "Ve de un vistazo qué sitios alimentan las respuestas de cada tema."
+      },
+      "mTopicSort": {
+        "title": "Ordene los temas por lo que importa",
+        "s1": "Haga clic en una columna, como <b>{mTopicCitations}</b>.",
+        "s2": "Haga clic otra vez para invertir el orden.",
+        "why": "El tema más débil o el más fuerte queda arriba."
+      },
       "topicManage": {
         "title": "Añadir, renombrar o eliminar un tema",
         "s1": "Haga clic en <b>{manageTopics}</b>.",
         "s2": "Escriba un nombre y pulse Enter, o use el lápiz o la papelera junto a un tema.",
         "s3": "Al eliminar un tema se conservan sus Prompts y sus resultados.",
         "why": "Unos temas claros hacen que todos los informes sean más fáciles de leer."
+      },
+      "mTopicIdeas": {
+        "title": "Obtenga ideas para temas nuevos",
+        "s1": "Mire <b>{mTopicIdeas}</b>, debajo de la tabla.",
+        "s2": "Abra la lista completa y elija un tema de lo que vende.",
+        "s3": "Elija los Prompts que quiere seguir con él.",
+        "why": "Cubre temas por los que preguntan los compradores y en los que no había pensado."
+      },
+      "mTopicCsv": {
+        "title": "Descargue sus temas",
+        "s1": "Elija los días que quiere incluir.",
+        "s2": "Haga clic en <b>{exportCsv}</b>, arriba a la derecha.",
+        "why": "Puede llevar las cifras a su propia hoja de cálculo."
       },
       "fanoutRead": {
         "title": "Vea qué busca la IA",
@@ -32615,12 +32736,60 @@
         "s3": "Pulse + en una búsqueda para monitorizarla como Prompt.",
         "why": "Sus páginas responden a las búsquedas que la IA hace de verdad."
       },
+      "mFanRepeat": {
+        "title": "Encuentre las búsquedas que se repiten",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Abra <b>{highFrequency}</b>.",
+        "s3": "Empiece por las búsquedas más frecuentes.",
+        "why": "Una búsqueda que se hace una y otra vez merece su propia página."
+      },
+      "mFanWords": {
+        "title": "Vea las palabras que añade la IA",
+        "s1": "Abra <b>{words}</b>.",
+        "s2": "Busque <b>{mAdded}</b>: la IA las puso por su cuenta.",
+        "s3": "Las palabras marcadas como <b>{mDropped}</b> estaban en su Prompt, pero no en la búsqueda.",
+        "why": "Su página puede usar las palabras que busca la IA."
+      },
+      "mFanEngine": {
+        "title": "Vea las búsquedas por plataforma de IA",
+        "s1": "Deje <b>{mAllEngines}</b> o elija una plataforma.",
+        "s2": "Lea sus búsquedas en la lista.",
+        "s3": "Las plataformas con la marca <b>{mNotShared}</b> no muestran lo que buscan.",
+        "why": "Sabe de qué plataforma viene cada búsqueda."
+      },
+      "mFanCsv": {
+        "title": "Descargue las búsquedas",
+        "s1": "Elija los días que quiera.",
+        "s2": "Haga clic en <b>{exportCsv}</b>, arriba a la derecha.",
+        "why": "Quien redacta recibe la lista sin abrir Ansvisor."
+      },
       "score": {
         "title": "Lea su puntuación de visibilidad",
         "s1": "Mire su puntuación, de 0 a 100, y su puesto.",
         "s2": "Haga clic en <b>{seeKpiAnswers}</b> para leer las respuestas que hay detrás.",
         "s3": "Abra <b>{formulas}</b> para ver el cálculo exacto.",
         "why": "La puntuación combina cuántas veces le nombran, cuántas veces le citan y en qué momento le nombran."
+      },
+      "vRange": {
+        "title": "Cambie el periodo",
+        "s1": "Elija 7, 30 o 90 días, o <b>{allTime}</b>, a la derecha de las pestañas.",
+        "s2": "Para usar sus propias fechas, pulse <b>{custom}</b> y rellene <b>{dateFrom}</b> y <b>{dateTo}</b>.",
+        "s3": "Todas las tarjetas muestran ya esos días, y Menciones y Citas mantienen el mismo periodo.",
+        "why": "Con 7 o 30 días se ve una tendencia real; un solo día puede ser casualidad."
+      },
+      "vCards": {
+        "title": "Deslice y fije sus cifras clave",
+        "s1": "Pulse la flecha redonda al final de la fila para recorrer las 12 cifras.",
+        "s2": "Pase el cursor por una tarjeta y pulse su chincheta: pasa al grupo del principio.",
+        "s3": "Puede fijar hasta cinco; para poner una la primera, suelte las que tiene delante.",
+        "why": "Las cifras que sigue son lo primero que ve en cada visita."
+      },
+      "why": {
+        "title": "Descubra por qué cambió su puntuación",
+        "s1": "Elija 7 o 30 días, no un solo día.",
+        "s2": "Lea <b>{moved}</b>.",
+        "s3": "Haga clic en <b>{askWhy}</b> para obtener una explicación en palabras sencillas.",
+        "why": "Trabaja sobre la causa, no solo sobre la cifra."
       },
       "compare": {
         "title": "Compárese con sus competidores",
@@ -32636,12 +32805,26 @@
         "s3": "Use el filtro <b>{aiModel}</b> para ver solo esa plataforma.",
         "why": "Dedica su esfuerzo donde tiene más margen para crecer."
       },
-      "why": {
-        "title": "Descubra por qué cambió su puntuación",
-        "s1": "Elija 7 o 30 días, no un solo día.",
-        "s2": "Lea <b>{moved}</b>.",
-        "s3": "Haga clic en <b>{askWhy}</b> para obtener una explicación en palabras sencillas.",
-        "why": "Trabaja sobre la causa, no solo sobre la cifra."
+      "vLost": {
+        "title": "Vea los Prompts que perdió",
+        "s1": "Elija 7 o 30 días y busque la tarjeta <b>{lostWon}</b>.",
+        "s2": "Haga clic en <b>{lostPromptsHalf}</b> para verlos en la página Prompts.",
+        "s3": "O pulse <b>{lostDetail}</b> para ver quién ocupó su lugar y las dos respuestas.",
+        "why": "Empieza por lugares que ya tuvo, no desde cero."
+      },
+      "vTopics": {
+        "title": "Encuentre los temas que gana y pierde",
+        "s1": "Vaya a <b>{topicMap}</b>: cada fila es un tema y cada columna, una marca.",
+        "s2": "<b>{gapToLeader}</b> muestra cuánto le saca la marca más fuerte.",
+        "s3": "Haga clic en un tema para abrir su página, con sus Prompts y respuestas.",
+        "why": "Dedica su tiempo al tema en el que va más por detrás."
+      },
+      "vFilter": {
+        "title": "Mire solo una parte",
+        "s1": "En <b>{funnelStage}</b>, pulse <b>{choose}</b> para quedarse con las preguntas que se hacen antes de comprar.",
+        "s2": "Acote más con <b>{topic}</b>, <b>{filterRegion}</b> o <b>{aiModel}</b>.",
+        "s3": "Copie la dirección de la página: quien la abra verá los mismos filtros.",
+        "why": "Una sola puntuación esconde mucho; una parte muestra dónde es fuerte y dónde no aparece."
       },
       "next": {
         "title": "Sepa qué hacer a continuación",
@@ -32650,12 +32833,40 @@
         "s3": "Empiece por la primera: <b>{buildPlan}</b>, <b>{createContent}</b> o <b>{reviewTrack}</b>.",
         "why": "Hasta tres primeros pasos, elegidos a partir de sus propios datos."
       },
-      "skip": {
-        "title": "Vea las respuestas que no le incluyen",
-        "s1": "En <b>{summary}</b>, mire la barra de todas las respuestas de IA.",
-        "s2": "Vea a qué competidor se nombra cuando a usted no.",
-        "s3": "Use los filtros para ver en qué plataforma o tema ocurre más.",
-        "why": "Las respuestas en las que no aparece son su margen de crecimiento."
+      "vTrack": {
+        "title": "Siga los Prompts que le faltan",
+        "s1": "Vaya a <b>{opportunitiesCard}</b>: temas y preguntas que aún no sigue.",
+        "s2": "Pulse <b>{reviewTrack}</b> en un tema para ver sus Prompts sugeridos.",
+        "s3": "Desmarque lo que no encaje y pulse el botón que empieza a seguir el resto.",
+        "why": "Su puntuación abarca más de lo que preguntan los compradores."
+      },
+      "all": {
+        "title": "Descargue las respuestas de IA",
+        "s1": "Abra <b>{visibility}</b> y después <b>{exportMenu}</b>.",
+        "s2": "Elija <b>{exportAll}</b> y un intervalo de fechas de hasta 92 días.",
+        "s3": "Seleccione un tipo de archivo y haga clic en <b>{startExport}</b>.",
+        "s4": "Le avisamos por correo cuando esté listo. El archivo se conserva 7 días.",
+        "why": "Cada respuesta completa, con sus fuentes y los competidores que nombra."
+      },
+      "vTrend": {
+        "title": "Vea cómo cambia su puntuación",
+        "s1": "En el gráfico de la puntuación, <b>{rolling}</b> da a cada punto todo el periodo hasta ese día.",
+        "s2": "<b>{trendDaily}</b> puntúa cada día por separado, por eso los días sueltos varían más.",
+        "s3": "Pase el cursor por una marca de la línea para ver la acción que completó ese día.",
+        "why": "Ve si el trabajo que terminó llegó antes de una subida."
+      },
+      "vPicture": {
+        "title": "Guarde un gráfico como imagen",
+        "s1": "Pulse el botón de imagen, arriba a la derecha de una tarjeta: <b>{savePicture}</b>.",
+        "s2": "Pulse <b>{downloadPng}</b> para tener un archivo, o <b>{copyImage}</b> para pegarlo en una diapositiva.",
+        "why": "Muestra un resultado en una reunión sin hacer capturas de pantalla."
+      },
+      "vHealth": {
+        "title": "Compruebe que sus datos están completos",
+        "s1": "Vaya a <b>{dataHealth}</b>, casi al final de la página.",
+        "s2": "Mire <b>{missingAnswers}</b>: las respuestas que una plataforma de IA no dio en esos días.",
+        "s3": "Si a una plataforma le faltan muchas, lea su puntuación con cautela antes de actuar.",
+        "why": "No persigue una bajada que solo es un hueco en los datos."
       },
       "say": {
         "title": "Lea lo que la IA dice de usted",
@@ -32664,6 +32875,27 @@
         "s3": "Abra <b>{answers}</b> para leerlo todo.",
         "why": "Ve su marca tal como la leen sus compradores."
       },
+      "vTone": {
+        "title": "Filtre las menciones por sentimiento",
+        "s1": "Abra <b>{answers}</b> y elija en <b>{sentiment}</b> el tono que quiere leer.",
+        "s2": "Elija <b>{mostNegative}</b> en <b>{sortBy}</b> para poner arriba las respuestas más duras.",
+        "s3": "Amplíe las fechas a 30 días para ver si se repite la misma queja.",
+        "why": "Sabe qué queja aparece a menudo y cuál se dijo una sola vez."
+      },
+      "vRead": {
+        "title": "Lea la respuesta completa",
+        "s1": "En <b>{answers}</b>, haga clic en una fila: se abre un panel a la derecha.",
+        "s2": "Lea primero la frase sobre usted y después <b>{fullResponse}</b>, debajo.",
+        "s3": "<b>{answerCitations}</b> muestra las páginas de las que la IA la sacó.",
+        "why": "Ve las palabras exactas y la página que hay detrás."
+      },
+      "skip": {
+        "title": "Vea las respuestas que no le incluyen",
+        "s1": "En <b>{summary}</b>, mire la barra de todas las respuestas de IA.",
+        "s2": "Vea a qué competidor se nombra cuando a usted no.",
+        "s3": "Use los filtros para ver en qué plataforma o tema ocurre más.",
+        "why": "Las respuestas en las que no aparece son su margen de crecimiento."
+      },
       "fix": {
         "title": "Actúe ante una crítica",
         "s1": "En <b>{saysAboutYou}</b>, abra <b>{criticism}</b>.",
@@ -32671,11 +32903,54 @@
         "s3": "Siga sus tareas en <b>{actionCenter}</b>.",
         "why": "Las tareas actúan sobre las fuentes en las que se basó esa respuesta."
       },
+      "vSend": {
+        "title": "Convierta respuestas en trabajo",
+        "s1": "En <b>{answers}</b>, marque las respuestas que deberían cambiar.",
+        "s2": "Pulse <b>{sendToActionCenter}</b> en la barra que aparece.",
+        "s3": "Abra el Centro de acciones para dar a la acción un responsable y una fecha.",
+        "why": "Una mala respuesta se convierte en tarea, no en una nota que se olvida."
+      },
+      "vMentionsCsv": {
+        "title": "Descargue todas sus menciones",
+        "s1": "Elija primero las fechas: 90 días, o <b>{custom}</b> para las suyas.",
+        "s2": "Abra <b>{answers}</b> y ponga los filtros que quiera en el archivo.",
+        "s3": "Pulse <b>{exportCsv}</b>: el archivo incluye hasta 5.000 respuestas que coinciden.",
+        "s4": "Si solo quiere unas pocas, márquelas y pulse <b>{exportTicked}</b>.",
+        "why": "Conserva sus menciones o las comparte con quien no entra en la aplicación."
+      },
       "share": {
         "title": "Comparta lo que ha descubierto",
         "s1": "Haga clic en <b>{copySummary}</b> para obtener un texto listo para pegar.",
         "s2": "Haga clic en <b>{exportCsv}</b> para descargar las respuestas según sus filtros.",
         "why": "Su equipo recibe los mismos datos en segundos."
+      },
+      "vMentionTrend": {
+        "title": "Vea cómo cambian sus menciones",
+        "s1": "Elija 30 o 90 días para que la línea tenga suficientes puntos.",
+        "s2": "En <b>{mentionTrend}</b>, pulse <b>{mentionRate}</b> para ver el porcentaje de respuestas que le nombran.",
+        "s3": "Pulse <b>{trendNet}</b> para ver si el tono sube o baja.",
+        "why": "Nota un empeoramiento lento del tono antes de que sea la respuesta habitual."
+      },
+      "vWords": {
+        "title": "Vea con qué le asocia la IA",
+        "s1": "Abra <b>{perception}</b> para ver las palabras que usa la IA junto a su marca.",
+        "s2": "En <b>{attributeMap}</b>, compare sus cualidades con las de sus competidores.",
+        "s3": "<b>{attributeGap}</b> indica la cualidad en la que un competidor le saca más ventaja.",
+        "why": "Sabe qué explicar con más claridad en sus propias páginas."
+      },
+      "vBeside": {
+        "title": "Vea qué rivales aparecen a su lado",
+        "s1": "Abra <b>{summary}</b> y busque <b>{competitorFraming}</b>: cómo habla la IA de cada competidor.",
+        "s2": "<b>{alsoNamesYou}</b> muestra con qué frecuencia la misma respuesta también le nombra.",
+        "s3": "En <b>{answers}</b>, elija un competidor en <b>{coMentioned}</b> para leer esas respuestas.",
+        "why": "Sabe con quién le comparan los compradores y con qué palabras."
+      },
+      "vCorrect": {
+        "title": "Corrija un sentimiento equivocado",
+        "s1": "En <b>{answers}</b>, haga clic en la fila cuyo tono parece equivocado.",
+        "s2": "En el panel de la derecha, pulse <b>{sentimentWrong}</b>.",
+        "s3": "Elija el tono correcto y pulse <b>{saveCorrection}</b>.",
+        "why": "Sus cifras de sentimiento cuentan la respuesta como la leería una persona."
       },
       "pages": {
         "title": "Vea qué páginas cita la IA",
@@ -32684,12 +32959,34 @@
         "s3": "Haga clic en una página para ver todas las respuestas que la citaron.",
         "why": "Descubre qué tipos de páginas usa la IA en su mercado."
       },
-      "decay": {
-        "title": "Detecte las páginas que pierden citas",
-        "s1": "Abra <b>{decay}</b>.",
-        "s2": "Elija <b>{yours}</b>.",
-        "s3": "Haga clic en una página para ver cuándo dejó de citarse y a quién se cita ahora.",
-        "why": "Puede actualizar una página antes de que desaparezca de las respuestas."
+      "vCiteRange": {
+        "title": "Mire un periodo más largo",
+        "s1": "Elija 30 o 90 días, o <b>{allTime}</b>, a la derecha de las pestañas.",
+        "s2": "Pulse <b>{custom}</b> y rellene <b>{dateFrom}</b> y <b>{dateTo}</b> para una campaña o una temporada.",
+        "s3": "Las tablas cuentan esos días; <b>{decay}</b> necesita unas semanas para mostrar una caída.",
+        "why": "Un periodo largo muestra las páginas a las que la IA vuelve, no la elección de un día."
+      },
+      "vTopUrls": {
+        "title": "Encuentre las URLs más citadas",
+        "s1": "Elija 30 o 90 días y abra <b>{sources}</b> y después <b>{urls}</b>.",
+        "s2": "Las primeras filas tienen más <b>{citationsCount}</b>; <b>{usage}</b> es el porcentaje de respuestas que las usan.",
+        "s3": "Haga clic en una página para abrirla, con los Prompts cuyas respuestas la citan.",
+        "why": "Aprende de las páginas en las que la IA ya confía sobre su tema."
+      },
+      "vOwnBest": {
+        "title": "Vea qué páginas funcionaron mejor",
+        "s1": "En <b>{urls}</b>, pulse <b>{you}</b> para ver solo las páginas de su propio sitio.",
+        "s2": "Elija 90 días: sus páginas más citadas aparecen primero.",
+        "s3": "Haga clic en la primera para abrirla.",
+        "s4": "<b>{promptsBreakdown}</b> muestra las preguntas a las que responde: escriba más páginas así.",
+        "why": "Su mejor página es el modelo para la siguiente."
+      },
+      "vPlaces": {
+        "title": "Encuentre sitios que podrían incluirle",
+        "s1": "Abra <b>{domains}</b> y pulse <b>{thirdParty}</b>: sitios que no son de ninguna marca.",
+        "s2": "Elija 30 o 90 días y empiece por los que tienen más <b>{usage}</b>.",
+        "s3": "Pulse <b>{urls}</b> para ver qué páginas suyas lee la IA, como listas y reseñas.",
+        "why": "Un lugar en una página que la IA ya cita puede leerse una y otra vez."
       },
       "gaps": {
         "title": "Encuentre los sitios que le dejan fuera",
@@ -32698,12 +32995,61 @@
         "s3": "Abra <b>{outreach}</b> para ver sus páginas y los Prompts relacionados.",
         "why": "Obtiene una lista preparada de blogs, foros y medios a los que contactar."
       },
+      "vOutreach": {
+        "title": "Prepare su lista de contactos",
+        "s1": "Abra <b>{outreach}</b>: sitios que la IA cita junto a competidores y nunca junto a usted.",
+        "s2": "Lea <b>{pagesCited}</b> y <b>{competitorsNamed}</b> para saber por qué página preguntar.",
+        "s3": "Pulse <b>{exportCsv}</b> para trabajar la lista con su equipo.",
+        "why": "Escribe a los pocos sitios que cuentan para las respuestas de IA."
+      },
+      "decay": {
+        "title": "Detecte las páginas que pierden citas",
+        "s1": "Abra <b>{decay}</b>.",
+        "s2": "Elija <b>{yours}</b>.",
+        "s3": "Haga clic en una página para ver cuándo dejó de citarse y a quién se cita ahora.",
+        "why": "Puede actualizar una página antes de que desaparezca de las respuestas."
+      },
       "google": {
         "title": "Compare Google con la IA",
         "s1": "Conecte Google Search Console.",
         "s2": "Abra <b>{googleVsAi}</b>.",
         "s3": "Busque páginas bien posicionadas en Google que la IA no cita.",
         "why": "Estas páginas ya son sólidas, así que son un buen punto de partida."
+      },
+      "vClasses": {
+        "title": "Compare los tipos de fuentes",
+        "s1": "Abra <b>{citationSummary}</b> y busque <b>{sourceClasses}</b>: su sitio, otros sitios, redes, competidores y brechas.",
+        "s2": "Haga clic en una para ver sus sitios en <b>{sources}</b>.",
+        "s3": "<b>{citesOverTime}</b> muestra, día a día, si crece su propia parte.",
+        "why": "Ve si su historia la cuenta su sitio o la cuentan otros."
+      },
+      "vRivalSources": {
+        "title": "Vea qué alimenta a un competidor",
+        "s1": "Abra <b>{gaps}</b> y pulse <b>{byCompetitor}</b>.",
+        "s2": "Elija un competidor: sus fuentes más fuertes aparecen primero.",
+        "s3": "<b>{alsoCitesUs}</b> señala los sitios que ya le citan.",
+        "why": "Ve qué fuentes sostienen a un competidor y cuáles comparten."
+      },
+      "vSocial": {
+        "title": "Vea qué comunidades lee la IA",
+        "s1": "Abra <b>{social}</b>: <b>{channels}</b> compara Reddit, LinkedIn y otros por citas.",
+        "s2": "Pulse <b>{posts}</b> para ver las publicaciones.",
+        "s3": "En Reddit, pulse <b>{communities}</b> para ver los grupos que más lee la IA.",
+        "why": "Se une a las conversaciones que la IA ya escucha."
+      },
+      "vYoutube": {
+        "title": "Vea qué vídeos cita la IA",
+        "s1": "Abra <b>{youtube}</b>: los vídeos que cita la IA, primero los más citados.",
+        "s2": "Pulse <b>{others}</b> para ver qué vídeos responden a las preguntas de sus compradores.",
+        "s3": "Si uno es suyo, un administrador o gestor pulsa <b>{markOurs}</b>; después aparece en <b>{ours}</b>.",
+        "why": "Sabe qué vídeos sobre su tema llegan a las respuestas de IA."
+      },
+      "vCiteCsv": {
+        "title": "Descargue sus citas",
+        "s1": "Abra la tabla que necesite, como <b>{urls}</b> o <b>{domains}</b>.",
+        "s2": "Ajuste las fechas y los filtros: el archivo los respeta.",
+        "s3": "Pulse <b>{exportCsv}</b> para descargar la tabla que está abierta.",
+        "why": "Ordena y comparte las fuentes en su propia hoja de cálculo."
       },
       "productShelf": {
         "title": "Vea por qué un producto no aparece en el escaparate de la IA",
@@ -32712,12 +33058,55 @@
         "s3": "Abra <b>{readiness}</b> y corrija lo que les falta a los datos de sus productos.",
         "why": "Corrige los datos de producto que leen las compras con IA."
       },
+      "vShelfRead": {
+        "title": "Vea quién vende sus productos",
+        "s1": "Abra <b>{shelf}</b>: cada fila muestra los productos que la IA ofreció para una pregunta.",
+        "s2": "Pulse un canal en lugar de <b>{allChannels}</b> para ver una sola plataforma de IA.",
+        "s3": "Un producto suyo con la marca <b>{notYourSite}</b> envía al comprador a otra tienda.",
+        "why": "Ve cuándo la IA muestra su producto, pero la venta la hace otra tienda."
+      },
+      "vProductViews": {
+        "title": "Encuentre productos que la IA nunca muestra",
+        "s1": "Abra <b>{shopProducts}</b> y elija 30 o 90 días.",
+        "s2": "Pulse <b>{neverShown}</b> para ver los productos que ninguna respuesta de IA ofreció.",
+        "s3": "<b>{notBought}</b> muestra los que recibieron clics, pero ningún pedido.",
+        "s4": "Haga clic en un producto para ver por qué la IA eligió otro.",
+        "why": "Sabe si debe corregir el texto del producto o su página."
+      },
+      "vCategoryPlan": {
+        "title": "Planifique el trabajo de una categoría",
+        "s1": "Abra <b>{categories}</b> para ver su parte del escaparate en cada una.",
+        "s2": "Pulse <b>{planActions}</b> en la categoría que lo necesite.",
+        "s3": "Marque el trabajo, elija <b>{me}</b> o <b>{agent}</b> para cada parte y envíelo al <b>{actionCenter}</b>.",
+        "why": "Una página de categoría o una guía puede ayudar a muchos productos a la vez."
+      },
+      "vFeed": {
+        "title": "Conecte su feed de productos",
+        "s1": "Abra <b>{readiness}</b>: cada línea es algo que necesitan las compras con IA.",
+        "s2": "Una línea sin marcar indica lo que falta, como su catálogo.",
+        "s3": "Pulse <b>{readyConnect}</b> a su lado, o <b>{addFeed}</b>, y elija su fuente en Configuración.",
+        "why": "La IA solo puede ofrecer un producto si puede leer su precio, su stock y su página."
+      },
+      "vProductRivals": {
+        "title": "Vea los productos rivales en la IA",
+        "s1": "Abra <b>{shopCompetitors}</b> para ver con qué frecuencia la IA ofrece los productos de cada competidor.",
+        "s2": "Haga clic en un producto: se abre un panel a la derecha con las respuestas que lo muestran.",
+        "s3": "Pulse <b>{exportCsv}</b> para guardar la lista.",
+        "why": "Ve con qué producto y con qué precio le comparan."
+      },
       "chatAsk": {
         "title": "Haga una pregunta y apruebe el trabajo",
         "s1": "Escriba su pregunta con sus propias palabras y pulse Enter.",
         "s2": "Lea la respuesta. Las cifras proceden de los datos de su marca.",
         "s3": "Cuando el Chat quiere cambiar algo, le muestra el paso. Haga clic en <b>{approve}</b>, <b>{editStep}</b> u <b>{skip}</b>.",
         "why": "Obtiene la respuesta y el trabajo en un solo lugar, y nada se publica sin usted."
+      },
+      "mChatReady": {
+        "title": "Empiece con una pregunta ya preparada",
+        "s1": "Mire en <b>{mForYou}</b>, en la página de inicio del Chat.",
+        "s2": "Haga clic en una tarjeta o en un atajo que encaje con su día.",
+        "s3": "Lea la pregunta y envíela.",
+        "why": "No necesita saber qué preguntar."
       },
       "chatMode": {
         "title": "Elija cuánto hace el Chat por su cuenta",
@@ -32733,6 +33122,75 @@
         "s3": "Haga su pregunta. El Chat lee los datos de esa página.",
         "why": "La respuesta coincide con las cifras que ve en esa página."
       },
+      "mChatRange": {
+        "title": "Elija los días que mira el Chat",
+        "s1": "Haga clic en la fecha junto al cuadro de mensaje.",
+        "s2": "Elija 7 o 30 días, o sus propias fechas.",
+        "s3": "Haga su pregunta. La respuesta cubre esos días.",
+        "why": "Compara semanas o meses, no un solo día."
+      },
+      "mChatRef": {
+        "title": "Señale al Chat una sola cosa",
+        "s1": "Escriba @ en el cuadro de mensaje.",
+        "s2": "Elija un Prompt, una página, un tema o un rival en <b>{mRef}</b>.",
+        "s3": "Escriba su pregunta y envíela.",
+        "why": "El Chat lee ese elemento y nada más."
+      },
+      "mChatFile": {
+        "title": "Pregunte sobre su propio archivo",
+        "s1": "Haga clic en <b>{mPlus}</b>, junto al cuadro de mensaje.",
+        "s2": "Elija <b>{mAttach}</b> y seleccione un documento o una imagen.",
+        "s3": "Pregunte lo que quiera saber de él.",
+        "why": "El Chat pone su brief o su informe junto a sus cifras de IA."
+      },
+      "mChatImage": {
+        "title": "Cree una imagen para una página",
+        "s1": "Haga clic en <b>{mPlus}</b> y después en <b>{mImage}</b>.",
+        "s2": "Diga para qué es la imagen y qué debe mostrar.",
+        "s3": "Guarde la que le guste. También queda en Archivos.",
+        "why": "Su artículo tiene una imagen con el estilo de su marca."
+      },
+      "mChatTask": {
+        "title": "Convierta una respuesta en una tarea",
+        "s1": "Pregunte qué corregir y lea la respuesta.",
+        "s2": "Haga clic en <b>{mSendToAc}</b> en el consejo que quiera aplicar.",
+        "s3": "Abra <b>{actionCenter}</b> para asignarlo a alguien.",
+        "why": "Un buen consejo no se pierde en un chat."
+      },
+      "mChatMemory": {
+        "title": "Enseñe sus reglas al Chat",
+        "s1": "Empiece un mensaje con lo que el Chat debe recordar a partir de ahora.",
+        "s2": "Revise la frase de la tarjeta, elija para quién es y guárdela.",
+        "s3": "Abra el menú ⋯ de un chat y después <b>{mMemory}</b> para cambiar sus notas.",
+        "why": "Dice sus preferencias una vez, no en cada chat."
+      },
+      "mChatFind": {
+        "title": "Encuentre un chat antiguo",
+        "s1": "Abra <b>{mAllChats}</b>, al final de la lista de chats.",
+        "s2": "Escriba una palabra que recuerde.",
+        "s3": "Mire en <b>{mArchived}</b> si no está ahí.",
+        "why": "Continúa su último trabajo en vez de empezar de nuevo."
+      },
+      "mChatTidy": {
+        "title": "Mantenga ordenada la lista de chats",
+        "s1": "Abra el menú ⋯ junto a un chat.",
+        "s2": "Elija <b>{mPin}</b> para dejarlo arriba, o <b>{mRenameChat}</b>.",
+        "s3": "Elija <b>{mArchive}</b> para los chats que ya terminó.",
+        "why": "Los chats que usa cada semana quedan a mano."
+      },
+      "mChatShare": {
+        "title": "Comparta un chat con su equipo",
+        "s1": "Abra el menú ⋯ junto a un chat.",
+        "s2": "Elija <b>{mShareChat}</b>. Las personas de su espacio de trabajo pueden leerlo.",
+        "s3": "Elija <b>{mUnshare}</b> para que vuelva a ser solo suyo.",
+        "why": "Su equipo ve cómo llegó a una respuesta."
+      },
+      "mChatExport": {
+        "title": "Descargue un chat",
+        "s1": "Abra el menú ⋯ junto a un chat.",
+        "s2": "Elija <b>{mExportChat}</b> y después <b>{mDocx}</b> o <b>{mChatPdf}</b>.",
+        "why": "Puede enviar toda la conversación a alguien que no tiene cuenta."
+      },
       "panelAsk": {
         "title": "Pregunte mientras mira una página",
         "s1": "Haga clic en <b>{askAnsvisor}</b>, arriba a la derecha, o pulse Ctrl J (⌘J en un Mac).",
@@ -32740,11 +33198,53 @@
         "s3": "Pregunte sobre lo que tiene en pantalla, por ejemplo: «¿Por qué ha bajado esto?».",
         "why": "No tiene que salir de la página ni explicar lo que ve."
       },
+      "mPanelChart": {
+        "title": "Pregunte sobre un gráfico",
+        "s1": "Haga clic en el bocadillo de un gráfico o una tabla.",
+        "s2": "El Chat se abre a la derecha y ya sabe a cuál se refiere.",
+        "s3": "Pregunte por qué cambió o qué hacer después.",
+        "why": "Recibe una respuesta sobre las cifras que tiene delante."
+      },
+      "mPanelSize": {
+        "title": "Dé más espacio al panel",
+        "s1": "Abra <b>{askAnsvisor}</b> y después el menú de tamaño, en la parte superior.",
+        "s2": "Elija <b>{mWide}</b> para leer respuestas largas.",
+        "s3": "Haga clic en <b>{mFullPage}</b> para continuar en el Chat.",
+        "why": "Puede leer una tabla sin salir de su página."
+      },
+      "mPanelBack": {
+        "title": "Vuelva a una pregunta anterior",
+        "s1": "Abra <b>{askAnsvisor}</b> y haga clic en <b>{mChatHistory}</b>.",
+        "s2": "Elija un chat para continuarlo.",
+        "s3": "Haga clic en <b>{mNewChat}</b> cuando cambie de tema.",
+        "why": "Cada tema conserva sus propias respuestas."
+      },
       "inboxOk": {
         "title": "Apruebe lo que está pendiente",
         "s1": "Abra un elemento para ver qué quiere hacer el Chat o un agente.",
         "s2": "Apruébelo, cámbielo u omítalo.",
         "why": "El trabajo sigue en cuanto usted decide."
+      },
+      "mInboxDaily": {
+        "title": "Use las sugerencias diarias",
+        "s1": "Abra <b>{mDaily}</b>.",
+        "s2": "Lea por qué aparece cada una y póngala en marcha.",
+        "s3": "Elija <b>{mNotNow}</b> para verla más tarde.",
+        "why": "Empieza el día con trabajo elegido a partir de sus propias cifras."
+      },
+      "mInboxRuns": {
+        "title": "Compruebe lo que se ejecutó solo",
+        "s1": "Abra <b>{mRuns}</b>.",
+        "s2": "Busque un punto rojo: esa ejecución se detuvo.",
+        "s3": "Haga clic en una ejecución para leer su resultado.",
+        "why": "Detecta un trabajo fallido antes de que alguien lo espere."
+      },
+      "mInboxOutside": {
+        "title": "Envíe un resultado a un cliente",
+        "s1": "Abra <b>{mNeedsYou}</b>. Los correos a personas ajenas a su equipo esperan aquí.",
+        "s2": "Lea el mensaje y quién lo recibe.",
+        "s3": "Haga clic en <b>{mSendOutside}</b> o descártelo.",
+        "why": "Nada llega a un cliente sin que usted lo haya leído."
       },
       "skillRun": {
         "title": "Ejecute una tarea ya preparada",
@@ -32753,12 +33253,97 @@
         "s3": "Añada lo que el Chat deba saber y pulse Enter.",
         "why": "Obtiene los pasos que recomendamos sin tener que escribirlos."
       },
+      "mSkillFind": {
+        "title": "Encuentre una habilidad para cada tarea",
+        "s1": "Escriba lo que quiere hacer, como auditar o reescribir.",
+        "s2": "O elija un área, como <b>{mSkillContent}</b> o <b>{mSkillTechnical}</b>.",
+        "s3": "Abra una habilidad para leer lo que hace.",
+        "why": "Quizá ya exista una habilidad para lo que hace a mano."
+      },
+      "mSkillRepeat": {
+        "title": "Ejecute una habilidad cada semana",
+        "s1": "Elija <b>{mSkillSchedule}</b> en una habilidad.",
+        "s2": "Indique en <b>{when}</b> el momento y adónde va el resultado.",
+        "s3": "Haga clic en <b>{createSchedule}</b>.",
+        "why": "El trabajo está hecho antes de que lo pida."
+      },
+      "mSkillToAgent": {
+        "title": "Cree un agente desde una habilidad",
+        "s1": "Elija <b>{mSkillAgent}</b> en una habilidad.",
+        "s2": "Elija qué lo pone en marcha y cuánto puede hacer.",
+        "s3": "Haga clic en <b>{turnOn}</b>.",
+        "why": "La habilidad puede actuar ante una señal, no solo cuando usted hace clic."
+      },
+      "mSkillOwn": {
+        "title": "Escriba su propia habilidad",
+        "s1": "Haga clic en <b>{mNewSkill}</b> y después en <b>{mCreateInChat}</b>.",
+        "s2": "Cuente al Chat los pasos que sigue, con sus palabras.",
+        "s3": "Guárdela. La encontrará en <b>{mMine}</b>.",
+        "why": "Su equipo hace el trabajo siempre de la misma manera."
+      },
+      "mSkillLibrary": {
+        "title": "Añada habilidades de la Biblioteca",
+        "s1": "Abra <b>{mLibrary}</b>.",
+        "s2": "Elija un tema o busque una palabra.",
+        "s3": "Añada una habilidad, búsquela entre las suyas y ejecútela.",
+        "why": "Tiene métodos que otros usan, listos para ejecutar."
+      },
+      "mAgentStart": {
+        "title": "Elija su primer agente",
+        "s1": "Mire <b>{mStartHere}</b>.",
+        "s2": "Lea qué hace el agente y cuándo se ejecuta.",
+        "s3": "Haga clic en <b>{useAgent}</b> en el que más trabajo le ahorre.",
+        "why": "Un buen agente es mejor que cinco que nadie lee."
+      },
       "agentOn": {
         "title": "Active un agente ya preparado",
         "s1": "Abra <b>{readyToUse}</b> y busque un agente para su tarea.",
         "s2": "Haga clic en <b>{useAgent}</b> y revise cuándo se ejecuta y qué puede hacer.",
         "s3": "Haga clic en <b>{turnOn}</b>. Antes de eso no se ejecuta nada.",
         "why": "El trabajo repetitivo se hace solo, y lo que necesita su visto bueno le espera."
+      },
+      "mAgentFind": {
+        "title": "Encuentre un agente para su negocio",
+        "s1": "Abra <b>{readyToUse}</b>.",
+        "s2": "Filtre por objetivo, tipo de negocio, sector o función.",
+        "s3": "Abra un agente para ver sus pasos antes de usarlo.",
+        "why": "Ve solo los agentes que encajan con un negocio como el suyo."
+      },
+      "mAgentAsk": {
+        "title": "Pida al Chat que cree un agente",
+        "s1": "Haga clic en <b>{mAskAgent}</b>.",
+        "s2": "Diga qué debe hacer y con qué frecuencia.",
+        "s3": "Revise la tarjeta que muestra el Chat y apruébela.",
+        "why": "No necesita conocer el formulario."
+      },
+      "mAgentOwn": {
+        "title": "Cree un agente paso a paso",
+        "s1": "Haga clic en <b>{mNewAgent}</b> y elija la habilidad que ejecuta.",
+        "s2": "Haga clic en <b>{mNextForm}</b> y elija qué lo pone en marcha.",
+        "s3": "Elija <b>{askFirst}</b> si quiere revisar cada cambio.",
+        "s4": "Haga clic en <b>{turnOn}</b>, o en <b>{mDraftAgent}</b> para terminar después.",
+        "why": "El agente hace su trabajo, en su orden y a su hora."
+      },
+      "mAgentSignal": {
+        "title": "Inicie un agente con una señal",
+        "s1": "Abra un agente en <b>{mYourAgents}</b> y haga clic en <b>{mEditAgent}</b>.",
+        "s2": "Haga clic en <b>{mAddTrigger}</b>, junto a su programación.",
+        "s3": "Elija una señal, como una cifra que cambia.",
+        "why": "Empieza cuando ocurre algo, no solo los lunes."
+      },
+      "mAgentRuns": {
+        "title": "Vea lo que hizo un agente",
+        "s1": "Abra un agente en <b>{mYourAgents}</b>.",
+        "s2": "Lea <b>{mHistory}</b>: cuándo se ejecutó y cómo terminó.",
+        "s3": "Abra una ejecución para ver cada paso en el Chat.",
+        "why": "Confía más en él cuando ha leído su trabajo."
+      },
+      "mAgentPause": {
+        "title": "Pause un agente o ejecútelo",
+        "s1": "Abra <b>{mYourAgents}</b>.",
+        "s2": "Haga clic en <b>{mRunNow}</b> cuando no pueda esperar a su día.",
+        "s3": "Haga clic en <b>{mPauseAgent}</b> para detenerlo y en <b>{mResumeAgent}</b> para continuar.",
+        "why": "Usted controla lo que trabaja en segundo plano."
       },
       "jobMake": {
         "title": "Haga que el Chat repita una tarea",
@@ -32767,12 +33352,53 @@
         "s3": "Haga clic en <b>{createSchedule}</b>.",
         "why": "El informe le llega solo, así no tiene que acordarse."
       },
+      "mJobLast": {
+        "title": "Lea el último resultado",
+        "s1": "Busque el trabajo en la lista y vea cuándo se ejecutó por última vez.",
+        "s2": "Haga clic en <b>{mJobLast}</b> para leer lo que escribió.",
+        "s3": "Haga clic en <b>{mJobRun}</b> para tener uno nuevo hoy.",
+        "why": "Tiene la respuesta más reciente antes de su reunión."
+      },
+      "mJobEdit": {
+        "title": "Cambie lo que pregunta un trabajo",
+        "s1": "Haga clic en un trabajo para abrirlo.",
+        "s2": "Reescriba la pregunta o cambie sus días y su hora.",
+        "s3": "Haga clic en <b>{mJobSave}</b>.",
+        "why": "El trabajo sigue sus planes cuando cambian."
+      },
+      "mJobChanged": {
+        "title": "Reciba avisos solo si algo cambió",
+        "s1": "Haga clic en un trabajo para abrirlo.",
+        "s2": "Marque <b>{mOnlyChanged}</b>.",
+        "s3": "Haga clic en <b>{mJobSave}</b>.",
+        "why": "Recibe un mensaje cuando hay novedades y ninguno cuando no las hay."
+      },
+      "mJobOutside": {
+        "title": "Envíe el resultado a un cliente",
+        "s1": "Haga clic en un trabajo para abrirlo.",
+        "s2": "Añada la dirección del cliente en <b>{mOutside}</b>.",
+        "s3": "Guárdelo. Cada correo espera en su buzón hasta que usted lo envíe.",
+        "why": "Su cliente recibe novedades con regularidad, y usted las lee antes."
+      },
       "passRival": {
         "title": "Supere al competidor que tiene por encima",
         "s1": "Lea <b>{nextGoal}</b>: quién está justo por encima de usted y por cuánto.",
         "s2": "Mire <b>{fastest}</b>: la plataforma y los temas donde más ventaja le llevan.",
         "s3": "Haga clic en <b>{planToPass}</b>. El Chat se abre con la petición lista para enviar.",
         "why": "Un objetivo cercano es más fácil de alcanzar que una lista entera."
+      },
+      "cRoad": {
+        "title": "Vea a qué distancia está el primero",
+        "s1": "Mire <b>{roadToTop}</b>: usted y después cada marca que tiene por encima.",
+        "s2": "Lea cuántos puntos le saca cada una.",
+        "s3": "Vaya primero a por las que tiene cerca.",
+        "why": "Unos pocos puntos son más fáciles de ganar que toda una clasificación."
+      },
+      "cGoalDates": {
+        "title": "Fije el objetivo con un mes",
+        "s1": "En <b>{dateRange}</b>, elija 7 o 30 días. El objetivo se adapta.",
+        "s2": "Haga clic en <b>{seeOnVisibility}</b> para ver los mismos días en detalle.",
+        "why": "Un día raro no cambia a quién quiere superar."
       },
       "headCompare": {
         "title": "Compárese con un competidor",
@@ -32787,12 +33413,135 @@
         "s2": "Añada las marcas con las que sus clientes le comparan de verdad.",
         "why": "Su puesto y su cuota solo son útiles si se compara con las marcas adecuadas."
       },
+      "cStanding": {
+        "title": "Vea en qué puesto está",
+        "s1": "En <b>{dateRange}</b>, elija 7 o 30 días.",
+        "s2": "Busque su tarjeta en <b>{trackedCompetitors}</b>. La puntuación más alta aparece primero.",
+        "s3": "Lea al lado su cambio frente a los días anteriores.",
+        "why": "Sabe quién está por encima y si se está acercando."
+      },
+      "cHeadPlatform": {
+        "title": "Encuentre las plataformas donde le superan",
+        "s1": "En <b>{trackedCompetitors}</b>, elija un competidor.",
+        "s2": "Lea <b>{platformBreakdown}</b>: las dos puntuaciones en cada plataforma de IA.",
+        "s3": "Empiece por la plataforma con la mayor diferencia.",
+        "why": "Trabaja donde le superan, no en todas partes."
+      },
+      "cHeadGap": {
+        "title": "Convierta una brecha en una tarea",
+        "s1": "Elija un competidor para abrir la comparación.",
+        "s2": "Busque los Prompts que gana él, primero los de mayor diferencia.",
+        "s3": "Haga clic en <b>{gapToAction}</b>. El Chat se abre a la derecha con la petición lista para enviar.",
+        "why": "Una pregunta perdida se convierte en trabajo con un responsable."
+      },
+      "cHeadPrompts": {
+        "title": "Lea las respuestas tras una brecha",
+        "s1": "Elija un competidor y vaya a <b>{byPromptList}</b>.",
+        "s2": "Ordene por <b>{widestGap}</b> o busque un Prompt.",
+        "s3": "Abra un Prompt y haga clic en <b>{viewAnswer}</b> para leer lo que dijo la IA.",
+        "why": "Ve las palabras exactas que le ponen por delante."
+      },
+      "cHeadWins": {
+        "title": "Vea lo que ya gana",
+        "s1": "Elija un competidor para abrir la comparación.",
+        "s2": "Lea <b>{youWin}</b>: sus mayores ventajas aparecen primero.",
+        "s3": "Mantenga esas páginas al día para conservar la ventaja.",
+        "why": "Protege las buenas respuestas mientras trabaja en las brechas."
+      },
+      "cRivalPages": {
+        "title": "Observe qué cambia un competidor",
+        "s1": "Elija un competidor que tenga dirección web.",
+        "s2": "Lea <b>{rivalPages}</b>, semana a semana, junto a sus respuestas.",
+        "s3": "Busque una página que cambió justo antes de que subiera.",
+        "why": "Ve lo que hizo, no solo que le superó."
+      },
+      "cRivalTone": {
+        "title": "Compare cómo habla la IA de usted",
+        "s1": "Busque la barra <b>{rivalTone}</b> en la tarjeta de cada competidor.",
+        "s2": "El verde es positivo, el gris neutral y el rojo negativo.",
+        "s3": "Compare la suya con la barra de su propia tarjeta.",
+        "why": "Aparecer a menudo ayuda menos si el tono es malo."
+      },
+      "cRivalTypes": {
+        "title": "Agrupe a sus competidores",
+        "s1": "Pase el cursor por una tarjeta y haga clic en el icono de etiqueta.",
+        "s2": "Elija un <b>{rivalType}</b>, o escriba el suyo, y haga clic en <b>{saveType}</b>.",
+        "s3": "Active <b>{groupByType}</b>, encima de la lista.",
+        "why": "Los rivales directos y los marketplaces se leen por separado."
+      },
+      "cRivalMerge": {
+        "title": "Combine una marca que aparece dos veces",
+        "s1": "Haga clic en el icono de combinar de la tarjeta <b>{trackedCompetitors}</b>.",
+        "s2": "Elija las entradas que son una misma empresa y después <b>{keepThis}</b> en la principal.",
+        "s3": "Haga clic en <b>{mergeIt}</b>. Con <b>{unmergeIt}</b> puede revertirlo más tarde.",
+        "why": "Desde entonces, las respuestas que nombran a cualquiera de las dos cuentan para una sola marca."
+      },
+      "cRivalRemove": {
+        "title": "Elimine un competidor",
+        "s1": "Pase el cursor por una tarjeta y haga clic en <b>{removeRival}</b>.",
+        "s2": "Lea qué pasa con su historial y haga clic en <b>{confirmRemove}</b>.",
+        "why": "Su puesto se calcula solo frente a las marcas que importan."
+      },
+      "cRivalCsv": {
+        "title": "Descargue la comparación",
+        "s1": "Elija los días en <b>{dateRange}</b>.",
+        "s2": "Haga clic en <b>{exportCsv}</b> en la lista o junto a su comparación.",
+        "why": "Puede llevar las cifras a una reunión o a su propia hoja de cálculo."
+      },
       "trafficConnect": {
         "title": "Vea las visitas que le llegan de la IA",
         "s1": "En <b>{dataSources}</b>, haga clic en <b>{install}</b> y añada el código a todas las páginas de su sitio.",
         "s2": "Haga clic en <b>{checkAgain}</b> para confirmar que lo detectamos.",
         "s3": "Haga clic en <b>{connect}</b> en Google Analytics para añadir las visitas con interacción y los ingresos.",
         "why": "Ve qué asistentes de IA le envían personas, y a qué páginas."
+      },
+      "mTrafRead": {
+        "title": "Vea cuántas visitas envía la IA",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Lea <b>{mVisits}</b> y su cambio respecto a los 30 días anteriores.",
+        "s3": "Vea quién envía más en <b>{mTopPlatform}</b>.",
+        "why": "Sabe si la IA le trae más gente que el mes pasado."
+      },
+      "mTrafValue": {
+        "title": "Vea qué aportan las visitas de IA",
+        "s1": "Conecte primero Google Analytics, si aún no lo ha hecho.",
+        "s2": "Abra <b>{mByAssistant}</b> para comparar ChatGPT, Gemini y otros.",
+        "s3": "Abra <b>{mByPage}</b> para ver qué páginas dan resultados.",
+        "why": "Ve resultados, no solo visitas."
+      },
+      "mTrafTrend": {
+        "title": "Siga las visitas de cada asistente",
+        "s1": "Abra <b>{mByPlatformTab}</b> en el gráfico.",
+        "s2": "Pase el cursor por un día para ver sus visitas.",
+        "s3": "Las líneas discontinuas marcan los días en que hizo un cambio.",
+        "why": "Puede ver qué pasó después de su propio trabajo."
+      },
+      "mTrafGoogle": {
+        "title": "Compare la IA con Google",
+        "s1": "Conecte primero Google Search Console, si aún no lo ha hecho.",
+        "s2": "Elija 30 días y abra <b>{mVsGoogle}</b>.",
+        "why": "Ve si la IA suma visitantes o sustituye a los de Google."
+      },
+      "mTrafQuality": {
+        "title": "Vea qué asistente envía buenos visitantes",
+        "s1": "Lea <b>{mEngaged}</b> y <b>{mKeyEvents}</b>, en la parte superior.",
+        "s2": "Compare los asistentes en <b>{mPlatformsTable}</b>.",
+        "s3": "No se fíe de las cifras marcadas como muestra baja.",
+        "why": "Una fuente más pequeña puede traer mejores clientes."
+      },
+      "mTrafDeveloper": {
+        "title": "Envíe el código a su desarrollador",
+        "s1": "Haga clic en <b>{install}</b>, en <b>{dataSources}</b>.",
+        "s2": "Haga clic en <b>{mEmailDev}</b>. El mensaje ya está escrito.",
+        "s3": "Cuando esté en su sitio, haga clic en <b>{checkAgain}</b>.",
+        "why": "Otra persona puede añadir el código sin tener cuenta."
+      },
+      "mTrafExport": {
+        "title": "Descargue su tráfico de IA",
+        "s1": "Elija los días que quiera.",
+        "s2": "Haga clic en <b>{mExport}</b>.",
+        "s3": "Elija <b>{mExcel}</b> para un solo archivo o <b>{mCsvZip}</b> para tablas separadas.",
+        "why": "Un archivo reúne todas las tablas de la página para su propio informe."
       },
       "trafficPages": {
         "title": "Encuentre las páginas a las que la IA no envía visitas",
@@ -32801,12 +33550,116 @@
         "s3": "Use el botón de la fila para dar el siguiente paso.",
         "why": "Mejora las páginas que ya son importantes para usted."
       },
+      "mPagesTop": {
+        "title": "Vea adónde llegan los visitantes de IA",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Abra <b>{mAllPages}</b>.",
+        "s3": "Lea las visitas junto a <b>{mAiVisibility}</b> en cada página.",
+        "why": "Sabe qué páginas reciben a quienes le envía la IA."
+      },
+      "mPagesBroken": {
+        "title": "Corrija enlaces rotos que usa la IA",
+        "s1": "Abra <b>{mBrokenLinks}</b>: los visitantes de la IA no encontraron ninguna página ahí.",
+        "s2": "Vea la página que sugerimos en <b>{mRedirectTo}</b>.",
+        "s3": "Descargue la lista para su desarrollador.",
+        "why": "Quienes llegan desde la IA encuentran una página real."
+      },
+      "mPagesPrompts": {
+        "title": "Siga las preguntas detrás de las visitas",
+        "s1": "Abra <b>{mTrafficNoPrompt}</b>: la IA envía visitas, pero usted no sigue ninguna pregunta.",
+        "s2": "Haga clic en <b>{mPageAddPrompts}</b> en una página.",
+        "s3": "Quédese con las preguntas que encajen y añádalas.",
+        "why": "Empieza a seguir lo que ya le funciona."
+      },
+      "mPagesAudit": {
+        "title": "Revise una página que la IA ignora",
+        "s1": "Abra <b>{noAiTraffic}</b>.",
+        "s2": "Haga clic en <b>{mAuditPage}</b> en una página que le importe.",
+        "s3": "Lea qué cambiar cuando termine la revisión.",
+        "why": "Sabe qué impide que la IA use esa página."
+      },
+      "mPagesSend": {
+        "title": "Convierta una página en una tarea",
+        "s1": "Abra el menú al final de la fila de una página.",
+        "s2": "Elija <b>{mSendAc}</b>.",
+        "s3": "Abra <b>{actionCenter}</b> para asignarla a alguien.",
+        "why": "Lo que encontró se convierte en trabajo con un responsable."
+      },
       "ledgerOn": {
         "title": "Vea las ventas que trae la IA",
         "s1": "Abra <b>{ledger}</b>.",
         "s2": "Elija cómo contar pedidos, formularios o acuerdos y haga clic en <b>{turnOnConversions}</b>.",
         "s3": "Sustituya el código de su sitio por el nuevo que se le da.",
         "why": "Puede mostrar cuánto valen las visitas de la IA, no solo cuántas hubo."
+      },
+      "mLedgerRead": {
+        "title": "Siga el camino hasta las ventas",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Lea <b>{mLedgerFlow}</b>: su puntuación, las visitas de IA y después los pedidos y formularios.",
+        "s3": "Busque el paso en el que las cifras caen más.",
+        "why": "Ve si debe trabajar en las respuestas, las visitas o sus páginas."
+      },
+      "mLedgerFind": {
+        "title": "Encuentre un pedido o un formulario",
+        "s1": "Elija qué mostrar, como <b>{mLedgerOrders}</b>.",
+        "s2": "Acote con <b>{mLedgerSources}</b>.",
+        "s3": "Escriba una página o un registro en <b>{mLedgerSearch}</b>.",
+        "why": "Puede saber qué asistente trajo una venta."
+      },
+      "mLedgerThank": {
+        "title": "Cuente ventas sin código",
+        "s1": "En <b>{mThankYou}</b>, haga clic en <b>{mAddThankPage}</b>.",
+        "s2": "Escriba la dirección que ve la gente después de comprar o registrarse.",
+        "s3": "Guárdela y haga clic en <b>{mTestIt}</b>.",
+        "why": "Cuando su código ya está instalado, puede empezar a contar sin desarrollador."
+      },
+      "mLedgerPages": {
+        "title": "Encuentre páginas que ganan compradores",
+        "s1": "Mire <b>{mConvert}</b>.",
+        "s2": "Compare las páginas por lo que hicieron sus visitantes de IA.",
+        "s3": "Lleve lo que hace bien la mejor página a una más débil.",
+        "why": "Aprende de la página que ya funciona."
+      },
+      "mLedgerProof": {
+        "title": "Vea qué ganó con sus cambios",
+        "s1": "Busque <b>{mLedgerChanges}</b>.",
+        "s2": "Compare los 30 días anteriores a cada cambio con los 30 posteriores.",
+        "s3": "Haga clic en un cambio para abrir su trabajo.",
+        "why": "Puede mostrar lo que rindió el trabajo publicado."
+      },
+      "mLedgerDeals": {
+        "title": "Vea negocios que empezaron con la IA",
+        "s1": "Conecte HubSpot en Configuración, si aún no lo ha hecho.",
+        "s2": "Lea <b>{mPipeline}</b>: contactos, negocios abiertos e ingresos ganados.",
+        "s3": "Compare los asistentes de IA debajo.",
+        "why": "Su equipo de ventas ve qué negocios empezaron en una respuesta de IA. Requiere el plan Growth."
+      },
+      "mBotsConnect": {
+        "title": "Conecte las visitas de bots",
+        "s1": "En <b>{mWhichBots}</b>, elija dónde está alojado su sitio.",
+        "s2": "Haga clic en <b>{mBotNotSure}</b> si no lo sabe y envíe el texto a su desarrollador.",
+        "s3": "Haga clic en <b>{mCreateConnection}</b> y siga los pasos.",
+        "why": "Ve qué bots de IA leen su sitio. Requiere el plan Growth."
+      },
+      "mBotsUpload": {
+        "title": "Pruebe con un archivo de registro",
+        "s1": "Pida a su proveedor de alojamiento el registro de accesos de su sitio.",
+        "s2": "Haga clic en <b>{mUploadLog}</b> y elija el archivo.",
+        "why": "Ve las visitas de bots hoy, antes de configurar una conexión."
+      },
+      "mBotsTypes": {
+        "title": "Vea por qué le visita cada bot",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "En <b>{mBotTypes}</b>, los bots de <b>{mBotTraining}</b> leen páginas para enseñar a un modelo.",
+        "s3": "Los de <b>{mBotSearch}</b> y <b>{mBotUser}</b> leen páginas para dar respuestas al momento.",
+        "why": "Sabe qué visitas pueden llevar su página a una respuesta."
+      },
+      "mBotsPages": {
+        "title": "Compruebe si leen sus páginas clave",
+        "s1": "Vaya a <b>{mBotPages}</b>.",
+        "s2": "Busque en la lista sus páginas más valiosas.",
+        "s3": "Si falta una, asegúrese de que su sitio la enlaza.",
+        "why": "Una página que nadie lee no puede usarse en una respuesta."
       },
       "botsStuck": {
         "title": "Descubra qué frena a los bots de IA",
@@ -32815,12 +33668,67 @@
         "s3": "Haga clic en una fila para ver qué significa el error y cómo corregirlo.",
         "why": "La IA no puede usar una página que sus bots no pueden abrir."
       },
+      "mBotsSend": {
+        "title": "Asigne un error de bot",
+        "s1": "Filtre <b>{botsStuckAt}</b>, por ejemplo por <b>{mServerError}</b>.",
+        "s2": "Abra una fila y lea <b>{mFixTitle}</b>.",
+        "s3": "Haga clic en <b>{mStuckAdd}</b> para llevarlo a <b>{actionCenter}</b>.",
+        "why": "El error tiene un responsable, y la fila desaparece cuando los bots pueden leer la página."
+      },
       "dashMake": {
         "title": "Cree un panel para su equipo",
         "s1": "Haga clic en <b>{newDashboard}</b> y empiece desde cero o con una plantilla.",
         "s2": "Haga clic en <b>{editDashboard}</b> y después en <b>{addWidget}</b> para añadir las cifras que necesita.",
         "s3": "Haga clic en <b>{shareWithTeam}</b> cuando esté listo. Hasta entonces, solo lo ve usted.",
         "why": "Todos miran las mismas cifras en un solo lugar."
+      },
+      "mDashTemplate": {
+        "title": "Empiece con una plantilla",
+        "s1": "Haga clic en <b>{newDashboard}</b>.",
+        "s2": "Elija <b>{mBoardTemplate}</b> para un responsable o <b>{mRivalTemplate}</b> para vigilar a sus rivales.",
+        "s3": "Haga clic en <b>{editDashboard}</b> para cambiar lo que quiera.",
+        "why": "Con un clic tiene una página completa de cifras."
+      },
+      "mDashFilter": {
+        "title": "Mire un solo tema o plataforma",
+        "s1": "Elija las fechas, como <b>{mDash30}</b>.",
+        "s2": "Acote todas las tarjetas con <b>{mDashTopics}</b>.",
+        "s3": "Haga lo mismo con <b>{mDashPlatforms}</b>.",
+        "why": "Un solo panel responde a muchas preguntas."
+      },
+      "mDashArrange": {
+        "title": "Ordene las tarjetas a su manera",
+        "s1": "Haga clic en <b>{editDashboard}</b>.",
+        "s2": "Arrastre una tarjeta para moverla y elija su tamaño.",
+        "s3": "En los ajustes de una tarjeta, elija sus propias fechas o <b>{mFollow}</b>.",
+        "s4": "Haga clic en <b>{mSaveDashboard}</b>.",
+        "why": "La cifra por la que todos preguntan primero queda arriba."
+      },
+      "mDashNote": {
+        "title": "Añada una nota a las cifras",
+        "s1": "Haga clic en <b>{editDashboard}</b> y después en <b>{addWidget}</b>.",
+        "s2": "Elija <b>{mTextNote}</b> y escriba qué pasó.",
+        "s3": "Haga clic en <b>{mSaveDashboard}</b>.",
+        "why": "Quien lo lee ve el motivo junto a la cifra."
+      },
+      "mDashPublic": {
+        "title": "Comparta un panel con un cliente",
+        "s1": "Abra el menú junto a <b>{editDashboard}</b> y elija <b>{mPublicLink}</b>.",
+        "s2": "Elija las fechas que pueden ver, y <b>{mAllowCsv}</b> si necesitan los datos.",
+        "s3": "Haga clic en <b>{createLink}</b> y cópielo enseguida.",
+        "why": "Su cliente ve cifras en directo sin tener cuenta."
+      },
+      "mDashLinkOff": {
+        "title": "Desactive un enlace público",
+        "s1": "Abra el menú junto a <b>{editDashboard}</b> y elija <b>{mPublicLink}</b>.",
+        "s2": "Busque el enlace en la lista y haga clic en <b>{mTurnOffLink}</b>.",
+        "why": "Un enlace antiguo deja de funcionar al instante."
+      },
+      "mDashDownload": {
+        "title": "Llévese las cifras o las imágenes",
+        "s1": "Haga clic en el icono de descarga de una tarjeta para tener sus datos en CSV.",
+        "s2": "Haga clic en el icono de imagen para guardar la tarjeta como imagen.",
+        "why": "El gráfico pasa directamente a sus diapositivas."
       },
       "reportMake": {
         "title": "Cree un informe",
@@ -32829,6 +33737,26 @@
         "s3": "Haga clic en <b>{generateReport}</b>, en la parte inferior.",
         "why": "Un informe nunca cambia, así que puede comparar los meses de forma justa."
       },
+      "mRepTemplate": {
+        "title": "Elija el informe adecuado",
+        "s1": "Lea las tarjetas: semanal, mensual, competidores, fuentes o dirección.",
+        "s2": "Haga clic en <b>{mUseTemplate}</b> en el que necesite.",
+        "s3": "Ábralo cuando esté listo.",
+        "why": "Cada lector recibe la página pensada para él."
+      },
+      "mRepDates": {
+        "title": "Haga un informe con sus fechas",
+        "s1": "Haga clic en <b>{generateReport}</b> y elija una plantilla.",
+        "s2": "En <b>{dateRange}</b>, elija <b>{mPresetCustom}</b> y ajuste los días.",
+        "s3": "Quite lo que no necesite en <b>{sections}</b>.",
+        "why": "El informe cubre su campaña, no solo el mes natural."
+      },
+      "mRepPdf": {
+        "title": "Descargue un informe en PDF",
+        "s1": "Abra el menú al final de la fila del informe.",
+        "s2": "Elija <b>{mPdf}</b>.",
+        "why": "Puede adjuntarlo a un correo o imprimirlo."
+      },
       "reportShare": {
         "title": "Comparta un informe fuera de su equipo",
         "s1": "Abra el informe y haga clic en <b>{share}</b>.",
@@ -32836,12 +33764,38 @@
         "s3": "Copie el enlace enseguida: solo se muestra una vez.",
         "why": "Sus clientes pueden leerlo sin una cuenta, y no ven nada más."
       },
-      "routePick": {
-        "title": "Siga un plan de 14 días",
-        "s1": "Lea las tres rutas. La recomendada aparece primero, con el motivo.",
-        "s2": "Haga clic en <b>{startRoute}</b>.",
-        "s3": "Siga los pasos en orden, desde arriba. Se marcan solos con sus datos.",
-        "why": "Siempre sabe cuál es el siguiente paso, desde la configuración hasta los primeros resultados."
+      "mRepOff": {
+        "title": "Deje de compartir un informe",
+        "s1": "Abra el informe y haga clic en <b>{share}</b>.",
+        "s2": "Haga clic en <b>{mTurnOffLink}</b>, junto al enlace.",
+        "why": "Usted decide cuándo deja de verlo un cliente."
+      },
+      "mRepName": {
+        "title": "Ponga un nombre claro al informe",
+        "s1": "Abra el menú al final de la fila del informe.",
+        "s2": "Elija <b>{mRename}</b> y escriba un nombre que su cliente reconozca.",
+        "s3": "Guárdelo. Las cifras no cambian.",
+        "why": "Encuentra el informe correcto meses después."
+      },
+      "mRepImpact": {
+        "title": "Vea qué logró su trabajo",
+        "s1": "Haga clic en <b>{mImpact}</b>. Aparece cuando se publica su primer cambio.",
+        "s2": "Filtre la lista por <b>{mImproved}</b>.",
+        "s3": "Lea <b>{mLift}</b>: cuánto mejor le fue que a los Prompts que no tocó.",
+        "why": "Puede mostrar resultados, no solo tareas hechas."
+      },
+      "mRepProof": {
+        "title": "Descargue sus resultados",
+        "s1": "Haga clic en <b>{mImpact}</b> y elija el mes.",
+        "s2": "Haga clic en <b>{mImpactExport}</b> y guarde la lista en CSV.",
+        "why": "Puede añadir la prueba a su propio resumen mensual."
+      },
+      "mRepBrand": {
+        "title": "Ponga su logotipo en los informes",
+        "s1": "Haga clic en <b>{mUploadLogo}</b> y elija su archivo.",
+        "s2": "Escriba su <b>{mCompanyName}</b> y elija un <b>{mMainColor}</b>.",
+        "s3": "Guarde. Los PDF nuevos ya los llevan.",
+        "why": "Los clientes ven su nombre en el trabajo. Lo configuran los administradores, en planes con marca blanca."
       },
       "todayStart": {
         "title": "Empiece el día",
@@ -32849,6 +33803,20 @@
         "s2": "Lea <b>{todaysFocus}</b>: las tres acciones con mayor efecto.",
         "s3": "Haga clic en <b>{startFirst}</b>.",
         "why": "Empieza por lo más importante, no por una lista larga."
+      },
+      "acOpen": {
+        "title": "Abra una acción y léala",
+        "s1": "Haga clic en el título de una acción. Se abre un panel a la derecha.",
+        "s2": "Lea <b>{whatHappened}</b>: qué cambió y por qué ocupa ese puesto.",
+        "s3": "Lea <b>{doneWhen}</b> para saber cuándo está terminada y abra <b>{tasks}</b> para ver los pasos.",
+        "why": "Conoce el motivo y la meta antes de empezar."
+      },
+      "acBasis": {
+        "title": "Vea qué hay detrás de una acción",
+        "s1": "Haga clic en el título de una acción para abrir su panel a la derecha.",
+        "s2": "Abra <b>{affectedTab}</b> para ver los Prompts y páginas a los que afecta. Haga clic en un Prompt para leer más.",
+        "s3": "Abra <b>{signalsTab}</b> para ver los cambios en los que se basa y haga clic en uno para ver sus detalles.",
+        "why": "Puede comprobar los datos antes de dedicar tiempo al trabajo."
       },
       "actionDo": {
         "title": "Termine una acción y vea su efecto",
@@ -32858,12 +33826,157 @@
         "s4": "Elija el día en que se publicó el cambio y haga clic en <b>{startMeasuring}</b>.",
         "why": "Más adelante, {proof} muestra qué logró el cambio, en comparación con los Prompts que no tocó."
       },
+      "acWhere": {
+        "title": "Sepa de dónde salen las acciones",
+        "s1": "Cada noche comparamos sus últimos 7 días con los 7 anteriores. Algunas comprobaciones abarcan hasta 30.",
+        "s2": "Un cambio que encontramos es una señal. En las respuestas de IA, debe durar 3 noches para convertirse en acción.",
+        "s3": "Use el filtro <b>{acSource}</b> para distinguirlas de las acciones que envió o añadió su equipo.",
+        "why": "Un día raro en las respuestas de IA nunca se convierte en trabajo para su equipo."
+      },
+      "acRisks": {
+        "title": "Frene primero sus pérdidas",
+        "s1": "Haga clic en <b>{recover}</b>: terreno que tenía y perdió.",
+        "s2": "Después mire <b>{protect}</b>, lo que empieza a bajar, y <b>{fixCategory}</b>, los problemas de su propio sitio.",
+        "s3": "Empiece por la <b>{priorityScore}</b> más alta. Desde 90 es <b>{critical}</b>.",
+        "why": "Recuperar lo que ya tenía suele ser más fácil que ganar terreno nuevo."
+      },
+      "acGrow": {
+        "title": "Explore sus oportunidades",
+        "s1": "Haga clic en <b>{growth}</b>: Prompts, temas y páginas en los que podría aparecer más.",
+        "s2": "Haga clic en <b>{compete}</b>: lugares en los que un competidor va por delante.",
+        "s3": "Compare la <b>{priorityScore}</b> de cada fila y abra la más alta.",
+        "why": "Elige su próxima victoria con sus propios datos, por orden de importancia."
+      },
+      "acAssign": {
+        "title": "Asigne una acción a un compañero",
+        "s1": "Abra la acción y haga clic en <b>{assignee}</b>, debajo del título.",
+        "s2": "Elija a alguien que pueda ver esta marca. <b>{everyone}</b> significa que nadie la ha tomado aún.",
+        "s3": "Cierre el panel y use el filtro <b>{assignee}</b> para ver las acciones de una persona.",
+        "why": "Cada acción tiene un responsable, así nada se hace dos veces ni se olvida."
+      },
+      "acStatus": {
+        "title": "Cambie el estado y la fecha",
+        "s1": "Haga clic en el título de una acción para abrir su panel a la derecha.",
+        "s2": "Haga clic en <b>{acStatusField}</b> y elija cómo va el trabajo, por ejemplo <b>{acInProgress}</b>.",
+        "s3": "Haga clic en <b>{dueDate}</b> y elija un día.",
+        "s4": "¿No es para usted? Elija <b>{acDismissed}</b> y diga por qué.",
+        "why": "Su equipo ve lo que avanza, y Hoy le recuerda cuándo vence el trabajo."
+      },
+      "acBoard": {
+        "title": "Mueva acciones por el tablero",
+        "s1": "Cambie a <b>{acBoardView}</b>, arriba a la derecha.",
+        "s2": "En <b>{suggested}</b>, haga clic en <b>{accept}</b>, <b>{acAssignButton}</b> o <b>{acDismiss}</b> en cada acción nueva.",
+        "s3": "El botón pequeño de una tarjeta la hace avanzar a <b>{acInProgress}</b> y después a <b>{completed}</b>.",
+        "why": "Ve de un vistazo lo que espera, lo que avanza y lo que está terminado."
+      },
+      "acMonth": {
+        "title": "Vea su mes y sus KPIs",
+        "s1": "Cambie a <b>{acSummaryView}</b>, arriba a la derecha.",
+        "s2": "Haga clic en <b>{startHere}</b>, <b>{atRisk}</b> o <b>{acOpportunities}</b> para ver las acciones detrás de la cifra.",
+        "s3": "En <b>{thisMonth}</b>, vea qué entró, qué está hecho y qué está atascado.",
+        "s4": "Haga clic en <b>{acCopySummary}</b> para un informe, o abra <b>{kpis}</b> para revisar sus objetivos.",
+        "why": "Puede informar del trabajo sin contar nada a mano."
+      },
+      "acExport": {
+        "title": "Descargue sus acciones",
+        "s1": "Ajuste los filtros, como <b>{acSource}</b> o <b>{assignee}</b>, a lo que necesite.",
+        "s2": "Haga clic en <b>{exportCsv}</b>, el icono de descarga arriba a la derecha.",
+        "s3": "Para una sola acción, ábrala y haga clic en el botón … de su panel. Ahí está <b>{exportExcel}</b>.",
+        "s4": "<b>{copyTicket}</b>, en el mismo menú, le da un texto para pegar.",
+        "why": "Sus acciones pasan a sus hojas y herramientas, con sus responsables y fechas."
+      },
+      "acNew": {
+        "title": "Añada su propia acción",
+        "s1": "Haga clic en <b>{newAction}</b>. Se abre un panel a la derecha.",
+        "s2": "Póngale un título. La categoría, las tareas, la persona y la fecha son opcionales.",
+        "s3": "En <b>{aboutField}</b>, añada los Prompts o páginas de los que trata.",
+        "s4": "Haga clic en <b>{createAction}</b>.",
+        "why": "Su trabajo aparece junto al nuestro y, con Prompts o páginas, podemos medir su resultado."
+      },
+      "acAgent": {
+        "title": "Pase una acción a un agente",
+        "s1": "Abra una acción. Su panel se abre a la derecha.",
+        "s2": "Si el Chat está activo, haga clic en <b>{doItForMe}</b>. Revise el uso de IA y haga clic en <b>{doIt}</b>.",
+        "s3": "¿No ve ese botón? Abra el menú … y elija <b>{runAgent}</b>.",
+        "s4": "Lea lo que preparó el agente y cierre las tareas usted mismo.",
+        "why": "El primer borrador se hace por usted, y cerrar las tareas sigue siendo su decisión."
+      },
+      "routePick": {
+        "title": "Siga un plan de 14 días",
+        "s1": "Lea las tres rutas. La recomendada aparece primero, con el motivo.",
+        "s2": "Haga clic en <b>{startRoute}</b>.",
+        "s3": "Siga los pasos en orden, desde arriba. Se marcan solos con sus datos.",
+        "why": "Siempre sabe cuál es el siguiente paso, desde la configuración hasta los primeros resultados."
+      },
+      "acSetup": {
+        "title": "Termine la configuración del Playbook",
+        "s1": "Vaya a <b>{setupPhase}</b>: conexiones, Prompts, competidores y temas.",
+        "s2": "Haga clic en el botón de un paso. La mayoría se hacen ahí mismo.",
+        "s3": "Pase el cursor por la (i) para leer cuándo se marca solo el paso.",
+        "why": "Todos los pasos siguientes funcionan mejor cuando sus datos están conectados."
+      },
+      "acSteps": {
+        "title": "Reparta los pasos del Playbook",
+        "s1": "En <b>{acList}</b>, haga clic en <b>{assignStep}</b> en un paso y elija a un compañero.",
+        "s2": "Haga clic en <b>{skipStep}</b> si un paso no es para usted. <b>{bringBack}</b> lo devuelve más tarde.",
+        "s3": "Cambie a <b>{acBoardView}</b> para ver lo que espera, lo que avanza y lo que está hecho.",
+        "why": "Marketing, contenido y técnica saben qué les toca en los 14 días."
+      },
+      "acRoute": {
+        "title": "Cambie su ruta o su objetivo",
+        "s1": "Haga clic en <b>{changeRoute}</b> para ver las tres rutas en paralelo.",
+        "s2": "Haga clic en <b>{switchRoute}</b> en otra tarjeta, o en <b>{backToPlaybook}</b> para conservar la suya.",
+        "s3": "Debajo de su ruta, mire <b>{target}</b>. Haga clic en <b>{editTarget}</b> para fijar el suyo.",
+        "why": "Los pasos terminados se conservan, así que cambiar de ruta nunca le devuelve a cero."
+      },
       "signalRead": {
         "title": "Entienda un cambio",
         "s1": "Haga clic en una señal para abrirla.",
         "s2": "Lea <b>{whatChanged}</b>: antes y después.",
         "s3": "Consulte <b>{evidence}</b> para ver las respuestas y páginas que hay detrás.",
         "why": "Sabe qué pasó antes de decidir qué hacer."
+      },
+      "acSigFind": {
+        "title": "Encuentre las señales que importan",
+        "s1": "Abra <b>{sigImpact}</b> y elija <b>{sigHigh}</b>.",
+        "s2": "Elija una categoría, o use <b>{sigSource}</b> y <b>{sigPlatform}</b> para acotar la lista.",
+        "s3": "Haga clic en <b>{exportCsv}</b>, el icono de descarga arriba a la derecha, para guardar la lista.",
+        "why": "Mira primero los pocos cambios con mayor efecto."
+      },
+      "acSigDays": {
+        "title": "Elija los días que quiere mirar",
+        "s1": "Arriba a la derecha, elija 7, 30 o 90 días.",
+        "s2": "Mire <b>{importantSignals}</b>: las de mayor impacto, frente a los días anteriores.",
+        "s3": "Compare <b>{newSignals}</b> con <b>{resolvedSignals}</b>.",
+        "why": "Ve si las cosas mejoran, no solo lo que pasó anoche."
+      },
+      "acSigAction": {
+        "title": "Pase de la señal a la acción",
+        "s1": "Haga clic en una señal. Se abre un panel a la derecha.",
+        "s2": "Baje hasta <b>{usedBy}</b>: las acciones basadas en esta señal.",
+        "s3": "Haga clic en una acción para abrirla y empezar el trabajo.",
+        "why": "Pasa directamente de lo que cambió a lo que puede hacer."
+      },
+      "acSigClose": {
+        "title": "Cierre una señal ya resuelta",
+        "s1": "Haga clic en una señal. Se abre un panel a la derecha.",
+        "s2": "Haga clic en <b>{acknowledge}</b> cuando la haya visto. Sigue abierta.",
+        "s3": "Haga clic en <b>{markResolved}</b> cuando esté corregida, o en <b>{sigDismiss}</b> cuando no importe.",
+        "why": "Las acciones basadas en ella se vuelven a puntuar al momento, y <b>{reopen}</b> la recupera."
+      },
+      "acSigWatch": {
+        "title": "Vea lo que aún está en observación",
+        "s1": "Busque <b>{beingWatched}</b>, encima de las tarjetas: hallazgos tempranos que aún no son acciones.",
+        "s2": "Cada línea muestra cuántas ejecuciones, noches o días más necesita.",
+        "s3": "Si el cuadro no aparece, nada está esperando más datos.",
+        "why": "Ve lo que puede venir y no actúa demasiado pronto."
+      },
+      "cPick": {
+        "title": "Elija qué idea escribir primero",
+        "s1": "Compare <b>{ideaScore}</b> e <b>{ideaImpact}</b>: conviene mirar primero los valores más altos.",
+        "s2": "Haga clic en el título de una idea. Se abre un panel a la derecha.",
+        "s3": "Lea <b>{sourceData}</b>: su visibilidad y el competidor más fuerte en ese Prompt.",
+        "why": "Dedica su tiempo de escritura a donde la IA más le deja fuera."
       },
       "draftStart": {
         "title": "Convierta una idea en un borrador",
@@ -32873,6 +33986,75 @@
         "s4": "Con <b>{agent}</b>, haga clic en <b>{startAgent}</b>. El borrador espera su revisión.",
         "why": "Escribe sobre lo que ya se pregunta a la IA, con sus propios datos al lado."
       },
+      "cWriteThis": {
+        "title": "Deje que el agente lo escriba",
+        "s1": "Abra el menú … de una idea y haga clic en <b>{writeThis}</b>.",
+        "s2": "Lea cuánto uso mensual de IA consume y empiece.",
+        "s3": "La página se abre en el editor, lista para que la revise.",
+        "why": "Pasa de una idea a un borrador completo, y no se publica nada."
+      },
+      "cStage": {
+        "title": "Encuentre ideas cercanas a la compra",
+        "s1": "Encima de la lista, haga clic en <b>{choose}</b>: preguntas de personas que eligen qué comprar.",
+        "s2": "Active <b>{hideOnSite}</b> para dejar fuera lo que ya cubre.",
+        "s3": "Acote el resto por tema, tipo o impacto.",
+        "why": "Escribe primero para quienes están a punto de decidir."
+      },
+      "cIdeaDates": {
+        "title": "Vea las ideas más nuevas",
+        "s1": "Abra el cuadro de fechas encima de la lista y elija <b>{last30}</b>.",
+        "s2": "Ábralo otra vez y elija <b>{highestScore}</b> para poner arriba las más fuertes.",
+        "why": "Revisa lo nuevo sin volver a leer la lista antigua."
+      },
+      "cNewIdeas": {
+        "title": "Pida ideas nuevas",
+        "s1": "Haga clic en <b>{newIdeas}</b>.",
+        "s2": "En <b>{ideaFocus}</b>, elija un tema o un Prompt, o déjenos elegir.",
+        "s3": "Indique <b>{howManyIdeas}</b> y empiece. Cuentan en sus oportunidades del mes.",
+        "why": "Recibe ideas para el tema en el que trabaja ahora, a partir de su propio seguimiento."
+      },
+      "cIdeaBrief": {
+        "title": "Prepare un brief para su redactor",
+        "s1": "Haga clic en el título de una idea para abrir su panel a la derecha.",
+        "s2": "Haga clic en <b>{buildBrief}</b>. Recibe un título, un esquema y palabras clave.",
+        "s3": "Haga clic en <b>{exportIdea}</b> y después en <b>{exportIdeaWord}</b> para entregarlo.",
+        "why": "Quien redacta sabe a qué debe responder la página antes de empezar."
+      },
+      "cIdeaTeam": {
+        "title": "Pase una idea a su equipo",
+        "s1": "Haga clic en el título de una idea para abrir su panel a la derecha.",
+        "s2": "Haga clic en <b>{sendIdea}</b>. Allí se convierte en una acción.",
+        "s3": "Ábrala allí para elegir quién la hace y para cuándo.",
+        "why": "La idea tiene un responsable y una fecha, y usted puede seguirla."
+      },
+      "cIdeaBoard": {
+        "title": "Siga las ideas en un tablero",
+        "s1": "Haga clic en <b>{ideaBoard}</b>, encima de la lista.",
+        "s2": "Lea cada columna, de las ideas nuevas al trabajo terminado.",
+        "s3": "Haga clic en una tarjeta para abrirla. Las tarjetas se mueven con su trabajo.",
+        "why": "Ve de un vistazo qué ideas están atascadas."
+      },
+      "cIdeaSkip": {
+        "title": "Quite las ideas que no necesita",
+        "s1": "Abra el menú … de una idea nueva y haga clic en <b>{dismissIdea}</b>.",
+        "s2": "Diga por qué: con <b>{notRelevant}</b> no vuelve en 90 días.",
+        "s3": "<b>{wrongAngle}</b> pide un enfoque mejor para la misma necesidad.",
+        "why": "En su lista quedan solo ideas que quizá escriba."
+      },
+      "cIdeaCsv": {
+        "title": "Descargue sus oportunidades",
+        "s1": "Filtre la lista hasta dejar lo que necesita.",
+        "s2": "Haga clic en <b>{exportCsv}</b>, arriba a la derecha.",
+        "why": "Puede planificar en su propia hoja o compartir la lista fuera de la aplicación."
+      },
+      "cIdeaHook": {
+        "title": "Envíe ideas a sus propias herramientas",
+        "s1": "Haga clic en <b>{ideaWebhook}</b>, arriba a la derecha.",
+        "s2": "Pegue la dirección de n8n, Make o Zapier en <b>{webhookUrl}</b>.",
+        "s3": "Haga clic en <b>{testWebhook}</b> y después guarde.",
+        "s4": "Más tarde, consulte <b>{deliveries}</b> para ver lo que se envió.",
+        "why": "Las ideas llegan adonde su equipo ya trabaja."
+      },
       "planTop": {
         "title": "Avance por el plan",
         "s1": "Elija 7, 30 o 90 días.",
@@ -32880,11 +34062,131 @@
         "s3": "Haga clic en su botón <b>{createIt}</b> u <b>{optimize}</b>.",
         "why": "La lista pone primero las páginas con más que ganar o perder."
       },
+      "cPlanFilter": {
+        "title": "Elija el tipo de trabajo",
+        "s1": "Haga clic en <b>{planCreate}</b> para las páginas que aún no tiene.",
+        "s2": "Haga clic en <b>{planOptimize}</b> para las páginas que pierden terreno.",
+        "s3": "Haga clic en <b>{planProtect}</b> para sus páginas más citadas.",
+        "why": "Las páginas nuevas, las que hay que arreglar y las que hay que cuidar quedan separadas."
+      },
+      "cPlanAssign": {
+        "title": "Asigne una página a un compañero",
+        "s1": "Abra el menú … de una fila y haga clic en <b>{assignTo}</b>.",
+        "s2": "Si la fila tiene un borrador, elija a un compañero y haga clic en <b>{assignIt}</b>.",
+        "s3": "Se convierte en su tarea en el <b>{actionCenter}</b>.",
+        "why": "Todos saben qué página les toca."
+      },
+      "cPlanFirst": {
+        "title": "Ponga arriba sus prioridades",
+        "s1": "Abra el menú … de una fila y haga clic en <b>{markPriority}</b>.",
+        "s2": "La fila pasa al principio de la lista.",
+        "s3": "Use <b>{hideRow}</b> para lo que puede esperar. <b>{showAgain}</b> lo recupera.",
+        "why": "El plan sigue a su negocio, no solo a la puntuación."
+      },
+      "cPlanBoard": {
+        "title": "Vea el plan como tablero",
+        "s1": "Haga clic en <b>{planBoard}</b>, junto a la lista.",
+        "s2": "Lea quién tiene qué, desde lo no empezado hasta lo que está listo.",
+        "s3": "Una tarjeta se mueve sola cuando avanza su borrador.",
+        "why": "Ve qué páginas esperan un redactor o una revisión."
+      },
+      "cPlanMix": {
+        "title": "Vea qué formatos cita la IA",
+        "s1": "Abra <b>{citedMix}</b>.",
+        "s2": "Compare los tipos de páginas que la IA cita en sus temas.",
+        "s3": "Elija el mismo tipo de página para su próximo borrador.",
+        "why": "Elige un formato que la IA ya usa como fuente."
+      },
       "calDay": {
         "title": "Asigne un día a un borrador",
         "s1": "Busque el borrador en <b>{unscheduled}</b>.",
         "s2": "Arrástrelo a un día. Vuelva a arrastrarlo para moverlo.",
         "why": "Su equipo ve qué se publica y cuándo."
+      },
+      "cCalDate": {
+        "title": "Ponga una fecha sin arrastrar",
+        "s1": "Abra el menú … de una tarjeta y haga clic en <b>{setDate}</b>.",
+        "s2": "Elija el día.",
+        "s3": "<b>{clearDate}</b>, en el mismo menú, la quita del calendario.",
+        "why": "Puede planificar una página con semanas de antelación en dos clics."
+      },
+      "cCalView": {
+        "title": "Vea quién escribe qué esta semana",
+        "s1": "Cambie entre <b>{fourWeeks}</b> y <b>{oneWeek}</b>.",
+        "s2": "Abra <b>{allAuthors}</b> y elija una persona o el agente.",
+        "s3": "Abra <b>{allStatuses}</b> para ver solo lo que está listo o en revisión.",
+        "why": "Detecta pronto una semana vacía o muy cargada."
+      },
+      "cCalFile": {
+        "title": "Añada el plan a su calendario",
+        "s1": "Haga clic en <b>{calendarFile}</b>, arriba a la derecha.",
+        "s2": "Abra el archivo con Google Calendar, Outlook o Apple Calendar.",
+        "why": "Sus fechas de publicación aparecen junto a sus reuniones."
+      },
+      "cNewPage": {
+        "title": "Empiece una página nueva",
+        "s1": "Haga clic en <b>{newPage}</b>, el signo más de la parte superior.",
+        "s2": "Elija <b>{fromScratch}</b> y después una oportunidad, un Prompt o un tema.",
+        "s3": "En <b>{whoDoesIt}</b>, elija <b>{me}</b> o <b>{agent}</b>.",
+        "s4": "Haga clic en <b>{openEditor}</b>, o en <b>{startAgent}</b> para que se la escriban.",
+        "why": "Parte de lo que la gente pregunta a la IA, no de una página en blanco."
+      },
+      "cOldPage": {
+        "title": "Mejore una página que ya tiene",
+        "s1": "Haga clic en <b>{newPage}</b>, el signo más de la parte superior.",
+        "s2": "Elija <b>{improvePage}</b>.",
+        "s3": "Pegue la dirección en <b>{pageUrl}</b> y haga clic en <b>{importPage}</b>.",
+        "why": "Conserva una página que funciona y cambia solo lo necesario."
+      },
+      "cBrief": {
+        "title": "Prepare la página con un brief",
+        "s1": "En el panel de la derecha, abra <b>{brief}</b> y haga clic en <b>{briefRun}</b>.",
+        "s2": "Haga clic en <b>{briefEdit}</b> para cambiar el esquema.",
+        "s3": "Haga clic en <b>{briefRewrite}</b> para que se escriba una página nueva a partir de él.",
+        "why": "Acuerda el esquema antes de que alguien escriba el texto."
+      },
+      "cFixRules": {
+        "title": "Complete lo que falta en la página",
+        "s1": "En el panel de la derecha, abra <b>{rules}</b> para ver lo que está pendiente.",
+        "s2": "Haga clic en <b>{fixRules}</b>. Consume parte de su uso mensual de IA.",
+        "s3": "Lea cada cambio y haga clic en <b>{acceptIt}</b> o <b>{rejectIt}</b>.",
+        "why": "El agente hace los cambios y usted decide sobre cada uno."
+      },
+      "cInputs": {
+        "title": "Complete lo que solo usted sabe",
+        "s1": "Haga clic en <b>{nextInput}</b>, la flecha encima de la página.",
+        "s2": "Escriba el dato real en el lugar marcado.",
+        "s3": "Repita hasta que no quede ninguno. El agente nunca se inventa estos datos.",
+        "why": "La página lleva sus precios, fechas y pruebas reales."
+      },
+      "cQuality": {
+        "title": "Suba la calidad de una página",
+        "s1": "En el panel de la derecha, abra <b>{quality}</b>.",
+        "s2": "Lea tres puntuaciones: <b>{eeat}</b>, <b>{trust}</b> y <b>{readability}</b>.",
+        "s3": "Haga lo que aparece en <b>{yourTodos}</b>, como indicar un autor.",
+        "why": "Quien lee ve quién escribió la página y de dónde salen sus datos."
+      },
+      "cSources": {
+        "title": "Elija qué usa el agente",
+        "s1": "En el panel de la derecha, abra <b>{usedSources}</b>.",
+        "s2": "Desmarque lo que no quiera o haga clic en <b>{addSource}</b>.",
+        "s3": "Haga clic en <b>{rebuildSources}</b> para crear un brief nuevo con su selección.",
+        "why": "La página se apoya en fuentes que usted eligió."
+      },
+      "cImage": {
+        "title": "Añada una imagen a la página",
+        "s1": "Haga clic en <b>{addImage}</b> en la barra de herramientas.",
+        "s2": "Abra <b>{generateImage}</b> y describa lo que debe mostrar.",
+        "s3": "Elija un estilo y genere. Consume parte de su uso mensual de IA.",
+        "s4": "Elija una, revise su texto alternativo y haga clic en <b>{useImage}</b>.",
+        "why": "La página tiene portada sin diseñador, marcada como generada con IA."
+      },
+      "cApproval": {
+        "title": "Consiga la aprobación de su cliente",
+        "s1": "Haga clic en <b>{shareApproval}</b>, en la parte superior.",
+        "s2": "Elija cuánto dura el enlace, haga clic en <b>{approvalLink}</b> y cópielo.",
+        "s3": "Su respuesta aparece junto al estado: <b>{saysYes}</b> o <b>{wantsChanges}</b>.",
+        "why": "Su cliente lee y responde sin tener cuenta."
       },
       "editorSend": {
         "title": "Envíe una página a su sitio",
@@ -32892,6 +34194,38 @@
         "s2": "Haga clic en <b>{sendToCms}</b> y elija el destino.",
         "s3": "Revísela allí como borrador y publíquela usted.",
         "why": "Sin copiar a mano, y nada se publica antes de que usted lo diga."
+      },
+      "cExportPage": {
+        "title": "Descargue la página",
+        "s1": "Haga clic en <b>{exportPage}</b>, arriba, y elija un formato, como Word o HTML.",
+        "s2": "O haga clic en <b>{copyHtml}</b> y pegue la página en su sitio.",
+        "why": "Puede publicar donde quiera, con o sin un sitio conectado."
+      },
+      "cHistory": {
+        "title": "Vuelva a una versión anterior",
+        "s1": "Haga clic en <b>{history}</b>, en la parte superior.",
+        "s2": "Abra la versión que quiera y haga clic en <b>{restoreIt}</b>. Las versiones se conservan 90 días.",
+        "why": "Puede probar un cambio grande y deshacerlo más tarde."
+      },
+      "cLivePage": {
+        "title": "Vea cómo va la página publicada",
+        "s1": "En el panel de la derecha, abra <b>{livePage}</b>.",
+        "s2": "Elija 30 o 90 días para ver citas, visitas de IA y clics de Google.",
+        "s3": "Busque los Prompts con la marca <b>{lostHere}</b> y respóndalos en este borrador.",
+        "why": "Actualiza la página para lo que dejó de ganar."
+      },
+      "cOwnRules": {
+        "title": "Escriba con sus propias reglas",
+        "s1": "En el panel de la derecha, abra <b>{rules}</b>.",
+        "s2": "En <b>{writeRule}</b>, añada una regla con sus palabras.",
+        "s3": "Haga clic en <b>{saveRules}</b> para usar el conjunto también en sus próximas páginas.",
+        "why": "Todas las páginas mantienen su tono sin tener que repetirlo."
+      },
+      "cFaqPages": {
+        "title": "Encuentre páginas sin preguntas",
+        "s1": "Haga clic en <b>{noFaq}</b>, encima de la lista.",
+        "s2": "Empiece por arriba. Las páginas que la IA cita y la gente visita aparecen primero.",
+        "why": "Empieza por páginas que ya importan."
       },
       "faqMake": {
         "title": "Añada preguntas y respuestas a una página",
@@ -32901,6 +34235,26 @@
         "s4": "Haga clic en <b>{sendFaq}</b>. Llega a su sitio como borrador.",
         "why": "Sus páginas responden a lo que preguntan sus compradores."
       },
+      "cFaqAdd": {
+        "title": "Añada una página que se nos pasó",
+        "s1": "Haga clic en <b>{faqAdd}</b>.",
+        "s2": "Pegue una dirección, o varias, y añádalas.",
+        "why": "Una página nueva u oculta también recibe sus preguntas."
+      },
+      "cFaqFile": {
+        "title": "Añada las respuestas usted mismo",
+        "s1": "Abra <b>{faqAnswers}</b> y elija una página.",
+        "s2": "Haga clic en <b>{faqDownload}</b> y añada el texto a su página.",
+        "s3": "Cuando esté publicada, haga clic en <b>{faqCheck}</b>. También lo miramos una vez al día.",
+        "why": "Funciona sin un sitio conectado."
+      },
+      "cFaqResults": {
+        "title": "Vea qué cambiaron las preguntas",
+        "s1": "Haga clic en <b>{faqResults}</b> en una página publicada.",
+        "s2": "Compare los 30 días posteriores con los 30 días anteriores.",
+        "s3": "¿No es lo que esperaba? Haga clic en <b>{faqAgain}</b> para tener preguntas nuevas.",
+        "why": "Conserva lo que ayuda y sustituye lo que no."
+      },
       "auditRun": {
         "title": "Revise una página y corríjala",
         "s1": "Escriba la dirección de la página y haga clic en <b>{runAudit}</b>.",
@@ -32909,12 +34263,120 @@
         "s4": "Haga clic en <b>{rerun}</b> para ver la nueva puntuación.",
         "why": "Corrige lo que impide que la IA lea y cite la página."
       },
+      "cSiteScore": {
+        "title": "Sepa cómo de sano está su sitio",
+        "s1": "Lea <b>{siteScore}</b>: la media de sus páginas, sobre 100.",
+        "s2": "Mire <b>{eeatCard}</b> para ver qué falla en la mayoría de las páginas.",
+        "s3": "Consulte <b>{auditCategories}</b> para ver su área más débil.",
+        "why": "Ve qué corrección ayudaría a más páginas."
+      },
+      "cScoreTime": {
+        "title": "Compruebe si sus correcciones funcionan",
+        "s1": "Arriba a la derecha, elija 30 o 90 días.",
+        "s2": "Lea <b>{scoreOverTime}</b>: un punto por cada día.",
+        "s3": "Vuelva a auditar las páginas después de corregirlas, para que la línea se mueva.",
+        "why": "Ve si el sitio mejora con las semanas."
+      },
+      "cAutoAudit": {
+        "title": "Deje que las auditorías se ejecuten solas",
+        "s1": "Haga clic en <b>{auditSettings}</b>, arriba a la derecha.",
+        "s2": "Active <b>{autoAudit}</b>. Usa parte de sus auditorías mensuales.",
+        "s3": "Active <b>{autoEmail}</b> y haga clic en <b>{saveAudit}</b>.",
+        "why": "Los problemas nuevos le llegan antes de que los busque."
+      },
+      "cAuditsLeft": {
+        "title": "Vea cuántas auditorías le quedan",
+        "s1": "Lea <b>{auditsLeft}</b>.",
+        "s2": "Haga clic en <b>{howItWorks}</b> para ver cuánto usan las auditorías automáticas.",
+        "why": "No se queda sin auditorías a mitad de una revisión."
+      },
       "auditRead": {
         "title": "Lea un informe de auditoría",
         "s1": "Abra una página para ver su puntuación y su categoría más débil.",
         "s2": "Haga clic en <b>{onlyIssues}</b> para ocultar lo que ya está bien.",
         "s3": "Abra <b>{comparePrevious}</b> para ver qué mejoró o empeoró.",
         "why": "Ve qué corregir, no solo una cifra."
+      },
+      "cWeakPages": {
+        "title": "Encuentre las páginas que corregir primero",
+        "s1": "Compare <b>{firstScore}</b> con <b>{currentScore}</b> en cada fila.",
+        "s2": "Busque puntuaciones bajas que nunca se movieron.",
+        "s3": "Haga clic en la página para abrir su informe.",
+        "why": "Trabaja en las páginas débiles, no en las que están bien."
+      },
+      "cAuditFix": {
+        "title": "Convierta una auditoría en tareas",
+        "s1": "Abra una página para ver su informe.",
+        "s2": "Lea <b>{recommendations}</b>: qué cambiar y por qué.",
+        "s3": "Haga clic en <b>{sendToAction}</b> para pasar las correcciones a su equipo.",
+        "why": "El informe acaba en trabajo que alguien hace."
+      },
+      "cAimPage": {
+        "title": "Dirija una página a un Prompt",
+        "s1": "Abra una página para ver su informe.",
+        "s2": "Lea <b>{targetPrompts}</b>: las preguntas a las que debe responder esta página.",
+        "s3": "Haga clic en <b>{aimHere}</b> junto a un Prompt que encaje.",
+        "why": "Sabe si la IA cita esta página para la pregunta correcta."
+      },
+      "cGoogleReady": {
+        "title": "Compruebe una página para Google IA",
+        "s1": "Abra una página para ver su informe.",
+        "s2": "Busque <b>{googleReady}</b>. No forma parte de la puntuación.",
+        "s3": "Lea cada punto y corríjalo en su sitio.",
+        "why": "Encuentra lo que impide que Google use la página en sus respuestas de IA."
+      },
+      "cPagesAgain": {
+        "title": "Vuelva a auditar las páginas corregidas",
+        "s1": "Marque las páginas que cambió.",
+        "s2": "Haga clic en <b>{reauditPages}</b>. Antes le dice cuántas auditorías usa.",
+        "s3": "Cuando terminen, compare las puntuaciones nuevas.",
+        "why": "Confirma las correcciones de muchas páginas a la vez."
+      },
+      "cTemplates": {
+        "title": "Corrija muchas páginas de una vez",
+        "s1": "Haga clic en <b>{byTemplate}</b>.",
+        "s2": "Busque un grupo en el que la mayoría de las páginas tengan una puntuación baja.",
+        "s3": "Corrija esa plantilla una vez en su sitio.",
+        "why": "Un solo cambio puede arreglar todas las páginas hechas con ella."
+      },
+      "cPageWork": {
+        "title": "Siga quién corrigió qué",
+        "s1": "Ponga cada página en <b>{toDo}</b>, <b>{inProgress}</b> o <b>{done}</b>.",
+        "s2": "Haga clic en <b>{auditBoard}</b> para ver las páginas por estado.",
+        "s3": "Abra una tarjeta para ver su último informe.",
+        "why": "Nadie corrige la misma página dos veces."
+      },
+      "cPagePast": {
+        "title": "Mire auditorías anteriores",
+        "s1": "Haga clic en la flecha junto a una página.",
+        "s2": "Lea sus puntuaciones anteriores y abra la que quiera.",
+        "why": "Puede saber cuándo empeoró una página."
+      },
+      "cAuditPdf": {
+        "title": "Comparta un informe en PDF",
+        "s1": "Abra una página para ver su informe.",
+        "s2": "Haga clic en <b>{savePdf}</b>, en la parte superior, y guarde el archivo.",
+        "why": "Su desarrollador o su cliente recibe las correcciones sin iniciar sesión."
+      },
+      "cPagesFile": {
+        "title": "Descargue sus páginas auditadas",
+        "s1": "Marque algunas páginas, o ninguna para llevárselas todas.",
+        "s2": "Haga clic en <b>{exportPages}</b> y elija CSV o Excel.",
+        "why": "Puede ordenar y compartir las puntuaciones en su propia hoja."
+      },
+      "cRivalPage": {
+        "title": "Audite la página de un competidor",
+        "s1": "Pegue la dirección de una página que la IA cita en lugar de la suya.",
+        "s2": "Haga clic en <b>{runAudit}</b>. Usa una de sus auditorías mensuales.",
+        "s3": "Compare su informe con el de su propia página.",
+        "why": "Ve qué hace esa página que la suya no hace."
+      },
+      "cIssueWhy": {
+        "title": "Vea por qué aparece una página",
+        "s1": "Lea <b>{auditPriority}</b>: cuanto más alta, más puede ganar al corregirla.",
+        "s2": "Haga clic en <b>{rivalCited}</b> para ver páginas en las que la IA nombra a otro.",
+        "s3": "Haga clic en <b>{noAiVisits}</b> para ver buenas páginas a las que la IA no envía a nadie.",
+        "why": "Conoce el problema antes de gastar una auditoría."
       },
       "issuesBatch": {
         "title": "Revise muchas páginas a la vez",
@@ -32923,12 +34385,44 @@
         "s3": "Abra una página débil y haga clic en <b>{sendToAction}</b> para pasar sus correcciones.",
         "why": "Encuentra pronto las páginas débiles, sin abrirlas una a una."
       },
+      "cPinPages": {
+        "title": "Ponga primero sus páginas clave",
+        "s1": "Marque las páginas de las que dependen sus ventas.",
+        "s2": "Haga clic en <b>{pinPages}</b>. Las auditorías automáticas empiezan por ellas.",
+        "why": "Sus páginas más importantes nunca quedan para después."
+      },
+      "cSkipPages": {
+        "title": "Excluya páginas que no importan",
+        "s1": "Marque páginas como la de acceso o campañas antiguas.",
+        "s2": "Haga clic en <b>{excludePages}</b>.",
+        "s3": "¿Necesita recuperar una? Haga clic en <b>{restorePages}</b>, debajo de la tabla.",
+        "why": "Su puntuación y sus auditorías cubren solo páginas reales."
+      },
       "mcpConnect": {
         "title": "Use Ansvisor en su app de IA",
         "s1": "Haga clic en el botón de arriba y elija su app, como Claude o ChatGPT.",
         "s2": "Siga sus pasos e inicie sesión, o use una clave si la app la necesita.",
         "s3": "Haga su primera pregunta en esa app.",
         "why": "Pregunta por su marca donde ya trabaja."
+      },
+      "mMcpAsk": {
+        "title": "Consulte sus cifras desde su IA",
+        "s1": "Abra la ventana de MCP y mire en <b>{mTryAsking}</b>.",
+        "s2": "Copie una pregunta y péguela en su aplicación de IA.",
+        "s3": "Pida una tabla o un resumen si lo necesita.",
+        "why": "Recibe sus cifras donde ya trabaja."
+      },
+      "mMcpRights": {
+        "title": "Vea qué aplicaciones pueden hacer cambios",
+        "s1": "Vaya a <b>{mConnectedApps}</b>.",
+        "s2": "Lea la marca junto a cada aplicación. <b>{mReadOnly}</b> significa que no puede cambiar nada.",
+        "why": "Sabe qué puede hacer cada aplicación de IA en su espacio de trabajo."
+      },
+      "mMcpOff": {
+        "title": "Desconecte una aplicación que ya no usa",
+        "s1": "Busque la aplicación en <b>{mConnectedApps}</b>.",
+        "s2": "Haga clic en <b>{mDisconnect}</b> y confirme.",
+        "why": "Una aplicación que nadie usa ya no puede leer sus datos."
       },
       "portfolioRead": {
         "title": "Vea qué marca le necesita",
@@ -32937,17 +34431,108 @@
         "s3": "Haga clic en una marca para abrirla.",
         "why": "Empieza por la marca que pierde terreno, no por la primera de la lista."
       },
+      "mPortWork": {
+        "title": "Vea el trabajo de todas las marcas",
+        "s1": "Abra <b>{mWork}</b>.",
+        "s2": "Lea <b>{mDecision}</b>: ideas a las que nadie ha dicho sí o no.",
+        "s3": "Ordene por <b>{mStuckFirst}</b> y abra la primera marca.",
+        "why": "Ninguna marca espera porque nadie miró."
+      },
+      "mPortGroup": {
+        "title": "Agrupe las marcas por cliente",
+        "s1": "Haga clic en el lápiz de la fila de una marca.",
+        "s2": "Escriba el <b>{mClient}</b> y elija el <b>{mOwner}</b> que se ocupa de ella.",
+        "s3": "Haga clic en <b>{mSaveDetails}</b>.",
+        "why": "Todos ven quién se encarga de cada marca."
+      },
+      "mPortFilter": {
+        "title": "Vea solo sus propias marcas",
+        "s1": "Primero asigne a sus marcas un cliente o un responsable.",
+        "s2": "Elija un cliente en <b>{mAllClients}</b>.",
+        "s3": "O elija una persona en <b>{mAnyone}</b>.",
+        "why": "Una lista larga se queda en las pocas marcas en las que trabaja hoy."
+      },
+      "mPortReport": {
+        "title": "Cree informes para muchas marcas",
+        "s1": "Marque las marcas.",
+        "s2": "Haga clic en <b>{mBulkReport}</b> y elija la plantilla.",
+        "s3": "Espere hasta que cada marca indique que su informe está hecho.",
+        "why": "Los informes del mes para sus clientes salen en una sola ronda de clics."
+      },
+      "mPortPause": {
+        "title": "Pause las marcas que ya no lleva",
+        "s1": "Marque las marcas.",
+        "s2": "Haga clic en <b>{mBulkPause}</b> y confirme. Su historial se conserva.",
+        "why": "Sus Prompts van a las marcas que aún los necesitan."
+      },
       "filesFind": {
         "title": "Encuentre un archivo y descárguelo",
         "s1": "Elija un tipo, o <b>{fromAgents}</b> para ver lo que hicieron los agentes.",
         "s2": "Marque los archivos que necesite y haga clic en <b>{downloadSelected}</b>.",
         "why": "Lo que crean el Chat y los agentes queda en un solo lugar."
       },
+      "mFileOpen": {
+        "title": "Continúe con un archivo",
+        "s1": "Busque el archivo escribiendo parte de su nombre.",
+        "s2": "Haga clic en <b>{mFileOpen}</b> para leerlo o editarlo.",
+        "why": "Sigue con un borrador que el Chat escribió hace semanas."
+      },
+      "mFileFormat": {
+        "title": "Descárguelo en otro formato",
+        "s1": "Abra la flecha junto a <b>{mFileDownload}</b>.",
+        "s2": "Elija el formato que necesite, como Word o PDF.",
+        "why": "Su compañero recibe un archivo que puede abrir."
+      },
+      "mFileSource": {
+        "title": "Encuentre el chat de un archivo",
+        "s1": "Mire <b>{mFromChat}</b> en la fila del archivo.",
+        "s2": "Haga clic en el nombre del chat para abrirlo y pedir cambios.",
+        "why": "Puede cambiar el archivo sin volver a explicarlo todo."
+      },
       "chatPrefs": {
         "title": "Ajuste el Chat a su manera",
         "s1": "Elija el <b>{answerLanguage}</b>.",
         "s2": "Elija cuánto hace por su cuenta: <b>{askFirst}</b> es la forma más segura de empezar.",
         "why": "Lo configura una vez y todos los chats nuevos lo siguen."
+      },
+      "mSetMode": {
+        "title": "Decida cuánta libertad tiene el Chat",
+        "s1": "Abra <b>{mDefaultMode}</b>.",
+        "s2": "<b>{askFirst}</b> muestra cada cambio. <b>{auto}</b> hace solo los pasos pequeños.",
+        "why": "Los chats nuevos empiezan como a usted le gusta trabajar."
+      },
+      "mSetNotify": {
+        "title": "Elija dónde le avisa el Chat",
+        "s1": "Busque <b>{mNotifyMe}</b>.",
+        "s2": "Elija solo su buzón, o también su correo electrónico.",
+        "why": "Sabe cuándo un trabajo está hecho o le espera."
+      },
+      "mSetPages": {
+        "title": "Muestre u oculte el Chat en páginas",
+        "s1": "Busque <b>{mEveryPage}</b>.",
+        "s2": "Desactívelo para quitar el botón del panel, o actívelo para recuperarlo.",
+        "why": "Sus páginas se ven como usted quiere."
+      },
+      "mSetActivity": {
+        "title": "Vea qué cambió el Chat",
+        "s1": "Abra <b>{mActivity}</b>.",
+        "s2": "Filtre por persona o por área de la aplicación.",
+        "s3": "Revierta un cambio en <b>{mUndo}</b>, o haga clic en <b>{mActExport}</b>.",
+        "why": "Siempre sabe quién cambió qué y puede corregirlo."
+      },
+      "mSetCan": {
+        "title": "Consulte qué puede hacer el Chat",
+        "s1": "Abra <b>{mWhatChatCan}</b>.",
+        "s2": "Busque un área, como los informes.",
+        "s3": "Vea qué lee, qué cambia y qué necesita su clic.",
+        "why": "Sabe qué pedir y qué queda en sus manos."
+      },
+      "mSetPolicy": {
+        "title": "Ponga límites para todo el equipo",
+        "s1": "Abra <b>{mPolicy}</b>.",
+        "s2": "Busque una herramienta y elija cómo puede ejecutarse.",
+        "s3": "Haga que enviar y publicar dependan de su clic.",
+        "why": "Nada sale de la empresa por sorpresa. Lo configuran los administradores."
       },
       "googleSee": {
         "title": "Convierta búsquedas de Google en Prompts",
@@ -32956,11 +34541,45 @@
         "s3": "Haga clic en <b>{addPrompts}</b> para hacer a la IA las mismas preguntas.",
         "why": "Sabe si la IA le nombra en las búsquedas que ya le traen visitas."
       },
+      "mGoogleTaking": {
+        "title": "Detecte clics de Google perdidos",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Lea <b>{mTaking}</b>: páginas que se muestran más, pero reciben menos clics.",
+        "s3": "Consulte <b>{nextStep}</b> en cada página.",
+        "why": "Encuentra las páginas en las que una respuesta de IA quizá sustituye a su clic."
+      },
+      "mGoogleUntracked": {
+        "title": "Siga búsquedas de Google que le faltan",
+        "s1": "Mire <b>{mUntracked}</b>: la gente las busca, pero usted aún no las pregunta a la IA.",
+        "s2": "Haga clic en <b>{mTrackSearch}</b> en las que hacen sus compradores.",
+        "why": "Sabe cómo responde la IA a una pregunta que ya le trae búsquedas de Google."
+      },
+      "mGoogleAnswers": {
+        "title": "Añada las cifras de IA de Google",
+        "s1": "Exporte en CSV el informe de IA de Google Search Console.",
+        "s2": "En <b>{mGoogleAnswers}</b>, haga clic en <b>{mUploadReport}</b>.",
+        "s3": "Compárelo con el mismo número de días anteriores.",
+        "why": "Ve con qué frecuencia las respuestas de IA de Google muestran su sitio."
+      },
       "visitsCheck": {
         "title": "Compruebe una visita desde la IA",
         "s1": "Escriba una página en <b>{searchPage}</b>.",
         "s2": "Use <b>{allPlatforms}</b> para ver un solo asistente de IA.",
         "why": "Ve enseguida que la configuración funciona y a qué página llegó la gente."
+      },
+      "mVisitsRead": {
+        "title": "Lea una sola visita de IA",
+        "s1": "Elija los últimos 30 días.",
+        "s2": "Cada fila es una visita: cuándo, desde qué asistente y a qué página.",
+        "s3": "Busque páginas que no esperaba.",
+        "why": "Ve cómo llega de verdad la gente desde la IA."
+      },
+      "mVisitsCsv": {
+        "title": "Descargue las visitas",
+        "s1": "Elija los días y la plataforma que necesite, en <b>{allPlatforms}</b>.",
+        "s2": "Haga clic en <b>{mExport}</b>, en la parte superior.",
+        "s3": "Elija <b>{mExcel}</b> o <b>{mCsvZip}</b>.",
+        "why": "Puede comparar las visitas con sus propios registros."
       },
       "libraryFind": {
         "title": "Encuentre un borrador y continúe",
@@ -32968,11 +34587,55 @@
         "s2": "Abra el borrador y termínelo.",
         "why": "Ningún borrador se pierde entre la escritura y la publicación."
       },
+      "cLibFilter": {
+        "title": "Encuentre lo que escribió el agente",
+        "s1": "Abra <b>{madeIn}</b> y elija dónde se hizo el borrador.",
+        "s2": "Abra <b>{createdWhen}</b> y elija los últimos 30 días.",
+        "why": "Ve qué se escribió para usted y cuándo."
+      },
+      "cLibLive": {
+        "title": "Marque una página como publicada",
+        "s1": "Abra el menú … de un borrador y pase el cursor por <b>{draftStatus}</b>.",
+        "s2": "Haga clic en <b>{publishedDraft}</b> e indique la dirección de la página publicada.",
+        "why": "Así Ansvisor puede medir cómo funciona esa página."
+      },
+      "cLibSend": {
+        "title": "Envíe muchas páginas a la vez",
+        "s1": "Marque hasta 25 borradores.",
+        "s2": "Haga clic en <b>{sendMany}</b>.",
+        "s3": "Llegan a su sitio como borradores. Publíquelos allí.",
+        "why": "Envía todo un grupo sin abrir cada página."
+      },
+      "cLibExport": {
+        "title": "Descargue sus borradores",
+        "s1": "Elija una pestaña y filtros para ver los borradores que necesita.",
+        "s2": "Haga clic en <b>{libraryExport}</b> y después en <b>{libraryExcel}</b> o <b>{exportWord}</b>.",
+        "why": "Guarda una copia o envía los textos a alguien de fuera."
+      },
+      "cLibArchive": {
+        "title": "Retire los borradores antiguos",
+        "s1": "Abra el menú … de un borrador y haga clic en <b>{archiveIt}</b>.",
+        "s2": "Abra <b>{archivedTab}</b> y use <b>{restoreDraft}</b> si lo necesita de nuevo.",
+        "why": "En la lista queda solo aquello en lo que aún trabaja."
+      },
       "reportRepeat": {
         "title": "Reciba un informe de forma periódica",
         "s1": "Mire <b>{nextRun}</b> para ver qué se envía después.",
         "s2": "Para añadir uno, abra <b>{agents}</b> y active un agente de informes.",
         "why": "Su equipo o su cliente lo recibe a tiempo sin que usted haga nada."
+      },
+      "mSchedLast": {
+        "title": "Abra el último informe enviado",
+        "s1": "Mire <b>{mLastReport}</b> en la fila.",
+        "s2": "Haga clic en él para leer lo que recibió la gente.",
+        "why": "Comprueba lo que vio su cliente antes de que le pregunte."
+      },
+      "mSchedChange": {
+        "title": "Cambie o detenga un informe periódico",
+        "s1": "Consulte <b>{mReportSchedule}</b> y <b>{mReportStatus}</b> en su fila.",
+        "s2": "Haga clic en <b>{mManageAgent}</b> para abrir el agente que lo crea.",
+        "s3": "Cambie allí su hora o páuselo.",
+        "why": "El informe sigue el ritmo de sus reuniones."
       },
       "brandBasics": {
         "title": "Revise el país y el idioma de su marca",
@@ -32981,11 +34644,206 @@
         "s3": "Haga clic en <b>{saveBrand}</b>.",
         "why": "Las respuestas de IA cambian según el país, así que todo lo demás depende de estos dos datos."
       },
+      "mBrandNames": {
+        "title": "Incluya todas las formas de su nombre",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca.",
+        "s2": "En <b>{mOtherNames}</b>, escriba los otros nombres que la gente usa para usted.",
+        "s3": "Haga clic en <b>{saveBrand}</b>.",
+        "why": "Las respuestas que usan su nombre corto también cuentan para usted."
+      },
+      "mBrandDomains": {
+        "title": "Añada sus otras direcciones web",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca, y después en <b>{mDomains}</b>.",
+        "s2": "Añada su tienda, su blog o el sitio de otro país.",
+        "s3": "Marque el que es su sitio principal.",
+        "why": "Los enlaces a cualquiera de sus sitios cuentan como suyos."
+      },
+      "mBrandRivals": {
+        "title": "Elija con quién se compara",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca, y después en <b>{mRivalsTab}</b>.",
+        "s2": "En <b>{mAddRival}</b>, escriba un nombre y su sitio.",
+        "s3": "Quite un rival que ya no lo es.",
+        "why": "Sus gráficos muestran las empresas con las que compite de verdad."
+      },
+      "mBrandFacts": {
+        "title": "Mantenga correctos los datos de marca",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca, y después en <b>{mFacts}</b>.",
+        "s2": "Lea los precios y las afirmaciones encontrados en su sitio.",
+        "s3": "Haga clic en <b>{mApproveFact}</b> en los correctos, o en <b>{mReadAgain}</b> después de un cambio.",
+        "why": "Su contenido puede comprobarse con datos que usted aprobó."
+      },
+      "mBrandRules": {
+        "title": "Ponga reglas para todo lo escrito",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca, y busque <b>{mRules}</b>.",
+        "s2": "Escriba su tono, qué decir siempre y qué no decir nunca.",
+        "s3": "Haga clic en <b>{mSaveRules}</b>.",
+        "why": "Los borradores de los agentes y del Chat suenan a usted desde la primera línea."
+      },
+      "mBrandTime": {
+        "title": "Elija cuándo se ejecuta el seguimiento",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a su marca, y después en <b>{mTracking}</b>.",
+        "s2": "En <b>{mTrackTime}</b>, elija la <b>{mTimeZone}</b> en la que trabaja su equipo.",
+        "why": "Las respuestas nuevas están ahí cuando su equipo empieza el día."
+      },
+      "mBrandLogo": {
+        "title": "Añada el logotipo de la marca",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a la marca.",
+        "s2": "En <b>{mBrandLogo}</b>, elija un archivo o pegue su dirección.",
+        "why": "Los informes para ese cliente llevan su propio logotipo."
+      },
+      "mBrandPeople": {
+        "title": "Vea quién puede abrir una marca",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a la marca.",
+        "s2": "Abra <b>{mPeopleTab}</b> para ver a todas las personas con acceso.",
+        "why": "Detecta a alguien que ya no debería ver a un cliente."
+      },
+      "mBrandAdd": {
+        "title": "Añada otra marca",
+        "s1": "Haga clic en <b>{mAddBrand}</b>.",
+        "s2": "Escriba su nombre y su sitio, y después su país y su idioma.",
+        "s3": "Elija temas y rivales, y revise los Prompts.",
+        "why": "Cada marca tiene sus propios Prompts, su puntuación y sus acciones."
+      },
+      "mBrandPause": {
+        "title": "Pause una marca y conserve sus datos",
+        "s1": "Haga clic en <b>{openIt}</b>, junto a la marca, y después en <b>{mTracking}</b>.",
+        "s2": "Haga clic en <b>{mPauseTracking}</b>. Su historial se conserva.",
+        "s3": "Haga clic en <b>{mResumeTracking}</b> cuando vuelva a empezar.",
+        "why": "Deja de seguirla una temporada y no pierde nada. Pueden hacerlo los administradores."
+      },
       "googleConnect": {
         "title": "Conecte sus datos de Google",
         "s1": "Busque <b>{googleConsole}</b> y haga clic en <b>{connect}</b>.",
         "s2": "Inicie sesión en Google y elija su sitio.",
         "why": "Así, las ideas de Prompts y contenido salen de lo que la gente ya busca."
+      },
+      "mIntFind": {
+        "title": "Encuentre la herramienta que usa",
+        "s1": "Escriba su nombre en <b>{mIntSearch}</b>.",
+        "s2": "O elija un grupo, como <b>{mCmsTab}</b>, <b>{mStoresTab}</b> o <b>{mAlertsTab}</b>.",
+        "s3": "Haga clic en una tarjeta. Su configuración se abre en un panel a la derecha.",
+        "why": "Ve en segundos si su herramienta funciona con Ansvisor."
+      },
+      "mIntStatus": {
+        "title": "Compruebe qué está conectado",
+        "s1": "Abra <b>{mConnected}</b>.",
+        "s2": "Busque <b>{mAttention}</b>, abra esa tarjeta y vuelva a conectarla.",
+        "s3": "<b>{mLocked}</b> señala las herramientas que necesitan un plan mayor.",
+        "why": "Encuentra una conexión rota antes de que se detengan las cifras."
+      },
+      "mIntAnalytics": {
+        "title": "Traiga sus visitas y ventas",
+        "s1": "Haga clic en <b>{mAnalytics}</b>, en <b>{mDataTab}</b>.",
+        "s2": "Haga clic en <b>{connect}</b> e inicie sesión con la cuenta de Google que ve su sitio.",
+        "s3": "Revise en <b>{mPropMap}</b> el sitio que eligió.",
+        "why": "Ve qué hicieron en su sitio los visitantes de la IA."
+      },
+      "mIntProperty": {
+        "title": "Asigne a cada marca su sitio",
+        "s1": "Haga clic en <b>{googleConsole}</b> o en <b>{mAnalytics}</b>.",
+        "s2": "En <b>{mPropMap}</b>, elija el sitio de cada marca.",
+        "s3": "Revise primero las marcas que no muestran ningún sitio.",
+        "why": "Ninguna marca muestra las cifras de otra."
+      },
+      "mIntOwnGoogle": {
+        "title": "Use la cuenta de Google del cliente",
+        "s1": "Vaya a <b>{mGooglePer}</b>.",
+        "s2": "Haga clic en <b>{mGoogleChange}</b>, junto a la marca del cliente.",
+        "s3": "Conecte la cuenta del cliente o use una que ya tenga.",
+        "why": "Cada cliente conserva su propio acceso a Google, en su propia marca."
+      },
+      "mIntCms": {
+        "title": "Envíe borradores a su sitio web",
+        "s1": "Abra <b>{mCmsTab}</b> y haga clic en su sistema, como WordPress o Webflow.",
+        "s2": "Siga los pasos del panel y haga clic en <b>{connect}</b>.",
+        "s3": "Desde una página terminada, haga clic en <b>{sendToCms}</b>. Llega como borrador.",
+        "why": "Se acabó copiar a mano, y sigue siendo usted quien publica."
+      },
+      "mIntWebflow": {
+        "title": "Elija adónde van los borradores de Webflow",
+        "s1": "Abra <b>{mCmsTab}</b> y haga clic en Webflow.",
+        "s2": "Conéctelo con el token que pide el panel.",
+        "s3": "Elija la <b>{mCollection}</b> en la que están sus artículos y guarde.",
+        "why": "Cada borrador llega a la parte correcta de su sitio."
+      },
+      "mIntSlack": {
+        "title": "Reciba novedades en un canal de Slack",
+        "s1": "Abra la tarjeta de Slack y haga clic en <b>{mConnectSlack}</b>.",
+        "s2": "Elija el <b>{mChannel}</b> de esta marca.",
+        "s3": "Marque qué enviar, como <b>{mDrops}</b>.",
+        "s4": "Haga clic en <b>{mSlackTest}</b>.",
+        "why": "Su equipo se entera de una caída donde ya conversa. Requiere un plan de pago."
+      },
+      "mIntCatalog": {
+        "title": "Añada su catálogo de productos",
+        "s1": "Haga clic en <b>{mCatalog}</b>, después en <b>{mAddFeed}</b>, y pegue la dirección de su feed.",
+        "s2": "¿No tiene feed? Haga clic en <b>{mUploadCatalog}</b>.",
+        "s3": "Relacione sus temas con productos en <b>{mTopicCats}</b>.",
+        "why": "Los Prompts y el contenido pueden nombrar sus productos reales. El feed se lee cada día."
+      },
+      "mIntStore": {
+        "title": "Conecte su tienda en línea",
+        "s1": "Abra <b>{mStoresTab}</b> y haga clic en su tienda.",
+        "s2": "Rellene lo que pide el panel y haga clic en <b>{mStoreConnect}</b>.",
+        "s3": "Haga clic en <b>{mSyncNow}</b> después de un cambio grande en su tienda.",
+        "why": "Sus productos, precios y stock se mantienen al día por sí solos."
+      },
+      "mIntHubspot": {
+        "title": "Vea visitantes de IA en su CRM",
+        "s1": "Abra la tarjeta de HubSpot y haga clic en <b>{mConnectHubspot}</b>.",
+        "s2": "Active <b>{mMarkContacts}</b>.",
+        "s3": "Active <b>{mHubPages}</b> si su sitio funciona con HubSpot.",
+        "why": "Ventas sabe qué contactos llegaron desde una respuesta de IA. Requiere el plan Growth."
+      },
+      "mIntSheets": {
+        "title": "Envíe sus listas a Google Sheets",
+        "s1": "Abra la tarjeta <b>{mSheets}</b> y conecte su propia cuenta de Google.",
+        "s2": "En Monitorizados o Citas, haga clic en <b>{mSheetsExport}</b>, en la parte superior.",
+        "s3": "Pegue una hoja que ya tenga, o déjelo vacío para crear una nueva.",
+        "why": "Su equipo trabaja en una hoja, y nadie sube archivos."
+      },
+      "mIntDocs": {
+        "title": "Envíe borradores a Docs o Notion",
+        "s1": "Haga clic en <b>{mGoogleDocs}</b> o <b>{mNotion}</b>. Se abre un panel a la derecha.",
+        "s2": "Conecte su propia cuenta. Cada compañero conecta la suya.",
+        "s3": "En el Editor, abra <b>{mEditorExport}</b> y elija adónde va el borrador.",
+        "why": "Quien edita lee el borrador donde siempre trabaja."
+      },
+      "mIntWebhook": {
+        "title": "Pase novedades a sus otras herramientas",
+        "s1": "En la página Contenido, abra <b>{mWebhook}</b>, en la parte superior.",
+        "s2": "Pegue la dirección de su herramienta y marque qué enviar.",
+        "s3": "Haga clic en <b>{mWebhookTest}</b> y después en <b>{mWebhookSave}</b>.",
+        "s4": "Vea lo que llegó en <b>{mWebhookLog}</b>.",
+        "why": "Sus propios procesos empiezan cuando hay datos nuevos o una tarea lista."
+      },
+      "mIntIndex": {
+        "title": "Avise a los buscadores de páginas nuevas",
+        "s1": "Abra <b>{mCmsTab}</b> y haga clic en IndexNow.",
+        "s2": "Haga clic en <b>{mIndexSetUp}</b> y ponga el pequeño archivo en su sitio.",
+        "s3": "Haga clic en <b>{mIndexCheck}</b>. Desde entonces, las páginas nuevas se envían solas.",
+        "why": "Los buscadores se enteran de una página nueva sin que usted lo pida."
+      },
+      "mIntReporting": {
+        "title": "Use sus cifras en otros informes",
+        "s1": "Abra <b>{mReportingTab}</b>.",
+        "s2": "Haga clic en la herramienta que usa para sus informes, como Looker Studio o Power BI.",
+        "s3": "Siga su guía y pegue una de sus claves de API.",
+        "why": "Sus cifras de IA aparecen junto a sus ventas y anuncios."
+      },
+      "mIntBuilder": {
+        "title": "Trabaje con su creador de sitios",
+        "s1": "Abra <b>{mBuildersTab}</b>.",
+        "s2": "Haga clic en el que usa, como Lovable o Replit.",
+        "s3": "Siga la guía para conectarlo a Ansvisor.",
+        "why": "Su creador mejora las páginas con sus propias cifras. Requiere un plan de pago."
+      },
+      "mIntWarehouse": {
+        "title": "Envíe cada día a su almacén",
+        "s1": "Haga clic en <b>{mWarehouse}</b> y elija adónde van los datos.",
+        "s2": "Dé acceso como muestra el panel. No se pide ninguna contraseña.",
+        "s3": "Haga clic en <b>{mWarehouseTest}</b> y después en <b>{mWarehouseStart}</b>.",
+        "why": "Su equipo de datos une las cifras de IA con las suyas. Lo configuran los administradores, en Enterprise."
       },
       "teamInvite": {
         "title": "Invite a alguien de su equipo",
@@ -32994,11 +34852,51 @@
         "s3": "Envíe la invitación. La persona se une desde el correo.",
         "why": "Quienes escriben, publican e informan ven los mismos datos."
       },
+      "mTeamBrands": {
+        "title": "Dé acceso solo a ciertas marcas",
+        "s1": "Busque a la persona y abra <b>{mEditBrands}</b> desde su fila.",
+        "s2": "Elija <b>{mSelBrands}</b> en lugar de <b>{mAllBrands}</b>.",
+        "s3": "Marque las marcas en las que trabaja y guarde.",
+        "why": "Un cliente o un colaborador externo ve su marca y nada más."
+      },
+      "mTeamRole": {
+        "title": "Cambie lo que puede hacer alguien",
+        "s1": "Busque a la persona en la lista.",
+        "s2": "Abra su <b>{mRoleCol}</b> y elija otro.",
+        "why": "Cada persona puede hacer su trabajo, y nada más."
+      },
+      "mTeamRequests": {
+        "title": "Responda a lo que le piden",
+        "s1": "Abra <b>{mRequests}</b>.",
+        "s2": "Lea quién pide y qué necesita.",
+        "s3": "Haga clic en <b>{mApproveReq}</b> o <b>{mDismissReq}</b>.",
+        "why": "Nadie espera por un mensaje que se perdió."
+      },
+      "mTeamGroups": {
+        "title": "Comparta marcas con todo un equipo",
+        "s1": "Abra <b>{mTeams}</b> y haga clic en <b>{mNewTeam}</b>.",
+        "s2": "Elija sus marcas y sus personas.",
+        "s3": "Guárdelo. Ven esas marcas al instante.",
+        "why": "Un compañero nuevo recibe todas las marcas en un paso. Está en los planes Agency y Enterprise."
+      },
       "rolesRead": {
         "title": "Vea qué puede hacer cada rol",
         "s1": "Abra <b>{rolesTab}</b>.",
         "s2": "Lea una fila de lado a lado para ver qué roles pueden hacerlo.",
         "why": "Puede dar a cada persona el rol más limitado que le sirva."
+      },
+      "mRolesSwitch": {
+        "title": "Decida quién puede publicar",
+        "s1": "Busque <b>{mSwitchPublish}</b> y actívelo o desactívelo.",
+        "s2": "Haga lo mismo con <b>{mSwitchFull}</b>.",
+        "why": "Decide una vez cuánto pueden hacer solos el equipo y el Chat. Lo cambian los administradores."
+      },
+      "mRolesCustom": {
+        "title": "Cree su propio rol",
+        "s1": "Haga clic en <b>{mNewRole}</b> y póngale un nombre.",
+        "s2": "En <b>{mBasedOn}</b>, elija el rol del que parte.",
+        "s3": "Quite lo que no deba hacer y haga clic en <b>{mCreateRole}</b>.",
+        "why": "Un redactor puede escribir y no ver nunca la facturación. Está en los planes Agency y Enterprise."
       },
       "menuHide": {
         "title": "Oculte del menú lo que alguien no necesita",
@@ -33006,11 +34904,62 @@
         "s2": "Abra <b>{people}</b> para cambiarlo para una sola persona.",
         "why": "Cada persona ve un menú más corto, solo con su trabajo."
       },
+      "mMenuPreview": {
+        "title": "Vea el menú como lo ven otros",
+        "s1": "Desmarque una sección para un rol.",
+        "s2": "Mire <b>{mPreview}</b> a su lado. Cambia mientras marca.",
+        "why": "Sabe lo que verá un cliente antes de que inicie sesión."
+      },
+      "mMenuPerson": {
+        "title": "Cambie el menú de una persona",
+        "s1": "Abra <b>{people}</b>.",
+        "s2": "Haga clic en <b>{mCustomize}</b>, junto a un nombre, y marque lo que necesita.",
+        "why": "Una persona puede tener otro menú sin crear un rol nuevo."
+      },
+      "mMenuWho": {
+        "title": "Deje que un gestor ajuste menús",
+        "s1": "Abra <b>{mWhoCan}</b>.",
+        "s2": "Actívelo para los gestores en quienes confíe.",
+        "why": "Los menús se corrigen sin esperar a un administrador."
+      },
       "alertsPick": {
         "title": "Elija qué correos recibe",
         "s1": "Marque lo que le interesa recibir, como <b>{dailyPulse}</b>.",
         "s2": "Haga clic en <b>{saveEmails}</b>.",
         "why": "Se entera de lo que importa y de nada más."
+      },
+      "mNotBrand": {
+        "title": "Elija los correos de cada marca",
+        "s1": "Abra <b>{mForBrand}</b> y elija una marca.",
+        "s2": "Elija sus correos, como <b>{mMonthly}</b>.",
+        "s3": "Haga clic en <b>{saveEmails}</b>.",
+        "why": "Recibe novedades de las marcas que lleva y se ahorra el resto."
+      },
+      "mNotScore": {
+        "title": "Entérese cuando baje su puntuación",
+        "s1": "Vaya a <b>{mScoreAlert}</b>.",
+        "s2": "Escriba una puntuación en <b>{mAlertBelow}</b>.",
+        "s3": "Guárdelo. Recibe un correo cuando baje de ese valor.",
+        "why": "No tiene que mirar cada día para detectar una caída."
+      },
+      "mNotChange": {
+        "title": "Vigile también a sus rivales",
+        "s1": "Vaya a <b>{mChangeAlerts}</b>.",
+        "s2": "Marque <b>{mWatchRivals}</b> y guarde.",
+        "why": "Se entera cuando un rival cambia mucho, no solo cuando cambia usted."
+      },
+      "mNotClient": {
+        "title": "Envíe resúmenes a un cliente",
+        "s1": "Vaya a <b>{mOutsideMail}</b>.",
+        "s2": "Escriba las direcciones en <b>{mRecipients}</b>.",
+        "s3": "Elija qué reciben y guarde.",
+        "why": "Un cliente está al día sin tener cuenta. Lo configuran los administradores."
+      },
+      "mNotOff": {
+        "title": "Reciba menos correos",
+        "s1": "Haga clic en <b>{mAllOff}</b> para empezar de cero.",
+        "s2": "Marque solo lo que lee y haga clic en <b>{saveEmails}</b>.",
+        "why": "Los correos que aún recibe son los que abre."
       },
       "planSee": {
         "title": "Vea cuánto ha usado",
@@ -33018,11 +34967,23 @@
         "s2": "Abra <b>{addOns}</b> para ampliar una sola cosa sin cambiar de plan.",
         "why": "Ve venir un límite antes de alcanzarlo."
       },
-      "adsSplit": {
-        "title": "Decida dónde merece la pena un anuncio",
-        "s1": "Vea qué Prompts pueden ganar sus páginas y cuáles gana antes un anuncio.",
-        "s2": "Si aún no tiene acceso a Anuncios, haga clic en <b>{adsContact}</b> para pedir acceso anticipado.",
-        "why": "Paga solo donde sus páginas no pueden ganar la respuesta por sí solas."
+      "mBillUsage": {
+        "title": "Vea qué consume su límite de IA",
+        "s1": "Lea <b>{mAiUsage}</b>.",
+        "s2": "Abra <b>{mWhatUsed}</b> para ver qué tipo de trabajo consumió más.",
+        "why": "Sabe pronto si un agente muy activo va a agotar el mes."
+      },
+      "mBillPlans": {
+        "title": "Compare los planes",
+        "s1": "Abra <b>{mPlans}</b>.",
+        "s2": "Compare lo que incluye cada plan, como Prompts y plataformas.",
+        "why": "Elige según lo que necesita su trabajo."
+      },
+      "mBillInvoice": {
+        "title": "Descargue facturas o cambie su tarjeta",
+        "s1": "Abra <b>{mInvoices}</b> y descargue el mes que necesite.",
+        "s2": "Haga clic en <b>{mManageBilling}</b> para cambiar su tarjeta, dirección o número fiscal.",
+        "why": "Su contable recibe el documento correcto. Lo ven los administradores."
       },
       "apiKeyMake": {
         "title": "Cree una clave para otra herramienta",
@@ -33030,11 +34991,58 @@
         "s2": "Póngale el nombre de la herramienta que la va a usar.",
         "s3": "Cópiela enseguida y guárdela en un lugar seguro.",
         "why": "Una clave por herramienta: así puede desactivar una sin parar las demás."
+      },
+      "mApiClient": {
+        "title": "Conecte una aplicación con su clave",
+        "s1": "Cree una clave con <b>{newKey}</b>.",
+        "s2": "En <b>{mClientTitle}</b>, elija su aplicación y haga clic en <b>{mCopySetup}</b>.",
+        "s3": "Péguela en los ajustes de la aplicación.",
+        "why": "La aplicación está lista sin que nadie escriba código."
+      },
+      "mApiEndpoint": {
+        "title": "Encuentre la dirección para su herramienta",
+        "s1": "Busque <b>{mEndpoint}</b>.",
+        "s2": "Copie la dirección en la herramienta que la pide.",
+        "why": "No necesita buscarla en las páginas de ayuda."
+      },
+      "mApiRevoke": {
+        "title": "Desactive una clave antigua",
+        "s1": "Busque la clave por su nombre y su último uso.",
+        "s2": "Haga clic en <b>{mRevoke}</b> y confirme.",
+        "why": "Una clave filtrada u olvidada deja de funcionar al instante."
+      },
+      "adsSplit": {
+        "title": "Decida dónde merece la pena un anuncio",
+        "s1": "Vea qué Prompts pueden ganar sus páginas y cuáles gana antes un anuncio.",
+        "s2": "Si aún no tiene acceso a Anuncios, haga clic en <b>{adsContact}</b> para pedir acceso anticipado.",
+        "why": "Paga solo donde sus páginas no pueden ganar la respuesta por sí solas."
+      },
+      "cAdWhy": {
+        "title": "Vea por qué se aconseja un anuncio",
+        "s1": "Si tiene Anuncios disponible, vaya a <b>{adIdeas}</b>.",
+        "s2": "Cada Prompt indica <b>{adEarn}</b>, <b>{adPay}</b> o <b>{adBoth}</b>.",
+        "s3": "Haga clic en <b>{openAdIdea}</b>. Un panel a la derecha da los motivos.",
+        "why": "Sabe para qué sirve un anuncio antes de pagarlo."
+      },
+      "cAdDraft": {
+        "title": "Obtenga un borrador para ChatGPT Ads",
+        "s1": "Si tiene Anuncios disponible, vaya a <b>{adIdeas}</b> y abra un Prompt marcado como <b>{adBoth}</b>.",
+        "s2": "Haga clic en <b>{adDrafts}</b>. Usa solo los datos de marca que usted aprobó.",
+        "s3": "Haga clic en <b>{adBrief}</b> y entréguelo a quien lleva sus anuncios.",
+        "why": "Parte de un texto revisado, y no se envía nada a ninguna cuenta de anuncios."
+      },
+      "cAdAccount": {
+        "title": "Vea cuánto cuestan sus anuncios",
+        "s1": "Si tiene Anuncios disponible, vaya a <b>{adAccounts}</b> y haga clic en <b>{connectAds}</b>.",
+        "s2": "Pegue la clave de ChatGPT Ads Manager. Solo leemos su cuenta.",
+        "s3": "Abra <b>{adCampaigns}</b> para ver gasto, clics y conversiones en 30 o 90 días.",
+        "why": "El gasto en anuncios aparece junto a las respuestas que gana sin pagar."
       }
     },
     "walk": {
       "together": "Hagámoslo juntos",
-      "moreIn": "Más en {tab}",
+      "allIn": "Todo en {tab}",
+      "showing": "Viendo ahora",
       "done": "Hecho",
       "doneCount": "{done} de {total} hechos",
       "progress": "Paso {n} de {total}",
@@ -33046,7 +35054,8 @@
       "backToGuide": "Volver a la Guía",
       "wellDone": "¡Bien hecho!",
       "upNext": "A continuación",
-      "notHere": "Esto aún no está en su página. Puede depender de sus datos, su plan o su rol."
+      "notHere": "Esto aún no está en su página. Puede depender de sus datos, su plan o su rol.",
+      "openDraft": "Esto se hace en un borrador abierto. Abra primero uno de sus borradores."
     }
   },
   "onboardingGuide": {

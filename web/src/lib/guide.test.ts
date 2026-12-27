@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../../messages/en.json';
 import { dashboardNav } from '@/config/dashboard';
-import { guideAreas, type GuideGates } from '@/lib/guide';
+import { GUIDE_PLACES, guideAreas, type GuideGates } from '@/lib/guide';
+import { GUIDE_TOPICS, topicsOf } from '@/lib/guide-topics';
+import { walkStart } from '@/lib/guide-walks';
 
 const all: GuideGates = {
   brandPrefs: { ecommerce: true },
@@ -106,4 +108,24 @@ describe('the Guide', () => {
     expect(rows('settings', { settings: new Set(['notifications']) })).toEqual(['sNotifications']);
     expect(ids({ settings: new Set() })).not.toContain('settings');
   });
+});
+
+it('knows the place of every tab that has topics', () => {
+  for (const id of Object.keys(GUIDE_TOPICS)) expect(GUIDE_PLACES[id], id).toBeDefined();
+  expect(GUIDE_PLACES.citations.area).toBe('insights');
+  expect(GUIDE_PLACES.aPages.area).toBe('audit');
+  expect(GUIDE_PLACES.agents.area).toBe('chat');
+});
+
+it('knows the page every topic is done on, so none lacks its Do it together', () => {
+  const rows = guideAreas(dashboardNav, all).flatMap((area) => area.rows);
+  const pages = new Set(
+    rows.flatMap((row) => [...(row.href ? [row.href.split('?')[0]] : []), ...(row.pages ?? [])]),
+  );
+  const lost = topicsOf(rows.map((row) => row.id)).filter(({ topic }) => {
+    const start = walkStart(topic.id);
+    return start && !pages.has(start.split('?')[0]);
+  });
+  // A white-label report starts in a part of Settings the Guide has no line for.
+  expect(lost.map(({ topic }) => topic.id)).toEqual(['mRepBrand']);
 });

@@ -137,7 +137,10 @@ describe('PublicDemo', () => {
     act(() => button('Do it together').click());
     expect(dialog()?.textContent).toContain('Sign up to add your prompts');
     act(() => button('Keep looking', dialog()!).click());
-    const areas = [...main().querySelectorAll('nav button')].map((b) => b.textContent);
+    // Each area has how many of its topics are done behind its name.
+    const areas = [...main().querySelectorAll('nav button')].map((b) =>
+      b.textContent!.replace(/0\/\d+$/, ''),
+    );
     expect(areas).toEqual([
       'Visibility',
       'Prompts',

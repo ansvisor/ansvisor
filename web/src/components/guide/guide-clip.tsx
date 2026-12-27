@@ -28,6 +28,8 @@ import {
   WhyScene,
 } from '@/components/guide/guide-clip-scenes';
 import { Button } from '@/components/ui/button';
+import { GUIDE_PLACES } from '@/lib/guide';
+import { GUIDE_TOPICS, topicsOf } from '@/lib/guide-topics';
 import { cn } from '@/lib/utils';
 
 /**
@@ -317,8 +319,14 @@ const SCENES: Record<string, Clip> = {
   },
 };
 
+/** Each topic's page, by the tab it is under. */
+const PLACES = new Map(
+  topicsOf(Object.keys(GUIDE_TOPICS)).map(({ rowId, topic }) => [topic.id, GUIDE_PLACES[rowId]]),
+);
+
 /** A clip from its list of beats (guide-clips.ts): a press takes less time than something to read. */
-function drawn(list: readonly DrawnBeat[]): Clip {
+function drawn(id: string, list: readonly DrawnBeat[]): Clip {
+  const place = PLACES.get(id)!;
   const pressed = (blocks: unknown) => /"[!~_]*\*/.test(JSON.stringify(blocks));
   // The still is the beat with the most on it.
   const sizes = list.map(({ blocks }) => JSON.stringify(blocks).length);
@@ -329,13 +337,13 @@ function drawn(list: readonly DrawnBeat[]): Clip {
       const ms = i === list.length - 1 ? 2800 : press ? 1900 : 2400;
       return { ms, step, ...(press && { at: 'press' }) };
     }),
-    Scene: ({ beat }) => <Drawn blocks={list[beat].blocks} />,
+    Scene: ({ beat }) => <Drawn blocks={list[beat].blocks} place={place} />,
   };
 }
 
 /** Every topic's clip. */
 export const CLIPS: Readonly<Record<string, Clip>> = {
-  ...Object.fromEntries(Object.entries(DRAWN_CLIPS).map(([id, list]) => [id, drawn(list)])),
+  ...Object.fromEntries(Object.entries(DRAWN_CLIPS).map(([id, list]) => [id, drawn(id, list)])),
   ...SCENES,
 };
 

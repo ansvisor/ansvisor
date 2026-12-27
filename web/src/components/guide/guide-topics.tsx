@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Check, MessageCircleQuestion, Play, Search } from 'lucide-react';
+import { ArrowRight, Check, Eye, MessageCircleQuestion, Play, Search } from 'lucide-react';
 import { GuideClip, GuideClipStill, clipSeconds } from '@/components/guide/guide-clip';
 import { strong, useGuideNames } from '@/components/guide/use-guide-names';
 import { Badge } from '@/components/ui/badge';
@@ -129,6 +129,7 @@ function TopicCard({
   tab,
   names,
   isDone,
+  isOpen,
   onOpen,
 }: {
   topic: GuideTopic;
@@ -136,6 +137,8 @@ function TopicCard({
   tab?: string;
   names: Record<string, string>;
   isDone: boolean;
+  /** It is the one shown above the cards. */
+  isOpen: boolean;
   onOpen: () => void;
 }) {
   const t = useTranslations('guide');
@@ -144,11 +147,21 @@ function TopicCard({
       <button
         type="button"
         data-guide-card={topic.id}
+        aria-current={isOpen || undefined}
         onClick={onOpen}
-        className="flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-start outline-none transition-colors hover:border-gold focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          'flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-start outline-none transition-colors hover:border-gold focus-visible:ring-2 focus-visible:ring-ring',
+          isOpen && 'border-gold ring-2 ring-gold',
+        )}
       >
-        <span className="block w-full">
+        <span className="relative block w-full">
           <GuideClipStill topic={topic.id} />
+          {isOpen && (
+            <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-medium text-[#1c1a17]">
+              <Eye className="size-3" aria-hidden />
+              {t('walk.showing')}
+            </span>
+          )}
         </span>
         <span className="flex w-full flex-1 flex-col items-start justify-between gap-2 p-3">
           <span className="text-sm font-medium">
@@ -176,7 +189,7 @@ const CARDS = 'mt-3 grid gap-3 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4
 /**
  * An area whose tabs have how-to topics (lib/guide-topics.ts): its tabs in a
  * row; under the one open, a topic with its clip playing and its "Do it
- * together", then the tab's others as cards; and a search over every tab's.
+ * together", then all the tab's as cards, the open one marked; and a search over every tab's.
  * The tab and the topic open are in the address, so a link opens on them.
  */
 export function GuideTopics({
@@ -258,6 +271,7 @@ export function GuideTopics({
       tab={named ? tAll(area.rows.find((one) => one.id === rowId)!.label) : undefined}
       names={names}
       isDone={done.has(each.id)}
+      isOpen={!named && each === topic}
       onOpen={() => {
         pick(rowId, each.id);
         // What was picked is above the cards: bring it, and the reader, there.
@@ -349,12 +363,8 @@ export function GuideTopics({
           )}
           {topics.length > 1 && (
             <section className="mt-6">
-              <h3 className="text-sm font-semibold">
-                {t('walk.moreIn', { tab: tAll(row.label) })}
-              </h3>
-              <ul className={CARDS}>
-                {topics.filter((each) => each !== topic).map((each) => card(row.id, each))}
-              </ul>
+              <h3 className="text-sm font-semibold">{t('walk.allIn', { tab: tAll(row.label) })}</h3>
+              <ul className={CARDS}>{topics.map((each) => card(row.id, each))}</ul>
             </section>
           )}
         </>

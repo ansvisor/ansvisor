@@ -134,8 +134,16 @@ export function findNamed(name: string): HTMLElement | null {
     );
     if (starts) return starts;
     const said = [
-      ...place.querySelectorAll<HTMLElement>('h1, h2, h3, h4, th, dt, legend, label, p, span'),
-    ].find((el) => plain(el.textContent) === wanted && onScreen(el));
+      ...place.querySelectorAll<HTMLElement>(
+        'h1, h2, h3, h4, [data-slot="card-title"], th, dt, legend, label, p, span, div',
+      ),
+    ].find(
+      (el) =>
+        // A div that says it itself, not one around the part that does.
+        (el.tagName !== 'DIV' || el.childElementCount === 0) &&
+        plain(el.textContent) === wanted &&
+        onScreen(el),
+    );
     if (said) return pressable(said);
   }
   return null;
