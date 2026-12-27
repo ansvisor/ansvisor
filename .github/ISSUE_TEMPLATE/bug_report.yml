@@ -54,7 +54,7 @@ body:
     attributes:
       label: Environment
       description: Browser / OS / Node version, as relevant.
-      placeholder: "e.g. Chrome 125 on macOS 14, Node 20"
+      placeholder: "e.g. Chrome 125 on macOS 14, Node 24"
     validations:
       required: false
   - type: textarea

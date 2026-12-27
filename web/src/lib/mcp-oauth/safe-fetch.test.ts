@@ -101,6 +101,12 @@ describe('the request', () => {
   });
 
   it('connects only through the public-only lookup', async () => {
+    // Another request in the app leaves an open connection to the host in the shared agent.
+    await new Promise<void>((resolve, reject) => {
+      http
+        .get(new URL('/ok', base), (res) => res.resume().on('close', () => setImmediate(resolve)))
+        .on('error', reject);
+    });
     // The default lookup sees localhost resolve to a private address.
     await expect(
       httpsGet(new URL('/ok', base), { request: http.request, timeoutMs: 2_000 }),
