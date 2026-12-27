@@ -30021,6 +30021,10 @@
         "name": "OpenCart",
         "description": "I prodotti del tuo negozio, letti con le sue credenziali di accesso."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "I prodotti del tuo negozio, letti con le sue credenziali di accesso."
+      },
       "magento": {
         "name": "Magento",
         "description": "I prodotti del tuo negozio, letti con le sue credenziali di accesso."

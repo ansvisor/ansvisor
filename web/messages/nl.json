@@ -30021,6 +30021,10 @@
         "name": "OpenCart",
         "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
+      },
       "magento": {
         "name": "Magento",
         "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."

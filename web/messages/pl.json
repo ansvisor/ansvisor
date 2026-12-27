@@ -30015,6 +30015,10 @@
         "name": "OpenCart",
         "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
       },
+      "prestashop": {
+        "name": "PrestaShop",
+        "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
+      },
       "magento": {
         "name": "Magento",
         "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
