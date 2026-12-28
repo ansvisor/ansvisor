@@ -114,7 +114,7 @@ export async function queuePlanDrafts(
           method: 'create',
           sourceUrl: null,
           bodyHtml: '',
-          rules: startingRules('create'),
+          rules: startingRules('create', undefined),
           language: brand.language ?? undefined,
         },
         (rule, status) => describeRule(t as unknown as (key: string) => string, rule, status),
