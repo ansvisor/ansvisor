@@ -439,12 +439,12 @@ export function SuggestionsCard({
   // waiting groups, and a count that has the card read the import anew.
   const [importOpen, setImportOpen] = useState(false);
   const [importId, setImportId] = useState<string | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [pickingWords, setPickingWords] = useState(false);
   const openKeywords = (id: string | null, pick = false) =>
     guard(
       () => {
         setImportId(id);
-        setPicking(pick);
+        setPickingWords(pick);
         setImportOpen(true);
       },
       { action: tActions('generatePrompts') },
@@ -1673,7 +1673,7 @@ export function SuggestionsCard({
           brandId={brandId}
           language={language === brandLanguage ? undefined : language}
           importId={importId}
-          picking={picking}
+          picking={pickingWords}
           open={importOpen}
           onOpenChange={setImportOpen}
           onStarted={() => setImportStarted((n) => n + 1)}
