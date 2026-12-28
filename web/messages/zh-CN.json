@@ -11268,7 +11268,7 @@
       "nextRun": "下次运行时间：{date}",
       "firstRun": "首次运行时间：{date}",
       "withinADay": "1 天内",
-      "emailLabel": "每次运行后向团队发送电子邮件",
+      "emailLabel": "发现新的严重问题时向团队发送邮件",
       "excludeTitle": "排除的页面",
       "excludeHelp": "每行一个路径，* 代表通配符。这些页面将从“商机”和自动审核中排除。",
       "pinnedTitle": "置顶页面",

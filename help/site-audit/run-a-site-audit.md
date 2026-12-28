@@ -88,7 +88,7 @@ The report's categories and checks (each check's name, what it looks for, why it
 **Site Audit settings**, the sliders icon at the right end of the tabs (point at it, or tab to it, to see its name), holds:
 
 - **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.
-- **E-mail the team after each run**: a summary e-mail after each auto-audit run.
+- **E-mail the team when a run finds a new critical issue**: only for news since the run before: AI crawlers blocked, broken structured data, a canonical or noindex problem, or no page could be audited. A problem that stays isn't e-mailed again.
 - **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Issues and auto-audits.
 - **Pinned pages**: the pages you pinned from Issues, with **Unpin**.
 

@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "サイト監査：{summary}",
-    "title": "自動監査が完了しました",
-    "summary": "{pages, plural, other {#ページ}}を監査 · {issues, plural, other {重大な問題 #件}}",
-    "brandLine": "{brand}：{summary}",
-    "headline": "{summary} · 次回の実行：{date}",
+    "subject": "サイト監査：{news}",
+    "newCritical": "{count, plural, other {新しい重大な問題}}：{issues}",
+    "critical": {
+      "ai-bot-access": "AIクローラーがブロックされています",
+      "json-ld-validity": "構造化データが破損しています",
+      "canonical": "canonicalまたはnoindexの問題"
+    },
+    "unreachable": "自動監査でどのページも監査できませんでした",
+    "brandLine": "{brand}：{news}",
+    "headline": "{pages, plural, other {#ページ}}を監査 · 次回の実行：{date}",
     "failed": "{count, plural, other {#ページ}}を監査できませんでした。次回の実行で監査します。",
     "button": "サイト監査を開く",
-    "footer": "「サイト監査の設定」で自動監査のメールがオンになっているため、このメールをお送りしています。",
+    "footer": "「サイト監査の設定」で自動監査のメールがオンになっているため、このメールをお送りしています。新しい重大な問題が見つかったとき、またはどのページも監査できなかったときにのみ届きます。",
     "change": "変更する"
   },
   "goLive": {

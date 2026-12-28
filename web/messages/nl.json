@@ -11320,7 +11320,7 @@
       "nextRun": "Volgende audit {date}",
       "firstRun": "Eerste audit {date}",
       "withinADay": "binnen een dag",
-      "emailLabel": "E-mail het team na elke audit",
+      "emailLabel": "E-mail het team als een run een nieuw kritiek probleem vindt",
       "excludeTitle": "Uitgesloten pagina's",
       "excludeHelp": "Eén pad per regel, * voor alles. Deze pagina's worden uitgesloten van Kansen en automatische audits.",
       "pinnedTitle": "Vastgezette pagina's",

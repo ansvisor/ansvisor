@@ -36,13 +36,21 @@ const { renderAutoAuditEmail, sendAutoAuditEmail } = await import('./auto-audit-
 const { forgetMessages } = await import('../i18n.js');
 
 describe('renderAutoAuditEmail', () => {
-  it('sums up the run, with the next run date', () => {
+  it('opens with what is new, with the next run date', () => {
     const { subject, html } = renderAutoAuditEmail({
-      brands: [{ name: 'Acme Coffee', pages: 25, completed: 25, criticalIssues: 6 }],
+      brands: [
+        {
+          name: 'Acme Coffee',
+          pages: 25,
+          completed: 25,
+          newCritical: ['ai-bot-access'],
+          unreachable: false,
+        },
+      ],
       nextRunAt: '2026-10-28T09:00:00.000Z',
     });
-    expect(subject).toBe('Site Audit: 25 pages audited · 6 critical issues');
-    expect(html).toContain('25 pages audited · 6 critical issues · next run Oct 28');
+    expect(subject).toBe('Site Audit: New critical issue: AI crawlers blocked');
+    expect(html).toContain('25 pages audited · next run Oct 28');
     // Open Site Audit lands on Pages, where the run's audits are.
     expect(html).toContain('href="http://localhost:3000/dashboard/audit?tab=pages"');
     // One brand: no per-brand list, nothing failed.
@@ -53,23 +61,45 @@ describe('renderAutoAuditEmail', () => {
   it('lists each brand, says what failed and escapes names', () => {
     const { subject, html } = renderAutoAuditEmail({
       brands: [
-        { name: 'Acme <Coffee>', pages: 3, completed: 2, criticalIssues: 1 },
-        { name: 'Acme Tea', pages: 1, completed: 1, criticalIssues: 0 },
+        {
+          name: 'Acme <Coffee>',
+          pages: 3,
+          completed: 2,
+          newCritical: ['json-ld-validity', 'canonical'],
+          unreachable: false,
+        },
+        { name: 'Acme Tea', pages: 1, completed: 0, newCritical: [], unreachable: true },
       ],
       nextRunAt: '2026-11-01T00:00:00.000Z',
     });
-    expect(subject).toBe('Site Audit: 3 pages audited · 1 critical issue');
-    expect(html).toContain('Acme &lt;Coffee&gt;: 2 pages audited · 1 critical issue');
-    expect(html).toContain('Acme Tea: 1 page audited · 0 critical issues');
-    expect(html).toContain("1 page couldn't be audited");
+    expect(subject).toBe(
+      'Site Audit: New critical issues: structured data broken, canonical or noindex problem',
+    );
+    expect(html).toContain('Acme &lt;Coffee&gt;: New critical issues: structured data broken');
+    expect(html).toContain("Acme Tea: Auto-audit couldn't audit any page");
+    expect(html).toContain("2 pages couldn't be audited");
   });
 });
 
 describe('sendAutoAuditEmail', () => {
   const run = {
     brands: [
-      { id: 'coffee', name: 'Acme Coffee', pages: 3, completed: 3, criticalIssues: 1 },
-      { id: 'tea', name: 'Acme Tea', pages: 2, completed: 2, criticalIssues: 0 },
+      {
+        id: 'coffee',
+        name: 'Acme Coffee',
+        pages: 3,
+        completed: 3,
+        newCritical: ['canonical'],
+        unreachable: false,
+      },
+      {
+        id: 'tea',
+        name: 'Acme Tea',
+        pages: 2,
+        completed: 2,
+        newCritical: ['ai-bot-access'],
+        unreachable: false,
+      },
     ],
     nextRunAt: '2026-11-01T00:00:00.000Z',
   };
@@ -170,7 +200,16 @@ describe('sendAutoAuditEmail', () => {
 describe('in each reader’s language (LOC-008)', () => {
   const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
   const run = {
-    brands: [{ id: 'coffee', name: 'Acme Coffee', pages: 3, completed: 3, criticalIssues: 1 }],
+    brands: [
+      {
+        id: 'coffee',
+        name: 'Acme Coffee',
+        pages: 3,
+        completed: 3,
+        newCritical: ['canonical'],
+        unreachable: false,
+      },
+    ],
     nextRunAt: '2026-11-01T00:00:00.000Z',
   };
   beforeEach(() => {
@@ -180,9 +219,10 @@ describe('in each reader’s language (LOC-008)', () => {
       file,
       JSON.stringify({
         autoAudit: {
-          title: 'Auto-Audit abgeschlossen',
-          summary:
-            '{pages, plural, one {# Seite} other {# Seiten}} geprüft · {issues, plural, one {# kritisches Problem} other {# kritische Probleme}}',
+          newCritical:
+            '{count, plural, one {Neues kritisches Problem} other {Neue kritische Probleme}}: {issues}',
+          headline:
+            '{pages, plural, one {# Seite} other {# Seiten}} geprüft · nächster Lauf {date}',
         },
       }),
     );
@@ -196,8 +236,8 @@ describe('in each reader’s language (LOC-008)', () => {
 
   it('renders the German copy, plurals and all, and keeps English for what has no text', () => {
     const { subject, html } = renderAutoAuditEmail(run, 'de');
-    expect(subject).toBe('Site Audit: 3 Seiten geprüft · 1 kritisches Problem');
-    expect(html).toContain('Auto-Audit abgeschlossen');
+    expect(subject).toBe('Site Audit: Neues kritisches Problem: canonical or noindex problem');
+    expect(html).toContain('3 Seiten geprüft');
     expect(html).toContain('Open Site Audit');
   });
 
@@ -211,10 +251,10 @@ describe('in each reader’s language (LOC-008)', () => {
     const mails = sendEmail.mock.calls.map(([mail]) => mail);
     expect(mails).toHaveLength(2);
     expect(mails.find((mail) => mail.to[0] === 'ana@acme.test').subject).toBe(
-      'Site Audit: 3 pages audited · 1 critical issue',
+      'Site Audit: New critical issue: canonical or noindex problem',
     );
     expect(mails.find((mail) => mail.to[0] === 'bo@acme.test').subject).toBe(
-      'Site Audit: 3 Seiten geprüft · 1 kritisches Problem',
+      'Site Audit: Neues kritisches Problem: canonical or noindex problem',
     );
   });
 });

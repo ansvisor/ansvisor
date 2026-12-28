@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Audit del sito: {summary}",
-    "title": "Audit automatico completato",
-    "summary": "{pages, plural, one {# pagina analizzata} many {# pagine analizzate} other {# pagine analizzate}} · {issues, plural, one {# problema critico} many {# problemi critici} other {# problemi critici}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · prossima esecuzione {date}",
+    "subject": "Audit del sito: {news}",
+    "newCritical": "{count, plural, one {Nuovo problema critico} many {Nuovi problemi critici} other {Nuovi problemi critici}}: {issues}",
+    "critical": {
+      "ai-bot-access": "crawler IA bloccati",
+      "json-ld-validity": "dati strutturati non validi",
+      "canonical": "problema di canonical o noindex"
+    },
+    "unreachable": "L'audit automatico non è riuscito ad analizzare nessuna pagina",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# pagina analizzata} many {# pagine analizzate} other {# pagine analizzate}} · prossima esecuzione {date}",
     "failed": "{count, plural, one {# pagina non è stata analizzata; verrà ripresa alla prossima esecuzione.} many {# pagine non sono state analizzate; verranno riprese alla prossima esecuzione.} other {# pagine non sono state analizzate; verranno riprese alla prossima esecuzione.}}",
     "button": "Apri Audit del sito",
-    "footer": "Ricevi questa e-mail perché le e-mail dell'audit automatico sono attive nelle impostazioni di Audit del sito.",
+    "footer": "Ricevi questa e-mail perché le e-mail dell'audit automatico sono attive nelle impostazioni di Audit del sito. Arriva solo quando un'esecuzione trova un nuovo problema critico o non riesce ad analizzare nessuna pagina.",
     "change": "Modificale"
   },
   "goLive": {

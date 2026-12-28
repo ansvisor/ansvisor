@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Site Audit 결과: {summary}",
-    "title": "자동 감사 완료",
-    "summary": "{pages, plural, other {페이지 #개}} 감사 · {issues, plural, other {심각한 문제 #개}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · 다음 실행 {date}",
+    "subject": "Site Audit 결과: {news}",
+    "newCritical": "{count, plural, other {새로운 심각한 문제}}: {issues}",
+    "critical": {
+      "ai-bot-access": "AI 크롤러 차단됨",
+      "json-ld-validity": "구조화된 데이터 오류",
+      "canonical": "canonical 또는 noindex 문제"
+    },
+    "unreachable": "자동 감사에서 어떤 페이지도 감사하지 못했습니다",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, other {페이지 #개}} 감사 · 다음 실행 {date}",
     "failed": "{count, plural, other {페이지 #개를}} 감사하지 못했습니다. 다음 실행에서 다시 진행됩니다.",
     "button": "Site Audit 열기",
-    "footer": "Site Audit 설정에서 자동 감사 이메일이 켜져 있어 이 메일을 받으셨습니다.",
+    "footer": "Site Audit 설정에서 자동 감사 이메일이 켜져 있어 이 메일을 받으셨습니다. 새로운 심각한 문제가 발견되거나 어떤 페이지도 감사하지 못한 경우에만 발송됩니다.",
     "change": "변경하기"
   },
   "goLive": {

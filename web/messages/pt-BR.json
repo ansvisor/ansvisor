@@ -11322,7 +11322,7 @@
       "nextRun": "Próxima execução: {date}",
       "firstRun": "Primeira execução: {date}",
       "withinADay": "em até um dia",
-      "emailLabel": "Enviar e-mail para a equipe após cada execução",
+      "emailLabel": "Enviar e-mail à equipe quando uma execução encontrar um novo problema crítico",
       "excludeTitle": "Páginas excluídas",
       "excludeHelp": "Um caminho por linha, * para qualquer caractere. Estas páginas ficam fora de Oportunidades e auditorias automáticas.",
       "pinnedTitle": "Páginas fixadas",

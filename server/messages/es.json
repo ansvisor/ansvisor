@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Auditoría del sitio: {summary}",
-    "title": "Auditoría automática finalizada",
-    "summary": "{pages, plural, one {# página auditada} many {# páginas auditadas} other {# páginas auditadas}} · {issues, plural, one {# problema crítico} many {# problemas críticos} other {# problemas críticos}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · próxima ejecución el {date}",
+    "subject": "Auditoría del sitio: {news}",
+    "newCritical": "{count, plural, one {Nuevo problema crítico} many {Nuevos problemas críticos} other {Nuevos problemas críticos}}: {issues}",
+    "critical": {
+      "ai-bot-access": "rastreadores de IA bloqueados",
+      "json-ld-validity": "datos estructurados defectuosos",
+      "canonical": "problema de canonical o noindex"
+    },
+    "unreachable": "La auditoría automática no pudo auditar ninguna página",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# página auditada} many {# páginas auditadas} other {# páginas auditadas}} · próxima ejecución el {date}",
     "failed": "{count, plural, one {# página no se pudo auditar; queda para la próxima ejecución.} many {# páginas no se pudieron auditar; quedan para la próxima ejecución.} other {# páginas no se pudieron auditar; quedan para la próxima ejecución.}}",
     "button": "Abrir Auditoría del sitio",
-    "footer": "Recibe este correo porque los correos de auditoría automática están activados en la configuración de Auditoría del sitio.",
+    "footer": "Recibe este correo porque los correos de auditoría automática están activados en la configuración de Auditoría del sitio. Solo se envía cuando una ejecución encuentra un nuevo problema crítico o no puede auditar ninguna página.",
     "change": "Cambiarlos"
   },
   "goLive": {

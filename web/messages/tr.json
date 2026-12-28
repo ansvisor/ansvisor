@@ -11312,7 +11312,7 @@
       "nextRun": "Sonraki çalıştırma {date}",
       "firstRun": "İlk çalıştırma {date}",
       "withinADay": "bir gün içinde",
-      "emailLabel": "Her çalıştırmadan sonra ekibe e-posta gönder",
+      "emailLabel": "Yeni bir kritik sorun bulununca ekibe e-posta gönder",
       "excludeTitle": "Hariç tutulan sayfalar",
       "excludeHelp": "Her satıra bir yol, her şey için *. Bu sayfalar Fırsatlar ve otomatik denetimlerin dışında tutulur.",
       "pinnedTitle": "Sabitlenen sayfalar",

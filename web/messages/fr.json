@@ -11324,7 +11324,7 @@
       "nextRun": "Prochaine exécution le {date}",
       "firstRun": "Première exécution le {date}",
       "withinADay": "d'ici un jour",
-      "emailLabel": "Envoyer un e-mail à l'équipe après chaque exécution",
+      "emailLabel": "Envoyer un e-mail à l'équipe lorsqu'une exécution détecte un nouveau problème critique",
       "excludeTitle": "Pages exclues",
       "excludeHelp": "Un chemin par ligne, * pour n'importe quel caractère. Ces pages sont exclues des Opportunités et des audits automatiques.",
       "pinnedTitle": "Pages épinglées",

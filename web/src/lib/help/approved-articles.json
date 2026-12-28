@@ -9004,7 +9004,7 @@
         },
         {
           "heading": "Site Audit settings",
-          "text": "**Site Audit settings**, the sliders icon at the right end of the tabs (point at it, or tab to it, to see its name), holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Issues and auto-audits.\n- **Pinned pages**: the pages you pinned from Issues, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
+          "text": "**Site Audit settings**, the sliders icon at the right end of the tabs (point at it, or tab to it, to see its name), holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team when a run finds a new critical issue**: only for news since the run before: AI crawlers blocked, broken structured data, a canonical or noindex problem, or no page could be audited. A problem that stays isn't e-mailed again.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Issues and auto-audits.\n- **Pinned pages**: the pages you pinned from Issues, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
         }
       ]
     },

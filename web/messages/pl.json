@@ -11314,7 +11314,7 @@
       "nextRun": "Następne uruchomienie {date}",
       "firstRun": "Pierwsze uruchomienie {date}",
       "withinADay": "w ciągu doby",
-      "emailLabel": "Wyślij e-mail do zespołu po każdym uruchomieniu",
+      "emailLabel": "Wyślij e-mail do zespołu, gdy uruchomienie wykryje nowy krytyczny problem",
       "excludeTitle": "Wykluczone strony",
       "excludeHelp": "Jedna ścieżka w wierszu, * oznacza dowolny ciąg. Te strony zostaną pominięte w Szansach i automatycznych audytach.",
       "pinnedTitle": "Przypięte strony",

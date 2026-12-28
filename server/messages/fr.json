@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Audit du site : {summary}",
-    "title": "Audit automatique terminé",
-    "summary": "{pages, plural, one {# page auditée} many {# pages auditées} other {# pages auditées}} · {issues, plural, one {# problème critique} many {# problèmes critiques} other {# problèmes critiques}}",
-    "brandLine": "{brand} : {summary}",
-    "headline": "{summary} · prochaine exécution le {date}",
+    "subject": "Audit du site : {news}",
+    "newCritical": "{count, plural, one {Nouveau problème critique} many {Nouveaux problèmes critiques} other {Nouveaux problèmes critiques}} : {issues}",
+    "critical": {
+      "ai-bot-access": "robots d'exploration IA bloqués",
+      "json-ld-validity": "données structurées corrompues",
+      "canonical": "problème de balise canonique ou noindex"
+    },
+    "unreachable": "L'audit automatique n'a pu auditer aucune page",
+    "brandLine": "{brand} : {news}",
+    "headline": "{pages, plural, one {# page auditée} many {# pages auditées} other {# pages auditées}} · prochaine exécution le {date}",
     "failed": "{count, plural, one {# page n'a pas pu être auditée ; elle est reportée à la prochaine exécution.} many {# pages n'ont pas pu être auditées ; elles sont reportées à la prochaine exécution.} other {# pages n'ont pas pu être auditées ; elles sont reportées à la prochaine exécution.}}",
     "button": "Ouvrir l'Audit du site",
-    "footer": "Vous recevez cet e-mail parce que les e-mails d'audit automatique sont activés dans les paramètres de l'Audit du site.",
+    "footer": "Vous recevez cet e-mail parce que les e-mails d'audit automatique sont activés dans les paramètres de l'Audit du site. Il n'est envoyé que lorsqu'une exécution détecte un nouveau problème critique ou ne peut auditer aucune page.",
     "change": "Les modifier"
   },
   "goLive": {
