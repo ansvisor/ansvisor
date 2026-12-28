@@ -170,6 +170,7 @@ async function render({
             rangeLabel="Last 7 days"
             domain={domain}
             analyticsMissing={analyticsMissing}
+            currency={null}
             actions={exportButton('pages by status')}
             brokenActions={exportButton('redirect list')}
           />
