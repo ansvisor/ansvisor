@@ -3,7 +3,11 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
 import { updateSession } from '@/lib/supabase/middleware';
 import { START_PATH, nextFromRequest } from '@/lib/auth-next';
-import { UI_LOCALE_COOKIE, UI_LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/ui-locale-cookie';
+import {
+  UI_LOCALE_COOKIE,
+  isSecureRequest,
+  uiLocaleCookieOptions,
+} from '@/lib/i18n/ui-locale-cookie';
 import { uiLocaleCookieOnSignIn } from '@/lib/i18n/sign-in-locale';
 import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route';
 import { ipAccessForUser, logIpRefusal } from '@/lib/ip-allowlist/access';
@@ -326,12 +330,11 @@ export async function proxy(request: NextRequest) {
   if (uiLocaleCookie) request.cookies.set(UI_LOCALE_COOKIE, uiLocaleCookie);
   const withUiLocale = <T extends NextResponse>(response: T): T => {
     if (uiLocaleCookie) {
-      response.cookies.set(UI_LOCALE_COOKIE, uiLocaleCookie, {
-        path: '/',
-        maxAge: UI_LOCALE_COOKIE_MAX_AGE,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-      });
+      response.cookies.set(
+        UI_LOCALE_COOKIE,
+        uiLocaleCookie,
+        uiLocaleCookieOptions(isSecureRequest(request.headers, request.url)),
+      );
     }
     return response;
   };

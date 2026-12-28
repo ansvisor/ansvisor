@@ -18,7 +18,9 @@ let signedIn = true;
 let preview = false;
 let stored: string | null = null;
 let cookieJar: Record<string, string> = {};
+let cookieOptions: Record<string, Record<string, unknown>> = {};
 let acceptLanguage: string | null = null;
+let forwardedProto: string | null = null;
 let updates: Record<string, unknown>[] = [];
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -46,11 +48,19 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({
     get: (name: string) => (name in cookieJar ? { value: cookieJar[name] } : undefined),
-    set: (name: string, value: string) => {
+    set: (name: string, value: string, options?: Record<string, unknown>) => {
       cookieJar[name] = value;
+      if (options) cookieOptions[name] = options;
     },
   }),
-  headers: async () => ({ get: () => acceptLanguage }),
+  headers: async () => ({
+    get: (name: string) => {
+      const lower = name.toLowerCase();
+      if (lower === 'x-forwarded-proto') return forwardedProto;
+      if (lower === 'accept-language') return acceptLanguage;
+      return null;
+    },
+  }),
 }));
 
 const { getUiLanguageState, setUiLanguage, setSignUpUiLanguage } = await import('./ui-language');
@@ -60,7 +70,9 @@ beforeEach(() => {
   preview = false;
   stored = null;
   cookieJar = {};
+  cookieOptions = {};
   acceptLanguage = null;
+  forwardedProto = null;
   updates = [];
 });
 
@@ -147,6 +159,16 @@ describe('setUiLanguage', () => {
     await expect(setUiLanguage('ar')).resolves.toBeUndefined();
   });
 
+  it('sets secure from x-forwarded-proto for http and https requests', async () => {
+    forwardedProto = 'https';
+    await setUiLanguage('en');
+    expect(cookieOptions.ansvisor_ui_locale?.secure).toBe(true);
+
+    forwardedProto = 'http';
+    await setUiLanguage('en');
+    expect(cookieOptions.ansvisor_ui_locale?.secure).toBe(false);
+  });
+
   it('refuses anyone signed out', async () => {
     signedIn = false;
     await expect(setUiLanguage('en')).rejects.toThrow('Unauthorized');
@@ -171,6 +193,17 @@ describe('setSignUpUiLanguage', () => {
       'Unknown language',
     );
     expect(cookieJar).toEqual({});
+  });
+
+  it('sets secure from x-forwarded-proto for http and https requests', async () => {
+    signedIn = false;
+    forwardedProto = 'https';
+    await setSignUpUiLanguage('en');
+    expect(cookieOptions.ansvisor_ui_locale?.secure).toBe(true);
+
+    forwardedProto = 'http';
+    await setSignUpUiLanguage('en');
+    expect(cookieOptions.ansvisor_ui_locale?.secure).toBe(false);
   });
 
   it('takes any selectable language where previews are on, Arabic too, never the test language', async () => {
