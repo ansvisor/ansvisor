@@ -14526,6 +14526,18 @@
         "undo": "실행 취소",
         "failed": "저장하지 못했습니다. 다시 시도해 주세요."
       },
+      "bulk": {
+        "selectAll": "표시된 행 모두 선택",
+        "selectRow": "{title} 선택",
+        "selected": "{count}개 선택됨",
+        "hide": "숨기기",
+        "clear": "선택 해제",
+        "cancel": "취소",
+        "hideTitle": "플랜에서 행 {count}개를 숨길까요?",
+        "hideConfirm": "해당 기회도 무시됩니다. 목록 아래에서 다시 표시할 수 있습니다.",
+        "more": "외 {count}개",
+        "hidden": "행 {count}개를 숨겼습니다"
+      },
       "hidden": {
         "toggle": "{count, plural, other {숨겨진 행 #개}} · {open, select, true {숨기기} other {표시}}",
         "show": "다시 표시"

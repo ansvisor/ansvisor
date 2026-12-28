@@ -14544,6 +14544,18 @@
         "undo": "元に戻す",
         "failed": "保存できませんでした。もう一度お試しください。"
       },
+      "bulk": {
+        "selectAll": "表示中の行をすべて選択",
+        "selectRow": "{title} を選択",
+        "selected": "{count} 件選択中",
+        "hide": "非表示",
+        "clear": "選択解除",
+        "cancel": "キャンセル",
+        "hideTitle": "{count} 件の行をプランから非表示にしますか？",
+        "hideConfirm": "対応する機会も却下されます。リストの下から再表示できます。",
+        "more": "ほか {count} 件",
+        "hidden": "{count} 件の行を非表示にしました"
+      },
       "hidden": {
         "toggle": "{count, plural, other {非表示の行 #件}} · {open, select, true {非表示} other {表示}}",
         "show": "再表示"

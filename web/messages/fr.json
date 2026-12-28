@@ -14555,6 +14555,18 @@
         "undo": "Annuler",
         "failed": "Échec de l'enregistrement. Veuillez réessayer."
       },
+      "bulk": {
+        "selectAll": "Sélectionner toutes les lignes affichées",
+        "selectRow": "Sélectionner {title}",
+        "selected": "{count} sélectionnée(s)",
+        "hide": "Masquer",
+        "clear": "Effacer",
+        "cancel": "Annuler",
+        "hideTitle": "{count, plural, one {Masquer # ligne du plan ?} other {Masquer # lignes du plan ?}}",
+        "hideConfirm": "Leurs opportunités sont aussi ignorées. Vous pouvez les réafficher sous la liste.",
+        "more": "et {count} de plus",
+        "hidden": "{count, plural, one {# ligne masquée} other {# lignes masquées}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# ligne masquée} other {# lignes masquées}} · {open, select, true {Masquer} other {Afficher}}",
         "show": "Afficher à nouveau"

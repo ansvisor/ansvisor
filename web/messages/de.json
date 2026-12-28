@@ -14555,6 +14555,18 @@
         "undo": "Rückgängig machen",
         "failed": "Konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
       },
+      "bulk": {
+        "selectAll": "Alle angezeigten Zeilen auswählen",
+        "selectRow": "{title} auswählen",
+        "selected": "{count} ausgewählt",
+        "hide": "Ausblenden",
+        "clear": "Auswahl aufheben",
+        "cancel": "Abbrechen",
+        "hideTitle": "{count, plural, one {# Zeile aus dem Plan ausblenden?} other {# Zeilen aus dem Plan ausblenden?}}",
+        "hideConfirm": "Ihre Chancen werden ebenfalls verworfen. Sie können sie unter der Liste wieder anzeigen.",
+        "more": "und {count} weitere",
+        "hidden": "{count, plural, one {# Zeile ausgeblendet} other {# Zeilen ausgeblendet}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# ausgeblendete Zeile} other {# ausgeblendete Zeilen}} · {open, select, true {Ausblenden} other {Einblenden}}",
         "show": "Wieder anzeigen"

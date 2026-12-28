@@ -14499,6 +14499,18 @@
         "undo": "撤销",
         "failed": "无法保存，请重试。"
       },
+      "bulk": {
+        "selectAll": "选择显示的全部行",
+        "selectRow": "选择 {title}",
+        "selected": "已选择 {count} 项",
+        "hide": "隐藏",
+        "clear": "清除",
+        "cancel": "取消",
+        "hideTitle": "在计划中隐藏 {count} 行？",
+        "hideConfirm": "对应的机会也会被忽略。您可以在列表下方重新显示它们。",
+        "more": "以及另外 {count} 项",
+        "hidden": "已隐藏 {count} 行"
+      },
       "hidden": {
         "toggle": "{count, plural, other {# 个已隐藏行}} · {open, select, true {隐藏} other {显示}}",
         "show": "重新显示"

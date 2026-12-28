@@ -9,6 +9,7 @@ import { Bot, EyeOff, MoreHorizontal, Star, User, UserPlus } from 'lucide-react'
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,10 +78,17 @@ export function planRowDot(row: PlanRow, week: string, viewer: DotViewer) {
   );
 }
 
+/** The rows picked to act on together: admins and managers on an active plan. */
+export interface PlanSelection {
+  selected: ReadonlySet<string>;
+  onToggle: (keys: string[], on: boolean) => void;
+}
+
 export function PlanTable({
   rows,
   days,
   canManage,
+  selection,
   onStart,
   onAssign,
   onPriority,
@@ -89,6 +97,8 @@ export function PlanTable({
   rows: PlanRow[];
   days: PlanPeriod;
   canManage: boolean;
+  /** Adds a box to each row, and one for all the rows shown. */
+  selection?: PlanSelection;
   onStart: (row: PlanRow) => void;
   onAssign: (row: PlanRow) => void;
   onPriority: (row: PlanRow, priority: boolean) => void;
@@ -99,6 +109,8 @@ export function PlanTable({
   const viewer = useDotViewer();
   const now = new Date();
   const week = weekEnd(now);
+  const keys = rows.map((row) => row.key);
+  const picked = selection ? keys.filter((key) => selection.selected.has(key)).length : 0;
 
   return (
     // On the list's card: the rows scroll inside it under a header that stays
@@ -106,7 +118,16 @@ export function PlanTable({
     <Table stickyHeader scrollHint>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-10 ps-6">#</TableHead>
+          {selection && (
+            <TableHead className="w-8 ps-4 pe-0">
+              <Checkbox
+                aria-label={t('bulk.selectAll')}
+                checked={picked === 0 ? false : picked === keys.length ? true : 'indeterminate'}
+                onCheckedChange={(checked) => selection.onToggle(keys, checked === true)}
+              />
+            </TableHead>
+          )}
+          <TableHead className={selection ? 'w-8 ps-2' : 'w-10 ps-6'}>#</TableHead>
           {/* Narrow windows: two lines, and the score without its level's name. */}
           <TableHead className="w-16 whitespace-normal leading-tight xl:w-auto xl:whitespace-nowrap">
             {t('columns.score')}
@@ -127,7 +148,20 @@ export function PlanTable({
       <TableBody>
         {rows.map((row, i) => (
           <TableRow key={row.key}>
-            <TableCell className="ps-6 tabular-nums text-muted-foreground">{i + 1}</TableCell>
+            {selection && (
+              <TableCell className="w-8 ps-4 pe-0">
+                <Checkbox
+                  aria-label={t('bulk.selectRow', { title: row.title })}
+                  checked={selection.selected.has(row.key)}
+                  onCheckedChange={(checked) => selection.onToggle([row.key], checked === true)}
+                />
+              </TableCell>
+            )}
+            <TableCell
+              className={cn('tabular-nums text-muted-foreground', selection ? 'ps-2' : 'ps-6')}
+            >
+              {i + 1}
+            </TableCell>
             <TableCell>
               <ScoreBadge row={row} />
             </TableCell>
