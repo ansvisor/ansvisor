@@ -11,9 +11,8 @@ import { isRangePreset, rangeDays, rangeWindow, type ChatRange, type RangeWindow
  *     completed tracking run's UTC day or days, from their daily rollups
  *     (getTrackingWindow's runDays; Citations' rollupWindow), and the
  *     rolling 24 hours before a brand's first run;
- *   - Prompts (resolvePromptRange) and AI Referral Traffic (its page's
- *     getDateRange) read a preset as the last N × 24 hours up to now, not
- *     whole UTC days;
+ *   - Prompts (resolvePromptRange) reads a preset as the last N × 24 hours up
+ *     to now, not whole UTC days;
  *   - everywhere else a preset is whole UTC days (range.ts rangeWindow), and
  *     Mentions' function turns its window into the same days.
  *
@@ -28,8 +27,8 @@ const dayAt = (day: string) => Date.parse(`${day}T00:00:00.000Z`);
 /** Pages that read "Last 24 hours" as the latest completed run's day(s). */
 const RUN_DAY_ROUTES: readonly string[] = ['/dashboard/insights', '/dashboard/citations'];
 
-/** Pages that read a preset as the last N × 24 hours (resolvePromptRange; AI Traffic's own). */
-const ROLLING_ROUTES: readonly string[] = ['/dashboard/prompts', '/dashboard/traffic'];
+/** Pages that read a preset as the last N × 24 hours (resolvePromptRange). */
+const ROLLING_ROUTES: readonly string[] = ['/dashboard/prompts'];
 
 const under = (route: string | null | undefined, roots: readonly string[]) =>
   !!route && roots.some((root) => route === root || route.startsWith(`${root}/`));
@@ -45,8 +44,8 @@ export function runDaysWindow(days: DayWindow | null | undefined): RangeWindow |
 }
 
 /**
- * A preset as Prompts and AI Traffic read it: from N × 24 hours before
- * `now` to today (their reads have no end; today's last instant is the
+ * A preset as Prompts reads it: from N × 24 hours before
+ * `now` to today (its reads have no end; today's last instant is the
  * same). Null for a read of another page, or a custom range (Prompts takes
  * its days in the viewer's time zone; Chat's are UTC days, as elsewhere).
  */

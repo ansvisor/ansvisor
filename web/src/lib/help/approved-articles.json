@@ -1246,7 +1246,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -1258,7 +1258,7 @@
         },
         {
           "heading": "Date range and changes",
-          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 30 days, then on the range you last picked in this browser. Every tab follows it, except that **Google Search** never shows less than 28 days: Google reports about two days late.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
+          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. 7, 30 and 90 days are whole days (UTC), today included, for visits and revenue alike. The page opens on the last 30 days, then on the range you last picked in this browser. Every tab follows it, except that **Google Search** never shows less than 28 days: Google reports about two days late.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
         },
         {
           "heading": "How visits are counted",

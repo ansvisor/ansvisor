@@ -30,7 +30,6 @@ import {
   type TrafficSummary,
   type TrafficTrendPoint,
   type TrafficLog,
-  type TrafficDateWindow,
 } from '@/lib/actions/traffic';
 import {
   ALL_DATE_PRESETS,
@@ -79,7 +78,12 @@ import { cn } from '@/lib/utils';
 import { formatRelative } from '@/lib/format-relative';
 import { formatNumber } from '@/lib/format';
 import { visitChange } from '@/lib/traffic-change';
-import { browserStorage, readTrafficRange, writeTrafficRange } from '@/lib/traffic-range';
+import {
+  browserStorage,
+  readTrafficRange,
+  trafficWindow,
+  writeTrafficRange,
+} from '@/lib/traffic-range';
 import { Button } from '@/components/ui/button';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import {
@@ -353,25 +357,6 @@ type DatePreset = DateRangePreset;
 
 const DATE_PRESETS = ALL_DATE_PRESETS;
 
-function getDateRange(preset: DatePreset, custom: { from: string; to: string }): TrafficDateWindow {
-  if (preset === 'all') return {};
-  if (preset === 'custom') {
-    return {
-      dateFrom: custom.from || undefined,
-      dateTo: custom.to ? `${custom.to}T23:59:59.999Z` : undefined,
-    };
-  }
-  if (preset === '24h') {
-    const from = new Date();
-    from.setHours(from.getHours() - 24);
-    return { dateFrom: from.toISOString() };
-  }
-  const days = preset === '7d' ? 7 : preset === '30d' ? 30 : 90;
-  const from = new Date();
-  from.setDate(from.getDate() - days);
-  return { dateFrom: from.toISOString() };
-}
-
 /** The page's `traffic` translator. */
 type Translator = (key: string, values?: Record<string, string | number>) => string;
 
@@ -474,7 +459,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     writeTrafficRange(browserStorage(), { preset: datePreset, from: customFrom, to: customTo });
   }, [datePreset, customFrom, customTo]);
   const dateWindow = useMemo(
-    () => getDateRange(datePreset, { from: customFrom, to: customTo }),
+    () => trafficWindow(datePreset, { from: customFrom, to: customTo }),
     [datePreset, customFrom, customTo],
   );
   const rangeSubLabel = getRangeSubLabel(datePreset, { from: customFrom, to: customTo }, t);
