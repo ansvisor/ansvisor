@@ -96,6 +96,7 @@ Filter it by kind and AI source, or search it. Its Excel and CSV buttons export 
 - Currencies are never added together, and orders are never added to deals.
 - An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day, AI platform and landing page, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.
 - A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
+- **Not measured** on the orders or forms card isn't a zero: conversions are off, so nothing counts them.
 - Open deals' amounts are gray: they aren't revenue yet.
 - A column no record fills is left out, and a line under the table says what would fill it.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.

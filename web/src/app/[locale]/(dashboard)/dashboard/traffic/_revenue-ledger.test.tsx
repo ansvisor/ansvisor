@@ -230,6 +230,26 @@ describe('RevenueLedgerSection', () => {
     expect(step('revenue')).toBe('Order revenue3107.75 (currency not known yet) per AI session');
   });
 
+  it('says forms aren’t measured, not zero, with conversions off', async () => {
+    const day = ledgerEntry({ id: 'a', kind: 'ga_day', source: 'ga4', purchases: 2 });
+    getTrafficLedger.mockResolvedValue(
+      emptyLedger({
+        entries: [day],
+        counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 0 },
+        totals: {
+          ...emptyLedger().totals,
+          ga: { purchases: 2, revenue: 80, sessions: 10, currency: 'USD', prev: null },
+        },
+      }),
+    );
+    await render({ conversionsEnabled: false });
+    expect(kpi(0)).toContain('$80');
+    expect(kpi(1)).toContain('—Not measured: turn conversions on to count forms');
+    expect(kpi(1)).not.toContain('Tracking snippet');
+    await render({ conversionsEnabled: true });
+    expect(kpi(1)).toContain('0No forms in this range');
+  });
+
   it('says when one order makes much of the revenue', async () => {
     getTrafficLedger.mockResolvedValue(
       emptyLedger({

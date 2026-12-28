@@ -227,7 +227,7 @@ export function RevenueLedgerSection({
       <>
         <CardImageRow card="revenue-figures" title={t('title')} className="space-y-4">
           <LedgerSummaryLine ledger={ledger} />
-          <LedgerKpis ledger={ledger} />
+          <LedgerKpis ledger={ledger} conversionsEnabled={conversionsEnabled} />
           <ScoreToRevenue
             ledger={ledger}
             visibility={visibility?.key === key ? visibility.result : null}
@@ -374,7 +374,13 @@ function orderSourceKey(ledger: AiLedger): 'shopify' | 'snippet' | 'shopifyAndSn
   return sources.has('shopify') ? 'shopify' : 'snippet';
 }
 
-function LedgerKpis({ ledger }: { ledger: AiLedger }) {
+function LedgerKpis({
+  ledger,
+  conversionsEnabled,
+}: {
+  ledger: AiLedger;
+  conversionsEnabled: boolean;
+}) {
   const t = useTranslations('traffic.ledger');
   const tGoals = useTranslations('traffic.aiValue.goals');
   const tCurrency = useTranslations('traffic.currency');
@@ -391,8 +397,12 @@ function LedgerKpis({ ledger }: { ledger: AiLedger }) {
       ? t('kpis.purchasesCount', { count: orders.count })
       : t('kpis.ordersCount', { count: orders.count });
 
+  // The snippet counts orders and forms only with conversions on: without it,
+  // none counted is not a zero.
+  const ordersMeasured = orders.via === 'ga4' || orders.count > 0 || conversionsEnabled;
   // The snippet's forms by goal, or Google Analytics' key events in their place.
   const forms = formFigures(ledger);
+  const formsMeasured = forms.via === 'ga4' || forms.count > 0 || conversionsEnabled;
   const goals = ledger.totals.forms.goals
     .slice(0, 3)
     .map((g) => tGoals(formGoalOf(g.goal), { count: g.count }))
@@ -404,39 +414,47 @@ function LedgerKpis({ ledger }: { ledger: AiLedger }) {
         label={t('kpis.orders')}
         tooltip={t('kpis.ordersTip')}
         icon={ShoppingCart}
-        value={main ? money(main) : formatNumber(orders.count)}
+        value={!ordersMeasured ? '—' : main ? money(main) : formatNumber(orders.count)}
         delta={main ? upIsGood(orders.revenueChange, { percent: true, locale }) : null}
         sub={
-          orders.count === 0
-            ? t('kpis.noOrders')
-            : others.length > 0
-              ? `${countText} · ${t('kpis.alsoIn', { amounts: others.map(money).join(' · ') })}`
-              : main && !main.currency
-                ? `${countText} · ${tCurrency('short')}`
-                : countText
+          !ordersMeasured
+            ? t('kpis.ordersNotMeasured')
+            : orders.count === 0
+              ? t('kpis.noOrders')
+              : others.length > 0
+                ? `${countText} · ${t('kpis.alsoIn', { amounts: others.map(money).join(' · ') })}`
+                : main && !main.currency
+                  ? `${countText} · ${tCurrency('short')}`
+                  : countText
         }
         footer={
-          <SourceFoot>
-            {t(`sources.${orders.via === 'ga4' ? 'ga4' : orderSourceKey(ledger)}`)}
-          </SourceFoot>
+          ordersMeasured && (
+            <SourceFoot>
+              {t(`sources.${orders.via === 'ga4' ? 'ga4' : orderSourceKey(ledger)}`)}
+            </SourceFoot>
+          )
         }
       />
       <MetricCard
         label={t('kpis.forms')}
         tooltip={t('kpis.formsTip')}
         icon={FileText}
-        value={formatNumber(forms.count)}
+        value={formsMeasured ? formatNumber(forms.count) : '—'}
         delta={
-          forms.prevCount === null ? null : upIsGood(forms.count - forms.prevCount, { locale })
+          forms.prevCount === null || !formsMeasured
+            ? null
+            : upIsGood(forms.count - forms.prevCount, { locale })
         }
         sub={
-          forms.via === 'ga4'
-            ? t('kpis.keyEventsCount', { count: forms.count })
-            : forms.count === 0
-              ? t('kpis.noForms')
-              : goals
+          !formsMeasured
+            ? t('kpis.formsNotMeasured')
+            : forms.via === 'ga4'
+              ? t('kpis.keyEventsCount', { count: forms.count })
+              : forms.count === 0
+                ? t('kpis.noForms')
+                : goals
         }
-        footer={<SourceFoot>{t(`sources.${forms.via}`)}</SourceFoot>}
+        footer={formsMeasured && <SourceFoot>{t(`sources.${forms.via}`)}</SourceFoot>}
       />
       <DealsCard
         ledger={ledger}
