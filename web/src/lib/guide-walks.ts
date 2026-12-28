@@ -22,6 +22,9 @@ const FIELD = 'input[type="text"], input:not([type]), textarea';
 const CHAT_BOX = '[data-action="composer.input"]';
 const CHAT_SEND = '[data-action="composer.send"]';
 
+/** Check again, or the folded row's Show steps that opens it. */
+const SNIPPET_CHECK = '[data-guide="snippet-check"]';
+
 const press = (step: number, name: string): WalkStop => ({ step, name });
 const see = (step: number, name: string): WalkStop => ({ step, name, look: true });
 const at = (step: number, selector: string): WalkStop => ({ step, at: selector });
@@ -260,7 +263,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   trafficConnect: [
     see(1, 'dataSources'),
     press(1, 'install'),
-    press(2, 'checkAgain'),
+    at(2, SNIPPET_CHECK),
     press(3, 'connect'),
   ],
   trafficPages: [
@@ -1000,7 +1003,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     see(2, 'mPlatformsTable'),
     seeAt(3, '[data-tab-panel="overview"] thead th:nth-child(3)'),
   ],
-  mTrafDeveloper: [press(1, 'install'), press(2, 'mEmailDev'), press(3, 'checkAgain')],
+  mTrafDeveloper: [press(1, 'install'), press(2, 'mEmailDev'), at(3, SNIPPET_CHECK)],
   mTrafExport: [at(1, '[data-preset="30d"]'), press(2, 'mExport'), press(3, 'mExcel')],
   mPagesTop: [at(1, '[data-preset="30d"]'), press(2, 'mAllPages'), see(3, 'mAiVisibility')],
   mPagesBroken: [

@@ -18494,7 +18494,11 @@
       "notFound": "Nie znaleziono jeszcze na stronie głównej domeny {domain}.",
       "unreachable": "Nie udało się odczytać strony głównej domeny {domain}. Spróbuj ponownie za kilka minut.",
       "noDomain": "Dodaj domenę swojej witryny w ustawieniach marki, aby móc ją sprawdzić.",
-      "failed": "Sprawdzanie nie powiodło się. Spróbuj ponownie."
+      "failed": "Sprawdzanie nie powiodło się. Spróbuj ponownie.",
+      "rowTitle": "Kod śledzący nie jest zainstalowany.",
+      "rowBody": "Dane pochodzą z Google Analytics. Z kodem wizyty widać od razu, a każdy formularz i każde zamówienie są liczone osobno.",
+      "showSteps": "Pokaż kroki",
+      "hideSteps": "Ukryj"
     },
     "copySnippet": "Kopiuj skrypt śledzący",
     "snippetMessage": {
@@ -18788,6 +18792,24 @@
       },
       "surfaceTips": {
         "shopping": "Wizyty z kart produktów w {platform} Zakupy: linki do produktów w Twoim pliku danych oznaczone jako utm_medium=feed. Są częścią wizyt z {platform}, a nie dodatkiem do nich."
+      },
+      "coverage": {
+        "total": "Razem",
+        "apartTitle": "Wizyty z AI, których nie da się zmierzyć osobno",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews i AI Mode",
+            "why": "Google nie oddziela tych kliknięć od zwykłego wyszukiwania Google. Są w ruchu organicznym z Google."
+          },
+          "bing": {
+            "name": "Odpowiedzi AI w Bing",
+            "why": "Google Analytics liczy je razem z wyszukiwarką Bing. Z kodem śledzącym w witrynie widać je osobno."
+          },
+          "direct": {
+            "name": "Wizyty bez podanego źródła",
+            "why": "Niektóre aplikacje nie przekazują źródła. Te wizyty zostają w ruchu bezpośrednim i nikt nie wie, ile z nich pochodzi z AI."
+          }
+        }
       }
     },
     "kpis": {
@@ -20786,7 +20808,7 @@
         "infoLabel": "O promptach z Twoich słów kluczowych",
         "info": "Ansvisor grupuje Twoje słowa kluczowe i pokazuje Ci grupy. Prompty powstają tylko dla grup, które zostawisz. Nic nie jest śledzone, dopóki tego nie dodasz.",
         "infoVolume": "Aby uszeregować grupy według wyszukiwań, wklej dwie kolumny arkusza z nagłówkami, na przykład Keyword i Volume.",
-        "infoLimit": "Każda runda pisze prompty dla najlepszych grup do limitu Twojego planu. Kolejne grupy napiszesz później, do trzech rund dziennie.",
+        "infoLimit": "To Ty wybierasz, ile promptów napisze runda, do limitu Twojego planu. Kolejne napiszesz później, do trzech rund dziennie.",
         "description": "Wklej listę albo prześlij plik z narzędzia do śledzenia pozycji, Search Console lub Google Ads.",
         "modeFile": "Prześlij plik",
         "modePaste": "Wklej listę",
@@ -20801,7 +20823,6 @@
         "volumeColumn": "Uszeregowano według kolumny „{column}”",
         "noVolumeColumn": "Brak kolumny z wolumenem: grupy są uszeregowane według liczby słów kluczowych",
         "truncated": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersze}} powyżej 50 000 pominięto",
-        "perGroup": "Prompty na grupę",
         "stage": "Etap lejka",
         "cancel": "Anuluj",
         "sending": "Wysyłanie {sent} z {total}…",
@@ -20811,14 +20832,13 @@
         "pastedList": "Twoja lista",
         "stepWriting": "Pisanie promptów: gotowe {written} z {groups} grup. Możesz opuścić tę stronę.",
         "doneTitle": "{count, plural, one {# prompt napisany} few {# prompty napisane} many {# promptów napisanych} other {# prompty napisane}} dla {groups, plural, one {# grupy słów kluczowych} few {# grup słów kluczowych} many {# grup słów kluczowych} other {# grup słów kluczowych}}",
-        "doneDetail": "{keywords, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} w {groups, plural, one {# grupie} few {# grupach} many {# grupach} other {# grupach}} · {covered, plural, =0 {żadne nie jest jeszcze śledzone} one {# już objęte śledzonymi promptami} few {# już objęte śledzonymi promptami} many {# już objętych śledzonymi promptami} other {# już objęte śledzonymi promptami}}",
+        "doneDetail": "{keywords, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} w {groups, plural, one {# grupie} few {# grupach} many {# grupach} other {# grupach}}",
         "stop": "Zatrzymaj",
         "writeNext": "Napisz kolejne",
         "close": "Zamknij",
         "aiLimit": "Zużycie AI w tym miesiącu się skończyło. Dotychczas napisane prompty zostają; resztę napiszesz po odnowieniu lub z większym limitem AI.",
         "stopped": "Zatrzymano. Dotychczas napisane prompty zostają w Sugestiach.",
         "failed": "Podczas pisania coś poszło nie tak. Dotychczas napisane prompty zostają; spróbuj „Napisz kolejne”.",
-        "groupsLeft": "Pozostało: {count, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}. Każda marka pisze do {rounds} rund dziennie.",
         "usage": "Zużywa około <b>{estimate}</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
         "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
         "reviewButton": "Przejrzyj",
@@ -20838,6 +20858,53 @@
           "pickAll": "Zaznacz wszystko",
           "pickNone": "Wyczyść",
           "track": "Śledź"
+        },
+        "spread": {
+          "label": "Podział",
+          "auto": "Wybiera Ansvisor",
+          "autoHint": "Grupy częściej wyszukiwane lub z większą liczbą słów kluczowych dostają więcej promptów. Małe grupy mogą poczekać na kolejną rundę.",
+          "mix": "Mieszany",
+          "mixHint": "Każda grupa dostaje tyle samo, więc pierwsza runda pokazuje wszystkie Twoje tematy.",
+          "each": "Każde słowo kluczowe",
+          "eachHint": "Każde słowo kluczowe dostaje własne prompty. Słowa o tym samym znaczeniu liczą się jako jedno.",
+          "perKeyword": "Na słowo kluczowe",
+          "thisRound": "W tej rundzie",
+          "later": "później",
+          "eachNote": "Słowa kluczowe: {keywords}, potrzebne prompty: {total}. Ta runda napisze {now}, reszta czeka.",
+          "length": "Długość",
+          "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+          "lengths": {
+            "mix": "Mieszana",
+            "short": "Krótkie",
+            "medium": "Średnie",
+            "detailed": "Szczegółowe"
+          }
+        },
+        "keywordsUsed": "Użyto: {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}}",
+        "keywordsWaiting": "Czeka: {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}}",
+        "nextHint": "Następna runda zaczyna od nieużytych słów kluczowych, także gdy wyślesz tę samą listę ponownie. Do {rounds} rund dziennie.",
+        "pick": {
+          "open": "Wybierz słowa",
+          "title": "Napisz prompty dla wybranych słów kluczowych",
+          "description": "Możesz ponownie wybrać użyte słowa kluczowe. Prompty, które już masz, się nie powtórzą.",
+          "search": "Szukaj w słowach kluczowych",
+          "show": "Pokaż",
+          "written": "{count, plural, one {Napisano # prompt} few {Napisano # prompty} many {Napisano # promptów} other {Napisano # promptu}}",
+          "tracked": "Już śledzone",
+          "usedRow": "Użyte",
+          "unusedRow": "Jeszcze nieużyte",
+          "volume": "{volume} wyszukań miesięcznie",
+          "shown": "Widać {shown} z {total}. Wyszukaj, aby znaleźć pozostałe.",
+          "none": "Nie znaleziono słowa kluczowego.",
+          "unread": "Nie udało się odczytać słów kluczowych.",
+          "manyHint": "Prompty dotyczą różnych potrzeb, budżetów, miejsc i etapów. Słowo, o które naprawdę pyta się rzadziej, dostanie ich mniej.",
+          "fewHint": "Zaczyna od pytań, które ludzie zadają najczęściej.",
+          "sum": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}} × {per}",
+          "states": {
+            "all": "Wszystkie",
+            "unused": "Nieużyte",
+            "used": "Użyte"
+          }
         }
       },
       "edit": {
