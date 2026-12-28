@@ -19576,7 +19576,6 @@
           "deal": "Szanse sprzedaży"
         },
         "columns": {
-          "date": "Data",
           "record": "Wpis",
           "aiSource": "Źródło AI",
           "landing": "Strona docelowa",
@@ -19608,7 +19607,10 @@
         "noChanges": "Brak kolumny zmian: przed tymi wpisami na tych stronach nie opublikowano żadnej zmiany. Wypełni się, gdy zmiana z działania zostanie opublikowana na jednej z nich.",
         "noMatch": "Żaden wpis nie pasuje do tych filtrów.",
         "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
-        "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."
+        "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze.",
+        "noneShipped": "Brak zapisanej zmiany",
+        "onlySource": "Źródło: {source}",
+        "notCause": "Zmiana to ostatnia opublikowana na stronie przed tym wpisem. Nie oznacza to, że spowodowała sprzedaż."
       },
       "changes": {
         "title": "Przychód z AI na zmienionych stronach",

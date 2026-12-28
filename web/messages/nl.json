@@ -19582,7 +19582,6 @@
           "deal": "Deals"
         },
         "columns": {
-          "date": "Datum",
           "record": "Registratie",
           "aiSource": "AI-bron",
           "landing": "Landingspagina",
@@ -19614,7 +19613,10 @@
         "noChanges": "Geen kolom voor wijzigingen: vóór deze registraties ging er op deze pagina's geen wijziging live. De kolom verschijnt zodra de wijziging van een actie op een van deze pagina's live gaat.",
         "noMatch": "Geen registraties komen overeen met deze filters.",
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
-        "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."
+        "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien.",
+        "noneShipped": "Geen wijziging vastgelegd",
+        "onlySource": "Bron: {source}",
+        "notCause": "De wijziging is de laatste die vóór de registratie op de pagina live ging. Dat betekent niet dat die de verkoop veroorzaakte."
       },
       "changes": {
         "title": "AI-omzet op gewijzigde pagina's",

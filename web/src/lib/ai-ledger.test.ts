@@ -17,7 +17,9 @@ import {
   parseAiLedger,
   sumByCurrency,
   type AiLedger,
+  ledgerDays,
 } from './ai-ledger';
+import { ledgerEntry } from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * AI Traffic › Revenue ledger (00612): the function's answer as the tab
@@ -470,5 +472,43 @@ describe('thank-you pages (00616)', () => {
     expect(isFixedValue({ source: 'page', value: 49 })).toBe(true);
     expect(isFixedValue({ source: 'page', value: null })).toBe(false);
     expect(isFixedValue({ source: 'snippet', value: 49 })).toBe(false);
+  });
+});
+
+describe('ledgerDays', () => {
+  const at = (id: string, day: string, over = {}) =>
+    ledgerEntry({
+      id,
+      occurredAt: `2026-12-${day}T09:00:00Z`,
+      value: 10,
+      currency: 'EUR',
+      ...over,
+    });
+  const all = [
+    at('a', '10'),
+    at('b', '10', { currency: 'USD' }),
+    at('c', '10', { kind: 'deal', status: 'won', value: 900 }),
+    at('d', '10', { value: 5 }),
+    at('e', '09', { kind: 'form', value: 50 }),
+  ];
+  const dayOf = (e: { occurredAt: string }) => e.occurredAt.slice(0, 10);
+
+  it('gives each day its orders per currency, without deals or forms', () => {
+    const days = ledgerDays(all, all, dayOf);
+    expect(days.map((d) => [d.day, d.entries.length])).toEqual([
+      ['2026-12-10', 4],
+      ['2026-12-09', 1],
+    ]);
+    expect(days[0].revenue).toEqual([
+      { currency: 'EUR', amount: 15 },
+      { currency: 'USD', amount: 10 },
+    ]);
+    expect(days[1].revenue).toEqual([]);
+  });
+
+  it('keeps a day’s whole total when the page holds part of it', () => {
+    const [day] = ledgerDays(all.slice(0, 1), all, dayOf);
+    expect(day.entries).toHaveLength(1);
+    expect(day.revenue[0].amount).toBe(15);
   });
 });

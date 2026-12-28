@@ -19574,7 +19574,6 @@
           "deal": "Fırsatlar"
         },
         "columns": {
-          "date": "Tarih",
           "record": "Kayıt",
           "aiSource": "Yapay zekâ kaynağı",
           "landing": "Giriş sayfası",
@@ -19606,7 +19605,10 @@
         "noChanges": "Değişiklik sütunu yok: bu kayıtlardan önce bu sayfalarda yayına giren bir değişiklik yok. Bir aksiyonun değişikliği bu sayfalardan birinde yayına girince dolar.",
         "noMatch": "Bu filtrelere uyan kayıt yok.",
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
-        "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."
+        "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin.",
+        "noneShipped": "Kayıtlı değişiklik yok",
+        "onlySource": "Kaynak: {source}",
+        "notCause": "Değişiklik, kayıttan önce o sayfada yayına giren son değişikliktir; satışın nedeni olduğu anlamına gelmez."
       },
       "changes": {
         "title": "Değişikliklerin sayfalarına AI'dan gelen gelir",

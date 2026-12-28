@@ -130,7 +130,8 @@ const $$ = (selector: string) => [...container.querySelectorAll<HTMLElement>(sel
 const text = (selector: string) => $(selector)?.textContent ?? '';
 const kpi = (i: number) => $$('[data-slot="ledger-kpis"] > *')[i]?.textContent ?? '';
 const step = (id: string) => text(`[data-slot="ledger-flow"] [data-step="${id}"]`);
-const kinds = () => $$('[data-slot="ledger-table"] tbody tr').map((r) => r.dataset.kind);
+const days = () => $$('[data-slot="ledger-day"]').map((r) => r.textContent);
+const kinds = () => $$('[data-slot="ledger-table"] tbody tr[data-kind]').map((r) => r.dataset.kind);
 
 async function click(el: HTMLElement | null) {
   await act(async () => el?.click());
@@ -289,7 +290,9 @@ describe('RevenueLedgerSection', () => {
     getTrafficLedger.mockResolvedValue(gaKeysLedger());
     await render();
     const heads = $$('[data-slot="ledger-table"] th').map((h) => h.textContent);
-    expect(heads).toEqual(['Date', 'Record', 'AI source', 'Amount', 'Source']);
+    expect(heads).toEqual(['Record', 'AI source', 'Amount']);
+    // One source: said once, under the table.
+    expect(text('[data-slot="ledger-source"]')).toBe('Source: Google Analytics');
     expect(text('[data-slot="ledger-no-landing"]')).toContain('No landing page column');
     expect(text('[data-slot="ledger-no-change"]')).toContain('No change column');
   });
@@ -307,7 +310,7 @@ describe('RevenueLedgerSection', () => {
       }),
     );
     await render();
-    const rows = $$('[data-slot="ledger-table"] tbody tr').map((r) => r.textContent);
+    const rows = $$('[data-slot="ledger-table"] tbody tr[data-kind]').map((r) => r.textContent);
     expect(rows[0]).toContain('/mugs');
     expect(rows[0]).toContain('AC-03');
     expect(rows[1]).toContain('Page not named');
@@ -333,9 +336,10 @@ describe('RevenueLedgerSection', () => {
     expect(step('leads')).toBe('Key events5Google Analytics');
 
     expect(kinds()).toEqual(['ga_key', 'ga_key']);
-    const rows = $$('[data-slot="ledger-table"] tbody tr');
-    // A whole day, its platform, no amount, Google Analytics.
-    expect(rows[0].textContent).toBe('Dec 10GA4 · 3 key eventsChatGPT—Google Analytics');
+    const rows = $$('[data-slot="ledger-table"] tbody tr[data-kind]');
+    // A whole day, its platform, no amount.
+    expect(days()).toEqual(['December 10', 'December 9']);
+    expect(rows[0].textContent).toBe('GA4 · 3 key eventsChatGPT—');
     expect(rows[1].textContent).toContain('GA4 · 2 key eventsPerplexity');
     expect(rows[0].querySelector('[data-slot="ledger-amount"]')?.textContent).toBe('—');
     // Filed under their own name, with their count.
@@ -555,9 +559,17 @@ describe('RevenueLedgerSection', () => {
   it('lists every record with its change, its proof and open deals in gray', async () => {
     await render();
     expect(kinds()).toEqual(['order', 'order', 'form', 'deal', 'deal']);
-    const rows = $$('[data-slot="ledger-table"] tbody tr');
-    expect(rows[0].textContent).toContain('Dec 10');
-    expect(rows[0].textContent).toContain('OrderChatGPT/gift-guide€121Tracking snippet');
+    const rows = $$('[data-slot="ledger-table"] tbody tr[data-kind]');
+    // Each day once, with its orders' total; a deal's amount is never in it.
+    expect(days()).toEqual([
+      'December 10€121',
+      'December 9$40',
+      'December 8',
+      'December 7',
+      'December 6',
+    ]);
+    expect(rows[0].textContent).toMatch(/^Order.*ChatGPT\/gift-guide.*Tracking snippet€121$/);
+    expect(text('[data-slot="ledger-not-cause"]')).toContain("doesn't mean it caused the sale");
     expect(rows[2].textContent).toContain('Form · pricing-demo');
     expect(rows[3].textContent).toContain('Deal · won');
     expect(rows[4].textContent).toContain('Deal · open');
@@ -567,7 +579,7 @@ describe('RevenueLedgerSection', () => {
     expect(action?.getAttribute('href')).toBe('/dashboard/action-center/actions?action=action-1');
     expect(rows[0].querySelector('[data-proof-tag="proven"]')?.textContent).toBe('Proven +7.3');
     expect(rows[1].querySelector('[data-proof-tag="measuring"]')).not.toBeNull();
-    expect(rows[2].textContent).toContain('—');
+    expect(rows[2].textContent).toContain('No change recorded');
 
     const amount = (i: number) => rows[i].querySelector('[data-slot="ledger-amount"]')!;
     expect(amount(3).className).not.toContain('text-muted-foreground');
@@ -591,12 +603,11 @@ describe('RevenueLedgerSection', () => {
       }),
     );
     await render();
-    const rows = $$('[data-slot="ledger-table"] tbody tr');
-    expect(rows[0].textContent).toContain('Thank-you page');
+    const rows = $$('[data-slot="ledger-table"] tbody tr[data-kind]');
     const amount = (i: number) => rows[i].querySelector('[data-slot="ledger-amount"]')!;
     expect(amount(0).textContent).toBe('€121fixed value');
     expect(amount(1).textContent).toBe('—');
-    expect(rows[1].textContent).toContain('Thank-you page');
+    expect(text('[data-slot="ledger-source"]')).toBe('Source: Thank-you page');
   });
 
   it('tags a change measured without one No meaningful change, in gray, but not a decline', async () => {
@@ -611,7 +622,7 @@ describe('RevenueLedgerSection', () => {
       }),
     );
     await render();
-    const rows = $$('[data-slot="ledger-table"] tbody tr');
+    const rows = $$('[data-slot="ledger-table"] tbody tr[data-kind]');
     const tag = rows[0].querySelector('[data-proof-tag="no-change"]');
     expect(tag?.textContent).toBe('No meaningful change');
     expect(tag?.className).toContain('text-muted-foreground');
