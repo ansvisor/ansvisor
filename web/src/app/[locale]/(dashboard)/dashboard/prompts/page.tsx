@@ -5605,23 +5605,32 @@ function AllPromptsTab({
               ]}
             />
             {onSuggestPrompts && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-action="prompts.suggestPrompts"
-                title={tPrompts('suggestButton.title')}
-                onClick={onSuggestPrompts}
-                className="ms-auto h-8 shrink-0 gap-1.5 border-gold bg-card text-xs dark:border-gold dark:bg-card shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                {tPrompts('suggestButton.label')}
-                {suggestionCount ? (
-                  <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
-                    {tPrompts('suggestButton.ready', { count: suggestionCount })}
-                  </span>
-                ) : null}
-              </Button>
+              <Tooltip>
+                {/* Shown at once: the browser's own note waits, and few saw it. */}
+                <TooltipTrigger
+                  delay={150}
+                  closeDelay={0}
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-action="prompts.suggestPrompts"
+                      onClick={onSuggestPrompts}
+                      className="ms-auto h-8 shrink-0 gap-1.5 border-gold bg-card text-xs dark:border-gold dark:bg-card shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
+                    />
+                  }
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {tPrompts('suggestButton.label')}
+                  {suggestionCount ? (
+                    <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
+                      {tPrompts('suggestButton.ready', { count: suggestionCount })}
+                    </span>
+                  ) : null}
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{tPrompts('suggestButton.title')}</TooltipContent>
+              </Tooltip>
             )}
           </div>
         </div>
