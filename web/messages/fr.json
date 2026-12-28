@@ -23689,6 +23689,8 @@
       "openDomain": "Ouvrir {domain} dans un nouvel onglet",
       "openPage": "Ouvrir la page citée dans un nouvel onglet",
       "openPageTitle": "Ouvrir la page citée",
+      "siteOnly": "Adresse du site uniquement",
+      "siteOnlyHint": "Certaines plateformes, comme Google AI Mode, indiquent le site sans la page. Les citations de toutes les pages ainsi indiquées sont comptées ici.",
       "loadFailedTitle": "Impossible de charger les données de citations",
       "loadFailedBody": "Veuillez réessayer.",
       "retry": "Réessayer",

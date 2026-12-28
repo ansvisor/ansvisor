@@ -23664,6 +23664,8 @@
       "openDomain": "Open {domain} in a new tab",
       "openPage": "Open cited page in a new tab",
       "openPageTitle": "Open cited page",
+      "siteOnly": "Site address only",
+      "siteOnlyHint": "Some platforms, such as Google AI Mode, name the site without the page. Citations of any of its pages they give this way are counted here.",
       "loadFailedTitle": "Couldn't load citation data",
       "loadFailedBody": "Please try again.",
       "retry": "Retry",

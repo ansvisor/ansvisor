@@ -23660,6 +23660,8 @@
       "openDomain": "{domain}을(를) 새 탭에서 열기",
       "openPage": "인용된 페이지를 새 탭에서 열기",
       "openPageTitle": "인용된 페이지 열기",
+      "siteOnly": "사이트 주소만 제공",
+      "siteOnlyHint": "Google AI Mode 같은 일부 플랫폼은 페이지 없이 사이트만 알려 줍니다. 이렇게 제공된 모든 페이지의 인용은 여기에 집계됩니다.",
       "loadFailedTitle": "인용 데이터를 불러오지 못했습니다",
       "loadFailedBody": "다시 시도해 주세요.",
       "retry": "다시 시도",

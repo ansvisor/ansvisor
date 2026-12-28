@@ -23689,6 +23689,8 @@
       "openDomain": "{domain} in neuem Tab öffnen",
       "openPage": "Zitierte Seite in neuem Tab öffnen",
       "openPageTitle": "Zitierte Seite öffnen",
+      "siteOnly": "Nur die Website-Adresse",
+      "siteOnlyHint": "Einige Plattformen wie Google AI Mode nennen die Website ohne die Seite. Zitierungen aller so angegebenen Seiten werden hier gezählt.",
       "loadFailedTitle": "Zitierungsdaten konnten nicht geladen werden",
       "loadFailedBody": "Bitte versuchen Sie es erneut.",
       "retry": "Erneut versuchen",

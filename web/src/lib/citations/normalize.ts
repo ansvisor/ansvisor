@@ -53,3 +53,27 @@ export function citationUrlMatchKey(raw: string): string | null {
     return null;
   }
 }
+
+/**
+ * Whether the address is only a site's, with no page: "https://www.acme.com/",
+ * campaign tags aside. Google AI Mode gives many sources this way, the page's
+ * title beside the site's address.
+ */
+export function isSiteAddress(raw: string): boolean {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.pathname !== '/') return false;
+    return [...parsed.searchParams.keys()].every((name) => /^utm_/i.test(name));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The stored title of a cited address, or '' when it says nothing about it.
+ * One title is kept per address, the first seen, so a site's address given for
+ * many of its pages would carry one page's title for all of them.
+ */
+export function citedTitle(url: string, title: string | null | undefined): string {
+  return isSiteAddress(url) ? '' : (title ?? '');
+}

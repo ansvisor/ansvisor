@@ -23678,6 +23678,8 @@
       "openDomain": "{domain} を新しいタブで開く",
       "openPage": "引用されたページを新しいタブで開く",
       "openPageTitle": "引用されたページを開く",
+      "siteOnly": "サイトのアドレスのみ",
+      "siteOnlyHint": "Google AI Modeなど一部のプラットフォームは、ページを示さずサイトだけを示します。この形で示されたすべてのページの引用は、ここにまとめて数えられます。",
       "loadFailedTitle": "引用データを読み込めませんでした",
       "loadFailedBody": "もう一度お試しください。",
       "retry": "再試行",

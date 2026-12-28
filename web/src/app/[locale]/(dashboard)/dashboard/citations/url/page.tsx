@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
+import { BrandVisibilityTabLink } from '@/components/brand-visibility/tabs';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
   getCitationUrlDetail,
@@ -611,16 +612,17 @@ export default function CitationUrlDetailPage() {
   );
 }
 
+/** Back to the Citations tab as it was left: its range, filters, scope and list. */
 function BackLink() {
   const t = useTranslations('citations.url');
   return (
-    <Link
-      href="/dashboard/citations"
+    <BrandVisibilityTabLink
+      tab="citations"
       className="-ms-2 inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
     >
       <ArrowLeft className="h-4 w-4" />
       {t('back')}
-    </Link>
+    </BrandVisibilityTabLink>
   );
 }
 

@@ -755,6 +755,24 @@ describe('CitationsPage: Top Sources tabs', () => {
   });
 });
 
+describe('CitationsPage: the open list, in the address', () => {
+  it('opens the list the address names, and keeps the one picked there', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('third_party', '&list=domains');
+    const tab = (name: RegExp) =>
+      [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((b) =>
+        name.test(b.textContent ?? ''),
+      )!;
+    expect(tab(/^Domains/).getAttribute('aria-selected')).toBe('true');
+    await act(async () => tab(/^Competitor Gaps/).click());
+    expect(new URL(window.location.href).searchParams.get('list')).toBe('gaps');
+    expect(new URL(window.location.href).searchParams.get('scope')).toBe('third_party');
+    // The list the page opens on leaves the address clean.
+    await act(async () => tab(/^URLs/).click());
+    expect(new URL(window.location.href).searchParams.get('list')).toBeNull();
+  });
+});
+
 // The redesign's first screen: compact filters ("Topic: All"), then a summary strip
 // ending with Ask why in Chat, as on Visibility's Overview.
 describe('CitationsPage: Sources and Summary', () => {

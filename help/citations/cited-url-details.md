@@ -4,18 +4,18 @@ route: /dashboard/citations
 keywords: [cited URL, URL details, citation drill-down, cited in, prompts breakdown, article type, owned page]
 synonyms: [which answers cite this page, why is this page cited, prompts citing a URL, citation details, page citations]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/citations.mdx]
 ---
-Every URL that AI engines cite has its own page in Ansvisor. Open it from the **URLs** tab of the **Top Sources** card, on Visibility's **Citations** tab, by clicking a page's title. It opens with the Citations tab's date range, platform and region, but not its topic or prompt. You can change the date range and platform on the URL's page. **Citations** at the top goes back.
+Every URL that AI engines cite has its own page in Ansvisor. Open it from the **URLs** tab of the **Top Sources** card, on Visibility's **Citations** tab, by clicking a page's title. It opens with the Citations tab's date range, platform and region, but not its topic or prompt. You can change the date range and platform on the URL's page. **Citations** at the top goes back to the list as you left it.
 
 ## The header
 
-The header shows the page's title and address, and its source type. When Ansvisor can tell from the address and title, it also shows the article type: **Topic Guide**, **How-to Guide**, **Review**, **Ranked List** or **Comparison**.
+The header shows the page's title and address, and its source type. Some platforms, such as Google AI Mode, name a site without the page. Citations of any page they give this way are counted under the site's address, shown without a title. When Ansvisor can tell from the address and title, it also shows the article type: **Topic Guide**, **How-to Guide**, **Review**, **Ranked List** or **Comparison**.
 
 Your own pages are marked **Owned**. Any other page has **Add as competitor**, which adds the page's domain to your tracked competitors.
 
