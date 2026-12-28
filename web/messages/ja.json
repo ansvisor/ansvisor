@@ -18787,6 +18787,24 @@
       },
       "surfaceTips": {
         "shopping": "{platform}ショッピングのプロダクトカードからの訪問（utm_medium=feedでタグ付けされたフィード内の商品リンク）。これらは{platform}からの訪問数に含まれており、追加で加算されたものではありません。"
+      },
+      "coverage": {
+        "total": "合計",
+        "apartTitle": "個別に計測できないAI訪問",
+        "apart": {
+          "google": {
+            "name": "Google AI OverviewsとAI Mode",
+            "why": "Googleはこれらのクリックを通常のGoogle検索と区別しません。Googleのオーガニックトラフィックに含まれています。"
+          },
+          "bing": {
+            "name": "Bing内のAI回答",
+            "why": "Google AnalyticsはBing検索と一緒に数えます。サイトにトラッキングコードを設置すると個別に表示されます。"
+          },
+          "direct": {
+            "name": "流入元が伝えられない訪問",
+            "why": "流入元を渡さないアプリがあります。これらはダイレクトに含まれ、AIからの数は誰にもわかりません。"
+          }
+        }
       }
     },
     "kpis": {

@@ -18798,6 +18798,24 @@
       },
       "surfaceTips": {
         "shopping": "Besuche über {platform} Shopping-Produktkarten: Produktlinks in Ihrem Feed mit dem Tag utm_medium=feed. Sie sind Teil der Besuche von {platform} und werden nicht dazu addiert."
+      },
+      "coverage": {
+        "total": "Gesamt",
+        "apartTitle": "KI-Besuche, die sich nicht getrennt messen lassen",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews und AI Mode",
+            "why": "Google trennt diese Klicks nicht von der normalen Google-Suche. Sie stecken in Ihrem organischen Google-Traffic."
+          },
+          "bing": {
+            "name": "KI-Antworten in Bing",
+            "why": "Google Analytics zählt sie zusammen mit der Bing-Suche. Mit dem Tracking-Code auf Ihrer Website erscheinen sie getrennt."
+          },
+          "direct": {
+            "name": "Besuche ohne Herkunftsangabe",
+            "why": "Manche Apps geben die Quelle nicht weiter. Diese Besuche bleiben im Direkt-Traffic, und niemand kann sagen, wie viele von KI kamen."
+          }
+        }
       }
     },
     "kpis": {

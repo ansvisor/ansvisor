@@ -47,7 +47,12 @@ import { ChangeRevenueCard } from './_change-revenue';
 import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
-import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
+import {
+  EngagedCell,
+  KeyEventsCell,
+  PlatformCoverageRows,
+  PlatformValueNote,
+} from './_platform-value';
 import { ExportMenu, TableExport, useTrafficExport } from './_export';
 import { SourcesStrip } from './_sources-strip';
 import { useFirstSnippetCheck } from './_use-first-snippet-check';
@@ -1175,6 +1180,19 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                                 </TableCell>
                               </TableRow>
                             ))}
+                            {summary && (
+                              <PlatformCoverageRows
+                                breakdown={summary.platformBreakdown}
+                                total={summary.totalVisits}
+                                snippet={snippet !== null && snippet !== 'not_detected'}
+                              >
+                                <DeltaBadge
+                                  current={summary.totalVisits}
+                                  previous={summary.totalVisitsPrev}
+                                  comparable={comparable}
+                                />
+                              </PlatformCoverageRows>
+                            )}
                           </TableBody>
                         </Table>
                         {gaMissing && <PlatformValueNote />}

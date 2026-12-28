@@ -18773,6 +18773,24 @@
       },
       "surfaceTips": {
         "shopping": "Visits from {platform} Shopping product cards: product links in your feed tagged utm_medium=feed. They're part of {platform}'s visits, not added to them."
+      },
+      "coverage": {
+        "total": "Total",
+        "apartTitle": "AI visits that can't be measured apart",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews and AI Mode",
+            "why": "Google doesn't separate these clicks from ordinary Google search. They're in your Google organic traffic."
+          },
+          "bing": {
+            "name": "AI answers in Bing",
+            "why": "Google Analytics counts these with Bing search. With the tracking code on your site they show apart."
+          },
+          "direct": {
+            "name": "Visits that don't say where they came from",
+            "why": "Some apps don't pass on the source. These stay in Direct traffic, and nobody can tell how many came from AI."
+          }
+        }
       }
     },
     "kpis": {

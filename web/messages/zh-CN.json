@@ -18742,6 +18742,24 @@
       },
       "surfaceTips": {
         "shopping": "来自 {platform} Shopping 商品卡片的访问：Feed 中标记为 utm_medium=feed 的商品链接。它们属于 {platform} 访问量的一部分，不重复累计。"
+      },
+      "coverage": {
+        "total": "合计",
+        "apartTitle": "无法单独测量的 AI 访问",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews 和 AI Mode",
+            "why": "Google 不会将这些点击与普通 Google 搜索区分开。它们包含在您的 Google 自然流量中。"
+          },
+          "bing": {
+            "name": "Bing 中的 AI 回答",
+            "why": "Google Analytics 将其与 Bing 搜索一起统计。在网站上添加跟踪代码后会单独显示。"
+          },
+          "direct": {
+            "name": "未说明来源的访问",
+            "why": "有些应用不传递来源。这些访问留在直接流量中，无法得知其中有多少来自 AI。"
+          }
+        }
       }
     },
     "kpis": {

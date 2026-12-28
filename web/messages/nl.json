@@ -18794,6 +18794,24 @@
       },
       "surfaceTips": {
         "shopping": "Bezoeken via productkaarten in {platform} Shopping: productlinks in uw feed met de tag utm_medium=feed. Ze maken deel uit van de bezoeken van {platform} en worden er niet bij opgeteld."
+      },
+      "coverage": {
+        "total": "Totaal",
+        "apartTitle": "AI-bezoeken die niet apart te meten zijn",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews en AI Mode",
+            "why": "Google scheidt deze klikken niet van gewone Google-zoekopdrachten. Ze zitten in je organische Google-verkeer."
+          },
+          "bing": {
+            "name": "AI-antwoorden in Bing",
+            "why": "Google Analytics telt ze mee met Bing-zoekopdrachten. Met de trackingcode op je site staan ze apart."
+          },
+          "direct": {
+            "name": "Bezoeken zonder herkomst",
+            "why": "Sommige apps geven de bron niet door. Deze bezoeken blijven in Direct verkeer, en niemand weet hoeveel er via AI kwamen."
+          }
+        }
       }
     },
     "kpis": {

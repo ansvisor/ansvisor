@@ -85,7 +85,7 @@ Without it, the first card shows **Demand from AI**, and **Send purchase revenue
 
 - **AI Referral Trend**: **By platform** shows visits per day, or per hour on 24h. **vs Google clicks** sets AI visits beside Google clicks; it needs Search Console and a range of 7 days or longer. On **vs Google clicks**, dashed lines mark the days actions entered the Action Center or prompts were added.
 - **Platform Breakdown**: each AI platform's share of visits.
-- **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics.
+- **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics. Assistants that sent nothing share one row with 0, then a **Total**, and the AI visits that can't be measured apart, with why.
 - **Top Landing Pages**, on the **Pages** tab: the pages with the most AI visits, and how often tracked answers cite them.
 
 AI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated.
@@ -101,7 +101,7 @@ A range with fewer than 30 AI visits uses the last 30 days here, and says so.
 
 ## Which AI assistants count
 
-ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok, DeepSeek, Meta AI, You.com, Phind, Poe and Google Labs. The snippet also counts Bing's Copilot answer links, as **Bing**. A visit counts when it comes from one of their sites, or from a link tagged with their name. Google Analytics' own **AI Assistant** channel also shows assistants that aren't on the list yet. AI visits that arrive with neither count as Direct. Visits from ChatGPT Shopping product cards show as **ChatGPT Shopping**; they're part of ChatGPT's visits.
+ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok, DeepSeek, Meta AI, You.com, Phind, Poe and Google Labs. The snippet also counts Bing's Copilot answer links, as **Bing**. A visit counts when it comes from one of their sites, or from a link tagged with their name. Google Analytics' own **AI Assistant** channel also shows assistants that aren't on the list yet. AI visits that arrive with neither count as Direct, and nobody can tell how many they are. Without the snippet, Google Analytics counts Bing's AI answers with Bing search. Visits from ChatGPT Shopping product cards show as **ChatGPT Shopping**; they're part of ChatGPT's visits.
 
 ## Export the page
 
