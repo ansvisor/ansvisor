@@ -168,6 +168,8 @@ const PLAIN = ['wool socks', 'ski socks', 'red socks'];
 
 /** The groups a round offers, by the word they share. */
 const offerOf = async (id) => (await call('GET', `/${id}`)).body.round;
+/** The brand's keywords, over all its lists. */
+const listed = async (query = '') => (await call('GET', `/list?brandId=${BRAND}${query}`)).body;
 const named = (round, word) => round.groups.find((g) => g.label.toLowerCase().includes(word));
 
 beforeEach(async () => {
@@ -487,7 +489,6 @@ describe('used keywords (00758)', () => {
 
 describe('keywords picked from the list', () => {
   const state = async (id) => (await call('GET', `/${id}`)).body.import;
-  const listed = async (id, query = '') => (await call('GET', `/${id}/keywords${query}`)).body;
   /** As many prompts as wanted, each its own, naming no keyword. */
   const writeAll = () => {
     let n = 0;
@@ -515,15 +516,15 @@ describe('keywords picked from the list', () => {
       groups: [{ id: named(round, 'boots').id, stage: null, prompts: 2 }],
     });
     await settled(id);
-    expect(await listed(id)).toMatchObject({ total: 7, prompts: 250 });
-    const used = await listed(id, '?state=used');
+    expect(await listed()).toMatchObject({ total: 7, prompts: 250 });
+    const used = await listed('&state=used');
     expect(used.keywords.map((k) => [k.text, k.prompts])).toEqual(
       expect.arrayContaining(LEARN.map((text) => [text, 2])),
     );
-    expect((await listed(id, '?state=unused')).total).toBe(4);
-    const found = await listed(id, '?q=SQUEAK');
+    expect((await listed('&state=unused')).total).toBe(4);
+    const found = await listed('&q=SQUEAK');
     expect(found.keywords.map((k) => k.text)).toEqual(['why boots squeak']);
-    expect((await call('GET', `/${id}/keywords?state=other`)).status).toBe(400);
+    expect((await call('GET', `/list?brandId=${BRAND}&state=other`)).status).toBe(400);
   });
 
   it('writes a used one again, from different angles, told what is asked already', async () => {
@@ -563,7 +564,7 @@ describe('keywords picked from the list', () => {
     expect(body.groups.map((g) => g.key)).not.toContain('left_out');
     expect(body.import.groups_waiting).toBe(body.round.groups.length);
     expect(body.round.newTopics).not.toContain('left_out');
-    const used = (await listed(id, '?state=used')).keywords;
+    const used = (await listed('&state=used')).keywords;
     expect(used).toContainEqual(
       expect.objectContaining({ text: 'how to dry boots', covered: true }),
     );
@@ -589,6 +590,118 @@ describe('keywords picked from the list', () => {
     const twice = { text: LEARN[0], prompts: 5 };
     expect((await pick(twice, twice)).status).toBe(400);
     expect(db.keyword_import_rounds ?? []).toEqual([]);
+  });
+});
+
+describe('the brand’s keywords, over all its lists', () => {
+  const texts = (body) => body.keywords.map((k) => k.text).sort();
+  const later = () => new Promise((resolve) => setTimeout(resolve, 2));
+  const pick = (id, ...keywords) =>
+    call('POST', `/${id}/next`, { keywords: keywords.map((text) => ({ text, prompts: 1 })) });
+
+  it('adds a new list to the older one, a keyword sent twice once', async () => {
+    const first = await group([...PRICE, ...LEARN]);
+    await call('POST', `/${first}/next`, {
+      groups: [{ id: named(await offerOf(first), 'boots').id, stage: null }],
+    });
+    await settled(first);
+    await later();
+    const second = await group(['Red socks', PRICE[0].toUpperCase()]);
+    const list = await listed();
+    expect(list).toMatchObject({ importId: second, running: false, all: 8, used: 3, total: 8 });
+    expect(texts(list)).toContain('Red socks');
+    // As the newest list has it.
+    expect(texts(list)).toContain(PRICE[0].toUpperCase());
+    expect(texts(list)).not.toContain(PRICE[0]);
+    // The counts are the whole list's, whatever the search finds.
+    expect(await listed('&q=socks&state=unused')).toMatchObject({ all: 8, used: 3, total: 1 });
+  });
+
+  it('shows a hundred a page', async () => {
+    db.plan = { limits: { maxPrompts: null } };
+    await group(Array.from({ length: 130 }, (_, i) => `word${i} thing${i}`));
+    expect((await listed()).keywords).toHaveLength(100);
+    expect(await listed('&page=1')).toMatchObject({ total: 130 });
+    expect((await listed('&page=1')).keywords).toHaveLength(30);
+  });
+
+  it('writes for a keyword of an older list, and settles it there', async () => {
+    const first = await group(LEARN);
+    await later();
+    const second = await group(PLAIN);
+    expect((await pick(second, LEARN[0], PLAIN[0])).status).toBe(202);
+    await settled(second);
+    const row = (id) => db.keyword_imports.find((r) => r.id === id);
+    expect(row(first)).toMatchObject({ used: 1, groups_written: 1, prompts_written: 0 });
+    expect(row(second)).toMatchObject({ used: 1, groups_written: 1, prompts_written: 2 });
+    expect(await listed()).toMatchObject({ all: 6, used: 2 });
+    expect(await listed('&state=used')).toMatchObject({ total: 2 });
+  });
+
+  it('keeps every list 30 days from the last one written from', async () => {
+    const first = await group(LEARN);
+    await later();
+    const second = await group(PLAIN);
+    const soon = new Date(Date.now() + 864e5).toISOString();
+    for (const row of db.keyword_imports) row.expires_at = soon;
+    await pick(second, PLAIN[0]);
+    await settled(second);
+    const days = (id) =>
+      (new Date(db.keyword_imports.find((r) => r.id === id).expires_at) - Date.now()) / 864e5;
+    expect(Math.round(days(first))).toBe(30);
+    expect(Math.round(days(second))).toBe(30);
+  });
+
+  it('takes keywords out of every list that has them', async () => {
+    db.prompts = [{ text: 'How to dry boots?', is_active: true }];
+    const first = await group([...PRICE, ...LEARN]);
+    await later();
+    const second = await group([LEARN[0], 'red socks']);
+    const res = await call('POST', '/remove', {
+      brandId: BRAND,
+      keywords: [LEARN[0].toUpperCase(), 'how to dry boots', PRICE[0], 'never sent'],
+    });
+    expect(res).toEqual({ status: 200, body: { removed: 3 } });
+    expect(texts(await listed())).toEqual([...PRICE.slice(1), LEARN[1], 'red socks'].sort());
+    const row = (id) => db.keyword_imports.find((r) => r.id === id);
+    expect(row(first)).toMatchObject({ keywords: 4, covered: 0 });
+    expect(row(second)).toMatchObject({ keywords: 1 });
+    expect(named(await offerOf(first), 'trail').size).toBe(3);
+
+    // The last one of a list ends it, and the brand's list goes on.
+    await call('POST', '/remove', { brandId: BRAND, keywords: ['red socks'] });
+    expect(await listed()).toMatchObject({ importId: first, all: 4 });
+    expect((await call('GET', `/?brandId=${BRAND}`)).body.import.id).toBe(first);
+  });
+
+  it('neither takes one out nor writes while a round of another list runs', async () => {
+    const first = await group(LEARN);
+    await later();
+    const second = await group(PLAIN);
+    Object.assign(
+      db.keyword_imports.find((r) => r.id === first),
+      { status: 'writing', work_started_at: new Date().toISOString() },
+    );
+    expect(await listed()).toMatchObject({ importId: second, running: true, all: 6 });
+    const out = await call('POST', '/remove', { brandId: BRAND, keywords: [PLAIN[0]] });
+    expect([out.status, out.body.code]).toEqual([409, 'running']);
+    const write = await pick(second, PLAIN[0]);
+    expect([write.status, write.body.code]).toEqual([409, 'running']);
+    expect((await listed()).all).toBe(6);
+  });
+
+  it('has nothing before the first list', async () => {
+    expect(await listed()).toMatchObject({ importId: null, all: 0, total: 0, keywords: [] });
+  });
+
+  it('drops the oldest never written past 50,000 keywords together', async () => {
+    const [first, second] = [await group(PRICE), (await later(), await group(LEARN))];
+    db.keyword_imports.find((r) => r.id === second).keywords = 50_000;
+    await later();
+    const third = await group(PLAIN);
+    expect([...new Set(db.keyword_import_groups.map((g) => g.import_id))]).toEqual([third]);
+    expect(db.keyword_imports.find((r) => r.id === first).status).toBe('failed');
+    expect(await listed()).toMatchObject({ importId: third, all: 3 });
   });
 });
 
@@ -650,7 +763,7 @@ describe('limits', () => {
     expect((await offerOf(id)).groups).toHaveLength(1);
   });
 
-  it('keeps one unwritten list a brand, and groups ten a day', async () => {
+  it('keeps every list, and groups ten a day', async () => {
     const written = await group(PRICE);
     await call('POST', `/${written}/next`);
     await settled(written);
@@ -661,8 +774,7 @@ describe('limits', () => {
       ids.push(await group(LEARN));
     }
     const kept = new Set(db.keyword_import_groups.map((g) => g.import_id));
-    expect([...kept]).toEqual([written, ids.at(-1)]);
-    expect((await call('POST', `/${ids[0]}/next`)).status).toBe(409);
+    expect([...kept]).toEqual([written, ...ids]);
     const refused = await call('POST', '/', { brandId: BRAND });
     expect([refused.status, refused.body.code]).toEqual([429, 'imports_per_day']);
   });

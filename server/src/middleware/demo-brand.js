@@ -358,6 +358,7 @@ export const DEMO_GUARDED = [
   guard('DELETE /integrations/:provider/brands/:brandId', brandIn('path')),
   // Keyword imports (keyword-imports.js, #3645): a demo brand imports nothing.
   guard('POST /keyword-imports', brandIn('body')),
+  guard('POST /keyword-imports/remove', brandIn('body')),
   guard('PUT /keyword-imports/:id/chunks/:seq', rowIn('keyword_imports', 'path')),
   guard('POST /keyword-imports/:id/start', rowIn('keyword_imports', 'path')),
   guard('POST /keyword-imports/:id/next', rowIn('keyword_imports', 'path')),

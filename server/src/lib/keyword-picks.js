@@ -3,23 +3,23 @@
  * ones too: the rounds leave used keywords out (00758), and this is how one
  * is used again, for as many as 100 prompts.
  *
- * The keywords are the import's own, read by it: its groups' and the ones it
- * left out as already tracked or used (LEFT_OUT_GROUP). Each picked keyword
- * becomes a group of its own for writeRound, under its group's topic and
- * catalog item. Many prompts of one keyword are written from different angles
+ * The keywords are the brand's own, over all its lists (keyword-list.js):
+ * their groups' and the ones they left out as already tracked or used
+ * (LEFT_OUT_GROUP). Each picked keyword becomes a group of its own for
+ * writeRound, under its group's topic and catalog item. Many prompts of one keyword are written from different angles
  * (PICK_ANGLES), a part for each, and told what the brand asks already, so
  * they don't repeat each other.
  */
 
-import supabaseAdmin from '../config/supabase.js';
-import { KEYWORD_IMPORT_SOURCE, LEFT_OUT_GROUP, keywordKey } from './keyword-groups.js';
+import { LEFT_OUT_GROUP, keywordKey } from './keyword-groups.js';
+import { mergedKeywords, readListGroups, writtenPrompts } from './keyword-list.js';
 import { assignTopics } from './keyword-topics.js';
 import { promptRepeatKey } from './topic-prompts-scale.js';
 import {
+  brandImports,
   brandTopics,
   groupTopics,
   matchOf,
-  readAll,
   readMatches,
   usedKeywords,
 } from './keyword-import-job.js';
@@ -28,89 +28,32 @@ import {
 export const MAX_PICKS = 100;
 /** Prompts one keyword gets at most. */
 export const MAX_PER_PICK = 100;
-/** Keywords one search answers with. */
-export const SHOWN = 100;
-
-/** The import's groups with their keywords, best first. */
-const readGroups = (imp) =>
-  readAll(() =>
-    supabaseAdmin
-      .from('keyword_import_groups')
-      .select(
-        'id, key, label, other, status, prompts, rounds, keywords, catalog_category_id, catalog_product_id',
-      )
-      .eq('import_id', imp.id)
-      .order('rank'),
-  );
-
-/** The prompts the brand has from its keyword lists: a prompt's text and its keywords' keys. */
-async function writtenPrompts(brandId) {
-  const rows = await readAll(() =>
-    supabaseAdmin
-      .from('prompt_suggestions')
-      .select('id, suggested_text, source_data')
-      .eq('brand_id', brandId)
-      .eq('source', KEYWORD_IMPORT_SOURCE)
-      .order('id'),
-  );
-  return rows.map((r) => ({
-    text: r.suggested_text,
-    keys: new Set((r.source_data?.keywords ?? []).map(keywordKey)),
-  }));
-}
-
-/**
- * The import's keywords, most searched first, those with `q` in them and of
- * `state` ('all', 'used' or 'unused'): `total` of them, and the first SHOWN,
- * each with the `prompts` written for it and whether it is `used`.
- */
-export async function listKeywords(imp, { q = '', state = 'all' } = {}) {
-  const [groups, used, prompts] = await Promise.all([
-    readGroups(imp),
-    usedKeywords(imp.brand_id),
-    writtenPrompts(imp.brand_id),
-  ]);
-  const counts = new Map();
-  for (const p of prompts) for (const key of p.keys) counts.set(key, (counts.get(key) ?? 0) + 1);
-  const search = promptRepeatKey(q);
-  const found = groups
-    .flatMap((g) => (g.keywords ?? []).map((k) => ({ ...k, covered: k.covered === true })))
-    .filter((k) => !search || promptRepeatKey(k.text).includes(search))
-    .map((k) => {
-      const key = keywordKey(k.text);
-      return {
-        text: k.text,
-        volume: k.volume ?? null,
-        prompts: counts.get(key) ?? 0,
-        used: k.covered || used.has(key),
-        // By a tracked prompt, so none may be written for it here.
-        covered: k.covered,
-      };
-    })
-    .filter((k) => state === 'all' || k.used === (state === 'used'))
-    .sort((a, b) => (b.volume ?? -1) - (a.volume ?? -1));
-  return { total: found.length, keywords: found.slice(0, SHOWN) };
-}
 
 /**
  * The picked keywords as writeRound takes them: `groups`, one a keyword, and
- * `settling`, the import's groups they are from, each with its unused
- * keywords. `picks`: [{ text, prompts }]. Null when one isn't the import's.
+ * `settling`, the groups they are from, each with its unused keywords and its
+ * list (`import_id`), which may be another than `imp`, the one the round runs
+ * on. `picks`: [{ text, prompts }]. Null when one isn't in the brand's list.
  */
 export async function pickedGroups(imp, picks) {
+  const imports = await brandImports(imp.brand_id);
   const [rows, used, prompts, topics] = await Promise.all([
-    readGroups(imp),
+    readListGroups(imports),
     usedKeywords(imp.brand_id),
     writtenPrompts(imp.brand_id),
     brandTopics(imp.brand_id),
   ]);
-  const byText = new Map();
-  for (const group of rows)
-    for (const keyword of group.keywords ?? []) byText.set(keyword.text, { keyword, group });
-  const found = picks.map((p) => byText.get(p.text));
+  const list = mergedKeywords(rows);
+  const found = picks.map((p) => list.get(promptRepeatKey(p.text)));
   if (found.includes(undefined)) return null;
 
-  const { byGroup, names } = await groupTopics(imp, topics);
+  const byGroup = new Map();
+  const names = new Set();
+  for (const from of imports.filter((i) => found.some((f) => f.group.import_id === i.id))) {
+    const own = await groupTopics(from, topics);
+    for (const [id, topic] of own.byGroup) byGroup.set(id, topic);
+    for (const name of own.names) names.add(name);
+  }
   const leftOut = ({ group }) => group.key === LEFT_OUT_GROUP;
   // One left out has no group: its topic comes from its words, after the
   // topics the list made, which count toward the most it may make.
