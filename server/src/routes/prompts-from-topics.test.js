@@ -144,7 +144,8 @@ describe('POST /api/prompts/from-topics', () => {
     await fromTopics({ siteType: 'b2b' });
     await fromTopics({});
     for (const [{ system: rules }] of generateObject.mock.calls) {
-      expect(rules).not.toContain('online store');
+      expect(rules).not.toContain('This brand is an online store');
+      expect(rules).toContain('WHAT THE PERSON IS AFTER');
       expect(rules).toContain(
         '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.\nIMPORTANT:',
       );
