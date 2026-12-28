@@ -8,7 +8,7 @@
  * background. Without it every trend would show a step on the day of the
  * change, and the change alerts would take it for a real one.
  *
- * Resumable: a brand is noted in mention_recounts (00756) once it is done, so
+ * Resumable: a brand is noted in mention_recounts (00757) once it is done, so
  * a restart goes on with the rest, and with every brand done a start costs
  * two reads. A brand that failed is tried again on the next start.
  *
@@ -53,7 +53,7 @@ export async function recountOldMentions({
   version = MENTION_COUNT_VERSION,
   pauseMs = BRAND_PAUSE_MS,
 } = {}) {
-  // Read first: without the table (00756 not applied) no brand is touched, as
+  // Read first: without the table (00757 not applied) no brand is touched, as
   // each start would count them all again.
   const counted = new Map(
     (await readAll('mention_recounts', 'brand_id, version', 'brand_id')).map((row) => [

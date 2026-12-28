@@ -1217,7 +1217,7 @@ server.listen(PORT, async () => {
   fillOpportunityImpactOnStart();
 
   // Stored answers counted again after the way mentions are counted changed
-  // (00756), brand by brand in the background, so trends show no step.
+  // (00757), brand by brand in the background, so trends show no step.
   recountOldMentionsOnStart();
 
   // Rebuild the citation rollups of brands whose prompts changed topic

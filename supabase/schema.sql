@@ -103818,10 +103818,10 @@ comment on function public.action_scorecard(uuid, timestamptz, text) is
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00756_mention_recounts.sql
+-- migrations/00757_mention_recounts.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00756: which way of counting mentions a brand's stored answers have
+-- 00757: which way of counting mentions a brand's stored answers have
 -- ============================================================================
 -- An answer's mentions are counted when it is saved. When the counting itself
 -- changes (a mention counted once, Google AI Mode's sources left out), stored
@@ -103842,7 +103842,7 @@ create table if not exists public.mention_recounts (
 );
 
 comment on table public.mention_recounts is
-  'The version of the mention counting each brand''s stored answers were last counted with (00756). A brand without a row, or with a lower version, is counted again on the server''s next start. Server only.';
+  'The version of the mention counting each brand''s stored answers were last counted with (00757). A brand without a row, or with a lower version, is counted again on the server''s next start. Server only.';
 
 alter table public.mention_recounts enable row level security;
 revoke all on public.mention_recounts from public, anon, authenticated;
