@@ -25575,6 +25575,8 @@
         "share": "공유 링크",
         "notification": "알림",
         "agent": "에이전트 및 스킬",
+        "content": "콘텐츠",
+        "suggestion": "추천",
         "site_audit": "사이트 감사",
         "export": "파일 내보내기",
         "import": "가져오기"
@@ -25709,6 +25711,19 @@
         "import": {
           "added": "데이터를 가져왔습니다"
         },
+        "content": {
+          "written": "콘텐츠를 작성하게 했습니다"
+        },
+        "suggestion": {
+          "accepted": "추천을 수락했습니다",
+          "accepted_prompt": "{count, plural, other {Prompt 추천 #개}}를 수락했습니다",
+          "accepted_topic": "{count, plural, other {주제 추천 #개}}를 수락했습니다",
+          "accepted_opportunity": "{count, plural, other {콘텐츠 기회 #개}}를 수락했습니다",
+          "dismissed": "추천을 무시했습니다",
+          "dismissed_prompt": "{count, plural, other {Prompt 추천 #개}}를 무시했습니다",
+          "dismissed_topic": "{count, plural, other {주제 추천 #개}}를 무시했습니다",
+          "dismissed_opportunity": "{count, plural, other {콘텐츠 기회 #개}}를 무시했습니다"
+        },
         "site_audit": {
           "started": "{count, plural, other {#개 페이지}}의 사이트 감사를 시작했습니다"
         }
@@ -25718,7 +25733,9 @@
       "via": {
         "dashboard": "대시보드에서",
         "api": "Public API를 통해",
-        "mcp": "MCP를 통해"
+        "mcp": "MCP를 통해",
+        "chat": "Chat을 통해",
+        "agent": "에이전트를 통해"
       },
       "areaGroups": {
         "access": "보안 및 액세스",
@@ -25756,6 +25773,14 @@
       },
       "runSkills": "{count, plural, other {스킬: {list}}}",
       "skillPickedByChat": "채팅이 선택함",
+      "contentKinds": {
+        "page": "새 페이지",
+        "optimization": "페이지 최적화",
+        "edits": "{count, plural, other {수정 #건}}",
+        "brief": "콘텐츠 브리프",
+        "faqs": "{count, plural, other {페이지 #개}}의 FAQ",
+        "ads": "{count, plural, other {광고 초안 #개}}"
+      },
       "transferRows": "{count, plural, other {#개 행}}",
       "transferKinds": {
         "prompts": "Prompts",

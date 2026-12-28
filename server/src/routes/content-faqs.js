@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { assertBrandAccess } from '../lib/access.js';
+import { logContentWritten } from '../lib/activity-usage.js';
 import {
   ADD_SIZE,
   CHECK_SIZE,
@@ -255,6 +256,14 @@ router.post(
     const { orgId } = await assertWriter(input.brandId, req.user.id, MAY);
     const result = await approveSets(input.brandId, input.ids, { orgId, userId: req.user.id });
     if (result.approved) wakeFaqWorker();
+    // The answers are written now: how many pages' (#3891).
+    void logContentWritten({
+      orgId,
+      brandId: input.brandId,
+      actorId: req.user.id,
+      kind: 'faqs',
+      count: result.approved,
+    });
     return result;
   }),
 );

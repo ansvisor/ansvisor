@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { noteDraftWritten } from '@/lib/activity-log/suggestions';
 import { updateOpportunityStatus } from '@/lib/actions/content';
 import { createContentDraft } from '@/lib/actions/content-drafts';
 import { actorOf } from '@/lib/chat/actor/access';
@@ -71,6 +72,18 @@ function draftStart(
   };
 }
 
+/** The new draft's id, once the page Chat wrote in it is noted for the activity log; a bare title isn't. */
+function noted(
+  ctx: ChatToolContext,
+  input: { method: DraftMethod; body_html?: string },
+  draftId: string,
+): string {
+  if (input.body_html) {
+    noteDraftWritten(ctx, draftId, input.method === 'optimize' ? 'optimization' : 'page');
+  }
+  return draftId;
+}
+
 export const WRITE_TOOLS = [
   defineTool({
     name: 'create_draft',
@@ -120,14 +133,22 @@ export const WRITE_TOOLS = [
       .superRefine(refuseMissingFacts),
     run: async (ctx, input) =>
       (await refuseBannedPhrases({ brandId: input.brand_id }, [input.title, input.body_html])) ??
-      createContentDraft(input.brand_id, draftStart(input, ctx.chat, { asRun: false })),
+      noted(
+        ctx,
+        input,
+        await createContentDraft(input.brand_id, draftStart(input, ctx.chat, { asRun: false })),
+      ),
     sessionFree: true,
     runFor: async (ctx, input) =>
       (await refuseBannedPhrases({ brandId: input.brand_id }, [input.title, input.body_html])) ??
-      createContentDraftFor(
-        actorOf(ctx),
-        input.brand_id,
-        draftStart(input, ctx.chat, { asRun: true }),
+      noted(
+        ctx,
+        input,
+        await createContentDraftFor(
+          actorOf(ctx),
+          input.brand_id,
+          draftStart(input, ctx.chat, { asRun: true }),
+        ),
       ),
     // The page it saved (CHAT-06 item 6): a document, open in the Content Editor. Filed as the
     // draft keeps it: cleaned, so no script or handler a page it read slipped in goes out.

@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { noteSuggestionsById } from '@/lib/activity-log/suggestions';
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { hasFeature } from '@/config/plans';
@@ -454,6 +455,7 @@ async function markIdeasAdded(ideas: { id: string; promptId: string }[]): Promis
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) return;
+  const added: string[] = [];
   await Promise.all(
     ideas.map(async ({ id, promptId }) => {
       try {
@@ -468,10 +470,12 @@ async function markIdeasAdded(ideas: { id: string; promptId: string }[]): Promis
             body: JSON.stringify({ promptId }),
           },
         );
-        if (!res.ok) console.error('[today] a prompt idea was not marked added:', res.status);
+        if (res.ok) added.push(id);
+        else console.error('[today] a prompt idea was not marked added:', res.status);
       } catch (err) {
         console.error('[today] a prompt idea was not marked added:', err);
       }
     }),
   );
+  noteSuggestionsById(supabase, { kind: 'prompt', decision: 'accepted', ids: added });
 }

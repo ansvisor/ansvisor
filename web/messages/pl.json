@@ -25594,6 +25594,8 @@
         "share": "Linki do udostępniania",
         "notification": "Powiadomienia",
         "agent": "Agenci i umiejętności",
+        "content": "Treści",
+        "suggestion": "Sugestie",
         "site_audit": "Audyt witryny",
         "export": "Eksporty plików",
         "import": "Importy"
@@ -25728,6 +25730,19 @@
         "import": {
           "added": "Zaimportowano dane"
         },
+        "content": {
+          "written": "Zlecenie napisania treści"
+        },
+        "suggestion": {
+          "accepted": "Zaakceptowane sugestie",
+          "accepted_prompt": "Zaakceptowano {count, plural, one {# sugestię Promptu} few {# sugestie Promptów} many {# sugestii Promptów} other {# sugestii Promptów}}",
+          "accepted_topic": "Zaakceptowano {count, plural, one {# sugestię tematu} few {# sugestie tematów} many {# sugestii tematów} other {# sugestii tematów}}",
+          "accepted_opportunity": "Zaakceptowano {count, plural, one {# okazję na treści} few {# okazje na treści} many {# okazji na treści} other {# okazji na treści}}",
+          "dismissed": "Odrzucone sugestie",
+          "dismissed_prompt": "Odrzucono {count, plural, one {# sugestię Promptu} few {# sugestie Promptów} many {# sugestii Promptów} other {# sugestii Promptów}}",
+          "dismissed_topic": "Odrzucono {count, plural, one {# sugestię tematu} few {# sugestie tematów} many {# sugestii tematów} other {# sugestii tematów}}",
+          "dismissed_opportunity": "Odrzucono {count, plural, one {# okazję na treści} few {# okazje na treści} many {# okazji na treści} other {# okazji na treści}}"
+        },
         "site_audit": {
           "started": "Rozpoczęto audyt witryny: {count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
         }
@@ -25737,7 +25752,9 @@
       "via": {
         "dashboard": "Z panelu",
         "api": "Przez Public API",
-        "mcp": "Przez MCP"
+        "mcp": "Przez MCP",
+        "chat": "Przez Chat",
+        "agent": "Przez agenta"
       },
       "areaGroups": {
         "access": "Bezpieczeństwo i dostęp",
@@ -25775,6 +25792,14 @@
       },
       "runSkills": "{count, plural, one {Umiejętność: {list}} few {Umiejętności: {list}} many {Umiejętności: {list}} other {Umiejętności: {list}}}",
       "skillPickedByChat": "Wybrana przez Czat",
+      "contentKinds": {
+        "page": "Nowa strona",
+        "optimization": "Optymalizacja strony",
+        "edits": "{count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmian}}",
+        "brief": "Brief treści",
+        "faqs": "FAQ dla {count, plural, one {# strony} other {# stron}}",
+        "ads": "{count, plural, one {# szkic reklamy} few {# szkice reklam} many {# szkiców reklam} other {# szkiców reklam}}"
+      },
       "transferRows": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
       "transferKinds": {
         "prompts": "Prompts",

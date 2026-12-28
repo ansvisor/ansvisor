@@ -469,14 +469,14 @@ export async function assertEveryBrand(brandIds, userId) {
  * Assert that every content opportunity in `ids` belongs to the caller's org.
  * Ignores ids that don't exist (they simply aren't acted on); throws 403 if any
  * matched opportunity belongs to another org.
- * @returns {Promise<object[]>} the matched opportunity rows (`id`, `brand_id`)
+ * @returns {Promise<object[]>} the matched opportunity rows (`id`, `brand_id`, `status`)
  */
 export async function assertOpportunitiesAccess(ids, userId) {
   const access = await brandAccessOf(userId);
 
   const { data: opps } = await supabaseAdmin
     .from('content_opportunities')
-    .select('id, brand_id')
+    .select('id, brand_id, status')
     .in('id', ids);
 
   if (!opps || opps.length === 0) {

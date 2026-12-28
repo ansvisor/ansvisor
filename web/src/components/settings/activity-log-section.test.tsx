@@ -298,6 +298,12 @@ describe('ActivityLogSection', () => {
           row('f', 'export.sent', { app: 'google-sheets', rows: 1 }),
           row('g', 'export.sent', { app: 'notion' }),
           row('h', 'import.added', { kind: 'keywords', rows: 300 }),
+          row('i', 'content.written', { kind: 'page', count: 1, via: 'chat' }),
+          row('j', 'content.written', { kind: 'faqs', count: 3 }),
+          row('k', 'content.written', { redacted: true }),
+          row('l', 'suggestion.accepted', { kind: 'prompt', count: 40 }),
+          row('m', 'suggestion.dismissed', { kind: 'opportunity', count: 1, via: 'agent' }),
+          row('n', 'suggestion.dismissed', { redacted: true }),
         ],
       }),
     );
@@ -311,6 +317,12 @@ describe('ActivityLogSection', () => {
       'Exported data to Google Sheets1 row',
       'Exported data to Notion',
       'Imported dataKeywords · 300 rows',
+      'Had content writtenNew page · Through Chat',
+      'Had content writtenFAQs for 3 pages',
+      'Had content written',
+      'Accepted 40 prompt suggestions',
+      'Dismissed 1 content opportunityThrough an agent',
+      'Dismissed suggestions',
     ]);
   });
 

@@ -25548,6 +25548,8 @@
         "share": "分享链接",
         "notification": "通知",
         "agent": "智能体与技能",
+        "content": "内容",
+        "suggestion": "建议",
         "site_audit": "网站审计",
         "export": "文件导出",
         "import": "导入"
@@ -25682,6 +25684,19 @@
         "import": {
           "added": "导入了数据"
         },
+        "content": {
+          "written": "让 AI 撰写了内容"
+        },
+        "suggestion": {
+          "accepted": "接受了建议",
+          "accepted_prompt": "接受了 {count, plural, other {# 条 Prompt 建议}}",
+          "accepted_topic": "接受了 {count, plural, other {# 条主题建议}}",
+          "accepted_opportunity": "接受了 {count, plural, other {# 个内容机会}}",
+          "dismissed": "忽略了建议",
+          "dismissed_prompt": "忽略了 {count, plural, other {# 条 Prompt 建议}}",
+          "dismissed_topic": "忽略了 {count, plural, other {# 条主题建议}}",
+          "dismissed_opportunity": "忽略了 {count, plural, other {# 个内容机会}}"
+        },
         "site_audit": {
           "started": "启动了 {count, plural, other {# 个页面}}的网站审计"
         }
@@ -25691,7 +25706,9 @@
       "via": {
         "dashboard": "来自控制台",
         "api": "通过 Public API",
-        "mcp": "通过 MCP"
+        "mcp": "通过 MCP",
+        "chat": "通过 Chat",
+        "agent": "通过智能体"
       },
       "areaGroups": {
         "access": "安全与访问",
@@ -25729,6 +25746,14 @@
       },
       "runSkills": "{count, plural, other {技能：{list}}}",
       "skillPickedByChat": "由聊天选择",
+      "contentKinds": {
+        "page": "新页面",
+        "optimization": "页面优化",
+        "edits": "{count, plural, other {# 处修改}}",
+        "brief": "内容简报",
+        "faqs": "{count, plural, other {# 个页面}}的常见问题",
+        "ads": "{count, plural, other {# 份广告草稿}}"
+      },
       "transferRows": "{count, plural, other {# 行}}",
       "transferKinds": {
         "prompts": "Prompts",

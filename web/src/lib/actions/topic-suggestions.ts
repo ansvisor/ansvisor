@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createTopic } from '@/lib/actions/topic';
 import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { API_BASE_URL } from '@/config/api';
+import { noteSuggestions, noteSuggestionsById } from '@/lib/activity-log/suggestions';
 import { NO_ANSWER, responseFailure, type ReadFailure } from '@/lib/api-failure';
 
 const AEO_SERVER_URL = API_BASE_URL;
@@ -229,6 +230,15 @@ export async function dismissTopicSuggestion(suggestionId: string): Promise<{ su
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Server error: ${res.status}`);
   }
+  try {
+    noteSuggestionsById(await createClient(), {
+      kind: 'topic',
+      decision: 'dismissed',
+      ids: [suggestionId],
+    });
+  } catch (err) {
+    console.error('Activity log: could not note a topic dismissed:', err);
+  }
   return res.json();
 }
 
@@ -266,6 +276,12 @@ export async function acceptTopicSuggestion(suggestionId: string): Promise<{ top
     console.error('[topic-suggestions] accept ack failed:', await ack.text().catch(() => ''));
   }
 
+  noteSuggestions(supabase, {
+    kind: 'topic',
+    decision: 'accepted',
+    brandId: row.brand_id,
+    count: 1,
+  });
   revalidatePath('/dashboard/prompts/topics');
   return { topicId: topic.id };
 }

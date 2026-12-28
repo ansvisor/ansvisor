@@ -25592,6 +25592,8 @@
         "share": "Paylaşım linkleri",
         "notification": "Bildirimler",
         "agent": "Ajanlar ve yetenekler",
+        "content": "İçerik",
+        "suggestion": "Öneriler",
         "site_audit": "Site Denetimi",
         "export": "Dosya dışa aktarmaları",
         "import": "İçe aktarmalar"
@@ -25726,6 +25728,19 @@
         "import": {
           "added": "Veri içe aktardı"
         },
+        "content": {
+          "written": "İçerik yazdırdı"
+        },
+        "suggestion": {
+          "accepted": "Önerileri kabul etti",
+          "accepted_prompt": "{count, plural, other {# Prompt önerisini}} kabul etti",
+          "accepted_topic": "{count, plural, other {# konu önerisini}} kabul etti",
+          "accepted_opportunity": "{count, plural, other {# içerik fırsatını}} kabul etti",
+          "dismissed": "Önerileri kapattı",
+          "dismissed_prompt": "{count, plural, other {# Prompt önerisini}} kapattı",
+          "dismissed_topic": "{count, plural, other {# konu önerisini}} kapattı",
+          "dismissed_opportunity": "{count, plural, other {# içerik fırsatını}} kapattı"
+        },
         "site_audit": {
           "started": "{count, plural, one {# sayfa} other {# sayfa}} için Site Denetimi başlattı"
         }
@@ -25735,7 +25750,9 @@
       "via": {
         "dashboard": "Panelden",
         "api": "Public API üzerinden",
-        "mcp": "MCP üzerinden"
+        "mcp": "MCP üzerinden",
+        "chat": "Chat üzerinden",
+        "agent": "Bir ajan üzerinden"
       },
       "areaGroups": {
         "access": "Güvenlik ve erişim",
@@ -25773,6 +25790,14 @@
       },
       "runSkills": "{count, plural, one {Yetenek: {list}} other {Yetenekler: {list}}}",
       "skillPickedByChat": "Chat seçti",
+      "contentKinds": {
+        "page": "Yeni sayfa",
+        "optimization": "Sayfa optimizasyonu",
+        "edits": "{count, plural, other {# düzenleme}}",
+        "brief": "İçerik brief’i",
+        "faqs": "{count, plural, other {# sayfa}} için SSS",
+        "ads": "{count, plural, other {# reklam taslağı}}"
+      },
       "transferRows": "{count, plural, one {# satır} other {# satır}}",
       "transferKinds": {
         "prompts": "Prompts",

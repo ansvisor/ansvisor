@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { noteDraftWritten } from '@/lib/activity-log/suggestions';
 import { publishDraftToCms, sendDraftToCms, sendDraftToWebhook } from '@/lib/actions/cms-send';
 import { takeDownDraft } from '@/lib/actions/cms-take-down';
 import {
@@ -68,6 +69,18 @@ const changed = (output: unknown): output is { ok: true; beforeVersionId: string
   (output as { ok?: unknown }).ok === true &&
   typeof (output as { beforeVersionId?: unknown }).beforeVersionId === 'string';
 
+/** The change's result, once a page Chat rewrote is noted for the activity log; a title alone isn't. */
+function noted<T>(
+  ctx: ChatToolContext,
+  input: { draft_id: string; body_html?: string },
+  output: T,
+): T {
+  if (input.body_html !== undefined && changed(output)) {
+    noteDraftWritten(ctx, input.draft_id, 'edits');
+  }
+  return output;
+}
+
 export const CONTENT_TOOLS = [
   defineTool({
     name: 'update_draft',
@@ -100,16 +113,27 @@ export const CONTENT_TOOLS = [
       })
       .superRefine(refuseChatSentenceTitle)
       .superRefine(refuseMissingFacts),
-    run: async (_ctx, input) =>
+    run: async (ctx, input) =>
       (await refuseBannedPhrases({ draftId: input.draft_id }, [input.title, input.body_html])) ??
-      updateContentDraft(input.draft_id, { title: input.title, bodyHtml: input.body_html }),
+      noted(
+        ctx,
+        input,
+        await updateContentDraft(input.draft_id, {
+          title: input.title,
+          bodyHtml: input.body_html,
+        }),
+      ),
     sessionFree: true,
     runFor: async (ctx, input) =>
       (await refuseBannedPhrases({ draftId: input.draft_id }, [input.title, input.body_html])) ??
-      updateContentDraftFor(actorOf(ctx), input.draft_id, {
-        title: input.title,
-        bodyHtml: input.body_html,
-      }),
+      noted(
+        ctx,
+        input,
+        await updateContentDraftFor(actorOf(ctx), input.draft_id, {
+          title: input.title,
+          bodyHtml: input.body_html,
+        }),
+      ),
     // The page's next version in this chat (CHAT-25 §6, W4-12a): filed as the page Chat made is,
     // its card saying what changed. A change of the title alone makes none.
     deliverable: (input, output) =>

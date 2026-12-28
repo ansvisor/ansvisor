@@ -20,6 +20,12 @@ import { selectInChunks } from '../lib/chunked-in.js';
 import { isRedirect, postJson } from '../lib/safe-post.js';
 import { webhookTestLimiter } from '../middleware/rate-limiter.js';
 import { recordActivity } from '../lib/activity-log.js';
+import {
+  logContentWritten,
+  logOpportunities,
+  opportunityDecision,
+  viaOf,
+} from '../lib/activity-usage.js';
 import { deliverWebhook } from '../lib/webhook-deliveries.js';
 import {
   MANAGER_ROLES,
@@ -122,6 +128,29 @@ function mapOpportunityRow(stored, competitors = []) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+/**
+ * Opportunities a person accepted or dismissed, in the activity log (#3891):
+ * not waited for. `before`: the rows as they were, checked to be theirs, so
+ * the workspace is the person's own.
+ */
+function noteOpportunities(req, before, status) {
+  void (async () => {
+    try {
+      if (!before.some((row) => opportunityDecision(row.status, status))) return;
+      const orgId = await getOrgIdForUser(req.user.id);
+      await logOpportunities({
+        orgId,
+        actorId: req.user.id,
+        from: before,
+        to: status,
+        via: viaOf(req),
+      });
+    } catch (err) {
+      req.log.error({ err }, 'opportunity decision not logged');
+    }
+  })();
 }
 
 /** Generating opportunities and briefs costs AI: admins and managers start it (2026-10-29). */
@@ -922,7 +951,7 @@ router.post('/bulk/status', async (req, res) => {
         .json({ error: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
     }
 
-    await assertOpportunitiesAccess(ids, req.user.id);
+    const before = await assertOpportunitiesAccess(ids, req.user.id);
     await assertRole(
       req.user.id,
       MANAGER_ROLES,
@@ -938,6 +967,12 @@ router.post('/bulk/status', async (req, res) => {
 
     if (error) throw new Error(error.message);
 
+    const updated = new Set((data ?? []).map((row) => row.id));
+    noteOpportunities(
+      req,
+      before.filter((row) => updated.has(row.id)),
+      status,
+    );
     return res.json({ updated: data?.length || 0 });
   } catch (error) {
     req.log.error({ err: error }, 'bulk status update error');
@@ -1058,6 +1093,7 @@ router.post('/bulk/send-webhook', async (req, res) => {
     const serverUrl =
       process.env.PUBLIC_SERVER_URL || `http://localhost:${process.env.PORT || 3001}`;
     let sent = 0;
+    const went = [];
     let failed = 0;
     // Failed because the address redirects: every row meets the same one.
     let redirected = 0;
@@ -1135,11 +1171,13 @@ router.post('/bulk/send-webhook', async (req, res) => {
           .eq('updated_at', stored.updated_at);
 
         sent++;
+        went.push(stored);
       } catch {
         failed++;
       }
     }
 
+    noteOpportunities(req, went, 'sent');
     return res.json({ sent, failed, redirected });
   } catch (error) {
     req.log.error({ err: error }, 'bulk send webhook error');
@@ -1210,6 +1248,7 @@ router.patch('/:id/status', async (req, res) => {
     if (error) throw new Error(error.message);
     if (!data) return res.status(404).json({ error: 'Opportunity not found' });
 
+    noteOpportunities(req, [current], status);
     return res.json(mapOpportunityRow(data, await competitorNames(data.brand_id)));
   } catch (error) {
     req.log.error({ err: error }, 'update opportunity status error');
@@ -1319,6 +1358,7 @@ router.post('/:id/send-webhook', async (req, res) => {
       });
     }
     const responseBody = webhookRes.answer;
+    noteOpportunities(req, [stored], 'sent');
 
     const { data: statusUpdate } = await supabaseAdmin
       .from('content_opportunities')
@@ -1890,6 +1930,11 @@ router.post('/:id/brief', async (req, res) => {
     // No model from the request: a brief isn't on the workspace's AI budget
     // (its count is), so the server's default runs, whatever a caller sends.
     const result = await generateBriefForOpportunity(id);
+    // One it had already isn't written again.
+    if (result.regenerated) {
+      const by = { orgId: userOrgId, brandId: opp.brand_id, actorId: req.user.id };
+      void logContentWritten({ ...by, kind: 'brief', via: viaOf(req) });
+    }
     const quota = await getBriefQuotaStatus(userOrgId);
     return res.json({ brief: result.brief, quota, regenerated: result.regenerated });
   } catch (error) {
@@ -1931,6 +1976,8 @@ router.post('/:id/action', async (req, res) => {
     // opportunity's own stored text is left as it is.
     const readable = cleanStoredOpportunity(opp, await competitorNames(opp.brand_id));
     const result = await sendToActionCenter(opp, { assetKey, userId: req.user.id, readable });
+    // Its status follows the action: taken up.
+    if (result.created) noteOpportunities(req, [opp], 'in_progress');
     return res.status(result.created ? 201 : 200).json(result);
   } catch (error) {
     req.log.error({ err: error }, 'send opportunity to action center error');

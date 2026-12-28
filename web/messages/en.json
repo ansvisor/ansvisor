@@ -25579,6 +25579,8 @@
         "share": "Share links",
         "notification": "Notifications",
         "agent": "Agents and skills",
+        "content": "Content",
+        "suggestion": "Suggestions",
         "site_audit": "Site Audit",
         "export": "File exports",
         "import": "Imports"
@@ -25713,6 +25715,19 @@
         "import": {
           "added": "Imported data"
         },
+        "content": {
+          "written": "Had content written"
+        },
+        "suggestion": {
+          "accepted": "Accepted suggestions",
+          "accepted_prompt": "Accepted {count, plural, one {# prompt suggestion} other {# prompt suggestions}}",
+          "accepted_topic": "Accepted {count, plural, one {# topic suggestion} other {# topic suggestions}}",
+          "accepted_opportunity": "Accepted {count, plural, one {# content opportunity} other {# content opportunities}}",
+          "dismissed": "Dismissed suggestions",
+          "dismissed_prompt": "Dismissed {count, plural, one {# prompt suggestion} other {# prompt suggestions}}",
+          "dismissed_topic": "Dismissed {count, plural, one {# topic suggestion} other {# topic suggestions}}",
+          "dismissed_opportunity": "Dismissed {count, plural, one {# content opportunity} other {# content opportunities}}"
+        },
         "site_audit": {
           "started": "Started a Site Audit of {count, plural, one {# page} other {# pages}}"
         }
@@ -25722,7 +25737,9 @@
       "via": {
         "dashboard": "From the dashboard",
         "api": "Through the Public API",
-        "mcp": "Through MCP"
+        "mcp": "Through MCP",
+        "chat": "Through Chat",
+        "agent": "Through an agent"
       },
       "areaGroups": {
         "access": "Security and access",
@@ -25760,6 +25777,14 @@
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
       "skillPickedByChat": "Picked by Chat",
+      "contentKinds": {
+        "page": "New page",
+        "optimization": "Page optimization",
+        "edits": "{count, plural, one {# edit} other {# edits}}",
+        "brief": "Content brief",
+        "faqs": "FAQs for {count, plural, one {# page} other {# pages}}",
+        "ads": "{count, plural, one {# ad draft} other {# ad drafts}}"
+      },
       "transferRows": "{count, plural, one {# row} other {# rows}}",
       "transferKinds": {
         "prompts": "Prompts",
