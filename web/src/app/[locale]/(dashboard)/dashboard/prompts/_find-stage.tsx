@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { Search } from 'lucide-react';
@@ -22,18 +23,21 @@ const CHOICES = [...SUGGESTION_STAGES].sort(
 /**
  * Find New Prompts' last part: which prompts to find, one row of choices
  * (owner, 2026-12-26: the menu fits a laptop's screen), the picked one's
- * meaning under it, what the stages are behind the (i), and the button that
- * starts the search. All of it stays in view when a short window makes the menu
+ * meaning under it, what the stages are behind the (i), how many to find, and
+ * the button that starts the search. All of it stays in view when a short window makes the menu
  * scroll: the sources scroll behind it. Only a very short one leaves the
  * button alone in view.
  */
 export function FindStage({
   stage,
   onStage,
+  count,
   onFind,
 }: {
   stage: SuggestionStage;
   onStage: (stage: SuggestionStage) => void;
+  /** How many to find: the row under the stages. */
+  count: ReactNode;
   onFind: () => void;
 }) {
   const t = useTranslations('prompts.suggestions.stage');
@@ -41,7 +45,7 @@ export function FindStage({
   return (
     <div
       data-slot="find-prompts-foot"
-      className="-mx-1 border-t bg-popover px-1 pt-1 [@media(min-height:560px)]:sticky [@media(min-height:560px)]:-bottom-1"
+      className="-mx-1 border-t bg-popover px-1 pt-1 [@media(min-height:620px)]:sticky [@media(min-height:620px)]:-bottom-1"
     >
       <DropdownMenuGroup data-slot="find-prompts-stage">
         <DropdownMenuLabel className="flex items-center justify-between gap-2">
@@ -102,6 +106,7 @@ export function FindStage({
           </p>
         </div>
       </DropdownMenuGroup>
+      {count}
       {/* Stays in reach when a short window makes the menu scroll. */}
       <div className="sticky -bottom-1 bg-popover px-1.5 pb-1.5 pt-1">
         <DropdownMenuItem

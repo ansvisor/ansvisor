@@ -132,6 +132,7 @@ import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { DataSetsSource } from './_data-sets-source';
+import { FindCount } from './_find-count';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
 import { FirstListWelcome, FirstListWriting } from './_first-list';
@@ -1143,6 +1144,16 @@ export function SuggestionsCard({
 
   const onTopics = newTopics?.view === 'topics';
 
+  // Find New Prompts' last choice, above its button.
+  const findCount = (
+    <FindCount
+      counts={SUGGESTION_COUNTS}
+      count={count}
+      max={countMax}
+      onCount={(n) => setListCount(n as SuggestionCount)}
+    />
+  );
+
   return (
     // overflow-visible: the first prompts' bar sticks to the page's foot.
     <Card id="prompt-opportunities" className="overflow-visible">
@@ -1365,38 +1376,6 @@ export function SuggestionsCard({
                         onKeywords={() => openKeywords(null)}
                       />
                       <DropdownMenuSeparator />
-                      <div className="flex items-center gap-2 px-2 py-1.5 text-xs">
-                        <span id="find-prompts-count" className="font-medium text-muted-foreground">
-                          {t('count.label')}
-                        </span>
-                        <div
-                          role="group"
-                          aria-labelledby="find-prompts-count"
-                          data-slot="find-prompts-count"
-                          className="inline-flex h-7 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
-                        >
-                          {SUGGESTION_COUNTS.map((n) => (
-                            <button
-                              key={n}
-                              type="button"
-                              aria-pressed={count === n}
-                              disabled={n > countMax}
-                              onClick={() => setListCount(n)}
-                              className={cn(
-                                'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
-                                count === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                              )}
-                            >
-                              {n}
-                            </button>
-                          ))}
-                        </div>
-                        <InfoTip
-                          label={t('count.aboutLabel')}
-                          text={t('count.about', { max: countMax })}
-                        />
-                      </div>
-                      <DropdownMenuSeparator />
                       <DropdownMenuGroup data-slot="find-prompts-source">
                         <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           {t('from.label')}
@@ -1513,6 +1492,7 @@ export function SuggestionsCard({
                         // no stage to write them for (owner, 2026-12-24).
                         <DropdownMenuGroup data-slot="find-prompts-fanout">
                           <DropdownMenuSeparator />
+                          {findCount}
                           <DropdownMenuLabel className="flex items-center justify-between gap-2">
                             {t('from.fanoutTitle')}
                             <InfoTip
@@ -1548,6 +1528,7 @@ export function SuggestionsCard({
                         <FindStage
                           stage={listStage}
                           onStage={setListStage}
+                          count={findCount}
                           onFind={guard(
                             () => {
                               // A brand whose industry has no set picks one first.

@@ -1309,6 +1309,14 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(foot.querySelectorAll('[data-stage]')).toHaveLength(4);
     expect(foot.querySelector('[data-action="suggestions.startFind"]')).not.toBeNull();
     expect(foot.querySelector('[data-source]')).toBeNull();
+    // How many comes after the stages, above the button.
+    expect(
+      [
+        ...foot.querySelectorAll(
+          '[data-slot="find-prompts-stage"], [data-slot="find-prompts-count"], [data-action="suggestions.startFind"]',
+        ),
+      ].map((el) => el.getAttribute('data-slot')),
+    ).toEqual(['find-prompts-stage', 'find-prompts-count', 'dropdown-menu-item']);
   });
 
   it.each([
