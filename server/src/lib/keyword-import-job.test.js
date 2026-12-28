@@ -43,6 +43,14 @@ describe('batchRequest', () => {
     expect(text).toContain('"Tents one", "Tents two"');
   });
 
+  it('names the most searched keyword where searches are known, not for a picked one', () => {
+    const ask = (extra) =>
+      batchRequest({ brand: { name: 'Acme' }, groups: [group('a', 'Tents', extra)] });
+    expect(ask()).toContain('most searched: "Tents one"');
+    expect(ask({ picked: true })).not.toContain('most searched');
+    expect(ask({ keywords: [{ text: 'a' }, { text: 'b' }] })).not.toContain('most searched');
+  });
+
   it("names each group's stage, or leaves the pick to the model", () => {
     const text = batchRequest({
       brand: { name: 'Acme' },
@@ -84,6 +92,14 @@ describe('batchSystem', () => {
     expect(batchSystem({ ...base, perKeyword: 2 })).toContain(
       'write exactly 2 prompts for each keyword',
     );
+  });
+
+  it('starts a group with its most searched keyword, asked as broad as it is', () => {
+    const base = { langName: 'Turkish', brandName: 'Acme' };
+    expect(batchSystem(base)).toContain('MOST SEARCHED FIRST');
+    // Every keyword gets its own prompts, or every prompt has details: no first one.
+    expect(batchSystem({ ...base, perKeyword: 1 })).not.toContain('MOST SEARCHED FIRST');
+    expect(batchSystem({ ...base, length: 'detailed' })).not.toContain('MOST SEARCHED FIRST');
   });
 
   it('gives the model only the stages ticked', () => {
