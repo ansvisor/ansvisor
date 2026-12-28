@@ -931,7 +931,10 @@ router.post('/by-topic/:brandId', requireFeature('prompt_suggestions'), async (r
     if (parsed.data.total > max) {
       return res
         .status(403)
-        .json({ error: `Your plan writes up to ${max} prompts at a time.`, code: 'count_over_plan' });
+        .json({
+          error: `Your plan writes up to ${max} prompts at a time.`,
+          code: 'count_over_plan',
+        });
     }
     const topicPrompts = await writeTopicTotal({ brand, orgId, ...parsed.data, log: req.log });
     return res.json({ topicPrompts });

@@ -30,10 +30,7 @@ import { FUNNEL_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
 import { getPromptCountByTopic, getTopics } from '@/lib/actions/topic';
 import { importPrompts } from '@/lib/actions/prompt';
 import { keepTopicPrompts, type PromptSuggestion } from '@/lib/actions/prompt-suggestions';
-import {
-  SetupDailyLimitError,
-  generateTopicTotal,
-} from '@/lib/ai-brand-setup';
+import { SetupDailyLimitError, generateTopicTotal } from '@/lib/ai-brand-setup';
 import {
   SUGGESTION_COUNTS,
   topicTotalMax,
@@ -472,7 +469,11 @@ export function GenerateByTopic({
                   <p className="text-xs text-muted-foreground">{t('fewestFirst')}</p>
                 )}
                 {/* What adding them all would use of the plan's prompt locations, as on review. */}
-                <PromptRoomLine count={picked.size > 0 ? total : 0} left={roomLeft} className="block" />
+                <PromptRoomLine
+                  count={picked.size > 0 ? total : 0}
+                  left={roomLeft}
+                  className="block"
+                />
               </div>
             </fieldset>
           )}
@@ -492,7 +493,9 @@ export function GenerateByTopic({
                 ) : (
                   <Sparkles className="h-3.5 w-3.5" />
                 )}
-                {generating ? t('generating') : t('generateCount', { count: picked.size > 0 ? total : 0 })}
+                {generating
+                  ? t('generating')
+                  : t('generateCount', { count: picked.size > 0 ? total : 0 })}
               </Button>
             )}
           </DialogFooter>

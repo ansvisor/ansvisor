@@ -88,6 +88,14 @@ describe('topicStageRule and topicPromptStages', () => {
     ]);
   });
 
+  it('takes another share, and leaves out a stage it gives none', () => {
+    const split = { learn: 0, compare: 1, choose: 1 };
+    const rule = topicStageRule('balanced', 2, split);
+    expect(rule).toContain('in this order: first 1 for COMPARE, then 1 for CHOOSE.');
+    expect(rule).not.toContain('LEARN');
+    expect(topicPromptStages('balanced', 2, split)).toEqual(['compare', 'choose']);
+  });
+
   it('asks every prompt for one stage, and gives each that stage', () => {
     expect(topicStageRule('compare', 5)).toMatch(/^- FUNNEL STAGE: every prompt must be a COMPARE/);
     expect(topicPromptStages('choose', 3)).toEqual(['choose', 'choose', 'choose']);

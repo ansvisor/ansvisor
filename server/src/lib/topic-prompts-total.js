@@ -139,9 +139,7 @@ async function writeCall({ call, brand, stage, trackedByTopic }) {
   const { object } = await withRetry(
     () =>
       generateObject({
-        model: resolveModel(
-          process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview',
-        ),
+        model: resolveModel(process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview'),
         schema: topicPromptSchema(call.count),
         system: totalCallSystem({ brand, langName, stage, call, tracked }),
         prompt: `Brand: ${brand.name}
@@ -215,7 +213,13 @@ export async function writeTopicTotal({ brand, orgId, topicIds, total, stage, lo
     topics: asked.map((topic) => topic.name),
   });
   const size = (topic) => tracked.countByTopic.get(topic.name) ?? 0;
-  const calls = planCalls(shareTotal([...asked].sort((a, b) => size(a) - size(b)), total), stage);
+  const calls = planCalls(
+    shareTotal(
+      [...asked].sort((a, b) => size(a) - size(b)),
+      total,
+    ),
+    stage,
+  );
   const results = await settleSome(calls, (call) =>
     writeCall({ call, brand, stage, trackedByTopic: tracked.byTopic }),
   );

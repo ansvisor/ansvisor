@@ -9,8 +9,9 @@ import type { Brand, Topic } from '@/types';
 /**
  * Generate by topic on Prompt Suggestions (moved from the brand's Manage
  * prompts page): the brand's topics, every one picked to start, each with
- * how many prompts it tracks; 5, 10 or 25 prompts a topic, for the brand
- * (the API writes other angles than its tracked prompts); the prompts
+ * how many prompts it tracks; 25, 50, 100 or 250 prompts in all, up to the
+ * plan's most a time (the API shares them among the topics and writes other
+ * angles than the tracked prompts); the prompts
  * listed by topic, ticked and editable; Add selected saves the ticked ones
  * under their topic, with the plan's engines and the brand's location, and
  * keeps the unticked ones as suggestions; Regenerate and Dismiss. For
@@ -25,11 +26,13 @@ const suggestionActions = vi.hoisted(() => ({ keepTopicPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt-suggestions', () => suggestionActions);
 const setup = vi.hoisted(() => {
   class SetupDailyLimitError extends Error {}
-  return { generatePromptsFromTopics: vi.fn(), SetupDailyLimitError };
+  return { generateTopicTotal: vi.fn(), SetupDailyLimitError };
 });
 vi.mock('@/lib/ai-brand-setup', () => setup);
+const GROWTH = { planId: 'growth', allowedModelIds: [], limits: { max_prompts: 250 } };
+const planContext = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@/components/providers/plan-provider', () => ({
-  usePlanContext: () => ({ planId: 'starter', allowedModelIds: [] }),
+  usePlanContext: () => planContext.value,
 }));
 const viewer = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({
@@ -80,18 +83,35 @@ const topic = (id: string, name: string): Topic => ({
 });
 const TOPICS = [topic('t1', 'Coffee'), topic('t2', 'Tea'), topic('t3', 'Mugs')];
 
-/** The API's answer: the count asked (5 by default) for each topic, in the order asked. */
+interface Ask {
+  topicIds: string[];
+  total: number;
+  stage: string;
+}
+
+/** The API's answer: five for each topic, whatever the total (repeats left out). */
 const written =
   (prefix = 'best') =>
-  async (_brand: unknown, topics: string[], options?: { count?: number }) => ({
-    topicPrompts: topics.map((name) => ({
-      topic: name,
-      prompts: Array.from(
-        { length: options?.count ?? 5 },
-        (_, i) => `${prefix} ${name.toLowerCase()} idea ${i + 1}`,
-      ),
-    })),
-  });
+  async (_brandId: string, { topicIds }: Ask) =>
+    topicIds.map((id) => {
+      const name = TOPICS.find((entry) => entry.id === id)!.name;
+      return {
+        topicId: id,
+        topic: name,
+        prompts: Array.from(
+          { length: 5 },
+          (_, i) => `${prefix} ${name.toLowerCase()} idea ${i + 1}`,
+        ),
+        stages: [] as string[],
+      };
+    });
+
+const group = (topicId: string, name: string, prompts: string[], stages: string[] = []) => ({
+  topicId,
+  topic: name,
+  prompts,
+  stages,
+});
 
 /** How many prompts each topic tracks, as the action reads them. */
 const SIZES: Record<string, number> = { t1: 212, t2: 5, t3: 1 };
@@ -178,12 +198,13 @@ beforeEach(() => {
   vi.clearAllMocks();
   isLocked = false;
   roomLeft = null;
+  planContext.value = GROWTH;
   viewer.canManage = true;
   topicActions.getTopics.mockResolvedValue(TOPICS);
   topicActions.getPromptCountByTopic.mockImplementation(
     async (_brandId: string, id: string) => SIZES[id] ?? 0,
   );
-  setup.generatePromptsFromTopics.mockImplementation(written());
+  setup.generateTopicTotal.mockImplementation(written());
   promptActions.importPrompts.mockImplementation(async (_brandId: string, rows: unknown[]) => ({
     importedIdx: rows.map((_, i) => i),
     promptIds: rows.map((_, i) => `p${i}`),
@@ -220,11 +241,11 @@ describe('Generate by topic — picking topics', () => {
       'Tea5 prompts',
       'Mugs1 prompt',
     ]);
-    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts');
-    expect(generateButton()!.textContent).toBe('Generate 15 prompts');
+    expect(dialog()!.textContent).toContain('3 topics picked · 25 prompts · 8–9 a topic');
+    expect(generateButton()!.textContent).toBe('Generate 25 prompts');
     await act(async () => boxes[2].click());
-    expect(dialog()!.textContent).toContain('2 topics picked · 10 prompts');
-    expect(generateButton()!.textContent).toBe('Generate 10 prompts');
+    expect(dialog()!.textContent).toContain('2 topics picked · 25 prompts · 12–13 a topic');
+    expect(generateButton()!.textContent).toBe('Generate 25 prompts');
   });
 
   it('reads each topic’s size for the brand, and shows none it couldn’t read', async () => {
@@ -241,49 +262,76 @@ describe('Generate by topic — picking topics', () => {
     expect(sizes()).toEqual(['212 prompts', '1 prompt']);
   });
 
-  it('asks 5, 10 or 25 prompts a topic, 5 to start, and says what that makes', async () => {
+  it('asks for 25, 50 or 100 prompts in all on Growth, 25 to start, shared among the topics', async () => {
     await render();
-    expect([5, 10, 25].map((n) => countButton(n)?.getAttribute('aria-pressed'))).toEqual([
-      'true',
-      'false',
-      'false',
+    expect(
+      [25, 50, 100, 250].map((n) => [
+        countButton(n)!.getAttribute('aria-pressed'),
+        countButton(n)!.disabled,
+      ]),
+    ).toEqual([
+      ['true', false],
+      ['false', false],
+      ['false', false],
+      ['false', true],
     ]);
-    await act(async () => countButton(25)!.click());
-    expect(countButton(25)!.getAttribute('aria-pressed')).toBe('true');
-    expect(countButton(5)!.getAttribute('aria-pressed')).toBe('false');
-    expect(dialog()!.textContent).toContain('3 topics picked · 75 prompts');
-    expect(generateButton()!.textContent).toBe('Generate 75 prompts');
+    await act(async () => countButton(100)!.click());
+    expect(countButton(100)!.getAttribute('aria-pressed')).toBe('true');
+    expect(dialog()!.textContent).toContain('3 topics picked · 100 prompts · 33–34 a topic');
 
-    await act(async () => countButton(10)!.click());
+    const mugs = [...dialog()!.querySelectorAll<HTMLElement>('[role="checkbox"]')][2];
+    await act(async () => mugs.click());
+    expect(dialog()!.textContent).toContain('2 topics picked · 100 prompts · 50 a topic');
     await act(async () => generateButton()!.click());
-    expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      ['Coffee', 'Tea', 'Mugs'],
-      { count: 10, brandId: 'b1', stage: 'balanced' },
-    );
-    // Ten a topic to review, and Regenerate asks for ten again.
-    expect(reviewBoxes()).toHaveLength(30);
-    expect(review()!.textContent).toContain(
-      'Up to 10 new prompts for each topic you picked, none repeating what it already tracks.',
-    );
-    await act(async () => button('Regenerate')!.click());
-    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({
-      count: 10,
-      brandId: 'b1',
+    expect(setup.generateTopicTotal).toHaveBeenCalledExactlyOnceWith('b1', {
+      topicIds: ['t1', 't2'],
+      total: 100,
       stage: 'balanced',
     });
-    expect(reviewBoxes()).toHaveLength(30);
+    expect(review()!.textContent).toContain(
+      'Up to 100 new prompts for the topics you picked, none repeating what you already track.',
+    );
+    // Regenerate asks for the same.
+    await act(async () => button('Regenerate')!.click());
+    expect(setup.generateTopicTotal.mock.calls[1]).toEqual(setup.generateTopicTotal.mock.calls[0]);
+  });
+
+  it('offers what the plan writes at a time: 50 on Starter and in a trial, all on Enterprise', async () => {
+    const offered = async (plan: Record<string, unknown>) => {
+      planContext.value = plan;
+      await render();
+      const open = [25, 50, 100, 250].filter((n) => !countButton(n)!.disabled);
+      act(() => root.unmount());
+      root = createRoot(container);
+      return open;
+    };
+    expect(await offered({ planId: 'starter', limits: { max_prompts: 50 } })).toEqual([25, 50]);
+    expect(await offered({ ...GROWTH, noCardTrial: true })).toEqual([25, 50]);
+    expect(await offered({ planId: 'enterprise', limits: { max_prompts: 2600 } })).toEqual([
+      25, 50, 100, 250,
+    ]);
+  });
+
+  it('says who gets them when more topics are picked than prompts asked for', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => topic(`m${i}`, `Topic ${i}`));
+    topicActions.getTopics.mockResolvedValue(many);
+    await render();
+    expect(dialog()!.textContent).toContain('30 topics picked · 25 prompts · Mixed');
+    expect(dialog()!.textContent).toContain('The topics that track the fewest prompts get them.');
+    await act(async () => countButton(50)!.click());
+    expect(dialog()!.textContent).not.toContain('The topics that track the fewest');
   });
 
   it('asks for the funnel stage picked, Mixed to start, and labels each prompt with its stage', async () => {
-    setup.generatePromptsFromTopics.mockImplementation(
-      async (_brand: unknown, topics: string[], options?: { count?: number }) => ({
-        topicPrompts: topics.map((name) => ({
-          topic: name,
-          prompts: Array.from({ length: options?.count ?? 5 }, (_, i) => `${name} idea ${i + 1}`),
-          stages: ['learn', 'compare', 'compare', 'choose', 'choose'],
-        })),
-      }),
+    setup.generateTopicTotal.mockImplementation(async (_brandId: string, { topicIds }: Ask) =>
+      topicIds.map((id) =>
+        group(
+          id,
+          id,
+          Array.from({ length: 5 }, (_, i) => `${id} idea ${i + 1}`),
+          ['learn', 'compare', 'compare', 'choose', 'choose'],
+        ),
+      ),
     );
     await render();
     const stageButtons = () => [
@@ -299,17 +347,19 @@ describe('Generate by topic — picking topics', () => {
       ['Choose · BOFU', 'false'],
     ]);
     expect(dialog()!.textContent).toContain('An equal share of each stage');
-    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Mixed');
+    expect(dialog()!.textContent).toContain('3 topics picked · 25 prompts · 8–9 a topic · Mixed');
 
     await act(async () => stageButtons()[1].click());
-    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Learn · TOFU');
+    expect(dialog()!.textContent).toContain(
+      '3 topics picked · 25 prompts · 8–9 a topic · Learn · TOFU',
+    );
     await act(async () => stageButtons()[0].click());
     await act(async () => generateButton()!.click());
-    expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      ['Coffee', 'Tea', 'Mugs'],
-      { count: 5, brandId: 'b1', stage: 'balanced' },
-    );
+    expect(setup.generateTopicTotal).toHaveBeenCalledExactlyOnceWith('b1', {
+      topicIds: ['t1', 't2', 't3'],
+      total: 25,
+      stage: 'balanced',
+    });
     // Each prompt wears its stage, and the list says how they fell.
     const firstTopic = review()!.querySelectorAll('ul')[0];
     expect(
@@ -320,11 +370,7 @@ describe('Generate by topic — picking topics', () => {
     );
     // Regenerate asks for the same stage.
     await act(async () => button('Regenerate')!.click());
-    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({
-      count: 5,
-      brandId: 'b1',
-      stage: 'balanced',
-    });
+    expect(setup.generateTopicTotal.mock.calls[1][1]).toMatchObject({ stage: 'balanced' });
     // Added, each prompt keeps its stage (prompts.funnel_stage, 00610).
     await act(async () => button('Add selected (15)')!.click());
     const rows = promptActions.importPrompts.mock.calls[0][1];
@@ -338,24 +384,18 @@ describe('Generate by topic — picking topics', () => {
   });
 
   it('says what the prompts asked for would use of the prompt locations left', async () => {
-    roomLeft = 20;
+    roomLeft = 40;
     await render();
     const line = () => dialog()!.querySelector('[data-prompt-room]')?.textContent;
-    expect(line()).toBe('Uses 15 of your 20 prompt locations left');
-    await act(async () => countButton(10)!.click());
+    expect(line()).toBe('Uses 25 of your 40 prompt locations left');
+    await act(async () => countButton(50)!.click());
     expect(line()).toBe(
-      'Uses 30 of your 20 prompt locations left · 20 go now · 10 wait, plan full',
+      'Uses 50 of your 40 prompt locations left · 40 go now · 10 wait, plan full',
     );
   });
 
   it('says so when every prompt written repeats a tracked one', async () => {
-    setup.generatePromptsFromTopics.mockResolvedValue({
-      topicPrompts: [
-        { topic: 'Coffee', prompts: [] },
-        { topic: 'Tea', prompts: [] },
-        { topic: 'Mugs', prompts: [] },
-      ],
-    });
+    setup.generateTopicTotal.mockResolvedValue([]);
     await generate();
     expect(toast.error).toHaveBeenCalledWith(
       'Every prompt written repeats one you already track. Try again, or pick other topics.',
@@ -364,23 +404,16 @@ describe('Generate by topic — picking topics', () => {
     expect(dialog()).not.toBeNull();
   });
 
-  it('asks the brand page’s generation call for the picked topics only, with the brand', async () => {
+  it('asks for the picked topics only, by their ids', async () => {
     await render();
     const mugs = [...dialog()!.querySelectorAll<HTMLElement>('[role="checkbox"]')][2];
     await act(async () => mugs.click());
     await act(async () => generateButton()!.click());
-    expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
-      {
-        brandName: 'Acme',
-        industry: 'Coffee',
-        description: 'Coffee subscriptions',
-        website: 'acme.com',
-        language: 'en',
-      },
-      ['Coffee', 'Tea'],
-      // For the brand: the API reads its topics' tracked prompts.
-      { count: 5, brandId: 'b1', stage: 'balanced' },
-    );
+    expect(setup.generateTopicTotal).toHaveBeenCalledExactlyOnceWith('b1', {
+      topicIds: ['t1', 't2'],
+      total: 25,
+      stage: 'balanced',
+    });
     // The picker closes; the prompts wait for review where the suggestions are.
     expect(dialog()).toBeNull();
     expect(toast.success).toHaveBeenCalledWith(
@@ -403,7 +436,7 @@ describe('Generate by topic — picking topics', () => {
   });
 
   it('says when the day’s prompt ideas are used up, and lists nothing', async () => {
-    setup.generatePromptsFromTopics.mockRejectedValue(
+    setup.generateTopicTotal.mockRejectedValue(
       new setup.SetupDailyLimitError('Failed to generate prompts'),
     );
     await generate();
@@ -416,7 +449,7 @@ describe('Generate by topic — picking topics', () => {
   });
 
   it('says a failed generation in plain words', async () => {
-    setup.generatePromptsFromTopics.mockRejectedValue(new Error('Failed to generate prompts'));
+    setup.generateTopicTotal.mockRejectedValue(new Error('Failed to generate prompts'));
     await generate();
     expect(toast.error).toHaveBeenCalledWith("Couldn't generate prompts. Try again.");
     expect(review()).toBeNull();
@@ -470,6 +503,7 @@ describe('Generate by topic — reviewing what was written', () => {
   });
 
   it('adds the ticked ones, as edited, under their topic with the plan’s engines and the brand’s location', async () => {
+    planContext.value = { planId: 'starter', allowedModelIds: [] };
     await generate();
     // Untick Tea's first, and edit Coffee's second.
     await act(async () => reviewBoxes()[5].click());
@@ -509,13 +543,11 @@ describe('Generate by topic — reviewing what was written', () => {
   });
 
   it('keeps the ones left unticked as suggestions, under their topic and with their stage', async () => {
-    setup.generatePromptsFromTopics.mockResolvedValue({
-      topicPrompts: [
-        { topic: 'Coffee', prompts: ['best coffee idea 1', 'best coffee idea 2'] },
-        { topic: 'Tea', prompts: ['best tea idea 1'], stages: ['choose'] },
-        { topic: 'Mugs', prompts: ['best mug idea 1'] },
-      ],
-    });
+    setup.generateTopicTotal.mockResolvedValue([
+      group('t1', 'Coffee', ['best coffee idea 1', 'best coffee idea 2']),
+      group('t2', 'Tea', ['best tea idea 1'], ['choose']),
+      group('t3', 'Mugs', ['best mug idea 1']),
+    ]);
     await generate();
     // Untick Coffee's second and Tea's only one.
     await act(async () => reviewBoxes()[1].click());
@@ -590,9 +622,7 @@ describe('Generate by topic — reviewing what was written', () => {
 
   it('names the topic by its name only when it has no id', async () => {
     topicActions.getTopics.mockResolvedValue([topic('', 'Coffee')]);
-    setup.generatePromptsFromTopics.mockResolvedValue({
-      topicPrompts: [{ topic: 'Coffee', prompts: ['best coffee idea 1'] }],
-    });
+    setup.generateTopicTotal.mockResolvedValue([group('', 'Coffee', ['best coffee idea 1'])]);
     await generate();
     await act(async () => button('Add selected (1)')!.click());
     const [row] = promptActions.importPrompts.mock.calls[0][1];
@@ -671,10 +701,10 @@ describe('Generate by topic — reviewing what was written', () => {
     const tea = [...dialog()!.querySelectorAll<HTMLElement>('[role="checkbox"]')][1];
     await act(async () => tea.click());
     await act(async () => generateButton()!.click());
-    setup.generatePromptsFromTopics.mockImplementation(written('top'));
+    setup.generateTopicTotal.mockImplementation(written('top'));
     await act(async () => button('Regenerate')!.click());
-    expect(setup.generatePromptsFromTopics).toHaveBeenCalledTimes(2);
-    expect(setup.generatePromptsFromTopics.mock.calls[1][1]).toEqual(['Coffee', 'Mugs']);
+    expect(setup.generateTopicTotal).toHaveBeenCalledTimes(2);
+    expect(setup.generateTopicTotal.mock.calls[1][1].topicIds).toEqual(['t1', 't3']);
     expect(reviewTexts()[0]).toBe('top coffee idea 1');
     expect(reviewBoxes()).toHaveLength(10);
   });
@@ -688,29 +718,11 @@ describe('Generate by topic — reviewing what was written', () => {
     expect(suggestionActions.keepTopicPrompts).not.toHaveBeenCalled();
   });
 
-  it('keeps a topic’s prompts under it when the API spells the topic its own way', async () => {
-    setup.generatePromptsFromTopics.mockResolvedValue({
-      topicPrompts: [
-        { topic: 'coffee ', prompts: ['best coffee idea 1'] },
-        { topic: 'TEA', prompts: ['best tea idea 1'] },
-        // Renamed, but every topic came back in the order asked: the third is Mugs.
-        { topic: 'Mug', prompts: ['best mug idea 1'] },
-      ],
-    });
-    await generate();
-    await act(async () => button('Add selected (3)')!.click());
-    expect(
-      promptActions.importPrompts.mock.calls[0][1].map((r: { topic: string }) => r.topic),
-    ).toEqual(['Coffee', 'Tea', 'Mugs']);
-  });
-
   it('leaves out prompts under a topic the brand doesn’t have', async () => {
-    setup.generatePromptsFromTopics.mockResolvedValue({
-      topicPrompts: [
-        { topic: 'Coffee', prompts: ['best coffee idea 1'] },
-        { topic: 'Something else', prompts: ['stray idea'] },
-      ],
-    });
+    setup.generateTopicTotal.mockResolvedValue([
+      group('t1', 'Coffee', ['best coffee idea 1']),
+      group('other', 'Something else', ['stray idea']),
+    ]);
     await generate();
     expect(reviewTexts()).toEqual(['best coffee idea 1']);
     await act(async () => button('Add selected (1)')!.click());
@@ -728,6 +740,6 @@ describe('Generate by topic — reviewing what was written', () => {
     await act(async () => button('Regenerate')!.click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Generating prompts needs a plan');
     expect(promptActions.importPrompts).not.toHaveBeenCalled();
-    expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
+    expect(setup.generateTopicTotal).toHaveBeenCalledOnce();
   });
 });

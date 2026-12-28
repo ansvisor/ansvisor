@@ -16,6 +16,7 @@ import { createClient } from '@/lib/supabase/client';
 import { BROWSER_API_BASE_URL } from '@/config/api';
 import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
+import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 
 const API_BASE = BROWSER_API_BASE_URL;

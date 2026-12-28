@@ -2011,7 +2011,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
       card(
         title('prompts.suggestions.byTopic.title'),
         rows(['[x]', '@topic1'], ['*[ ]', '@topic3']),
-        field('=10', 'mPerTopic'),
+        field('=50', 'mHowMany'),
       ),
     ),
     beat(3, card(rows(['[x]', '@topic1'], ['[x]', '@topic3']), keys('*!mGenerate'))),
