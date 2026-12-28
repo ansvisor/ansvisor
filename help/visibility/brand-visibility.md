@@ -164,7 +164,7 @@ Under **By AI platform**, **Data health** shows that your data is complete: per 
 
 Expected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.
 
-**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
+**Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick.
 
 ## Prompts a platform keeps leaving empty
 

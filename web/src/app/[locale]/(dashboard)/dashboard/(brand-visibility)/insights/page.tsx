@@ -565,6 +565,7 @@ export default function InsightsPage() {
           ? {
               runDays: insights.trackingWindow.runDays ?? null,
               lastRunAt: insights.trackingWindow.lastRunAt,
+              answersUntil: insights.trackingWindow.anchored?.dateTo ?? null,
             }
           : null,
       );
