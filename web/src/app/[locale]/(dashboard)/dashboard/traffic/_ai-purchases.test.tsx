@@ -79,6 +79,15 @@ describe('AiPurchases', () => {
     expect(container.querySelector('button')!.textContent).toBe('Show fewer');
   });
 
+  it('adds the year to a day that isn’t this year’s', async () => {
+    const ledger = gaLedger(2);
+    ledger.entries[1].occurredAt = '2024-12-19T00:00:00Z';
+    ledger.entries[0].occurredAt = `${new Date().getUTCFullYear()}-01-02T00:00:00Z`;
+    getTrafficLedger.mockResolvedValue(ledger);
+    await render();
+    expect(rows().map((r) => r[0])).toEqual(['Jan 2', 'Dec 19, 2024']);
+  });
+
   it('says when the range holds more purchases than the list', async () => {
     getTrafficLedger.mockResolvedValue(gaLedger(3, 9));
     await render();

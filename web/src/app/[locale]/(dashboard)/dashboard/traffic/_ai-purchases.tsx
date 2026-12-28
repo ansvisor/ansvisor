@@ -72,6 +72,7 @@ export function AiPurchases({
   if (rows.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('purchasesNone')}</p>;
   }
+  const thisYear = new Date().getUTCFullYear();
   const shown = all ? rows : rows.slice(0, PURCHASES_SHOWN);
 
   return (
@@ -93,6 +94,8 @@ export function AiPurchases({
                 {format.dateTime(new Date(r.at), {
                   month: 'short',
                   day: 'numeric',
+                  // As the ledger: the year only when it isn't this one.
+                  ...(new Date(r.at).getUTCFullYear() === thisYear ? {} : { year: 'numeric' }),
                   // Analytics' days are dates; an order has its own time.
                   ...(source === 'ga' ? { timeZone: 'UTC' } : {}),
                 })}
