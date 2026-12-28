@@ -103904,10 +103904,10 @@ end;
 $$;
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00756_shopify_pixel_pages.sql
+-- migrations/00759_shopify_pixel_pages.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00756: a page seen from a Shopify web pixel is the page itself
+-- 00759: a page seen from a Shopify web pixel is the page itself
 -- ============================================================================
 -- A Google tag that runs inside a Shopify customer-events pixel reports the
 -- pixel's sandbox address as its page:
@@ -103960,7 +103960,7 @@ as $$
 $$;
 
 comment on function public.normalize_page_path(text) is
-  'A URL or path reduced to the page it names (#719): host, query, fragment and trailing slash removed, percent escapes decoded where possible, and a Shopify web pixel''s sandbox prefix dropped (00756). Case is preserved — callers lower() it to match, and keep this value to display.';
+  'A URL or path reduced to the page it names (#719): host, query, fragment and trailing slash removed, percent escapes decoded where possible, and a Shopify web pixel''s sandbox prefix dropped (00759). Case is preserved — callers lower() it to match, and keep this value to display.';
 
 create or replace function public.ga_ai_value(
   p_brand_id uuid,
