@@ -19447,6 +19447,8 @@
         "revenue": "收入 <b>{amount}</b>",
         "revenueMore": "收入 <b>{amount}</b>，另有 {count, plural, other {# 种货币}}",
         "change": "较上一时段 <b>{change}</b>",
+        "oneOrder": "{day} 的一笔 <b>{amount}</b> 订单占收入的 {share}",
+        "oneOrderBefore": "{day} 的一笔 <b>{amount}</b> 订单占上一时段收入的 {share}",
         "forms": "提交了 <b>{count, plural, other {# 份表单}}</b>",
         "keyEvents": "Google Analytics 中有 <b>{count, plural, other {# 个关键事件}}</b>",
         "won": "<b>赢单 {count, plural, other {# 笔交易}}</b>",

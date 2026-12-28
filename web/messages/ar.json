@@ -19484,6 +19484,8 @@
         "revenue": "<b>{amount}</b> إيرادات",
         "revenueMore": "<b>{amount}</b> إيرادات، بالإضافة إلى {count, plural, one {عملة أخرى واحدة} two {عملتين أخريين} few {# عملات أخرى} many {# عملة أخرى} other {# عملة أخرى}}",
         "change": "<b>{change}</b> مقارنة بالفترة السابقة",
+        "oneOrder": "طلب واحد بقيمة <b>{amount}</b> في {day} يمثّل {share} من الإيرادات",
+        "oneOrderBefore": "طلب واحد بقيمة <b>{amount}</b> في {day} مثّل {share} من إيرادات الفترة السابقة",
         "forms": "إرسال <b>{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجين} few {# نماذج} many {# نموذجًا} other {# نموذج}}</b>",
         "keyEvents": "<b>{count, plural, zero {لا أحداث رئيسية} one {حدث رئيسي واحد} two {حدثان رئيسيان} few {# أحداث رئيسية} many {# حدثًا رئيسيًا} other {# حدث رئيسي}}</b> في Google Analytics",
         "won": "الفوز بـ<b>{count, plural, zero {لا صفقات} one {صفقة واحدة} two {صفقتين} few {# صفقات} many {# صفقة} other {# صفقة}}</b>",

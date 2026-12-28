@@ -19491,6 +19491,8 @@
         "revenue": "<b>{amount}</b> gelir",
         "revenueMore": "<b>{amount}</b> gelir, ayrıca {count, plural, other {# para birimi daha}}",
         "change": "önceki döneme göre <b>{change}</b>",
+        "oneOrder": "{day} tarihli <b>{amount}</b> tutarındaki tek siparişin gelirdeki payı {share}",
+        "oneOrderBefore": "{day} tarihli <b>{amount}</b> tutarındaki tek siparişin önceki dönemin gelirindeki payı {share}",
         "forms": "<b>{count, plural, other {# form}}</b> gönderildi",
         "keyEvents": "Google Analytics'te <b>{count, plural, other {# önemli etkinlik}}</b>",
         "won": "<b>{count, plural, other {# fırsat}} kazanıldı</b>",

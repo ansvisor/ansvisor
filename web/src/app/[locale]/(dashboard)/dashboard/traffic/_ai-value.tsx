@@ -20,6 +20,7 @@ import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import type { VisitChange } from '@/lib/traffic-change';
+import { useOneOrderLine } from '@/lib/use-one-order-line';
 import { formatGoogleDays, formatPctChange, formatRatio, formatShare } from '@/lib/traffic-kpis';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import {
@@ -221,6 +222,7 @@ export function AiValueCard({
   const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
   const ordersLine = useOrdersLine();
+  const orderLine = useOneOrderLine();
   const tCurrency = useTranslations('traffic.currency');
 
   const revenueHead = { label: t('aiRevenue'), tooltip: t('aiRevenueTip'), icon: Banknote };
@@ -271,6 +273,7 @@ export function AiValueCard({
           <CardFooter
             lines={[
               revenue > 0 && !value.currency ? tCurrency('unknown') : null,
+              orderLine(value.oneOrder, value.currency),
               ordersLine(value),
               dealsLine,
             ]}

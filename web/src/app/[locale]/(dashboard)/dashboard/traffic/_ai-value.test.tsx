@@ -133,6 +133,18 @@ describe('AiValueCard', () => {
     expect(fresh()).toBe('Google Analytics · updated daily · data through Nov 28');
   });
 
+  it('names the one order a fall comes from', async () => {
+    const text = await renderCard(
+      gaRevenueValue({
+        currency: 'USD',
+        oneOrder: { day: '2026-10-20', amount: 900, period: 'previous', share: 0.45 },
+      }),
+    );
+    expect(text).toContain(
+      'One order of $900 on Oct 20 was 45% of the revenue in the period before',
+    );
+  });
+
   it("writes Analytics' last day in the interface language", async () => {
     await renderCard(gaRevenueValue(), { locale: 'tr' });
     expect(fresh()).toBe('Google Analytics · updated daily · data through 28 Kas');

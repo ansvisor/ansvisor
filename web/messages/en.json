@@ -19478,6 +19478,8 @@
         "revenue": "<b>{amount}</b> in revenue",
         "revenueMore": "<b>{amount}</b> in revenue, plus {count, plural, one {# more currency} other {# more currencies}}",
         "change": "<b>{change}</b> on the period before",
+        "oneOrder": "one order of <b>{amount}</b> on {day} is {share} of the revenue",
+        "oneOrderBefore": "one order of <b>{amount}</b> on {day} was {share} of the revenue in the period before",
         "forms": "<b>{count, plural, one {# form} other {# forms}}</b> sent",
         "keyEvents": "<b>{count, plural, one {# key event} other {# key events}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# deal} other {# deals}} won</b>",

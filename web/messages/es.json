@@ -19497,6 +19497,8 @@
         "revenue": "<b>{amount}</b> en ingresos",
         "revenueMore": "<b>{amount}</b> en ingresos y {count, plural, one {# moneda más} other {# monedas más}}",
         "change": "<b>{change}</b> respecto al periodo anterior",
+        "oneOrder": "un solo pedido de <b>{amount}</b> del {day} es el {share} de los ingresos",
+        "oneOrderBefore": "un solo pedido de <b>{amount}</b> del {day} fue el {share} de los ingresos del periodo anterior",
         "forms": "<b>{count, plural, one {# formulario enviado} other {# formularios enviados}}</b>",
         "keyEvents": "<b>{count, plural, one {# evento clave} other {# eventos clave}}</b> en Google Analytics",
         "won": "<b>{count, plural, one {# negocio ganado} other {# negocios ganados}}</b>",

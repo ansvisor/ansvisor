@@ -19499,6 +19499,8 @@
         "revenue": "<b>{amount}</b> omzet",
         "revenueMore": "<b>{amount}</b> omzet, plus {count, plural, one {# andere valuta} other {# andere valuta’s}}",
         "change": "<b>{change}</b> ten opzichte van de periode ervoor",
+        "oneOrder": "één bestelling van <b>{amount}</b> op {day} is {share} van de omzet",
+        "oneOrderBefore": "één bestelling van <b>{amount}</b> op {day} was {share} van de omzet in de periode ervoor",
         "forms": "<b>{count, plural, one {# formulier} other {# formulieren}}</b> verstuurd",
         "keyEvents": "<b>{count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# deal} other {# deals}} gewonnen</b>",

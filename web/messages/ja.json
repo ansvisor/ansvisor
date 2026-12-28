@@ -19492,6 +19492,8 @@
         "revenue": "収益<b>{amount}</b>",
         "revenueMore": "収益<b>{amount}</b>、ほかに{count, plural, other {#通貨}}",
         "change": "前の期間比<b>{change}</b>",
+        "oneOrder": "{day}の1件の注文<b>{amount}</b>が収益の{share}を占めます",
+        "oneOrderBefore": "{day}の1件の注文<b>{amount}</b>が前の期間の収益の{share}を占めていました",
         "forms": "<b>{count, plural, other {#件のフォーム}}</b>送信",
         "keyEvents": "Google Analyticsで<b>{count, plural, other {#件のキーイベント}}</b>",
         "won": "<b>{count, plural, other {#件の案件}}を成約</b>",

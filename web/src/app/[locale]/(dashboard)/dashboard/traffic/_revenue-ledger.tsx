@@ -64,6 +64,7 @@ import {
 import { formatMoney, formatNumber } from '@/lib/format';
 import { numberFormat } from '@/lib/number-format';
 import { useGaAmount } from '@/lib/use-ga-amount';
+import { oneOrderFact } from '@/lib/use-one-order-line';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
 import { getTrafficLedger, getTrafficVisibility } from '@/lib/traffic-reads';
@@ -257,6 +258,8 @@ type SummaryFact = {
     | 'revenue'
     | 'revenueMore'
     | 'change'
+    | 'oneOrder'
+    | 'oneOrderBefore'
     | 'forms'
     | 'keyEvents'
     | 'won'
@@ -272,6 +275,7 @@ export function summaryFacts(
   /** Writes the orders' amount; a page says when its currency isn't known. */
   amount: (m: Money) => string = money,
 ): SummaryFact[] {
+  const order = ledger.totals.ga?.oneOrder;
   const s = ledgerSummary(ledger);
   const facts: SummaryFact[] = [];
   if (s.orders) {
@@ -290,6 +294,14 @@ export function summaryFacts(
       );
       const change = upIsGood(s.orders.change, { percent: true, locale });
       if (change) facts.push({ key: 'change', values: { change: change.text } });
+      // Said right after the change it explains; the period before's only with one.
+      if (order && (change || order.period === 'current')) {
+        facts.push(
+          oneOrderFact(order, locale, (value) =>
+            amount({ currency: ledger.totals.ga?.currency ?? null, amount: value, count: 1 }),
+          ),
+        );
+      }
     }
   }
   if (s.forms) facts.push({ key: 'forms', values: { count: s.forms } });

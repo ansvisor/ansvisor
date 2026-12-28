@@ -19503,6 +19503,8 @@
         "revenue": "<b>{amount}</b> Umsatz",
         "revenueMore": "<b>{amount}</b> Umsatz, dazu {count, plural, one {# weitere Währung} other {# weitere Währungen}}",
         "change": "<b>{change}</b> gegenüber dem Zeitraum davor",
+        "oneOrder": "eine Bestellung über <b>{amount}</b> am {day} macht {share} des Umsatzes aus",
+        "oneOrderBefore": "eine Bestellung über <b>{amount}</b> am {day} machte {share} des Umsatzes im Zeitraum davor aus",
         "forms": "<b>{count, plural, one {# Formular} other {# Formulare}}</b> gesendet",
         "keyEvents": "<b>{count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b>",

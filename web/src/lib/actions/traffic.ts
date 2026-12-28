@@ -19,6 +19,7 @@ import {
   type WonDeals,
 } from '@/lib/traffic-ai-value';
 import { readGaCurrency } from '@/lib/ga-currency';
+import { orderNote, readLargestOrders } from '@/lib/one-order';
 import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
 import {
   CHANGE_REVENUE_DAYS,
@@ -1145,7 +1146,7 @@ export async function getTrafficLedger(
     'crm_integrations',
   );
   const { from, to } = resolveTrafficWindow(window);
-  const [{ data, error }, gaCurrency] = await Promise.all([
+  const [{ data, error }, gaCurrency, largest] = await Promise.all([
     supabase.rpc('ai_revenue_ledger', {
       p_brand_id: brandId,
       p_since: from ?? null,
@@ -1154,9 +1155,17 @@ export async function getTrafficLedger(
       p_limit: limit,
     }),
     readGaCurrency(supabase, brandId),
+    readLargestOrders(
+      supabase,
+      brandId,
+      utcDay(from) ?? null,
+      utcDay(to) ?? new Date().toISOString().slice(0, 10),
+    ),
   ]);
   if (error) throw new Error(error.message);
   const ledger = parseAiLedger(data, gaCurrency);
+  const gaTotals = ledger?.totals.ga;
+  if (gaTotals) gaTotals.oneOrder = orderNote(largest, gaTotals, gaTotals.prev);
   if (!ledger?.entries.some((e) => e.source === 'snippet')) return ledger;
   // The snippet's records thank-you pages counted (00616), by their ids: the newest of the
   // range, as many as the ledger lists, through the conversions index.
@@ -1406,7 +1415,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc, hourly, value, wonDeals, currency] = await Promise.all([
+  const [ga, gsc, hourly, value, wonDeals, currency, orders] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1439,6 +1448,8 @@ export async function getTrafficGoogleTotals(
     // HubSpot's won deals, for a line on the same card: never added to revenue.
     opts.value ? readWonDeals(supabase, brandId, since, until).catch(() => null) : null,
     opts.ga || opts.value ? readGaCurrency(supabase, brandId) : null,
+    // Whether one large order makes the revenue or its change.
+    opts.value ? readLargestOrders(supabase, brandId, since, until) : null,
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
@@ -1449,6 +1460,19 @@ export async function getTrafficGoogleTotals(
   // 00570, or a slow read), the first card shows "—" and the rest of the
   // Google totals still load.
   if (value?.error) console.error('[traffic] ga_ai_value read failed', value.error.message);
+
+  const aiValue = value && !value.error ? parseAiValue(value.data, currency) : null;
+  if (aiValue && orders) {
+    const figures = (f: { revenue: number; transactions: number }) => ({
+      revenue: f.revenue,
+      purchases: f.transactions,
+    });
+    aiValue.oneOrder = orderNote(
+      orders,
+      figures(aiValue.ai),
+      aiValue.prev ? figures(aiValue.prev) : null,
+    );
+  }
 
   const gaRow = ga?.data;
   const gscRow = gsc?.data;
@@ -1490,7 +1514,7 @@ export async function getTrafficGoogleTotals(
             hourly: false,
           }
         : null,
-    ...(value ? { value: value.error ? null : parseAiValue(value.data, currency) } : {}),
+    ...(value ? { value: aiValue } : {}),
     ...(opts.value ? { wonDeals } : {}),
   };
 }
