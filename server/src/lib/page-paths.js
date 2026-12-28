@@ -113,7 +113,7 @@ const PIXEL_SANDBOX =
 /**
  * A Google Analytics landing page as the visitor saw it: a Google tag in a
  * Shopify pixel reports the pixel's sandbox address, which holds the page's
- * path after it. normalize_page_path (00756) does the same in the database.
+ * path after it. normalize_page_path (00759) does the same in the database.
  */
 export function realPagePath(path) {
   const value = path ?? '';

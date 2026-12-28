@@ -62,7 +62,7 @@ export interface SnippetOrders {
 export type OrderVia = 'shopify' | 'tracking';
 
 export interface TrafficAiValue {
-  /** The currency Google Analytics' revenue is in (00755); null while it isn't known. */
+  /** The currency Google Analytics' revenue is in (00758); null while it isn't known. */
   currency: string | null;
   /** The latest day Google Analytics has been synced for; null before the first sync. */
   through: string | null;

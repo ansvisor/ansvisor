@@ -64,7 +64,7 @@ function ordersOf(totals, gaCurrency) {
     return {
       via: 'ga4',
       count,
-      // One amount in the property's currency (00755), null while it isn't known.
+      // One amount in the property's currency (00758), null while it isn't known.
       money: revenue > 0 ? { currency: gaCurrency, amount: revenue } : null,
       more: 0,
       before: prev
@@ -212,7 +212,7 @@ export async function dealsInPlan(organizationId) {
   return hasFeature(applyPlanOverrides(getPlan(data.plan), data), 'crm_integrations');
 }
 
-/** The currency Analytics reports the brand's revenue in (00755); null when unknown or unreadable. */
+/** The currency Analytics reports the brand's revenue in (00758); null when unknown or unreadable. */
 async function gaCurrencyOf(brandId) {
   const { data, error } = await supabaseAdmin
     .from('brands')

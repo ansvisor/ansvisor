@@ -340,7 +340,7 @@ describe('PortfolioPage', () => {
     ).not.toBeNull();
     const cell = (id: string) =>
       container.querySelector(`tr[data-brand="${id}"] [data-col="aiRevenue"]`)!;
-    // Whole units, in the Analytics property's currency (00755).
+    // Whole units, in the Analytics property's currency (00758).
     expect(cell('orkide').textContent).toBe('$12,480+25%');
     expect(cell('orkide').querySelector('[data-change]')?.getAttribute('aria-label')).toBe(
       '+25% against the weeks before',

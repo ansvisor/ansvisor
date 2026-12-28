@@ -8,7 +8,7 @@ import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 import { cn } from '@/lib/utils';
 
 /**
- * "MCP", right under Chat on the sidebar and the
+ * "MCP", right under Integrations on the sidebar and the
  * phone's menu. Not a page: it opens the Connect AI apps window over the page
  * the person is on. It looks and hovers like the menu's links (today's gray,
  * the owner's call of 29 Nov), and the arrow keys reach it as one of them.

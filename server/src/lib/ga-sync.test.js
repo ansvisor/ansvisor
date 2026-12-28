@@ -706,7 +706,7 @@ describe('runGaSync', () => {
     }
   });
 
-  /** The currency of the property's revenue (00755). */
+  /** The currency of the property's revenue (00758). */
   describe('the revenue’s currency', () => {
     const days = (request) => {
       const { startDate, endDate } = request.dateRanges[0];

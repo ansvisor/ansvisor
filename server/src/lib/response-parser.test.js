@@ -20,11 +20,9 @@ describe('response-parser', () => {
       };
       const text =
         'Acme is great. You can visit acme.com or email contact@acme-corp.com. ACME is case-insensitive.';
-      // Brand Name: Acme (1) + ACME (1) = 2
-      // Domains: acme.com (1) + acme-corp.com (1) = 2
-      // In addition, the brand name "Acme" also matches the "acme" part of "acme.com" and "acme-corp.com" due to word boundaries.
-      // So brand name matches = 4, domains match = 2. Total = 6.
-      expect(countBrandMentions(text, brand)).toBe(6);
+      // Acme, acme.com, acme-corp.com and ACME: a domain is one mention, not
+      // one more for the "acme" in it.
+      expect(countBrandMentions(text, brand)).toBe(4);
     });
 
     it('should strip URLs to prevent double-counting domains in markdown link URLs or bare URLs', () => {
@@ -243,24 +241,15 @@ describe('response-parser', () => {
         };
         const result = parseResponse(response, brand, 'neutral', competitors);
 
-        // Competitor 1 (Globex):
-        // Name: Globex (1 mention + 1 matching inside globex.com due to word boundaries = 2 mentions)
-        // Domain: globex.com (1 mention)
-        // Total = 3 mentions
-        // Citations: globex.com matches 1 citation -> total 1 citation
-        // score logic for competitor:
-        //   mention component: Math.min(3 * 10, 40) = 30
-        //   citation component: Math.min(1 * 15, 30) = 15
-        //   citation ratio bonus: Math.round((1 / 2) * 15) = 8
-        //   sentiment is always neutral, mentions = 3 > 0 -> 7
-        //   expected score = 30 + 15 + 8 + 7 = 60
+        // Globex: its name and its domain (one mention each) = 2 mentions,
+        // 20 points; 1 citation 15, half of the sources 8, neutral 7.
         const globexResult = result.competitorMentions.find((c) => c.competitor_id === '1');
         expect(globexResult).toBeDefined();
         expect(globexResult.name).toBe('Globex');
         expect(globexResult.domain).toBe('globex.com');
-        expect(globexResult.mention_count).toBe(3);
+        expect(globexResult.mention_count).toBe(2);
         expect(globexResult.citation_count).toBe(1);
-        expect(globexResult.visibility_score).toBe(60);
+        expect(globexResult.visibility_score).toBe(50);
 
         // Competitor 2 (Initech):
         // Name: Initech (1 mention + 1 matching inside initech.org due to word boundaries = 2 mentions)
@@ -571,7 +560,6 @@ describe('brandMentionRanges', () => {
 
     expect(brandMentionRanges(text, { brandName: 'Acme', domains: ['acme.com'] })).toEqual([
       [0, 4],
-      [16, 20],
       [16, 24],
       [47, 51],
     ]);
@@ -665,11 +653,11 @@ describe("the brand's other names (00575)", () => {
     );
   });
 
-  it('counts a brand with one name exactly as before', () => {
+  it('counts a brand with one name the same with an empty list of others', () => {
     const brand = { brandName: 'Acme', domains: ['acme.com'] };
     const text = 'Acme is great. Visit acme.com. ACME again.';
-    expect(countBrandMentions(text, brand)).toBe(4);
-    expect(countBrandMentions(text, { ...brand, aliases: [] })).toBe(4);
+    expect(countBrandMentions(text, brand)).toBe(3);
+    expect(countBrandMentions(text, { ...brand, aliases: [] })).toBe(3);
   });
 
   describe('ownCitationPosition (#3646)', () => {
