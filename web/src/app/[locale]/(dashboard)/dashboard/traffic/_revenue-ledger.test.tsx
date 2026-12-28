@@ -215,15 +215,15 @@ describe('RevenueLedgerSection', () => {
         counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 0 },
         totals: {
           ...emptyLedger().totals,
-          ga: { purchases: 4, revenue: 310, prev: null },
+          ga: { purchases: 4, revenue: 310, currency: null, prev: null },
         },
       }),
     );
     await render();
     expect(text('[data-slot="ledger-summary"]')).toContain(
-      'Google Analytics counted 4 purchases from AI visits · 310 in revenue',
+      'Google Analytics counted 4 purchases from AI visits · 310 (currency not known yet) in revenue',
     );
-    expect(kpi(0)).toContain('4 purchases');
+    expect(kpi(0)).toContain('4 purchases · Currency not known yet');
     expect(kpi(0)).toContain('Google Analytics');
     expect(text('[data-slot="ledger-table"] tbody')).toContain('GA4 · 4 purchases');
   });
@@ -289,14 +289,14 @@ describe('RevenueLedgerSection', () => {
         counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 1 },
         totals: {
           ...emptyLedger().totals,
-          ga: { purchases: 1, revenue: 80, prev: null },
+          ga: { purchases: 1, revenue: 80, currency: 'USD', prev: null },
           gaKeys: { keyEvents: 1, prev: null },
         },
       }),
     );
     await render();
     expect(text('[data-slot="ledger-summary"]')).toBe(
-      'Google Analytics counted 1 purchase from AI visits · 80 in revenue · 1 key event in Google AnalyticsAsk why in Chat',
+      'Google Analytics counted 1 purchase from AI visits · $80 in revenue · 1 key event in Google AnalyticsAsk why in Chat',
     );
     expect(kpi(1)).toContain('1 Google Analytics key event');
     // No period before to compare with: no change.

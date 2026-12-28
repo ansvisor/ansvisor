@@ -30,6 +30,7 @@ import { formatNumber } from '@/lib/format';
 import { formatPctChange } from '@/lib/traffic-kpis';
 import type { VisitChange } from '@/lib/traffic-change';
 import { cn } from '@/lib/utils';
+import { useBrandStore } from '@/stores/use-brand-store';
 import { ImpactConversions } from './_impact-conversions';
 import { ImpactResults } from './_impact-results';
 import { WorkingDots } from './_working-dots';
@@ -207,6 +208,7 @@ function ImpactBody({
   onUseLostPrompts?: (promptIds: string[]) => void;
 }) {
   const t = useTranslations('contentEditor.editor.impact');
+  const gaCurrency = useBrandStore((b) => b.brands.find((x) => x.id === brandId)?.gaCurrency);
   const coverage = gscCoverage(impact.gscSince, period);
   const cited = impact.promptCounts;
   const lost = impact.promptCounts.lost;
@@ -339,7 +341,7 @@ function ImpactBody({
         )}
       </section>
 
-      {results && <ImpactResults results={results} />}
+      {results && <ImpactResults results={results} currency={gaCurrency} />}
 
       {conversions && <ImpactConversions conversions={conversions} brandId={brandId} />}
 

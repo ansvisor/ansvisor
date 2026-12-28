@@ -59,6 +59,7 @@ const figures = (sessions: number, revenue: number, transactions: number) => ({
 });
 /** Revenue from AI, from Google Analytics (00570). */
 const AI_VALUE: TrafficAiValue = {
+  currency: 'EUR',
   through: '2026-10-17',
   firstDay: '2026-07-01',
   hasPurchases: true,
@@ -129,6 +130,7 @@ beforeEach(() => {
   loaders.getTrafficConversions.mockResolvedValue({
     aiVisits: 0,
     hasRevenue: false,
+    currency: null,
     widened: false,
     pageCount: 0,
     answerCount: 0,
@@ -243,10 +245,10 @@ describe('GET /api/traffic/export', () => {
     const res = await get({ format: 'csv', section: 'aiValue', from: WINDOW.dateFrom });
     const csv = await csvOf(res);
     expect(csv.text.split('\n').filter(Boolean)).toEqual([
-      'Platform,Sessions,Revenue,Purchases,Revenue per session,Key events,Rate (%),Note',
-      'ChatGPT,100,250,5,2.5,10,5,',
-      'Perplexity,50,50,1,1,2,2,',
-      'Google organic,1000,500,10,0.5,20,1,"Same days, for comparison"',
+      'Platform,Sessions,Revenue,Currency,Purchases,Revenue per session,Key events,Rate (%),Note',
+      'ChatGPT,100,250,EUR,5,2.5,10,5,',
+      'Perplexity,50,50,EUR,1,1,2,2,',
+      'Google organic,1000,500,EUR,10,0.5,20,1,"Same days, for comparison"',
     ]);
     // One read, with the value, and no landing pages.
     expect(loaders.getTrafficGoogleTotals).toHaveBeenCalledWith(

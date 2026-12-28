@@ -82,24 +82,29 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const records = (v: unknown) => (Array.isArray(v) ? v.filter(isRecord) : []);
 
 /**
- * Analytics' revenue is one amount without a currency (the sync keeps none):
- * read as it is, since moneyList never adds an amount without a currency.
+ * Analytics' revenue is one amount, in the property's currency when it's known
+ * (00755): read as it is, since moneyList never adds an amount without one.
  */
-function analyticsRevenue(v: unknown): Money[] {
+function analyticsRevenue(v: unknown, currency: string | null): Money[] {
   const [first] = records(v);
   return first && num(first.amount) > 0
-    ? [{ currency: null, amount: num(first.amount), count: num(first.count) }]
+    ? [{ currency, amount: num(first.amount), count: num(first.count) }]
     : [];
 }
 
-function windowOf(v: unknown, via: AiChangeRevenue['via']): ChangeWindow {
+function windowOf(
+  v: unknown,
+  via: AiChangeRevenue['via'],
+  gaCurrency: string | null,
+): ChangeWindow {
   const w = isRecord(v) ? v : {};
   const orders = isRecord(w.orders) ? w.orders : {};
   const deals = isRecord(w.deals) ? w.deals : null;
   return {
     orders: {
       count: num(orders.count),
-      revenue: via === 'ga4' ? analyticsRevenue(orders.revenue) : moneyList(orders.revenue),
+      revenue:
+        via === 'ga4' ? analyticsRevenue(orders.revenue, gaCurrency) : moneyList(orders.revenue),
     },
     forms: num(w.forms),
     deals: deals
@@ -123,8 +128,14 @@ export function afterDaysOf(shippedAt: string, asOf: string): number {
   return Math.min(CHANGE_WINDOW_DAYS, Math.max(1, Math.ceil(elapsed / DAY_MS)));
 }
 
-/** ai_revenue_by_change's jsonb as the ledger card reads it; null for an answer without one (no access). */
-export function parseChangeRevenue(raw: unknown): AiChangeRevenue | null {
+/**
+ * ai_revenue_by_change's jsonb as the ledger card reads it; null for an answer without one (no
+ * access). `gaCurrency` is the Analytics property's (brands.ga_currency).
+ */
+export function parseChangeRevenue(
+  raw: unknown,
+  gaCurrency: string | null = null,
+): AiChangeRevenue | null {
   if (!isRecord(raw)) return null;
   const asOf = typeof raw.as_of === 'string' && raw.as_of ? raw.as_of : new Date().toISOString();
   const via = raw.via === 'ga4' ? 'ga4' : 'snippet';
@@ -136,8 +147,8 @@ export function parseChangeRevenue(raw: unknown): AiChangeRevenue | null {
     changes.push({
       change,
       page,
-      before: windowOf(r.before, via),
-      after: windowOf(r.after, via),
+      before: windowOf(r.before, via, gaCurrency),
+      after: windowOf(r.after, via, gaCurrency),
       afterDays: afterDaysOf(change.shippedAt, asOf),
       partial: Date.parse(asOf) - Date.parse(change.shippedAt) < CHANGE_WINDOW_DAYS * DAY_MS,
     });
@@ -247,7 +258,7 @@ export function changeRevenueFor(
 export interface ProofRevenueTieIn {
   page: string;
   kind: 'orders' | 'deals';
-  /** The after window's amount; Analytics' purchases have no currency. */
+  /** The after window's amount; null currency: Analytics' isn't known yet. */
   amount: Money;
   /** The same currency's amount in the 30 days before; 0 for none. */
   before: number;

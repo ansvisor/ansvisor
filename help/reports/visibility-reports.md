@@ -88,7 +88,7 @@ In the **Competitor Leaderboard**, the **Visibility score** column shows each br
 
 ## AI revenue
 
-**AI Revenue** shows what visits from AI assistants bought in the period, as Google Analytics records purchases, with the change against the previous period of equal length and the AI sessions behind it. The amount is in your Analytics property's currency, shown without a symbol, because Analytics doesn't tell Ansvisor which currency it is. A report includes it only for a brand that connected Google Analytics in **Settings › Integrations** and has purchases from AI visits in the period or the one before.
+**AI Revenue** shows what visits from AI assistants bought in the period, as Google Analytics records purchases, with the change against the previous period of equal length and the AI sessions behind it. The amount is in your Google Analytics property's currency. Reports made before 28 December 2026 show it without one. A report includes it only for a brand that connected Google Analytics in **Settings › Integrations** and has purchases from AI visits in the period or the one before.
 
 ## AI-sourced pipeline
 

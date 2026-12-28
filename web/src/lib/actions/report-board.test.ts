@@ -34,7 +34,10 @@ function answer(table: string, calls: Call[]) {
     return { data: hasAnalytics ? [{ id: 'g-1' }] : [], error: null };
   }
   if (table === 'brands')
-    return { data: { id: 'b1', name: 'Acme', shopping_mode_enabled: false }, error: null };
+    return {
+      data: { id: 'b1', name: 'Acme', shopping_mode_enabled: false, ga_currency: 'EUR' },
+      error: null,
+    };
   if (table === 'reports') return { data: { id: 'report-1' }, error: null };
   return { data: [], error: null };
 }
@@ -119,7 +122,7 @@ async function make(template: 'board_report' | 'executive_summary') {
     title: string;
     payload: {
       aiTraffic: { platformBreakdown: { platform: string }[]; topPages: unknown[] };
-      aiRevenue?: Record<string, number>;
+      aiRevenue?: Record<string, number | string | null>;
     };
   };
 }
@@ -129,7 +132,12 @@ describe('the board report (growth plan item 17)', () => {
     const row = await make('board_report');
     expect(row.template).toBe('board_report');
     expect(row.title).toBe('Board Report');
-    expect(row.payload.aiRevenue).toEqual({ revenue: 12480.4, revenuePrev: 9984, sessions: 3120 });
+    expect(row.payload.aiRevenue).toEqual({
+      currency: 'EUR',
+      revenue: 12480.4,
+      revenuePrev: 9984,
+      sessions: 3120,
+    });
     expect(
       rpcCalls
         .filter(([name]) => name === 'ga_traffic_totals')

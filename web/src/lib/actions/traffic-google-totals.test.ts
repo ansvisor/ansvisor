@@ -70,6 +70,7 @@ beforeEach(() => {
   for (const k of Object.keys(tables)) delete tables[k];
   filters.length = 0;
   plan.crm = true;
+  tables.brands = { ga_currency: 'TRY', organization_id: 'org-1' };
   rpc.mockImplementation(async (fn: string) => ({
     data: fn === 'ga_traffic_totals' ? GA_ROW : fn === 'gsc_hourly_totals' ? null : GSC_ROW,
     error: null,
@@ -109,6 +110,7 @@ describe('getTrafficGoogleTotals', () => {
         aiKeyEvents: 1,
         aiKeyEventSessions: 1,
         aiRevenue: 149.9,
+        currency: 'TRY',
         // Google organic, the page's comparison (AT-005).
         organic: { sessions: 1000, engagedSessions: 580, keyEvents: 60, keyEventSessions: 50 },
       },

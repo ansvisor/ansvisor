@@ -256,7 +256,7 @@ describe('AiValueCard', () => {
 
 describe('AiValueSection', () => {
   it('breaks AI revenue down by assistant, with Google organic per session beside it', async () => {
-    const text = await renderSection(gaRevenueValue());
+    const text = await renderSection(gaRevenueValue({ currency: 'EUR' }));
     expect(text).toContain('Revenue from AI');
     expect(text).toContain(
       'Purchase revenue Google Analytics recorded in sessions from AI assistants, last 30 days · updated daily, data through Nov 28',
@@ -265,16 +265,24 @@ describe('AiValueSection', () => {
       [...r.querySelectorAll('td')].map((td) => td.textContent),
     );
     expect(rows).toEqual([
-      ['ChatGPT', '900', '18', '3.21'],
-      ['Perplexity', '300', '6', '3.00'],
-      ['Other', '0', '0', '0.00'],
+      ['ChatGPT', '€900', '18', '€3.21'],
+      ['Perplexity', '€300', '6', '€3.00'],
+      ['Other', '€0', '0', '€0.00'],
     ]);
     // 2,000 over 4,000 organic sessions.
-    expect(text).toContain('Google organic: 0.50 per session in the same days.');
-    expect(text).toContain("Revenue in your Google Analytics property's currency.");
+    expect(text).toContain('Google organic: €0.50 per session in the same days.');
+    expect(text).toContain("Revenue in EUR, your Google Analytics property's currency.");
     expect(text).toContain('AI Overviews and AI Mode visits look like Google organic');
     expect(container.querySelector('[data-slot="ai-value-bars"]')?.textContent).toBe(
       'chatgpt.com,perplexity.ai',
+    );
+  });
+
+  it('says so when the currency isn’t known yet, rather than leave a bare number (00755)', async () => {
+    const text = await renderSection(gaRevenueValue());
+    expect(text).toContain('0.50 (currency not known yet) per session');
+    expect(text).toContain(
+      'Currency not known yet: it comes with the next daily Google Analytics sync.',
     );
   });
 

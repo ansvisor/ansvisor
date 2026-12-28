@@ -1795,6 +1795,7 @@ export type Database = {
           demo_hidden_at: string | null
           demo_version: number | null
           description: string | null
+          ga_currency: string | null
           ga_property_id: string | null
           gsc_pages_backfill_from: string | null
           gsc_pages_backfilled_property: string | null
@@ -1854,6 +1855,7 @@ export type Database = {
           demo_hidden_at?: string | null
           demo_version?: number | null
           description?: string | null
+          ga_currency?: string | null
           ga_property_id?: string | null
           gsc_pages_backfill_from?: string | null
           gsc_pages_backfilled_property?: string | null
@@ -1913,6 +1915,7 @@ export type Database = {
           demo_hidden_at?: string | null
           demo_version?: number | null
           description?: string | null
+          ga_currency?: string | null
           ga_property_id?: string | null
           gsc_pages_backfill_from?: string | null
           gsc_pages_backfilled_property?: string | null

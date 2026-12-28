@@ -18913,7 +18913,6 @@
         "organicPerSession": "Google organisch: {amount} pro Sitzung an denselben Tagen.",
         "organicNoRevenue": "Google organisch hat an denselben Tagen keinen Kaufumsatz erfasst.",
         "organicRate": "Google organisch: {rate} der Sitzungen konvertiert an denselben Tagen.",
-        "currency": "Umsatz in der Währung Ihrer Google-Analytics-Property.",
         "ordersNote": "Bestellungen mit Wert, jede Währung für sich, nie addiert.",
         "chartCurrency": "Das Diagramm zeigt {currency}; die Tabelle listet jede Währung.",
         "sources": "Conversions stammen aus dem Ansvisor-Tracking, Schlüsselereignisse und Raten aus Google Analytics. Sie werden nie addiert.",
@@ -19948,6 +19947,12 @@
       "customFrom": "ab {from}",
       "customTo": "bis {to}",
       "selected": "gewählter Zeitraum"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (Währung noch nicht bekannt)",
+      "short": "Währung noch nicht bekannt",
+      "unknown": "Währung noch nicht bekannt: Sie kommt mit der nächsten täglichen Google-Analytics-Synchronisierung.",
+      "known": "Umsatz in {currency}, der Währung Ihrer Google-Analytics-Property."
     }
   },
   "ads": {

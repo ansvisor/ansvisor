@@ -771,6 +771,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       rangeLabel={rangeSubLabel}
       domain={primaryDomain}
       analyticsMissing={gaMissing}
+      currency={brand.gaCurrency ?? null}
       actions={<TableExport exporter={exporter} section="pageStatus" />}
       brokenActions={<TableExport exporter={exporter} section="brokenLinks" />}
     />

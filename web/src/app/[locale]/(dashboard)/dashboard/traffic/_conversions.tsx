@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { conversionRate, type ConversionFigures } from '@/lib/traffic-conversions';
 import { googleSourceStatus } from '@/lib/traffic-sources';
@@ -120,6 +121,7 @@ export function ConversionsSection({
   answersActions?: ReactNode;
 }) {
   const t = useTranslations('traffic.conversions');
+  const tCurrency = useTranslations('traffic.currency');
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}`;
   // The result carries the range it answers, as the Pages section does.
   const [loaded, setLoaded] = useState<{
@@ -158,6 +160,13 @@ export function ConversionsSection({
   // A thin range reads the last 30 days instead: the pictures say so.
   const widenedRange = result?.widened ? t('last30Days') : undefined;
   const revenueColumn = result?.hasRevenue === true;
+  /** A card's note, with what its revenue column is in. */
+  const withCurrency = (legend: string) =>
+    !revenueColumn
+      ? legend
+      : `${legend} ${
+          result.currency ? tCurrency('known', { currency: result.currency }) : tCurrency('unknown')
+        }`;
 
   const body = (rows: ReactNode, empty: boolean) =>
     !current ? (
@@ -211,7 +220,7 @@ export function ConversionsSection({
         >
           <ConversionCard
             title={t('pages.title')}
-            legend={t('pages.legend')}
+            legend={withCurrency(t('pages.legend'))}
             picture={
               result?.pages.length ? { card: 'ai-conversion-pages', range: widenedRange } : null
             }
@@ -247,8 +256,8 @@ export function ConversionsSection({
                         {num(row.keyEvents)}
                       </TableCell>
                       {revenueColumn && (
-                        <TableCell className="text-end text-sm">
-                          {num(Math.round(row.revenue))}
+                        <TableCell className="text-end text-sm tabular-nums">
+                          {formatMoneyIn(row.revenue, result.currency)}
                         </TableCell>
                       )}
                       <TableCell className="text-end text-sm">
@@ -267,7 +276,7 @@ export function ConversionsSection({
 
           <ConversionCard
             title={t('answers.title')}
-            legend={t('answers.legend')}
+            legend={withCurrency(t('answers.legend'))}
             picture={
               result?.answers.length ? { card: 'ai-conversion-answers', range: widenedRange } : null
             }
@@ -299,8 +308,8 @@ export function ConversionsSection({
                         {num(row.keyEvents)}
                       </TableCell>
                       {revenueColumn && (
-                        <TableCell className="text-end text-sm">
-                          {num(Math.round(row.revenue))}
+                        <TableCell className="text-end text-sm tabular-nums">
+                          {formatMoneyIn(row.revenue, result.currency)}
                         </TableCell>
                       )}
                       <TableCell className="pe-6 text-end text-sm">

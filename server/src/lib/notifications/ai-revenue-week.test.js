@@ -136,8 +136,8 @@ describe('the week’s figures', () => {
     expect(en(revenue)).toBe('This week AI brought 3 orders (last week 1).');
   });
 
-  it('say Google Analytics’ purchases and key events as its own, its revenue without a currency', () => {
-    const revenue = revenueOf({
+  it('say Google Analytics’ purchases and key events as its own, in its property’s currency', () => {
+    const answer = {
       counts: { ga_day: 3, ga_key: 2 },
       totals: {
         orders: { count: 0, revenue: [], prev: null },
@@ -145,11 +145,19 @@ describe('the week’s figures', () => {
         ga: { purchases: 6, revenue: 1840.4, prev: { purchases: 4, revenue: 1200 } },
         ga_keys: { key_events: 9, prev: 7 },
       },
-    });
+    };
+    const revenue = revenueOf(answer, 'TRY');
     expect(revenue.orders.via).toBe('ga4');
     expect(revenue.forms).toBeNull();
     expect(en(revenue)).toBe(
-      'This week AI brought 6 purchases in Google Analytics, 1,840 in revenue (last week 1,200) · 9 key events in Google Analytics.',
+      'This week AI brought 6 purchases in Google Analytics, TRY 1,840 in revenue (last week TRY 1,200) · 9 key events in Google Analytics.'.replace(
+        /TRY /g,
+        'TRY\u00a0',
+      ),
+    );
+    // Not known yet (00755): the line says so rather than leave a bare number.
+    expect(en(revenueOf(answer))).toBe(
+      'This week AI brought 6 purchases in Google Analytics, 1,840 (currency not known yet) in revenue (last week 1,200) · 9 key events in Google Analytics.',
     );
   });
 

@@ -75,8 +75,8 @@ export interface PortfolioBrand {
   lastReport: string | null;
   /**
    * What AI visits bought over the last four weeks and the four before
-   * (Google Analytics' purchase revenue, in the property's currency: the sync
-   * keeps no currency code, so brands are never added up). Null without
+   * (Google Analytics' purchase revenue, each in its property's currency, so
+   * brands are never added up). Null without
    * Analytics data, or with no purchases from AI in either window.
    */
   aiRevenue: AiRevenue | null;
@@ -85,6 +85,8 @@ export interface PortfolioBrand {
 }
 
 export interface AiRevenue {
+  /** The Analytics property's currency (00755); null while it isn't known. */
+  currency: string | null;
   current: number;
   previous: number;
 }
@@ -104,7 +106,9 @@ export function revenueWindows(weeks: DayRange[]): { current: DayRange; previous
 }
 
 /** Whole percent against the four weeks before; null with nothing before to compare. */
-export function revenueChange(revenue: AiRevenue | null): number | null {
+export function revenueChange(
+  revenue: Pick<AiRevenue, 'current' | 'previous'> | null,
+): number | null {
   if (!revenue || revenue.previous <= 0) return null;
   return Math.round(((revenue.current - revenue.previous) / revenue.previous) * 100);
 }

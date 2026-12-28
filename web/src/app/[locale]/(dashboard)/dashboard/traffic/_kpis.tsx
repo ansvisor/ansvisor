@@ -21,6 +21,7 @@ import {
   type TrafficSources,
   type TrafficSummary,
 } from '@/lib/actions/traffic';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { LOW_SAMPLE_VISITS, visitChange } from '@/lib/traffic-change';
 import {
@@ -139,6 +140,7 @@ export function TrafficKpis({
   const tVisits = useTranslations('traffic.visits');
   const tPlatforms = useTranslations('traffic.platforms');
   const tValue = useTranslations('traffic.aiValue');
+  const gaAmount = useGaAmount();
   const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
 
@@ -438,8 +440,14 @@ export function TrafficKpis({
                 {...keyEvents}
                 tint={TREND_TINT}
                 {...fromGa((totals) => {
-                  const { aiSessions, aiKeyEvents, aiKeyEventSessions, aiRevenue, organic } =
-                    totals;
+                  const {
+                    aiSessions,
+                    aiKeyEvents,
+                    aiKeyEventSessions,
+                    aiRevenue,
+                    currency,
+                    organic,
+                  } = totals;
                   // Rows synced before the session key event rate have key events
                   // but no count of the sessions holding them: no rate until the
                   // history is re-read.
@@ -484,7 +492,7 @@ export function TrafficKpis({
                       // Purchase revenue, when the property reports it (AT-005).
                       t('keyEventRateRevenue', {
                         rate,
-                        revenue: formatNumber(Math.round(aiRevenue)),
+                        revenue: gaAmount(aiRevenue, currency),
                       })
                     ) : (
                       t('keyEventRate', { rate })

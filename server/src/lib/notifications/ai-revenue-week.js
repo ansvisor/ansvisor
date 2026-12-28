@@ -54,7 +54,7 @@ function moneyList(value) {
  * revenue, how many other currencies, and the week before when the
  * function compares it (null when it doesn't).
  */
-function ordersOf(totals) {
+function ordersOf(totals, gaCurrency) {
   const ga = isRecord(totals.ga) ? totals.ga : null;
   if (ga) {
     const count = num(ga.purchases);
@@ -64,12 +64,12 @@ function ordersOf(totals) {
     return {
       via: 'ga4',
       count,
-      // Analytics stores no currency: one amount without one.
-      money: revenue > 0 ? { currency: null, amount: revenue } : null,
+      // One amount in the property's currency (00755), null while it isn't known.
+      money: revenue > 0 ? { currency: gaCurrency, amount: revenue } : null,
       more: 0,
       before: prev
         ? revenue > 0
-          ? { currency: null, amount: num(prev.revenue) }
+          ? { currency: gaCurrency, amount: num(prev.revenue) }
           : { count: num(prev.purchases) }
         : null,
     };
@@ -100,14 +100,14 @@ function ordersOf(totals) {
  * ai_revenue_ledger's answer as the line says it, or null with nothing to
  * say (no answer, or only lost deals): the orders, the forms or Analytics'
  * key events, the deals won with their main currency's amount, and the
- * deals opened.
+ * deals opened. `gaCurrency` is the Analytics property's (brands.ga_currency).
  * @returns {null | { orders: object|null, forms: number|null, keyEvents: number|null,
  *   won: { count: number, money: { currency: string, amount: number }|null }|null, opened: number|null }}
  */
-export function revenueOf(raw) {
+export function revenueOf(raw, gaCurrency = null) {
   if (!isRecord(raw)) return null;
   const totals = recordOr(raw.totals);
-  const orders = ordersOf(totals);
+  const orders = ordersOf(totals, gaCurrency);
   const gaKeys = isRecord(totals.ga_keys) ? totals.ga_keys : null;
   const formCount = gaKeys ? num(gaKeys.key_events) : num(recordOr(totals.forms).count);
   const deals = isRecord(totals.deals) ? totals.deals : null;
@@ -166,7 +166,8 @@ export function revenueLine(revenue, t, locale) {
     if (!orders.money) {
       fact = k(ga ? 'revenuePurchases' : 'revenueOrders', { count: orders.count });
     } else {
-      const amount = moneyIn(locale, orders.money);
+      const said = moneyIn(locale, orders.money);
+      const amount = orders.money.currency ? said : k('revenueNoCurrency', { amount: said });
       fact = ga
         ? k('revenuePurchasesMoney', { count: orders.count, amount })
         : orders.more > 0
@@ -211,6 +212,16 @@ export async function dealsInPlan(organizationId) {
   return hasFeature(applyPlanOverrides(getPlan(data.plan), data), 'crm_integrations');
 }
 
+/** The currency Analytics reports the brand's revenue in (00755); null when unknown or unreadable. */
+async function gaCurrencyOf(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('ga_currency')
+    .eq('id', brandId)
+    .maybeSingle();
+  return error ? null : (data?.ga_currency ?? null);
+}
+
 /**
  * What AI visitors brought the brand in the summary's week (`range`, Monday
  * to Sunday, UTC; digestWeek), or null with nothing to say. The week ends on
@@ -227,5 +238,5 @@ export async function readRevenueWeek({ brandId, organizationId, range }) {
     p_limit: 0,
   });
   if (error) throw new Error(`ai_revenue_ledger: ${error.message}`);
-  return revenueOf(data);
+  return revenueOf(data, await gaCurrencyOf(brandId));
 }

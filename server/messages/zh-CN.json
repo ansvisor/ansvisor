@@ -246,7 +246,8 @@
       "upNext": "接下来：{items}。",
       "moreBrands": "本周还有 {count, plural, other {# 个品牌}}有新动态，请在 Ansvisor 中查看。",
       "button": "打开本周概览 →",
-      "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分："
+      "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分：",
+      "revenueNoCurrency": "{amount}（币种尚不清楚）"
     }
   },
   "autoAudit": {

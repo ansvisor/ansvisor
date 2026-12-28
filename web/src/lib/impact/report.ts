@@ -104,10 +104,11 @@ export interface ChangedPagesTraffic {
   pages: number;
   /**
    * What those AI sessions bought (Google Analytics' purchases and purchase
-   * revenue, in the property's currency: the sync keeps no currency code).
+   * revenue, in `currency`: the property's, null while it isn't known).
    * All zero when the property reports no purchases.
    */
   revenue: { current: number; previous: number };
+  currency: string | null;
   purchases: { current: number; previous: number };
 }
 

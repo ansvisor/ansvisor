@@ -18,6 +18,7 @@ import {
   type TrafficAiValue,
   type WonDeals,
 } from '@/lib/traffic-ai-value';
+import { readGaCurrency } from '@/lib/ga-currency';
 import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
 import {
   CHANGE_REVENUE_DAYS,
@@ -920,6 +921,8 @@ export interface TrafficConversions {
   aiVisits: number;
   /** The property reports purchases: the cards rank by revenue. */
   hasRevenue: boolean;
+  /** The currency the revenue is in (00755); null while it isn't known. */
+  currency: string | null;
   /** The range had fewer than 30 AI visits, so the last 30 days were read instead. */
   widened: boolean;
   pageCount: number;
@@ -935,12 +938,15 @@ async function readConversions(
   until: string | null,
   limit: number,
 ): Promise<Omit<TrafficConversions, 'widened'>> {
-  const { data, error } = await supabase.rpc('ai_traffic_conversions', {
-    p_brand_id: brandId,
-    p_since: since,
-    p_until: until,
-    p_limit: limit,
-  });
+  const [{ data, error }, currency] = await Promise.all([
+    supabase.rpc('ai_traffic_conversions', {
+      p_brand_id: brandId,
+      p_since: since,
+      p_until: until,
+      p_limit: limit,
+    }),
+    readGaCurrency(supabase, brandId),
+  ]);
   if (error) throw new Error(error.message);
   const raw = (data ?? {}) as Record<string, unknown>;
   const n = (v: unknown) => Number(v) || 0;
@@ -948,6 +954,7 @@ async function readConversions(
   return {
     aiVisits: n(raw.sessions),
     hasRevenue: raw.has_revenue === true,
+    currency,
     pageCount: n(raw.page_count),
     answerCount: n(raw.answer_count),
     pages: list(raw.pages).map((r) => ({
@@ -1138,15 +1145,18 @@ export async function getTrafficLedger(
     'crm_integrations',
   );
   const { from, to } = resolveTrafficWindow(window);
-  const { data, error } = await supabase.rpc('ai_revenue_ledger', {
-    p_brand_id: brandId,
-    p_since: from ?? null,
-    p_until: to ?? null,
-    p_deals: deals,
-    p_limit: limit,
-  });
+  const [{ data, error }, gaCurrency] = await Promise.all([
+    supabase.rpc('ai_revenue_ledger', {
+      p_brand_id: brandId,
+      p_since: from ?? null,
+      p_until: to ?? null,
+      p_deals: deals,
+      p_limit: limit,
+    }),
+    readGaCurrency(supabase, brandId),
+  ]);
   if (error) throw new Error(error.message);
-  const ledger = parseAiLedger(data);
+  const ledger = parseAiLedger(data, gaCurrency);
   if (!ledger?.entries.some((e) => e.source === 'snippet')) return ledger;
   // The snippet's records thank-you pages counted (00616), by their ids: the newest of the
   // range, as many as the ledger lists, through the conversions index.
@@ -1188,14 +1198,17 @@ export async function getTrafficChangeRevenue(brandId: string): Promise<AiChange
     await getOrgPlan(brand.organization_id as string, supabase),
     'crm_integrations',
   );
-  const { data, error } = await supabase.rpc('ai_revenue_by_change', {
-    p_brand_id: brandId,
-    p_shipped_from: new Date(Date.now() - CHANGE_REVENUE_DAYS * 86_400_000).toISOString(),
-    p_deals: deals,
-    p_limit: CHANGE_REVENUE_LIMIT,
-  });
+  const [{ data, error }, gaCurrency] = await Promise.all([
+    supabase.rpc('ai_revenue_by_change', {
+      p_brand_id: brandId,
+      p_shipped_from: new Date(Date.now() - CHANGE_REVENUE_DAYS * 86_400_000).toISOString(),
+      p_deals: deals,
+      p_limit: CHANGE_REVENUE_LIMIT,
+    }),
+    readGaCurrency(supabase, brandId),
+  ]);
   if (error) throw new Error(error.message);
-  return parseChangeRevenue(data);
+  return parseChangeRevenue(data, gaCurrency);
 }
 
 /** The Revenue ledger's first step: the brand's AI visibility score for the range. */
@@ -1279,8 +1292,10 @@ export interface TrafficGoogleTotals {
     aiEngagedSessions: number;
     aiKeyEvents: number;
     aiKeyEventSessions: number;
-    /** AI sessions' purchase revenue, in the property's currency; 0 without e-commerce. */
+    /** AI sessions' purchase revenue; 0 without e-commerce. */
     aiRevenue: number;
+    /** The currency it is in (00755); null while it isn't known. */
+    currency: string | null;
     /** Google organic (the Organic Search channel), the page's comparison (AT-005). */
     organic: TrafficEngagement;
   } | null;
@@ -1391,7 +1406,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc, hourly, value, wonDeals] = await Promise.all([
+  const [ga, gsc, hourly, value, wonDeals, currency] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1423,6 +1438,7 @@ export async function getTrafficGoogleTotals(
       : null,
     // HubSpot's won deals, for a line on the same card: never added to revenue.
     opts.value ? readWonDeals(supabase, brandId, since, until).catch(() => null) : null,
+    opts.ga || opts.value ? readGaCurrency(supabase, brandId) : null,
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
@@ -1446,6 +1462,7 @@ export async function getTrafficGoogleTotals(
           aiKeyEvents: Number(gaRow.ai_key_events) || 0,
           aiKeyEventSessions: Number(gaRow.ai_key_event_sessions) || 0,
           aiRevenue: Number(gaRow.ai_revenue) || 0,
+          currency,
           organic: {
             sessions: Number(gaRow.organic_sessions) || 0,
             engagedSessions: Number(gaRow.organic_engaged_sessions) || 0,
@@ -1473,7 +1490,7 @@ export async function getTrafficGoogleTotals(
             hourly: false,
           }
         : null,
-    ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
+    ...(value ? { value: value.error ? null : parseAiValue(value.data, currency) } : {}),
     ...(opts.value ? { wonDeals } : {}),
   };
 }

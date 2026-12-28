@@ -113,7 +113,7 @@ describe('AiRevenueLine', () => {
       ),
     );
     expect(line()?.textContent).toContain(
-      'Yesterday AI brought 2 purchases in Google Analytics, 840 in revenue · 1 key event in Google Analytics.',
+      'Yesterday AI brought 2 purchases in Google Analytics, 840 (currency not known yet) in revenue · 1 key event in Google Analytics.',
     );
   });
 

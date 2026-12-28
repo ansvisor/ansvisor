@@ -376,6 +376,7 @@ export async function getAiConvertingPagesFor(auth: McpAuthContext, params: Page
           widened: `The period had fewer than 30 AI visits, so this reads the last ${CONVERSIONS_FALLBACK_DAYS} days, as the page does.`,
         }
       : {}),
+    ...(money ? { revenue_currency: result.currency ?? GA_CURRENCY } : {}),
     ranked_by: money ? 'revenue from AI visits' : 'key events from AI visits',
     ai_visits: result.aiVisits,
     ...(money
@@ -524,7 +525,7 @@ interface ConvertingPage {
   revenue: PerCurrency;
 }
 
-/** What Analytics' revenue is in: its property's currency, which it doesn't tell Ansvisor. */
+/** What Analytics' revenue is in while its property's currency isn't known (00755). */
 const GA_CURRENCY = 'Analytics property currency';
 /** The pages the association joins at most: the most converting first. */
 const PAGES_JOINED = 50;
@@ -562,7 +563,9 @@ async function convertingPages(auth: McpAuthContext, params: Paged) {
     pages.set(row.page.toLowerCase(), {
       page: row.page,
       conversions: row.keyEvents,
-      revenue: result.hasRevenue ? [{ currency: GA_CURRENCY, value: Math.round(row.revenue) }] : [],
+      revenue: result.hasRevenue
+        ? [{ currency: result.currency ?? GA_CURRENCY, value: Math.round(row.revenue) }]
+        : [],
     });
   }
   return {

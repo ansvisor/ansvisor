@@ -23,14 +23,15 @@ describe("a report's AI revenue (growth plan item 17)", () => {
 
   it('keeps the amounts to the cent, and the AI sessions', () => {
     expect(
-      aiRevenueSection({ revenue: 12480.404, sessions: 3120 }, { revenue: 9984.0001 }),
-    ).toEqual({ revenue: 12480.4, revenuePrev: 9984, sessions: 3120 });
+      aiRevenueSection({ revenue: 12480.404, sessions: 3120 }, { revenue: 9984.0001 }, 'EUR'),
+    ).toEqual({ currency: 'EUR', revenue: 12480.4, revenuePrev: 9984, sessions: 3120 });
   });
 
   it('says nothing for a brand whose Analytics records no purchases from AI', () => {
     expect(aiRevenueSection({ revenue: 0, sessions: 900 }, { revenue: 0 })).toBeNull();
     // Sales before but none now still belong in the report.
     expect(aiRevenueSection({ revenue: 0, sessions: 40 }, { revenue: 250 })).toEqual({
+      currency: null,
       revenue: 0,
       revenuePrev: 250,
       sessions: 40,

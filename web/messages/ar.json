@@ -18894,7 +18894,6 @@
         "organicPerSession": "Google العضوي: {amount} لكل جلسة في الأيام نفسها.",
         "organicNoRevenue": "لم يسجّل Google العضوي أي إيرادات شراء في الأيام نفسها.",
         "organicRate": "Google العضوي: تحوّلت {rate} من الجلسات في الأيام نفسها.",
-        "currency": "الإيرادات بعملة موقع Google Analytics الخاص بك.",
         "ordersNote": "الطلبات ذات القيمة، كل عملة على حدة، ولا تُجمع أبدًا.",
         "chartCurrency": "يعرض المخطط {currency}؛ ويسرد الجدول كل العملات.",
         "sources": "تأتي التحويلات من تتبع Ansvisor، والأحداث الرئيسية والمعدلات من Google Analytics. ولا تُجمع أبدًا.",
@@ -19929,6 +19928,12 @@
       "customFrom": "من {from}",
       "customTo": "حتى {to}",
       "selected": "الفترة المحددة"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (العملة غير معروفة بعد)",
+      "short": "العملة غير معروفة بعد",
+      "unknown": "العملة غير معروفة بعد: ستصل مع المزامنة اليومية التالية من Google Analytics.",
+      "known": "الإيرادات بعملة موقعك في Google Analytics: {currency}."
     }
   },
   "ads": {

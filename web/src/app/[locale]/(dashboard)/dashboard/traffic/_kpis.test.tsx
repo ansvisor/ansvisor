@@ -98,6 +98,7 @@ const TOTALS: TrafficGoogleTotals = {
     aiKeyEvents: 1,
     aiKeyEventSessions: 1,
     aiRevenue: 0,
+    currency: null,
     // Google organic: 58% engaged, as in the mockup.
     organic: { sessions: 1000, engagedSessions: 580, keyEvents: 60, keyEventSessions: 50 },
   },
@@ -435,11 +436,14 @@ describe('TrafficKpis', () => {
         aiKeyEvents: 3,
         aiKeyEventSessions: 3,
         aiRevenue: 1240.4,
+        currency: 'TRY',
       },
     });
     await render({ preset: '30d', dateWindow: { dateFrom: '2026-09-18T12:30:00.000Z' } });
     // 3 key events: too few to compare with organic (§5.4).
-    expect(card('Key events from AI')).toBe('Key events from AI33% of AI sessions · 1,240 revenue');
+    expect(card('Key events from AI')).toBe(
+      'Key events from AI33% of AI sessions · TRY\u00a01,240 revenue',
+    );
   });
 
   it('keeps the plain line while a rate is unknown, and without organic data', async () => {

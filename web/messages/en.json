@@ -18888,7 +18888,6 @@
         "organicPerSession": "Google organic: {amount} per session in the same days.",
         "organicNoRevenue": "Google organic recorded no purchase revenue in the same days.",
         "organicRate": "Google organic: {rate} of sessions converted in the same days.",
-        "currency": "Revenue in your Google Analytics property's currency.",
         "ordersNote": "Orders with a value, each currency on its own, never added up.",
         "chartCurrency": "The chart shows {currency}; the table lists every currency.",
         "sources": "Conversions come from Ansvisor tracking; key events and rates from Google Analytics. They are never added together.",
@@ -19923,6 +19922,12 @@
       "customFrom": "from {from}",
       "customTo": "through {to}",
       "selected": "selected period"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (currency not known yet)",
+      "short": "Currency not known yet",
+      "unknown": "Currency not known yet: it comes with the next daily Google Analytics sync.",
+      "known": "Revenue in {currency}, your Google Analytics property's currency."
     }
   },
   "ads": {

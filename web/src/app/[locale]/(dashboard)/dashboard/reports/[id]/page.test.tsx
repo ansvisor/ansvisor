@@ -579,6 +579,21 @@ describe('ReportDetailPage › AI revenue (growth plan item 17)', () => {
     );
   });
 
+  it('shows the amounts in the currency they were saved with (00755)', async () => {
+    getReport.mockResolvedValue({
+      ...report,
+      template: 'board_report',
+      payload: {
+        ...report.payload,
+        aiRevenue: { currency: 'EUR', revenue: 12480.4, revenuePrev: 9984, sessions: 3120 },
+      },
+    });
+    await render();
+    const card = revenueCard()!;
+    expect(card.textContent).toContain('AI revenue €12,480 +25%');
+    expect(card.textContent).toContain('€9,984 the period before');
+  });
+
   it('shows nothing for a report without it', async () => {
     await render();
     expect(revenueCard()).toBeNull();

@@ -246,7 +246,8 @@
       "upNext": "Up next: {items}.",
       "moreBrands": "And {count, plural, one {# more brand} other {# more brands}} with news this week, in Ansvisor.",
       "button": "Open this week →",
-      "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in"
+      "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in",
+      "revenueNoCurrency": "{amount} (currency not known yet)"
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# sharp change} other {# sharp changes}} in AI answers",

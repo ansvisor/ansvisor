@@ -246,7 +246,8 @@
       "upNext": "Następne: {items}.",
       "moreBrands": "I jeszcze {count, plural, one {# marka} few {# marki} many {# marek} other {# marki}} z nowościami w tym tygodniu – w Ansvisor.",
       "button": "Otwórz ten tydzień →",
-      "why": "W każdy poniedziałek: widoczność, ruch z AI, działania, Centrum działań i wersje robocze w jednym podsumowaniu. Sekcje włączysz lub wyłączysz tutaj:"
+      "why": "W każdy poniedziałek: widoczność, ruch z AI, działania, Centrum działań i wersje robocze w jednym podsumowaniu. Sekcje włączysz lub wyłączysz tutaj:",
+      "revenueNoCurrency": "{amount} (waluta jeszcze nieznana)"
     }
   },
   "autoAudit": {

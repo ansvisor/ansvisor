@@ -10,6 +10,7 @@
  * is written as it happens, not reconstructed.
  */
 
+import { readGaCurrency } from '@/lib/ga-currency';
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import {
@@ -453,7 +454,7 @@ async function readActionRevenue(
       p_limit: 5,
     });
     if (error) throw new Error(error.message);
-    return parseChangeRevenue(data);
+    return parseChangeRevenue(data, await readGaCurrency(supabase, brandId));
   } catch (error) {
     console.error(
       '[action-center] could not read the revenue on the action’s page:',

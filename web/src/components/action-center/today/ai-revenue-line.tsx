@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { REVENUE_LEDGER_HREF, revenueFacts, type TodayRevenue } from '@/lib/today-revenue';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import { useTodayPart } from './use-today';
 
 /**
@@ -17,10 +18,11 @@ import { useTodayPart } from './use-today';
  */
 export function AiRevenueLine({ read }: { read: Promise<TodayRevenue | null> | null }) {
   const t = useTranslations('actionCenter.today.revenue');
+  const gaAmount = useGaAmount();
   const load = useTodayPart(read);
   if (load.status !== 'ready') return null;
   const revenue = load.data;
-  const facts = revenueFacts(revenue)
+  const facts = revenueFacts(revenue, gaAmount)
     .map((fact) => t(fact.key, fact.values))
     .join(' · ');
   return (

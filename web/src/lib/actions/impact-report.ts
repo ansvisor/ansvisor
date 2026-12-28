@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { readGaCurrency } from '@/lib/ga-currency';
 import { readAssignees } from '@/lib/action-center/assignees';
 import {
   SHIP_ROW_EMBEDS,
@@ -302,7 +303,7 @@ async function readProofRevenue(
       p_limit: CHANGE_REVENUE_LIMIT,
     });
     if (error) throw error;
-    return proofRevenueTieIn(parseChangeRevenue(data));
+    return proofRevenueTieIn(parseChangeRevenue(data, await readGaCurrency(supabase, brandId)));
   } catch (error) {
     logFailure('read the revenue on the changed pages', error);
     return null;
@@ -338,7 +339,14 @@ async function changedPagesTraffic(
   );
   const none = { current: 0, previous: 0 };
   if (keys.size === 0) {
-    return { current: 0, previous: 0, pages: 0, revenue: { ...none }, purchases: { ...none } };
+    return {
+      current: 0,
+      previous: 0,
+      pages: 0,
+      revenue: { ...none },
+      currency: null,
+      purchases: { ...none },
+    };
   }
   // Each path as Analytics may keep it: with and without its trailing slash.
   const variants = [...keys].flatMap((key) => (key === '/' ? ['/', ''] : [key, `${key}/`]));
@@ -376,6 +384,7 @@ async function changedPagesTraffic(
     pages: keys.size,
     // Cents at most: summed floats can carry noise past them.
     revenue: { current: round2(revenue.current), previous: round2(revenue.previous) },
+    currency: await readGaCurrency(supabase, brandId),
     purchases,
   };
 }

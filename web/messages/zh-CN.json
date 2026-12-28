@@ -18857,7 +18857,6 @@
         "organicPerSession": "Google 自然搜索：同期每会话 {amount}。",
         "organicNoRevenue": "Google 自然搜索在同期没有记录购买收入。",
         "organicRate": "Google 自然搜索：同期 {rate} 的会话完成转化。",
-        "currency": "收入以你的 Google Analytics 媒体资源的币种计。",
         "ordersNote": "有金额的订单，各币种分开显示，从不相加。",
         "chartCurrency": "图表显示 {currency}；表格列出所有币种。",
         "sources": "转化来自 Ansvisor 跟踪；关键事件和比率来自 Google Analytics。两者从不相加。",
@@ -19892,6 +19891,12 @@
       "customFrom": "自 {from} 起",
       "customTo": "至 {to}",
       "selected": "所选时段"
+    },
+    "currency": {
+      "amountUnknown": "{amount}（币种尚不清楚）",
+      "short": "币种尚不清楚",
+      "unknown": "币种尚不清楚：将在下一次 Google Analytics 每日同步时获取。",
+      "known": "收入以您的 Google Analytics 媒体资源的币种（{currency}）显示。"
     }
   },
   "ads": {

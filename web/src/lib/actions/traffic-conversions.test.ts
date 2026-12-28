@@ -8,7 +8,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const rpc = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ rpc }),
+  createClient: async () => ({
+    rpc,
+    // The property's currency (brands.ga_currency, 00755).
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { ga_currency: 'TRY' }, error: null }) }),
+      }),
+    }),
+  }),
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 
@@ -72,6 +80,7 @@ describe('getTrafficConversions', () => {
     expect(result).toEqual({
       aiVisits: 75,
       hasRevenue: true,
+      currency: 'TRY',
       widened: false,
       pageCount: 1,
       answerCount: 1,
@@ -123,6 +132,7 @@ describe('getTrafficConversions', () => {
     expect(await getTrafficConversions('b1', undefined)).toEqual({
       aiVisits: 0,
       hasRevenue: false,
+      currency: 'TRY',
       widened: false,
       pageCount: 0,
       answerCount: 0,

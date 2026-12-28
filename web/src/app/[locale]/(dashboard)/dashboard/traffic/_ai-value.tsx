@@ -52,6 +52,7 @@ import {
   type TrafficAiValue,
   type WonDeals,
 } from '@/lib/traffic-ai-value';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import type { ConversionRate } from '@/lib/traffic-conversions';
 import {
   KPI_TREND_TINTS,
@@ -220,6 +221,7 @@ export function AiValueCard({
   const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
   const ordersLine = useOrdersLine();
+  const tCurrency = useTranslations('traffic.currency');
 
   const revenueHead = { label: t('aiRevenue'), tooltip: t('aiRevenueTip'), icon: Banknote };
   if (!value || !mode || mode === 'none')
@@ -252,7 +254,7 @@ export function AiValueCard({
     return (
       <MetricCard
         {...revenueHead}
-        value={formatAmount(revenue)}
+        value={formatMoneyIn(revenue, value.currency)}
         delta={change}
         tint={changeTint(raw)}
         sub={
@@ -260,11 +262,18 @@ export function AiValueCard({
             ? t('revenueNone', { range: range.label, sessions })
             : per === null
               ? t('revenueSubNoSessions', { purchases: transactions })
-              : t('revenueSub', { purchases: transactions, amount: formatAmount(per, 2) })
+              : t('revenueSub', {
+                  purchases: transactions,
+                  amount: formatMoneyIn(per, value.currency, 2),
+                })
         }
         footer={
           <CardFooter
-            lines={[ordersLine(value), dealsLine]}
+            lines={[
+              revenue > 0 && !value.currency ? tCurrency('unknown') : null,
+              ordersLine(value),
+              dealsLine,
+            ]}
             spark={series('revenue')}
             bad={change?.tone === 'bad'}
             fresh={freshGa}
@@ -436,6 +445,8 @@ export function AiValueSection({
   const t = useTranslations('traffic.aiValue.section');
   const tValue = useTranslations('traffic.aiValue');
   const locale = intlLocaleOf(useLocale());
+  const tCurrency = useTranslations('traffic.currency');
+  const gaAmount = useGaAmount();
   const [view, setView] = useState<'assistant' | 'page'>('assistant');
 
   if (mode === 'none') return null;
@@ -474,7 +485,7 @@ export function AiValueSection({
     metric === 'orderRevenue' && primaryCurrency
       ? formatMoneyIn(v, primaryCurrency)
       : metric === 'revenue'
-        ? formatAmount(v)
+        ? formatMoneyIn(v, value.currency)
         : formatNumber(v);
 
   const pages = snippetOrders ? [] : pageRows(value);
@@ -525,10 +536,14 @@ export function AiValueSection({
             <TableCell>
               <AssistantName platform={r.platform} />
             </TableCell>
-            <TableCell className="text-end tabular-nums">{formatAmount(r.revenue)}</TableCell>
+            <TableCell className="text-end tabular-nums">
+              {formatMoneyIn(r.revenue, value.currency)}
+            </TableCell>
             <TableCell className="text-end">{num(r.transactions)}</TableCell>
             <TableCell className="text-end tabular-nums">
-              {r.revenuePerSession === null ? '—' : formatAmount(r.revenuePerSession, 2)}
+              {r.revenuePerSession === null
+                ? '—'
+                : formatMoneyIn(r.revenuePerSession, value.currency, 2)}
             </TableCell>
           </TableRow>
         ))}
@@ -620,10 +635,14 @@ export function AiValueSection({
             </TableCell>
             {mode === 'gaRevenue' ? (
               <>
-                <TableCell className="text-end tabular-nums">{formatAmount(r.revenue)}</TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {formatMoneyIn(r.revenue, value.currency)}
+                </TableCell>
                 <TableCell className="text-end">{num(r.transactions)}</TableCell>
                 <TableCell className="text-end tabular-nums">
-                  {r.revenuePerSession === null ? '—' : formatAmount(r.revenuePerSession, 2)}
+                  {r.revenuePerSession === null
+                    ? '—'
+                    : formatMoneyIn(r.revenuePerSession, value.currency, 2)}
                 </TableCell>
               </>
             ) : (
@@ -648,8 +667,8 @@ export function AiValueSection({
       ? [
           organicPer === null || value.organic.revenue === 0
             ? t('organicNoRevenue')
-            : t('organicPerSession', { amount: formatAmount(organicPer, 2) }),
-          t('currency'),
+            : t('organicPerSession', { amount: gaAmount(organicPer, value.currency, 2) }),
+          value.currency ? tCurrency('known', { currency: value.currency }) : tCurrency('unknown'),
         ]
       : mode === 'snippetRevenue'
         ? [

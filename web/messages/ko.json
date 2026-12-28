@@ -18884,7 +18884,6 @@
         "organicPerSession": "Google 자연 검색: 같은 기간 세션당 {amount}.",
         "organicNoRevenue": "Google 자연 검색은 같은 기간에 구매 매출을 기록하지 않았습니다.",
         "organicRate": "Google 자연 검색: 같은 기간 세션의 {rate} 전환.",
-        "currency": "매출은 Google Analytics 속성의 통화입니다.",
         "ordersNote": "금액이 있는 주문을 통화별로 따로 보여 주며 합산하지 않습니다.",
         "chartCurrency": "차트는 {currency}를 보여 주고, 표에는 모든 통화가 있습니다.",
         "sources": "전환은 Ansvisor 추적, 주요 이벤트와 비율은 Google Analytics에서 옵니다. 합산하지 않습니다.",
@@ -19919,6 +19918,12 @@
       "customFrom": "{from}부터",
       "customTo": "{to}까지",
       "selected": "선택한 기간"
+    },
+    "currency": {
+      "amountUnknown": "{amount}(통화 아직 알 수 없음)",
+      "short": "통화 아직 알 수 없음",
+      "unknown": "통화를 아직 알 수 없습니다. 다음 일일 Google Analytics 동기화 때 가져옵니다.",
+      "known": "매출은 Google Analytics 속성의 통화({currency})로 표시됩니다."
     }
   },
   "ads": {

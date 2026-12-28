@@ -18909,7 +18909,6 @@
         "organicPerSession": "Google organisch: {amount} per sessie op dezelfde dagen.",
         "organicNoRevenue": "Google organisch legde op dezelfde dagen geen aankoopomzet vast.",
         "organicRate": "Google organisch: {rate} van de sessies converteerde op dezelfde dagen.",
-        "currency": "Omzet in de valuta van je Google Analytics-property.",
         "ordersNote": "Bestellingen met een waarde, elke valuta apart, nooit opgeteld.",
         "chartCurrency": "De grafiek toont {currency}; de tabel toont elke valuta.",
         "sources": "Conversies komen uit Ansvisor-tracking; belangrijke gebeurtenissen en percentages uit Google Analytics. Ze worden nooit opgeteld.",
@@ -19944,6 +19943,12 @@
       "customFrom": "vanaf {from}",
       "customTo": "tot en met {to}",
       "selected": "geselecteerde periode"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (valuta nog niet bekend)",
+      "short": "Valuta nog niet bekend",
+      "unknown": "Valuta nog niet bekend: die komt met de volgende dagelijkse synchronisatie van Google Analytics.",
+      "known": "Omzet in {currency}, de valuta van je Google Analytics-property."
     }
   },
   "ads": {

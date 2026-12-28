@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [google search last 28 days, provisional google clicks, search console 24 hours, hubspot deals won, deals on the revenue card, ai traffic and revenue, traffic metric row arrows, card stripe colour, ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-28
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -69,11 +69,11 @@ With HubSpot connected (on plans with CRM integrations), the first card adds a l
 
 Under the cards, **Revenue from AI** (or **Demand from AI**) follows the same source as the first card: a daily chart by AI assistant, and a table **By assistant** or **By landing page**.
 
-- From Google Analytics: revenue, purchases and revenue per session, with Google organic's revenue per session on the same days.
+- From Google Analytics: revenue in your property's currency, purchases and revenue per session, with Google organic's revenue per session on the same days.
 - From orders: revenue per currency and orders, credited to the assistant that first sent the visitor.
 - For demand: conversions, key events and the conversion rate against Google organic.
 
-AI Overviews and AI Mode visits look like Google organic and aren't included. Visits without a referrer count as Direct. The table has its own Excel and CSV buttons.
+AI Overviews and AI Mode visits look like Google organic and aren't included. Visits without a referrer count as Direct. **Currency not known yet** beside an amount: the next daily sync brings it. The table has its own Excel and CSV buttons.
 
 ## Send purchase revenue from Google Analytics
 

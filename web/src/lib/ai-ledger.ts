@@ -117,10 +117,12 @@ export interface LedgerTotals {
     won: Money[];
     open: Money[];
   } | null;
-  /** Google Analytics' AI purchases, when the list holds its days; revenue has no currency. */
+  /** Google Analytics' AI purchases, when the list holds its days. */
   ga: {
     purchases: number;
     revenue: number;
+    /** The property's currency (00755); null while it isn't known. */
+    currency: string | null;
     prev: { purchases: number; revenue: number } | null;
   } | null;
   /**
@@ -210,8 +212,12 @@ function entryOf(r: Record<string, unknown>): LedgerEntry | null {
   };
 }
 
-/** ai_revenue_ledger's jsonb as the tab reads it; null for an answer without one (no access). */
-export function parseAiLedger(raw: unknown): AiLedger | null {
+/**
+ * ai_revenue_ledger's jsonb as the tab reads it; null for an answer without one (no access).
+ * `gaCurrency` is the Analytics property's (brands.ga_currency): the function leaves its
+ * purchases without one.
+ */
+export function parseAiLedger(raw: unknown, gaCurrency: string | null = null): AiLedger | null {
   if (!isRecord(raw)) return null;
   const counts = isRecord(raw.counts) ? raw.counts : {};
   const totals = isRecord(raw.totals) ? raw.totals : {};
@@ -226,7 +232,8 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
   return {
     entries: list(raw.entries)
       .map(entryOf)
-      .filter((e): e is LedgerEntry => e !== null),
+      .filter((e): e is LedgerEntry => e !== null)
+      .map((e) => (e.kind === 'ga_day' ? { ...e, currency: e.currency ?? gaCurrency } : e)),
     counts: {
       order: num(counts.order),
       form: num(counts.form),
@@ -266,6 +273,7 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
         ? {
             purchases: num(ga.purchases),
             revenue: num(ga.revenue),
+            currency: gaCurrency,
             prev: gaPrev
               ? { purchases: num(gaPrev.purchases), revenue: num(gaPrev.revenue) }
               : null,
@@ -276,7 +284,7 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
         top && str(top.page)
           ? {
               page: String(top.page),
-              currency: str(top.currency),
+              currency: str(top.currency) ?? (ga ? gaCurrency : null),
               revenue: num(top.revenue),
               orders: num(top.orders),
             }
@@ -357,7 +365,7 @@ export function moneyChange(
 export interface OrderFigures {
   via: 'snippet' | 'ga4';
   count: number;
-  /** Per currency; Analytics' revenue is one amount without one. */
+  /** Per currency; Analytics' revenue is one amount, in its property's (null: not known). */
   revenue: Money[];
   /** The count before; null when there is nothing to compare with. */
   prevCount: number | null;
@@ -371,7 +379,8 @@ export function orderFigures(ledger: AiLedger): OrderFigures {
     return {
       via: 'ga4',
       count: ga.purchases,
-      revenue: ga.revenue > 0 ? [{ currency: null, amount: ga.revenue, count: ga.purchases }] : [],
+      revenue:
+        ga.revenue > 0 ? [{ currency: ga.currency, amount: ga.revenue, count: ga.purchases }] : [],
       prevCount: ga.prev?.purchases ?? null,
       revenueChange: ga.prev ? percentChange(ga.revenue, ga.prev.revenue) : null,
     };
@@ -445,7 +454,7 @@ export interface LedgerSummary {
 export function ledgerSummary(ledger: AiLedger): LedgerSummary {
   const orders = orderFigures(ledger);
   const forms = formFigures(ledger);
-  // Analytics' revenue is one amount without a currency; the snippet's, one per currency.
+  // Analytics' revenue is one amount, its currency known or not; the snippet's, one per currency.
   const money = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
   const currencies = orders.revenue.filter((m) => m.currency !== null).length;
   const deals = ledger.totals.deals;
