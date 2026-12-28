@@ -20617,8 +20617,6 @@
       "removeTag": "Usuń tag {tag}",
       "placeholder": "Dodaj tag i naciśnij Enter",
       "hint": "Maksymalnie 10 tagów, do 50 znaków każdy.",
-      "allTags": "Wszystkie tagi",
-      "selected": "{count, plural, one {# tag} few {# tagi} many {# tagów} other {# taga}}",
       "match": "Dopasowanie",
       "matchAll": "Dopasuj wszystkie",
       "matchAny": "Dopasuj dowolne"
@@ -21956,7 +21954,6 @@
       "title": "Pokazuje prompty śledzone przez jedną platformę AI, tylko z jej wynikami.",
       "all": "Wszystkie platformy",
       "count": "· {count}",
-      "clear": "Pokaż wszystkie platformy",
       "hint": "Visibility, Mentions, Citations, Positions, Runs i liczby Performance dotyczą tylko odpowiedzi z {platform}. Wybierz Wszystkie platformy, aby znów je połączyć.",
       "noVisibilityForLocation": "Przy wybranej lokalizacji Visibility, Mentions i Citations nie są zapisywane dla każdej platformy, więc pokazują —.",
       "failed": "Nie udało się odczytać wyników tej platformy. Spróbuj ponownie za chwilę."
@@ -22561,15 +22558,11 @@
     },
     "noSearchMatch": "Brak Promptów pasujących do wyszukiwania.",
     "filterChips": {
-      "label": "Włączone filtry",
       "chip": "{name}: {value}",
-      "remove": "Usuń filtr {name}",
       "clear": "Wyczyść filtry",
       "stage": "Etap",
       "tags": "Tagi",
       "work": "Praca",
-      "search": "Szukaj",
-      "searchValue": "„{text}”",
       "platform": "Platforma"
     },
     "rowMenu": {

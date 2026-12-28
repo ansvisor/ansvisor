@@ -1,7 +1,7 @@
 'use client';
 
-import { ChevronDown, Tags } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ChevronDown } from 'lucide-react';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
@@ -12,6 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import { FilterText, filterTriggerClass } from './_filter-trigger';
 
 export type TagMatch = 'all' | 'any';
 
@@ -34,19 +36,33 @@ export function TagFilter({
   onMatchChange: (match: TagMatch) => void;
 }) {
   const tTags = useTranslations('prompts.tags');
+  const format = useFormatter();
   if (tagOptions.length === 0) return null;
+  const on = tagFilter.length > 0;
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex w-full items-center gap-1">
       <Popover>
         <PopoverTrigger
-          render={<Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" />}
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn('min-w-0 flex-1 justify-between gap-1.5', filterTriggerClass(on))}
+            />
+          }
           aria-label={tTags('label')}
         >
-          <Tags className="h-3.5 w-3.5" aria-hidden />
-          {tagFilter.length === 0
-            ? tTags('allTags')
-            : tTags('selected', { count: tagFilter.length })}
-          <ChevronDown className="h-3 w-3" aria-hidden />
+          <FilterText
+            name={tTags('label')}
+            value={
+              on ? (
+                <span className="max-w-32 truncate">
+                  {tagFilter.length === 1 ? tagFilter[0] : format.number(tagFilter.length)}
+                </span>
+              ) : undefined
+            }
+          />
+          <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-56 space-y-2">
           <PopoverTitle className="text-sm font-semibold">{tTags('label')}</PopoverTitle>
@@ -79,7 +95,7 @@ export function TagFilter({
             { value: 'any', label: tTags('matchAny') },
           ]}
         >
-          <SelectTrigger className="h-8 w-28 text-xs" aria-label={tTags('match')}>
+          <SelectTrigger className="h-8 w-28 bg-card text-xs" aria-label={tTags('match')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

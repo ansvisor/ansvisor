@@ -20571,8 +20571,6 @@
       "removeTag": "移除标签 {tag}",
       "placeholder": "添加标签并按 Enter 回车",
       "hint": "最多 10 个标签，每个不超过 50 个字符。",
-      "allTags": "所有标签",
-      "selected": "{count, plural, other {# 个标签}}",
       "match": "匹配",
       "matchAll": "匹配全部",
       "matchAny": "匹配任意"
@@ -21910,7 +21908,6 @@
       "title": "只显示某个 AI 平台追踪的提示词，并只用该平台的数据。",
       "all": "所有平台",
       "count": "· {count}",
-      "clear": "显示所有平台",
       "hint": "Visibility、Mentions、Citations、Positions、Runs 和 Performance 计数仅来自 {platform} 的回答。选择“所有平台”即可重新合并所有平台。",
       "noVisibilityForLocation": "选择了地点时，Visibility、Mentions 和 Citations 未按平台保存，因此显示 —。",
       "failed": "无法读取该平台的数据，请稍后再试。"
@@ -22515,15 +22512,11 @@
     },
     "noSearchMatch": "没有符合搜索的 Prompt。",
     "filterChips": {
-      "label": "已启用的筛选",
       "chip": "{name}：{value}",
-      "remove": "移除{name}筛选",
       "clear": "清除筛选",
       "stage": "阶段",
       "tags": "标签",
       "work": "工作",
-      "search": "搜索",
-      "searchValue": "“{text}”",
       "platform": "平台"
     },
     "rowMenu": {

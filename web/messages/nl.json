@@ -20623,8 +20623,6 @@
       "removeTag": "Tag {tag} verwijderen",
       "placeholder": "Voeg een tag toe en druk op Enter",
       "hint": "Max. 10 tags van elk 50 tekens.",
-      "allTags": "Alle tags",
-      "selected": "{count, plural, one {# tag} other {# tags}}",
       "match": "Overeenkomst",
       "matchAll": "Alle overeenkomen",
       "matchAny": "Een van deze overeenkomen"
@@ -21962,7 +21960,6 @@
       "title": "Toont de prompts die één AI-platform volgt, met alleen de cijfers van dat platform.",
       "all": "Alle platforms",
       "count": "· {count}",
-      "clear": "Alle platforms tonen",
       "hint": "Visibility, Mentions, Citations, Positions, Runs en de Performance-aantallen gaan alleen over de antwoorden van {platform}. Kies Alle platforms om alles weer samen te nemen.",
       "noVisibilityForLocation": "Met een gekozen locatie worden Visibility, Mentions en Citations niet per platform bewaard, dus tonen ze —.",
       "failed": "De cijfers van dit platform konden niet worden gelezen. Probeer het zo opnieuw."
@@ -22567,15 +22564,11 @@
     },
     "noSearchMatch": "Geen Prompts komen overeen met uw zoekopdracht.",
     "filterChips": {
-      "label": "Actieve filters",
       "chip": "{name}: {value}",
-      "remove": "Filter {name} verwijderen",
       "clear": "Filters wissen",
       "stage": "Fase",
       "tags": "Tags",
       "work": "Werk",
-      "search": "Zoeken",
-      "searchValue": "‘{text}’",
       "platform": "Platform"
     },
     "rowMenu": {

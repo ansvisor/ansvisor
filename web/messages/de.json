@@ -20627,8 +20627,6 @@
       "removeTag": "Tag {tag} entfernen",
       "placeholder": "Tag hinzufügen und Eingabetaste drücken",
       "hint": "Bis zu 10 Tags, jeweils maximal 50 Zeichen.",
-      "allTags": "Alle Tags",
-      "selected": "{count, plural, one {# Tag} other {# Tags}}",
       "match": "Übereinstimmung",
       "matchAll": "Alle müssen übereinstimmen",
       "matchAny": "Beliebiges darf übereinstimmen"
@@ -21966,7 +21964,6 @@
       "title": "Zeigt die Prompts, die eine KI-Plattform verfolgt, nur mit den Zahlen dieser Plattform.",
       "all": "Alle Plattformen",
       "count": "· {count}",
-      "clear": "Alle Plattformen anzeigen",
       "hint": "Visibility, Mentions, Citations, Positions, Runs und die Performance-Zahlen gelten nur für die Antworten von {platform}. Wähle Alle Plattformen, um wieder alle zusammenzufassen.",
       "noVisibilityForLocation": "Mit einem gewählten Standort werden Visibility, Mentions und Citations nicht je Plattform gespeichert und zeigen daher —.",
       "failed": "Die Zahlen dieser Plattform konnten nicht gelesen werden. Versuche es gleich noch einmal."
@@ -22571,15 +22568,11 @@
     },
     "noSearchMatch": "Keine Prompts passen zu Ihrer Suche.",
     "filterChips": {
-      "label": "Aktive Filter",
       "chip": "{name}: {value}",
-      "remove": "Filter {name} entfernen",
       "clear": "Filter zurücksetzen",
       "stage": "Phase",
       "tags": "Tags",
       "work": "Arbeit",
-      "search": "Suche",
-      "searchValue": "„{text}“",
       "platform": "Plattform"
     },
     "rowMenu": {

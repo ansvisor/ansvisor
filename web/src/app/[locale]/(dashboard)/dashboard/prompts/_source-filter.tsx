@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PROMPT_ORIGIN_IDS, type PromptOriginId } from '@/lib/prompt-origin';
+import { FilterText, filterTriggerClass } from './_filter-trigger';
 import { PromptOriginIcon, usePromptOriginText } from './_source-cell';
 
 /** The menu's "every source" choice. */
@@ -52,7 +53,7 @@ export function SourceFilter({
       }}
     >
       <SelectTrigger
-        className="h-8 text-xs"
+        className={filterTriggerClass(value !== null)}
         aria-label={tLabels('source')}
         title={t('filterTitle')}
         data-source-filter
@@ -60,12 +61,17 @@ export function SourceFilter({
         <SelectValue>
           {(v) =>
             !v || v === ALL ? (
-              tFilters('all')
+              <FilterText name={tLabels('source')} />
             ) : (
-              <>
-                <PromptOriginIcon source={v as PromptOriginId} className="h-3 w-3" />
-                <span className="max-w-40 truncate">{text.name(v as PromptOriginId)}</span>
-              </>
+              <FilterText
+                name={tLabels('source')}
+                value={
+                  <>
+                    <PromptOriginIcon source={v as PromptOriginId} className="h-3 w-3" />
+                    <span className="max-w-40 truncate">{text.name(v as PromptOriginId)}</span>
+                  </>
+                }
+              />
             )
           }
         </SelectValue>

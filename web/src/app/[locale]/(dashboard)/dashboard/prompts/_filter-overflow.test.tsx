@@ -130,6 +130,15 @@ describe('FilterOverflow', () => {
     expect(inLine()).toEqual(['status', 'performance']);
   });
 
+  it('keeps the filters marked for it in More, however much room there is', async () => {
+    layout(2000);
+    await render(filters(true).map((f) => (f.key === 'work' ? { ...f, inMore: true } : f)));
+    expect(inLine()).toEqual(['status', 'performance', 'stage']);
+    // It follows the last filter, and is gold with the choice inside it.
+    expect(more()!.previousElementSibling?.getAttribute('data-filter-key')).toBe('stage');
+    expect(more()!.className).toContain('border-gold');
+  });
+
   it('marks More when a filter inside it is on, with no count', async () => {
     layout(400);
     await render(filters(true));
