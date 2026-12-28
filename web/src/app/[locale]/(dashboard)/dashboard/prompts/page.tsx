@@ -165,6 +165,7 @@ import { NewContentDialog, type DialogPreset } from '@/components/content/new-co
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
+import { GOLD_BUTTON } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
@@ -5722,7 +5723,7 @@ function AllPromptsTab({
                       size="sm"
                       data-action="prompts.suggestPrompts"
                       onClick={onSuggestPrompts}
-                      className="ms-auto h-8 shrink-0 gap-1.5 border-gold bg-card text-xs dark:border-gold dark:bg-card shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
+                      className={cn('ms-auto h-8 shrink-0 gap-1.5 text-xs', GOLD_BUTTON)}
                     />
                   }
                 >

@@ -1894,6 +1894,7 @@ export default function CitationsPage() {
                       than run past its edge, where Social was cut and Decay
                       hidden (owner, 24 Dec 2026). */}
                           <TabsList
+                            variant="sub"
                             data-slot="source-tabs"
                             className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto *:h-[25px] *:flex-none"
                           >
