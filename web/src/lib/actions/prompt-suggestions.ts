@@ -22,7 +22,7 @@ import {
   type ReadFailure,
 } from '@/lib/api-failure';
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
-import { LIST_FULL } from '@/lib/prompts/suggestion-batches';
+import { LIST_FULL, mostSearchedFirst } from '@/lib/prompts/suggestion-batches';
 import {
   isExpiredBusinessHubSuggestion,
   readAllSuggestionPages,
@@ -207,7 +207,7 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
     const { suggestions, lockedPreview } = await lockAtLimit(
       supabase,
       brandId,
-      data.suggestions.map(mapRow),
+      mostSearchedFirst(data.suggestions.map(mapRow)),
       lockState,
     );
     return {
@@ -311,7 +311,10 @@ export async function refreshPromptSuggestions(
       };
     }
     const data = (await res.json()) as { suggestions: SuggestionRow[] };
-    return { ok: true, ...(await lockAtLimit(supabase, brandId, data.suggestions.map(mapRow))) };
+    return {
+      ok: true,
+      ...(await lockAtLimit(supabase, brandId, mostSearchedFirst(data.suggestions.map(mapRow)))),
+    };
   } catch {
     // No answer, or one cut off: a dropped connection.
     return NO_ANSWER;
@@ -408,7 +411,11 @@ export async function topUpPromptSuggestions(
     return {
       ok: true,
       refreshed: true,
-      ...(await lockAtLimit(supabase, brandId, (data.suggestions ?? []).map(mapRow))),
+      ...(await lockAtLimit(
+        supabase,
+        brandId,
+        mostSearchedFirst((data.suggestions ?? []).map(mapRow)),
+      )),
     };
   } catch {
     // No answer, or one cut off: a dropped connection.
