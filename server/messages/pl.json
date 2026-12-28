@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Audyt witryny: {summary}",
-    "title": "Automatyczny audyt zakończony",
-    "summary": "{pages, plural, one {# strona objęta audytem} few {# strony objęte audytem} many {# stron objętych audytem} other {# strony objętej audytem}} · {issues, plural, one {# krytyczny problem} few {# krytyczne problemy} many {# krytycznych problemów} other {# krytycznego problemu}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · następne uruchomienie {date}",
+    "subject": "Audyt witryny: {news}",
+    "newCritical": "{count, plural, one {Nowy krytyczny problem} few {Nowe krytyczne problemy} many {Nowe krytyczne problemy} other {Nowe krytyczne problemy}}: {issues}",
+    "critical": {
+      "ai-bot-access": "roboty AI zablokowane",
+      "json-ld-validity": "uszkodzone dane strukturalne",
+      "canonical": "problem z tagiem canonical lub noindex"
+    },
+    "unreachable": "Automatyczny audyt nie mógł objąć żadnej strony",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# strona objęta audytem} few {# strony objęte audytem} many {# stron objętych audytem} other {# strony objętej audytem}} · następne uruchomienie {date}",
     "failed": "{count, plural, one {# strony nie udało się objąć audytem; trafi do następnego uruchomienia.} few {# stron nie udało się objąć audytem; trafią do następnego uruchomienia.} many {# stron nie udało się objąć audytem; trafią do następnego uruchomienia.} other {# strony nie udało się objąć audytem; trafią do następnego uruchomienia.}}",
     "button": "Otwórz Audyt witryny",
-    "footer": "Otrzymujesz tę wiadomość, ponieważ e-maile o automatycznym audycie są włączone w Ustawieniach audytu witryny.",
+    "footer": "Otrzymujesz tę wiadomość, ponieważ e-maile o automatycznym audycie są włączone w Ustawieniach audytu witryny. Przychodzi tylko wtedy, gdy uruchomienie wykryje nowy krytyczny problem lub nie może objąć audytem żadnej strony.",
     "change": "Zmień je"
   },
   "goLive": {

@@ -6,8 +6,9 @@ import { DEFAULT_LOCALE, formatLocale, translator, uiLanguagesOf } from '../i18n
 
 /**
  * The e-mail after an auto-audit run (SA-006), when the org turned it on in
- * Site Audit settings: "25 pages audited · 6 critical issues · next run Oct
- * 28", per brand when the run covered several. Sent through Resend
+ * Site Audit settings and the run found something the run before didn't
+ * (run-news.js): "New critical issue: AI crawlers blocked", then "25 pages
+ * audited · next run Oct 28", per brand when several have news. Sent through Resend
  * (email.js), a silent no-op where it isn't configured. Each person reads
  * only the brands they can see (brand access, spec §5.4): with All brands,
  * everyone gets the one e-mail, as before.
@@ -39,19 +40,25 @@ const monthDay = (iso, locale) =>
   });
 
 /**
- * @param {{ brands: Array<{ name: string, pages: number, completed: number, criticalIssues: number }>, nextRunAt: string }} run
+ * @param {{ brands: Array<{ name: string, pages: number, completed: number, newCritical: string[], unreachable: boolean }>, nextRunAt: string }} run
  * @param {string} [locale] the reader's interface language (LOC-008), English when none
  * @returns {{ subject: string, html: string }}
  */
 export function renderAutoAuditEmail({ brands, nextRunAt }, locale = DEFAULT_LOCALE) {
   const t = translator(locale);
-  /** "25 pages audited · 6 critical issues" */
-  const summary = ({ completed, criticalIssues }) =>
-    t('autoAudit.summary', { pages: completed, issues: criticalIssues });
+  const issues = (keys) =>
+    t('autoAudit.newCritical', {
+      count: keys.length,
+      issues: keys.map((key) => t(`autoAudit.critical.${key}`)).join(', '),
+    });
+  /** "New critical issue: AI crawlers blocked", or that no page could be audited. */
+  const newsOf = ({ newCritical, unreachable }) =>
+    unreachable ? t('autoAudit.unreachable') : issues(newCritical);
+  const found = [...new Set(brands.flatMap((b) => b.newCritical))];
+  const news = found.length > 0 ? issues(found) : t('autoAudit.unreachable');
   const total = {
     pages: brands.reduce((n, b) => n + b.pages, 0),
     completed: brands.reduce((n, b) => n + b.completed, 0),
-    criticalIssues: brands.reduce((n, b) => n + b.criticalIssues, 0),
   };
   const failed = total.pages - total.completed;
   // Pages, where the run's audits are, rather than the Opportunities list.
@@ -63,7 +70,7 @@ export function renderAutoAuditEmail({ brands, nextRunAt }, locale = DEFAULT_LOC
       ? `<ul style="margin:0 0 16px 0;padding-left:20px;">${brands
           .map(
             (b) =>
-              `<li style="margin:0 0 6px 0;color:#464442;font-size:14px;">${escapeHtml(t('autoAudit.brandLine', { brand: b.name, summary: summary(b) }))}</li>`,
+              `<li style="margin:0 0 6px 0;color:#464442;font-size:14px;">${escapeHtml(t('autoAudit.brandLine', { brand: b.name, news: newsOf(b) }))}</li>`,
           )
           .join('')}</ul>`
       : '';
@@ -72,8 +79,8 @@ export function renderAutoAuditEmail({ brands, nextRunAt }, locale = DEFAULT_LOC
     : '';
 
   const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 8px 0;">${t('autoAudit.title')}</h1>
-  <p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${escapeHtml(t('autoAudit.headline', { summary: summary(total), date: monthDay(nextRunAt, locale) }))}</p>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 8px 0;">${escapeHtml(news)}</h1>
+  <p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${escapeHtml(t('autoAudit.headline', { pages: total.completed, date: monthDay(nextRunAt, locale) }))}</p>
   ${brandItems}
   ${failedNote}
   <div style="margin:24px 0;">
@@ -85,7 +92,7 @@ export function renderAutoAuditEmail({ brands, nextRunAt }, locale = DEFAULT_LOC
   </p>
 </div>`;
 
-  return { subject: t('autoAudit.subject', { summary: summary(total) }), html };
+  return { subject: t('autoAudit.subject', { news }), html };
 }
 
 /**

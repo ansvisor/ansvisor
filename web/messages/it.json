@@ -11320,7 +11320,7 @@
       "nextRun": "Prossima esecuzione {date}",
       "firstRun": "Prima esecuzione {date}",
       "withinADay": "entro un giorno",
-      "emailLabel": "Invia un'e-mail al team dopo ogni esecuzione",
+      "emailLabel": "Invia un'e-mail al team quando un'esecuzione trova un nuovo problema critico",
       "excludeTitle": "Pagine escluse",
       "excludeHelp": "Un percorso per riga, * per qualsiasi valore. Queste pagine non verranno incluse in Opportunità e negli audit automatici.",
       "pinnedTitle": "Pagine fissate",

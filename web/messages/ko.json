@@ -11295,7 +11295,7 @@
       "nextRun": "다음 실행: {date}",
       "firstRun": "첫 실행: {date}",
       "withinADay": "하루 이내",
-      "emailLabel": "실행 후 팀에 이메일 발송",
+      "emailLabel": "새로운 심각한 문제가 발견되면 팀에 이메일 보내기",
       "excludeTitle": "제외된 페이지",
       "excludeHelp": "한 줄에 경로 하나씩 입력하세요 (*는 모든 항목 의미). 이 페이지들은 기회 및 자동 감사에서 제외됩니다.",
       "pinnedTitle": "고정된 페이지",

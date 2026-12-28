@@ -281,14 +281,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Site Audit: {summary}",
-    "title": "Auto-audit finished",
-    "summary": "{pages, plural, one {# page} other {# pages}} audited · {issues, plural, one {# critical issue} other {# critical issues}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · next run {date}",
+    "subject": "Site Audit: {news}",
+    "newCritical": "{count, plural, one {New critical issue} other {New critical issues}}: {issues}",
+    "critical": {
+      "ai-bot-access": "AI crawlers blocked",
+      "json-ld-validity": "structured data broken",
+      "canonical": "canonical or noindex problem"
+    },
+    "unreachable": "Auto-audit couldn't audit any page",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# page} other {# pages}} audited · next run {date}",
     "failed": "{count, plural, one {# page couldn't} other {# pages couldn't}} be audited; they're left to the next run.",
     "button": "Open Site Audit",
-    "footer": "You're receiving this because auto-audit e-mails are on in Site Audit settings.",
+    "footer": "You're receiving this because auto-audit e-mails are on in Site Audit settings. One comes only when a run finds a new critical issue or can't audit any page.",
     "change": "Change them"
   },
   "goLive": {

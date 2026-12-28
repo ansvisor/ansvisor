@@ -11299,7 +11299,7 @@
       "nextRun": "Next run {date}",
       "firstRun": "First run {date}",
       "withinADay": "within a day",
-      "emailLabel": "E-mail the team after each run",
+      "emailLabel": "E-mail the team when a run finds a new critical issue",
       "excludeTitle": "Excluded pages",
       "excludeHelp": "One path per line, * for anything. These pages stay out of Opportunities and auto-audits.",
       "pinnedTitle": "Pinned pages",

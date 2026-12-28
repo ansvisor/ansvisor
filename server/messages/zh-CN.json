@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "网站审计：{summary}",
-    "title": "自动审核已完成",
-    "summary": "已审核 {pages, plural, other {# 个页面}} · {issues, plural, other {# 个严重问题}}",
-    "brandLine": "{brand}：{summary}",
-    "headline": "{summary} · 下次运行：{date}",
+    "subject": "网站审计：{news}",
+    "newCritical": "{count, plural, other {新的严重问题}}：{issues}",
+    "critical": {
+      "ai-bot-access": "AI 抓取工具被拦截",
+      "json-ld-validity": "结构化数据无效",
+      "canonical": "canonical 或 noindex 问题"
+    },
+    "unreachable": "自动审核未能审核任何页面",
+    "brandLine": "{brand}：{news}",
+    "headline": "已审核 {pages, plural, other {# 个页面}} · 下次运行：{date}",
     "failed": "{count, plural, other {# 个页面}}无法审核，将留待下次运行。",
     "button": "打开网站审计",
-    "footer": "您收到此邮件，是因为“网站审核设置”中已开启自动审核邮件。",
+    "footer": "您收到此邮件，是因为“网站审核设置”中已开启自动审核邮件。仅当某次运行发现新的严重问题或无法审核任何页面时才会发送。",
     "change": "更改设置"
   },
   "goLive": {

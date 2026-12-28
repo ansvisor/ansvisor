@@ -11313,7 +11313,7 @@
       "nextRun": "次回実行: {date}",
       "firstRun": "初回実行: {date}",
       "withinADay": "24時間以内",
-      "emailLabel": "各実行後にチームへメール送信",
+      "emailLabel": "新しい重大な問題が見つかったときにチームへメールを送信",
       "excludeTitle": "除外されたページ",
       "excludeHelp": "1行に1つのパス、* は任意の文字列。これらのページは「機会」および自動監査の対象外となります。",
       "pinnedTitle": "固定されたページ",

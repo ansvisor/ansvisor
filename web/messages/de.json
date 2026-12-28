@@ -11324,7 +11324,7 @@
       "nextRun": "Nächster Durchlauf {date}",
       "firstRun": "Erster Durchlauf {date}",
       "withinADay": "innerhalb eines Tages",
-      "emailLabel": "Team nach jedem Durchlauf per E-Mail benachrichtigen",
+      "emailLabel": "Team per E-Mail informieren, wenn ein Lauf ein neues kritisches Problem findet",
       "excludeTitle": "Ausgeschlossene Seiten",
       "excludeHelp": "Ein Pfad pro Zeile, * als Platzhalter. Diese Seiten werden von Opportunities und automatischen Audits ausgeschlossen.",
       "pinnedTitle": "Angepinnte Seiten",

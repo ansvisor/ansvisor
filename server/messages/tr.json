@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Site Denetimi: {summary}",
-    "title": "Otomatik denetim tamamlandı",
-    "summary": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · {issues, plural, one {# kritik sorun} other {# kritik sorun}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · sonraki çalıştırma {date}",
+    "subject": "Site Denetimi: {news}",
+    "newCritical": "{count, plural, one {Yeni kritik sorun} other {Yeni kritik sorunlar}}: {issues}",
+    "critical": {
+      "ai-bot-access": "AI tarayıcıları engellendi",
+      "json-ld-validity": "yapılandırılmış veri bozuk",
+      "canonical": "canonical veya noindex sorunu"
+    },
+    "unreachable": "Otomatik denetim hiçbir sayfayı denetleyemedi",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · sonraki çalıştırma {date}",
     "failed": "{count, plural, one {# sayfa} other {# sayfa}} denetlenemedi; bir sonraki çalıştırmaya bırakıldı.",
     "button": "Site Denetimi'ni aç",
-    "footer": "Bunu, Site Denetimi ayarlarında otomatik denetim e-postaları açık olduğu için alıyorsunuz.",
+    "footer": "Bunu, Site Denetimi ayarlarında otomatik denetim e-postaları açık olduğu için alıyorsunuz. Yalnızca yeni bir kritik sorun bulunduğunda veya hiçbir sayfa denetlenemediğinde gelir.",
     "change": "Değiştirin"
   },
   "goLive": {

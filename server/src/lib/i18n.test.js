@@ -159,11 +159,11 @@ describe('languages', () => {
 
   it('formats a plural in the language of the file (Intl plural rules)', () => {
     addLanguage('pl', {
-      autoAudit: { summary: '{pages, plural, one {# strona} few {# strony} other {# stron}}' },
+      autoAudit: { headline: '{pages, plural, one {# strona} few {# strony} other {# stron}}' },
     });
-    expect(translate('pl', 'autoAudit.summary', { pages: 1, issues: 0 })).toBe('1 strona');
-    expect(translate('pl', 'autoAudit.summary', { pages: 3, issues: 0 })).toBe('3 strony');
-    expect(translate('pl', 'autoAudit.summary', { pages: 5, issues: 0 })).toBe('5 stron');
+    expect(translate('pl', 'autoAudit.headline', { pages: 1 })).toBe('1 strona');
+    expect(translate('pl', 'autoAudit.headline', { pages: 3 })).toBe('3 strony');
+    expect(translate('pl', 'autoAudit.headline', { pages: 5 })).toBe('5 stron');
   });
 });
 

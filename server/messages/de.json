@@ -250,14 +250,19 @@
     }
   },
   "autoAudit": {
-    "subject": "Website-Audit: {summary}",
-    "title": "Automatisches Audit abgeschlossen",
-    "summary": "{pages, plural, one {# Seite} other {# Seiten}} geprüft · {issues, plural, one {# kritisches Problem} other {# kritische Probleme}}",
-    "brandLine": "{brand}: {summary}",
-    "headline": "{summary} · nächster Lauf {date}",
+    "subject": "Website-Audit: {news}",
+    "newCritical": "{count, plural, one {Neues kritisches Problem} other {Neue kritische Probleme}}: {issues}",
+    "critical": {
+      "ai-bot-access": "KI-Crawler blockiert",
+      "json-ld-validity": "strukturierte Daten fehlerhaft",
+      "canonical": "Canonical- oder Noindex-Problem"
+    },
+    "unreachable": "Das automatische Audit konnte keine Seite prüfen",
+    "brandLine": "{brand}: {news}",
+    "headline": "{pages, plural, one {# Seite} other {# Seiten}} geprüft · nächster Lauf {date}",
     "failed": "{count, plural, one {# Seite konnte} other {# Seiten konnten}} nicht geprüft werden; sie bleiben für den nächsten Lauf.",
     "button": "Website-Audit öffnen",
-    "footer": "Sie erhalten diese E-Mail, weil E-Mails zum automatischen Audit in den Website-Audit-Einstellungen aktiviert sind.",
+    "footer": "Sie erhalten diese E-Mail, weil E-Mails zum automatischen Audit in den Website-Audit-Einstellungen aktiviert sind. Sie kommt nur, wenn ein Lauf ein neues kritisches Problem findet oder keine Seite prüfen kann.",
     "change": "Ändern"
   },
   "goLive": {
