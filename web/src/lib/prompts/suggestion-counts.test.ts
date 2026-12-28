@@ -40,8 +40,8 @@ describe('topicTotalMax', () => {
     expect(topicTotalMax({ ...plan, planId: 'growth' })).toBe(100);
     expect(topicTotalMax({ ...plan, planId: 'enterprise' })).toBe(250);
     expect(topicTotalMax({ ...plan, planId: 'growth', noCardTrial: true })).toBe(50);
-    expect(
-      topicTotalMax({ ...plan, planId: 'growth', trialEndsAt: '2026-12-29T00:00:00Z' }),
-    ).toBe(50);
+    expect(topicTotalMax({ ...plan, planId: 'growth', trialEndsAt: '2026-12-29T00:00:00Z' })).toBe(
+      50,
+    );
   });
 });
