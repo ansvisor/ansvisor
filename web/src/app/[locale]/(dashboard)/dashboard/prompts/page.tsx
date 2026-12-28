@@ -5027,12 +5027,12 @@ function AllPromptsTab({
       </ColHead>
     ),
     stage: (
-      <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
+      <ColHead key="stage" centered tooltip={tTips('stage')}>
         {tColumns('labels.stage')}
       </ColHead>
     ),
     status: (
-      <ColHead key="status" className="text-center" tooltip={tTips('status')}>
+      <ColHead key="status" centered tooltip={tTips('status')}>
         {tColumns('labels.status')}
       </ColHead>
     ),
@@ -5042,12 +5042,12 @@ function AllPromptsTab({
       </ColHead>
     ),
     perDay: (
-      <ColHead key="perDay" className="text-center" tooltip={tTips('perDay')}>
+      <ColHead key="perDay" centered tooltip={tTips('perDay')}>
         {tColumns('labels.perDay')}
       </ColHead>
     ),
     work: (
-      <ColHead key="work" className="text-center" tooltip={tTips('work')}>
+      <ColHead key="work" centered tooltip={tTips('work')}>
         {tColumns('labels.work')}
       </ColHead>
     ),
@@ -5125,7 +5125,7 @@ function AllPromptsTab({
       </SortableHead>
     ),
     competition: (
-      <ColHead key="competition" className="text-center" tooltip={tTips('competition')}>
+      <ColHead key="competition" centered tooltip={tTips('competition')}>
         {tColumns('labels.competition')}
       </ColHead>
     ),
