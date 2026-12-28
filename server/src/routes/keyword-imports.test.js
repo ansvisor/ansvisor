@@ -307,3 +307,22 @@ describe('rounds', () => {
     expect(db.writes.at(-1).payload).toEqual(expect.objectContaining({ stop_reason: 'stopped' }));
   });
 });
+
+describe("the brand's list", () => {
+  it("is not found for another organization's brand, read or changed", async () => {
+    db.brands[THEIRS] = { org: 'o2' };
+    expect((await call('GET', `/list?brandId=${THEIRS}`)).status).toBe(404);
+    const body = { brandId: THEIRS, keywords: ['tents'] };
+    expect((await call('POST', '/remove', body)).status).toBe(404);
+    expect(db.writes).toEqual([]);
+  });
+
+  it('loses keywords by a manager only, a hundred at a time', async () => {
+    const body = (n) => ({ brandId: BRAND, keywords: Array(n).fill('tents') });
+    expect((await call('POST', '/remove', body(101))).status).toBe(400);
+    expect((await call('POST', '/remove', body(0))).status).toBe(400);
+    db.role = 'analyst';
+    expect((await call('POST', '/remove', body(1))).status).toBe(403);
+    expect(db.writes).toEqual([]);
+  });
+});

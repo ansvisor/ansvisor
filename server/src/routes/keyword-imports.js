@@ -17,13 +17,15 @@ import {
 } from '../lib/keyword-groups.js';
 import { MAX_NEW_TOPICS, TOPIC_NAME_MAX } from '../lib/keyword-topics.js';
 import { catalogItems } from '../lib/keyword-catalog.js';
-import { MAX_PER_PICK, MAX_PICKS, listKeywords, pickedGroups } from '../lib/keyword-picks.js';
+import { MAX_REMOVED, listKeywords, removeKeywords } from '../lib/keyword-list.js';
+import { MAX_PER_PICK, MAX_PICKS, pickedGroups } from '../lib/keyword-picks.js';
 import {
-  STALE_WORK_MS,
+  brandImports,
   countWaiting,
   dropUnwritten,
   groupImport,
   importStages,
+  isRunning,
   readOffer,
   writeRound,
 } from '../lib/keyword-import-job.js';
@@ -47,9 +49,12 @@ import {
  *     without a body, every one that starts ticked. It counts toward the
  *     brand's ROUNDS_PER_DAY (429 rounds_per_day);
  *     With { keywords: [{ text, prompts }], length? } instead: prompts for
- *     keywords of the list the person picked, used ones too;
- *   - GET /api/keyword-imports/:id/keywords?q=&state=all|used|unused: the list's
- *     keywords, most searched first, with the prompts written for each;
+ *     keywords the person picked from the brand's list, used ones too;
+ *   - GET /api/keyword-imports/list?brandId=&q=&state=all|used|unused&page=:
+ *     the brand's keywords over all its lists (keyword-list.js), most searched
+ *     first, a page at a time, with the prompts written for each;
+ *   - POST /api/keyword-imports/remove { brandId, keywords: [text] }: takes
+ *     keywords out of the brand's list (409 running while a round writes);
  *   - POST /api/keyword-imports/:id/stop: the running round stops after its
  *     calls in flight; what they wrote stays;
  *   - GET /api/keyword-imports/:id: where it stands, its groups, and the ones
@@ -150,10 +155,6 @@ async function readImport(id, userId) {
   if (orgId !== data.organization_id) throw Object.assign(new Error('Not found'), { status: 404 });
   return data;
 }
-
-/** Whether a round runs: work_started_at set and not stale. */
-const running = (imp) =>
-  imp.work_started_at && Date.now() - new Date(imp.work_started_at).getTime() < STALE_WORK_MS;
 
 const dayAgo = () => new Date(Date.now() - 24 * HOUR_MS).toISOString();
 
@@ -374,10 +375,13 @@ async function groupWork(imp, { groups: picks, perKeyword }) {
   return groups ? { groups, skipped, perKeyword } : { refused: CHANGED };
 }
 
-/** The same for keywords of the list the person picked, within the plan's cap for a round. */
+/** The same for keywords the person picked from the brand's list, within the plan's cap for a round. */
 async function keywordWork(imp, picks) {
   const { prompts: cap } = importCaps(await getOrgPlan(imp.organization_id));
   if (picks.reduce((sum, p) => sum + p.prompts, 0) > cap) return { refused: CHANGED };
+  // Their groups may be other lists': no round of one of those runs beside it.
+  if ((await brandImports(imp.brand_id)).some(isRunning))
+    return { refused: { status: 409, code: 'running' } };
   return (await pickedGroups(imp, picks)) ?? { refused: CHANGED };
 }
 
@@ -389,7 +393,7 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
     await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
     if (imp.status !== 'ready')
       return res.status(409).json({ error: 'Not ready', code: 'not_ready' });
-    if (running(imp)) return res.status(409).json({ error: 'Already running', code: 'running' });
+    if (isRunning(imp)) return res.status(409).json({ error: 'Already running', code: 'running' });
     const { refused, ...work } = parsed.data.keywords
       ? await keywordWork(imp, parsed.data.keywords)
       : await groupWork(imp, parsed.data);
@@ -420,7 +424,7 @@ router.post('/:id/stop', async (req, res) => {
   try {
     const imp = await readImport(req.params.id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
-    if (!running(imp)) return res.json({ ok: true });
+    if (!isRunning(imp)) return res.json({ ok: true });
     const { error } = await supabaseAdmin
       .from('keyword_imports')
       .update({ stop_reason: 'stopped', updated_at: new Date().toISOString() })
@@ -459,6 +463,47 @@ router.get('/', async (req, res) => {
   }
 });
 
+const listQuery = z.object({
+  brandId: z.guid(),
+  q: z.string().max(200).default(''),
+  state: z.enum(['all', 'used', 'unused']).default('all'),
+  page: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+
+router.get('/list', async (req, res) => {
+  try {
+    const parsed = listQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const { brandId, ...asked } = parsed.data;
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
+    const [found, plan] = await Promise.all([listKeywords(brandId, asked), getOrgPlan(orgId)]);
+    // Prompts a round writes at most, for what the person asks.
+    return res.json({ ...found, prompts: importCaps(plan).prompts });
+  } catch (error) {
+    return fail(req, res, error, 'keyword list read error');
+  }
+});
+
+const removeBody = z.object({
+  brandId: z.guid(),
+  keywords: z.array(z.string().min(1).max(200)).min(1).max(MAX_REMOVED),
+});
+
+router.post('/remove', async (req, res) => {
+  try {
+    const parsed = removeBody.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const { brandId, keywords } = parsed.data;
+    await assertBrandAccess(brandId, req.user.id);
+    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
+    if ((await brandImports(brandId)).some(isRunning))
+      return res.status(409).json({ error: 'A round is running', code: 'running' });
+    return res.json({ removed: await removeKeywords(brandId, keywords) });
+  } catch (error) {
+    return fail(req, res, error, 'keyword list remove error');
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const imp = await readImport(req.params.id, req.user.id);
@@ -472,9 +517,9 @@ router.get('/:id', async (req, res) => {
     if (error) throw error;
     const pick = Object.fromEntries(PUBLIC_COLUMNS.split(', ').map((c) => [c, imp[c]]));
     const waiting = await countWaiting(imp);
-    const offer = imp.status === 'ready' && !running(imp) ? await readOffer(imp) : null;
+    const offer = imp.status === 'ready' && !isRunning(imp) ? await readOffer(imp) : null;
     return res.json({
-      import: { ...pick, groups_waiting: waiting, running: Boolean(running(imp)) },
+      import: { ...pick, groups_waiting: waiting, running: isRunning(imp) },
       round: offer && {
         max: offer.max,
         prompts: offer.prompts,
@@ -506,27 +551,6 @@ router.get('/:id', async (req, res) => {
     });
   } catch (error) {
     return fail(req, res, error, 'keyword import read error');
-  }
-});
-
-const keywordsQuery = z.object({
-  q: z.string().max(200).default(''),
-  state: z.enum(['all', 'used', 'unused']).default('all'),
-});
-
-router.get('/:id/keywords', async (req, res) => {
-  try {
-    const parsed = keywordsQuery.safeParse(req.query);
-    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-    const imp = await readImport(req.params.id, req.user.id);
-    const [found, plan] = await Promise.all([
-      listKeywords(imp, parsed.data),
-      getOrgPlan(imp.organization_id),
-    ]);
-    // Prompts a round writes at most, for what the person asks.
-    return res.json({ ...found, prompts: importCaps(plan).prompts });
-  } catch (error) {
-    return fail(req, res, error, 'keyword import keywords error');
   }
 });
 

@@ -96,10 +96,12 @@ export function spreadPrompts(
 }
 
 /** Prompts for each keyword a person picks from their list (keyword-picks.js). */
-export const PER_PICK = [5, 10, 25, 50, 100] as const;
+export const PER_PICK = [1, 5, 10, 25, 50, 100] as const;
 export type PerPick = (typeof PER_PICK)[number];
 /** Keywords picked at once, at most (keyword-picks.js MAX_PICKS). */
 export const MAX_PICKS = 100;
+/** Keywords a page of the list shows (keyword-list.js PAGE). */
+export const KEYWORDS_PAGE = 100;
 
 /** `per` prompts for each of `picked` keywords, in the order picked, up to `cap` together. */
 export function sharePicks(picked: number, per: number, cap: number): number[] {

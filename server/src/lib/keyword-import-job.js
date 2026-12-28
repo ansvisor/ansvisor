@@ -72,6 +72,10 @@ const ATTEMPTS = 3;
 const INSERT_PAGE = 500;
 /** A round's hold that older is no round (a server that stopped mid-round). */
 export const STALE_WORK_MS = 15 * 60 * 1000;
+/** Keywords a brand's lists hold together; past it the oldest go. As many as one list may have. */
+const LIST_MAX = 50_000;
+/** Days a brand's keywords are kept after it last added some or wrote from them. */
+const LIST_DAYS = 30;
 
 const modelId = keywordImportModelId;
 
@@ -438,6 +442,54 @@ async function importLanguage(imp) {
   return data?.language ?? null;
 }
 
+/** Whether a round runs: work_started_at set and not stale. */
+export const isRunning = (imp) =>
+  Boolean(imp.work_started_at) &&
+  Date.now() - new Date(imp.work_started_at).getTime() < STALE_WORK_MS;
+
+/** Every list the brand still has, grouped, newest first. */
+async function liveImports(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('keyword_imports')
+    .select('*')
+    .eq('brand_id', brandId)
+    .in('status', ['ready', 'writing'])
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(300);
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** The lists' place in the brand's one list: the newest ones that hold LIST_MAX keywords together, and the rest. */
+function withinMax(imports) {
+  let total = 0;
+  const kept = imports.filter((imp, i) => (total += imp.keywords ?? 0) <= LIST_MAX || i === 0);
+  return { kept, past: imports.filter((imp) => !kept.includes(imp)) };
+}
+
+/** The lists the brand's keywords are read from (keyword-list.js), newest first. */
+export async function brandImports(brandId) {
+  return withinMax(await liveImports(brandId)).kept;
+}
+
+/**
+ * The brand's keywords are kept LIST_DAYS more, all its lists together, as
+ * one is added or written from. Resolves to the new end.
+ */
+async function keepLists(brandId) {
+  const now = new Date();
+  const expires_at = new Date(now.getTime() + LIST_DAYS * 864e5).toISOString();
+  const { error } = await supabaseAdmin
+    .from('keyword_imports')
+    .update({ expires_at })
+    .eq('brand_id', brandId)
+    .in('status', ['ready', 'writing'])
+    .gt('expires_at', now.toISOString());
+  if (error) throw error;
+  return expires_at;
+}
+
 /** The brand as the topics' model reads it. */
 async function importBrand(brandId) {
   const { data, error } = await supabaseAdmin
@@ -450,23 +502,24 @@ async function importBrand(brandId) {
 }
 
 /**
- * Drops the brand's lists whose groups were never written and that started
- * before `before`: their keywords go, and their rows stay, expired, for the
- * day's count (IMPORTS_PER_DAY). So a brand keeps one waiting list, however
- * many are grouped. A list being written meanwhile is left alone: its status
- * is checked again as it is dropped.
+ * Drops the brand's lists of these `statuses` whose groups were never written
+ * and that started before `before`, `ids` among them: their keywords go, and
+ * their rows stay, expired, for the day's count (IMPORTS_PER_DAY). A list
+ * being written meanwhile is left alone: its status is checked again as it
+ * is dropped.
  */
-export async function dropUnwritten(brandId, { before, statuses }) {
+export async function dropUnwritten(brandId, { before, statuses, ids: among = null }) {
   const now = new Date().toISOString();
-  const { data, error } = await supabaseAdmin
+  let dropping = supabaseAdmin
     .from('keyword_imports')
     .update({ status: 'failed', expires_at: now, updated_at: now })
     .eq('brand_id', brandId)
     .eq('groups_written', 0)
     .in('status', statuses)
     .lt('created_at', before)
-    .gt('expires_at', now)
-    .select('id');
+    .gt('expires_at', now);
+  if (among) dropping = dropping.in('id', among);
+  const { data, error } = await dropping.select('id');
   if (error) throw error;
   const ids = (data ?? []).map((r) => r.id);
   if (!ids.length) return;
@@ -584,16 +637,27 @@ export async function groupImport(imp) {
       kind: 'keywords',
       rows: keywords.length,
     });
-    await dropUnwritten(imp.brand_id, {
-      before: imp.created_at,
-      statuses: ['ready', 'failed'],
-    }).catch((err) =>
-      logger.error({ err, importId: imp.id }, '[keyword-import] older lists not dropped'),
+    // Older lists stay: the brand's keywords are one list. Only failed ones
+    // go, and the oldest never written once there are more than LIST_MAX.
+    await tidyLists(imp).catch((err) =>
+      logger.error({ err, importId: imp.id }, '[keyword-import] older lists not tidied'),
     );
   } catch (err) {
     logger.error({ err, importId: imp.id }, '[keyword-import] grouping failed');
     await setImport(imp.id, { status: 'failed', stop_reason: 'failed', work_started_at: null });
   }
+}
+
+/** What a newly grouped list changes for the brand's others. */
+async function tidyLists(imp) {
+  const older = { before: imp.created_at };
+  await dropUnwritten(imp.brand_id, { ...older, statuses: ['failed'] });
+  const { past } = withinMax(await liveImports(imp.brand_id));
+  if (past.length) {
+    const ids = past.map((p) => p.id);
+    await dropUnwritten(imp.brand_id, { ...older, statuses: ['ready'], ids });
+  }
+  await keepLists(imp.brand_id);
 }
 
 /** A group's match in the catalog as its columns (00734): one of the two at most. */
@@ -821,8 +885,9 @@ async function keepPicks(imp, groups, skipped) {
  * stays. A call that fails leaves its groups waiting; when none got through,
  * the round says so (stop_reason 'failed'). A group with unused keywords left
  * waits for a later round. `settling`: for keywords the person picked
- * (keyword-picks.js), whose `groups` are one a keyword, the import's groups
- * they are from. Ends with the import 'ready'.
+ * (keyword-picks.js), whose `groups` are one a keyword, the groups they are
+ * from, of this list or of the brand's others (`import_id`). Ends with the
+ * import 'ready'.
  */
 export async function writeRound(
   imp,
@@ -833,6 +898,12 @@ export async function writeRound(
   let broken = 0;
   try {
     if (!settling) await keepPicks(imp, groups, skipped);
+    // What it writes is kept as long as the keywords are.
+    const expires_at = await keepLists(imp.brand_id).catch((err) => {
+      logger.error({ err, importId: imp.id }, '[keyword-import] lists not kept longer');
+      return imp.expires_at;
+    });
+    imp = { ...imp, expires_at };
     const context = await brandContext(imp.brand_id);
     const { data: brand, error: brandError } = await supabaseAdmin
       .from('brands')
@@ -877,12 +948,17 @@ export async function writeRound(
           }),
         ),
       );
-      const counts = { groups: 0, prompts: 0, used: 0 };
+      // By list: a picked keyword's group may be another list's.
+      const counts = new Map([[imp.id, { groups: 0, prompts: 0, used: 0 }]]);
+      const countsOf = (id) => {
+        if (!counts.has(id)) counts.set(id, { groups: 0, prompts: 0, used: 0 });
+        return counts.get(id);
+      };
       const touched = new Set();
       for (const r of results) {
         if (r.status === 'fulfilled') {
           through++;
-          counts.prompts += r.value.prompts;
+          countsOf(imp.id).prompts += r.value.prompts;
           for (const key of r.value.used) used.add(key);
           for (const [id, n] of r.value.written) {
             if (!done.has(id)) done.set(id, { prompts: 0, used: 0 });
@@ -897,15 +973,17 @@ export async function writeRound(
       }
       for (const group of (settling ?? groups).filter((g) => touched.has(g.id))) {
         const so = done.get(group.id);
+        const importId = group.import_id ?? imp.id;
+        const own = countsOf(importId);
         // Counted once a group, however many rounds or parts write it.
-        if (!so.counted && !group.rounds && group.status !== 'written') counts.groups++;
+        if (!so.counted && !group.rounds && group.status !== 'written') own.groups++;
         so.counted = true;
         const now = group.keywords.filter((k) => used.has(keywordKey(k.text))).length;
-        counts.used += now - so.used;
+        own.used += now - so.used;
         so.used = now;
-        await settleGroup(imp, group, so);
+        await settleGroup(importId, group, so);
       }
-      await addCounts(imp.id, counts);
+      for (const [id, n] of counts) await addCounts(id, n);
     }
     if (!reason && broken > 0 && through === 0) reason = 'failed';
   } catch (err) {
@@ -920,7 +998,7 @@ export async function writeRound(
  * waiting for a later round while some are. One whose prompts used none of
  * them waits after the others, unless the person picked its keyword.
  */
-async function settleGroup(imp, group, { prompts, used }) {
+async function settleGroup(importId, group, { prompts, used }) {
   const { error } = await supabaseAdmin
     .from('keyword_import_groups')
     .update({
@@ -931,8 +1009,8 @@ async function settleGroup(imp, group, { prompts, used }) {
       written_at: new Date().toISOString(),
     })
     .eq('id', group.id)
-    .eq('import_id', imp.id);
-  if (error) logger.error({ err: error, importId: imp.id }, '[keyword-import] group not updated');
+    .eq('import_id', importId);
+  if (error) logger.error({ err: error, importId }, '[keyword-import] group not updated');
 }
 
 /** Adds a step's groups, prompts and used keywords to the import's counts. */

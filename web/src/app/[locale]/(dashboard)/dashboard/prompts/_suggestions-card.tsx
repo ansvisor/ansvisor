@@ -437,16 +437,14 @@ export function SuggestionsCard({
   const [hubOpen, setHubOpen] = useState(false);
   // Generate by topic's picker (moved from the brand's Manage prompts page).
   const [byTopicOpen, setByTopicOpen] = useState(false);
-  // Your own keywords (#3645): the window, on a new list or on an import's
+  // Your own keywords (#3645): the window, on the brand's list or on an import's
   // waiting groups, and a count that has the card read the import anew.
   const [importOpen, setImportOpen] = useState(false);
   const [importId, setImportId] = useState<string | null>(null);
-  const [pickingWords, setPickingWords] = useState(false);
-  const openKeywords = (id: string | null, pick = false) =>
+  const openKeywords = (id: string | null) =>
     guard(
       () => {
         setImportId(id);
-        setPickingWords(pick);
         setImportOpen(true);
       },
       { action: tActions('generatePrompts') },
@@ -1675,7 +1673,6 @@ export function SuggestionsCard({
           brandId={brandId}
           language={language === brandLanguage ? undefined : language}
           importId={importId}
-          picking={pickingWords}
           open={importOpen}
           onOpenChange={setImportOpen}
           onStarted={() => setImportStarted((n) => n + 1)}
@@ -1687,7 +1684,7 @@ export function SuggestionsCard({
           onWritten={() => void load({ quiet: true })}
           onReview={setReviewing}
           onGroups={(id) => openKeywords(id)}
-          onPick={(id) => openKeywords(id, true)}
+          onList={() => openKeywords(null)}
         />
         {/* A store's focus categories and the next in turn (scale PR 24). */}
         <CatalogFocus brandId={brandId} canManage={canManage} />
