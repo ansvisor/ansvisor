@@ -57,6 +57,13 @@ test('formatCompactNumber abbreviates from 1,000 up', () => {
   expect(formatCompactNumber(3_000_000_000)).toBe('3B');
 });
 
+test('formatCompactNumber moves up a unit when rounding reaches 1,000', () => {
+  expect(formatCompactNumber(999_949)).toBe('999.9k');
+  expect(formatCompactNumber(999_950)).toBe('1M');
+  expect(formatCompactNumber(999_949_999)).toBe('999.9M');
+  expect(formatCompactNumber(999_950_000)).toBe('1B');
+});
+
 test('dates read in English whatever the browser locale is', () => {
   const toLocaleDateString = Date.prototype.toLocaleDateString;
   const toLocaleStringDate = Date.prototype.toLocaleString;
