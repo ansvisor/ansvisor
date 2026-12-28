@@ -47,3 +47,34 @@ export function suggestionBatches(list: readonly { generatedAt: string }[]): Sug
   });
   return batches.length > 1 ? batches : [];
 }
+
+/** How many answers a fan-out search was found in; 0 when it isn't said. */
+const answersOf = (s: { sourceData: unknown }) => {
+  const answers = (s.sourceData as { answers?: unknown } | null)?.answers;
+  return typeof answers === 'number' && Number.isFinite(answers) ? answers : 0;
+};
+
+/**
+ * A list newest first with each round's ChatGPT fan-outs most searched first
+ * (owner, 2026-12-28): one round's rows share their time, so the database
+ * returns them in any order. They trade places among themselves; every other
+ * row stays where it is.
+ */
+export function mostSearchedFirst<
+  T extends { generatedAt: string; source: string; sourceData: unknown },
+>(list: readonly T[]): T[] {
+  const places = new Map<number | null, number[]>();
+  list.forEach((s, index) => {
+    if (s.source !== 'fanout') return;
+    const minute = minuteOf(s.generatedAt);
+    places.set(minute, [...(places.get(minute) ?? []), index]);
+  });
+  const next = [...list];
+  for (const indexes of places.values()) {
+    const sorted = indexes.map((i) => list[i]).sort((a, b) => answersOf(b) - answersOf(a));
+    indexes.forEach((place, i) => {
+      next[place] = sorted[i];
+    });
+  }
+  return next;
+}
