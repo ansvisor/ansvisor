@@ -217,7 +217,7 @@ describe('MentionsHeaderActions', () => {
         'Net sentiment is +34 (↓ 6 vs the previous 30 days). AI usually names Acme Coffee next to Crema Club.',
         // Total mentions counts every time a response names the brand, as the card does.
         'Total mentions: 130 (+30%)',
-        'Mention rate: 25.0% of 400 tracked responses',
+        'Mention rate: 25.0% · 100 of 400 tracked responses',
         'Prompts with mentions: 15 of 20 tracked prompts',
         'Net sentiment: +34 · 48% positive, 38% neutral, 14% negative (n=100)',
         'Built from aggregates with a fixed template, no LLM call · Sep 18 – Oct 17 · ' +
