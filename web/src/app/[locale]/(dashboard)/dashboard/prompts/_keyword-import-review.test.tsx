@@ -110,6 +110,32 @@ describe('KeywordImportReview', () => {
     container.remove();
   });
 
+  it('names the topic of a prompt that goes under another than its group', async () => {
+    const moved = suggestion('t1', 'term:tent', { topicName: 'Offices', topicId: 't2' });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <KeywordImportReview
+            importId="imp1"
+            suggestions={[
+              { ...moved, sourceData: { ...moved.sourceData, ownTopic: true } as never },
+              suggestion('t2', 'term:tent'),
+            ]}
+            roomLeft={10}
+            tracking={false}
+            canManage
+            onTrack={onTrack}
+            onClose={() => {}}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    const rows = [...container.querySelectorAll('[data-slot="review-prompt"]')];
+    expect(rows.map((r) => r.textContent?.includes('Offices'))).toEqual([true, false]);
+    // The group keeps its own.
+    expect(container.textContent).toContain('Camping');
+  });
+
   it('shows each group with its prompts ticked, and tracks the ones left ticked', async () => {
     await act(async () => {
       root.render(

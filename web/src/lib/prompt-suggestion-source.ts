@@ -151,6 +151,8 @@ export interface KeywordImportSuggestionSourceData {
   groupLabel: string;
   keywords: string[];
   coversMore: number;
+  /** The prompt is about another of the brand's topics than its group, and goes under that one. */
+  ownTopic?: boolean;
   /** What the group is about in the store's catalog (00734): a category, or a product. */
   catalog?: {
     category: string | null;
