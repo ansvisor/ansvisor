@@ -68,6 +68,7 @@ function from(name) {
     update: (r) => ((op = 'update'), (payload = r), q),
     delete: () => ((op = 'delete'), q),
     eq: (c, v) => (c.includes('.') || tests.push((r) => r[c] === v), q),
+    neq: (c, v) => (tests.push((r) => r[c] !== v), q),
     in: (c, v) => (tests.push((r) => v.includes(r[c])), q),
     is: (c, v) => (tests.push((r) => (r[c] ?? null) === v), q),
     lt: (c, v) => (tests.push((r) => r[c] < v), q),
@@ -481,6 +482,113 @@ describe('used keywords (00758)', () => {
     expect(prompt.match(/red sock/g)).toHaveLength(1);
     expect(system).toContain('write exactly 2 prompts for each keyword');
     expect(system).toContain('SHORT AND BROAD');
+  });
+});
+
+describe('keywords picked from the list', () => {
+  const state = async (id) => (await call('GET', `/${id}`)).body.import;
+  const listed = async (id, query = '') => (await call('GET', `/${id}/keywords${query}`)).body;
+  /** As many prompts as wanted, each its own, naming no keyword. */
+  const writeAll = () => {
+    let n = 0;
+    generateObject.mockImplementation(async ({ prompt, system }) => ({
+      usage: {},
+      object: {
+        groups: (isTopicCall({ system }) ? [] : [...prompt.matchAll(ASKED)]).map(
+          ([, group, , want]) => ({
+            group,
+            prompts: Array.from({ length: Number(want) }, () => ({
+              text: `Question number ${++n}?`,
+              stage: 'compare',
+              keywords: [],
+            })),
+          }),
+        ),
+      },
+    }));
+  };
+
+  it('lists them with their prompts, used and unused, and finds one by its letters', async () => {
+    const id = await group([...PRICE, ...LEARN]);
+    const round = await offerOf(id);
+    await call('POST', `/${id}/next`, {
+      groups: [{ id: named(round, 'boots').id, stage: null, prompts: 2 }],
+    });
+    await settled(id);
+    expect(await listed(id)).toMatchObject({ total: 7, prompts: 250 });
+    const used = await listed(id, '?state=used');
+    expect(used.keywords.map((k) => [k.text, k.prompts])).toEqual(
+      expect.arrayContaining(LEARN.map((text) => [text, 2])),
+    );
+    expect((await listed(id, '?state=unused')).total).toBe(4);
+    const found = await listed(id, '?q=SQUEAK');
+    expect(found.keywords.map((k) => k.text)).toEqual(['why boots squeak']);
+    expect((await call('GET', `/${id}/keywords?state=other`)).status).toBe(400);
+  });
+
+  it('writes a used one again, from different angles, told what is asked already', async () => {
+    writeAll();
+    const id = await group([...PRICE, ...LEARN]);
+    const pick = (text, prompts) =>
+      call('POST', `/${id}/next`, { keywords: [{ text, prompts }], length: 'short' });
+    expect((await pick(LEARN[0], 5)).status).toBe(202);
+    await settled(id);
+    expect(writes()[0][0].prompt).not.toContain('angle:');
+    expect(await state(id)).toMatchObject({ used: 1, groups_written: 1, prompts_written: 5 });
+    // The other two of its group still wait for a round.
+    expect(named(await offerOf(id), 'boots')).toMatchObject({ size: 2, ticked: true });
+
+    generateObject.mockClear();
+    expect((await pick(LEARN[0], 50)).status).toBe(202);
+    await settled(id);
+    const asked = writes().map(([c]) => c.prompt);
+    const angles = asked.flatMap((p) => [...p.matchAll(/angle: (.*)/g)].map((m) => m[1]));
+    expect(new Set(angles).size).toBe(7);
+    expect(asked[0]).toContain('already asked: "Question number 1?"');
+    expect(asked[0]).not.toContain(LEARN[1]);
+    expect(writes()[0][0].system).toContain('SHORT AND BROAD');
+    expect(db.prompt_suggestions).toHaveLength(55);
+    expect(new Set(db.prompt_suggestions.map((s) => s.funnel_stage)).size).toBe(3);
+    expect(db.prompt_suggestions.every((s) => s.source_data.keywords[0] === LEARN[0])).toBe(true);
+    // Used once, however often it is written for.
+    expect(await state(id)).toMatchObject({ used: 1, groups_written: 1, prompts_written: 55 });
+  });
+
+  it('takes one the list left out: covered by a tracked prompt, or used before', async () => {
+    writeAll();
+    db.prompts = [{ text: 'How to dry boots?', is_active: true }];
+    db.keyword_uses = [{ brand_id: BRAND, keyword: 'socks wool' }];
+    const id = await group([...LEARN, 'wool socks']);
+    const { body } = await call('GET', `/${id}`);
+    expect(body.groups.map((g) => g.key)).not.toContain('left_out');
+    expect(body.import.groups_waiting).toBe(body.round.groups.length);
+    expect(body.round.newTopics).not.toContain('left_out');
+    const used = (await listed(id, '?state=used')).keywords;
+    expect(used).toContainEqual(
+      expect.objectContaining({ text: 'how to dry boots', covered: true }),
+    );
+    const res = await call('POST', `/${id}/next`, {
+      keywords: [{ text: 'how to dry boots', prompts: 5 }],
+    });
+    expect(res.status).toBe(202);
+    await settled(id);
+    expect(db.prompt_suggestions).toHaveLength(5);
+    expect(db.prompt_suggestions[0].topic_name).toBeTruthy();
+    expect(db.prompt_suggestions[0].source_data.groupLabel).toBe('how to dry boots');
+    expect(await state(id)).toMatchObject({ groups_written: 0, prompts_written: 5 });
+  });
+
+  it("refuses a keyword that isn't the list's, more than the cap, and one named twice", async () => {
+    db.plan = { limits: { maxPrompts: 50 } };
+    const id = await group(LEARN);
+    const pick = (...keywords) => call('POST', `/${id}/next`, { keywords });
+    const stray = await pick({ text: 'someone else', prompts: 5 });
+    expect([stray.status, stray.body.code]).toEqual([409, 'groups_changed']);
+    expect((await pick({ text: LEARN[0], prompts: 100 })).status).toBe(409);
+    expect((await pick({ text: LEARN[0], prompts: 101 })).status).toBe(400);
+    const twice = { text: LEARN[0], prompts: 5 };
+    expect((await pick(twice, twice)).status).toBe(400);
+    expect(db.keyword_import_rounds ?? []).toEqual([]);
   });
 });
 

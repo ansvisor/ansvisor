@@ -47,6 +47,7 @@ import { promptRepeatKey } from './topic-prompts-scale.js';
 import {
   KEYWORD_IMPORT_SOURCE,
   KEYWORDS_PER_GROUP_SHOWN,
+  LEFT_OUT_GROUP,
   MAX_OFFERED_GROUPS,
   groupKeywords,
   importCaps,
@@ -146,6 +147,8 @@ ${
 - Do NOT use the brand name "${brandName}" in the prompts.
 - When a group has no more keywords than prompts to write and they are about different things, write at least one prompt for each.
 - Prompts within a group ask different things: a different need, not the same question in other words. When its keywords hold fewer different questions than it wants, turn to what the same person asks next on the subject; if nothing is left to ask, write fewer.
+- ANGLE: a group may name an "angle". Write all its prompts from it, each a different question.
+- ALREADY ASKED: a group may list questions the brand has. Never write one of them again, nor the same question in other words.
 - Keep amounts realistic for today's market; leave out a budget nobody could buy with.
 ${yearRule()}
 - FUNNEL STAGE: every prompt of a group is written for the stage the group names. When it says "pick", choose the one stage its keywords point to most, among ${stages.join(', ')}, and write all its prompts for it:
@@ -166,7 +169,12 @@ export function batchRequest({ brand, groups }) {
     const most = Math.min(KEYWORDS_PER_GROUP_SHOWN, Math.max(12, g.want * 6));
     const shown = g.keywords.slice(0, most).map((k) => JSON.stringify(k.text));
     const topic = g.topic_name ? `\n  topic: ${JSON.stringify(g.topic_name)}` : '';
-    return `G${i + 1}: ${JSON.stringify(g.label)}${topic}\n  write: ${g.want} prompts\n  stage: ${g.stage ?? 'pick'}${sellsLine(g.sells)}\n  keywords: ${shown.join(', ')}`;
+    // A picked keyword's part (keyword-picks.js).
+    const angle = g.angle ? `  angle: ${g.angle}\n` : '';
+    const asked = g.asked?.length
+      ? `\n  already asked: ${g.asked.map((text) => JSON.stringify(text)).join(', ')}`
+      : '';
+    return `G${i + 1}: ${JSON.stringify(g.label)}${topic}\n  write: ${g.want} prompts\n  stage: ${g.stage ?? 'pick'}${sellsLine(g.sells)}\n${angle}  keywords: ${shown.join(', ')}${asked}`;
   });
   return `Brand: ${brand.name}
 Description: ${brand.description || 'Not specified'}
@@ -224,6 +232,8 @@ export function rowsFromAnswer({
       const covers = (Array.isArray(p.keywords) ? p.keywords : [])
         .map((k) => groupKeywords.get(promptRepeatKey(k)))
         .filter(Boolean);
+      // A picked keyword's part is written for that one alone.
+      if (group.picked && !covers.length) covers.push(...group.keywords);
       // Used too when the prompt repeats one the brand has: that one asks it.
       for (const k of covers) used.add(keywordKey(k.text));
       if (seen.has(key)) {
@@ -267,7 +277,7 @@ async function setImport(id, fields) {
 }
 
 /** The brand's active topics. */
-async function brandTopics(brandId) {
+export async function brandTopics(brandId) {
   const { data, error } = await supabaseAdmin
     .from('topics')
     .select('id, name')
@@ -306,7 +316,7 @@ async function brandContext(brandId) {
 }
 
 /** Every row a query names, a page at a time, at most `max`. */
-async function readAll(build, max = 10_000) {
+export async function readAll(build, max = 10_000) {
   const out = [];
   for (let from = 0; from < max; from += 1000) {
     const { data, error } = await build().range(from, from + 999);
@@ -321,7 +331,7 @@ async function readAll(build, max = 10_000) {
  * The brand's keywords prompts were written for, by keywordKey (00758), with
  * the ones its suggestions from before that name.
  */
-async function usedKeywords(brandId) {
+export async function usedKeywords(brandId) {
   const [uses, older] = await Promise.all([
     readAll(
       () =>
@@ -437,7 +447,7 @@ export async function groupImport(imp) {
       await getOrgPlan(imp.organization_id),
       imp.prompts_per_group,
     );
-    const { groups, covered, used, withVolume } = groupKeywords(keywords, {
+    const { groups, covered, used, leftOut, withVolume } = groupKeywords(keywords, {
       ...ctx,
       usedKeys: await usedKeywords(imp.brand_id),
       maxGroups,
@@ -466,10 +476,30 @@ export async function groupImport(imp) {
       size: g.size,
       volume: g.volume,
       other: g.other === true,
+      status: 'waiting',
       stage: groupStage(g.keywords, { language, stages }),
       ...catalogColumns(matches[rank]),
       keywords: g.keywords,
     }));
+    if (leftOut.length) {
+      rows.push({
+        import_id: imp.id,
+        brand_id: imp.brand_id,
+        key: LEFT_OUT_GROUP,
+        label: LEFT_OUT_GROUP,
+        topic_id: null,
+        topic_name: null,
+        rank: groups.length,
+        size: leftOut.length,
+        volume: null,
+        other: true,
+        // Never offered: only a waiting one is.
+        status: 'written',
+        stage: null,
+        ...catalogColumns(null),
+        keywords: leftOut,
+      });
+    }
     for (let i = 0; i < rows.length; i += INSERT_PAGE) {
       const { error } = await supabaseAdmin
         .from('keyword_import_groups')
@@ -514,7 +544,7 @@ const catalogColumns = (match) => ({
 });
 
 /** A stored group's match, before its name is read; null without one. */
-const matchOf = (g) => {
+export const matchOf = (g) => {
   if (g.catalog_category_id) return { kind: 'category', id: g.catalog_category_id };
   return g.catalog_product_id ? { kind: 'product', id: g.catalog_product_id } : null;
 };
@@ -550,13 +580,14 @@ export async function countWaiting(imp) {
  * decided here, as the list's grouping does. A new topic the brand has by
  * now (a prompt of it was tracked) is the brand's.
  */
-async function groupTopics(imp, topics) {
+export async function groupTopics(imp, topics) {
   const read = (columns) =>
     readAll(() =>
       supabaseAdmin
         .from('keyword_import_groups')
         .select(columns)
         .eq('import_id', imp.id)
+        .neq('key', LEFT_OUT_GROUP)
         .order('rank'),
     );
   let rows = await read('id, topic_id, topic_name, topics(name)');
@@ -592,7 +623,7 @@ async function groupTopics(imp, topics) {
  * their names (`named`; null for none, or one gone from the catalog). A
  * catalog that can't be read hides them; the groups can still be written.
  */
-async function readMatches(imp, rows) {
+export async function readMatches(imp, rows) {
   try {
     if (await hasCatalog(imp.brand_id)) {
       const itemOf = await catalogItems(imp.brand_id, rows.map(matchOf).filter(Boolean));
@@ -730,14 +761,19 @@ async function keepPicks(imp, groups, skipped) {
  * at the budget (stop_reason 'ai_limit') or the Stop button; what was written
  * stays. A call that fails leaves its groups waiting; when none got through,
  * the round says so (stop_reason 'failed'). A group with unused keywords left
- * waits for a later round. Ends with the import 'ready'.
+ * waits for a later round. `settling`: for keywords the person picked
+ * (keyword-picks.js), whose `groups` are one a keyword, the import's groups
+ * they are from. Ends with the import 'ready'.
  */
-export async function writeRound(imp, { groups, skipped = [], perKeyword = null, length = 'mix' }) {
+export async function writeRound(
+  imp,
+  { groups, skipped = [], settling = null, perKeyword = null, length = 'mix' },
+) {
   let reason = null;
   let through = 0;
   let broken = 0;
   try {
-    await keepPicks(imp, groups, skipped);
+    if (!settling) await keepPicks(imp, groups, skipped);
     const context = await brandContext(imp.brand_id);
     const { data: brand, error: brandError } = await supabaseAdmin
       .from('brands')
@@ -754,7 +790,10 @@ export async function writeRound(imp, { groups, skipped = [], perKeyword = null,
     const used = new Set();
 
     const wanted = groups.map((g) => ({ ...g, want: g.want ?? imp.prompts_per_group }));
-    const parts = roundParts(await withCatalogFacts(imp.brand_id, wanted), { perKeyword });
+    const parts = roundParts(await withCatalogFacts(imp.brand_id, wanted), {
+      perKeyword,
+      stages: importStages(imp),
+    });
     const batches = partBatches(parts);
     for (let i = 0; i < batches.length && !reason; i += CALLS_AT_ONCE) {
       if (await stopped(imp.id)) {
@@ -794,10 +833,10 @@ export async function writeRound(imp, { groups, skipped = [], perKeyword = null,
           logger.error({ err: r.reason, importId: imp.id }, '[keyword-import] batch failed');
         }
       }
-      for (const group of groups.filter((g) => touched.has(g.id))) {
+      for (const group of (settling ?? groups).filter((g) => touched.has(g.id))) {
         const so = done.get(group.id);
         // Counted once a group, however many rounds or parts write it.
-        if (!so.counted && !group.rounds) counts.groups++;
+        if (!so.counted && !group.rounds && group.status !== 'written') counts.groups++;
         so.counted = true;
         const now = group.keywords.filter((k) => used.has(keywordKey(k.text))).length;
         counts.used += now - so.used;
@@ -817,14 +856,14 @@ export async function writeRound(imp, { groups, skipped = [], perKeyword = null,
 /**
  * A group after a round wrote for it: written once no keyword of it is left,
  * waiting for a later round while some are. One whose prompts used none of
- * them waits after the others.
+ * them waits after the others, unless the person picked its keyword.
  */
 async function settleGroup(imp, group, { prompts, used }) {
   const { error } = await supabaseAdmin
     .from('keyword_import_groups')
     .update({
       status: used < group.keywords.length ? 'waiting' : 'written',
-      skipped: used === 0,
+      ...(!group.picked && { skipped: used === 0 }),
       prompts: (group.prompts ?? 0) + prompts,
       rounds: (group.rounds ?? 0) + 1,
       written_at: new Date().toISOString(),

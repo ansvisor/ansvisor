@@ -20820,7 +20820,30 @@
         },
         "keywordsUsed": "{count, plural, one {# kelime kullanıldı} other {# kelime kullanıldı}}",
         "keywordsWaiting": "{count, plural, one {# kelime bekliyor} other {# kelime bekliyor}}",
-        "nextHint": "Sonraki tur önce kullanılmamış kelimelerden yazar; aynı listeyi yeniden gönderseniz de böyledir. Günde en fazla {rounds} tur."
+        "nextHint": "Sonraki tur önce kullanılmamış kelimelerden yazar; aynı listeyi yeniden gönderseniz de böyledir. Günde en fazla {rounds} tur.",
+        "pick": {
+          "open": "Kelime seç",
+          "title": "Seçtiğiniz kelimeler için prompt yazdırın",
+          "description": "Kullanılmış kelimeleri de yeniden seçebilirsiniz. Daha önce yazılan prompt’lar tekrarlanmaz.",
+          "search": "Anahtar kelimelerinizde arayın",
+          "show": "Göster",
+          "written": "{count, plural, one {# prompt yazıldı} other {# prompt yazıldı}}",
+          "tracked": "Zaten takip ediliyor",
+          "usedRow": "Kullanıldı",
+          "unusedRow": "Henüz kullanılmadı",
+          "volume": "ayda {volume} arama",
+          "shown": "{total} kelimeden {shown} tanesi gösteriliyor. Diğerlerini bulmak için arayın.",
+          "none": "Kelime bulunamadı.",
+          "unread": "Anahtar kelimeleriniz okunamadı.",
+          "manyHint": "Farklı ihtiyaç, bütçe, yer ve satın alma aşamalarına yayılır. O kadar farklı soru çıkmayan kelimeye daha az yazılır.",
+          "fewHint": "Kelimeyle ilgili en çok sorulacak sorulardan başlar.",
+          "sum": "{count, plural, one {# kelime × {per} prompt} other {# kelime × {per} prompt}}",
+          "states": {
+            "all": "Hepsi",
+            "unused": "Kullanılmamış",
+            "used": "Kullanılmış"
+          }
+        }
       },
       "edit": {
         "label": "Prompt metni",

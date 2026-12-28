@@ -95,6 +95,17 @@ export function spreadPrompts(
   return counts;
 }
 
+/** Prompts for each keyword a person picks from their list (keyword-picks.js). */
+export const PER_PICK = [5, 10, 25, 50, 100] as const;
+export type PerPick = (typeof PER_PICK)[number];
+/** Keywords picked at once, at most (keyword-picks.js MAX_PICKS). */
+export const MAX_PICKS = 100;
+
+/** `per` prompts for each of `picked` keywords, in the order picked, up to `cap` together. */
+export function sharePicks(picked: number, per: number, cap: number): number[] {
+  return Array.from({ length: picked }, (_, i) => Math.max(0, Math.min(per, cap - i * per)));
+}
+
 /** Prompts one model call writes, and groups it writes for at most (keyword-groups.js partBatches). */
 const PROMPTS_PER_CALL = 25;
 const GROUPS_PER_CALL = 10;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roundEstimate, roundSizes, spreadPrompts, usualRound } from './keyword-spread';
+import { roundEstimate, roundSizes, sharePicks, spreadPrompts, usualRound } from './keyword-spread';
 
 const sum = (counts: number[]) => counts.reduce((a, b) => a + b, 0);
 const sized = (...sizes: number[]) => sizes.map((size) => ({ size, volume: null }));
@@ -60,5 +60,13 @@ describe('roundEstimate', () => {
     // A prompt for each of many groups takes more calls than its prompts alone.
     expect(roundEstimate(10, Array(50).fill(1), 250)).toBe(5);
     expect(roundEstimate(3, [5], 0)).toBe(3);
+  });
+});
+
+describe('sharePicks', () => {
+  it('gives each picked keyword its prompts until the plan’s cap', () => {
+    expect(sharePicks(2, 50, 250)).toEqual([50, 50]);
+    expect(sharePicks(4, 25, 60)).toEqual([25, 25, 10, 0]);
+    expect(sharePicks(0, 25, 60)).toEqual([]);
   });
 });

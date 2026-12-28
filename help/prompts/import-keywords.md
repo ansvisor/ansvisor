@@ -1,7 +1,7 @@
 ---
 title: Prompts from your own keywords
 route: /dashboard/prompts/suggestions
-keywords: [your own keywords, spread, mixed, every keyword, prompts per keyword, short prompts, prompt length, used keywords, unused keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
+keywords: [your own keywords, spread, mixed, every keyword, prompts per keyword, short prompts, prompt length, used keywords, unused keywords, pick keywords, reuse a keyword, more prompts for a keyword, 100 prompts from one keyword, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
 updated: 2026-12-28
@@ -9,7 +9,7 @@ last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-topic-picks.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js]
+sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-topic-picks.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js, server/src/lib/keyword-picks.js]
 ---
 **Keywords** in **Find New Prompts** turns a keyword list into prompts you can track. Paste a list, or upload a file from your rank tracker, Search Console or Google Ads. Ansvisor groups the keywords and shows you the groups. Prompts are written only for the groups you keep, and join your **Suggestions**. Nothing is tracked until you add it.
 
@@ -81,6 +81,12 @@ The card shows how far it is. You can leave the page; the card and a message tel
 ## Used keywords
 
 Ansvisor remembers, for each brand, the keywords prompts were written for. The card shows how many of the list's keywords are used and how many wait. **Write next** starts with the groups nothing was written for, then the ones with keywords left; those you unticked come last. Send the same list again and the used keywords are left out, also when you dismissed their prompts.
+
+## Write more for one keyword
+
+Rounds skip used keywords, but you can use one again. Click **Pick keywords** on the card and search your list. Each keyword shows its searches and how many prompts it has; filter by **Unused** or **Used**. Tick up to 100, then choose 5, 10, 25, 50 or 100 prompts per keyword and their length.
+
+With 10 prompts or more, they cover different needs, budgets, places and stages, and leave out questions you already have. A narrow keyword has fewer real questions, so it can get fewer prompts than you asked for. This counts as one of the day's rounds.
 
 ## Limits and AI usage
 

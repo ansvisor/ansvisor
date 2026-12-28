@@ -13,8 +13,9 @@ import { keywordRefusal, type KeywordRefusal } from '@/lib/prompts/keyword-impor
  * A person's own keywords (#3645, 00731): Prompts › Suggestions › Find New
  * Prompts. The browser reads the list (lib/keyword-import.ts) and sends its
  * keywords here in parts; the API groups them with no model and waits. Only
- * writeKeywordGroups has prompts written, for the groups the person kept, in
- * the background and on the workspace's AI usage. Every failure comes back
+ * writeKeywordGroups and writePickedKeywords have prompts written, for the
+ * groups or the keywords the person picked, in the background and on the
+ * workspace's AI usage. Every failure comes back
  * as a value, as the suggestions' actions do.
  */
 
@@ -257,7 +258,7 @@ export async function startKeywordImport(importId: string): Promise<KeywordImpor
  * A round of writing, in the background: prompts for the groups kept, each
  * at its stage (null: the model picks) and topic, from the ones the import's `round`
  * offers. `perKeyword`: its prompts are that many for each keyword; `length`:
- * how long they are. The one call here that uses AI.
+ * how long they are. Uses AI, as writePickedKeywords does.
  */
 export async function writeKeywordGroups(
   importId: string,
@@ -268,6 +269,56 @@ export async function writeKeywordGroups(
   const result = await call<object>(`/${encodeURIComponent(importId)}/next`, {
     method: 'POST',
     body: { groups, ...options },
+  });
+  return result.ok ? { ok: true } : result;
+}
+
+export type KeywordState = 'all' | 'used' | 'unused';
+
+/** A keyword of the list, as the person picks from it. */
+export interface ImportKeyword {
+  text: string;
+  volume: number | null;
+  /** Prompts the brand's lists wrote for it. */
+  prompts: number;
+  used: boolean;
+  /** A tracked prompt asks about it. */
+  covered: boolean;
+}
+
+export interface ImportKeywords {
+  /** How many the search finds; `keywords` has the most searched of them. */
+  total: number;
+  keywords: ImportKeyword[];
+  /** Prompts the plan writes in one round, at most. */
+  prompts: number;
+}
+
+/** An import's keywords, used ones too, those the search finds. */
+export async function listImportKeywords(
+  importId: string,
+  { search, state }: { search: string; state: KeywordState },
+): Promise<KeywordImportResult<{ list: ImportKeywords }>> {
+  const query = new URLSearchParams({ q: search.trim().slice(0, 200), state });
+  const result = await call<ImportKeywords>(`/${encodeURIComponent(importId)}/keywords?${query}`, {
+    method: 'GET',
+  });
+  return result.ok ? { ok: true, list: result.data } : result;
+}
+
+/**
+ * A round of writing for keywords the person picked, used ones too, each
+ * with its number of prompts. Counts as a round of the day, and uses AI.
+ */
+export async function writePickedKeywords(
+  importId: string,
+  keywords: { text: string; prompts: number }[],
+  length: PromptLength,
+): Promise<KeywordImportResult<object>> {
+  await assertWritable();
+  const result = await call<object>(`/${encodeURIComponent(importId)}/next`, {
+    method: 'POST',
+    body: { keywords, length },
   });
   return result.ok ? { ok: true } : result;
 }

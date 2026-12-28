@@ -20828,7 +20828,30 @@
         },
         "keywordsUsed": "{count, plural, one {# parola chiave usata} other {# parole chiave usate}}",
         "keywordsWaiting": "{count, plural, one {# parola chiave in attesa} other {# parole chiave in attesa}}",
-        "nextHint": "Il prossimo giro parte dalle parole chiave non usate, anche se invii di nuovo la stessa lista. Fino a {rounds} giri al giorno."
+        "nextHint": "Il prossimo giro parte dalle parole chiave non usate, anche se invii di nuovo la stessa lista. Fino a {rounds} giri al giorno.",
+        "pick": {
+          "open": "Scegli parole chiave",
+          "title": "Scrivi prompt per le parole chiave scelte",
+          "description": "Puoi scegliere di nuovo parole chiave già usate. I prompt che hai già non vengono ripetuti.",
+          "search": "Cerca tra le tue parole chiave",
+          "show": "Mostra",
+          "written": "{count, plural, one {# prompt scritto} other {# prompt scritti}}",
+          "tracked": "Già monitorata",
+          "usedRow": "Usata",
+          "unusedRow": "Non ancora usata",
+          "volume": "{volume} ricerche al mese",
+          "shown": "Mostrate {shown} di {total}. Cerca per trovare le altre.",
+          "none": "Nessuna parola chiave trovata.",
+          "unread": "Impossibile leggere le tue parole chiave.",
+          "manyHint": "I prompt coprono esigenze, budget, luoghi e fasi diversi. Una parola chiave con meno domande reali ne riceve meno.",
+          "fewHint": "Parte dalle domande più comuni sulla parola chiave.",
+          "sum": "{count, plural, one {# parola chiave × {per} prompt} other {# parole chiave × {per} prompt}}",
+          "states": {
+            "all": "Tutte",
+            "unused": "Non usate",
+            "used": "Usate"
+          }
+        }
       },
       "edit": {
         "label": "Testo del prompt",

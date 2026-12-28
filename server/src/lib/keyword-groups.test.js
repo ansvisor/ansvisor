@@ -24,6 +24,9 @@ import {
   rankGroups,
   startsTicked,
   stem,
+  roundParts,
+  partBatches,
+  keywordKey,
 } from './keyword-groups.js';
 
 const kw = (text, volume = null) => ({ text, volume });
@@ -266,5 +269,47 @@ describe('AI assistants’ names', () => {
     const { groups } = groupKeywords(texts.map((text) => ({ text, volume: null })));
     expect(groups[0].label).toBe('ChatGPT ads');
     expect(keywordLabel({ text: 'chatgpt plugins' })).toBe('ChatGPT plugins');
+  });
+});
+
+describe('keywordKey', () => {
+  it('is one for keywords that say the same', () => {
+    expect(keywordKey('used cars')).toBe(keywordKey('car, used'));
+    expect(keywordKey('used car')).not.toBe(keywordKey('new car'));
+  });
+});
+
+describe('a round’s parts and calls', () => {
+  const words = (n) =>
+    Array.from({ length: n }, (_, i) => ({ text: `word${i} thing`, volume: null }));
+
+  it('splits a large group, and fills calls by prompts and by groups', () => {
+    const parts = roundParts([{ id: 'a', want: 30, keywords: words(40) }]);
+    expect(parts.map((p) => [p.want, p.keywords.length])).toEqual([
+      [15, 20],
+      [15, 20],
+    ]);
+    expect(partBatches(parts)).toHaveLength(2);
+    const small = Array.from({ length: 12 }, (_, i) => ({ id: i, want: 1, keywords: words(3) }));
+    expect(partBatches(roundParts(small)).map((b) => b.length)).toEqual([10, 2]);
+  });
+
+  it('gives each keyword its number of prompts, up to the group’s', () => {
+    const [part, ...more] = roundParts([{ want: 6, keywords: words(5) }], { perKeyword: 3 });
+    expect(more).toEqual([]);
+    expect([part.want, part.keywords.length]).toEqual([6, 2]);
+  });
+
+  it('writes many prompts of a picked keyword from the angles its stages allow', () => {
+    const picked = (want, stages) =>
+      roundParts([{ picked: true, want, keywords: words(1), stage: null }], { stages });
+    const total = (parts) => parts.reduce((sum, p) => sum + p.want, 0);
+    expect(picked(5)).toHaveLength(1);
+    expect(picked(5)[0].angle).toBeUndefined();
+    expect(new Set(picked(100).map((p) => p.angle)).size).toBe(7);
+    expect(total(picked(100))).toBe(100);
+    const learn = picked(100, ['learn']);
+    expect(learn.every((p) => p.stage === 'learn' && p.want <= 15)).toBe(true);
+    expect(total(learn)).toBe(100);
   });
 });

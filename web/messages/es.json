@@ -20826,7 +20826,30 @@
         },
         "keywordsUsed": "{count, plural, one {# palabra clave usada} other {# palabras clave usadas}}",
         "keywordsWaiting": "{count, plural, one {# palabra clave en espera} other {# palabras clave en espera}}",
-        "nextHint": "La siguiente ronda escribe primero para las palabras clave sin usar, también si envía la misma lista otra vez. Hasta {rounds} rondas al día."
+        "nextHint": "La siguiente ronda escribe primero para las palabras clave sin usar, también si envía la misma lista otra vez. Hasta {rounds} rondas al día.",
+        "pick": {
+          "open": "Elegir palabras clave",
+          "title": "Escribir prompts para las palabras clave que elija",
+          "description": "Puede volver a elegir palabras clave usadas. Los prompts que ya tiene no se repiten.",
+          "search": "Buscar en sus palabras clave",
+          "show": "Mostrar",
+          "written": "{count, plural, one {# prompt escrito} other {# prompts escritos}}",
+          "tracked": "Ya rastreada",
+          "usedRow": "Usada",
+          "unusedRow": "Aún sin usar",
+          "volume": "{volume} búsquedas al mes",
+          "shown": "Se muestran {shown} de {total}. Busque para encontrar las demás.",
+          "none": "No se encontró ninguna palabra clave.",
+          "unread": "No se pudieron leer sus palabras clave.",
+          "manyHint": "Los prompts cubren distintas necesidades, presupuestos, lugares y etapas. Una palabra clave con menos preguntas reales recibe menos.",
+          "fewHint": "Empieza por las preguntas más habituales sobre la palabra clave.",
+          "sum": "{count, plural, one {# palabra clave × {per} prompts} other {# palabras clave × {per} prompts}}",
+          "states": {
+            "all": "Todas",
+            "unused": "Sin usar",
+            "used": "Usadas"
+          }
+        }
       },
       "edit": {
         "label": "Texto del prompt",

@@ -221,20 +221,23 @@ const NEW_TOPIC = 'new:';
 type WriteOptions = Parameters<typeof writeKeywordGroups>[2];
 
 /** One of a few, side by side, as the window's other choices. */
-function Choice<T extends string | number>({
+export function Choice<T extends string | number>({
   label,
+  hideLabel = false,
   options,
   value,
   onChange,
 }: {
   label: string;
+  /** Read out only, where the choices say it. */
+  hideLabel?: boolean;
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="min-w-24 text-muted-foreground">{label}</span>
+      {!hideLabel && <span className="min-w-24 text-muted-foreground">{label}</span>}
       <div
         role="group"
         aria-label={label}
@@ -256,6 +259,26 @@ function Choice<T extends string | number>({
         ))}
       </div>
     </div>
+  );
+}
+
+/** What a round takes of the month's AI usage, in percent; nothing without a meter. */
+export function UsageLine({ estimate }: { estimate: number | undefined }) {
+  const t = useTranslations('prompts.suggestions.keywordImport');
+  const { usage } = useAiUsage();
+  if (estimate === undefined || !usage) return null;
+  return (
+    <p
+      className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+      data-slot="keyword-import-usage"
+    >
+      {t.rich(estimate >= 1 ? 'usage' : 'usageSmall', {
+        estimate: `${Math.round(estimate)}%`,
+        used: percentLabel(usage.percentUsed ?? 0),
+        trial: usage.trial ? 'yes' : 'no',
+        b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+      })}
+    </p>
   );
 }
 
@@ -522,19 +545,7 @@ function Groups({
       {waiting > 0 && (
         <p className="text-xs text-muted-foreground">{t('moreWait', { count: waiting })}</p>
       )}
-      {estimate !== undefined && usage && (
-        <p
-          className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
-          data-slot="keyword-import-usage"
-        >
-          {t.rich(estimate >= 1 ? 'usage' : 'usageSmall', {
-            estimate: `${Math.round(estimate)}%`,
-            used: percentLabel(usage.percentUsed ?? 0),
-            trial: usage.trial ? 'yes' : 'no',
-            b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
-          })}
-        </p>
-      )}
+      <UsageLine estimate={estimate} />
 
       <DialogFooter>
         {leave}
