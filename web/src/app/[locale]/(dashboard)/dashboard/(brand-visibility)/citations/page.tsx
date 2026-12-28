@@ -1408,7 +1408,8 @@ export default function CitationsPage() {
   };
   // Within the selected scope, as the URL count under it; the search doesn't change it.
   const domainsInScope = scopedDomainRows.length;
-  const citationsInScope = scopedDomainRows.reduce((n, row) => n + row.totalCitations, 0);
+  // Number(): the compiler then knows a plain number, which `kpis` can depend on.
+  const citationsInScope = Number(scopedDomainRows.reduce((n, row) => n + row.totalCitations, 0));
   const kpis = useMemo(
     () => [
       {
