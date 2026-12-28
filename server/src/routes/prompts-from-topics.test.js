@@ -140,13 +140,13 @@ describe('POST /api/prompts/from-topics', () => {
     expect(topicPrompts[0]).not.toHaveProperty('buying');
   });
 
-  it('keeps the rules as they were for another kind of site, or none', async () => {
+  it('gives another kind of site, or none, no buying rule, but the one for its own business', async () => {
     await fromTopics({ siteType: 'b2b' });
     await fromTopics({});
     for (const [{ system: rules }] of generateObject.mock.calls) {
-      expect(rules).not.toContain('online store');
+      expect(rules).not.toContain('This brand is an online store');
       expect(rules).toContain(
-        '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.\nIMPORTANT:',
+        '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.\n- WHAT THE PERSON IS AFTER:',
       );
     }
   });
