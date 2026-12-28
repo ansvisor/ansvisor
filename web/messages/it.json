@@ -14551,6 +14551,18 @@
         "undo": "Annulla",
         "failed": "Impossibile salvare. Riprova."
       },
+      "bulk": {
+        "selectAll": "Seleziona tutte le righe mostrate",
+        "selectRow": "Seleziona {title}",
+        "selected": "{count} selezionate",
+        "hide": "Nascondi",
+        "clear": "Deseleziona",
+        "cancel": "Annulla",
+        "hideTitle": "{count, plural, one {Nascondere # riga dal piano?} other {Nascondere # righe dal piano?}}",
+        "hideConfirm": "Anche le loro opportunità vengono ignorate. Puoi mostrarle di nuovo sotto l'elenco.",
+        "more": "e altre {count}",
+        "hidden": "{count, plural, one {# riga nascosta} other {# righe nascoste}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# riga nascosta} other {# righe nascoste}} · {open, select, true {Nascondi} other {Mostra}}",
         "show": "Mostra di nuovo"

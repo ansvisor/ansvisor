@@ -14553,6 +14553,18 @@
         "undo": "Desfazer",
         "failed": "Não foi possível salvar isso. Tente novamente."
       },
+      "bulk": {
+        "selectAll": "Selecionar todas as linhas exibidas",
+        "selectRow": "Selecionar {title}",
+        "selected": "{count} selecionadas",
+        "hide": "Ocultar",
+        "clear": "Limpar",
+        "cancel": "Cancelar",
+        "hideTitle": "{count, plural, one {Ocultar # linha do plano?} other {Ocultar # linhas do plano?}}",
+        "hideConfirm": "As oportunidades delas também são descartadas. Você pode mostrá-las novamente abaixo da lista.",
+        "more": "e mais {count}",
+        "hidden": "{count, plural, one {# linha oculta} other {# linhas ocultas}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# linha oculta} other {# linhas ocultas}} · {open, select, true {Ocultar} other {Mostrar}}",
         "show": "Mostrar novamente"

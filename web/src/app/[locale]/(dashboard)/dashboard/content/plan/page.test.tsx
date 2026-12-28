@@ -16,12 +16,16 @@ const getContentPlan = vi.fn();
 const getContentPlanInsights = vi.fn();
 const setPlanRowPriority = vi.fn();
 const hidePlanRow = vi.fn();
+const hidePlanRows = vi.fn();
+const showPlanRows = vi.fn();
 const showPlanRow = vi.fn();
 vi.mock('@/lib/actions/content-plan', () => ({
   getContentPlan: (...args: unknown[]) => getContentPlan(...args),
   getContentPlanInsights: (...args: unknown[]) => getContentPlanInsights(...args),
   setPlanRowPriority: (...args: unknown[]) => setPlanRowPriority(...args),
   hidePlanRow: (...args: unknown[]) => hidePlanRow(...args),
+  hidePlanRows: (...args: unknown[]) => hidePlanRows(...args),
+  showPlanRows: (...args: unknown[]) => showPlanRows(...args),
   showPlanRow: (...args: unknown[]) => showPlanRow(...args),
 }));
 const listBrandMembers = vi.fn();
@@ -181,12 +185,17 @@ const infoTip = (label: string) =>
   container
     .querySelector(`[data-slot="info-tip"][aria-label="${label}"]`)
     ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
-/** A row's Start button: past the Priority Score, which is a button too. */
-const START = 'td:nth-child(n+3) button';
+/** A row's Start button: past its box and the Priority Score, which are buttons too. */
+const START = 'td:nth-child(n+4) button';
+/** A row's cells, without the box that picks it. */
+const cells = (tr: Element) =>
+  [...tr.querySelectorAll('td')].filter((td) => !td.querySelector('[role="checkbox"]'));
 // The page, the action and why: after the rank and the Priority Score.
 const rowTexts = () =>
   [...container.querySelectorAll('tbody tr')].map((tr) =>
-    [...tr.querySelectorAll('td')].slice(2, 5).map((td) => td.textContent),
+    cells(tr)
+      .slice(2, 5)
+      .map((td) => td.textContent),
   );
 
 beforeEach(() => {
@@ -199,6 +208,8 @@ beforeEach(() => {
   getContentPlanInsights.mockReset().mockResolvedValue(INSIGHTS);
   setPlanRowPriority.mockReset().mockResolvedValue(undefined);
   hidePlanRow.mockReset().mockResolvedValue(undefined);
+  hidePlanRows.mockReset().mockImplementation(async (_: string, hidden: string[]) => ({ hidden }));
+  showPlanRows.mockReset().mockResolvedValue(undefined);
   showPlanRow.mockReset().mockResolvedValue(undefined);
   listBrandMembers.mockReset().mockResolvedValue([]);
   toast.mockReset();
@@ -250,7 +261,7 @@ describe('the Content plan', () => {
 
   it("shows each row's Priority Score, and on focus how it is worked out", async () => {
     await renderPage();
-    const scores = [...container.querySelectorAll('tbody tr')].map((tr) => tr.children[1]);
+    const scores = [...container.querySelectorAll('tbody tr')].map((tr) => cells(tr)[1]);
     // 40 severity, 30 opportunity, 20 page value, 10 citations: the new page
     // (74) 52.2; the page losing ground, with no AI visits, 48.2; the top page 34.9.
     // The Plan's own levels: Medium from 40, High from 60.
@@ -278,7 +289,7 @@ describe('the Content plan', () => {
       pages: PLAN.pages.map((p) => ({ ...p, conversions: p.aiVisits ? 3 : 0 })),
     });
     await renderPage();
-    const scores = [...container.querySelectorAll('tbody tr')].map((tr) => tr.children[1]);
+    const scores = [...container.querySelectorAll('tbody tr')].map((tr) => cells(tr)[1]);
     // The top page, with its 42 AI visits: the third row.
     act(() => scores[2].querySelector('button')!.focus());
     await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
@@ -824,6 +835,89 @@ describe('a Plan row’s menu', () => {
     expect(container.querySelector('[data-testid="assign-dialog"]')!.textContent).toBe(
       'Espresso guide',
     );
+  });
+});
+
+describe('the Plan’s bulk bar', () => {
+  const box = (label: string) =>
+    container.querySelector<HTMLElement>(`[role="checkbox"][aria-label="${label}"]`)!;
+  const bar = () => container.querySelector<HTMLElement>('[role="toolbar"]');
+  const click = (el: HTMLElement) => act(async () => el.click());
+  const inBar = (name: string) =>
+    [...bar()!.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent === name)!;
+  const confirm = () =>
+    click(document.body.querySelector<HTMLElement>('[data-action="plan.bulkHideConfirm"]')!);
+
+  it('picks rows one by one or all shown, says how many, and clears', async () => {
+    await renderPage();
+    expect(bar()).toBeNull();
+    await click(box('Select Espresso guide'));
+    expect(bar()!.textContent).toContain('1 selected');
+    expect(box('Select all rows shown').getAttribute('aria-checked')).toBe('mixed');
+    await click(box('Select all rows shown'));
+    expect(bar()!.textContent).toContain('3 selected');
+    await click(inBar('Clear'));
+    expect(bar()).toBeNull();
+  });
+
+  it('counts only the picked rows a filter still shows', async () => {
+    await renderPage();
+    await click(box('Select all rows shown'));
+    await click(button('Protect'));
+    expect(bar()!.textContent).toContain('1 selected');
+    await click(inBar('Hide'));
+    await confirm();
+    expect(hidePlanRows).toHaveBeenCalledWith('brand-1', ['page:acme.example/guides/espresso']);
+  });
+
+  it('asks once with how many, hides them together, and undoes them together', async () => {
+    await renderPage();
+    await click(box('Select Office coffee subscriptions'));
+    await click(box('Select Espresso guide'));
+    await click(inBar('Hide'));
+    expect(hidePlanRows).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Hide 2 rows from the plan?');
+    await confirm();
+    const keys = ['opportunity:o1', 'page:acme.example/guides/espresso'];
+    expect(hidePlanRows).toHaveBeenCalledTimes(1);
+    expect([...hidePlanRows.mock.calls[0][1]].sort()).toEqual(keys);
+    expect(getContentPlan).toHaveBeenCalledTimes(2);
+    expect(bar()).toBeNull();
+    expect(toast.mock.calls[0][0]).toBe('2 rows hidden');
+    await act(async () => toast.mock.calls[0][1].action.onClick());
+    expect([...showPlanRows.mock.calls[0][1]].sort()).toEqual(keys);
+  });
+
+  it('keeps the rows picked when they can’t be hidden', async () => {
+    hidePlanRows.mockRejectedValue(new Error('denied'));
+    await renderPage();
+    await click(box('Select Espresso guide'));
+    await click(inBar('Hide'));
+    await confirm();
+    expect(toast.error).toHaveBeenCalledWith("Couldn't save that. Try again.");
+    expect(bar()!.textContent).toContain('1 selected');
+  });
+
+  it('gives members no boxes', async () => {
+    role.canManage = false;
+    await renderPage();
+    expect(container.querySelector('[role="checkbox"]')).toBeNull();
+  });
+
+  it('gives a read-only workspace no boxes', async () => {
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: true, reason: 'ended', adminName: null, openUpgrade: vi.fn() }}
+          >
+            <ContentPlanPage />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(rowTexts()).toHaveLength(3);
+    expect(container.querySelector('[role="checkbox"]')).toBeNull();
   });
 });
 

@@ -4541,7 +4541,9 @@
         "draft status",
         "shopping opportunities tab",
         "filters",
-        "preview"
+        "preview",
+        "bulk hide",
+        "select rows"
       ],
       "synonyms": [
         "what to write next",
@@ -4551,7 +4553,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -4588,6 +4590,10 @@
         {
           "heading": "The row menu",
           "text": "- **Assign to…**: for a row with a draft, pick a teammate and the draft goes to the Action Center as their task. For a row without one, New content opens with **Team** chosen.\n- **Mark as priority** or **Remove priority**: the row moves to the top of the list, tagged **Priority**. **Send to Plan** on an opportunity does the same.\n- **Hide from the plan**: the row leaves the list and the counts. Undo it from the message that appears, or later from the hidden rows under the list, with **Show again**.\n\nOnly admins and managers can mark priorities and hide rows."
+        },
+        {
+          "heading": "Work on several rows at once",
+          "text": "On the list, admins and managers have a box at the start of each row, and one at the top that picks every row shown. A bar at the bottom says how many are selected:\n\n- **Hide**: hides them together after asking once, as **Hide from the plan** does for one row. Undo it from the message that appears, or with **Show again** under the list.\n- **Clear**: unpicks them all.\n\nOnly the rows the filters show count. The board has no boxes."
         },
         {
           "heading": "What AI cites in your topics",

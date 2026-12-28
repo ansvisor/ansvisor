@@ -1,11 +1,11 @@
 ---
 title: Use the Content plan
 route: /dashboard/content/plan
-keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters, preview]
+keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters, preview, bulk hide, select rows]
 synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -74,6 +74,15 @@ A row without an opportunity, a new page, or a brand with no AI traffic data cou
 - **Hide from the plan**: the row leaves the list and the counts. Undo it from the message that appears, or later from the hidden rows under the list, with **Show again**.
 
 Only admins and managers can mark priorities and hide rows.
+
+## Work on several rows at once
+
+On the list, admins and managers have a box at the start of each row, and one at the top that picks every row shown. A bar at the bottom says how many are selected:
+
+- **Hide**: hides them together after asking once, as **Hide from the plan** does for one row. Undo it from the message that appears, or with **Show again** under the list.
+- **Clear**: unpicks them all.
+
+Only the rows the filters show count. The board has no boxes.
 
 ## What AI cites in your topics
 

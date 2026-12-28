@@ -14545,6 +14545,18 @@
         "undo": "Cofnij",
         "failed": "Nie udało się zapisać. Spróbuj ponownie."
       },
+      "bulk": {
+        "selectAll": "Zaznacz wszystkie widoczne wiersze",
+        "selectRow": "Zaznacz {title}",
+        "selected": "Zaznaczono: {count}",
+        "hide": "Ukryj",
+        "clear": "Wyczyść",
+        "cancel": "Anuluj",
+        "hideTitle": "{count, plural, one {Ukryć # wiersz w planie?} few {Ukryć # wiersze w planie?} many {Ukryć # wierszy w planie?} other {Ukryć # wiersza w planie?}}",
+        "hideConfirm": "Ich szanse też zostaną odrzucone. Możesz pokazać je ponownie pod listą.",
+        "more": "i {count} więcej",
+        "hidden": "{count, plural, one {Ukryto # wiersz} few {Ukryto # wiersze} many {Ukryto # wierszy} other {Ukryto # wiersza}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}} · {open, select, true {Ukryj} other {Pokaż}}",
         "show": "Pokaż ponownie"

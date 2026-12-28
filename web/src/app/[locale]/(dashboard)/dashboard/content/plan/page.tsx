@@ -16,8 +16,10 @@ import {
   getContentPlan,
   getContentPlanInsights,
   hidePlanRow,
+  hidePlanRows,
   setPlanRowPriority,
   showPlanRow,
+  showPlanRows,
 } from '@/lib/actions/content-plan';
 import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -49,6 +51,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { AssignDialog } from './_assign-dialog';
 import { AiResultsStrip, PageTypeMix } from './_plan-insights';
 import { PlanBoard, type PlanRowHandlers } from './_plan-board';
+import { PlanBulkBar } from './_plan-bulk-bar';
 import { PlanTable } from './_plan-table';
 import { ShoppingOpportunitiesView, useShoppingOpportunities } from './_shopping-opportunities';
 import { ContentHeader } from '@/components/content/content-header';
@@ -144,12 +147,16 @@ export default function ContentPlanPage() {
   const members = team && team.brandId === activeBrandId ? team.members : [];
   const [assigning, setAssigning] = useState<PlanRow | null>(null);
   const [showHidden, setShowHidden] = useState(false);
+  // The rows ticked to act on together, by key; only those the list shows count.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
   // Another brand starts unfiltered: its cards and types are its own.
   const [filtersFor, setFiltersFor] = useState(activeBrandId);
   if (filtersFor !== activeBrandId) {
     setFiltersFor(activeBrandId);
     setCard(null);
     setMixType(null);
+    setPicked(new Set());
   }
 
   // A shop's Shopping opportunities, read on their own: no tab without them.
@@ -337,6 +344,45 @@ export default function ContentPlanPage() {
     }
   };
 
+  const togglePicked = (keys: string[], on: boolean) =>
+    setPicked((before) => {
+      const next = new Set(before);
+      for (const key of keys) {
+        if (on) next.add(key);
+        else next.delete(key);
+      }
+      return next;
+    });
+
+  const showRows = async (keys: string[]) => {
+    if (!activeBrandId) return;
+    try {
+      await showPlanRows(activeBrandId, keys);
+    } catch (err) {
+      console.error('Failed to show the Plan rows:', err);
+      toast.error(serverError(err, t('rowMenu.failed')));
+    }
+    reload();
+  };
+
+  const hideRows = async (keys: string[]) => {
+    if (!activeBrandId || bulkBusy) return;
+    setBulkBusy(true);
+    try {
+      const { hidden } = await hidePlanRows(activeBrandId, keys);
+      setPicked(new Set());
+      toast(t('bulk.hidden', { count: hidden.length }), {
+        action: { label: t('rowMenu.undo'), onClick: () => void showRows(hidden) },
+      });
+    } catch (err) {
+      console.error('Failed to hide the Plan rows:', err);
+      toast.error(serverError(err, t('rowMenu.failed')));
+    } finally {
+      setBulkBusy(false);
+      reload();
+    }
+  };
+
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its period, the
   // card and page type picked, and once read its rows by opportunity id (a row with none by its
   // page's address), in the plan's order, with how many.
@@ -404,6 +450,12 @@ export default function ContentPlanPage() {
     }),
   };
   const filtered = card !== null || typeFilter !== null;
+  // Rows are picked on the list, by those who may hide them, on an active plan.
+  const canPick = canManage && !isLocked;
+  const pickedRows =
+    canPick && view === 'list' && listTab === 'priority' && !listStale
+      ? rows.filter((row) => picked.has(row.key))
+      : [];
 
   return (
     <CardImageScope
@@ -686,12 +738,21 @@ export default function ContentPlanPage() {
                         rows={rows}
                         days={current?.days ?? 30}
                         canManage={canManage}
+                        selection={
+                          canPick ? { selected: picked, onToggle: togglePicked } : undefined
+                        }
                         {...rowHandlers}
                       />
                     )}
                   </div>
                 )}
               </Card>
+              <PlanBulkBar
+                titles={pickedRows.map((row) => row.title)}
+                busy={bulkBusy}
+                onHide={() => void hideRows(pickedRows.map((row) => row.key))}
+                onClear={() => setPicked(new Set())}
+              />
               {!(shopping.read && listTab === 'shopping') && plan && plan.hidden.length > 0 && (
                 <div className="space-y-2">
                   <button

@@ -14551,6 +14551,18 @@
         "undo": "Ongedaan maken",
         "failed": "Opslaan mislukt. Probeer het opnieuw."
       },
+      "bulk": {
+        "selectAll": "Alle getoonde rijen selecteren",
+        "selectRow": "{title} selecteren",
+        "selected": "{count} geselecteerd",
+        "hide": "Verbergen",
+        "clear": "Wissen",
+        "cancel": "Annuleren",
+        "hideTitle": "{count, plural, one {# rij verbergen in het plan?} other {# rijen verbergen in het plan?}}",
+        "hideConfirm": "Hun kansen worden ook genegeerd. Je kunt ze onder de lijst weer tonen.",
+        "more": "en nog {count}",
+        "hidden": "{count, plural, one {# rij verborgen} other {# rijen verborgen}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# verborgen rij} other {# verborgen rijen}} · {open, select, true {Verbergen} other {Tonen}}",
         "show": "Weer tonen"

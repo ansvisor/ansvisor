@@ -14543,6 +14543,18 @@
         "undo": "Geri al",
         "failed": "Kaydedilemedi. Tekrar deneyin."
       },
+      "bulk": {
+        "selectAll": "Görünen tüm satırları seç",
+        "selectRow": "{title} satırını seç",
+        "selected": "{count} seçildi",
+        "hide": "Gizle",
+        "clear": "Temizle",
+        "cancel": "Vazgeç",
+        "hideTitle": "{count, plural, one {# satır plandan gizlensin mi?} other {# satır plandan gizlensin mi?}}",
+        "hideConfirm": "Fırsatları da kapatılır. Onları listenin altından tekrar gösterebilirsiniz.",
+        "more": "ve {count} tane daha",
+        "hidden": "{count, plural, one {# satır gizlendi} other {# satır gizlendi}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# gizli satır} other {# gizli satır}} · {open, select, true {Gizle} other {Göster}}",
         "show": "Tekrar göster"

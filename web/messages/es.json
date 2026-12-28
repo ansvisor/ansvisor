@@ -14549,6 +14549,18 @@
         "undo": "Deshacer",
         "failed": "No se pudo guardar. Inténtelo de nuevo."
       },
+      "bulk": {
+        "selectAll": "Seleccionar todas las filas mostradas",
+        "selectRow": "Seleccionar {title}",
+        "selected": "{count} seleccionadas",
+        "hide": "Ocultar",
+        "clear": "Borrar selección",
+        "cancel": "Cancelar",
+        "hideTitle": "{count, plural, one {¿Ocultar # fila del plan?} other {¿Ocultar # filas del plan?}}",
+        "hideConfirm": "Sus oportunidades también se descartan. Puedes volver a mostrarlas debajo de la lista.",
+        "more": "y {count} más",
+        "hidden": "{count, plural, one {# fila oculta} other {# filas ocultas}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# fila oculta} other {# filas ocultas}} · {open, select, true {Ocultar} other {Mostrar}}",
         "show": "Mostrar de nuevo"

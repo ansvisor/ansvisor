@@ -3,7 +3,11 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
-import { getOpportunityMaturity, updateOpportunityStatus } from '@/lib/actions/content';
+import {
+  bulkUpdateStatus,
+  getOpportunityMaturity,
+  updateOpportunityStatus,
+} from '@/lib/actions/content';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
 import type { PlanConversions } from '@/lib/content/conversions';
 import type { CitedAddress, PlanResults } from '@/lib/content/plan-mix';
@@ -156,6 +160,82 @@ export async function hidePlanRow(brandId: string, rowKey: string): Promise<void
   );
   if (error) throw new Error(error.message);
   if (opportunityId) await updateOpportunityStatus(opportunityId, 'dismissed');
+}
+
+/** How many rows one bulk change covers: more than a card of the list shows. */
+const MAX_BULK_ROWS = 100;
+
+const bulkInput = z.object({
+  brandId: z.guid(),
+  rowKeys: z.array(z.string().min(1).max(600)).min(1).max(MAX_BULK_ROWS),
+});
+
+/**
+ * Hide several Plan rows at once, each as hidePlanRow does: off the list
+ * until shown again, its opportunity dismissed. An opportunity gone since the
+ * list was read is left out. Answers the rows it hid, for the undo.
+ */
+export async function hidePlanRows(
+  brandId: string,
+  rowKeys: string[],
+): Promise<{ hidden: string[] }> {
+  await assertWritable({ brandId });
+  const parsed = bulkInput.safeParse({ brandId, rowKeys });
+  if (!parsed.success) throw new Error('invalid');
+  const rows = [...new Set(parsed.data.rowKeys)].map((key) => ({
+    key,
+    opportunityId: checkedOpportunityId(key),
+  }));
+  const supabase = await createClient();
+  const { data: user } = await supabase.auth.getUser();
+  if (!user.user) throw new Error('not_found');
+  const userId = user.user.id;
+  const ids = rows.flatMap((row) => (row.opportunityId ? [row.opportunityId] : []));
+  const statusOf = new Map<string, string>();
+  if (ids.length) {
+    const { data, error } = await supabase
+      .from('content_opportunities')
+      .select('id, status')
+      .eq('brand_id', brandId)
+      .in('id', ids);
+    if (error) throw new Error(error.message);
+    for (const o of data ?? []) statusOf.set(o.id, o.status);
+  }
+  const kept = rows.filter((row) => !row.opportunityId || statusOf.has(row.opportunityId));
+  if (!kept.length) throw new Error('not_found');
+  const now = new Date().toISOString();
+  // The marks first, in one write: rows that aren't the member's to hide stop here.
+  const { error } = await supabase.from('content_plan_marks').upsert(
+    kept.map((row) => {
+      const status = row.opportunityId ? statusOf.get(row.opportunityId)! : null;
+      return {
+        brand_id: brandId,
+        row_key: row.key,
+        hidden_at: now,
+        restore_status:
+          status === null ? null : OPEN_OPPORTUNITY_STATUSES.includes(status) ? status : 'new',
+        updated_by: userId,
+        updated_at: now,
+      };
+    }),
+    { onConflict: 'brand_id,row_key' },
+  );
+  if (error) throw new Error(error.message);
+  if (statusOf.size) await bulkUpdateStatus([...statusOf.keys()], 'dismissed');
+  return { hidden: kept.map((row) => row.key) };
+}
+
+/** Show several hidden Plan rows again, each as showPlanRow does: the bulk hide's undo. */
+export async function showPlanRows(brandId: string, rowKeys: string[]): Promise<void> {
+  await assertWritable({ brandId });
+  const parsed = bulkInput.safeParse({ brandId, rowKeys });
+  if (!parsed.success) throw new Error('invalid');
+  const results = await Promise.allSettled(
+    [...new Set(parsed.data.rowKeys)].map((key) => showPlanRow(brandId, key)),
+  );
+  // Every row is tried before a failure is said.
+  const failed = results.find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 /**

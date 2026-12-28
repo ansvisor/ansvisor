@@ -14530,6 +14530,18 @@
         "undo": "Undo",
         "failed": "Couldn't save that. Try again."
       },
+      "bulk": {
+        "selectAll": "Select all rows shown",
+        "selectRow": "Select {title}",
+        "selected": "{count} selected",
+        "hide": "Hide",
+        "clear": "Clear",
+        "cancel": "Cancel",
+        "hideTitle": "{count, plural, one {Hide # row from the plan?} other {Hide # rows from the plan?}}",
+        "hideConfirm": "Their opportunities are dismissed too. You can show them again under the list.",
+        "more": "and {count} more",
+        "hidden": "{count, plural, one {# row hidden} other {# rows hidden}}"
+      },
       "hidden": {
         "toggle": "{count, plural, one {# hidden row} other {# hidden rows}} · {open, select, true {Hide} other {Show}}",
         "show": "Show again"
