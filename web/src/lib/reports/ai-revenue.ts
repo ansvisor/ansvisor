@@ -2,7 +2,7 @@
  * A report's AI revenue section (growth plan item 17): what visits from AI
  * assistants bought in the report's period and the period before, from
  * Google Analytics' daily rows (ga_traffic_totals, as AI Traffic reads them).
- * The amounts are in the Analytics property's currency (00758).
+ * The amounts are in the Analytics property's currency (00755).
  */
 
 export interface ReportAiRevenue {
