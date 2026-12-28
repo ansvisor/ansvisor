@@ -52,7 +52,7 @@ import {
   sendImproveToActionCenter,
 } from '../lib/action-center/from-prompt-improve.js';
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
-import { yearRule } from '../lib/current-year.js';
+import { promptYearRule, withoutYear } from '../lib/current-year.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import {
   STAGE_NEW_ANGLES_RULE,
@@ -696,7 +696,7 @@ function getSystemPrompt(langName) {
 
 CRITICAL RULES:
 - Do NOT use the brand name in prompts. These must be generic, high-volume industry queries.
-${yearRule()}
+${promptYearRule()}
 - Each prompt MUST be between 30 and 100 characters long. Aim for 40-80 characters.
 - The goal is to measure whether the brand appears organically in AI responses when users search for general topics.
 - Think about what potential customers search BEFORE they know about any specific brand.
@@ -768,7 +768,9 @@ Based on this brand's industry and context, generate 10 short, generic search pr
       { attempts: 3, baseDelayMs: 500, label: 'prompt-suggest' },
     );
 
-    return res.json({ prompts: object.prompts });
+    return res.json({
+      prompts: object.prompts.map((p) => ({ ...p, text: withoutYear(p.text) })),
+    });
   } catch (error) {
     if (error.status) {
       return res.status(error.status).json({ error: error.message, code: error.code });
@@ -849,7 +851,7 @@ router.post('/from-topics', async (req, res) => {
 RULES:
 - Keep prompts SHORT and concise — between 30 and 100 characters. Aim for 40-80 characters.
 - Write them like real quick searches, e.g. "best CRM software for growing small businesses" or "top email marketing tools for startups".
-${yearRule()}
+${promptYearRule()}
 - Do NOT use the brand name "${brandName}" in the prompts.
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
@@ -874,6 +876,7 @@ Return the exact topic names as provided above.`,
 
     const written = object.topicPrompts.map((t) => ({
       ...t,
+      prompts: t.prompts.map(withoutYear),
       ...(store ? { buying: buyingPositions(t.buying, t.prompts.length) } : {}),
       ...(stage ? { stages: topicPromptStages(stage, t.prompts.length) } : {}),
     }));

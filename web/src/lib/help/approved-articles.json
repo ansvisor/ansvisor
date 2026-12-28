@@ -6265,7 +6265,7 @@
         "chatgpt web searches as prompts"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -6417,7 +6417,7 @@
         },
         {
           "heading": "How AI suggestions are written",
-          "text": "The suggestion engine considers five signals:\n\n1. Your brand's name, description and language.\n2. Your tracked prompts, so it doesn't repeat them.\n3. Your topics, so it reuses their labels when relevant.\n4. The competitors named most in your recent tracked AI answers.\n5. The estimated volumes of your tracked prompts, so its own estimates stay in proportion."
+          "text": "The suggestion engine considers five signals:\n\n1. Your brand's name, description and language.\n2. Your tracked prompts, so it doesn't repeat them.\n3. Your topics, so it reuses their labels when relevant.\n4. The competitors named most in your recent tracked AI answers.\n5. The estimated volumes of your tracked prompts, so its own estimates stay in proportion.\n\nA prompt is asked every day for months, so suggestions leave out years such as \"in 2026\". Only a product's own model year may appear, such as \"2026 model SUV\"."
         }
       ]
     },

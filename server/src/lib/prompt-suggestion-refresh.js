@@ -39,7 +39,7 @@ import { storeChoiceRule } from './setup-buying-questions.js';
 import { isLiveKeywordImportRow } from './keyword-groups.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { addKeywordSearches, keywordRule, namesKeywords } from './suggestion-keywords.js';
-import { yearRule } from './current-year.js';
+import { promptYearRule, withoutYear } from './current-year.js';
 import {
   BUSINESS_HUB_SOURCE,
   isExpiredBusinessHubRow,
@@ -793,7 +793,7 @@ async function generatePart({
 
 RULES:
 - Suggest ${SUGGESTIONS_PER_CALL} prompts that are NOT already tracked by this brand.
-${yearRule()}
+${promptYearRule()}
 - Every suggestion must be distinct: no two may be rephrasings of the same question.
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
 - Group each prompt under a short topic label (2-4 words). Reuse existing topic labels when they fit; otherwise create a clean new one.
@@ -1024,7 +1024,7 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
       { attempts: REFRESH_ATTEMPTS, baseDelayMs: 500, label: 'suggestion-refresh' },
     );
     usage = callUsage;
-    return object.suggestions;
+    return object.suggestions.map((s) => ({ ...s, text: withoutYear(s.text) }));
   } finally {
     if (rate) await settleRating(log, reservation, { modelId: promptModel, attempts, usage });
   }
@@ -1248,7 +1248,8 @@ async function writeDataSetSuggestions(
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
   const rows = chosen.map(({ prompt, text, topic }) => ({
     brand_id: brandId,
-    suggested_text: text,
+    // A set written before the rule may hold one with a year.
+    suggested_text: withoutYear(text),
     topic_name: topic || prompt.topic,
     topic_id: topicIds.get(topicKey(topic || prompt.topic)) ?? null,
     reason: null,
