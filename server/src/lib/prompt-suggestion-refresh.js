@@ -39,6 +39,7 @@ import { storeChoiceRule } from './setup-buying-questions.js';
 import { isLiveKeywordImportRow } from './keyword-groups.js';
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { addKeywordSearches, keywordRule, namesKeywords } from './suggestion-keywords.js';
+import { businessQuestionsRule, ruleStages } from './business-questions.js';
 import { promptYearRule, withoutYear } from './current-year.js';
 import {
   BUSINESS_HUB_SOURCE,
@@ -789,6 +790,10 @@ async function generatePart({
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
 
+  // A store has its own rule (storeChoiceRule); a list from one source keeps to what it lists.
+  const fit =
+    store || only || catalogOnly ? '' : businessQuestionsRule({ stages: ruleStages(stage) });
+
   const system = `You are an AEO (Answer Engine Optimization) strategist. You suggest NEW search prompts a brand should track in AI engines (ChatGPT, Perplexity, Gemini, Claude).
 
 RULES:
@@ -845,7 +850,7 @@ ${
       ? `
 - ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write ${only === 'gap' ? `up to ${SUGGESTIONS_PER_GAP} suggestions for each gap listed, each asking its need a different way` : 'one suggestion for each item listed'}, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
       : ''
-  }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
+  }${fit ? `\n${fit}` : ''}${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogOnly
       ? `
 - ONLY FROM WHAT IS LISTED: the person asked for suggestions from the catalog categories, products or site pages listed below, and nothing else. Every suggestion must come from one of them: set sourceCategory, sourceProduct or sourcePage on each, spread over all of them, several from each where they allow.`

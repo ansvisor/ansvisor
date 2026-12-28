@@ -264,4 +264,6 @@ The suggestion engine considers five signals:
 4. The competitors named most in your recent tracked AI answers.
 5. The estimated volumes of your tracked prompts, so its own estimates stay in proportion.
 
+Many suggestions are written as someone who wants what you offer would say it. For a listings site that is "I'm looking for a two-bedroom flat for rent in Leeds", for software the job to be done. They rarely ask which site to use. A clear brand description in Settings makes them fit better.
+
 A prompt is asked every day for months, so suggestions leave out years such as "in 2026". Only a product's own model year may appear, such as "2026 model SUV".

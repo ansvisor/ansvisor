@@ -92,7 +92,10 @@ export const LEFT_OUT_GROUP = 'left_out';
 export const PICK_ANGLES = [
   { stage: 'learn', angle: 'the first things someone new to the subject asks' },
   { stage: 'compare', angle: 'which types, models or options there are, and how they differ' },
-  { stage: 'choose', angle: 'where and with whom to do it: sites, services, sellers' },
+  {
+    stage: 'choose',
+    angle: 'what the person is looking for, asked for outright, with the details that matter',
+  },
   { stage: 'compare', angle: 'what it costs: prices, budgets, running costs, ways to pay' },
   { stage: 'choose', angle: 'one place at a time: a city, a district, a region' },
   { stage: 'choose', angle: 'one kind of person or use at a time: a family, a first-time buyer' },

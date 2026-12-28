@@ -29,6 +29,7 @@ import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveAiBudget } from './plan-guard.js';
 import { withRetry } from './retry.js';
+import { businessQuestionsRule } from './business-questions.js';
 import { promptYearRule, withoutYear } from './current-year.js';
 import { FUNNEL_STAGES, stageDefinition } from './suggestion-funnel-stage.js';
 import { groupStage } from './keyword-stages.js';
@@ -124,8 +125,8 @@ export function batchSchema(promptsPerGroup, stages = FUNNEL_STAGES, { topics = 
 
 /** How long a round's prompts are, the person's pick (keyword-groups.js PROMPT_LENGTHS). */
 const LENGTH_RULES = {
-  mix: `- MIX THE LENGTHS over the whole answer, as people do: about a third short and broad, 4 to 7 words ("Where can I buy a used car?"), most of medium length with one need, and a few with a detail such as a budget, a place or a use. A group that gets one or two prompts starts with the short or medium one, the question most people would ask. A short one is still a whole question, never a bare keyword.`,
-  short: `- SHORT AND BROAD: every prompt is 4 to 7 words, the question most people would ask on the subject ("Where can I buy a used car?"). It is still a whole question, never a bare keyword.`,
+  mix: `- MIX THE LENGTHS over the whole answer, as people do: about a third short and broad, 4 to 7 words ("Find me a reliable used car"), most of medium length with one need, and a few with a detail such as a budget, a place or a use. A group that gets one or two prompts starts with the short or medium one, the question most people would ask. A short one is still a whole question or request, never a bare keyword.`,
+  short: `- SHORT AND BROAD: every prompt is 4 to 7 words, the question most people would ask on the subject ("Find me a reliable used car"). It is still a whole question or request, never a bare keyword.`,
   medium: `- MEDIUM LENGTH: every prompt is 8 to 13 words and names one need ("What should I check before I buy a used car?"), with no list of details.`,
   detailed: `- DETAILED: every prompt is 14 to 22 words and asks about the person's own case, with one or two details such as a budget, a place or a use, as someone close to a decision writes.`,
 };
@@ -146,6 +147,7 @@ export function batchSystem({
   length = 'mix',
   topics = false,
 }) {
+  const fit = businessQuestionsRule({ stages });
   return `You are an AEO (Answer Engine Optimization) expert. A brand gave a list of search keywords, grouped by subject. For each group, write as many prompts as it says under "write": the questions real people type into AI assistants (ChatGPT, Gemini, Google AI Mode) on that subject.
 
 RULES:
@@ -170,12 +172,12 @@ ${
 ${promptYearRule()}
 - FUNNEL STAGE: every prompt of a group is written for the stage the group names. When it says "pick", choose the one stage its keywords point to most, among ${stages.join(', ')}, and write all its prompts for it:
 ${stages.map((s) => `  - ${s} = ${stageDefinition(s)}`).join('\n')}
-${
-  catalog
-    ? `- WHAT THE STORE SELLS: a group may name the catalog category or product it is about, with its real prices and round budgets. When a prompt of that group asks about a price or a budget, use one of those budgets and the currency, written as a shopper writes it. An amount in the group's keywords is kept as it is. In a group without prices, never make an amount up.
+${fit ? `${fit}\n` : ''}${
+    catalog
+      ? `- WHAT THE STORE SELLS: a group may name the catalog category or product it is about, with its real prices and round budgets. When a prompt of that group asks about a price or a budget, use one of those budgets and the currency, written as a shopper writes it. An amount in the group's keywords is kept as it is. In a group without prices, never make an amount up.
 `
-    : ''
-}${
+      : ''
+  }${
     topics
       ? `- TOPIC: a prompt goes under its group's topic, so its "topic" is null. Only when it is plainly about something else, and another topic in the list fits it, name that topic's id: a prompt about renting an office, in a group under "Cars for sale", goes under "Offices". When in doubt, null.
 `

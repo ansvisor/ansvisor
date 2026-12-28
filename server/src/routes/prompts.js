@@ -52,6 +52,7 @@ import {
   sendImproveToActionCenter,
 } from '../lib/action-center/from-prompt-improve.js';
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
+import { businessQuestionsRule, ruleStages } from '../lib/business-questions.js';
 import { promptYearRule, withoutYear } from '../lib/current-year.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import {
@@ -701,6 +702,7 @@ ${promptYearRule()}
 - The goal is to measure whether the brand appears organically in AI responses when users search for general topics.
 - Think about what potential customers search BEFORE they know about any specific brand.
 - Focus on high search-volume queries that are relevant to what the brand does.
+${businessQuestionsRule()}
 
 Generate prompts like these (generic, no brand names):
 - "Best project management tools for remote teams"
@@ -824,6 +826,11 @@ router.post('/from-topics', async (req, res) => {
       ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count, fifths: stage === 'choose' ? 4 : 2 })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
       : '';
 
+    // A store has its own rule, the buying questions above.
+    const fit =
+      siteType === 'ecommerce' ? '' : businessQuestionsRule({ stages: ruleStages(stage) });
+    const fitRule = fit ? `\n${fit}` : '';
+
     // The brand's id came from the request: its access first (404 / 403),
     // and the reads are held to the caller's organization as well.
     let tracked = null;
@@ -859,7 +866,7 @@ ${
   stage
     ? topicStageRule(stage, count)
     : '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.'
-}${anglesRule}${buyingRule}
+}${fitRule}${anglesRule}${buyingRule}
 IMPORTANT: All prompts MUST be written in ${langName}.`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
