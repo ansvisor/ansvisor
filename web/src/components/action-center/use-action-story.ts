@@ -11,6 +11,7 @@ import {
   type Affected,
   type KeptEntity,
 } from '@/lib/action-center/affected';
+import type { GoalEvent } from '@/lib/action-center/goal';
 import { actionStory, type ActionStory } from '@/lib/action-center/story';
 import type { DemandLevel } from '@/lib/prompt-demand';
 import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
@@ -20,6 +21,7 @@ export interface StoryAction {
   id: string;
   payload: Record<string, unknown>;
   createdAt: string;
+  status: string;
   dueDate: string | null;
 }
 
@@ -35,6 +37,8 @@ export function useActionStory(
   signals: Signal[] | null,
   /** What the action kept when it was created (00244): its Affected rows, when read. */
   kept: KeptEntity[] | null = null,
+  /** Its History, oldest first: when work started, for the goal's date. */
+  events?: readonly GoalEvent[],
 ): {
   affected: Affected | null;
   story: ActionStory | null;
@@ -61,6 +65,8 @@ export function useActionStory(
             {
               signals: evidence,
               createdAt: action.createdAt,
+              status: action.status,
+              events,
               dueDate: action.dueDate,
               payload: action.payload ?? {},
               // The Affected tab's set: the counts and goal match it (AC-20).
@@ -73,7 +79,7 @@ export function useActionStory(
             },
           )
         : null,
-    [action, evidence, affected, tStory, format],
+    [action, evidence, affected, events, tStory, format],
   );
 
   return { affected, story, ready: signals !== null };

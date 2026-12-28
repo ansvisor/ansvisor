@@ -5,7 +5,15 @@ import { SIGNAL_KINDS, isSignalKind } from '@/lib/signals/registry';
 import { platformName } from '@/lib/signals/names';
 import { affectedOf, bareUrl, hostOf, type Affected } from './affected';
 import { removedOnly } from './entity-counts';
-import { GAP_STEP_POINTS, GOAL_DAYS, goalTarget, isTopicRate, topicGoal } from './goal';
+import {
+  GAP_STEP_POINTS,
+  GOAL_DAYS,
+  goalStart,
+  goalTarget,
+  isTopicRate,
+  topicGoal,
+  type GoalEvent,
+} from './goal';
 
 /**
  * "Why this action?" and "Goal" written from the action's own data (AC-003):
@@ -244,14 +252,14 @@ export interface ActionStory {
   family: StoryFamily;
   why: string;
   goal: string;
-  /** The day the goal is set for: the due date, or 30 days after the action was raised. */
+  /** The day the goal is set for: the due date, or 30 days after work starts (goalStart). */
   goalDate: Date;
 }
 
 /**
  * Whether an open action's goal date has passed (UX audit AC-21, decision
- * D9): the day is before today. It is flagged, never moved: the date stays
- * what was set, so a missed goal stays visible and the scorecard keeps it.
+ * D9): the day is before today. It is flagged, never moved: once work has
+ * started (or a due date is set) the date stays, so a missed goal stays visible and the scorecard keeps it.
  */
 export function goalDatePassed(
   story: Pick<ActionStory, 'goalDate'> | null,
@@ -271,6 +279,8 @@ export function actionStory(
   {
     signals,
     createdAt,
+    status,
+    events,
     dueDate,
     payload = {},
     affected: shown,
@@ -278,6 +288,9 @@ export function actionStory(
     /** The signals the Affected list was built from. */
     signals: Signal[];
     createdAt: string;
+    /** Its status and History, oldest first: whether and when work started. */
+    status?: string;
+    events?: readonly GoalEvent[];
     dueDate: string | null;
     /** The action as it reads now (AC-009): what was removed since isn't told. */
     payload?: Record<string, unknown>;
@@ -389,7 +402,7 @@ export function actionStory(
   }
   const goalDate = dueDate
     ? calendarDay(dueDate)
-    : new Date(new Date(createdAt).getTime() + GOAL_DAYS * 86_400_000);
+    : new Date(goalStart({ status, createdAt }, events).getTime() + GOAL_DAYS * 86_400_000);
 
   const values = {
     subject: named,

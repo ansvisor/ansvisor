@@ -350,7 +350,7 @@ export function ActionDrawer({
     affected,
     story,
     ready: storyReady,
-  } = useActionStory(action, detail?.signals ?? null, detail?.entities ?? null);
+  } = useActionStory(action, detail?.signals ?? null, detail?.entities ?? null, detail?.events);
   // Each affected prompt's Demand level; the exports wait for it.
   const { demand, details: demandDetails, read: demandRead } = useAffectedDemand(brandId, affected);
   const ready = storyReady && demandRead;
