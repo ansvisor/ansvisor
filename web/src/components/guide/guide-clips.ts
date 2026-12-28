@@ -2220,12 +2220,12 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
       rows(
         ['visibility', '#58'],
         ['traffic.ledger.flow.visits', '=406'],
-        ['traffic.ledger.flow.conversions', '=19'],
+        ['traffic.ledger.table.kinds.order', '=19'],
       ),
     ),
     beat(
       3,
-      rows(['traffic.ledger.flow.visits', '=406'], ['*traffic.ledger.flow.conversions', '=19']),
+      rows(['traffic.ledger.flow.visits', '=406'], ['*traffic.ledger.table.kinds.order', '=19']),
     ),
   ],
   mLedgerFind: [
