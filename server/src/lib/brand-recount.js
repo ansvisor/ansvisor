@@ -13,6 +13,12 @@
  * changed, a few days per call, and the web app is asked to drop the brand's
  * cached Visibility results (visibility-prewarm.js).
  *
+ * An answer that now names the brand and didn't before was saved neutral with
+ * no analysis ("Brand not mentioned"), so its sentiment is read then, as
+ * tracking reads it, before its counts are written: a recount stopped
+ * part-way finds it again. Newest days first, at most RECOUNT_ANALYSES of
+ * them per recount; past that, or when the models fail, they stay neutral.
+ *
  * In the background: the route answers 202 at once. One at a time per brand
  * on this server: a recount asked while one runs is run once more when it
  * ends, with the names as they are then, so the last save always counts.
@@ -27,6 +33,9 @@ import { readBrandAliases } from './brand-aliases-read.js';
 import { readMergedCompetitors, withMergedNames } from './competitor-aliases.js';
 import { recountRow } from './mention-recount.js';
 import { addDays, dayChunks, refreshCitationsDaily } from './citations-rollups.js';
+import { rescoreForSentiment } from './response-parser.js';
+import { analyzeSentimentAI } from './sentiment.js';
+import { noteSentimentResult } from './sentiment-failures.js';
 import { refreshInsightsDaily, utcDay } from './insights-rollups.js';
 import { refreshMentionsDaily, refreshPerceptionSnapshots } from './mentions-rollups.js';
 import { refreshLostSnapshot } from './lost-snapshot.js';
@@ -53,6 +62,15 @@ export const RECOUNT_PAUSE_MS = 100;
  */
 export const RECOUNT_ROW_PAUSE_MS = 1;
 
+/** Answers newly naming the brand whose sentiment one recount reads at most. */
+export const RECOUNT_ANALYSES = 500;
+
+/** Analyses side by side. */
+const ANALYSIS_CONCURRENCY = 5;
+
+/** Failures in a row after which a recount reads no more sentiment. */
+export const ANALYSIS_FAILS_IN_A_ROW = 5;
+
 const ROW_COLUMNS =
   'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, competitor_mentions';
 
@@ -70,7 +88,11 @@ export function recountRange(today = utcDay(), days = RECOUNT_DAYS) {
  */
 async function brandContext(brandId) {
   const [brandRes, domainsRes, competitorsRes, aliases, merged] = await Promise.all([
-    supabaseAdmin.from('brands').select('name').eq('id', brandId).maybeSingle(),
+    supabaseAdmin
+      .from('brands')
+      .select('name, is_demo, sentiment_enabled')
+      .eq('id', brandId)
+      .maybeSingle(),
     supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', brandId),
     supabaseAdmin.from('competitors').select('id, name, domain').eq('brand_id', brandId),
     readBrandAliases(brandId),
@@ -86,9 +108,53 @@ async function brandContext(brandId) {
       domains: (domainsRes.data ?? []).map((d) => d.domain),
       aliases,
     },
+    // Staff can turn a brand's sentiment off (00622); a demo's answers are written by hand.
+    readsSentiment: brandRes.data.sentiment_enabled !== false && !brandRes.data.is_demo,
     // With the names merged into each (00543), counted from their merge on.
     competitors: withMergedNames(competitorsRes.data ?? [], merged),
   };
+}
+
+/**
+ * Reads the sentiment of the page's answers that name the brand only now, into
+ * their new values, within what `tally` has left. An answer whose analysis
+ * failed keeps the neutral it has. Never throws.
+ */
+async function readNewSentiment(brandId, changes, brandInfo, tally) {
+  const waiting = changes.filter(
+    ({ row, next }) =>
+      !(row.mention_count > 0) &&
+      next.mention_count > 0 &&
+      (next.sentiment ?? row.sentiment ?? 'neutral') === 'neutral',
+  );
+  for (let i = 0; i < waiting.length && tally.analysesLeft > 0; i += ANALYSIS_CONCURRENCY) {
+    const batch = waiting.slice(i, i + Math.min(ANALYSIS_CONCURRENCY, tally.analysesLeft));
+    tally.analysesLeft -= batch.length;
+    const results = await Promise.all(
+      batch.map(({ row }) =>
+        analyzeSentimentAI(row.response, brandInfo.brandName, brandInfo.domains, brandInfo.aliases),
+      ),
+    );
+    results.forEach((result, j) => {
+      noteSentimentResult(brandId, result);
+      if (result.failed) {
+        tally.failsInARow += 1;
+        return;
+      }
+      tally.failsInARow = 0;
+      tally.analysed += 1;
+      if (result.sentiment === 'neutral') return;
+      const { next } = batch[j];
+      next.sentiment = result.sentiment;
+      next.visibility_score = rescoreForSentiment(
+        next.visibility_score,
+        next.mention_count,
+        'neutral',
+        result.sentiment,
+      );
+    });
+    if (tally.failsInARow >= ANALYSIS_FAILS_IN_A_ROW) tally.analysesLeft = 0;
+  }
 }
 
 /**
@@ -96,7 +162,8 @@ async function brandContext(brandId) {
  * `tally` as it goes (the rows, and the first and last day written), so a
  * page that fails later still leaves its day in it.
  */
-async function recountDay(brandId, day, { brandInfo, competitors }, tally, pauseMs) {
+async function recountDay(brandId, day, context, tally, pauseMs) {
+  const { brandInfo, competitors, readsSentiment } = context;
   // Offset pages over a stable order: a write never changes which rows the
   // filter selects.
   for (let offset = 0; ; offset += RECOUNT_PAGE) {
@@ -114,22 +181,24 @@ async function recountDay(brandId, day, { brandInfo, competitors }, tally, pause
     for (const row of rows ?? []) {
       const started = Date.now();
       const next = recountRow(row, brandInfo, competitors);
-      if (next) changes.push({ id: row.id, next });
+      if (next) changes.push({ row, next });
       // Never a page in one go: 200 answers held every other request for up to a minute.
       await sleep(Math.max(RECOUNT_ROW_PAUSE_MS, Date.now() - started));
     }
+    if (readsSentiment) await readNewSentiment(brandId, changes, brandInfo, tally);
     for (let i = 0; i < changes.length; i += WRITE_CONCURRENCY) {
       await Promise.all(
-        changes.slice(i, i + WRITE_CONCURRENCY).map(async ({ id, next }) => {
+        changes.slice(i, i + WRITE_CONCURRENCY).map(async ({ row, next }) => {
           const { error: writeError } = await supabaseAdmin
             .from('prompt_results')
             .update(next)
-            .eq('id', id)
+            .eq('id', row.id)
             .eq('brand_id', brandId);
           if (writeError) throw new Error(writeError.message);
           tally.written += 1;
-          tally.first ??= day;
-          tally.last = day;
+          // Newest day first: the last one written is the earliest.
+          tally.last ??= day;
+          tally.first = day;
         }),
       );
     }
@@ -171,12 +240,19 @@ export async function recountBrand(
 ) {
   const started = Date.now();
   const [dayFrom, dayTo] = recountRange(today, days);
-  const tally = { written: 0, first: null, last: null };
+  const tally = {
+    written: 0,
+    first: null,
+    last: null,
+    analysesLeft: RECOUNT_ANALYSES,
+    analysed: 0,
+    failsInARow: 0,
+  };
   let failed = false;
   try {
     const context = await brandContext(brandId);
     if (!context) return null;
-    for (const [day] of dayChunks(dayFrom, dayTo, 1)) {
+    for (const [day] of dayChunks(dayFrom, dayTo, 1).reverse()) {
       await recountDay(brandId, day, context, tally, pauseMs);
     }
   } catch (err) {
@@ -190,7 +266,16 @@ export async function recountBrand(
     written > 0 ? await refreshRecountedDays(brandId, tally.first, tally.last) : null;
   if (written > 0) requestVisibilityCacheDrop(brandId);
   logger.info(
-    { brandId, written, dayFrom, dayTo, refreshed, failed, ms: Date.now() - started },
+    {
+      brandId,
+      written,
+      analysed: tally.analysed,
+      dayFrom,
+      dayTo,
+      refreshed,
+      failed,
+      ms: Date.now() - started,
+    },
     '[brand-recount] answers counted again',
   );
   return failed ? null : { written, dayFrom, dayTo, refreshed };

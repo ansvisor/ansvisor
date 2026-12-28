@@ -9,9 +9,9 @@
  *   - with `cleanMarkup`, the answer text itself without ChatGPT's
  *     `<Entity …/>` tags (entity-markup.js), as new answers are saved
  *
- * Sentiment is not re-analysed: an answer that now counts as mentioning the
- * brand keeps the 'neutral' it was stored with, because re-running the model
- * over thousands of answers is a separate decision. One that no longer
+ * Sentiment is not re-analysed here: an answer that now counts as mentioning
+ * the brand keeps the 'neutral' it was stored with; a brand's recount
+ * (brand-recount.js) then reads it, up to a cap. One that no longer
  * mentions it is 'neutral', as an answer is saved (cloro-result-handler.js):
  * a brand named only in an entity tag's disambig had its sentiment read.
  */

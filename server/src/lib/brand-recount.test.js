@@ -67,6 +67,12 @@ const refreshMentionsDaily = vi.fn();
 const refreshPerceptionSnapshots = vi.fn();
 const refreshLostSnapshot = vi.fn();
 const requestVisibilityCacheDrop = vi.fn();
+const analyzeSentimentAI = vi.fn();
+const noteSentimentResult = vi.fn();
+vi.mock('./sentiment.js', () => ({ analyzeSentimentAI: (...a) => analyzeSentimentAI(...a) }));
+vi.mock('./sentiment-failures.js', () => ({
+  noteSentimentResult: (...a) => noteSentimentResult(...a),
+}));
 vi.mock('./brand-aliases-read.js', () => ({ readBrandAliases: async () => db.aliases ?? [] }));
 vi.mock('./competitor-aliases.js', async () => ({
   readMergedCompetitors: async () => [],
@@ -91,8 +97,14 @@ vi.mock('./visibility-prewarm.js', () => ({
   requestVisibilityCacheDrop: (...a) => requestVisibilityCacheDrop(...a),
 }));
 
-const { RECOUNT_PAGE, recountBrand, recountRange, resetBrandRecounts, startBrandRecount } =
-  await import('./brand-recount.js');
+const {
+  RECOUNT_ANALYSES,
+  RECOUNT_PAGE,
+  recountBrand,
+  recountRange,
+  resetBrandRecounts,
+  startBrandRecount,
+} = await import('./brand-recount.js');
 
 /** A stored answer, counted when the brand was named otherwise. */
 const answer = (id, createdAt, text, mentionCount = 0) => ({
@@ -125,6 +137,8 @@ beforeEach(() => {
     fn.mockReset().mockResolvedValue(true);
   }
   requestVisibilityCacheDrop.mockReset().mockResolvedValue(undefined);
+  analyzeSentimentAI.mockReset().mockResolvedValue({ sentiment: 'neutral' });
+  noteSentimentResult.mockReset();
   resetBrandRecounts();
 });
 
@@ -146,14 +160,14 @@ describe('recountBrand', () => {
     const result = await recountBrand('b1', { today: '2026-12-01', days: 3, pauseMs: 0 });
 
     expect(db.reads.map((r) => r.from)).toEqual([
-      '2026-11-29T00:00:00Z',
-      '2026-11-30T00:00:00Z',
       '2026-12-01T00:00:00Z',
+      '2026-11-30T00:00:00Z',
+      '2026-11-29T00:00:00Z',
     ]);
     expect(db.reads.every((r) => r.range[0] === 0 && r.range[1] === RECOUNT_PAGE - 1)).toBe(true);
     expect(db.writes.map((w) => [w.id, w.brandId, w.mention_count, w.mention_position])).toEqual([
-      ['a1', 'b1', 1, 1],
       ['a3', 'b1', 1, 1],
+      ['a1', 'b1', 1, 1],
     ]);
     expect(result).toEqual({
       written: 2,
@@ -223,13 +237,68 @@ describe('recountBrand', () => {
     expect(calls).toHaveLength(7);
   });
 
-  it('still refreshes the days it wrote when a later day fails, and says it failed', async () => {
-    db.answers = [answer('a1', '2026-11-30T10:00:00Z', 'Lacoste.')];
-    db.fail = '2026-12-01';
+  it('still refreshes the days it wrote when another day fails, and says it failed', async () => {
+    db.answers = [answer('a1', '2026-12-01T10:00:00Z', 'Lacoste.')];
+    db.fail = '2026-11-30';
     const result = await recountBrand('b1', { today: '2026-12-01', days: 2, pauseMs: 0 });
     expect(result).toBeNull();
     expect(db.writes).toHaveLength(1);
-    expect(refreshInsightsDaily).toHaveBeenCalledWith('b1', '2026-11-30', '2026-11-30');
+    expect(refreshInsightsDaily).toHaveBeenCalledWith('b1', '2026-12-01', '2026-12-01');
+  });
+
+  it('reads the sentiment of the answers that name the brand only now', async () => {
+    db.answers = [
+      answer('new', '2026-12-01T10:00:00Z', 'Lacoste makes the best polos.'),
+      answer('old', '2026-12-01T11:00:00Z', 'Lacoste, Lacoste.', 1),
+      answer('none', '2026-12-01T12:00:00Z', 'Nothing here.'),
+    ];
+    await recountBrand('b1', { today: '2026-12-01', days: 1, pauseMs: 0 });
+    const neutral = db.writes.find((w) => w.id === 'new').visibility_score;
+    expect(analyzeSentimentAI.mock.calls.map(([text]) => text)).toEqual([
+      'Lacoste makes the best polos.',
+    ]);
+
+    db.writes = [];
+    analyzeSentimentAI.mockResolvedValue({ sentiment: 'positive' });
+    await recountBrand('b1', { today: '2026-12-01', days: 1, pauseMs: 0 });
+    const written = db.writes.find((w) => w.id === 'new');
+    expect(written).toMatchObject({ sentiment: 'positive', visibility_score: neutral + 8 });
+    expect(db.writes.find((w) => w.id === 'old')?.sentiment).toBeUndefined();
+  });
+
+  it('keeps an answer neutral when its analysis fails, and stops asking after a few', async () => {
+    analyzeSentimentAI.mockResolvedValue({ sentiment: 'neutral', failed: true, error: 'x' });
+    db.answers = Array.from({ length: 30 }, (_, i) =>
+      answer(`a${String(i).padStart(4, '0')}`, '2026-12-01T10:00:00Z', 'Lacoste.'),
+    );
+    await recountBrand('b1', { today: '2026-12-01', days: 1, pauseMs: 0 });
+    expect(analyzeSentimentAI).toHaveBeenCalledTimes(5);
+    expect(noteSentimentResult).toHaveBeenCalledTimes(5);
+    expect(db.writes).toHaveLength(30);
+    expect(db.writes.every((w) => w.sentiment === undefined)).toBe(true);
+  });
+
+  it('reads the newest answers first, up to a cap', async () => {
+    db.answers = [
+      ...Array.from({ length: RECOUNT_ANALYSES }, (_, i) =>
+        answer(`b${String(i).padStart(4, '0')}`, '2026-12-01T10:00:00Z', 'Lacoste today.'),
+      ),
+      answer('a1', '2026-11-30T10:00:00Z', 'Lacoste yesterday.'),
+    ];
+    await recountBrand('b1', { today: '2026-12-01', days: 2, pauseMs: 0 });
+    expect(analyzeSentimentAI).toHaveBeenCalledTimes(RECOUNT_ANALYSES);
+    expect(analyzeSentimentAI.mock.calls.every(([text]) => text === 'Lacoste today.')).toBe(true);
+    expect(db.writes).toHaveLength(RECOUNT_ANALYSES + 1);
+  });
+
+  it('asks no model for a demo brand or one whose sentiment is off', async () => {
+    db.answers = [answer('a1', '2026-12-01T10:00:00Z', 'Lacoste.')];
+    for (const off of [{ is_demo: true }, { sentiment_enabled: false }]) {
+      db.brand = { name: 'Lacoste', ...off };
+      await recountBrand('b1', { today: '2026-12-01', days: 1, pauseMs: 0 });
+    }
+    expect(db.writes).toHaveLength(2);
+    expect(analyzeSentimentAI).not.toHaveBeenCalled();
   });
 
   it('does nothing for a brand that is gone', async () => {
