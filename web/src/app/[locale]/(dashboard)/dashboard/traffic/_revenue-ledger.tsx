@@ -947,6 +947,15 @@ function LedgerRow({
   );
 }
 
+/** A filter chip: a kind, or one type of lead. */
+interface LedgerChip {
+  id: string;
+  kind: LedgerFilterKind;
+  goal?: FormGoal;
+  label: string;
+  count: number;
+}
+
 function LedgerTable({
   ledger,
   sellsOnline,
@@ -971,13 +980,7 @@ function LedgerTable({
         ? t('kinds.form')
         : tLedger('leads.title');
   // No Deals chip without a CRM.
-  const chips: {
-    id: string;
-    kind: LedgerFilterKind;
-    goal?: FormGoal;
-    label: string;
-    count: number;
-  }[] = LEDGER_FILTER_KINDS.flatMap((k) => {
+  const chips = LEDGER_FILTER_KINDS.flatMap((k): LedgerChip[] => {
     if (k === 'deal' && !connectedDeals(ledger) && ledger.counts.deal === 0) return [];
     if (k === 'form' && goals.length > 1) {
       return goals.map((g) => ({
