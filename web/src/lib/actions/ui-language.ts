@@ -17,9 +17,10 @@ import { automaticLocale } from '@/lib/i18n/resolve-locale';
 import { signUpLanguageOptions } from '@/lib/i18n/sign-up-language';
 import {
   UI_LOCALE_COOKIE,
-  UI_LOCALE_COOKIE_MAX_AGE,
   formatUiLocaleCookie,
+  isSecureRequest,
   parseUiLocaleCookie,
+  uiLocaleCookieOptions,
 } from '@/lib/i18n/ui-locale-cookie';
 
 /** What Settings › Language and the account menu show. */
@@ -104,11 +105,12 @@ export async function setUiLanguage(locale: AnyUiLocale | null): Promise<void> {
     if (error) throw new Error(error.message);
   }
 
-  (await cookies()).set(UI_LOCALE_COOKIE, formatUiLocaleCookie(locale, user.id), {
-    path: '/',
-    maxAge: UI_LOCALE_COOKIE_MAX_AGE,
-    sameSite: 'lax',
-  });
+  const secure = isSecureRequest(await headers());
+  (await cookies()).set(
+    UI_LOCALE_COOKIE,
+    formatUiLocaleCookie(locale, user.id),
+    uiLocaleCookieOptions(secure),
+  );
   revalidatePath('/dashboard', 'layout');
 }
 
@@ -123,9 +125,10 @@ export async function setSignUpUiLanguage(locale: AnyUiLocale): Promise<void> {
   const offered = await signUpLanguageOptions();
   if (typeof locale !== 'string' || !offered.includes(locale)) throw new Error('Unknown language');
 
-  (await cookies()).set(UI_LOCALE_COOKIE, formatUiLocaleCookie(locale, null), {
-    path: '/',
-    maxAge: UI_LOCALE_COOKIE_MAX_AGE,
-    sameSite: 'lax',
-  });
+  const secure = isSecureRequest(await headers());
+  (await cookies()).set(
+    UI_LOCALE_COOKIE,
+    formatUiLocaleCookie(locale, null),
+    uiLocaleCookieOptions(secure),
+  );
 }
