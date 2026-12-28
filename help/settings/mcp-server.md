@@ -4,7 +4,7 @@ route: /dashboard/settings/api-keys
 keywords: [mcp, rate limit, download ai answers, export answers, answers api, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions, mcp prompts, ready-made prompts, slash command, weekly review, competitor check, content gaps]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-12-24
+updated: 2026-12-28
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -15,7 +15,7 @@ Ansvisor has an MCP (Model Context Protocol) server, so AI assistants such as Cl
 
 ## Connect from the menu
 
-Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Connect AI apps** window opens over the page you're on:
+Click **MCP** at the foot of the left menu (under **Integrations**). The **Connect AI apps** window opens over the page you're on:
 
 1. Pick your app: **Claude**, **ChatGPT** or **VS Code** (they sign in; VS Code installs in one click), **Cursor** (it uses an API key), or **Other MCP clients**.
 2. Follow its steps, with a **Copy** button for the address or setup.

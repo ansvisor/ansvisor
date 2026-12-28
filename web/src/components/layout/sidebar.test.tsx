@@ -1036,6 +1036,60 @@ describe('Sidebar', () => {
     });
   });
 
+  // Settings › Integrations, at the foot of the sidebar right above MCP.
+  describe('Integrations', () => {
+    const renderIn = async (locale: string, texts: typeof messages, hidden: string[] = []) => {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale={locale} messages={texts} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <ChatAgenticProvider enabled>
+                <Sidebar />
+              </ChatAgenticProvider>
+            </MenuAccessProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+    const row = () =>
+      container.querySelector<HTMLAnchorElement>(
+        'a[data-nav-foot][href="/dashboard/settings/integrations"]',
+      );
+
+    it('sits between Chat and MCP, with its own icon and no tooltip', async () => {
+      await renderIn('en', messages);
+      expect(row()!.textContent).toBe('Integrations');
+      expect(row()!.previousElementSibling?.getAttribute('href')).toBe('/dashboard/chat');
+      expect(row()!.nextElementSibling?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+      expect(row()!.querySelector('svg.lucide-blocks')).not.toBeNull();
+      expect(row()!.getAttribute('title')).toBeNull();
+      expect(row()!.getAttribute('aria-current')).toBeNull();
+      // The keyboard's focus shows, as on its neighbours.
+      expect(row()!.className).toContain('focus-visible:ring-2');
+    });
+
+    it('is its icon alone when collapsed, named by its tooltip', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderIn('en', messages);
+      expect(row()!.textContent).toBe('');
+      expect(row()!.getAttribute('title')).toBe('Integrations');
+      expect(row()!.getAttribute('aria-label')).toBe('Integrations');
+    });
+
+    it('takes the name its Settings section has in the language', async () => {
+      const turkish = (await import('../../../messages/tr.json')).default;
+      await renderIn('tr', turkish as unknown as typeof messages);
+      expect(row()!.textContent).toBe(turkish.settings.integrations);
+      expect(row()!.textContent).toBe('Entegrasyonlar');
+    });
+
+    // Every role has the section in Settings, and menu access has no line for it.
+    it('stays whatever menu access hides', async () => {
+      await renderIn('en', messages, ['agent', 'connect-ai-apps', 'content']);
+      expect(row()).not.toBeNull();
+    });
+  });
+
   // Connect AI apps (MCP), at the foot of the sidebar above its bottom row:
   // a button that opens its window, not a page, hovering like the menu's links.
   describe('Connect AI apps', () => {

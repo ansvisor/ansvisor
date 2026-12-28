@@ -34,6 +34,8 @@ export const SKIPPED = {
   keyword_import_groups:
     "A keyword import's groups (00666): only an import makes them, and a demo brand has none.",
   keyword_import_rounds: "A brand's keyword import rounds a day (00666): a demo brand runs none.",
+  mention_recounts:
+    "Which counting a brand's stored mentions have (00757): the recount on start notes it, a demo brand's included.",
   sent_pulses: 'Pulse e-mails sent: nobody is mailed about a demo brand.',
   slack_posts:
     "Messages posted to a brand's Slack channel (00515): a demo brand never posts to Slack; its card shows sample data from the web's own list (web lib/demo/integrations.ts).",

@@ -5,6 +5,7 @@ import { brandPagePath } from '@/lib/brand-path';
 import {
   CHAT_AGENTIC_HREF,
   CHAT_HREF,
+  INTEGRATIONS_FOOT_ITEM,
   navItemHref,
   visibleNavChildren,
   visibleNavGroups,
@@ -41,7 +42,8 @@ export interface PaletteGates {
  * sidebar (plan, brand, menu access, Chat and Ads), each area followed by
  * its pages. An area the plan locks (shown locked in the menu, cloud only)
  * is left out with its pages, as its page doesn't open. A page at the area's
- * own address (Visibility › Overview) is the area's. The Guide is last.
+ * own address (Visibility › Overview) is the area's. The Guide and
+ * Integrations, at the menu's foot, are last.
  */
 export function palettePages(nav: readonly NavGroup[], gates: PaletteGates): PalettePage[] {
   const { brandPrefs, hiddenSections, chatAgentic, canUse, ads, isCloud } = gates;
@@ -67,6 +69,11 @@ export function palettePages(nav: readonly NavGroup[], gates: PaletteGates): Pal
     }
   }
   add({ href: GUIDE_NAV_ITEM.href, title: GUIDE_NAV_ITEM.title, icon: GUIDE_NAV_ITEM.icon });
+  add({
+    href: INTEGRATIONS_FOOT_ITEM.href,
+    title: INTEGRATIONS_FOOT_ITEM.title,
+    icon: INTEGRATIONS_FOOT_ITEM.icon,
+  });
   return pages;
 }
 
