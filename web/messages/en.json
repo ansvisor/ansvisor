@@ -14534,6 +14534,7 @@
         "selectAll": "Select all rows shown",
         "selectRow": "Select {title}",
         "selected": "{count} selected",
+        "create": "Create",
         "hide": "Hide",
         "clear": "Clear",
         "cancel": "Cancel",
@@ -14541,6 +14542,43 @@
         "hideConfirm": "Their opportunities are dismissed too. You can show them again under the list.",
         "more": "and {count} more",
         "hidden": "{count, plural, one {# row hidden} other {# rows hidden}}"
+      },
+      "create": {
+        "title": "Create {count, plural, one {# draft} other {# drafts}}?",
+        "order": "The Content Agent writes them one after another, in this order. You can close the page.",
+        "noneTitle": "Nothing to create here",
+        "none": "Pick rows marked Create that have no draft yet.",
+        "leftOptimize": "{count, plural, one {# row on an existing page is left out: optimize it from its own button.} other {# rows on existing pages are left out: optimize them from their own buttons.}}",
+        "leftOthers": "{count, plural, one {# row already has a draft or is waiting for one.} other {# rows already have a draft or are waiting for one.}}",
+        "enough": "Your AI usage left is enough for about {count, plural, one {# draft} other {# drafts}}.",
+        "notEnough": "Your AI usage left is enough for about {count, plural, one {# draft} other {# drafts}}. The rest will stop, and nothing is charged for them.",
+        "queued": "{count, plural, one {# draft} other {# drafts}} in line",
+        "already": "These drafts are already being created.",
+        "failed": "Couldn't start the drafts. Try again.",
+        "forbidden": "Only admins and managers can create several drafts at once."
+      },
+      "queue": {
+        "progress": "{writing} writing · {waiting} waiting",
+        "about": "How drafts are created in order",
+        "hint": "Drafts are written one at a time for your workspace. They go on if you close the page. Cancel stops the ones that have not started.",
+        "cancelWaiting": "Cancel waiting",
+        "stopped": "{count, plural, one {# draft was not created.} other {# drafts were not created.}}",
+        "cancelled": "{count, plural, one {# draft} other {# drafts}} canceled",
+        "started": "They have already started.",
+        "cancelFailed": "Couldn't cancel. Try again.",
+        "status": {
+          "waiting": "Waiting",
+          "writing": "Writing",
+          "done": "Draft ready",
+          "failed": "Failed",
+          "stopped": "Stopped"
+        },
+        "reasons": {
+          "ai_budget": "This month's AI usage ran out.",
+          "team_ai_share": "Your team's share of the AI usage ran out.",
+          "no_subscription": "The plan is not active.",
+          "no_access": "The person who asked no longer has access."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# hidden row} other {# hidden rows}} · {open, select, true {Hide} other {Show}}",

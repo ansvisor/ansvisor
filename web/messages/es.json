@@ -14553,6 +14553,7 @@
         "selectAll": "Seleccionar todas las filas mostradas",
         "selectRow": "Seleccionar {title}",
         "selected": "{count} seleccionadas",
+        "create": "Crear",
         "hide": "Ocultar",
         "clear": "Borrar selección",
         "cancel": "Cancelar",
@@ -14560,6 +14561,43 @@
         "hideConfirm": "Sus oportunidades también se descartan. Puedes volver a mostrarlas debajo de la lista.",
         "more": "y {count} más",
         "hidden": "{count, plural, one {# fila oculta} other {# filas ocultas}}"
+      },
+      "create": {
+        "title": "¿Crear {count, plural, one {# borrador} other {# borradores}}?",
+        "order": "El agente de Contenido los redacta uno tras otro, en este orden. Puede cerrar la página.",
+        "noneTitle": "No hay nada que crear aquí",
+        "none": "Seleccione filas marcadas como Crear que aún no tengan borrador.",
+        "leftOptimize": "{count, plural, one {Se omite # fila de una página existente: optimícela desde su propio botón.} other {Se omiten # filas de páginas existentes: optimícelas desde sus propios botones.}}",
+        "leftOthers": "{count, plural, one {# fila ya tiene un borrador o lo está esperando.} other {# filas ya tienen un borrador o lo están esperando.}}",
+        "enough": "El uso de IA que le queda alcanza para unos {count, plural, one {# borrador} other {# borradores}}.",
+        "notEnough": "El uso de IA que le queda alcanza para unos {count, plural, one {# borrador} other {# borradores}}. El resto se detendrá y no se cobrará nada por ellos.",
+        "queued": "{count, plural, one {# borrador} other {# borradores}} en cola",
+        "already": "Estos borradores ya se están creando.",
+        "failed": "No se pudieron iniciar los borradores. Inténtelo de nuevo.",
+        "forbidden": "Solo los administradores y gestores pueden crear varios borradores a la vez."
+      },
+      "queue": {
+        "progress": "{writing} en redacción · {waiting} en espera",
+        "about": "Cómo se crean los borradores en orden",
+        "hint": "Los borradores se redactan de uno en uno para su espacio de trabajo. Continúan aunque cierre la página. Cancelar detiene los que no han empezado.",
+        "cancelWaiting": "Cancelar en espera",
+        "stopped": "{count, plural, one {No se creó # borrador.} other {No se crearon # borradores.}}",
+        "cancelled": "{count, plural, one {# borrador cancelado} other {# borradores cancelados}}",
+        "started": "Ya han empezado.",
+        "cancelFailed": "No se pudo cancelar. Inténtelo de nuevo.",
+        "status": {
+          "waiting": "En espera",
+          "writing": "Redactando",
+          "done": "Borrador listo",
+          "failed": "Fallido",
+          "stopped": "Detenido"
+        },
+        "reasons": {
+          "ai_budget": "Se agotó el uso de IA de este mes.",
+          "team_ai_share": "Se agotó la parte del uso de IA de su equipo.",
+          "no_subscription": "El plan no está activo.",
+          "no_access": "La persona que lo pidió ya no tiene acceso."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# fila oculta} other {# filas ocultas}} · {open, select, true {Ocultar} other {Mostrar}}",

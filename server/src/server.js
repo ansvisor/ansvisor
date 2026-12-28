@@ -104,6 +104,7 @@ import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
 import { sweepLivePages } from './lib/faqs/live.js';
 import { wakeFaqWorker } from './lib/faqs/worker.js';
+import { wakeDraftQueue } from './lib/content-queue.js';
 import { runWarehouseExports } from './lib/warehouse-export-worker.js';
 import { purgeLogStreamDeliveries, runLogStreams } from './lib/log-stream-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
@@ -1262,6 +1263,9 @@ server.listen(PORT, async () => {
   // FAQs for many pages (00709, #3867): what someone asked for runs at once;
   // every minute takes up what a stopped server left.
   cron.schedule('* * * * *', wakeFaqWorker);
+  // The Content plan's drafts asked for together (00763), one at a time per
+  // workspace: every minute takes up what a stopped server left.
+  cron.schedule('* * * * *', wakeDraftQueue);
   // The live pages of FAQs sent or downloaded, each read once a day until
   // its FAQ is seen there: that day its results start (00711).
   cron.schedule('50 * * * *', () => {

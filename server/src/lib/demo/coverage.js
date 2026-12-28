@@ -25,6 +25,8 @@ export const SKIPPED = {
     'Content › FAQs pages (00709): asked for by a person; the demo brand’s writes are refused.',
   faq_sets: 'Content › FAQs question sets (00709): the demo brand’s writes are refused.',
   faq_items: 'Content › FAQs questions (00709): the demo brand’s writes are refused.',
+  content_draft_queue:
+    'Content plan drafts waiting to be written (00763): asked for by a person; the demo brand’s writes are refused.',
   brand_bing_webmaster:
     "A brand's Bing Webmaster Tools key (00694): a person's own secret; the demo brand's writes are refused.",
   brand_pitches:

@@ -58,3 +58,17 @@ export function oncePerRequest(key, read) {
 export function requestUserId() {
   return scope.getStore()?.req?.user?.id ?? null;
 }
+
+/**
+ * Runs `fn` as work for `userId` with no request behind it (a queue's worker):
+ * their team pays for its AI calls, never the person whose request happened
+ * to wake the worker. Nothing is kept between reads, as outside a request.
+ * @template T
+ * @param {string|null} userId
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function runForUser(userId, fn) {
+  const store = { open: false, kept: new Map(), req: { user: userId ? { id: userId } : null } };
+  return scope.run(store, fn);
+}

@@ -14549,6 +14549,7 @@
         "selectAll": "Zaznacz wszystkie widoczne wiersze",
         "selectRow": "Zaznacz {title}",
         "selected": "Zaznaczono: {count}",
+        "create": "Utwórz",
         "hide": "Ukryj",
         "clear": "Wyczyść",
         "cancel": "Anuluj",
@@ -14556,6 +14557,43 @@
         "hideConfirm": "Ich szanse też zostaną odrzucone. Możesz pokazać je ponownie pod listą.",
         "more": "i {count} więcej",
         "hidden": "{count, plural, one {Ukryto # wiersz} few {Ukryto # wiersze} many {Ukryto # wierszy} other {Ukryto # wiersza}}"
+      },
+      "create": {
+        "title": "Utworzyć {count, plural, one {# wersję roboczą} few {# wersje robocze} many {# wersji roboczych} other {# wersji roboczej}}?",
+        "order": "Agent treści pisze je jedną po drugiej, w tej kolejności. Możesz zamknąć stronę.",
+        "noneTitle": "Nie ma tu nic do utworzenia",
+        "none": "Zaznacz wiersze oznaczone Utwórz, które nie mają jeszcze wersji roboczej.",
+        "leftOptimize": "Pominięte wiersze dotyczące istniejących stron: {count}. Zoptymalizuj je ich własnym przyciskiem.",
+        "leftOthers": "Wiersze, które mają już wersję roboczą lub na nią czekają: {count}.",
+        "enough": "Pozostały limit AI wystarczy na około {count, plural, one {# wersję roboczą} few {# wersje robocze} many {# wersji roboczych} other {# wersji roboczej}}.",
+        "notEnough": "Pozostały limit AI wystarczy na około {count, plural, one {# wersję roboczą} few {# wersje robocze} many {# wersji roboczych} other {# wersji roboczej}}. Reszta zostanie zatrzymana i nic za nią nie zapłacisz.",
+        "queued": "Wersje robocze w kolejce: {count}",
+        "already": "Te wersje robocze są już tworzone.",
+        "failed": "Nie udało się rozpocząć tworzenia. Spróbuj ponownie.",
+        "forbidden": "Tylko administratorzy i menedżerowie mogą tworzyć kilka wersji roboczych naraz."
+      },
+      "queue": {
+        "progress": "Pisane: {writing} · Oczekujące: {waiting}",
+        "about": "Jak wersje robocze powstają po kolei",
+        "hint": "Wersje robocze są pisane pojedynczo dla całego obszaru roboczego. Praca trwa także po zamknięciu strony. Anuluj zatrzymuje te, które się nie zaczęły.",
+        "cancelWaiting": "Anuluj oczekujące",
+        "stopped": "Nie utworzono {count, plural, one {# wersji roboczej} few {# wersji roboczych} many {# wersji roboczych} other {# wersji roboczej}}.",
+        "cancelled": "Anulowane wersje robocze: {count}",
+        "started": "Już się rozpoczęły.",
+        "cancelFailed": "Nie udało się anulować. Spróbuj ponownie.",
+        "status": {
+          "waiting": "Oczekuje",
+          "writing": "Pisanie",
+          "done": "Wersja robocza gotowa",
+          "failed": "Niepowodzenie",
+          "stopped": "Zatrzymano"
+        },
+        "reasons": {
+          "ai_budget": "Limit AI na ten miesiąc został wykorzystany.",
+          "team_ai_share": "Udział Twojego zespołu w limicie AI został wykorzystany.",
+          "no_subscription": "Plan nie jest aktywny.",
+          "no_access": "Osoba, która o to poprosiła, nie ma już dostępu."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# ukryty wiersz} few {# ukryte wiersze} many {# ukrytych wierszy} other {# ukrytego wiersza}} · {open, select, true {Ukryj} other {Pokaż}}",

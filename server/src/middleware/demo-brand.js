@@ -186,6 +186,10 @@ export const DEMO_GUARDED = [
   guard('PATCH /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
   guard('DELETE /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
 
+  // The Content plan's drafts written in a queue (content-draft-queue.js, 00763).
+  guard('POST /content-drafts/queue', brandIn('body')),
+  guard('POST /content-drafts/queue/ready', brandIn('body')),
+  guard('POST /content-drafts/queue/cancel', brandIn('body')),
   // FAQs for many pages (content-faqs.js, #3867): suggesting and writing cost
   // AI, and sending reaches a real site.
   guard('POST /content-faqs/pages', brandIn('body')),

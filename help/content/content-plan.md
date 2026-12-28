@@ -1,7 +1,7 @@
 ---
 title: Use the Content plan
 route: /dashboard/content/plan
-keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters, preview, bulk hide, select rows]
+keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters, preview, bulk hide, select rows, bulk create, draft queue, create several drafts]
 synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
 updated: 2026-12-28
@@ -79,10 +79,23 @@ Only admins and managers can mark priorities and hide rows.
 
 On the list, admins and managers have a box at the start of each row, and one at the top that picks every row shown. A bar at the bottom says how many are selected:
 
+- **Create**: has the Content Agent write their drafts, one after another. See below.
 - **Hide**: hides them together after asking once, as **Hide from the plan** does for one row. Undo it from the message that appears, or with **Show again** under the list.
 - **Clear**: unpicks them all.
 
 Only the rows the filters show count. The board has no boxes.
+
+## Create several drafts at once
+
+Pick rows on the list and click **Create** in the bar. The dialog lists the drafts to be made and, on a plan with AI usage, about how many the usage left is enough for. Rows on existing pages are left out: optimize those from their own buttons.
+
+The drafts are written one at a time, in the list's order, and go on if you close the page. Each row says where it stands:
+
+- **Waiting**: **Cancel** takes it out of the line. **Cancel waiting**, above the list, takes out all of them.
+- **Writing**: the Content Agent is on it.
+- **Draft ready**: it's in review. Click **Open draft**.
+- **Failed**: the others go on. Open the draft, or pick the row again.
+- **Stopped**: AI usage ran out or the plan ended first. Nothing is charged for it, and you can pick the row again.
 
 ## What AI cites in your topics
 

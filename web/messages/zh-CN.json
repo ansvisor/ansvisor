@@ -14503,6 +14503,7 @@
         "selectAll": "选择显示的全部行",
         "selectRow": "选择 {title}",
         "selected": "已选择 {count} 项",
+        "create": "创建",
         "hide": "隐藏",
         "clear": "清除",
         "cancel": "取消",
@@ -14510,6 +14511,43 @@
         "hideConfirm": "对应的机会也会被忽略。您可以在列表下方重新显示它们。",
         "more": "以及另外 {count} 项",
         "hidden": "已隐藏 {count} 行"
+      },
+      "create": {
+        "title": "创建 {count} 份草稿？",
+        "order": "内容 Agent 会按此顺序逐一撰写。您可以关闭页面。",
+        "noneTitle": "这里没有可创建的内容",
+        "none": "请选择标为“创建”且尚无草稿的行。",
+        "leftOptimize": "{count} 行涉及现有页面，未包含在内：请用各行自己的按钮优化。",
+        "leftOthers": "{count} 行已有草稿或正在等待。",
+        "enough": "剩余的 AI 用量大约够创建 {count} 份草稿。",
+        "notEnough": "剩余的 AI 用量大约只够创建 {count} 份草稿。其余将停止，且不会产生费用。",
+        "queued": "{count} 份草稿已加入队列",
+        "already": "这些草稿已在创建中。",
+        "failed": "无法开始创建草稿。请重试。",
+        "forbidden": "只有管理员和经理可以一次创建多份草稿。"
+      },
+      "queue": {
+        "progress": "撰写中 {writing} · 等待中 {waiting}",
+        "about": "草稿如何按顺序创建",
+        "hint": "草稿会在您的工作区中逐份撰写。关闭页面后仍会继续。取消会停止尚未开始的草稿。",
+        "cancelWaiting": "取消等待中的草稿",
+        "stopped": "{count} 份草稿未创建。",
+        "cancelled": "已取消 {count} 份草稿",
+        "started": "它们已经开始了。",
+        "cancelFailed": "无法取消。请重试。",
+        "status": {
+          "waiting": "等待中",
+          "writing": "撰写中",
+          "done": "草稿就绪",
+          "failed": "失败",
+          "stopped": "已停止"
+        },
+        "reasons": {
+          "ai_budget": "本月的 AI 用量已用完。",
+          "team_ai_share": "您团队的 AI 用量份额已用完。",
+          "no_subscription": "套餐未生效。",
+          "no_access": "发起人已无访问权限。"
+        }
       },
       "hidden": {
         "toggle": "{count, plural, other {# 个已隐藏行}} · {open, select, true {隐藏} other {显示}}",

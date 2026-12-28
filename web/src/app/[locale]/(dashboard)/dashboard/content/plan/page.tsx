@@ -21,11 +21,13 @@ import {
   showPlanRow,
   showPlanRows,
 } from '@/lib/actions/content-plan';
+import { queuePlanDrafts } from '@/lib/actions/content-draft-queue';
 import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useRouter } from '@/i18n/navigation';
 import { contentEditorPath, type PageType } from '@/lib/content/drafts';
+import { canQueue, cancelQueuedDrafts, isLive } from '@/lib/content/draft-queue';
 import { pageTypeMix } from '@/lib/content/plan-mix';
 import { siteTypeOf } from '@/lib/content/page-types';
 import {
@@ -52,7 +54,9 @@ import { AssignDialog } from './_assign-dialog';
 import { AiResultsStrip, PageTypeMix } from './_plan-insights';
 import { PlanBoard, type PlanRowHandlers } from './_plan-board';
 import { PlanBulkBar } from './_plan-bulk-bar';
+import { PlanCreateDialog, PlanQueueStrip } from './_plan-queue';
 import { PlanTable } from './_plan-table';
+import { useDraftQueue } from './_use-draft-queue';
 import { ShoppingOpportunitiesView, useShoppingOpportunities } from './_shopping-opportunities';
 import { ContentHeader } from '@/components/content/content-header';
 import { MaturityNotice } from '@/components/content/maturity-notice';
@@ -150,6 +154,10 @@ export default function ContentPlanPage() {
   // The rows ticked to act on together, by key; only those the list shows count.
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  // Bulk Create: its question, and where the drafts being made in order stand.
+  const [asking, setAsking] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const queue = useDraftQueue(activeBrandId, () => setAttempt((n) => n + 1));
   // Another brand starts unfiltered: its cards and types are its own.
   const [filtersFor, setFiltersFor] = useState(activeBrandId);
   if (filtersFor !== activeBrandId) {
@@ -157,6 +165,7 @@ export default function ContentPlanPage() {
     setCard(null);
     setMixType(null);
     setPicked(new Set());
+    setAsking(false);
   }
 
   // A shop's Shopping opportunities, read on their own: no tab without them.
@@ -383,6 +392,43 @@ export default function ContentPlanPage() {
     }
   };
 
+  const createRows = async (rows: PlanRow[]) => {
+    if (!activeBrandId) return;
+    try {
+      const result = await queuePlanDrafts(
+        activeBrandId,
+        rows.map((row) => row.opportunityId!),
+      );
+      if ('error' in result) {
+        toast.error(t(result.error === 'forbidden' ? 'create.forbidden' : 'create.failed'));
+        return;
+      }
+      setPicked(new Set());
+      setAsking(false);
+      toast(result.queued > 0 ? t('create.queued', { count: result.queued }) : t('create.already'));
+      queue.refresh();
+    } catch (err) {
+      console.error('Failed to queue the drafts:', err);
+      toast.error(serverError(err, t('create.failed')));
+    }
+  };
+
+  const cancelDrafts = async (ids?: string[]) => {
+    if (!activeBrandId || cancelling) return;
+    setCancelling(true);
+    try {
+      const count = await cancelQueuedDrafts(activeBrandId, ids);
+      toast(count > 0 ? t('queue.cancelled', { count }) : t('queue.started'));
+    } catch (err) {
+      console.error('Failed to cancel the queued drafts:', err);
+      toast.error(t('queue.cancelFailed'));
+    } finally {
+      setCancelling(false);
+      queue.refresh();
+      reload();
+    }
+  };
+
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its period, the
   // card and page type picked, and once read its rows by opportunity id (a row with none by its
   // page's address), in the plan's order, with how many.
@@ -437,10 +483,16 @@ export default function ContentPlanPage() {
   const rows = plan ? rowsFor(plan.rows, card, typeFilter) : [];
   // What a row does, on the list or the Board: guarded on a read-only workspace.
   const rowHandlers: PlanRowHandlers = {
-    onStart: (row) =>
+    onStart: (row) => {
+      // Its draft is being made in the queue: never a second one.
+      if (!row.draft && isLive(queue.byOpportunity.get(row.opportunityId ?? ''))) {
+        toast(t('create.already'));
+        return;
+      }
       guard(startRow, {
         action: tActions(row.action === 'create' ? 'createContent' : 'optimizeContent'),
-      })(row),
+      })(row);
+    },
     onAssign: guard(assignRow, { action: tActions('assignContent') }),
     onPriority: guard((row: PlanRow, priority: boolean) => void markRow(row, priority), {
       action: tActions('prioritizeContent'),
@@ -456,6 +508,11 @@ export default function ContentPlanPage() {
     canPick && view === 'list' && listTab === 'priority' && !listStale
       ? rows.filter((row) => picked.has(row.key))
       : [];
+  const toCreate = pickedRows.filter((row) =>
+    canQueue(row, queue.byOpportunity.get(row.opportunityId ?? '')),
+  );
+  // Left out: a page of the brand's, or a page with a draft or in the queue already.
+  const leftOptimize = pickedRows.filter((row) => row.action !== 'create').length;
 
   return (
     <CardImageScope
@@ -693,6 +750,16 @@ export default function ContentPlanPage() {
                     </>
                   )}
                 </div>
+                {listTab === 'priority' && (
+                  <div data-card-image="skip" className="px-4 pt-3 empty:hidden">
+                    <PlanQueueStrip
+                      items={queue.items}
+                      canCancel={canPick}
+                      busy={cancelling}
+                      onCancel={() => void cancelDrafts()}
+                    />
+                  </div>
+                )}
                 {shopping.read && listTab === 'shopping' ? (
                   <ShoppingOpportunitiesView
                     rows={shopping.read.rows}
@@ -741,6 +808,10 @@ export default function ContentPlanPage() {
                         selection={
                           canPick ? { selected: picked, onToggle: togglePicked } : undefined
                         }
+                        queue={{
+                          byOpportunity: queue.byOpportunity,
+                          onCancel: canPick ? (item) => void cancelDrafts([item.id]) : undefined,
+                        }}
                         {...rowHandlers}
                       />
                     )}
@@ -750,8 +821,17 @@ export default function ContentPlanPage() {
               <PlanBulkBar
                 titles={pickedRows.map((row) => row.title)}
                 busy={bulkBusy}
+                onCreate={() => setAsking(true)}
                 onHide={() => void hideRows(pickedRows.map((row) => row.key))}
                 onClear={() => setPicked(new Set())}
+              />
+              <PlanCreateDialog
+                open={asking && pickedRows.length > 0}
+                titles={toCreate.map((row) => row.title)}
+                optimize={leftOptimize}
+                others={pickedRows.length - toCreate.length - leftOptimize}
+                onOpenChange={setAsking}
+                onConfirm={() => createRows(toCreate)}
               />
               {!(shopping.read && listTab === 'shopping') && plan && plan.hidden.length > 0 && (
                 <div className="space-y-2">

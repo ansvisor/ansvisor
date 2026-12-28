@@ -14559,6 +14559,7 @@
         "selectAll": "Alle angezeigten Zeilen auswählen",
         "selectRow": "{title} auswählen",
         "selected": "{count} ausgewählt",
+        "create": "Erstellen",
         "hide": "Ausblenden",
         "clear": "Auswahl aufheben",
         "cancel": "Abbrechen",
@@ -14566,6 +14567,43 @@
         "hideConfirm": "Ihre Chancen werden ebenfalls verworfen. Sie können sie unter der Liste wieder anzeigen.",
         "more": "und {count} weitere",
         "hidden": "{count, plural, one {# Zeile ausgeblendet} other {# Zeilen ausgeblendet}}"
+      },
+      "create": {
+        "title": "{count, plural, one {# Entwurf} other {# Entwürfe}} erstellen?",
+        "order": "Der Inhalte-Agent schreibt sie nacheinander in dieser Reihenfolge. Sie können die Seite schließen.",
+        "noneTitle": "Hier gibt es nichts zu erstellen",
+        "none": "Wählen Sie Zeilen mit „Erstellen“, die noch keinen Entwurf haben.",
+        "leftOptimize": "{count, plural, one {# Zeile zu einer bestehenden Seite wird ausgelassen: Optimieren Sie sie über ihre eigene Schaltfläche.} other {# Zeilen zu bestehenden Seiten werden ausgelassen: Optimieren Sie sie über ihre eigenen Schaltflächen.}}",
+        "leftOthers": "{count, plural, one {# Zeile hat bereits einen Entwurf oder wartet darauf.} other {# Zeilen haben bereits einen Entwurf oder warten darauf.}}",
+        "enough": "Ihr verbleibendes KI-Guthaben reicht für etwa {count, plural, one {# Entwurf} other {# Entwürfe}}.",
+        "notEnough": "Ihr verbleibendes KI-Guthaben reicht für etwa {count, plural, one {# Entwurf} other {# Entwürfe}}. Der Rest wird angehalten und nicht berechnet.",
+        "queued": "{count, plural, one {# Entwurf} other {# Entwürfe}} in der Warteschlange",
+        "already": "Diese Entwürfe werden bereits erstellt.",
+        "failed": "Die Entwürfe konnten nicht gestartet werden. Versuchen Sie es erneut.",
+        "forbidden": "Nur Admins und Manager können mehrere Entwürfe auf einmal erstellen."
+      },
+      "queue": {
+        "progress": "{writing} in Arbeit · {waiting} wartend",
+        "about": "So werden Entwürfe nacheinander erstellt",
+        "hint": "Entwürfe werden für Ihren Workspace einzeln geschrieben. Es geht weiter, auch wenn Sie die Seite schließen. Abbrechen stoppt alle, die noch nicht begonnen haben.",
+        "cancelWaiting": "Wartende abbrechen",
+        "stopped": "{count, plural, one {# Entwurf wurde nicht erstellt.} other {# Entwürfe wurden nicht erstellt.}}",
+        "cancelled": "{count, plural, one {# Entwurf} other {# Entwürfe}} abgebrochen",
+        "started": "Sie wurden bereits begonnen.",
+        "cancelFailed": "Abbrechen fehlgeschlagen. Versuchen Sie es erneut.",
+        "status": {
+          "waiting": "Wartet",
+          "writing": "Wird geschrieben",
+          "done": "Entwurf fertig",
+          "failed": "Fehlgeschlagen",
+          "stopped": "Angehalten"
+        },
+        "reasons": {
+          "ai_budget": "Das KI-Guthaben dieses Monats ist aufgebraucht.",
+          "team_ai_share": "Der KI-Anteil Ihres Teams ist aufgebraucht.",
+          "no_subscription": "Der Tarif ist nicht aktiv.",
+          "no_access": "Die anfragende Person hat keinen Zugriff mehr."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# ausgeblendete Zeile} other {# ausgeblendete Zeilen}} · {open, select, true {Ausblenden} other {Einblenden}}",

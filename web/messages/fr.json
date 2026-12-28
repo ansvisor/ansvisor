@@ -14559,6 +14559,7 @@
         "selectAll": "Sélectionner toutes les lignes affichées",
         "selectRow": "Sélectionner {title}",
         "selected": "{count} sélectionnée(s)",
+        "create": "Créer",
         "hide": "Masquer",
         "clear": "Effacer",
         "cancel": "Annuler",
@@ -14566,6 +14567,43 @@
         "hideConfirm": "Leurs opportunités sont aussi ignorées. Vous pouvez les réafficher sous la liste.",
         "more": "et {count} de plus",
         "hidden": "{count, plural, one {# ligne masquée} other {# lignes masquées}}"
+      },
+      "create": {
+        "title": "Créer {count, plural, one {# brouillon} other {# brouillons}} ?",
+        "order": "L'agent de Contenu les rédige l'un après l'autre, dans cet ordre. Vous pouvez fermer la page.",
+        "noneTitle": "Rien à créer ici",
+        "none": "Sélectionnez des lignes marquées Créer qui n'ont pas encore de brouillon.",
+        "leftOptimize": "{count, plural, one {# ligne sur une page existante est laissée de côté : optimisez-la depuis son propre bouton.} other {# lignes sur des pages existantes sont laissées de côté : optimisez-les depuis leurs propres boutons.}}",
+        "leftOthers": "{count, plural, one {# ligne a déjà un brouillon ou en attend un.} other {# lignes ont déjà un brouillon ou en attendent un.}}",
+        "enough": "Votre consommation IA restante suffit pour environ {count, plural, one {# brouillon} other {# brouillons}}.",
+        "notEnough": "Votre consommation IA restante suffit pour environ {count, plural, one {# brouillon} other {# brouillons}}. Le reste s'arrêtera, sans rien vous coûter.",
+        "queued": "{count, plural, one {# brouillon} other {# brouillons}} en file",
+        "already": "Ces brouillons sont déjà en cours de création.",
+        "failed": "Impossible de lancer les brouillons. Réessayez.",
+        "forbidden": "Seuls les admins et les managers peuvent créer plusieurs brouillons à la fois."
+      },
+      "queue": {
+        "progress": "{writing} en rédaction · {waiting} en attente",
+        "about": "Comment les brouillons sont créés dans l’ordre",
+        "hint": "Les brouillons sont rédigés un par un pour votre espace de travail. Ils continuent si vous fermez la page. Annuler arrête ceux qui n'ont pas commencé.",
+        "cancelWaiting": "Annuler les brouillons en attente",
+        "stopped": "{count, plural, one {# brouillon n'a pas été créé.} other {# brouillons n'ont pas été créés.}}",
+        "cancelled": "{count, plural, one {# brouillon annulé} other {# brouillons annulés}}",
+        "started": "Ils ont déjà commencé.",
+        "cancelFailed": "Impossible d'annuler. Réessayez.",
+        "status": {
+          "waiting": "En attente",
+          "writing": "En rédaction",
+          "done": "Brouillon prêt",
+          "failed": "Échec",
+          "stopped": "Arrêté"
+        },
+        "reasons": {
+          "ai_budget": "La consommation IA de ce mois est épuisée.",
+          "team_ai_share": "La part de consommation IA de votre équipe est épuisée.",
+          "no_subscription": "Le forfait n'est pas actif.",
+          "no_access": "La personne qui l'a demandé n'a plus accès."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# ligne masquée} other {# lignes masquées}} · {open, select, true {Masquer} other {Afficher}}",
