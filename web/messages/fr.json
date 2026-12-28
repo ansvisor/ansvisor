@@ -22836,19 +22836,27 @@
       "kpi": {
         "totalMentions": "Total des mentions",
         "totalMentionsTip": "Chaque fois que les réponses citent {brand} : une réponse vous citant trois fois compte pour trois, comme dans l'onglet Vue d'ensemble.",
-        "totalMentionsSub": "fois où les réponses ont cité {brand}",
+        "totalMentionsSub": "{count, plural, one {dans # réponse qui vous cite} other {dans # réponses qui vous citent}}",
         "mentionRate": "Taux de mention",
         "mentionRateTip": "La part des réponses suivies qui citent {brand}.",
-        "mentionRateSub": "sur {count} réponses suivies",
+        "mentionRateSub": "{named} sur {count} réponses suivies",
         "promptsWithMentions": "Prompts avec mentions",
         "promptsWithMentionsTip": "Prompts ayant au moins une réponse citant {brand} sur cette période.",
         "promptsWithMentionsSub": "sur {count} Prompts suivis",
         "netSentiment": "Sentiment net",
-        "netSentimentTip": "Part positive moins part négative des réponses citant {brand}, de −100 à +100. Les mentions neutres sont comptabilisées dans le total.",
-        "sampleTip": "{count, plural, one {Basé sur {shown} réponse suivie} other {Basé sur {shown} réponses suivies}} sur cette période.",
-        "sampleTipNamed": "{count, plural, one {Basé sur # réponse citant {brand}} other {Basé sur # réponses citant {brand}}} sur cette période.",
+        "netSentimentTip": "Chaque réponse citant {brand} a un seul ton : positif, neutre ou négatif. Le score est la part positive moins la part négative, de −100 à +100. C’est un score, pas un pourcentage.",
         "splitLabel": "{positive} positifs, {neutral} neutres, {negative} négatifs",
-        "lowSample": "{count, plural, one {Échantillon faible · # réponse} other {Échantillon faible · # réponses}}"
+        "lowSample": "{count, plural, one {Échantillon faible · # réponse} other {Échantillon faible · # réponses}}",
+        "splitCount": "{count, plural, one {# réponse} other {# réponses}}",
+        "math": {
+          "title": "Le calcul",
+          "average": "{times} mentions ÷ {count} réponses = {average} par réponse",
+          "rate": "{part} vous citant ÷ {count} suivies = {percent}",
+          "prompts": "{part} avec mention ÷ {count} suivis = {percent}",
+          "positive": "Positives : {part} ÷ {count} = {percent}",
+          "negative": "Négatives : {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, affiché {net}"
+        }
       },
       "sentiment": {
         "positive": "Positif",
@@ -22890,7 +22898,7 @@
       },
       "says": {
         "title": "Ce que l'IA dit de vous",
-        "tip": "Les passages autour de {brand} dans les réponses IA les plus récentes qui la citent, regroupés selon le ton de la réponse. Corriger envoie une critique au Centre d'actions.",
+        "tip": "Les passages autour de {brand} dans les réponses IA les plus récentes qui la citent, regroupés selon le ton de la réponse. Corriger envoie une critique au Centre d'actions. Chaque réponse compte ici une seule fois, quel que soit le nombre de fois où elle vous cite.",
         "groupsLabel": "Ton",
         "group": {
           "positive": "Éloges",

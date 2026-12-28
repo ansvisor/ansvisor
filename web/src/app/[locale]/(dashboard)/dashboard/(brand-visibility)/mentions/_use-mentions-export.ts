@@ -224,7 +224,7 @@ export function useMentionsExport({
             ? '—'
             : cur.answers < LOW_SAMPLE_MENTIONS
               ? `${f.percent(rate, 1)} · ${tKpi('lowSample', { count: cur.answers })}`
-              : `${f.percent(rate, 1)} ${tKpi('mentionRateSub', { count: f.number(cur.answers) })}`,
+              : `${f.percent(rate, 1)} · ${tKpi('mentionRateSub', { named: f.number(cur.mentions), count: f.number(cur.answers) })}`,
         ),
         line(
           tKpi('promptsWithMentions'),

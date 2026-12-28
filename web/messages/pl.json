@@ -22826,19 +22826,27 @@
       "kpi": {
         "totalMentions": "Wszystkie wzmianki",
         "totalMentionsTip": "Za każdym razem, gdy w odpowiedziach pojawia się {brand}: odpowiedź wymieniająca markę trzykrotnie liczy się jako trzy, tak jak w zakładce Przegląd.",
-        "totalMentionsSub": "razy w odpowiedziach wymieniono {brand}",
+        "totalMentionsSub": "{count, plural, one {w # odpowiedzi, która Cię wymienia} few {w # odpowiedziach, które Cię wymieniają} many {w # odpowiedziach, które Cię wymieniają} other {w # odpowiedziach, które Cię wymieniają}}",
         "mentionRate": "Wskaźnik wzmianek",
         "mentionRateTip": "Odsetek śledzonych odpowiedzi, w których wymieniono {brand}.",
-        "mentionRateSub": "z {count} śledzonych odpowiedzi",
+        "mentionRateSub": "{named} z {count} śledzonych odpowiedzi",
         "promptsWithMentions": "Prompty ze wzmiankami",
         "promptsWithMentionsTip": "Prompty z co najmniej jedną odpowiedzią wymieniającą {brand} w tym okresie.",
         "promptsWithMentionsSub": "z {count} śledzonych promptów",
         "netSentiment": "Sentyment netto",
-        "netSentimentTip": "Odsetek odpowiedzi pozytywnych minus negatywnych wymieniających {brand}, od −100 do +100. Wzmianki neutralne wliczają się do sumy.",
-        "sampleTip": "{count, plural, one {Na podstawie {shown} śledzonej odpowiedzi} few {Na podstawie {shown} śledzonych odpowiedzi} many {Na podstawie {shown} śledzonych odpowiedzi} other {Na podstawie {shown} śledzonej odpowiedzi}} w tym okresie.",
-        "sampleTipNamed": "{count, plural, one {Na podstawie # odpowiedzi wymieniającej {brand}} few {Na podstawie # odpowiedzi wymieniających {brand}} many {Na podstawie # odpowiedzi wymieniających {brand}} other {Na podstawie # odpowiedzi wymieniającej {brand}}} w tym okresie.",
+        "netSentimentTip": "Każda odpowiedź wymieniająca {brand} ma jeden ton: pozytywny, neutralny lub negatywny. Wynik to odsetek pozytywnych minus odsetek negatywnych, od −100 do +100. To punkty, nie procent.",
         "splitLabel": "{positive} pozytywnych, {neutral} neutralnych, {negative} negatywnych",
-        "lowSample": "{count, plural, one {Mała próba · # odpowiedź} few {Mała próba · # odpowiedzi} many {Mała próba · # odpowiedzi} other {Mała próba · # odpowiedzi}}"
+        "lowSample": "{count, plural, one {Mała próba · # odpowiedź} few {Mała próba · # odpowiedzi} many {Mała próba · # odpowiedzi} other {Mała próba · # odpowiedzi}}",
+        "splitCount": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+        "math": {
+          "title": "Jak to policzono",
+          "average": "{times} wzmianek ÷ {count} odpowiedzi = {average} na odpowiedź",
+          "rate": "{part} z Twoją marką ÷ {count} śledzonych = {percent}",
+          "prompts": "{part} ze wzmianką ÷ {count} śledzonych = {percent}",
+          "positive": "Pozytywne: {part} ÷ {count} = {percent}",
+          "negative": "Negatywne: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, pokazane jako {net}"
+        }
       },
       "sentiment": {
         "positive": "Pozytywny",
@@ -22880,7 +22888,7 @@
       },
       "says": {
         "title": "Co AI mówi o Tobie",
-        "tip": "Fragmenty dotyczące {brand} w najnowszych odpowiedziach AI, które ją wymieniają, pogrupowane według tonu odpowiedzi. Napraw wysyła krytykę do Centrum działań.",
+        "tip": "Fragmenty dotyczące {brand} w najnowszych odpowiedziach AI, które ją wymieniają, pogrupowane według tonu odpowiedzi. Napraw wysyła krytykę do Centrum działań. Każda odpowiedź liczy się tu raz, niezależnie od tego, ile razy Cię wymienia.",
         "groupsLabel": "Ton",
         "group": {
           "positive": "Pochwały",

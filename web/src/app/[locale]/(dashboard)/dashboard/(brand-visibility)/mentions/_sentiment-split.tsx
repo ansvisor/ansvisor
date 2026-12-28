@@ -41,12 +41,13 @@ export function SentimentSplitBar({ split, className }: { split: Split; classNam
   );
 }
 
-/** The bar's legend: each tone's share, then n, the mentions behind them. */
+/** The bar's legend: each tone's share, then the responses behind them. */
 export function SentimentLegend({ split }: { split: Split }) {
   const t = useTranslations('mentions.overview.sentiment');
+  const tKpi = useTranslations('mentions.overview.kpi');
   const f = numberFormat(useLocale());
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex flex-wrap items-center gap-x-2.5">
       {TONES.map((tone) => (
         <span key={tone} className="inline-flex items-center gap-1" title={t(tone)}>
           <span aria-hidden className={cn('h-2 w-2 rounded-[2px]', TONE_FILL[tone])} />
@@ -54,7 +55,7 @@ export function SentimentLegend({ split }: { split: Split }) {
           {f.percent(split[tone], 0)}
         </span>
       ))}
-      <span>n={f.number(split.n)}</span>
+      <span>{tKpi('splitCount', { count: split.n })}</span>
     </span>
   );
 }

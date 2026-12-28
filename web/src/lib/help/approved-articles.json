@@ -5660,7 +5660,7 @@
         "brand not counted"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -5676,7 +5676,7 @@
         },
         {
           "heading": "Rates, sentiment and position",
-          "text": "**Mention rate** is the responses naming you divided by the tracked responses in the period. **Prompts with mentions** counts the prompts with at least one answer naming you, out of the prompts tracked. **Net sentiment** is the positive share minus the negative share of the responses naming you, from −100 to +100. Neutral answers count in the total. It is shown as a signed number such as +21, not as a percentage. **Position** is your brand's place among the brands an answer names, 1 meaning named first."
+          "text": "**Mention rate** is the responses naming you divided by the tracked responses in the period. **Prompts with mentions** counts the prompts with at least one answer naming you, out of the prompts tracked. **Net sentiment** is the positive share minus the negative share of the responses naming you, from −100 to +100. Neutral answers count in the total. It is a score such as +21, not a percentage. Point at the **(?)** on a card to see its sum with your own figures: 12 ÷ 164. **Position** is your brand's place among the brands an answer names, 1 meaning named first."
         },
         {
           "heading": "Low sample",

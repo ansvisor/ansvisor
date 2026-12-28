@@ -22824,19 +22824,27 @@
       "kpi": {
         "totalMentions": "Toplam bahsedilme",
         "totalMentionsTip": "Yanıtlarda {brand} markasının her anılışı: Genel Bakış sekmesinde olduğu gibi, sizden üç kez bahseden bir yanıt üç sayılır.",
-        "totalMentionsSub": "yanıtların {brand} markasından bahsetme sayısı",
+        "totalMentionsSub": "{count, plural, one {sizi anan # yanıtta} other {sizi anan # yanıtta}}",
         "mentionRate": "Bahsedilme oranı",
         "mentionRateTip": "{brand} markasından bahseden izlenen yanıtların payı.",
-        "mentionRateSub": "izlenen {count} yanıt arasından",
+        "mentionRateSub": "izlenen {count} yanıtın {named} tanesi",
         "promptsWithMentions": "Bahsedilme içeren Prompts",
         "promptsWithMentionsTip": "Bu dönemde {brand} markasından bahseden en az bir yanıtı olan Prompts.",
         "promptsWithMentionsSub": "izlenen {count} Prompts arasından",
         "netSentiment": "Net duygu",
-        "netSentimentTip": "{brand} markasından bahseden yanıtların pozitif eksi negatif payı, −100 ile +100 arası. Nötr bahsedilmeler toplama dahil edilir.",
-        "sampleTip": "Bu dönemdeki {count, plural, one {{shown} izlenen yanıta} other {{shown} izlenen yanıta}} dayanmaktadır.",
-        "sampleTipNamed": "Bu dönemde {brand} markasından bahseden {count, plural, one {# yanıta} other {# yanıta}} dayanmaktadır.",
+        "netSentimentTip": "{brand} markasını anan her yanıt tek bir ton alır: pozitif, nötr ya da negatif. Puan, pozitif payından negatif payının çıkarılmasıdır ve −100 ile +100 arasındadır. Yüzde değil, puandır.",
         "splitLabel": "{positive} pozitif, {neutral} nötr, {negative} negatif",
-        "lowSample": "{count, plural, one {Düşük örneklem · # yanıt} other {Düşük örneklem · # yanıt}}"
+        "lowSample": "{count, plural, one {Düşük örneklem · # yanıt} other {Düşük örneklem · # yanıt}}",
+        "splitCount": "{count, plural, one {# yanıt} other {# yanıt}}",
+        "math": {
+          "title": "Nasıl hesaplandı",
+          "average": "{times} anılma ÷ {count} yanıt = yanıt başına {average}",
+          "rate": "Sizi anan {part} ÷ izlenen {count} = {percent}",
+          "prompts": "Anıldığınız {part} ÷ izlenen {count} = {percent}",
+          "positive": "Pozitif: {part} ÷ {count} = {percent}",
+          "negative": "Negatif: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, gösterilen {net}"
+        }
       },
       "sentiment": {
         "positive": "Pozitif",
@@ -22878,7 +22886,7 @@
       },
       "says": {
         "title": "AI sizin hakkınızda ne diyor",
-        "tip": "{brand} markasını anan en yeni AI yanıtlarında markanın geçtiği bölümler, yanıtın tonuna göre gruplu. Düzelt, bir eleştiriyi Action Center'a gönderir.",
+        "tip": "{brand} markasını anan en yeni AI yanıtlarında markanın geçtiği bölümler, yanıtın tonuna göre gruplu. Düzelt, bir eleştiriyi Action Center'a gönderir. Sizi kaç kez anarsa ansın, her yanıt burada bir kez sayılır.",
         "groupsLabel": "Ton",
         "group": {
           "positive": "Övgü",

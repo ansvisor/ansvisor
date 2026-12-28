@@ -22836,19 +22836,27 @@
       "kpi": {
         "totalMentions": "Erwähnungen insgesamt",
         "totalMentionsTip": "Jedes Mal, wenn die Antworten {brand} nennen: Eine Antwort, die Sie dreimal nennt, zählt dreifach, wie im Tab „Übersicht“.",
-        "totalMentionsSub": "Mal nannten Antworten {brand}",
+        "totalMentionsSub": "{count, plural, one {in # Antwort, die Sie nennt} other {in # Antworten, die Sie nennen}}",
         "mentionRate": "Erwähnungsrate",
         "mentionRateTip": "Der Anteil der erfassten Antworten, die {brand} nennen.",
-        "mentionRateSub": "von {count} erfassten Antworten",
+        "mentionRateSub": "{named} von {count} erfassten Antworten",
         "promptsWithMentions": "Prompts mit Erwähnungen",
         "promptsWithMentionsTip": "Prompts mit mindestens einer Antwort, die {brand} in diesem Zeitraum nennt.",
         "promptsWithMentionsSub": "von {count} erfassten Prompts",
         "netSentiment": "Netto-Sentiment",
-        "netSentimentTip": "Positiver minus negativer Anteil der Antworten, die {brand} nennen, von −100 bis +100. Neutrale Erwähnungen zählen zur Gesamtzahl.",
-        "sampleTip": "{count, plural, one {Basierend auf {shown} erfassten Antwort} other {Basierend auf {shown} erfassten Antworten}} in diesem Zeitraum.",
-        "sampleTipNamed": "{count, plural, one {Basierend auf # Antwort, die {brand} nennt} other {Basierend auf # Antworten, die {brand} nennen}} in diesem Zeitraum.",
+        "netSentimentTip": "Jede Antwort, die {brand} nennt, hat genau eine Tonalität: positiv, neutral oder negativ. Der Wert ist der positive minus den negativen Anteil, von −100 bis +100. Er ist ein Punktwert, kein Prozentsatz.",
         "splitLabel": "{positive} positiv, {neutral} neutral, {negative} negativ",
-        "lowSample": "{count, plural, one {Kleine Stichprobe · # Antwort} other {Kleine Stichprobe · # Antworten}}"
+        "lowSample": "{count, plural, one {Kleine Stichprobe · # Antwort} other {Kleine Stichprobe · # Antworten}}",
+        "splitCount": "{count, plural, one {# Antwort} other {# Antworten}}",
+        "math": {
+          "title": "So wird gerechnet",
+          "average": "{times} Erwähnungen ÷ {count} Antworten = {average} pro Antwort",
+          "rate": "{part} mit Nennung ÷ {count} erfasst = {percent}",
+          "prompts": "{part} mit Erwähnung ÷ {count} erfasst = {percent}",
+          "positive": "Positiv: {part} ÷ {count} = {percent}",
+          "negative": "Negativ: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, angezeigt als {net}"
+        }
       },
       "sentiment": {
         "positive": "Positiv",
@@ -22890,7 +22898,7 @@
       },
       "says": {
         "title": "Was die KI über Sie sagt",
-        "tip": "Die Passagen rund um {brand} in den neuesten KI-Antworten, die die Marke nennen, gruppiert nach Tonalität der Antwort. Beheben sendet eine Kritik ans Aktionszentrum.",
+        "tip": "Die Passagen rund um {brand} in den neuesten KI-Antworten, die die Marke nennen, gruppiert nach Tonalität der Antwort. Beheben sendet eine Kritik ans Aktionszentrum. Jede Antwort zählt hier einmal, egal wie oft sie Sie nennt.",
         "groupsLabel": "Tonalität",
         "group": {
           "positive": "Lob",

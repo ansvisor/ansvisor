@@ -22807,19 +22807,27 @@
       "kpi": {
         "totalMentions": "총 언급 횟수",
         "totalMentionsTip": "응답에서 {brand}을(를) 언급할 때마다 집계됩니다. 개요 탭과 마찬가지로 한 응답에서 3회 언급되면 3회로 계산됩니다.",
-        "totalMentionsSub": "응답에서 {brand}을(를) 언급한 횟수",
+        "totalMentionsSub": "{count, plural, other {나를 언급한 응답 #개에서}}",
         "mentionRate": "언급률",
         "mentionRateTip": "추적된 응답 중 {brand}을(를) 언급한 응답의 비율입니다.",
-        "mentionRateSub": "추적된 응답 {count}개 중",
+        "mentionRateSub": "추적된 응답 {count}개 중 {named}개",
         "promptsWithMentions": "언급이 포함된 Prompts",
         "promptsWithMentionsTip": "이 기간 동안 {brand}을(를) 언급한 응답이 하나 이상 포함된 Prompts입니다.",
         "promptsWithMentionsSub": "추적된 Prompts {count}개 중",
         "netSentiment": "순 감성 지수",
-        "netSentimentTip": "{brand}을(를) 언급한 응답의 긍정 비율에서 부정 비율을 뺀 값으로, -100에서 +100 사이입니다. 중립 언급도 전체 수에 포함됩니다.",
-        "sampleTip": "이 기간 동안 {count, plural, other {추적된 응답 {shown}개}}를 기반으로 합니다.",
-        "sampleTipNamed": "이 기간 동안 {count, plural, other {{brand}을(를) 언급한 응답 #개}}를 기반으로 합니다.",
+        "netSentimentTip": "{brand}을(를) 언급한 응답마다 긍정, 중립, 부정 중 하나의 어조가 정해집니다. 점수는 긍정 비율에서 부정 비율을 뺀 값으로, -100에서 +100 사이입니다. 백분율이 아니라 점수입니다.",
         "splitLabel": "긍정 {positive}, 중립 {neutral}, 부정 {negative}",
-        "lowSample": "{count, plural, other {표본 부족 · 응답 #개}}"
+        "lowSample": "{count, plural, other {표본 부족 · 응답 #개}}",
+        "splitCount": "{count, plural, other {응답 #개}}",
+        "math": {
+          "title": "계산 방법",
+          "average": "언급 {times}회 ÷ 응답 {count}개 = 응답당 {average}회",
+          "rate": "언급한 응답 {part} ÷ 추적 {count} = {percent}",
+          "prompts": "언급된 항목 {part} ÷ 추적 {count} = {percent}",
+          "positive": "긍정: {part} ÷ {count} = {percent}",
+          "negative": "부정: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, 표시는 {net}"
+        }
       },
       "sentiment": {
         "positive": "긍정",
@@ -22861,7 +22869,7 @@
       },
       "says": {
         "title": "AI가 나에 대해 하는 말",
-        "tip": "{brand}을(를) 언급한 최신 AI 답변에서 브랜드 주변 문장을 답변의 어조별로 묶었습니다. 개선을 누르면 비판 내용이 Action Center로 전송됩니다.",
+        "tip": "{brand}을(를) 언급한 최신 AI 답변에서 브랜드 주변 문장을 답변의 어조별로 묶었습니다. 개선을 누르면 비판 내용이 Action Center로 전송됩니다. 몇 번 언급하든 각 답변은 여기서 한 번만 셉니다.",
         "groupsLabel": "어조",
         "group": {
           "positive": "칭찬",
