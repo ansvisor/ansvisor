@@ -20616,8 +20616,6 @@
       "removeTag": "タグ「{tag}」を削除",
       "placeholder": "タグを追加して Enter を押す",
       "hint": "最大 10 個、各 50 文字まで。",
-      "allTags": "すべてのタグ",
-      "selected": "{count, plural, other {# 個のタグ}}",
       "match": "一致条件",
       "matchAll": "すべてに一致",
       "matchAny": "いずれかに一致"
@@ -21965,7 +21963,6 @@
       "title": "1つのAIプラットフォームが追跡するプロンプトを、そのプラットフォームの数値だけで表示します。",
       "all": "すべてのプラットフォーム",
       "count": "· {count}",
-      "clear": "すべてのプラットフォームを表示",
       "hint": "Visibility、Mentions、Citations、Positions、Runs と Performance の件数は {platform} の回答のみです。すべてのプラットフォームを選ぶと再び合算します。",
       "noVisibilityForLocation": "地域を選んでいる間は、Visibility、Mentions、Citations はプラットフォーム別に保存されていないため — と表示されます。",
       "failed": "このプラットフォームの数値を読み込めませんでした。しばらくしてからもう一度お試しください。"
@@ -22570,15 +22567,11 @@
     },
     "noSearchMatch": "検索に一致するPromptはありません。",
     "filterChips": {
-      "label": "有効なフィルター",
       "chip": "{name}: {value}",
-      "remove": "{name}フィルターを解除",
       "clear": "フィルターをクリア",
       "stage": "ステージ",
       "tags": "タグ",
       "work": "作業",
-      "search": "検索",
-      "searchValue": "「{text}」",
       "platform": "プラットフォーム"
     },
     "rowMenu": {

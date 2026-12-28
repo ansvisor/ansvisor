@@ -5,12 +5,16 @@ import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { filterTriggerClass } from './_filter-trigger';
 
 export interface OverflowFilter {
   key: string;
   node: React.ReactNode;
   /** A choice other than "all" is picked: More shows a dot while this one is in it. */
   active?: boolean;
+  /** Always in More, whatever the room (Tags and Work: owner, 28 Dec 2026). */
+  inMore?: boolean;
 }
 
 /** Room a filter that was never measured is given (an average filter's width). */
@@ -29,9 +33,11 @@ export function fitCount(
   moreWidth: number,
   pinned: number,
   gap = GAP,
+  /** More shows even when they all fit: it always holds some. */
+  moreAlways = false,
 ): number {
   const total = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(widths.length - 1, 0);
-  if (total <= available) return widths.length;
+  if (total + (moreAlways ? gap + moreWidth : 0) <= available) return widths.length;
   let used = moreWidth;
   let count = 0;
   for (const w of widths) {
@@ -46,16 +52,20 @@ export function fitCount(
 /**
  * The Tracked table's filters on one line that never wraps (owner, 22 Dec
  * 2026): the filters keep their order, and the ones that don't fit move, from
- * the end, into a More menu. The first `pinned` never move.
+ * the end, into a More menu, right after the last one on the line. The first
+ * `pinned` never move; the ones marked `inMore` are always there.
  */
 export function FilterOverflow({
-  filters,
+  filters: all,
   pinned = 1,
 }: {
   filters: OverflowFilter[];
   pinned?: number;
 }) {
   const t = useTranslations('prompts.moreFilters');
+  const filters = all.filter((f) => !f.inMore);
+  const kept = all.filter((f) => f.inMore);
+  const moreAlways = kept.length > 0;
   const lineRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   // Each filter's width as last seen on the line, kept while it sits in More.
@@ -81,6 +91,8 @@ export function FilterOverflow({
           available,
           moreWidth,
           pinned,
+          GAP,
+          moreAlways,
         ),
       );
     };
@@ -92,11 +104,11 @@ export function FilterOverflow({
     return () => observer.disconnect();
     // The filters' keys, not their nodes: a choice changing re-measures through the observer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keys, pinned, shown]);
+  }, [keys, pinned, shown, moreAlways]);
 
   const count = Math.min(shown, filters.length);
   const inLine = filters.slice(0, count);
-  const inMore = filters.slice(count);
+  const inMore = [...filters.slice(count), ...kept];
   const moreActive = inMore.some((f) => f.active);
 
   return (
@@ -117,7 +129,7 @@ export function FilterOverflow({
                 size="sm"
                 data-more-filters
                 title={t('title')}
-                className="h-8 shrink-0 gap-1.5 text-xs font-normal"
+                className={cn('shrink-0 gap-1.5', filterTriggerClass(moreActive))}
               />
             }
           >
@@ -131,7 +143,7 @@ export function FilterOverflow({
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-56 space-y-1.5 p-2 [&_[data-slot=select-trigger]]:w-full"
+            className="w-56 space-y-1.5 p-2 [&_[data-slot=select-trigger]]:w-full [&_[data-slot=select-trigger]]:min-w-0"
           >
             <PopoverTitle className="sr-only">{t('title')}</PopoverTitle>
             {inMore.map((f) => (

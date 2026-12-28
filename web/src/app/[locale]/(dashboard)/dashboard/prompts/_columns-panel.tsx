@@ -197,10 +197,19 @@ export function ColumnsPanel({
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 text-xs"
+            title={t('title')}
+            aria-label={t('button', { count: shown })}
+          />
+        }
       >
         <Columns3 className="h-3.5 w-3.5" aria-hidden />
-        {t('button', { count: shown })}
+        {/* On a narrow toolbar only the icon stays, so an open search still fits. */}
+        <span className="@max-[880px]/toolbar:hidden">{t('button', { count: shown })}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[320px] space-y-3">
         <div className="space-y-1">

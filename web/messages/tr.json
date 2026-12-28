@@ -20615,8 +20615,6 @@
       "removeTag": "{tag} etiketini kaldır",
       "placeholder": "Bir etiket ekleyip Enter'a basın",
       "hint": "En fazla 10 etiket, her biri en fazla 50 karakter.",
-      "allTags": "Tüm etiketler",
-      "selected": "{count, plural, one {# etiket} other {# etiket}}",
       "match": "Eşleşme",
       "matchAll": "Tümünü eşleştir",
       "matchAny": "Herhangi birini eşleştir"
@@ -21964,7 +21962,6 @@
       "title": "Bir yapay zeka platformunun izlediği prompt'ları, yalnız o platformun rakamlarıyla gösterir.",
       "all": "Tüm platformlar",
       "count": "· {count}",
-      "clear": "Tüm platformları göster",
       "hint": "Visibility, Mentions, Citations, Positions, Runs ve Performance sayıları yalnız {platform} cevaplarından. Bütün platformları birlikte görmek için Tüm platformlar'ı seçin.",
       "noVisibilityForLocation": "Bir konum seçiliyken Visibility, Mentions ve Citations platform başına tutulmuyor, bu yüzden — görünür.",
       "failed": "Bu platformun rakamları okunamadı. Birazdan tekrar deneyin."
@@ -22569,15 +22566,11 @@
     },
     "noSearchMatch": "Aramanıza uyan Prompt yok.",
     "filterChips": {
-      "label": "Açık filtreler",
       "chip": "{name}: {value}",
-      "remove": "{name} filtresini kaldır",
       "clear": "Filtreleri temizle",
       "stage": "Aşama",
       "tags": "Etiketler",
       "work": "İş",
-      "search": "Arama",
-      "searchValue": "“{text}”",
       "platform": "Platform"
     },
     "rowMenu": {

@@ -904,10 +904,18 @@ describe('the Tags filter (#2378)', () => {
     });
     await render(false);
   };
+  /** Tags sits in More, which stays open once opened. */
+  const tagTrigger = async () => {
+    const find = () =>
+      document.querySelector<HTMLButtonElement>('[data-filter-key-more="tags"] button');
+    if (!find()) {
+      const more = container.querySelector<HTMLButtonElement>('[data-more-filters]')!;
+      await act(async () => more.click());
+    }
+    return find()!;
+  };
   const openTagFilter = async () => {
-    const trigger = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.getAttribute('aria-label') === 'Tags',
-    )!;
+    const trigger = await tagTrigger();
     await act(async () => trigger.click());
   };
   const toggleTag = async (tag: string) => {
@@ -968,7 +976,7 @@ describe('the Tags filter (#2378)', () => {
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).toContain(neither.text);
-    expect(button('All tags')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags');
   });
 
   it('keeps the prompts carrying one picked tag, and offers no match mode yet', async () => {
@@ -978,7 +986,7 @@ describe('the Tags filter (#2378)', () => {
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).not.toContain(neither.text);
-    expect(button('1 tag')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags: coffee');
     expect(matchSelect()).toBeUndefined();
   });
 
@@ -1071,7 +1079,7 @@ describe('the Tags filter (#2378)', () => {
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).toContain(neither.text);
-    expect(button('All tags')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags');
   });
 
   it('keeps the picked tags that still exist when only one is removed', async () => {
@@ -1098,7 +1106,7 @@ describe('the Tags filter (#2378)', () => {
     await saveDialog('Remove from 1 prompt');
 
     // coffee still filters; only the gone tag left the filter.
-    expect(button('1 tag')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags: coffee');
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).not.toContain(neither.text);
@@ -1137,11 +1145,7 @@ describe('the Tags filter (#2378)', () => {
 
     // No tags left anywhere: the filter control goes, and the table is not
     // stuck empty behind an invisible filter.
-    expect(
-      [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-        (b) => b.getAttribute('aria-label') === 'Tags',
-      ),
-    ).toBeUndefined();
+    expect(document.querySelector('[data-filter-key-more="tags"], [data-more-active]')).toBeNull();
     expect(container.textContent).toContain(only.text);
     expect(container.textContent).toContain(plain.text);
   });
@@ -1161,7 +1165,7 @@ describe('the Tags filter (#2378)', () => {
     await render(false);
 
     // The old brand's tags don't filter the new brand's roster.
-    expect(button('All tags')).toBeDefined();
+    expect((await tagTrigger()).textContent).toBe('Tags');
     expect(container.textContent).toContain(both.text);
     expect(container.textContent).toContain(coffeeOnly.text);
     expect(container.textContent).toContain(neither.text);
@@ -1899,7 +1903,7 @@ describe('the tabs, in one row', () => {
     ]);
   });
 
-  it('offers Suggest prompts by Columns with how many are ready, and it opens Suggestions', async () => {
+  it('offers Suggest prompts beside the filters with how many are ready, and it opens Suggestions', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
@@ -1913,9 +1917,9 @@ describe('the tabs, in one row', () => {
       '[data-action="prompts.suggestPrompts"]',
     )!;
     expect(suggest.textContent).toBe('Suggest prompts99 ready');
-    // On the filters' line with Columns, pinned at its right end.
+    // On the filters' line, pinned at its right end.
     const line = suggest.closest('[data-toolbar-filters]')!;
-    expect(line.textContent).toContain('Columns');
+    expect(line.textContent).not.toContain('Columns');
     expect(line.lastElementChild).toBe(suggest);
     await act(async () => suggest.click());
     expect(window.location.pathname).toBe('/dashboard/prompts/suggestions');
@@ -2096,7 +2100,7 @@ describe('Location in the filter row', () => {
     const trigger = container.querySelector<HTMLElement>(
       '[data-filter-row] [aria-label="Location"]',
     )!;
-    expect(trigger.textContent).toContain('All Locations');
+    expect(trigger.textContent).toMatch(/^Location\W*$/);
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Location',
     );
@@ -2945,7 +2949,7 @@ describe('the Prompt column: always readable, in full', () => {
     expect(row.textContent).not.toContain('Full text');
   });
 
-  it('puts the views and the search on the first line, Columns, the filters and Suggest prompts on the second (owner, 22 Dec 2026)', async () => {
+  it('puts the views, Columns and the search on the first line, only filters and Suggest prompts on the second (owner, 28 Dec 2026)', async () => {
     await render(false);
     const views = container.querySelector('[data-toolbar-views]')!;
     const search = openSearch(views).closest('[data-search]')!;
@@ -2959,22 +2963,19 @@ describe('the Prompt column: always readable, in full', () => {
     // Neither line wraps.
     expect(views.className).not.toContain('flex-wrap');
     expect(filters.className).not.toContain('flex-wrap');
-    // Columns first, Suggest prompts last and pinned at the right.
-    const columns = [...filters.querySelectorAll('button')].find((b) =>
-      b.textContent?.startsWith('Columns'),
-    )!;
-    expect(
-      filters.firstElementChild?.contains(columns) || filters.firstElementChild === columns,
-    ).toBe(true);
+    // Columns leads the table's own buttons; Suggest prompts is last, pinned at the right.
+    expect(search.querySelector('button')!.textContent).toMatch(/^Columns/);
+    expect(filters.textContent).not.toContain('Columns');
     const suggest = filters.querySelector('[data-action="prompts.suggestPrompts"]')!;
     expect(filters.lastElementChild).toBe(suggest);
     expect(suggest.className).toContain('ms-auto');
     expect(suggest.className).toContain('shrink-0');
-    // The filters in order: Status, Performance, Stage, Work, then Source, the first to move into More.
+    // The filters in order, Stage the first to move into More, where Work always is.
     const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
       (el) => el.dataset.filterKey,
     );
-    expect(keys).toEqual(['status', 'performance', 'stage', 'work', 'source']);
+    expect(keys).toEqual(['status', 'performance', 'source', 'stage']);
+    expect(filters.querySelector('[data-more-filters]')).not.toBeNull();
     // No filter keeps a fixed width: each is as wide as its choice.
     for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
       expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
@@ -3076,10 +3077,8 @@ describe('the Board (?layout=board)', () => {
         `section[data-column="${column}"] [data-slot="prompt-card"]`,
       ),
     ].map((card) => card.dataset.promptId);
-  const hasWorkFilter = () =>
-    [...container.querySelectorAll('[data-filter-row] *')].some(
-      (el) => el.textContent?.trim() === 'All work',
-    );
+  // Work sits in More: with no tags, More is there only while Work is.
+  const hasWorkFilter = () => container.querySelector('[data-more-filters]') !== null;
   const showBoard = async () => {
     await act(async () => button('Board')!.click());
     await act(async () => {});
@@ -3435,43 +3434,38 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
   });
 });
 
-describe('the filters on, as chips beside the count', () => {
-  it('counts what the table shows out of every prompt, with the filters on as chips (owner, 22 Dec 2026)', async () => {
+describe('the filters say their own choice', () => {
+  const filter = (key: string) =>
+    container.querySelector<HTMLElement>(
+      `[data-filter-key="${key}"] [data-slot="select-trigger"]`,
+    )!;
+  const clear = () => container.querySelector<HTMLButtonElement>('[data-clear-filters]');
+
+  it('opens on Active + New with nothing gold and nothing to clear (owner, 28 Dec 2026)', async () => {
     await render(false);
-    const chips = () =>
-      [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
-    // The table opens on Active + New: its chip, and no "Filtered by status" line.
-    expect(chips()).toEqual(['Status: Active + New']);
-    expect(container.textContent).not.toContain('Filtered by status');
+    expect(filter('status').textContent).toContain('Status: Active + New');
+    expect(filter('performance').textContent).toMatch(/^Performance\W*$/);
+    expect(filter('source').textContent).toMatch(/^Source\W*$/);
+    expect(filter('stage').textContent).toMatch(/^Stage\W*$/);
+    expect(container.querySelector('[data-toolbar-filters] .border-gold[aria-label]')).toBeNull();
+    expect(clear()).toBeNull();
     expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
       /^\d+ of \d+ prompts$/,
     );
+  });
 
-    // A search adds its chip; Clear filters takes every filter off.
+  it('clears a search and goes back to Active + New', async () => {
+    await render(false);
     const input = openSearch(container);
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
       set.call(input, 'espresso');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(chips()).toEqual(['Status: Active + New', 'Search: “espresso”']);
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
-    );
-    expect(chips()).toEqual([]);
+    await act(async () => clear()!.click());
     expect(input.value).toBe('');
-    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toMatch(
-      /^All prompts \(\d+\)$/,
-    );
-  });
-
-  it('takes one filter off with its ×', async () => {
-    await render(false);
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-filter-chip="status"] button')!.click(),
-    );
-    expect(container.querySelector('[data-filter-chip="status"]')).toBeNull();
-    expect(container.querySelector('[aria-label="Status"]')?.textContent).toContain('All');
+    expect(filter('status').textContent).toContain('Status: Active + New');
+    expect(clear()).toBeNull();
   });
 });
 
@@ -3569,10 +3563,9 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
 
   const shown = () =>
     [both, geminiOnly].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
-  const chips = () =>
-    [...container.querySelectorAll<HTMLElement>('[data-filter-chip]')].map((c) => c.textContent);
+  const trigger = () => container.querySelector<HTMLButtonElement>('[aria-label="Platform"]')!;
 
-  it('opens on the platform in the link, with its figures only, and its chip', async () => {
+  it('opens on the platform in the link, with its figures only, and says so', async () => {
     query.search = 'platform=chatgpt-web';
     await render(false);
     expect(pageReads.readPromptPlatformFigures).toHaveBeenCalledWith('b1', {
@@ -3583,7 +3576,8 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     expect(shown()).toEqual(['p1']);
     // ChatGPT's mentions only, not every platform's 9.
     expect(cellOf(both, 'Mentions').textContent).toBe('3');
-    expect(chips()).toContain('Platform: ChatGPT');
+    expect(trigger().textContent).toContain('Platform: ChatGPT');
+    expect(trigger().className).toContain('border-gold');
     expect(
       container.querySelector('[data-platform-hint] [role="img"]')?.getAttribute('aria-label'),
     ).toContain("for ChatGPT's answers only");
@@ -3597,12 +3591,12 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     );
   });
 
-  it('goes back to every platform with the chip’s ×, and leaves the link', async () => {
+  it('goes back to every platform with Clear filters, and leaves the link', async () => {
     query.search = 'platform=chatgpt-web';
     window.history.replaceState(null, '', '/?platform=chatgpt-web');
     await render(false);
     await act(async () =>
-      container.querySelector<HTMLButtonElement>('[data-filter-chip="platform"] button')!.click(),
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
     );
     expect(shown()).toEqual(['p1', 'p2']);
     expect(cellOf(both, 'Mentions').textContent).toBe('9');
@@ -3612,9 +3606,8 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
   it('lists the platforms the prompts track, with their counts, and keeps the pick in the link', async () => {
     await render(false);
     expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
-    const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Platform"]')!;
-    expect(trigger.textContent).toContain('All platforms');
-    await act(async () => trigger.click());
+    expect(trigger().textContent).toMatch(/^Platform\W*$/);
+    await act(async () => trigger().click());
     const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')].map(
       (el) => el.textContent,
     );
@@ -3630,7 +3623,7 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     expect(window.location.search).toContain('platform=gemini-web');
     expect(shown()).toEqual(['p1', 'p2']);
     expect(cellOf(both, 'Mentions').textContent).toBe('6');
-    expect(container.querySelector('[data-platform-clear]')).not.toBeNull();
+    expect(trigger().textContent).toContain('Platform: Gemini');
   });
 
   it('reads an unknown platform in the link as every platform', async () => {
@@ -3638,7 +3631,7 @@ describe('the platform filter (owner, 22 Dec 2026)', () => {
     await render(false);
     expect(pageReads.readPromptPlatformFigures).not.toHaveBeenCalled();
     expect(shown()).toEqual(['p1', 'p2']);
-    expect(chips().some((c) => c?.startsWith('Platform'))).toBe(false);
+    expect(trigger().textContent).not.toContain('Platform:');
   });
 });
 
@@ -3709,9 +3702,12 @@ describe('the Source column and filter (00751)', () => {
     await pick('Google Search Console');
     expect(pageReads.readPromptOrigins).toHaveBeenCalledTimes(1);
     expect(shown()).toEqual(['p1']);
-    const chip = container.querySelector<HTMLElement>('[data-filter-chip="source"]')!;
-    expect(chip.textContent).toBe('Source: Google Search Console');
-    await act(async () => chip.querySelector('button')!.click());
+    expect(container.querySelector('[data-source-filter]')!.textContent).toContain(
+      'Source: Google Search Console',
+    );
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
     expect(shown()).toEqual(['p1', 'p2']);
   });
 });

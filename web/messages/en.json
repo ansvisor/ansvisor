@@ -20602,8 +20602,6 @@
       "removeTag": "Remove tag {tag}",
       "placeholder": "Add a tag and press Enter",
       "hint": "Up to 10 tags, 50 characters each.",
-      "allTags": "All tags",
-      "selected": "{count, plural, one {# tag} other {# tags}}",
       "match": "Match",
       "matchAll": "Match all",
       "matchAny": "Match any"
@@ -21951,7 +21949,6 @@
       "title": "Show the prompts one AI platform tracks, with that platform's figures only.",
       "all": "All platforms",
       "count": "· {count}",
-      "clear": "Show all platforms",
       "hint": "Visibility, Mentions, Citations, Positions, Runs and the Performance counts are for {platform}'s answers only. Pick All platforms to pool every platform again.",
       "noVisibilityForLocation": "With a location picked, Visibility, Mentions and Citations aren't kept per platform, so they show —.",
       "failed": "Couldn't read this platform's figures. Try again in a moment."
@@ -22556,15 +22553,11 @@
     },
     "noSearchMatch": "No prompts match your search.",
     "filterChips": {
-      "label": "Filters on",
       "chip": "{name}: {value}",
-      "remove": "Remove the {name} filter",
       "clear": "Clear filters",
       "stage": "Stage",
       "tags": "Tags",
       "work": "Work",
-      "search": "Search",
-      "searchValue": "“{text}”",
       "platform": "Platform"
     },
     "rowMenu": {

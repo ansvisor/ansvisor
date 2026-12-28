@@ -44,16 +44,16 @@ You manage the brand's prompts on this page. At the right of the tabs:
 
 When your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.
 
-The **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after the platform filter.
+The **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after **Platform**.
 
 ## The table's toolbar
 
 The toolbar above the table has two lines that never wrap:
 
-- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
-- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags**, **Work** and **Source**. **Suggest prompts** is always at the right end.
+- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
+- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source** and **Stage**, then **More** with **Tags** and **Work**. **Suggest prompts** is always at the right end.
 
-When the window or an open menu leaves too little room, filters move from the end into **More**, **Source** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on.
+A filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Stage** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on.
 
 ## Prompt statuses
 
@@ -69,7 +69,7 @@ While prompts wait, a yellow banner says how many, and why; admins and managers 
 ## The count above the table
 The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.
 
-Beside it, each filter that's on (filter chips) shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status.
+Beside it, while a filter or a search is on, **Clear filters** takes them all off at once and goes back to **Active + New**. To take off only one, open it and pick **All**.
 
 ## Track new prompts now
 
@@ -135,7 +135,7 @@ The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 5
 
 ## Choose your columns
 
-**Columns**, first on the filters' line, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.
+**Columns**, above the table, picks its columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
 
@@ -153,7 +153,7 @@ Your columns are saved for you on this brand. Admins and managers can tick **Sha
 
 Prompts added before this column show the suggestion they came from. When nothing was recorded, it says **Added directly**.
 
-The source filter (**All sources**), last on the filters' line or in **More**, shows one source's prompts, with how many each has. It lists only the sources your prompts have.
+The **Source** filter shows one source's prompts, with how many each has. It lists only the sources your prompts have.
 
 ## What each column means
 
@@ -224,11 +224,11 @@ They compare the period closest to your date range with the one before it: **24h
 
 ## Filter by platform
 
-The platform filter, **All platforms**, after **Performance**, shows one AI platform at a time. Its menu lists the platforms your plan includes that your prompts track, each with its logo and how many prompts track it. **Bing AI Mode** and **Microsoft Copilot** are listed apart.
+The **Platform** filter, first in the line, shows one AI platform at a time. Its menu lists the platforms your plan includes that your prompts track, each with its logo and how many prompts track it. **Bing AI Mode** and **Microsoft Copilot** are listed apart.
 
 Pick one, such as **ChatGPT**, and the table keeps only the prompts tracking it. **Visibility**, **Mentions**, **Citations**, **Positions**, **Runs** and the **Performance** counts, **Lost** and **Won** included, then come from that platform's answers only; the **(?)** beside the count says so. In **Platforms**, the other logos fade.
 
-The filter shows as **Platform: ChatGPT** beside the count. Its **×**, the **×** in the filter or **Clear filters** brings every platform back. A shared link keeps the platform. With a location picked, **Visibility**, **Mentions** and **Citations** show a dash: they aren't kept per platform and location.
+The filter then reads **Platform: ChatGPT**. **All platforms** in its menu, or **Clear filters**, brings every platform back. A shared link keeps the platform. With a location picked, **Visibility**, **Mentions** and **Citations** show a dash: they aren't kept per platform and location.
 
 ## Filter by funnel stage
 

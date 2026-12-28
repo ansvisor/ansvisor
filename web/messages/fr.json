@@ -20627,8 +20627,6 @@
       "removeTag": "Supprimer le tag {tag}",
       "placeholder": "Ajoutez un tag et appuyez sur Entrée",
       "hint": "Jusqu'à 10 tags, 50 caractères chacun.",
-      "allTags": "Tous les tags",
-      "selected": "{count, plural, one {# tag} other {# tags}}",
       "match": "Correspondance",
       "matchAll": "Correspondre à tous",
       "matchAny": "Correspondre à au moins un"
@@ -21976,7 +21974,6 @@
       "title": "Affiche les prompts qu'une plateforme d'IA suit, avec les chiffres de cette plateforme seulement.",
       "all": "Toutes les plateformes",
       "count": "· {count}",
-      "clear": "Afficher toutes les plateformes",
       "hint": "Visibility, Mentions, Citations, Positions, Runs et les nombres de Performance ne portent que sur les réponses de {platform}. Choisissez Toutes les plateformes pour tout regrouper à nouveau.",
       "noVisibilityForLocation": "Avec un lieu choisi, Visibility, Mentions et Citations ne sont pas gardés par plateforme : ils affichent —.",
       "failed": "Impossible de lire les chiffres de cette plateforme. Réessayez dans un instant."
@@ -22581,15 +22578,11 @@
     },
     "noSearchMatch": "Aucun Prompt ne correspond à votre recherche.",
     "filterChips": {
-      "label": "Filtres actifs",
       "chip": "{name} : {value}",
-      "remove": "Retirer le filtre {name}",
       "clear": "Effacer les filtres",
       "stage": "Étape",
       "tags": "Tags",
       "work": "Travail",
-      "search": "Recherche",
-      "searchValue": "« {text} »",
       "platform": "Plateforme"
     },
     "rowMenu": {

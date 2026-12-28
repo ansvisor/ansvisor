@@ -20608,8 +20608,6 @@
       "removeTag": "إزالة الوسم {tag}",
       "placeholder": "أضف وسمًا واضغط على Enter",
       "hint": "حتى 10 وسوم، بحد أقصى 50 حرفًا لكل منها.",
-      "allTags": "جميع الوسوم",
-      "selected": "{count, plural, zero {لا توجد وسوم} one {وسم واحد} two {وسمان} few {# وسوم} many {# وسمًا} other {# وسم}}",
       "match": "مطابقة",
       "matchAll": "مطابقة الكل",
       "matchAny": "مطابقة أي منها"
@@ -21957,7 +21955,6 @@
       "title": "يعرض المطالبات التي تتابعها منصة ذكاء اصطناعي واحدة، بأرقام تلك المنصة فقط.",
       "all": "كل المنصات",
       "count": "· {count}",
-      "clear": "عرض كل المنصات",
       "hint": "Visibility وMentions وCitations وPositions وRuns وأعداد Performance هي لإجابات {platform} فقط. اختر كل المنصات لجمعها كلها من جديد.",
       "noVisibilityForLocation": "مع اختيار موقع، لا تُحفظ Visibility وMentions وCitations لكل منصة، لذا تظهر —.",
       "failed": "تعذّرت قراءة أرقام هذه المنصة. حاول مرة أخرى بعد قليل."
@@ -22562,15 +22559,11 @@
     },
     "noSearchMatch": "لا توجد Prompts تطابق بحثك.",
     "filterChips": {
-      "label": "عوامل التصفية المفعّلة",
       "chip": "{name}: {value}",
-      "remove": "إزالة عامل التصفية {name}",
       "clear": "مسح عوامل التصفية",
       "stage": "المرحلة",
       "tags": "الوسوم",
       "work": "العمل",
-      "search": "البحث",
-      "searchValue": "«{text}»",
       "platform": "المنصة"
     },
     "rowMenu": {
