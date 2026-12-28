@@ -9,7 +9,6 @@ import {
   useMemo,
   type CSSProperties,
 } from 'react';
-import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -141,12 +140,9 @@ import {
   AlertCircle,
   BarChart3,
   Layers,
-  HelpCircle,
   Loader2,
   Pencil,
   Plus,
-  ChevronUp,
-  ChevronDown,
   Trash2,
   X,
   ArrowUp,
@@ -392,131 +388,7 @@ import { exportFileName } from '@/lib/white-label/export-name';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { PromptsInfo } from './_prompts-guide';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
-
-// ─── Info Tooltip ─────────────────────────────────────────────────────────────
-
-/**
- * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
- * (?) shows only while the header is hovered or focused, on a device that can
- * hover, so the header row reads calmer; its place is kept, nothing moves
- * (owner, 22 Dec 2026). A touch screen keeps it in sight.
- */
-function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const ref = useRef<HTMLSpanElement>(null);
-
-  function show() {
-    const r = ref.current?.getBoundingClientRect();
-    if (r) setPos({ x: r.left + r.width / 2, y: r.bottom + 6 });
-  }
-
-  return (
-    <>
-      <span
-        ref={ref}
-        onMouseEnter={show}
-        onMouseLeave={() => setPos(null)}
-        onFocus={show}
-        onBlur={() => setPos(null)}
-        tabIndex={0}
-        role="img"
-        aria-label={content}
-        data-header-hint={inHeader || undefined}
-        className={cn(
-          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-          inHeader &&
-            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
-        )}
-      >
-        <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
-      </span>
-      {pos &&
-        createPortal(
-          <div
-            style={{ left: pos.x, top: pos.y, transform: 'translateX(-50%)' }}
-            className="pointer-events-none fixed z-[9999] w-56 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
-          >
-            {content}
-          </div>,
-          document.body,
-        )}
-    </>
-  );
-}
-
-function ColHead({
-  children,
-  tooltip,
-  className,
-}: {
-  children: React.ReactNode;
-  tooltip: string;
-  className?: string;
-}) {
-  return (
-    <TableHead className={cn('group/head', className)}>
-      <span className="inline-flex items-center gap-1">
-        {children}
-        <InfoTip content={tooltip} inHeader />
-      </span>
-    </TableHead>
-  );
-}
-
-// ─── Sortable column header (All Prompts) ─────────────────────────────────────
-
-/**
- * Clickable header that toggles asc⇄desc for its column and marks the active
- * sort with a chevron. The InfoTip lives outside the button so hovering /
- * clicking the help icon doesn't trigger a sort.
- */
-function SortableHead({
-  children,
-  tooltip,
-  className,
-  sortKey,
-  activeSort,
-  dir,
-  onSort,
-}: {
-  children: React.ReactNode;
-  tooltip: string;
-  className?: string;
-  sortKey: AllPromptsSortKey;
-  activeSort: AllPromptsSortKey | null;
-  dir: SortDir;
-  onSort: (key: AllPromptsSortKey) => void;
-}) {
-  const t = useTranslations('prompts.table');
-  const active = activeSort === sortKey;
-  return (
-    <TableHead
-      className={cn('group/head', className)}
-      aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-    >
-      <span className="inline-flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => onSort(sortKey)}
-          aria-label={t('sortBy', { column: typeof children === 'string' ? children : sortKey })}
-          className={cn(
-            'inline-flex items-center gap-1 transition-colors hover:text-foreground',
-            active ? 'text-foreground' : 'text-muted-foreground',
-          )}
-        >
-          {children}
-          {active &&
-            (dir === 'asc' ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            ))}
-        </button>
-        <InfoTip content={tooltip} inHeader />
-      </span>
-    </TableHead>
-  );
-}
+import { ColHead, InfoTip, SortableHead } from './_column-heads';
 
 /**
  * CSV headers. The window-scoped columns carry the selected range in their
@@ -3134,12 +3006,13 @@ function CitationPositionValue({
           )),
   ];
   return (
-    <span className="inline-flex items-center gap-1 tabular-nums" title={lines.join('\n')}>
+    // The change hangs off the number, so the numbers stay centered and line up.
+    <span className="relative inline-flex tabular-nums" title={lines.join('\n')}>
       <span className="text-sm font-semibold">#{figure.avg.toFixed(1)}</span>
       {delta !== null && delta !== 0 && (
         <span
           className={cn(
-            'inline-flex items-center text-[10px] font-medium',
+            'absolute inset-y-0 start-full ms-1 inline-flex items-center text-[10px] font-medium',
             delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
           )}
         >
@@ -5154,12 +5027,12 @@ function AllPromptsTab({
       </ColHead>
     ),
     stage: (
-      <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
+      <ColHead key="stage" centered tooltip={tTips('stage')}>
         {tColumns('labels.stage')}
       </ColHead>
     ),
     status: (
-      <ColHead key="status" className="text-center" tooltip={tTips('status')}>
+      <ColHead key="status" centered tooltip={tTips('status')}>
         {tColumns('labels.status')}
       </ColHead>
     ),
@@ -5169,19 +5042,19 @@ function AllPromptsTab({
       </ColHead>
     ),
     perDay: (
-      <ColHead key="perDay" className="text-center" tooltip={tTips('perDay')}>
+      <ColHead key="perDay" centered tooltip={tTips('perDay')}>
         {tColumns('labels.perDay')}
       </ColHead>
     ),
     work: (
-      <ColHead key="work" className="text-center" tooltip={tTips('work')}>
+      <ColHead key="work" centered tooltip={tTips('work')}>
         {tColumns('labels.work')}
       </ColHead>
     ),
     visibility: (
       <SortableHead
         key="visibility"
-        className="text-end"
+        centered
         tooltip={tTips('visibility', { range: rangeLabel })}
         sortKey="visibility"
         activeSort={latenessOrder ? null : activeSort}
@@ -5194,7 +5067,7 @@ function AllPromptsTab({
     mentions: (
       <SortableHead
         key="mentions"
-        className="text-end"
+        centered
         tooltip={tTips('mentions', { range: rangeLabel })}
         sortKey="mentions"
         activeSort={latenessOrder ? null : activeSort}
@@ -5207,7 +5080,7 @@ function AllPromptsTab({
     citations: (
       <SortableHead
         key="citations"
-        className="text-end"
+        centered
         tooltip={tTips('citations', { range: rangeLabel })}
         sortKey="citations"
         activeSort={latenessOrder ? null : activeSort}
@@ -5233,7 +5106,7 @@ function AllPromptsTab({
     citationPosition: (
       <ColHead
         key="citationPosition"
-        className="text-end"
+        centered
         tooltip={tTips('citationPosition', { range: rangeLabel })}
       >
         {tColumns('labels.citationPosition')}
@@ -5252,14 +5125,14 @@ function AllPromptsTab({
       </SortableHead>
     ),
     competition: (
-      <ColHead key="competition" className="text-center" tooltip={tTips('competition')}>
+      <ColHead key="competition" centered tooltip={tTips('competition')}>
         {tColumns('labels.competition')}
       </ColHead>
     ),
     runs: (
       <SortableHead
         key="runs"
-        className="text-end"
+        centered
         tooltip={tTips('runs', { range: rangeLabel })}
         sortKey="runs"
         activeSort={latenessOrder ? null : activeSort}
@@ -5277,7 +5150,7 @@ function AllPromptsTab({
     added: (
       <SortableHead
         key="added"
-        className="text-end"
+        centered
         tooltip={tTips('added')}
         sortKey="added"
         activeSort={latenessOrder ? null : activeSort}
@@ -5290,7 +5163,7 @@ function AllPromptsTab({
     lastRun: (
       <SortableHead
         key="lastRun"
-        className="text-end"
+        centered
         tooltip={tTips('lastRun')}
         sortKey="lastRun"
         activeSort={latenessOrder ? null : activeSort}
@@ -6137,10 +6010,12 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   visibility: (
-                    <TableCell key="visibility" className="text-end">
+                    <TableCell key="visibility" className="text-center">
                       {vis ? (
+                        // The number's slot is as wide as the change's, so the bar sits
+                        // on the column's center line and the numbers line up.
                         <div
-                          className="inline-flex items-center gap-2 justify-end min-w-[146px]"
+                          className="inline-flex items-center gap-2"
                           title={tPrompts(
                             vis.positionFactor !== null
                               ? 'table.visibilityTitleFactor'
@@ -6156,7 +6031,7 @@ function AllPromptsTab({
                         >
                           <span
                             className={cn(
-                              'text-sm font-semibold tabular-nums',
+                              'w-9 shrink-0 text-end text-sm font-semibold tabular-nums',
                               visibilityColorClass(vis.score ?? 0),
                             )}
                           >
@@ -6186,7 +6061,7 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   citationPosition: (
-                    <TableCell key="citationPosition" className="text-end">
+                    <TableCell key="citationPosition" className="text-center">
                       {pendingAt === 'citationPosition' ? (
                         noAnswers('citationPosition')
                       ) : (
@@ -6199,12 +6074,12 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   mentions: (
-                    <TableCell key="mentions" className="text-end tabular-nums text-sm">
+                    <TableCell key="mentions" className="text-center tabular-nums text-sm">
                       {vis ? formatNumber(vis.totalMentions) : noAnswers('mentions')}
                     </TableCell>
                   ),
                   citations: (
-                    <TableCell key="citations" className="text-end tabular-nums text-sm">
+                    <TableCell key="citations" className="text-center tabular-nums text-sm">
                       {vis ? formatNumber(vis.totalCitations) : noAnswers('citations')}
                     </TableCell>
                   ),
@@ -6314,7 +6189,7 @@ function AllPromptsTab({
                   runs: (
                     <TableCell
                       key="runs"
-                      className="text-end tabular-nums text-sm"
+                      className="text-center tabular-nums text-sm"
                       title={
                         vis
                           ? runsCellTitle(
@@ -6331,7 +6206,7 @@ function AllPromptsTab({
                   added: (
                     <TableCell
                       key="added"
-                      className="text-end text-xs whitespace-nowrap text-muted-foreground"
+                      className="text-center text-xs whitespace-nowrap text-muted-foreground"
                       title={new Date(p.createdAt).toLocaleString(locale, {
                         dateStyle: 'medium',
                         timeStyle: 'short',
@@ -6341,7 +6216,7 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   lastRun: (
-                    <TableCell key="lastRun" className="text-end text-xs text-muted-foreground">
+                    <TableCell key="lastRun" className="text-center text-xs text-muted-foreground">
                       {pendingAt === 'lastRun'
                         ? noAnswers('lastRun')
                         : formatRelative(vis?.lastRunAt, tCommon)}
