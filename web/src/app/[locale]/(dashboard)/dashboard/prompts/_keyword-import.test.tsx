@@ -21,6 +21,8 @@ const actions = vi.hoisted(() => ({
   getLatestKeywordImport: vi.fn(),
   stopKeywordImport: vi.fn(),
   writeKeywordGroups: vi.fn(),
+  listImportKeywords: vi.fn(),
+  writePickedKeywords: vi.fn(),
 }));
 const catalogClient = vi.hoisted(() => ({
   listFocusCategories: vi.fn(),
@@ -57,13 +59,14 @@ const onStarted = vi.fn();
 
 const onOpenChange = vi.fn();
 
-async function render(importId: string | null = null) {
+async function render(importId: string | null = null, picking = false) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <KeywordImportDialog
           brandId="b1"
           importId={importId}
+          picking={picking}
           open
           onOpenChange={onOpenChange}
           onStarted={onStarted}
@@ -473,6 +476,87 @@ describe('KeywordImportDialog', () => {
     });
   });
 
+  describe('keywords picked from the list', () => {
+    const keyword = (text: string, over = {}) => ({
+      text,
+      volume: 1200,
+      prompts: 0,
+      used: false,
+      covered: false,
+      ...over,
+    });
+    const rest = async () =>
+      act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+      });
+
+    beforeEach(() => {
+      actions.listImportKeywords.mockResolvedValue({
+        ok: true,
+        list: {
+          total: 340,
+          prompts: 250,
+          keywords: [
+            keyword('hiking boots', { prompts: 4, used: true }),
+            keyword('trail shoes', { volume: null }),
+            keyword('wool socks', { used: true, covered: true }),
+          ],
+        },
+      });
+      actions.writePickedKeywords.mockResolvedValue({ ok: true });
+    });
+
+    it('writes for a used one again, as many as asked, and closes', async () => {
+      await render('imp1', true);
+      await rest();
+      const text = dialog().textContent!;
+      expect(text).toContain('hiking boots4 prompts written1,200 searches a month');
+      expect(text).toContain('trail shoesNot used yet');
+      expect(text).toContain('wool socksAlready tracked');
+      expect(text).toContain('Showing 3 of 340.');
+      expect(button('Write 0 prompts').disabled).toBe(true);
+      act(() => checkbox('hiking boots').click());
+      act(() => button('50').click());
+      act(() => button('Detailed').click());
+      expect(dialog().textContent).toContain('1 keyword × 50 prompts');
+      await act(async () => button('Write 50 prompts').click());
+      expect(actions.writePickedKeywords).toHaveBeenCalledExactlyOnceWith(
+        'imp1',
+        [{ text: 'hiking boots', prompts: 50 }],
+        'detailed',
+      );
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(onStarted).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the ticks through a filter, and stops at the plan’s cap', async () => {
+      await render('imp1', true);
+      await rest();
+      for (const k of ['hiking boots', 'trail shoes', 'wool socks']) act(() => checkbox(k).click());
+      act(() => button('Unused').click());
+      await rest();
+      expect(actions.listImportKeywords).toHaveBeenLastCalledWith('imp1', {
+        search: '',
+        state: 'unused',
+      });
+      act(() => button('100').click());
+      expect(dialog().textContent).toContain('3 keywords need 300 prompts. This round writes 250');
+      await act(async () => button('Write 250 prompts').click());
+      const [, sent] = actions.writePickedKeywords.mock.calls[0];
+      expect(sent.map((k: { prompts: number }) => k.prompts)).toEqual([100, 100, 50]);
+    });
+
+    it('says so when the list can’t be read, and tries again', async () => {
+      actions.listImportKeywords.mockResolvedValueOnce({ ok: false, failure: 'failed' });
+      await render('imp1', true);
+      await rest();
+      expect(dialog().textContent).toContain("Your keywords couldn't be read.");
+      await act(async () => button('Retry').click());
+      await rest();
+      expect(dialog().textContent).toContain('hiking boots');
+    });
+  });
+
   it('writes nothing with every group unticked', async () => {
     await render('imp1');
     await act(async () => checkbox('Write prompts for Group a').click());
@@ -544,6 +628,7 @@ describe('KeywordImportDialog', () => {
 
 describe('KeywordImportCard', () => {
   const onGroups = vi.fn();
+  const onPick = vi.fn();
   const onReview = vi.fn();
   const onWritten = vi.fn();
   const card = () => container.querySelector('[data-slot="keyword-import-card"]');
@@ -565,6 +650,7 @@ describe('KeywordImportCard', () => {
             onWritten={onWritten}
             onReview={onReview}
             onGroups={onGroups}
+            onPick={onPick}
           />
         </NextIntlClientProvider>,
       );
@@ -598,6 +684,12 @@ describe('KeywordImportCard', () => {
     expect(onGroups).toHaveBeenCalledWith('imp1');
     act(() => cardButton('Review')!.click());
     expect(onReview).toHaveBeenCalledWith('imp1');
+  });
+
+  it('opens the list’s keywords to pick from', async () => {
+    await renderCard({ groupsWritten: 2, groupsWaiting: 0, promptsWritten: 5 });
+    act(() => cardButton('Pick keywords')!.click());
+    expect(onPick).toHaveBeenCalledWith('imp1');
   });
 
   it('shows how many of its keywords are used and how many wait', async () => {

@@ -20822,7 +20822,30 @@
         },
         "keywordsUsed": "Użyto: {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}}",
         "keywordsWaiting": "Czeka: {count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}}",
-        "nextHint": "Następna runda zaczyna od nieużytych słów kluczowych, także gdy wyślesz tę samą listę ponownie. Do {rounds} rund dziennie."
+        "nextHint": "Następna runda zaczyna od nieużytych słów kluczowych, także gdy wyślesz tę samą listę ponownie. Do {rounds} rund dziennie.",
+        "pick": {
+          "open": "Wybierz słowa",
+          "title": "Napisz prompty dla wybranych słów kluczowych",
+          "description": "Możesz ponownie wybrać użyte słowa kluczowe. Prompty, które już masz, się nie powtórzą.",
+          "search": "Szukaj w słowach kluczowych",
+          "show": "Pokaż",
+          "written": "{count, plural, one {Napisano # prompt} few {Napisano # prompty} many {Napisano # promptów} other {Napisano # promptu}}",
+          "tracked": "Już śledzone",
+          "usedRow": "Użyte",
+          "unusedRow": "Jeszcze nieużyte",
+          "volume": "{volume} wyszukań miesięcznie",
+          "shown": "Widać {shown} z {total}. Wyszukaj, aby znaleźć pozostałe.",
+          "none": "Nie znaleziono słowa kluczowego.",
+          "unread": "Nie udało się odczytać słów kluczowych.",
+          "manyHint": "Prompty dotyczą różnych potrzeb, budżetów, miejsc i etapów. Słowo, o które naprawdę pyta się rzadziej, dostanie ich mniej.",
+          "fewHint": "Zaczyna od pytań, które ludzie zadają najczęściej.",
+          "sum": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowego}} × {per}",
+          "states": {
+            "all": "Wszystkie",
+            "unused": "Nieużyte",
+            "used": "Użyte"
+          }
+        }
       },
       "edit": {
         "label": "Treść prompta",

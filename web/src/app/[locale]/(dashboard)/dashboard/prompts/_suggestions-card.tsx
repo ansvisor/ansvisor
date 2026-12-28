@@ -439,10 +439,12 @@ export function SuggestionsCard({
   // waiting groups, and a count that has the card read the import anew.
   const [importOpen, setImportOpen] = useState(false);
   const [importId, setImportId] = useState<string | null>(null);
-  const openKeywords = (id: string | null) =>
+  const [picking, setPicking] = useState(false);
+  const openKeywords = (id: string | null, pick = false) =>
     guard(
       () => {
         setImportId(id);
+        setPicking(pick);
         setImportOpen(true);
       },
       { action: tActions('generatePrompts') },
@@ -1671,6 +1673,7 @@ export function SuggestionsCard({
           brandId={brandId}
           language={language === brandLanguage ? undefined : language}
           importId={importId}
+          picking={picking}
           open={importOpen}
           onOpenChange={setImportOpen}
           onStarted={() => setImportStarted((n) => n + 1)}
@@ -1681,7 +1684,8 @@ export function SuggestionsCard({
           canManage={canManage}
           onWritten={() => void load({ quiet: true })}
           onReview={setReviewing}
-          onGroups={openKeywords}
+          onGroups={(id) => openKeywords(id)}
+          onPick={(id) => openKeywords(id, true)}
         />
         {/* A store's focus categories and the next in turn (scale PR 24). */}
         <CatalogFocus brandId={brandId} canManage={canManage} />

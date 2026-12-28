@@ -20807,7 +20807,30 @@
         },
         "keywordsUsed": "{count, plural, one {# keyword used} other {# keywords used}}",
         "keywordsWaiting": "{count, plural, one {# keyword waiting} other {# keywords waiting}}",
-        "nextHint": "The next round writes for unused keywords first, also when you send the same list again. Up to {rounds} rounds a day."
+        "nextHint": "The next round writes for unused keywords first, also when you send the same list again. Up to {rounds} rounds a day.",
+        "pick": {
+          "open": "Pick keywords",
+          "title": "Write prompts for keywords you pick",
+          "description": "You can pick used keywords again. Prompts you already have are not repeated.",
+          "search": "Search your keywords",
+          "show": "Show",
+          "written": "{count, plural, one {# prompt written} other {# prompts written}}",
+          "tracked": "Already tracked",
+          "usedRow": "Used",
+          "unusedRow": "Not used yet",
+          "volume": "{volume} searches a month",
+          "shown": "Showing {shown} of {total}. Search to find the others.",
+          "none": "No keyword found.",
+          "unread": "Your keywords couldn't be read.",
+          "manyHint": "Prompts cover different needs, budgets, places and stages. A keyword with fewer real questions gets fewer.",
+          "fewHint": "Starts with the questions most people ask about the keyword.",
+          "sum": "{count, plural, one {# keyword × {per} prompts} other {# keywords × {per} prompts}}",
+          "states": {
+            "all": "All",
+            "unused": "Unused",
+            "used": "Used"
+          }
+        }
       },
       "edit": {
         "label": "Prompt text",

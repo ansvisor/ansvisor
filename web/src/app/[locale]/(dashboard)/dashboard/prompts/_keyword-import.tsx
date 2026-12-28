@@ -33,6 +33,7 @@ import { getLatestKeywordImport } from '@/lib/prompt-tab-reads';
 import { ROUNDS_PER_DAY } from '@/lib/prompts/keyword-import-rounds';
 import { readKeywordFile } from '@/lib/keyword-file';
 import { KeywordGroupsStep, POLL_MS, useImportFailure } from './_keyword-groups';
+import { KeywordPickStep } from './_keyword-pick';
 
 /**
  * Prompts › Suggestions › Find New Prompts › Your own keywords (#3645,
@@ -51,6 +52,7 @@ export function KeywordImportDialog({
   brandId,
   language,
   importId = null,
+  picking = false,
   open,
   onOpenChange,
   onStarted,
@@ -60,6 +62,8 @@ export function KeywordImportDialog({
   language?: string;
   /** An import whose groups wait: the window opens on them. */
   importId?: string | null;
+  /** The window opens on that import's keywords, to pick from. */
+  picking?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Grouping or writing began: the card reads the import anew. */
@@ -161,6 +165,10 @@ export function KeywordImportDialog({
     reset();
     onOpenChange(false);
   };
+  const writing = () => {
+    close();
+    onStarted();
+  };
   const shownId = sentId ?? importId;
 
   if (shownId) {
@@ -171,17 +179,18 @@ export function KeywordImportDialog({
           className="sm:max-w-3xl lg:has-data-[slot=keyword-catalog]:max-w-[min(64rem,calc(100%-2rem))]"
           data-slot="keyword-import-dialog"
         >
-          <KeywordGroupsStep
-            key={shownId}
-            brandId={brandId}
-            importId={shownId}
-            onBack={sentId ? () => setSentId(null) : undefined}
-            onClose={close}
-            onWriting={() => {
-              close();
-              onStarted();
-            }}
-          />
+          {picking && !sentId ? (
+            <KeywordPickStep key={shownId} importId={shownId} onClose={close} onWriting={writing} />
+          ) : (
+            <KeywordGroupsStep
+              key={shownId}
+              brandId={brandId}
+              importId={shownId}
+              onBack={sentId ? () => setSentId(null) : undefined}
+              onClose={close}
+              onWriting={writing}
+            />
+          )}
         </DialogContent>
       </Dialog>
     );
@@ -391,7 +400,8 @@ const dismissedKey = (brandId: string) => `ansvisor.keywordImport.dismissed.${br
  * The brand's latest import, above the Suggestions list: grouping and writing
  * as they run, with Stop; its groups while they wait to be checked; once
  * written, Review to see its prompts under their groups, and Write next for
- * the next groups. Check and Write next open the groups' step (`onGroups`).
+ * the next groups. Check and Write next open the groups' step (`onGroups`),
+ * Pick keywords the list's keywords (`onPick`).
  * `reloadKey` changes when work starts here. `onWritten` reloads the list as
  * a round ends.
  */
@@ -402,6 +412,7 @@ export function KeywordImportCard({
   onWritten,
   onReview,
   onGroups,
+  onPick,
 }: {
   brandId: string;
   reloadKey: number;
@@ -409,6 +420,7 @@ export function KeywordImportCard({
   onWritten: () => void;
   onReview: (importId: string) => void;
   onGroups: (importId: string) => void;
+  onPick: (importId: string) => void;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const failed = useImportFailure();
@@ -532,6 +544,11 @@ export function KeywordImportCard({
           {!current.running && current.promptsWritten > 0 && (
             <Button size="sm" variant="outline" onClick={() => onReview(current.id)}>
               {t('reviewButton')}
+            </Button>
+          )}
+          {canManage && current.status === 'ready' && !current.running && current.keywords > 0 && (
+            <Button size="sm" variant="outline" onClick={() => onPick(current.id)}>
+              {t('pick.open')}
             </Button>
           )}
           {canManage && left > 0 && !current.running && (

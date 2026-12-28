@@ -20828,7 +20828,30 @@
         },
         "keywordsUsed": "{count, plural, one {# zoekwoord gebruikt} other {# zoekwoorden gebruikt}}",
         "keywordsWaiting": "{count, plural, one {# zoekwoord wacht} other {# zoekwoorden wachten}}",
-        "nextHint": "De volgende ronde schrijft eerst voor ongebruikte zoekwoorden, ook als u dezelfde lijst opnieuw stuurt. Tot {rounds} rondes per dag."
+        "nextHint": "De volgende ronde schrijft eerst voor ongebruikte zoekwoorden, ook als u dezelfde lijst opnieuw stuurt. Tot {rounds} rondes per dag.",
+        "pick": {
+          "open": "Zoekwoorden kiezen",
+          "title": "Prompts schrijven voor gekozen zoekwoorden",
+          "description": "U kunt gebruikte zoekwoorden opnieuw kiezen. Bestaande prompts worden niet herhaald.",
+          "search": "Zoek in uw zoekwoorden",
+          "show": "Tonen",
+          "written": "{count, plural, one {# prompt geschreven} other {# prompts geschreven}}",
+          "tracked": "Al gevolgd",
+          "usedRow": "Gebruikt",
+          "unusedRow": "Nog niet gebruikt",
+          "volume": "{volume} zoekopdrachten per maand",
+          "shown": "{shown} van {total} getoond. Zoek om de andere te vinden.",
+          "none": "Geen zoekwoord gevonden.",
+          "unread": "Uw zoekwoorden konden niet worden gelezen.",
+          "manyHint": "De prompts gaan over verschillende behoeften, budgetten, plaatsen en fasen. Een zoekwoord met minder echte vragen krijgt er minder.",
+          "fewHint": "Begint met de vragen die de meeste mensen over het zoekwoord stellen.",
+          "sum": "{count, plural, one {# zoekwoord × {per} prompts} other {# zoekwoorden × {per} prompts}}",
+          "states": {
+            "all": "Alle",
+            "unused": "Ongebruikt",
+            "used": "Gebruikt"
+          }
+        }
       },
       "edit": {
         "label": "Prompt-tekst",
