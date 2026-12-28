@@ -328,17 +328,6 @@ export function PromptPositionsSheet({
               )}
             </div>
           )}
-          {prompt && (
-            // The answers behind these positions, one click away.
-            <Link
-              href={promptAnswersHref(prompt.id)}
-              data-guide="answers"
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-fit')}
-            >
-              <MessageSquareText />
-              {t('seeAnswers')}
-            </Link>
-          )}
           <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             <CalendarDays className="h-3.5 w-3.5" />
             <span className="font-medium text-foreground">{windowTitle(preset, t)}</span>
@@ -362,7 +351,8 @@ export function PromptPositionsSheet({
               </Badge>
             )}
           </SheetDescription>
-          <div className="flex flex-wrap items-end gap-3 pt-1">
+          {/* Under the size buttons, so the row takes the panel's full width. */}
+          <div className="-me-7 flex flex-wrap items-end justify-between gap-3 pt-1 min-[760px]:-me-31">
             <DateRangeFilter
               label={t('period')}
               value={preset}
@@ -373,6 +363,17 @@ export function PromptPositionsSheet({
               onFromChange={(from) => changeRange({ ...range, from })}
               onToChange={(to) => changeRange({ ...range, to })}
             />
+            {prompt && (
+              // The answers behind these positions, one click away.
+              <Link
+                href={promptAnswersHref(prompt.id)}
+                data-guide="answers"
+                className={cn(buttonVariants({ variant: 'outline' }), 'w-fit')}
+              >
+                <MessageSquareText />
+                {t('seeAnswers')}
+              </Link>
+            )}
           </div>
           {pendingRange && (
             <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs dark:border-amber-900/50 dark:bg-amber-950/30">
@@ -782,7 +783,7 @@ function LatestView({
       <IncludedOnlyNote note={details.includedOnly} />
 
       <Tabs defaultValue={initialTab}>
-        <TabsList>
+        <TabsList variant="area">
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <ImproveTrigger improve={improve} />
           <ExtensionTabTriggers name="prompts.positions.tabs" />
@@ -1006,7 +1007,7 @@ function PeriodView({
       )}
 
       <Tabs defaultValue={initialTab}>
-        <TabsList>
+        <TabsList variant="area">
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <TabsTrigger value="history">{t('tabs.history', { count: s.trackedDays })}</TabsTrigger>
           <ImproveTrigger improve={improve} />
