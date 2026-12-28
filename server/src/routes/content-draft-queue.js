@@ -32,31 +32,33 @@ const router = Router();
 const brandId = z.guid();
 
 /** A route: its input checked, the person's brand and role too, its errors answered. */
-const handle = (schema, from, what, run) => async (req, res) => {
-  const parsed = schema.safeParse(req[from] ?? {});
-  if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
-  try {
-    await assertBrandAccess(parsed.data.brandId, req.user.id);
-    if (req.method !== 'GET') {
-      await assertRole(
-        req.user.id,
-        MANAGER_ROLES,
-        'Only admins and managers can create several drafts at once.',
-        'drafts',
-      );
+function handle(schema, from, what, run) {
+  return async (req, res) => {
+    const parsed = schema.safeParse(req[from] ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    try {
+      await assertBrandAccess(parsed.data.brandId, req.user.id);
+      if (req.method !== 'GET') {
+        await assertRole(
+          req.user.id,
+          MANAGER_ROLES,
+          'Only admins and managers can create several drafts at once.',
+          'drafts',
+        );
+      }
+      return res.json(await run(parsed.data, req));
+    } catch (err) {
+      if (err?.status === 403 || err?.status === 404) {
+        return res.status(err.status).json({
+          error: err.message,
+          code: err.code ?? (err.status === 404 ? 'not_found' : 'forbidden'),
+        });
+      }
+      req.log.error({ err }, `content draft queue ${what} error`);
+      return res.status(500).json({ error: 'The queue could not be changed', code: 'failed' });
     }
-    return res.json(await run(parsed.data, req));
-  } catch (err) {
-    if (err?.status === 403 || err?.status === 404) {
-      return res.status(err.status).json({
-        error: err.message,
-        code: err.code ?? (err.status === 404 ? 'not_found' : 'forbidden'),
-      });
-    }
-    req.log.error({ err }, `content draft queue ${what} error`);
-    return res.status(500).json({ error: 'The queue could not be changed', code: 'failed' });
-  }
-};
+  };
+}
 
 router.get(
   '/',
