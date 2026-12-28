@@ -7172,7 +7172,7 @@
         "revenue from AI"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -7208,7 +7208,7 @@
         },
         {
           "heading": "Templates",
-          "text": "- **Weekly Visibility Summary**: KPIs, Trend and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days."
+          "text": "- **Weekly Visibility Summary**: KPIs, Trend and Share of Voice, over the last 7 days.\n- **Monthly Executive Report**: every section, over the last 30 days.\n- **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.\n- **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.\n- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.\n\nA report covers whole days in UTC, today included, the same days Overview shows for that range."
         },
         {
           "heading": "Sections",

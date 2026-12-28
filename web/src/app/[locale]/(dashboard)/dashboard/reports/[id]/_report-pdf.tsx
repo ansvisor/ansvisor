@@ -31,6 +31,7 @@ import {
 } from '@react-pdf/renderer';
 import type { Report, ReportPromptPerf } from '@/lib/actions/reports';
 import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/format';
+import { reportDay } from '@/lib/reports/title-period';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { withInter } from '@/lib/pdf-font';
 import { auditScoreView } from '@/lib/reports/audit-score';
@@ -390,7 +391,7 @@ export function ReportPdfDocument({
           </Text>
         )}
         <Text style={styles.subtitle}>
-          {payload.brandName} · {formatDate(report.dateFrom)} — {formatDate(report.dateTo)} ·
+          {payload.brandName} · {reportDay(report.dateFrom)} — {reportDay(report.dateTo)} ·
           Generated on {formatDate(report.createdAt)}
         </Text>
         <View style={[styles.rule, { backgroundColor: look.accent }]} />

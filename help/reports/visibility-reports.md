@@ -4,7 +4,7 @@ route: /dashboard/reports
 keywords: [report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
 synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-28
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -51,6 +51,8 @@ Admins and Managers can send a report to a client or a board without giving them
 - **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.
 - **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.
 - **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.
+
+A report covers whole days in UTC, today included, the same days Overview shows for that range.
 
 ## Sections
 

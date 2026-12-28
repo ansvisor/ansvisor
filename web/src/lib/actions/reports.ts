@@ -28,6 +28,8 @@ import { type SourceCategory } from '@/lib/citations/classify';
 import { auditSnapshotFrom, type AuditSnapshotRow } from '@/lib/reports/audit-score';
 import { readEarlierPageAudits } from '@/lib/audit/page-trend';
 import type { ScoreRange } from '@/lib/audit/score-range';
+import type { DayWindow } from '@/lib/insights-windows';
+import { wholeDayPeriod } from '@/lib/reports/period';
 import { markdownToPlainText } from '@/lib/markdown-plain';
 import { countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { LOW_SAMPLE_VISITS } from '@/lib/traffic-change';
@@ -711,23 +713,19 @@ async function getAuditSnapshot(brandId: string, dateTo: string): Promise<Report
  */
 async function getReportVisibilityRate(
   brandId: string,
-  range: { dateFrom: string; dateTo: string },
+  range: { dateFrom: string; dateTo: string; days: DayWindow },
 ): Promise<ReportVisibilityRate> {
   const supabase = await createClient();
   const [rate, tracked, visRes] = await Promise.all([
     getVisibilityRateKpi(brandId, range),
     getTrackedPromptsKpi(brandId, range),
-    supabase.rpc('ai_visibility_aggregates', {
+    supabase.rpc('ai_visibility_aggregates_daily', {
       p_brand_id: brandId,
-      p_platform: undefined,
-      p_models: undefined,
-      p_region: undefined,
-      p_date_from: range.dateFrom,
-      p_date_to: range.dateTo,
-      p_prompt_id: undefined,
-      p_topic_id: undefined,
+      p_day_from: range.days.dayFrom,
+      p_day_to: range.days.dayTo,
     }),
   ]);
+  if (visRes.error) throw new Error(visRes.error.message);
   const promptCount = tracked.activeInPeriod;
   const vis = (visRes.data ?? {}) as {
     answers?: number;
@@ -886,8 +884,9 @@ export async function createReport(
   } = await supabase.auth.getSession();
   if (!session) throw new Error('Not authenticated');
 
-  const { dateFrom, dateTo } = opts;
-  const range = { dateFrom, dateTo };
+  // Whole days: the figures come from the daily rollups, as Overview's do.
+  const range = wholeDayPeriod(opts.dateFrom, opts.dateTo);
+  const { dateFrom, dateTo } = range;
   const template = getReportTemplate(opts.template);
 
   // The brand row gates the shopping section server-side: even if a caller

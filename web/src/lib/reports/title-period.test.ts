@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reportPeriod, titleWithoutPeriod } from './title-period';
+import { reportDay, reportPeriod, titleWithoutPeriod } from './title-period';
 
 describe('a report title in the list (the owner’s mockup, 2026-11-30)', () => {
   it('leaves out the period an older default title ends in: the Period column shows it', () => {
@@ -36,6 +36,19 @@ describe('the Period column', () => {
     expect(reportPeriod('2025-12-28T12:00:00Z', '2026-01-04T12:00:00Z', 'en-US')).toBe(
       'Dec 28, 2025 — Jan 4, 2026',
     );
+  });
+
+  it('names the UTC days, wherever it is read', () => {
+    const zone = process.env.TZ;
+    process.env.TZ = 'Europe/Istanbul';
+    try {
+      expect(reportPeriod('2026-12-22T00:00:00.000Z', '2026-12-28T23:59:59.999Z', 'en-US')).toBe(
+        'Dec 22 — Dec 28, 2026',
+      );
+      expect(reportDay('2026-12-31T23:59:59.999Z', 'en-US')).toBe('Dec 31, 2026');
+    } finally {
+      process.env.TZ = zone;
+    }
   });
 
   it('is in the interface language', () => {
