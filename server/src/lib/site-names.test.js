@@ -35,6 +35,19 @@ describe('a brand called by the first part of its site name', () => {
     ['as a heading', '### 2. Owner\n\nThe widest choice.'],
     ['in a list whose links stand on lines of their own', 'Sites (\nOwner\n,\ncars.com\n) help.'],
     ['in a table', '| Site | Ads |\n| --- | --- |\n| Owner | 20 |'],
+    [
+      'opening a page name beside another site',
+      'Filter by price on Owner Ankara Flats or Globex Ankara Flats.',
+    ],
+    ['closing a list of page names', 'Open\nGlobex Kartal\n or \nOwner Kartal 3+1 Offices\n .'],
+    [
+      "as a link's text on its own line, when the site is a source",
+      'To filter them, use\nOwner Konya Flats\n and the map.\n\n## Sources\n\n- [Flats in Konya](https://www.owner.com)',
+    ],
+    [
+      'as a link that opens a list line',
+      '- Owner Maltepe Flats\n shows the map.\n\n## Sources\n\n- [Flats in Maltepe](https://www.owner.com)',
+    ],
     ['as a link to its site', 'See [Owner – homes to rent](https://www.owner.com/rent/x).'],
   ])('counts it %s', (_, text) => {
     expect(count(text)).toBe(1);
@@ -46,6 +59,15 @@ describe('a brand called by the first part of its site name', () => {
     ['a filter of another site', 'Turn on the "Owner" filter to skip dealers.'],
     ['a list line that goes on', '- Owner listings, checked and clean'],
     ["a link to another site's page", '[Owner listings](https://mycar.com/owner)'],
+    [
+      "a page's name when the site is no source",
+      'To filter them, use\nOwner Konya Flats\n and the map.',
+    ],
+    [
+      'a heading, though the site is a source',
+      'Owner Flats\n\nCheaper, with no fee.\n\n## Sources\n\n- [Flats in Konya](https://www.owner.com)',
+    ],
+    ["another page's title", 'Pendik Owner Flats * 3+1 near the sea, Globex has 20.'],
     ['part of a longer name', 'Compare Owner-Direct, Globex and others.'],
   ])('leaves %s', (_, text) => {
     expect(count(text)).toBe(0);
