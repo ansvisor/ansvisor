@@ -296,12 +296,12 @@ You need `psql` from Postgres 17 or newer ([downloads](https://www.postgresql.or
     export NEW_DB_URL='postgresql://postgres.new-project-ref:new-password@aws-0-your-region.pooler.supabase.com:5432/postgres'
     ```
 
-    First save this file. A new Supabase project opens every new table and function to anyone with the public `anon` key. These lines turn that off, so that the restored ones get exactly the rights they had:
+    First save this file. A new Supabase project opens every new table and function to anyone with the public `anon` key, and gives the server's key every right, also on logs it may only add to. These lines turn that off, so that the restored ones get exactly the rights they had:
 
     ```sql before.sql
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
     ```
 
     And this one. It makes a profile for each new sign-up. It sits on Supabase's own `auth.users` table, which the dump leaves out:
