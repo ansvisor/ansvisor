@@ -6,6 +6,7 @@
  */
 
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/config/date-presets';
+import { getDateRange } from '@/lib/date-range';
 
 /**
  * The range a first visit opens on. Not 24 hours: Search Console is about two
@@ -71,4 +72,47 @@ export function writeTrafficRange(
   } catch {
     // Storage full or blocked: the page still works, it just won't remember.
   }
+}
+
+/**
+ * The window the page's reads take for a range. A 7, 30 or 90-day preset is
+ * that many whole UTC days, today included, as everywhere else in the app
+ * (date-range.ts): Google Analytics is stored by whole days, so a window that
+ * opened mid-day gave revenue its first day and left the visits without it.
+ * The 24 hours roll, and a custom range is its days.
+ */
+export function trafficWindow(
+  preset: DateRangePreset,
+  custom: { from: string; to: string },
+  now: Date = new Date(),
+): { dateFrom?: string; dateTo?: string } {
+  if (preset === 'all') return {};
+  if (preset === 'custom') {
+    return {
+      dateFrom: custom.from || undefined,
+      dateTo: custom.to ? `${custom.to}T23:59:59.999Z` : undefined,
+    };
+  }
+  return { dateFrom: getDateRange(preset, custom, now).dateFrom };
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The window just before [from, to], as long. One that opens on a UTC
+ * midnight moves back by its number of days, so the two share no day and end
+ * at the same time of day: a day still running is compared with as much of
+ * the day it replaces.
+ */
+export function previousTrafficWindow(from: string, to: string): { from: string; to: string } {
+  const start = Date.parse(from);
+  const end = Date.parse(to);
+  if (start % DAY_MS !== 0 || end <= start) {
+    return { from: new Date(start - (end - start)).toISOString(), to: from };
+  }
+  const span = (Math.floor(end / DAY_MS) - start / DAY_MS + 1) * DAY_MS;
+  return {
+    from: new Date(start - span).toISOString(),
+    to: new Date(end - span).toISOString(),
+  };
 }
