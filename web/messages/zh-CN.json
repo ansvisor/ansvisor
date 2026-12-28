@@ -9425,6 +9425,7 @@
     "runConfirm": {
       "title": "现在运行 {name} 吗？",
       "brands": "{count, plural, other {在 # 个品牌上运行，每个品牌一次}}",
+      "onBrand": "仅在当前打开的品牌 {brand} 上运行。",
       "usage": "消耗您套餐的 AI 用量。",
       "usageCap": "消耗您套餐的 AI 用量：每次运行最多占每月 AI 额度的 {cap}。",
       "usageAverage": "过去 30 天内，每次运行约消耗 {average}。",
@@ -9866,7 +9867,7 @@
     "closeDenial": "关闭",
     "list": {
       "newAgent": "新建 Agent",
-      "activeTip": "{active, plural, other {# 个 Agent 已开启}}{limit, select, none {} other { · 您的方案最多支持开启 {limit} 个}}",
+      "countTip": "{total, plural, other {此品牌有 # 个 Agent}}，{active} 个已开启{limit, select, none {} other { · 您的方案在所有品牌中合计最多支持开启 {limit} 个}}",
       "tabsLabel": "要显示的 Agent",
       "tabs": {
         "mine": "我的",

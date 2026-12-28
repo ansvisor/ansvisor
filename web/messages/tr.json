@@ -9469,6 +9469,7 @@
     "runConfirm": {
       "title": "{name} şimdi çalıştırılsın mı?",
       "brands": "{count, plural, one {# markada çalışır} other {# markada, her birinde bir kez çalışır}}",
+      "onBrand": "Yalnızca şu an açık olan {brand} markasında çalışır.",
       "usage": "Planınızın AI kullanımını harcar.",
       "usageCap": "Planınızın AI kullanımını harcar: çalıştırma başına aylık AI sınırınızın en fazla {cap} kadarı.",
       "usageAverage": "Son 30 günde her çalıştırması yaklaşık {average} kullandı.",
@@ -9910,7 +9911,7 @@
     "closeDenial": "Kapat",
     "list": {
       "newAgent": "Yeni ajan",
-      "activeTip": "{active, plural, one {# ajan etkin} other {# ajan etkin}}{limit, select, none {} other { · planınız en fazla {limit} tanesini etkin tutar}}",
+      "countTip": "{total, plural, one {Bu marka için # ajan} other {Bu marka için # ajan}}, {active} tanesi etkin{limit, select, none {} other { · planınız tüm markalarda toplam en fazla {limit} ajanı etkin tutar}}",
       "tabsLabel": "Gösterilecek ajanlar",
       "tabs": {
         "mine": "Benimkiler",

@@ -9477,6 +9477,7 @@
     "runConfirm": {
       "title": "Eseguire {name} ora?",
       "brands": "{count, plural, one {Viene eseguito su # brand} other {Viene eseguito su # brand, un'esecuzione ciascuno}}",
+      "onBrand": "Viene eseguito solo su {brand}, il brand aperto.",
       "usage": "Consuma l'utilizzo IA del tuo piano.",
       "usageCap": "Consuma l'utilizzo IA del tuo piano: al massimo il {cap} del limite mensile IA per esecuzione.",
       "usageAverage": "Le sue esecuzioni hanno usato circa il {average} ciascuna negli ultimi 30 giorni.",
@@ -9918,7 +9919,7 @@
     "closeDenial": "Chiudi",
     "list": {
       "newAgent": "Nuovo agente",
-      "activeTip": "{active, plural, one {# agente attivo} other {# agenti attivi}}{limit, select, none {} other { · il tuo piano ne supporta fino a {limit} contemporaneamente}}",
+      "countTip": "{total, plural, one {# agente per questo brand} other {# agenti per questo brand}}, attivi: {active}{limit, select, none {} other { · il tuo piano ne supporta fino a {limit} contemporaneamente su tutti i brand}}",
       "tabsLabel": "Agenti da mostrare",
       "tabs": {
         "mine": "Miei",

@@ -22,6 +22,5 @@
     }
   ],
   "status": "ready",
-  "needs": [],
-  "allBrands": true
+  "needs": []
 }

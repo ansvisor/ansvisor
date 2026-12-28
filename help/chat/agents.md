@@ -1,17 +1,17 @@
 ---
 title: See and run your agents in Action Center › Agents
 route: /dashboard/agents
-keywords: [agents, aeo operator, operator, daily budget, agents a day, daily plan, approve the plan, skip the plan, agent center, chat agents, start here, where to start, first agents, ready to use, ready-to-use agents, use this agent, your agents, new agent, create agent, edit agent, delete agent, run now, run now cost, run now estimate, pause agent, resume agent, archive agent, agent ai use, by agent, top agent, ai use by agent, agent runs, triggers, max per run, schedule, signal trigger, needs you, stopped at its limit, run agent on an action, agent connections, required connection, agent skills, follow-on skills, library skills in an agent, buyer questions, rival brief, listing gaps, site audit fixes, business type, for your role, for your site type, agent packs, e-commerce agents, b2b agents, b2c agents, mobile app agents, ceo brief, publish on its own, go live on its own, daily limit, went live notice, can call, run another agent, called by, sub-agents, agent calls agent, send to webhook, what this agent did, agent impact, changes shipped by an agent, agent results, onboarding, onboarding & help, onboarding agent, help agent, setup guide, /setup, recommended agents, which agents should i use, fan-out gap filler, fan-out gaps, prompt portfolio manager, prompts to add, prompts to pause, content plan builder, /content-plan, seasonal prompt planner, /seasonal, ai traffic signups, ai traffic, sign-ups, /traffic, crawler & technical fixer, technical fixer, ai crawlers, robots.txt, gptbot, /tech-fix, shopping feed advisor, feed gaps, product feed, gtin, /feed-advisor, when a brand is added, brand added, new brand trigger, when a page is published, page published, when the catalog syncs, catalog synced, shopping readiness, /shopping, localization, translate pages, /translate, goal, role, filter agents, agent work, i approve first, agent starts on its own]
+keywords: [agents, aeo operator, operator, daily budget, agents a day, daily plan, approve the plan, skip the plan, agent center, chat agents, start here, where to start, first agents, ready to use, ready-to-use agents, use this agent, your agents, agents by brand, agents for each brand, other brand's agents, new agent, create agent, edit agent, delete agent, run now, run now cost, run now estimate, pause agent, resume agent, archive agent, agent ai use, by agent, top agent, ai use by agent, agent runs, triggers, max per run, schedule, signal trigger, needs you, stopped at its limit, run agent on an action, agent connections, required connection, agent skills, follow-on skills, library skills in an agent, buyer questions, rival brief, listing gaps, site audit fixes, business type, for your role, for your site type, agent packs, e-commerce agents, b2b agents, b2c agents, mobile app agents, ceo brief, publish on its own, go live on its own, daily limit, went live notice, can call, run another agent, called by, sub-agents, agent calls agent, send to webhook, what this agent did, agent impact, changes shipped by an agent, agent results, onboarding, onboarding & help, onboarding agent, help agent, setup guide, /setup, recommended agents, which agents should i use, fan-out gap filler, fan-out gaps, prompt portfolio manager, prompts to add, prompts to pause, content plan builder, /content-plan, seasonal prompt planner, /seasonal, ai traffic signups, ai traffic, sign-ups, /traffic, crawler & technical fixer, technical fixer, ai crawlers, robots.txt, gptbot, /tech-fix, shopping feed advisor, feed gaps, product feed, gtin, /feed-advisor, when a brand is added, brand added, new brand trigger, when a page is published, page published, when the catalog syncs, catalog synced, shopping readiness, /shopping, localization, translate pages, /translate, goal, role, filter agents, agent work, i approve first, agent starts on its own]
 synonyms: [my agents, saved agents, automations, scheduled agents, agent templates, ready-made agents, agent gallery, agent history, what does this agent cost, make an agent, change an agent, remove an agent, publish without a click, agent sends to cms, agent runs an agent, chain agents, helper agent, agents for me, agent recommendations, setup help, new member setup, what did my agent do, did my agent work, run an agent on a new brand, agent for new brands, content plan, weekly plan, what to write this week, seasonal prompts, holiday prompts, black friday, ai traffic report, ai visitors who sign up, can chatgpt crawl my site, ai bots blocked, firewall blocks ai bots, what is my feed missing, missing gtin, feed fixes]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [web/messages/en.json, web/src/config/dashboard.ts, web/src/lib/chat/agent-rules.ts, web/src/lib/chat/agent-form.ts, web/src/lib/chat/agent-triggers.ts, web/src/lib/chat/agent-driver.ts, web/src/lib/chat/agent-skills.ts, web/src/lib/chat/agent-connections.ts, web/src/lib/chat/agents/catalog.ts, web/src/lib/content/page-types.ts, web/src/lib/menu-access.ts, web/src/lib/chat/agent-go-live.ts, web/src/lib/chat/go-live.ts, web/src/lib/chat/precedence.ts, web/src/lib/chat/agent-calls.ts, web/src/lib/chat/agent-impact.ts, web/src/lib/chat/untrusted.ts, web/src/lib/chat/key.ts, skills/setup/SKILL.md, skills/content-plan/SKILL.md, skills/seasonal/SKILL.md, skills/traffic/SKILL.md, skills/tech-fix/SKILL.md, web/src/lib/audit/crawler-access.ts, skills/feed-advisor/SKILL.md, web/src/lib/shopping/feed-gaps.ts, web/src/lib/mcp/ready-agents.ts, web/src/lib/actions/brand.ts, web/src/lib/billing/ai-usage-agents.ts]
 ---
-An agent is a saved skill, mode, connections and model that runs in Chat again and again: on a schedule, when Action Center finds a signal, when a KPI changes, when a brand is added, when a page is published, when the product catalog syncs, or when someone clicks **Run now**. **Agents**, a tab of the **Action Center** (formerly Agent Center), lists every agent you can see and offers ready-to-use agents, and each agent has its own page with its triggers, its runs and how much of your monthly AI limit it uses.
+An agent is a saved skill, mode, connections and model that runs in Chat again and again: on a schedule, when Action Center finds a signal, when a KPI changes, when a brand is added, when a page is published, when the product catalog syncs, or when someone clicks **Run now**. **Agents**, a tab of the **Action Center** (formerly Agent Center), lists the agents of the brand you have open and offers ready-to-use agents, and each agent has its own page with its triggers, its runs and how much of your monthly AI limit it uses.
 
 ## Open Agents
 
@@ -24,6 +24,14 @@ Click **Agents** under **Action Center** on the left menu: the **Action Center**
 - **Paused** and **Archived**: agents that are off.
 
 Type in **Search by name or skill** to find an agent by name or by a skill it uses.
+
+## Agents by brand
+
+**Your agents** shows the agents that work on the brand you have open. Switch brands on the left menu, and the list, its counts and the search switch too. An agent on several brands shows under each of them, and one on **All brands** under every brand, with its **Scope** on its card. Each card's last run, outcomes and AI use are for the open brand only.
+
+To run the same ready-to-use agent for each brand, open a brand, set the agent up, then do the same in the next brand. Each brand's agent has its own triggers, runs and limits.
+
+The number beside **Your agents** counts the brand's agents, archived ones left out. Your plan's limit on active agents covers all brands together. An agent whose brands were all deleted shows under every brand, so you can edit or archive it.
 
 ## Ready-to-use agents
 
@@ -91,7 +99,7 @@ Click an agent's name to jump to its full card in the list below, which says wha
 
 ## Agency Client Reporter
 
-**Agency Client Reporter** runs on the 1st of each month at 09:00 on **Auto, ask before changes**. It is made for agencies. It starts on **All brands**, so each run writes one report per brand in its scope: last month against the month before, with citations, mentions, share of voice, what changed and the next actions. Its skill is **Weekly report** (**/report**), and its instructions ask for the month instead of the week; you can change them. Narrow it to a few client brands under **Scope**. Search Console is optional.
+**Agency Client Reporter** runs on the 1st of each month at 09:00 on **Auto, ask before changes**. It is made for agencies. It starts on the brand you have open; add more under **Scope**, or pick **All brands**, and each brand gets its own report: last month against the month before, with citations, mentions, share of voice, what changed and the next actions. Its skill is **Weekly report** (**/report**), and its instructions ask for the month instead of the week; you can change them. Search Console is optional.
 
 ## What each card shows
 
@@ -138,7 +146,7 @@ A run that took nothing live shows "—". Once the run has ended and one of its 
 
 Admins and Managers see the buttons they may use:
 
-- **Run now** asks first, with how many brands get a run and what it may use (see **What Run now may use**). Its message opens the agent's runs. Clicking again within a minute starts nothing.
+- **Run now** asks first, with which brands get a run and what it may use (see **What Run now may use**). Its message opens the agent's runs. Clicking again within a minute starts nothing.
 - **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.
 - Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.
 - An archived agent has **Restore**, which brings it back paused.
@@ -149,9 +157,9 @@ The demo brand's sample agents show their runs, but running or changing one open
 
 ## What Run now may use
 
-**Run now** queues one run for each brand in the agent's scope that you may use. Before it starts, it says how many brands get a run and what pays: your plan's AI usage, or your own key, by its provider.
+**Run now** on a card runs the agent on the brand you have open; on the agent's page, on each brand in its scope that you may use. It first says where it runs and what pays: your plan's AI usage, or your own key.
 
-On your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, the question says how much of your monthly AI limit is left, in amber when that's less than the estimate.
+On your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, you see how much of the limit is left, in amber when that's less than the estimate.
 
 An agent with no runs in the last 30 days shows **No estimate yet**. On your own key, or for the **AEO Operator**, there is no estimate.
 

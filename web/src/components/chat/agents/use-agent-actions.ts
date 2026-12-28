@@ -104,7 +104,7 @@ export function useAgentActions(
       setBusy({ id: agent.id, button });
       try {
         if (button === 'run') {
-          const answer = await runAgentNow(agent.id);
+          const answer = await runAgentNow(agent.id, agent.onBrand?.id);
           if (!answer.ok) return refused(button, answer);
           const fresh = answer.runs.filter((run) => !run.repeated);
           // The way to the runs it queued: the agent's Runs.

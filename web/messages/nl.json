@@ -9477,6 +9477,7 @@
     "runConfirm": {
       "title": "{name} nu uitvoeren?",
       "brands": "{count, plural, one {Draait voor # merk} other {Draait voor # merken, één uitvoering per merk}}",
+      "onBrand": "Draait alleen voor {brand}, het merk dat u open hebt.",
       "usage": "Verbruikt het AI-gebruik van uw abonnement.",
       "usageCap": "Verbruikt het AI-gebruik van uw abonnement: hoogstens {cap} van uw maandelijkse AI-limiet per uitvoering.",
       "usageAverage": "Zijn uitvoeringen gebruikten de afgelopen 30 dagen elk ongeveer {average}.",
@@ -9918,7 +9919,7 @@
     "closeDenial": "Sluiten",
     "list": {
       "newAgent": "Nieuwe agent",
-      "activeTip": "{active, plural, one {# agent actief} other {# agents actief}}{limit, select, none {} other { · uw abonnement staat maximaal {limit} actieve agents toe}}",
+      "countTip": "{total, plural, one {# agent voor dit merk} other {# agents voor dit merk}}, {active} actief{limit, select, none {} other { · uw abonnement staat maximaal {limit} actieve agents toe voor alle merken samen}}",
       "tabsLabel": "Weer te geven agents",
       "tabs": {
         "mine": "Van mij",

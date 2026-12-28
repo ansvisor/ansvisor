@@ -142,13 +142,16 @@ export type ScheduleListRead =
     }
   | { ok: false };
 
-/** The Scheduled page's rows (W3-03). */
-export async function listChatSchedules(): Promise<ScheduleListRead> {
+/**
+ * The Scheduled page's rows (W3-03); with `brandId`, only the jobs about
+ * that brand or no brand, for Action Center › Agents.
+ */
+export async function listChatSchedules(brandId?: string): Promise<ScheduleListRead> {
   try {
     const me = await reader();
     if (!me) return { ok: false };
     const [list, active] = await Promise.all([
-      readScheduleList(me.read),
+      readScheduleList(me.read, new Date(), brandId),
       countActiveSchedules(me.read.organizationId),
     ]);
     return {

@@ -9471,6 +9471,7 @@
     "runConfirm": {
       "title": "Uruchomić {name} teraz?",
       "brands": "{count, plural, one {Uruchamia się dla # marki} few {Uruchamia się dla # marek, po jednym uruchomieniu na markę} many {Uruchamia się dla # marek, po jednym uruchomieniu na markę} other {Uruchamia się dla # marki, po jednym uruchomieniu na markę}}",
+      "onBrand": "Uruchamia się tylko dla marki {brand}, którą masz otwartą.",
       "usage": "Zużywa limit AI Twojego planu.",
       "usageCap": "Zużywa limit AI Twojego planu: maksymalnie {cap} miesięcznego limitu AI na uruchomienie.",
       "usageAverage": "W ciągu ostatnich 30 dni każde jego uruchomienie zużyło około {average}.",
@@ -9912,7 +9913,7 @@
     "closeDenial": "Zamknij",
     "list": {
       "newAgent": "Nowy agent",
-      "activeTip": "{active, plural, one {# aktywny agent} few {# aktywne agenty} many {# aktywnych agentów} other {# aktywnego agenta}}{limit, select, none {} other { · Twój plan obejmuje maksymalnie {limit}}}",
+      "countTip": "{total, plural, one {# agent dla tej marki} few {# agenty dla tej marki} many {# agentów dla tej marki} other {# agenta dla tej marki}}, aktywne: {active}{limit, select, none {} other { · Twój plan obejmuje maksymalnie {limit} aktywnych łącznie dla wszystkich marek}}",
       "tabsLabel": "Agenci do wyświetlenia",
       "tabs": {
         "mine": "Moje",

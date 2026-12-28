@@ -9481,6 +9481,7 @@
     "runConfirm": {
       "title": "Exécuter {name} maintenant ?",
       "brands": "{count, plural, one {S'exécute sur # marque} other {S'exécute sur # marques, une exécution chacune}}",
+      "onBrand": "S'exécute uniquement sur {brand}, la marque ouverte.",
       "usage": "Utilise l'usage IA de votre forfait.",
       "usageCap": "Utilise l'usage IA de votre forfait : au plus {cap} de votre limite mensuelle d'IA par exécution.",
       "usageAverage": "Ses exécutions ont utilisé environ {average} chacune ces 30 derniers jours.",
@@ -9922,7 +9923,7 @@
     "closeDenial": "Fermer",
     "list": {
       "newAgent": "Nouvel agent",
-      "activeTip": "{active, plural, one {# agent actif} other {# agents actifs}}{limit, select, none {} other { · votre forfait en conserve jusqu'à {limit} actifs}}",
+      "countTip": "{total, plural, one {# agent pour cette marque} other {# agents pour cette marque}}, actifs : {active}{limit, select, none {} other { · votre forfait en conserve jusqu'à {limit} actifs, toutes marques confondues}}",
       "tabsLabel": "Agents à afficher",
       "tabs": {
         "mine": "Les miens",

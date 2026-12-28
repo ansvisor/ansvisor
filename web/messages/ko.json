@@ -9452,6 +9452,7 @@
     "runConfirm": {
       "title": "{name}을(를) 지금 실행할까요?",
       "brands": "{count, plural, other {브랜드 #개에서 실행(브랜드마다 1회)}}",
+      "onBrand": "현재 열려 있는 브랜드 {brand}에서만 실행됩니다.",
       "usage": "플랜의 AI 사용량을 사용합니다.",
       "usageCap": "플랜의 AI 사용량을 사용합니다. 실행당 월간 AI 한도의 최대 {cap}입니다.",
       "usageAverage": "최근 30일 동안 실행당 약 {average}를 사용했습니다.",
@@ -9893,7 +9894,7 @@
     "closeDenial": "닫기",
     "list": {
       "newAgent": "새 에이전트",
-      "activeTip": "{active, plural, other {에이전트 #개 활성}}{limit, select, none {} other { · 현재 플랜에서는 최대 {limit}개까지 활성화 유지}}",
+      "countTip": "{total, plural, other {이 브랜드의 에이전트 #개}}, 활성 {active}개{limit, select, none {} other { · 현재 플랜에서는 모든 브랜드를 합쳐 최대 {limit}개까지 활성화 유지}}",
       "tabsLabel": "표시할 에이전트",
       "tabs": {
         "mine": "내 항목",

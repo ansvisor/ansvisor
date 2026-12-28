@@ -1167,6 +1167,149 @@ describe('reading', () => {
     expect(manager.agents.map((a) => a.id)).toEqual([shared.id]);
   });
 
+  describe('one brand’s agents (the brand on screen)', () => {
+    const listOf = async (
+      userId: string,
+      brandId: string,
+      view: 'mine' | 'workspace' | 'paused' | 'archived' = 'mine',
+      q?: string,
+    ) => agents.listAgents(await ctxOf(userId), { view, brandId, q }, NOW);
+    const names = (list: { agents: { name: string }[] }) => list.agents.map((a) => a.name).sort();
+
+    it('lists the ones whose scope has the brand, All brands and several brands too', async () => {
+      await create(PEOPLE.manager, { name: 'Only A', scope: { brand_ids: [BRAND] } });
+      await create(PEOPLE.manager, { name: 'Only B', scope: { brand_ids: [BRAND_2] } });
+      await create(PEOPLE.manager, { name: 'Both', scope: { brand_ids: [BRAND, BRAND_2] } });
+      await create(PEOPLE.manager, { name: 'Every', scope: { all_brands: true } });
+
+      const a = await listOf(PEOPLE.manager, BRAND);
+      expect(names(a)).toEqual(['Both', 'Every', 'Only A']);
+      // Run now from here runs on this brand only.
+      expect(a.agents.map((agent) => agent.runBrands)).toEqual([1, 1, 1]);
+      expect(a.agents.find((agent) => agent.name === 'Every')?.scope.allBrands).toBe(true);
+      expect(names(await listOf(PEOPLE.manager, BRAND_2))).toEqual(['Both', 'Every', 'Only B']);
+      // Nothing runs on the demo brand: not even an agent on All brands.
+      expect(names(await listOf(PEOPLE.manager, DEMO))).toEqual([]);
+      // The search too.
+      expect(names(await listOf(PEOPLE.manager, BRAND, 'mine', 'only'))).toEqual(['Only A']);
+    });
+
+    it('counts only them, in every tab and beside the title', async () => {
+      const other = await ctxOf(PEOPLE.otherManager);
+      const manager = await ctxOf(PEOPLE.manager);
+      await create(PEOPLE.manager, { name: 'Mine A', scope: { brand_ids: [BRAND] } });
+      const shared = await create(PEOPLE.otherManager, {
+        name: 'Shared A',
+        visibility: 'workspace',
+        scope: { brand_ids: [BRAND] },
+      });
+      await agents.changeAgentState(other, shared.id, 'activate', NOW);
+      const paused = await create(PEOPLE.manager, {
+        name: 'Paused B',
+        scope: { brand_ids: [BRAND_2] },
+      });
+      await agents.changeAgentState(manager, paused.id, 'activate', NOW);
+      await agents.changeAgentState(manager, paused.id, 'pause', NOW);
+      const old = await create(PEOPLE.manager, { name: 'Old B', scope: { brand_ids: [BRAND_2] } });
+      await agents.changeAgentState(manager, old.id, 'archive', NOW);
+
+      expect(await listOf(PEOPLE.manager, BRAND)).toMatchObject({
+        counts: { mine: 1, workspace: 1, paused: 0, archived: 0 },
+        total: 2,
+        active: 1,
+      });
+      expect(await listOf(PEOPLE.manager, BRAND_2)).toMatchObject({
+        counts: { mine: 1, workspace: 0, paused: 1, archived: 1 },
+        total: 1,
+        active: 0,
+        // The plan's cap is the workspace's, whatever the brand.
+        activeInWorkspace: 1,
+      });
+    });
+
+    it('shows the runs, outcomes and AI use on that brand only', async () => {
+      const { id } = await create(PEOPLE.manager, {
+        name: 'Both',
+        scope: { brand_ids: [BRAND, BRAND_2] },
+      });
+      const ran = (brand_id: string, usage_share: number, at: string, outcome: string) => ({
+        id: `run-${brand_id}-${at}`,
+        organization_id: ORG,
+        agent_id: id,
+        agent_version: 1,
+        brand_id,
+        trigger_kind: 'manual',
+        acting_user_id: PEOPLE.manager,
+        status: 'done',
+        max_share: 0.1,
+        usage_share,
+        outcome,
+        queued_at: at,
+        started_at: at,
+        finished_at: at,
+      });
+      const ago = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
+      db.tables.chat_agent_runs.push(
+        ran(BRAND, 0.01, ago(3), 'improved'),
+        ran(BRAND_2, 0.03, ago(1), 'declined'),
+      );
+      usage.shares = {
+        unlimited: false,
+        byAgent: new Map([[id, { share: 0.04, ownKeyShare: 0, runs: 2 }]]),
+      };
+      const [onA] = (await listOf(PEOPLE.manager, BRAND)).agents;
+      expect(onA.lastRun?.at).toBe(ago(3));
+      expect(onA.outcomes30d).toMatchObject({ improved: 1, declined: 0 });
+      expect(onA.usage30d).toEqual({ share: 0.01, ownKeyShare: 0, runs: 1 });
+      const [onB] = (await listOf(PEOPLE.manager, BRAND_2)).agents;
+      expect(onB.lastRun?.at).toBe(ago(1));
+      expect(onB.outcomes30d).toMatchObject({ improved: 0, declined: 1 });
+      expect(onB.usage30d).toEqual({ share: 0.03, ownKeyShare: 0, runs: 1 });
+      // Without a brand, all of it, as before.
+      const [all] = (await agents.listAgents(await ctxOf(PEOPLE.manager), { view: 'mine' }, NOW))
+        .agents;
+      expect(all.usage30d).toEqual({ share: 0.04, ownKeyShare: 0, runs: 2 });
+    });
+
+    it('keeps an agent whose brands are all gone under each brand, to fix or archive', async () => {
+      await create(PEOPLE.manager, { name: 'Lost', scope: { brand_ids: [BRAND_2] } });
+      expect(names(await listOf(PEOPLE.manager, BRAND))).toEqual([]);
+      db.tables.brands = db.tables.brands.filter((b) => b.id !== BRAND_2);
+      expect(names(await listOf(PEOPLE.manager, BRAND))).toEqual(['Lost']);
+      expect(names(await listOf(PEOPLE.manager, DEMO))).toEqual([]);
+    });
+
+    it('says nothing of a brand the person can’t use, or another workspace’s', async () => {
+      await create(PEOPLE.manager, { name: 'Every', scope: { all_brands: true } });
+      await create(PEOPLE.manager, {
+        name: 'Shared B',
+        visibility: 'workspace',
+        scope: { brand_ids: [BRAND_2] },
+      });
+      const manager = await ctxOf(PEOPLE.manager);
+      const none = {
+        agents: [],
+        counts: { mine: 0, workspace: 0, paused: 0, archived: 0 },
+        total: 0,
+        active: 0,
+      };
+      const limited = { ...manager, viewer: { ...manager.viewer, brandAccess: [BRAND] } };
+      expect(
+        await agents.listAgents(limited, { view: 'workspace', brandId: BRAND_2 }, NOW),
+      ).toMatchObject(none);
+      expect(
+        names(await agents.listAgents(limited, { view: 'mine', brandId: BRAND }, NOW)),
+      ).toEqual(['Every']);
+      expect(
+        await agents.listAgents(
+          manager,
+          { view: 'mine', brandId: '99999999-9999-4999-8999-999999999999' },
+          NOW,
+        ),
+      ).toMatchObject(none);
+    });
+  });
+
   it("gives each row the buttons the detail's `can` gives, as Settings › Chat keeps them", async () => {
     const shared = await create(PEOPLE.manager, { name: 'Shared', visibility: 'workspace' });
     const manager = await ctxOf(PEOPLE.manager);
