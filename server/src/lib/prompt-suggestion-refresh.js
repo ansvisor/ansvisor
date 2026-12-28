@@ -187,6 +187,8 @@ const MIN_SUGGESTIONS = 15;
  */
 export const SUGGESTIONS_PER_REFRESH = 100;
 export const SUGGESTIONS_ON_SMALL_PLANS = 50;
+/** How many follow-up questions are read for each suggestion asked for from them alone. */
+const FOLLOW_UPS_READ = 2;
 
 /**
  * Suggestions a brand keeps waiting at most (owner, 2026-12-22): a new list
@@ -615,14 +617,15 @@ async function generateSuggestions(
   // The follow-up questions ChatGPT suggested after the brand's answers
   // (#3530), read from stored answers — [] without any, which keeps every
   // prompt block below unchanged.
-  // From the follow-ups alone, as many as the list asks for.
+  // From the follow-ups alone, twice as many as the list asks for: some only
+  // make sense inside their conversation or repeat each other, and are skipped.
+  // None a suggestion was already written from.
   const followUpCandidates = skip('follow_up')
     ? []
-    : await getFollowUpSuggestionCandidates(
-        brandId,
-        ctx.existingPromptTexts,
-        only === 'follow_up' ? { limit: target } : undefined,
-      );
+    : await getFollowUpSuggestionCandidates(brandId, ctx.existingPromptTexts, {
+        used: keep ? ['added', 'new'] : ['added'],
+        ...(only === 'follow_up' ? { limit: target * FOLLOW_UPS_READ } : {}),
+      });
 
   // The tracked prompts whose answers name competitors and not the brand
   // (00739), read from stored answers — [] without any, like the others.
@@ -691,7 +694,11 @@ async function generateSuggestions(
 
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
-  const parts = Math.max(1, Math.ceil(listTarget / SUGGESTIONS_PER_CALL));
+  // From the follow-ups alone, a part more for every four: what one part
+  // writes, another may have too, or the brand may already track.
+  const asked =
+    only === 'follow_up' ? Math.min(onlyCount, Math.ceil(listTarget * 1.25)) : listTarget;
+  const parts = Math.max(1, Math.ceil(asked / SUGGESTIONS_PER_CALL));
   const results = await Promise.allSettled(
     Array.from({ length: parts }, (_, part) =>
       generatePart({
@@ -734,7 +741,7 @@ async function generateSuggestions(
     );
   }
   return {
-    suggestions: mergeParts(written, listTarget),
+    suggestions: mergeParts(written, asked),
     gscCandidates,
     gaCandidates,
     followUpCandidates,
@@ -848,7 +855,7 @@ ${
   }${
     only
       ? `
-- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write ${only === 'gap' ? `up to ${SUGGESTIONS_PER_GAP} suggestions for each gap listed, each asking its need a different way` : 'one suggestion for each item listed'}, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
+- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write ${only === 'gap' ? `up to ${SUGGESTIONS_PER_GAP} suggestions for each gap listed, each asking its need a different way` : `one suggestion for each item listed${only === 'follow_up' ? `, leaving out the ones to skip and any that ask what another already asks, until you have ${SUGGESTIONS_PER_CALL} or the list ends` : ''}`}, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
       : ''
   }${fit ? `\n${fit}` : ''}${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogOnly
@@ -1532,7 +1539,8 @@ export async function refreshBrandSuggestions(
 
   const written = await replaceNewSuggestions(
     brandId,
-    onlyRowSource ? rows.filter((row) => row.source === onlyRowSource) : rows,
+    // More are asked for than the list takes when they come from follow-ups.
+    onlyRowSource ? rows.filter((row) => row.source === onlyRowSource).slice(0, target) : rows,
     log,
     { keep },
   );

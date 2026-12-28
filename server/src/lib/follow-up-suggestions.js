@@ -15,6 +15,7 @@
 import supabaseAdmin from '../config/supabase.js';
 import { isCoveredByTokenSets, promptTokenSets } from './gsc-suggestions.js';
 import { logger } from './logger.js';
+import { readAllRpcRows } from './rpc-pages.js';
 
 const WINDOW_DAYS = 30;
 /** The most recent answers read; enough for a month of ChatGPT on a large brand. */
@@ -82,7 +83,9 @@ export function composeFollowUpCandidates(
  *
  * @param {string} brandId
  * @param {string[]} existingPromptTexts
- * @param {{ limit?: number }} [opts]
+ * @param {{ limit?: number, used?: string[] }} [opts] `used`: the statuses of
+ *   suggestions whose question isn't offered again ('new' still waits, 'added'
+ *   is tracked); dismissed ones never are for WINDOW_DAYS
  */
 export async function getFollowUpSuggestionCandidates(brandId, existingPromptTexts, opts) {
   try {
@@ -99,17 +102,25 @@ export async function getFollowUpSuggestionCandidates(brandId, existingPromptTex
     if (error) throw new Error(error.message);
     if (!rows || rows.length === 0) return [];
 
-    // Questions behind recently dismissed follow-up suggestions stay off the table.
-    const { data: dismissed } = await supabaseAdmin
-      .from('prompt_suggestions')
-      .select('source_data')
-      .eq('brand_id', brandId)
-      .eq('source', 'chatgpt')
-      .eq('status', 'dismissed')
-      .gte('updated_at', since);
+    // Questions behind recently dismissed follow-up suggestions stay off the
+    // table, and the ones a suggestion was already written from (`used`).
+    const { data: behind, error: behindError } = await readAllRpcRows(
+      'follow-up suggestions',
+      (from, to) =>
+        supabaseAdmin
+          .from('prompt_suggestions')
+          .select('id, status, updated_at, source_data')
+          .eq('brand_id', brandId)
+          .eq('source', 'chatgpt')
+          .in('status', ['dismissed', ...(opts?.used ?? [])])
+          .order('id', { ascending: true })
+          .range(from, to),
+    );
+    if (behindError) throw new Error(behindError.message);
     const excluded = new Set(
-      (dismissed || [])
-        .map((d) => d.source_data?.question)
+      behind
+        .filter((s) => s.status !== 'dismissed' || Date.parse(s.updated_at) >= Date.parse(since))
+        .map((s) => s.source_data?.question)
         .filter((q) => typeof q === 'string')
         .map(followUpKey),
     );
