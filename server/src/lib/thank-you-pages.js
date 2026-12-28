@@ -11,10 +11,10 @@
  * record_thank_you_conversion, which reads the page again and keeps the
  * rules: once per visitor per page a day, and never after the site's own
  * call, form or Shopify order, or (00619) its analytics event or embedded
- * form, of the same goal. One of those that comes after removes the page's
- * conversions of its goal (dropThankYouPages). A
- * test from the Settings card's Test link that reaches a page notes a test
- * conversion of its goal instead, and stores nothing.
+ * form, of the same kind (orders and bookings, or forms, 00761). One of
+ * those that comes after removes the page's conversions of its kind
+ * (dropThankYouPages). A test from the Settings card's Test link that
+ * reaches a page notes a test conversion of its goal instead, and stores nothing.
  *
  * Best effort: a read or a write that fails (a server deployed before 00616
  * is applied) is logged, and the pageview stays stored as before.
@@ -143,7 +143,7 @@ export async function countThankYouPages(brandId, row, rawUrl) {
 /**
  * A stored call, form, Shopify order, analytics event or embedded form (a
  * conversion row of storeEvent): the visitor's thank-you page conversions
- * of its goal from the 30 minutes before go (drop_thank_you_conversions),
+ * of its kind from the 30 minutes before go (drop_thank_you_conversions),
  * so the site's own count wins.
  */
 export async function dropThankYouPages(brandId, row) {
@@ -183,4 +183,3 @@ export async function thankYouTest(brandId, test, rawUrl) {
 // Test hook — what is read depends on what is remembered.
 export function clearThankYouPages() {
   remembered.clear();
-}
