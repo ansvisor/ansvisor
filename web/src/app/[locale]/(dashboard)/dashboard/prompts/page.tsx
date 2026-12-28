@@ -2337,7 +2337,11 @@ export default function PromptsPage() {
   const rival = pickedRival?.brandId === activeBrandId ? pickedRival.rival : null;
   const changeRival = useCallback(
     (next: PickedRival | null) =>
-      setPickedRival(next && { brandId: activeBrandId, rival: { id: next.id, name: next.name } }),
+      setPickedRival(
+        next && activeBrandId
+          ? { brandId: activeBrandId, rival: { id: next.id, name: next.name } }
+          : null,
+      ),
     [activeBrandId],
   );
   const canExport =

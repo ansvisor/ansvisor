@@ -31,6 +31,7 @@ type PromptsRead =
   | 'tablePage'
   | 'matching'
   | 'moves'
+  | 'rivalLeads'
   | 'platformFigures'
   | 'citationPositions'
   | 'origins'
