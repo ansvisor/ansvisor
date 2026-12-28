@@ -40,7 +40,16 @@ vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: async () => ({ limits: { features } }),
 }));
 
-const { logAgentRun, logExport, logImport, logMcpAudit, logSkillUsed } = await import('./usage');
+const {
+  logAgentRun,
+  logContentWritten,
+  logExport,
+  logImport,
+  logMcpAudit,
+  logSkillUsed,
+  logSuggestions,
+  opportunityDecision,
+} = await import('./usage');
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 const BRAND = '22222222-2222-4222-8222-222222222222';
@@ -166,6 +175,50 @@ describe('logExport, logImport and logMcpAudit', () => {
     await logImport({ ...who, kind: 'competitors', rows: 1 });
     await logMcpAudit({ ...who, auditId: AGENT });
     expect(inserted).toEqual([]);
+  });
+});
+
+describe('logContentWritten and logSuggestions', () => {
+  const who = { organizationId: ORG, brandId: BRAND, userId: USER };
+
+  it('write the kind, how many and through what, nothing more', async () => {
+    await logContentWritten({ ...who, kind: 'page', draftId: AGENT, via: 'mcp' });
+    await logSuggestions({ ...who, kind: 'prompt', decision: 'accepted', count: 40 });
+    await logSuggestions({ ...who, kind: 'topic', decision: 'dismissed', count: 1, via: 'chat' });
+    await logSuggestions({ ...who, kind: 'topic', decision: 'dismissed', count: 0 });
+    const row = { organization_id: ORG, brand_id: BRAND, actor_id: USER };
+    const none = { target_type: null, target_id: null };
+    expect(inserted).toEqual([
+      {
+        ...row,
+        action: 'content.written',
+        target_type: 'draft',
+        target_id: AGENT,
+        details: { kind: 'page', count: 1, via: 'mcp' },
+      },
+      { ...row, ...none, action: 'suggestion.accepted', details: { kind: 'prompt', count: 40 } },
+      {
+        ...row,
+        ...none,
+        action: 'suggestion.dismissed',
+        details: { kind: 'topic', count: 1, via: 'chat' },
+      },
+    ]);
+  });
+
+  it('write nothing on a plan without the log', async () => {
+    features = [];
+    await logContentWritten({ ...who, kind: 'page' });
+    await logSuggestions({ ...who, kind: 'prompt', decision: 'accepted', count: 1 });
+    expect(inserted).toEqual([]);
+  });
+
+  it('take up or dismiss an opportunity once', () => {
+    expect(opportunityDecision('new', 'dismissed')).toBe('dismissed');
+    expect(opportunityDecision('dismissed', 'dismissed')).toBeNull();
+    expect(opportunityDecision('reviewed', 'in_progress')).toBe('accepted');
+    expect(opportunityDecision('in_progress', 'done')).toBeNull();
+    expect(opportunityDecision('new', 'reviewed')).toBeNull();
   });
 });
 

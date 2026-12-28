@@ -25593,6 +25593,8 @@
         "share": "共有リンク",
         "notification": "通知",
         "agent": "エージェントとスキル",
+        "content": "コンテンツ",
+        "suggestion": "提案",
         "site_audit": "サイト監査",
         "export": "ファイルのエクスポート",
         "import": "インポート"
@@ -25727,6 +25729,19 @@
         "import": {
           "added": "データをインポートしました"
         },
+        "content": {
+          "written": "コンテンツを作成させました"
+        },
+        "suggestion": {
+          "accepted": "提案を承認しました",
+          "accepted_prompt": "{count, plural, other {#件のPromptの提案}}を承認しました",
+          "accepted_topic": "{count, plural, other {#件のトピックの提案}}を承認しました",
+          "accepted_opportunity": "{count, plural, other {#件のコンテンツの機会}}を承認しました",
+          "dismissed": "提案を却下しました",
+          "dismissed_prompt": "{count, plural, other {#件のPromptの提案}}を却下しました",
+          "dismissed_topic": "{count, plural, other {#件のトピックの提案}}を却下しました",
+          "dismissed_opportunity": "{count, plural, other {#件のコンテンツの機会}}を却下しました"
+        },
         "site_audit": {
           "started": "{count, plural, other {#ページ}}のサイト監査を開始しました"
         }
@@ -25736,7 +25751,9 @@
       "via": {
         "dashboard": "ダッシュボードから",
         "api": "Public API経由",
-        "mcp": "MCP経由"
+        "mcp": "MCP経由",
+        "chat": "Chat経由",
+        "agent": "エージェント経由"
       },
       "areaGroups": {
         "access": "セキュリティとアクセス",
@@ -25774,6 +25791,14 @@
       },
       "runSkills": "{count, plural, other {スキル: {list}}}",
       "skillPickedByChat": "チャットが選択",
+      "contentKinds": {
+        "page": "新しいページ",
+        "optimization": "ページの最適化",
+        "edits": "{count, plural, other {#件の編集}}",
+        "brief": "コンテンツブリーフ",
+        "faqs": "{count, plural, other {#ページ}}分のFAQ",
+        "ads": "{count, plural, other {#件の広告下書き}}"
+      },
       "transferRows": "{count, plural, other {#行}}",
       "transferKinds": {
         "prompts": "Prompts",

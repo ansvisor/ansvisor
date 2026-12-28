@@ -33,7 +33,15 @@ import {
   type DayWindow,
 } from '@/lib/insights-windows';
 import { API_BASE_URL } from '@/config/api';
-import { logAfterAnswer, logMcpAudit } from '@/lib/activity-log/usage';
+import {
+  logAfterAnswer,
+  logContentWritten,
+  logMcpAudit,
+  logSuggestions,
+  opportunityDecision,
+  type SuggestionDecision,
+} from '@/lib/activity-log/usage';
+import type { SuggestionKind } from '@/lib/activity-log/actions';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
 import { PLANS, type Feature, getMinimumPlanForFeature, hasFeature, isCloud } from '@/config/plans';
 import { assertSubscriptionActive } from '@/lib/mcp/subscription-gate';
@@ -657,6 +665,20 @@ export async function listTopicSuggestionsFor(
   return (data ?? []) as TopicSuggestionRow[];
 }
 
+/** A suggestion decided through MCP, in the activity log (#3891): not waited for. */
+function noteDecided(
+  auth: McpAuthContext,
+  brandId: string,
+  kind: SuggestionKind,
+  decision: SuggestionDecision,
+): void {
+  const { organizationId, userId } = auth;
+  if (!organizationId) return;
+  logAfterAnswer(() =>
+    logSuggestions({ organizationId, brandId, userId, kind, decision, count: 1, via: 'mcp' }),
+  );
+}
+
 export interface DismissedTopicSuggestion {
   id: string;
   status: 'dismissed';
@@ -691,6 +713,7 @@ export async function dismissTopicSuggestionFor(
     .select('id, status')
     .single();
   if (error) throw new Error(error.message);
+  noteDecided(auth, ownership.brand_id, 'topic', 'dismissed');
 
   return { id: data.id, status: 'dismissed' };
 }
@@ -742,6 +765,7 @@ export async function acceptTopicSuggestionFor(
     })
     .eq('id', suggestionId);
   if (updateErr) throw new Error(updateErr.message);
+  noteDecided(auth, suggestion.brand_id, 'topic', 'accepted');
 
   return { suggestion_id: suggestionId, topic_id: topic.id, topic_name: topic.name };
 }
@@ -866,6 +890,7 @@ export async function dismissPromptSuggestionFor(
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;
+  noteDecided(auth, owned.brand_id, 'prompt', 'dismissed');
 
   return { id: data.id, status: 'dismissed' };
 }
@@ -1080,6 +1105,7 @@ export async function acceptPromptSuggestionFor(
   // Its keyword analysis (funnel stage, Demand) within minutes, and on the
   // brand's first day its first answers too.
   await askNewPromptVolumes(brand.id, { firstPicks: true });
+  noteDecided(auth, brand.id, 'prompt', 'accepted');
 
   return {
     suggestion_id: suggestionId,
@@ -1591,6 +1617,13 @@ export async function generateBriefFor(
     generated_at: string;
     regenerated?: boolean;
   };
+  if (body.regenerated) {
+    const { organizationId, userId } = auth;
+    const brandId = ownership.brand_id;
+    logAfterAnswer(() =>
+      logContentWritten({ organizationId, brandId, userId, kind: 'brief', via: 'mcp' }),
+    );
+  }
 
   return {
     id: opportunityId,
@@ -2082,6 +2115,8 @@ export async function updateOpportunityStatusFor(
     .single();
 
   if (error) throw new Error(error.message);
+  const decision = opportunityDecision(ownership.status, status);
+  if (decision) noteDecided(auth, ownership.brand_id, 'opportunity', decision);
 
   return {
     id: data.id,

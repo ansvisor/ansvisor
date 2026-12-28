@@ -15,6 +15,7 @@ import {
 } from '../lib/content-delivery.js';
 import { publishContentPage } from '../lib/cms-publish.js';
 import { logCmsSend } from '../lib/activity-log.js';
+import { logContentWritten, viaOf } from '../lib/activity-usage.js';
 import { takeDownContentPage } from '../lib/cms-take-down.js';
 import { checkFramerPublished } from '../lib/cms/framer-status.js';
 import { checkWebflowPublished } from '../lib/cms/webflow-status.js';
@@ -740,6 +741,10 @@ router.post('/hubspot-status', cmsStatusLimiter, async (req, res) => {
   }
 });
 
+/** Content the person had the agent write, in the activity log (#3891): not waited for. */
+const noteWritten = (req, written) =>
+  void logContentWritten({ ...written, actorId: req.user.id, via: viaOf(req) });
+
 const rebuildBody = z.object({
   // guid, not uuid: brand ids aren't all RFC 4122 versions (seeded ones).
   brandId: z.guid(),
@@ -760,8 +765,9 @@ router.post('/:draftId/brief', async (req, res) => {
   }
   const { brandId, sources, rules } = parsed.data;
   try {
-    await assertBrandAccess(brandId, req.user.id);
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
     const brief = await rebuildDraftBrief({ draftId: draftId.data, brandId, sources, rules });
+    noteWritten(req, { orgId, brandId, draftId: draftId.data, kind: 'brief' });
     return res.json({ brief });
   } catch (err) {
     if (err instanceof PlanLimitError) {
@@ -832,8 +838,15 @@ router.post('/:draftId/suggestions', async (req, res) => {
   }
   const { brandId, ...input } = parsed.data;
   try {
-    await assertBrandAccess(brandId, req.user.id);
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
     const result = await fixDraftRules({ draftId: draftId.data, brandId, input });
+    noteWritten(req, {
+      orgId,
+      brandId,
+      draftId: draftId.data,
+      kind: 'edits',
+      count: result.count,
+    });
     return res.json(result);
   } catch (err) {
     if (err instanceof PlanLimitError) {
@@ -870,8 +883,18 @@ router.post('/:draftId/handoff', async (req, res) => {
   }
   const { brandId, ...input } = parsed.data;
   try {
-    await assertBrandAccess(brandId, req.user.id);
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
     const result = await handOffDraft({ draftId: draftId.data, brandId, input });
+    // One the editor hands off on its own is nobody's.
+    if (input.origin === 'person') {
+      noteWritten(req, {
+        orgId,
+        brandId,
+        draftId: draftId.data,
+        kind: 'edits',
+        count: result.count,
+      });
+    }
     return res.json(result);
   } catch (err) {
     if (err instanceof PlanLimitError) {
@@ -909,8 +932,9 @@ router.post('/:draftId/write', async (req, res) => {
   }
   const { brandId, ...input } = parsed.data;
   try {
-    await assertBrandAccess(brandId, req.user.id);
-    const result = await startDraftWriting({ draftId: draftId.data, brandId, input });
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
+    const { kind, ...result } = await startDraftWriting({ draftId: draftId.data, brandId, input });
+    noteWritten(req, { orgId, brandId, draftId: draftId.data, kind });
     return res.status(202).json(result);
   } catch (err) {
     if (err instanceof PlanLimitError) {
@@ -945,13 +969,14 @@ router.post('/:draftId/rewrite', async (req, res) => {
   }
   const { brandId, ...input } = parsed.data;
   try {
-    await assertBrandAccess(brandId, req.user.id);
-    const result = await startDraftWriting({
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
+    const { kind, ...result } = await startDraftWriting({
       draftId: draftId.data,
       brandId,
       input,
       rewrite: true,
     });
+    noteWritten(req, { orgId, brandId, draftId: draftId.data, kind });
     return res.status(202).json(result);
   } catch (err) {
     if (err instanceof PlanLimitError) {

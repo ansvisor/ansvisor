@@ -5,7 +5,8 @@ import { PlanLimitError, getOrgPlan } from './plan-guard.js';
 
 /**
  * How a workspace is used, in its activity log (#3891), for what runs here:
- * Site Audits a person starts, exports sent to their own Google Sheets, Docs
+ * content a person has written, content opportunities they accept or dismiss,
+ * Site Audits they start, exports sent to their own Google Sheets, Docs
  * or Notion, and data imported. The web app writes the rest
  * (web/src/lib/activity-log/usage.ts, and the kinds in transfers.ts).
  *
@@ -14,6 +15,15 @@ import { PlanLimitError, getOrgPlan } from './plan-guard.js';
  * these throws, and none is waited for: callers `void` them, so what a
  * person does is as fast, and ends the same, with the row or without it.
  */
+
+/** The header in which the web app says a request comes from Chat or an agent's run (via.ts). */
+export const VIA_HEADER = 'x-activity-via';
+
+/** Where a request came from, for its row's details; undefined for the app itself. */
+export function viaOf(req) {
+  const via = req.headers?.[VIA_HEADER];
+  return via === 'chat' || via === 'agent' ? via : undefined;
+}
 
 /** Whether the workspace's plan has the log; without an active plan, it hasn't. */
 async function logsUsage(orgId) {
@@ -74,4 +84,71 @@ export async function logExportSent({ orgId, brandId, actorId, app, rows }) {
  */
 export async function logImport({ orgId, brandId, actorId, kind, rows }) {
   return logUsage({ orgId, brandId, actorId, action: 'import.added', details: { kind, rows } });
+}
+
+/**
+ * Content a person had written: its kind and how many (pages with FAQs, ad
+ * drafts, suggested edits), and the draft for one. Nothing for none.
+ * @param {{ orgId: string, brandId: string, actorId: string,
+ *   kind: 'page' | 'optimization' | 'edits' | 'brief' | 'faqs' | 'ads',
+ *   count?: number, draftId?: string | null, via?: 'chat' | 'agent' }} written
+ */
+export async function logContentWritten({
+  orgId,
+  brandId,
+  actorId,
+  kind,
+  count = 1,
+  draftId = null,
+  via,
+}) {
+  if (!(count > 0)) return false;
+  return logUsage({
+    orgId,
+    brandId,
+    actorId,
+    action: 'content.written',
+    ...(draftId ? { target: { type: 'draft', id: draftId } } : {}),
+    details: { kind, count, via },
+  });
+}
+
+/** An opportunity nobody has decided on yet, or one dismissed before. */
+const UNDECIDED = ['new', 'reviewed', 'dismissed'];
+/** Taken up: sent out or to the Action Center, being written, or done. */
+const TAKEN_UP = ['sent', 'in_progress', 'done'];
+
+/** What moving an opportunity from one status to another decides; null for nothing new. */
+export function opportunityDecision(from, to) {
+  if (to === 'dismissed') return from === 'dismissed' ? null : 'dismissed';
+  return TAKEN_UP.includes(to) && UNDECIDED.includes(from) ? 'accepted' : null;
+}
+
+/**
+ * Content opportunities a person accepted or dismissed, one row an action
+ * and brand, with how many. `from`: each one's brand and status before;
+ * those decided already count for nothing.
+ * @param {{ orgId: string, actorId: string, from: { brand_id: string, status: string }[],
+ *   to: string, via?: 'chat' | 'agent' }} change
+ */
+export async function logOpportunities({ orgId, actorId, from, to, via }) {
+  const counts = new Map();
+  for (const row of from) {
+    if (opportunityDecision(row.status, to)) {
+      counts.set(row.brand_id, (counts.get(row.brand_id) ?? 0) + 1);
+    }
+  }
+  const decision = to === 'dismissed' ? 'dismissed' : 'accepted';
+  const written = await Promise.all(
+    [...counts].map(([brandId, count]) =>
+      logUsage({
+        orgId,
+        brandId,
+        actorId,
+        action: `suggestion.${decision}`,
+        details: { kind: 'opportunity', count, via },
+      }),
+    ),
+  );
+  return written.some(Boolean);
 }

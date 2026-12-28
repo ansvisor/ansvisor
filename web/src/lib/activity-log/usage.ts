@@ -1,13 +1,15 @@
 import { after } from 'next/server';
 import { hasFeature } from '@/config/plans';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
+import type { ContentWrittenKind, SuggestionKind } from './actions';
 import type { ExportFormat, ExportKind, ImportKind } from './transfers';
 import { admin, detailText, recordActivity } from './record';
+import type { ActivityVia } from './via';
 
 /**
  * How a workspace is used, in its activity log (#3891): agent runs, with
- * the skills they used and how they ended, skills used in Chat, Site Audits
- * started, and data exported and imported. Server only. Names and titles
+ * the skills they used and how they ended, skills used in Chat, content
+ * written, suggestions accepted and dismissed, Site Audits started, and data exported and imported. Server only. Names and titles
  * alone: never a prompt, a chat, an agent's instructions or what it wrote.
  * Written on the plans with the log; changes to settings and access are
  * written on every plan (record.ts). None of these throws, so a run ends the
@@ -165,6 +167,71 @@ async function logTransfer(
   } catch (err) {
     console.error(`Activity log: could not write ${action}:`, err);
   }
+}
+
+/** Content a person had written through Chat or MCP; the API logs what its Content Agent writes. */
+export async function logContentWritten(written: {
+  organizationId: string;
+  brandId: string;
+  userId: string;
+  kind: ContentWrittenKind;
+  /** Suggested edits left; 1 without it. */
+  count?: number;
+  draftId?: string;
+  via?: ActivityVia;
+}): Promise<void> {
+  try {
+    if (!(await logsUsage(written.organizationId))) return;
+    await recordActivity({
+      organizationId: written.organizationId,
+      brandId: written.brandId,
+      actorId: written.userId,
+      action: 'content.written',
+      ...(written.draftId ? { target: { type: 'draft', id: written.draftId } } : {}),
+      details: { kind: written.kind, count: written.count ?? 1, via: written.via },
+    });
+  } catch (err) {
+    console.error('Activity log: could not write content written:', err);
+  }
+}
+
+export type SuggestionDecision = 'accepted' | 'dismissed';
+
+/** Suggestions of one brand accepted or dismissed at once: one row, with how many. */
+export async function logSuggestions(decided: {
+  organizationId: string;
+  brandId: string;
+  /** Null when the person can't be read: the row is written without them. */
+  userId: string | null;
+  kind: SuggestionKind;
+  decision: SuggestionDecision;
+  count: number;
+  via?: ActivityVia;
+}): Promise<void> {
+  try {
+    if (decided.count <= 0 || !(await logsUsage(decided.organizationId))) return;
+    await recordActivity({
+      organizationId: decided.organizationId,
+      brandId: decided.brandId,
+      actorId: decided.userId,
+      action: `suggestion.${decided.decision}`,
+      details: { kind: decided.kind, count: decided.count, via: decided.via },
+    });
+  } catch (err) {
+    console.error('Activity log: could not write suggestions decided:', err);
+  }
+}
+
+/**
+ * What moving a content opportunity between statuses decides, as the API
+ * reads it (activity-usage.js, opportunityDecision); null for nothing new.
+ */
+export function opportunityDecision(from: string, to: string): SuggestionDecision | null {
+  if (to === 'dismissed') return from === 'dismissed' ? null : 'dismissed';
+  return ['sent', 'in_progress', 'done'].includes(to) &&
+    ['new', 'reviewed', 'dismissed'].includes(from)
+    ? 'accepted'
+    : null;
 }
 
 /** A Site Audit started through MCP; the API logs the ones from the app and Chat. */

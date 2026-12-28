@@ -8,6 +8,7 @@ import {
   type DraftStart,
   type ImportedAuthor,
 } from '@/lib/content/drafts';
+import { noteSuggestions } from '@/lib/activity-log/suggestions';
 import { escapeHtml } from '@/lib/content/attachments';
 import {
   MAX_BODY_HTML_LENGTH,
@@ -357,7 +358,7 @@ export async function insertDraft(
   if (error) throw new Error(error.message);
   // A page brought in from its address starts History as the live page.
   if (sourceUrl && bodyHtml !== undefined) await keepVersion(supabase, data.id, 'import');
-  if (opportunityId) await startOpportunity(supabase, brandId, opportunityId);
+  if (opportunityId) await startOpportunity(supabase, brandId, opportunityId, createdBy);
   return data.id;
 }
 
@@ -391,14 +392,21 @@ export async function startOpportunity(
   supabase: DraftClient,
   brandId: string,
   opportunityId: string,
+  /** Who started the draft. */
+  userId: string,
 ): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('content_opportunities')
     .update({ status: 'in_progress', updated_at: new Date().toISOString() })
     .eq('id', opportunityId)
     .eq('brand_id', brandId)
-    .in('status', ['new', 'reviewed']);
+    .in('status', ['new', 'reviewed'])
+    .select('id');
   if (error) console.error('Failed to set the opportunity In Progress:', error);
+  // Taken up now: its row in the activity log (#3891), once.
+  else if (data?.length) {
+    noteSuggestions({ userId }, { kind: 'opportunity', decision: 'accepted', brandId, count: 1 });
+  }
 }
 
 const saveInput = z.object({

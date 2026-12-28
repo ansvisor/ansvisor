@@ -9,6 +9,7 @@ import {
   type McpShoppingPath,
 } from './content-delivery';
 import type { McpAuthContext } from '@/lib/mcp-auth';
+import { logAfterAnswer, logContentWritten } from '@/lib/activity-log/usage';
 import { brandAllowed, mayUseBrand } from '@/lib/mcp/data';
 import { PAGE_ROWS, pageRows } from '@/lib/mcp/list-page';
 import {
@@ -462,6 +463,21 @@ export interface CreateDraftInput {
   promptIds?: string[];
 }
 
+/** Content written through MCP, in the activity log (#3891): not waited for. */
+function noteWritten(
+  auth: McpAuthContext,
+  written: {
+    brandId: string;
+    kind: 'page' | 'optimization' | 'edits';
+    draftId: string;
+    count?: number;
+  },
+): void {
+  const { organizationId, userId } = auth;
+  if (!organizationId) return;
+  logAfterAnswer(() => logContentWritten({ ...written, organizationId, userId, via: 'mcp' }));
+}
+
 /**
  * An agent's draft (spec §5, "Agent: drafts, I review"): written by the
  * agent, so it goes to the Library's In review for a person. Its HTML is
@@ -543,6 +559,11 @@ export async function createContentDraftFor(
     .select('id, status, page_type')
     .single();
   if (error) throw new Error(error.message);
+  noteWritten(auth, {
+    brandId: input.brandId,
+    kind: input.method === 'optimize' ? 'optimization' : 'page',
+    draftId: data.id,
+  });
   return { ...data, editor_path: contentEditorPath(data.id) };
 }
 
@@ -694,6 +715,12 @@ export async function suggestContentChangesFor(
     })),
   );
   if (error) throw new Error(error.message);
+  noteWritten(auth, {
+    brandId: draft.brand_id,
+    kind: 'edits',
+    count: kept.length,
+    draftId: draft.id,
+  });
   return { kept: kept.length, batch_id: batchId, dropped };
 }
 

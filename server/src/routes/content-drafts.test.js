@@ -61,6 +61,12 @@ vi.mock('../lib/shopping-path.js', async (importOriginal) => ({
   ...(await importOriginal()),
   buildShoppingPath: (...args) => buildShoppingPath(...args),
 }));
+/** What the activity log is given (#3891). */
+let logged;
+vi.mock('../lib/activity-usage.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  logContentWritten: async (entry) => void logged.push(entry),
+}));
 vi.mock('../lib/access.js', () => ({ assertBrandAccess: (...args) => assertBrandAccess(...args) }));
 /** Whether the shopping path's bucket is spent: its limiter answers as express-rate-limit does then. */
 let shoppingPathSpent = false;
@@ -84,9 +90,10 @@ let baseUrl;
 
 beforeEach(async () => {
   rebuildDraftBrief.mockReset().mockResolvedValue({ goal: 'g', outline: [] });
-  startDraftWriting.mockReset().mockResolvedValue({ started: true });
+  startDraftWriting.mockReset().mockResolvedValue({ started: true, kind: 'page' });
   fixDraftRules.mockReset().mockResolvedValue({ count: 2, batchId: 'b1' });
-  assertBrandAccess.mockReset().mockResolvedValue({});
+  assertBrandAccess.mockReset().mockResolvedValue({ orgId: 'o1' });
+  logged = [];
   stopDraftRun.mockReset().mockResolvedValue([{ id: 'run-1', claimed_at: CLAIM }]);
   buildShoppingPath.mockReset().mockResolvedValue({ version: 1, products: [] });
   shoppingPathSpent = false;
@@ -492,5 +499,39 @@ describe('POST /api/content-drafts/:draftId/shopping-path', () => {
       error: 'The shopping path could not be built',
       code: 'failed',
     });
+  });
+});
+
+describe('the activity log of what a person had written (#3891)', () => {
+  const post = (path, body, headers = {}) =>
+    fetch(`${baseUrl}/${DRAFT}/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify({ brandId: BRAND, ...body }),
+    });
+  const written = { orgId: 'o1', brandId: BRAND, draftId: DRAFT, actorId: 'u1', via: undefined };
+
+  it('says its kind and count, and whether it came through Chat or an agent', async () => {
+    await post('write', { sources });
+    startDraftWriting.mockResolvedValue({ started: true, kind: 'optimization' });
+    await post('rewrite', { sources }, { 'X-Activity-Via': 'agent' });
+    await post('suggestions', { rules: [{ key: 'faq', name: 'FAQ', detail: 'missing' }] });
+    await post('brief', { sources });
+    expect(logged).toEqual([
+      { ...written, kind: 'page' },
+      { ...written, kind: 'optimization', via: 'agent' },
+      { ...written, kind: 'edits', count: 2 },
+      { ...written, kind: 'brief' },
+    ]);
+  });
+
+  it('says nothing of a run that didn’t start, or a brand that isn’t theirs', async () => {
+    startDraftWriting.mockRejectedValue(
+      Object.assign(new Error('busy'), { status: 409, code: 'writing' }),
+    );
+    await post('write', { sources });
+    assertBrandAccess.mockRejectedValue(Object.assign(new Error('no'), { status: 403 }));
+    await post('brief', { sources });
+    expect(logged).toEqual([]);
   });
 });

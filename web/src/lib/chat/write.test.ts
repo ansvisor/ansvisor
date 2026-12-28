@@ -126,6 +126,7 @@ const { createReport } = await import('@/lib/actions/reports');
 const { makeChatPresentation } = await import('@/lib/chat/presentation-run');
 const { startSiteAudits } = await import('@/lib/actions/audits');
 const { updateOpportunityStatus } = await import('@/lib/actions/content');
+const { currentVia } = await import('@/lib/activity-log/via');
 const { dismissSuggestion } = await import('@/lib/actions/prompt-suggestions');
 const { addTopicPrompts, pauseBrandPrompts } = await import('@/lib/actions/prompt');
 const { addBrandTopic, renameBrandTopic } = await import('@/lib/actions/topic');
@@ -436,6 +437,18 @@ describe('every WRITE that ran is in the Activity log (§21)', () => {
       expect(activitySummary(row.summary_key as string, row.summary_params as never)).not.toBe('');
     },
   );
+
+  it('tells the workspace’s activity log a change came through Chat (#3891)', async () => {
+    const seen: unknown[] = [];
+    vi.mocked(dismissSuggestion).mockImplementation((async () => {
+      await Promise.resolve();
+      seen.push(currentVia());
+      return { success: true };
+    }) as never);
+    await runAs(PEOPLE.manager, chatTool('dismiss_prompt_suggestion')!, 'auto', { approved: true });
+    expect(seen).toEqual(['chat']);
+    expect(currentVia()).toBeUndefined();
+  });
 
   it('records why a change ran without a card: Always, Full auto or "Don\'t ask again"', async () => {
     const tool = chatTool('dismiss_prompt_suggestion')!;

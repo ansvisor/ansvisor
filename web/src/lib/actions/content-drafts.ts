@@ -151,6 +151,7 @@ import {
   startOpportunity,
   type UpdateContentDraftResult,
 } from '@/lib/content/draft-writes';
+import { viaHeaders } from '@/lib/activity-log/via';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
 import { refreshYears } from '@/lib/content/current-year';
@@ -1325,7 +1326,7 @@ export async function startDraftFromAction(
         );
       if (inputsError) console.error("Failed to put the page's links in Your input:", inputsError);
     }
-    if (opportunityRow?.id) await startOpportunity(supabase, brandId, opportunityRow.id);
+    if (opportunityRow?.id) await startOpportunity(supabase, brandId, opportunityRow.id, user.id);
     if (taskRes.data.status === 'todo') {
       // The draft is started either way; the task's status can be set in the drawer.
       await setDraftTasksStatus(
@@ -2470,6 +2471,7 @@ export async function rebuildDraftBrief(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({ brandId, sources, ...(rules?.length ? { rules } : {}) }),
     });
@@ -2552,6 +2554,7 @@ export async function fixDraftRules(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({
         brandId,
@@ -2748,6 +2751,7 @@ export async function handOffDraft(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({
         brandId,
@@ -2841,6 +2845,7 @@ async function startAgentRun(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({ brandId, ...request }),
     });

@@ -51,6 +51,7 @@ import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { recordSection } from '@/lib/perf/read-timing';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
+import { noteSuggestions, noteSuggestionsById } from '@/lib/activity-log/suggestions';
 import {
   linkSuggestionsToTopic,
   readBrandTopics,
@@ -545,7 +546,17 @@ export async function dismissSuggestion(suggestionId: string): Promise<{ success
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Server error: ${res.status}`);
   }
+  await noteDismissed([suggestionId]);
   return res.json();
+}
+
+/** Dismissed at once: one row in the activity log a brand (#3891), read as the person. */
+async function noteDismissed(ids: string[]): Promise<void> {
+  try {
+    noteSuggestionsById(await createClient(), { kind: 'prompt', decision: 'dismissed', ids });
+  } catch (err) {
+    console.error('Activity log: could not note suggestions dismissed:', err);
+  }
 }
 
 /** Suggestions one dismiss round sends at once. */
@@ -584,6 +595,7 @@ export async function dismissSuggestions(
         }),
       );
     }
+    await noteDismissed(dismissed);
     return { ok: true, dismissed, failed };
   } catch {
     return { ok: false, failure: 'failed' };
@@ -725,6 +737,12 @@ export async function acceptSuggestion(
 
   // A prompt saved waiting for a spot is still the suggestion's: it is added.
   await ackAccepted(session.access_token, suggestionId, result.prompt.id);
+  noteSuggestions(supabase, {
+    kind: 'prompt',
+    decision: 'accepted',
+    brandId: row.brand_id,
+    count: 1,
+  });
   revalidatePath('/dashboard/prompts');
   return result.waiting
     ? { promptId: result.prompt.id, waiting: true }
@@ -835,6 +853,12 @@ export async function trackSuggestions(
   }
 
   await Promise.all(added.map((a) => ackAccepted(session.access_token, a.id, a.promptId)));
+  noteSuggestions(supabase, {
+    kind: 'prompt',
+    decision: 'accepted',
+    brandId,
+    count: added.length,
+  });
   if (added.length > 0) revalidatePath('/dashboard/prompts');
   const waitingIds = added.filter((a) => a.waiting).map((a) => a.id);
   return {
@@ -1043,6 +1067,12 @@ export async function trackAllSuggestions(
     } catch (err) {
       console.error('Activity log: could not log a prompt change:', err);
     }
+    noteSuggestions(supabase, {
+      kind: 'prompt',
+      decision: 'accepted',
+      brandId,
+      count: addedIds.length,
+    });
     revalidatePath('/dashboard/prompts');
   }
   const waitingIds = addedIds.filter((id) => imported.get(id)!.waiting);

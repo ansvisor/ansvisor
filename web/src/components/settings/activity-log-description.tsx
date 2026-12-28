@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { CONTENT_WRITTEN_KINDS, SUGGESTION_KINDS } from '@/lib/activity-log/actions';
 import { CMS_NAMES } from '@/lib/content/cms-names';
 import { INTEGRATION_NAMES } from '@/lib/activity-log/integration-names';
 import {
@@ -97,6 +98,20 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
       const texts = () => {
         const list = Array.isArray(d.texts) ? d.texts.map(str).filter(Boolean) : [];
         return list.length > 0 ? list.join(' · ') : null;
+      };
+
+      // Not in the app itself: "Through Chat".
+      const via = () =>
+        d.via === 'chat' || d.via === 'agent' || d.via === 'mcp' ? t(`via.${d.via}`) : null;
+      // Suggestions decided at once: their kind and how many.
+      const decided = (decision: 'accepted' | 'dismissed') => {
+        const kind = SUGGESTION_KINDS.find((k) => k === d.kind);
+        return {
+          text: kind
+            ? t(`actions.suggestion.${decision}_${kind}`, { count: num(d.count) ?? 1 })
+            : t(`actions.suggestion.${decision}`),
+          detail: via(),
+        };
       };
 
       // Data taken out or brought in: "Prompts · CSV · 120 rows", as far as the row says it.
@@ -311,10 +326,24 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             detail: how.join(' · ') || null,
           };
         }
+        case 'content.written': {
+          const kind = CONTENT_WRITTEN_KINDS.find((k) => k === d.kind);
+          return {
+            text: t('actions.content.written'),
+            detail:
+              [kind ? t(`contentKinds.${kind}`, { count: num(d.count) ?? 1 }) : null, via()]
+                .filter(Boolean)
+                .join(' · ') || null,
+          };
+        }
+        case 'suggestion.accepted':
+          return decided('accepted');
+        case 'suggestion.dismissed':
+          return decided('dismissed');
         case 'site_audit.started':
           return {
             text: t('actions.site_audit.started', { count: num(d.count) ?? 1 }),
-            detail: d.via === 'mcp' ? t('via.mcp') : null,
+            detail: via(),
           };
         // Data taken out or brought in: its kind, format and rows (transfers.ts).
         case 'export.downloaded':
