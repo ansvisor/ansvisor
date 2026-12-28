@@ -5569,6 +5569,7 @@
       "whereFell": "{name} en çok nerede düştü",
       "noMoved": "Tek başına çok değişen bir prompt yok.",
       "tookPlace": "Bir rakibin yerinizi aldığı promptlar",
+      "tookCitations": "Bir rakibin sizin yerinize kaynak gösterildiği promptlar",
       "notTaken": "{name}, karşılaştırılan promptlarda yerinizi almadı.",
       "noneTook": "Okunan promptlarda hiçbir rakip yerinizi almadı.",
       "citedNow": "Şimdi kaynak gösterilen, önce gösterilmeyen sayfalar",

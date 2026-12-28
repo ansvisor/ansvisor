@@ -398,6 +398,73 @@ describe('the brand’s own fall on one platform, 3 days against 28', () => {
   });
 });
 
+describe('the brand’s citation share', () => {
+  const guide = 'https://acme.example/guide';
+
+  beforeEach(() => {
+    db.tables.brand_change_alerts = [
+      alertRow({
+        competitor_id: null,
+        metric: 'citation_share',
+        current_value: 1.6,
+        baseline_value: 10.8,
+        change: -9.2,
+      }),
+    ];
+    for (let i = 0; i < 20; i += 1) {
+      const before = cell(`p${i}`, 'a', 28, 14, 0);
+      const now = cell(`p${i}`, 'b', 7, 0, 0);
+      cells.push({ ...before, citation_answers: 20, citations: 20, citation_links: 100 });
+      cells.push({ ...now, citation_answers: i < 2 ? 0 : 5, citations: 1, citation_links: 30 });
+    }
+    db.tables.prompt_results = [
+      ...['2026-12-01', '2026-12-02'].map((day, i) =>
+        answer(`old-${i}`, 'p0', day, {
+          mention_count: 1,
+          citations: [{ url: `${guide}#:~:text=The%20best%20guide` }],
+        }),
+      ),
+      // Names Lumora and not the brand, but cites the brand: its place isn't taken there.
+      answer('old-p1', 'p1', '2026-12-01', { mention_count: 1, citations: [{ url: guide }] }),
+      answer('new-p1', 'p1', '2026-12-22', {
+        competitor_mentions: named,
+        citations: [{ url: guide }],
+      }),
+      // Names nobody and cites Lumora's site.
+      ...['2026-12-20', '2026-12-22'].map((day, i) =>
+        answer(`new-${i}`, 'p0', day, {
+          citations: [{ url: 'https://www.lumora.example/list#:~:text=Top' }],
+        }),
+      ),
+    ];
+  });
+
+  it('says who is cited instead, not who is named, and lists pages without the passage', async () => {
+    const { analysis } = await explain();
+    expect(analysis.change!.took_place).toEqual({
+      by: 'cited',
+      total: 1,
+      rows: [
+        {
+          prompt: 'Prompt 0',
+          slug: 'google-ai-mode',
+          rival: 'Lumora',
+          you_before: 2,
+          you_now: 0,
+          rival_before: 0,
+          rival_now: 2,
+          answers_before: 2,
+          answers_now: 2,
+          open: expect.any(Number),
+        },
+      ],
+    });
+    expect(analysis.change!.pages!.cited_now.map((page) => page.url)).toEqual([
+      'https://www.lumora.example/list',
+    ]);
+  });
+});
+
 describe('ids that aren’t the brand’s', () => {
   const nothing = { ok: false, code: 'not_found' };
 

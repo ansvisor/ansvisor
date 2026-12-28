@@ -5570,6 +5570,7 @@
       "whereFell": "{name}が最も下落したPrompt",
       "noMoved": "単独で大きく変化したPromptはありません。",
       "tookPlace": "競合が自社の位置を取ったPrompt",
+      "tookCitations": "自社の代わりに競合が引用されたPrompt",
       "notTaken": "比較したPromptでは、{name}は自社の位置を取っていません。",
       "noneTook": "確認したPromptでは、自社の位置を取った競合はありません。",
       "citedNow": "以前はなく、現在引用されているページ",

@@ -5556,6 +5556,7 @@
       "whereFell": "Where {name} fell most",
       "noMoved": "No single prompt moved much.",
       "tookPlace": "Where a competitor took your place",
+      "tookCitations": "Where a competitor took your citations",
       "notTaken": "{name} didn't take your place on the prompts compared.",
       "noneTook": "No competitor took your place on the prompts read.",
       "citedNow": "Cited now, not before",

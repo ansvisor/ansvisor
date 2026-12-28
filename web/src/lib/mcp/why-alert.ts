@@ -465,6 +465,7 @@ async function readAnswers(
   const subjectSites = rival ? sites([rival]) : ownSites;
   // An answer keeps a deleted competitor's name: only those tracked today are named.
   const names = new Set(tracked.map((item) => item.name));
+  const trackedSites = tracked.map((item) => ({ name: item.name, sites: sites([item]) }));
 
   const prompts = [...new Set(picked.map((prompt) => prompt.promptId))];
   const platforms = [...new Set(picked.map((prompt) => prompt.slug))];
@@ -501,6 +502,9 @@ async function readAnswers(
           }
         }
         for (const row of rows) {
+          const hosts = (row.citations ?? []).flatMap((citation) =>
+            typeof citation?.url === 'string' ? (hostOf(citation.url) ?? []) : [],
+          );
           answers.push({
             id: row.id,
             promptId: row.prompt_id,
@@ -516,8 +520,12 @@ async function readAnswers(
                   .map((item) => item.name),
               ),
             ],
+            citedRivals: trackedSites
+              .filter((item) => hosts.some((host) => onSite(host, item.sites)))
+              .map((item) => item.name),
             pages: (row.citations ?? []).flatMap((citation) => {
-              const url = typeof citation?.url === 'string' ? citation.url : null;
+              // The page, not the passage a platform links to in it (#:~:text=…).
+              const url = typeof citation?.url === 'string' ? citation.url.split('#')[0] : null;
               const host = url ? hostOf(url) : null;
               if (!url || !host) return [];
               const key = pageKey(url) ?? url;
