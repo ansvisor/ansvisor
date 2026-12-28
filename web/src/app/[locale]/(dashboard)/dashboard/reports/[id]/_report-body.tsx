@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/table';
 import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/format';
 import { getPlatformName } from '@/lib/traffic-platforms';
+import { promptListChanged } from '@/lib/reports/same-prompts';
 import { LEADERBOARD_MIN_PROMPTS, leaderboardRows } from '@/lib/reports/leaderboard';
 import { cn } from '@/lib/utils';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
@@ -198,6 +199,17 @@ export function ReportBody({
             </p>
           </CardContent>
         </Card>
+
+        {/* What the changes below compare, when prompts came or went. */}
+        {payload.promptComparison && promptListChanged(payload.promptComparison) && (
+          <p className="text-xs text-muted-foreground" data-slot="report-same-prompts">
+            {t('samePromptsNote', {
+              same: formatNumber(payload.promptComparison.samePrompts),
+              added: formatNumber(payload.promptComparison.newPrompts),
+              dropped: formatNumber(payload.promptComparison.droppedPrompts),
+            })}
+          </p>
+        )}
 
         {/* Every metric section guards on its payload field: templates only
           gather their own sections, and older (immutable) reports may

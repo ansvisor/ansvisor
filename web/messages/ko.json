@@ -24692,6 +24692,7 @@
     "noData": "해당 기간의 데이터가 없습니다.",
     "you": "(나)",
     "kpiCitationsNote": "\"브랜드 인용\"은 AI 답변에서 귀하의 사이트가 인용된 횟수를 집계합니다.",
+    "samePromptsNote": "변화는 두 기간 모두에서 응답된 Prompt만 비교합니다: {same}. 이 기간에 새로 추가됨: {added}. 이 기간에 응답 없음: {dropped}.",
     "leaderboardRankNote": "가시성 점수 기준 순위입니다. {min}개 미만의 Prompt에서 언급된 브랜드는 표본 부족으로 맨 마지막에 표시됩니다.",
     "lowSample": "표본 부족",
     "lowSampleTip": "이 기간 동안 {min}개 미만의 Prompt에서 언급됨: 순위를 매기기에는 답변 수가 너무 적습니다.",

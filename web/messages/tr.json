@@ -24709,6 +24709,7 @@
     "noData": "Bu dönem için veri yok.",
     "you": "(siz)",
     "kpiCitationsNote": "\"Marka Atıfları\", AI yanıtlarında kendi sitenize yapılan atıfları sayar.",
+    "samePromptsNote": "Değişimler yalnızca iki dönemde de yanıtlanan promptları karşılaştırır: {same}. Bu dönemde yeni: {added}. Bu dönemde yanıtlanmayan: {dropped}.",
     "leaderboardRankNote": "Görünürlük puanına göre sıralanmıştır. {min} adetten daha az Prompt içinde geçen markalar Düşük örneklem olarak en sonda listelenir.",
     "lowSample": "Düşük örneklem",
     "lowSampleTip": "Bu dönemde {min} adetten daha az Prompt içinde geçti: sıralamak için çok az yanıt var.",

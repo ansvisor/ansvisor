@@ -31,6 +31,7 @@ import {
 } from '@react-pdf/renderer';
 import type { Report, ReportPromptPerf } from '@/lib/actions/reports';
 import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/format';
+import { promptListChanged } from '@/lib/reports/same-prompts';
 import { reportDay } from '@/lib/reports/title-period';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { withInter } from '@/lib/pdf-font';
@@ -401,6 +402,16 @@ export function ReportPdfDocument({
           <Text style={styles.sectionTitle}>Executive Summary</Text>
           <Text style={styles.paragraph}>{payload.summaryText}</Text>
         </View>
+
+        {/* What the changes below compare, when prompts came or went. */}
+        {payload.promptComparison && promptListChanged(payload.promptComparison) && (
+          <Text style={{ fontSize: 7, color: MUTED, marginTop: -8, marginBottom: 12 }}>
+            Changes compare only the prompts answered in both periods:{' '}
+            {formatNumber(payload.promptComparison.samePrompts)}. New in this period:{' '}
+            {formatNumber(payload.promptComparison.newPrompts)}. Not answered in this period:{' '}
+            {formatNumber(payload.promptComparison.droppedPrompts)}.
+          </Text>
+        )}
 
         {/* KPI row */}
         {payload.insights && (

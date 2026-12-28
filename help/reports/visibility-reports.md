@@ -1,7 +1,7 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
+keywords: [same prompts, new prompts in a report, report section as picture, reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue, monthly summary report, one-page report from the e-mail]
 synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
 updated: 2026-12-28
@@ -61,6 +61,10 @@ The full picker offers KPIs, Trend, Share of Voice, Competitors, Topics, Prompts
 ## Read a report
 
 A report opens with its **Executive Summary**: a short account of what changed versus the previous period, such as the headline visibility movement, mention and citation growth, and sentiment and competitor shifts. Its headline is your **Visibility score**, out of 100 with no % sign, and it calls the share of prompts that named or cited you **Prompts with a mention**. It names AI platforms as the rest of Ansvisor does, such as **Gemini**. One card per selected section follows, in a fixed order. Each metric is compared with the previous period of equal length, so a 30-day report is compared with the 30 days before it; **Site Audit Score** is the exception. Percentage changes read +X%, and point changes for visibility and sentiment +X pts. Because the snapshot is frozen, a report's numbers can differ from the live dashboards.
+
+## When you add or remove prompts
+
+A report's changes compare only the prompts answered in both periods, as Overview's **Same prompts** does, so adding prompts never reads as a rise or a fall. The figures themselves still cover every prompt. When your prompt list changed, a line under the **Executive Summary** says how many prompts the changes compare, how many are new and how many weren't answered in this period, and the summary says it too. Reports made before this compare every prompt.
 
 ## Mention Evidence
 

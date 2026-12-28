@@ -24711,6 +24711,7 @@
     "noData": "Brak danych dla tego okresu.",
     "you": "(Ty)",
     "kpiCitationsNote": "„Cytowania marki” zliczają cytowania Twojej witryny w odpowiedziach AI.",
+    "samePromptsNote": "Zmiany porównują tylko Prompty, które otrzymały odpowiedź w obu okresach: {same}. Nowe w tym okresie: {added}. Bez odpowiedzi w tym okresie: {dropped}.",
     "leaderboardRankNote": "Uszeregowane według wyniku widoczności. Marki wymienione w mniej niż {min} promptach znajdują się na końcu jako Mała próba.",
     "lowSample": "Mała próba",
     "lowSampleTip": "Wymienione w mniej niż {min} promptach w tym okresie: zbyt mało odpowiedzi do ustalenia pozycji.",

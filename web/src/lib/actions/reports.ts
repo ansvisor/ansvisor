@@ -11,6 +11,7 @@ import {
   getInsightsSummary,
   getShareOfVoiceData,
   getCompetitorComparison,
+  getSamePromptComparison,
   getVisibilityRateTrend,
   getVisibilityRateKpi,
   getTrackedPromptsKpi,
@@ -30,6 +31,13 @@ import { readEarlierPageAudits } from '@/lib/audit/page-trend';
 import type { ScoreRange } from '@/lib/audit/score-range';
 import type { DayWindow } from '@/lib/insights-windows';
 import { wholeDayPeriod } from '@/lib/reports/period';
+import {
+  promptListChanged,
+  summarySnapshot,
+  topicChange,
+  withSamePromptChanges,
+  type ReportPromptComparison,
+} from '@/lib/reports/same-prompts';
 import { markdownToPlainText } from '@/lib/markdown-plain';
 import { countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { LOW_SAMPLE_VISITS } from '@/lib/traffic-change';
@@ -272,6 +280,12 @@ export interface ReportPayload {
    * without it. Absent on every other report.
    */
   sentimentOff?: true;
+  /**
+   * The prompts every change is measured on: those answered in both periods,
+   * as on Overview. Absent on reports generated before it shipped, whose
+   * changes compare every prompt.
+   */
+  promptComparison?: ReportPromptComparison;
   insights?: InsightsSummary;
   /** Prompt-level Visibility Rate — leads the KPI row (#492); absent on reports generated before this shipped. */
   visibilityRate?: ReportVisibilityRate;
@@ -490,6 +504,7 @@ const REPORT_TOPIC_COUNT = 8;
  * then resolve topic names.
  */
 interface TopicPerfRow {
+  topic_id: string | null;
   topic_name: string | null;
   runs: number;
   visible_runs: number;
@@ -508,9 +523,10 @@ interface TopicPerfRow {
 
 async function getTopicPerformance(
   brandId: string,
-  dateFrom: string,
-  dateTo: string,
+  range: { dateFrom: string; dateTo: string; days: DayWindow },
+  onSamePrompts: boolean,
 ): Promise<ReportTopicPerf[]> {
+  const { dateFrom, dateTo } = range;
   const supabase = await createClient();
   const prev = previousWindow(dateFrom, dateTo);
 
@@ -524,7 +540,7 @@ async function getTopicPerformance(
 
   const rows = (data ?? []) as unknown as TopicPerfRow[];
 
-  return rows
+  const topics = rows
     .filter((r) => r.runs > 0 && r.topic_name)
     .map((r) => {
       // AI Visibility Score over the topic's answers, per window — same
@@ -546,6 +562,7 @@ async function getTopicPerformance(
             }) ?? 0)
           : null;
       return {
+        id: r.topic_id,
         name: r.topic_name!,
         avgVisibility: round1(r.sum_visibility / r.runs),
         visibilityRate: Math.round((r.visible_runs / r.runs) * 1000) / 10,
@@ -556,6 +573,22 @@ async function getTopicPerformance(
     })
     .sort((a, b) => b.results - a.results || b.score - a.score)
     .slice(0, REPORT_TOPIC_COUNT);
+
+  // The prompt list changed: a topic's change counts only its prompts
+  // answered in both periods. A topic whose read fails shows no change rather
+  // than one the new prompts made.
+  return Promise.all(
+    topics.map(async ({ id, ...topic }) => {
+      if (!onSamePrompts) return topic;
+      const same = id
+        ? await getSamePromptComparison(brandId, { ...range, topicId: id }).catch((err) => {
+            console.error(`[reports] a topic's same-prompt change failed (brand ${brandId})`, err);
+            return null;
+          })
+        : null;
+      return { ...topic, change: topicChange(same) };
+    }),
+  );
 }
 
 /**
@@ -941,12 +974,23 @@ export async function createReport(
   //    aggregate RPCs, which read the whole window in a single statement and
   //    are therefore the ones that run out of the database's per-statement
   //    time budget when everything else competes for the same I/O.
-  const [insights, visibilityRate, sov, comparison, trend] = await Promise.all([
+  const comparesPeriods =
+    has('kpis') || has('shareOfVoice') || has('competitors') || has('topicPerformance');
+  const [insights, visibilityRate, sov, comparison, trend, same] = await Promise.all([
     pick('kpis', () => getInsightsSummary(brandId, range)),
     pick('kpis', () => getReportVisibilityRate(brandId, range)),
     pick('shareOfVoice', () => getShareOfVoiceData(brandId, range)),
     pick('competitors', () => getCompetitorComparison(brandId, range)),
     pick('trend', () => getVisibilityRateTrend(brandId, range)),
+    // Without it the changes compare every prompt, as reports always did.
+    comparesPeriods
+      ? gatherSection(
+          'same prompts',
+          () => getSamePromptComparison(brandId, range),
+          (message, err) => console.error(`${message} (brand ${brandId})`, err),
+          () => {},
+        )
+      : null,
   ]);
 
   const [
@@ -969,7 +1013,7 @@ export async function createReport(
     pick('mentionEvidence', () => getMentionEvidence(brandId, brandName, dateFrom, dateTo)),
     pick('citationEvidence', () => getCitationEvidence(brandId, dateFrom, dateTo)),
     pick('queryFanout', () => getFanoutSnapshot(brandId, dateFrom, dateTo)),
-    pick('topicPerformance', () => getTopicPerformance(brandId, dateFrom, dateTo)),
+    pick('topicPerformance', () => getTopicPerformance(brandId, range, promptListChanged(same))),
     pick('aiTraffic', () => getTrafficSnapshot(brandId, dateFrom, dateTo)),
     pick('aiRevenue', () => getRevenueSnapshot(brandId, dateFrom, dateTo)),
     pick('aiPipeline', () => getPipelineSnapshot(brandId, dateFrom, dateTo)),
@@ -1050,7 +1094,9 @@ export async function createReport(
 
   // The board report is one page: its lists are cut before the summary is
   // written from them and before it is saved, so its page and PDF agree.
-  const snapshot = template.id === 'board_report' ? onePage(gathered) : gathered;
+  const measured = withSamePromptChanges(gathered, same);
+  const snapshot = template.id === 'board_report' ? onePage(measured) : measured;
+  const written = summarySnapshot(snapshot);
 
   // 2. AI executive summary from the server (content.js-style single call).
   //    The template id lets the server flavor the prose for the report type.
@@ -1066,13 +1112,13 @@ export async function createReport(
     body: JSON.stringify({
       brandId,
       snapshot: {
-        ...snapshot,
+        ...written,
         missingSections: undefined,
         sentimentOff: undefined,
         insights:
-          sentimentOff && snapshot.insights
-            ? { ...snapshot.insights, positiveSentimentPct: undefined, sentimentChange: undefined }
-            : snapshot.insights,
+          sentimentOff && written.insights
+            ? { ...written.insights, positiveSentimentPct: undefined, sentimentChange: undefined }
+            : written.insights,
       },
       dateFrom,
       dateTo,

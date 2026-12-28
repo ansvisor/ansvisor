@@ -1663,7 +1663,7 @@ async function getPlatformData(
  * are not yet backfilled (00130) — the page then compares all prompts, as it
  * always did. A failed read throws, so strict mode keeps it out of the cache.
  */
-async function getSamePromptComparison(
+export async function getSamePromptComparison(
   brandId: string,
   opts?: InsightsFilterArgs,
   windows: ComparisonWindows = comparisonWindows(opts),

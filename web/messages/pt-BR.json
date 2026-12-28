@@ -24719,6 +24719,7 @@
     "noData": "Sem dados para este período.",
     "you": "(você)",
     "kpiCitationsNote": "\"Citações da marca\" contabiliza as citações do seu próprio site em respostas de IA.",
+    "samePromptsNote": "As variações comparam apenas os Prompts respondidos nos dois períodos: {same}. Novos neste período: {added}. Sem resposta neste período: {dropped}.",
     "leaderboardRankNote": "Classificado pela pontuação de Visibilidade. Marcas mencionadas em menos de {min} prompts são listadas por último como Amostra baixa.",
     "lowSample": "Amostra baixa",
     "lowSampleTip": "Mencionada em menos de {min} prompts neste período: poucas respostas para classificar.",

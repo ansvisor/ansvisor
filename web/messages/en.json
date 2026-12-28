@@ -24696,6 +24696,7 @@
     "noData": "No data for this period.",
     "you": "(you)",
     "kpiCitationsNote": "\"Brand Citations\" counts citations of your own site in AI answers.",
+    "samePromptsNote": "Changes compare only the prompts answered in both periods: {same}. New in this period: {added}. Not answered in this period: {dropped}.",
     "leaderboardRankNote": "Ranked by Visibility score. Brands named in fewer than {min} prompts are listed last as Low sample.",
     "lowSample": "Low sample",
     "lowSampleTip": "Named in fewer than {min} prompts in this period: too few answers to rank.",

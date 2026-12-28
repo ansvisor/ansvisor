@@ -24721,6 +24721,7 @@
     "noData": "Keine Daten für diesen Zeitraum.",
     "you": "(Sie)",
     "kpiCitationsNote": "„Marken-Zitierungen“ zählt Zitierungen Ihrer eigenen Website in KI-Antworten.",
+    "samePromptsNote": "Veränderungen vergleichen nur die Prompts, die in beiden Zeiträumen beantwortet wurden: {same}. Neu in diesem Zeitraum: {added}. In diesem Zeitraum nicht beantwortet: {dropped}.",
     "leaderboardRankNote": "Sortiert nach Sichtbarkeit-Score. Marken, die in weniger als {min} Prompts genannt werden, sind ganz unten als Geringe Stichprobe aufgeführt.",
     "lowSample": "Geringe Stichprobe",
     "lowSampleTip": "In weniger als {min} Prompts in diesem Zeitraum genannt: zu wenige Antworten für ein Ranking.",
