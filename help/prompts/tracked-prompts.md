@@ -12,7 +12,7 @@ approved: true
 sources: [docs/guides/prompts.mdx]
 ---
 
-**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Locations** and **Board**. A range you pick carries over to Topics and Fan-outs.
+**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Board** and **Locations**. A range you pick carries over to Topics and Fan-outs.
 
 ## What a prompt is, and the guide
 
@@ -50,7 +50,7 @@ The **Location** filter, for a brand tracked in more than one place, sits in the
 
 The toolbar above the table has two lines that never wrap:
 
-- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
+- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
 - **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags**, **Work** and **Source**. **Suggest prompts** is always at the right end.
 
 When the window or an open menu leaves too little room, filters move from the end into **More**, **Source** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on.
@@ -184,9 +184,9 @@ Demand isn't a count of AI searches. Click it to sort.
 
 ## See prompts as a board
 
-The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with its count. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
+The **Table | Board | Locations** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with its count. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Scroll sideways when the columns don't fit.
 
-A card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers move a card on with its button: no status to **To do**, **To do** to **In progress**, **In progress** to **Done**. Its **Work** chip sets any status, or clears it.
+A card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers drag a card to another column to change its work status; **No status** clears it. The card's button moves it one column on, and its **Work** chip sets any status.
 
 The filters work as on the table, apart from **Work**: the columns are the work statuses. **Columns**, the page numbers and the bar for selected prompts belong to the table.
 
