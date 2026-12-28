@@ -157,7 +157,11 @@ ${
     ? `- EVERY KEYWORD: write exactly ${perKeyword} ${perKeyword === 1 ? 'prompt' : 'prompts'} for each keyword of a group, and name that keyword as the one it covers.`
     : "- Pick the group's most searched and most different needs; most of its keywords will have no prompt of their own, and that is fine. Each prompt says which keywords it covers: only those it really asks about."
 }
-- Do NOT use the brand name "${brandName}" in the prompts.
+${
+  perKeyword || length === 'detailed'
+    ? ''
+    : `- MOST SEARCHED FIRST: a group may name its most searched keyword. Its first prompt asks for that keyword and nothing narrower: add no place, model, budget or other detail the keyword doesn't have. The next prompts take the needs of the keywords after it, which are in order, the most searched first.\n`
+}- Do NOT use the brand name "${brandName}" in the prompts.
 - When a group has no more keywords than prompts to write and they are about different things, write at least one prompt for each.
 - Prompts within a group ask different things: a different need, not the same question in other words. When its keywords hold fewer different questions than it wants, turn to what the same person asks next on the subject; if nothing is left to ask, write fewer.
 - ANGLE: a group may name an "angle". Write all its prompts from it, each a different question.
@@ -187,12 +191,18 @@ export function batchRequest({ brand, groups, topics = [] }) {
     const most = Math.min(KEYWORDS_PER_GROUP_SHOWN, Math.max(12, g.want * 6));
     const shown = g.keywords.slice(0, most).map((k) => JSON.stringify(k.text));
     const topic = g.topic_name ? `\n  topic: ${JSON.stringify(g.topic_name)}` : '';
+    // Only where searches are known, and there is more than one to choose from.
+    const [top] = g.keywords;
+    const first =
+      !g.picked && g.keywords.length > 1 && top.volume > 0
+        ? `  most searched: ${JSON.stringify(top.text)}\n`
+        : '';
     // A picked keyword's part (keyword-picks.js).
     const angle = g.angle ? `  angle: ${g.angle}\n` : '';
     const asked = g.asked?.length
       ? `\n  already asked: ${g.asked.map((text) => JSON.stringify(text)).join(', ')}`
       : '';
-    return `G${i + 1}: ${JSON.stringify(g.label)}${topic}\n  write: ${g.want} prompts\n  stage: ${g.stage ?? 'pick'}${sellsLine(g.sells)}\n${angle}  keywords: ${shown.join(', ')}${asked}`;
+    return `G${i + 1}: ${JSON.stringify(g.label)}${topic}\n  write: ${g.want} prompts\n  stage: ${g.stage ?? 'pick'}${sellsLine(g.sells)}\n${angle}${first}  keywords: ${shown.join(', ')}${asked}`;
   });
   return `Brand: ${brand.name}
 Description: ${brand.description || 'Not specified'}

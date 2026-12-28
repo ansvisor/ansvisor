@@ -68,7 +68,7 @@ Without a catalog, this list doesn't show.
 
 No prompt is written until you click **Write N prompts**. You can leave before that: the groups wait on a card above the list, and **Check** opens them again.
 
-Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it, unless you pick **Every keyword**. A group with little to ask about can get fewer prompts than shown.
+A group's first prompt asks for its most searched keyword, as broadly as people search it. Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it, unless you pick **Every keyword**. A group with little to ask about can get fewer prompts than shown.
 
 ## While it writes
 
