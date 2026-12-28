@@ -85,7 +85,7 @@ export interface PortfolioBrand {
 }
 
 export interface AiRevenue {
-  /** The Analytics property's currency (00755); null while it isn't known. */
+  /** The Analytics property's currency (00758); null while it isn't known. */
   currency: string | null;
   current: number;
   previous: number;
