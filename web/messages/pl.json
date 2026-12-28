@@ -20680,6 +20680,30 @@
     "presenceRate": "Wskaźnik obecności",
     "gaps": "Luki w treści",
     "suggestions": {
+      "rules": {
+        "title": "Twoje reguły",
+        "applied": "{count, plural, one {Obowiązuje # reguła} few {Obowiązują # reguły} many {Obowiązuje # reguł} other {Obowiązuje # reguły}}",
+        "none": "Opcjonalnie: brak reguł",
+        "dialogTitle": "Twoje reguły sugestii",
+        "description": "Każdy Prompt sugerowany dla tej marki ich przestrzega. Wpisz jedną regułę w wierszu.",
+        "placeholder": "Bez pytań o wynajem",
+        "saved": "Zapisano reguły sugestii",
+        "readFailed": "Nie udało się otworzyć reguł. Spróbuj ponownie.",
+        "examples": {
+          "buying": {
+            "label": "Tylko zakup",
+            "rule": "Tylko pytania osób, które chcą kupić"
+          },
+          "short": {
+            "label": "Krótko",
+            "rule": "Krótkie Prompty, najwyżej 10 słów"
+          },
+          "city": {
+            "label": "Nazwy miast",
+            "rule": "Podawaj miasto, gdy to pasuje"
+          }
+        }
+      },
       "loadFailed": "Nie udało się załadować sugestii",
       "loadUnavailable": "Ansvisor w tej chwili nie odpowiada. Spróbuj ponownie za chwilę.",
       "retry": "Ponów",

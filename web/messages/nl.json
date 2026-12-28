@@ -20686,6 +20686,30 @@
     "presenceRate": "Zichtbaarheidspercentage",
     "gaps": "Contenthiaten",
     "suggestions": {
+      "rules": {
+        "title": "Je regels",
+        "applied": "{count, plural, one {# regel is van toepassing} other {# regels zijn van toepassing}}",
+        "none": "Optioneel: nog geen regels",
+        "dialogTitle": "Je regels voor suggesties",
+        "description": "Elke prompt die voor dit merk wordt voorgesteld, volgt ze. Schrijf één regel per lijn.",
+        "placeholder": "Geen vragen over verhuur",
+        "saved": "Regels voor suggesties opgeslagen",
+        "readFailed": "De regels konden niet worden geopend. Probeer het opnieuw.",
+        "examples": {
+          "buying": {
+            "label": "Alleen kopen",
+            "rule": "Alleen vragen van mensen die willen kopen"
+          },
+          "short": {
+            "label": "Houd ze kort",
+            "rule": "Houd prompts kort, maximaal 10 woorden"
+          },
+          "city": {
+            "label": "Gebruik steden",
+            "rule": "Noem een stad waar dat past"
+          }
+        }
+      },
       "loadFailed": "Kon suggesties niet laden",
       "loadUnavailable": "Ansvisor reageert momenteel niet. Probeer het over een ogenblik opnieuw.",
       "retry": "Opnieuw proberen",

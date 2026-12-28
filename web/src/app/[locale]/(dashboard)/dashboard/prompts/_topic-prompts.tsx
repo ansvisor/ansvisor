@@ -43,6 +43,7 @@ import type { Topic } from '@/types';
 import { brandLocation } from './_prompt-defaults';
 import { SuggestionText } from './_suggestion-text';
 import { CountBoxes } from './_find-count';
+import { PromptRulesLine } from './_prompt-rules';
 import { perTopicRange, topicPromptItems, type TopicPromptItem } from './topic-prompts';
 
 /**
@@ -475,6 +476,7 @@ export function GenerateByTopic({
                   className="block"
                 />
               </div>
+              {brand && <PromptRulesLine brandId={brand.id} />}
             </fieldset>
           )}
 

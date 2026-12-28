@@ -55,6 +55,7 @@ import {
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
 import { businessQuestionsRule, ruleStages } from '../lib/business-questions.js';
 import { promptYearRule, withoutYear } from '../lib/current-year.js';
+import { promptRulesSection, readPromptRules } from '../lib/prompt-rules.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import {
   STAGE_NEW_ANGLES_RULE,
@@ -372,14 +373,16 @@ function businessHubOnly(req, res, next) {
  * model and at most two retries. Not charged to the AI budget, as Refresh
  * isn't; the route's limiter and its roles bound it.
  */
-async function writeTopicPrompts({ brand, topicNames, trackedTexts, topics }) {
+async function writeTopicPrompts({ brand, topicNames, trackedTexts, topics, rules }) {
   const model = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const { object } = await withRetry(
     () =>
       generateObject({
         model: resolveModel(model),
         schema: topicPromptsSchema,
-        system: topicPromptsSystem({ langName: getLanguageName(brand.language) }),
+        system:
+          topicPromptsSystem({ langName: getLanguageName(brand.language) }) +
+          promptRulesSection(rules),
         prompt: topicPromptsRequest({ brand, topicNames, trackedTexts, topics }),
       }),
     { attempts: BUSINESS_HUB_ATTEMPTS, baseDelayMs: 500, label: 'business-hub-topics' },
@@ -459,6 +462,7 @@ router.post(
         topicNames: existingTopics.map((t) => t.name),
         trackedTexts,
         topics,
+        rules: await readPromptRules(brandId),
       });
       const result = businessHubRows({
         answer,
@@ -840,9 +844,13 @@ router.post('/from-topics', async (req, res) => {
     // The brand's id came from the request: its access first (404 / 403),
     // and the reads are held to the caller's organization as well.
     let tracked = null;
+    let rules = [];
     if (brandId) {
       const { orgId } = await assertBrandAccess(brandId, req.user.id);
-      tracked = await readTrackedPrompts({ brandId, orgId, topics });
+      [tracked, rules] = await Promise.all([
+        readTrackedPrompts({ brandId, orgId, topics }),
+        readPromptRules(brandId),
+      ]);
     }
     const trackedPart = tracked ? trackedPromptsPart(tracked.byTopic) : '';
     const anglesRule = trackedPart ? `\n${stage ? STAGE_NEW_ANGLES_RULE : NEW_ANGLES_RULE}` : '';
@@ -873,7 +881,7 @@ ${
     ? topicStageRule(stage, count)
     : '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.'
 }${fitRule}${anglesRule}${buyingRule}
-IMPORTANT: All prompts MUST be written in ${langName}.`,
+IMPORTANT: All prompts MUST be written in ${langName}.${promptRulesSection(rules)}`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
 Description: ${description || 'Not specified'}

@@ -20690,6 +20690,30 @@
     "presenceRate": "Taux de présence",
     "gaps": "Lacunes de Contenu",
     "suggestions": {
+      "rules": {
+        "title": "Vos règles",
+        "applied": "{count, plural, one {# règle s'applique} other {# règles s'appliquent}}",
+        "none": "Facultatif : aucune règle pour l'instant",
+        "dialogTitle": "Vos règles pour les suggestions",
+        "description": "Chaque Prompt suggéré pour cette marque les suit. Écrivez une règle par ligne.",
+        "placeholder": "Pas de questions sur la location",
+        "saved": "Règles de suggestion enregistrées",
+        "readFailed": "Impossible d'ouvrir les règles. Réessayez.",
+        "examples": {
+          "buying": {
+            "label": "Achat uniquement",
+            "rule": "Uniquement des questions de personnes qui veulent acheter"
+          },
+          "short": {
+            "label": "Faire court",
+            "rule": "Des Prompts courts, 10 mots au maximum"
+          },
+          "city": {
+            "label": "Citer des villes",
+            "rule": "Nommer une ville quand cela convient"
+          }
+        }
+      },
       "loadFailed": "Impossible de charger les suggestions",
       "loadUnavailable": "Ansvisor ne répond pas pour le moment. Réessayez dans un instant.",
       "retry": "Réessayer",

@@ -19,6 +19,11 @@ import type { Brand, Topic } from '@/types';
  */
 
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn(), getPromptCountByTopic: vi.fn() }));
+const rules = vi.hoisted(() => ({
+  getPromptRules: vi.fn(async (): Promise<string[]> => []),
+  setPromptRules: vi.fn(),
+}));
+vi.mock('@/lib/actions/prompt-rules', () => rules);
 vi.mock('@/lib/actions/topic', () => topicActions);
 const promptActions = vi.hoisted(() => ({ importPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);

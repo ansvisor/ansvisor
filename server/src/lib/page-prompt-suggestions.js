@@ -18,6 +18,7 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
+import { promptRulesSection } from './prompt-rules.js';
 import { withRetry } from './retry.js';
 import { isCoveredByPrompts, normalizeTokens } from './gsc-suggestions.js';
 import { readPage, summaryText, toAbsoluteUrl } from './ga-suggestions.js';
@@ -221,7 +222,7 @@ ${promptYearRule()}
       ? `
 - REAL SEARCH DEMAND: Google Search Console queries that share this page's words are provided. Derive suggestions from those that fit the page: rephrase the query as a natural question to an AI assistant, keeping its intent exactly. For each such suggestion set sourceQuery to the EXACT original query, verbatim. Never set sourceQuery otherwise.`
       : ''
-  }`;
+  }${promptRulesSection(context.promptRules)}`;
 
   const facts = figures
     ? `In the range shown: ${figures.sessions} sessions from every channel, ${figures.keyEvents} key events, ${figures.aiVisits} visits from AI assistants, cited ${figures.citations} times in tracked AI answers, ${figures.targetingPrompts} tracked prompts pointing to it.`

@@ -20679,6 +20679,30 @@
     "presenceRate": "掲載率",
     "gaps": "コンテンツギャップ",
     "suggestions": {
+      "rules": {
+        "title": "あなたのルール",
+        "applied": "{count, plural, other {#件のルールを適用}}",
+        "none": "任意：ルールはまだありません",
+        "dialogTitle": "提案のルール",
+        "description": "このブランドに提案されるすべてのPromptがルールに従います。1行に1つずつ入力してください。",
+        "placeholder": "レンタルに関する質問は不要",
+        "saved": "提案のルールを保存しました",
+        "readFailed": "ルールを開けませんでした。もう一度お試しください。",
+        "examples": {
+          "buying": {
+            "label": "購入のみ",
+            "rule": "購入したい人の質問だけにする"
+          },
+          "short": {
+            "label": "短くする",
+            "rule": "Promptは短く、10語以内にする"
+          },
+          "city": {
+            "label": "都市名を使う",
+            "rule": "合う場合は都市名を入れる"
+          }
+        }
+      },
       "loadFailed": "提案を読み込めませんでした",
       "loadUnavailable": "Ansvisor は現在応答していません。しばらくしてからもう一度お試しください。",
       "retry": "再試行",

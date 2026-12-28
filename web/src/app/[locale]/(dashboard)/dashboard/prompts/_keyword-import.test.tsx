@@ -29,6 +29,11 @@ const catalogClient = vi.hoisted(() => ({
   listFocusCategories: vi.fn(),
   listPickerProducts: vi.fn(),
 }));
+const rules = vi.hoisted(() => ({
+  getPromptRules: vi.fn(async (): Promise<string[]> => []),
+  setPromptRules: vi.fn(),
+}));
+vi.mock('@/lib/actions/prompt-rules', () => rules);
 vi.mock('@/lib/catalog-client', () => catalogClient);
 vi.mock('@/lib/actions/keyword-imports', () => actions);
 vi.mock('@/lib/prompt-tab-reads', () => actions);

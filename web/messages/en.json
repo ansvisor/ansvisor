@@ -20665,6 +20665,30 @@
     "presenceRate": "Presence Rate",
     "gaps": "Content Gaps",
     "suggestions": {
+      "rules": {
+        "title": "Your rules",
+        "applied": "{count, plural, one {# rule applies} other {# rules apply}}",
+        "none": "Optional: no rules yet",
+        "dialogTitle": "Your suggestion rules",
+        "description": "Every prompt suggested for this brand follows them. Write one rule per line.",
+        "placeholder": "No questions about rentals",
+        "saved": "Suggestion rules saved",
+        "readFailed": "Couldn't open the rules. Try again.",
+        "examples": {
+          "buying": {
+            "label": "Buying only",
+            "rule": "Only questions from people who want to buy"
+          },
+          "short": {
+            "label": "Keep them short",
+            "rule": "Keep prompts short, at most 10 words"
+          },
+          "city": {
+            "label": "Use city names",
+            "rule": "Name a city where it fits"
+          }
+        }
+      },
       "loadFailed": "Couldn't load suggestions",
       "loadUnavailable": "Ansvisor isn't answering right now. Try again in a moment.",
       "retry": "Retry",

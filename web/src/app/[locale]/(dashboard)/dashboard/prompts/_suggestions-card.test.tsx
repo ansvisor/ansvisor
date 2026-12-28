@@ -38,6 +38,11 @@ const actions = vi.hoisted(() => ({
   readAllPromptSuggestions: vi.fn(),
   getSuggestionSourceCounts: vi.fn(),
 }));
+const rules = vi.hoisted(() => ({
+  getPromptRules: vi.fn(async (): Promise<string[]> => []),
+  setPromptRules: vi.fn(),
+}));
+vi.mock('@/lib/actions/prompt-rules', () => rules);
 vi.mock('@/lib/actions/prompt-suggestions', () => actions);
 vi.mock('@/lib/prompt-tab-reads', () => actions);
 
@@ -271,6 +276,30 @@ describe('SuggestionsCard — narrow card (sidebar and Chat open)', () => {
       (b) => b.textContent === 'Clear All',
     )!;
     expect(track.parentElement).toBe(clear.parentElement);
+  });
+});
+
+describe('SuggestionsCard — the brand’s rules (00764)', () => {
+  it('says them in Find New Prompts’ menu, and brings the menu back after their window', async () => {
+    rules.getPromptRules.mockResolvedValue(['No rentals']);
+    await render(1);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    const line = () =>
+      document.body.querySelector('[data-slot="find-prompts-menu"] [data-slot="prompt-rules"]');
+    expect(line()?.textContent).toContain('1 rule applies');
+    await act(async () => line()!.querySelector('button')!.click());
+    const dialog = () => document.body.querySelector('[data-slot="prompt-rules-dialog"]');
+    expect(dialog()?.querySelector('textarea')?.value).toBe('No rentals');
+    const cancel = [...dialog()!.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Cancel',
+    )!;
+    await act(async () => cancel.click());
+    expect(dialog()).toBeNull();
+    expect(line()).not.toBeNull();
   });
 });
 
