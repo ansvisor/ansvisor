@@ -243,6 +243,38 @@ export async function generatePromptsFromTopics(
   return { topicPrompts: groups.flat() };
 }
 
+/** One topic's prompts "By topic" got back, each with its funnel stage. */
+export interface TopicTotalGroup {
+  topicId: string;
+  topic: string;
+  prompts: string[];
+  stages: (FunnelStage | null)[];
+}
+
+/**
+ * POST /api/prompts/by-topic/:brandId
+ *
+ * "By topic" on Prompt Suggestions (owner, 2026-12-28): `total` prompts
+ * shared among the topics by the API, those that track the fewest first,
+ * none repeating one the brand tracks. Throws if it fails.
+ */
+export async function generateTopicTotal(
+  brandId: string,
+  body: { topicIds: string[]; total: SuggestionCount; stage: SuggestionStage },
+): Promise<TopicTotalGroup[]> {
+  const res = await fetch(`${API_BASE}/api/prompts/by-topic/${encodeURIComponent(brandId)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: await getAuthHeader() },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw await failure(res, 'Failed to generate prompts');
+  const data = (await res.json()) as { topicPrompts?: TopicTotalGroup[] };
+  return (data.topicPrompts ?? []).map((group) => ({
+    ...group,
+    stages: (group.stages ?? []).map((s) => parseFunnelStage(String(s)) ?? null),
+  }));
+}
+
 // ── Competitor suggestions ─────────────────────────────────────────────────────
 
 export interface SuggestedCompetitor {

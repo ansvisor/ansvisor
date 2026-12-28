@@ -12,6 +12,7 @@ import {
   PlanLimitError,
   enforceFeature,
   getImproveQuotaStatus,
+  getOrgPlan,
   requireFeature,
   reserveAiBudget,
 } from '../lib/plan-guard.js';
@@ -71,6 +72,11 @@ import {
   topicPromptsBodySchema,
   trackedPromptsPart,
 } from '../lib/topic-prompts-scale.js';
+import {
+  topicTotalBodySchema,
+  topicTotalMax,
+  writeTopicTotal,
+} from '../lib/topic-prompts-total.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   BUSINESS_HUB_ATTEMPTS,
@@ -901,6 +907,42 @@ Return the exact topic names as provided above.`,
       error: 'Failed to generate prompts from topics',
       details: error.message,
     });
+  }
+});
+
+/**
+ * POST /api/prompts/by-topic/:brandId
+ * Body: { topicIds, total: 25 | 50 | 100 | 250, stage? }
+ * Returns: { topicPrompts: [{ topicId, topic, prompts, stages }] }
+ *
+ * "By topic" on Prompt Suggestions (owner, 2026-12-28): `total` prompts
+ * shared among the topics (lib/topic-prompts-total.js). More than the plan
+ * writes a time is refused (`count_over_plan`). Nothing is saved.
+ */
+router.post('/by-topic/:brandId', requireFeature('prompt_suggestions'), async (req, res) => {
+  try {
+    const { brand, orgId } = await assertBrandAccess(req.params.brandId, req.user.id, {
+      columns: 'name, industry, description, language, site_type',
+    });
+    await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL, 'ai');
+    const parsed = topicTotalBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request' });
+    const max = topicTotalMax(await getOrgPlan(orgId));
+    if (parsed.data.total > max) {
+      return res
+        .status(403)
+        .json({ error: `Your plan writes up to ${max} prompts at a time.`, code: 'count_over_plan' });
+    }
+    const topicPrompts = await writeTopicTotal({ brand, orgId, ...parsed.data, log: req.log });
+    return res.json({ topicPrompts });
+  } catch (error) {
+    if (error.status || error instanceof PlanLimitError) {
+      return res
+        .status(error.status ?? error.statusCode ?? 402)
+        .json({ error: error.message, code: error.code });
+    }
+    req.log.error({ err: error }, 'prompts by topic error');
+    return res.status(500).json({ error: 'Failed to generate prompts by topic' });
   }
 });
 

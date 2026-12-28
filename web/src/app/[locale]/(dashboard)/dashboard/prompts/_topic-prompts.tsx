@@ -20,7 +20,9 @@ import {
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { PromptRoomLine } from '@/components/prompts/prompt-room';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { InfoTip } from '@/components/settings/info-tip';
 import { useUserRole } from '@/hooks/use-user-role';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { StageBadge } from '@/components/prompts/stage-badge';
@@ -30,29 +32,29 @@ import { importPrompts } from '@/lib/actions/prompt';
 import { keepTopicPrompts, type PromptSuggestion } from '@/lib/actions/prompt-suggestions';
 import {
   SetupDailyLimitError,
-  generatePromptsFromTopics,
-  type TopicPromptCount,
+  generateTopicTotal,
 } from '@/lib/ai-brand-setup';
+import {
+  SUGGESTION_COUNTS,
+  topicTotalMax,
+  type SuggestionCount,
+} from '@/lib/prompts/suggestion-counts';
 import { isNoTopics } from '@/lib/topics-required';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
-import type { Brand, Topic } from '@/types';
+import type { Topic } from '@/types';
 import { brandLocation } from './_prompt-defaults';
 import { SuggestionText } from './_suggestion-text';
-import {
-  PROMPTS_PER_TOPIC,
-  TOPIC_PROMPT_COUNTS,
-  matchTopicPrompts,
-  type TopicPromptItem,
-} from './topic-prompts';
+import { CountBoxes } from './_find-count';
+import { perTopicRange, topicPromptItems, type TopicPromptItem } from './topic-prompts';
 
 /**
  * Generate by topic, on Prompt Suggestions (moved from the brand's Manage
  * prompts page): pick some of the brand's topics, each with how many
- * prompts it tracks, and 5, 10 or 25 prompts a topic; the same call as that
- * page's AI Generate writes them. A topic may track hundreds of prompts, so
- * the API reads them and writes other angles, dropping a repeat (owner,
- * 2026-12-11). They are listed for review at the top of the suggestions,
+ * prompts it tracks, and 25, 50, 100 or 250 prompts in all, up to what the
+ * plan writes at a time; the API shares them among the topics (owner,
+ * 2026-12-28). A topic may track hundreds of prompts, so the API reads them
+ * and writes other angles, dropping a repeat (owner, 2026-12-11). They are listed for review at the top of the suggestions,
  * grouped by topic, each ticked and editable; Add selected saves the ticked
  * ones under their topic, Regenerate writes them again, Dismiss drops them.
  * Nothing is saved until Add selected; then the ones left unticked join the
@@ -76,22 +78,11 @@ interface Generated {
   brandId: string;
   /** The topics picked, as Regenerate asks for them again. */
   topics: Topic[];
-  /** The prompts asked for each, as Regenerate asks again. */
-  count: TopicPromptCount;
+  /** The prompts asked for in all, as Regenerate asks again. */
+  total: SuggestionCount;
   /** The funnel stage asked, as Regenerate asks again. */
   stage: SuggestionStage;
   items: TopicPromptItem[];
-}
-
-/** The brand as the generation call takes it, cut to its limits there. */
-function brandParams(brand: Brand) {
-  return {
-    brandName: brand.name,
-    industry: brand.industry,
-    description: brand.description ?? '',
-    website: brand.domains.find((d) => d.isPrimary)?.domain ?? '',
-    language: brand.language || 'en',
-  };
 }
 
 export function GenerateByTopic({
@@ -124,6 +115,7 @@ export function GenerateByTopic({
   onNoTopics: () => void;
 }) {
   const t = useTranslations('prompts.suggestions.byTopic');
+  const tCount = useTranslations('prompts.suggestions.count');
   const tStage = useTranslations('prompts.suggestions.stage');
   const tFunnel = useTranslations('insights.funnel');
   const tActions = useTranslations('readOnly.actions');
@@ -143,7 +135,9 @@ export function GenerateByTopic({
   // How many prompts each topic tracks, by its id, as each is read.
   const [tracked, setTracked] = useState<Record<string, number>>({});
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
-  const [perTopic, setPerTopic] = useState<TopicPromptCount>(PROMPTS_PER_TOPIC);
+  const max = topicTotalMax(usePlanContext());
+  // The smallest to start: more is a choice.
+  const [total, setTotal] = useState<SuggestionCount>(SUGGESTION_COUNTS[0]);
   // The funnel stage to write for: Mixed, a third of each, to start.
   const [stage, setStage] = useState<SuggestionStage>('balanced');
   const [generating, setGenerating] = useState(false);
@@ -186,32 +180,30 @@ export function GenerateByTopic({
   if (!canManage) return null;
 
   /**
-   * Ask for `count` prompts a topic, for the brand, at `forStage` when one
-   * is picked: the API leaves out any repeating a prompt it tracks. The
-   * list replaces any before it.
+   * Ask for `count` prompts over the topics, at `forStage`: the API leaves
+   * out any repeating a prompt the brand tracks. The list replaces any
+   * before it.
    */
   const generate = async (
     forTopics: Topic[],
-    count: TopicPromptCount,
+    count: SuggestionCount,
     forStage: SuggestionStage,
   ) => {
     if (!brand || forTopics.length === 0 || generating) return false;
     setGenerating(true);
     try {
-      const { topicPrompts } = await generatePromptsFromTopics(
-        brandParams(brand),
-        forTopics.map((topic) => topic.name),
-        { count, brandId, stage: forStage },
-      );
-      const items = matchTopicPrompts(forTopics, topicPrompts, { perTopic: count });
+      const groups = await generateTopicTotal(brandId, {
+        topicIds: forTopics.map((topic) => topic.id),
+        total: count,
+        stage: forStage,
+      });
+      const items = topicPromptItems(forTopics, groups);
       if (items.length === 0) {
-        // Every one written repeated a tracked prompt, or nothing came back.
-        const allTracked =
-          topicPrompts.length > 0 && topicPrompts.every((group) => !group.prompts?.length);
-        toast.error(allTracked ? t('allTracked') : t('failed'));
+        // Every one written repeated a tracked prompt.
+        toast.error(t('allTracked'));
         return false;
       }
-      setGenerated({ brandId, topics: forTopics, count, stage: forStage, items });
+      setGenerated({ brandId, topics: forTopics, total: count, stage: forStage, items });
       toast.success(t('generated', { count: items.length }));
       return true;
     } catch (err) {
@@ -223,10 +215,10 @@ export function GenerateByTopic({
   };
 
   const pickedTopics = (topics ?? []).filter((topic) => picked.has(topic.id));
-  const toWrite = picked.size * perTopic;
+  const each = perTopicRange(total, picked.size);
 
   const submitPicker = async () => {
-    if (await generate(pickedTopics, perTopic, stage)) onOpenChange(false);
+    if (await generate(pickedTopics, total, stage)) onOpenChange(false);
   };
 
   // A stage's name as the picker and the count line say it.
@@ -239,7 +231,16 @@ export function GenerateByTopic({
         });
   const stageHint = (value: SuggestionStage) =>
     value === 'balanced' ? tStage('balancedHint') : tFunnel(`stage.${value}.hint`);
-  const pickedLine = t('pickedCount', { topics: picked.size, prompts: toWrite });
+  const pickedLine = [
+    t('pickedCount', { topics: picked.size, prompts: picked.size > 0 ? total : 0 }),
+    ...(each.min > 0
+      ? [
+          each.min === each.max
+            ? t('eachTopic', { count: each.min })
+            : t('eachTopicRange', { min: each.min, max: each.max }),
+        ]
+      : []),
+  ].join(' · ');
 
   const selected = generated?.items.filter((item) => item.on) ?? [];
 
@@ -421,31 +422,6 @@ export function GenerateByTopic({
                   );
                 })}
               </ul>
-              <div className="flex items-center gap-2 pt-1 text-xs">
-                <span id={countLabelId} className="font-medium text-muted-foreground">
-                  {t('perTopic')}
-                </span>
-                <div
-                  role="group"
-                  aria-labelledby={countLabelId}
-                  className="inline-flex h-7 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
-                >
-                  {TOPIC_PROMPT_COUNTS.map((count) => (
-                    <button
-                      key={count}
-                      type="button"
-                      aria-pressed={perTopic === count}
-                      onClick={() => setPerTopic(count)}
-                      className={cn(
-                        'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        perTopic === count ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                      )}
-                    >
-                      {count}
-                    </button>
-                  ))}
-                </div>
-              </div>
               <div className="space-y-1.5 pt-1 text-xs" data-slot="topic-prompts-stage">
                 <p id={stageLabelId} className="font-medium text-muted-foreground">
                   {t('stage')}
@@ -473,12 +449,30 @@ export function GenerateByTopic({
                 </div>
                 <p className="text-muted-foreground">{stageHint(stage)}</p>
               </div>
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+                  <span id={countLabelId}>{tCount('label')}</span>
+                  <InfoTip label={tCount('aboutLabel')} text={tCount('about', { max })} />
+                </div>
+                <CountBoxes
+                  labelledBy={countLabelId}
+                  slot="topic-prompts-count"
+                  counts={SUGGESTION_COUNTS}
+                  count={total}
+                  max={max}
+                  onCount={setTotal}
+                />
+              </div>
               <div className="space-y-0.5" aria-live="polite">
                 <p className="text-xs text-muted-foreground">
                   {t('pickedWithStage', { picked: pickedLine, stage: stageName(stage) })}
                 </p>
+                {/* More topics than prompts: some get none. */}
+                {picked.size > total && (
+                  <p className="text-xs text-muted-foreground">{t('fewestFirst')}</p>
+                )}
                 {/* What adding them all would use of the plan's prompt locations, as on review. */}
-                <PromptRoomLine count={toWrite} left={roomLeft} className="block" />
+                <PromptRoomLine count={picked.size > 0 ? total : 0} left={roomLeft} className="block" />
               </div>
             </fieldset>
           )}
@@ -498,7 +492,7 @@ export function GenerateByTopic({
                 ) : (
                   <Sparkles className="h-3.5 w-3.5" />
                 )}
-                {generating ? t('generating') : t('generateCount', { count: toWrite })}
+                {generating ? t('generating') : t('generateCount', { count: picked.size > 0 ? total : 0 })}
               </Button>
             )}
           </DialogFooter>
@@ -517,7 +511,7 @@ export function GenerateByTopic({
               {t('reviewTitle', { topics: groups.map((group) => group.topic.name).join(', ') })}
             </h3>
             <p className="text-xs text-muted-foreground">
-              {t('reviewDescription', { count: generated.count })}
+              {t('reviewDescription', { count: generated.total })}
             </p>
             {/* Balanced: how the prompts written fell over the stages. */}
             {generated.stage === 'balanced' && (
@@ -589,7 +583,7 @@ export function GenerateByTopic({
               className="gap-2"
               disabled={adding || generating}
               onClick={guard(
-                () => void generate(generated.topics, generated.count, generated.stage),
+                () => void generate(generated.topics, generated.total, generated.stage),
                 {
                   action: tActions('generatePrompts'),
                 },

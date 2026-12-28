@@ -29,29 +29,57 @@ export function FindCount({
         <InfoTip label={t('aboutLabel')} text={t('about', { max })} />
       </div>
       <div className="px-1.5 pb-2">
-        <div
-          role="group"
-          aria-labelledby="find-prompts-count"
-          data-slot="find-prompts-count"
-          className="flex h-8 rounded-lg border bg-transparent p-0.5 text-[13px] dark:bg-muted/40"
-        >
-          {counts.map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={count === n}
-              disabled={n > max}
-              onClick={() => onCount(n)}
-              className={cn(
-                'min-w-0 flex-1 rounded-md px-1.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
-                count === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-              )}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
+        <CountBoxes
+          labelledBy="find-prompts-count"
+          slot="find-prompts-count"
+          counts={counts}
+          count={count}
+          max={max}
+          onCount={onCount}
+        />
       </div>
+    </div>
+  );
+}
+
+/** The choices as a full-width row; those over the plan's most can't be picked. */
+export function CountBoxes<T extends number>({
+  labelledBy,
+  slot,
+  counts,
+  count,
+  max,
+  onCount,
+}: {
+  labelledBy: string;
+  slot: string;
+  counts: readonly T[];
+  count: T;
+  max: number;
+  onCount: (count: T) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelledBy}
+      data-slot={slot}
+      className="flex h-8 rounded-lg border bg-transparent p-0.5 text-[13px] dark:bg-muted/40"
+    >
+      {counts.map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={count === n}
+          disabled={n > max}
+          onClick={() => onCount(n)}
+          className={cn(
+            'min-w-0 flex-1 rounded-md px-1.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
+            count === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+          )}
+        >
+          {n}
+        </button>
+      ))}
     </div>
   );
 }

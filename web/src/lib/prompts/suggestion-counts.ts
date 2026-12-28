@@ -41,3 +41,12 @@ export function suggestionCountMax(plan: {
   if (typeof max === 'number' && (max < 0 || max >= LARGE_LIST_MIN_PROMPTS)) return 250;
   return suggestionListMax(plan);
 }
+
+/**
+ * The most Generate by topic writes a time, all its topics together, as the
+ * server's topicTotalMax: 50 in a trial (owner, 2026-12-28), else
+ * suggestionCountMax.
+ */
+export function topicTotalMax(plan: Parameters<typeof suggestionCountMax>[0]): SuggestionCount {
+  return plan.trialEndsAt || plan.noCardTrial ? 50 : suggestionCountMax(plan);
+}

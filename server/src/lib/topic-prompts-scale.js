@@ -165,8 +165,9 @@ export function dropRepeats(topicPrompts, trackedTexts) {
  * own newest, together at most EXISTING_PROMPTS_CONTEXT, shared evenly by
  * the topics. The brand's id came with the request, so each read is also
  * held to the caller's organization: a brand of another reads nothing.
- * @returns {Promise<{ texts: string[], byTopic: Map<string, string[]> }>}
- *   byTopic keyed by the topic's name as asked
+ * `countByTopic` is how many each tracks among those read.
+ * @returns {Promise<{ texts: string[], byTopic: Map<string, string[]>,
+ *   countByTopic: Map<string, number> }>} both keyed by the topic's name as asked
  */
 export async function readTrackedPrompts({ brandId, orgId, topics }) {
   const { data: topicRows, error: topicsError } = await supabaseAdmin
@@ -200,17 +201,19 @@ export async function readTrackedPrompts({ brandId, orgId, topics }) {
 
   const perTopic = Math.floor(EXISTING_PROMPTS_CONTEXT / Math.max(1, topics.length));
   const byTopic = new Map();
+  const countByTopic = new Map();
   const texts = [];
   for (const row of rows) {
     if (typeof row.text !== 'string') continue;
     texts.push(row.text);
     const asked = askedById.get(row.topic_id);
     if (asked === undefined) continue;
+    countByTopic.set(asked, (countByTopic.get(asked) ?? 0) + 1);
     const list = byTopic.get(asked) ?? [];
     if (list.length < perTopic) list.push(row.text);
     byTopic.set(asked, list);
   }
-  return { texts, byTopic };
+  return { texts, byTopic, countByTopic };
 }
 
 /** The system prompt's line when the model is shown tracked prompts. */
