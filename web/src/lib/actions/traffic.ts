@@ -7,6 +7,7 @@ import { GOOGLE_PAGES_MIN_IMPRESSIONS, googlePagesWindow } from '@/lib/traffic-g
 import { TRAFFIC_PAGE_SIZE, countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { expandDateToEndOfDay, utcDay } from '@/lib/dates';
 import { isHourlyWindow, listUtcHours, utcHourKey } from '@/lib/traffic-buckets';
+import { previousTrafficWindow } from '@/lib/traffic-range';
 import { CONVERSIONS_FALLBACK_DAYS, widensToLast30Days } from '@/lib/traffic-conversions';
 import { getSuggestionSourceStates, type SourceState } from '@/lib/actions/integrations';
 import { readSnippet } from '@/lib/traffic-snippet';
@@ -153,13 +154,6 @@ function mapLogRow(row: Record<string, unknown>): TrafficLog {
   };
 }
 
-/** Window of equal length immediately before [from, to]. */
-function previousWindow(from: string, to: string): { from: string; to: string } {
-  const fromMs = new Date(from).getTime();
-  const toMs = new Date(to).getTime();
-  return { from: new Date(fromMs - (toMs - fromMs)).toISOString(), to: from };
-}
-
 function resolveTrafficWindow(window?: TrafficDateWindow): {
   from?: string;
   to?: string;
@@ -177,7 +171,7 @@ function resolveTrafficWindow(window?: TrafficDateWindow): {
     return { to };
   }
 
-  const prev = previousWindow(from, to);
+  const prev = previousTrafficWindow(from, to);
   return { from, to, prevFrom: prev.from, prevTo: prev.to };
 }
 

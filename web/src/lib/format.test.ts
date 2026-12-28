@@ -106,6 +106,12 @@ test('numbers, money and dates follow the interface language once it is set (LOC
     expect(formatDate(iso)).toBe('17. Okt. 2026');
     expect(formatCompactNumber(1_500_000)).toMatch(/1,5\sMio\./);
 
+    // Turkish: "bin", never the "B" that reads as a billion.
+    setFormatLocale('tr');
+    expect(formatCompactNumber(7500)).toMatch(/^7,5\sbin$/);
+    expect(formatCompactNumber(2_500_000)).toMatch(/^2,5\sMn$/);
+    expect(formatCompactNumber(3_000_000_000)).toMatch(/^3\sMr$/);
+
     setFormatLocale('fr');
     expect(formatNumber(1234.5)).toMatch(/^1\s234,5$/);
 

@@ -18502,7 +18502,11 @@
       "notFound": "Ainda não foi encontrado na página inicial de {domain}.",
       "unreachable": "Não foi possível carregar a página inicial de {domain}. Tente novamente em alguns minutos.",
       "noDomain": "Adicione o domínio do seu site nas configurações da marca para verificá-lo.",
-      "failed": "A verificação não foi executada. Tente novamente."
+      "failed": "A verificação não foi executada. Tente novamente.",
+      "rowTitle": "Código de rastreamento não instalado.",
+      "rowBody": "Os números vêm do Google Analytics. Com o código, as visitas aparecem na hora, e cada formulário e pedido é contado um a um.",
+      "showSteps": "Mostrar etapas",
+      "hideSteps": "Ocultar"
     },
     "copySnippet": "Copiar script de rastreamento",
     "snippetMessage": {
@@ -18796,6 +18800,24 @@
       },
       "surfaceTips": {
         "shopping": "Visitas de cartões de produtos do {platform} Shopping: links de produtos no seu feed com a tag utm_medium=feed. Elas fazem parte das visitas de {platform}, não são somadas a elas."
+      },
+      "coverage": {
+        "total": "Total",
+        "apartTitle": "Visitas de IA que não podem ser medidas à parte",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews e AI Mode",
+            "why": "O Google não separa esses cliques da busca comum. Eles estão no seu tráfego orgânico do Google."
+          },
+          "bing": {
+            "name": "Respostas de IA no Bing",
+            "why": "O Google Analytics as conta junto com a busca do Bing. Com o código de rastreamento no seu site, elas aparecem à parte."
+          },
+          "direct": {
+            "name": "Visitas sem origem informada",
+            "why": "Alguns aplicativos não informam a origem. Elas ficam no tráfego direto, e ninguém sabe quantas vieram da IA."
+          }
+        }
       }
     },
     "kpis": {
@@ -20756,7 +20778,7 @@
         "infoLabel": "Sobre os prompts a partir das suas palavras-chave",
         "info": "O Ansvisor agrupa suas palavras-chave e mostra os grupos. Os prompts são escritos só para os grupos que você mantiver. Nada é monitorado até você adicionar.",
         "infoVolume": "Para classificar os grupos por buscas, cole duas colunas de uma planilha com os cabeçalhos, como Keyword e Volume.",
-        "infoLimit": "Cada rodada escreve prompts para os principais grupos até o limite do seu plano. Escreva os próximos grupos depois, em até três rodadas por dia.",
+        "infoLimit": "Você escolhe quantos prompts uma rodada escreve, até o limite do seu plano. Escreva mais depois, em até três rodadas por dia.",
         "description": "Cole uma lista ou envie um arquivo do seu rastreador de posições, do Search Console ou do Google Ads.",
         "modeFile": "Enviar um arquivo",
         "modePaste": "Colar uma lista",
@@ -20771,7 +20793,6 @@
         "volumeColumn": "Classificado pela coluna “{column}”",
         "noVolumeColumn": "Sem coluna de volume: os grupos são classificados pelo número de palavras-chave",
         "truncated": "{count, plural, one {# linha acima de 50.000 deixada de fora} other {# linhas acima de 50.000 deixadas de fora}}",
-        "perGroup": "Prompts por grupo",
         "stage": "Etapa do funil",
         "cancel": "Cancelar",
         "sending": "Enviando {sent} de {total}…",
@@ -20781,14 +20802,13 @@
         "pastedList": "sua lista",
         "stepWriting": "Escrevendo prompts: {written} de {groups} grupos concluídos. Você pode sair desta página.",
         "doneTitle": "{count, plural, one {# prompt escrito} other {# prompts escritos}} para {groups, plural, one {# grupo de palavras-chave} other {# grupos de palavras-chave}}",
-        "doneDetail": "{keywords, plural, one {# palavra-chave} other {# palavras-chave}} em {groups, plural, one {# grupo} other {# grupos}} · {covered, plural, =0 {nenhuma já monitorada} one {# já coberta por prompts monitorados} other {# já cobertas por prompts monitorados}}",
+        "doneDetail": "{keywords, plural, one {# palavra-chave} other {# palavras-chave}} em {groups, plural, one {# grupo} other {# grupos}}",
         "stop": "Parar",
         "writeNext": "Escrever próximos",
         "close": "Fechar",
         "aiLimit": "O uso de AI deste mês acabou. Os prompts escritos até agora ficam; escreva o resto quando renovar ou com mais uso de AI.",
         "stopped": "Parado. Os prompts escritos até agora ficam em Sugestões.",
         "failed": "Algo deu errado ao escrever. Os prompts escritos até agora ficam; tente Escrever próximos.",
-        "groupsLeft": "{count, plural, one {# grupo restante} other {# grupos restantes}}. Cada marca escreve até {rounds} rodadas por dia.",
         "usage": "Usa cerca de <b>{estimate}</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
         "usageSmall": "Usa menos de <b>1%</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
         "reviewButton": "Revisar",
@@ -20808,6 +20828,53 @@
           "pickAll": "Escolher todos",
           "pickNone": "Limpar",
           "track": "Monitorar"
+        },
+        "spread": {
+          "label": "Distribuição",
+          "auto": "Ansvisor escolhe",
+          "autoHint": "Grupos mais pesquisados, ou com mais palavras-chave, recebem mais prompts. Grupos pequenos podem esperar outra rodada.",
+          "mix": "Misto",
+          "mixHint": "Cada grupo recebe a mesma quantidade, então a primeira rodada mostra todos os seus tópicos.",
+          "each": "Cada palavra-chave",
+          "eachHint": "Cada palavra-chave recebe prompts próprios. As que dizem o mesmo contam como uma.",
+          "perKeyword": "Por palavra-chave",
+          "thisRound": "Nesta rodada",
+          "later": "depois",
+          "eachNote": "{keywords} palavras-chave precisam de {total} prompts. Esta rodada escreve {now}; o resto espera.",
+          "length": "Tamanho",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "lengths": {
+            "mix": "Misto",
+            "short": "Curtos",
+            "medium": "Médios",
+            "detailed": "Detalhados"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# palavra-chave usada} other {# palavras-chave usadas}}",
+        "keywordsWaiting": "{count, plural, one {# palavra-chave em espera} other {# palavras-chave em espera}}",
+        "nextHint": "A próxima rodada começa pelas palavras-chave não usadas, mesmo que você envie a mesma lista de novo. Até {rounds} rodadas por dia.",
+        "pick": {
+          "open": "Escolher palavras-chave",
+          "title": "Escrever prompts para as palavras-chave escolhidas",
+          "description": "Você pode escolher de novo palavras-chave já usadas. Os prompts que você já tem não se repetem.",
+          "search": "Buscar nas suas palavras-chave",
+          "show": "Mostrar",
+          "written": "{count, plural, one {# prompt escrito} other {# prompts escritos}}",
+          "tracked": "Já monitorada",
+          "usedRow": "Usada",
+          "unusedRow": "Ainda não usada",
+          "volume": "{volume} buscas por mês",
+          "shown": "Mostrando {shown} de {total}. Busque para encontrar as outras.",
+          "none": "Nenhuma palavra-chave encontrada.",
+          "unread": "Não foi possível ler suas palavras-chave.",
+          "manyHint": "Os prompts cobrem necessidades, orçamentos, lugares e etapas diferentes. Uma palavra-chave com menos perguntas reais recebe menos.",
+          "fewHint": "Começa pelas perguntas mais comuns sobre a palavra-chave.",
+          "sum": "{count, plural, one {# palavra-chave × {per} prompts} other {# palavras-chave × {per} prompts}}",
+          "states": {
+            "all": "Todas",
+            "unused": "Não usadas",
+            "used": "Usadas"
+          }
         }
       },
       "edit": {

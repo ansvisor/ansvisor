@@ -18492,7 +18492,11 @@
       "notFound": "{domain} ana sayfasında henüz bulunamadı.",
       "unreachable": "{domain} ana sayfası okunamadı. Birkaç dakika sonra tekrar deneyin.",
       "noDomain": "Kontrol etmek için marka ayarlarından web sitenizin alan adını ekleyin.",
-      "failed": "Kontrol çalıştırılamadı. Tekrar deneyin."
+      "failed": "Kontrol çalıştırılamadı. Tekrar deneyin.",
+      "rowTitle": "İzleme kodu kurulu değil.",
+      "rowBody": "Rakamlar Google Analytics'ten geliyor. Kod eklenirse ziyaretler anında görünür, form ve siparişler tek tek sayılır.",
+      "showSteps": "Kurulumu göster",
+      "hideSteps": "Gizle"
     },
     "copySnippet": "İzleme kodunu kopyala",
     "snippetMessage": {
@@ -18786,6 +18790,24 @@
       },
       "surfaceTips": {
         "shopping": "{platform} Alışveriş ürün kartlarından gelen ziyaretler: feed'inizde utm_medium=feed etiketi bulunan ürün bağlantıları. Bunlar {platform} ziyaretlerinin bir parçasıdır, üzerine eklenmez."
+      },
+      "coverage": {
+        "total": "Toplam",
+        "apartTitle": "Ayrı ölçülemeyen AI ziyaretleri",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews ve AI Mode",
+            "why": "Google bu tıklamaları normal Google aramasından ayırmıyor. Google organik trafiğinizin içindeler."
+          },
+          "bing": {
+            "name": "Bing içindeki AI yanıtları",
+            "why": "Google Analytics bunları Bing aramasıyla birlikte sayar. İzleme kodu sitenize eklenirse ayrı görünür."
+          },
+          "direct": {
+            "name": "Nereden geldiği iletilmeyen ziyaretler",
+            "why": "Bazı uygulamalar geldiği yeri iletmez. Bunlar Doğrudan trafikte kalır ve kaçının AI'dan geldiği bilinemez."
+          }
+        }
       }
     },
     "kpis": {
@@ -20746,7 +20768,7 @@
         "infoLabel": "Anahtar kelimelerden prompt yazma hakkında",
         "info": "Ansvisor anahtar kelimelerinizi gruplar ve grupları size gösterir. Yalnızca bıraktığınız gruplar için prompt yazılır. Siz eklemedikçe hiçbir şey takip edilmez.",
         "infoVolume": "Grupları arama hacmine göre sıralamak için tablodan iki sütunu başlıklarıyla yapıştırın, örneğin Keyword ve Volume.",
-        "infoLimit": "Her tur, planınızın sınırına kadar en üstteki gruplar için prompt yazar. Sonraki grupları daha sonra, günde en fazla üç tur yazabilirsiniz.",
+        "infoLimit": "Bir turda kaç prompt yazılacağını planınızın sınırına kadar siz seçersiniz. Daha sonra, günde en fazla üç tur yazabilirsiniz.",
         "description": "Bir liste yapıştırın ya da sıralama takip aracınızdan, Search Console’dan veya Google Ads’ten bir dosya yükleyin.",
         "modeFile": "Dosya yükle",
         "modePaste": "Liste yapıştır",
@@ -20761,7 +20783,6 @@
         "volumeColumn": "“{column}” sütununa göre sıralandı",
         "noVolumeColumn": "Hacim sütunu yok: gruplar anahtar kelime sayısına göre sıralanır",
         "truncated": "50.000’in üzerindeki {count, plural, one {# satır} other {# satır}} dışarıda bırakıldı",
-        "perGroup": "Grup başına prompt",
         "stage": "Huni aşaması",
         "cancel": "Vazgeç",
         "sending": "{total} içinden {sent} gönderiliyor…",
@@ -20771,14 +20792,13 @@
         "pastedList": "listeniz",
         "stepWriting": "Prompt’lar yazılıyor: {groups} gruptan {written} tanesi tamamlandı. Bu sayfadan ayrılabilirsiniz.",
         "doneTitle": "{groups, plural, one {# anahtar kelime grubu} other {# anahtar kelime grubu}} için {count, plural, one {# prompt} other {# prompt}} yazıldı",
-        "doneDetail": "{groups, plural, one {# grupta} other {# grupta}} {keywords, plural, one {# anahtar kelime} other {# anahtar kelime}} · {covered, plural, =0 {hiçbiri zaten takip edilmiyor} other {# tanesi takip edilen prompt’larca zaten kapsanıyor}}",
+        "doneDetail": "{groups, plural, one {# grupta} other {# grupta}} {keywords, plural, one {# anahtar kelime} other {# anahtar kelime}}",
         "stop": "Durdur",
         "writeNext": "Sonrakini yaz",
         "close": "Kapat",
         "aiLimit": "Bu ayki AI kullanımınız bitti. Şimdiye kadar yazılan prompt’lar kalır; kalanını yenilendiğinde ya da daha fazla AI kullanımıyla yazın.",
         "stopped": "Durduruldu. Şimdiye kadar yazılan prompt’lar Öneriler’de kalır.",
         "failed": "Yazarken bir sorun oluştu. Şimdiye kadar yazılan prompt’lar kalır; Sonrakini yaz’ı deneyin.",
-        "groupsLeft": "{count, plural, one {# grup} other {# grup}} kaldı. Her marka günde en fazla {rounds} tur yazar.",
         "usage": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} yaklaşık <b>{estimate}</b> kadarını harcar · Şimdiye kadar {used} kullanıldı",
         "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı",
         "reviewButton": "İncele",
@@ -20798,6 +20818,53 @@
           "pickAll": "Tümünü seç",
           "pickNone": "Temizle",
           "track": "Takip et"
+        },
+        "spread": {
+          "label": "Dağılım",
+          "auto": "Sisteme bırak",
+          "autoHint": "Çok aranan veya kelimesi çok olan gruplara daha fazla prompt yazılır. Küçük gruplar sonraki tura kalabilir.",
+          "mix": "Karışık",
+          "mixHint": "Her gruptan eşit sayıda yazılır; ilk tur bütün konularınızı gösterir.",
+          "each": "Her kelimeden",
+          "eachHint": "Her kelime kendi prompt’larını alır. Aynı şeyi söyleyen kelimeler tek sayılır.",
+          "perKeyword": "Kelime başına",
+          "thisRound": "Bu turda",
+          "later": "sonra",
+          "eachNote": "{keywords} kelime için {total} prompt gerekiyor. Bu tur {now} prompt yazar, kalanı bekler.",
+          "length": "Uzunluk",
+          "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+          "lengths": {
+            "mix": "Karışık",
+            "short": "Kısa",
+            "medium": "Orta",
+            "detailed": "Ayrıntılı"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# kelime kullanıldı} other {# kelime kullanıldı}}",
+        "keywordsWaiting": "{count, plural, one {# kelime bekliyor} other {# kelime bekliyor}}",
+        "nextHint": "Sonraki tur önce kullanılmamış kelimelerden yazar; aynı listeyi yeniden gönderseniz de böyledir. Günde en fazla {rounds} tur.",
+        "pick": {
+          "open": "Kelime seç",
+          "title": "Seçtiğiniz kelimeler için prompt yazdırın",
+          "description": "Kullanılmış kelimeleri de yeniden seçebilirsiniz. Daha önce yazılan prompt’lar tekrarlanmaz.",
+          "search": "Anahtar kelimelerinizde arayın",
+          "show": "Göster",
+          "written": "{count, plural, one {# prompt yazıldı} other {# prompt yazıldı}}",
+          "tracked": "Zaten takip ediliyor",
+          "usedRow": "Kullanıldı",
+          "unusedRow": "Henüz kullanılmadı",
+          "volume": "ayda {volume} arama",
+          "shown": "{total} kelimeden {shown} tanesi gösteriliyor. Diğerlerini bulmak için arayın.",
+          "none": "Kelime bulunamadı.",
+          "unread": "Anahtar kelimeleriniz okunamadı.",
+          "manyHint": "Farklı ihtiyaç, bütçe, yer ve satın alma aşamalarına yayılır. O kadar farklı soru çıkmayan kelimeye daha az yazılır.",
+          "fewHint": "Kelimeyle ilgili en çok sorulacak sorulardan başlar.",
+          "sum": "{count, plural, one {# kelime × {per} prompt} other {# kelime × {per} prompt}}",
+          "states": {
+            "all": "Hepsi",
+            "unused": "Kullanılmamış",
+            "used": "Kullanılmış"
+          }
         }
       },
       "edit": {

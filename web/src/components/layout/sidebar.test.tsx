@@ -1036,6 +1036,41 @@ describe('Sidebar', () => {
     });
   });
 
+  // A click on Integrations' icon opened Chat: the foot's rows moved down as
+  // the menu opened under the pointer (28 Dec 2026). jsdom lays nothing out,
+  // so this pins what keeps them still.
+  it('keeps the rows at its foot in place as it opens: the same heights as icons alone', async () => {
+    const parts = () => {
+      const buttons = container.querySelector('[data-slot="sidebar-foot-buttons"]')!;
+      const rows = [...buttons.parentElement!.children].filter((el) => el !== buttons);
+      return {
+        rows: rows.map((el) => [el.getAttribute('href'), el.className.includes('min-h-8')]),
+        stacked: buttons.outerHTML.includes('flex-col'),
+        heights: [...buttons.querySelectorAll('button')].map((b) => b.className.includes('h-8')),
+      };
+    };
+    const show = () =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <ChatAgenticProvider enabled>
+              <Sidebar />
+            </ChatAgenticProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    const rows = [
+      ['/dashboard/guide', true],
+      ['/dashboard/chat', true],
+      ['/dashboard/settings/integrations', true],
+      [null, true], // MCP, a button.
+    ];
+    await show();
+    expect(parts()).toEqual({ rows, stacked: false, heights: [true, true, true] });
+    act(() => useSidebarStore.setState({ isCollapsed: true }));
+    expect(parts()).toEqual({ rows, stacked: false, heights: [true, true] });
+  });
+
   // Settings › Integrations, at the foot of the sidebar right above MCP.
   describe('Integrations', () => {
     const renderIn = async (locale: string, texts: typeof messages, hidden: string[] = []) => {

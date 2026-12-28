@@ -169,10 +169,33 @@ describe('the message for the developer', () => {
 
 describe('SnippetBanner', () => {
   const onFound = vi.fn();
+
+  it('is one line while Google Analytics fills the page, and opens and folds the steps', async () => {
+    await renderBanner({ domain: 'acme.com', compact: true });
+    const button = (name: string) =>
+      [...container.querySelectorAll('button')].find((b) => b.textContent === name)!;
+    const row = container.querySelector('[data-slot="snippet-row"]')!;
+    expect(row.textContent).toContain('The figures come from Google Analytics');
+    expect(container.querySelector('pre')).toBeNull();
+
+    await act(async () => button('Show steps').click());
+    expect(container.querySelector('pre')?.textContent).toContain('t_abc123');
+    expect(container.querySelector('ol')).not.toBeNull();
+
+    await act(async () => button('Hide').click());
+    expect(container.querySelector('pre')).toBeNull();
+  });
+
+  it('stays open without Google Analytics', async () => {
+    await renderBanner({ domain: 'acme.com' });
+    expect(container.querySelector('[data-slot="snippet-row"]')).toBeNull();
+    expect(container.querySelector('pre')).not.toBeNull();
+  });
   const renderBanner = async (check?: {
     domain?: string;
     checkedAt?: string | null;
     busy?: boolean;
+    compact?: boolean;
   }) => {
     onFound.mockReset();
     await act(async () => {
@@ -180,6 +203,7 @@ describe('SnippetBanner', () => {
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
           <SnippetBanner
             trackingCode="t_abc123"
+            compact={check?.compact}
             check={
               check
                 ? {
