@@ -29,7 +29,7 @@ import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveAiBudget } from './plan-guard.js';
 import { withRetry } from './retry.js';
-import { yearRule } from './current-year.js';
+import { promptYearRule, withoutYear } from './current-year.js';
 import { FUNNEL_STAGES, stageDefinition } from './suggestion-funnel-stage.js';
 import { groupStage } from './keyword-stages.js';
 import { pickTopics } from './keyword-topic-picks.js';
@@ -150,7 +150,7 @@ ${
 - ANGLE: a group may name an "angle". Write all its prompts from it, each a different question.
 - ALREADY ASKED: a group may list questions the brand has. Never write one of them again, nor the same question in other words.
 - Keep amounts realistic for today's market; leave out a budget nobody could buy with.
-${yearRule()}
+${promptYearRule()}
 - FUNNEL STAGE: every prompt of a group is written for the stage the group names. When it says "pick", choose the one stage its keywords point to most, among ${stages.join(', ')}, and write all its prompts for it:
 ${stages.map((s) => `  - ${s} = ${stageDefinition(s)}`).join('\n')}
 ${
@@ -223,10 +223,12 @@ export function rowsFromAnswer({
     const groupKeywords = new Map(group.keywords.map((k) => [promptRepeatKey(k.text), k]));
     let count = 0;
     for (const p of item.prompts ?? []) {
-      const text = String(p.text ?? '')
-        .trim()
-        .replace(/\s+/g, ' ')
-        .slice(0, PROMPT_MAX);
+      const text = withoutYear(
+        String(p.text ?? '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, PROMPT_MAX),
+      );
       const key = promptRepeatKey(text);
       if (!key || (group.want && count >= group.want)) continue;
       const covers = (Array.isArray(p.keywords) ? p.keywords : [])

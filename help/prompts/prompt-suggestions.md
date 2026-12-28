@@ -4,7 +4,7 @@ route: /dashboard/prompts/suggestions
 keywords: [25 prompts, pick the rest for me, first prompts, keyword behind a suggestion, green label, monthly searches on suggestions, locked suggestions, 0 left on your plan, plan limit reached, more questions your buyers ask, upgrade to see suggestions, not now, track on, pick platforms for suggestions, add all platforms, track all progress, pick pages, site pages, catalog only, picked items, start from, pick urls, pick products, pick categories, suggestion source, how many suggestions, suggestion count, 25 50 100, 250 suggestions, bigger list, keep suggestions, earlier suggestions, 200 suggestions, list full, model comparison, product comparison, x vs y, from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, budget prompts, price tiers, where to buy, store questions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts, list runs low, fill up suggestions, chatgpt follow-up, follow-up questions, export csv, download suggestions, chatgpt fan-outs, fan-out searches, searches chatgpt ran, suggestions from search console only, suggestions from analytics only, source counts, visibility gaps, close gaps, rising on google trends, prompts rivals win, your own keywords, use my keywords, prompt data sets, ansvisor prompt data sets, prompts for my industry, google searches a month]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage, more suggestions, suggestions ran out, questions chatgpt suggests, chatgpt next questions, what chatgpt searched, chatgpt web searches as prompts]
 plan: all
-updated: 2026-12-27
+updated: 2026-12-28
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.3.0
@@ -263,3 +263,5 @@ The suggestion engine considers five signals:
 3. Your topics, so it reuses their labels when relevant.
 4. The competitors named most in your recent tracked AI answers.
 5. The estimated volumes of your tracked prompts, so its own estimates stay in proportion.
+
+A prompt is asked every day for months, so suggestions leave out years such as "in 2026". Only a product's own model year may appear, such as "2026 model SUV".
