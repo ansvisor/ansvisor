@@ -287,7 +287,9 @@ export function UserProfileNavItem({
             <button
               type="button"
               className={cn(
-                'flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[popup-open]:bg-sidebar-accent',
+                // As tall as the name and role are, collapsed too, so the menu's
+                // foot above it doesn't move as the menu opens (FOOT_ROW).
+                'flex min-h-13 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[popup-open]:bg-sidebar-accent',
                 collapsed && 'justify-center px-0',
               )}
             />
