@@ -18,11 +18,14 @@ import { changeFrom, changeWords, TONE_TEXT, type Change } from './kpi-format';
 export function FunnelShareCard({
   share,
   names,
+  filter,
   className,
 }: {
   share: FunnelShare;
   /** Competitor names by id; one not found is "A competitor". */
   names: Record<string, string>;
+  /** The page's AI model filter again, at the card's top right. */
+  filter?: React.ReactNode;
   className?: string;
 }) {
   const t = useTranslations('insights.funnel');
@@ -56,7 +59,10 @@ export function FunnelShareCard({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
-          <CardImage card="share-of-funnel" />
+          <div className="flex min-w-0 items-center gap-1.5">
+            {filter}
+            <CardImage card="share-of-funnel" />
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>

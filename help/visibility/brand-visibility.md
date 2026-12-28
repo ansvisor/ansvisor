@@ -204,6 +204,8 @@ Prompts whose intent hasn't been read yet have no stage; the card counts them. W
 
 **Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, each a gold pill that grows stronger the higher the score, as in **You vs. rivals**. The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
 
+The **AI model** choice at the top right of this card and of **Share of funnel** is the page's own filter: pick ChatGPT there and the whole tab shows ChatGPT, with the card still in front of you.
+
 ## Lost and won prompts
 
 Above **Opportunities**, **Lost and won prompts** counts, over the period closest to your date range, the prompts where you lost ground and those where you gained:

@@ -24,11 +24,14 @@ const VISIBLE_ROWS = 6;
 export function TopicHeatmap({
   topics,
   columns,
+  filter,
   className,
 }: {
   topics: TopicCompetitors[];
   /** You first, then the competitors on the trend: `'you'` or a competitor id. */
   columns: { key: string; name: string }[];
+  /** The page's AI model filter again, at the card's top right. */
+  filter?: React.ReactNode;
   className?: string;
 }) {
   const t = useTranslations('insights.topicMap');
@@ -51,7 +54,10 @@ export function TopicHeatmap({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
-          <CardImage card="topics-vs-competitors" />
+          <div className="flex min-w-0 items-center gap-1.5">
+            {filter}
+            <CardImage card="topics-vs-competitors" />
+          </div>
         </div>
       </CardHeader>
       <CardContent className="@container overflow-x-auto">
