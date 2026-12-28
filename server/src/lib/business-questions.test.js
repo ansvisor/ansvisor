@@ -19,6 +19,14 @@ describe('businessQuestionsRule', () => {
     expect(lines.find((l) => l.includes('a clinic'))).toContain('which provider to choose');
   });
 
+  it('asks for prices in every kind, and for prompts that are not all alike', () => {
+    for (const stages of [null, ['choose'], ['learn', 'compare', 'choose']]) {
+      const rule = businessQuestionsRule({ stages });
+      expect(rule).toContain('PRICE matters in every kind');
+      expect(rule).toContain('NOT ALL ALIKE');
+    }
+  });
+
   it("keeps the examples' subjects out of other brands' prompts", () => {
     expect(businessQuestionsRule()).toContain('The examples show the form, not the subject');
     expect(businessQuestionsRule()).toContain("currency from the brand's own market");

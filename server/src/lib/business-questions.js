@@ -44,6 +44,8 @@ export function businessQuestionsRule({ stages = null } = {}) {
     : 'at least half of the prompts must come from that person';
   return `- WHAT THE PERSON IS AFTER: from the brand's name and description, work out what kind of business it is and what people come to one like it to get. Then ${share}: someone who wants the thing now and tells the assistant what they are looking for, as a request or a question, with what matters to them (a place, a budget, a size, a use). A question about the subject in general ("sedan or SUV?") is not one.
 ${KINDS}
+  PRICE matters in every kind: where it fits, some prompts ask what the thing costs, what a fair price is, or for one within a budget.
+  NOT ALL ALIKE: vary how the prompts are built over the whole answer. Mix plain requests, questions, short searches with a place or a price, best-of questions and someone's own case, and don't start one after another the same way ("I'm looking for…").
   Take only the line of the brand's own kind. The examples show the form, not the subject: never write about flats, cars or bills unless the brand is about them, and take places, prices and currency from the brand's own market. When the description doesn't say what the brand does, go by the subjects given.`;
 }
 
