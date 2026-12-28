@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
+import { chatAppOrigin } from '@/lib/chat/app-origin';
 import { exportChatFile, type ChatFileFormat } from '@/lib/chat/file-export';
 import { CHAT_IMAGE_FORMATS } from '@/lib/chat/files';
 import { readChatFile } from '@/lib/chat/file-store';
@@ -40,7 +41,7 @@ export async function GET(req: Request, { params }: Params) {
     if (asked && !FORMATS.includes(asked)) {
       return runFailure(400, 'failed', 'invalid', 'Invalid format');
     }
-    const file = await readChatFile(actor, fileId, url.origin);
+    const file = await readChatFile(actor, fileId, chatAppOrigin(req));
     if (!file) return runFailure(404, 'not_found', 'not_found', 'Not found');
     const format = asked ?? (file.formats[0] as ChatFileFormat);
     const out = await exportChatFile(file, format);

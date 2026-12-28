@@ -13,7 +13,7 @@ Fed to the Next.js app. Variables prefixed with `NEXT_PUBLIC_` are exposed to th
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Supabase anon key (public, RLS-protected) |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Service role key (bypasses RLS — used for server actions; never expose) |
 | `NEXT_PUBLIC_API_URL` | ✅ | Server URL (e.g. `https://api.your-domain.com` or `http://localhost`) |
-| `NEXT_PUBLIC_APP_URL` | ✅ | Web app URL (used for OAuth callback URLs). For apps to sign in to the [MCP server](/guides/mcp-server#app-sign-in-oauth), it must be `https://` with no path, such as `https://ansvisor.mycompany.com` (or `http://localhost` while developing): it is the authorization server's issuer, and the `/.well-known` addresses sit at its root. On plain `http` elsewhere, app sign-in stays off and clients use API keys. |
+| `NEXT_PUBLIC_APP_URL` | ✅ | Web app URL (used for OAuth callback URLs, and for the links to app pages in e-mails and in answers, chats and files downloaded from Chat). For apps to sign in to the [MCP server](/guides/mcp-server#app-sign-in-oauth), it must be `https://` with no path, such as `https://ansvisor.mycompany.com` (or `http://localhost` while developing): it is the authorization server's issuer, and the `/.well-known` addresses sit at its root. On plain `http` elsewhere, app sign-in stays off and clients use API keys. |
 | `OPENAI_API_KEY` | optional* | OpenAI API key |
 | `GOOGLE_GEMINI_API_KEY` | optional* | Google AI Studio Gemini key |
 | `ANTHROPIC_API_KEY` | optional* | Anthropic Claude key |
