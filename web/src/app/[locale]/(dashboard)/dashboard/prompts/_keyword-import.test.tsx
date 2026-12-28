@@ -511,7 +511,7 @@ describe('KeywordImportCard', () => {
   it('finds an import waiting at its groups, and opens them', async () => {
     await renderCard({});
     expect(card()!.textContent).toContain('2 groups from 8 keywords');
-    expect(card()!.textContent).toContain('No AI is used until you do.');
+    expect(card()!.textContent).toContain('No prompt is written until you do.');
     act(() => cardButton('Check')!.click());
     expect(onGroups).toHaveBeenCalledWith('imp1');
     expect(actions.writeKeywordGroups).not.toHaveBeenCalled();
