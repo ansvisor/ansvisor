@@ -532,7 +532,7 @@ describe('TrafficKpis', () => {
     expect(card('Engaged visits')).toContain('Syncing… · about 15 min');
     expect(card('Google clicks')).toContain('Choose a property for this brand');
     expect(container.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/settings?tab=integrations',
+      '/dashboard/settings/integrations?integration=google-search-console',
     );
   });
 

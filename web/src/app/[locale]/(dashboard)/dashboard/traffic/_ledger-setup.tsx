@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { integrationPanelPath } from '@/lib/integration-links';
 import {
   BarChart3,
   CheckCheck,
@@ -50,11 +51,7 @@ import {
   type LedgerWayTarget,
 } from '@/lib/ledger-setup';
 import { getLedgerSetup } from '@/lib/traffic-reads';
-import {
-  HUBSPOT_SETTINGS_PATH,
-  INTEGRATIONS_SETTINGS_PATH,
-  googleSourceStatus,
-} from '@/lib/traffic-sources';
+import { HUBSPOT_SETTINGS_PATH, googleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
 
 /**
@@ -169,7 +166,7 @@ export function LedgerSetupCard({
   const plan = requiredPlanFor('crm_integrations');
   const href: Record<Exclude<LedgerWayTarget, 'connectGa'>, string> = {
     conversions: conversionsSettingsPath(brandId),
-    integrations: INTEGRATIONS_SETTINGS_PATH,
+    integrations: integrationPanelPath('google-analytics'),
     hubspot: HUBSPOT_SETTINGS_PATH,
     plans: CHOOSE_PLAN_HREF,
   };

@@ -1567,7 +1567,7 @@
         "send the snippet to my developer"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -1591,7 +1591,7 @@
         },
         {
           "heading": "Connect Google Analytics and Search Console",
-          "text": "Click **Connect** on either card in the Data sources strip and sign in to Google; access is read-only. If the card then reads **Connected · choose a property for this brand**, pick the property under **Manage**, in **Settings › Integrations**. Connections are shared across your organization.\n\nOn a self-hosted server, both cards read **Not set up on this server** until the server has its Google connection keys."
+          "text": "Click **Connect** on either card in the Data sources strip and sign in to Google; access is read-only. If the card then reads **Connected · choose a property for this brand**, click **Manage**: that source's panel opens in **Settings › Integrations**, where you pick the property. Connections are shared across your organization.\n\nOn a self-hosted server, both cards read **Not set up on this server** until the server has its Google connection keys."
         },
         {
           "heading": "Connect Fastly AI bot logs",

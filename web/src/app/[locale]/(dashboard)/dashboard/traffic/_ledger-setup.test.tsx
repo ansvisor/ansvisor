@@ -8,7 +8,7 @@ import type { SourceState } from '@/lib/actions/integrations';
 import type { ConversionSetup } from '@/lib/conversion-setup';
 import { conversionsSettingsPath } from '@/lib/brand-path';
 import type { LedgerSetupRead } from '@/lib/ledger-setup';
-import { HUBSPOT_SETTINGS_PATH, INTEGRATIONS_SETTINGS_PATH } from '@/lib/traffic-sources';
+import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
 
 /**
  * AI Traffic › Revenue ledger with nothing in the range (conversion setup,
@@ -304,7 +304,9 @@ describe('LedgerSetupCard', () => {
     expect(rowText('google_analytics', 'way-line')).toBe(
       'Connected, with no property picked for this brand yet.',
     );
-    expect(href('google_analytics')).toBe(INTEGRATIONS_SETTINGS_PATH);
+    expect(href('google_analytics')).toBe(
+      '/dashboard/settings/integrations?integration=google-analytics',
+    );
 
     await render({ ga: null, visits: 0 });
     expect(row('google_analytics').querySelector('a, button')).toBeNull();

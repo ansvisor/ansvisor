@@ -254,7 +254,7 @@ describe('HubspotCard', () => {
     await click(button('Continue to HubSpot'));
 
     expect(client.startHubspotConnect).toHaveBeenCalledWith('b1', {
-      callbackUrl: expect.stringMatching(/^http/),
+      callbackUrl: `${window.location.origin}/dashboard/settings/integrations?integration=hubspot`,
       consent: { contacts: true, pages: false },
     });
     expect(window.open).toHaveBeenCalledWith(

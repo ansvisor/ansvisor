@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [tracking snippet, connect google analytics, connect search console, data sources, install snippet, check again, tracking code not detected]
 synonyms: [set up ai traffic, add tracking code, link analytics, ga4, gsc, send the snippet to my developer]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -48,7 +48,7 @@ The snippet sets no cookies, and without conversions it stores nothing in the vi
 
 ## Connect Google Analytics and Search Console
 
-Click **Connect** on either card in the Data sources strip and sign in to Google; access is read-only. If the card then reads **Connected · choose a property for this brand**, pick the property under **Manage**, in **Settings › Integrations**. Connections are shared across your organization.
+Click **Connect** on either card in the Data sources strip and sign in to Google; access is read-only. If the card then reads **Connected · choose a property for this brand**, click **Manage**: that source's panel opens in **Settings › Integrations**, where you pick the property. Connections are shared across your organization.
 
 On a self-hosted server, both cards read **Not set up on this server** until the server has its Google connection keys.
 

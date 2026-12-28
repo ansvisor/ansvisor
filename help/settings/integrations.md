@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [integrations, connect a tool, integration status, coming soon, request an integration, built in integrations, microsoft teams, discord, n8n, chrome extension, vs code, cli, shopify]
 synonyms: [connections page, tableau, power bi, screaming frog, lovable, search integrations, which tools are connected, ask for an integration, i want this, vote for an integration, missing integration]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -22,6 +22,8 @@ The tabs on top filter the cards: **All**, **Connected**, **Built in**, **Data**
 ## Connect or manage one
 
 Click a card: its panel opens on the side, with everything it always had, such as **Connect**, **Disconnect**, the property for each brand or the fields a CMS fills. Close it with **X** or **Esc**. A link from elsewhere in Ansvisor, such as **Connect** in Chat's Connections, opens the right panel by itself.
+
+After you sign in to Google, Slack or HubSpot, the same panel stays open for what comes next, such as picking the property for each brand.
 
 Each store, such as **Shopify** (once it’s open to your workspace), **WooCommerce**, **BigCommerce**, **Squarespace**, **OpenCart**, **PrestaShop**, **Magento**, **Shopware**, **Trendyol**, **Hepsiburada** or **n11**, opens the product catalog, where it connects. **Google Merchant Center** opens above the catalog.
 

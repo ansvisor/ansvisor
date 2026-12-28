@@ -28,7 +28,8 @@ import {
   type PromptDemand,
 } from '@/lib/prompt-demand';
 import { CardImage } from '@/components/card-image';
-import { INTEGRATIONS_SETTINGS_PATH, type GoogleSourceStatus } from '@/lib/traffic-sources';
+import { integrationPanelPath } from '@/lib/integration-links';
+import { type GoogleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
 
 const bold = (chunks: ReactNode) => <strong className="font-semibold">{chunks}</strong>;
@@ -147,7 +148,7 @@ function GscCard({
       <>
         <p className="text-sm font-medium">{t('gsc.unmapped')}</p>
         <Link
-          href={INTEGRATIONS_SETTINGS_PATH}
+          href={integrationPanelPath('google-search-console')}
           className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-7 w-fit text-xs')}
         >
           {t('gsc.manage')}

@@ -9,12 +9,8 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { cn } from '@/lib/utils';
 import { useIntegrationConnect } from '@/hooks/use-integration-connect';
 import type { IntegrationProvider, SourceState } from '@/lib/actions/integrations';
-import {
-  INTEGRATIONS_SETTINGS_PATH,
-  googleSourceStatus,
-  sectionsNeeding,
-  sourceHost,
-} from '@/lib/traffic-sources';
+import { integrationPanelPath } from '@/lib/integration-links';
+import { googleSourceStatus, sectionsNeeding, sourceHost } from '@/lib/traffic-sources';
 import { KPI_TREND_TINTS, MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 
 /**
@@ -142,7 +138,7 @@ export function SourceUnavailable({
         body={t('gate.unmapped', { source })}
         action={
           <Link
-            href={INTEGRATIONS_SETTINGS_PATH}
+            href={integrationPanelPath(provider)}
             className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-7 text-xs')}
           >
             {t('sources.manage')}
@@ -286,7 +282,7 @@ export function SourceKpiCard({
     return card(
       t('kpis.unmapped'),
       <Link
-        href={INTEGRATIONS_SETTINGS_PATH}
+        href={integrationPanelPath(provider)}
         className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-6 self-start text-xs')}
       >
         {t('sources.manage')}
