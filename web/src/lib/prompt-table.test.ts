@@ -74,6 +74,19 @@ describe('searchPrompts', () => {
     );
   });
 
+  it('keeps the prompts asked daily, or weekly', () => {
+    const mixed = [
+      prompt('day'),
+      prompt('twice', { dailyRuns: 2 }),
+      prompt('week', { trackingFrequency: 'weekly' }),
+    ];
+    const by = (frequency: PromptSearch['frequency']) =>
+      searchPrompts(mixed, { ...all, frequency }, noWork, NOW).map((p) => p.id);
+    expect(by('daily')).toEqual(['day', 'twice']);
+    expect(by('weekly')).toEqual(['week']);
+    expect(by('all')).toEqual(by(undefined));
+  });
+
   it('matches every tag or any tag', () => {
     const tags = ['q1', 'shoes'];
     expect(searchPrompts(rows, { ...all, tags }, noWork, NOW).map((p) => p.id)).toEqual(['a']);

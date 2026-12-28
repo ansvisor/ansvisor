@@ -22705,6 +22705,7 @@
       "title": "Trackingfrequentie",
       "lead": "Hoe vaak de geselecteerde prompts op elk platform worden gesteld. Met wekelijkse prompts dekt je abonnement veel meer prompts.",
       "leadDaily": "Hoe vaak per dag de geselecteerde prompts op elk platform worden gesteld. Zichtbaarheid toont het daggemiddelde over de runs.",
+      "all": "Alle frequenties",
       "daily": "Dagelijks",
       "dailyHint": "elke dag · rond {time}",
       "weekly": "Wekelijks",

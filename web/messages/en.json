@@ -22684,6 +22684,7 @@
       "title": "Tracking frequency",
       "lead": "How often the selected prompts are asked on each platform. Weekly prompts let your plan cover many more prompts.",
       "leadDaily": "How many times a day the selected prompts are asked on each platform. Visibility shows the day's average across runs.",
+      "all": "All frequencies",
       "daily": "Daily",
       "dailyHint": "every day · about {time}",
       "weekly": "Weekly",

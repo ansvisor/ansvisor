@@ -76,6 +76,9 @@ export const isBehind = (filter: PerformanceFilter) => filter === 'late' || filt
 
 export type WorkFilter = 'all' | 'none' | PromptWorkStatus;
 
+/** The Frequency filter: every day (once or more) or once a week. */
+export type FrequencyFilter = 'all' | 'daily' | 'weekly';
+
 /** The column the table is sorted by: the one in the URL, else Visibility. */
 export function activeSortOf(rawSort: string | null): AllPromptsSortKey {
   return isAllPromptsSortKey(rawSort) ? rawSort : 'visibility';
@@ -98,16 +101,18 @@ export interface PromptSearch {
   search: string;
   status: PromptStatusFilter;
   work: WorkFilter;
+  /** Absent for All. */
+  frequency?: FrequencyFilter;
   tags: string[];
   tagMatch: 'all' | 'any';
   /** The Board has no Work filter: its columns are the work statuses. */
   board: boolean;
 }
 
-/** Search, Status, Work and Tags. `statusOf` reads a row's work status. */
+/** Search, Status, Work, Frequency and Tags. `statusOf` reads a row's work status. */
 export function searchPrompts(
   prompts: readonly Prompt[],
-  { search, status, work, tags, tagMatch, board }: PromptSearch,
+  { search, status, work, frequency = 'all', tags, tagMatch, board }: PromptSearch,
   statusOf: (p: Prompt) => PromptWorkStatus | null,
   now: number,
 ): Prompt[] {
@@ -121,6 +126,9 @@ export function searchPrompts(
   list = list.filter((p) => matchesStatusFilter(p, status, now));
   if (work !== 'all' && !board) {
     list = list.filter((p) => (work === 'none' ? statusOf(p) === null : statusOf(p) === work));
+  }
+  if (frequency !== 'all') {
+    list = list.filter((p) => (p.trackingFrequency ?? 'daily') === frequency);
   }
   if (tags.length > 0) {
     list = list.filter((p) =>

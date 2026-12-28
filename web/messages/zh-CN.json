@@ -22653,6 +22653,7 @@
       "title": "追踪频率",
       "lead": "所选 Prompt 在每个平台上被提问的频率。每周 Prompt 能让您的套餐覆盖更多 Prompt。",
       "leadDaily": "所选 Prompt 每天在每个平台上被提问的次数。可见度显示当天各次运行的平均值。",
+      "all": "所有频率",
       "daily": "每天",
       "dailyHint": "每天 · 约 {time}",
       "weekly": "每周",

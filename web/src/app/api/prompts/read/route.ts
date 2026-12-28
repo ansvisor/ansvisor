@@ -58,6 +58,7 @@ const tableQuery = z
     search: z.string().max(200),
     status: z.enum(['tracked', 'active', 'new', 'paused', 'waiting', 'all']),
     work: z.enum(['all', 'none', 'todo', 'in_progress', 'done']),
+    frequency: z.enum(['all', 'daily', 'weekly']).optional(),
     tags: z.array(z.string().max(60)).max(20),
     tagMatch: z.enum(['all', 'any']),
     stage: z.enum(STAGE_FILTERS as [string, ...string[]]),
