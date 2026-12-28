@@ -1520,6 +1520,21 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(text).toContain('Searched in 9 answers');
     expect(text).toContain('Searched for “what tent for a solo hike” and 2 more prompts');
     expect(text).not.toContain('Ansvisor Agents');
+    expect(text).toContain('High frequency');
+  });
+
+  it('marks only a fan-out searched in five answers or more High frequency', async () => {
+    const fanout = (n: number, answers: number): PromptSuggestion => ({
+      ...suggestion(n),
+      reason: null,
+      source: 'fanout',
+      sourceData: { query: `tent ${n}`, answers, prompts: 1, examplePrompt: null },
+    });
+    await show('?source=fanout', [fanout(4, 5), fanout(5, 4)]);
+    expect([...rows()].map((row) => !!row.querySelector('[data-slot="high-frequency"]'))).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it('says so when the catalog has nothing to write from', async () => {

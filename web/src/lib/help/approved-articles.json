@@ -6250,6 +6250,7 @@
         "chatgpt fan-outs",
         "fan-out searches",
         "searches chatgpt ran",
+        "high frequency searches",
         "suggestions from search console only",
         "suggestions from analytics only",
         "source counts",
@@ -6309,7 +6310,7 @@
         },
         {
           "heading": "Searches ChatGPT ran",
-          "text": "While answering your tracked prompts, ChatGPT runs its own web searches. Pick **ChatGPT fan-outs** under **Source** in **Find New Prompts** to bring them in as suggestions, as ChatGPT searched them, most searched first. They use no AI. A year is taken out of the text, and searches you track, are waiting, dismissed in the last 30 days or nearly repeat one are skipped.\n\nEach is marked **ChatGPT fan-outs**, says how many answers searched it, and names a prompt it was searched for. The **ChatGPT fan-outs** filter lists them."
+          "text": "While answering your tracked prompts, ChatGPT runs its own web searches. Pick **ChatGPT fan-outs** under **Source** in **Find New Prompts** to bring them in as suggestions, as ChatGPT searched them, most searched first. They use no AI. The year ChatGPT adds for fresh results is taken out; a model year, such as \"2021 or newer\", stays. Searches you track, are waiting, dismissed in the last 30 days or nearly repeat one are skipped.\n\nEach is marked **ChatGPT fan-outs**, says how many answers searched it, and names a prompt it was searched for. One searched in five answers or more also says **High frequency**. The **ChatGPT fan-outs** filter lists them."
         },
         {
           "heading": "Close your gaps",

@@ -14,19 +14,45 @@ const row = (query, answers, prompt_ids = []) => ({ query, answers, prompt_ids }
 
 describe('cleanFanoutText', () => {
   it('takes a year out so the prompt does not age', () => {
-    expect(cleanFanoutText('best running shoes 2026')).toBe('best running shoes');
-    expect(cleanFanoutText('best running shoes for 2025 reviews')).toBe(
+    expect(cleanFanoutText('best running shoes 2026', 2026)).toBe('best running shoes');
+    expect(cleanFanoutText('best running shoes for 2025 reviews', 2026)).toBe(
       'best running shoes reviews',
     );
-    expect(cleanFanoutText('top laptops (2026)')).toBe('top laptops');
-    expect(cleanFanoutText("en iyi koşu ayakkabısı 2026'da")).toBe('en iyi koşu ayakkabısı');
+    expect(cleanFanoutText('top laptops (2026)', 2026)).toBe('top laptops');
+    expect(cleanFanoutText("en iyi koşu ayakkabısı 2026'da", 2026)).toBe('en iyi koşu ayakkabısı');
   });
 
   it('tidies spacing and stray marks, and keeps other numbers', () => {
-    expect(cleanFanoutText('  nike pegasus 41   vs  brooks ghost 16 - ')).toBe(
+    expect(cleanFanoutText('  nike pegasus 41   vs  brooks ghost 16 - ', 2026)).toBe(
       'nike pegasus 41 vs brooks ghost 16',
     );
     expect(cleanFanoutText(null)).toBe('');
+  });
+});
+
+describe('cleanFanoutText and the years looked for', () => {
+  it.each([
+    '2021 ve üzeri satılık Opel Corsa İstanbul ilanları',
+    '2022 üstü satılık Peugeot İzmir',
+    '2026 model satılık Fiat Egea',
+    'satılık Egea model 2025',
+    '2025 sonrası dizel SUV',
+    'used SUV 2025 or newer',
+    'Toyota Corolla 2025+ for sale',
+    'BMW X5 ab 2025 kaufen',
+    '2020-2026 used car prices',
+    '2008 crisis house prices',
+  ])('keeps %s', (text) => {
+    expect(cleanFanoutText(text, 2026)).toBe(text);
+  });
+
+  it('still takes out the year added for fresh results beside one', () => {
+    expect(cleanFanoutText('2021 ve üzeri satılık Doblo fiyatları 2026', 2026)).toBe(
+      '2021 ve üzeri satılık Doblo fiyatları',
+    );
+    expect(cleanFanoutText('Ankara kiralık daire fiyatları Aralık 2026', 2026)).toBe(
+      'Ankara kiralık daire fiyatları Aralık',
+    );
   });
 });
 
