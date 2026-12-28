@@ -203,6 +203,26 @@ describe('Contentful', () => {
     expect(sent.external.url).toContain('/entries/e1');
   });
 
+  it('takes the FAQ of before out of a long text, as it was written then', async () => {
+    const earlier = {
+      question: '1. Is a_b *really* 5 < 6?',
+      answer: '- Yes [see "specs"]:\n2) 가격(월) & R&D; ~10% | €5.',
+    };
+    const written =
+      '### 1. Is a\\_b \\*really\\* 5 &lt; 6?\n\n' +
+      '\\- Yes \\[see "specs"\\]: 2) 가격(월) & R&amp;D; \\~10% \\| €5.';
+    const call = request(`Words.\n\n## Questions\n\n${written}`, 'Text');
+    await sendFaq(
+      page,
+      { ...faq, earlierItems: [earlier] },
+      { targets: { connections: [connection] }, products: new Set(), request: call },
+    );
+    const put = call.mock.calls.find(([, o]) => o.method === 'PUT');
+    expect(put[1].body.fields.body['en-US']).toBe(
+      'Words.\n\n## Questions\n\n### How long does a repair take?\n\nTwo days.',
+    );
+  });
+
   it('adds Markdown to a long text, and refuses one that holds HTML', async () => {
     const call = request('Words.', 'Text');
     await send(connection, { request: call });
