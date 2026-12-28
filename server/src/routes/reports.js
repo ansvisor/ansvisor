@@ -96,6 +96,8 @@ Write the executive summary.`;
       system: flavor ? `${SUMMARY_SYSTEM_PROMPT}\n\n${flavor}` : SUMMARY_SYSTEM_PROMPT,
       prompt: userPrompt,
     });
+    // A prompt the provider blocks comes back as empty text, not as an error.
+    if (!summary?.trim()) throw new Error('The AI model returned no summary.');
 
     return res.json({ success: true, summary: summary.trim() });
   } catch (err) {
