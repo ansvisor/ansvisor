@@ -201,6 +201,31 @@ describe('orderPrompts', () => {
     expect(ids.slice(0, 2)).toEqual(['low', 'high']);
   });
 
+  it('gathers a topic’s or a stage’s prompts, the most visible first in each', () => {
+    const topics: Record<string, string> = {
+      fresh: 'Villa',
+      high: 'Car',
+      low: 'Villa',
+      none: 'Car',
+    };
+    const named = rows.map((p) => ({ ...p, category: topics[p.id] }));
+    const by = (rawSort: string, dir: 'asc' | 'desc') =>
+      orderPrompts(
+        named,
+        { performance: 'all', rawSort, dir },
+        {
+          ...figures,
+          stageOf: (p) => (p.id === 'high' ? 'choose' : p.id === 'low' ? 'learn' : null),
+        },
+        NOW,
+      ).map((p) => p.id);
+    expect(by('topic', 'asc').map((id) => topics[id])).toEqual(['Car', 'Car', 'Villa', 'Villa']);
+    expect(by('topic', 'asc')[0]).toBe('high');
+    expect(by('topic', 'desc').map((id) => topics[id])).toEqual(['Villa', 'Villa', 'Car', 'Car']);
+    expect(by('stage', 'asc').slice(0, 2)).toEqual(['low', 'high']);
+    expect(by('stage', 'desc').slice(0, 2)).toEqual(['high', 'low']);
+  });
+
   it('keeps one Performance option and puts the furthest behind first', () => {
     expect(isLatenessOrder('late', null)).toBe(true);
     expect(isLatenessOrder('late', 'mentions')).toBe(false);

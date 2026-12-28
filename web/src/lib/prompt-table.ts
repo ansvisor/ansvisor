@@ -11,7 +11,7 @@
 
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import type { PromptWorkStatus } from '@/lib/actions/prompt-workflow';
-import type { FunnelStage } from '@/lib/funnel-stages';
+import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
 import {
   compareLateness,
   type PromptPerformance,
@@ -21,9 +21,11 @@ import type { PromptMove, PromptMoveSets } from '@/lib/prompt-moves';
 import { matchesStage, type StageFilter } from '@/lib/prompt-stage-filter';
 import { matchesStatusFilter, newFirst, type PromptStatusFilter } from '@/lib/prompt-status';
 import {
+  compareGroups,
   compareNullsLast,
   comparePromptSortRows,
   isAllPromptsSortKey,
+  isGroupSortKey,
   type AllPromptsSortKey,
   type SortDir,
 } from '@/app/[locale]/(dashboard)/dashboard/prompts/prompt-sort';
@@ -184,6 +186,8 @@ export interface PromptFigures {
   positions: Record<string, PromptPositionCell>;
   /** A prompt's Demand total; null when it has none. */
   demandOf: (id: string) => number | null;
+  /** A prompt's stage, for the Stage sort. */
+  stageOf?: (p: Prompt) => FunnelStage | null;
   /** The prompts lost and won over the period, for Lost and Won; null until read. */
   moves?: PromptMoveSets | null;
 }
@@ -192,7 +196,7 @@ export interface PromptFigures {
 export function orderPrompts(
   staged: readonly Prompt[],
   { performance, rawSort, dir, firstDays = false }: PromptOrder,
-  { visibility, positions, demandOf, moves = null }: PromptFigures,
+  { visibility, positions, demandOf, stageOf, moves = null }: PromptFigures,
   now: number,
 ): Prompt[] {
   const list = performancePrompts(staged, performance, positions, moves);
@@ -213,6 +217,19 @@ export function orderPrompts(
     position: positions[p.id],
     demand: demandOf(p.id),
   });
+  if (isGroupSortKey(activeSort)) {
+    // Equal ones together; within one topic or stage, the most visible first.
+    const groupOf = (p: Prompt) => {
+      if (activeSort === 'topic') return p.category?.trim() || null;
+      const stage = stageOf?.(p) ?? null;
+      return stage === null ? null : FUNNEL_STAGES.indexOf(stage);
+    };
+    return list.sort(
+      (a, b) =>
+        compareGroups(groupOf(a), groupOf(b), dir) ||
+        comparePromptSortRows('visibility', rowOf(a), rowOf(b), 'desc'),
+    );
+  }
   const sorted = list.sort((a, b) => comparePromptSortRows(activeSort, rowOf(a), rowOf(b), dir));
   // Until a column is picked, prompts added within the last day lead: Track
   // on Insights opens this table to show them.

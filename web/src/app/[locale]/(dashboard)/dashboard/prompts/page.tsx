@@ -282,7 +282,12 @@ import { GoogleSheetsExport, type ExportTable } from '@/components/google-sheets
 import { toCsv } from '@/lib/csv';
 import { formatRelative } from '@/lib/format-relative';
 import { frictionFlow } from '@/lib/friction-events';
-import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './prompt-sort';
+import {
+  firstSortDir,
+  isAllPromptsSortKey,
+  type AllPromptsSortKey,
+  type SortDir,
+} from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
 import { resumeQuota } from './_resume-quota';
 import { FilterOverflow } from './_filter-overflow';
@@ -4519,16 +4524,15 @@ function AllPromptsTab({
   const handleSort = useCallback(
     (key: AllPromptsSortKey) => {
       const params = new URLSearchParams(Array.from(searchParams.entries()));
-      // Position is best when lowest, so it starts at asc (#1 first). Under the
+      // Position is best when lowest, so it starts at asc (#1 first); topics start
+      // from A and stages from the funnel's top (firstSortDir). Under the
       // furthest-behind order no column is active, so any header starts afresh.
       const nextDir: SortDir =
         activeSort === key && !latenessOrder
           ? dir === 'desc'
             ? 'asc'
             : 'desc'
-          : key === 'position'
-            ? 'asc'
-            : 'desc';
+          : firstSortDir(key);
       params.set('tab', 'all');
       params.set('sort', key);
       params.set('dir', nextDir);
@@ -4738,6 +4742,7 @@ function AllPromptsTab({
               visibility,
               positions,
               demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
+              stageOf,
               moves: movedPrompts,
             },
             now,
@@ -4753,6 +4758,7 @@ function AllPromptsTab({
       visibility,
       positions,
       demandByPromptId,
+      stageOf,
       movedPrompts,
       now,
     ],
@@ -5084,14 +5090,29 @@ function AllPromptsTab({
   // The columns, by id, in today's order; the view picks and orders them (PROMPT-015a).
   const headCells: Record<PromptColumnId, React.ReactNode> = {
     topic: (
-      <ColHead key="topic" tooltip={tTips('topic')}>
+      <SortableHead
+        key="topic"
+        tooltip={tTips('topic')}
+        sortKey="topic"
+        activeSort={latenessOrder ? null : activeSort}
+        dir={dir}
+        onSort={handleSort}
+      >
         {tColumns('labels.topic')}
-      </ColHead>
+      </SortableHead>
     ),
     stage: (
-      <ColHead key="stage" centered tooltip={tTips('stage')}>
+      <SortableHead
+        key="stage"
+        centered
+        tooltip={tTips('stage')}
+        sortKey="stage"
+        activeSort={latenessOrder ? null : activeSort}
+        dir={dir}
+        onSort={handleSort}
+      >
         {tColumns('labels.stage')}
-      </ColHead>
+      </SortableHead>
     ),
     status: (
       <ColHead key="status" centered tooltip={tTips('status')}>

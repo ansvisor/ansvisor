@@ -63,9 +63,9 @@ export interface PromptTableQuery {
   sources?: boolean;
 }
 
-/** Whether a query's rows or their order follow the volumes: the stages and the Demand sort. */
+/** Whether a query's rows or their order follow the volumes: the stages, their sort and the Demand sort. */
 export function needsVolumes(query: Pick<PromptTableQuery, 'stage' | 'sort'>): boolean {
-  return query.stage !== 'all' || query.sort === 'volume';
+  return query.stage !== 'all' || query.sort === 'volume' || query.sort === 'stage';
 }
 
 /** Whether a query's rows follow the prompts lost and won over the period. */
@@ -163,6 +163,7 @@ export function buildPromptTablePage(
       visibility: data.visibility,
       positions: data.positions,
       demandOf: (id) => demandById.get(id)?.total ?? null,
+      stageOf,
       moves,
     },
     now,

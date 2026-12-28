@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  compareGroups,
   compareNullsLast,
   comparePromptSortRows,
+  firstSortDir,
   isAllPromptsSortKey,
   promptSortValue,
   type PromptSortRow,
@@ -101,5 +103,34 @@ describe('comparePromptSortRows', () => {
     };
     const b = { createdAt: '2026-10-01T00:00:00Z' };
     expect(comparePromptSortRows('added', a, b, 'desc')).toBeLessThan(0);
+  });
+});
+
+describe('compareGroups', () => {
+  const sorted = (values: (string | number | null)[], dir: 'asc' | 'desc') =>
+    [...values].sort((a, b) => compareGroups(a, b, dir));
+
+  it('gathers equal names, in either case, with none last both ways', () => {
+    expect(sorted(['Villa', null, 'Car', 'villa', 'Car'], 'asc')).toEqual([
+      'Car',
+      'Car',
+      'Villa',
+      'villa',
+      null,
+    ]);
+    expect(sorted(['Car', null, 'Villa', 'Car'], 'desc')).toEqual(['Villa', 'Car', 'Car', null]);
+  });
+
+  it('follows the funnel for stages', () => {
+    expect(sorted([2, 0, null, 1, 0], 'asc')).toEqual([0, 0, 1, 2, null]);
+  });
+
+  it('starts names, stages and positions at the first', () => {
+    expect((['topic', 'stage', 'position', 'visibility'] as const).map(firstSortDir)).toEqual([
+      'asc',
+      'asc',
+      'asc',
+      'desc',
+    ]);
   });
 });
