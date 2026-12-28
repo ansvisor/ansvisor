@@ -26794,6 +26794,10 @@
     "planAddOns": {
       "title": "Rozszerz swój plan",
       "slots": {
+        "contactTitle": "Więcej śledzenia",
+        "contact": "Potrzebujesz więcej slotów lub innej platformy? Napisz, ile: dodamy je w ramach umowy.",
+        "max": "Tutaj do {max} dodatkowych slotów na każdej platformie. Potrzebujesz więcej? Przygotujemy ofertę.",
+        "contactUs": "Skontaktuj się z nami",
         "title": "Kup dodatkowe sloty",
         "description": "{plan} obejmuje {included} slotów na każdej standardowej platformie. Wybierz dodatkowe sloty na dowolnej platformie; możesz je zmniejszyć nawet do 0.",
         "descriptionNone": "Wybierz dodatkowe sloty na dowolnej platformie; możesz je zmniejszyć nawet do 0.",
@@ -26912,7 +26916,7 @@
         "trial": "Dodatki można kupić po rozpoczęciu planu.",
         "no_plan": "Dodatki można kupić, gdy Twój plan jest aktywny.",
         "ending": "Twój plan wkrótce się zakończy. Zachowaj plan, aby zmieniać jego dodatki.",
-        "contact_sales": "Ten poziom jest sprzedawany przez nasz zespół sprzedaży.",
+        "contact_sales": "W sprawie tak dużego śledzenia skontaktuj się z nami: przygotujemy ofertę.",
         "unavailable": "Tego dodatku nie można teraz kupić.",
         "below_usage": "Używasz {prompts} lokalizacji Prompts i {brands} marek; nowe limity to {limitPrompts} i {limitBrands}. Najpierw wstrzymaj Prompts lub usuń marki.",
         "payment_failed": "Płatność nie powiodła się.",

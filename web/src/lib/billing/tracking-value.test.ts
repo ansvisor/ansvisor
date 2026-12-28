@@ -9,6 +9,7 @@ const platform = (id: string, unitCents: number, included: number, units = 0) =>
   unitSlots: 100,
   included,
   units,
+  maxUnits: 20,
   inUse: 0,
 });
 const STANDARD = ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode', 'copilot-web'];
@@ -18,6 +19,7 @@ const growth = (over: Partial<PlanAddOnsView> = {}) => ({
   current: { trackingUnits: 0, extraBrands: 0 },
   slots: {
     state: 'open' as const,
+    contactSales: false,
     platforms: [...STANDARD.map((id) => platform(id, 1500, 250)), platform('claude-web', 6000, 0)],
   },
   ...over,
@@ -59,7 +61,13 @@ describe('trackingValue', () => {
     expect(trackingValue(growth({ current: { trackingUnits: 100, extraBrands: 0 } }))).toBeNull();
     expect(
       trackingValue(
-        growth({ slots: { state: 'open', platforms: [platform('chatgpt-web', 1500, -1)] } }),
+        growth({
+          slots: {
+            state: 'open',
+            contactSales: false,
+            platforms: [platform('chatgpt-web', 1500, -1)],
+          },
+        }),
       ),
     ).toBeNull();
   });

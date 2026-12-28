@@ -201,10 +201,13 @@ function PlanAddOnsBody({
     brands < addOns.current.extraBrands ||
     (slotsView?.platforms ?? []).some((p) => (slotUnits[p.id] ?? 0) < p.units);
   const limits = { prompts: addOns.base.prompts + units, brands: addOns.base.brands + brands };
+  // Never past what this plan buys by itself (the server refuses more too).
+  const slotsWithin = (platform: string, next: number) =>
+    Math.min(slotsView?.platforms.find((p) => p.id === platform)?.maxUnits ?? 0, Math.max(0, next));
   const setSlots = (platform: string, next: number) =>
-    setSlotUnits((u) => ({ ...u, [platform]: Math.max(0, next) }));
+    setSlotUnits((u) => ({ ...u, [platform]: slotsWithin(platform, next) }));
   const stepSlots = (platform: string, delta: number) =>
-    setSlotUnits((u) => ({ ...u, [platform]: Math.max(0, (u[platform] ?? 0) + delta) }));
+    setSlotUnits((u) => ({ ...u, [platform]: slotsWithin(platform, (u[platform] ?? 0) + delta) }));
 
   function undoAll() {
     setUnits(addOns.current.trackingUnits);
@@ -567,6 +570,7 @@ function PlanAddOnsBody({
                     price={per(discounted(p.unitCents * picked, discounts!.picked))}
                     onFewer={slotsOpen ? () => stepSlots(p.id, -1) : undefined}
                     onMore={slotsOpen ? () => stepSlots(p.id, 1) : undefined}
+                    moreDisabled={picked >= p.maxUnits}
                     onRemove={slotsOpen ? () => setSlots(p.id, 0) : undefined}
                     names={{
                       fewer: t('slots.fewer', { platform: label }),

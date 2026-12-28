@@ -26798,6 +26798,10 @@
     "planAddOns": {
       "title": "Añada más a su plan",
       "slots": {
+        "contactTitle": "Más seguimiento",
+        "contact": "¿Necesita más slots u otra plataforma? Díganos cuántos: los añadimos a su contrato.",
+        "max": "Hasta {max} slots adicionales por plataforma aquí. ¿Necesita más? Le haremos una oferta.",
+        "contactUs": "Contáctenos",
         "title": "Comprar slots adicionales",
         "description": "{plan} incluye {included} slots en cada plataforma estándar. Elija slots adicionales en cualquier plataforma; puede reducir cualquiera de ellos hasta 0.",
         "descriptionNone": "Elija slots adicionales en cualquier plataforma; puede reducir cualquiera de ellos hasta 0.",
@@ -26916,7 +26920,7 @@
         "trial": "Los complementos se pueden comprar cuando su plan haya comenzado.",
         "no_plan": "Los complementos se pueden comprar mientras su plan esté activo.",
         "ending": "Su plan está programado para finalizar. Mantenga su plan para cambiar sus complementos.",
-        "contact_sales": "Este nivel lo vende nuestro equipo de ventas.",
+        "contact_sales": "Para este volumen de seguimiento, contáctenos: le haremos una oferta.",
         "unavailable": "Este complemento no se puede comprar en este momento.",
         "below_usage": "Usa {prompts} ubicaciones de Prompts y {brands} marcas; los nuevos límites son {limitPrompts} y {limitBrands}. Pause Prompts o elimine marcas primero.",
         "payment_failed": "No se pudo completar el pago.",

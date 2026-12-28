@@ -1003,14 +1003,18 @@ describe('tracking slots (00564)', () => {
     expect(items.some((i: { id?: string }) => i.id === 'si_slots_claude_web')).toBe(false);
   });
 
-  it('lets Enterprise buy slots, extra brands and top-ups, not tracking tiers', async () => {
+  it('sells Enterprise extra brands and top-ups; more slots come with its contract', async () => {
     org().plan = 'enterprise';
     expect(
-      await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, slots: { 'claude-web': 3 } }),
-    ).toMatchObject({ ok: true, slots: { 'claude-web': 300 } });
+      await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, slots: { 'claude-web': 1 } }),
+    ).toMatchObject({ ok: false, failure: 'contact_sales' });
     expect(
-      await previewAddOnChange({ trackingUnits: 0, extraBrands: 1, slots: { 'claude-web': 3 } }),
-    ).toMatchObject({ ok: true });
+      await applyAddOnChange({ trackingUnits: 0, extraBrands: 0, slots: { 'claude-web': 1 } }),
+    ).toMatchObject({ ok: false, failure: 'contact_sales' });
+    expect(stripeApi.update).not.toHaveBeenCalled();
+    expect(await previewAddOnChange({ trackingUnits: 0, extraBrands: 1 })).toMatchObject({
+      ok: true,
+    });
     expect(
       await previewAddOnChange({ trackingUnits: 0, extraBrands: 0, packs: { '5': 1 } }),
     ).toMatchObject({
@@ -1022,6 +1026,24 @@ describe('tracking slots (00564)', () => {
       failure: 'not_growth',
       plan: 'enterprise',
     });
+  });
+
+  it('lets Enterprise keep or lower the slots it holds', async () => {
+    org().plan = 'enterprise';
+    org().add_on_slots = { 'claude-web': 300 };
+    stripeApi.retrieve.mockResolvedValue(subscription([planItem(), slotItem('claude-web', 3)]));
+    const ask = (units: number) =>
+      previewAddOnChange({ trackingUnits: 0, extraBrands: 0, slots: { 'claude-web': units } });
+    expect(await ask(3)).toMatchObject({ ok: true, changed: false });
+    expect(await ask(2)).toMatchObject({ ok: true, slots: { 'claude-web': 200 } });
+    expect(await ask(4)).toMatchObject({ ok: false, failure: 'contact_sales' });
+  });
+
+  it('stops Growth at 2,000 slots a platform', async () => {
+    const ask = (units: number) =>
+      previewAddOnChange({ trackingUnits: 0, extraBrands: 0, slots: { 'claude-web': units } });
+    expect(await ask(20)).toMatchObject({ ok: true });
+    expect(await ask(21)).toMatchObject({ ok: false, failure: 'contact_sales' });
   });
 
   it('counts Enterprise’s brands on top of its contract’s limit', async () => {
@@ -1124,6 +1146,7 @@ describe('tracking slots (00564)', () => {
     const read = await readPlanAddOns();
     expect(read.ok && read.addOns.slots).toEqual({
       state: 'open',
+      contactSales: false,
       // Only Claude is on sale monthly here; Naver is yearly only.
       platforms: [
         {
@@ -1133,6 +1156,7 @@ describe('tracking slots (00564)', () => {
           unitSlots: 100,
           included: 0,
           units: 3,
+          maxUnits: 20,
           inUse: 280,
         },
       ],
@@ -1146,6 +1170,11 @@ describe('tracking slots (00564)', () => {
       'enterprise',
       'open',
     ]);
+    // Its price comes with the contract: none is sent to the browser.
+    expect(read.ok && read.addOns.slots).toMatchObject({
+      contactSales: true,
+      platforms: [{ id: 'claude-web', unitCents: 0, maxUnits: 0 }],
+    });
     org().plan = 'starter';
     read = await readPlanAddOns();
     expect(read.ok && read.addOns.slots).toBeNull();

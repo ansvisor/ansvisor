@@ -27,6 +27,7 @@ const view = (over: Partial<PlanAddOnsView> = {}) =>
     current: { trackingUnits: 0, extraBrands: 0 },
     slots: {
       state: 'open',
+      contactSales: false,
       platforms: ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode', 'copilot-web'].map(
         (id) => ({
           id,
@@ -35,6 +36,7 @@ const view = (over: Partial<PlanAddOnsView> = {}) =>
           unitSlots: 100,
           included: 250,
           units: 0,
+          maxUnits: 20,
           inUse: 0,
         }),
       ),

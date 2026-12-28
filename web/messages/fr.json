@@ -26804,6 +26804,10 @@
     "planAddOns": {
       "title": "Ajoutez des options à votre forfait",
       "slots": {
+        "contactTitle": "Plus de suivi",
+        "contact": "Besoin de plus de slots ou d'une autre plateforme ? Dites-nous combien : nous les ajoutons à votre contrat.",
+        "max": "Jusqu'à {max} slots supplémentaires par plateforme ici. Besoin de plus ? Nous vous ferons une offre.",
+        "contactUs": "Nous contacter",
         "title": "Acheter des slots supplémentaires",
         "description": "{plan} inclut {included} slots sur chaque plateforme standard. Choisissez des slots supplémentaires sur n'importe quelle plateforme ; vous pouvez les réduire, jusqu'à 0.",
         "descriptionNone": "Choisissez des slots supplémentaires sur n'importe quelle plateforme ; vous pouvez les réduire, jusqu'à 0.",
@@ -26922,7 +26926,7 @@
         "trial": "Les modules complémentaires peuvent être achetés une fois votre plan démarré.",
         "no_plan": "Les modules complémentaires peuvent être achetés tant que votre plan est actif.",
         "ending": "Votre plan est sur le point de se terminer. Conservez votre plan pour modifier ses modules complémentaires.",
-        "contact_sales": "Ce palier est vendu par notre équipe commerciale.",
+        "contact_sales": "Pour un tel volume de suivi, contactez-nous : nous vous ferons une offre.",
         "unavailable": "Ce module complémentaire ne peut pas être acheté pour le moment.",
         "below_usage": "Vous utilisez {prompts} emplacements de Prompts et {brands} marques ; les nouvelles limites sont de {limitPrompts} et {limitBrands}. Mettez d'abord des Prompts en pause ou supprimez des marques.",
         "payment_failed": "Le paiement n'a pas abouti.",
