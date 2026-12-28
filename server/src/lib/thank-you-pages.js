@@ -183,3 +183,4 @@ export async function thankYouTest(brandId, test, rawUrl) {
 // Test hook — what is read depends on what is remembered.
 export function clearThankYouPages() {
   remembered.clear();
+}
