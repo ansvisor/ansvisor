@@ -6,6 +6,7 @@ import { businessQuestionsRule, ruleStages } from './business-questions.js';
 import { promptYearRule, withoutYear } from './current-year.js';
 import { getLanguageName } from './languages.js';
 import { logger } from './logger.js';
+import { promptRulesSection, readPromptRules } from './prompt-rules.js';
 import { SUGGESTION_COUNTS, suggestionCountMax } from './prompt-suggestion-refresh.js';
 import { withRetry } from './retry.js';
 import { buyingPromptsRule } from './setup-buying-questions.js';
@@ -114,7 +115,7 @@ function buyingRule({ store, stage, count, brandName, langName }) {
 }
 
 /** The instructions of one call (planCalls). */
-export function totalCallSystem({ brand, langName, stage, call, tracked }) {
+export function totalCallSystem({ brand, langName, stage, call, tracked, rules }) {
   const store = brand.site_type === 'ecommerce';
   const fit = store ? '' : businessQuestionsRule({ stages: ruleStages(stage) });
   return `You are an AEO (Answer Engine Optimization) expert. Generate exactly ${call.count} search prompts per topic that real users would type into AI search engines.
@@ -127,10 +128,10 @@ ${promptYearRule()}
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
 ${topicStageRule(stage, call.count, call.split)}${call.parts > 1 ? `\n${stagePartLine(stage, call.part, call.parts)}` : ''}${fit ? `\n${fit}` : ''}${tracked ? `\n${STAGE_NEW_ANGLES_RULE}` : ''}${buyingRule({ store, stage, count: call.count, brandName: brand.name, langName })}
-IMPORTANT: All prompts MUST be written in ${langName}.`;
+IMPORTANT: All prompts MUST be written in ${langName}.${promptRulesSection(rules)}`;
 }
 
-async function writeCall({ call, brand, stage, trackedByTopic }) {
+async function writeCall({ call, brand, stage, trackedByTopic, rules }) {
   const langName = getLanguageName(brand.language);
   const names = call.topics.map((topic) => topic.name);
   const tracked = trackedPromptsPart(
@@ -141,7 +142,7 @@ async function writeCall({ call, brand, stage, trackedByTopic }) {
       generateObject({
         model: resolveModel(process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview'),
         schema: topicPromptSchema(call.count),
-        system: totalCallSystem({ brand, langName, stage, call, tracked }),
+        system: totalCallSystem({ brand, langName, stage, call, tracked, rules }),
         prompt: `Brand: ${brand.name}
 Industry: ${brand.industry || 'Not specified'}
 Description: ${brand.description || 'Not specified'}
@@ -220,8 +221,9 @@ export async function writeTopicTotal({ brand, orgId, topicIds, total, stage, lo
     ),
     stage,
   );
+  const rules = await readPromptRules(brand.id);
   const results = await settleSome(calls, (call) =>
-    writeCall({ call, brand, stage, trackedByTopic: tracked.byTopic }),
+    writeCall({ call, brand, stage, trackedByTopic: tracked.byTopic, rules }),
   );
   const failed = results.filter((result) => result.error);
   if (failed.length === results.length) throw failed[0].error;

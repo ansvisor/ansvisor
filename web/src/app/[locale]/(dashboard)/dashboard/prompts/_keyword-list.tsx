@@ -31,6 +31,7 @@ import {
   type PromptLength,
 } from '@/lib/prompts/keyword-spread';
 import { Choice, UsageLine, useImportFailure } from './_keyword-groups';
+import { PromptRulesLine } from './_prompt-rules';
 
 /**
  * The brand's keywords, over every list it sent: how many are used and how
@@ -323,6 +324,7 @@ export function KeywordListStep({
             : t('pick.sum', { count: picked.length, per })}
         </p>
       )}
+      <PromptRulesLine brandId={brandId} />
       <UsageLine estimate={estimate} />
 
       <DialogFooter className="sm:items-center">

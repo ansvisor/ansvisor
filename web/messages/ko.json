@@ -20664,6 +20664,30 @@
     "presenceRate": "노출률",
     "gaps": "콘텐츠 갭",
     "suggestions": {
+      "rules": {
+        "title": "내 규칙",
+        "applied": "{count, plural, other {규칙 #개 적용}}",
+        "none": "선택 사항: 아직 규칙이 없습니다",
+        "dialogTitle": "추천 규칙",
+        "description": "이 브랜드에 추천되는 모든 Prompt가 규칙을 따릅니다. 한 줄에 규칙 하나씩 입력하세요.",
+        "placeholder": "임대 관련 질문은 제외",
+        "saved": "추천 규칙을 저장했습니다",
+        "readFailed": "규칙을 열 수 없습니다. 다시 시도하세요.",
+        "examples": {
+          "buying": {
+            "label": "구매만",
+            "rule": "구매하려는 사람의 질문만"
+          },
+          "short": {
+            "label": "짧게",
+            "rule": "Prompt는 짧게, 최대 10단어"
+          },
+          "city": {
+            "label": "도시 이름 사용",
+            "rule": "어울리는 곳에 도시 이름 넣기"
+          }
+        }
+      },
       "loadFailed": "추천을 불러올 수 없습니다",
       "loadUnavailable": "현재 Ansvisor가 응답하지 않습니다. 잠시 후 다시 시도해 주세요.",
       "retry": "다시 시도",

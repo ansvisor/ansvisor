@@ -20681,6 +20681,30 @@
     "presenceRate": "Bulunma Oranı",
     "gaps": "İçerik Açıkları",
     "suggestions": {
+      "rules": {
+        "title": "Kurallarınız",
+        "applied": "{count, plural, one {# kural uygulanacak} other {# kural uygulanacak}}",
+        "none": "İsteğe bağlı: henüz kural yok",
+        "dialogTitle": "Öneri kurallarınız",
+        "description": "Bu marka için önerilen her Prompt bu kurallara uyar. Her satıra bir kural yazın.",
+        "placeholder": "Kiralama hakkında soru olmasın",
+        "saved": "Öneri kuralları kaydedildi",
+        "readFailed": "Kurallar açılamadı. Tekrar deneyin.",
+        "examples": {
+          "buying": {
+            "label": "Sadece satın alma",
+            "rule": "Sadece satın almak isteyenlerin soruları olsun"
+          },
+          "short": {
+            "label": "Kısa yaz",
+            "rule": "Prompt'lar kısa olsun, en fazla 10 kelime"
+          },
+          "city": {
+            "label": "Şehir adı kullan",
+            "rule": "Uygun olduğunda şehir adı geçsin"
+          }
+        }
+      },
       "loadFailed": "Öneriler yüklenemedi",
       "loadUnavailable": "Ansvisor şu anda yanıt vermiyor. Birazdan tekrar deneyin.",
       "retry": "Yeniden dene",

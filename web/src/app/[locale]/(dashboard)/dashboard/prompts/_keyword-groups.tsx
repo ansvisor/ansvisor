@@ -57,6 +57,7 @@ import {
 } from '@/lib/prompts/keyword-spread';
 import { cn } from '@/lib/utils';
 import { CatalogSelect } from './_keyword-catalog';
+import { PromptRulesLine } from './_prompt-rules';
 
 /**
  * The step before any prompt is written from a person's keywords (00731):
@@ -546,6 +547,7 @@ function Groups({
       {waiting > 0 && (
         <p className="text-xs text-muted-foreground">{t('moreWait', { count: waiting })}</p>
       )}
+      <PromptRulesLine brandId={brandId} />
       <UsageLine estimate={estimate} />
 
       <DialogFooter>

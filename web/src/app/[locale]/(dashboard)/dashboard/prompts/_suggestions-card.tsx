@@ -133,6 +133,7 @@ import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
 import { DataSetsSource } from './_data-sets-source';
 import { FindCount } from './_find-count';
+import { PromptRulesDialog, PromptRulesLine } from './_prompt-rules';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
 import { FirstListWelcome, FirstListWriting } from './_first-list';
@@ -363,6 +364,8 @@ export function SuggestionsCard({
     pages: [],
   });
   const [picking, setPicking] = useState(false);
+  const [findOpen, setFindOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   // Which prompts it writes: Mixed until another stage is picked in its menu.
   const [listStage, setListStage] = useState<SuggestionStage>('balanced');
   // How many candidates each data source has, read when the menu first opens
@@ -1178,14 +1181,25 @@ export function SuggestionsCard({
 
   const onTopics = newTopics?.view === 'topics';
 
-  // Find New Prompts' last choice, above its button.
+  // Find New Prompts' last choices, above its button. The rules' window
+  // closes the menu, which comes back after it.
   const findCount = (
-    <FindCount
-      counts={SUGGESTION_COUNTS}
-      count={count}
-      max={countMax}
-      onCount={(n) => setListCount(n as SuggestionCount)}
-    />
+    <>
+      <FindCount
+        counts={SUGGESTION_COUNTS}
+        count={count}
+        max={countMax}
+        onCount={(n) => setListCount(n as SuggestionCount)}
+      />
+      <PromptRulesLine
+        brandId={brandId}
+        className="mx-1.5 mb-2"
+        onEdit={() => {
+          setFindOpen(false);
+          setRulesOpen(true);
+        }}
+      />
+    </>
   );
 
   return (
@@ -1375,7 +1389,13 @@ export function SuggestionsCard({
                   // each stage, each suggestion tagged with its stage). Topics,
                   // pages or products and the person's own keywords open their
                   // windows from its top (owner, 2026-12-27).
-                  <DropdownMenu onOpenChange={(open) => open && readSourceCounts()}>
+                  <DropdownMenu
+                    open={findOpen}
+                    onOpenChange={(open) => {
+                      setFindOpen(open);
+                      if (open) readSourceCounts();
+                    }}
+                  >
                     <DropdownMenuTrigger
                       disabled={refreshing}
                       render={
@@ -2031,6 +2051,15 @@ export function SuggestionsCard({
             count={suggestions.length}
             room={room.left}
             platforms={visibleScrapers.map((e) => e.label)}
+          />
+        )}
+        {rulesOpen && (
+          <PromptRulesDialog
+            brandId={brandId}
+            onClose={() => {
+              setRulesOpen(false);
+              setFindOpen(true);
+            }}
           />
         )}
         {picking && (

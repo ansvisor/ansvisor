@@ -20691,6 +20691,30 @@
     "presenceRate": "Taxa de presença",
     "gaps": "Lacunas de Conteúdo",
     "suggestions": {
+      "rules": {
+        "title": "Suas regras",
+        "applied": "{count, plural, one {# regra se aplica} other {# regras se aplicam}}",
+        "none": "Opcional: nenhuma regra ainda",
+        "dialogTitle": "Suas regras para sugestões",
+        "description": "Cada prompt sugerido para esta marca segue essas regras. Escreva uma regra por linha.",
+        "placeholder": "Nada de perguntas sobre aluguel",
+        "saved": "Regras de sugestões salvas",
+        "readFailed": "Não foi possível abrir as regras. Tente novamente.",
+        "examples": {
+          "buying": {
+            "label": "Só compra",
+            "rule": "Só perguntas de quem quer comprar"
+          },
+          "short": {
+            "label": "Mais curtos",
+            "rule": "Prompts curtos, com no máximo 10 palavras"
+          },
+          "city": {
+            "label": "Usar cidades",
+            "rule": "Citar uma cidade quando fizer sentido"
+          }
+        }
+      },
       "loadFailed": "Não foi possível carregar as sugestões",
       "loadUnavailable": "O Ansvisor não está respondendo no momento. Tente novamente em instantes.",
       "retry": "Tentar novamente",

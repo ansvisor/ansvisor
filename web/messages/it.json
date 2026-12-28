@@ -20689,6 +20689,30 @@
     "presenceRate": "Tasso di presenza",
     "gaps": "Lacune nei Contenuti",
     "suggestions": {
+      "rules": {
+        "title": "Le tue regole",
+        "applied": "{count, plural, one {Si applica # regola} other {Si applicano # regole}}",
+        "none": "Facoltativo: ancora nessuna regola",
+        "dialogTitle": "Le tue regole per i suggerimenti",
+        "description": "Ogni prompt suggerito per questo brand le segue. Scrivi una regola per riga.",
+        "placeholder": "Nessuna domanda sul noleggio",
+        "saved": "Regole dei suggerimenti salvate",
+        "readFailed": "Impossibile aprire le regole. Riprova.",
+        "examples": {
+          "buying": {
+            "label": "Solo acquisto",
+            "rule": "Solo domande di chi vuole acquistare"
+          },
+          "short": {
+            "label": "Brevi",
+            "rule": "Prompt brevi, al massimo 10 parole"
+          },
+          "city": {
+            "label": "Usa le città",
+            "rule": "Nomina una città quando è adatto"
+          }
+        }
+      },
       "loadFailed": "Impossibile caricare i suggerimenti",
       "loadUnavailable": "Ansvisor non risponde al momento. Riprova tra poco.",
       "retry": "Riprova",

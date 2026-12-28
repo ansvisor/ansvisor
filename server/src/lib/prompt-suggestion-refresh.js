@@ -15,6 +15,7 @@ import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
 import { DATA_SET_SOURCE, chooseFromDataSet, dataSetSourceData } from './data-set-suggestions.js';
+import { keepByPromptRules, promptRulesSection, readPromptRules } from './prompt-rules.js';
 import {
   MAX_GAPS,
   SUGGESTIONS_PER_GAP,
@@ -59,6 +60,7 @@ export async function loadSuggestionContext(brandId) {
     { data: existingPrompts },
     { data: existingTopics },
     { data: recentResults },
+    promptRules,
   ] = await Promise.all([
     supabaseAdmin
       .from('brands')
@@ -83,6 +85,7 @@ export async function loadSuggestionContext(brandId) {
       .eq('brand_id', brandId)
       .order('created_at', { ascending: false })
       .limit(200),
+    readPromptRules(brandId),
   ]);
 
   const competitorCount = new Map();
@@ -128,6 +131,7 @@ export async function loadSuggestionContext(brandId) {
 
   return {
     brand: brand || {},
+    promptRules,
     existingPromptTexts: (existingPrompts || []).map((p) => p.text),
     existingTopicNames: (existingTopics || []).map((t) => t.name),
     topCompetitors,
@@ -881,7 +885,7 @@ ${
       ? `
 - MODEL COMPARISONS: pairs of the brand's own top products are provided, each pair from one category and keyed M1, M2…; both sell, or both show on AI shopping cards. Write one suggestion for each pair: the head-to-head question a shopper asks an AI assistant when choosing between the two, such as "{product A} or {product B}?" or "{product A} vs {product B}: which is better for {use}?". Name both products as shoppers know them, by their model names, without the brand's own name. For each such suggestion set sourcePair to the pair's key, verbatim (e.g. "M1"), and never set it together with sourceQuery, sourcePage, sourceCategory or sourceProduct.`
       : ''
-  }`;
+  }${promptRulesSection(ctx.promptRules)}`;
 
   const v = ctx.volume;
   const volumeBlock =
@@ -1193,16 +1197,23 @@ async function replaceNewSuggestions(brandId, generated, log, { keep = false } =
  * A list of ChatGPT's fan-out searches, as ChatGPT searched them (owner,
  * 2026-12-24): the `target` most searched, none a tracked prompt covers or a
  * waiting suggestion repeats, each under the topic of the prompts it ran for.
- * No model call. Throws 409 `no_source_data` when there is none to bring in.
+ * No model call, but for the check of the brand's own rules when it has some
+ * (00764). Throws 409 `no_source_data` when there is none to bring in.
  */
 async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep }) {
   // Every tracked prompt, so a brand tracking thousands gets none repeated.
   const trackedTexts = await allBrandPromptTexts(brandId);
-  const candidates = await getFanoutSuggestionCandidates(brandId, {
+  const rules = await readPromptRules(brandId);
+  const found = await getFanoutSuggestionCandidates(brandId, {
     trackedTexts,
     waitingTexts,
-    limit: target,
+    // With rules, some more are read, for the ones the rules leave out.
+    limit: rules.length ? target * 2 : target,
   });
+  const candidates = (await keepByPromptRules(found, rules, { textOf: (c) => c.query, log })).slice(
+    0,
+    target,
+  );
   if (candidates.length === 0) {
     throw Object.assign(new Error('ChatGPT has run no new searches for your prompts yet.'), {
       status: 409,

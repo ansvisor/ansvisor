@@ -20693,6 +20693,30 @@
     "presenceRate": "Präsenzrate",
     "gaps": "Inhaltslücken",
     "suggestions": {
+      "rules": {
+        "title": "Ihre Regeln",
+        "applied": "{count, plural, one {# Regel gilt} other {# Regeln gelten}}",
+        "none": "Optional: noch keine Regeln",
+        "dialogTitle": "Ihre Regeln für Vorschläge",
+        "description": "Jeder für diese Marke vorgeschlagene Prompt hält sich daran. Schreiben Sie eine Regel pro Zeile.",
+        "placeholder": "Keine Fragen zur Vermietung",
+        "saved": "Regeln für Vorschläge gespeichert",
+        "readFailed": "Die Regeln konnten nicht geöffnet werden. Versuchen Sie es erneut.",
+        "examples": {
+          "buying": {
+            "label": "Nur Kauffragen",
+            "rule": "Nur Fragen von Menschen, die kaufen möchten"
+          },
+          "short": {
+            "label": "Kurz halten",
+            "rule": "Prompts kurz halten, höchstens 10 Wörter"
+          },
+          "city": {
+            "label": "Städtenamen nutzen",
+            "rule": "Eine Stadt nennen, wo es passt"
+          }
+        }
+      },
       "loadFailed": "Vorschläge konnten nicht geladen werden",
       "loadUnavailable": "Ansvisor antwortet gerade nicht. Versuchen Sie es gleich noch einmal.",
       "retry": "Wiederholen",

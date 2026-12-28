@@ -1778,6 +1778,7 @@ export type Database = {
         Row: {
           aliases: string[]
           brand_rules: string[]
+          prompt_rules: string[]
           client_group: string | null
           client_logo_path: string | null
           content_byline: boolean
@@ -1838,6 +1839,7 @@ export type Database = {
         Insert: {
           aliases?: string[]
           brand_rules?: string[]
+          prompt_rules?: string[]
           client_group?: string | null
           client_logo_path?: string | null
           content_byline?: boolean
@@ -1898,6 +1900,7 @@ export type Database = {
         Update: {
           aliases?: string[]
           brand_rules?: string[]
+          prompt_rules?: string[]
           client_group?: string | null
           client_logo_path?: string | null
           content_byline?: boolean

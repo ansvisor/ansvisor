@@ -20637,6 +20637,30 @@
     "presenceRate": "出现率",
     "gaps": "内容差距",
     "suggestions": {
+      "rules": {
+        "title": "您的规则",
+        "applied": "{count, plural, other {应用 # 条规则}}",
+        "none": "可选：尚无规则",
+        "dialogTitle": "您的建议规则",
+        "description": "为此品牌建议的每个 Prompt 都会遵守这些规则。每行写一条规则。",
+        "placeholder": "不要关于租赁的问题",
+        "saved": "建议规则已保存",
+        "readFailed": "无法打开规则。请重试。",
+        "examples": {
+          "buying": {
+            "label": "仅限购买",
+            "rule": "只要想购买的人会问的问题"
+          },
+          "short": {
+            "label": "保持简短",
+            "rule": "Prompt 要简短，最多 10 个词"
+          },
+          "city": {
+            "label": "使用城市名",
+            "rule": "在合适时提到城市"
+          }
+        }
+      },
       "loadFailed": "无法加载建议",
       "loadUnavailable": "Ansvisor 目前无响应。请稍后重试。",
       "retry": "重试",

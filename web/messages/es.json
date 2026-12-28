@@ -20687,6 +20687,30 @@
     "presenceRate": "Tasa de presencia",
     "gaps": "Brechas de Contenido",
     "suggestions": {
+      "rules": {
+        "title": "Tus reglas",
+        "applied": "{count, plural, one {Se aplica # regla} other {Se aplican # reglas}}",
+        "none": "Opcional: aún no hay reglas",
+        "dialogTitle": "Tus reglas para las sugerencias",
+        "description": "Cada Prompt sugerido para esta marca las sigue. Escribe una regla por línea.",
+        "placeholder": "Nada de preguntas sobre alquileres",
+        "saved": "Reglas de sugerencias guardadas",
+        "readFailed": "No se pudieron abrir las reglas. Inténtalo de nuevo.",
+        "examples": {
+          "buying": {
+            "label": "Solo compra",
+            "rule": "Solo preguntas de personas que quieren comprar"
+          },
+          "short": {
+            "label": "Que sean cortos",
+            "rule": "Prompts cortos, de 10 palabras como máximo"
+          },
+          "city": {
+            "label": "Usar ciudades",
+            "rule": "Nombrar una ciudad cuando encaje"
+          }
+        }
+      },
       "loadFailed": "No se pudieron cargar las sugerencias",
       "loadUnavailable": "Ansvisor no responde en este momento. Inténtelo de nuevo en unos instantes.",
       "retry": "Reintentar",

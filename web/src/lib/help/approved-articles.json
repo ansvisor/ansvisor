@@ -6174,6 +6174,10 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "suggestion rules",
+        "my own rules",
+        "rules for prompts",
+        "only buying questions",
         "25 prompts",
         "pick the rest for me",
         "first prompts",
@@ -6368,6 +6372,10 @@
         {
           "heading": "How many to find",
           "text": "**How many**, above the button in the **Find New Prompts** menu, picks 25, 50, 100 or 250 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). **250** is for plans that track 1,000 prompts or more, such as Enterprise, and is never picked for you. Hover the **i** beside it for your plan's most."
+        },
+        {
+          "heading": "Set rules for your suggestions",
+          "text": "**Your rules** in the **Find New Prompts** menu, above the button, says how many rules apply. Click **Edit** to write your own, one per line, such as \"No questions about rentals\" or \"Keep prompts short\". **Buying only**, **Keep them short** and **Use city names** add a ready one. It is optional.\n\nEvery prompt suggested for the brand from then on follows them: **Find New Prompts**, **Topics**, your keywords, a page's prompts and lists that fill up on their own. ChatGPT's searches keep their words, and those about a subject you ruled out are left out. Suggestions already waiting and prompts you track don't change. Rules are the brand's, shared by your team; admins and managers edit them. **Settings › Content** has separate rules for content."
         },
         {
           "heading": "Pick where a list comes from",
