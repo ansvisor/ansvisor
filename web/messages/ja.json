@@ -18493,7 +18493,11 @@
       "notFound": "{domain} のホームページにはまだ見つかりません。",
       "unreachable": "{domain} のホームページを読み込めませんでした。数分後にもう一度お試しください。",
       "noDomain": "確認するには、ブランドの設定でウェブサイトのドメインを追加してください。",
-      "failed": "確認を実行できませんでした。もう一度お試しください。"
+      "failed": "確認を実行できませんでした。もう一度お試しください。",
+      "rowTitle": "トラッキングコードが設置されていません。",
+      "rowBody": "数値はGoogle Analyticsのものです。コードを設置すると、訪問がすぐに表示され、フォームと注文が1件ずつ数えられます。",
+      "showSteps": "手順を表示",
+      "hideSteps": "閉じる"
     },
     "copySnippet": "トラッキングスクリプトをコピー",
     "snippetMessage": {
@@ -18787,6 +18791,24 @@
       },
       "surfaceTips": {
         "shopping": "{platform}ショッピングのプロダクトカードからの訪問（utm_medium=feedでタグ付けされたフィード内の商品リンク）。これらは{platform}からの訪問数に含まれており、追加で加算されたものではありません。"
+      },
+      "coverage": {
+        "total": "合計",
+        "apartTitle": "個別に計測できないAI訪問",
+        "apart": {
+          "google": {
+            "name": "Google AI OverviewsとAI Mode",
+            "why": "Googleはこれらのクリックを通常のGoogle検索と区別しません。Googleのオーガニックトラフィックに含まれています。"
+          },
+          "bing": {
+            "name": "Bing内のAI回答",
+            "why": "Google AnalyticsはBing検索と一緒に数えます。サイトにトラッキングコードを設置すると個別に表示されます。"
+          },
+          "direct": {
+            "name": "流入元が伝えられない訪問",
+            "why": "流入元を渡さないアプリがあります。これらはダイレクトに含まれ、AIからの数は誰にもわかりません。"
+          }
+        }
       }
     },
     "kpis": {
@@ -20757,7 +20779,7 @@
         "infoLabel": "キーワードからのプロンプト作成について",
         "info": "Ansvisor はキーワードをグループ分けし、グループを表示します。プロンプトは、残したグループの分だけ作成します。追加するまで、何も追跡されません。",
         "infoVolume": "検索数でグループを順位付けするには、スプレッドシートの 2 列を Keyword と Volume などの見出しごと貼り付けてください。",
-        "infoLimit": "1 回ごとに、プランの上限まで上位グループのプロンプトを作成します。残りのグループは後から、1 日 3 回まで作成できます。",
+        "infoLimit": "1 回に作成するプロンプトの数は、プランの上限まで選べます。続きは後から、1 日 3 回まで作成できます。",
         "description": "リストを貼り付けるか、順位トラッカー、Search Console、Google Ads のファイルをアップロードしてください。",
         "modeFile": "ファイルをアップロード",
         "modePaste": "リストを貼り付け",
@@ -20772,7 +20794,6 @@
         "volumeColumn": "「{column}」列で順位付け",
         "noVolumeColumn": "ボリューム列がありません。グループはキーワード数で順位付けされます",
         "truncated": "50,000 行を超える{count, plural, other {# 行}}は除外されました",
-        "perGroup": "グループあたりの プロンプト 数",
         "stage": "ファネル段階",
         "cancel": "キャンセル",
         "sending": "{total} 件中 {sent} 件を送信中…",
@@ -20782,14 +20803,13 @@
         "pastedList": "貼り付けたリスト",
         "stepWriting": "プロンプト を作成中: {groups} グループ中 {written} 件完了。このページを離れても問題ありません。",
         "doneTitle": "{groups, plural, other {# 件のキーワードグループ}}に対して {count, plural, other {# 件の プロンプト}}を作成しました",
-        "doneDetail": "{groups, plural, other {# グループ}}に{keywords, plural, other {# 件のキーワード}} · {covered, plural, =0 {追跡済みはなし} other {追跡中の プロンプト で既にカバー済み: # 件}}",
+        "doneDetail": "{groups, plural, other {# グループ}}に{keywords, plural, other {# 件のキーワード}}",
         "stop": "停止",
         "writeNext": "次を作成",
         "close": "閉じる",
         "aiLimit": "今月の AI 使用量を使い切りました。これまでに作成した プロンプト は残ります。残りは更新後、または AI 使用量を増やして作成してください。",
         "stopped": "停止しました。これまでに作成した プロンプト は提案に残ります。",
         "failed": "作成中に問題が発生しました。これまでに作成した プロンプト は残ります。「次を作成」をお試しください。",
-        "groupsLeft": "残り {count, plural, other {# グループ}}。各ブランドは 1 日に最大 {rounds} 回作成できます。",
         "usage": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の約<b>{estimate}</b>を消費 · 現在まで{used}使用済み",
         "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み",
         "reviewButton": "確認",
@@ -20809,6 +20829,53 @@
           "pickAll": "すべて選択",
           "pickNone": "クリア",
           "track": "追跡"
+        },
+        "spread": {
+          "label": "配分",
+          "auto": "Ansvisor に任せる",
+          "autoHint": "検索の多いグループやキーワードの多いグループに、より多くのプロンプトを作成します。小さなグループは後の回になることがあります。",
+          "mix": "均等",
+          "mixHint": "どのグループにも同じ数を作成するので、最初の回ですべてのトピックがわかります。",
+          "each": "キーワードごと",
+          "eachHint": "キーワードごとに専用のプロンプトを作成します。同じ意味のキーワードは 1 つと数えます。",
+          "perKeyword": "1 キーワードあたり",
+          "thisRound": "今回",
+          "later": "後で",
+          "eachNote": "{keywords} 件のキーワードには {total} 件のプロンプトが必要です。今回は {now} 件を作成し、残りは次回以降です。",
+          "length": "長さ",
+          "prompts": "{count, plural, other {# 件}}",
+          "lengths": {
+            "mix": "ミックス",
+            "short": "短め",
+            "medium": "普通",
+            "detailed": "詳しめ"
+          }
+        },
+        "keywordsUsed": "{count, plural, other {使用済みキーワード # 件}}",
+        "keywordsWaiting": "{count, plural, other {待機中のキーワード # 件}}",
+        "nextHint": "次の回は、同じリストをもう一度送った場合も、未使用のキーワードから作成します。1 日 {rounds} 回まで。",
+        "pick": {
+          "open": "キーワードを選ぶ",
+          "title": "選んだキーワードのプロンプトを作成",
+          "description": "使用済みのキーワードももう一度選べます。すでにあるプロンプトは繰り返しません。",
+          "search": "キーワードを検索",
+          "show": "表示",
+          "written": "{count, plural, other {# 件のプロンプトを作成済み}}",
+          "tracked": "追跡済み",
+          "usedRow": "使用済み",
+          "unusedRow": "未使用",
+          "volume": "月間検索 {volume} 回",
+          "shown": "{total} 件中 {shown} 件を表示しています。ほかは検索で見つけられます。",
+          "none": "キーワードが見つかりません。",
+          "unread": "キーワードを読み込めませんでした。",
+          "manyHint": "さまざまなニーズ、予算、場所、段階を取り上げます。実際の質問が少ないキーワードでは、作成数が少なくなります。",
+          "fewHint": "キーワードについて最もよく聞かれる質問から始めます。",
+          "sum": "{count, plural, other {# 件のキーワード × {per} 件}}",
+          "states": {
+            "all": "すべて",
+            "unused": "未使用",
+            "used": "使用済み"
+          }
         }
       },
       "edit": {

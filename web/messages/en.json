@@ -18479,7 +18479,11 @@
       "notFound": "Not found on {domain}'s home page yet.",
       "unreachable": "Couldn't read {domain}'s home page. Try again in a few minutes.",
       "noDomain": "Add your website's domain in the brand's settings to check it.",
-      "failed": "The check didn't run. Try again."
+      "failed": "The check didn't run. Try again.",
+      "rowTitle": "Tracking code not installed.",
+      "rowBody": "The figures come from Google Analytics. With the code, visits show at once, and each form and order is counted one by one.",
+      "showSteps": "Show steps",
+      "hideSteps": "Hide"
     },
     "copySnippet": "Copy tracking script",
     "snippetMessage": {
@@ -18773,6 +18777,24 @@
       },
       "surfaceTips": {
         "shopping": "Visits from {platform} Shopping product cards: product links in your feed tagged utm_medium=feed. They're part of {platform}'s visits, not added to them."
+      },
+      "coverage": {
+        "total": "Total",
+        "apartTitle": "AI visits that can't be measured apart",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews and AI Mode",
+            "why": "Google doesn't separate these clicks from ordinary Google search. They're in your Google organic traffic."
+          },
+          "bing": {
+            "name": "AI answers in Bing",
+            "why": "Google Analytics counts these with Bing search. With the tracking code on your site they show apart."
+          },
+          "direct": {
+            "name": "Visits that don't say where they came from",
+            "why": "Some apps don't pass on the source. These stay in Direct traffic, and nobody can tell how many came from AI."
+          }
+        }
       }
     },
     "kpis": {
@@ -20743,7 +20765,7 @@
         "infoLabel": "About prompts from your keywords",
         "info": "Ansvisor groups your keywords and shows you the groups. Prompts are written only for the groups you keep. Nothing is tracked until you add it.",
         "infoVolume": "To rank groups by searches, paste two spreadsheet columns with their headers, such as Keyword and Volume.",
-        "infoLimit": "Each round writes prompts for the top groups, up to your plan's limit. Write the next groups later, up to three rounds a day.",
+        "infoLimit": "You choose how many prompts a round writes, up to your plan's limit. Write more later, up to three rounds a day.",
         "description": "Paste a list, or upload a file from your rank tracker, Search Console or Google Ads.",
         "modeFile": "Upload a file",
         "modePaste": "Paste a list",
@@ -20758,7 +20780,6 @@
         "volumeColumn": "Ranked by the “{column}” column",
         "noVolumeColumn": "No volume column: groups are ranked by their number of keywords",
         "truncated": "{count, plural, one {# row} other {# rows}} past 50,000 left out",
-        "perGroup": "Prompts per group",
         "stage": "Funnel stage",
         "cancel": "Cancel",
         "sending": "Sending {sent} of {total}…",
@@ -20768,14 +20789,13 @@
         "pastedList": "your list",
         "stepWriting": "Writing prompts: {written} of {groups} groups done. You can leave this page.",
         "doneTitle": "{count, plural, one {# prompt} other {# prompts}} written for {groups, plural, one {# keyword group} other {# keyword groups}}",
-        "doneDetail": "{keywords, plural, one {# keyword} other {# keywords}} in {groups, plural, one {# group} other {# groups}} · {covered, plural, =0 {none already tracked} other {# already covered by tracked prompts}}",
+        "doneDetail": "{keywords, plural, one {# keyword} other {# keywords}} in {groups, plural, one {# group} other {# groups}}",
         "stop": "Stop",
         "writeNext": "Write next",
         "close": "Close",
         "aiLimit": "This month's AI usage ran out. Prompts written so far stay; write the rest once it renews or with more AI usage.",
         "stopped": "Stopped. Prompts written so far stay in Suggestions.",
         "failed": "Something went wrong while writing. Prompts written so far stay; try Write next.",
-        "groupsLeft": "{count, plural, one {# group} other {# groups}} left. Each brand writes up to {rounds} rounds a day.",
         "usage": "Uses about <b>{estimate}</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
         "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
         "reviewButton": "Review",
@@ -20795,6 +20815,53 @@
           "pickAll": "Pick all",
           "pickNone": "Clear",
           "track": "Track"
+        },
+        "spread": {
+          "label": "Spread",
+          "auto": "Let Ansvisor choose",
+          "autoHint": "Groups searched more, or with more keywords, get more prompts. Small groups may wait for a later round.",
+          "mix": "Mixed",
+          "mixHint": "Every group gets the same number, so the first round shows all your topics.",
+          "each": "Every keyword",
+          "eachHint": "Each keyword gets prompts of its own. Keywords that say the same count as one.",
+          "perKeyword": "Per keyword",
+          "thisRound": "This round",
+          "later": "later",
+          "eachNote": "{keywords} keywords need {total} prompts. This round writes {now}; the rest wait.",
+          "length": "Length",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "lengths": {
+            "mix": "Mixed",
+            "short": "Short",
+            "medium": "Medium",
+            "detailed": "Detailed"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# keyword used} other {# keywords used}}",
+        "keywordsWaiting": "{count, plural, one {# keyword waiting} other {# keywords waiting}}",
+        "nextHint": "The next round writes for unused keywords first, also when you send the same list again. Up to {rounds} rounds a day.",
+        "pick": {
+          "open": "Pick keywords",
+          "title": "Write prompts for keywords you pick",
+          "description": "You can pick used keywords again. Prompts you already have are not repeated.",
+          "search": "Search your keywords",
+          "show": "Show",
+          "written": "{count, plural, one {# prompt written} other {# prompts written}}",
+          "tracked": "Already tracked",
+          "usedRow": "Used",
+          "unusedRow": "Not used yet",
+          "volume": "{volume} searches a month",
+          "shown": "Showing {shown} of {total}. Search to find the others.",
+          "none": "No keyword found.",
+          "unread": "Your keywords couldn't be read.",
+          "manyHint": "Prompts cover different needs, budgets, places and stages. A keyword with fewer real questions gets fewer.",
+          "fewHint": "Starts with the questions most people ask about the keyword.",
+          "sum": "{count, plural, one {# keyword × {per} prompts} other {# keywords × {per} prompts}}",
+          "states": {
+            "all": "All",
+            "unused": "Unused",
+            "used": "Used"
+          }
         }
       },
       "edit": {

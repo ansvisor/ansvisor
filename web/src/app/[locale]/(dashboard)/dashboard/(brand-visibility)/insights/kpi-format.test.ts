@@ -83,7 +83,7 @@ describe('KPI card formatting', () => {
     expect(atLeastCount(99)).toBe('99');
     expect(atLeastCount(0)).toBe('0');
     // In the UI's language.
-    expect(atLeastCount(19_200, 'tr')).toBe('19\u00a0B+');
+    expect(atLeastCount(19_200, 'tr')).toBe('19\u00a0bin+');
   });
 });
 

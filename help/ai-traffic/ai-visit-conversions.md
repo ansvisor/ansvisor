@@ -46,7 +46,7 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 
 With conversions on, **Thank-you pages** under **Conversions from AI visits** counts the page that opens after a form or an order, with no code. Type a part of its address, such as /thank-you, pick its goal and an optional fixed value with its currency, then choose **Add page**.
 
-An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site counts the same goal itself within about 30 minutes (a call, a form, a Shopify order or the events below), that counts instead.
+An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site itself counts a form or order of theirs within about 30 minutes, that counts instead, whatever the page's goal: one lead, once.
 
 A page you add or change also counts the last 30 days, except a part after ?, which counts from then on. Orders get no amount unless you set a fixed value; the ledger shows them as **Thank-you page**. A brand has up to 20; admins and managers change them.
 

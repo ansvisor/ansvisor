@@ -77,6 +77,8 @@ const SERVER_ONLY = [
   'jobs',
   // A brand's keyword import rounds a day (00666): the API counts them.
   'keyword_import_rounds',
+  // The keywords a brand's prompts were written for (00758): the API leaves them out.
+  'keyword_uses',
   // Which counting a brand's stored mentions have; read by the recount on start (00757).
   'mention_recounts',
   'mentions_entities_daily',

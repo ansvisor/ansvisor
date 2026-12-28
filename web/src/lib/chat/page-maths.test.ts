@@ -758,7 +758,7 @@ describe("prompts ranked by the Prompts page's Visibility", () => {
     expect(await order('asc')).toEqual(pageOrder('asc'));
   });
 
-  it("reads a preset over the Prompts and AI Traffic pages' own window: the last N × 24 hours", async () => {
+  it("reads a preset over the Prompts and AI Traffic pages' own windows", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
     for (const range of ['24h', '7d', '30d'] as const) {
@@ -772,15 +772,17 @@ describe("prompts ranked by the Prompts page's Visibility", () => {
       );
       expect(read.kind === 'read' && read.used.window, range).toBe('rolling');
     }
-    // AI Referral Traffic's page counts its presets back from now the same way.
-    const traffic = await scopeRead(
-      tool('get_ai_traffic_summary'),
-      { brand_id: BRAND },
-      { question: '', range: '7d', rangeFrom: 'page', limits: null, planName: 'Growth', now: NOW },
-    );
-    expect(traffic.kind === 'read' && traffic.input.date_from).toBe(
-      new Date(NOW.getTime() - 7 * 24 * 60 * MIN).toISOString(),
-    );
+    // AI Referral Traffic's page rolls 24 hours only; its longer presets are whole UTC days.
+    const trafficFrom = async (range: '24h' | '7d') => {
+      const read = await scopeRead(
+        tool('get_ai_traffic_summary'),
+        { brand_id: BRAND },
+        { question: '', range, rangeFrom: 'page', limits: null, planName: 'Growth', now: NOW },
+      );
+      return read.kind === 'read' && read.input.date_from;
+    };
+    expect(await trafficFrom('24h')).toBe(new Date(NOW.getTime() - 24 * 60 * MIN).toISOString());
+    expect(await trafficFrom('7d')).toBe('2026-11-10');
     // Elsewhere a preset is whole UTC days, as Overview, Citations and Mentions cut it.
     const mentions = await scopeRead(
       tool('get_mentions_summary'),

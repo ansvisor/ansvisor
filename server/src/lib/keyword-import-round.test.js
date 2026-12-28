@@ -34,7 +34,7 @@ vi.mock('./logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: v
 const { writeRound } = await import('./keyword-import-job.js');
 
 const imp = { id: 'imp1', brand_id: 'b1', organization_id: 'o1', prompts_per_group: 3 };
-const groups = Array.from({ length: 6 }, (_, i) => ({
+const groups = Array.from({ length: 10 }, (_, i) => ({
   id: `g${i}`,
   key: `k${i}`,
   label: `Group ${i}`,
