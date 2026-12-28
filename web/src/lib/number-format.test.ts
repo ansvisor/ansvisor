@@ -22,6 +22,9 @@ describe('numberFormat', () => {
     expect(en.compact(39_900)).toBe('39.9K');
     expect(en.compact(1_200_000)).toBe('1.2M');
     expect(en.compact(940)).toBe('940');
+    // Turkish writes a thousand as "bin": Intl's "B" reads as a billion.
+    expect(numberFormat('tr').compact(39_900)).toMatch(/^39,9\sbin$/);
+    expect(numberFormat('tr').compact(1_200_000)).toMatch(/^1,2\sMn$/);
   });
 
   it('signs changes with a true minus and ±0', () => {

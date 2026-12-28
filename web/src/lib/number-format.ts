@@ -36,13 +36,25 @@ const decimals = (digits?: number): Intl.NumberFormatOptions =>
     ? { maximumFractionDigits: 3 }
     : { minimumFractionDigits: digits, maximumFractionDigits: digits };
 
+/**
+ * Turkish shortens a thousand to "B" ("10 B"), which reads as a billion beside
+ * "Mn" and "Mr": written out as "10 bin" instead. Other languages as they are.
+ */
+export function plainThousands(text: string, locale: string): string {
+  return locale.split('-')[0] === 'tr' ? text.replace(/(\s)B$/, '$1bin') : text;
+}
+
 export function numberFormat(locale: string): NumberFormat {
   const number = (n: number, digits?: number) => formatter(locale, decimals(digits)).format(n);
   return {
     number,
     percent: (n, digits) =>
       formatter(locale, { style: 'percent', ...decimals(digits) }).format(n / 100),
-    compact: (n) => formatter(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n),
+    compact: (n) =>
+      plainThousands(
+        formatter(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n),
+        locale,
+      ),
     signed: (n, digits) => {
       if (n === 0) return '±0';
       return `${n > 0 ? '+' : MINUS}${number(Math.abs(n), digits)}`;

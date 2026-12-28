@@ -18504,7 +18504,11 @@
       "notFound": "Auf der Startseite von {domain} noch nicht gefunden.",
       "unreachable": "Startseite von {domain} konnte nicht gelesen werden. Versuchen Sie es in wenigen Minuten erneut.",
       "noDomain": "Fügen Sie die Domain Ihrer Website in den Markeneinstellungen hinzu, um sie zu prüfen.",
-      "failed": "Die Prüfung konnte nicht ausgeführt werden. Versuchen Sie es erneut."
+      "failed": "Die Prüfung konnte nicht ausgeführt werden. Versuchen Sie es erneut.",
+      "rowTitle": "Tracking-Code nicht installiert.",
+      "rowBody": "Die Zahlen stammen aus Google Analytics. Mit dem Code erscheinen Besuche sofort, und jedes Formular und jede Bestellung wird einzeln gezählt.",
+      "showSteps": "Schritte anzeigen",
+      "hideSteps": "Ausblenden"
     },
     "copySnippet": "Tracking-Skript kopieren",
     "snippetMessage": {
@@ -18798,6 +18802,24 @@
       },
       "surfaceTips": {
         "shopping": "Besuche über {platform} Shopping-Produktkarten: Produktlinks in Ihrem Feed mit dem Tag utm_medium=feed. Sie sind Teil der Besuche von {platform} und werden nicht dazu addiert."
+      },
+      "coverage": {
+        "total": "Gesamt",
+        "apartTitle": "KI-Besuche, die sich nicht getrennt messen lassen",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews und AI Mode",
+            "why": "Google trennt diese Klicks nicht von der normalen Google-Suche. Sie stecken in Ihrem organischen Google-Traffic."
+          },
+          "bing": {
+            "name": "KI-Antworten in Bing",
+            "why": "Google Analytics zählt sie zusammen mit der Bing-Suche. Mit dem Tracking-Code auf Ihrer Website erscheinen sie getrennt."
+          },
+          "direct": {
+            "name": "Besuche ohne Herkunftsangabe",
+            "why": "Manche Apps geben die Quelle nicht weiter. Diese Besuche bleiben im Direkt-Traffic, und niemand kann sagen, wie viele von KI kamen."
+          }
+        }
       }
     },
     "kpis": {
@@ -20818,7 +20840,7 @@
         "infoLabel": "Über Prompts aus Ihren Keywords",
         "info": "Ansvisor gruppiert Ihre Keywords und zeigt Ihnen die Gruppen. Prompts werden nur für die Gruppen geschrieben, die Sie behalten. Nichts wird verfolgt, bis Sie es hinzufügen.",
         "infoVolume": "Um Gruppen nach Suchvolumen zu sortieren, fügen Sie zwei Tabellenspalten mit Überschriften ein, etwa Keyword und Volume.",
-        "infoLimit": "Jede Runde schreibt Prompts für die Top-Gruppen bis zum Limit Ihres Tarifs. Schreiben Sie die nächsten Gruppen später, bis zu drei Runden pro Tag.",
+        "infoLimit": "Sie wählen, wie viele Prompts eine Runde schreibt, bis zum Limit Ihres Tarifs. Schreiben Sie später weitere, bis zu drei Runden pro Tag.",
         "description": "Fügen Sie eine Liste ein oder laden Sie eine Datei aus Ihrem Rank-Tracker, der Search Console oder Google Ads hoch.",
         "modeFile": "Datei hochladen",
         "modePaste": "Liste einfügen",
@@ -20833,7 +20855,6 @@
         "volumeColumn": "Sortiert nach Spalte „{column}“",
         "noVolumeColumn": "Keine Volumen-Spalte: Gruppen werden nach der Anzahl ihrer Keywords sortiert",
         "truncated": "{count, plural, one {# Zeile} other {# Zeilen}} über 50.000 ausgelassen",
-        "perGroup": "Prompts pro Gruppe",
         "stage": "Funnel-Phase",
         "cancel": "Abbrechen",
         "sending": "Sende {sent} von {total} …",
@@ -20843,14 +20864,13 @@
         "pastedList": "Ihre Liste",
         "stepWriting": "Prompts werden geschrieben: {written} von {groups} Gruppen fertig. Sie können diese Seite verlassen.",
         "doneTitle": "{count, plural, one {# Prompt} other {# Prompts}} für {groups, plural, one {# Keyword-Gruppe} other {# Keyword-Gruppen}} geschrieben",
-        "doneDetail": "{keywords, plural, one {# Keyword} other {# Keywords}} in {groups, plural, one {# Gruppe} other {# Gruppen}} · {covered, plural, =0 {keine bereits verfolgt} other {# bereits durch verfolgte Prompts abgedeckt}}",
+        "doneDetail": "{keywords, plural, one {# Keyword} other {# Keywords}} in {groups, plural, one {# Gruppe} other {# Gruppen}}",
         "stop": "Stoppen",
         "writeNext": "Nächste schreiben",
         "close": "Schließen",
         "aiLimit": "Die AI-Nutzung dieses Monats ist aufgebraucht. Bereits geschriebene Prompts bleiben erhalten; schreiben Sie den Rest nach der Erneuerung oder mit mehr AI-Nutzung.",
         "stopped": "Gestoppt. Bereits geschriebene Prompts bleiben in den Vorschlägen.",
         "failed": "Beim Schreiben ist etwas schiefgelaufen. Bereits geschriebene Prompts bleiben erhalten; versuchen Sie „Nächste schreiben“.",
-        "groupsLeft": "{count, plural, one {# Gruppe} other {# Gruppen}} übrig. Jede Marke schreibt bis zu {rounds} Runden pro Tag.",
         "usage": "Verbraucht etwa <b>{estimate}</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
         "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
         "reviewButton": "Prüfen",
@@ -20870,6 +20890,53 @@
           "pickAll": "Alle auswählen",
           "pickNone": "Leeren",
           "track": "Tracken"
+        },
+        "spread": {
+          "label": "Verteilung",
+          "auto": "Ansvisor entscheidet",
+          "autoHint": "Häufiger gesuchte Gruppen oder Gruppen mit mehr Keywords erhalten mehr Prompts. Kleine Gruppen warten eventuell auf eine spätere Runde.",
+          "mix": "Gemischt",
+          "mixHint": "Jede Gruppe erhält gleich viele Prompts, sodass die erste Runde alle Ihre Themen zeigt.",
+          "each": "Jedes Keyword",
+          "eachHint": "Jedes Keyword erhält eigene Prompts. Gleichbedeutende Keywords zählen als eines.",
+          "perKeyword": "Pro Keyword",
+          "thisRound": "Diese Runde",
+          "later": "später",
+          "eachNote": "{keywords} Keywords brauchen {total} Prompts. Diese Runde schreibt {now}, der Rest wartet.",
+          "length": "Länge",
+          "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+          "lengths": {
+            "mix": "Gemischt",
+            "short": "Kurz",
+            "medium": "Mittel",
+            "detailed": "Ausführlich"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# Keyword verwendet} other {# Keywords verwendet}}",
+        "keywordsWaiting": "{count, plural, one {# Keyword wartet} other {# Keywords warten}}",
+        "nextHint": "Die nächste Runde schreibt zuerst für ungenutzte Keywords, auch wenn Sie dieselbe Liste erneut senden. Bis zu {rounds} Runden pro Tag.",
+        "pick": {
+          "open": "Keywords wählen",
+          "title": "Prompts für gewählte Keywords schreiben",
+          "description": "Sie können verwendete Keywords erneut wählen. Vorhandene Prompts werden nicht wiederholt.",
+          "search": "Keywords durchsuchen",
+          "show": "Anzeigen",
+          "written": "{count, plural, one {# Prompt geschrieben} other {# Prompts geschrieben}}",
+          "tracked": "Bereits verfolgt",
+          "usedRow": "Verwendet",
+          "unusedRow": "Noch nicht verwendet",
+          "volume": "{volume} Suchanfragen pro Monat",
+          "shown": "{shown} von {total} werden angezeigt. Suchen Sie nach den übrigen.",
+          "none": "Kein Keyword gefunden.",
+          "unread": "Ihre Keywords konnten nicht gelesen werden.",
+          "manyHint": "Die Prompts decken verschiedene Bedürfnisse, Budgets, Orte und Phasen ab. Ein Keyword mit weniger echten Fragen erhält weniger.",
+          "fewHint": "Beginnt mit den Fragen, die die meisten zum Keyword stellen.",
+          "sum": "{count, plural, one {# Keyword × {per} Prompts} other {# Keywords × {per} Prompts}}",
+          "states": {
+            "all": "Alle",
+            "unused": "Ungenutzt",
+            "used": "Verwendet"
+          }
         }
       },
       "edit": {

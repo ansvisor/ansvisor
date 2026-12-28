@@ -3,10 +3,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import messages from '../../messages/en.json';
 import {
+  MEASURED_PLATFORMS,
+  SNIPPET_ONLY_PLATFORM,
   getPlatformName,
   isPlatformSurface,
   movedPlatformOf,
   platformTableRows,
+  platformsWithoutVisits,
 } from './traffic-platforms';
 import { getColor } from '@/app/[locale]/(dashboard)/dashboard/traffic/_chart-labels';
 
@@ -18,9 +21,28 @@ import { getColor } from '@/app/[locale]/(dashboard)/dashboard/traffic/_chart-la
 
 const list = JSON.parse(
   readFileSync(join(__dirname, '../../../server/src/lib/ai-sources.json'), 'utf8'),
-) as { sources: { key: string; surfaces?: { key: string }[] }[] };
+) as { sources: { key: string; analytics?: boolean; surfaces?: { key: string }[] }[] };
 
 describe('the AI source list on the page', () => {
+  it('lists as measured what the list counts, Bing for the snippet alone', () => {
+    const keys = (analytics: boolean) =>
+      list.sources.filter((s) => (s.analytics !== false) === analytics).map((s) => s.key);
+    expect([...MEASURED_PLATFORMS].sort()).toEqual(keys(true).sort());
+    expect([SNIPPET_ONLY_PLATFORM]).toEqual(keys(false));
+  });
+
+  it('gives a zero only to counted assistants that sent nothing', () => {
+    const breakdown = [
+      { platform: 'chat.openai.com', visits: 4 },
+      { platform: 'claude.ai', visits: 0 },
+    ];
+    const zeros = platformsWithoutVisits(breakdown, { snippet: false });
+    expect(zeros).not.toContain('chatgpt.com');
+    expect(zeros).toContain('claude.ai');
+    expect(zeros).not.toContain('bing.com');
+    expect(platformsWithoutVisits(breakdown, { snippet: true })).toContain('bing.com');
+  });
+
   it('names every engine on the list', () => {
     for (const { key } of list.sources) {
       expect(getPlatformName(key), key).not.toBe(key);

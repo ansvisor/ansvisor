@@ -27,6 +27,43 @@ const PLATFORM_NAMES: Record<string, string> = {
   unknown: 'Unknown',
 };
 
+/**
+ * The assistants whose visits are counted, by Google Analytics and the
+ * snippet alike: the AI source list's keys (traffic-platforms.test.ts keeps
+ * the two the same). Bing's AI answers are the snippet's alone, as Analytics
+ * can't tell them from Bing search.
+ */
+export const MEASURED_PLATFORMS = [
+  'chatgpt.com',
+  'gemini.google.com',
+  'perplexity.ai',
+  'claude.ai',
+  'copilot.microsoft.com',
+  'grok.com',
+  'deepseek.com',
+  'meta.ai',
+  'you.com',
+  'phind.com',
+  'poe.com',
+  'labs.google',
+] as const;
+
+/** Counted by the snippet only. */
+export const SNIPPET_ONLY_PLATFORM = 'bing.com';
+
+/** The counted assistants that sent nothing in the range: a real zero, not a missing one. */
+export function platformsWithoutVisits(
+  breakdown: Pick<TrafficSummary['platformBreakdown'][number], 'platform' | 'visits'>[],
+  { snippet }: { snippet: boolean },
+): string[] {
+  const seen = new Set(
+    breakdown.filter((p) => p.visits > 0).map((p) => getPlatformName(p.platform)),
+  );
+  return [...MEASURED_PLATFORMS, ...(snippet ? [SNIPPET_ONLY_PLATFORM] : [])].filter(
+    (p) => !seen.has(getPlatformName(p)),
+  );
+}
+
 export function getPlatformName(platform: string): string {
   return PLATFORM_NAMES[platform] ?? platform;
 }

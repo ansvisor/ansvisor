@@ -2,12 +2,22 @@ import { Router } from 'express';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
-import { requireFeature } from '../lib/plan-guard.js';
+import { getOrgPlan, requireFeature } from '../lib/plan-guard.js';
 import { isLanguageCode } from '../lib/languages.js';
 import { FUNNEL_STAGES, SUGGESTION_STAGES } from '../lib/suggestion-funnel-stage.js';
-import { IMPORTS_PER_DAY, PROMPTS_PER_GROUP, ROUNDS_PER_DAY } from '../lib/keyword-groups.js';
+import {
+  IMPORTS_PER_DAY,
+  LEFT_OUT_GROUP,
+  MAX_OFFERED_GROUPS,
+  PROMPTS_PER_GROUP,
+  PROMPTS_PER_KEYWORD,
+  PROMPT_LENGTHS,
+  ROUNDS_PER_DAY,
+  importCaps,
+} from '../lib/keyword-groups.js';
 import { MAX_NEW_TOPICS, TOPIC_NAME_MAX } from '../lib/keyword-topics.js';
 import { catalogItems } from '../lib/keyword-catalog.js';
+import { MAX_PER_PICK, MAX_PICKS, listKeywords, pickedGroups } from '../lib/keyword-picks.js';
 import {
   STALE_WORK_MS,
   countWaiting,
@@ -30,12 +40,16 @@ import {
  *     a chunk of its keywords, at most MAX_CHUNK, MAX_CHUNKS chunks;
  *   - POST /api/keyword-imports/:id/start: its keywords are all in; they are
  *     grouped in the background (202), with no model, and wait;
- *   - POST /api/keyword-imports/:id/next { groups?: [{ id, stage, topicId?, newTopic?, catalog? }] }: a round
+ *   - POST /api/keyword-imports/:id/next { groups?: [{ id, stage, prompts?, topicId?, newTopic?, catalog? }], perKeyword?, length? }: a round
  *     of writing, the only step that calls a model: the groups named, each at
- *     its stage (null: the model picks), topic and category or product of the
+ *     its stage (null: the model picks), prompts (at most the plan's cap together), topic and category or product of the
  *     brand's catalog (null: none), among the ones the round offers;
  *     without a body, every one that starts ticked. It counts toward the
  *     brand's ROUNDS_PER_DAY (429 rounds_per_day);
+ *     With { keywords: [{ text, prompts }], length? } instead: prompts for
+ *     keywords of the list the person picked, used ones too;
+ *   - GET /api/keyword-imports/:id/keywords?q=&state=all|used|unused: the list's
+ *     keywords, most searched first, with the prompts written for each;
  *   - POST /api/keyword-imports/:id/stop: the running round stops after its
  *     calls in flight; what they wrote stays;
  *   - GET /api/keyword-imports/:id: where it stands, its groups, and the ones
@@ -82,13 +96,31 @@ const chunkBody = z.object({
     .max(MAX_CHUNK),
 });
 
-// A round's groups: 500 prompts at 3 a group is the most a plan's cap gives.
+// A round's groups; together they want no more prompts than the plan's cap (pickGroups).
 const nextBody = z.object({
+  // Prompts for each keyword, when the person wants some of every one.
+  perKeyword: z.literal(PROMPTS_PER_KEYWORD).optional(),
+  length: z.enum(PROMPT_LENGTHS).optional(),
+  // Keywords of the list to write for, in place of groups.
+  keywords: z
+    .array(
+      z.object({
+        text: z.string().min(1).max(200),
+        prompts: z.number().int().min(1).max(MAX_PER_PICK),
+      }),
+    )
+    .min(1)
+    .max(MAX_PICKS)
+    .refine((list) => new Set(list.map((k) => k.text)).size === list.length)
+    .optional(),
   groups: z
     .array(
       z.object({
         id: z.guid(),
         stage: z.enum(FUNNEL_STAGES).nullable(),
+        // The prompts it gets; 0: none this round, and it keeps its place.
+        // Without it, the import's prompts a group.
+        prompts: z.number().int().min(0).max(500).optional(),
         // Its topic, when the person changed it: one of the brand's, or a new one's name.
         topicId: z.guid().optional(),
         newTopic: z.string().trim().min(1).max(TOPIC_NAME_MAX).optional(),
@@ -100,7 +132,7 @@ const nextBody = z.object({
       }),
     )
     .min(1)
-    .max(200)
+    .max(MAX_OFFERED_GROUPS)
     .optional(),
 });
 
@@ -291,7 +323,9 @@ async function withItems(imp, groups, picks) {
 function pickGroups(imp, offer, picks) {
   const offered = offer.groups;
   if (!picks) {
-    const groups = offered.filter((g) => g.ticked);
+    const groups = offered
+      .filter((g) => g.ticked)
+      .slice(0, Math.max(1, Math.floor(offer.prompts / imp.prompts_per_group)));
     return groups.length ? { groups, skipped: [] } : { status: 409, code: 'no_groups' };
   }
   const pickOf = new Map(picks.map((p) => [p.id, p]));
@@ -301,12 +335,46 @@ function pickGroups(imp, offer, picks) {
     return { status: 400, code: 'invalid' };
   const groups = offered
     .filter((g) => pickOf.has(g.id))
-    .map((g) => withTopic({ ...g, stage: pickOf.get(g.id).stage }, pickOf.get(g.id), offer, names));
+    .map((g) => {
+      const pick = pickOf.get(g.id);
+      return withTopic({ ...g, stage: pick.stage, want: pick.prompts }, pick, offer, names);
+    });
   // One not offered (another import's, past the plan's cap, or written
   // meanwhile), or a topic it can't have, such as one deleted meanwhile.
   if (groups.length !== pickOf.size || groups.includes(null))
     return { status: 409, code: 'groups_changed' };
-  return { groups, skipped: offered.filter((g) => !pickOf.has(g.id)) };
+  const most = Math.max(1, Math.floor(offer.prompts / imp.prompts_per_group));
+  const writing = groups
+    .filter((g) => g.want !== 0)
+    // The web before 00758 names no prompts and may send every group offered.
+    .filter((g, i) => g.want !== undefined || i < most);
+  if (!writing.length) return { status: 409, code: 'no_groups' };
+  const total = writing.reduce((sum, g) => sum + (g.want ?? imp.prompts_per_group), 0);
+  if (total > offer.prompts) return { status: 409, code: 'groups_changed' };
+  return { groups: writing, skipped: offered.filter((g) => !pickOf.has(g.id)) };
+}
+
+const CHANGED = { status: 409, code: 'groups_changed' };
+
+/** What a round of groups writes, as writeRound takes it; `refused` when it can't be. */
+async function groupWork(imp, { groups: picks, perKeyword }) {
+  const offer = await readOffer(imp);
+  const { groups: kept, skipped, status, code } = pickGroups(imp, offer, picks);
+  if (code) return { refused: { status, code } };
+  const groups = await withItems(
+    imp,
+    kept,
+    picks?.filter((p) => p.prompts !== 0),
+  );
+  // A category or product gone meanwhile, or never the brand's.
+  return groups ? { groups, skipped, perKeyword } : { refused: CHANGED };
+}
+
+/** The same for keywords of the list the person picked, within the plan's cap for a round. */
+async function keywordWork(imp, picks) {
+  const { prompts: cap } = importCaps(await getOrgPlan(imp.organization_id));
+  if (picks.reduce((sum, p) => sum + p.prompts, 0) > cap) return { refused: CHANGED };
+  return (await pickedGroups(imp, picks)) ?? { refused: CHANGED };
 }
 
 router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) => {
@@ -318,12 +386,13 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
     if (imp.status !== 'ready')
       return res.status(409).json({ error: 'Not ready', code: 'not_ready' });
     if (running(imp)) return res.status(409).json({ error: 'Already running', code: 'running' });
-    const offer = await readOffer(imp);
-    const { groups: kept, skipped, status, code } = pickGroups(imp, offer, parsed.data.groups);
-    if (code) return res.status(status).json({ error: 'Invalid groups', code });
-    const groups = await withItems(imp, kept, parsed.data.groups);
-    // A category or product gone meanwhile, or never the brand's.
-    if (!groups) return res.status(409).json({ error: 'Invalid groups', code: 'groups_changed' });
+    const { refused, ...work } = parsed.data.keywords
+      ? await keywordWork(imp, parsed.data.keywords)
+      : await groupWork(imp, parsed.data);
+    if (refused) {
+      const { status, code } = refused;
+      return res.status(status).json({ error: 'Invalid groups', code });
+    }
     const round = await claimRound(imp);
     if (!round)
       return res.status(429).json({ error: 'Three rounds a day', code: 'rounds_per_day' });
@@ -332,8 +401,8 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
       await supabaseAdmin.from('keyword_import_rounds').delete().eq('id', round);
       return res.status(409).json({ error: 'Already running', code: 'running' });
     }
-    writeRound({ ...imp, status: 'writing' }, { groups, skipped }).catch((err) =>
-      req.log.error({ err }, 'keyword import round error'),
+    writeRound({ ...imp, status: 'writing' }, { ...work, length: parsed.data.length }).catch(
+      (err) => req.log.error({ err }, 'keyword import round error'),
     );
     return res.status(202).json({ ok: true });
   } catch (error) {
@@ -358,7 +427,7 @@ router.post('/:id/stop', async (req, res) => {
 });
 
 const PUBLIC_COLUMNS =
-  'id, brand_id, file_name, language, stage, stages, prompts_per_group, status, stop_reason, work_started_at, keywords, covered, groups, topic_groups, groups_written, prompts_written, with_volume, created_at';
+  'id, brand_id, file_name, language, stage, stages, prompts_per_group, status, stop_reason, work_started_at, keywords, covered, used, groups, topic_groups, groups_written, prompts_written, with_volume, created_at';
 
 router.get('/', async (req, res) => {
   try {
@@ -391,6 +460,7 @@ router.get('/:id', async (req, res) => {
       .from('keyword_import_groups')
       .select('id, key, label, topic_id, rank, size, volume, other, status, prompts, keywords')
       .eq('import_id', imp.id)
+      .neq('key', LEFT_OUT_GROUP)
       .order('rank')
       .limit(1000);
     if (error) throw error;
@@ -401,6 +471,7 @@ router.get('/:id', async (req, res) => {
       import: { ...pick, groups_waiting: waiting, running: Boolean(running(imp)) },
       round: offer && {
         max: offer.max,
+        prompts: offer.prompts,
         stages: importStages(imp),
         topics: offer.topics,
         newTopics: offer.newTopics,
@@ -410,6 +481,7 @@ router.get('/:id', async (req, res) => {
           id: g.id,
           label: g.label,
           size: g.size,
+          distinct: g.distinct,
           volume: g.volume,
           other: g.other,
           stage: g.stage,
@@ -428,6 +500,27 @@ router.get('/:id', async (req, res) => {
     });
   } catch (error) {
     return fail(req, res, error, 'keyword import read error');
+  }
+});
+
+const keywordsQuery = z.object({
+  q: z.string().max(200).default(''),
+  state: z.enum(['all', 'used', 'unused']).default('all'),
+});
+
+router.get('/:id/keywords', async (req, res) => {
+  try {
+    const parsed = keywordsQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+    const imp = await readImport(req.params.id, req.user.id);
+    const [found, plan] = await Promise.all([
+      listKeywords(imp, parsed.data),
+      getOrgPlan(imp.organization_id),
+    ]);
+    // Prompts a round writes at most, for what the person asks.
+    return res.json({ ...found, prompts: importCaps(plan).prompts });
+  } catch (error) {
+    return fail(req, res, error, 'keyword import keywords error');
   }
 });
 

@@ -66,6 +66,7 @@ const NO_PICTURE: Record<string, string> = {
   'content/editor/[draftId]/_attach.tsx': 'a dialog to pick a page',
   'brands/new/page.tsx': "a new brand's setup form",
   'prompts/_add-locations-dialog.tsx': "a dialog, with the plan's allowance",
+  'prompts/_keyword-import.tsx': "how much of the person's own keyword list is used",
   'prompts/_prompts-guide.tsx': "a first-steps guide's progress",
   'prompts/_first-prompts.tsx': 'a progress bar over the list to pick from',
   'reports/_scheduled-reports.tsx': 'a list of schedules to open',

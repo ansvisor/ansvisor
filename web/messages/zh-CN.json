@@ -18448,7 +18448,11 @@
       "notFound": "尚未在 {domain} 的主页上找到。",
       "unreachable": "无法读取 {domain} 的主页。请在几分钟后重试。",
       "noDomain": "请在品牌设置中添加您的网站域名以进行检查。",
-      "failed": "检查未能运行。请重试。"
+      "failed": "检查未能运行。请重试。",
+      "rowTitle": "未安装跟踪代码。",
+      "rowBody": "数据来自 Google Analytics。添加代码后，访问会立即显示，每个表单和订单都会逐一统计。",
+      "showSteps": "显示步骤",
+      "hideSteps": "收起"
     },
     "copySnippet": "复制跟踪脚本",
     "snippetMessage": {
@@ -18742,6 +18746,24 @@
       },
       "surfaceTips": {
         "shopping": "来自 {platform} Shopping 商品卡片的访问：Feed 中标记为 utm_medium=feed 的商品链接。它们属于 {platform} 访问量的一部分，不重复累计。"
+      },
+      "coverage": {
+        "total": "合计",
+        "apartTitle": "无法单独测量的 AI 访问",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews 和 AI Mode",
+            "why": "Google 不会将这些点击与普通 Google 搜索区分开。它们包含在您的 Google 自然流量中。"
+          },
+          "bing": {
+            "name": "Bing 中的 AI 回答",
+            "why": "Google Analytics 将其与 Bing 搜索一起统计。在网站上添加跟踪代码后会单独显示。"
+          },
+          "direct": {
+            "name": "未说明来源的访问",
+            "why": "有些应用不传递来源。这些访问留在直接流量中，无法得知其中有多少来自 AI。"
+          }
+        }
       }
     },
     "kpis": {
@@ -20762,7 +20784,7 @@
         "infoLabel": "关于用关键词生成提示词",
         "info": "Ansvisor 对关键词分组，并把分组展示给你。只为你保留的分组撰写提示词。在你添加之前，不会追踪任何内容。",
         "infoVolume": "要按搜索量给分组排序，请粘贴电子表格中的两列并带上表头，例如 Keyword 和 Volume。",
-        "infoLimit": "每轮为排名靠前的分组撰写提示词，数量以你的套餐上限为准。其余分组可稍后再写，每天最多三轮。",
+        "infoLimit": "每轮撰写多少条提示词由你选择，以套餐上限为准。之后可继续撰写，每天最多三轮。",
         "description": "粘贴一份列表，或上传来自排名追踪工具、Search Console 或 Google Ads 的文件。",
         "modeFile": "上传文件",
         "modePaste": "粘贴列表",
@@ -20777,7 +20799,6 @@
         "volumeColumn": "按“{column}”列排序",
         "noVolumeColumn": "没有搜索量列：分组按关键词数量排序",
         "truncated": "超出 50,000 的 {count, plural, other {# 行}}已省略",
-        "perGroup": "每组 提示词 数",
         "stage": "漏斗阶段",
         "cancel": "取消",
         "sending": "正在发送 {sent}/{total}…",
@@ -20787,14 +20808,13 @@
         "pastedList": "你的列表",
         "stepWriting": "正在撰写 提示词：{groups} 组中已完成 {written} 组。你可以离开此页面。",
         "doneTitle": "已为 {groups, plural, other {# 个关键词组}}撰写 {count, plural, other {# 条 提示词}}",
-        "doneDetail": "{keywords, plural, other {# 个关键词}}，分为 {groups, plural, other {# 组}} · {covered, plural, =0 {暂无已追踪的} other {# 个已被追踪的 提示词 覆盖}}",
+        "doneDetail": "{keywords, plural, other {# 个关键词}}，分为 {groups, plural, other {# 组}}",
         "stop": "停止",
         "writeNext": "继续撰写",
         "close": "关闭",
         "aiLimit": "本月 AI 用量已用完。已撰写的 提示词 会保留；续期后或增加 AI 用量后再写剩余部分。",
         "stopped": "已停止。已撰写的 提示词 会保留在建议中。",
         "failed": "撰写时出了问题。已撰写的 提示词 会保留；请尝试“继续撰写”。",
-        "groupsLeft": "还剩 {count, plural, other {# 个分组}}。每个品牌每天最多撰写 {rounds} 轮。",
         "usage": "大约消耗 <b>{estimate}</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
         "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
         "reviewButton": "查看",
@@ -20814,6 +20834,53 @@
           "pickAll": "全选",
           "pickNone": "清除",
           "track": "跟踪"
+        },
+        "spread": {
+          "label": "分配方式",
+          "auto": "由 Ansvisor 决定",
+          "autoHint": "搜索量更高或关键词更多的分组会获得更多提示词。较小的分组可能要等到后面的轮次。",
+          "mix": "均衡",
+          "mixHint": "每个分组数量相同，第一轮就能看到你的所有主题。",
+          "each": "每个关键词",
+          "eachHint": "每个关键词都有自己的提示词。意思相同的关键词算作一个。",
+          "perKeyword": "每个关键词",
+          "thisRound": "本轮",
+          "later": "稍后",
+          "eachNote": "{keywords} 个关键词需要 {total} 条提示词。本轮撰写 {now} 条，其余等待。",
+          "length": "长度",
+          "prompts": "{count, plural, other {# 条}}",
+          "lengths": {
+            "mix": "混合",
+            "short": "短",
+            "medium": "中等",
+            "detailed": "详细"
+          }
+        },
+        "keywordsUsed": "{count, plural, other {已使用 # 个关键词}}",
+        "keywordsWaiting": "{count, plural, other {# 个关键词等待中}}",
+        "nextHint": "下一轮先为未使用的关键词撰写，重新发送同一份列表时也一样。每天最多 {rounds} 轮。",
+        "pick": {
+          "open": "选择关键词",
+          "title": "为所选关键词撰写提示词",
+          "description": "已使用的关键词也可以再次选择。已有的提示词不会重复。",
+          "search": "搜索你的关键词",
+          "show": "显示",
+          "written": "{count, plural, other {已撰写 # 条提示词}}",
+          "tracked": "已在跟踪",
+          "usedRow": "已使用",
+          "unusedRow": "尚未使用",
+          "volume": "每月 {volume} 次搜索",
+          "shown": "显示 {total} 个中的 {shown} 个。搜索可找到其余关键词。",
+          "none": "未找到关键词。",
+          "unread": "无法读取你的关键词。",
+          "manyHint": "提示词涵盖不同的需求、预算、地点和阶段。真实问题较少的关键词会得到更少的提示词。",
+          "fewHint": "从人们最常问的问题开始。",
+          "sum": "{count, plural, other {# 个关键词 × {per} 条}}",
+          "states": {
+            "all": "全部",
+            "unused": "未使用",
+            "used": "已使用"
+          }
         }
       },
       "edit": {
