@@ -365,8 +365,8 @@ export function moneyChange(
 /**
  * The orders the tab's first card and sentence count: the snippet's and the
  * pixel's, or Google Analytics' purchases when the list holds its days
- * (then the snippet's orders without a value are listed, never added: they
- * may be the same purchases).
+ * (then the snippet's orders without a value are left out: they may be the
+ * same purchases, 00762).
  */
 export interface OrderFigures {
   via: 'snippet' | 'ga4';

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  * assistants brought in one list (ai_revenue_ledger). 00614 replaces it,
  * adding Google Analytics' key events from AI sessions, so every rule of
  * 00612 is read in both; 00760 replaces that, naming the landing page of
- * Analytics' records. The repository has no database tests, so the SQL
+ * Analytics' records, and 00762 it, listing an order once. The repository has no database tests, so the SQL
  * is read, as for 00611.
  */
 
@@ -50,7 +50,7 @@ function parse(prefix: string) {
   return { raw, statements, body, head, cte };
 }
 
-describe.each(['00612', '00614', '00760'])(
+describe.each(['00612', '00614', '00760', '00762'])(
   '%s applies in seconds: schema and functions only',
   (no) => {
     const { statements: STATEMENTS, body: BODY, head: HEAD } = parse(`${no}_`);
@@ -77,7 +77,7 @@ describe.each(['00612', '00614', '00760'])(
   },
 );
 
-describe.each(['00612', '00614', '00760'])('ai_revenue_ledger (%s)', (no) => {
+describe.each(['00612', '00614', '00760', '00762'])('ai_revenue_ledger (%s)', (no) => {
   const { raw: RAW, body: BODY, cte } = parse(`${no}_`);
 
   it('answers null to anyone who can’t see the brand, as brand_ai_pipeline does', () => {
@@ -260,5 +260,37 @@ describe('ai_revenue_ledger: Google Analytics’ landing pages (00760)', () => {
       'having sum(r.transactions) > 0 or sum(r.purchase_revenue) <> 0',
     );
     expect(BODY).toContain("'sessions', (select coalesce(sum(r.sessions), 0) from ga_rows r)");
+  });
+});
+
+describe('ai_revenue_ledger: an order is listed once (00762)', () => {
+  const before = parse('00760_');
+  const { body: BODY, head, statements, cte } = parse('00762_');
+
+  it('leaves the snippet’s orders without a value out while Analytics’ purchases are listed', () => {
+    expect(cte('conversions')).toContain("and not (v_ga and e.goal = 'order')");
+  });
+
+  it('lists the snippet’s own when Analytics has no purchase in the range', () => {
+    const check = BODY.indexOf('if v_ga and exists (');
+    expect(check).toBeGreaterThan(-1);
+    expect(BODY.slice(check, BODY.indexOf('with conversions as'))).toContain(
+      'and (g.transactions > 0 or g.purchase_revenue <> 0) ) into v_ga; end if;',
+    );
+  });
+
+  it('changes nothing else', () => {
+    expect(head).toBe(before.head);
+    expect(statements.slice(1).filter((s) => !s.startsWith('comment on'))).toEqual(
+      before.statements.slice(1).filter((s) => !s.startsWith('comment on')),
+    );
+    const added = BODY.slice(
+      BODY.indexOf('if v_ga and exists ('),
+      BODY.indexOf('into v_ga; end if;', BODY.indexOf('if v_ga and exists (')) +
+        'into v_ga; end if; '.length,
+    );
+    expect(BODY.replace(added, '').replace(" and not (v_ga and e.goal = 'order')", '')).toBe(
+      before.body,
+    );
   });
 });
