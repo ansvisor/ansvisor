@@ -444,7 +444,7 @@ export function reportCurrency(report) {
   return /^[A-Z]{3}$/.test(code) ? code : null;
 }
 
-/** The currency the brand's stored revenue is in (00758); null when unknown or unreadable. */
+/** The currency the brand's stored revenue is in (00755); null when unknown or unreadable. */
 async function storedCurrency(brandId) {
   const { data, error } = await supabaseAdmin
     .from('brands')
