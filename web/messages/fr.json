@@ -20706,7 +20706,6 @@
       "addAllConfirm": {
         "title": "Ajouter {count, plural, one {# suggestion} other {# suggestions}} à vos Prompts suivis ?",
         "body": "Chacune est suivie à l'emplacement de votre marque et utilise donc un des emplacements de Prompts de votre forfait.",
-        "confirm": "Ajouter {count, number}",
         "cancel": "Annuler",
         "platforms": "Suivre sur"
       },
@@ -22238,7 +22237,6 @@
         "repeat": "Identique à un autre prompt"
       },
       "platforms": "Suivre sur",
-      "addButton": "{count, plural, =0 {Ajouter des prompts} one {Ajouter # prompt} other {Ajouter # prompts}}",
       "loadFailed": "Impossible de charger la bibliothèque de prompts. Fermez cette fenêtre et réessayez."
     },
     "bulkImport": {
@@ -22528,6 +22526,12 @@
       "saving": "Enregistrement…",
       "removePlatform": "Retirer {name}"
     },
+    "addChoice": {
+      "trackNow": "Suivre maintenant",
+      "justAdd": "Ajouter seulement",
+      "aboutLabel": "Suivre maintenant ou ajouter seulement",
+      "about": "« Suivre maintenant » interroge les moteurs d'IA tout de suite. « Ajouter seulement » laisse les premières réponses au prochain suivi quotidien."
+    },
     "addDialog": {
       "title": "Ajouter un Prompt",
       "description": "Suivez un nouveau Prompt pour cette marque sur les plateformes choisies.",
@@ -22537,9 +22541,6 @@
       "addToList": "Ajouter à la liste",
       "readyToSave": "Prêt à enregistrer ({count})",
       "removeStaged": "Retirer « {text} » de la liste",
-      "saveAndMore": "Enregistrer et en ajouter",
-      "saveAndClose": "Enregistrer et fermer",
-      "saveCountAndClose": "Enregistrer {count} et fermer",
       "duplicate": "Ce Prompt est déjà suivi ou dans la liste.",
       "similar": {
         "label": "Ressemble à : « {match} »",

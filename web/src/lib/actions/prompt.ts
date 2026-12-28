@@ -1505,11 +1505,13 @@ export type ImportPromptsResult =
  * 'wait', 00535) and listed in `waitingIdx`; they aren't tracked, so they
  * get no first run. `from`: what they were added with (Add prompt's list, a
  * file, the library, By topic), kept as each prompt's source (00751).
+ * `start: false` (Just add) leaves their first answers to the next daily run.
  */
 export async function importPrompts(
   brandId: string,
   rows: ImportPromptRow[],
   from: ImportOrigin = 'manual',
+  { start = true }: { start?: boolean } = {},
 ): Promise<ImportPromptsResult> {
   await assertWritable({ brandId });
   if (rows.length === 0) return { importedIdx: [], promptIds: [], analysisStarted: false };
@@ -1532,7 +1534,7 @@ export async function importPrompts(
   const imported = result.imported;
   // Only the tracked ones get a first run: a waiting prompt isn't tracked.
   const tracked = imported.filter((r) => !r.waiting).map((r) => r.id);
-  const { started } = await analyzeNewPrompts(brandId, tracked);
+  const { started } = start ? await analyzeNewPrompts(brandId, tracked) : { started: false };
   await logPromptChange(supabase, 'added', brandId, () => {
     const textOf = new Map(rows.map((row) => [row.idx, row.text]));
     return imported.map((r) => ({ id: r.id, text: textOf.get(r.idx) ?? null }));

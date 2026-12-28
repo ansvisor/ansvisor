@@ -192,12 +192,12 @@ describe('LibraryImportPrompts', () => {
     await render();
     await pick('Industry', 'SaaS');
     await typeCategory('  CRM software ');
-    expect(button('Add prompts')!.disabled).toBe(true);
+    expect(button('Track now')!.disabled).toBe(true);
     await click(byLabel('Select every prompt shown'));
     // The one already tracked stays out.
     expect(container.textContent).toContain('3 selected');
     await click(byLabel('Remove Perplexity'));
-    await click(button('Add 3 prompts')!);
+    await click(button('Track now')!);
 
     expect(importPrompts).toHaveBeenCalledTimes(1);
     expect(importPrompts).toHaveBeenCalledWith(
@@ -232,6 +232,7 @@ describe('LibraryImportPrompts', () => {
         },
       ],
       'library',
+      { start: true },
     );
     expect(toast.success).toHaveBeenCalledWith('3 prompts added', {
       description: 'Analyzing them now.',
@@ -245,7 +246,7 @@ describe('LibraryImportPrompts', () => {
     await pick('Industry', 'SaaS');
     await pick('Topic', 'Project tools');
     await click(promptBox('What are the best alternatives to Acme?'));
-    await click(button('Add 1 prompt')!);
+    await click(button('Track now')!);
     expect(importPrompts.mock.calls[0][1]).toEqual([
       expect.objectContaining({
         text: 'What are the best alternatives to Acme?',
@@ -265,7 +266,7 @@ describe('LibraryImportPrompts', () => {
     expect(container.textContent).toContain('1 selected');
     await click(button('All stages')!);
     expect(rows()).toHaveLength(4);
-    expect(button('Add 1 prompt')).toBeDefined();
+    expect(button('Track now')!.disabled).toBe(false);
   });
 
   it('drops a pick whose category was cleared, and starts again on another industry', async () => {
@@ -273,14 +274,14 @@ describe('LibraryImportPrompts', () => {
     await pick('Industry', 'SaaS');
     await typeCategory('CRM');
     await click(promptBox('What is CRM?'));
-    expect(button('Add 1 prompt')).toBeDefined();
+    expect(button('Track now')!.disabled).toBe(false);
     await typeCategory('');
-    expect(button('Add prompts')!.disabled).toBe(true);
+    expect(button('Track now')!.disabled).toBe(true);
     await typeCategory('CRM');
-    expect(button('Add 1 prompt')).toBeDefined();
+    expect(button('Track now')!.disabled).toBe(false);
     await pick('Industry', 'Travel');
     expect(rows()).toEqual(['Is travel insurance worth it?']);
-    expect(button('Add prompts')!.disabled).toBe(true);
+    expect(button('Track now')!.disabled).toBe(true);
   });
 
   it("warns before adding past the plan's limit, and says what was saved waiting", async () => {
@@ -300,7 +301,7 @@ describe('LibraryImportPrompts', () => {
       "1 prompt past your plan's limit will be saved as waiting",
     );
     expect(container.textContent).toContain('Upgrade');
-    await click(button('Add 2 prompts')!);
+    await click(button('Track now')!);
     expect(toast.warning).toHaveBeenCalledWith(
       '1 added, 1 waiting · plan full',
       expect.objectContaining({ description: expect.stringContaining('it waits') }),
@@ -314,13 +315,13 @@ describe('LibraryImportPrompts', () => {
     await render();
     await pick('Industry', 'SaaS');
     await click(promptBox('What are the best alternatives to Acme?'));
-    await click(button('Add 1 prompt')!);
+    await click(button('Track now')!);
     expect(container.textContent).toContain('This brand is read-only.');
     expect(onImported).not.toHaveBeenCalled();
     expect(onDone).not.toHaveBeenCalled();
 
     importPrompts.mockResolvedValueOnce({ importedIdx: [], promptIds: [], analysisStarted: false });
-    await click(button('Add 1 prompt')!);
+    await click(button('Track now')!);
     expect(container.textContent).toContain('Nothing was added');
     expect(onDone).not.toHaveBeenCalled();
   });
@@ -330,7 +331,7 @@ describe('LibraryImportPrompts', () => {
     await render();
     await pick('Industry', 'SaaS');
     await click(promptBox('What are the best alternatives to Acme?'));
-    await click(button('Add 1 prompt')!);
+    await click(button('Track now')!);
     expect(container.querySelector('[role="alert"]')!.textContent).toBe(
       'Failed to add prompts. Please try again.',
     );
@@ -342,7 +343,7 @@ describe('LibraryImportPrompts', () => {
     await pick('Industry', 'SaaS');
     await click(promptBox('What are the best alternatives to Acme?'));
     await click(byLabel('Remove ChatGPT'));
-    expect(button('Add 1 prompt')!.disabled).toBe(true);
+    expect(button('Track now')!.disabled).toBe(true);
     expect(container.textContent).toContain('Pick at least one platform to track on.');
   });
 });

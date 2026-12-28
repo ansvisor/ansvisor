@@ -20650,7 +20650,6 @@
       "addAllConfirm": {
         "title": "要将 {count, plural, other {# 条建议}}添加到已跟踪的 Prompt 吗？",
         "body": "每条都会在您品牌所在的位置跟踪，因此各占用套餐中的 1 个 Prompt 监测位置。",
-        "confirm": "添加 {count, number} 条",
         "cancel": "取消",
         "platforms": "跟踪平台"
       },
@@ -22182,7 +22181,6 @@
         "repeat": "与另一个 Prompt 相同"
       },
       "platforms": "跟踪平台",
-      "addButton": "{count, plural, =0 {添加 Prompt} other {添加 # 个 Prompt}}",
       "loadFailed": "无法加载 Prompt 库。请关闭此窗口后重试。"
     },
     "bulkImport": {
@@ -22472,6 +22470,12 @@
       "saving": "正在保存…",
       "removePlatform": "移除 {name}"
     },
+    "addChoice": {
+      "trackNow": "立即跟踪",
+      "justAdd": "仅添加",
+      "aboutLabel": "立即跟踪或仅添加",
+      "about": "立即跟踪会马上向 AI 引擎提问。仅添加则在下次每日跟踪时获得首批回答。"
+    },
     "addDialog": {
       "title": "添加 Prompt",
       "description": "在所选平台上为此品牌追踪新的 Prompt。",
@@ -22481,9 +22485,6 @@
       "addToList": "添加到列表",
       "readyToSave": "可保存（{count}）",
       "removeStaged": "从列表中移除“{text}”",
-      "saveAndMore": "保存并继续添加",
-      "saveAndClose": "保存并关闭",
-      "saveCountAndClose": "保存 {count} 项并关闭",
       "duplicate": "此 Prompt 已在追踪中或已在列表中。",
       "similar": {
         "label": "类似于：“{match}”",

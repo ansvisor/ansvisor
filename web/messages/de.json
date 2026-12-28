@@ -20706,7 +20706,6 @@
       "addAllConfirm": {
         "title": "{count, plural, one {# Vorschlag} other {# Vorschläge}} zu Ihren getrackten Prompts hinzufügen?",
         "body": "Jeder wird am Standort Ihrer Marke getrackt und verbraucht so einen der Prompt-Standorte Ihres Tarifs.",
-        "confirm": "{count, number} hinzufügen",
         "cancel": "Abbrechen",
         "platforms": "Verfolgen auf"
       },
@@ -22238,7 +22237,6 @@
         "repeat": "Wie ein anderer Prompt"
       },
       "platforms": "Tracken auf",
-      "addButton": "{count, plural, =0 {Prompts hinzufügen} one {# Prompt hinzufügen} other {# Prompts hinzufügen}}",
       "loadFailed": "Die Prompt-Bibliothek konnte nicht geladen werden. Schließen Sie dieses Fenster und versuchen Sie es erneut."
     },
     "bulkImport": {
@@ -22528,6 +22526,12 @@
       "saving": "Wird gespeichert…",
       "removePlatform": "{name} entfernen"
     },
+    "addChoice": {
+      "trackNow": "Jetzt tracken",
+      "justAdd": "Nur hinzufügen",
+      "aboutLabel": "Jetzt tracken oder nur hinzufügen",
+      "about": "Jetzt tracken fragt die KI-Engines sofort. Nur hinzufügen überlässt die ersten Antworten dem nächsten täglichen Lauf."
+    },
     "addDialog": {
       "title": "Prompt hinzufügen",
       "description": "Tracken Sie einen neuen Prompt für diese Marke auf den gewählten Plattformen.",
@@ -22537,9 +22541,6 @@
       "addToList": "Zur Liste hinzufügen",
       "readyToSave": "Bereit zum Speichern ({count})",
       "removeStaged": "„{text}“ aus der Liste entfernen",
-      "saveAndMore": "Speichern & weitere hinzufügen",
-      "saveAndClose": "Speichern & schließen",
-      "saveCountAndClose": "{count} speichern & schließen",
       "duplicate": "Dieser Prompt wird bereits getrackt oder steht in der Liste.",
       "similar": {
         "label": "Ähnelt: „{match}“",

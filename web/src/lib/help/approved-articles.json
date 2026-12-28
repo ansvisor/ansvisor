@@ -5822,6 +5822,8 @@
       "title": "Add prompts to track",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "track now",
+        "just add",
         "another tool",
         "switch tools",
         "import from another tool",
@@ -5867,7 +5869,7 @@
         },
         {
           "heading": "Add one prompt",
-          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. If it looks similar to a tracked or queued prompt, Ansvisor warns you with **Skip** or **Add anyway**. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**."
+          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. If it looks similar to a tracked or queued prompt, Ansvisor warns you with **Skip** or **Add anyway**. **Add to list** queues several; the topic stays as picked for the next one. Then **Track now** adds them and asks the AI engines right away, and **Just add** leaves the first answers to the next daily run. It is tracked in the brand's location; add more later with **Track in more locations**."
         },
         {
           "heading": "Add many at once",
@@ -5879,11 +5881,11 @@
         },
         {
           "heading": "Add from the library",
-          "text": "In the same dialog, open **From the library** for ready-made prompts by industry, such as SaaS, travel or fintech. Pick an **Industry** to preview its prompts, each marked Learn, Compare or Choose; the stage buttons show one stage at a time. Your brand's name is filled in. Type a **Category**, what you sell in a few words, to fill the prompts that name one: until then they say **Needs a category**. Prompts you already track say **Already tracked** and can't be picked.\n\nTick the prompts that fit, or the box at the top for every prompt shown. **Topic** keeps the library's topics, adding any your brand lacks, or puts every prompt under one of yours. Drop platforms under **Track on**, then click **Add**. Nothing is added before that. Past your plan's limit, prompts save as **Waiting · plan full**. The library is open: anyone can add an industry on GitHub."
+          "text": "In the same dialog, open **From the library** for ready-made prompts by industry, such as SaaS, travel or fintech. Pick an **Industry** to preview its prompts, each marked Learn, Compare or Choose; the stage buttons show one stage at a time. Your brand's name is filled in. Type a **Category**, what you sell in a few words, to fill the prompts that name one: until then they say **Needs a category**. Prompts you already track say **Already tracked** and can't be picked.\n\nTick the prompts that fit, or the box at the top for every prompt shown. **Topic** keeps the library's topics, adding any your brand lacks, or puts every prompt under one of yours. Drop platforms under **Track on**, then click **Track now** or **Just add**. Past your plan's limit, prompts save as **Waiting · plan full**. Anyone can add an industry to the library on GitHub."
         },
         {
           "heading": "Pick the platforms before importing",
-          "text": "Above **Import**, **Track on** shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it, or its **+** to bring it back. The prompts are tracked only on the platforms left, and nothing is imported until you click **Import**."
+          "text": "Above the buttons, **Track on** shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it, or its **+** to bring it back. The prompts are tracked only on the platforms left, and nothing is imported until you click **Track now** or **Just add**."
         },
         {
           "heading": "Add from suggestions",
@@ -5895,7 +5897,7 @@
         },
         {
           "heading": "When the first results come",
-          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can, and every Visibility tab counts the answers within a minute of their arrival. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
+          "text": "A prompt has no results until it is first asked. In **Add prompt**, **Bulk import**, the library and **Track All** you choose: **Track now** asks the AI engines right away, within your plan's runs a day, and **Just add** waits for the next daily run. A suggestion added with its own **+** waits for that run too, as does a prompt whose run couldn't start. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
         },
         {
           "heading": "What counts on your plan",
@@ -6357,7 +6359,7 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nA prompt added with **+** gets its first results with the next daily run."
         },
         {
           "heading": "Choose where to start",
@@ -6429,7 +6431,7 @@
         },
         {
           "heading": "Pick the platforms, then let it run",
-          "text": "**Track on** in the question shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it; it stays below with a **+** to bring it back. Nothing starts until you confirm, and the new prompts run only on the platforms left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.\n\nThe whole list is added in one go, up to 500 suggestions. A note says it's running, and it keeps going if you leave the page. When it's done, a note says how many were added. A suggestion your brand already tracks isn't added twice: it stays in the list, and the note says how many."
+          "text": "**Track on** in the question shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it; it stays below with a **+** to bring it back. **Track now** adds them and asks the AI engines right away; **Just add** waits for the next daily run. They run only on the platforms left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.\n\nThe whole list is added in one go, up to 500 suggestions. A note says it's running, and it keeps going if you leave the page. When it's done, a note says how many were added. A suggestion your brand already tracks isn't added twice: it stays in the list, and the note says how many."
         },
         {
           "heading": "When your plan's prompts are full",

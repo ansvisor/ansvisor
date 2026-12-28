@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { analyzeNewPrompts } from '@/lib/actions/tracking';
 import { createClient } from '@/lib/supabase/server';
 import { addPromptToSet, type PromptAddFailureCode } from '@/lib/actions/prompt';
 import { addPromptTargetUrl } from '@/lib/actions/prompt-workflow';
@@ -885,6 +886,8 @@ export interface TrackAllSuggestionsResult {
   skippedIds: string[];
   /** Not added because the brand already tracks the text (or one before it had it); absent when none. */
   duplicateIds?: string[];
+  /** Asked for with `start`, and their first run began; absent otherwise. */
+  analysisStarted?: true;
   /** Why none were added; `code` 'no_topics' when the brand has no topic yet. */
   error?: string;
   code?: PromptAddFailureCode;
@@ -923,7 +926,13 @@ const TRACK_ALL_MARK = 25;
  */
 export async function trackAllSuggestions(
   suggestionIds: string[],
-  options?: { platforms?: string[]; models?: string[]; texts?: Record<string, string> },
+  options?: {
+    platforms?: string[];
+    models?: string[];
+    texts?: Record<string, string>;
+    /** Track now: the tracked ones are asked right away, not with the next daily run. */
+    start?: boolean;
+  },
 ): Promise<TrackAllSuggestionsResult> {
   const ids = Array.isArray(suggestionIds)
     ? [...new Set(suggestionIds.filter((id) => typeof id === 'string' && id))]
@@ -1083,8 +1092,17 @@ export async function trackAllSuggestions(
     revalidatePath('/dashboard/prompts');
   }
   const waitingIds = addedIds.filter((id) => imported.get(id)!.waiting);
+  // A waiting prompt isn't tracked: it gets no first run.
+  const { started } =
+    options?.start === true
+      ? await analyzeNewPrompts(
+          brandId,
+          addedIds.map((id) => imported.get(id)!).flatMap((r) => (r.waiting ? [] : [r.id])),
+        )
+      : { started: false };
   return {
     trackedIds: addedIds,
+    ...(started && { analysisStarted: true as const }),
     ...(waitingIds.length > 0 && { waitingIds }),
     skippedIds,
     ...(duplicateIds.length > 0 && { duplicateIds }),

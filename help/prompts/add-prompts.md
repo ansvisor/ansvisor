@@ -1,7 +1,7 @@
 ---
 title: Add prompts to track
 route: /dashboard/prompts/tracked
-keywords: [another tool, switch tools, import from another tool, match columns, bring competitors, countries in a file, prompt library, from the library, industry prompts, ready-made prompts, pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
+keywords: [track now, just add, another tool, switch tools, import from another tool, match columns, bring competitors, countries in a file, prompt library, from the library, industry prompts, ready-made prompts, pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
 updated: 2026-12-25
@@ -19,7 +19,7 @@ Prompts are grouped under topics, so a brand needs at least one topic before it 
 
 ## Add one prompt
 
-On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. If it looks similar to a tracked or queued prompt, Ansvisor warns you with **Skip** or **Add anyway**. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**.
+On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. If it looks similar to a tracked or queued prompt, Ansvisor warns you with **Skip** or **Add anyway**. **Add to list** queues several; the topic stays as picked for the next one. Then **Track now** adds them and asks the AI engines right away, and **Just add** leaves the first answers to the next daily run. It is tracked in the brand's location; add more later with **Track in more locations**.
 
 ## Add many at once
 
@@ -37,11 +37,11 @@ Past scores aren't brought. Each tool counts differently, so mixing them would s
 
 In the same dialog, open **From the library** for ready-made prompts by industry, such as SaaS, travel or fintech. Pick an **Industry** to preview its prompts, each marked Learn, Compare or Choose; the stage buttons show one stage at a time. Your brand's name is filled in. Type a **Category**, what you sell in a few words, to fill the prompts that name one: until then they say **Needs a category**. Prompts you already track say **Already tracked** and can't be picked.
 
-Tick the prompts that fit, or the box at the top for every prompt shown. **Topic** keeps the library's topics, adding any your brand lacks, or puts every prompt under one of yours. Drop platforms under **Track on**, then click **Add**. Nothing is added before that. Past your plan's limit, prompts save as **Waiting · plan full**. The library is open: anyone can add an industry on GitHub.
+Tick the prompts that fit, or the box at the top for every prompt shown. **Topic** keeps the library's topics, adding any your brand lacks, or puts every prompt under one of yours. Drop platforms under **Track on**, then click **Track now** or **Just add**. Past your plan's limit, prompts save as **Waiting · plan full**. Anyone can add an industry to the library on GitHub.
 
 ## Pick the platforms before importing
 
-Above **Import**, **Track on** shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it, or its **+** to bring it back. The prompts are tracked only on the platforms left, and nothing is imported until you click **Import**.
+Above the buttons, **Track on** shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it, or its **+** to bring it back. The prompts are tracked only on the platforms left, and nothing is imported until you click **Track now** or **Just add**.
 
 ## Add from suggestions
 
@@ -57,7 +57,7 @@ In Chat, the assistant says which platforms it will use, every one your plan inc
 
 ## When the first results come
 
-A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can, and every Visibility tab counts the answers within a minute of their arrival. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**.
+A prompt has no results until it is first asked. In **Add prompt**, **Bulk import**, the library and **Track All** you choose: **Track now** asks the AI engines right away, within your plan's runs a day, and **Just add** waits for the next daily run. A suggestion added with its own **+** waits for that run too, as does a prompt whose run couldn't start. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**.
 
 ## What counts on your plan
 

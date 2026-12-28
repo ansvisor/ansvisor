@@ -20696,7 +20696,6 @@
       "addAllConfirm": {
         "title": "Dodać {count, plural, one {# sugestię} few {# sugestie} many {# sugestii} other {# sugestii}} do monitorowanych Promptów?",
         "body": "Każda jest śledzona w lokalizacji Twojej marki, więc zajmuje jedną z lokalizacji promptów w Twoim planie.",
-        "confirm": "Dodaj {count, number}",
         "cancel": "Anuluj",
         "platforms": "Śledź na"
       },
@@ -22228,7 +22227,6 @@
         "repeat": "Taki sam jak inny Prompt"
       },
       "platforms": "Śledź na",
-      "addButton": "{count, plural, =0 {Dodaj Prompty} one {Dodaj # Prompt} few {Dodaj # Prompty} many {Dodaj # Promptów} other {Dodaj # Promptu}}",
       "loadFailed": "Nie udało się wczytać biblioteki Promptów. Zamknij to okno i spróbuj ponownie."
     },
     "bulkImport": {
@@ -22518,6 +22516,12 @@
       "saving": "Zapisywanie…",
       "removePlatform": "Usuń {name}"
     },
+    "addChoice": {
+      "trackNow": "Śledź teraz",
+      "justAdd": "Tylko dodaj",
+      "aboutLabel": "Śledź teraz lub tylko dodaj",
+      "about": "„Śledź teraz” od razu pyta silniki AI. „Tylko dodaj” zostawia pierwsze odpowiedzi na następne codzienne śledzenie."
+    },
     "addDialog": {
       "title": "Dodaj Prompt",
       "description": "Śledź nowy Prompt dla tej marki na wybranych platformach.",
@@ -22527,9 +22531,6 @@
       "addToList": "Dodaj do listy",
       "readyToSave": "Gotowe do zapisu ({count})",
       "removeStaged": "Usuń „{text}” z listy",
-      "saveAndMore": "Zapisz i dodaj kolejne",
-      "saveAndClose": "Zapisz i zamknij",
-      "saveCountAndClose": "Zapisz {count} i zamknij",
       "duplicate": "Ten Prompt jest już śledzony lub znajduje się na liście.",
       "similar": {
         "label": "Przypomina: „{match}”",

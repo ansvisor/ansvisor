@@ -20702,7 +20702,6 @@
       "addAllConfirm": {
         "title": "{count, plural, one {# suggestie} other {# suggesties}} toevoegen aan uw gevolgde prompts?",
         "body": "Elke suggestie wordt gevolgd op de locatie van uw merk en gebruikt dus een van de promptlocaties van uw abonnement.",
-        "confirm": "{count, number} toevoegen",
         "cancel": "Annuleren",
         "platforms": "Volgen op"
       },
@@ -22234,7 +22233,6 @@
         "repeat": "Gelijk aan een andere prompt"
       },
       "platforms": "Volgen op",
-      "addButton": "{count, plural, =0 {Prompts toevoegen} one {# prompt toevoegen} other {# prompts toevoegen}}",
       "loadFailed": "De promptbibliotheek kon niet worden geladen. Sluit dit venster en probeer het opnieuw."
     },
     "bulkImport": {
@@ -22524,6 +22522,12 @@
       "saving": "Opslaan…",
       "removePlatform": "{name} verwijderen"
     },
+    "addChoice": {
+      "trackNow": "Nu volgen",
+      "justAdd": "Alleen toevoegen",
+      "aboutLabel": "Nu volgen of alleen toevoegen",
+      "about": "'Nu volgen' vraagt het de AI-engines meteen. Alleen toevoegen laat de eerste antwoorden over aan de volgende dagelijkse run."
+    },
     "addDialog": {
       "title": "Prompt toevoegen",
       "description": "Volg een nieuwe Prompt voor dit merk op de geselecteerde platforms.",
@@ -22533,9 +22537,6 @@
       "addToList": "Aan lijst toevoegen",
       "readyToSave": "Klaar om op te slaan ({count})",
       "removeStaged": "\"{text}\" uit de lijst verwijderen",
-      "saveAndMore": "Opslaan en meer toevoegen",
-      "saveAndClose": "Opslaan en sluiten",
-      "saveCountAndClose": "{count} opslaan en sluiten",
       "duplicate": "Deze Prompt wordt al gevolgd of staat al in de lijst.",
       "similar": {
         "label": "Lijkt op: \"{match}\"",

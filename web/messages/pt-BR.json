@@ -20704,7 +20704,6 @@
       "addAllConfirm": {
         "title": "Adicionar {count, plural, one {# sugestão} other {# sugestões}} aos seus prompts monitorados?",
         "body": "Cada uma é monitorada no local da sua marca, então usa um dos locais de prompt do seu plano.",
-        "confirm": "Adicionar {count, number}",
         "cancel": "Cancelar",
         "platforms": "Acompanhar em"
       },
@@ -22236,7 +22235,6 @@
         "repeat": "Igual a outro prompt"
       },
       "platforms": "Monitorar em",
-      "addButton": "{count, plural, =0 {Adicionar prompts} one {Adicionar # prompt} other {Adicionar # prompts}}",
       "loadFailed": "Não foi possível carregar a biblioteca de prompts. Feche esta janela e tente de novo."
     },
     "bulkImport": {
@@ -22526,6 +22524,12 @@
       "saving": "Salvando…",
       "removePlatform": "Remover {name}"
     },
+    "addChoice": {
+      "trackNow": "Monitorar agora",
+      "justAdd": "Só adicionar",
+      "aboutLabel": "Monitorar agora ou só adicionar",
+      "about": "“Monitorar agora” pergunta aos mecanismos de IA na hora. “Só adicionar” deixa as primeiras respostas para o próximo monitoramento diário."
+    },
     "addDialog": {
       "title": "Adicionar Prompt",
       "description": "Rastreie um novo Prompt desta marca nas plataformas selecionadas.",
@@ -22535,9 +22539,6 @@
       "addToList": "Adicionar à lista",
       "readyToSave": "Pronto para salvar ({count})",
       "removeStaged": "Remover «{text}» da lista",
-      "saveAndMore": "Salvar e adicionar mais",
-      "saveAndClose": "Salvar e fechar",
-      "saveCountAndClose": "Salvar {count} e fechar",
       "duplicate": "Este Prompt já está rastreado ou na lista.",
       "similar": {
         "label": "Parece com: \"{match}\"",

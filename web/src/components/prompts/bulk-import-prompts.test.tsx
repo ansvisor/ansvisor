@@ -15,6 +15,8 @@ import type { Topic } from '@/types';
 
 const { importPrompts } = vi.hoisted(() => ({ importPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => ({ importPrompts }));
+const { analyzeNewPrompts } = vi.hoisted(() => ({ analyzeNewPrompts: vi.fn() }));
+vi.mock('@/lib/actions/tracking', () => ({ analyzeNewPrompts }));
 const { addCompetitors, getCompetitors } = vi.hoisted(() => ({
   addCompetitors: vi.fn(),
   getCompetitors: vi.fn(),
@@ -105,6 +107,7 @@ beforeEach(() => {
     skipped: [],
   }));
   importPrompts.mockResolvedValue({ importedIdx: [0, 1], promptIds: ['p1', 'p2'] });
+  analyzeNewPrompts.mockResolvedValue({ started: true });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -136,7 +139,7 @@ describe('BulkImportPrompts', () => {
     await render();
     expect(container.querySelector('[aria-label="Topic"]')?.textContent).toContain('No topic');
     await paste('Best espresso beans?\nBest green tea?');
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     expect(importPrompts).toHaveBeenCalledWith(
       'b1',
       [
@@ -158,6 +161,7 @@ describe('BulkImportPrompts', () => {
         },
       ],
       'import',
+      { start: true },
     );
     expect(onImported).toHaveBeenCalled();
     expect(container.textContent).toContain('Import finished');
@@ -165,12 +169,21 @@ describe('BulkImportPrompts', () => {
     expect(onDone).toHaveBeenCalled();
   });
 
+  it('leaves the first answers to the next daily run on Just add', async () => {
+    await render();
+    await paste('Best espresso beans?');
+    await act(async () => button('Just add')!.click());
+    expect(importPrompts.mock.calls[0][3]).toEqual({ start: false });
+    expect(analyzeNewPrompts).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(messages.prompts.bulkImport.nextRun);
+  });
+
   it('gives every prompt of the batch the topic picked', async () => {
     await render();
     await pickTopic('Tea');
     expect(container.querySelector('[aria-label="Topic"]')?.textContent).toContain('Tea');
     await paste('Best green tea?\nBest oolong?');
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     const rows = importPrompts.mock.calls[0][1] as { topic: string; topicId: string }[];
     expect(rows.map((r) => [r.topic, r.topicId])).toEqual([
       ['Tea', 't2'],
@@ -196,13 +209,13 @@ describe('BulkImportPrompts', () => {
       if (idx[0] === 1000) {
         return {
           importedIdx: idx.slice(2),
-          promptIds: [],
+          promptIds: idx.slice(2).map((i) => `p${i}`),
           waitingIdx: [idx[idx.length - 1]],
           duplicates: 2,
           analysisStarted: false,
         };
       }
-      return { importedIdx: idx, promptIds: [], analysisStarted: true };
+      return { importedIdx: idx, promptIds: idx.map((i) => `p${i}`), analysisStarted: false };
     });
     await render();
     await paste(
@@ -212,11 +225,15 @@ describe('BulkImportPrompts', () => {
         '',
       ].join('\n'),
     );
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
 
     expect(importPrompts.mock.calls.map((call) => (call[1] as unknown[]).length)).toEqual([
       500, 500, 200,
     ]);
+    // Saved in parts, asked in one run once all are in, the waiting one left out.
+    expect(importPrompts.mock.calls.every((call) => call[3].start === false)).toBe(true);
+    expect(analyzeNewPrompts).toHaveBeenCalledTimes(1);
+    expect(analyzeNewPrompts.mock.calls[0][1]).toHaveLength(1_197);
     const summary = container.querySelector('[data-testid="bulk-import-summary"]')!;
     const line = (label: string) =>
       [...summary.querySelectorAll('li')].find((li) => li.textContent?.startsWith(label))
@@ -239,7 +256,7 @@ describe('BulkImportPrompts', () => {
       .mockResolvedValueOnce({ error: 'Something broke.' });
     await render();
     await paste(Array.from({ length: 1_500 }, (_, i) => `Prompt number ${i}`).join('\n'));
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
 
     expect(importPrompts).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain('Import stopped');
@@ -253,7 +270,7 @@ describe('BulkImportPrompts', () => {
     await pickTopic('Tea');
     await paste('Prompt\tTopic\tTags\nBest chai?\tSpiced\tchai, india\nBest oolong?\t\t');
     expect(container.textContent).toContain('Spiced · chai, india');
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     const rows = importPrompts.mock.calls[0][1] as {
       topic: string;
       topicId?: string;
@@ -320,7 +337,7 @@ describe('BulkImportPrompts', () => {
 
     // Skip again and import only the remaining two prompts.
     await act(async () => button('Skip')!.click());
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     const sent = importPrompts.mock.calls[0][1] as { text: string }[];
     expect(sent.map((r) => r.text)).toEqual(['Top yoga mat brands', 'Top yoga mat brand?']);
   });
@@ -373,13 +390,13 @@ describe('BulkImportPrompts: the platforms, shown before importing (owner, 23 De
     await act(async () => remove('Google AI Mode')!.click());
     expect(container.querySelector('[aria-label="Add Google AI Mode"]')).not.toBeNull();
     await act(async () => remove('ChatGPT')!.click());
-    expect(button('Import')!.disabled).toBe(true);
+    expect(button('Track now')!.disabled).toBe(true);
     expect(container.textContent).toContain('Pick at least one platform to track on.');
 
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[aria-label="Add ChatGPT"]')!.click(),
     );
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     expect(importPrompts.mock.calls[0][1][0]).toMatchObject({
       platforms: ['chatgpt-web'],
       models: [],
@@ -410,7 +427,7 @@ describe('BulkImportPrompts: coming from another tool', () => {
     expect(container.textContent).toContain("Otterly's file, columns matched.");
     expect(container.textContent).toContain("Past scores aren't brought.");
     expect(container.textContent).toContain('1 repeated row was joined');
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     const rows = importPrompts.mock.calls[0][1] as { text: string; regions: string[] }[];
     expect(rows.map((r) => [r.text, r.regions])).toEqual([
       ['Best chai?', ['US', 'TR']],
@@ -444,7 +461,7 @@ describe('BulkImportPrompts: coming from another tool', () => {
       option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
     });
     await act(async () => option.click());
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     expect(importPrompts.mock.calls[0][1]).toMatchObject([{ text: 'Best chai?' }]);
   });
 
@@ -455,7 +472,7 @@ describe('BulkImportPrompts: coming from another tool', () => {
     await act(async () => {});
     expect(container.textContent).toContain('Already tracked');
     expect(container.textContent).toContain('1 competitor will be added.');
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     expect(addCompetitors).toHaveBeenCalledWith('b1', [{ name: 'Other', domain: 'other.com' }]);
     expect(container.textContent).toContain('Competitors added1');
     await act(async () => button('Upload another')!.click());
@@ -473,7 +490,7 @@ describe('BulkImportPrompts: coming from another tool', () => {
     importPrompts.mockResolvedValue({ error: 'Something broke.' });
     await render({ initialTool: 'semrush' });
     await paste(UNKNOWN.replace('Soru', 'Prompt'));
-    await act(async () => button('Import')!.click());
+    await act(async () => button('Track now')!.click());
     expect(addCompetitors).not.toHaveBeenCalled();
   });
 

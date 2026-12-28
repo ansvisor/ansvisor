@@ -127,7 +127,7 @@ Use the search button (**Search prompts**), at the right of the card's title, to
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
-A prompt added from suggestions gets its first results with the next daily run.
+A prompt added with **+** gets its first results with the next daily run.
 
 ## Choose where to start
 
@@ -238,7 +238,7 @@ The question says how many it adds and what they use: each prompt is tracked at 
 
 ## Pick the platforms, then let it run
 
-**Track on** in the question shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it; it stays below with a **+** to bring it back. Nothing starts until you confirm, and the new prompts run only on the platforms left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.
+**Track on** in the question shows every platform your plan includes, each picked, as a chip. Click a chip's **×** to drop it; it stays below with a **+** to bring it back. **Track now** adds them and asks the AI engines right away; **Just add** waits for the next daily run. They run only on the platforms left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.
 
 The whole list is added in one go, up to 500 suggestions. A note says it's running, and it keeps going if you leave the page. When it's done, a note says how many were added. A suggestion your brand already tracks isn't added twice: it stays in the list, and the note says how many.
 
