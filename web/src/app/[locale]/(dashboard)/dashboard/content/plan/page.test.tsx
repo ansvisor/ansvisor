@@ -408,7 +408,7 @@ describe('the Content plan', () => {
     await renderPage();
     expect(getContentPlanInsights).toHaveBeenCalledWith('brand-1', 30);
     expect(container.textContent).toContain(
-      'From AI visits · 30 full days to yesterday (UTC):1,240 visits · 48 key events · 12 orders · 3,210 revenue',
+      'From AI visits · 30 full days to yesterday (UTC):1,240 visits · 48 key events · 12 orders · 3,210 (currency not known yet) revenue',
     );
     const mix = container.querySelector('section[aria-labelledby="plan-mix-title"]')!;
     // AI's mix (guides 40 of 60 typed) against the brand's own pages' (guides 10 of 30).
@@ -530,7 +530,7 @@ describe('the Content plan', () => {
     });
     await renderPage();
     expect(container.textContent).toContain(
-      '1,240 visits · 48 key events · 12 orders · 3,210 revenue · 48 signups · 20 demo forms · 10 orders from journeys · 3 newsletter signups',
+      '1,240 visits · 48 key events · 12 orders · 3,210 (currency not known yet) revenue · 48 signups · 20 demo forms · 10 orders from journeys · 3 newsletter signups',
     );
     expect(container.textContent).not.toContain('other conversion');
     expect(container.textContent).toContain(
