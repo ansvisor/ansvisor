@@ -18856,7 +18856,6 @@
       "sendPurchases": "Google Analytics에서 구매 매출 보내기",
       "sendPurchasesQuestion": "Google Analytics의 구매 매출을 Ansvisor로 보내려면 어떻게 하나요?",
       "section": {
-        "revenueTitle": "AI 매출",
         "demandTitle": "AI 수요",
         "revenueSub": "AI 어시스턴트에서 온 세션에서 Google Analytics가 기록한 구매 매출, {range} · 매일 업데이트, {day}까지의 데이터",
         "ordersSub": "방문자를 처음 보낸 AI 어시스턴트에 귀속된 주문, {range} · {source}, 실시간",
@@ -18877,7 +18876,10 @@
           "conversions": "전환",
           "keyEvents": "주요 이벤트",
           "rate": "전환율",
-          "vsOrganic": "Google 자연 검색 대비"
+          "vsOrganic": "Google 자연 검색 대비",
+          "day": "날짜",
+          "amount": "금액",
+          "sessions": "세션"
         },
         "other": "기타",
         "lowSample": "표본 부족",
@@ -18889,8 +18891,28 @@
         "sources": "전환은 Ansvisor 추적, 주요 이벤트와 비율은 Google Analytics에서 옵니다. 합산하지 않습니다.",
         "pagesShown": "{total, plural, other {방문 페이지 #개}} 중 상위 {shown, number}개",
         "footnote": "AI Overviews와 AI Mode 방문은 Google Analytics에서 Google 자연 검색으로 보이므로 포함되지 않습니다. 리퍼러가 없는 방문은 Direct로 집계됩니다.",
-        "footnoteSnippet": "AI Overviews와 AI Mode는 자체 리퍼러를 보내지 않아 포함되지 않습니다. 리퍼러가 없는 방문은 Direct로 집계됩니다."
-      }
+        "footnoteSnippet": "AI Overviews와 AI Mode는 자체 리퍼러를 보내지 않아 포함되지 않습니다. 리퍼러가 없는 방문은 Direct로 집계됩니다.",
+        "salesTitle": "AI를 통한 판매",
+        "byPurchase": "구매",
+        "total": "합계",
+        "purchasesFailed": "구매를 불러오지 못했습니다. 페이지를 새로 고쳐 다시 시도하세요.",
+        "purchasesNone": "이 기간에 구매가 없습니다.",
+        "pageNotNamed": "페이지 이름 없음",
+        "showAll": "모두 보기",
+        "showFewer": "간단히 보기",
+        "purchasesCapped": "목록에는 구매 {total, number}건 중 최신 {shown, number}건이 있습니다.",
+        "purchasesFromOrders": "{count, plural, other {추적 스니펫과 Shopify가 하나씩 집계한 주문 #건입니다}}. 위의 합계는 Google Analytics의 값입니다. 둘은 다를 수 있으며 합산되지 않습니다.",
+        "pagesWithoutSales": "{count, plural, other {판매가 없는 페이지 #개}}",
+        "otherPages": "{count, plural, other {기타 페이지 #개}}"
+      },
+      "purchases": "AI를 통한 구매",
+      "purchasesTip": "AI 어시스턴트에서 온 방문에서 발생한 구매입니다. 옆의 AI 수익과 같은 출처입니다. 평균은 그 수익을 구매 수로 나눈 값이며 한 통화만 사용합니다.",
+      "purchasesPrevious": "이전 기간 {previous, number}건",
+      "averageOrder": "구매당 평균 {amount}",
+      "whichPages": "어떤 페이지?",
+      "sellingAssistants": "판매를 만든 어시스턴트",
+      "sellingAssistantsTip": "방문자가 구매한 AI 어시스턴트와 각각의 구매 수입니다.",
+      "sellingAssistantsNone": "이 기간에 AI 어시스턴트를 통한 구매가 없습니다"
     },
     "sources": {
       "label": "데이터 소스",

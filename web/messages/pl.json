@@ -18875,7 +18875,6 @@
       "sendPurchases": "Wysyłaj przychód z zakupów z Google Analytics",
       "sendPurchasesQuestion": "Jak wysłać przychód z zakupów z Google Analytics do Ansvisor?",
       "section": {
-        "revenueTitle": "Przychód z AI",
         "demandTitle": "Popyt z AI",
         "revenueSub": "Przychód z zakupów zarejestrowany przez Google Analytics w sesjach od asystentów AI, {range} · aktualizowane codziennie, dane do {day}",
         "ordersSub": "Zamówienia przypisane asystentowi AI, który jako pierwszy przysłał odwiedzającego, {range} · {source}, na żywo",
@@ -18896,7 +18895,10 @@
           "conversions": "Konwersje",
           "keyEvents": "Kluczowe zdarzenia",
           "rate": "Współczynnik konwersji",
-          "vsOrganic": "vs Google organiczny"
+          "vsOrganic": "vs Google organiczny",
+          "day": "Dzień",
+          "amount": "Kwota",
+          "sessions": "Sesje"
         },
         "other": "Inne",
         "lowSample": "Mała próba",
@@ -18908,8 +18910,28 @@
         "sources": "Konwersje pochodzą ze śledzenia Ansvisor; kluczowe zdarzenia i wskaźniki z Google Analytics. Nigdy się ich nie sumuje.",
         "pagesShown": "Pierwsze {shown, number} z {total, plural, one {# strony docelowej} few {# stron docelowych} many {# stron docelowych} other {# stron docelowych}}",
         "footnote": "Wizyty z AI Overviews i AI Mode wyglądają w Google Analytics jak Google organiczny i nie są uwzględnione. Wizyty bez odsyłacza liczą się jako Bezpośrednie.",
-        "footnoteSnippet": "AI Overviews i AI Mode nie wysyłają własnego odsyłacza i nie są uwzględnione. Wizyty bez odsyłacza liczą się jako Bezpośrednie."
-      }
+        "footnoteSnippet": "AI Overviews i AI Mode nie wysyłają własnego odsyłacza i nie są uwzględnione. Wizyty bez odsyłacza liczą się jako Bezpośrednie.",
+        "salesTitle": "Sprzedaż z AI",
+        "byPurchase": "Zakupy",
+        "total": "Razem",
+        "purchasesFailed": "Nie udało się wczytać zakupów. Odśwież stronę, aby spróbować ponownie.",
+        "purchasesNone": "Brak zakupów w tym okresie.",
+        "pageNotNamed": "Strona nieokreślona",
+        "showAll": "Pokaż wszystkie",
+        "showFewer": "Pokaż mniej",
+        "purchasesCapped": "Lista zawiera najnowsze zakupy: {shown, number} z {total, number}.",
+        "purchasesFromOrders": "{count, plural, one {To # zamówienie policzone} few {To # zamówienia policzone} many {To # zamówień policzonych} other {To # zamówienia policzone}} pojedynczo przez fragment kodu śledzącego i Shopify; suma powyżej pochodzi z Google Analytics. Mogą się różnić i nigdy nie są sumowane.",
+        "pagesWithoutSales": "{count, plural, one {# strona bez sprzedaży} few {# strony bez sprzedaży} many {# stron bez sprzedaży} other {# strony bez sprzedaży}}",
+        "otherPages": "{count, plural, one {# inna strona} few {# inne strony} many {# innych stron} other {# innej strony}}"
+      },
+      "purchases": "Zakupy z AI",
+      "purchasesTip": "Zakupy podczas wizyt z asystenta AI, z tego samego źródła co przychód z AI obok. Średnia to ten przychód podzielony przez liczbę zakupów, w jednej walucie.",
+      "purchasesPrevious": "{previous, number} w poprzednim okresie",
+      "averageOrder": "Średnio {amount} na zakup",
+      "whichPages": "Które strony?",
+      "sellingAssistants": "Asystenci ze sprzedażą",
+      "sellingAssistantsTip": "Asystenci AI, których użytkownicy coś kupili, z liczbą zakupów z każdego.",
+      "sellingAssistantsNone": "Brak zakupów z asystentów AI w tym okresie"
     },
     "sources": {
       "label": "Źródła danych",

@@ -18885,7 +18885,6 @@
       "sendPurchases": "Envoyer le revenu des achats depuis Google Analytics",
       "sendPurchasesQuestion": "Comment envoyer le revenu des achats de Google Analytics à Ansvisor ?",
       "section": {
-        "revenueTitle": "Revenu issu de l’IA",
         "demandTitle": "Demande issue de l’IA",
         "revenueSub": "Revenu des achats enregistré par Google Analytics dans les sessions venues d'assistants IA, {range} · mis à jour chaque jour, données jusqu'au {day}",
         "ordersSub": "Commandes attribuées à l'assistant IA qui a envoyé le visiteur en premier, {range} · {source}, en direct",
@@ -18906,7 +18905,10 @@
           "conversions": "Conversions",
           "keyEvents": "Événements clés",
           "rate": "Taux de conversion",
-          "vsOrganic": "vs Google organique"
+          "vsOrganic": "vs Google organique",
+          "day": "Jour",
+          "amount": "Montant",
+          "sessions": "Sessions"
         },
         "other": "Autres",
         "lowSample": "Échantillon faible",
@@ -18918,8 +18920,28 @@
         "sources": "Les conversions viennent du suivi Ansvisor ; les événements clés et les taux de Google Analytics. Ils ne sont jamais additionnés.",
         "pagesShown": "Top {shown, number} sur {total, plural, one {# page de destination} other {# pages de destination}}",
         "footnote": "Les visites issues d’AI Overviews et d’AI Mode apparaissent comme Google organique dans Google Analytics et ne sont pas incluses. Les visites sans référent comptent comme Direct.",
-        "footnoteSnippet": "AI Overviews et AI Mode n’envoient pas de référent propre et ne sont pas inclus. Les visites sans référent comptent comme Direct."
-      }
+        "footnoteSnippet": "AI Overviews et AI Mode n’envoient pas de référent propre et ne sont pas inclus. Les visites sans référent comptent comme Direct.",
+        "salesTitle": "Ventes issues de l'IA",
+        "byPurchase": "Achats",
+        "total": "Total",
+        "purchasesFailed": "Impossible de charger les achats. Actualisez la page pour réessayer.",
+        "purchasesNone": "Aucun achat sur cette période.",
+        "pageNotNamed": "Page non indiquée",
+        "showAll": "Tout afficher",
+        "showFewer": "Afficher moins",
+        "purchasesCapped": "La liste contient les {shown, number} achats les plus récents sur {total, number}.",
+        "purchasesFromOrders": "{count, plural, one {Voici la # commande comptée} other {Voici les # commandes comptées}} une par une par le snippet de suivi et Shopify ; le total ci-dessus vient de Google Analytics. Les deux peuvent différer et ne sont jamais additionnés.",
+        "pagesWithoutSales": "{count, plural, one {# page sans vente} other {# pages sans vente}}",
+        "otherPages": "{count, plural, one {# autre page} other {# autres pages}}"
+      },
+      "purchases": "Achats depuis l'IA",
+      "purchasesTip": "Achats lors de visites venues d'un assistant IA, de la même source que le revenu IA à côté. La moyenne est ce revenu divisé par les achats, dans une seule devise.",
+      "purchasesPrevious": "{previous, number} sur la période précédente",
+      "averageOrder": "{amount} par achat en moyenne",
+      "whichPages": "Quelles pages ?",
+      "sellingAssistants": "Assistants avec ventes",
+      "sellingAssistantsTip": "Les assistants IA dont les visiteurs ont acheté, avec le nombre d'achats de chacun.",
+      "sellingAssistantsNone": "Aucun achat depuis un assistant IA sur cette période"
     },
     "sources": {
       "label": "Sources de données",

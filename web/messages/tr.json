@@ -18873,7 +18873,6 @@
       "sendPurchases": "Google Analytics’ten satın alma gelirini gönderin",
       "sendPurchasesQuestion": "Google Analytics’teki satın alma gelirini Ansvisor’a nasıl gönderirim?",
       "section": {
-        "revenueTitle": "Yapay zekâdan gelir",
         "demandTitle": "Yapay zekâdan talep",
         "revenueSub": "Google Analytics’in yapay zekâ asistanlarından gelen oturumlarda kaydettiği satın alma geliri, {range} · her gün güncellenir, {day} tarihine kadar veri",
         "ordersSub": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanan siparişler, {range} · {source}, canlı",
@@ -18894,7 +18893,10 @@
           "conversions": "Dönüşümler",
           "keyEvents": "Önemli etkinlikler",
           "rate": "Dönüşüm oranı",
-          "vsOrganic": "Google organiğe göre"
+          "vsOrganic": "Google organiğe göre",
+          "day": "Gün",
+          "amount": "Tutar",
+          "sessions": "Oturum"
         },
         "other": "Diğer",
         "lowSample": "Düşük örneklem",
@@ -18906,8 +18908,28 @@
         "sources": "Dönüşümler Ansvisor izlemeden, önemli etkinlikler ve oranlar Google Analytics’ten gelir. Asla toplanmaz.",
         "pagesShown": "{total, plural, other {# açılış sayfasından}} ilk {shown, number}",
         "footnote": "AI Overviews ve AI Mode ziyaretleri Google Analytics’te Google organik gibi görünür ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır.",
-        "footnoteSnippet": "AI Overviews ve AI Mode kendi yönlendiricisini göndermez ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır."
-      }
+        "footnoteSnippet": "AI Overviews ve AI Mode kendi yönlendiricisini göndermez ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır.",
+        "salesTitle": "AI'dan gelen satışlar",
+        "byPurchase": "Satın almalar",
+        "total": "Toplam",
+        "purchasesFailed": "Satın almalar yüklenemedi. Yeniden denemek için sayfayı yenileyin.",
+        "purchasesNone": "Bu aralıkta satın alma yok.",
+        "pageNotNamed": "Sayfa belirtilmemiş",
+        "showAll": "Tümünü göster",
+        "showFewer": "Daha az göster",
+        "purchasesCapped": "Listede {total, number} satın almanın en yeni {shown, number} tanesi var.",
+        "purchasesFromOrders": "{count, plural, other {Bunlar, izleme kodunun ve Shopify'ın tek tek saydığı # sipariş}}; yukarıdaki toplam ise Google Analytics'indir. İkisi farklı olabilir ve birbirine eklenmez.",
+        "pagesWithoutSales": "{count, plural, other {Satış getirmeyen # sayfa}}",
+        "otherPages": "{count, plural, other {Diğer # sayfa}}"
+      },
+      "purchases": "AI'dan satın alma",
+      "purchasesTip": "Bir yapay zekâ asistanından gelen ziyaretlerdeki satın almalar; yandaki AI geliriyle aynı kaynaktan. Ortalama, bu gelirin satın alma sayısına bölümüdür ve tek para birimindedir.",
+      "purchasesPrevious": "önceki dönemde {previous, number}",
+      "averageOrder": "Satın alma başına ortalama {amount}",
+      "whichPages": "Hangi sayfalar?",
+      "sellingAssistants": "Satış getiren asistan",
+      "sellingAssistantsTip": "Ziyaretçileri satın alma yapan yapay zekâ asistanları ve her birinden gelen satın alma sayısı.",
+      "sellingAssistantsNone": "Bu aralıkta yapay zekâ asistanından satın alma yok"
     },
     "sources": {
       "label": "Veri kaynakları",
