@@ -18448,7 +18448,11 @@
       "notFound": "尚未在 {domain} 的主页上找到。",
       "unreachable": "无法读取 {domain} 的主页。请在几分钟后重试。",
       "noDomain": "请在品牌设置中添加您的网站域名以进行检查。",
-      "failed": "检查未能运行。请重试。"
+      "failed": "检查未能运行。请重试。",
+      "rowTitle": "未安装跟踪代码。",
+      "rowBody": "数据来自 Google Analytics。添加代码后，访问会立即显示，每个表单和订单都会逐一统计。",
+      "showSteps": "显示步骤",
+      "hideSteps": "收起"
     },
     "copySnippet": "复制跟踪脚本",
     "snippetMessage": {

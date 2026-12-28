@@ -18494,7 +18494,11 @@
       "notFound": "Nie znaleziono jeszcze na stronie głównej domeny {domain}.",
       "unreachable": "Nie udało się odczytać strony głównej domeny {domain}. Spróbuj ponownie za kilka minut.",
       "noDomain": "Dodaj domenę swojej witryny w ustawieniach marki, aby móc ją sprawdzić.",
-      "failed": "Sprawdzanie nie powiodło się. Spróbuj ponownie."
+      "failed": "Sprawdzanie nie powiodło się. Spróbuj ponownie.",
+      "rowTitle": "Kod śledzący nie jest zainstalowany.",
+      "rowBody": "Dane pochodzą z Google Analytics. Z kodem wizyty widać od razu, a każdy formularz i każde zamówienie są liczone osobno.",
+      "showSteps": "Pokaż kroki",
+      "hideSteps": "Ukryj"
     },
     "copySnippet": "Kopiuj skrypt śledzący",
     "snippetMessage": {

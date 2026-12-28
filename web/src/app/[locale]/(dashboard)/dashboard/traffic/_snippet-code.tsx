@@ -242,12 +242,16 @@ function CheckAgain({ brandId, domain, checkedAt, busy = false, onFound }: Snipp
  * sources strip's Code button instead of staying at the top for good. With
  * `check`, it says the code wasn't found on the brand's domain, how to add
  * it, and offers Check again.
+ *
+ * With `compact` (Google Analytics fills the page), it is one line that says
+ * where the figures come from and what the code adds; its button opens the rest.
  */
 export function SnippetBanner({
   trackingCode,
   conversions,
   survey,
   check,
+  compact = false,
 }: {
   trackingCode?: string;
   /** The brand's consent mode when it has conversions on, else null. */
@@ -256,10 +260,37 @@ export function SnippetBanner({
   survey?: boolean;
   /** Not detected on the site: the steps and Check again; absent when the state couldn't be read. */
   check?: SnippetCheckProps;
+  /** Google Analytics is connected, so the page has figures without the code. */
+  compact?: boolean;
 }) {
   const t = useTranslations('traffic');
+  const [open, setOpen] = useState(false);
   const snippet = snippetTag(trackingCode, conversions, survey);
   if (!snippet) return null;
+  const folds = compact && check !== undefined;
+
+  if (folds && !open) {
+    return (
+      <Card data-slot="snippet-row">
+        <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-5">
+          <Code className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <p className="min-w-56 flex-1 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{t('snippetCheck.rowTitle')}</span>{' '}
+            {t('snippetCheck.rowBody')}
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs"
+            aria-expanded={false}
+            onClick={() => setOpen(true)}
+          >
+            {t('snippetCheck.showSteps')}
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -298,6 +329,17 @@ export function SnippetBanner({
             </>
           )}
         </div>
+        {folds && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 shrink-0 text-xs"
+            aria-expanded
+            onClick={() => setOpen(false)}
+          >
+            {t('snippetCheck.hideSteps')}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
