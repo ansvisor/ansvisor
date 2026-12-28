@@ -60,6 +60,8 @@ Without a catalog, this list doesn't show.
 
 **Write N prompts** writes them; none is written before that. You can leave before that: the groups wait on a card above the list, and **Check** opens them again.
 
+Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it. A group with little to ask about can get fewer prompts than you picked.
+
 ## While it writes
 
 The card shows how far it is. You can leave the page; the card and a message tell you when the prompts are ready. **Stop** ends the round; prompts written so far stay. The prompts carry their funnel stage and a **Keyword import** badge, and the **Keyword import** filter lists them.

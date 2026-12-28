@@ -124,10 +124,12 @@ export function batchSystem({
 
 RULES:
 - Each prompt is a natural question or request, 30-120 characters, not a keyword string.
-- Together a group's prompts cover its most searched keywords; each says which keywords it covers.
+- ONE SUBJECT A PROMPT: a prompt names one place, brand, model or budget, as a person asks about their own case. It names two only to weigh one against the other ("X or Y?"), and never three or more. Never list places side by side to cover more keywords.
+- Pick the group's most searched and most different needs; most of its keywords will have no prompt of their own, and that is fine. Each prompt says which keywords it covers: only those it really asks about.
 - Do NOT use the brand name "${brandName}" in the prompts.
-- When a group's keywords are about different things, write at least one prompt for each.
-- Prompts within a group ask different things; never two that ask the same.
+- When a group has ${promptsPerGroup} keywords or fewer and they are about different things, write at least one prompt for each.
+- Prompts within a group ask different things: a different need, not the same question in other words. When its keywords hold fewer than ${promptsPerGroup} different questions, turn to what the same person asks next on the subject; if nothing is left to ask, write fewer.
+- Keep amounts realistic for today's market; leave out a budget nobody could buy with.
 ${yearRule()}
 - FUNNEL STAGE: every prompt of a group is written for the stage the group names. When it says "pick", choose the one stage its keywords point to most, among ${stages.join(', ')}, and write all its prompts for it:
 ${stages.map((s) => `  - ${s} = ${stageDefinition(s)}`).join('\n')}
