@@ -582,6 +582,32 @@ describe('webResearch', () => {
     expect(result).toEqual({ text: 'from the model alone', searched: false, sources: 0 });
   });
 
+  it('counts an answer without text as a failed one, down the whole chain', async () => {
+    // What a prompt the provider blocks for safety comes back as.
+    const blocked = { text: '', finishReason: 'content-filter' };
+    vi.stubEnv('TAVILY_API_KEY', 'tvly_test');
+    state.fetch.mockResolvedValue({ ok: true, json: async () => TAVILY_RESULTS });
+    state.generateText
+      .mockResolvedValueOnce({ text: 'a query' })
+      .mockResolvedValueOnce(blocked) // Tavily's synthesis
+      .mockResolvedValueOnce(blocked) // the provider's own search
+      .mockResolvedValueOnce({ text: 'from the model alone' });
+
+    const result = await webResearch('google/gemini-3-flash', 'research this');
+
+    expect(result).toEqual({ text: 'from the model alone', searched: false, sources: 0 });
+    expect(state.generateText).toHaveBeenCalledTimes(4);
+  });
+
+  it('throws when the model alone returns no text either', async () => {
+    state.tools = null;
+    state.generateText.mockResolvedValueOnce({ text: '', finishReason: 'content-filter' });
+
+    await expect(webResearch('google/gemini-3-flash', 'research this')).rejects.toThrow(
+      'the model returned no text',
+    );
+  });
+
   it('researches from the model alone when nothing offers search', async () => {
     state.tools = null;
     state.generateText.mockResolvedValueOnce({ text: 'plain answer' });
