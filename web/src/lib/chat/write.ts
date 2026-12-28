@@ -1,4 +1,5 @@
 import type { Json } from '@/types/supabase';
+import { withVia } from '@/lib/activity-log/via';
 import { logActivity, type ActivityApproval, type ActivityPlace } from './activity';
 import type { GoLivePage } from './go-live-facts';
 import { sendOnItsOwn, type GoLiveSend } from './go-live-send';
@@ -166,11 +167,14 @@ async function run(req: WriteRequest): Promise<WriteOutcome> {
       // On its own, the API sends the page its guards were checked on, as the run's person;
       // no session: the row's own write for the run's person (runLoggedWrite checked it has one).
       const send = sendOf(req);
-      const output = send
-        ? await sendOnItsOwn(send)
-        : req.withoutSession
-          ? await tool.runFor!(ctx, req.input as never)
-          : await tool.run(ctx, req.input as never);
+      // The workspace's activity log says it came through Chat, or an agent.
+      const output = await withVia(req.place.agentRunId ? 'agent' : 'chat', async () =>
+        send
+          ? await sendOnItsOwn(send)
+          : req.withoutSession
+            ? await tool.runFor!(ctx, req.input as never)
+            : await tool.run(ctx, req.input as never),
+      );
       // The change is made: whatever happens to its log row, it isn't made again.
       let activityId: string | null = null;
       if (!refused(output)) {

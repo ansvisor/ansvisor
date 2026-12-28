@@ -385,7 +385,7 @@ describe('startDraftWriting', () => {
   it('claims the draft, answers at once, and writes the new page for review', async () => {
     await expect(
       startDraftWriting({ draftId: DRAFT, brandId: BRAND, input: input() }),
-    ).resolves.toEqual({ started: true });
+    ).resolves.toEqual({ started: true, kind: 'page' });
     expect(reserveAiBudget).toHaveBeenCalledWith(
       'org-1',
       expect.objectContaining({ feature: 'content', modelId: expect.any(String) }),
@@ -510,7 +510,7 @@ describe('startDraftWriting', () => {
     });
     await expect(
       startDraftWriting({ draftId: DRAFT, brandId: BRAND, input: input() }),
-    ).resolves.toEqual({ started: true });
+    ).resolves.toEqual({ started: true, kind: 'page' });
     const claim = writes.find((w) => w.table === 'content_drafts');
     expect(claim.filters).toContainEqual(['status', ['draft', 'in_review']]);
 
@@ -562,7 +562,7 @@ describe('startDraftWriting', () => {
     hasOpenSuggestions.mockClear();
     await expect(
       startDraftWriting({ draftId: DRAFT, brandId: BRAND, input: input() }),
-    ).resolves.toEqual({ started: true });
+    ).resolves.toMatchObject({ started: true });
     expect(hasOpenSuggestions).not.toHaveBeenCalled();
     // Its run finished before the next test reads the writes.
     await vi.waitFor(() => expect(draftUpdates()).toHaveLength(2));
@@ -591,7 +591,7 @@ describe('startDraftWriting', () => {
     rows.content_drafts = draftRow();
     await expect(
       startDraftWriting({ draftId: DRAFT, brandId: BRAND, input: input() }),
-    ).resolves.toEqual({ started: true });
+    ).resolves.toMatchObject({ started: true });
     await vi.waitFor(() => expect(draftUpdates()).toHaveLength(2));
   });
 
@@ -655,7 +655,7 @@ describe('Write this: the brief, then the page from it (customer priorities item
     rebuildDraftBrief.mockResolvedValue(built);
     await expect(
       startDraftWriting({ draftId: DRAFT, brandId: BRAND, input: withKeywords() }),
-    ).resolves.toEqual({ started: true });
+    ).resolves.toEqual({ started: true, kind: 'page' });
     await vi.waitFor(() => expect(draftUpdates()).toHaveLength(2));
     const claim = draftUpdates()[0];
     expect(claim).toMatchObject({ agent_state: 'writing', agent_run: 'write' });
@@ -1295,7 +1295,7 @@ describe('Rewrite the page to these rules', () => {
         input: input({ locked }),
         rewrite: true,
       }),
-    ).resolves.toEqual({ started: true });
+    ).resolves.toEqual({ started: true, kind: 'optimization' });
     expect(draftUpdates()[0]).toMatchObject({ agent_state: 'writing', agent_run: 'rewrite' });
     await vi.waitFor(() => expect(draftUpdates().length).toBeGreaterThan(1));
   });

@@ -820,7 +820,11 @@ export async function startDraftWriting({ draftId, brandId, input, rewrite = fal
     await budget.release();
     throw err;
   }
-  return { started: true };
+  // The kind, for the activity log: an existing page's work, or a new page.
+  return {
+    started: true,
+    kind: rewrite || draft.method === 'optimize' ? 'optimization' : 'page',
+  };
 }
 
 /**

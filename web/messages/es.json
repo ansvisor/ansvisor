@@ -25598,6 +25598,8 @@
         "share": "Enlaces para compartir",
         "notification": "Notificaciones",
         "agent": "Agentes y habilidades",
+        "content": "Contenido",
+        "suggestion": "Sugerencias",
         "site_audit": "Auditoría del sitio",
         "export": "Exportaciones de archivos",
         "import": "Importaciones"
@@ -25732,6 +25734,19 @@
         "import": {
           "added": "Importó datos"
         },
+        "content": {
+          "written": "Encargó contenido"
+        },
+        "suggestion": {
+          "accepted": "Aceptó sugerencias",
+          "accepted_prompt": "Aceptó {count, plural, one {# sugerencia de Prompt} other {# sugerencias de Prompts}}",
+          "accepted_topic": "Aceptó {count, plural, one {# sugerencia de tema} other {# sugerencias de temas}}",
+          "accepted_opportunity": "Aceptó {count, plural, one {# oportunidad de contenido} other {# oportunidades de contenido}}",
+          "dismissed": "Descartó sugerencias",
+          "dismissed_prompt": "Descartó {count, plural, one {# sugerencia de Prompt} other {# sugerencias de Prompts}}",
+          "dismissed_topic": "Descartó {count, plural, one {# sugerencia de tema} other {# sugerencias de temas}}",
+          "dismissed_opportunity": "Descartó {count, plural, one {# oportunidad de contenido} other {# oportunidades de contenido}}"
+        },
         "site_audit": {
           "started": "Inició una auditoría del sitio de {count, plural, one {# página} other {# páginas}}"
         }
@@ -25741,7 +25756,9 @@
       "via": {
         "dashboard": "Desde el panel",
         "api": "A través de la Public API",
-        "mcp": "A través de MCP"
+        "mcp": "A través de MCP",
+        "chat": "A través de Chat",
+        "agent": "A través de un agente"
       },
       "areaGroups": {
         "access": "Seguridad y acceso",
@@ -25779,6 +25796,14 @@
       },
       "runSkills": "{count, plural, one {Habilidad: {list}} other {Habilidades: {list}}}",
       "skillPickedByChat": "Elegida por el Chat",
+      "contentKinds": {
+        "page": "Página nueva",
+        "optimization": "Optimización de página",
+        "edits": "{count, plural, one {# cambio} other {# cambios}}",
+        "brief": "Brief de contenido",
+        "faqs": "Preguntas frecuentes para {count, plural, one {# página} other {# páginas}}",
+        "ads": "{count, plural, one {# borrador de anuncio} other {# borradores de anuncios}}"
+      },
       "transferRows": "{count, plural, one {# fila} other {# filas}}",
       "transferKinds": {
         "prompts": "Prompts",

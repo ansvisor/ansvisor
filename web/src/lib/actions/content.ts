@@ -1,5 +1,6 @@
 'use server';
 
+import { viaHeaders } from '@/lib/activity-log/via';
 import { createClient } from '@/lib/supabase/server';
 import type { ContentBrief, ContentOpportunity, OpportunityBasket, WebhookConfig } from '@/types';
 import { API_BASE_URL } from '@/config/api';
@@ -569,6 +570,7 @@ export async function updateOpportunityStatus(
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${session.access_token}`,
+      ...viaHeaders(),
     },
     body: JSON.stringify({ status, ...(reason ? { reason } : {}) }),
   });

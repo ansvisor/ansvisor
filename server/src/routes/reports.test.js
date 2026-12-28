@@ -123,6 +123,14 @@ describe('POST /summary', () => {
     expect(resolveModel.mock.calls).toEqual([[]]);
   });
 
+  it('answers with an error when the model returns no text', async () => {
+    // What a prompt the provider blocks for safety comes back as.
+    generateText.mockResolvedValue({ text: ' ', finishReason: 'content-filter' });
+    const { status, body } = await summarize();
+    expect(status).toBe(500);
+    expect(body).toEqual({ success: false, message: 'The AI model returned no summary.' });
+  });
+
   it('refuses a request without a snapshot', async () => {
     const { status } = await summarize({ brandId: 'b1' });
     expect(status).toBe(400);

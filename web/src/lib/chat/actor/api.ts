@@ -1,6 +1,7 @@
 import { createTranslator } from 'next-intl';
 import messages from '../../../../messages/en.json';
 import { API_BASE_URL } from '@/config/api';
+import { viaHeaders } from '@/lib/activity-log/via';
 import type { RunActor } from './access';
 
 /**
@@ -91,6 +92,7 @@ export async function apiAs(
       ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
       Authorization: `Bearer ${secret}`,
       [ACTING_USER_HEADER]: actor.userId,
+      ...viaHeaders(),
     },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     ...(init.signal ? { signal: init.signal } : {}),

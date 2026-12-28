@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { assertBrandAccess } from '../lib/access.js';
+import { logContentWritten } from '../lib/activity-usage.js';
 import { PlanLimitError } from '../lib/plan-guard.js';
 import {
   FaqError,
@@ -87,6 +88,8 @@ router.post('/draft', catalogLimiter, async (req, res) => {
       orgId,
       userId: req.user.id,
     });
+    const { brandId } = parsed.data;
+    void logContentWritten({ orgId, brandId, actorId: req.user.id, kind: 'faqs' });
     return res.json({ product, publish: null });
   } catch (err) {
     return fail(req, res, err, 'shopify faq draft error');

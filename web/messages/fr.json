@@ -25604,6 +25604,8 @@
         "share": "Liens de partage",
         "notification": "Notifications",
         "agent": "Agents et compétences",
+        "content": "Contenu",
+        "suggestion": "Suggestions",
         "site_audit": "Audit du site",
         "export": "Exports de fichiers",
         "import": "Imports"
@@ -25738,6 +25740,19 @@
         "import": {
           "added": "A importé des données"
         },
+        "content": {
+          "written": "A fait rédiger du contenu"
+        },
+        "suggestion": {
+          "accepted": "A accepté des suggestions",
+          "accepted_prompt": "A accepté {count, plural, one {# suggestion de Prompt} other {# suggestions de Prompts}}",
+          "accepted_topic": "A accepté {count, plural, one {# suggestion de sujet} other {# suggestions de sujets}}",
+          "accepted_opportunity": "A accepté {count, plural, one {# opportunité de contenu} other {# opportunités de contenu}}",
+          "dismissed": "A ignoré des suggestions",
+          "dismissed_prompt": "A ignoré {count, plural, one {# suggestion de Prompt} other {# suggestions de Prompts}}",
+          "dismissed_topic": "A ignoré {count, plural, one {# suggestion de sujet} other {# suggestions de sujets}}",
+          "dismissed_opportunity": "A ignoré {count, plural, one {# opportunité de contenu} other {# opportunités de contenu}}"
+        },
         "site_audit": {
           "started": "A lancé un audit du site sur {count, plural, one {# page} other {# pages}}"
         }
@@ -25747,7 +25762,9 @@
       "via": {
         "dashboard": "Depuis le tableau de bord",
         "api": "Via la Public API",
-        "mcp": "Via MCP"
+        "mcp": "Via MCP",
+        "chat": "Via Chat",
+        "agent": "Via un agent"
       },
       "areaGroups": {
         "access": "Sécurité et accès",
@@ -25785,6 +25802,14 @@
       },
       "runSkills": "{count, plural, one {Compétence: {list}} other {Compétences: {list}}}",
       "skillPickedByChat": "Choisie par le Chat",
+      "contentKinds": {
+        "page": "Nouvelle page",
+        "optimization": "Optimisation de page",
+        "edits": "{count, plural, one {# modification} other {# modifications}}",
+        "brief": "Brief de contenu",
+        "faqs": "FAQ pour {count, plural, one {# page} other {# pages}}",
+        "ads": "{count, plural, one {# brouillon d’annonce} other {# brouillons d’annonces}}"
+      },
       "transferRows": "{count, plural, one {# ligne} other {# lignes}}",
       "transferKinds": {
         "prompts": "Prompts",

@@ -8,6 +8,7 @@ import type { AdsChannel } from '@/lib/ads/api';
 import type { ChatWritePlace } from '@/lib/chat/registry/define-tool';
 import { isManager } from '@/lib/session-role';
 import { assertWritable } from '@/lib/subscription-guard';
+import { viaHeaders } from '@/lib/activity-log/via';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -52,6 +53,7 @@ export async function saveAdDrafts(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
+        ...viaHeaders(),
       },
       body: JSON.stringify({
         brandId,

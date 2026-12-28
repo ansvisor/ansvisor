@@ -14,6 +14,8 @@ let rows;
 let writes;
 let server;
 let baseUrl;
+/** Opportunities decided, as the activity log is given them (#3891). */
+let decided;
 
 /** A query on `table`: every filter returns it, and it reads as the table's rows. */
 function query(table) {
@@ -59,6 +61,10 @@ async function startApp() {
     assertOpportunitiesAccess,
   }));
   vi.doMock('../config/supabase.js', () => ({ default: { from: (table) => query(table) } }));
+  vi.doMock('../lib/activity-usage.js', async (importOriginal) => ({
+    ...(await importOriginal()),
+    logOpportunities: async (entry) => void decided.push(entry),
+  }));
   vi.doMock('../lib/prompt-clusters.js', () => ({ loadClusters: vi.fn() }));
   vi.doMock('../lib/action-center/from-opportunity.js', () => ({
     OPPORTUNITY_ACTION_KIND: 'content_opportunity',
@@ -120,7 +126,8 @@ beforeEach(async () => {
   vi.clearAllMocks();
   rows = { competitors: [] };
   writes = [];
-  assertOpportunitiesAccess.mockResolvedValue([{ id: 'o1', brand_id: 'b1' }]);
+  decided = [];
+  assertOpportunitiesAccess.mockResolvedValue([{ id: 'o1', brand_id: 'b1', status: 'new' }]);
   await startApp();
 });
 
@@ -158,6 +165,12 @@ describe('PATCH /api/content/:id/status', () => {
     const res = await send('PATCH', '/o1/status', { status: 'dismissed' });
     expect(res.status).toBe(200);
     expect(changed()[0].values).toMatchObject({ status: 'dismissed' });
+    await vi.waitFor(() => expect(decided).toHaveLength(1));
+    expect(decided[0]).toMatchObject({
+      actorId: 'u1',
+      from: [{ brand_id: 'b1', status: 'new' }],
+      to: 'dismissed',
+    });
   });
 });
 
@@ -188,6 +201,8 @@ describe('POST /api/content/bulk/status and /bulk/delete', () => {
     expect((await send('POST', '/bulk/status', { ids: ['o1'], status: 'done' })).status).toBe(200);
     expect((await send('POST', '/bulk/delete', { ids: ['o1'] })).status).toBe(200);
     expect(changed().map((w) => w.op)).toEqual(['update', 'delete']);
+    await vi.waitFor(() => expect(decided).toHaveLength(1));
+    expect(decided[0]).toMatchObject({ from: [{ id: 'o1', status: 'new' }], to: 'done' });
   });
 
   it('says another organization’s opportunities aren’t in the workspace before the role', async () => {

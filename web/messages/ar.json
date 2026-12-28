@@ -25585,6 +25585,8 @@
         "share": "روابط المشاركة",
         "notification": "الإشعارات",
         "agent": "الوكلاء والمهارات",
+        "content": "المحتوى",
+        "suggestion": "الاقتراحات",
         "site_audit": "تدقيق الموقع",
         "export": "تصدير الملفات",
         "import": "عمليات الاستيراد"
@@ -25719,6 +25721,19 @@
         "import": {
           "added": "استورد بيانات"
         },
+        "content": {
+          "written": "طلب كتابة محتوى"
+        },
+        "suggestion": {
+          "accepted": "قبل اقتراحات",
+          "accepted_prompt": "قبل {count, plural, zero {# اقتراح Prompt} one {اقتراح Prompt واحد} two {اقتراحَي Prompt} few {# اقتراحات Prompt} many {# اقتراح Prompt} other {# اقتراح Prompt}}",
+          "accepted_topic": "قبل {count, plural, zero {# اقتراح موضوع} one {اقتراح موضوع واحد} two {اقتراحَي موضوع} few {# اقتراحات مواضيع} many {# اقتراح موضوع} other {# اقتراح موضوع}}",
+          "accepted_opportunity": "قبل {count, plural, zero {# فرصة محتوى} one {فرصة محتوى واحدة} two {فرصتَي محتوى} few {# فرص محتوى} many {# فرصة محتوى} other {# فرصة محتوى}}",
+          "dismissed": "تجاهل اقتراحات",
+          "dismissed_prompt": "تجاهل {count, plural, zero {# اقتراح Prompt} one {اقتراح Prompt واحد} two {اقتراحَي Prompt} few {# اقتراحات Prompt} many {# اقتراح Prompt} other {# اقتراح Prompt}}",
+          "dismissed_topic": "تجاهل {count, plural, zero {# اقتراح موضوع} one {اقتراح موضوع واحد} two {اقتراحَي موضوع} few {# اقتراحات مواضيع} many {# اقتراح موضوع} other {# اقتراح موضوع}}",
+          "dismissed_opportunity": "تجاهل {count, plural, zero {# فرصة محتوى} one {فرصة محتوى واحدة} two {فرصتَي محتوى} few {# فرص محتوى} many {# فرصة محتوى} other {# فرصة محتوى}}"
+        },
         "site_audit": {
           "started": "بدأ تدقيق الموقع: {count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}"
         }
@@ -25728,7 +25743,9 @@
       "via": {
         "dashboard": "من لوحة التحكم",
         "api": "عبر Public API",
-        "mcp": "عبر MCP"
+        "mcp": "عبر MCP",
+        "chat": "عبر Chat",
+        "agent": "عبر وكيل"
       },
       "areaGroups": {
         "access": "الأمان والوصول",
@@ -25766,6 +25783,14 @@
       },
       "runSkills": "{count, plural, one {المهارة: {list}} other {المهارات: {list}}}",
       "skillPickedByChat": "اختارتها الدردشة",
+      "contentKinds": {
+        "page": "صفحة جديدة",
+        "optimization": "تحسين صفحة",
+        "edits": "{count, plural, zero {# تعديل} one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}",
+        "brief": "موجز محتوى",
+        "faqs": "أسئلة شائعة لـ {count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
+        "ads": "{count, plural, zero {# مسودة إعلان} one {مسودة إعلان واحدة} two {مسودتا إعلان} few {# مسودات إعلانات} many {# مسودة إعلان} other {# مسودة إعلان}}"
+      },
       "transferRows": "{count, plural, zero {# صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفاً} other {# صف}}",
       "transferKinds": {
         "prompts": "Prompts",

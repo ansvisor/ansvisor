@@ -25600,6 +25600,8 @@
         "share": "Deellinks",
         "notification": "Meldingen",
         "agent": "Agents en vaardigheden",
+        "content": "Content",
+        "suggestion": "Suggesties",
         "site_audit": "Site-audit",
         "export": "Bestandsexports",
         "import": "Imports"
@@ -25734,6 +25736,19 @@
         "import": {
           "added": "Heeft gegevens geïmporteerd"
         },
+        "content": {
+          "written": "Heeft content laten schrijven"
+        },
+        "suggestion": {
+          "accepted": "Heeft suggesties geaccepteerd",
+          "accepted_prompt": "Heeft {count, plural, one {# Prompt-suggestie} other {# Prompt-suggesties}} geaccepteerd",
+          "accepted_topic": "Heeft {count, plural, one {# onderwerpsuggestie} other {# onderwerpsuggesties}} geaccepteerd",
+          "accepted_opportunity": "Heeft {count, plural, one {# contentkans} other {# contentkansen}} geaccepteerd",
+          "dismissed": "Heeft suggesties genegeerd",
+          "dismissed_prompt": "Heeft {count, plural, one {# Prompt-suggestie} other {# Prompt-suggesties}} genegeerd",
+          "dismissed_topic": "Heeft {count, plural, one {# onderwerpsuggestie} other {# onderwerpsuggesties}} genegeerd",
+          "dismissed_opportunity": "Heeft {count, plural, one {# contentkans} other {# contentkansen}} genegeerd"
+        },
         "site_audit": {
           "started": "Heeft een site-audit van {count, plural, one {# pagina} other {# pagina's}} gestart"
         }
@@ -25743,7 +25758,9 @@
       "via": {
         "dashboard": "Vanuit het dashboard",
         "api": "Via de Public API",
-        "mcp": "Via MCP"
+        "mcp": "Via MCP",
+        "chat": "Via Chat",
+        "agent": "Via een agent"
       },
       "areaGroups": {
         "access": "Beveiliging en toegang",
@@ -25781,6 +25798,14 @@
       },
       "runSkills": "{count, plural, one {Vaardigheid: {list}} other {Vaardigheden: {list}}}",
       "skillPickedByChat": "Gekozen door Chat",
+      "contentKinds": {
+        "page": "Nieuwe pagina",
+        "optimization": "Pagina-optimalisatie",
+        "edits": "{count, plural, one {# wijziging} other {# wijzigingen}}",
+        "brief": "Contentbriefing",
+        "faqs": "Veelgestelde vragen voor {count, plural, one {# pagina} other {# pagina’s}}",
+        "ads": "{count, plural, one {# advertentieconcept} other {# advertentieconcepten}}"
+      },
       "transferRows": "{count, plural, one {# rij} other {# rijen}}",
       "transferKinds": {
         "prompts": "Prompts",

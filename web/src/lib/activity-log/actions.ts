@@ -101,6 +101,10 @@ export const ACTIVITY_AREAS = {
   notification: ['notification.choices_changed'],
   // An agent's run when it ends, with its skills, and a skill used in Chat (usage.ts).
   agent: ['agent.run_ended', 'agent.skill_used'],
+  // Content a person had written, and what they decided on suggestions: kinds and
+  // counts, never a title or a text (the API's activity-usage.js, usage.ts).
+  content: ['content.written'],
+  suggestion: ['suggestion.accepted', 'suggestion.dismissed'],
   // A Site Audit a person started; never the ones Ansvisor runs by itself (the API, usage.ts for MCP).
   site_audit: ['site_audit.started'],
   // Data taken out as a file or to a person's own app, and brought in: its
@@ -119,7 +123,7 @@ export const ACTIVITY_AREA_GROUPS = {
   access: ['sign_in', 'team', 'api_key', 'security', 'stream'],
   data: ['data', 'share', 'cms', 'integration', 'connection'],
   brands: ['brand', 'prompt', 'notification'],
-  usage: ['agent', 'site_audit', 'export', 'import'],
+  usage: ['agent', 'content', 'suggestion', 'site_audit', 'export', 'import'],
 } as const satisfies Record<string, readonly ActivityArea[]>;
 export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
 
@@ -130,6 +134,21 @@ export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
 export const USAGE_AREAS = ACTIVITY_AREA_GROUPS.usage;
 
 export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVITY_AREAS).flat();
+
+/** What was written, as the page names it (settings.activityLog.contentKinds). */
+export const CONTENT_WRITTEN_KINDS = [
+  'page',
+  'optimization',
+  'edits',
+  'brief',
+  'faqs',
+  'ads',
+] as const;
+export type ContentWrittenKind = (typeof CONTENT_WRITTEN_KINDS)[number];
+
+/** The suggestions a person accepts or dismisses. */
+export const SUGGESTION_KINDS = ['prompt', 'topic', 'opportunity'] as const;
+export type SuggestionKind = (typeof SUGGESTION_KINDS)[number];
 
 /** What a change was made to. */
 export type ActivityTargetType =

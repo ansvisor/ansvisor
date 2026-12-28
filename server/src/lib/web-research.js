@@ -445,6 +445,15 @@ async function searchapiResearch(modelString, prompt, query) {
 }
 
 /**
+ * A research call's text. A prompt the provider blocks comes back as empty
+ * text, not as an error: it is a failed call, never research.
+ */
+function textOf(result) {
+  if (!result.text?.trim()) throw new Error('the model returned no text');
+  return result.text;
+}
+
+/**
  * The plain-model synthesis every SERP provider shares: turn the fetched
  * results into the research answer the caller asked for.
  */
@@ -452,11 +461,11 @@ async function synthesize(modelString, prompt, rows, sources) {
   const context = rows
     .map(([title, link, snippet]) => `[${title}](${link})\n${snippet}`)
     .join('\n\n');
-  const { text } = await generateText({
+  const result = await generateText({
     model: resolveModel(modelString),
     prompt: `${prompt}\n\nUse these web research results:\n${context}`,
   });
-  return { text, searched: true, sources };
+  return { text: textOf(result), searched: true, sources };
 }
 
 /**
@@ -512,7 +521,8 @@ export function serpProviderOrder() {
  *
  * A quota failure on the provider's grounded call falls back to research from
  * the model's own knowledge: a suggestion flow that survives beats one that
- * 500s, and `searched: false` keeps the downgrade visible in the logs.
+ * 500s, and `searched: false` keeps the downgrade visible in the logs. So does
+ * a grounded call that answers with no text; no text from that last call throws.
  *
  * @param {string} modelString - "provider/model"
  * @returns {Promise<{ text: string, searched: boolean, sources: number }>}
@@ -542,7 +552,13 @@ export async function webResearch(modelString, prompt) {
         prompt,
         tools,
       });
-      return { text: result.text, searched: true, sources: result.sources?.length ?? 0 };
+      if (result.text?.trim()) {
+        return { text: result.text, searched: true, sources: result.sources?.length ?? 0 };
+      }
+      logger.warn(
+        { finishReason: result.finishReason },
+        'provider search-grounded research returned no text; falling back to no-search research',
+      );
     } catch (err) {
       if (!isQuotaWall(err)) throw err;
       logger.warn(
@@ -552,5 +568,5 @@ export async function webResearch(modelString, prompt) {
     }
   }
   const result = await generateText({ model: resolveModel(modelString), prompt });
-  return { text: result.text, searched: false, sources: 0 };
+  return { text: textOf(result), searched: false, sources: 0 };
 }

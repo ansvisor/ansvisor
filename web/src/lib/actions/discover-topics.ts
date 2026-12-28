@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { noteSuggestions } from '@/lib/activity-log/suggestions';
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
 import { assertWritable } from '@/lib/subscription-guard';
@@ -201,6 +202,7 @@ export async function addIdeaWithPrompts(
     }
 
     await markIdeaAdded(supabase, idea.id, topic.id);
+    noteSuggestions(supabase, { kind: 'topic', decision: 'accepted', brandId, count: 1 });
     revalidatePath('/dashboard/prompts');
     revalidatePath('/dashboard/prompts/topics');
     return {
