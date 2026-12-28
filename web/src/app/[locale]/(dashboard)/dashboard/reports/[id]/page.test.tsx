@@ -579,7 +579,7 @@ describe('ReportDetailPage › AI revenue (growth plan item 17)', () => {
     );
   });
 
-  it('shows the amounts in the currency they were saved with (00758)', async () => {
+  it('shows the amounts in the currency they were saved with (00755)', async () => {
     getReport.mockResolvedValue({
       ...report,
       template: 'board_report',

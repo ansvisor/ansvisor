@@ -121,7 +121,7 @@ export interface LedgerTotals {
   ga: {
     purchases: number;
     revenue: number;
-    /** The property's currency (00758); null while it isn't known. */
+    /** The property's currency (00755); null while it isn't known. */
     currency: string | null;
     prev: { purchases: number; revenue: number } | null;
   } | null;
