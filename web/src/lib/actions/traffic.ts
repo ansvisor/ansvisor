@@ -922,7 +922,7 @@ export interface TrafficConversions {
   aiVisits: number;
   /** The property reports purchases: the cards rank by revenue. */
   hasRevenue: boolean;
-  /** The currency the revenue is in (00758); null while it isn't known. */
+  /** The currency the revenue is in (00755); null while it isn't known. */
   currency: string | null;
   /** The range had fewer than 30 AI visits, so the last 30 days were read instead. */
   widened: boolean;
@@ -1303,7 +1303,7 @@ export interface TrafficGoogleTotals {
     aiKeyEventSessions: number;
     /** AI sessions' purchase revenue; 0 without e-commerce. */
     aiRevenue: number;
-    /** The currency it is in (00758); null while it isn't known. */
+    /** The currency it is in (00755); null while it isn't known. */
     currency: string | null;
     /** Google organic (the Organic Search channel), the page's comparison (AT-005). */
     organic: TrafficEngagement;

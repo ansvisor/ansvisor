@@ -432,7 +432,7 @@ describe('ImpactReportView', () => {
     });
     await render();
     const card = $('[data-slot="impact-revenue"]')!;
-    // In the property's currency (00758).
+    // In the property's currency (00755).
     expect(card.querySelector('small')?.textContent).toContain('AI revenue from changed pages');
     expect(card.querySelector('b')?.textContent).toBe('TRY\u00a04,210');
     expect(card.querySelector('em')?.textContent).toBe('37 purchases · Sep: TRY\u00a03,100');
