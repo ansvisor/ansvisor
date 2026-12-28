@@ -20488,6 +20488,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Alle",
+      "label": "Concurrent",
+      "title": "Toont de prompts waarop één concurrent je voor is.",
+      "loading": "Concurrenten worden gelezen…",
+      "unavailable": "De concurrenten kunnen nu niet worden gelezen.",
+      "empty": "Geen concurrent is je voor op deze prompts.",
+      "none": "{name} is je op geen enkele prompt in deze lijst voor."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}} = {answers, plural, one {# antwoord} other {# antwoorden}}.",
       "dueMixed": "{prompts, plural, one {# prompt} other {# prompts}}, {answers, plural, one {# antwoord} other {# antwoorden}} in totaal.",

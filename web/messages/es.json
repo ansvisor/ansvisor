@@ -20486,6 +20486,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Todos",
+      "label": "Competidor",
+      "title": "Muestra los prompts en los que un competidor va por delante de ti.",
+      "loading": "Leyendo los competidores…",
+      "unavailable": "Los competidores no se pueden leer ahora mismo.",
+      "empty": "Ningún competidor va por delante de ti en estos prompts.",
+      "none": "{name} no va por delante de ti en ningún prompt de esta lista."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}} = {answers, plural, one {# respuesta} other {# respuestas}}.",
       "dueMixed": "{prompts, plural, one {# Prompt} other {# Prompts}}, {answers, plural, one {# respuesta} other {# respuestas}} en total.",

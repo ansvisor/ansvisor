@@ -20467,6 +20467,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "All",
+      "label": "Competitor",
+      "title": "Show the prompts one competitor is ahead of you on.",
+      "loading": "Reading the competitors…",
+      "unavailable": "The competitors can't be read right now.",
+      "empty": "No competitor is ahead of you on these prompts.",
+      "none": "{name} isn't ahead of you on any prompt in this list."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}} = {answers, plural, one {# answer} other {# answers}}.",
       "dueMixed": "{prompts, plural, one {# prompt} other {# prompts}}, {answers, plural, one {# answer} other {# answers}} in all.",

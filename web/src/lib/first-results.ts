@@ -5,6 +5,8 @@
  * prompts") and the rows' "Not mentioned · Profound #1".
  */
 
+import { byMostPrompts, type RivalLead } from '@/lib/rival-leads';
+
 /** A brand counts as in its first days for this long after its first prompt. */
 export const FIRST_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -148,8 +150,10 @@ export interface FirstResults {
   answersWithBrand: number;
   /** Per prompt, the competitor ahead of the brand there; absent when none is. */
   leaders: Record<string, PromptLeader>;
-  /** The competitor ahead on the most prompts, and those prompts. */
-  topRival: { name: string; promptIds: string[] } | null;
+  /** Each competitor ahead somewhere and the prompts it is ahead on, most first. */
+  rivals: RivalLead[];
+  /** The first of them: ahead on the most prompts. */
+  topRival: RivalLead | null;
 }
 
 interface RivalTally {
@@ -177,7 +181,7 @@ export function summarizeFirstResults(
     else byPrompt.set(a.promptId, [a]);
   }
   const leaders: Record<string, PromptLeader> = {};
-  const aheadOn = new Map<string, { name: string; promptIds: string[] }>();
+  const aheadOn = new Map<string, RivalLead>();
   for (const [promptId, list] of byPrompt) {
     const mentioned = list.filter((a) => a.brandMentioned);
     const ranked = mentioned.filter((a) => a.brandPosition !== null && a.brandPosition > 0);
@@ -211,22 +215,20 @@ export function summarizeFirstResults(
           a.name.localeCompare(b.name),
       );
     for (const t of ahead) {
-      const tally = aheadOn.get(t.id) ?? { name: t.name, promptIds: [] };
+      const tally = aheadOn.get(t.id) ?? { id: t.id, name: t.name, promptIds: [] };
       tally.promptIds.push(promptId);
       aheadOn.set(t.id, tally);
     }
     if (ahead[0]) leaders[promptId] = { name: ahead[0].name, position: ahead[0].best };
   }
-  const topRival =
-    [...aheadOn.values()].sort(
-      (a, b) => b.promptIds.length - a.promptIds.length || a.name.localeCompare(b.name),
-    )[0] ?? null;
+  const rivals = [...aheadOn.values()].sort(byMostPrompts);
   return {
     due: dueAnswers(prompts),
     answers: answers.length,
     answersWithBrand: answers.filter((a) => a.brandMentioned).length,
     leaders,
-    topRival,
+    rivals,
+    topRival: rivals[0] ?? null,
   };
 }
 

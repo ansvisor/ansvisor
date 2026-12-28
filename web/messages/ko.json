@@ -20463,6 +20463,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "전체",
+      "label": "경쟁사",
+      "title": "한 경쟁사가 앞서 있는 프롬프트를 표시합니다.",
+      "loading": "경쟁사를 읽는 중…",
+      "unavailable": "지금은 경쟁사를 읽을 수 없습니다.",
+      "empty": "이 프롬프트에서 앞서 있는 경쟁사가 없습니다.",
+      "none": "이 목록에는 {name}이(가) 앞서 있는 프롬프트가 없습니다."
+    },
     "firstResults": {
       "due": "Prompt {prompts, plural, other {#개}} × 플랫폼 {platforms, plural, other {#개}} = 답변 {answers, plural, other {#개}}.",
       "dueMixed": "Prompt {prompts, plural, other {#개}}, 총 답변 {answers, plural, other {#개}}.",

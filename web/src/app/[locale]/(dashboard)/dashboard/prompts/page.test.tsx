@@ -71,6 +71,7 @@ const pageReads = vi.hoisted(() => ({
   readMatchingPrompts: vi.fn(),
   readPromptPlatformFigures: vi.fn(),
   readPromptOrigins: vi.fn(),
+  readRivalLeads: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
 vi.mock('@/lib/prompts-reads', async (importOriginal) => ({
@@ -324,6 +325,7 @@ beforeEach(() => {
   pageReads.readPromptTablePage.mockReset();
   pageReads.readPromptPlatformFigures.mockReset();
   pageReads.readPromptOrigins.mockReset().mockResolvedValue(null);
+  pageReads.readRivalLeads.mockReset().mockResolvedValue([]);
   visibilityReads.getBrandFilterOptions
     .mockReset()
     .mockImplementation(async () => ({ regions: filterOptions.regions }));
@@ -487,7 +489,8 @@ describe("Tracked Prompts in a brand's first days", () => {
       due: { prompts: 2, platforms: 2, answers: 4 },
       answersWithBrand: 2,
       leaders: { p1: { name: 'Profound', position: 1 } },
-      topRival: { name: 'Profound', promptIds: ['p1'] },
+      rivals: [{ id: 'c1', name: 'Profound', promptIds: ['p1'] }],
+      topRival: { id: 'c1', name: 'Profound', promptIds: ['p1'] },
     });
   });
 
@@ -524,6 +527,24 @@ describe("Tracked Prompts in a brand's first days", () => {
     await act(async () => button('Show all')?.click());
     expect(rows().some((r) => r.includes('Cheapest coffee beans?'))).toBe(true);
     expect(container.textContent).toContain('2 of 2 prompts');
+  });
+
+  it('picks that competitor in the filter, and Clear filters brings the rest back', async () => {
+    await render(false);
+    const clear = () => container.querySelector<HTMLButtonElement>('[data-clear-filters]');
+    const filter = () =>
+      container.querySelector('[data-rival-filter]')!.textContent!.replace('▼', '');
+    expect(clear()).toBeNull();
+    expect(filter()).toBe('Competitor');
+    await act(async () => button('Show this prompt')?.click());
+    expect(filter()).toBe('Competitor: Profound');
+    // The first answers say who is ahead: nothing more is read.
+    expect(pageReads.readRivalLeads).not.toHaveBeenCalled();
+    await act(async () => clear()!.click());
+    expect(filter()).toBe('Competitor');
+    expect(container.textContent).toContain('2 of 2 prompts');
+    expect(button('Show this prompt')).toBeTruthy();
+    expect(clear()).toBeNull();
   });
 
   it('opens the panel from See answer, and the Improve tab from Fix this first', async () => {
@@ -3034,7 +3055,7 @@ describe('the Prompt column: always readable, in full', () => {
     const keys = [...filters.querySelectorAll<HTMLElement>('[data-filter-key]')].map(
       (el) => el.dataset.filterKey,
     );
-    expect(keys).toEqual(['status', 'performance', 'source', 'stage']);
+    expect(keys).toEqual(['status', 'performance', 'source', 'stage', 'rival']);
     expect(filters.querySelector('[data-more-filters]')).not.toBeNull();
     // No filter keeps a fixed width: each is as wide as its choice.
     for (const trigger of filters.querySelectorAll('[data-slot="select-trigger"]')) {
@@ -3765,6 +3786,72 @@ describe('the Source column and filter (00751)', () => {
     expect(container.querySelector('[data-source-filter]')!.textContent).toContain(
       'Source: Google Search Console',
     );
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
+    );
+    expect(shown()).toEqual(['p1', 'p2']);
+  });
+});
+
+describe('the Competitor filter (00766)', () => {
+  const other: Prompt = { ...prompt, id: 'p2', text: 'Best espresso beans?' };
+  const shown = () =>
+    [prompt, other].filter((p) => container.textContent?.includes(p.text)).map((p) => p.id);
+  const open = async () => {
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-rival-filter]')!.click(),
+    );
+    await act(async () => {});
+    return [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+  };
+  const pick = async (name: string) => {
+    const option = (await open()).find((el) => el.textContent?.startsWith(name))!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, other] }],
+      visibility: {},
+      positions: {},
+    });
+    pageReads.readRivalLeads.mockResolvedValue([
+      { id: 'c1', name: 'Northbound', promptIds: ['p1', 'p2', 'deleted'] },
+      { id: 'c2', name: 'Harbor', promptIds: ['p2'] },
+    ]);
+  });
+
+  it('sits right before More and reads nothing until it opens', async () => {
+    await render(false);
+    const keys = [...container.querySelectorAll<HTMLElement>('[data-filter-key]')];
+    expect(keys.at(-1)!.dataset.filterKey).toBe('rival');
+    expect(pageReads.readRivalLeads).not.toHaveBeenCalled();
+  });
+
+  it('lists the competitors ahead, with on how many of the prompts shown', async () => {
+    await render(false);
+    expect((await open()).map((el) => el.textContent)).toEqual(['All', 'Northbound2', 'Harbor1']);
+  });
+
+  it('keeps the prompts one is ahead on, says how many, and All or Clear filters undo it', async () => {
+    await render(false);
+    await pick('Harbor');
+    expect(shown()).toEqual(['p2']);
+    expect(container.querySelector('[data-rival-filter]')!.textContent).toContain(
+      'Competitor: Harbor',
+    );
+    expect(container.querySelector('[data-rival-ahead]')!.textContent).toBe(
+      'Harbor is ahead of you on 1 prompt.',
+    );
+    await pick('All');
+    expect(shown()).toEqual(['p1', 'p2']);
+    await pick('Harbor');
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[data-clear-filters]')!.click(),
     );

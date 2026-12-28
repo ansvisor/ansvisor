@@ -9,7 +9,7 @@ import {
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
 import { getQueryFanout } from '@/lib/actions/fanout';
 import { packFanout } from '@/lib/fanout-windows';
-import { getPromptMoves } from '@/lib/actions/lost-prompts';
+import { getPromptMoves, getRivalLeads } from '@/lib/actions/lost-prompts';
 import { LOST_PERIODS } from '@/lib/lost-prompts';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
 import { PAGE_SIZE_OPTIONS } from '@/lib/page-size';
@@ -117,6 +117,16 @@ const movesOptions = z
   })
   .strict();
 
+// The Competitor filter's read: the table's window, location and platform.
+const rivalOptions = z
+  .object({
+    from: z.iso.datetime({ offset: true }).max(40),
+    to: z.iso.datetime({ offset: true }).max(40).optional(),
+    region: z.string().max(32).nullish(),
+    platform: z.string().max(40).nullish(),
+  })
+  .strict();
+
 // The platform filter's read: the table's window and location.
 const platformFigureOptions = z
   .object({
@@ -149,6 +159,7 @@ const body = z.discriminatedUnion('read', [
   // Every prompt's text, for a large brand's duplicate checks, once one opens.
   z.object({ read: z.literal('texts'), args: z.tuple([z.guid(), pageDataOptions]) }),
   z.object({ read: z.literal('moves'), args: z.tuple([z.guid(), movesOptions]) }),
+  z.object({ read: z.literal('rivalLeads'), args: z.tuple([z.guid(), rivalOptions]) }),
   z.object({
     read: z.literal('platformFigures'),
     args: z.tuple([z.guid(), platformFigureOptions]),
@@ -384,6 +395,12 @@ export async function POST(req: Request) {
   } else if (parsed.data.read === 'moves') {
     const [, options] = parsed.data.args;
     run = () => getPromptMoves(brandId, options);
+  } else if (parsed.data.read === 'rivalLeads') {
+    const [, options] = parsed.data.args;
+    run = () =>
+      cachedRead(readCacheKey(user.id, brandId, 'rivalLeads', options), () =>
+        getRivalLeads(brandId, options),
+      );
   } else if (parsed.data.read === 'platformFigures') {
     const [, options] = parsed.data.args;
     run = () => platformRowsFor(options);

@@ -9,12 +9,16 @@ import type { FirstResults } from '@/lib/first-results';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const profound = { id: 'c1', name: 'Profound', promptIds: ['p1', 'p2'] };
+const peec = { id: 'c2', name: 'Peec', promptIds: ['p2'] };
+
 const results: FirstResults = {
   answers: 40,
   due: { prompts: 10, platforms: 4, answers: 40 },
   answersWithBrand: 17,
   leaders: {},
-  topRival: { name: 'Profound', promptIds: ['p1', 'p2'] },
+  rivals: [profound, peec],
+  topRival: profound,
 };
 
 let root: Root;
@@ -37,7 +41,7 @@ const show = (props: Partial<Parameters<typeof FirstResultsLine>[0]> = {}) => {
       <NextIntlClientProvider locale="en" messages={messages}>
         <FirstResultsLine
           results={results}
-          showing={false}
+          rivalId={null}
           onShow={onShow}
           onShowAll={onShowAll}
           {...props}
@@ -78,19 +82,24 @@ describe('FirstResultsLine', () => {
       (b) => b.textContent === 'Show these 2 prompts',
     )!;
     act(() => button.click());
-    expect(onShow).toHaveBeenCalledWith(['p1', 'p2']);
+    expect(onShow).toHaveBeenCalledWith(profound);
   });
 
   it('offers Show all while those prompts are shown', () => {
-    const { onShowAll } = show({ showing: true });
+    const { onShowAll } = show({ rivalId: 'c1' });
     expect(host.textContent).toContain('Showing the 2 prompts Profound leads.');
     const button = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Show all')!;
     act(() => button.click());
     expect(onShowAll).toHaveBeenCalled();
   });
 
+  it('follows the competitor picked in the filter', () => {
+    show({ rivalId: 'c2' });
+    expect(host.textContent).toContain('Showing the 1 prompt Peec leads.');
+  });
+
   it('says only the count when no competitor is ahead', () => {
-    show({ results: { ...results, topRival: null } });
+    show({ results: { ...results, rivals: [], topRival: null } });
     expect(host.textContent).not.toContain('is ahead of you on');
     expect([...host.querySelectorAll('button')].map((b) => b.textContent)).not.toContain(
       'Show all',

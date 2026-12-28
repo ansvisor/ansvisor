@@ -20482,6 +20482,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Wszyscy",
+      "label": "Konkurent",
+      "title": "Pokazuje prompty, w których jeden konkurent Cię wyprzedza.",
+      "loading": "Odczytywanie konkurentów…",
+      "unavailable": "Nie można teraz odczytać konkurentów.",
+      "empty": "Żaden konkurent nie wyprzedza Cię w tych promptach.",
+      "none": "{name} nie wyprzedza Cię w żadnym prompcie z tej listy."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Prompta}} × {platforms, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}.",
       "dueMixed": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Prompta}}, łącznie {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}.",

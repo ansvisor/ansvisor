@@ -76,7 +76,8 @@ describe('getFirstResults', () => {
       answers: 2,
       answersWithBrand: 1,
       leaders: { p1: { name: 'Profound', position: 1 } },
-      topRival: { name: 'Profound', promptIds: ['p1'] },
+      rivals: [{ id: 'c1', name: 'Profound', promptIds: ['p1'] }],
+      topRival: { id: 'c1', name: 'Profound', promptIds: ['p1'] },
     });
     expect(calls).toContainEqual(['from', 'prompt_results']);
     expect(calls).toContainEqual(['eq', 'brand_id', 'brand-1']);

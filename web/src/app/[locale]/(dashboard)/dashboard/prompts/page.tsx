@@ -180,6 +180,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
 import { AddChoice } from '@/components/prompts/add-choice';
 import { FirstResultsLine } from '@/components/prompts/first-results-line';
+import { countRivalLeads, type RivalLead } from '@/lib/rival-leads';
 import { getFirstResults } from '@/lib/actions/first-results';
 import {
   FIRST_RESULTS_POLL_MS,
@@ -212,6 +213,7 @@ import {
   readPromptCitationPositions,
   readPromptOrigins,
   readPromptMoves,
+  readRivalLeads,
   readPromptPlatformFigures,
   readPromptsPageData,
   readPromptVolumes,
@@ -295,6 +297,7 @@ import { FilterOverflow } from './_filter-overflow';
 import { TagFilter } from './_tag-filter';
 import { PlatformFilter } from './_platform-filter';
 import { SourceCell, usePromptOriginText } from './_source-cell';
+import { RivalFilter, type PickedRival } from './_rival-filter';
 import { SourceFilter } from './_source-filter';
 import {
   countOrigins,
@@ -2326,13 +2329,21 @@ export default function PromptsPage() {
   }, [stillDue, filling, promptDataWanted, loading, loadData]);
   const shownFirstResults =
     firstDays && firstResults?.brandId === activeBrandId ? firstResults.results : null;
-  // "Show these 14 prompts": the table narrowed to them, until Show all.
-  const [onlyPrompts, setOnlyPrompts] = useState<{
-    brandId: string;
-    ids: ReadonlySet<string>;
-  } | null>(null);
-  const onlyPromptIds =
-    shownFirstResults && onlyPrompts?.brandId === activeBrandId ? onlyPrompts.ids : null;
+  // The Competitor filter's choice. Kept here: the first days' line above the
+  // table ("Show these 14 prompts") picks it too. Another brand has its own.
+  const [pickedRival, setPickedRival] = useState<{ brandId: string; rival: PickedRival } | null>(
+    null,
+  );
+  const rival = pickedRival?.brandId === activeBrandId ? pickedRival.rival : null;
+  const changeRival = useCallback(
+    (next: PickedRival | null) =>
+      setPickedRival(
+        next && activeBrandId
+          ? { brandId: activeBrandId, rival: { id: next.id, name: next.name } }
+          : null,
+      ),
+    [activeBrandId],
+  );
   const canExport =
     loadedExportKey === exportKey &&
     !loadFailed &&
@@ -2714,9 +2725,9 @@ export default function PromptsPage() {
               {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && !focus && (
                 <FirstResultsLine
                   results={shownFirstResults}
-                  showing={onlyPromptIds !== null}
-                  onShow={(ids) => setOnlyPrompts({ brandId: activeBrandId, ids: new Set(ids) })}
-                  onShowAll={() => setOnlyPrompts(null)}
+                  rivalId={rival?.id ?? null}
+                  onShow={changeRival}
+                  onShowAll={() => changeRival(null)}
                 />
               )}
               <AllPromptsTab
@@ -2793,7 +2804,8 @@ export default function PromptsPage() {
                 }
                 firstDays={firstDays}
                 firstResults={shownFirstResults}
-                onlyPromptIds={onlyPromptIds}
+                rival={rival}
+                onRivalChange={changeRival}
                 moves={promptMoves}
                 movesPeriod={movesPeriod}
                 justIn={justIn}
@@ -3482,7 +3494,8 @@ function AllPromptsTab({
   trackNow,
   firstDays = false,
   firstResults = null,
-  onlyPromptIds = null,
+  rival = null,
+  onRivalChange,
   moves = null,
   movesPeriod = 'day',
   justIn,
@@ -3568,8 +3581,9 @@ function AllPromptsTab({
   firstDays?: boolean;
   /** Its first results (getFirstResults): who leads each prompt, and so which to fix first. */
   firstResults?: FirstResults | null;
-  /** Only these prompts, from the first results' line; null for all. */
-  onlyPromptIds?: ReadonlySet<string> | null;
+  /** The competitor picked in the filter: the prompts it is ahead on; null for all. */
+  rival?: PickedRival | null;
+  onRivalChange?: (rival: PickedRival | null) => void;
   /** Performance › Lost and Won's prompts; null until read (a large brand's come with its page). */
   moves?: PromptMoves | null;
   /** The period Lost and Won compare, the closest to the range. */
@@ -3667,6 +3681,7 @@ function AllPromptsTab({
     rows: PlatformFigureRows | null;
   } | null>(null);
   const tPlatform = useTranslations('prompts.platformFilter');
+  const tRival = useTranslations('prompts.rival');
   useEffect(() => {
     if (!platformReadKey) return undefined;
     let cancelled = false;
@@ -3836,6 +3851,49 @@ function AllPromptsTab({
   }, [citationPositionKey]);
   const citationPositions =
     citationPositionRead?.key === citationPositionKey ? citationPositionRead.byPrompt : null;
+  // Competitor (00766): the prompts one competitor is ahead on. In a brand's
+  // first days its first answers say who is ahead, as the line above the table
+  // does; after them it is read over the table's days, once the menu opened or
+  // one is picked. A large brand's table, paged on the server, has no such filter.
+  const [rivalMenuOpened, setRivalMenuOpened] = useState(false);
+  const rivalsKey =
+    !firstResults && !server && !loading && activeBrandId && (rivalMenuOpened || rival)
+      ? JSON.stringify([
+          activeBrandId,
+          positionsWindow.from,
+          positionsWindow.to ?? '',
+          regionFilter,
+          platformFilter,
+        ])
+      : null;
+  const [rivalsRead, setRivalsRead] = useState<{ key: string; leads: RivalLead[] | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!rivalsKey) return undefined;
+    let cancelled = false;
+    readRivalLeads(activeBrandId, {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || null,
+      platform: platformFilter,
+    })
+      .catch((err) => {
+        console.error('Failed to read the competitors ahead:', err);
+        return null;
+      })
+      .then((leads) => {
+        if (!cancelled) setRivalsRead({ key: rivalsKey, leads });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // The window, location and platform are in the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rivalsKey, rosterVisibility]);
+  const rivalLeads =
+    firstResults?.rivals ?? (rivalsRead?.key === rivalsKey ? rivalsRead.leads : null);
+  const rivalsLoading = rivalsKey !== null && rivalsRead?.key !== rivalsKey;
   // Source (00751): one source's prompts. The sources are read only while the
   // column shows, one is picked or the filter's menu was opened.
   const [sourceFilter, setSourceFilter] = useState<PromptOriginId | null>(null);
@@ -4598,9 +4656,20 @@ function AllPromptsTab({
     [server, searched, platformFilter],
   );
   // The source filter after it, the same way.
-  const platformed = useMemo(
+  const sourced = useMemo(
     () => (server ? onPlatform : originPrompts(onPlatform, sourceFilter, origins)),
     [server, onPlatform, sourceFilter, origins],
+  );
+  // The competitor filter after them: the prompts the one picked is ahead on.
+  const rivalOn = !server && rival !== null;
+  const platformed = useMemo(() => {
+    if (!rivalOn || !rivalLeads) return sourced;
+    const ahead = new Set(rivalLeads.find((r) => r.id === rival.id)?.promptIds);
+    return sourced.filter((p) => ahead.has(p.id));
+  }, [rivalOn, rival, rivalLeads, sourced]);
+  const rivalCounts = useMemo(
+    () => rivalLeads && countRivalLeads(rivalLeads, sourced),
+    [rivalLeads, sourced],
   );
   const sourceCounts = useMemo(
     () =>
@@ -4739,7 +4808,7 @@ function AllPromptsTab({
       server
         ? staged
         : orderPrompts(
-            onlyPromptIds ? staged.filter((p) => onlyPromptIds.has(p.id)) : staged,
+            staged,
             { performance: performanceFilter, rawSort, dir, firstDays },
             {
               visibility,
@@ -4753,7 +4822,6 @@ function AllPromptsTab({
     [
       server,
       staged,
-      onlyPromptIds,
       performanceFilter,
       rawSort,
       dir,
@@ -4792,7 +4860,7 @@ function AllPromptsTab({
     frequencyFilter !== 'all' ||
     tagFilter.length > 0 ||
     search.trim() !== '' ||
-    onlyPromptIds !== null;
+    rivalOn;
   const listLoaded = !server || serverPage != null;
 
   useEffect(() => {
@@ -4806,7 +4874,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${frequencyFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${sourceFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${frequencyFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${sourceFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${rivalOn ? rival.id : 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(
@@ -5277,11 +5345,14 @@ function AllPromptsTab({
     performanceFilter !== 'all' ||
     platformFilter !== null ||
     sourceFilter !== null ||
+    rivalOn ||
     stageFilter !== 'all' ||
     tagFilter.length > 0 ||
     (!board && workFilter !== 'all') ||
     frequencyFilter !== 'all' ||
     search.trim() !== '';
+  const rivalAhead =
+    rivalOn && !firstResults ? rivalCounts?.find((r) => r.id === rival.id) : undefined;
   /** The table or the location matrix as a picture; the Board is a place to work, not a chart. */
   const picture = (card: string) => (
     <CardImageScope
@@ -5297,6 +5368,7 @@ function AllPromptsTab({
     changePerformance('all');
     changePlatform(null);
     setSourceFilter(null);
+    onRivalChange?.(null);
     setStageFilter('all');
     setWorkFilter('all');
     setFrequencyFilter('all');
@@ -5515,6 +5587,24 @@ function AllPromptsTab({
                     </Select>
                   ),
                 },
+                // Right before More (owner, 29 Dec 2026).
+                ...(!server && onRivalChange
+                  ? [
+                      {
+                        key: 'rival',
+                        active: rivalOn,
+                        node: (
+                          <RivalFilter
+                            value={rival}
+                            counts={rivalCounts}
+                            loading={rivalsLoading}
+                            onOpen={() => setRivalMenuOpened(true)}
+                            onChange={onRivalChange}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
                 // Tags, Work and Frequency are always in More (owner, 28 Dec 2026).
                 ...((tagOptions ?? tagFilter).length > 0
                   ? [
@@ -5680,6 +5770,12 @@ function AllPromptsTab({
                     ...(regionFilter ? [tPlatform('noVisibilityForLocation')] : []),
                   ].join(' ')}
                 />
+              </span>
+            )}
+            {/* In a brand's first days the line above the table says it. */}
+            {rivalAhead && (
+              <span data-rival-ahead className="text-xs text-muted-foreground">
+                {tFirstResults('rival', rivalAhead)}
               </span>
             )}
             {/* Each filter says its own choice; here is only the way out of them all. */}
@@ -6567,6 +6663,18 @@ function AllPromptsTab({
                 className="underline underline-offset-2 hover:text-foreground"
               >
                 {tOrigin('showAll')}
+              </button>
+            </div>
+          ) : rivalOn && stageFilter === 'all' && performanceFilter === 'all' ? (
+            // The competitor picked is ahead on none of the rows: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tRival('none', { name: rival.name })}{' '}
+              <button
+                type="button"
+                onClick={() => onRivalChange?.(null)}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tFirstResults('showAll')}
               </button>
             </div>
           ) : statusFilter === 'all' ? (

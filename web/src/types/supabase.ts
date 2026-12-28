@@ -13019,6 +13019,16 @@ export type Database = {
         }
         Returns: Json
       }
+      rival_leads_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from: string
+          p_day_to: string
+          p_platform?: string
+          p_region?: string
+        }
+        Returns: Json
+      }
       visibility_won_period: {
         Args: { p_brand_id: string; p_period?: string; p_region?: string; p_topic_id?: string }
         Returns: Json
