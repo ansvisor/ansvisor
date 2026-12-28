@@ -1653,6 +1653,9 @@
         "ready-to-use agents",
         "use this agent",
         "your agents",
+        "agents by brand",
+        "agents for each brand",
+        "other brand's agents",
         "new agent",
         "create agent",
         "edit agent",
@@ -1800,15 +1803,19 @@
         "feed fixes"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
-          "text": "An agent is a saved skill, mode, connections and model that runs in Chat again and again: on a schedule, when Action Center finds a signal, when a KPI changes, when a brand is added, when a page is published, when the product catalog syncs, or when someone clicks **Run now**. **Agents**, a tab of the **Action Center** (formerly Agent Center), lists every agent you can see and offers ready-to-use agents, and each agent has its own page with its triggers, its runs and how much of your monthly AI limit it uses."
+          "text": "An agent is a saved skill, mode, connections and model that runs in Chat again and again: on a schedule, when Action Center finds a signal, when a KPI changes, when a brand is added, when a page is published, when the product catalog syncs, or when someone clicks **Run now**. **Agents**, a tab of the **Action Center** (formerly Agent Center), lists the agents of the brand you have open and offers ready-to-use agents, and each agent has its own page with its triggers, its runs and how much of your monthly AI limit it uses."
         },
         {
           "heading": "Open Agents",
           "text": "Click **Agents** under **Action Center** on the left menu: the **Action Center** page opens on its **Agents** tab. It is also in the chat menu under **Inbox**, as **Agents** with an arrow ↗ (it opens outside Chat), and **New** until you first open it. Old Agent Center links still open it.\n\n**Your agents** comes first, **Ready to use** under it. At the tabs' right, **New agent** opens the form; the sparkle icon, **Ask Chat to make one**, opens Chat with a request filled in for you to send. In **Your agents**, the filters above the list show how many agents each holds:\n\n- **Mine**: the agents you own.\n- **Workspace**: the agents shared with everyone in your workspace. Admins also see their teammates' private agents here.\n- **Paused** and **Archived**: agents that are off.\n\nType in **Search by name or skill** to find an agent by name or by a skill it uses."
+        },
+        {
+          "heading": "Agents by brand",
+          "text": "**Your agents** shows the agents that work on the brand you have open. Switch brands on the left menu, and the list, its counts and the search switch too. An agent on several brands shows under each of them, and one on **All brands** under every brand, with its **Scope** on its card. Each card's last run, outcomes and AI use are for the open brand only.\n\nTo run the same ready-to-use agent for each brand, open a brand, set the agent up, then do the same in the next brand. Each brand's agent has its own triggers, runs and limits.\n\nThe number beside **Your agents** counts the brand's agents, archived ones left out. Your plan's limit on active agents covers all brands together. An agent whose brands were all deleted shows under every brand, so you can edit or archive it."
         },
         {
           "heading": "Ready-to-use agents",
@@ -1868,7 +1875,7 @@
         },
         {
           "heading": "Agency Client Reporter",
-          "text": "**Agency Client Reporter** runs on the 1st of each month at 09:00 on **Auto, ask before changes**. It is made for agencies. It starts on **All brands**, so each run writes one report per brand in its scope: last month against the month before, with citations, mentions, share of voice, what changed and the next actions. Its skill is **Weekly report** (**/report**), and its instructions ask for the month instead of the week; you can change them. Narrow it to a few client brands under **Scope**. Search Console is optional."
+          "text": "**Agency Client Reporter** runs on the 1st of each month at 09:00 on **Auto, ask before changes**. It is made for agencies. It starts on the brand you have open; add more under **Scope**, or pick **All brands**, and each brand gets its own report: last month against the month before, with citations, mentions, share of voice, what changed and the next actions. Its skill is **Weekly report** (**/report**), and its instructions ask for the month instead of the week; you can change them. Search Console is optional."
         },
         {
           "heading": "What each card shows",
@@ -1896,11 +1903,11 @@
         },
         {
           "heading": "Run, pause and archive",
-          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first, with how many brands get a run and what it may use (see **What Run now may use**). Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
+          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first, with which brands get a run and what it may use (see **What Run now may use**). Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
         },
         {
           "heading": "What Run now may use",
-          "text": "**Run now** queues one run for each brand in the agent's scope that you may use. Before it starts, it says how many brands get a run and what pays: your plan's AI usage, or your own key, by its provider.\n\nOn your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, the question says how much of your monthly AI limit is left, in amber when that's less than the estimate.\n\nAn agent with no runs in the last 30 days shows **No estimate yet**. On your own key, or for the **AEO Operator**, there is no estimate."
+          "text": "**Run now** on a card runs the agent on the brand you have open; on the agent's page, on each brand in its scope that you may use. It first says where it runs and what pays: your plan's AI usage, or your own key, by its provider.\n\nOn your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, you see how much of the limit is left, in amber when that's less than the estimate.\n\nAn agent with no runs in the last 30 days shows **No estimate yet**. On your own key, or for the **AEO Operator**, there is no estimate."
         },
         {
           "heading": "Create an agent",

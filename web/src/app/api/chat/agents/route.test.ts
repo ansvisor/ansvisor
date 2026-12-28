@@ -41,6 +41,7 @@ vi.mock('@/lib/chat/agents', async (original) => {
     listAgents: vi.fn(async () => ({
       agents: [],
       counts: { mine: 0, workspace: 0, paused: 0, archived: 0 },
+      total: 0,
       active: 0,
       activeInWorkspace: 0,
       activeLimit: 25,
@@ -134,6 +135,13 @@ describe('/api/chat/agents', () => {
     const res = await list.GET(new Request(url('?view=paused&q=brief')));
     expect(await res.json()).toMatchObject({ ok: true, activeLimit: 25 });
     expect(lib.listAgents).toHaveBeenCalledWith(CTX, { view: 'paused', q: 'brief' });
+    // One brand's, as Agent Center asks; an id that isn't one is refused.
+    await list.GET(new Request(url('?view=mine&brandId=33333333-3333-4333-8333-333333333333')));
+    expect(lib.listAgents).toHaveBeenLastCalledWith(CTX, {
+      view: 'mine',
+      brandId: '33333333-3333-4333-8333-333333333333',
+    });
+    expect((await list.GET(new Request(url('?brandId=x')))).status).toBe(400);
     const bad = await list.GET(new Request(url('?view=deleted')));
     expect(bad.status).toBe(400);
     expect(await bad.json()).toMatchObject({ ok: false, failure: 'failed', code: 'invalid' });

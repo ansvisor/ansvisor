@@ -39,16 +39,20 @@ const BUTTON = 'h-[34px]';
 /**
  * Recurring work made in Chat (create_schedule on repeat), on Action Center
  * › Agents under Your agents (owner's decision, option A: no new
- * kind of agent): the person's own recurring jobs, each with when it runs
+ * kind of agent): the person's own recurring jobs about the brand on screen
+ * or no brand, as Chat's lists show chats, each with when it runs
  * and "made in Chat", what it does, and its last run or next one. Its main
  * button opens its run in Chat, as an agent card's does, or runs it now when
  * it hasn't run; Pause / Resume turns it off or on; Edit opens its page in
  * Chat › Scheduled. Nothing while there are none, or the jobs can't be read.
  */
 export function ChatMadeAgents({
+  brandId = null,
   initial,
   now: nowProp,
 }: {
+  /** The brand on screen; every brand's jobs without one. A new brand mounts it anew (its key). */
+  brandId?: string | null;
   /** The jobs as read already (tests); read on mount otherwise. */
   initial?: ScheduleListRead;
   now?: Date;
@@ -68,12 +72,12 @@ export function ChatMadeAgents({
     // A failed (or, in a test, unmocked) read just shows no "Made in Chat" rows.
     let read: ScheduleListRead | null | undefined;
     try {
-      read = await listChatSchedules();
+      read = await listChatSchedules(brandId ?? undefined);
     } catch {
       read = null;
     }
     setList(read ?? { ok: false });
-  }, []);
+  }, [brandId]);
   useEffect(() => {
     if (!initial) void reload();
   }, [initial, reload]);

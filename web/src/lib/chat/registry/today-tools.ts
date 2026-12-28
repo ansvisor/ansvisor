@@ -62,7 +62,7 @@ export const TODAY_READS = [
     name: 'list_my_agents',
     class: 'read',
     area: 'agents',
-    description: `The person's agents as Action Center › Agents lists them (Your agents): a tab, Mine by default (Workspace for those who only read agents, as the page opens for them), Workspace (shared agents; an Admin's: others' too), Paused or Archived, and its search by name or skill, most recently changed first. Each: name, status (and why it is paused), private or shared, theirs or not, skills, mode, triggers (a schedule's settings, next and last run), the brands it covers, its last run (status, when, waits_on_you, its chat), the last 30 days' outcomes and AI use. tabs counts each tab. Only agents the person may see: another person's private agent never is. For an agent's runs, read list_agent_runs with its id.${PAGED}`,
+    description: `The person's agents as Action Center › Agents lists them (Your agents), on every brand, where the page keeps to the brand on screen (each agent's brands say which it covers): a tab, Mine by default (Workspace for those who only read agents, as the page opens for them), Workspace (shared agents; an Admin's: others' too), Paused or Archived, and its search by name or skill, most recently changed first. Each: name, status (and why it is paused), private or shared, theirs or not, skills, mode, triggers (a schedule's settings, next and last run), the brands it covers, its last run (status, when, waits_on_you, its chat), the last 30 days' outcomes and AI use. tabs counts each tab. Only agents the person may see: another person's private agent never is. For an agent's runs, read list_agent_runs with its id.${PAGED}`,
     minRole: 'analyst',
     planGate: null,
     brandOf: null,

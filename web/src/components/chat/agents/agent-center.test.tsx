@@ -26,8 +26,9 @@ vi.mock('@/i18n/navigation', () => ({
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/lib/analytics', () => ({ track }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (state: { brands: never[]; activeBrandId: null }) => unknown) =>
-    select({ brands: [], activeBrandId: null }),
+  useBrandStore: (
+    select: (state: { brands: never[]; activeBrandId: null; loaded: true }) => unknown,
+  ) => select({ brands: [], activeBrandId: null, loaded: true }),
 }));
 // The lists have their own tests: here, the page's header actions.
 vi.mock('./agents-list', () => ({ AgentsList: () => <div data-testid="yours" /> }));

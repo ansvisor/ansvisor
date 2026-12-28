@@ -9481,6 +9481,7 @@
     "runConfirm": {
       "title": "{name} jetzt ausführen?",
       "brands": "{count, plural, one {Läuft für # Marke} other {Läuft für # Marken, ein Durchlauf pro Marke}}",
+      "onBrand": "Läuft nur für {brand}, die gerade geöffnete Marke.",
       "usage": "Verbraucht die KI-Nutzung Ihres Tarifs.",
       "usageCap": "Verbraucht die KI-Nutzung Ihres Tarifs: höchstens {cap} Ihres monatlichen KI-Limits pro Durchlauf.",
       "usageAverage": "Seine Durchläufe haben in den letzten 30 Tagen jeweils etwa {average} verbraucht.",
@@ -9922,7 +9923,7 @@
     "closeDenial": "Schließen",
     "list": {
       "newAgent": "Neuer Agent",
-      "activeTip": "{active, plural, one {# Agent aktiv} other {# Agenten aktiv}}{limit, select, none {} other { · Ihr Tarif erlaubt bis zu {limit} aktive}}",
+      "countTip": "{total, plural, one {# Agent für diese Marke} other {# Agenten für diese Marke}}, {active} aktiv{limit, select, none {} other { · Ihr Tarif erlaubt bis zu {limit} aktive über alle Marken hinweg}}",
       "tabsLabel": "Anzuzeigende Agenten",
       "tabs": {
         "mine": "Meine",

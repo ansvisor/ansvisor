@@ -9470,6 +9470,7 @@
     "runConfirm": {
       "title": "{name}を今すぐ実行しますか？",
       "brands": "{count, plural, other {#件のブランドで実行（ブランドごとに1回）}}",
+      "onBrand": "現在開いているブランド「{brand}」でのみ実行します。",
       "usage": "プランのAI利用枠を使用します。",
       "usageCap": "プランのAI利用枠を使用します。1回の実行で月間AI利用枠の最大{cap}です。",
       "usageAverage": "過去30日間、1回の実行あたり約{average}を使用しました。",
@@ -9911,7 +9912,7 @@
     "closeDenial": "閉じる",
     "list": {
       "newAgent": "新規エージェント",
-      "activeTip": "{active, plural, other {#個のエージェントが有効}}{limit, select, none {} other { · ご利用のプランでは最大{limit}個まで有効にできます}}",
+      "countTip": "{total, plural, other {このブランドのエージェント：#個}}、有効：{active}個{limit, select, none {} other { · ご利用のプランでは全ブランド合計で最大{limit}個まで有効にできます}}",
       "tabsLabel": "表示するエージェント",
       "tabs": {
         "mine": "自分",

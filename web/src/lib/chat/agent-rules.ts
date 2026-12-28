@@ -359,6 +359,9 @@ export type AgentListView = (typeof AGENT_LIST_VIEWS)[number];
 export const agentListQuery = z.object({
   view: z.enum(AGENT_LIST_VIEWS).default('mine'),
   q: z.string().trim().max(100).optional(),
+  /** Only the agents that work on this brand, the one on screen; every brand's when left out. */
+  // guid, not uuid: ids made by hand (the demo brand's) aren't RFC 4122 ones.
+  brandId: z.guid().optional(),
 });
 
 /** Runs the Runs tab lists (§C item 13). */
@@ -706,6 +709,25 @@ export function canSeeAgent(agent: AgentFacts, viewer: AgentViewer): boolean {
   const access = viewer.brandAccess;
   if (agent.scope.all_brands) return agent.ownerId === viewer.userId;
   return (agent.scope.brand_ids ?? []).every((id) => access.includes(id));
+}
+
+/**
+ * Whether Your agents lists an agent under a brand: one whose scope names
+ * it, on several brands under each of them, and one on All brands under
+ * every brand but the demo, where nothing runs. An agent whose brands are
+ * all gone from the workspace (`known`: its brands' ids) belongs to none of
+ * them: it stays under every brand but the demo, so it can still be fixed
+ * or archived.
+ */
+export function agentOnBrand(
+  scope: Pick<AgentScope, 'all_brands' | 'brand_ids'>,
+  brand: { id: string; isDemo: boolean },
+  known: ReadonlySet<string>,
+): boolean {
+  if (scope.all_brands) return !brand.isDemo;
+  const ids = scope.brand_ids ?? [];
+  if (ids.includes(brand.id)) return true;
+  return !brand.isDemo && !ids.some((id) => known.has(id));
 }
 
 /** The acts on an existing agent (create and duplicate make a new one). */

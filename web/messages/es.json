@@ -9475,6 +9475,7 @@
     "runConfirm": {
       "title": "¿Ejecutar {name} ahora?",
       "brands": "{count, plural, one {Se ejecuta en # marca} other {Se ejecuta en # marcas, una ejecución por marca}}",
+      "onBrand": "Se ejecuta solo en {brand}, la marca que tiene abierta.",
       "usage": "Consume el uso de IA de su plan.",
       "usageCap": "Consume el uso de IA de su plan: como máximo el {cap} de su límite mensual de IA por ejecución.",
       "usageAverage": "Sus ejecuciones usaron alrededor del {average} cada una en los últimos 30 días.",
@@ -9916,7 +9917,7 @@
     "closeDenial": "Cerrar",
     "list": {
       "newAgent": "Nuevo agente",
-      "activeTip": "{active, plural, one {# agente activo} other {# agentes activos}}{limit, select, none {} other { · su plan mantiene hasta {limit} activos}}",
+      "countTip": "{total, plural, one {# agente para esta marca} other {# agentes para esta marca}}, activos: {active}{limit, select, none {} other { · su plan mantiene hasta {limit} activos entre todas las marcas}}",
       "tabsLabel": "Agentes para mostrar",
       "tabs": {
         "mine": "Míos",

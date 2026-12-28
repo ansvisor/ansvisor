@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import type { ChatPageView } from '@/lib/chat/page-view';
-import { AgentsList } from './agents-list';
+import { AgentsList, type AgentsSummary } from './agents-list';
 import { ChatMadeAgents } from './chat-made-agents';
 import { useAgentWords } from './agent-words';
 import { ReadyAgents } from './ready-agents';
@@ -26,11 +26,11 @@ import { ReadyAgents } from './ready-agents';
 /**
  * Action Center › Agents (CHAT-21 §B; AGENTS plan §1; mockup Agents.dc.html),
  * under the Action Center's header and tabs: no title or tabs of its own.
- * **Your agents** first, the agents the person may see (agents-list.tsx),
- * with Mine · Workspace · Paused · Archived inside it and the count of
- * agents on, then the recurring work made in Chat under its agents
- * (chat-made-agents.tsx). **Ready to use** under it, the ready-to-use agents
- * (ready-agents.tsx). Ask Chat to make one opens Chat with its box filled
+ * **Your agents** first, the brand on screen's agents that the person may
+ * see (agents-list.tsx), with Mine · Workspace · Paused · Archived inside it
+ * and beside it how many there are, archived ones left out, then that
+ * brand's recurring work made in Chat (chat-made-agents.tsx). **Ready to
+ * use** under it, the ready-to-use agents (ready-agents.tsx). Ask Chat to make one opens Chat with its box filled
  * (the person reads it and sends it); New agent stays, beside it. Both sit at
  * the Action Center tabs' right (the redesign's header): Ask Chat as an icon
  * named on hover, New agent the one word button. Analysts and Agency
@@ -58,11 +58,12 @@ export function AgentCenter({
   const tRoles = useTranslations('chatAccess.roleNames');
   const { role } = useContext(RoleContext);
   const writer = writesAgents(role);
-  const [summary, setSummary] = useState<{ active: number; activeLimit: number | null } | null>(
-    null,
-  );
-  // The demo brand's sample agents never count toward the plan (00475): beside
-  // them its count would read 0, so on the demo brand there is none.
+  const [summary, setSummary] = useState<AgentsSummary | null>(null);
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  // Before the brands load, no brand on screen isn't known to mean none.
+  const brandKnown = useBrandStore((s) => s.loaded || s.activeBrandId !== null);
+  // The demo brand's sample agents never count toward the plan (00475), which
+  // the count's tip is about, so on the demo brand there is none.
   const demoSelected = useBrandStore(isDemoSelected);
   // The cards' triggers read the same on any clock: one for the page.
   const now = useMemo(() => nowProp ?? new Date(), [nowProp]);
@@ -71,13 +72,14 @@ export function AgentCenter({
   const count = summary && !demoSelected && (
     <span
       data-slot="agents-count"
-      title={tList('activeTip', {
+      title={tList('countTip', {
+        total: summary.total,
         active: summary.active,
         limit: summary.activeLimit === null ? 'none' : String(summary.activeLimit),
       })}
       className="rounded-md bg-muted px-1.5 text-[11.5px] font-medium text-foreground/70 tabular-nums"
     >
-      {summary.active}
+      {summary.total}
     </span>
   );
   const readOnly = !writer && (
@@ -155,7 +157,7 @@ export function AgentCenter({
         </h2>
         {yours}
         {/* Recurring work made in Chat, as agents of its own kind (owner's decision, option A). */}
-        <ChatMadeAgents now={nowProp} />
+        {brandKnown && <ChatMadeAgents key={brandId} brandId={brandId} now={nowProp} />}
       </section>
       <section aria-labelledby="agent-center-ready-title" data-slot="agent-center-ready">
         <h2 id="agent-center-ready-title" className="text-[17px] font-semibold">
