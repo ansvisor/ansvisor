@@ -9,6 +9,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useBrandRead } from '@/components/brand-visibility/shell-context';
 import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { noteExport } from '@/lib/activity-log/note-transfer';
@@ -21,6 +22,7 @@ import type { CompetitorComparisonData } from '@/lib/actions/tracking';
 // Reads go through a route, side by side: as server actions each waited for
 // the one before it, so the page took the sum of them.
 import {
+  getBrandFilterOptions,
   getCompetitorComparison,
   getCompetitors,
   getCompetitorSentiment,
@@ -77,7 +79,11 @@ import {
   useStaleDay,
   useStaleRangeLabel,
 } from '@/components/providers/brand-freshness-provider';
-import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
+import {
+  breakdownForPlan,
+  planEngineKeys,
+  trackedEngineKeys,
+} from '@/lib/competitors/plan-engines';
 import type { Brand, Competitor } from '@/types';
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -784,19 +790,23 @@ function CompetitorCard({
 
 function PlatformBreakdown({
   data,
+  trackedPlatforms,
   brandName,
   competitorName,
 }: {
   data: HeadToHeadData;
+  trackedPlatforms: string[] | null;
   brandName: string;
   competitorName: string;
 }) {
   const t = useTranslations('competitors');
   const { planId, isCloud, allowedModelIds } = usePlanContext();
-  // Only the engines the plan tracks, those without answers too (UX audit CP-04).
+  // The engines the brand's prompts are asked on, those without answers yet too
+  // (UX audit CP-04; owner, 29 Dec 2026: not every engine of the plan).
   const { rows, notInPlan } = breakdownForPlan(
     data.platformRows,
     isCloud ? planEngineKeys(PLANS[planId]?.limits.allowedScrapers, allowedModelIds) : null,
+    trackedPlatforms && trackedEngineKeys(trackedPlatforms),
   );
 
   return (
@@ -1682,11 +1692,13 @@ function GapStrengthList({
 
 function HeadToHeadSection({
   data,
+  trackedPlatforms,
   brandName,
   competitorName,
   loadRuns,
 }: {
   data: HeadToHeadData;
+  trackedPlatforms: string[] | null;
   brandName: string;
   competitorName: string;
   loadRuns: LoadRuns;
@@ -1754,7 +1766,12 @@ function HeadToHeadSection({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Platform Breakdown */}
-        <PlatformBreakdown data={data} brandName={brandName} competitorName={competitorName} />
+        <PlatformBreakdown
+          data={data}
+          trackedPlatforms={trackedPlatforms}
+          brandName={brandName}
+          competitorName={competitorName}
+        />
 
         {/* Gaps & Strengths */}
         <Card className="lg:col-span-2">
@@ -2081,6 +2098,12 @@ export default function CompetitorsPage() {
   // The grid's groups shown whole ("Show N more"), by their key; folded at first.
   const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [h2hData, setH2hData] = useState<HeadToHeadData | null>(null);
+  // The platforms the brand's prompts are asked on, for the Platform Breakdown.
+  const filterOptions = useBrandRead(
+    'filterOptions',
+    selectedCompetitorId ? brand?.id : null,
+    getBrandFilterOptions,
+  );
   // Whose h2hData is: the next goal reads its rival's topics from it when open.
   const [h2hOf, setH2hOf] = useState<string | null>(null);
   const [h2hLoading, setH2hLoading] = useState(false);
@@ -3062,6 +3085,7 @@ export default function CompetitorsPage() {
                     >
                       <HeadToHeadSection
                         data={h2hData}
+                        trackedPlatforms={filterOptions?.platforms ?? null}
                         brandName={brand.name}
                         competitorName={selectedCompetitor?.name ?? ''}
                         loadRuns={loadRuns}
