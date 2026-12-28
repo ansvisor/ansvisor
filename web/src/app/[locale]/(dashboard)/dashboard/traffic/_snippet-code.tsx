@@ -221,6 +221,7 @@ function CheckAgain({ brandId, domain, checkedAt, busy = false, onFound }: Snipp
         size="sm"
         variant="outline"
         className="h-7 gap-1.5 text-xs"
+        data-guide="snippet-check"
         disabled={running || !domain}
         onClick={() => void run()}
       >
@@ -281,6 +282,7 @@ export function SnippetBanner({
           <Button
             size="sm"
             variant="outline"
+            data-guide="snippet-check"
             className="h-7 text-xs"
             aria-expanded={false}
             onClick={() => setOpen(true)}
