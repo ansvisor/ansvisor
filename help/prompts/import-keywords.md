@@ -1,7 +1,7 @@
 ---
 title: Prompts from your own keywords
 route: /dashboard/prompts/suggestions
-keywords: [your own keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
+keywords: [your own keywords, spread, mixed, every keyword, prompts per keyword, short prompts, prompt length, used keywords, unused keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
 updated: 2026-12-28
@@ -32,13 +32,21 @@ Repeated keywords are merged, and the window shows which column it ranks by. Sea
 - **Auto** gives each keyword group the stage its searches point to. "How to" and "what is" mean **Learn · TOFU**; "vs" and "alternative" mean **Compare · MOFU**; "best", "price", "buy" and "near me" mean **Choose · BOFU**. This works in the 13 languages of the app.
 - **Pick stages** lets you tick one or more stages. Prompts are then written only for those.
 
-**Prompts per group** is 3 or 5.
-
 ## Check the groups before writing
 
-Click **Group keywords**. Keywords your tracked prompts already cover are left out. The others are grouped by your topics, or by the words they share. AI then picks each group's topic, which takes very little of your AI usage.
+Click **Group keywords**. Keywords your tracked prompts already cover are left out, and so are the ones prompts were written for before. The others are grouped by your topics, or by the words they share. AI then picks each group's topic, which takes very little of your AI usage.
 
 Each group shows its number of keywords, a few of them, its topic and its stage. Untick a group to leave it for later, or change its topic or stage. **Auto** beside a group means its keywords don't point to one stage; AI picks it while it writes. On a list of up to 100 keywords, those that fit no group get small groups of their own, so every keyword is written for. On a longer list they are in **Other keywords**, last.
+
+## Choose how the prompts are shared
+
+Above the groups you pick how a round's prompts are shared. Each group shows how many it gets.
+
+- **Let Ansvisor choose** gives more to the groups searched more, or with more keywords when your list has no search numbers.
+- **Mixed** gives every group the same number, so the first round shows all your topics.
+- **Every keyword** writes 1, 2 or 3 prompts for each keyword. Keywords that say the same, such as "used car" and "used cars", count as one.
+
+**This round** is how many prompts to write now, up to your plan's limit. **Length** is **Mixed**, **Short** (4 to 7 words, the questions most people ask), **Medium**, or **Detailed** (with a budget, a place or a use). Mixed writes about a third short, most medium and a few detailed.
 
 ## Topics
 
@@ -60,7 +68,7 @@ Without a catalog, this list doesn't show.
 
 No prompt is written until you click **Write N prompts**. You can leave before that: the groups wait on a card above the list, and **Check** opens them again.
 
-Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it. A group with little to ask about can get fewer prompts than you picked.
+Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it, unless you pick **Every keyword**. A group with little to ask about can get fewer prompts than shown.
 
 ## While it writes
 
@@ -70,8 +78,12 @@ The card shows how far it is. You can leave the page; the card and a message tel
 
 **Review** on the card shows the prompts under their keyword groups, in place of the list. Each group shows its keywords, monthly searches and topic: your topic when the keywords matched one, or a new topic. Under it, each prompt shows its funnel stage and the keywords it covers. Every prompt starts ticked: untick the ones you don't want, or a whole group at once, then click **Track** and pick the platforms to track them on. The bar shows how many you picked and whether your plan has room; any past your limit wait for a spot. Prompts you don't track stay in **Suggestions**. **Back** returns to the list.
 
+## Used keywords
+
+Ansvisor remembers, for each brand, the keywords prompts were written for. The card shows how many of the list's keywords are used and how many wait. **Write next** starts with the groups nothing was written for, then the ones with keywords left; those you unticked come last. Send the same list again and the used keywords are left out, also when you dismissed their prompts.
+
 ## Limits and AI usage
 
-Each round offers the top groups, up to your plan's limit for one round; the window says how many more wait. **Write next** on the card shows the following groups, those you unticked last. A brand can write up to three rounds and group up to ten lists a day. A new list replaces one whose groups you haven't written yet.
+A round writes up to your plan's limit; the window says how many groups wait. A brand can write up to three rounds and group up to ten lists a day. A new list replaces one whose groups you haven't written yet.
 
 Writing prompts counts toward this month's AI usage, and the window says about how much the groups you ticked take. If the AI usage runs out, prompts written so far stay and the rest wait. A list is kept for 30 days.
