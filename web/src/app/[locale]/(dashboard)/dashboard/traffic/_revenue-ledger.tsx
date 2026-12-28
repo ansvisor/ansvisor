@@ -1002,7 +1002,7 @@ function LedgerTable({
   const columns = ledgerColumns(ledger.entries);
   const pager = usePagination(rows.length, `${picked.id}|${aiSource}|${search}`, LEDGER_PAGE_SIZE);
   const thisYear = new Date().getUTCFullYear();
-  const days = ledgerDays(rows.slice(pager.start, pager.end), rows, (entry) => {
+  const dayOf = (entry: LedgerEntry) => {
     const at = new Date(entry.occurredAt);
     return format.dateTime(at, {
       month: 'long',
@@ -1010,7 +1010,15 @@ function LedgerTable({
       ...(at.getUTCFullYear() === thisYear ? {} : { year: 'numeric' }),
       ...(isDateOnly(entry) ? { timeZone: 'UTC' } : {}),
     });
-  });
+  };
+  // A capped list may stop in the middle of its oldest day: no total for it.
+  const oldest = ledger.entries.at(-1);
+  const days = ledgerDays(
+    rows.slice(pager.start, pager.end),
+    rows,
+    dayOf,
+    oldest && isLedgerCapped(ledger) ? dayOf(oldest) : null,
+  );
   // The record, the AI source and the amount, and the columns with something in them.
   const span = 3 + Number(columns.landing) + Number(columns.change) + Number(columns.source);
   const sourceItems = [

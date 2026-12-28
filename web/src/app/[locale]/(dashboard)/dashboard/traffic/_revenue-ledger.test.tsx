@@ -665,6 +665,8 @@ describe('RevenueLedgerSection', () => {
     expect(text('[data-slot="ledger-table"]')).toContain(
       'The list holds the newest 30 of 2,400 records.',
     );
+    // Its oldest day may be cut short: no total for it.
+    expect(days()).toEqual(['December 10']);
   });
 
   it('lists the ways of filling it when the range has nothing', async () => {

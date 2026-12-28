@@ -506,6 +506,12 @@ describe('ledgerDays', () => {
     expect(days[1].revenue).toEqual([]);
   });
 
+  it('gives no total to a day the list holds only part of', () => {
+    const days = ledgerDays(all, all, dayOf, '2026-12-10');
+    expect(days[0].entries).toHaveLength(4);
+    expect(days[0].revenue).toEqual([]);
+  });
+
   it('keeps a day’s whole total when the page holds part of it', () => {
     const [day] = ledgerDays(all.slice(0, 1), all, dayOf);
     expect(day.entries).toHaveLength(1);

@@ -551,11 +551,13 @@ export interface LedgerDay {
  * The page's records under their days, in the order they come, each day with
  * its total. `dayOf` names a record's day on the reader's clock; `all` is
  * every record the filters keep, so a day split over two pages has one total.
+ * `partial` is a day the list holds only part of: it gets no total.
  */
 export function ledgerDays(
   page: readonly LedgerEntry[],
   all: readonly LedgerEntry[],
   dayOf: (entry: LedgerEntry) => string,
+  partial: string | null = null,
 ): LedgerDay[] {
   const days = new Map<string, LedgerDay>();
   for (const entry of page) {
@@ -566,8 +568,9 @@ export function ledgerDays(
   }
   for (const entry of all) {
     if (entry.value === null || filterKindOf(entry.kind) !== 'order') continue;
-    const group = days.get(dayOf(entry));
-    if (!group) continue;
+    const day = dayOf(entry);
+    const group = days.get(day);
+    if (!group || day === partial) continue;
     const sum = group.revenue.find((r) => r.currency === entry.currency);
     if (sum) sum.amount += entry.value;
     else group.revenue.push({ currency: entry.currency, amount: entry.value });
