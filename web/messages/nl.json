@@ -18500,7 +18500,11 @@
       "notFound": "Nog niet gevonden op de startpagina van {domain}.",
       "unreachable": "Kon de startpagina van {domain} niet laden. Probeer het over een paar minuten opnieuw.",
       "noDomain": "Voeg het domein van uw website toe in de merkinstellingen om dit te controleren.",
-      "failed": "De controle is niet uitgevoerd. Probeer het opnieuw."
+      "failed": "De controle is niet uitgevoerd. Probeer het opnieuw.",
+      "rowTitle": "Trackingcode niet geïnstalleerd.",
+      "rowBody": "De cijfers komen uit Google Analytics. Met de code zie je bezoeken meteen en wordt elk formulier en elke bestelling apart geteld.",
+      "showSteps": "Stappen tonen",
+      "hideSteps": "Verbergen"
     },
     "copySnippet": "Trackingscript kopiëren",
     "snippetMessage": {
@@ -18794,6 +18798,24 @@
       },
       "surfaceTips": {
         "shopping": "Bezoeken via productkaarten in {platform} Shopping: productlinks in uw feed met de tag utm_medium=feed. Ze maken deel uit van de bezoeken van {platform} en worden er niet bij opgeteld."
+      },
+      "coverage": {
+        "total": "Totaal",
+        "apartTitle": "AI-bezoeken die niet apart te meten zijn",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews en AI Mode",
+            "why": "Google scheidt deze klikken niet van gewone Google-zoekopdrachten. Ze zitten in je organische Google-verkeer."
+          },
+          "bing": {
+            "name": "AI-antwoorden in Bing",
+            "why": "Google Analytics telt ze mee met Bing-zoekopdrachten. Met de trackingcode op je site staan ze apart."
+          },
+          "direct": {
+            "name": "Bezoeken zonder herkomst",
+            "why": "Sommige apps geven de bron niet door. Deze bezoeken blijven in Direct verkeer, en niemand weet hoeveel er via AI kwamen."
+          }
+        }
       }
     },
     "kpis": {
@@ -20816,7 +20838,7 @@
         "infoLabel": "Over prompts uit uw zoekwoorden",
         "info": "Ansvisor groepeert uw zoekwoorden en laat u de groepen zien. Er worden alleen prompts geschreven voor de groepen die u houdt. Er wordt niets gevolgd totdat u het toevoegt.",
         "infoVolume": "Plak twee spreadsheetkolommen met hun kopteksten, zoals Keyword en Volume, om groepen op zoekvolume te rangschikken.",
-        "infoLimit": "Elke ronde schrijft prompts voor de topgroepen tot de limiet van uw abonnement. Schrijf de volgende groepen later, tot drie rondes per dag.",
+        "infoLimit": "U kiest hoeveel prompts een ronde schrijft, tot de limiet van uw abonnement. Schrijf later meer, tot drie rondes per dag.",
         "description": "Plak een lijst of upload een bestand uit uw rank tracker, Search Console of Google Ads.",
         "modeFile": "Bestand uploaden",
         "modePaste": "Lijst plakken",
@@ -20831,7 +20853,6 @@
         "volumeColumn": "Gerangschikt op de kolom „{column}”",
         "noVolumeColumn": "Geen volumekolom: groepen worden gerangschikt op aantal zoekwoorden",
         "truncated": "{count, plural, one {# rij} other {# rijen}} na 50.000 weggelaten",
-        "perGroup": "Prompts per groep",
         "stage": "Funnelfase",
         "cancel": "Annuleren",
         "sending": "{sent} van {total} verzenden…",
@@ -20841,14 +20862,13 @@
         "pastedList": "je lijst",
         "stepWriting": "Prompts schrijven: {written} van {groups} groepen klaar. Je kunt deze pagina verlaten.",
         "doneTitle": "{count, plural, one {# prompt} other {# prompts}} geschreven voor {groups, plural, one {# zoekwoordgroep} other {# zoekwoordgroepen}}",
-        "doneDetail": "{keywords, plural, one {# zoekwoord} other {# zoekwoorden}} in {groups, plural, one {# groep} other {# groepen}} · {covered, plural, =0 {geen al gevolgd} other {# al gedekt door gevolgde prompts}}",
+        "doneDetail": "{keywords, plural, one {# zoekwoord} other {# zoekwoorden}} in {groups, plural, one {# groep} other {# groepen}}",
         "stop": "Stoppen",
         "writeNext": "Volgende schrijven",
         "close": "Sluiten",
         "aiLimit": "Het AI-gebruik van deze maand is op. Tot nu toe geschreven prompts blijven staan; schrijf de rest na de verlenging of met meer AI-gebruik.",
         "stopped": "Gestopt. Tot nu toe geschreven prompts blijven in Suggesties.",
         "failed": "Er ging iets mis tijdens het schrijven. Tot nu toe geschreven prompts blijven staan; probeer Volgende schrijven.",
-        "groupsLeft": "{count, plural, one {# groep} other {# groepen}} over. Elk merk schrijft tot {rounds} rondes per dag.",
         "usage": "Verbruikt ongeveer <b>{estimate}</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
         "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
         "reviewButton": "Bekijken",
@@ -20868,6 +20888,53 @@
           "pickAll": "Alles kiezen",
           "pickNone": "Wissen",
           "track": "Volgen"
+        },
+        "spread": {
+          "label": "Verdeling",
+          "auto": "Ansvisor kiest",
+          "autoHint": "Groepen die vaker worden gezocht of meer zoekwoorden hebben, krijgen meer prompts. Kleine groepen wachten soms op een latere ronde.",
+          "mix": "Gemengd",
+          "mixHint": "Elke groep krijgt evenveel, zodat de eerste ronde al uw onderwerpen laat zien.",
+          "each": "Elk zoekwoord",
+          "eachHint": "Elk zoekwoord krijgt eigen prompts. Zoekwoorden die hetzelfde zeggen, tellen als één.",
+          "perKeyword": "Per zoekwoord",
+          "thisRound": "Deze ronde",
+          "later": "later",
+          "eachNote": "{keywords} zoekwoorden hebben {total} prompts nodig. Deze ronde schrijft er {now}; de rest wacht.",
+          "length": "Lengte",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "lengths": {
+            "mix": "Gemengd",
+            "short": "Kort",
+            "medium": "Middellang",
+            "detailed": "Uitgebreid"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# zoekwoord gebruikt} other {# zoekwoorden gebruikt}}",
+        "keywordsWaiting": "{count, plural, one {# zoekwoord wacht} other {# zoekwoorden wachten}}",
+        "nextHint": "De volgende ronde schrijft eerst voor ongebruikte zoekwoorden, ook als u dezelfde lijst opnieuw stuurt. Tot {rounds} rondes per dag.",
+        "pick": {
+          "open": "Zoekwoorden kiezen",
+          "title": "Prompts schrijven voor gekozen zoekwoorden",
+          "description": "U kunt gebruikte zoekwoorden opnieuw kiezen. Bestaande prompts worden niet herhaald.",
+          "search": "Zoek in uw zoekwoorden",
+          "show": "Tonen",
+          "written": "{count, plural, one {# prompt geschreven} other {# prompts geschreven}}",
+          "tracked": "Al gevolgd",
+          "usedRow": "Gebruikt",
+          "unusedRow": "Nog niet gebruikt",
+          "volume": "{volume} zoekopdrachten per maand",
+          "shown": "{shown} van {total} getoond. Zoek om de andere te vinden.",
+          "none": "Geen zoekwoord gevonden.",
+          "unread": "Uw zoekwoorden konden niet worden gelezen.",
+          "manyHint": "De prompts gaan over verschillende behoeften, budgetten, plaatsen en fasen. Een zoekwoord met minder echte vragen krijgt er minder.",
+          "fewHint": "Begint met de vragen die de meeste mensen over het zoekwoord stellen.",
+          "sum": "{count, plural, one {# zoekwoord × {per} prompts} other {# zoekwoorden × {per} prompts}}",
+          "states": {
+            "all": "Alle",
+            "unused": "Ongebruikt",
+            "used": "Gebruikt"
+          }
         }
       },
       "edit": {

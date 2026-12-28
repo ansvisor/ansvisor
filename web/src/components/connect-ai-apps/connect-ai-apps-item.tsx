@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plug } from 'lucide-react';
 import { NavIcon } from '@/components/layout/nav-icon';
+import { FOOT_ROW } from '@/components/layout/nav-item-classes';
 import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 import { cn } from '@/lib/utils';
 
@@ -55,6 +56,7 @@ export function ConnectAiAppsItem({
         setOpen(true);
       }}
       className={cn(
+        FOOT_ROW,
         'flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50',
         compact && 'justify-center',
         className,

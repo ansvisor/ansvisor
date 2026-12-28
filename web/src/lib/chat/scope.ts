@@ -174,7 +174,7 @@ interface DatesUsed {
   /**
    * How its page cuts that range (page-periods.ts): `latest_run`, Last 24
    * hours as the latest completed tracking run's days (Overview, Citations);
-   * `rolling`, the last N × 24 hours (Prompts, AI Traffic). Left out: whole
+   * `rolling`, the last N × 24 hours (Prompts). Left out: whole
    * UTC days.
    */
   window?: 'latest_run' | 'rolling';

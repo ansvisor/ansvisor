@@ -19,8 +19,6 @@ export type KeywordRefusal =
 export const ROUNDS_PER_DAY = 3;
 /** Lists a brand has grouped a day, as the API holds it (keyword-groups.js). */
 export const IMPORTS_PER_DAY = 10;
-/** Groups one model call writes for (keyword-groups.js GROUPS_PER_CALL). */
-const GROUPS_PER_CALL = 5;
 
 const REFUSALS: Record<string, KeywordRefusal> = {
   rounds_per_day: ROUNDS_PER_DAY_USED,
@@ -34,14 +32,4 @@ const REFUSALS: Record<string, KeywordRefusal> = {
 /** The refusal an answer's code names; null for any other failure. */
 export function keywordRefusal(code: unknown): KeywordRefusal | null {
   return typeof code === 'string' && Object.hasOwn(REFUSALS, code) ? REFUSALS[code] : null;
-}
-
-/**
- * What writing `groups` groups takes of the month's AI usage, in percent:
- * the estimate is a full round's, `max` groups, and a round's cost follows
- * its calls.
- */
-export function roundEstimate(full: number, groups: number, max: number): number {
-  const calls = (n: number) => Math.ceil(n / GROUPS_PER_CALL);
-  return max > 0 ? (full * calls(groups)) / calls(max) : full;
 }

@@ -861,10 +861,14 @@ export function Sidebar({
           <IntegrationsNavLink compact={compact} />
           {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
           {showsConnectAiApps(hiddenSections) && <ConnectAiAppsItem compact={compact} />}
-          {/* Collapse, theme and pin, side by side (one under another as icons
-              alone). Named for screen readers only: the owner asked for no
+          {/* Collapse, theme and pin, side by side: as icons alone too, where the
+              first two are narrower, so the rows above stay where they are as
+              the menu opens (FOOT_ROW). Named for screen readers only: the owner asked for no
               hover labels on these. */}
-          <div className={cn('flex items-center gap-1', compact ? 'flex-col' : 'justify-between')}>
+          <div
+            data-slot="sidebar-foot-buttons"
+            className={cn('flex items-center justify-between', !compact && 'gap-1')}
+          >
             {/* Always open on Settings: nothing to collapse or pin there. */}
             {onSettings ? null : compact ? (
               <Button
@@ -872,7 +876,7 @@ export function Sidebar({
                 size="icon"
                 onClick={handleToggleCollapse}
                 aria-label={t('keepSidebarOpen')}
-                className={BOTTOM_BUTTON}
+                className={cn(BOTTOM_BUTTON, 'w-6')}
               >
                 <ChevronsRight className="h-4 w-4" />
               </Button>
@@ -888,8 +892,8 @@ export function Sidebar({
                 <ChevronsLeft className="h-4 w-4" />
               </Button>
             )}
-            <div className={cn('flex items-center gap-1', compact && 'flex-col')}>
-              <ThemeToggle className={BOTTOM_BUTTON} tooltip={false} />
+            <div className="flex items-center gap-1">
+              <ThemeToggle className={cn(BOTTOM_BUTTON, compact && 'w-6')} tooltip={false} />
               {/* No pin on Chat: it never opens over the page there. */}
               {!compact && !onChat && !onSettings && (
                 <Button
