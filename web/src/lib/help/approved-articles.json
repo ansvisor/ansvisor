@@ -5340,11 +5340,11 @@
         "how does Ansvisor work"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
-          "text": "**Guide**, at the foot of the left menu above **Chat** and **MCP**, shows how every part of Ansvisor works, then does it with you on your own pages. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**."
+          "text": "**Guide**, at the foot of the left menu above **Chat**, **Integrations** and **MCP**, shows how every part of Ansvisor works, then does it with you on your own pages. After the recommended setup it follows your own menu from top to bottom, with **Chat** above **MCP**, and ends with **Settings**."
         },
         {
           "heading": "Pick an area",
@@ -7856,7 +7856,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -7864,7 +7864,7 @@
         },
         {
           "heading": "Connect from the menu",
-          "text": "Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Connect AI apps** window opens over the page you're on:\n\n1. Pick your app: **Claude**, **ChatGPT** or **VS Code** (they sign in; VS Code installs in one click), **Cursor** (it uses an API key), or **Other MCP clients**.\n2. Follow its steps, with a **Copy** button for the address or setup.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe window then lists your connected apps first; the menu shows how many. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup."
+          "text": "Click **MCP** at the foot of the left menu (under **Integrations**). The **Connect AI apps** window opens over the page you're on:\n\n1. Pick your app: **Claude**, **ChatGPT** or **VS Code** (they sign in; VS Code installs in one click), **Cursor** (it uses an API key), or **Other MCP clients**.\n2. Follow its steps, with a **Copy** button for the address or setup.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe window then lists your connected apps first; the menu shows how many. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup."
         },
         {
           "heading": "Hide the MCP button",
@@ -7962,7 +7962,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -7970,7 +7970,7 @@
         },
         {
           "heading": "Areas and their pages",
-          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Guide**, in gold, **Chat** and **MCP** sit at the bottom.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
+          "text": "The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Guide**, in gold, **Chat**, **Integrations** and **MCP** sit at the bottom.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
@@ -9523,6 +9523,10 @@
         {
           "heading": "Mentions and citations",
           "text": "A mention is each time an AI answer names your brand or your domain; one answer can add several. The **Mentions** card counts them. Mention detection ignores upper and lower case, so name the brand exactly as it's named in the wild, not by an abbreviation.\n\nA citation is a source page that comes with an AI answer. The **Citations** card counts how often answers cited your pages, and the **Citations** tab of the **Visibility** page shows which domains and pages AI engines cite for your prompts."
+        },
+        {
+          "heading": "How mentions are counted",
+          "text": "Your site's address counts as one mention, also when it is your brand's name. A brand named after its site, such as acme.com, is also counted where an answer calls it Acme in a list of sites, at the start of a list line or in a link to your site. Elsewhere it may be an everyday word, so it isn't counted. The sources Google AI Mode shows inside its answer are citations, not mentions. Competitors are counted the same way."
         },
         {
           "heading": "Citation position",

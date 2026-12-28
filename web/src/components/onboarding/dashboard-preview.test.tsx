@@ -129,7 +129,9 @@ describe('DashboardPreview', () => {
     const hint = container.querySelector('aside [data-nav-group-hint]');
     expect(hint?.textContent).toBe('Track · measure · discover');
     expect(classes(hint)).toEqual(expect.arrayContaining(NAV_GROUP_HINT.split(' ')));
-    expect(container.querySelector('aside [data-preview-foot]')?.textContent).toBe('GuideChatMCP');
+    expect(container.querySelector('aside [data-preview-foot]')?.textContent).toBe(
+      'GuideChatIntegrationsMCP',
+    );
   });
 
   it("lights the brand, as the menu's switcher does, once its website is in", async () => {

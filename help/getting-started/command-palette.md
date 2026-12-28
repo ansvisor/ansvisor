@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [command palette, keyboard shortcut, cmd k, ctrl k, jump to page, quick search, switch brand]
 synonyms: [go to a page fast, search the app, find a prompt, keyboard navigation, quick switcher]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-28
 last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.5.0
@@ -15,7 +15,7 @@ Press **Cmd+K** on a Mac, or **Ctrl+K** on Windows and Linux, on any page to ope
 
 ## What you can find
 
-- **Pages**: every page on your own menu, such as **Visibility**, **Tracked Prompts** or **Site Audit › Issues**. Pages your plan or your menu access leaves out never show here either.
+- **Pages**: every page on your own menu, such as **Visibility**, **Tracked Prompts**, **Site Audit › Issues** or **Integrations**. Pages your plan or your menu access leaves out never show here either.
 - **Brands**: the brands you can see. Picking one switches to it, as the brand menu does.
 - **Prompts**: the open brand's tracked prompts. They show once you type a word from them; picking one opens its page.
 

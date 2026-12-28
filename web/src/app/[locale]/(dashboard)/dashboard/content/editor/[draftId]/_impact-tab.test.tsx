@@ -304,7 +304,7 @@ describe('the Live page tab', () => {
       expect(resultRows()).toEqual([['ChatGPT', '12', '3', '1,235']]);
     });
 
-    it('says the revenue in the Google Analytics property’s currency (00755)', async () => {
+    it('says the revenue in the Google Analytics property’s currency (00758)', async () => {
       store.brands = [{ id: 'b1', gaCurrency: 'EUR' }];
       getContentImpact.mockResolvedValue(impact());
       getContentResults.mockResolvedValue(

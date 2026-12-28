@@ -77,6 +77,8 @@ const SERVER_ONLY = [
   'jobs',
   // A brand's keyword import rounds a day (00666): the API counts them.
   'keyword_import_rounds',
+  // Which counting a brand's stored mentions have; read by the recount on start (00757).
+  'mention_recounts',
   'mentions_entities_daily',
   // A Shopify connection started in Ansvisor (00697, #1266): its state's hash, for the callback.
   'shopify_oauth_states',

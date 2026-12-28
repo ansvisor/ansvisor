@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { Blocks, Sparkles } from 'lucide-react';
 import type { BrandPrefKey, NavChild, NavGroup, NavItem } from '@/config/dashboard';
 import type { Feature } from '@/config/plans';
 import { CONNECT_AI_APPS_ENTRY, menuSectionOf } from '@/lib/menu-access';
@@ -283,7 +283,7 @@ export const CHAT_HREF = '/dashboard/agent';
 export const CHAT_AGENTIC_HREF = '/dashboard/chat';
 
 /**
- * Chat at the menu's foot, right above Connect AI apps (owner, 27 Dec 2026:
+ * Chat at the menu's foot, right above Integrations (owner, 27 Dec 2026:
  * few people found it by the icon at the top alone). Shown while that icon
  * is (showsModeSwitch); otherwise Chat is a row of the menu already.
  */
@@ -291,6 +291,17 @@ export const CHAT_FOOT_ITEM: NavItem = {
   title: 'Chat',
   href: CHAT_AGENTIC_HREF,
   icon: Sparkles,
+};
+
+/**
+ * Settings › Integrations at the menu's foot, between Chat and Connect AI
+ * apps. IntegrationsNavLink draws it, named by its Settings section; its icon
+ * is not the section's plug, which is Connect AI apps' here.
+ */
+export const INTEGRATIONS_FOOT_ITEM: NavItem = {
+  title: 'Integrations',
+  href: '/dashboard/settings/integrations',
+  icon: Blocks,
 };
 
 /**

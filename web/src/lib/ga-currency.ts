@@ -7,7 +7,7 @@ export function currencyCode(value: unknown): string | null {
 
 /**
  * The currency Google Analytics reports the brand's revenue in
- * (brands.ga_currency, 00755), or null while it isn't known: no sync since
+ * (brands.ga_currency, 00758), or null while it isn't known: no sync since
  * the property was picked, or Analytics didn't say. A failed read is null
  * too: amounts still show, with their currency said to be unknown.
  */

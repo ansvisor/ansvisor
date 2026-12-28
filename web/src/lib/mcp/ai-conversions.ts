@@ -525,7 +525,7 @@ interface ConvertingPage {
   revenue: PerCurrency;
 }
 
-/** What Analytics' revenue is in while its property's currency isn't known (00755). */
+/** What Analytics' revenue is in while its property's currency isn't known (00758). */
 const GA_CURRENCY = 'Analytics property currency';
 /** The pages the association joins at most: the most converting first. */
 const PAGES_JOINED = 50;

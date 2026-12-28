@@ -774,7 +774,7 @@ async function trackBrand(
       try {
         const aiResponse = await runPrompt(prompt.text, modelName, region);
 
-        const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+        const mentionCount = countBrandMentions(aiResponse.text, brandInfo, competitors);
         // The brand's and the named competitors' sentiment in one call; a
         // failed analysis is saved neutral, and counted (answer-sentiment.js).
         const { sentimentResult, rivalSentiments } = await answerSentiment({
@@ -1345,7 +1345,7 @@ async function trackBrand(
             }
             logger.debug({ taskId, scraperId }, 'scraper task completed, inserting result');
 
-            const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+            const mentionCount = countBrandMentions(aiResponse.text, brandInfo, competitors);
             // The brand's and the named competitors' sentiment in one call; a
             // failed analysis is saved neutral, and counted (answer-sentiment.js).
             const { sentimentResult, rivalSentiments } = await answerSentiment({
