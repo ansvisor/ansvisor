@@ -23,8 +23,8 @@ export function FindStart({
   onPicks,
   onKeywords,
 }: {
-  /** What this brand can pick from: a store's catalog, a site's pages, or neither. */
-  picks: 'products' | 'pages' | null;
+  /** What this brand picks from: a store's catalog, or a site's pages. */
+  picks: 'products' | 'pages';
   /** How many items the last list was written from; 0 without one. */
   pickedCount: number;
   /** Whether the next list comes from the picked items rather than a source. */
@@ -43,24 +43,18 @@ export function FindStart({
   }[] = [
     { key: 'data', icon: Database, action: 'suggestions.startData', onClick: onData },
     { key: 'topics', icon: Tags, action: 'suggestions.openByTopic', onClick: onTopics },
-    ...(picks
-      ? [
-          {
-            key: picks,
-            icon: picks === 'products' ? ShoppingBag : FileText,
-            action: 'suggestions.openPicks',
-            onClick: onPicks,
-          },
-        ]
-      : []),
+    {
+      key: picks,
+      icon: picks === 'products' ? ShoppingBag : FileText,
+      action: 'suggestions.openPicks',
+      onClick: onPicks,
+    },
     { key: 'keywords', icon: FileUp, action: 'suggestions.openKeywords', onClick: onKeywords },
   ];
-  // Four tiles make two rows, icon at the side; three share one, icon on top.
-  const stacked = tiles.length === 3;
   return (
     <DropdownMenuGroup data-slot="find-prompts-start">
       <DropdownMenuLabel>{t('label')}</DropdownMenuLabel>
-      <div className={cn('grid gap-1.5 px-1.5 pb-1.5', stacked ? 'grid-cols-3' : 'grid-cols-2')}>
+      <div className="grid grid-cols-2 gap-1.5 px-1.5 pb-1.5">
         {tiles.map(({ key, icon: Icon, action, onClick }) => {
           const on = key === 'data' ? !picked : key === picks && picked;
           return (
@@ -70,11 +64,7 @@ export function FindStart({
               aria-current={on ? 'true' : undefined}
               closeOnClick={key !== 'data'}
               onClick={onClick}
-              className={cn(
-                'gap-2 rounded-lg border px-2 py-1.5',
-                stacked && 'flex-col gap-1 text-center',
-                on && 'border-gold bg-muted/50',
-              )}
+              className={cn('gap-2 rounded-lg border px-2 py-1.5', on && 'border-gold bg-muted/50')}
             >
               <Icon
                 className={cn(

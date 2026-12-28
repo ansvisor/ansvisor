@@ -21069,6 +21069,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "선택한 페이지 {page}에서 작성됨",
         "aiAssistants": "AI 어시스턴트",
         "pickedLabel": "선택한 페이지",
         "pickedTooltip": "이 목록에 {page} 페이지를 선택했습니다(최근 28일 방문 {sessions}회).",
@@ -21197,6 +21198,7 @@
         "noSourceData": "이 소스에는 아직 새로 제안할 항목이 없습니다."
       },
       "picks": {
+        "noPages": "아직 페이지가 없습니다. 첫 추적에서 사이트의 페이지 목록을 읽으면 표시됩니다.",
         "title": "제안의 출처 선택",
         "description": "다음 목록은 이 항목들로만 작성됩니다. 선택한 제품에는 판매 데이터가 필요 없습니다.",
         "descriptionPages": "다음 목록은 이 페이지들로만 작성됩니다. URL이 아니라 페이지가 답하는 질문을 바탕으로 합니다.",
@@ -21211,6 +21213,11 @@
           "pages": "페이지 검색…"
         },
         "columns": {
+          "sitePages": {
+            "name": "페이지",
+            "detail": "AI 인용",
+            "extra": "제목"
+          },
           "categories": {
             "name": "카테고리",
             "detail": "제품",

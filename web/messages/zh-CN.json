@@ -21042,6 +21042,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "根据您选择的页面 {page} 编写",
         "aiAssistants": "AI 助手",
         "pickedLabel": "已选页面",
         "pickedTooltip": "您为此列表选择了 {page}（过去 28 天访问 {sessions} 次）。",
@@ -21170,6 +21171,7 @@
         "noSourceData": "该来源暂时没有新的内容可建议。"
       },
       "picks": {
+        "noPages": "尚无页面。首次跟踪读取您网站的页面列表后即会显示。",
         "title": "选择建议的来源",
         "description": "下一份列表只根据这些生成。所选产品不需要销售数据。",
         "descriptionPages": "下一份列表只根据这些页面生成：依据它们回答的问题，而不是 URL。",
@@ -21184,6 +21186,11 @@
           "pages": "搜索页面…"
         },
         "columns": {
+          "sitePages": {
+            "name": "页面",
+            "detail": "AI 引用",
+            "extra": "标题"
+          },
           "categories": {
             "name": "类别",
             "detail": "产品",

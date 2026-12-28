@@ -504,8 +504,8 @@ const pickerPagesQuery = z.object({
 
 /**
  * GET /api/prompts/suggestions/:brandId/pages?search=…&offset=…
- * A page of the brand's site pages (Google Analytics, last 28 days) to pick
- * a suggestion list from (owner, 2026-12-22); none without Analytics.
+ * A page of the brand's site pages (Google Analytics, last 28 days, else the
+ * site's kept page list) to pick a suggestion list from (owner, 2026-12-22).
  */
 router.get(
   '/suggestions/:brandId/pages',

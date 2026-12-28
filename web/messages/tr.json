@@ -21086,6 +21086,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "Bu liste için {page} sayfasını seçtiniz.",
         "aiAssistants": "AI asistanları",
         "pickedLabel": "Seçilen sayfa",
         "pickedTooltip": "Bu liste için {page} sayfasını seçtiniz (son 28 günde {sessions} ziyaret).",
@@ -21214,6 +21215,7 @@
         "noSourceData": "Bu kaynakta henüz önerilecek yeni bir şey yok."
       },
       "picks": {
+        "noPages": "Henüz sayfa yok. İlk takip çalıştığında sitenizin sayfa listesi okunur ve burada görünür.",
         "title": "Önerilerin nereden geleceğini seçin",
         "description": "Bir sonraki liste yalnız bunlardan yazılır. Seçtiğiniz ürünün satış verisi olması gerekmez.",
         "descriptionPages": "Bir sonraki liste yalnız bu sayfalardan yazılır: URL'leri değil, yanıtladıkları sorular.",
@@ -21228,6 +21230,11 @@
           "pages": "Sayfa ara…"
         },
         "columns": {
+          "sitePages": {
+            "name": "Sayfa",
+            "detail": "Yapay zekâ atıfı",
+            "extra": "Başlık"
+          },
           "categories": {
             "name": "Kategori",
             "detail": "Ürün",

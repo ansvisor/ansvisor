@@ -29,7 +29,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * Picked items for Find New Prompts (owner, 2026-12-22, option A): the
- * store's categories and products, or a site's pages from Analytics,
+ * store's categories and products, or a site's pages (from Analytics, else
+ * the site's own list),
  * searched and scrolled, up to MAX_PICKED in all. Find writes the next list from those only, in the same model
  * calls as any list; Cancel keeps the picks as they were.
  */
@@ -38,7 +39,8 @@ const SEARCH_DELAY_MS = 300;
 export type PickTab = 'categories' | 'products' | 'pages';
 type Tab = PickTab;
 type Row = { id: string; name: string; detail: string; extra: string };
-type Page = { rows: Row[]; total: number };
+/** `site`: pages without Analytics, listed with their AI citations and titles. */
+type Page = { rows: Row[]; total: number; site?: boolean };
 
 const categoryRow = (c: FocusCategory): Row => ({
   id: c.id,
@@ -57,6 +59,13 @@ const pageRow = (p: PickerPage): Row => ({
   name: p.path,
   detail: formatNumber(p.sessions),
   extra: formatNumber(p.aiSessions),
+});
+
+const listedPageRow = (p: PickerPage): Row => ({
+  id: p.path,
+  name: p.path,
+  detail: formatNumber(p.citations ?? 0),
+  extra: p.title ?? '—',
 });
 
 const productRow = (p: PickerProduct): Row => ({
@@ -98,7 +107,13 @@ export function SuggestionPicksDialog({
     async (offset: number): Promise<Page | null> => {
       if (tab === 'pages') {
         const result = await listPickerPages(brandId, { search: query, offset });
-        return result ? { rows: result.pages.map(pageRow), total: result.total } : null;
+        if (!result) return null;
+        const site = result.from === 'site';
+        return {
+          rows: result.pages.map(site ? listedPageRow : pageRow),
+          total: result.total,
+          site,
+        };
       }
       if (tab === 'categories') {
         const result = await listFocusCategories(brandId, {
@@ -132,13 +147,14 @@ export function SuggestionPicksDialog({
   const current = loaded?.key === key ? loaded : null;
   const page = current?.page ?? null;
   const failed = current !== null && current.page === null;
+  const columns = tab === 'pages' && page?.site ? 'sitePages' : tab;
 
   const more = async () => {
     if (!page) return;
     setLoadingMore(true);
     const next = await load(page.rows.length);
     setLoadingMore(false);
-    if (next) setLoaded({ key, page: { rows: [...page.rows, ...next.rows], total: next.total } });
+    if (next) setLoaded({ key, page: { ...next, rows: [...page.rows, ...next.rows] } });
   };
 
   const count = picks.categories.length + picks.products.length + picks.pages.length;
@@ -226,9 +242,9 @@ export function SuggestionPicksDialog({
             )}
           >
             <span />
-            <span>{t(`columns.${tab}.name`)}</span>
-            <span className="text-end">{t(`columns.${tab}.detail`)}</span>
-            <span className="hidden text-end sm:block">{t(`columns.${tab}.extra`)}</span>
+            <span>{t(`columns.${columns}.name`)}</span>
+            <span className="text-end">{t(`columns.${columns}.detail`)}</span>
+            <span className="hidden text-end sm:block">{t(`columns.${columns}.extra`)}</span>
           </div>
           <div className="space-y-0.5 pt-1.5">
             {page === null && !failed ? (
@@ -238,7 +254,9 @@ export function SuggestionPicksDialog({
             ) : failed ? (
               <p className="py-6 text-center text-sm text-muted-foreground">{t('loadFailed')}</p>
             ) : page!.rows.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">{t('empty')}</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t(tab === 'pages' && !query.trim() ? 'noPages' : 'empty')}
+              </p>
             ) : (
               page!.rows.map((row) => {
                 const checked = pickedIds.has(row.id);

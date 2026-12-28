@@ -21094,6 +21094,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "Scritto a partire da {page}, una pagina scelta da te",
         "aiAssistants": "Assistenti IA",
         "pickedLabel": "Pagina scelta",
         "pickedTooltip": "Hai scelto {page} per questa lista ({sessions} visite negli ultimi 28 giorni).",
@@ -21222,6 +21223,7 @@
         "noSourceData": "Quella fonte non ha ancora nulla di nuovo da suggerire."
       },
       "picks": {
+        "noPages": "Ancora nessuna pagina. Appariranno quando l'elenco delle pagine del sito sarà letto con il primo monitoraggio.",
         "title": "Scegli da dove vengono i suggerimenti",
         "description": "La prossima lista viene scritta solo da questi. Un prodotto scelto non ha bisogno di dati di vendita.",
         "descriptionPages": "La prossima lista viene scritta solo da queste pagine: le domande a cui rispondono, non i loro URL.",
@@ -21236,6 +21238,11 @@
           "pages": "Cerca pagine…"
         },
         "columns": {
+          "sitePages": {
+            "name": "Pagina",
+            "detail": "Citazioni AI",
+            "extra": "Titolo"
+          },
           "categories": {
             "name": "Categoria",
             "detail": "Prodotti",

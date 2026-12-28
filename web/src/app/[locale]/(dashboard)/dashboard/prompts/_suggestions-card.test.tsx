@@ -1231,7 +1231,13 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     await openMenu();
     const before = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(before.textContent).not.toContain('Catalog only');
-    expect(tiles()).toEqual(['DataPick a source', 'TopicsPick topics', 'KeywordsPaste or upload']);
+    // Its pages, though it has no Analytics.
+    expect(tiles()).toEqual([
+      'DataPick a source',
+      'TopicsPick topics',
+      'PagesPick your URLs',
+      'KeywordsPaste or upload',
+    ]);
     await act(async () => root.unmount());
     root = createRoot(container);
 
