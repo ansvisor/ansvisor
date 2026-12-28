@@ -51,6 +51,14 @@ export const NAV_GROUP_HINT = 'text-[11px] leading-4 text-muted-foreground';
 export const NAV_ITEM =
   'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors';
 
+/**
+ * A row at the menu's foot (Guide, Chat, Integrations, MCP) is as tall as
+ * icons alone as it is with its name: a menu that opens under the pointer
+ * must not move another row there (28 Dec 2026: a click on Integrations'
+ * icon opened Chat). Everything under these rows keeps its height too.
+ */
+export const FOOT_ROW = 'min-h-8';
+
 /** The menu's bottom row of buttons (collapse, theme, pin): the items' gray, not the button's black. */
 export const MENU_BOTTOM_BUTTON =
   'h-8 w-8 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
