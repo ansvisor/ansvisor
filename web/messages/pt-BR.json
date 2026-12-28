@@ -827,6 +827,7 @@
       "requestIntegrations": "Pedir uma integração exige um plano",
       "changeChatSettings": "Alterar as configurações do Chat exige um plano",
       "changeTags": "Alterar tags exige um plano",
+      "changeTopic": "Mudar um tópico exige um plano",
       "removeTags": "Remover tags exige um plano",
       "addActions": "Adicionar ações requer um plano",
       "setFrequency": "Mudar a frequência exige um plano",
@@ -21684,6 +21685,18 @@
       "removed": "{count, plural, one {Tags removidas de # Prompt} other {Tags removidas de # Prompts}}",
       "saveFailed": "Não foi possível salvar as tags. Tente novamente."
     },
+    "bulkTopic": {
+      "bulkButton": "Tópico",
+      "title": "Mudar de tópico",
+      "lead": "{count, plural, one {Mova o Prompt para outro tópico. O rastreamento e os resultados continuam iguais.} other {Mova os # Prompts selecionados para outro tópico. O rastreamento e os resultados continuam iguais.}}",
+      "newTopic": "Novo tópico…",
+      "newName": "Nome do novo tópico",
+      "same": "{count, plural, one {O Prompt já está neste tópico.} other {Os Prompts selecionados já estão neste tópico.}}",
+      "save": "{count, plural, one {Mover # Prompt} other {Mover # Prompts}}",
+      "done": "{count, plural, one {# Prompt movido para {topic}} other {# Prompts movidos para {topic}}}",
+      "loadFailed": "Não foi possível carregar seus tópicos. Feche esta janela e tente de novo.",
+      "saveFailed": "Não foi possível mudar o tópico. Tente de novo."
+    },
     "bulkDelete": {
       "progress": "Excluindo {done} de {total} Prompts…",
       "failed": "{count, plural, one {Falha ao excluir o Prompt.} other {Falha ao excluir os Prompts.}}",
@@ -22521,6 +22534,7 @@
       "pause": "Pausar rastreamento",
       "resume": "Retomar rastreamento",
       "frequency": "Frequência…",
+      "topic": "Mudar de tópico…",
       "improve": "Melhorar posição…",
       "openSuggestion": "Abrir sugestão de conteúdo",
       "suggesting": "Escrevendo uma sugestão…",

@@ -2,7 +2,7 @@
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
 keywords: [focus mode, full screen, fullscreen, hide the menu, bigger table, more rows, exit focus mode, select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, source column, source filter, where a prompt came from, prompt source, added by hand, added directly, imported prompts, prompts from search console, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, new answers arriving, answers per platform, progress bar, segments, segmented bar, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform]
-synonyms: [prompt list, my prompts, prompt table, tracked queries]
+synonyms: [prompt list, my prompts, prompt table, tracked queries, change topic, move prompts to another topic, wrong topic, bulk topic]
 plan: all
 updated: 2026-12-28
 last_checked: 2026-12-24
@@ -272,7 +272,13 @@ Select prompts and choose **Find and replace**. For example, find **Paris** and 
 
 ## Select every prompt matching the filters
 
-The box at the top of the **Prompt** column ticks every prompt on the page. When more prompts match your search and filters than one page shows, a line above the table says so: **Select all N matching prompts** ticks them all, on every page. Then **Pause**, **Resume**, **Tags**, **Platforms**, **Locations** and **Delete** act on all of them, and the selection stays while the table reloads after a change. **Clear selection**, or changing a filter or the search, starts over.
+The box at the top of the **Prompt** column ticks every prompt on the page. When more prompts match your search and filters than one page shows, a line above the table says so: **Select all N matching prompts** ticks them all, on every page. Then **Pause**, **Resume**, **Topic**, **Tags**, **Platforms**, **Locations** and **Delete** act on all of them, and the selection stays while the table reloads after a change. **Clear selection**, or changing a filter or the search, starts over.
+
+## Change the topic of prompts
+
+Tick prompts in the table and click **Topic** in the bar, or open one prompt's **…** menu and choose **Change topic…**. Pick one of your topics, or **New topic…** and type its name, then click **Move N prompts**. Prompts already in that topic stay where they are.
+
+Their tracking and past results don't change. The Topics page and the topic filters count them under the new topic from then on, their earlier answers included. Only admins and managers can change topics.
 
 ## Pause or resume several prompts
 
@@ -284,7 +290,7 @@ Resumed prompts are tracked straight away, not at the next daily run. One alread
 
 ## Open a prompt or act on it
 
-Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.
+Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Change topic…**, **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.
 
 When an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.
 

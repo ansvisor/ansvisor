@@ -6778,7 +6778,11 @@
         "prompt list",
         "my prompts",
         "prompt table",
-        "tracked queries"
+        "tracked queries",
+        "change topic",
+        "move prompts to another topic",
+        "wrong topic",
+        "bulk topic"
       ],
       "plan": "all",
       "updated": "2026-12-28",
@@ -6941,7 +6945,11 @@
         },
         {
           "heading": "Select every prompt matching the filters",
-          "text": "The box at the top of the **Prompt** column ticks every prompt on the page. When more prompts match your search and filters than one page shows, a line above the table says so: **Select all N matching prompts** ticks them all, on every page. Then **Pause**, **Resume**, **Tags**, **Platforms**, **Locations** and **Delete** act on all of them, and the selection stays while the table reloads after a change. **Clear selection**, or changing a filter or the search, starts over."
+          "text": "The box at the top of the **Prompt** column ticks every prompt on the page. When more prompts match your search and filters than one page shows, a line above the table says so: **Select all N matching prompts** ticks them all, on every page. Then **Pause**, **Resume**, **Topic**, **Tags**, **Platforms**, **Locations** and **Delete** act on all of them, and the selection stays while the table reloads after a change. **Clear selection**, or changing a filter or the search, starts over."
+        },
+        {
+          "heading": "Change the topic of prompts",
+          "text": "Tick prompts in the table and click **Topic** in the bar, or open one prompt's **…** menu and choose **Change topic…**. Pick one of your topics, or **New topic…** and type its name, then click **Move N prompts**. Prompts already in that topic stay where they are.\n\nTheir tracking and past results don't change. The Topics page and the topic filters count them under the new topic from then on, their earlier answers included. Only admins and managers can change topics."
         },
         {
           "heading": "Pause or resume several prompts",
@@ -6949,7 +6957,7 @@
         },
         {
           "heading": "Open a prompt or act on it",
-          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from."
+          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Change topic…**, **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from."
         }
       ]
     },

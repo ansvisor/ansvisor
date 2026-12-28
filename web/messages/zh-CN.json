@@ -827,6 +827,7 @@
       "requestIntegrations": "请求集成需要订阅方案",
       "changeChatSettings": "更改 Chat 设置需要订阅方案",
       "changeTags": "更改标签需要订阅方案",
+      "changeTopic": "更改主题需要订阅方案",
       "removeTags": "移除标签需要订阅方案",
       "addActions": "添加操作需要订阅方案",
       "setFrequency": "更改频率需要套餐",
@@ -21630,6 +21631,18 @@
       "removed": "{count, plural, other {已从 # 个 Prompt 移除标签}}",
       "saveFailed": "无法保存标签。请重试。"
     },
+    "bulkTopic": {
+      "bulkButton": "主题",
+      "title": "更改主题",
+      "lead": "{count, plural, other {将所选的 # 个 Prompt 移到另一个主题。其跟踪和结果保持不变。}}",
+      "newTopic": "新主题…",
+      "newName": "新主题的名称",
+      "same": "{count, plural, other {所选 Prompt 已在此主题中。}}",
+      "save": "{count, plural, other {移动 # 个 Prompt}}",
+      "done": "{count, plural, other {已将 # 个 Prompt 移到 {topic}}}",
+      "loadFailed": "无法加载主题。请关闭窗口后重试。",
+      "saveFailed": "无法更改主题。请重试。"
+    },
     "bulkDelete": {
       "progress": "正在删除 {done} / {total} 个 Prompt…",
       "failed": "{count, plural, other {删除 Prompt 失败。}}",
@@ -22467,6 +22480,7 @@
       "pause": "暂停追踪",
       "resume": "恢复追踪",
       "frequency": "频率…",
+      "topic": "更改主题…",
       "improve": "提升排名…",
       "openSuggestion": "打开内容建议",
       "suggesting": "正在撰写建议…",

@@ -827,6 +827,7 @@
       "requestIntegrations": "Entegrasyon istemek için bir plan gerekir",
       "changeChatSettings": "Chat ayarlarını değiştirmek bir plan gerektirir",
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
+      "changeTopic": "Konuyu değiştirmek bir plan gerektirir",
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
       "addActions": "Aksiyon eklemek için bir plan gerekir",
       "setFrequency": "Sıklığı değiştirmek için bir plan gerekir",
@@ -21674,6 +21675,18 @@
       "removed": "{count, plural, one {# prompt'tan etiketler kaldırıldı} other {# prompt'tan etiketler kaldırıldı}}",
       "saveFailed": "Etiketler kaydedilemedi. Tekrar deneyin."
     },
+    "bulkTopic": {
+      "bulkButton": "Konu",
+      "title": "Konuyu değiştir",
+      "lead": "{count, plural, one {Prompt'u başka bir konuya taşıyın. Takibi ve sonuçları olduğu gibi kalır.} other {Seçili # prompt'u başka bir konuya taşıyın. Takipleri ve sonuçları olduğu gibi kalır.}}",
+      "newTopic": "Yeni konu…",
+      "newName": "Yeni konunun adı",
+      "same": "{count, plural, one {Prompt zaten bu konuda.} other {Seçili prompt'lar zaten bu konuda.}}",
+      "save": "{count, plural, one {# prompt'u taşı} other {# prompt'u taşı}}",
+      "done": "{count, plural, one {# prompt {topic} konusuna taşındı} other {# prompt {topic} konusuna taşındı}}",
+      "loadFailed": "Konularınız yüklenemedi. Pencereyi kapatıp tekrar deneyin.",
+      "saveFailed": "Konu değiştirilemedi. Tekrar deneyin."
+    },
     "bulkDelete": {
       "progress": "{total} prompt'tan {done} tanesi siliniyor…",
       "failed": "{count, plural, one {Prompt silinemedi.} other {Prompt'lar silinemedi.}}",
@@ -22511,6 +22524,7 @@
       "pause": "Takibi duraklat",
       "resume": "Takibi sürdür",
       "frequency": "Sıklık…",
+      "topic": "Konuyu değiştir…",
       "improve": "Pozisyonu iyileştir…",
       "openSuggestion": "İçerik önerisini aç",
       "suggesting": "Öneri yazılıyor…",

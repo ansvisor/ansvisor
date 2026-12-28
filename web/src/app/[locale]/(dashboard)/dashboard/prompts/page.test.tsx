@@ -103,6 +103,8 @@ vi.mock('@/lib/visibility-reads', () => visibilityReads);
 // The brand's topics, as the Add Prompt dialog reads them: one unless a test says none.
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn() }));
 vi.mock('@/lib/actions/topic', () => topicActions);
+const promptTopic = vi.hoisted(() => ({ movePromptsToTopic: vi.fn() }));
+vi.mock('@/lib/actions/prompt-topic', () => promptTopic);
 const COFFEE_TOPIC = {
   id: 't1',
   brandId: 'b1',
@@ -1192,6 +1194,47 @@ describe('the Tags filter (#2378)', () => {
       (b) => b.textContent?.trim() === 'Add to 1 prompt',
     )!;
     expect(save.disabled).toBe(false);
+  });
+
+  it('moves the selected prompts to a new topic', async () => {
+    promptTopic.movePromptsToTopic.mockResolvedValue({
+      updated: 1,
+      unchanged: 0,
+      topic: { id: 't9', name: 'Tea' },
+    });
+    await renderTagged();
+    await selectRow(both.text);
+    const topicButton = [...container.querySelectorAll<HTMLButtonElement>('button')].filter(
+      (b) => b.textContent?.trim() === 'Topic' && b.className.includes('h-7 gap-1.5'),
+    );
+    expect(topicButton).toHaveLength(1);
+    await act(async () => topicButton[0].click());
+    await act(async () => {});
+    expect(dialog()!.textContent).toContain('Change topic');
+
+    await act(async () => dialog()!.querySelector<HTMLElement>('[role="combobox"]')!.click());
+    const choice = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.includes('New topic…'),
+    )!;
+    // Base UI picks the highlighted option: the pointer moves onto it first.
+    await act(async () => {
+      choice.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => choice.click());
+    const input = dialog()!.querySelector<HTMLInputElement>('#change-topic-name')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(
+        input,
+        'Tea',
+      );
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await saveDialog('Move 1 prompt');
+
+    expect(promptTopic.movePromptsToTopic).toHaveBeenCalledWith(expect.any(String), [both.id], {
+      name: 'Tea',
+    });
+    expect(toast.success).toHaveBeenCalledWith('1 prompt moved to Tea');
   });
 });
 

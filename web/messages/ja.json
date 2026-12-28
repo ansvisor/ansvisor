@@ -827,6 +827,7 @@
       "requestIntegrations": "連携をリクエストするにはプランが必要です",
       "changeChatSettings": "Chat設定の変更にはプランが必要です",
       "changeTags": "タグの変更にはプランが必要です",
+      "changeTopic": "トピックの変更にはプランが必要です",
       "removeTags": "タグの削除にはプランが必要です",
       "addActions": "アクションの追加にはプランが必要です",
       "setFrequency": "頻度を変更するにはプランが必要です",
@@ -21675,6 +21676,18 @@
       "removed": "{count, plural, other {#件のPromptからタグを削除しました}}",
       "saveFailed": "タグを保存できませんでした。もう一度お試しください。"
     },
+    "bulkTopic": {
+      "bulkButton": "トピック",
+      "title": "トピックを変更",
+      "lead": "{count, plural, other {選択した#件のPromptを別のトピックに移します。トラッキングと結果はそのまま残ります。}}",
+      "newTopic": "新しいトピック…",
+      "newName": "新しいトピックの名前",
+      "same": "{count, plural, other {選択したPromptはすでにこのトピックにあります。}}",
+      "save": "{count, plural, other {#件のPromptを移動}}",
+      "done": "{count, plural, other {#件のPromptを{topic}に移動しました}}",
+      "loadFailed": "トピックを読み込めませんでした。閉じてからもう一度お試しください。",
+      "saveFailed": "トピックを変更できませんでした。もう一度お試しください。"
+    },
     "bulkDelete": {
       "progress": "{total}件中{done}件のPromptを削除中…",
       "failed": "{count, plural, other {Promptの削除に失敗しました。}}",
@@ -22512,6 +22525,7 @@
       "pause": "追跡を一時停止",
       "resume": "追跡を再開",
       "frequency": "頻度…",
+      "topic": "トピックを変更…",
       "improve": "順位を改善…",
       "openSuggestion": "コンテンツ提案を開く",
       "suggesting": "提案を作成中…",

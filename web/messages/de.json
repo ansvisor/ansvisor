@@ -827,6 +827,7 @@
       "requestIntegrations": "Für Integrationsanfragen ist ein Tarif nötig",
       "changeChatSettings": "Das Ändern der Chat-Einstellungen erfordert ein Abo",
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
+      "changeTopic": "Das Ändern eines Themas erfordert ein Abo",
       "removeTags": "Das Entfernen von Tags erfordert ein Abo",
       "addActions": "Aktionen hinzufügen erfordert einen Plan",
       "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig",
@@ -21686,6 +21687,18 @@
       "removed": "{count, plural, one {Tags von # Prompt entfernt} other {Tags von # Prompts entfernt}}",
       "saveFailed": "Die Tags konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
+    "bulkTopic": {
+      "bulkButton": "Thema",
+      "title": "Thema ändern",
+      "lead": "{count, plural, one {Verschieben Sie den Prompt in ein anderes Thema. Tracking und Ergebnisse bleiben unverändert.} other {Verschieben Sie die # ausgewählten Prompts in ein anderes Thema. Tracking und Ergebnisse bleiben unverändert.}}",
+      "newTopic": "Neues Thema…",
+      "newName": "Name des neuen Themas",
+      "same": "{count, plural, one {Der Prompt gehört bereits zu diesem Thema.} other {Die ausgewählten Prompts gehören bereits zu diesem Thema.}}",
+      "save": "{count, plural, one {# Prompt verschieben} other {# Prompts verschieben}}",
+      "done": "{count, plural, one {# Prompt nach {topic} verschoben} other {# Prompts nach {topic} verschoben}}",
+      "loadFailed": "Ihre Themen konnten nicht geladen werden. Schließen Sie das Fenster und versuchen Sie es erneut.",
+      "saveFailed": "Das Thema konnte nicht geändert werden. Versuchen Sie es erneut."
+    },
     "bulkDelete": {
       "progress": "{done} von {total} Prompts werden gelöscht…",
       "failed": "{count, plural, one {Der Prompt konnte nicht gelöscht werden.} other {Die Prompts konnten nicht gelöscht werden.}}",
@@ -22523,6 +22536,7 @@
       "pause": "Tracking pausieren",
       "resume": "Tracking fortsetzen",
       "frequency": "Häufigkeit…",
+      "topic": "Thema ändern…",
       "improve": "Position verbessern…",
       "openSuggestion": "Inhaltsvorschlag öffnen",
       "suggesting": "Vorschlag wird geschrieben…",

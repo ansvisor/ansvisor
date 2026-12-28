@@ -827,6 +827,7 @@
       "requestIntegrations": "طلب عملية دمج يتطلب خطة",
       "changeChatSettings": "تغيير إعدادات Chat يتطلب خطة",
       "changeTags": "تغيير الوسوم يتطلب خطة",
+      "changeTopic": "تغيير الموضوع يتطلب خطة",
       "removeTags": "إزالة الوسوم تتطلب خطة",
       "addActions": "تتطلب إضافة الإجراءات خطة",
       "setFrequency": "يتطلب تغيير الوتيرة خطة",
@@ -21667,6 +21668,18 @@
       "removed": "{count, plural, zero {أُزيلت الوسوم من 0 Prompt} one {أُزيلت الوسوم من Prompt واحد} two {أُزيلت الوسوم من # Prompt} few {أُزيلت الوسوم من # Prompts} many {أُزيلت الوسوم من # Prompt} other {أُزيلت الوسوم من # Prompt}}",
       "saveFailed": "تعذّر حفظ الوسوم. يُرجى المحاولة مجددًا."
     },
+    "bulkTopic": {
+      "bulkButton": "الموضوع",
+      "title": "تغيير الموضوع",
+      "lead": "{count, plural, zero {انقل الـ Prompts المحددة إلى موضوع آخر. يبقى تتبعها ونتائجها كما هي.} one {انقل الـ Prompt إلى موضوع آخر. يبقى تتبعه ونتائجه كما هي.} two {انقل # Prompt محددين إلى موضوع آخر. يبقى تتبعهما ونتائجهما كما هي.} few {انقل # Prompts محددة إلى موضوع آخر. يبقى تتبعها ونتائجها كما هي.} many {انقل # Prompt محددًا إلى موضوع آخر. يبقى تتبعها ونتائجها كما هي.} other {انقل # Prompt محدد إلى موضوع آخر. يبقى تتبعها ونتائجها كما هي.}}",
+      "newTopic": "موضوع جديد…",
+      "newName": "اسم الموضوع الجديد",
+      "same": "{count, plural, zero {الـ Prompts المحددة موجودة بالفعل في هذا الموضوع.} one {الـ Prompt موجود بالفعل في هذا الموضوع.} two {الـ Prompts المحددة موجودة بالفعل في هذا الموضوع.} few {الـ Prompts المحددة موجودة بالفعل في هذا الموضوع.} many {الـ Prompts المحددة موجودة بالفعل في هذا الموضوع.} other {الـ Prompts المحددة موجودة بالفعل في هذا الموضوع.}}",
+      "save": "{count, plural, zero {نقل # Prompt} one {نقل Prompt واحد} two {نقل # Prompt} few {نقل # Prompts} many {نقل # Prompt} other {نقل # Prompt}}",
+      "done": "{count, plural, zero {لم يُنقل أي Prompt إلى {topic}} one {تم نقل Prompt واحد إلى {topic}} two {تم نقل # Prompt إلى {topic}} few {تم نقل # Prompts إلى {topic}} many {تم نقل # Prompt إلى {topic}} other {تم نقل # Prompt إلى {topic}}}",
+      "loadFailed": "تعذّر تحميل مواضيعك. أغلق النافذة وحاول مجددًا.",
+      "saveFailed": "تعذّر تغيير الموضوع. حاول مجددًا."
+    },
     "bulkDelete": {
       "progress": "جارٍ حذف {done} من أصل {total} من Prompts…",
       "failed": "{count, plural, zero {فشل حذف Prompts.} one {فشل حذف الـ Prompt.} two {فشل حذف الـ Prompts.} few {فشل حذف الـ Prompts.} many {فشل حذف الـ Prompts.} other {فشل حذف الـ Prompts.}}",
@@ -22504,6 +22517,7 @@
       "pause": "إيقاف التتبع مؤقتًا",
       "resume": "استئناف التتبع",
       "frequency": "الوتيرة…",
+      "topic": "تغيير الموضوع…",
       "improve": "تحسين الموضع…",
       "openSuggestion": "فتح اقتراح المحتوى",
       "suggesting": "جارٍ كتابة اقتراح…",
