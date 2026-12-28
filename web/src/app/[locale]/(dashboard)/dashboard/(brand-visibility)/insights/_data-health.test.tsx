@@ -173,6 +173,24 @@ describe('DataHealthCard', () => {
     expect(container.textContent).not.toContain('paused for a while');
   });
 
+  it('counts the prompts tracked after the run as soon as their answers are in', async () => {
+    const read = vi.fn(async () => health);
+    const run = {
+      runDays: { dayFrom: '2026-11-30', dayTo: '2026-11-30' },
+      lastRunAt: '2026-11-30T03:19:38Z',
+    };
+    const day = { ...filters, datePreset: '24h' as const };
+    await render(read, { filters: day, run });
+    await render(read, { filters: day, run: { ...run, answersUntil: '2026-11-30T13:54:00Z' } });
+    expect(read).toHaveBeenLastCalledWith(
+      BRAND,
+      expect.objectContaining({
+        completeTo: '2026-11-30',
+        askedBefore: '2026-11-30T13:54:00Z',
+      }),
+    );
+  });
+
   it('reads 24h before the first run as before', async () => {
     const read = vi.fn(async () => health);
     await render(read, { filters: { ...filters, datePreset: '24h' }, run: null });

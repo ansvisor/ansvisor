@@ -117,7 +117,8 @@ function GapList({
  * It shows buyers the data is complete, and says a day with no answer is a
  * day not tracked, never a day the brand wasn't named. Its own read, so a
  * failed one shows Retry here and never hides the page. On the 24-hour view
- * it counts the page's last finished run (`run`), and waits for it.
+ * it counts the page's last finished run (`run`) and the prompts tracked
+ * after it, and waits for it.
  */
 export function DataHealthCard({
   brandId,
@@ -164,13 +165,15 @@ export function DataHealthCard({
   const runFrom = run?.runDays?.dayFrom;
   const runTo = run?.runDays?.dayTo;
   const lastRunAt = run?.lastRunAt ?? null;
+  const answersUntil = run?.answersUntil ?? null;
   const args = useMemo(
     () =>
       dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic, stage }, new Date(), {
         runDays: runFrom && runTo ? { dayFrom: runFrom, dayTo: runTo } : null,
         lastRunAt,
+        answersUntil,
       }),
-    [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt],
+    [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt, answersUntil],
   );
   const key = `${brandId}|${JSON.stringify(args)}|${attempt}`;
   const range =
