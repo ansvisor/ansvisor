@@ -108,6 +108,7 @@ function startCounting(brandId, before) {
       const [trackedTexts] = await texts;
       const found = await getFollowUpSuggestionCandidates(brandId, trackedTexts, {
         limit: FOLLOW_UPS_COUNTED,
+        used: ['added', 'new'],
       });
       return found.length;
     }),

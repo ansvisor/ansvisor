@@ -64,7 +64,10 @@ describe('suggestionSourceCounts', () => {
       trackedTexts: ['tracked prompt'],
       waitingTexts: ['waiting one'],
     });
-    expect(followUps).toHaveBeenCalledWith('b1', ['tracked prompt'], { limit: 5000 });
+    expect(followUps).toHaveBeenCalledWith('b1', ['tracked prompt'], {
+      limit: 5000,
+      used: ['added', 'new'],
+    });
   });
 
   it('gives null for a source it could not count, and the others still', async () => {

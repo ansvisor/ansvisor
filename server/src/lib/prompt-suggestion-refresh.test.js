@@ -741,7 +741,8 @@ describe('refreshBrandSuggestions from one source (owner, 2026-12-24)', () => {
 
     expect(getGscSuggestionCandidates).not.toHaveBeenCalled();
     expect(getFollowUpSuggestionCandidates).toHaveBeenCalledWith('b1', expect.any(Array), {
-      limit: 50,
+      limit: 100,
+      used: ['added'],
     });
     // Two questions: one part, asked to write from them alone.
     expect(generateObject).toHaveBeenCalledTimes(1);
@@ -749,6 +750,46 @@ describe('refreshBrandSuggestions from one source (owner, 2026-12-24)', () => {
     expect(system).toContain('ONLY FROM WHAT IS LISTED');
     expect(system).toContain('sourceFollowUp on each');
     expect(inserted.map((r) => r.source)).toEqual(['chatgpt']);
+  });
+
+  it('fills the list from the follow-ups when some are skipped, and never past it', async () => {
+    const questions = Array.from({ length: 100 }, (_, i) => ({
+      question: `Want tip number ${i} for runners?`,
+      answers: 100 - i,
+    }));
+    getFollowUpSuggestionCandidates.mockResolvedValueOnce(questions);
+    // Each part leaves five of its 25 unwritten.
+    let call = 0;
+    generateObject.mockImplementation(async () => {
+      const part = call++;
+      return {
+        object: {
+          suggestions: partList(part)
+            .slice(0, 20)
+            .map((s, i) => ({
+              ...s,
+              text: `What is tip ${part}-${i} for runners?`,
+              sourceFollowUp: questions[part * 20 + i].question,
+            })),
+        },
+        usage: {},
+      };
+    });
+    await refreshBrandSuggestions('b1', {
+      orgId: 'o1',
+      log,
+      source: 'follow_up',
+      count: 50,
+      append: true,
+    });
+
+    expect(getFollowUpSuggestionCandidates).toHaveBeenCalledWith('b1', expect.any(Array), {
+      limit: 100,
+      used: ['added', 'new'],
+    });
+    // 63 asked for the 50: three parts, 60 written, 50 kept.
+    expect(generateObject).toHaveBeenCalledTimes(3);
+    expect(inserted).toHaveLength(50);
   });
 
   it('writes from the gaps alone, keeps the gap on the row and drops one off the business', async () => {
