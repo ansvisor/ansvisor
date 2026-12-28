@@ -307,6 +307,8 @@ export async function exportActionFor(
     {
       signals: evidence,
       createdAt: action.createdAt,
+      status: action.status,
+      events: detail.events,
       dueDate: action.dueDate,
       payload: action.payload ?? {},
       // As in the drawer: the counts and goal match the Affected rows.

@@ -272,7 +272,9 @@ The counts come from your own tracking, so they read the same for every kind of 
 
 ## A goal date that has passed
 
-The **Goal** is set for the action's due date, or 30 days after it was raised. Once that day has gone and the action is still open, **Goal date passed** shows under it, with **Set a new date**, which takes you to **Due date**. The date never moves on its own, so a missed goal stays visible.
+The **Goal** is set for the action's due date, or 30 days after work on it starts. While an action is **New**, the goal reads 30 days from today, so an old action you haven't started isn't late. The days start counting when it leaves New: when you change its status or finish its first task.
+
+Once the goal's day has gone and the action is still open, **Goal date passed** shows under it, with **Set a new date**, which takes you to **Due date**. The date doesn't move once work has started, so a missed goal stays visible.
 
 ## In your language
 

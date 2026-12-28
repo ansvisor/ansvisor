@@ -23,8 +23,37 @@ export const GAP_STEP_SHARE = 0.2;
 export const GAP_STEP_MAX = 10;
 /** Percentage points a topic's gap asks for above its rate now. */
 export const GAP_STEP_POINTS = 10;
-/** Days to the goal when the action has no due date. */
+/** Days to the goal, from the day work starts, when the action has no due date. */
 export const GOAL_DAYS = 30;
+
+/** A line of an action's History, as far as the goal's clock reads it. */
+export interface GoalEvent {
+  event: string;
+  data: Record<string, unknown>;
+  createdAt: string;
+}
+
+/**
+ * The day the goal's GOAL_DAYS run from, without a due date. An action still
+ * New hasn't been started, so its clock hasn't either: today. A started one
+ * keeps the day it first left New, oldest line first (History, status_changed),
+ * so a missed goal stays visible (D9). The day it was raised when neither says.
+ */
+export function goalStart(
+  action: { status?: string; createdAt: string },
+  events: readonly GoalEvent[] = [],
+  now: Date = new Date(),
+): Date {
+  if (action.status === 'new') return now;
+  let started: string | null = null;
+  for (const { event, data, createdAt } of events) {
+    if (event !== 'status_changed') continue;
+    // Set back to New: it starts again.
+    if (data.to === 'new') started = null;
+    else if (data.to === 'in_progress' || data.to === 'on_hold') started ??= createdAt;
+  }
+  return new Date(started ?? action.createdAt);
+}
 
 /** Families about something the brand had and lost. */
 const LOSS_FAMILIES: readonly StoryFamily[] = [

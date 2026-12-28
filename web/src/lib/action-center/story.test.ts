@@ -4,7 +4,7 @@ import messages from '../../../messages/en.json';
 import type { Signal } from '@/lib/signals/map';
 import { actionStory, goalDatePassed, storyFamily, type StoryFamily } from './story';
 import { affectedOf } from './affected';
-import { goalTarget } from './goal';
+import { goalStart, goalTarget } from './goal';
 
 // Days are read where the reader is; pin it so the fixtures' days hold anywhere.
 process.env.TZ = 'UTC';
@@ -479,6 +479,60 @@ describe('a passed goal date (UX audit AC-21, decision D9)', () => {
     expect(goalDatePassed(due('2026-11-01'), 'completed', now)).toBe(false);
     expect(goalDatePassed(due('2026-11-01'), 'dismissed', now)).toBe(false);
     expect(goalDatePassed(null, 'new', now)).toBe(false);
+  });
+});
+
+describe('the day a goal without a due date is counted from', () => {
+  const raised = '2026-10-09T12:00:00Z';
+  const now = new Date('2026-12-28T12:00:00Z');
+  const moved = (to: string, createdAt: string) => ({
+    event: 'status_changed',
+    data: { to },
+    createdAt,
+  });
+  const start = (status: string, events: ReturnType<typeof moved>[] = []) =>
+    goalStart({ status, createdAt: raised }, events, now).toISOString().slice(0, 10);
+
+  it('is today while nobody has started, so an old New action is never late', () => {
+    expect(start('new')).toBe('2026-12-28');
+    // Started once and set back to New: not started again.
+    expect(start('new', [moved('in_progress', '2026-10-20T09:00:00Z')])).toBe('2026-12-28');
+    const told = actionStory(
+      { signals: lostSeven, createdAt: raised, status: 'new', dueDate: null },
+      t,
+      format,
+    )!;
+    expect(goalDatePassed(told, 'new')).toBe(false);
+  });
+
+  it('is the day work started, and stays it', () => {
+    const events = [
+      moved('in_progress', '2026-11-20T09:00:00Z'),
+      moved('on_hold', '2026-12-01T09:00:00Z'),
+      moved('in_progress', '2026-12-10T09:00:00Z'),
+    ];
+    expect(start('in_progress', events)).toBe('2026-11-20');
+    const again = [
+      ...events,
+      moved('new', '2026-12-12T09:00:00Z'),
+      moved('in_progress', '2026-12-15T09:00:00Z'),
+    ];
+    expect(start('in_progress', again)).toBe('2026-12-15');
+  });
+
+  it('is the day it was raised when its History doesn’t say', () => {
+    expect(start('in_progress')).toBe('2026-10-09');
+    expect(start('completed', [moved('completed', '2026-11-20T09:00:00Z')])).toBe('2026-10-09');
+  });
+
+  it('never replaces a due date', () => {
+    const told = actionStory(
+      { signals: lostSeven, createdAt: raised, status: 'new', dueDate: '2026-11-01' },
+      t,
+      format,
+    )!;
+    expect(told.goal).toContain('by Nov 1.');
+    expect(goalDatePassed(told, 'new', now)).toBe(true);
   });
 });
 
