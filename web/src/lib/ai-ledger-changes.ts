@@ -83,7 +83,7 @@ const records = (v: unknown) => (Array.isArray(v) ? v.filter(isRecord) : []);
 
 /**
  * Analytics' revenue is one amount, in the property's currency when it's known
- * (00758): read as it is, since moneyList never adds an amount without one.
+ * (00755): read as it is, since moneyList never adds an amount without one.
  */
 function analyticsRevenue(v: unknown, currency: string | null): Money[] {
   const [first] = records(v);

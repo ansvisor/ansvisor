@@ -124,7 +124,7 @@ export interface LedgerTotals {
     revenue: number;
     /** Analytics' own AI sessions in the range (00760): what its revenue is divided by. */
     sessions: number | null;
-    /** The property's currency (00758); null while it isn't known. */
+    /** The property's currency (00755); null while it isn't known. */
     currency: string | null;
     prev: { purchases: number; revenue: number } | null;
     /** One order that makes much of the revenue or its change (one-order.ts). */

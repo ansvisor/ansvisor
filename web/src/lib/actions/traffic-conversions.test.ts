@@ -10,7 +10,7 @@ const rpc = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     rpc,
-    // The property's currency (brands.ga_currency, 00758).
+    // The property's currency (brands.ga_currency, 00755).
     from: () => ({
       select: () => ({
         eq: () => ({ maybeSingle: async () => ({ data: { ga_currency: 'TRY' }, error: null }) }),

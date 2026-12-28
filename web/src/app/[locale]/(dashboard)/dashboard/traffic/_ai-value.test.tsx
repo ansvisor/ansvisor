@@ -290,7 +290,7 @@ describe('AiValueSection', () => {
     );
   });
 
-  it('says so when the currency isn’t known yet, rather than leave a bare number (00758)', async () => {
+  it('says so when the currency isn’t known yet, rather than leave a bare number (00755)', async () => {
     const text = await renderSection(gaRevenueValue());
     expect(text).toContain('0.50 (currency not known yet) per session');
     expect(text).toContain(
