@@ -23521,6 +23521,7 @@
     "summary": {
       "label": "Riepilogo",
       "citations": "{count, plural, one {<b>#</b> citazione} other {<b>#</b> citazioni}} su {results, plural, one {# risultato monitorato} other {# risultati monitorati}}",
+      "citationsOf": "<b>{count, number}</b> di {total, plural, one {# citazione} other {# citazioni}} su {results, plural, one {# risultato monitorato} other {# risultati monitorati}}",
       "domains": "{count, plural, one {<b>#</b> dominio} other {<b>#</b> domini}}",
       "topSource": "la fonte più citata è <b>{domain}</b> ({share})",
       "askWhyText": "Perché le nostre citazioni sono cambiate? {summary}"
@@ -23663,6 +23664,7 @@
         "usage": "Utilizzo",
         "avgCitations": "Citazioni medie",
         "citations": "Citazioni",
+        "citationsTotal": "{count, number} in totale",
         "addCompetitor": "Aggiungi come concorrente",
         "sourceType": "Tipo di fonte",
         "competitorAnswers": "Risposte dei concorrenti",

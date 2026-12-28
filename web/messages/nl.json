@@ -23521,6 +23521,7 @@
     "summary": {
       "label": "Samenvatting",
       "citations": "{count, plural, one {<b>#</b> citaat} other {<b>#</b> citaten}} over {results, plural, one {# gevolgd resultaat} other {# gevolgde resultaten}}",
+      "citationsOf": "<b>{count, number}</b> van {total, plural, one {# citaat} other {# citaten}} over {results, plural, one {# gevolgd resultaat} other {# gevolgde resultaten}}",
       "domains": "{count, plural, one {<b>#</b> domein} other {<b>#</b> domeinen}}",
       "topSource": "de meest geciteerde bron is <b>{domain}</b> ({share})",
       "askWhyText": "Waarom zijn onze citaties veranderd? {summary}"
@@ -23663,6 +23664,7 @@
         "usage": "Gebruik",
         "avgCitations": "Gem. vermeldingen",
         "citations": "Vermeldingen",
+        "citationsTotal": "{count, number} totaal",
         "addCompetitor": "Toevoegen als concurrent",
         "sourceType": "Brontype",
         "competitorAnswers": "Antwoorden van concurrenten",

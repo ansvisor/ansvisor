@@ -23469,6 +23469,7 @@
     "summary": {
       "label": "摘要",
       "citations": "覆盖 {results, plural, other {# 个已追踪的结果}}，共 {count, plural, other {<b>#</b> 次引用}}",
+      "citationsOf": "覆盖 {results, plural, other {# 个已追踪的结果}}，{total, number} 次引用中的 <b>{count, number}</b> 次",
       "domains": "{count, plural, other {<b>#</b> 个域名}}",
       "topSource": "被引用最多的来源是 <b>{domain}</b>（{share}）",
       "askWhyText": "为什么我们的引用发生了变化？{summary}"
@@ -23611,6 +23612,7 @@
         "usage": "使用情况",
         "avgCitations": "平均引用数",
         "citations": "引用",
+        "citationsTotal": "共 {count, number}",
         "addCompetitor": "添加为竞争对手",
         "sourceType": "来源类型",
         "competitorAnswers": "竞争对手回答",

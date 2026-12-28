@@ -23514,6 +23514,7 @@
     "summary": {
       "label": "概要",
       "citations": "追跡された{results, plural, other {#件}}の結果で{count, plural, other {<b>#</b>件}}の引用",
+      "citationsOf": "追跡された{results, plural, other {#件}}の結果の引用{total, number}件中<b>{count, number}</b>件",
       "domains": "{count, plural, other {<b>#</b>ドメイン}}",
       "topSource": "最も引用されたソースは<b>{domain}</b>（{share}）",
       "askWhyText": "引用が変化した理由は？ {summary}"
@@ -23656,6 +23657,7 @@
         "usage": "使用状況",
         "avgCitations": "平均引用数",
         "citations": "引用数",
+        "citationsTotal": "合計{count, number}",
         "addCompetitor": "競合として追加",
         "sourceType": "ソースタイプ",
         "competitorAnswers": "競合の回答",

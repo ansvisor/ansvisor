@@ -23523,6 +23523,7 @@
     "summary": {
       "label": "Resumo",
       "citations": "{count, plural, one {<b>#</b> citação} other {<b>#</b> citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
+      "citationsOf": "<b>{count, number}</b> de {total, plural, one {# citação} other {# citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
       "domains": "{count, plural, one {<b>#</b> domínio} other {<b>#</b> domínios}}",
       "topSource": "a fonte mais citada é <b>{domain}</b> ({share})",
       "askWhyText": "Por que nossas citações mudaram? {summary}"
@@ -23665,6 +23666,7 @@
         "usage": "Uso",
         "avgCitations": "Média de citações",
         "citations": "Citações",
+        "citationsTotal": "{count, number} no total",
         "addCompetitor": "Adicionar como concorrente",
         "sourceType": "Tipo de fonte",
         "competitorAnswers": "Respostas de concorrentes",

@@ -890,9 +890,31 @@ describe('CitationsPage: the filters and the summary strip', () => {
     });
     await render('own');
     expect(strip()!.textContent).toBe(
-      '40 citations across 10 tracked results · 2 domains · the most cited source is ' +
+      '16 of 40 citations across 10 tracked results · 2 domains · the most cited source is ' +
         'acme.example (40.0%)',
     );
+  });
+
+  it("says the choice's citations over the URLs, as many as the rows add up to", async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(7),
+      rows: [row('acme.example', 'you'), row('reddit.com', 'forum')],
+      urlRows: [
+        {
+          url: 'https://acme.example/pricing',
+          domain: 'acme.example',
+          category: 'you',
+          title: 'Pricing',
+          models: ['gpt-5'],
+          totalCitations: 8,
+          resultsCiting: 3,
+          usagePct: 30,
+          articleType: null,
+        },
+      ],
+    });
+    await render('own');
+    expect(container.querySelector('[data-slot="citations-total"]')?.textContent).toBe('8 total');
   });
 
   it('is left out while there are no citations', async () => {
