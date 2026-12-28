@@ -104,6 +104,7 @@ import { isFirstDays } from '@/lib/insights-first-days';
 import { trendLines, type TrendMarkerData } from '@/lib/insights-trend';
 import { TopicHeatmap } from './_topic-heatmap';
 import { FunnelShareCard } from './_funnel-share';
+import { useKeepInPlace } from './_keep-in-place';
 import { funnelShare, hasStagedPrompts, type FunnelIntent } from '@/lib/insights-funnel';
 import { Opportunities } from './_opportunities';
 import { useOpportunities } from './_use-opportunities';
@@ -228,6 +229,29 @@ function modelName(value: string): string {
   return modelLabel(value.split(',')[0]);
 }
 
+/** The AI model filter: in the page's filters, and again on the cards far below them. */
+function ModelFilter({
+  value,
+  models,
+  onChange,
+}: {
+  value: string;
+  models: string[];
+  onChange: (model: string) => void;
+}) {
+  const t = useTranslations('common');
+  return (
+    <FilterSelect
+      label={t('aiModel')}
+      value={value}
+      allLabel={t('allPlatforms')}
+      options={models.map((m) => ({ value: m, label: modelName(m) }))}
+      display={modelName}
+      onChange={onChange}
+    />
+  );
+}
+
 /**
  * The Overview's filters (the redesign): the date range on Visibility's tabs
  * row (TabDateRange), a custom range's dates, the funnel stage and the
@@ -287,12 +311,9 @@ function FilterBar({
       />
 
       {/* Model filter: each value is a comma-separated slug list, a provider family. */}
-      <FilterSelect
-        label={t('aiModel')}
+      <ModelFilter
         value={filters.model}
-        allLabel={t('allPlatforms')}
-        options={availableModels.map((m) => ({ value: m, label: modelName(m) }))}
-        display={modelName}
+        models={availableModels}
         onChange={(model) => set({ model })}
       />
     </div>
@@ -841,6 +862,24 @@ export default function InsightsPage() {
     loadData(newFilters);
   };
 
+  // The AI model filter on a card far down the page (owner, 29 Dec 2026): it
+  // filters the whole tab, and the card stays where it is on the screen.
+  const holdInPlace = useKeepInPlace(isLoading);
+  const lowerCards = useRef<HTMLDivElement>(null);
+  const cardModelFilter =
+    availableModels.length > 1 || filters.model ? (
+      <div className="min-w-0" data-card-image="skip" data-slot="card-model-filter">
+        <ModelFilter
+          value={filters.model}
+          models={availableModels}
+          onChange={(model) => {
+            holdInPlace(lowerCards.current);
+            handleFilterChange({ ...filters, model });
+          }}
+        />
+      </div>
+    ) : null;
+
   // The tab's read failed: read it all again.
   const retry = () => loadData();
   // Some sections' reads failed: read only those again, as the page does by itself.
@@ -1246,7 +1285,7 @@ export default function InsightsPage() {
         <div className="relative">
           {isRefetching && (
             <div className="absolute inset-0 z-10 flex items-start justify-center rounded-lg bg-background/50 pt-32">
-              <div className="flex items-center rounded-md border bg-background p-2.5 shadow-sm">
+              <div className="sticky top-32 flex items-center rounded-md border bg-background p-2.5 shadow-sm">
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
             </div>
@@ -1451,12 +1490,13 @@ export default function InsightsPage() {
 
                 {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010). */}
                 {(funnel || heatmapColumns) && (
-                  <div className="flex flex-wrap items-start gap-4">
+                  <div ref={lowerCards} className="flex flex-wrap items-start gap-4">
                     {funnel && (
                       <FunnelShareCard
                         className="min-w-0 flex-[1_1_340px] lg:max-w-md"
                         share={funnel}
                         names={competitorNames}
+                        filter={cardModelFilter}
                       />
                     )}
                     {heatmapColumns && topicCompetitors && (
@@ -1464,6 +1504,7 @@ export default function InsightsPage() {
                         className="min-w-0 flex-[2_1_560px]"
                         topics={topicCompetitors}
                         columns={heatmapColumns}
+                        filter={cardModelFilter}
                       />
                     )}
                   </div>

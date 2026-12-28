@@ -1322,6 +1322,39 @@ describe('the Share of funnel card', () => {
     expect(card()!.textContent).toContain('Northbound has 80.0% of answers and you 20.0%');
   });
 
+  it('carries the page’s AI model filter, so the platform is picked without scrolling up (owner, 29 Dec 2026)', async () => {
+    actions.getBrandFilterOptions.mockResolvedValue({
+      regions: [],
+      models: ['gpt-5-5', 'gemini-3-pro'],
+    } as never);
+    actions.getInsightsData.mockResolvedValue(
+      funnel([
+        { intent: 'best-top', prompts: 4, answers: 60, mentions: 2, competitors: { c1: 8 } },
+      ]),
+    );
+    await render();
+    const inCard = () =>
+      card()!.querySelector<HTMLElement>('[role="combobox"][aria-label="AI Model"]')!;
+    expect(inCard().textContent).toMatch(/^AI Model:All/);
+    await act(async () => inCard().click());
+    const option = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Gemini',
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+    expect(actions.getInsightsData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ model: 'gemini-3-pro' }),
+    );
+    // The page's own filter shows it too: one choice, in both places.
+    const all = [...container.querySelectorAll('[role="combobox"][aria-label="AI Model"]')];
+    expect(all.length).toBeGreaterThan(1);
+    for (const button of all) expect(button.textContent).toMatch(/^AI Model:Gemini/);
+    actions.getBrandFilterOptions.mockResolvedValue({ regions: [], models: [] });
+  });
+
   it('is left out when no answered prompt has a stage, or the read has none', async () => {
     actions.getInsightsData.mockResolvedValue(
       funnel([{ intent: null, prompts: 4, answers: 60, mentions: 2, competitors: {} }]),
