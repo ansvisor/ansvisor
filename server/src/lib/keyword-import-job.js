@@ -54,6 +54,7 @@ import {
   importCaps,
   keywordImportModelId,
   keywordKey,
+  keywordTokens,
   partBatches,
   roundParts,
   startsTicked,
@@ -222,6 +223,20 @@ const topicPlace = (id) => Number(/^T(\d+)$/i.exec(String(id ?? '').trim())?.[1]
 const PROMPT_MAX = 300;
 
 /**
+ * The keywords a prompt's text holds every word of, by keywordTokens. Only
+ * the longest: "rent a flat in Ankara" is about "flat for rent ankara", and
+ * the plain "flat for rent" keeps waiting for a prompt of its own.
+ */
+export function keywordsInText(text, keywords) {
+  const words = new Set(keywordTokens(text));
+  const held = keywords
+    .map((keyword) => ({ keyword, tokens: new Set(keywordTokens(keyword.text)) }))
+    .filter(({ tokens }) => tokens.size > 0 && [...tokens].every((w) => words.has(w)));
+  const longest = Math.max(0, ...held.map(({ tokens }) => tokens.size));
+  return held.filter(({ tokens }) => tokens.size === longest).map(({ keyword }) => keyword);
+}
+
+/**
  * A call's answer as suggestion rows. `groups`: the call's groups in the
  * order they were given (G1, G2…). A prompt repeating a tracked prompt, a
  * waiting suggestion or one written before it is left out and counted in
@@ -273,6 +288,8 @@ export function rowsFromAnswer({
         .filter(Boolean);
       // A picked keyword's part is written for that one alone.
       if (group.picked && !covers.length) covers.push(...group.keywords);
+      // The model named none of them: the text says which it asks about.
+      if (!covers.length) covers.push(...keywordsInText(text, group.keywords));
       // Used too when the prompt repeats one the brand has: that one asks it.
       for (const k of covers) used.add(keywordKey(k.text));
       if (seen.has(key)) {

@@ -214,6 +214,41 @@ describe('rowsFromAnswer', () => {
     expect([...used]).toEqual(['one tent']);
   });
 
+  it('reads the keyword from the text when the model names none', () => {
+    const keywords = [
+      { text: 'kiralık daire', volume: 900 },
+      { text: 'şanlıurfa kiralık daire', volume: 200 },
+      { text: 'muğla kiralık daireler', volume: 100 },
+    ];
+    const say = (text, named) => {
+      const { rows, used } = rowsFromAnswer({
+        answer: {
+          groups: [{ group: 'G1', prompts: [{ text, stage: 'choose', keywords: named }] }],
+        },
+        groups: [group('a', 'Kiralık daire', { keywords })],
+        brandId: 'b1',
+        importId: 'imp1',
+        topicsByKey: new Map(),
+        seen: new Set(),
+      });
+      return [rows[0].source_data.keywords, rows[0].est_volume, used.size];
+    };
+    // The longest one only: the plain keyword waits for a prompt of its own.
+    expect(say('Şanlıurfa kiralık daire fiyatları ne kadar?', [])).toEqual([
+      ['şanlıurfa kiralık daire'],
+      200,
+      1,
+    ]);
+    expect(say("Muğla'da kiralık daire arıyorum", ['muğla kiralik ev'])).toEqual([
+      ['muğla kiralık daireler'],
+      100,
+      1,
+    ]);
+    // Named by the model, or held by none: as before.
+    expect(say('Şanlıurfa kiralık daire bul', ['kiralık daire'])[0]).toEqual(['kiralık daire']);
+    expect(say('Ev tutarken nelere bakmalıyım?', [])).toEqual([[], null, 0]);
+  });
+
   it("keeps a group's own stage, and the model's only for a group without one", () => {
     const { rows } = rowsFromAnswer({
       answer: {
