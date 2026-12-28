@@ -6203,6 +6203,9 @@
         "250 suggestions",
         "bigger list",
         "keep suggestions",
+        "rows per page",
+        "more rows",
+        "next page",
         "earlier suggestions",
         "200 suggestions",
         "list full",
@@ -6382,7 +6385,7 @@
         },
         {
           "heading": "New lists add up",
-          "text": "Suggestions stay until you add, dismiss or clear them. **Find New Prompts** puts its new list on top, under a **New** heading, and your earlier suggestions stay below under **Earlier**, so two lists of 100 make 200. A list keeps up to 500 suggestions waiting; past that, track, dismiss or clear some before finding more. New suggestions don't repeat ones already waiting."
+          "text": "Suggestions stay until you add, dismiss or clear them. **Find New Prompts** puts its new list on top, under a **New** heading, and your earlier suggestions stay below under **Earlier**, so two lists of 100 make 200. A list keeps up to 500 suggestions waiting; past that, track, dismiss or clear some before finding more. New suggestions don't repeat ones already waiting.\n\nThe list shows 50 rows a page. Under it, **Rows per page** changes that to 100, 250, 500 or 1000; your browser keeps the choice. **Track All** and **Clear All** take every page."
         },
         {
           "heading": "Download the suggestions",

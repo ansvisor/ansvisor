@@ -1537,6 +1537,33 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     ]);
   });
 
+  it('lists fifty rows a page, numbered on, with a list’s heading on each page', async () => {
+    window.localStorage.removeItem('ansvisor.suggestions.pageSize');
+    const list = Array.from({ length: 120 }, (_, i) => ({
+      ...suggestion(i + 1),
+      generatedAt: i < 60 ? '2026-12-28T10:00:00.000Z' : '2026-12-27T10:00:00.000Z',
+    }));
+    await show('', [], null, list);
+    const items = () => container.querySelectorAll('li.grid');
+    const headings = () =>
+      [...container.querySelectorAll('[data-slot="suggestion-batch"]')].map((h) => h.textContent);
+    const pager = () => container.querySelector('[data-slot="table-pager"]')!;
+    const next = () =>
+      [...pager().querySelectorAll('button')].find((b) => b.textContent === 'Next')!;
+    expect(items()).toHaveLength(50);
+    expect(pager().textContent).toContain('1–50 of 120');
+    expect(headings()).toHaveLength(1);
+
+    await act(async () => next().click());
+    expect(items()).toHaveLength(50);
+    expect(items()[0].textContent).toContain('51');
+    // The newest list goes on, then the earlier one starts.
+    expect(headings()).toHaveLength(2);
+    await act(async () => next().click());
+    expect(items()).toHaveLength(20);
+    expect(next().disabled).toBe(true);
+  });
+
   it('says so when the catalog has nothing to write from', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_catalog' });
     await show('', [], store);
@@ -2617,6 +2644,7 @@ describe('SuggestionsCard — locked preview at the plan limit (#3810)', () => {
 
 describe('a long list', () => {
   it('draws no row again for a letter typed in the search that keeps it', async () => {
+    window.localStorage.setItem('ansvisor.suggestions.pageSize', '500');
     await render(200);
     expect(container.querySelectorAll('ul > li')).toHaveLength(200);
     const field = openSearch(container);
@@ -2628,6 +2656,7 @@ describe('a long list', () => {
     expect(field.value).toBe('p');
     expect(container.querySelectorAll('ul > li')).toHaveLength(200);
     expect(rowsDrawn.count).toBe(0);
+    window.localStorage.removeItem('ansvisor.suggestions.pageSize');
   });
 });
 
