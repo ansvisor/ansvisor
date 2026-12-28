@@ -21,7 +21,7 @@ The **Pages** tab of **AI Traffic & Revenue** answers which pages get AI visits,
 - **Broken AI links**: pages AI visitors landed on that don't exist.
 - **All pages**: every page with AI visits, citations, traffic or a sitemap entry in the range.
 
-When Google Analytics runs inside a Shopify custom pixel, it reports the pixel's own long address (`/web-pixels@…/sandbox/modern/…`). Ansvisor reads it as the page the visitor was on, and adds both together. This also covers days already stored.
+When Google Analytics runs inside a Shopify custom pixel, it reports the pixel's own long address. Ansvisor reads it as the page the visitor was on, and adds both together. This also covers days already stored.
 
 ## Next steps from a page
 
