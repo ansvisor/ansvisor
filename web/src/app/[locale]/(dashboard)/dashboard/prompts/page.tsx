@@ -5520,7 +5520,7 @@ function AllPromptsTab({
                 data-action="prompts.suggestPrompts"
                 title={tPrompts('suggestButton.title')}
                 onClick={onSuggestPrompts}
-                className="ms-auto h-8 shrink-0 gap-1.5 border-gold bg-card text-xs dark:border-gold dark:bg-card shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
+                className="ms-auto h-8 shrink-0 gap-1.5 border-gold text-xs shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 {tPrompts('suggestButton.label')}
