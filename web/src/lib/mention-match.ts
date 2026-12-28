@@ -1,3 +1,4 @@
+import { withoutAnswerSources } from '@/lib/answer-sources';
 import { stripEntityMarkup } from '@/lib/entity-markup';
 
 /**
@@ -6,7 +7,7 @@ import { stripEntityMarkup } from '@/lib/entity-markup';
  * case-insensitive whole word, with a Unicode boundary only on a side where
  * the name ends in a letter or number of a space-separated script, in the
  * answer as its reader sees it (ChatGPT's entity tags read as their names,
- * links as their labels, bare URLs dropped).
+ * links as their labels, bare URLs dropped, Google AI Mode's sources left out).
  */
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
@@ -30,6 +31,19 @@ function namesRegex(terms: string[]): RegExp | null {
     (a, b) => b.length - a.length,
   );
   return unique.length > 0 ? new RegExp(unique.map(namePattern).join('|'), 'giu') : null;
+}
+
+/**
+ * A site's name by its first part, "Acme" for "acme.com", as tracking counts
+ * it (server/src/lib/site-names.js, which also decides whether it counts):
+ * only for quoting an answer that names the brand no other way.
+ */
+function siteStemRegex(terms: string[]): RegExp | null {
+  const stems = terms
+    .map((t) => /^([\p{L}\p{N}][\p{L}\p{N}-]{2,})(?:\.[a-z]{2,}){1,2}$/iu.exec(t.trim())?.[1])
+    .filter((stem): stem is string => !!stem)
+    .map((stem) => stem[0].toUpperCase() + stem.slice(1).toLowerCase());
+  return stems.length > 0 ? new RegExp([...new Set(stems)].map(namePattern).join('|'), 'u') : null;
 }
 
 /** Whether a text names one of the terms, as tracking finds a name. */
@@ -83,7 +97,7 @@ function tablesAsProse(text: string): string {
  */
 export function answerProse(response: string): string {
   return tablesAsProse(
-    stripUrls(stripEntityMarkup(response)).replace(
+    stripUrls(withoutAnswerSources(stripEntityMarkup(response))).replace(
       /^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+)/gm,
       '',
     ),
@@ -103,7 +117,7 @@ const EXCERPT_RADIUS = 110;
  */
 export function mentionExcerpt(response: string, brandTerms: string[]): string {
   const prose = answerProse(response);
-  const match = namesRegex(brandTerms)?.exec(prose);
+  const match = namesRegex(brandTerms)?.exec(prose) ?? siteStemRegex(brandTerms)?.exec(prose);
   if (!match) return cut(prose, 0, EXCERPT_RADIUS * 2);
   return cut(prose, match.index - EXCERPT_RADIUS, match.index + match[0].length + EXCERPT_RADIUS);
 }
