@@ -82,6 +82,8 @@ export async function readInviteNudge(brandId: string): Promise<InviteFinding | 
     if (answers.error) return null;
     const topRival = summarizeFirstResults(
       ((answers.data ?? []) as FirstAnswerRow[]).map(firstAnswerOf),
+      // Only who is ahead: how many answers are due isn't said here.
+      [],
     ).topRival;
     if (topRival) return pickInviteFinding({ topRival, lostPrompts: 0, firstVisit: null });
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -160,6 +160,9 @@ export function useTrackNow({
   return {
     /** The active prompts with no answers yet, those asked for here aside. */
     noAnswers,
+    /** The active prompts, and those with an answer. */
+    activeCount: activeIds.size,
+    answeredCount: activeIds.size - (withoutAnswers ?? []).filter((id) => activeIds.has(id)).length,
     /** Asked for here and still without answers, for TRACK_NOW_ARRIVING_MS. */
     arriving,
     /** Asked for here in the last TRACK_NOW_SETTLE_MS: its later answers still land. */
@@ -175,24 +178,30 @@ export function useTrackNow({
 }
 
 /**
- * "● 3 prompts have no answers yet · Track now" in the table's status line,
+ * "● 7 of 10 prompts answered · Track now" in the table's status line,
  * then "● Tracking 3 prompts now · See answers" once a run starts. Track now
  * is left out for those who can't track (the line isn't shown to them).
  */
 export function TrackNowLine({
   count,
+  answered,
+  active,
   starting,
   startedCount,
   onTrack,
 }: {
   /** Active prompts with no answers yet. */
   count: number;
+  /** Active prompts with an answer, of `active`. */
+  answered: number;
+  active: number;
   starting: boolean;
   /** The run started from here, if any. */
   startedCount: number | null;
   onTrack: () => void;
 }) {
   const t = useTranslations('prompts.trackNow');
+  const format = useFormatter();
   if (count === 0 && startedCount === null && !starting) return null;
   const linkClass =
     'rounded-sm font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
@@ -216,7 +225,7 @@ export function TrackNowLine({
         <p
           data-track-now="waiting"
           className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
-          title={t('hint')}
+          title={t('hint', { count })}
         >
           <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
           {starting ? (
@@ -226,7 +235,7 @@ export function TrackNowLine({
             </span>
           ) : (
             <>
-              <span>{t('count', { count })}</span>
+              <span>{t('answered', { answered: format.number(answered), active })}</span>
               <span aria-hidden>·</span>
               <button
                 type="button"

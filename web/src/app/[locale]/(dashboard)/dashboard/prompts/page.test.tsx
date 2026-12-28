@@ -484,6 +484,7 @@ describe("Tracked Prompts in a brand's first days", () => {
     });
     firstResults.getFirstResults.mockResolvedValue({
       answers: 4,
+      due: { prompts: 2, platforms: 2, answers: 4 },
       answersWithBrand: 2,
       leaders: { p1: { name: 'Profound', position: 1 } },
       topRival: { name: 'Profound', promptIds: ['p1'] },
@@ -495,7 +496,9 @@ describe("Tracked Prompts in a brand's first days", () => {
   it('says how the first answers went, lists the furthest behind first and names who leads', async () => {
     await render(false);
     expect(firstResults.getFirstResults).toHaveBeenCalledWith('b1');
-    expect(container.textContent).toContain("Your first results are in: you're in 2 of 4 answers.");
+    expect(container.textContent).toContain(
+      "2 prompts × 2 platforms = 4 answers. You're in 2 of them.",
+    );
     expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
     expect(rows()[0]).toContain('Best coffee subscription?');
     expect(rows()[0]).toContain('Profound #1');
@@ -2259,7 +2262,7 @@ describe('Track now', () => {
     // Asked of the table's own read, not read on their own once the rows are in.
     expect(actions.getPromptsPageData).toHaveBeenCalledOnce();
     expect(actions.getPromptsPageData.mock.calls[0][1]).toMatchObject({ withoutAnswers: true });
-    expect(line('waiting')?.textContent).toBe('2 prompts have no answers yet·Track now');
+    expect(line('waiting')?.textContent).toBe('1 of 3 prompts answered·Track now');
     expect(container.querySelector('[data-notices]')?.contains(line('waiting'))).toBe(true);
     expect(trackNowButton()?.getAttribute('aria-label')).toBe('Track 2 prompts now');
     // Not Analyze: that is the volume analysis.
@@ -2512,7 +2515,7 @@ describe('Track now', () => {
       expect(arriving()).toBe(1);
       expect(line('started')?.textContent).toBe('Tracking 1 prompt now·See answers');
       // p3 is asked already: the line counts p1 only.
-      expect(line('waiting')?.textContent).toBe('1 prompt has no answers yet·Track now');
+      expect(line('waiting')?.textContent).toBe('1 of 3 prompts answered·Track now');
 
       await act(async () => root.unmount());
       root = createRoot(container);

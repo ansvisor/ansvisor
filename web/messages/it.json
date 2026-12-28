@@ -20489,7 +20489,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "I tuoi primi risultati sono pronti: compari in {mentioned} risposte su {answers}.",
+      "due": "{prompts, plural, other {# prompt}} × {platforms, plural, one {# piattaforma} other {# piattaforme}} = {answers, plural, one {# risposta} other {# risposte}}.",
+      "dueMixed": "{prompts, plural, other {# prompt}}, {answers, plural, one {# risposta} other {# risposte}} in totale.",
+      "allIn": "Compari in {mentioned} di queste.",
+      "soFar": "Finora ne sono arrivate {answers} e compari in {mentioned} di queste.",
       "rival": "{name} è davanti a te su {count, plural, one {# prompt} other {# prompt}}.",
       "show": "{count, plural, one {Mostra questo prompt} other {Mostra questi # prompt}}",
       "showing": "{count, plural, one {Il prompt} other {I # prompt}} in cui {name} è in testa.",
@@ -21516,8 +21519,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# prompt non ha ancora risposte} other {# prompt non hanno ancora risposte}}",
-      "hint": "Questi riceveranno le prime risposte con la prossima esecuzione del monitoraggio. \"Monitora ora\" interroga subito i motori di IA.",
+      "answered": "{answered} di {active, plural, other {# prompt}} con risposta",
+      "hint": "{count, plural, one {Il prompt rimanente riceve} other {I # prompt rimanenti ricevono}} le prime risposte con il prossimo monitoraggio. Il monitoraggio immediato interroga subito i motori AI.",
       "track": "Monitora ora",
       "trackLabel": "{count, plural, one {Monitora # prompt ora} other {Monitora # prompt ora}}",
       "starting": "Avvio del monitoraggio in corso…",

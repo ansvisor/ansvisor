@@ -20474,7 +20474,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "وصلت نتائجك الأولى: تظهر في {mentioned} من {answers} إجابة.",
+      "due": "{prompts, plural, one {Prompt واحد} other {# Prompts}} × {platforms, plural, one {منصة واحدة} two {منصتان} few {# منصات} other {# منصة}} = {answers, plural, one {إجابة واحدة} two {إجابتان} few {# إجابات} other {# إجابة}}.",
+      "dueMixed": "{prompts, plural, one {Prompt واحد} other {# Prompts}}، والمجموع {answers, plural, one {إجابة واحدة} two {إجابتان} few {# إجابات} other {# إجابة}}.",
+      "allIn": "تظهر في {mentioned} منها.",
+      "soFar": "وصل منها {answers} حتى الآن، وتظهر في {mentioned} منها.",
       "rival": "يتقدّم {name} عليك في {count} من الطلبات.",
       "show": "{count, plural, one {اعرض هذا الطلب} other {اعرض هذه الطلبات (#)}}",
       "showing": "تُعرض {count} من الطلبات التي يتصدّرها {name}.",
@@ -21501,8 +21504,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, zero {لا توجد إجابات لأي Prompt بعد} one {لا توجد إجابات لـ Prompt واحد بعد} two {لا توجد إجابات لـ Promptين (#) بعد} few {لا توجد إجابات لـ # Prompts بعد} many {لا توجد إجابات لـ # Prompts بعد} other {لا توجد إجابات لـ # Prompts بعد}}",
-      "hint": "ستحصل هذه على إجاباتها الأولى في جولة التتبع التالية. خيار \"تتبع الآن\" يسأل محركات الذكاء الاصطناعي الآن.",
+      "answered": "تمت الإجابة على {answered} من أصل {active, plural, one {Prompt واحد} other {# Prompts}}",
+      "hint": "ستحصل الـ Prompts المتبقية ({count, plural, other {#}}) على إجاباتها الأولى في عملية التتبع التالية. التتبع الفوري يسأل محركات الذكاء الاصطناعي الآن.",
       "track": "تتبع الآن",
       "trackLabel": "{count, plural, zero {تتبع Prompts الآن} one {تتبع Prompt واحد الآن} two {تتبع Promptين (#) الآن} few {تتبع # Prompts الآن} many {تتبع # Prompts الآن} other {تتبع # Prompts الآن}}",
       "starting": "جارٍ بدء التتبع…",

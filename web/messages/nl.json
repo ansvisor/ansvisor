@@ -20489,7 +20489,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "Je eerste resultaten zijn binnen: je staat in {mentioned} van {answers} antwoorden.",
+      "due": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}} = {answers, plural, one {# antwoord} other {# antwoorden}}.",
+      "dueMixed": "{prompts, plural, one {# prompt} other {# prompts}}, {answers, plural, one {# antwoord} other {# antwoorden}} in totaal.",
+      "allIn": "Je staat in {mentioned} daarvan.",
+      "soFar": "Tot nu toe zijn er {answers} binnen en je staat in {mentioned} daarvan.",
       "rival": "{name} staat bij {count, plural, one {# prompt} other {# prompts}} voor je.",
       "show": "{count, plural, one {Toon deze prompt} other {Toon deze # prompts}}",
       "showing": "{count, plural, one {De prompt} other {De # prompts}} waar {name} voorop staat.",
@@ -21516,8 +21519,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# prompt heeft nog geen antwoorden} other {# prompts hebben nog geen antwoorden}}",
-      "hint": "Deze ontvangen hun eerste antwoorden bij de volgende trackingronde. 'Nu volgen' bevraagt de AI-engines direct.",
+      "answered": "{answered} van {active, plural, one {# prompt} other {# prompts}} beantwoord",
+      "hint": "{count, plural, one {De resterende prompt krijgt} other {De overige # prompts krijgen}} de eerste antwoorden bij de volgende trackingrun. Nu tracken vraagt het de AI-engines meteen.",
       "track": "Nu volgen",
       "trackLabel": "{count, plural, one {Nu # prompt volgen} other {Nu # prompts volgen}}",
       "starting": "Tracking starten…",

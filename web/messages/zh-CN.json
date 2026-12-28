@@ -20437,7 +20437,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "首批结果已出:{answers} 条回答中有 {mentioned} 条提到了你。",
+      "due": "{prompts, plural, other {# 个}} Prompt × {platforms, plural, other {# 个}}平台 = {answers, plural, other {# 条}}回答。",
+      "dueMixed": "{prompts, plural, other {# 个}} Prompt，共 {answers, plural, other {# 条}}回答。",
+      "allIn": "其中 {mentioned} 条提到了你。",
+      "soFar": "目前已收到 {answers} 条，其中 {mentioned} 条提到了你。",
       "rival": "{name} 在 {count} 个提示词上领先于你。",
       "show": "{count, plural, other {显示这 # 个提示词}}",
       "showing": "正在显示 {name} 领先的 {count} 个提示词。",
@@ -21464,8 +21467,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, other {# 个 Prompt 尚无回答}}",
-      "hint": "这些将在下一次跟踪运行时获取首批回答。“立即跟踪”将立即向 AI 引擎发起查询。",
+      "answered": "{active, plural, other {# 个}} Prompt 中已有 {answered} 个获得回答",
+      "hint": "其余 {count, plural, other {# 个}} Prompt 将在下次跟踪时获得首批回答。立即跟踪会马上向 AI 引擎提问。",
       "track": "立即跟踪",
       "trackLabel": "{count, plural, other {立即跟踪 # 个 Prompt}}",
       "starting": "正在开始跟踪…",

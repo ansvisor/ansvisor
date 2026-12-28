@@ -20493,7 +20493,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "Vos premiers résultats sont là : vous apparaissez dans {mentioned} réponses sur {answers}.",
+      "due": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# plateforme} other {# plateformes}} = {answers, plural, one {# réponse} other {# réponses}}.",
+      "dueMixed": "{prompts, plural, one {# Prompt} other {# Prompts}}, {answers, plural, one {# réponse} other {# réponses}} au total.",
+      "allIn": "Vous apparaissez dans {mentioned} d'entre elles.",
+      "soFar": "{answers} sont arrivées pour l'instant, et vous apparaissez dans {mentioned} d'entre elles.",
       "rival": "{name} est devant vous sur {count, plural, one {# prompt} other {# prompts}}.",
       "show": "{count, plural, one {Afficher ce prompt} other {Afficher ces # prompts}}",
       "showing": "{count, plural, one {Le prompt} other {Les # prompts}} où {name} est en tête.",
@@ -21520,8 +21523,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# Prompt n'a pas encore de réponse} other {# Prompts n'ont pas encore de réponses}}",
-      "hint": "Ils recevront leurs premières réponses lors de la prochaine session de suivi. Suivre maintenant interroge les moteurs d'IA immédiatement.",
+      "answered": "{answered} sur {active, plural, one {# Prompt} other {# Prompts}} avec réponse",
+      "hint": "{count, plural, one {Le Prompt restant reçoit} other {Les # Prompts restants reçoivent}} leurs premières réponses au prochain suivi. Le suivi immédiat interroge les moteurs d'IA maintenant.",
       "track": "Suivre maintenant",
       "trackLabel": "{count, plural, one {Suivre # Prompt maintenant} other {Suivre # Prompts maintenant}}",
       "starting": "Lancement du suivi…",

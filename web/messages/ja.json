@@ -20482,7 +20482,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "最初の結果が出ました:{answers} 件の回答のうち {mentioned} 件に登場しています。",
+      "due": "{prompts, plural, other {#件}}のPrompt × {platforms, plural, other {#プラットフォーム}} = {answers, plural, other {#件}}の回答。",
+      "dueMixed": "{prompts, plural, other {#件}}のPrompt、合計{answers, plural, other {#件}}の回答。",
+      "allIn": "そのうち{mentioned}件に登場しています。",
+      "soFar": "現在{answers}件が届き、そのうち{mentioned}件に登場しています。",
       "rival": "{name} が {count} 件のプロンプトであなたより上位です。",
       "show": "{count, plural, other {この # 件のPromptを表示}}",
       "showing": "{name} が上位の {count} 件のPromptを表示中。",
@@ -21509,8 +21512,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, other {#件のPrompt}}にはまだ回答がありません",
-      "hint": "これらは次回の追跡実行時に最初の回答を取得します。「今すぐ追跡」を実行すると、今すぐAIエンジンに問い合わせます。",
+      "answered": "{active, plural, other {#件}}中{answered}件のPromptに回答あり",
+      "hint": "残り{count, plural, other {#件}}のPromptは次回のトラッキングで最初の回答を取得します。今すぐトラッキングすると、AIエンジンにすぐ質問します。",
       "track": "今すぐ追跡",
       "trackLabel": "{count, plural, other {#件のPromptを今すぐ追跡}}",
       "starting": "追跡を開始中…",

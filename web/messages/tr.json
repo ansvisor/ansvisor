@@ -20481,7 +20481,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "İlk sonuçların hazır: {answers} cevabın {mentioned} tanesinde varsın.",
+      "due": "{prompts, plural, other {# prompt}} × {platforms, plural, other {# platform}} = {answers, plural, other {# cevap}}.",
+      "dueMixed": "{prompts, plural, other {# prompt}}, toplam {answers, plural, other {# cevap}}.",
+      "allIn": "Bunların {mentioned} tanesinde varsın.",
+      "soFar": "Şu ana kadar {answers} cevap geldi, {mentioned} tanesinde varsın.",
       "rival": "{name} {count} prompt'ta senden önde.",
       "show": "{count, plural, one {Bu prompt'u göster} other {Bu # prompt'u göster}}",
       "showing": "{name} markasının önde olduğu {count} prompt gösteriliyor.",
@@ -21508,8 +21511,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# prompt için henüz yanıt yok} other {# prompt için henüz yanıt yok}}",
-      "hint": "Bunlar ilk yanıtlarını bir sonraki takip çalıştırmasında alır. Şimdi takip et seçeneği AI motorlarına hemen sorar.",
+      "answered": "{answered} / {active, plural, other {# prompt}} cevaplandı",
+      "hint": "Kalan {count, plural, other {# prompt}} ilk cevabını bir sonraki takipte alır. Şimdi takip et, AI motorlarına hemen sorar.",
       "track": "Şimdi takip et",
       "trackLabel": "{count, plural, one {# prompt'u şimdi takip et} other {# prompt'u şimdi takip et}}",
       "starting": "Takip başlatılıyor…",

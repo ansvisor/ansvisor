@@ -20487,7 +20487,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "Ya tienes tus primeros resultados: apareces en {mentioned} de {answers} respuestas.",
+      "due": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}} = {answers, plural, one {# respuesta} other {# respuestas}}.",
+      "dueMixed": "{prompts, plural, one {# Prompt} other {# Prompts}}, {answers, plural, one {# respuesta} other {# respuestas}} en total.",
+      "allIn": "Apareces en {mentioned} de ellas.",
+      "soFar": "Hasta ahora han llegado {answers} y apareces en {mentioned} de ellas.",
       "rival": "{name} va por delante de ti en {count, plural, one {# prompt} other {# prompts}}.",
       "show": "{count, plural, one {Mostrar este prompt} other {Mostrar estos # prompts}}",
       "showing": "Mostrando {count, plural, one {el prompt} other {los # prompts}} que lidera {name}.",
@@ -21514,8 +21517,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# Prompt aún no tiene respuestas} other {# Prompts aún no tienen respuestas}}",
-      "hint": "Obtendrán sus primeras respuestas en la próxima ejecución de seguimiento. «Monitorizar ahora» consulta a los motores de IA en este momento.",
+      "answered": "{answered} de {active, plural, one {# Prompt} other {# Prompts}} con respuesta",
+      "hint": "{count, plural, one {El restante recibe} other {Los # restantes reciben}} sus primeras respuestas en el próximo seguimiento. La acción de seguimiento inmediato pregunta a los motores de IA ahora.",
       "track": "Monitorizar ahora",
       "trackLabel": "{count, plural, one {Monitorizar # Prompt ahora} other {Monitorizar # Prompts ahora}}",
       "starting": "Iniciando seguimiento…",

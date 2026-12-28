@@ -1,14 +1,14 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Sparkles } from 'lucide-react';
 import { InfoTip } from '@/components/settings/info-tip';
 import type { FirstResults } from '@/lib/first-results';
 
 /**
  * In a brand's first days, the line above Tracked Prompts once its first run
- * is done, where the "arriving" line was: "Your first results are in: you're
- * in 17 of 40 answers. Profound is ahead of you on 14 prompts. Show these 14
+ * is done, where the "arriving" line was: "10 prompts × 4 platforms = 40
+ * answers. You're in 17 of them. Profound is ahead of you on 14 prompts. Show these 14
  * prompts". Showing them narrows the table to those prompts (`showing`),
  * until Show all.
  */
@@ -24,6 +24,20 @@ export function FirstResultsLine({
   onShowAll: () => void;
 }) {
   const t = useTranslations('prompts.firstResults');
+  const format = useFormatter();
+  const { due } = results;
+  const all = results.answers >= due.answers;
+  const line = [
+    due.platforms === null
+      ? t('dueMixed', { prompts: due.prompts, answers: due.answers })
+      : t('due', { prompts: due.prompts, platforms: due.platforms, answers: due.answers }),
+    all
+      ? t('allIn', { mentioned: format.number(results.answersWithBrand) })
+      : t('soFar', {
+          answers: format.number(results.answers),
+          mentioned: format.number(results.answersWithBrand),
+        }),
+  ].join(' ');
   const rival = results.topRival;
   const count = rival?.promptIds.length ?? 0;
   return (
@@ -33,9 +47,7 @@ export function FirstResultsLine({
     >
       <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
       <p className="min-w-0 flex-1">
-        <span className="font-medium tabular-nums">
-          {t('line', { mentioned: results.answersWithBrand, answers: results.answers })}
-        </span>{' '}
+        <span className="font-medium tabular-nums">{line}</span>{' '}
         {rival && showing && (
           <span className="text-muted-foreground">{t('showing', { count, name: rival.name })}</span>
         )}
@@ -52,10 +64,7 @@ export function FirstResultsLine({
           </button>
         )}
       </p>
-      <InfoTip
-        label={t('line', { mentioned: results.answersWithBrand, answers: results.answers })}
-        text={t('info')}
-      />
+      <InfoTip label={line} text={t('info')} />
     </div>
   );
 }
