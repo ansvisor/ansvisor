@@ -5577,6 +5577,7 @@
       "whereFell": "Waar {name} het meest daalde",
       "noMoved": "Geen enkele prompt veranderde veel.",
       "tookPlace": "Waar een concurrent uw plek innam",
+      "tookCitations": "Waar een concurrent wordt geciteerd in plaats van u",
       "notTaken": "{name} nam uw plek niet in bij de vergeleken prompts.",
       "noneTook": "Geen concurrent nam uw plek in bij de gelezen prompts.",
       "citedNow": "Nu geciteerd, eerder niet",

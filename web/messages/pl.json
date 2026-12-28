@@ -5571,6 +5571,7 @@
       "whereFell": "{name}: gdzie spadek był największy",
       "noMoved": "Żaden pojedynczy prompt nie zmienił się znacząco.",
       "tookPlace": "Gdzie konkurent zajął Twoje miejsce",
+      "tookCitations": "Gdzie zamiast Ciebie cytowany jest konkurent",
       "notTaken": "{name}: Twoje miejsce nie zostało zajęte w porównanych promptach.",
       "noneTook": "Żaden konkurent nie zajął Twojego miejsca w odczytanych promptach.",
       "citedNow": "Cytowane teraz, wcześniej nie",

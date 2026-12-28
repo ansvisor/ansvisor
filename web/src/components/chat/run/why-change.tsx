@@ -98,7 +98,7 @@ export function WhyChangeParts({
       )}
 
       {detail && took && (
-        <Part title={t('change.tookPlace')}>
+        <Part title={t(took.by === 'cited' ? 'change.tookCitations' : 'change.tookPlace')}>
           {took.rows.length === 0 ? (
             <p>
               {change.subject.kind === 'competitor'

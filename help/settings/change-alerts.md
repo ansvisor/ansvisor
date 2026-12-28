@@ -34,6 +34,6 @@ The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. 
 
 **See why** puts a question about that one change in Chat. Chips above the box carry its days and its AI platform instead of the page's; the page's filters stay as they are. Click **×** on a chip to leave it out. Once sent, the next question uses the page's dates and filters again.
 
-The answer's card shows the same values as the line, for your brand or the competitor. It lists the prompts where the number moved most, where a competitor took your place (or that none did), and pages cited now that weren't before. Click **Answer** to read one. When the prompt list changed and the same prompts barely moved, it says so first. An older change may have counted every prompt; the card then shows both counts.
+The answer's card shows the same values as the line, for your brand or the competitor. It lists the prompts where the number moved most, where a competitor took your place (or was cited instead), and pages cited now that weren't before. Click **Answer** to read one. When the prompt list changed and the same prompts barely moved, it says so first. An older change may have counted every prompt; the card then shows both counts.
 
 **Compare** opens **Competitors** at that competitor's comparison, on the change's own days. It covers every platform.

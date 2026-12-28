@@ -5581,6 +5581,7 @@
       "whereFell": "Où {name} a le plus reculé",
       "noMoved": "Aucun Prompt n'a beaucoup changé à lui seul.",
       "tookPlace": "Où un concurrent a pris votre place",
+      "tookCitations": "Où un concurrent est cité à votre place",
       "notTaken": "{name} n'a pas pris votre place sur les Prompts comparés.",
       "noneTook": "Aucun concurrent n'a pris votre place sur les Prompts lus.",
       "citedNow": "Citées maintenant, pas avant",

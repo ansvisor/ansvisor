@@ -135,8 +135,12 @@ export interface WhyChange {
   tracked_from: string | null;
   /** The prompts asked in both periods where the subject moved most, the change's way. */
   moved: { by: ChangeBy; up: boolean; total: number; rows: ChangePrompt[] };
-  /** Where a competitor took the brand's place; null when the change can't be read that way. */
-  took_place: { total: number; rows: TookPlace[] } | null;
+  /**
+   * Where a competitor took the brand's place; null when the change can't be
+   * read that way. `by`: its counts are of the answers citing them (a citation
+   * share's), else of those naming them; absent on an analysis kept before.
+   */
+  took_place: { by?: 'named' | 'cited'; total: number; rows: TookPlace[] } | null;
   /** Of the moved prompts' answers: pages cited now and not before, and own pages no longer cited. */
   pages: { cited_now: ChangePage[]; own_lost: ChangePage[]; prompts_read: number } | null;
   /** Own pages whose AI-reach signals changed between the periods (Site Audit). */
@@ -370,10 +374,12 @@ export function countChange(input: {
         x.row.promptId.localeCompare(y.row.promptId),
     );
 
-  // Where the brand fell out: named before and silent now, or a quarter of the answers fewer.
+  // Where the brand fell out: named (for a citation share, cited) before and silent now, or a
+  // quarter of the answers fewer.
+  const placeBy = by === 'cited' ? 'citationAnswers' : 'mentionAnswers';
   const lost = prompts
     .map((row) => {
-      const [was, is] = [row.a.brand.mentionAnswers, row.b.brand.mentionAnswers];
+      const [was, is] = [row.a.brand[placeBy], row.b.brand[placeBy]];
       const fell = rate(was, row.a.answers) - rate(is, row.b.answers);
       const gone = was > 0 && is === 0 && silenceSays(was, row.a.answers, row.b.answers);
       return { row, fell, lost: gone || (fell >= LOST_POINTS && row.b.answers >= MIN_BASE_RUNS) };
@@ -448,8 +454,9 @@ export interface ReadAnswer {
   /** Names the brand, and where. */
   named: boolean;
   position: number | null;
-  /** The tracked competitors it names. */
+  /** The tracked competitors it names, and those whose site it cites. */
   rivals: string[];
+  citedRivals: string[];
   /** The pages it cites; `subject`: on the change's subject's own site. */
   pages: { key: string; url: string; owner: ChangePage['owner']; subject: boolean }[];
 }
@@ -511,14 +518,20 @@ export function explainAlert(input: {
 
   // Where a competitor came in while the brand fell out. For a competitor's own change it is
   // that competitor; for the brand's, the one its answers name most more often.
+  // A citation share is told by who is cited, the rest by who is named.
+  const byCited = counts.by === 'cited';
+  const placeBy = byCited ? 'citationAnswers' : 'mentionAnswers';
+  const rivalsIn = (answer: ReadAnswer) => (byCited ? answer.citedRivals : answer.rivals);
+  const hasBrand = (answer: ReadAnswer) =>
+    byCited ? answer.pages.some((page) => page.owner === 'you') : answer.named;
   const rivalOn = (row: PromptCounts): Omit<TookPlace, 'prompt' | 'slug' | 'open'> | null => {
     if (subject.kind === 'competitor') {
       return {
         rival: subject.name,
-        you_before: row.a.brand.mentionAnswers,
-        you_now: row.b.brand.mentionAnswers,
-        rival_before: row.a.rival.mentionAnswers,
-        rival_now: row.b.rival.mentionAnswers,
+        you_before: row.a.brand[placeBy],
+        you_now: row.b.brand[placeBy],
+        rival_before: row.a.rival[placeBy],
+        rival_now: row.b.rival[placeBy],
         answers_before: row.a.answers,
         answers_now: row.b.answers,
       };
@@ -530,13 +543,13 @@ export function explainAlert(input: {
       read.filter((answer) => answer.period === period),
     );
     const hits = (list: ReadAnswer[], name: string) =>
-      list.filter((answer) => answer.rivals.includes(name)).length;
+      list.filter((answer) => rivalsIn(answer).includes(name)).length;
     return (
-      [...new Set(read.flatMap((answer) => answer.rivals))]
+      [...new Set(read.flatMap(rivalsIn))]
         .map((rival) => ({
           rival,
-          you_before: was.filter((answer) => answer.named).length,
-          you_now: is.filter((answer) => answer.named).length,
+          you_before: was.filter(hasBrand).length,
+          you_now: is.filter(hasBrand).length,
           rival_before: hits(was, rival),
           rival_now: hits(is, rival),
           answers_before: was.length,
@@ -562,6 +575,7 @@ export function explainAlert(input: {
     : [];
   const tookPlace = ourLoss
     ? {
+        by: byCited ? ('cited' as const) : ('named' as const),
         total: taken.length,
         rows: taken.slice(0, MAX_ROWS).map(({ row, rival, prompt }) => ({
           prompt,
@@ -570,8 +584,8 @@ export function explainAlert(input: {
           open: openOne(
             row,
             prompt,
-            (answer) => answer.rivals.includes(rival.rival) && !answer.named,
-            (answer) => answer.rivals.includes(rival.rival),
+            (answer) => rivalsIn(answer).includes(rival.rival) && !hasBrand(answer),
+            (answer) => rivalsIn(answer).includes(rival.rival),
           ),
         })),
       }

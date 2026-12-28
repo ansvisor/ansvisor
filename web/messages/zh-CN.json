@@ -5525,6 +5525,7 @@
       "whereFell": "{name} 下降最多的地方",
       "noMoved": "没有单个 Prompt 变化很大。",
       "tookPlace": "竞争对手占据您位置的地方",
+      "tookCitations": "竞争对手取代您被引用的地方",
       "notTaken": "在所比较的 Prompt 上，{name} 没有占据您的位置。",
       "noneTook": "在所读取的 Prompt 上，没有竞争对手占据您的位置。",
       "citedNow": "现在被引用、之前没有的页面",
