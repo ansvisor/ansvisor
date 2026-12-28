@@ -133,14 +133,14 @@ A prompt added from suggestions gets its first results with the next daily run.
 
 **Start from**, at the top of the **Find New Prompts** menu, has these choices:
 
-- **Data**, picked for you: the sources, count and stage below it.
+- **Data**, picked for you: the sources, stage and count below it.
 - **Topics**: pick topics and get prompts for each.
 - **Pages**: pick your site's pages, once Google Analytics is connected. An online shop whose catalog is read has **Products** instead, for its categories, products and pages.
 - **Keywords**: paste or upload your own keyword list.
 
 ## How many to find
 
-**How many**, in the **Find New Prompts** menu, picks 25, 50, 100 or 250 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). **250** is for plans that track 1,000 prompts or more, such as Enterprise, and is never picked for you. Hover the **i** beside it for your plan's most.
+**How many**, above the button in the **Find New Prompts** menu, picks 25, 50, 100 or 250 suggestions for the next list. It starts on your plan's full list: 100, or 50 on a plan that tracks up to 50 prompts (100 during the free trial). **250** is for plans that track 1,000 prompts or more, such as Enterprise, and is never picked for you. Hover the **i** beside it for your plan's most.
 
 ## Pick where a list comes from
 
