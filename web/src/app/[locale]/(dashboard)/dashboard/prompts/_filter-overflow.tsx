@@ -25,7 +25,8 @@ const GAP = 6;
 /**
  * How many filters fit on the line, in order: the first `pinned` always stay,
  * and once one doesn't fit, it and every filter after it go into More, whose
- * button then takes room too.
+ * button then takes room too. Where even the pinned ones don't fit beside More
+ * (a phone), only the first of them stays.
  */
 export function fitCount(
   widths: number[],
@@ -36,6 +37,8 @@ export function fitCount(
   /** More shows even when they all fit: it always holds some. */
   moreAlways = false,
 ): number {
+  const pinnedWidth = widths.slice(0, pinned).reduce((sum, w) => sum + gap + w, moreWidth);
+  if (pinned > 1 && pinnedWidth > available) pinned = 1;
   const total = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(widths.length - 1, 0);
   if (total + (moreAlways ? gap + moreWidth : 0) <= available) return widths.length;
   let used = moreWidth;
@@ -112,7 +115,11 @@ export function FilterOverflow({
   const moreActive = inMore.some((f) => f.active);
 
   return (
-    <div ref={lineRef} data-filter-line className="flex min-w-0 flex-1 items-center gap-1.5">
+    <div
+      ref={lineRef}
+      data-filter-line
+      className="flex min-w-0 flex-1 items-center gap-1.5 @max-[560px]/filters:basis-full"
+    >
       {inLine.map((f) => (
         <div key={f.key} data-filter-key={f.key} className="flex shrink-0 items-center">
           {f.node}

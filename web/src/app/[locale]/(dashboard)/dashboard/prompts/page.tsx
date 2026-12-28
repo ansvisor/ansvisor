@@ -4936,7 +4936,12 @@ function AllPromptsTab({
   // states), so a range just picked, or focus mode, never blinks away.
   const toolbarViews = (
     <div className="@container/toolbar min-w-0">
-      <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
+      {/* One line; on a phone or beside Chat the dates go under it, so the
+          buttons at the right are never pushed out of the card. */}
+      <div
+        className="flex min-w-0 items-center gap-2 @max-[560px]/toolbar:flex-wrap"
+        data-toolbar-views
+      >
         <div
           role="group"
           aria-label={tLocations('view')}
@@ -4969,7 +4974,9 @@ function AllPromptsTab({
             );
           })}
         </div>
-        {dateRange}
+        {dateRange && (
+          <div className="flex min-w-0 max-w-full @max-[560px]/toolbar:order-last">{dateRange}</div>
+        )}
         {/* A small search button at the right that opens the field (owner,
           22 Dec 2026), with Columns and focus mode's switch just before it:
           what the table looks like is up here, what it holds is the filters'
@@ -5329,12 +5336,20 @@ function AllPromptsTab({
       <CardHeader ref={toolbarRef} className="gap-2 pb-2">
         {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
             table's own buttons, then only filters and, pinned at the right,
-            Suggest prompts. Filters that don't fit move, from the end, into More. */}
+            Suggest prompts. Filters that don't fit move, from the end, into More.
+            On a phone Suggest prompts goes under them rather than over them. */}
         {/* min-w-0: at 1024px the row shrinks inside the card instead of
             pushing Suggest prompts past its edge. */}
-        <div className="flex min-w-0 flex-col gap-2" data-filter-row data-card-image="skip">
+        <div
+          className="@container/filters flex min-w-0 flex-col gap-2"
+          data-filter-row
+          data-card-image="skip"
+        >
           {toolbarViews}
-          <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
+          <div
+            className="flex min-w-0 items-center gap-1.5 @max-[560px]/filters:flex-wrap"
+            data-toolbar-filters
+          >
             <FilterOverflow
               pinned={2}
               filters={[
