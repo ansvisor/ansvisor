@@ -227,6 +227,11 @@ export function pendingColumn(
   if (hasAnswers) return null;
   if (region && !prompt.regions.includes(region)) return null;
   if (!prompt.isActive && columns.includes('status')) return null;
+  return firstAnswerColumn(columns);
+}
+
+/** The first of the columns shown that reads answers; null when none does. */
+export function firstAnswerColumn(columns: readonly TableColumnId[]): PromptColumnId | null {
   return (
     columns.find((id): id is PromptColumnId => ANSWER_COLUMNS.includes(id as PromptColumnId)) ??
     null

@@ -308,6 +308,7 @@ import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
 import { WhileOpen } from '@/components/ui/while-open';
 import { WindowedTableBody } from '@/components/ui/windowed-table-body';
 import { PromptsTableLoading } from './_table-loading';
+import { TableWidths, useTableWidths } from './_table-widths';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
@@ -3774,6 +3775,7 @@ function AllPromptsTab({
   const columns = visibleColumns(
     effectiveView(tableViews.mine, tableViews.brand, firstDays),
   ).filter((id) => runsShown || id !== 'perDay');
+  const tableWidths = useTableWidths(columns, { firstDays });
   // The Improve link sits in the Work cell; with Work hidden (the default),
   // under the prompt's position, whose panel it opens.
   const workShown = columns.includes('work');
@@ -5778,10 +5780,19 @@ function AllPromptsTab({
             </div>
           )
         ) : (
-          <Table stickyHeader stickyFirstColumn scrollHint aria-rowcount={pageRows.length + 1}>
+          <Table
+            stickyHeader
+            stickyFirstColumn
+            scrollHint
+            aria-rowcount={pageRows.length + 1}
+            // Set widths: read from the rows drawn, the columns moved as it scrolled.
+            className="table-fixed"
+            style={{ minWidth: tableWidths.minWidth }}
+          >
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}
+            <TableWidths widths={tableWidths.widths} />
             <TableHeader>
               <TableRow>
                 <TableHead className="group/head ps-6">
@@ -5822,7 +5833,7 @@ function AllPromptsTab({
                   );
                 })}
                 {/* + Add column, then the row menus' column. */}
-                <TableHead className="text-end pe-6 w-[60px]">
+                <TableHead className="text-end pe-6">
                   <AddColumnButton
                     brandId={activeBrandId}
                     canManage={canManage}
@@ -5841,6 +5852,7 @@ function AllPromptsTab({
               itemKey={promptId}
               layoutKey={`${focus}|${columns.join(',')}`}
               colSpan={columns.length + 2}
+              fixedColumns
             >
               {(p) => {
                 const vol = volumeByPromptId.get(p.id);
@@ -6329,7 +6341,7 @@ function AllPromptsTab({
                               window={positionsWindow}
                               awaiting={awaiting}
                               trackedNow={trackNow?.arriving.has(p.id)}
-                              className="font-normal"
+                              className="font-normal whitespace-normal"
                             />
                           ) : value === null ? (
                             <span className="text-xs font-normal text-muted-foreground">—</span>
