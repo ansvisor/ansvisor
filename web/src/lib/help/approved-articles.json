@@ -6115,7 +6115,7 @@
         },
         {
           "heading": "The Locations view",
-          "text": "The **Table | Locations | Board** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.\n\nAn **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table. With many locations the view is wider than its box: the scrollbar under it stays in view and the right edge fades while more columns are there, and the prompt column stays put as you scroll (on a phone it scrolls with the rest)."
+          "text": "The **Table | Board | Locations** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.\n\nAn **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table. With many locations the view is wider than its box: the scrollbar under it stays in view and the right edge fades while more columns are there, and the prompt column stays put as you scroll (on a phone it scrolls with the rest)."
         },
         {
           "heading": "A location as a table column",
@@ -6789,7 +6789,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Locations** and **Board**. A range you pick carries over to Topics and Fan-outs."
+          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Board** and **Locations**. A range you pick carries over to Topics and Fan-outs."
         },
         {
           "heading": "What a prompt is, and the guide",
@@ -6809,7 +6809,7 @@
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags**, **Work** and **Source**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Source** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
+          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags**, **Work** and **Source**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Source** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
         },
         {
           "heading": "Prompt statuses",
@@ -6893,7 +6893,7 @@
         },
         {
           "heading": "See prompts as a board",
-          "text": "The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with its count. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.\n\nA card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers move a card on with its button: no status to **To do**, **To do** to **In progress**, **In progress** to **Done**. Its **Work** chip sets any status, or clears it.\n\nThe filters work as on the table, apart from **Work**: the columns are the work statuses. **Columns**, the page numbers and the bar for selected prompts belong to the table."
+          "text": "The **Table | Board | Locations** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with its count. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Scroll sideways when the columns don't fit.\n\nA card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers drag a card to another column to change its work status; **No status** clears it. The card's button moves it one column on, and its **Work** chip sets any status.\n\nThe filters work as on the table, apart from **Work**: the columns are the work statuses. **Columns**, the page numbers and the bar for selected prompts belong to the table."
         },
         {
           "heading": "Get prompt suggestions",

@@ -3085,7 +3085,7 @@ describe('the Board (?layout=board)', () => {
     await act(async () => {});
   };
 
-  it('opens from the Table | Locations | Board switch, kept in the URL, with no Work filter', async () => {
+  it('opens from the Table | Board | Locations switch, kept in the URL, with no Work filter', async () => {
     await render(false);
     expect(board()).toBeNull();
     expect(hasWorkFilter()).toBe(true);
