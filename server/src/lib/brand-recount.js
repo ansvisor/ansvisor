@@ -112,11 +112,11 @@ async function recountDay(brandId, day, { brandInfo, competitors }, tally, pause
     if (error) throw new Error(error.message);
     const changes = [];
     for (const row of rows ?? []) {
-      const started = performance.now();
+      const started = Date.now();
       const next = recountRow(row, brandInfo, competitors);
       if (next) changes.push({ id: row.id, next });
       // Never a page in one go: 200 answers held every other request for up to a minute.
-      await sleep(Math.max(RECOUNT_ROW_PAUSE_MS, performance.now() - started));
+      await sleep(Math.max(RECOUNT_ROW_PAUSE_MS, Date.now() - started));
     }
     for (let i = 0; i < changes.length; i += WRITE_CONCURRENCY) {
       await Promise.all(
