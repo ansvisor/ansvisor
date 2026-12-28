@@ -3054,9 +3054,12 @@ function PositionValue({
   const t = useTranslations('prompts.positions');
   const kind = positionCellKind(cell, vis);
   if (kind === 'notMentioned' || kind === 'citedOnly') {
+    // Wraps within the cell's fixed width: "Cited only" is longer in some
+    // languages, and on one line it ran under the See answer button.
     return (
       <span
-        className="text-xs text-muted-foreground"
+        className="block whitespace-normal break-words text-xs leading-tight text-muted-foreground"
+        data-position-word
         title={
           kind === 'citedOnly'
             ? t('citedOnlyTitle', { cited: vis?.citationAnswers ?? 0, count: vis?.runs ?? 0 })

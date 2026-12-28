@@ -18504,7 +18504,11 @@
       "notFound": "Pas encore trouvé sur la page d'accueil de {domain}.",
       "unreachable": "Impossible de lire la page d'accueil de {domain}. Réessayez dans quelques minutes.",
       "noDomain": "Ajoutez le domaine de votre site web dans les paramètres de la marque pour le vérifier.",
-      "failed": "La vérification n'a pas pu être effectuée. Réessayez."
+      "failed": "La vérification n'a pas pu être effectuée. Réessayez.",
+      "rowTitle": "Code de suivi non installé.",
+      "rowBody": "Les chiffres viennent de Google Analytics. Avec le code, les visites s'affichent aussitôt, et chaque formulaire et commande est compté un par un.",
+      "showSteps": "Afficher les étapes",
+      "hideSteps": "Masquer"
     },
     "copySnippet": "Copier le script de suivi",
     "snippetMessage": {
@@ -18798,6 +18802,24 @@
       },
       "surfaceTips": {
         "shopping": "Visites provenant des fiches produit Shopping {platform} : liens produits de votre flux avec le tag utm_medium=feed. Elles font partie des visites de {platform} et ne s'y ajoutent pas."
+      },
+      "coverage": {
+        "total": "Total",
+        "apartTitle": "Visites IA impossibles à mesurer à part",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews et AI Mode",
+            "why": "Google ne sépare pas ces clics de la recherche Google ordinaire. Ils sont dans votre trafic organique Google."
+          },
+          "bing": {
+            "name": "Réponses IA dans Bing",
+            "why": "Google Analytics les compte avec la recherche Bing. Avec le code de suivi sur votre site, elles apparaissent à part."
+          },
+          "direct": {
+            "name": "Visites sans origine indiquée",
+            "why": "Certaines applications ne transmettent pas la source. Ces visites restent dans le trafic direct, et personne ne peut dire combien viennent de l'IA."
+          }
+        }
       }
     },
     "kpis": {
@@ -20770,7 +20792,7 @@
         "infoLabel": "À propos des prompts à partir de vos mots-clés",
         "info": "Ansvisor regroupe vos mots-clés et vous montre les groupes. Les prompts ne sont rédigés que pour les groupes que vous gardez. Rien n’est suivi tant que vous ne l’ajoutez pas.",
         "infoVolume": "Pour classer les groupes par volume de recherche, collez deux colonnes de tableur avec leurs en-têtes, comme Keyword et Volume.",
-        "infoLimit": "Chaque tour rédige des prompts pour les premiers groupes, dans la limite de votre offre. Rédigez les groupes suivants plus tard, jusqu’à trois tours par jour.",
+        "infoLimit": "Vous choisissez combien de prompts un tour rédige, dans la limite de votre offre. Rédigez-en d’autres plus tard, jusqu’à trois tours par jour.",
         "description": "Collez une liste, ou importez un fichier depuis votre outil de suivi de positions, Search Console ou Google Ads.",
         "modeFile": "Importer un fichier",
         "modePaste": "Coller une liste",
@@ -20785,7 +20807,6 @@
         "volumeColumn": "Classé selon la colonne « {column} »",
         "noVolumeColumn": "Pas de colonne de volume : les groupes sont classés par nombre de mots-clés",
         "truncated": "{count, plural, one {# ligne au-delà de 50 000 exclue} other {# lignes au-delà de 50 000 exclues}}",
-        "perGroup": "Prompts par groupe",
         "stage": "Étape de l’entonnoir",
         "cancel": "Annuler",
         "sending": "Envoi de {sent} sur {total}…",
@@ -20795,14 +20816,13 @@
         "pastedList": "votre liste",
         "stepWriting": "Rédaction des prompts : {written} groupes sur {groups} terminés. Vous pouvez quitter cette page.",
         "doneTitle": "{count, plural, one {# prompt rédigé} other {# prompts rédigés}} pour {groups, plural, one {# groupe de mots-clés} other {# groupes de mots-clés}}",
-        "doneDetail": "{keywords, plural, one {# mot-clé} other {# mots-clés}} dans {groups, plural, one {# groupe} other {# groupes}} · {covered, plural, =0 {aucun déjà suivi} one {# déjà couvert par les prompts suivis} other {# déjà couverts par les prompts suivis}}",
+        "doneDetail": "{keywords, plural, one {# mot-clé} other {# mots-clés}} dans {groups, plural, one {# groupe} other {# groupes}}",
         "stop": "Arrêter",
         "writeNext": "Rédiger la suite",
         "close": "Fermer",
         "aiLimit": "L’usage AI de ce mois est épuisé. Les prompts déjà rédigés sont conservés ; rédigez le reste au renouvellement ou avec plus d’usage AI.",
         "stopped": "Arrêté. Les prompts déjà rédigés restent dans Suggestions.",
         "failed": "Un problème est survenu pendant la rédaction. Les prompts déjà rédigés sont conservés ; essayez Rédiger la suite.",
-        "groupsLeft": "{count, plural, one {# groupe restant} other {# groupes restants}}. Chaque marque rédige jusqu’à {rounds} tours par jour.",
         "usage": "Utilise environ <b>{estimate}</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici",
         "usageSmall": "Utilise moins de <b>1%</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici",
         "reviewButton": "Examiner",
@@ -20822,6 +20842,53 @@
           "pickAll": "Tout choisir",
           "pickNone": "Effacer",
           "track": "Suivre"
+        },
+        "spread": {
+          "label": "Répartition",
+          "auto": "Ansvisor choisit",
+          "autoHint": "Les groupes les plus recherchés, ou avec plus de mots-clés, reçoivent plus de prompts. Les petits groupes attendent parfois un tour suivant.",
+          "mix": "Mixte",
+          "mixHint": "Chaque groupe en reçoit autant, pour que le premier tour montre tous vos sujets.",
+          "each": "Chaque mot-clé",
+          "eachHint": "Chaque mot-clé reçoit ses propres prompts. Les mots-clés qui disent la même chose comptent pour un.",
+          "perKeyword": "Par mot-clé",
+          "thisRound": "Ce tour",
+          "later": "plus tard",
+          "eachNote": "{keywords} mots-clés demandent {total} prompts. Ce tour en rédige {now} ; le reste attend.",
+          "length": "Longueur",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "lengths": {
+            "mix": "Mixte",
+            "short": "Courts",
+            "medium": "Moyens",
+            "detailed": "Détaillés"
+          }
+        },
+        "keywordsUsed": "{count, plural, one {# mot-clé utilisé} other {# mots-clés utilisés}}",
+        "keywordsWaiting": "{count, plural, one {# mot-clé en attente} other {# mots-clés en attente}}",
+        "nextHint": "Le prochain tour commence par les mots-clés non utilisés, même si vous renvoyez la même liste. Jusqu’à {rounds} tours par jour.",
+        "pick": {
+          "open": "Choisir des mots-clés",
+          "title": "Rédiger des prompts pour les mots-clés choisis",
+          "description": "Vous pouvez reprendre des mots-clés déjà utilisés. Les prompts existants ne sont pas répétés.",
+          "search": "Rechercher dans vos mots-clés",
+          "show": "Afficher",
+          "written": "{count, plural, one {# prompt rédigé} other {# prompts rédigés}}",
+          "tracked": "Déjà suivi",
+          "usedRow": "Utilisé",
+          "unusedRow": "Pas encore utilisé",
+          "volume": "{volume} recherches par mois",
+          "shown": "{shown} sur {total} affichés. Recherchez pour trouver les autres.",
+          "none": "Aucun mot-clé trouvé.",
+          "unread": "Impossible de lire vos mots-clés.",
+          "manyHint": "Les prompts couvrent des besoins, budgets, lieux et étapes différents. Un mot-clé qui appelle moins de vraies questions en reçoit moins.",
+          "fewHint": "Commence par les questions les plus posées sur le mot-clé.",
+          "sum": "{count, plural, one {# mot-clé × {per} prompts} other {# mots-clés × {per} prompts}}",
+          "states": {
+            "all": "Tous",
+            "unused": "Non utilisés",
+            "used": "Utilisés"
+          }
         }
       },
       "edit": {
