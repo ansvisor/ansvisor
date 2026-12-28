@@ -117,24 +117,25 @@ export function stagePartLine(stage, part, parts) {
 /**
  * /prompts/from-topics' rule for a stage; '' without one. "Balanced" asks
  * for each topic's prompts in stage order (balancedSplit), so each prompt's
- * stage is its position.
+ * stage is its position. `split` is another share than balancedSplit's
+ * (topic-prompts-total.js); a stage it gives none isn't named.
  */
-export function topicStageRule(stage, count) {
+export function topicStageRule(stage, count, split = balancedSplit(count)) {
   if (!stage) return '';
   if (stage !== 'balanced') {
     return `- FUNNEL STAGE: every prompt must be a ${STAGE_DEFINITIONS[stage]}.`;
   }
-  const split = balancedSplit(count);
-  return `- FUNNEL STAGES: write each topic's ${count} prompts in this order: first ${split.learn} for LEARN, then ${split.compare} for COMPARE, then ${split.choose} for CHOOSE.
-  - LEARN = ${STAGE_DEFINITIONS.learn}
-  - COMPARE = ${STAGE_DEFINITIONS.compare}
-  - CHOOSE = ${STAGE_DEFINITIONS.choose}`;
+  const asked = FUNNEL_STAGES.filter((s) => split[s] > 0);
+  const order = asked
+    .map((s, i) => `${i === 0 ? 'first' : 'then'} ${split[s]} for ${s.toUpperCase()}`)
+    .join(', ');
+  return `- FUNNEL STAGES: write each topic's ${count} prompts in this order: ${order}.
+${asked.map((s) => `  - ${s.toUpperCase()} = ${STAGE_DEFINITIONS[s]}`).join('\n')}`;
 }
 
 /** The stage of each of a topic's `count` prompts, by position, for the stage asked. */
-export function topicPromptStages(stage, count) {
+export function topicPromptStages(stage, count, split = balancedSplit(count)) {
   if (stage !== 'balanced') return Array.from({ length: count }, () => stage);
-  const split = balancedSplit(count);
   return FUNNEL_STAGES.flatMap((s) => Array.from({ length: split[s] }, () => s));
 }
 

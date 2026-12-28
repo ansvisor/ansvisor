@@ -994,7 +994,6 @@ export const GUIDE_NAMES: Readonly<Record<string, string>> = {
   mSource: 'prompts.suggestions.from.label',
   mFindPrompts: 'prompts.suggestions.stage.find',
   mStartTopics: 'prompts.suggestions.start.topics',
-  mPerTopic: 'prompts.suggestions.byTopic.perTopic',
   mGenerate: 'prompts.suggestions.byTopic.generate',
   mStartKeywords: 'prompts.suggestions.start.keywords',
   mGroupKeywords: 'prompts.suggestions.keywordImport.group',

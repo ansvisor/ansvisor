@@ -210,13 +210,13 @@ Admins and managers can change a suggestion's words before adding it. Click the 
 
 ## Generate prompts by topic
 
-**Topics**, at the top of the **Find New Prompts** menu (or **Generate by topic** when the list is empty), lets admins and managers pick some of the brand's topics, each showing how many prompts it already tracks. Under the list, **Prompts per topic** picks 5, 10 or 25, and a line says how many of your prompt locations left they would use.
+**Topics**, at the top of the **Find New Prompts** menu (or **Generate by topic** when the list is empty), lets admins and managers pick some of the brand's topics, each showing how many prompts it already tracks. Under the list, **How many** picks 25, 50, 100 or 250 prompts in all, up to what your plan writes at a time (50 in a free trial), shared evenly among the topics.
 
-The prompts are listed at the top of the suggestions, grouped by topic. Untick the ones you don't want now and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. The ones left unticked join your suggestions, so you can add them later. **Regenerate** writes them again; **Dismiss** drops them all. Nothing is saved until you click **Add selected**.
+The prompts are listed at the top of the suggestions, grouped by topic. Untick the ones you don't want now, edit any text and click **Add selected**: each is added under its topic, at the brand's location. The ones left unticked join your suggestions. **Regenerate** writes them again; **Dismiss** drops them all. Nothing is saved until you click **Add selected**.
 
 ## More prompts for a large topic
 
-A topic can grow to hundreds of prompts, so you never need a new topic to add more. **Topics** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked.
+A topic can grow to hundreds of prompts, so you never need a new topic to add more. **Topics** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so you may get fewer than you picked. With more topics than prompts, the ones that track the fewest get them.
 
 ## Suggestions for a funnel stage
 

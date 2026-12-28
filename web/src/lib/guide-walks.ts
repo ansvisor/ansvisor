@@ -926,7 +926,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   mSugTopic: [
     press(1, 'findNew'),
     at(1, '[data-action="suggestions.openByTopic"]'),
-    see(2, 'mPerTopic'),
+    see(2, 'mHowMany'),
     press(3, 'mGenerate'),
   ],
   mSugKeywords: [
