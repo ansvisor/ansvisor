@@ -41,6 +41,7 @@ const PART_OF: Record<string, string> = {
   'competitors/_timeline-chart.tsx': 'competitors/_timeline-card.tsx',
   'prompts/_location-matrix.tsx': 'prompts/page.tsx',
   'prompts/topics/[id]/topic_charts.tsx': 'prompts/topics/[id]/page.tsx',
+  'traffic/_ai-purchases.tsx': 'traffic/_ai-value.tsx',
   'traffic/_ai-value-chart.tsx': 'traffic/_ai-value.tsx',
   'traffic/_charts.tsx': 'traffic/page.tsx',
   'components/prompts/demand-bars.tsx': 'prompts/page.tsx',
