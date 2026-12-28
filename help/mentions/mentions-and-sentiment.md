@@ -39,7 +39,7 @@ Every change compares the selected period with the period of the same length jus
 
 ## Answers view
 
-The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel.
+The **Answers** view lists every answer that names your brand, 100 per page. The line at the right says how many times they name it, in how many answers and prompts, under your filters. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel.
 
 ## When sentiment is off for a brand
 

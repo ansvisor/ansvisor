@@ -5684,7 +5684,7 @@
   },
   "cardImage": {
     "answer": "Z odpowiedzi w Chacie",
-    "figures": "Kluczowe liczby",
+    "figures": "Kluczowe wskaźniki",
     "label": "Zapisz jako obraz",
     "png": "Pobierz PNG",
     "copy": "Kopiuj obraz",
@@ -13073,6 +13073,7 @@
       "firstMeasurementHint": "Zmiany pojawią się, gdy wcześniejszy okres będzie miał odpowiedzi do porównania."
     },
     "kpi": {
+      "railHint": "Przewiń w prawo, aby zobaczyć więcej",
       "notNamedYet": "Jeszcze bez wzmianki",
       "notNamedSub": "Pojawi się, gdy odpowiedzi AI Cię wymienią",
       "showAll": "Pokaż wszystkie wskaźniki ({count})",
@@ -13675,7 +13676,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Pierwszy pomiar · obok Twoich konkurentów",
+      "title": "Pierwszy pomiar",
       "subtitle": "Wynik widoczności z pierwszych śledzonych odpowiedzi",
       "rank": "#{rank} / {count}",
       "behind": "{name} ma wynik wyższy o {value}",
@@ -23050,6 +23051,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} pojawia się {mentions, plural, one {# raz} few {# razy} many {# razy} other {# razy}} w {responses, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}} na {prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
       "sectionLabel": "Tabela wzmianek",
       "tableLabel": "Odpowiedzi wymieniające Twoją markę",
       "sentiment": "Wydźwięk",

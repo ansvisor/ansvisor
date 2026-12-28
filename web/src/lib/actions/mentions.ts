@@ -64,15 +64,16 @@ export async function listMentions(
   page: number,
 ): Promise<MentionsList | null> {
   const supabase = await dbClient();
-  const [list, brandTerms] = await Promise.all([
+  const [list, brandTerms, occurrences] = await Promise.all([
     timed('page', () => readMentionsPage(supabase, brandId, query, table, page)),
     timed('brandTerms', () => readBrandTerms(supabase, brandId)),
+    timed('occurrences', () => readOccurrences(supabase, brandId, query, table)),
   ]);
   if (list.error?.code === 'PGRST202') return null;
   if (list.error) throw new Error(list.error.message);
 
   const parsed = parseMentionsList(list.data, (response) => mentionExcerpt(response, brandTerms));
-  return parsed ? { ...parsed, brandTerms } : null;
+  return parsed ? { ...parsed, occurrences, brandTerms } : null;
 }
 
 /** The table's pages Export CSV reads at once. */
@@ -151,6 +152,35 @@ function readMentionsPage(
     p_limit: MENTIONS_PAGE_SIZE,
     p_offset: Math.max(0, page) * MENTIONS_PAGE_SIZE,
   });
+}
+
+/**
+ * How many times the table's answers name the brand, over every page
+ * (mentions_occurrences, 00770). Null when it can't be read: the line above
+ * the table then counts the answers alone.
+ */
+async function readOccurrences(
+  supabase: Supabase,
+  brandId: string,
+  query: MentionsQuery,
+  table: MentionsTableState,
+): Promise<number | null> {
+  const { data, error } = await supabase.rpc('mentions_occurrences', {
+    p_brand_id: brandId,
+    p_date_from: query.from,
+    p_date_to: query.to,
+    p_platform: query.platform,
+    p_region: query.region,
+    p_topic_id: query.topicId,
+    p_search: query.search,
+    p_sentiment: table.sentiment || undefined,
+    p_competitor_id: table.competitor || undefined,
+  });
+  if (error) {
+    if (error.code !== 'PGRST202') console.error('[mentions] Occurrences not read:', error.message);
+    return null;
+  }
+  return data === null ? null : Number(data);
 }
 
 /** The names tracking matches the brand by: its name and its domains. */

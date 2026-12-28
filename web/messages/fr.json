@@ -5694,7 +5694,7 @@
   },
   "cardImage": {
     "answer": "Extrait d'une réponse du Chat",
-    "figures": "Chiffres clés",
+    "figures": "Indicateurs clés",
     "label": "Enregistrer en image",
     "png": "Télécharger en PNG",
     "copy": "Copier l’image",
@@ -13083,6 +13083,7 @@
       "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
+      "railHint": "Faites défiler vers la droite pour en voir plus",
       "notNamedYet": "Pas encore cité",
       "notNamedSub": "S’affiche dès que les réponses IA vous citent",
       "showAll": "Afficher les {count} indicateurs",
@@ -13685,7 +13686,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Première mesure · face à vos concurrents",
+      "title": "Première mesure",
       "subtitle": "Score de visibilité issu des premières réponses suivies",
       "rank": "#{rank} / {count}",
       "behind": "{name} obtient {value} de plus",
@@ -23060,6 +23061,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} est cité {mentions, plural, one {# fois} many {# fois} other {# fois}} dans {responses, plural, one {# réponse} many {# réponses} other {# réponses}} à {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}",
       "sectionLabel": "Tableau des mentions",
       "tableLabel": "Réponses qui mentionnent votre marque",
       "sentiment": "Sentiment",

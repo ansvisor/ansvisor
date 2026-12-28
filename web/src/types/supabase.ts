@@ -12412,6 +12412,20 @@ export type Database = {
         }
         Returns: Json
       }
+      mentions_occurrences: {
+        Args: {
+          p_brand_id: string
+          p_competitor_id?: string
+          p_date_from: string
+          p_date_to?: string
+          p_platform?: string
+          p_region?: string
+          p_search?: string
+          p_sentiment?: string
+          p_topic_id?: string
+        }
+        Returns: number
+      }
       mentions_perception: {
         Args: {
           p_brand_id: string

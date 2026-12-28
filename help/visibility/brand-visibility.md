@@ -67,7 +67,7 @@ Under the summary line, a line names a competitor that passed your 7-day visibil
 Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:
 
 - The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.
-- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.
+- In the trend's place, **First measurement** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.
 - The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.
 - The summary line says **First measurement · trend from day 3**, without what moved most.
 
@@ -88,7 +88,7 @@ A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
 ## The cards' row and pins
 
-All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand.
+All twelve cards sit on one row, each with a filled daily line. **Scroll right to see more** shows while cards wait at the end. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. Your pinned cards come first: at the start, Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** stays last. Click a card's pin to move it to the front, or back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand.
 
 ## Coverage and the rates
 

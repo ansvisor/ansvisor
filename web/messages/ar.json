@@ -5675,7 +5675,7 @@
   },
   "cardImage": {
     "answer": "من إجابة في Chat",
-    "figures": "الأرقام الرئيسية",
+    "figures": "المقاييس الرئيسية",
     "label": "حفظ كصورة",
     "png": "تنزيل PNG",
     "copy": "نسخ الصورة",
@@ -13064,6 +13064,7 @@
       "firstMeasurementHint": "تظهر التغييرات عندما تتوفر في فترة سابقة إجابات للمقارنة."
     },
     "kpi": {
+      "railHint": "مرّر إلى اليسار لرؤية المزيد",
       "notNamedYet": "لم يُذكر اسمك بعد",
       "notNamedSub": "يظهر عندما تذكرك إجابات الذكاء الاصطناعي",
       "showAll": "عرض كل المقاييس ({count})",
@@ -13666,7 +13667,7 @@
       "change": "{score}/100، {change}"
     },
     "firstMeasurement": {
-      "title": "أول قياس · بجانب منافسيك",
+      "title": "أول قياس",
       "subtitle": "درجة الظهور من أولى إجابات التتبع",
       "rank": "#{rank} / {count}",
       "behind": "نتيجة {name} أعلى بـ {value}",
@@ -23041,6 +23042,7 @@
       }
     },
     "table": {
+      "summaryNamed": "ورد ذكر {brand} {mentions, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}} في {responses, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} على {prompts, plural, zero {# Prompt} one {Prompt واحد} two {اثنين من Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
       "sectionLabel": "جدول الإشارات",
       "tableLabel": "الإجابات التي تذكر علامتك التجارية",
       "sentiment": "المشاعر",

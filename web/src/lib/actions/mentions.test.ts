@@ -129,6 +129,8 @@ describe('listMentions', () => {
       data: { name: 'Acme Coffee', brand_domains: [{ domain: 'acme.com' }] },
       error: null,
     };
+    rpc.mockImplementation((async (name: string) =>
+      name === 'mentions_occurrences' ? { data: 389, error: null } : result) as never);
     const list = await listMentions(
       'b1',
       { from: '2026-10-10T00:00:00.000Z', platform: 'gemini-web' },
@@ -151,9 +153,22 @@ describe('listMentions', () => {
       p_offset: 200,
     });
     expect(tableCalls).toContainEqual(['eq', 'id', 'b1']);
+    // How often those answers name the brand, under the same filters.
+    expect(rpc).toHaveBeenCalledWith('mentions_occurrences', {
+      p_brand_id: 'b1',
+      p_date_from: '2026-10-10T00:00:00.000Z',
+      p_date_to: undefined,
+      p_platform: 'gemini-web',
+      p_region: undefined,
+      p_topic_id: undefined,
+      p_search: undefined,
+      p_sentiment: 'negative',
+      p_competitor_id: 'c1',
+    });
     expect(list).toMatchObject({
       total: 214,
       prompts: 12,
+      occurrences: 389,
       brandTerms: ['Acme Coffee', 'acme.com'],
     });
     expect(list?.rows[0]).toEqual({

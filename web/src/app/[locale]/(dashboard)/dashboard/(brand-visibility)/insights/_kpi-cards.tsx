@@ -628,7 +628,14 @@ export const KPI_RAIL_ITEM =
  * neither shows when every card fits. Each card goes in a KPI_RAIL_ITEM;
  * the AI Traffic page's cards use it too.
  */
-export function KpiRail({ children }: { children: React.ReactNode }) {
+export function KpiRail({
+  children,
+  onMore,
+}: {
+  children: React.ReactNode;
+  /** Whether cards wait past the end, as the rail is measured and scrolled. */
+  onMore?: (more: boolean) => void;
+}) {
   const t = useTranslations('insights.kpi');
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -652,6 +659,8 @@ export function KpiRail({ children }: { children: React.ReactNode }) {
       observer?.disconnect();
     };
   }, []);
+
+  useEffect(() => onMore?.(!edges.end), [onMore, edges.end]);
 
   const slide = (dir: 1 | -1) => {
     const el = ref.current;
@@ -843,6 +852,8 @@ export function KpiRows({
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
   const [formula, setFormula] = useState<FormulaSection | null>(null);
+  // Cards wait past the rail's end: the title says how to see them.
+  const [more, setMore] = useState(false);
   const formulaFor = (section: FormulaSection, metric: string) => ({
     onFormula: () => setFormula(section),
     formulaLabel: t('howCalculated', { metric }),
@@ -1315,7 +1326,11 @@ export function KpiRows({
 
   return (
     <section aria-label={t('sectionLabel')}>
-      <CardImageRow card="overview-figures" className="flex flex-col gap-3">
+      <CardImageRow
+        card="overview-figures"
+        className="flex flex-col gap-3"
+        hint={more ? t('railHint') : undefined}
+      >
         {platform && (
           <div
             data-slot="kpi-platform-note"
@@ -1339,7 +1354,7 @@ export function KpiRows({
             )}
           </div>
         )}
-        <KpiRail>
+        <KpiRail onMore={setMore}>
           {rail.map((key) => (
             <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
               {CARDS[key]({
