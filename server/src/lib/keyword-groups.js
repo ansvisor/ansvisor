@@ -6,7 +6,8 @@
  * top groups are written, a few prompts each (the import's job).
  *
  *   1. Keywords a tracked prompt already covers (every word of the keyword is
- *      in the prompt) are left out: the brand asks that already.
+ *      in the prompt) are left out: the brand asks that already. So are the
+ *      ones an earlier round wrote prompts for (keyword_uses, 00758).
  *   2. A keyword holding every word of one of the brand's topics goes to that
  *      topic, the most specific one when several fit.
  *   3. The others are grouped by the term they share most (a run of three,
@@ -24,6 +25,7 @@
  * Pure: the route and the job read and write, this decides.
  */
 
+import { FUNNEL_STAGES } from './suggestion-funnel-stage.js';
 import { promptRepeatKey } from './topic-prompts-scale.js';
 
 /** Keywords a group holds at most before it is split by its next term. */
@@ -41,6 +43,18 @@ export const SHORT_LIST = 100;
 export const KEYWORDS_PER_GROUP_SHOWN = 30;
 /** Groups one model call writes for. */
 export const GROUPS_PER_CALL = 5;
+/** Prompts one model call writes, at most. */
+export const PROMPTS_PER_CALL = 25;
+/** Groups one call writes for when each gets only a prompt or two. */
+const SMALL_GROUPS_PER_CALL = 10;
+/** Prompts written from one part of a group; a group that wants more is written in parts. */
+const PROMPTS_PER_PART = 15;
+/** Groups a round offers, at most. */
+export const MAX_OFFERED_GROUPS = 200;
+/** Prompts a round may write for each keyword, when the person asks for some of every one. */
+export const PROMPTS_PER_KEYWORD = [1, 2, 3];
+/** The lengths a round's prompts may have: all of them together, or one. */
+export const PROMPT_LENGTHS = ['mix', 'short', 'medium', 'detailed'];
 /** Prompts the model writes a group: 3 or 5, the person's pick. */
 export const PROMPTS_PER_GROUP = [3, 5];
 /** Rounds of writing (the first and each "Write next") a brand may start a day. */
@@ -64,6 +78,30 @@ export function isLiveKeywordImportRow(row, now = Date.now()) {
 
 /** The "other" group's key. */
 export const OTHER_GROUP = 'other';
+/**
+ * The key of the row that holds the keywords a list left out, as a tracked
+ * prompt covers them (`covered`) or prompts were written for them before. No
+ * round offers it; a person may pick from it (keyword-picks.js).
+ */
+export const LEFT_OUT_GROUP = 'left_out';
+
+/**
+ * The angles many prompts of one picked keyword are written from, each with
+ * the funnel stage it fits.
+ */
+export const PICK_ANGLES = [
+  { stage: 'learn', angle: 'the first things someone new to the subject asks' },
+  { stage: 'compare', angle: 'which types, models or options there are, and how they differ' },
+  { stage: 'choose', angle: 'where and with whom to do it: sites, services, sellers' },
+  { stage: 'compare', angle: 'what it costs: prices, budgets, running costs, ways to pay' },
+  { stage: 'choose', angle: 'one place at a time: a city, a district, a region' },
+  { stage: 'choose', angle: 'one kind of person or use at a time: a family, a first-time buyer' },
+  { stage: 'learn', angle: 'how to do it safely: checks, papers, mistakes and scams to avoid' },
+];
+/** Prompts of one keyword before a second angle is taken. */
+const PROMPTS_PER_ANGLE = 5;
+/** Prompts of a picked keyword already asked that a part is told of. */
+const ASKED_SHOWN = 60;
 
 /**
  * Words that say nothing about the subject: never a group's term, never
@@ -102,6 +140,16 @@ export function keywordTokens(text) {
     .split(' ')
     .filter((w) => w && !STOPWORDS.has(w))
     .map(stem);
+}
+
+/**
+ * A keyword as its words alone, without order, endings and common words:
+ * "used cars", "used car" and "car used" are one. What a brand's used
+ * keywords are kept by (keyword_uses, 00758).
+ */
+export function keywordKey(text) {
+  const words = [...new Set(keywordTokens(text))].sort().join(' ');
+  return (words || promptRepeatKey(text)).slice(0, 300);
 }
 
 /** The model a keyword import's prompts are written with: the suggestions' own. */
@@ -360,11 +408,18 @@ function smallGroups(items, withVolume, { room, promptsPerGroup, all }) {
  * the brand's active topics, [{ id, name }]. `trackedTexts`: the brand's
  * tracked prompts. `maxGroups` and `promptsPerGroup`: what a round writes at
  * most, for a list with keywords no group takes. Returns the groups ranked best first (the "other" group
- * last, `other: true`), and how many keywords tracked prompts cover.
+ * last, `other: true`), how many keywords tracked prompts cover and how many
+ * are used, and those keywords (`leftOut`).
  */
 export function groupKeywords(
   keywords,
-  { topics = [], trackedTexts = [], maxGroups = 50, promptsPerGroup = 5 } = {},
+  {
+    topics = [],
+    trackedTexts = [],
+    usedKeys = new Set(),
+    maxGroups = 50,
+    promptsPerGroup = 5,
+  } = {},
 ) {
   const withVolume = keywords.some((k) => typeof k.volume === 'number' && k.volume > 0);
   const covered = coveredByTracked(trackedTexts);
@@ -375,12 +430,20 @@ export function groupKeywords(
     .sort((a, b) => b.words.length - a.words.length || a.topic.name.localeCompare(b.topic.name));
 
   let coveredCount = 0;
+  let usedCount = 0;
+  const leftOut = [];
   const byTopic = new Map();
   const loose = [];
   for (const k of keywords) {
     const tokens = keywordTokens(k.text);
     if (covered(tokens)) {
       coveredCount++;
+      leftOut.push({ text: k.text, volume: k.volume ?? null, covered: true });
+      continue;
+    }
+    if (usedKeys.size > 0 && usedKeys.has(keywordKey(k.text))) {
+      usedCount++;
+      leftOut.push({ text: k.text, volume: k.volume ?? null });
       continue;
     }
     const item = { ...k, tokens, terms: termsOf(tokens) };
@@ -423,7 +486,7 @@ export function groupKeywords(
       );
   }
 
-  const short = keywords.length - coveredCount <= SHORT_LIST;
+  const short = keywords.length - coveredCount - usedCount <= SHORT_LIST;
   if (other.length && (short || groups.length === 0)) {
     const few = smallGroups(other, withVolume, {
       room: maxGroups - groups.length,
@@ -437,7 +500,7 @@ export function groupKeywords(
   const ranked = rankGroups(groups);
   if (other.length)
     ranked.push({ ...makeGroup(OTHER_GROUP, 'Other', null, other, withVolume), other: true });
-  return { groups: ranked, covered: coveredCount, withVolume };
+  return { groups: ranked, covered: coveredCount, used: usedCount, leftOut, withVolume };
 }
 
 /** Groups best first: by their keywords' volume, else by how many keywords; then by name. */
@@ -462,5 +525,79 @@ export function callBatches(groups) {
   const batches = [];
   for (let i = 0; i < groups.length; i += GROUPS_PER_CALL)
     batches.push(groups.slice(i, i + GROUPS_PER_CALL));
+  return batches;
+}
+
+/**
+ * A round's groups as the parts its calls write: each the keywords it is
+ * written from and the prompts it wants. `perKeyword`: that many for every
+ * keyword, the most searched first, as many keywords as `want` pays for;
+ * keywords that say the same are written for once.
+ */
+export function roundParts(groups, { perKeyword = null, stages = FUNNEL_STAGES } = {}) {
+  const parts = [];
+  for (const group of groups) {
+    if (group.picked) {
+      parts.push(...pickedParts(group, stages));
+      continue;
+    }
+    if (perKeyword) {
+      const seen = new Set();
+      const each = group.keywords.filter((k) => {
+        const key = keywordKey(k.text);
+        return !seen.has(key) && seen.add(key);
+      });
+      const kept = each.slice(0, Math.floor(group.want / perKeyword));
+      const size = Math.floor(PROMPTS_PER_PART / perKeyword);
+      for (let i = 0; i < kept.length; i += size) {
+        const keywords = kept.slice(i, i + size);
+        parts.push({ ...group, keywords, want: keywords.length * perKeyword });
+      }
+      continue;
+    }
+    // A part each PROMPTS_PER_PART, the keywords dealt out among them.
+    const count = Math.ceil(group.want / PROMPTS_PER_PART);
+    for (let i = 0; i < count; i++) {
+      const want = Math.floor(group.want / count) + (i < group.want % count ? 1 : 0);
+      const keywords = group.keywords.filter((_, at) => at % count === i);
+      parts.push({ ...group, keywords: keywords.length ? keywords : group.keywords, want });
+    }
+  }
+  return parts;
+}
+
+/** A picked keyword's parts: one, or for many prompts one an angle among `stages`, in turn. */
+function pickedParts(group, stages) {
+  const angles = PICK_ANGLES.filter((a) => stages.includes(a.stage));
+  const count = Math.max(
+    Math.min(angles.length, Math.ceil(group.want / PROMPTS_PER_ANGLE)),
+    Math.ceil(group.want / PROMPTS_PER_PART),
+  );
+  return Array.from({ length: count }, (_, i) => ({
+    ...group,
+    asked: (group.asked ?? []).slice(-ASKED_SHOWN),
+    want: Math.floor(group.want / count) + (i < group.want % count ? 1 : 0),
+    ...(count > 1 && angles[i % angles.length]),
+  }));
+}
+
+/** The parts in the calls that write them: PROMPTS_PER_CALL prompts and SMALL_GROUPS_PER_CALL parts at most. */
+export function partBatches(parts) {
+  const batches = [];
+  let batch = [];
+  let prompts = 0;
+  for (const part of parts) {
+    if (
+      batch.length > 0 &&
+      (prompts + part.want > PROMPTS_PER_CALL || batch.length >= SMALL_GROUPS_PER_CALL)
+    ) {
+      batches.push(batch);
+      batch = [];
+      prompts = 0;
+    }
+    batch.push(part);
+    prompts += part.want;
+  }
+  if (batch.length) batches.push(batch);
   return batches;
 }

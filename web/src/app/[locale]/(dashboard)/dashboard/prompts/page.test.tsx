@@ -489,6 +489,14 @@ describe("Tracked Prompts in a brand's first days", () => {
     expect(container.querySelectorAll('[data-leader]')).toHaveLength(1);
   });
 
+  it('wraps the words of a prompt that is not named, clear of See answer', async () => {
+    await render(false);
+    const words = [...container.querySelectorAll('[data-position-word]')];
+    expect(words.map((w) => w.textContent)).toEqual(['Not mentioned']);
+    // Its cell keeps numbers on one line; long words must not run out of it.
+    expect(words[0].className).toContain('whitespace-normal');
+  });
+
   it('narrows the table to the prompts the competitor leads, until Show all', async () => {
     await render(false);
     await act(async () => button('Show this prompt')?.click());

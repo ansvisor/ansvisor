@@ -4,7 +4,7 @@ route: /dashboard
 keywords: [theme during setup, dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
 synonyms: [light across my brand, shiny brand, my brand shines, which one is selected, selected filter, list or board selected, change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-28
 last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
@@ -65,7 +65,7 @@ Every dialog has the same shape: a title, one sentence on what happens, and **Ca
 
 ## Switch the mode
 
-The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.
+The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, beside the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.
 
 During setup, before the main menu is there, a sun and moon switch sits in the top-right corner, beside **Sign out**.
 

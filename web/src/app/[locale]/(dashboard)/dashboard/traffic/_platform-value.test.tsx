@@ -4,7 +4,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { TrafficEngagement } from '@/lib/actions/traffic';
-import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
+import {
+  EngagedCell,
+  KeyEventsCell,
+  PlatformCoverageRows,
+  PlatformValueNote,
+} from './_platform-value';
 
 /**
  * AT-005 (spec §3.4): Referrals by Platform shows what each platform's
@@ -73,6 +78,54 @@ describe('KeyEventsCell', () => {
     expect(render(<KeyEventsCell analytics={ga(120, 90, 7)} />).textContent).toBe('7');
     expect(render(<KeyEventsCell analytics={ga(120, 90, 0)} />).textContent).toBe('0');
     expect(render(<KeyEventsCell analytics={null} />).textContent).toBe('—');
+  });
+});
+
+describe('PlatformCoverageRows', () => {
+  const rows = (snippet: boolean) =>
+    render(
+      <table>
+        <tbody>
+          <PlatformCoverageRows
+            breakdown={[
+              {
+                platform: 'chatgpt.com',
+                visits: 9,
+                visitsPrev: 4,
+                analytics: null,
+                surfaces: [],
+              },
+            ]}
+            total={9}
+            snippet={snippet}
+          />
+        </tbody>
+      </table>,
+    );
+  const apart = (el: HTMLElement) =>
+    [...el.querySelectorAll<HTMLElement>('[data-slot="platforms-apart"]')].map(
+      (r) => r.dataset.platform,
+    );
+
+  it('lists the assistants that sent nothing as zero, and the total', () => {
+    const el = rows(false);
+    const zero = el.querySelector('[data-slot="platforms-zero"]')!.textContent;
+    expect(zero).toContain('Gemini · Perplexity · Claude · Copilot');
+    expect(zero).not.toContain('ChatGPT');
+    expect(el.querySelector('[data-slot="platforms-total"]')!.textContent).toBe('Total9');
+  });
+
+  it('says what can’t be measured apart, Bing only while the snippet isn’t there', () => {
+    const el = rows(false);
+    expect(apart(el)).toEqual(['google', 'bing', 'direct']);
+    expect(el.textContent).toContain("Google doesn't separate these clicks");
+    expect(el.querySelector('[data-slot="platforms-zero"]')!.textContent).not.toContain('Bing');
+
+    const withSnippet = rows(true);
+    expect(apart(withSnippet)).toEqual(['google', 'direct']);
+    expect(withSnippet.querySelector('[data-slot="platforms-zero"]')!.textContent).toContain(
+      'Bing',
+    );
   });
 });
 
