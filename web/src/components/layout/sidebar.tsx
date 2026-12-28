@@ -48,7 +48,7 @@ import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
-import { FootNavLink } from '@/components/layout/foot-nav-link';
+import { FootNavLink, IntegrationsNavLink } from '@/components/layout/foot-nav-link';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
@@ -858,6 +858,7 @@ export function Sidebar({
           )}
           <FootNavLink item={GUIDE_NAV_ITEM} compact={compact} highlight />
           {showModes && <FootNavLink item={CHAT_FOOT_ITEM} compact={compact} />}
+          <IntegrationsNavLink compact={compact} />
           {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
           {showsConnectAiApps(hiddenSections) && <ConnectAiAppsItem compact={compact} />}
           {/* Collapse, theme and pin, side by side (one under another as icons

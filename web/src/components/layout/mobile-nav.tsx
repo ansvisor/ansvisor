@@ -8,7 +8,7 @@ import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
 import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
-import { FootNavLink } from '@/components/layout/foot-nav-link';
+import { FootNavLink, IntegrationsNavLink } from '@/components/layout/foot-nav-link';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import {
@@ -384,6 +384,10 @@ export function MobileNav() {
               className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
             />
           )}
+          <IntegrationsNavLink
+            onNavigate={() => setOpen(false)}
+            className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+          />
           {connectAiApps && (
             <ConnectAiAppsItem
               onOpen={() => setOpen(false)}

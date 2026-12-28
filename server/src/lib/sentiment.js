@@ -494,7 +494,7 @@ function rivalLabel(comp) {
 function answerExcerpt(text, brand, analyseBrand, rivals, budget) {
   if (text.length <= budget) return text;
   const ranges = [
-    ...(analyseBrand ? brandMentionRanges(text, brand) : []),
+    ...(analyseBrand ? brandMentionRanges(text, brand, rivals) : []),
     ...rivals.flatMap((comp) => competitorMentionRanges(text, comp)),
   ].sort((a, b) => a[0] - b[0]);
   return excerptAround(text, ranges, budget);

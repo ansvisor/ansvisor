@@ -55,7 +55,7 @@ export async function handleScraperResult({
   brandInfo,
   competitors,
 }) {
-  const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+  const mentionCount = countBrandMentions(aiResponse.text, brandInfo, competitors);
   // Our brand's sentiment and each named competitor's, in one model call;
   // neutral with no model asked when the answer names none of them or staff
   // turned the brand's sentiment off. A failed analysis is saved neutral, and

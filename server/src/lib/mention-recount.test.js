@@ -161,13 +161,13 @@ describe('recountRow with a merged competitor (00543)', () => {
       id: 'c1',
       name: 'Rival',
       domain: 'rival.example',
-      aliases: ['Rival Tours'],
+      aliases: ['Globex'],
       aliasDomains: [],
-      merged: [{ name: 'Rival Tours', domain: '', since: '2026-11-17T10:00:00Z' }],
+      merged: [{ name: 'Globex', domain: '', since: '2026-11-17T10:00:00Z' }],
     },
     { id: 'c2', name: 'Other', domain: '' },
   ];
-  const text = 'Rival Tours is popular.';
+  const text = 'Rival and Globex are popular.';
 
   it('counts the merged name for the kept one in an answer from the merge on', () => {
     const next = recountRow(

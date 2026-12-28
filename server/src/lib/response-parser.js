@@ -5,6 +5,8 @@
 
 import { stripEntityMarkup } from './entity-markup.js';
 import { ownBrandNames } from './brand-aliases.js';
+import { withoutAnswerSources } from './answer-sources.js';
+import { siteNameRanges, siteStem } from './site-names.js';
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
 const WORD_END = /[\p{L}\p{N}_]$/u;
@@ -27,13 +29,50 @@ function stripUrls(text) {
   return cleaned;
 }
 
+/** Our brand's names, its other names' and its domains. */
+const ownTerms = (brand) => [...ownBrandNames(brand), ...(brand?.domains || [])].filter(Boolean);
+
 /**
  * The answer as its reader sees it, for matching names: ChatGPT's entity tags
  * replaced by the names they stand for (their other attributes would count as
- * mentions), URLs stripped.
+ * mentions), Google AI Mode's sources left out (answer-sources.js), URLs
+ * stripped. A brand or competitor named after its site and called by its
+ * first part is written out in full (site-names.js), so it is matched as its
+ * name is.
  */
-function matchableText(text) {
-  return stripUrls(stripEntityMarkup(text));
+function matchableText(text, brand = null, competitors = []) {
+  return stripUrls(
+    withSiteNames(withoutAnswerSources(stripEntityMarkup(text)), brand, competitors),
+  );
+}
+
+/** A brand or competitor as siteNameRanges reads it. */
+const siteEntity = (names, domains) => ({ names, domains: (domains || []).filter(Boolean) });
+
+/** "Acme, Globex and Initech" → "acme.com, Globex and Initech" for a brand named acme.com. */
+function withSiteNames(text, brand, competitors) {
+  const entities = [
+    ...(brand ? [siteEntity(ownBrandNames(brand), brand.domains)] : []),
+    ...(competitors || []).map((comp) =>
+      siteEntity(competitorTerms(comp), competitorDomains(comp)),
+    ),
+  ];
+  const edits = [];
+  for (const entity of entities) {
+    const full = entity.names.find((name) => siteStem(name));
+    if (!full) continue;
+    const others = entities.filter((e) => e !== entity).flatMap((e) => e.names);
+    for (const [start, end] of siteNameRanges(text, entity, others)) edits.push([start, end, full]);
+  }
+  if (edits.length === 0) return text;
+  let out = '';
+  let at = 0;
+  for (const [start, end, full] of edits.sort((a, b) => a[0] - b[0])) {
+    if (start < at) continue;
+    out += text.slice(at, start) + full;
+    at = end;
+  }
+  return out + text.slice(at);
 }
 
 // Scripts written without spaces between words (Chinese, Japanese, Thai…) and
@@ -60,45 +99,32 @@ function nameRegex(term, flags) {
 }
 
 /**
- * Count case-insensitive occurrences of a term in text.
+ * Where any of the names appears, as [start, end) ranges in order. Names found
+ * at the same place count once, the longest there: "Lacoste (Eren)" is one
+ * mention, not one for each of its names, and "acme.com" is one, not one for
+ * the name and one for the domain.
  */
-function countOccurrences(text, term) {
-  if (!term) return 0;
-  return (text.match(nameRegex(term, 'gi')) || []).length;
-}
-
-/**
- * Where any of the brand's names (ownBrandNames: its name, that name without
- * a bracketed note, its other names) appears, as [start, end) ranges in order.
- * Names found at the same place count once, the longest there: "Lacoste
- * (Eren)" is one mention, not one for each of its names. With one name, the
- * same matches as countOccurrences.
- */
-function ownNameRanges(text, brand) {
+function nameRanges(text, names) {
   const found = [];
-  for (const name of ownBrandNames(brand)) {
+  for (const name of new Set(names)) {
+    if (!name) continue;
     for (const match of text.matchAll(nameRegex(name, 'gi'))) {
       found.push([match.index, match.index + match[0].length]);
     }
   }
-  found.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  return apart(found);
+}
+
+/** Ranges in order, each place once: the longest of those that start or fall together. */
+function apart(found) {
   const ranges = [];
   let end = -1;
-  for (const range of found) {
+  for (const range of found.sort((a, b) => a[0] - b[0] || b[1] - a[1])) {
     if (range[0] < end) continue;
     ranges.push(range);
     end = range[1];
   }
   return ranges;
-}
-
-/** How many times the brand's names and domains appear (on matchable text). */
-function countOwnMentions(cleanText, brand) {
-  let count = ownNameRanges(cleanText, brand).length;
-  for (const domain of brand.domains || []) {
-    count += countOccurrences(cleanText, domain);
-  }
-  return count;
 }
 
 /**
@@ -111,7 +137,7 @@ function countOwnMentions(cleanText, brand) {
 export function mentionExcerpt(text, brand, radius = 110) {
   // Markdown's marks only: headings, quotes and list bullets at the start of
   // a line, bold and code anywhere. A "#1" or "A > B" in a sentence stays.
-  const clean = stripUrls(String(text ?? ''))
+  const clean = stripUrls(withoutAnswerSources(String(text ?? '')))
     .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
     .replace(/^[ \t]*>[ \t]?/gm, '')
     .replace(/^[ \t]*[*+-][ \t]+/gm, '')
@@ -246,11 +272,12 @@ export function ownCitationPosition(citations, brandDomains) {
 
 /**
  * Count how many times the brand (any of its names or domains) is mentioned
- * in an AI response. URL-stripped to avoid double-counting citations.
- * Used to short-circuit sentiment analysis when the brand isn't mentioned.
+ * in an AI response, as parseResponse counts it: given the competitors it is
+ * given, both agree. Used to short-circuit sentiment analysis when the brand
+ * isn't mentioned.
  */
-export function countBrandMentions(text, brand) {
-  return countOwnMentions(matchableText(text), brand);
+export function countBrandMentions(text, brand, competitors = []) {
+  return nameRanges(matchableText(text, brand, competitors), ownTerms(brand)).length;
 }
 
 /**
@@ -273,15 +300,13 @@ export function unanalysedSentiment(mentionCount, brand) {
  * [start, end) character ranges in order. Same matching as countBrandMentions,
  * but on the text as given, so the ranges index into it.
  */
-export function brandMentionRanges(text, brand) {
-  const ranges = ownNameRanges(text, brand);
-  for (const term of brand.domains || []) {
-    if (!term) continue;
-    for (const match of text.matchAll(nameRegex(term, 'gi'))) {
-      ranges.push([match.index, match.index + match[0].length]);
-    }
-  }
-  return ranges.sort((a, b) => a[0] - b[0]);
+export function brandMentionRanges(text, brand, competitors = []) {
+  const names = ownBrandNames(brand);
+  const others = competitors.flatMap(competitorTerms);
+  return apart([
+    ...nameRanges(text, ownTerms(brand)),
+    ...siteNameRanges(text, siteEntity(names, brand.domains), others),
+  ]);
 }
 
 /**
@@ -323,11 +348,9 @@ function rivalSentimentFields(read, mentionCount) {
  * text, as their mention count), in the order given: the ones the answer's
  * single sentiment analysis also reads (sentiment.js analyzeAnswerSentimentAI).
  */
-export function namedCompetitors(text, competitors = []) {
-  const clean = matchableText(text ?? '');
-  return competitors.filter((comp) =>
-    competitorTerms(comp).some((term) => countOccurrences(clean, term) > 0),
-  );
+export function namedCompetitors(text, competitors = [], brand = null) {
+  const clean = matchableText(text ?? '', brand, competitors);
+  return competitors.filter((comp) => nameRanges(clean, competitorTerms(comp)).length > 0);
 }
 
 /**
@@ -336,14 +359,11 @@ export function namedCompetitors(text, competitors = []) {
  * reads keeps the text around them.
  */
 export function competitorMentionRanges(text, comp) {
-  const ranges = [];
-  for (const term of competitorTerms(comp)) {
-    if (!term) continue;
-    for (const match of text.matchAll(nameRegex(term, 'gi'))) {
-      ranges.push([match.index, match.index + match[0].length]);
-    }
-  }
-  return ranges.sort((a, b) => a[0] - b[0]);
+  const names = competitorTerms(comp);
+  return apart([
+    ...nameRanges(text, names),
+    ...siteNameRanges(text, siteEntity(names, competitorDomains(comp))),
+  ]);
 }
 
 /** A competitor's domains: its own and (00543) those merged into it. */
@@ -392,7 +412,7 @@ function mergedTerms(own, merged) {
  *   competitors the answer actually mentions.
  */
 export function computeMentionPosition(text, brand, competitors = []) {
-  const cleanText = matchableText(text);
+  const cleanText = matchableText(text, brand, competitors);
 
   const entityFirstIndex = (names) => {
     let best = -1;
@@ -442,10 +462,10 @@ export function parseResponse(
   rivalSentiments = null,
 ) {
   const { text, citations } = response;
-  const cleanText = matchableText(text);
+  const cleanText = matchableText(text, brand, competitors);
 
   // --- Brand mention count (on URL-stripped text to avoid double-counting) ---
-  const mentionCount = countOwnMentions(cleanText, brand);
+  const mentionCount = nameRanges(cleanText, ownTerms(brand)).length;
 
   // --- Brand citation count (hostname-based, see countOwnDomainCitations) ---
   const citationCount = countOwnDomainCitations(citations, brand.domains);
@@ -469,10 +489,7 @@ export function parseResponse(
 
   // --- Competitor mentions (on URL-stripped text) ---
   const competitorMentions = competitors.map((comp) => {
-    let compMentions = 0;
-    for (const term of competitorTerms(comp)) {
-      compMentions += countOccurrences(cleanText, term);
-    }
+    const compMentions = nameRanges(cleanText, competitorTerms(comp)).length;
 
     // Same hostname rule as own citations and the Citations page: the old
     // substring check (url.includes(domain)) also matched the competitor's

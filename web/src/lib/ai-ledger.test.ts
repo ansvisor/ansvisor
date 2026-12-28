@@ -240,7 +240,7 @@ describe('what the tab says', () => {
     expect(summary.won).toBeNull();
   });
 
-  it('says Analytics’ amounts in its property’s currency when it’s known (00755)', () => {
+  it('says Analytics’ amounts in its property’s currency when it’s known (00758)', () => {
     const raw = {
       entries: [
         {

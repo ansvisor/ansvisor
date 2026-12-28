@@ -51,7 +51,7 @@ import { demoWriter } from './write.js';
  * 13: Answers every day, not every third (the days between the runs), and Lost's story:
  *     prompts lost to a rival this week, one dropped, two won back.
  * 14: The countries the feed says its products are sold in (Readiness, #3856).
- * 15: The currency Google Analytics' revenue is in (00755).
+ * 15: The currency Google Analytics' revenue is in (00758).
  */
 export const DEMO_VERSION = 15;
 
