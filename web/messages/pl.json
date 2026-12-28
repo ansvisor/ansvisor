@@ -18792,6 +18792,24 @@
       },
       "surfaceTips": {
         "shopping": "Wizyty z kart produktów w {platform} Zakupy: linki do produktów w Twoim pliku danych oznaczone jako utm_medium=feed. Są częścią wizyt z {platform}, a nie dodatkiem do nich."
+      },
+      "coverage": {
+        "total": "Razem",
+        "apartTitle": "Wizyty z AI, których nie da się zmierzyć osobno",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews i AI Mode",
+            "why": "Google nie oddziela tych kliknięć od zwykłego wyszukiwania Google. Są w ruchu organicznym z Google."
+          },
+          "bing": {
+            "name": "Odpowiedzi AI w Bing",
+            "why": "Google Analytics liczy je razem z wyszukiwarką Bing. Z kodem śledzącym w witrynie widać je osobno."
+          },
+          "direct": {
+            "name": "Wizyty bez podanego źródła",
+            "why": "Niektóre aplikacje nie przekazują źródła. Te wizyty zostają w ruchu bezpośrednim i nikt nie wie, ile z nich pochodzi z AI."
+          }
+        }
       }
     },
     "kpis": {

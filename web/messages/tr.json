@@ -18790,6 +18790,24 @@
       },
       "surfaceTips": {
         "shopping": "{platform} Alışveriş ürün kartlarından gelen ziyaretler: feed'inizde utm_medium=feed etiketi bulunan ürün bağlantıları. Bunlar {platform} ziyaretlerinin bir parçasıdır, üzerine eklenmez."
+      },
+      "coverage": {
+        "total": "Toplam",
+        "apartTitle": "Ayrı ölçülemeyen AI ziyaretleri",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews ve AI Mode",
+            "why": "Google bu tıklamaları normal Google aramasından ayırmıyor. Google organik trafiğinizin içindeler."
+          },
+          "bing": {
+            "name": "Bing içindeki AI yanıtları",
+            "why": "Google Analytics bunları Bing aramasıyla birlikte sayar. İzleme kodu sitenize eklenirse ayrı görünür."
+          },
+          "direct": {
+            "name": "Nereden geldiği iletilmeyen ziyaretler",
+            "why": "Bazı uygulamalar geldiği yeri iletmez. Bunlar Doğrudan trafikte kalır ve kaçının AI'dan geldiği bilinemez."
+          }
+        }
       }
     },
     "kpis": {

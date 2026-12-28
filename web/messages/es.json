@@ -18796,6 +18796,24 @@
       },
       "surfaceTips": {
         "shopping": "Visitas desde fichas de producto de {platform} Shopping: enlaces de producto en su feed etiquetados con utm_medium=feed. Forman parte de las visitas de {platform}, no se suman a ellas."
+      },
+      "coverage": {
+        "total": "Total",
+        "apartTitle": "Visitas de IA que no se pueden medir por separado",
+        "apart": {
+          "google": {
+            "name": "Google AI Overviews y AI Mode",
+            "why": "Google no separa estos clics de la búsqueda normal de Google. Están en su tráfico orgánico de Google."
+          },
+          "bing": {
+            "name": "Respuestas de IA en Bing",
+            "why": "Google Analytics las cuenta con la búsqueda de Bing. Con el código de seguimiento en su sitio aparecen aparte."
+          },
+          "direct": {
+            "name": "Visitas que no indican su origen",
+            "why": "Algunas aplicaciones no transmiten el origen. Quedan en el tráfico directo y nadie puede saber cuántas vinieron de la IA."
+          }
+        }
       }
     },
     "kpis": {
