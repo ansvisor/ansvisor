@@ -23,6 +23,7 @@ import {
   getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
+  INTEGRATIONS_FOOT_ITEM,
   showsModeSwitch,
   visibleNavGroups,
 } from '@/lib/dashboard-navigation';
@@ -102,6 +103,7 @@ export function DashboardPreview({
   const tVisibility = useTranslations('brandVisibility');
   const tInsights = useTranslations('insights');
   const tApps = useTranslations('connectAiApps');
+  const tSettings = useTranslations('settings');
   const chatAgentic = useChatAgentic();
   const ads = useAdsEnabled();
   const { resolvedTheme } = useTheme();
@@ -257,6 +259,10 @@ export function DashboardPreview({
                 <span className="flex-1 truncate">{t('chat')}</span>
               </span>
             )}
+            <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
+              <NavIcon icon={INTEGRATIONS_FOOT_ITEM.icon} />
+              <span className="flex-1 truncate">{tSettings('integrations')}</span>
+            </span>
             <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
               <NavIcon icon={Plug} />
               <span className="flex-1 truncate">{tApps('menuLabel')}</span>

@@ -103818,10 +103818,41 @@ comment on function public.action_scorecard(uuid, timestamptz, text) is
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00755_ga_currency.sql
+-- migrations/00757_mention_recounts.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00755: the currency Google Analytics reports a brand's revenue in
+-- 00757: which way of counting mentions a brand's stored answers have
+-- ============================================================================
+-- An answer's mentions are counted when it is saved. When the counting itself
+-- changes (a mention counted once, Google AI Mode's sources left out), stored
+-- answers keep the old counts, and every trend shows a step on the day of the
+-- change. The server now counts each brand's last 90 days again after such a
+-- change, in the background and brand by brand
+-- (server/src/lib/mention-recount-fill.js), and notes here that it did, so a
+-- restart goes on where the last one stopped.
+--
+-- One small table, written by the server only. Nothing is backfilled here; it
+-- applies in seconds.
+
+create table if not exists public.mention_recounts (
+  brand_id   uuid primary key references public.brands(id) on delete cascade,
+  -- MENTION_COUNT_VERSION of the counting the brand's answers were last read with.
+  version    integer not null,
+  counted_at timestamptz not null default now()
+);
+
+comment on table public.mention_recounts is
+  'The version of the mention counting each brand''s stored answers were last counted with (00757). A brand without a row, or with a lower version, is counted again on the server''s next start. Server only.';
+
+alter table public.mention_recounts enable row level security;
+revoke all on public.mention_recounts from public, anon, authenticated;
+grant select, insert, update, delete on public.mention_recounts to service_role;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00758_ga_currency.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00758: the currency Google Analytics reports a brand's revenue in
 -- ============================================================================
 -- Google Analytics' purchase revenue was stored as a plain number, so AI
 -- Traffic & Revenue, reports and Portfolio showed amounts without saying what
@@ -103839,7 +103870,7 @@ notify pgrst, 'reload schema';
 alter table public.brands add column if not exists ga_currency text;
 
 comment on column public.brands.ga_currency is
-  'ISO 4217 code of the Google Analytics property''s revenue, from its reports (00755). Null: not known.';
+  'ISO 4217 code of the Google Analytics property''s revenue, from its reports (00758). Null: not known.';
 
 create or replace function public.guard_brand_google_properties()
 returns trigger
@@ -103873,10 +103904,10 @@ end;
 $$;
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00756_shopify_pixel_pages.sql
+-- migrations/00759_shopify_pixel_pages.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00756: a page seen from a Shopify web pixel is the page itself
+-- 00759: a page seen from a Shopify web pixel is the page itself
 -- ============================================================================
 -- A Google tag that runs inside a Shopify customer-events pixel reports the
 -- pixel's sandbox address as its page:
@@ -103929,7 +103960,7 @@ as $$
 $$;
 
 comment on function public.normalize_page_path(text) is
-  'A URL or path reduced to the page it names (#719): host, query, fragment and trailing slash removed, percent escapes decoded where possible, and a Shopify web pixel''s sandbox prefix dropped (00756). Case is preserved — callers lower() it to match, and keep this value to display.';
+  'A URL or path reduced to the page it names (#719): host, query, fragment and trailing slash removed, percent escapes decoded where possible, and a Shopify web pixel''s sandbox prefix dropped (00759). Case is preserved — callers lower() it to match, and keep this value to display.';
 
 create or replace function public.ga_ai_value(
   p_brand_id uuid,
@@ -104307,10 +104338,10 @@ comment on function public.ga_ai_value(uuid, date, date, integer) is
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00757_ledger_ga_landing_pages.sql
+-- migrations/00760_ledger_ga_landing_pages.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00757: Revenue ledger: Google Analytics' records by landing page
+-- 00760: Revenue ledger: Google Analytics' records by landing page
 -- ============================================================================
 -- Google Analytics' purchases, and its other key events, were one ledger
 -- record per day and AI platform without a landing page, so the ledger's
@@ -104886,7 +104917,7 @@ grant execute on function public.ai_revenue_ledger(uuid, timestamptz, timestampt
   to authenticated, service_role;
 
 comment on function public.ai_revenue_ledger(uuid, timestamptz, timestamptz, boolean, integer) is
-  'AI Traffic › Revenue ledger (00612, 00614, 00757): the orders and forms the tracking snippet and the Shopify pixel credited to AI visits (00286), Google Analytics'' AI purchases by day, platform and landing page only when no order with a value came from those in the range (00570), Google Analytics'' other key events from AI sessions by day, platform and landing page (key events less purchases) only when those counted no conversion at all in the range, and with p_deals HubSpot''s AI-sourced deals (00520), the newest first up to p_limit, each with the last change shipped on its landing page (ship_events, 00421) and its measurement, counts per kind and AI source, and totals per currency against the period before, never added across currencies or between orders and deals. Security definer, for a person who can access the brand (can_access_brand) and for the service role. Anyone else reads null.';
+  'AI Traffic › Revenue ledger (00612, 00614, 00760): the orders and forms the tracking snippet and the Shopify pixel credited to AI visits (00286), Google Analytics'' AI purchases by day, platform and landing page only when no order with a value came from those in the range (00570), Google Analytics'' other key events from AI sessions by day, platform and landing page (key events less purchases) only when those counted no conversion at all in the range, and with p_deals HubSpot''s AI-sourced deals (00520), the newest first up to p_limit, each with the last change shipped on its landing page (ship_events, 00421) and its measurement, counts per kind and AI source, and totals per currency against the period before, never added across currencies or between orders and deals. Security definer, for a person who can access the brand (can_access_brand) and for the service role. Anyone else reads null.';
 
 notify pgrst, 'reload schema';
 

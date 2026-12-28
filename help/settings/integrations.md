@@ -9,9 +9,9 @@ last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [web/src/config/integrations-guides.ts, web/src/components/settings/integrations-section.tsx, web/src/components/settings/integrations-soon.tsx, web/src/config/integrations-soon.ts]
+sources: [web/src/components/layout/foot-nav-link.tsx, web/src/config/integrations-guides.ts, web/src/components/settings/integrations-section.tsx, web/src/components/settings/integrations-soon.tsx, web/src/config/integrations-soon.ts]
 ---
-**Settings › Integrations** shows every integration as a card, for the brand you're on. Hover the **(i)** next to the line at the top for how connections work.
+**Settings › Integrations** shows every integration as a card, for the brand you're on. Open it with **Integrations** at the foot of the left menu, right above **MCP**, on a phone too. Hover the **(i)** next to the line at the top for how connections work.
 
 ## The cards
 

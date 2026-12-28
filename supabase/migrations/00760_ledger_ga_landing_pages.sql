@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00757: Revenue ledger: Google Analytics' records by landing page
+-- 00760: Revenue ledger: Google Analytics' records by landing page
 -- ============================================================================
 -- Google Analytics' purchases, and its other key events, were one ledger
 -- record per day and AI platform without a landing page, so the ledger's
@@ -575,6 +575,6 @@ grant execute on function public.ai_revenue_ledger(uuid, timestamptz, timestampt
   to authenticated, service_role;
 
 comment on function public.ai_revenue_ledger(uuid, timestamptz, timestamptz, boolean, integer) is
-  'AI Traffic › Revenue ledger (00612, 00614, 00757): the orders and forms the tracking snippet and the Shopify pixel credited to AI visits (00286), Google Analytics'' AI purchases by day, platform and landing page only when no order with a value came from those in the range (00570), Google Analytics'' other key events from AI sessions by day, platform and landing page (key events less purchases) only when those counted no conversion at all in the range, and with p_deals HubSpot''s AI-sourced deals (00520), the newest first up to p_limit, each with the last change shipped on its landing page (ship_events, 00421) and its measurement, counts per kind and AI source, and totals per currency against the period before, never added across currencies or between orders and deals. Security definer, for a person who can access the brand (can_access_brand) and for the service role. Anyone else reads null.';
+  'AI Traffic › Revenue ledger (00612, 00614, 00760): the orders and forms the tracking snippet and the Shopify pixel credited to AI visits (00286), Google Analytics'' AI purchases by day, platform and landing page only when no order with a value came from those in the range (00570), Google Analytics'' other key events from AI sessions by day, platform and landing page (key events less purchases) only when those counted no conversion at all in the range, and with p_deals HubSpot''s AI-sourced deals (00520), the newest first up to p_limit, each with the last change shipped on its landing page (ship_events, 00421) and its measurement, counts per kind and AI source, and totals per currency against the period before, never added across currencies or between orders and deals. Security definer, for a person who can access the brand (can_access_brand) and for the service role. Anyone else reads null.';
 
 notify pgrst, 'reload schema';

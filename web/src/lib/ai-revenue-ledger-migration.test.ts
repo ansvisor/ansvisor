@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * 00612: AI Traffic › Revenue ledger reads the orders, forms and deals AI
  * assistants brought in one list (ai_revenue_ledger). 00614 replaces it,
  * adding Google Analytics' key events from AI sessions, so every rule of
- * 00612 is read in both; 00757 replaces that, naming the landing page of
+ * 00612 is read in both; 00760 replaces that, naming the landing page of
  * Analytics' records. The repository has no database tests, so the SQL
  * is read, as for 00611.
  */
@@ -50,7 +50,7 @@ function parse(prefix: string) {
   return { raw, statements, body, head, cte };
 }
 
-describe.each(['00612', '00614', '00757'])(
+describe.each(['00612', '00614', '00760'])(
   '%s applies in seconds: schema and functions only',
   (no) => {
     const { statements: STATEMENTS, body: BODY, head: HEAD } = parse(`${no}_`);
@@ -77,7 +77,7 @@ describe.each(['00612', '00614', '00757'])(
   },
 );
 
-describe.each(['00612', '00614', '00757'])('ai_revenue_ledger (%s)', (no) => {
+describe.each(['00612', '00614', '00760'])('ai_revenue_ledger (%s)', (no) => {
   const { raw: RAW, body: BODY, cte } = parse(`${no}_`);
 
   it('answers null to anyone who can’t see the brand, as brand_ai_pipeline does', () => {
@@ -229,8 +229,8 @@ describe('ai_revenue_ledger: Google Analytics key events (00614)', () => {
   });
 });
 
-describe('ai_revenue_ledger: Google Analytics’ landing pages (00757)', () => {
-  const { body: BODY, head, statements, cte } = parse('00757_');
+describe('ai_revenue_ledger: Google Analytics’ landing pages (00760)', () => {
+  const { body: BODY, head, statements, cte } = parse('00760_');
   const PAGE_KEY =
     "case when g.landing_page not in ('', '(not set)') then lower(public.normalize_page_path(g.landing_page)) end";
 

@@ -155,7 +155,7 @@ describe('the week’s figures', () => {
         'TRY\u00a0',
       ),
     );
-    // Not known yet (00755): the line says so rather than leave a bare number.
+    // Not known yet (00758): the line says so rather than leave a bare number.
     expect(en(revenueOf(answer))).toBe(
       'This week AI brought 6 purchases in Google Analytics, 1,840 (currency not known yet) in revenue (last week 1,200) · 9 key events in Google Analytics.',
     );

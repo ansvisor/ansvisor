@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00755: the currency Google Analytics reports a brand's revenue in
+-- 00758: the currency Google Analytics reports a brand's revenue in
 -- ============================================================================
 -- Google Analytics' purchase revenue was stored as a plain number, so AI
 -- Traffic & Revenue, reports and Portfolio showed amounts without saying what
@@ -17,7 +17,7 @@
 alter table public.brands add column if not exists ga_currency text;
 
 comment on column public.brands.ga_currency is
-  'ISO 4217 code of the Google Analytics property''s revenue, from its reports (00755). Null: not known.';
+  'ISO 4217 code of the Google Analytics property''s revenue, from its reports (00758). Null: not known.';
 
 create or replace function public.guard_brand_google_properties()
 returns trigger
