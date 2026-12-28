@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { readGaCurrency } from '@/lib/ga-currency';
 import { createClient } from '@/lib/supabase/server';
 import { isManager } from '@/lib/session-role';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
@@ -682,7 +683,7 @@ async function getRevenueSnapshot(
     return { revenue: Number(row?.ai_revenue) || 0, sessions: Number(row?.ai_sessions) || 0 };
   };
   const [current, previous] = await Promise.all([totals(days.current), totals(days.previous)]);
-  return aiRevenueSection(current, previous);
+  return aiRevenueSection(current, previous, await readGaCurrency(supabase, brandId));
 }
 
 /**

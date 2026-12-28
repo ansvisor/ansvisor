@@ -18924,7 +18924,6 @@
         "organicPerSession": "Googleオーガニック: 同じ期間でセッションあたり{amount}。",
         "organicNoRevenue": "Googleオーガニックは同じ期間に購入収益を記録していません。",
         "organicRate": "Googleオーガニック: 同じ期間でセッションの{rate}がコンバージョン。",
-        "currency": "収益はGoogle Analyticsプロパティの通貨です。",
         "ordersNote": "金額のある注文を通貨ごとに表示し、合算しません。",
         "chartCurrency": "グラフは{currency}を表示しています。表にはすべての通貨があります。",
         "sources": "コンバージョンはAnsvisorトラッキング、キーイベントと率はGoogle Analyticsからです。合算はしません。",
@@ -19959,6 +19958,12 @@
       "customFrom": "{from}以降",
       "customTo": "{to}まで",
       "selected": "選択した期間"
+    },
+    "currency": {
+      "amountUnknown": "{amount}（通貨はまだ不明）",
+      "short": "通貨はまだ不明",
+      "unknown": "通貨はまだ不明です。次回のGoogle Analyticsの毎日の同期で取得されます。",
+      "known": "収益はGoogle Analyticsプロパティの通貨（{currency}）で表示しています。"
     }
   },
   "ads": {

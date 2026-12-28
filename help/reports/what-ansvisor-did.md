@@ -4,7 +4,7 @@ route: /dashboard/reports/impact
 keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai, visibility rose with proof, revenue of a proven change]
 synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-12-27
+updated: 2026-12-28
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -39,7 +39,7 @@ A month with more than 500 changes lists its first 500, and says so; the cards c
 
 ## AI revenue from changed pages
 
-When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card shows only for the proof sentence below.
+When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Google Analytics property's currency. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card shows only for the proof sentence below.
 
 ## Proof and revenue
 

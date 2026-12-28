@@ -62,7 +62,7 @@ import {
 } from '@/lib/ai-ledger';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { numberFormat } from '@/lib/number-format';
-import { formatMoneyIn } from '@/lib/traffic-ai-value';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
 import { getTrafficLedger, getTrafficVisibility } from '@/lib/traffic-reads';
@@ -265,7 +265,12 @@ type SummaryFact = {
 };
 
 /** The facts the sentence says, each only when there is something to say. */
-export function summaryFacts(ledger: AiLedger, locale: string): SummaryFact[] {
+export function summaryFacts(
+  ledger: AiLedger,
+  locale: string,
+  /** Writes the orders' amount; a page says when its currency isn't known. */
+  amount: (m: Money) => string = money,
+): SummaryFact[] {
   const s = ledgerSummary(ledger);
   const facts: SummaryFact[] = [];
   if (s.orders) {
@@ -278,9 +283,9 @@ export function summaryFacts(ledger: AiLedger, locale: string): SummaryFact[] {
         s.orders.moreCurrencies > 0
           ? {
               key: 'revenueMore',
-              values: { amount: money(s.orders.money), count: s.orders.moreCurrencies },
+              values: { amount: amount(s.orders.money), count: s.orders.moreCurrencies },
             }
-          : { key: 'revenue', values: { amount: money(s.orders.money) } },
+          : { key: 'revenue', values: { amount: amount(s.orders.money) } },
       );
       const change = upIsGood(s.orders.change, { percent: true, locale });
       if (change) facts.push({ key: 'change', values: { change: change.text } });
@@ -309,7 +314,8 @@ export function summaryFacts(ledger: AiLedger, locale: string): SummaryFact[] {
 function LedgerSummaryLine({ ledger }: { ledger: AiLedger }) {
   const t = useTranslations('traffic.ledger.summary');
   const locale = useLocale();
-  const facts = summaryFacts(ledger, locale);
+  const gaAmount = useGaAmount();
+  const facts = summaryFacts(ledger, locale, (m) => gaAmount(m.amount, m.currency));
   if (facts.length === 0) return null;
   const b = (chunks: ReactNode) => <b className="font-semibold">{chunks}</b>;
   const text = facts
@@ -358,6 +364,7 @@ function orderSourceKey(ledger: AiLedger): 'shopify' | 'snippet' | 'shopifyAndSn
 function LedgerKpis({ ledger }: { ledger: AiLedger }) {
   const t = useTranslations('traffic.ledger');
   const tGoals = useTranslations('traffic.aiValue.goals');
+  const tCurrency = useTranslations('traffic.currency');
   const locale = useLocale();
   const { canUse, requiredPlanFor } = useFeatureGate();
   const { canManage, canAdmin } = useUserRole();
@@ -391,7 +398,9 @@ function LedgerKpis({ ledger }: { ledger: AiLedger }) {
             ? t('kpis.noOrders')
             : others.length > 0
               ? `${countText} · ${t('kpis.alsoIn', { amounts: others.map(money).join(' · ') })}`
-              : countText
+              : main && !main.currency
+                ? `${countText} · ${tCurrency('short')}`
+                : countText
         }
         footer={
           <SourceFoot>
@@ -524,6 +533,7 @@ function ScoreToRevenue({
   summary: TrafficSummary | null;
 }) {
   const t = useTranslations('traffic.ledger.flow');
+  const gaAmount = useGaAmount();
   const locale = useLocale();
   const f = numberFormat(locale);
   const orders = orderFigures(ledger);
@@ -577,9 +587,7 @@ function ScoreToRevenue({
     sub:
       main && visits && currencies <= 1
         ? t('perVisit', {
-            amount: main.currency
-              ? formatMoneyIn(main.amount / visits, main.currency, 2)
-              : f.number(main.amount / visits, 2),
+            amount: gaAmount(main.amount / visits, main.currency, 2),
           })
         : null,
   });
@@ -681,6 +689,7 @@ function ChangeCell({ change }: { change: LedgerChange | null }) {
 function LedgerRow({ entry }: { entry: LedgerEntry }) {
   const t = useTranslations('traffic.ledger');
   const tConversions = useTranslations('traffic.conversions');
+  const tCurrency = useTranslations('traffic.currency');
   const format = useFormatter();
   const at = new Date(entry.occurredAt);
   const thisYear = at.getUTCFullYear() === new Date().getUTCFullYear();
@@ -739,6 +748,9 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
         className={cn('text-end text-sm tabular-nums', notRevenue && 'text-muted-foreground')}
       >
         {entry.value === null ? '—' : formatMoney(entry.value, entry.currency)}
+        {entry.kind === 'ga_day' && !!entry.value && !entry.currency && (
+          <span className="block text-[11px] text-muted-foreground">{tCurrency('short')}</span>
+        )}
         {isFixedValue(entry) && (
           <span className="block text-[11px] text-muted-foreground">{t('table.fixedValue')}</span>
         )}

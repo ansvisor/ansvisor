@@ -1278,7 +1278,7 @@
         },
         {
           "heading": "Revenue from AI",
-          "text": "Under the cards, **Revenue from AI** (or **Demand from AI**) follows the same source as the first card: a daily chart by AI assistant, and a table **By assistant** or **By landing page**.\n\n- From Google Analytics: revenue, purchases and revenue per session, with Google organic's revenue per session on the same days.\n- From orders: revenue per currency and orders, credited to the assistant that first sent the visitor.\n- For demand: conversions, key events and the conversion rate against Google organic.\n\nAI Overviews and AI Mode visits look like Google organic and aren't included. Visits without a referrer count as Direct. The table has its own Excel and CSV buttons."
+          "text": "Under the cards, **Revenue from AI** (or **Demand from AI**) follows the same source as the first card: a daily chart by AI assistant, and a table **By assistant** or **By landing page**.\n\n- From Google Analytics: revenue in your property's currency, purchases and revenue per session, with Google organic's revenue per session on the same days.\n- From orders: revenue per currency and orders, credited to the assistant that first sent the visitor.\n- For demand: conversions, key events and the conversion rate against Google organic.\n\nAI Overviews and AI Mode visits look like Google organic and aren't included. Visits without a referrer count as Direct. **Currency not known yet** beside an amount: the next daily sync brings it. The table has its own Excel and CSV buttons."
         },
         {
           "heading": "Send purchase revenue from Google Analytics",
@@ -7242,7 +7242,7 @@
         },
         {
           "heading": "AI revenue",
-          "text": "**AI Revenue** shows what visits from AI assistants bought in the period, as Google Analytics records purchases, with the change against the previous period of equal length and the AI sessions behind it. The amount is in your Analytics property's currency, shown without a symbol, because Analytics doesn't tell Ansvisor which currency it is. A report includes it only for a brand that connected Google Analytics in **Settings › Integrations** and has purchases from AI visits in the period or the one before."
+          "text": "**AI Revenue** shows what visits from AI assistants bought in the period, as Google Analytics records purchases, with the change against the previous period of equal length and the AI sessions behind it. The amount is in your Google Analytics property's currency. Reports made before 28 December 2026 show it without one. A report includes it only for a brand that connected Google Analytics in **Settings › Integrations** and has purchases from AI visits in the period or the one before."
         },
         {
           "heading": "AI-sourced pipeline",
@@ -7295,7 +7295,7 @@
         "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -7319,7 +7319,7 @@
         },
         {
           "heading": "AI revenue from changed pages",
-          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card shows only for the proof sentence below."
+          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Google Analytics property's currency. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card shows only for the proof sentence below."
         },
         {
           "heading": "Proof and revenue",

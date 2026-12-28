@@ -246,7 +246,8 @@
       "upNext": "Als Nächstes: {items}.",
       "moreBrands": "Und {count, plural, one {# weitere Marke} other {# weitere Marken}} mit Neuigkeiten diese Woche, in Ansvisor.",
       "button": "Diese Woche öffnen →",
-      "why": "Jeden Montag: Sichtbarkeit, KI-Traffic, Aktionen, das Aktionszentrum und Entwürfe in einer Übersicht. Abschnitte ein- oder ausschalten:"
+      "why": "Jeden Montag: Sichtbarkeit, KI-Traffic, Aktionen, das Aktionszentrum und Entwürfe in einer Übersicht. Abschnitte ein- oder ausschalten:",
+      "revenueNoCurrency": "{amount} (Währung noch nicht bekannt)"
     }
   },
   "autoAudit": {

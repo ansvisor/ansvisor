@@ -246,7 +246,8 @@
       "upNext": "Sırada: {items}.",
       "moreBrands": "Bu hafta haberi olan {count, plural, one {# marka daha} other {# marka daha}} Ansvisor'da.",
       "button": "Bu haftayı aç →",
-      "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:"
+      "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:",
+      "revenueNoCurrency": "{amount} (para birimi henüz bilinmiyor)"
     }
   },
   "autoAudit": {

@@ -1,5 +1,6 @@
 'use server';
 
+import { currencyCode } from '@/lib/ga-currency';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
@@ -53,6 +54,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
       brand.site_type_source === 'auto' || brand.site_type_source === 'manual'
         ? brand.site_type_source
         : undefined,
+    gaCurrency: currencyCode(brand.ga_currency),
     conversionsEnabled: brand.conversions_enabled === true,
     conversionsConsent: brand.conversions_consent === 'always' ? 'always' : 'wait',
     surveyEnabled: brand.survey_enabled === true,

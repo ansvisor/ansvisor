@@ -246,7 +246,8 @@
       "upNext": "Hierna: {items}.",
       "moreBrands": "En nog {count, plural, one {# merk} other {# merken}} met nieuws deze week, in Ansvisor.",
       "button": "Deze week openen →",
-      "why": "Elke maandag: zichtbaarheid, AI-verkeer, acties, het Actiecentrum en concepten in één overzicht. Zet onderdelen aan of uit:"
+      "why": "Elke maandag: zichtbaarheid, AI-verkeer, acties, het Actiecentrum en concepten in één overzicht. Zet onderdelen aan of uit:",
+      "revenueNoCurrency": "{amount} (valuta nog niet bekend)"
     }
   },
   "autoAudit": {

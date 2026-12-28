@@ -748,6 +748,7 @@ export function trafficRows({ brandId, now }) {
   return {
     brand: {
       ga_property_id: GA_PROPERTY_ID,
+      ga_currency: 'USD',
       gsc_property: GSC_PROPERTY,
       conversions_enabled: true,
     },

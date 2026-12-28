@@ -36,7 +36,7 @@ import { auditScoreView } from '@/lib/reports/audit-score';
 import { kpiGridClasses, visibilityKpis } from '@/lib/reports/visibility-kpis';
 import { ScoreRangeMark, useScoreRangeTip } from '@/components/audit/score-range';
 import { shownMentionEvidence } from '@/lib/reports/mention-evidence';
-import { formatAmount } from '@/lib/traffic-ai-value';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 
 /** Signed percentage delta, or an explicit raw count for a new zero-base metric. */
 function Delta({
@@ -693,7 +693,7 @@ export function ReportBody({
               <CardTitle className="flex items-baseline gap-2 text-base">
                 {t('aiRevenue.title')}{' '}
                 <span className="text-2xl font-bold tabular-nums">
-                  {formatAmount(payload.aiRevenue.revenue)}
+                  {formatMoneyIn(payload.aiRevenue.revenue, payload.aiRevenue.currency ?? null)}
                 </span>{' '}
                 <Delta
                   value={percentChange(payload.aiRevenue.revenue, payload.aiRevenue.revenuePrev)}
@@ -710,7 +710,10 @@ export function ReportBody({
               <p className="text-sm text-muted-foreground">
                 {t('aiRevenue.line', {
                   sessions: payload.aiRevenue.sessions,
-                  before: formatAmount(payload.aiRevenue.revenuePrev),
+                  before: formatMoneyIn(
+                    payload.aiRevenue.revenuePrev,
+                    payload.aiRevenue.currency ?? null,
+                  ),
                 })}
               </p>
             </CardContent>

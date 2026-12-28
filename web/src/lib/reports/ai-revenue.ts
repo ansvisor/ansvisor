@@ -2,11 +2,13 @@
  * A report's AI revenue section (growth plan item 17): what visits from AI
  * assistants bought in the report's period and the period before, from
  * Google Analytics' daily rows (ga_traffic_totals, as AI Traffic reads them).
- * Analytics keeps no currency code, so the amount is shown without one.
+ * The amounts are in the Analytics property's currency (00755).
  */
 
 export interface ReportAiRevenue {
-  /** AI sessions' purchase revenue in the period, in the property's currency. */
+  /** ISO 4217. Null when it wasn't known, absent in reports made before it was kept. */
+  currency?: string | null;
+  /** AI sessions' purchase revenue in the period. */
   revenue: number;
   /** The same over the period of the same length just before. */
   revenuePrev: number;
@@ -53,9 +55,11 @@ const cents = (value: number) => Math.round(value * 100) / 100;
 export function aiRevenueSection(
   current: { revenue: number; sessions: number },
   previous: { revenue: number },
+  currency: string | null = null,
 ): ReportAiRevenue | null {
   if (current.revenue <= 0 && previous.revenue <= 0) return null;
   return {
+    currency,
     revenue: cents(current.revenue),
     revenuePrev: cents(previous.revenue),
     sessions: current.sessions,

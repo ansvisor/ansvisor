@@ -190,7 +190,7 @@ const cents = (value: number | null) => (value === null ? null : Math.round(valu
 /**
  * Revenue from AI (or Demand from AI) by assistant, as the section's table
  * shows it, with Google organic on the same days as the last row. Revenue
- * is in the Google Analytics property's currency; the snippet's conversions
+ * is in the Google Analytics property's currency, named beside it; the snippet's conversions
  * are their own column, never added to key events.
  */
 function aiValue(data: TrafficExportData, label: ExportLabel): ExportTable {
@@ -233,6 +233,7 @@ function aiValue(data: TrafficExportData, label: ExportLabel): ExportTable {
   }): Cell[] => [
     f.sessions,
     cents(f.revenue),
+    value.currency,
     f.transactions,
     cents(perSession(f.revenue, f.sessions)),
     f.keyEvents,
@@ -243,6 +244,7 @@ function aiValue(data: TrafficExportData, label: ExportLabel): ExportTable {
       label('columns.platform'),
       label('columns.sessions'),
       label('columns.revenue'),
+      label('columns.currency'),
       label('columns.purchases'),
       label('columns.revenuePerSession'),
       label('columns.keyEvents'),
@@ -533,6 +535,7 @@ function convertingPages(data: TrafficExportData, label: ExportLabel): ExportTab
       label('columns.aiVisits'),
       label('columns.keyEvents'),
       label('columns.revenue'),
+      label('columns.currency'),
       label('columns.conversionRate'),
       label('columns.bestPlatform'),
       label('columns.note'),
@@ -544,6 +547,7 @@ function convertingPages(data: TrafficExportData, label: ExportLabel): ExportTab
         row.aiVisits,
         row.keyEvents,
         c.hasRevenue ? row.revenue : null,
+        c.hasRevenue ? c.currency : null,
         rate.pct,
         row.bestPlatform ? getPlatformName(row.bestPlatform) : null,
         rate.note,
@@ -561,6 +565,7 @@ function buyerAnswers(data: TrafficExportData, label: ExportLabel): ExportTable 
       label('columns.aiVisits'),
       label('columns.keyEvents'),
       label('columns.revenue'),
+      label('columns.currency'),
       label('columns.conversionRate'),
       label('columns.note'),
     ],
@@ -573,6 +578,7 @@ function buyerAnswers(data: TrafficExportData, label: ExportLabel): ExportTable 
         row.aiVisits,
         row.keyEvents,
         c.hasRevenue ? row.revenue : null,
+        c.hasRevenue ? c.currency : null,
         rate.pct,
         rate.note,
       ];

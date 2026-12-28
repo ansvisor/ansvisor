@@ -94,7 +94,11 @@ export interface RevenueFact {
  * key events, the deals won (with their main currency's amount) and the
  * deals opened.
  */
-export function revenueFacts(revenue: TodayRevenue): RevenueFact[] {
+export function revenueFacts(
+  revenue: TodayRevenue,
+  /** Writes the orders' amount; the line says when its currency isn't known. */
+  amountOf: (amount: number, currency: string | null) => string = formatMoney,
+): RevenueFact[] {
   const facts: RevenueFact[] = [];
   const { orders, won } = revenue;
   if (orders) {
@@ -102,7 +106,7 @@ export function revenueFacts(revenue: TodayRevenue): RevenueFact[] {
     if (!orders.money) {
       facts.push({ key: ga ? 'purchases' : 'orders', values: { count: orders.count } });
     } else {
-      const amount = formatMoney(orders.money.amount, orders.money.currency);
+      const amount = amountOf(orders.money.amount, orders.money.currency);
       facts.push(
         ga
           ? { key: 'purchasesMoney', values: { count: orders.count, amount } }

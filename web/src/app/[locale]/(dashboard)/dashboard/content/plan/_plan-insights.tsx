@@ -9,6 +9,7 @@ import type { PageType } from '@/lib/content/drafts';
 import type { MixRow, PlanResults } from '@/lib/content/plan-mix';
 import type { PlanPeriod } from '@/lib/content/plan';
 import { formatNumber } from '@/lib/format';
+import { useGaAmount } from '@/lib/use-ga-amount';
 import { getPlatformName, isNamedPlatform } from '@/lib/traffic-platforms';
 import { CardImage } from '@/components/card-image';
 import { cn } from '@/lib/utils';
@@ -26,13 +27,17 @@ export function AiResultsStrip({
   results,
   conversions = null,
   days,
+  currency = null,
 }: {
   results: PlanResults;
   /** The snippet's conversions, or null when they couldn't be read. */
   conversions?: PlanConversions | null;
   days: PlanPeriod;
+  /** The currency Google Analytics' revenue is in; null while it isn't known. */
+  currency?: string | null;
 }) {
   const t = useTranslations('contentEditor.plan.results');
+  const gaAmount = useGaAmount();
   const parts = [t('visits', { count: results.visits, value: formatNumber(results.visits) })];
   if (results.analytics) {
     parts.push(
@@ -41,7 +46,7 @@ export function AiResultsStrip({
     if (results.purchases) {
       parts.push(
         t('orders', { count: results.transactions, value: formatNumber(results.transactions) }),
-        t('revenue', { value: formatNumber(Math.round(results.revenue)) }),
+        t('revenue', { value: gaAmount(results.revenue, currency) }),
       );
     }
   }

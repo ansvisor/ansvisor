@@ -4,7 +4,7 @@ route: /dashboard/portfolio
 keywords: [portfolio picture, portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report, work, work tab, suggested, to do, in progress, done this month, agents, stuck, waiting for approval]
 synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients, what is each brand working on, work across brands, which brand is stuck, how much did agents do]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-28
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -37,7 +37,7 @@ A paused brand has **Paused** beside its name.
 
 **AI revenue · 4 weeks** shows what visits from AI assistants bought for each brand in the last four weeks, as Google Analytics records purchases. The line under it is the change against the four weeks before, green when it rose and red when it fell. The **(i)** beside the column says the same.
 
-Each brand is in its own Analytics currency, and Analytics doesn't tell us which, so the amount has no currency sign and Portfolio never adds brands up or sorts by it.
+Each brand is in its own Google Analytics property's currency, so Portfolio never adds brands up or sorts by it.
 
 **—** means the brand has no Google Analytics data, or no purchases from AI in either period. Connect Analytics in **Settings › Integrations** to fill it in.
 

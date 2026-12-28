@@ -328,8 +328,8 @@ describe('PortfolioPage', () => {
 
   it("shows each brand's AI revenue in its own currency, never a total (growth plan item 12)", async () => {
     getPortfolio.mockResolvedValue([
-      { ...BRANDS[0], aiRevenue: { current: 12480.4, previous: 9984 } },
-      { ...BRANDS[1], aiRevenue: { current: 300, previous: 0 } },
+      { ...BRANDS[0], aiRevenue: { currency: 'USD', current: 12480.4, previous: 9984 } },
+      { ...BRANDS[1], aiRevenue: { currency: null, current: 300, previous: 0 } },
       BRANDS[2],
     ]);
     await render();
@@ -340,13 +340,13 @@ describe('PortfolioPage', () => {
     ).not.toBeNull();
     const cell = (id: string) =>
       container.querySelector(`tr[data-brand="${id}"] [data-col="aiRevenue"]`)!;
-    // Whole units, no currency sign: Analytics keeps no currency code.
-    expect(cell('orkide').textContent).toBe('12,480+25%');
+    // Whole units, in the Analytics property's currency (00755).
+    expect(cell('orkide').textContent).toBe('$12,480+25%');
     expect(cell('orkide').querySelector('[data-change]')?.getAttribute('aria-label')).toBe(
       '+25% against the weeks before',
     );
-    // Nothing before to compare with: the amount alone.
-    expect(cell('sedir').textContent).toBe('300');
+    // Nothing before to compare with, and no currency read yet: said, never guessed.
+    expect(cell('sedir').textContent).toBe('300Currency not known yet');
     // No Analytics data or no purchases from AI.
     expect(cell('kivilcim').textContent).toBe('—');
     // The cards add up visibility, drops and actions, never revenue.

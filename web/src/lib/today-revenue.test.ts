@@ -106,7 +106,7 @@ describe('yesterday’s figures', () => {
         counts: { ga_day: 1, ga_key: 1 },
         totals: {
           orders: { count: 0, revenue: [] },
-          ga: { purchases: 2, revenue: 840, prev: null },
+          ga: { purchases: 2, revenue: 840, currency: null, prev: null },
           ga_keys: { key_events: 5, prev: null },
         },
       }),

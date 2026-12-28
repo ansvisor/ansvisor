@@ -325,6 +325,7 @@ describe('where AI visitors convert (AT-014)', () => {
   const conversions = (over: Partial<TrafficConversions> = {}): TrafficConversions => ({
     aiVisits: 64,
     hasRevenue: false,
+    currency: null,
     widened: false,
     pageCount: 2,
     answerCount: 1,
@@ -370,21 +371,22 @@ describe('where AI visitors convert (AT-014)', () => {
       'AI visits',
       'Key events',
       'Revenue',
+      'Currency',
       'Rate (%)',
       'Best platform',
       'Note',
     ]);
     expect(table.rows).toEqual([
-      ['/gifts', 50, 5, null, 8, 'ChatGPT', null],
-      ['/pricing', 5, 2, null, null, null, 'Low sample: fewer than 30 AI visits'],
+      ['/gifts', 50, 5, null, null, 8, 'ChatGPT', null],
+      ['/pricing', 5, 2, null, null, null, null, 'Low sample: fewer than 30 AI visits'],
     ]);
     // Revenue only when the property reports purchases.
     const sold = trafficTable(
       'convertingPages',
-      data({ conversions: conversions({ hasRevenue: true }) }),
+      data({ conversions: conversions({ hasRevenue: true, currency: 'EUR' }) }),
       label,
     );
-    expect(sold.rows[0][3]).toBe(120.5);
+    expect(sold.rows[0].slice(3, 5)).toEqual([120.5, 'EUR']);
   });
 
   it('gives each platform × topic, and says when the last 30 days were read', () => {
@@ -400,13 +402,15 @@ describe('where AI visitors convert (AT-014)', () => {
       'AI visits',
       'Key events',
       'Revenue',
+      'Currency',
       'Rate (%)',
       'Note',
     ]);
     expect(table.rows).toEqual([
-      ['Perplexity', 'Coffee gifts', 2, 40, 4, null, 7.5, null],
+      ['Perplexity', 'Coffee gifts', 2, 40, 4, null, null, 7.5, null],
       [
         'Last 30 days: the selected range has fewer than 30 AI visits',
+        null,
         null,
         null,
         null,
@@ -798,11 +802,16 @@ describe('filtersTable', () => {
 
 describe('trafficTable: Revenue from AI (00570)', () => {
   it('lists Analytics revenue by assistant, with Google organic on the same days', () => {
-    const table = trafficTable('aiValue', data({ aiValue: gaRevenueValue() }), label);
+    const table = trafficTable(
+      'aiValue',
+      data({ aiValue: gaRevenueValue({ currency: 'EUR' }) }),
+      label,
+    );
     expect(table.headers).toEqual([
       'Platform',
       'Sessions',
       'Revenue',
+      'Currency',
       'Purchases',
       'Revenue per session',
       'Key events',
@@ -810,17 +819,17 @@ describe('trafficTable: Revenue from AI (00570)', () => {
       'Note',
     ]);
     expect(table.rows).toEqual([
-      ['ChatGPT', 280, 900, 18, 3.21, 28, 7.5, null],
-      ['Perplexity', 100, 300, 6, 3, 10, 8, null],
-      ['Other', 20, 0, 0, 0, 2, 5, null],
-      ['Google organic', 4000, 2000, 40, 0.5, 200, 4, 'Same days, for comparison'],
+      ['ChatGPT', 280, 900, 'EUR', 18, 3.21, 28, 7.5, null],
+      ['Perplexity', 100, 300, 'EUR', 6, 3, 10, 8, null],
+      ['Other', 20, 0, 'EUR', 0, 0, 2, 5, null],
+      ['Google organic', 4000, 2000, 'EUR', 40, 0.5, 200, 4, 'Same days, for comparison'],
     ]);
   });
 
   it("adds the snippet's conversions as their own column, never to key events", () => {
     const table = trafficTable('aiValue', data({ aiValue: snippetDemandValue() }), label);
     expect(table.headers).toContain('Conversions (Ansvisor tracking)');
-    expect(table.rows[0]).toEqual(['ChatGPT', 300, 0, 0, 0, 50, 11.3, 38, null]);
+    expect(table.rows[0]).toEqual(['ChatGPT', 300, 0, null, 0, 0, 50, 11.3, 38, null]);
   });
 
   it("lists the snippet's and Shopify's orders per assistant and currency", () => {

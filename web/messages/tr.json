@@ -18923,7 +18923,6 @@
         "organicPerSession": "Google organik: aynı günlerde oturum başına {amount}.",
         "organicNoRevenue": "Google organik aynı günlerde satın alma geliri kaydetmedi.",
         "organicRate": "Google organik: aynı günlerde oturumların {rate} kadarı dönüştü.",
-        "currency": "Gelir, Google Analytics mülkünüzün para birimindedir.",
         "ordersNote": "Değeri olan siparişler, her para birimi ayrı, asla toplanmaz.",
         "chartCurrency": "Grafik {currency} gösterir; tablo tüm para birimlerini listeler.",
         "sources": "Dönüşümler Ansvisor izlemeden, önemli etkinlikler ve oranlar Google Analytics’ten gelir. Asla toplanmaz.",
@@ -19958,6 +19957,12 @@
       "customFrom": "{from} tarihinden",
       "customTo": "{to} tarihine kadar",
       "selected": "seçilen dönem"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (para birimi henüz bilinmiyor)",
+      "short": "Para birimi henüz bilinmiyor",
+      "unknown": "Para birimi henüz bilinmiyor: bir sonraki günlük Google Analytics eşitlemesiyle gelir.",
+      "known": "Gelir, Google Analytics mülkünüzün para biriminde: {currency}."
     }
   },
   "ads": {

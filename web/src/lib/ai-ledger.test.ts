@@ -240,6 +240,36 @@ describe('what the tab says', () => {
     expect(summary.won).toBeNull();
   });
 
+  it('says Analytics’ amounts in its property’s currency when it’s known (00755)', () => {
+    const raw = {
+      entries: [
+        {
+          id: 'ga4:2026-12-11:chatgpt.com',
+          kind: 'ga_day',
+          source: 'ga4',
+          occurred_at: '2026-12-11T00:00:00+00:00',
+          value: 120,
+          currency: null,
+          purchases: 2,
+        },
+      ],
+      totals: {
+        ga: { purchases: 2, revenue: 120, prev: null },
+        top_page: { page: '/gifts', currency: null, revenue: 120, orders: 2 },
+      },
+    };
+    const l = parseAiLedger(raw, 'TRY') as AiLedger;
+    expect(l.entries[0].currency).toBe('TRY');
+    expect(orderFigures(l).revenue).toEqual([{ currency: 'TRY', amount: 120, count: 2 }]);
+    expect(l.totals.topPage?.currency).toBe('TRY');
+    expect(ledgerSummary(l).orders).toMatchObject({
+      money: { currency: 'TRY' },
+      moreCurrencies: 0,
+    });
+    // Not known: none is guessed.
+    expect((parseAiLedger(raw) as AiLedger).entries[0].currency).toBeNull();
+  });
+
   it('says nothing of a part without records', () => {
     const l = parseAiLedger({ counts: { form: 2 }, totals: { forms: { count: 2 } } }) as AiLedger;
     expect(ledgerSummary(l)).toEqual({

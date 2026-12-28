@@ -18935,7 +18935,6 @@
         "organicPerSession": "Google organique : {amount} par session sur les mêmes jours.",
         "organicNoRevenue": "Google organique n'a enregistré aucun revenu d'achat sur les mêmes jours.",
         "organicRate": "Google organique : {rate} des sessions ont converti sur les mêmes jours.",
-        "currency": "Revenu dans la devise de votre propriété Google Analytics.",
         "ordersNote": "Commandes avec une valeur, chaque devise à part, jamais additionnées.",
         "chartCurrency": "Le graphique montre {currency} ; le tableau liste toutes les devises.",
         "sources": "Les conversions viennent du suivi Ansvisor ; les événements clés et les taux de Google Analytics. Ils ne sont jamais additionnés.",
@@ -19970,6 +19969,12 @@
       "customFrom": "depuis le {from}",
       "customTo": "jusqu'au {to}",
       "selected": "période sélectionnée"
+    },
+    "currency": {
+      "amountUnknown": "{amount} (devise pas encore connue)",
+      "short": "Devise pas encore connue",
+      "unknown": "Devise pas encore connue : elle arrivera avec la prochaine synchronisation quotidienne de Google Analytics.",
+      "known": "Revenus en {currency}, la devise de votre propriété Google Analytics."
     }
   },
   "ads": {

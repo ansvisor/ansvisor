@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { resultSources, resultTotals, type ContentResults } from '@/lib/content/impact';
 import { formatNumber } from '@/lib/format';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 import { conversionRate } from '@/lib/traffic-conversions';
 
 /**
@@ -14,8 +15,16 @@ import { conversionRate } from '@/lib/traffic-conversions';
  * source, the visits it sent with what they did. Without Analytics, the
  * visits per source, and where to connect it.
  */
-export function ImpactResults({ results }: { results: ContentResults }) {
+export function ImpactResults({
+  results,
+  currency = null,
+}: {
+  results: ContentResults;
+  /** The currency Google Analytics' revenue is in; null while it isn't known. */
+  currency?: string | null;
+}) {
   const t = useTranslations('contentEditor.editor.impact.results');
+  const tCurrency = useTranslations('traffic.currency');
   const totals = resultTotals(results.sources);
   const rows = resultSources(results.sources);
   const revenue = results.analytics && results.purchases;
@@ -48,7 +57,11 @@ export function ImpactResults({ results }: { results: ContentResults }) {
           {revenue && (
             <>
               <ResultCard label={t('orders')} value={formatNumber(totals.transactions)} />
-              <ResultCard label={t('revenue')} value={formatNumber(Math.round(totals.revenue))} />
+              <ResultCard
+                label={t('revenue')}
+                value={formatMoneyIn(totals.revenue, currency)}
+                hint={currency ? undefined : tCurrency('short')}
+              />
             </>
           )}
         </div>
@@ -104,7 +117,7 @@ export function ImpactResults({ results }: { results: ContentResults }) {
                   <td className="py-1.5 text-end">{formatNumber(row.keyEvents)}</td>
                 )}
                 {revenue && (
-                  <td className="py-1.5 text-end">{formatNumber(Math.round(row.revenue))}</td>
+                  <td className="py-1.5 text-end">{formatMoneyIn(row.revenue, currency)}</td>
                 )}
               </tr>
             ))}

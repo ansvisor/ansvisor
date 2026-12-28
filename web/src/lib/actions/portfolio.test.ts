@@ -108,6 +108,7 @@ vi.mock('@/lib/supabase/scoped', () => ({
       }
       const brandId = () => calls.find(([m, column]) => m === 'eq' && column === 'brand_id')?.[2];
       chain.single = () => Promise.resolve({ data: { organization_id: 'org-1' }, error: null });
+      chain.maybeSingle = () => Promise.resolve({ data: { ga_currency: 'TRY' }, error: null });
       chain.then = (resolve: (value: unknown) => void) => {
         if (table === 'brands') return resolve({ data: BRANDS, error: null });
         if (table === 'actions') {
@@ -226,7 +227,7 @@ describe('getPortfolio', () => {
       openActions: 5,
       lastReport: '2026-12-08T10:00:00Z',
       // To the cent.
-      aiRevenue: { current: 1250.5, previous: 1000 },
+      aiRevenue: { currency: 'TRY', current: 1250.5, previous: 1000 },
       failed: false,
     });
     expect(brands[1]).toMatchObject({

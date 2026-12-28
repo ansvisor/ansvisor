@@ -194,6 +194,8 @@ export async function getGaSummaryFor(
     ai_engaged_sessions: ga?.aiEngagedSessions ?? 0,
     ai_key_events: ga?.aiKeyEvents ?? 0,
     ai_revenue: ga?.aiRevenue ?? 0,
+    // ISO 4217; null while the sync hasn't read it: don't guess one.
+    ai_revenue_currency: ga?.currency ?? null,
     organic_sessions: ga?.organic.sessions ?? 0,
     data_as_of: latest,
     source_lag: '1 day',

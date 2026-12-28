@@ -32,7 +32,7 @@ import {
   type ImpactOutcome,
   type ImpactRow,
 } from '@/lib/impact/report';
-import { formatAmount } from '@/lib/traffic-ai-value';
+import { formatMoneyIn } from '@/lib/traffic-ai-value';
 import { InfoTip } from '@/components/settings/info-tip';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
@@ -407,6 +407,7 @@ function normalize(month: Month, shift: number): Month {
  */
 function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
   const t = useTranslations('reports.impact');
+  const tCurrency = useTranslations('traffic.currency');
   const locale = intlLocaleOf(useLocale());
   const { summary, traffic } = report;
   const revenue = traffic && reportsRevenue(traffic) ? traffic : null;
@@ -497,13 +498,16 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
             </small>
             {revenue && (
               <>
-                <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
+                <b className={value}>
+                  {formatMoneyIn(revenue.revenue.current, revenue.currency, 0, locale)}
+                </b>
                 <em className={cn(sub, 'not-italic')}>
                   {t('kpi.revenueSub', {
                     purchases: revenue.purchases.current,
                     month: monthName(month, locale, -1, 'short'),
-                    before: formatAmount(revenue.revenue.previous, 0, locale),
+                    before: formatMoneyIn(revenue.revenue.previous, revenue.currency, 0, locale),
                   })}
+                  {!revenue.currency && ` · ${tCurrency('short')}`}
                 </em>
               </>
             )}

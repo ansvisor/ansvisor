@@ -455,6 +455,7 @@ export default function ContentPlanPage() {
                   results={shown.results}
                   conversions={shown.conversions}
                   days={insightsRead.days}
+                  currency={activeBrand?.gaCurrency}
                 />
               </div>
             )}

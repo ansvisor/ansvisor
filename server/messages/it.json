@@ -246,7 +246,8 @@
       "upNext": "A seguire: {items}.",
       "moreBrands": "E {count, plural, one {# altro brand} many {altri # brand} other {altri # brand}} con novità questa settimana, in Ansvisor.",
       "button": "Apri questa settimana →",
-      "why": "Ogni lunedì: visibilità, traffico IA, azioni, Centro azioni e bozze in un unico riepilogo. Attiva o disattiva le sezioni in"
+      "why": "Ogni lunedì: visibilità, traffico IA, azioni, Centro azioni e bozze in un unico riepilogo. Attiva o disattiva le sezioni in",
+      "revenueNoCurrency": "{amount} (valuta non ancora nota)"
     }
   },
   "autoAudit": {

@@ -17,7 +17,7 @@ vi.mock('@/lib/actions/content-drafts', () => ({
 }));
 // The brand's kind of site, as the store holds it: guessed (B2B) unless a test says.
 const store = vi.hoisted(() => ({
-  brands: [] as { id: string; siteType?: string }[],
+  brands: [] as { id: string; siteType?: string; gaCurrency?: string }[],
   getActiveBrand: () => undefined,
 }));
 vi.mock('@/stores/use-brand-store', () => ({
@@ -297,11 +297,24 @@ describe('the Live page tab', () => {
       await render();
 
       expect(metric('Orders')).toBe('Orders2');
-      expect(metric('Revenue')).toBe('Revenue1,235');
+      expect(metric('Revenue')).toBe('Revenue1,235Currency not known yet');
       // 12 sessions: too few for a rate.
       expect(metric('Key event rate')).toBe('Key event rate—Low sample · 12 sessions');
       expect(headers()).toEqual(['AI source', 'Visits', 'Key events', 'Revenue']);
       expect(resultRows()).toEqual([['ChatGPT', '12', '3', '1,235']]);
+    });
+
+    it('says the revenue in the Google Analytics property’s currency (00755)', async () => {
+      store.brands = [{ id: 'b1', gaCurrency: 'EUR' }];
+      getContentImpact.mockResolvedValue(impact());
+      getContentResults.mockResolvedValue(
+        results({
+          purchases: true,
+          sources: [source('chatgpt.com', { visits: 12, sessions: 12, revenue: 1234.6 })],
+        }),
+      );
+      await render();
+      expect(metric('Revenue')).toBe('Revenue€1,235');
     });
 
     it('lists the visits per source, and where to connect Google Analytics, without it', async () => {
