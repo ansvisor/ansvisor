@@ -4,8 +4,8 @@ route: /dashboard/prompts/suggestions
 keywords: [your own keywords, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-28
+last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -59,6 +59,8 @@ Without a catalog, this list doesn't show.
 ## Write the prompts
 
 **Write N prompts** is the first step that uses AI. You can leave before that: the groups wait on a card above the list, and **Check** opens them again.
+
+Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it. A group with little to ask about can get fewer prompts than you picked.
 
 ## While it writes
 

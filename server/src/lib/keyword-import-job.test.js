@@ -64,6 +64,15 @@ describe('batchSystem', () => {
     expect(text).toContain('MUST be written in Turkish');
   });
 
+  it('asks for one place or model a prompt, and fewer prompts before repeats', () => {
+    const text = batchSystem({ langName: 'Turkish', brandName: 'Acme', promptsPerGroup: 3 });
+    expect(text).toContain('names one place, brand, model or budget');
+    expect(text).toContain('never three or more');
+    expect(text).toContain('write fewer');
+    // Covering every searched keyword squeezed three cities into one question.
+    expect(text).not.toContain('cover its most searched keywords');
+  });
+
   it('gives the model only the stages ticked', () => {
     const text = batchSystem({
       langName: 'English',
