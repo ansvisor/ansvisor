@@ -14555,6 +14555,7 @@
         "selectAll": "Seleziona tutte le righe mostrate",
         "selectRow": "Seleziona {title}",
         "selected": "{count} selezionate",
+        "create": "Crea",
         "hide": "Nascondi",
         "clear": "Deseleziona",
         "cancel": "Annulla",
@@ -14562,6 +14563,43 @@
         "hideConfirm": "Anche le loro opportunità vengono ignorate. Puoi mostrarle di nuovo sotto l'elenco.",
         "more": "e altre {count}",
         "hidden": "{count, plural, one {# riga nascosta} other {# righe nascoste}}"
+      },
+      "create": {
+        "title": "Creare {count, plural, one {# bozza} other {# bozze}}?",
+        "order": "L'Agente Contenuti le scrive una dopo l'altra, in quest'ordine. Puoi chiudere la pagina.",
+        "noneTitle": "Niente da creare qui",
+        "none": "Seleziona righe contrassegnate Crea che non hanno ancora una bozza.",
+        "leftOptimize": "{count, plural, one {# riga su una pagina esistente è esclusa: ottimizzala dal suo pulsante.} other {# righe su pagine esistenti sono escluse: ottimizzale dai loro pulsanti.}}",
+        "leftOthers": "{count, plural, one {# riga ha già una bozza o la sta aspettando.} other {# righe hanno già una bozza o la stanno aspettando.}}",
+        "enough": "L'utilizzo IA rimasto basta per circa {count, plural, one {# bozza} other {# bozze}}.",
+        "notEnough": "L'utilizzo IA rimasto basta per circa {count, plural, one {# bozza} other {# bozze}}. Le altre si fermeranno, senza alcun addebito.",
+        "queued": "{count, plural, one {# bozza} other {# bozze}} in coda",
+        "already": "Queste bozze sono già in creazione.",
+        "failed": "Impossibile avviare le bozze. Riprova.",
+        "forbidden": "Solo admin e manager possono creare più bozze insieme."
+      },
+      "queue": {
+        "progress": "{writing} in scrittura · {waiting} in attesa",
+        "about": "Come vengono create le bozze in ordine",
+        "hint": "Le bozze vengono scritte una alla volta per il tuo workspace. Continuano anche se chiudi la pagina. Annulla ferma quelle non ancora iniziate.",
+        "cancelWaiting": "Annulla quelle in attesa",
+        "stopped": "{count, plural, one {# bozza non è stata creata.} other {# bozze non sono state create.}}",
+        "cancelled": "{count, plural, one {# bozza annullata} other {# bozze annullate}}",
+        "started": "Sono già iniziate.",
+        "cancelFailed": "Impossibile annullare. Riprova.",
+        "status": {
+          "waiting": "In attesa",
+          "writing": "In scrittura",
+          "done": "Bozza pronta",
+          "failed": "Non riuscita",
+          "stopped": "Interrotta"
+        },
+        "reasons": {
+          "ai_budget": "L'utilizzo IA di questo mese è esaurito.",
+          "team_ai_share": "La quota di utilizzo IA del tuo team è esaurita.",
+          "no_subscription": "Il piano non è attivo.",
+          "no_access": "Chi lo ha richiesto non ha più accesso."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# riga nascosta} other {# righe nascoste}} · {open, select, true {Nascondi} other {Mostra}}",

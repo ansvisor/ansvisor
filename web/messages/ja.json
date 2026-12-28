@@ -14548,6 +14548,7 @@
         "selectAll": "表示中の行をすべて選択",
         "selectRow": "{title} を選択",
         "selected": "{count} 件選択中",
+        "create": "作成",
         "hide": "非表示",
         "clear": "選択解除",
         "cancel": "キャンセル",
@@ -14555,6 +14556,43 @@
         "hideConfirm": "対応する機会も却下されます。リストの下から再表示できます。",
         "more": "ほか {count} 件",
         "hidden": "{count} 件の行を非表示にしました"
+      },
+      "create": {
+        "title": "下書きを {count} 件作成しますか？",
+        "order": "Content Agent がこの順番で 1 件ずつ作成します。ページを閉じても構いません。",
+        "noneTitle": "作成できるものがありません",
+        "none": "まだ下書きがない「作成」の行を選択してください。",
+        "leftOptimize": "既存ページの {count} 件は対象外です。各行のボタンから最適化してください。",
+        "leftOthers": "{count} 件はすでに下書きがあるか、順番待ちです。",
+        "enough": "残りの AI 使用量で約 {count} 件作成できます。",
+        "notEnough": "残りの AI 使用量で作成できるのは約 {count} 件です。残りは停止し、使用量はかかりません。",
+        "queued": "{count} 件の下書きを順番待ちに追加しました",
+        "already": "これらの下書きはすでに作成中です。",
+        "failed": "下書きを開始できませんでした。もう一度お試しください。",
+        "forbidden": "複数の下書きを一度に作成できるのは管理者とマネージャーだけです。"
+      },
+      "queue": {
+        "progress": "作成中 {writing} 件 · 待機中 {waiting} 件",
+        "about": "下書きが順番に作成される仕組み",
+        "hint": "下書きはワークスペースごとに 1 件ずつ作成されます。ページを閉じても続きます。キャンセルすると、まだ始まっていないものが止まります。",
+        "cancelWaiting": "待機中をキャンセル",
+        "stopped": "{count} 件の下書きは作成されませんでした。",
+        "cancelled": "{count} 件の下書きをキャンセルしました",
+        "started": "すでに開始しています。",
+        "cancelFailed": "キャンセルできませんでした。もう一度お試しください。",
+        "status": {
+          "waiting": "待機中",
+          "writing": "作成中",
+          "done": "下書き完成",
+          "failed": "失敗",
+          "stopped": "停止"
+        },
+        "reasons": {
+          "ai_budget": "今月の AI 使用量を使い切りました。",
+          "team_ai_share": "チームの AI 使用量の割り当てを使い切りました。",
+          "no_subscription": "プランが有効ではありません。",
+          "no_access": "依頼した人にアクセス権がなくなりました。"
+        }
       },
       "hidden": {
         "toggle": "{count, plural, other {非表示の行 #件}} · {open, select, true {非表示} other {表示}}",

@@ -4543,7 +4543,10 @@
         "filters",
         "preview",
         "bulk hide",
-        "select rows"
+        "select rows",
+        "bulk create",
+        "draft queue",
+        "create several drafts"
       ],
       "synonyms": [
         "what to write next",
@@ -4593,7 +4596,11 @@
         },
         {
           "heading": "Work on several rows at once",
-          "text": "On the list, admins and managers have a box at the start of each row, and one at the top that picks every row shown. A bar at the bottom says how many are selected:\n\n- **Hide**: hides them together after asking once, as **Hide from the plan** does for one row. Undo it from the message that appears, or with **Show again** under the list.\n- **Clear**: unpicks them all.\n\nOnly the rows the filters show count. The board has no boxes."
+          "text": "On the list, admins and managers have a box at the start of each row, and one at the top that picks every row shown. A bar at the bottom says how many are selected:\n\n- **Create**: has the Content Agent write their drafts, one after another. See below.\n- **Hide**: hides them together after asking once, as **Hide from the plan** does for one row. Undo it from the message that appears, or with **Show again** under the list.\n- **Clear**: unpicks them all.\n\nOnly the rows the filters show count. The board has no boxes."
+        },
+        {
+          "heading": "Create several drafts at once",
+          "text": "Pick rows on the list and click **Create** in the bar. The dialog lists the drafts to be made and, on a plan with AI usage, about how many the usage left is enough for. Rows on existing pages are left out: optimize those from their own buttons.\n\nThe drafts are written one at a time, in the list's order, and go on if you close the page. Each row says where it stands:\n\n- **Waiting**: **Cancel** takes it out of the line. **Cancel waiting**, above the list, takes out all of them.\n- **Writing**: the Content Agent is on it.\n- **Draft ready**: it's in review. Click **Open draft**.\n- **Failed**: the others go on. Open the draft, or pick the row again.\n- **Stopped**: AI usage ran out or the plan ended first. Nothing is charged for it, and you can pick the row again."
         },
         {
           "heading": "What AI cites in your topics",

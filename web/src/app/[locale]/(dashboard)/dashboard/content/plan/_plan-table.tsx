@@ -31,6 +31,7 @@ import { PriorityBadge } from '@/components/action-center/action-table';
 import { DRAFT_METHOD_BADGE, DRAFT_STATUS_BADGE } from '@/components/content/draft-badges';
 import { PreviewBadge } from '@/components/content/maturity-notice';
 import { contentEditorPath, isPageType } from '@/lib/content/drafts';
+import { shownItem, type QueuedDraft } from '@/lib/content/draft-queue';
 import { platformNames } from '@/lib/content/impact';
 import { pagePath } from '@/lib/content/overlap';
 import {
@@ -43,6 +44,7 @@ import {
 } from '@/lib/content/plan';
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { QueueBadge } from './_plan-queue';
 
 /** Create blue, Optimize amber (as the drafts' method), Protect green. */
 export const PLAN_ACTION_BADGE: Record<PlanAction, string> = {
@@ -84,11 +86,19 @@ export interface PlanSelection {
   onToggle: (keys: string[], on: boolean) => void;
 }
 
+/** The drafts made one after another (bulk Create), by opportunity. */
+export interface PlanQueue {
+  byOpportunity: ReadonlyMap<string, QueuedDraft>;
+  /** Cancels one not started; absent for those who may not. */
+  onCancel?: (item: QueuedDraft) => void;
+}
+
 export function PlanTable({
   rows,
   days,
   canManage,
   selection,
+  queue,
   onStart,
   onAssign,
   onPriority,
@@ -99,6 +109,8 @@ export function PlanTable({
   canManage: boolean;
   /** Adds a box to each row, and one for all the rows shown. */
   selection?: PlanSelection;
+  /** Says on each row where its queued draft stands. */
+  queue?: PlanQueue;
   onStart: (row: PlanRow) => void;
   onAssign: (row: PlanRow) => void;
   onPriority: (row: PlanRow, priority: boolean) => void;
@@ -146,80 +158,100 @@ export function PlanTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((row, i) => (
-          <TableRow key={row.key}>
-            {selection && (
-              <TableCell className="w-8 ps-4 pe-0">
-                <Checkbox
-                  aria-label={t('bulk.selectRow', { title: row.title })}
-                  checked={selection.selected.has(row.key)}
-                  onCheckedChange={(checked) => selection.onToggle([row.key], checked === true)}
+        {rows.map((row, i) => {
+          const item = shownItem(row, queue?.byOpportunity.get(row.opportunityId ?? ''));
+          return (
+            <TableRow key={row.key}>
+              {selection && (
+                <TableCell className="w-8 ps-4 pe-0">
+                  <Checkbox
+                    aria-label={t('bulk.selectRow', { title: row.title })}
+                    checked={selection.selected.has(row.key)}
+                    onCheckedChange={(checked) => selection.onToggle([row.key], checked === true)}
+                  />
+                </TableCell>
+              )}
+              <TableCell
+                className={cn('tabular-nums text-muted-foreground', selection ? 'ps-2' : 'ps-6')}
+              >
+                {i + 1}
+              </TableCell>
+              <TableCell>
+                <ScoreBadge row={row} />
+              </TableCell>
+              {/* Narrower below xl, to leave room for the Priority Score at 1024 px. */}
+              <TableCell className="max-w-[200px] xl:max-w-[250px]">
+                <p className="flex min-w-0 items-center gap-1.5 font-medium">
+                  <span className="truncate" title={row.title}>
+                    {row.title}
+                  </span>
+                  <PageDot dot={planRowDot(row, week, viewer)} className="shrink-0" />
+                  {row.priority && (
+                    <Badge variant="outline" className="shrink-0 gap-1 font-normal">
+                      <Star aria-hidden className="h-3 w-3" />
+                      {t('priority')}
+                    </Badge>
+                  )}
+                  {/* From an opportunity written on demand in the brand's first week. */}
+                  {row.preview && <PreviewBadge className="shrink-0" />}
+                </p>
+                <p
+                  className={cn(
+                    'mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground',
+                    item && 'flex-wrap',
+                  )}
+                >
+                  {item && <QueueBadge item={item} />}
+                  {isPageType(row.pageType) && (
+                    <Badge variant="outline" className="shrink-0 font-normal">
+                      {tTypes(row.pageType)}
+                    </Badge>
+                  )}
+                  <span className="truncate" title={row.page ?? undefined}>
+                    {row.page ? pagePath(row.page) : t('newPage')}
+                  </span>
+                </p>
+              </TableCell>
+              <TableCell>
+                <Badge variant="outline" className={PLAN_ACTION_BADGE[row.action]}>
+                  {t(`actions.${row.action}`)}
+                </Badge>
+              </TableCell>
+              <TableCell className="min-w-[200px] max-w-[320px] whitespace-normal">
+                <WhyText why={row.why} />
+                <span className="ms-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                  {t(`sources.${row.source}`)}
+                </span>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground xl:table-cell">
+                <PlanRowWho row={row} />
+              </TableCell>
+              <TableCell className="text-end">
+                {item?.status === 'waiting' && queue?.onCancel ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    data-action="plan.queue.cancel"
+                    onClick={() => queue.onCancel?.(item)}
+                  >
+                    {t('bulk.cancel')}
+                  </Button>
+                ) : (
+                  <PlanRowStart row={row} onStart={onStart} />
+                )}
+              </TableCell>
+              <TableCell className="ps-0 pe-3">
+                <RowMenu
+                  row={row}
+                  canManage={canManage}
+                  onAssign={onAssign}
+                  onPriority={onPriority}
+                  onHide={onHide}
                 />
               </TableCell>
-            )}
-            <TableCell
-              className={cn('tabular-nums text-muted-foreground', selection ? 'ps-2' : 'ps-6')}
-            >
-              {i + 1}
-            </TableCell>
-            <TableCell>
-              <ScoreBadge row={row} />
-            </TableCell>
-            {/* Narrower below xl, to leave room for the Priority Score at 1024 px. */}
-            <TableCell className="max-w-[200px] xl:max-w-[250px]">
-              <p className="flex min-w-0 items-center gap-1.5 font-medium">
-                <span className="truncate" title={row.title}>
-                  {row.title}
-                </span>
-                <PageDot dot={planRowDot(row, week, viewer)} className="shrink-0" />
-                {row.priority && (
-                  <Badge variant="outline" className="shrink-0 gap-1 font-normal">
-                    <Star aria-hidden className="h-3 w-3" />
-                    {t('priority')}
-                  </Badge>
-                )}
-                {/* From an opportunity written on demand in the brand's first week. */}
-                {row.preview && <PreviewBadge className="shrink-0" />}
-              </p>
-              <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                {isPageType(row.pageType) && (
-                  <Badge variant="outline" className="shrink-0 font-normal">
-                    {tTypes(row.pageType)}
-                  </Badge>
-                )}
-                <span className="truncate" title={row.page ?? undefined}>
-                  {row.page ? pagePath(row.page) : t('newPage')}
-                </span>
-              </p>
-            </TableCell>
-            <TableCell>
-              <Badge variant="outline" className={PLAN_ACTION_BADGE[row.action]}>
-                {t(`actions.${row.action}`)}
-              </Badge>
-            </TableCell>
-            <TableCell className="min-w-[200px] max-w-[320px] whitespace-normal">
-              <WhyText why={row.why} />
-              <span className="ms-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                {t(`sources.${row.source}`)}
-              </span>
-            </TableCell>
-            <TableCell className="hidden text-muted-foreground xl:table-cell">
-              <PlanRowWho row={row} />
-            </TableCell>
-            <TableCell className="text-end">
-              <PlanRowStart row={row} onStart={onStart} />
-            </TableCell>
-            <TableCell className="ps-0 pe-3">
-              <RowMenu
-                row={row}
-                canManage={canManage}
-                onAssign={onAssign}
-                onPriority={onPriority}
-                onHide={onHide}
-              />
-            </TableCell>
-          </TableRow>
-        ))}
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );

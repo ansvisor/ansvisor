@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { EyeOff } from 'lucide-react';
+import { EyeOff, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,12 +20,13 @@ const NAMED = 5;
 
 /**
  * The bar under the Plan's list once rows are ticked, as the Actions list's:
- * how many, Hide (the row menu's Hide from the plan, asked once with how
+ * how many, Create (their drafts, one after another), Hide (the row menu's Hide from the plan, asked once with how
  * many) and Clear. It stays in sight at the bottom while the page scrolls.
  */
 export function PlanBulkBar({
   titles,
   busy,
+  onCreate,
   onHide,
   onClear,
 }: {
@@ -33,6 +34,8 @@ export function PlanBulkBar({
   titles: string[];
   /** A bulk change is on its way: the buttons wait. */
   busy: boolean;
+  /** Opens the question before their drafts are made. */
+  onCreate: () => void;
   onHide: () => void;
   onClear: () => void;
 }) {
@@ -52,6 +55,17 @@ export function PlanBulkBar({
           {t('selected', { count })}
         </span>
         <span aria-hidden="true" className="mx-1 h-5 w-px bg-background/20" />
+        <Button
+          size="sm"
+          variant="ghost"
+          data-action="plan.bulkCreate"
+          disabled={busy}
+          className="h-8 text-background hover:bg-background/15 hover:text-background"
+          onClick={onCreate}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          {t('create')}
+        </Button>
         <Button
           size="sm"
           variant="ghost"

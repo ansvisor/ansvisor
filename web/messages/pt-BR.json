@@ -14557,6 +14557,7 @@
         "selectAll": "Selecionar todas as linhas exibidas",
         "selectRow": "Selecionar {title}",
         "selected": "{count} selecionadas",
+        "create": "Criar",
         "hide": "Ocultar",
         "clear": "Limpar",
         "cancel": "Cancelar",
@@ -14564,6 +14565,43 @@
         "hideConfirm": "As oportunidades delas também são descartadas. Você pode mostrá-las novamente abaixo da lista.",
         "more": "e mais {count}",
         "hidden": "{count, plural, one {# linha oculta} other {# linhas ocultas}}"
+      },
+      "create": {
+        "title": "Criar {count, plural, one {# rascunho} other {# rascunhos}}?",
+        "order": "O Agente de Conteúdo os escreve um após o outro, nesta ordem. Você pode fechar a página.",
+        "noneTitle": "Nada para criar aqui",
+        "none": "Selecione linhas marcadas como Criar que ainda não têm rascunho.",
+        "leftOptimize": "{count, plural, one {# linha de uma página existente fica de fora: otimize-a pelo próprio botão.} other {# linhas de páginas existentes ficam de fora: otimize-as pelos próprios botões.}}",
+        "leftOthers": "{count, plural, one {# linha já tem um rascunho ou está aguardando um.} other {# linhas já têm um rascunho ou estão aguardando um.}}",
+        "enough": "O uso de IA restante é suficiente para cerca de {count, plural, one {# rascunho} other {# rascunhos}}.",
+        "notEnough": "O uso de IA restante é suficiente para cerca de {count, plural, one {# rascunho} other {# rascunhos}}. O restante será interrompido, sem nenhuma cobrança.",
+        "queued": "{count, plural, one {# rascunho} other {# rascunhos}} na fila",
+        "already": "Estes rascunhos já estão sendo criados.",
+        "failed": "Não foi possível iniciar os rascunhos. Tente novamente.",
+        "forbidden": "Somente administradores e gerentes podem criar vários rascunhos de uma vez."
+      },
+      "queue": {
+        "progress": "{writing} em redação · {waiting} aguardando",
+        "about": "Como os rascunhos são criados em ordem",
+        "hint": "Os rascunhos são escritos um por vez no seu espaço de trabalho. Eles continuam se você fechar a página. Cancelar interrompe os que ainda não começaram.",
+        "cancelWaiting": "Cancelar os que aguardam",
+        "stopped": "{count, plural, one {# rascunho não foi criado.} other {# rascunhos não foram criados.}}",
+        "cancelled": "{count, plural, one {# rascunho cancelado} other {# rascunhos cancelados}}",
+        "started": "Eles já começaram.",
+        "cancelFailed": "Não foi possível cancelar. Tente novamente.",
+        "status": {
+          "waiting": "Aguardando",
+          "writing": "Escrevendo",
+          "done": "Rascunho pronto",
+          "failed": "Falhou",
+          "stopped": "Interrompido"
+        },
+        "reasons": {
+          "ai_budget": "O uso de IA deste mês acabou.",
+          "team_ai_share": "A parte do uso de IA da sua equipe acabou.",
+          "no_subscription": "O plano não está ativo.",
+          "no_access": "A pessoa que pediu não tem mais acesso."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# linha oculta} other {# linhas ocultas}} · {open, select, true {Ocultar} other {Mostrar}}",

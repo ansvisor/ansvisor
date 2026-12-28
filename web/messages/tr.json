@@ -14547,6 +14547,7 @@
         "selectAll": "Görünen tüm satırları seç",
         "selectRow": "{title} satırını seç",
         "selected": "{count} seçildi",
+        "create": "Oluştur",
         "hide": "Gizle",
         "clear": "Temizle",
         "cancel": "Vazgeç",
@@ -14554,6 +14555,43 @@
         "hideConfirm": "Fırsatları da kapatılır. Onları listenin altından tekrar gösterebilirsiniz.",
         "more": "ve {count} tane daha",
         "hidden": "{count, plural, one {# satır gizlendi} other {# satır gizlendi}}"
+      },
+      "create": {
+        "title": "{count} taslak oluşturulsun mu?",
+        "order": "İçerik Ajanı bunları bu sırayla, birer birer yazar. Sayfayı kapatabilirsiniz.",
+        "noneTitle": "Burada oluşturulacak bir şey yok",
+        "none": "Oluştur etiketli ve henüz taslağı olmayan satırları seçin.",
+        "leftOptimize": "Mevcut bir sayfaya ait {count} satır dışarıda kalır: onları kendi düğmelerinden optimize edin.",
+        "leftOthers": "{count} satırın zaten taslağı var ya da sırada bekliyor.",
+        "enough": "Kalan AI kullanımınız yaklaşık {count} taslak için yeterli.",
+        "notEnough": "Kalan AI kullanımınız yaklaşık {count} taslak için yeterli. Gerisi durur ve onlar için hiçbir şey harcanmaz.",
+        "queued": "{count} taslak sıraya alındı",
+        "already": "Bu taslaklar zaten oluşturuluyor.",
+        "failed": "Taslaklar başlatılamadı. Tekrar deneyin.",
+        "forbidden": "Birden fazla taslağı aynı anda yalnızca adminler ve yöneticiler oluşturabilir."
+      },
+      "queue": {
+        "progress": "{writing} yazılıyor · {waiting} bekliyor",
+        "about": "Taslaklar sırayla nasıl oluşturulur",
+        "hint": "Taslaklar çalışma alanınız için birer birer yazılır. Sayfayı kapatsanız da devam eder. Vazgeç, henüz başlamamış olanları durdurur.",
+        "cancelWaiting": "Bekleyenlerden vazgeç",
+        "stopped": "{count} taslak oluşturulmadı.",
+        "cancelled": "{count} taslak iptal edildi",
+        "started": "Yazılmaya başlandı bile.",
+        "cancelFailed": "İptal edilemedi. Tekrar deneyin.",
+        "status": {
+          "waiting": "Bekliyor",
+          "writing": "Yazılıyor",
+          "done": "Taslak hazır",
+          "failed": "Başarısız",
+          "stopped": "Durdu"
+        },
+        "reasons": {
+          "ai_budget": "Bu ayın AI kullanımı bitti.",
+          "team_ai_share": "Ekibinizin AI kullanım payı bitti.",
+          "no_subscription": "Plan etkin değil.",
+          "no_access": "İsteyen kişinin artık erişimi yok."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# gizli satır} other {# gizli satır}} · {open, select, true {Gizle} other {Göster}}",

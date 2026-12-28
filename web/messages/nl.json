@@ -14555,6 +14555,7 @@
         "selectAll": "Alle getoonde rijen selecteren",
         "selectRow": "{title} selecteren",
         "selected": "{count} geselecteerd",
+        "create": "Maken",
         "hide": "Verbergen",
         "clear": "Wissen",
         "cancel": "Annuleren",
@@ -14562,6 +14563,43 @@
         "hideConfirm": "Hun kansen worden ook genegeerd. Je kunt ze onder de lijst weer tonen.",
         "more": "en nog {count}",
         "hidden": "{count, plural, one {# rij verborgen} other {# rijen verborgen}}"
+      },
+      "create": {
+        "title": "{count, plural, one {# concept} other {# concepten}} maken?",
+        "order": "De Content Agent schrijft ze na elkaar, in deze volgorde. U kunt de pagina sluiten.",
+        "noneTitle": "Hier valt niets te maken",
+        "none": "Selecteer rijen met Aanmaken die nog geen concept hebben.",
+        "leftOptimize": "{count, plural, one {# rij over een bestaande pagina wordt overgeslagen: optimaliseer die met de eigen knop.} other {# rijen over bestaande pagina’s worden overgeslagen: optimaliseer ze met hun eigen knop.}}",
+        "leftOthers": "{count, plural, one {# rij heeft al een concept of wacht erop.} other {# rijen hebben al een concept of wachten erop.}}",
+        "enough": "Uw resterende AI-verbruik is genoeg voor ongeveer {count, plural, one {# concept} other {# concepten}}.",
+        "notEnough": "Uw resterende AI-verbruik is genoeg voor ongeveer {count, plural, one {# concept} other {# concepten}}. De rest stopt en kost niets.",
+        "queued": "{count, plural, one {# concept} other {# concepten}} in de wachtrij",
+        "already": "Deze concepten worden al gemaakt.",
+        "failed": "De concepten konden niet worden gestart. Probeer het opnieuw.",
+        "forbidden": "Alleen admins en managers kunnen meerdere concepten tegelijk maken."
+      },
+      "queue": {
+        "progress": "{writing} in uitvoering · {waiting} in de wacht",
+        "about": "Hoe concepten op volgorde worden gemaakt",
+        "hint": "Concepten worden één voor één geschreven voor uw workspace. Ze gaan door als u de pagina sluit. Annuleren stopt wat nog niet is begonnen.",
+        "cancelWaiting": "Wachtende annuleren",
+        "stopped": "{count, plural, one {# concept is niet gemaakt.} other {# concepten zijn niet gemaakt.}}",
+        "cancelled": "{count, plural, one {# concept} other {# concepten}} geannuleerd",
+        "started": "Ze zijn al begonnen.",
+        "cancelFailed": "Annuleren is mislukt. Probeer het opnieuw.",
+        "status": {
+          "waiting": "Wacht",
+          "writing": "Wordt geschreven",
+          "done": "Concept klaar",
+          "failed": "Mislukt",
+          "stopped": "Gestopt"
+        },
+        "reasons": {
+          "ai_budget": "Het AI-verbruik van deze maand is op.",
+          "team_ai_share": "Het aandeel van uw team in het AI-verbruik is op.",
+          "no_subscription": "Het abonnement is niet actief.",
+          "no_access": "De aanvrager heeft geen toegang meer."
+        }
       },
       "hidden": {
         "toggle": "{count, plural, one {# verborgen rij} other {# verborgen rijen}} · {open, select, true {Verbergen} other {Tonen}}",

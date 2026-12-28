@@ -28,6 +28,21 @@ vi.mock('@/lib/actions/content-plan', () => ({
   showPlanRows: (...args: unknown[]) => showPlanRows(...args),
   showPlanRow: (...args: unknown[]) => showPlanRow(...args),
 }));
+const queuePlanDrafts = vi.fn();
+vi.mock('@/lib/actions/content-draft-queue', () => ({
+  queuePlanDrafts: (...args: unknown[]) => queuePlanDrafts(...args),
+}));
+const readDraftQueue = vi.fn();
+const cancelQueuedDrafts = vi.fn();
+vi.mock('@/lib/content/draft-queue', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  readDraftQueue: (...args: unknown[]) => readDraftQueue(...args),
+  cancelQueuedDrafts: (...args: unknown[]) => cancelQueuedDrafts(...args),
+}));
+const ai = vi.hoisted(() => ({ usage: null as unknown }));
+vi.mock('@/components/providers/ai-usage-provider', () => ({
+  useAiUsage: () => ({ usage: ai.usage, refresh: () => {} }),
+}));
 const listBrandMembers = vi.fn();
 vi.mock('@/lib/actions/team', () => ({
   listBrandMembers: (...args: unknown[]) => listBrandMembers(...args),
@@ -211,6 +226,10 @@ beforeEach(() => {
   hidePlanRows.mockReset().mockImplementation(async (_: string, hidden: string[]) => ({ hidden }));
   showPlanRows.mockReset().mockResolvedValue(undefined);
   showPlanRow.mockReset().mockResolvedValue(undefined);
+  queuePlanDrafts.mockReset().mockResolvedValue({ queued: 1 });
+  readDraftQueue.mockReset().mockResolvedValue([]);
+  cancelQueuedDrafts.mockReset().mockResolvedValue(1);
+  ai.usage = null;
   listBrandMembers.mockReset().mockResolvedValue([]);
   toast.mockReset();
   toast.error.mockReset();
@@ -918,6 +937,137 @@ describe('the Plan’s bulk bar', () => {
     });
     expect(rowTexts()).toHaveLength(3);
     expect(container.querySelector('[role="checkbox"]')).toBeNull();
+  });
+});
+
+describe('the Plan’s bulk Create', () => {
+  const TWO = {
+    ...PLAN,
+    opportunities: [
+      opportunity,
+      { ...opportunity, id: 'o2', pageTitle: 'Office tea subscriptions', score: 60 },
+    ],
+  };
+  const queued = (n: number, status: string, error: string | null = null) => ({
+    id: `q${n}`,
+    opportunityId: `o${n}`,
+    draftId: null,
+    status,
+    error,
+  });
+  const click = (el: HTMLElement) => act(async () => el.click());
+  const action = (name: string) =>
+    document.body.querySelector<HTMLButtonElement>(`[data-action="${name}"]`)!;
+  const pick = (label: string) =>
+    click(container.querySelector<HTMLElement>(`[role="checkbox"][aria-label="${label}"]`)!);
+  const askForAll = async () => {
+    await pick('Select all rows shown');
+    await click(action('plan.bulkCreate'));
+  };
+  const said = () => document.body.textContent!;
+  beforeEach(() => {
+    getContentPlan.mockResolvedValue(TWO);
+  });
+
+  it('says how many, in what order and what is left out, then queues them in the list’s order', async () => {
+    await renderPage();
+    await askForAll();
+    expect(said()).toContain('Create 2 drafts?');
+    expect(said()).toContain('one after another, in this order. You can close the page.');
+    expect(said()).toContain('2 rows on existing pages are left out');
+    // Self-hosted: nothing metered, nothing said about it.
+    expect(document.body.querySelector('[data-slot="plan-create-usage"]')).toBeNull();
+    expect(queuePlanDrafts).not.toHaveBeenCalled();
+
+    queuePlanDrafts.mockResolvedValue({ queued: 2 });
+    readDraftQueue.mockResolvedValue([queued(1, 'writing'), queued(2, 'waiting')]);
+    await click(action('plan.bulkCreateConfirm'));
+    expect(queuePlanDrafts).toHaveBeenCalledWith('brand-1', ['o1', 'o2']);
+    expect(toast.mock.calls[0][0]).toBe('2 drafts in line');
+    expect(container.querySelector('[role="toolbar"]')).toBeNull();
+    expect(container.querySelector('[data-slot="plan-queue"]')!.textContent).toContain(
+      '1 writing · 1 waiting',
+    );
+  });
+
+  it('asks the server once when pressed twice', async () => {
+    let answer!: (r: unknown) => void;
+    queuePlanDrafts.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await renderPage();
+    await askForAll();
+    await act(async () => {
+      action('plan.bulkCreateConfirm').click();
+      action('plan.bulkCreateConfirm').click();
+    });
+    await click(action('plan.bulkCreateConfirm'));
+    expect(queuePlanDrafts).toHaveBeenCalledTimes(1);
+    await act(async () => answer({ queued: 2 }));
+  });
+
+  it('says how many the AI usage left is enough for', async () => {
+    ai.usage = { unlimited: false, percentUsed: 95, features: [], estimates: { writeThis: 4 } };
+    await renderPage();
+    await askForAll();
+    expect(document.body.querySelector('[data-slot="plan-create-usage"]')!.textContent).toBe(
+      'Your AI usage left is enough for about 1 draft. The rest will stop, and nothing is charged for them.',
+    );
+  });
+
+  it('offers nothing to create for existing pages alone', async () => {
+    await renderPage();
+    await pick('Select Espresso guide');
+    await click(action('plan.bulkCreate'));
+    expect(said()).toContain('Nothing to create here');
+    expect(action('plan.bulkCreateConfirm')).toBeNull();
+  });
+
+  it('shows where each stands, and cancels one or all that wait', async () => {
+    readDraftQueue.mockResolvedValue([queued(1, 'waiting'), queued(2, 'waiting')]);
+    await renderPage();
+    const badges = () =>
+      [...container.querySelectorAll('tbody [data-queue]')].map((b) => b.textContent);
+    expect(badges()).toEqual(['Waiting', 'Waiting']);
+    await click(action('plan.queue.cancel'));
+    expect(cancelQueuedDrafts).toHaveBeenLastCalledWith('brand-1', ['q1']);
+    expect(toast.mock.calls[0][0]).toBe('1 draft canceled');
+
+    readDraftQueue.mockResolvedValue([queued(1, 'failed'), queued(2, 'stopped', 'ai_budget')]);
+    await click(action('plan.queue.cancelWaiting'));
+    expect(cancelQueuedDrafts).toHaveBeenLastCalledWith('brand-1', undefined);
+    expect(badges()).toEqual(['Failed', 'Stopped']);
+    expect(container.querySelector('[data-slot="plan-queue"]')!.textContent).toBe(
+      "1 draft was not created. This month's AI usage ran out.",
+    );
+    // Both may be asked for again.
+    await askForAll();
+    expect(said()).toContain('Create 2 drafts?');
+  });
+
+  it('follows the queue while one is live, and reads the plan again as one ends', async () => {
+    vi.useFakeTimers();
+    try {
+      readDraftQueue.mockResolvedValue([queued(1, 'writing')]);
+      await renderPage();
+      expect(getContentPlan).toHaveBeenCalledTimes(1);
+      readDraftQueue.mockResolvedValue([queued(1, 'failed')]);
+      await act(() => vi.advanceTimersByTimeAsync(8_000));
+      expect(getContentPlan).toHaveBeenCalledTimes(2);
+      const reads = readDraftQueue.mock.calls.length;
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(readDraftQueue).toHaveBeenCalledTimes(reads);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows members the queue, with nothing to press', async () => {
+    role.canManage = false;
+    readDraftQueue.mockResolvedValue([queued(1, 'waiting')]);
+    await renderPage();
+    expect(container.querySelector('tbody [data-queue]')!.textContent).toBe('Waiting');
+    expect(action('plan.bulkCreate')).toBeNull();
+    expect(action('plan.queue.cancel')).toBeNull();
+    expect(action('plan.queue.cancelWaiting')).toBeNull();
   });
 });
 
