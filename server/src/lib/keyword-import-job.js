@@ -1,7 +1,8 @@
 /**
  * A keyword list's work in the background (#3645, 00666, 00731): its keywords
  * grouped with no model (keyword-groups.js), each group given the funnel
- * stage its words point to (keyword-stages.js), and then nothing until the
+ * stage its words point to (keyword-stages.js) and its topic, by a model
+ * (keyword-topic-picks.js), and then nothing until the
  * person has looked: the groups wait (readOffer), and a round writes the ones
  * they kept, as many as the plan's cap (importCaps) at most. A round's model
  * calls run a few at a time, each on the workspace's AI budget
@@ -31,6 +32,7 @@ import { withRetry } from './retry.js';
 import { yearRule } from './current-year.js';
 import { FUNNEL_STAGES, stageDefinition } from './suggestion-funnel-stage.js';
 import { groupStage } from './keyword-stages.js';
+import { pickTopics } from './keyword-topic-picks.js';
 import { assignTopics, ownTopicName } from './keyword-topics.js';
 import {
   catalogItems,
@@ -303,6 +305,17 @@ async function importLanguage(imp) {
   return data?.language ?? null;
 }
 
+/** The brand as the topics' model reads it. */
+async function importBrand(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('name, description')
+    .eq('id', brandId)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 /**
  * Drops the brand's lists whose groups were never written and that started
  * before `before`: their keywords go, and their rows stay, expired, for the
@@ -332,8 +345,8 @@ export async function dropUnwritten(brandId, { before, statuses }) {
 
 /**
  * Groups an import's keywords (its chunks) and stores the groups best
- * first, each with its stage, topic and match in the catalog; then it waits for the person ('ready'), with
- * no model called. Called by the route once the last chunk is in; runs in
+ * first, each with its stage, topic and match in the catalog; then it waits for the person ('ready').
+ * Only the topics take a model, on the AI budget; without it their words decide. Called by the route once the last chunk is in; runs in
  * the background.
  */
 export async function groupImport(imp) {
@@ -365,9 +378,17 @@ export async function groupImport(imp) {
       maxGroups,
       promptsPerGroup: imp.prompts_per_group,
     });
-    const topicOf = assignTopics(groups, ctx.topics);
-    const matches = await catalogMatches(imp.brand_id, groups);
     const language = await importLanguage(imp);
+    const topicOf = await pickTopics({
+      groups,
+      topics: ctx.topics,
+      byWords: assignTopics(groups, ctx.topics),
+      brand: await importBrand(imp.brand_id),
+      langName: getLanguageName(language),
+      orgId: imp.organization_id,
+      feature: KEYWORD_IMPORT_FEATURE,
+    });
+    const matches = await catalogMatches(imp.brand_id, groups);
     const stages = importStages(imp);
     const rows = groups.map((g, rank) => ({
       import_id: imp.id,

@@ -9,7 +9,7 @@ last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js]
+sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-topic-picks.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js]
 ---
 **Keywords** in **Find New Prompts** turns a keyword list into prompts you can track. Paste a list, or upload a file from your rank tracker, Search Console or Google Ads. Ansvisor groups the keywords and shows you the groups. Prompts are written only for the groups you keep, and join your **Suggestions**. Nothing is tracked until you add it.
 
@@ -36,13 +36,13 @@ Repeated keywords are merged, and the window shows which column it ranks by. Sea
 
 ## Check the groups before writing
 
-Click **Group keywords**. Keywords your tracked prompts already cover are left out. The others are grouped by your topics, or by the words they share. This uses no AI.
+Click **Group keywords**. Keywords your tracked prompts already cover are left out. The others are grouped by your topics, or by the words they share. AI then picks each group's topic, which takes very little of your AI usage.
 
 Each group shows its number of keywords, a few of them, its topic and its stage. Untick a group to leave it for later, or change its topic or stage. **Auto** beside a group means its keywords don't point to one stage; AI picks it while it writes. On a list of up to 100 keywords, those that fit no group get small groups of their own, so every keyword is written for. On a longer list they are in **Other keywords**, last.
 
 ## Topics
 
-Each group's prompts go under a topic. A group that fits one of your topics uses it; otherwise it gets a new one, marked **New**. Several groups can share a topic. A list makes at most 10 new topics, all its rounds together; past that, a group goes to the closest topic there is. The line above the groups counts them, such as "50 groups · 6 of your topics · 4 new".
+Each group's prompts go under a topic. AI picks it by what the keywords mean: "honda civic" goes under your topic **Car models**. When none of your topics fits, the group gets a new one, marked **New**. Several groups can share a topic, so a list makes at most 10 new ones. If AI can't pick, such as when your AI usage has run out, the keywords' own words decide, and a group like none of the topics keeps its own name, even past 10. The line above the groups counts them, such as "50 groups · 6 of your topics · 4 new".
 
 To change a group's topic, open the list beside it and pick one of your topics or one of the new ones. The prompts are written under the topics shown, no others. A new topic is created only when you track one of its prompts.
 
@@ -58,7 +58,7 @@ Without a catalog, this list doesn't show.
 
 ## Write the prompts
 
-**Write N prompts** is the first step that uses AI. You can leave before that: the groups wait on a card above the list, and **Check** opens them again.
+No prompt is written until you click **Write N prompts**. You can leave before that: the groups wait on a card above the list, and **Check** opens them again.
 
 Each prompt asks about one place, brand or model, as a person would, and names two only to compare them. So a group's prompts cover its main needs, not every keyword in it. A group with little to ask about can get fewer prompts than you picked.
 

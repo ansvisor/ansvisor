@@ -3,7 +3,7 @@ import express from 'express';
 
 /**
  * A person's keywords the whole way (#3645, 00731), on tables kept in
- * memory: sent, grouped and shown with no model called; then the groups
+ * memory: sent, grouped and shown with a model called for the topics only; then the groups
  * kept, and only those, written at their stages. What the plan's cap leaves
  * waits for the next round, and an import from before 00731 goes on.
  */
@@ -114,6 +114,11 @@ vi.mock('../lib/kept-topic-prompts.js', () => ({
 
 const { default: router } = await import('./keyword-imports.js');
 
+/** The call that sorts groups under topics, as they are grouped. */
+const isTopicCall = ({ system }) => system.startsWith('You sort groups');
+/** The calls that wrote prompts. */
+const writes = () => generateObject.mock.calls.filter(([c]) => !isTopicCall(c));
+
 const BRAND = '33333333-3333-4333-8333-333333333333';
 let server;
 let baseUrl;
@@ -172,18 +177,21 @@ beforeEach(async () => {
   };
   reserveAiBudget.mockReset().mockResolvedValue({ charge: vi.fn(), release: vi.fn() });
   // Two prompts for each group asked, the model calling every one "compare".
-  generateObject.mockReset().mockImplementation(async ({ prompt }) => ({
+  // Asked for topics it names none, so the keywords' words decide.
+  generateObject.mockReset().mockImplementation(async ({ prompt, system }) => ({
     usage: {},
     object: {
-      groups: [...prompt.matchAll(/^(G\d+): "(.*)"$/gm)].map(([, group, label]) => ({
-        group,
-        topic: label,
-        prompts: [1, 2].map((n) => ({
-          text: `Question ${n} about ${label}?`,
-          stage: 'compare',
-          keywords: [],
-        })),
-      })),
+      groups: (isTopicCall({ system }) ? [] : [...prompt.matchAll(/^(G\d+): "(.*)"$/gm)]).map(
+        ([, group, label]) => ({
+          group,
+          topic: label,
+          prompts: [1, 2].map((n) => ({
+            text: `Question ${n} about ${label}?`,
+            stage: 'compare',
+            keywords: [],
+          })),
+        }),
+      ),
     },
   }));
   const app = express();
@@ -205,7 +213,7 @@ afterEach(async () => {
 });
 
 describe('looking before writing', () => {
-  it('groups and shows with no model, no AI budget held, no round used and nothing written', async () => {
+  it('groups and shows with no prompt written and no round used', async () => {
     const id = await group([...PRICE, ...LEARN, ...PLAIN], {
       stages: ['learn', 'compare', 'choose'],
     });
@@ -216,8 +224,7 @@ describe('looking before writing', () => {
     expect(named(round, 'boots').stage).toBe('learn');
     expect(named(round, 'socks').stage).toBe(null);
     expect(named(round, 'socks').sample).toEqual(['red socks', 'ski socks', 'wool socks']);
-    expect(generateObject).not.toHaveBeenCalled();
-    expect(reserveAiBudget).not.toHaveBeenCalled();
+    expect(writes()).toEqual([]);
     expect(db.prompt_suggestions).toEqual([]);
     expect(db.keyword_import_rounds ?? []).toEqual([]);
 
@@ -241,8 +248,8 @@ describe('looking before writing', () => {
     });
     expect(res.status).toBe(202);
     await settled(id);
-    expect(generateObject).toHaveBeenCalledTimes(1);
-    expect(generateObject.mock.calls[0][0].prompt).not.toMatch(/trail/i);
+    expect(writes()).toHaveLength(1);
+    expect(writes()[0][0].prompt).not.toMatch(/trail/i);
     const stages = Object.fromEntries(
       db.prompt_suggestions.map((s) => [s.source_data.groupLabel, s.funnel_stage]),
     );
@@ -331,7 +338,7 @@ describe('topics', () => {
       });
       expect([res.status, res.body.code]).toEqual([409, 'groups_changed']);
     }
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(writes()).toEqual([]);
   });
 
   /** 120 subjects of three keywords with no word in common. */
@@ -346,6 +353,17 @@ describe('topics', () => {
   ])(
     'makes ten new topics at most with 250 prompts at %i a group, over two rounds',
     async (per, groups) => {
+      // The model names a topic for each group while it may, then takes the first there is.
+      const write = generateObject.getMockImplementation();
+      generateObject.mockImplementation(async (c) => {
+        if (!isTopicCall(c)) return write(c);
+        const asked = [...c.prompt.matchAll(/^(G\d+): "(.*?)"/gm)];
+        const full = c.system.includes('No new topic');
+        return {
+          usage: {},
+          object: { groups: asked.map(([, g, name]) => ({ group: g, topic: full ? 'T1' : name })) },
+        };
+      });
       const id = await group(big, { promptsPerGroup: per });
       const first = await offerOf(id);
       expect(first.groups).toHaveLength(groups);
@@ -396,7 +414,7 @@ describe('limits', () => {
     const past = db.keyword_import_groups.find((g) => !offered.has(g.id));
     const res = await call('POST', `/${id}/next`, { groups: [{ id: past.id, stage: null }] });
     expect(res.status).toBe(409);
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(writes()).toEqual([]);
   });
 
   it('counts a round a write, three a day, however many lists are grouped', async () => {
@@ -449,7 +467,7 @@ describe('limits', () => {
     const answers = await Promise.all([call('POST', `/${id}/next`), call('POST', `/${id}/next`)]);
     expect(answers.map((a) => a.status).sort()).toEqual([202, 409]);
     await settled(id);
-    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(writes()).toHaveLength(1);
     expect(db.keyword_import_rounds).toHaveLength(1);
   });
 });
@@ -576,7 +594,7 @@ describe('a store’s catalog (00734)', () => {
     ];
   });
 
-  it('shows what each group is about, with no model called', async () => {
+  it('shows what each group is about, with no prompt written', async () => {
     const imp = await group([...PRICE, ...LEARN, ...PLAIN, ...RUNS]);
     const round = await offerOf(imp);
     expect(round.catalog).toBe(true);
@@ -592,15 +610,14 @@ describe('a store’s catalog (00734)', () => {
     });
     // Another brand sells boots.
     expect(named(round, 'boots').catalog).toBeNull();
-    expect(generateObject).not.toHaveBeenCalled();
-    expect(reserveAiBudget).not.toHaveBeenCalled();
+    expect(writes()).toEqual([]);
   });
 
   it('writes with the real prices, in one call, and remembers the category or product', async () => {
     const imp = await group([...PRICE, ...LEARN, ...PLAIN, ...RUNS]);
     expect((await call('POST', `/${imp}/next`)).status).toBe(202);
     await settled(imp);
-    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(writes()).toHaveLength(1);
     const { prompt, system } = lastCall();
     expect(prompt).toContain(
       'the store sells: category "Shoes > Trail shoes", 60–300 USD; budgets: 100, 150, 250 USD',
@@ -658,7 +675,7 @@ describe('a store’s catalog (00734)', () => {
     });
     expect(next).toMatchObject({ status: 409, body: { code: 'groups_changed' } });
     expect(db.keyword_import_rounds ?? []).toHaveLength(0);
-    expect(generateObject).not.toHaveBeenCalled();
+    expect(writes()).toEqual([]);
   });
 
   it('changes nothing for a brand without a catalog', async () => {

@@ -8,8 +8,11 @@
  * several groups may share one. A group the grouping matched to a brand's
  * topic keeps it. The others, best first: the brand's topic or the list's new
  * one whose words they mostly hold, else a new one of their own while there
- * is room, else the closest there is. A list makes at most MAX_NEW_TOPICS,
- * all its rounds together.
+ * is room, else the closest one that is really alike. A list makes at most
+ * MAX_NEW_TOPICS, all its rounds together; only a group like none of them
+ * keeps its own name past that, since a wrong topic is worse than one more.
+ *
+ * Words are the fallback: a model picks the topics (keyword-topic-picks.js).
  *
  * Pure: the job reads and stores.
  */
@@ -23,6 +26,8 @@ export const MAX_NEW_TOPICS = 10;
 const SMALL_PER_TOPIC = 3;
 /** The share of a topic's words, the rarer ones counting more, a group needs to fit it. */
 const FIT = 0.5;
+/** How alike a group and a topic must be for the group to join it past the limit. */
+const CLOSE = 0.3;
 /** A topic name's length, at most. */
 export const TOPIC_NAME_MAX = 60;
 
@@ -48,10 +53,10 @@ function wordShares(keywords) {
   return shares;
 }
 
-/** How alike a topic's words so far and a group's are, 0 to 1; `size` is the group's. */
-function likeness(topic, shares, size) {
+/** How alike a topic's words so far and a group's are, 0 to 1; `size` is the group's, `weigh` what a word tells. */
+function likeness(topic, shares, size, weigh) {
   let dot = 0;
-  for (const [w, x] of shares) dot += x * (topic.shares.get(w) ?? 0);
+  for (const [w, x] of shares) dot += x * (topic.shares.get(w) ?? 0) * weigh(w);
   return dot === 0 ? 0 : dot / (Math.sqrt(topic.squares) * size);
 }
 
@@ -79,6 +84,14 @@ export function assignTopics(groups, topics) {
   // A word many topics hold ("shoes" at a shoe shop) says little about which fits.
   const heldBy = new Map();
   for (const t of topics) for (const w of wordsOf(t.name)) heldBy.set(w, (heldBy.get(w) ?? 0) + 1);
+
+  // So does one many of the groups to place hold ("for sale" on a classifieds site).
+  const inGroups = new Map();
+  for (const g of groups.filter((g) => !g.topic))
+    for (const [w, share] of wordShares(g.keywords))
+      if (share >= FIT) inGroups.set(w, (inGroups.get(w) ?? 0) + 1);
+
+  const weigh = (w) => 1 / Math.max(1, heldBy.get(w) ?? 1, inGroups.get(w) ?? 1);
 
   const makeTopic = (id, name) => ({
     id,
@@ -131,7 +144,7 @@ export function assignTopics(groups, topics) {
     let held = 0;
     let all = 0;
     for (const w of topic.words) {
-      const weight = 1 / Math.max(1, heldBy.get(w) ?? 1);
+      const weight = weigh(w);
       all += weight;
       // One most of its keywords leave out is not what the group is about.
       const share = shares.get(w) ?? 0;
@@ -155,9 +168,9 @@ export function assignTopics(groups, topics) {
     else {
       // The new ones first: when nothing is close, a brand's own topic stays clean.
       const size = Math.sqrt([...s.shares.values()].reduce((sum, x) => sum + x * x, 0));
-      const close = (t) => fit(t, s.shares) + likeness(t, s.shares, size);
-      s.topic = best([...fresh, ...known], close).topic;
-      if (close(s.topic) === 0 && fresh.length) s.topic = best(fresh, () => 0).topic;
+      const close = (t) => fit(t, s.shares) + likeness(t, s.shares, size, weigh);
+      const closest = best([...fresh, ...known], close);
+      s.topic = s.other || closest.s >= CLOSE ? closest.topic : addFresh(s.name);
     }
     join(s.topic, s.shares);
   }
