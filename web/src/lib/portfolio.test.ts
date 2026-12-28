@@ -238,12 +238,12 @@ describe('bulk actions (growth plan item 20)', () => {
     expect(isBulkReportTemplate(undefined)).toBe(false);
   });
 
-  it("covers a template's default period up to now, as a Reports card does", () => {
+  it("covers a template's default period in whole days, as a Reports card does", () => {
     const now = new Date('2026-12-10T09:30:00Z');
     expect(templatePeriod('7d', now)).toEqual({
-      dateFrom: '2026-12-03T09:30:00.000Z',
-      dateTo: '2026-12-10T09:30:00.000Z',
+      dateFrom: '2026-12-04T00:00:00.000Z',
+      dateTo: '2026-12-10T23:59:59.999Z',
     });
-    expect(templatePeriod('30d', now).dateFrom).toBe('2026-11-10T09:30:00.000Z');
+    expect(templatePeriod('30d', now).dateFrom).toBe('2026-11-11T00:00:00.000Z');
   });
 });

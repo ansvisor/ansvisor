@@ -1,4 +1,5 @@
 import type { Brand } from '@/types';
+import { presetPeriod } from '@/lib/reports/period';
 import {
   REPORT_TEMPLATE_CARDS,
   type ReportTemplateDef,
@@ -253,24 +254,15 @@ export function isBulkReportTemplate(id: unknown): id is ReportTemplateId {
   return typeof id === 'string' && (REPORT_TEMPLATE_CARDS as readonly string[]).includes(id);
 }
 
-const PRESET_DAYS: Record<ReportTemplateDef['defaultPreset'], number> = {
-  '7d': 7,
-  '30d': 30,
-  '90d': 90,
-};
-
 /**
  * A template's default period as a Reports card's Generate makes it: the
- * last 7, 30 or 90 days up to now.
+ * last 7, 30 or 90 days, today included.
  */
 export function templatePeriod(
   preset: ReportTemplateDef['defaultPreset'],
   now: Date,
 ): { dateFrom: string; dateTo: string } {
-  return {
-    dateFrom: new Date(now.getTime() - PRESET_DAYS[preset] * DAY_MS).toISOString(),
-    dateTo: now.toISOString(),
-  };
+  return presetPeriod(preset, now);
 }
 
 /**

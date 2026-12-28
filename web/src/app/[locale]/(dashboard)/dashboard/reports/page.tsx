@@ -98,6 +98,7 @@ import {
   type ReportSection,
   type ReportTemplateId,
 } from '@/lib/reports/templates';
+import { presetPeriod } from '@/lib/reports/period';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 
@@ -118,11 +119,7 @@ function getDateRange(preset: DatePreset, custom: { from: string; to: string }) 
       dateTo: custom.to ? `${custom.to}T23:59:59.999Z` : '',
     };
   }
-  const days = preset === '7d' ? 7 : preset === '30d' ? 30 : 90;
-  const to = new Date();
-  const from = new Date();
-  from.setDate(from.getDate() - days);
-  return { dateFrom: from.toISOString(), dateTo: to.toISOString() };
+  return presetPeriod(preset);
 }
 
 export default function ReportsPage() {
