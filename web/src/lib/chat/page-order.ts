@@ -83,6 +83,8 @@ function opportunitySort(sort: ChatPageSort): PageSortRead | null {
 
 /** The Prompts table's columns (prompts/prompt-sort.ts): the read sorts by three of them. */
 const PROMPT_COLUMNS: Readonly<Record<string, { sortBy?: string; words: string }>> = {
+  topic: { words: 'grouped by topic' },
+  stage: { words: 'grouped by funnel stage' },
   visibility: { sortBy: 'visibility', words: 'by Visibility (the AI Visibility Score)' },
   mentions: { sortBy: 'mentions', words: 'by mentions' },
   citations: { sortBy: 'citations', words: 'by citations' },
@@ -96,7 +98,10 @@ const PROMPT_COLUMNS: Readonly<Record<string, { sortBy?: string; words: string }
 function promptSort(sort: ChatPageSort): PageSortRead | null {
   const column = Object.hasOwn(PROMPT_COLUMNS, sort.key) ? PROMPT_COLUMNS[sort.key] : null;
   if (!column) return null;
-  const words = `${column.words}, ${way(sort, 'highest first', 'lowest first')}`;
+  const words =
+    sort.key === 'topic' || sort.key === 'stage'
+      ? `${column.words}, ${sort.key === 'topic' ? way(sort, 'Z to A', 'A to Z') : way(sort, 'choosing first', 'learning first')}`
+      : `${column.words}, ${way(sort, 'highest first', 'lowest first')}`;
   return column.sortBy ? { input: { sort_by: column.sortBy, order: sort.dir }, words } : { words };
 }
 

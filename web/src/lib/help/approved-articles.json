@@ -6649,6 +6649,9 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "group by topic",
+        "sort by topic",
+        "sort by stage",
         "focus mode",
         "full screen",
         "fullscreen",
@@ -6886,6 +6889,10 @@
         {
           "heading": "Rows per page",
           "text": "The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Rows are drawn as you scroll, so a long page opens as fast as a short one. To find a prompt, use the table's search button: the browser's own find sees only the rows on screen."
+        },
+        {
+          "heading": "Group prompts by topic or stage",
+          "text": "Click **Topic** in the table's header to put prompts of the same topic together: all of one topic, then all of the next, from A to Z. Click **Stage** to do the same by funnel stage: **TOFU**, then **MOFU**, then **BOFU**. Within a group, the prompts you're most visible on come first. Click again to turn the order around. Prompts with no topic or stage come last."
         },
         {
           "heading": "Choose your columns",
