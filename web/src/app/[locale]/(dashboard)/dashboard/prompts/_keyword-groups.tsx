@@ -463,9 +463,10 @@ function Groups({
                 aria-label={t('keepGroup', { group: label })}
               />
               <div className={cn('min-w-0 flex-1 basis-48', !group.ticked && 'opacity-60')}>
-                <p className="flex items-baseline gap-2 text-sm">
-                  <span className="truncate font-medium">{label}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
+                {/* The count goes under a name it has no room beside: the name stays readable. */}
+                <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                  <span className="max-w-full truncate font-medium">{label}</span>
+                  <span className="text-xs text-muted-foreground">
                     {group.volume !== null && group.volume > 0
                       ? t('review.groupVolume', {
                           count: group.size,
