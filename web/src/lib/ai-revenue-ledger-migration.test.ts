@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
  * 00612: AI Traffic › Revenue ledger reads the orders, forms and deals AI
  * assistants brought in one list (ai_revenue_ledger). 00614 replaces it,
  * adding Google Analytics' key events from AI sessions, so every rule of
- * 00612 is read in both. The repository has no database tests, so the SQL
+ * 00612 is read in both; 00757 replaces that, naming the landing page of
+ * Analytics' records. The repository has no database tests, so the SQL
  * is read, as for 00611.
  */
 
@@ -49,31 +50,34 @@ function parse(prefix: string) {
   return { raw, statements, body, head, cte };
 }
 
-describe.each(['00612', '00614'])('%s applies in seconds: schema and functions only', (no) => {
-  const { statements: STATEMENTS, body: BODY, head: HEAD } = parse(`${no}_`);
+describe.each(['00612', '00614', '00757'])(
+  '%s applies in seconds: schema and functions only',
+  (no) => {
+    const { statements: STATEMENTS, body: BODY, head: HEAD } = parse(`${no}_`);
 
-  it('creates one function and fills, alters or indexes nothing', () => {
-    const allowed =
-      /^(?:create or replace function public\.ai_revenue_ledger\(|revoke |grant |comment on function |notify pgrst)/;
-    expect(STATEMENTS.filter((s) => !allowed.test(s))).toEqual([]);
-    expect(STATEMENTS.join(';')).not.toMatch(
-      /\b(?:create (?:unique )?index|create table|alter table)\b/,
-    );
-    expect(BODY).not.toMatch(/\b(?:insert|update|delete|truncate)\b/);
-  });
+    it('creates one function and fills, alters or indexes nothing', () => {
+      const allowed =
+        /^(?:create or replace function public\.ai_revenue_ledger\(|revoke |grant |comment on function |notify pgrst)/;
+      expect(STATEMENTS.filter((s) => !allowed.test(s))).toEqual([]);
+      expect(STATEMENTS.join(';')).not.toMatch(
+        /\b(?:create (?:unique )?index|create table|alter table)\b/,
+      );
+      expect(BODY).not.toMatch(/\b(?:insert|update|delete|truncate)\b/);
+    });
 
-  it('is a stable read, run by members and the server only', () => {
-    // STABLE: the subscription guard's coverage test reads it as a read, not a write.
-    expect(HEAD).toContain('returns jsonb language plpgsql stable security definer');
-    expect(HEAD).toContain("set search_path to 'public'");
-    expect(STATEMENTS).toContain(`revoke all on function ${SIGNATURE} from public, anon`);
-    expect(STATEMENTS).toContain(
-      `grant execute on function ${SIGNATURE} to authenticated, service_role`,
-    );
-  });
-});
+    it('is a stable read, run by members and the server only', () => {
+      // STABLE: the subscription guard's coverage test reads it as a read, not a write.
+      expect(HEAD).toContain('returns jsonb language plpgsql stable security definer');
+      expect(HEAD).toContain("set search_path to 'public'");
+      expect(STATEMENTS).toContain(`revoke all on function ${SIGNATURE} from public, anon`);
+      expect(STATEMENTS).toContain(
+        `grant execute on function ${SIGNATURE} to authenticated, service_role`,
+      );
+    });
+  },
+);
 
-describe.each(['00612', '00614'])('ai_revenue_ledger (%s)', (no) => {
+describe.each(['00612', '00614', '00757'])('ai_revenue_ledger (%s)', (no) => {
   const { raw: RAW, body: BODY, cte } = parse(`${no}_`);
 
   it('answers null to anyone who can’t see the brand, as brand_ai_pipeline does', () => {
@@ -222,5 +226,39 @@ describe('ai_revenue_ledger: Google Analytics key events (00614)', () => {
     expect(RAW).toContain(
       "Google Analytics'' other key events from AI sessions by day and platform",
     );
+  });
+});
+
+describe('ai_revenue_ledger: Google Analytics’ landing pages (00757)', () => {
+  const { body: BODY, head, statements, cte } = parse('00757_');
+  const PAGE_KEY =
+    "case when g.landing_page not in ('', '(not set)') then lower(public.normalize_page_path(g.landing_page)) end";
+
+  it('keeps the signature and the security it had', () => {
+    const before = parse('00614_');
+    expect(head).toBe(before.head);
+    expect(statements.slice(1)).toEqual(
+      before.statements.slice(1).map((s) => (s.startsWith('comment on') ? expect.any(String) : s)),
+    );
+  });
+
+  it('lists purchases and key events by day, AI platform and page, so their change is found', () => {
+    expect(cte('ga_rows')).toContain(`${PAGE_KEY} as page_key`);
+    expect(cte('ga_days')).toContain('group by r.date, r.platform, r.page_key');
+    expect(cte('ga_keys')).toContain(`${PAGE_KEY} as page_key`);
+    expect(cte('ga_keys')).toContain('group by 1, 2, 3 having sum(g.key_events) >');
+    // The period before, counted the same way.
+    expect(cte('ga_keys_prev')).toContain(
+      `group by g.date, coalesce(g.platform, g.source), ${PAGE_KEY} having`,
+    );
+    expect(cte('entries')).toContain("'ga_day', null, g.platform, g.page_key, g.revenue,");
+    expect(cte('entries')).toContain("'ga_key', null, k.platform, k.page_key, null,");
+  });
+
+  it('keeps a refund, so the records add up to the totals, and counts Analytics’ sessions', () => {
+    expect(cte('ga_days')).toContain(
+      'having sum(r.transactions) > 0 or sum(r.purchase_revenue) <> 0',
+    );
+    expect(BODY).toContain("'sessions', (select coalesce(sum(r.sessions), 0) from ga_rows r)");
   });
 });

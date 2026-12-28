@@ -19549,11 +19549,12 @@
         "conversions": "Commandes + formulaires",
         "conversionsSub": "{share} des visites IA",
         "revenue": "Revenus des commandes",
+        "perSession": "{amount} par session IA",
         "perVisit": "{amount} par visite IA"
       },
       "table": {
         "title": "Registre",
-        "info": "Les commandes et formulaires viennent de l'extrait de suivi et du pixel Shopify, les transactions de HubSpot. Une commande n'est comptée qu'une fois : les achats Google Analytics apparaissent, par jour et par plateforme IA, seulement si l'extrait n'a compté aucune commande avec une valeur sur la période, et ses autres événements clés seulement s'il n'a compté aucune conversion. Les devises ne sont jamais additionnées, ni les commandes aux transactions. Changement : le dernier changement publié sur la page avant l'enregistrement.",
+        "info": "Les commandes et formulaires viennent de l'extrait de suivi et du pixel Shopify, les transactions de HubSpot. Une commande n'est comptée qu'une fois : les achats Google Analytics apparaissent, par jour, par plateforme IA et par page d'arrivée, seulement si l'extrait n'a compté aucune commande avec une valeur sur la période, et ses autres événements clés seulement s'il n'a compté aucune conversion. Les devises ne sont jamais additionnées, ni les commandes aux transactions. Changement : le dernier changement publié sur la page avant l'enregistrement.",
         "search": "Rechercher des pages ou des enregistrements",
         "allSources": "Toutes les sources IA",
         "kinds": {
@@ -19577,6 +19578,7 @@
           "form": "Formulaire · {name}",
           "deal": "Transaction · {status, select, won {gagnée} open {ouverte} lost {perdue} other {inconnue}}",
           "gaDay": "GA4 · {count, plural, one {# achat} other {# achats}}",
+          "gaRefund": "GA4 · remboursement",
           "gaKeys": "GA4 · {count, plural, one {# événement clé} other {# événements clés}}",
           "goals": {
             "signup": "inscription",
@@ -19588,7 +19590,10 @@
         "changeHint": "Dernier changement publié sur cette page avant l'enregistrement : {title} ({date})",
         "noChange": "Aucun changement significatif",
         "fixedValue": "valeur fixe",
-        "landingByDay": "Google Analytics les fournit par jour, pas par page. Les pages sont plus bas, dans {section}.",
+        "landingUnknown": "Page non indiquée",
+        "landingUnknownHint": "Google Analytics a enregistré ces visites sans page d'arrivée.",
+        "noLanding": "Pas de colonne Page d'arrivée : aucun enregistrement de la période n'en indique. Google Analytics la remplit lorsqu'il a enregistré la page où la visite a commencé ; l'extrait de suivi et le pixel Shopify le font toujours.",
+        "noChanges": "Pas de colonne Changement : aucun changement n'a été publié sur ces pages avant ces enregistrements. Elle se remplit dès que le changement d'une action est publié sur l'une d'elles.",
         "noMatch": "Aucun enregistrement ne correspond à ces filtres.",
         "openNote": "Les montants des transactions ouvertes sont en gris : ce n'est pas encore du chiffre d'affaires.",
         "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens."

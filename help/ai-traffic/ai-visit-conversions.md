@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger, hide the revenue ledger setup, other ways, ai revenue on changed pages, revenue before and after a change]
 synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger, bring back the ways to track revenue, did my change bring revenue, orders after a change]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-28
 last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
@@ -94,9 +94,10 @@ Filter it by kind and AI source, or search it. Its Excel and CSV buttons export 
 ## How the ledger counts
 
 - Currencies are never added together, and orders are never added to deals.
-- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.
+- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day, AI platform and landing page, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.
 - A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
 - Open deals' amounts are gray: they aren't revenue yet.
+- A column no record fills is left out, and a line under the table says what would fill it.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.
 
 ## AI revenue on changed pages
@@ -124,7 +125,7 @@ To hide the card, click **×**. It stays hidden for you on that brand, on every 
 
 ## Google Analytics key events in the ledger
 
-With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. Google Analytics gives them by day, not by page, so the row has no landing page: the pages are in **Where AI visitors convert**, below the ledger. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
+With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day, AI platform and landing page, such as **GA4 · 2 key events**, without an amount. **Page not named** means Google Analytics recorded no landing page. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
 
 They're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them.
 

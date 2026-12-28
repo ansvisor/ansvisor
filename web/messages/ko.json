@@ -19520,11 +19520,12 @@
         "conversions": "주문 + 양식",
         "conversionsSub": "AI 방문의 {share}",
         "revenue": "주문 매출",
+        "perSession": "AI 세션당 {amount}",
         "perVisit": "AI 방문당 {amount}"
       },
       "table": {
         "title": "원장",
-        "info": "주문과 양식은 추적 스니펫과 Shopify 픽셀에서, 딜은 HubSpot에서 가져옵니다. 주문은 한 번만 집계합니다. Google Analytics 구매는 기간 내에 스니펫이 금액 있는 주문을 하나도 집계하지 않았을 때만 일별, AI 플랫폼별로 표시되며, 기타 주요 이벤트는 스니펫이 전환을 하나도 집계하지 않았을 때만 표시됩니다. 통화는 합산하지 않으며, 주문과 딜도 합산하지 않습니다. 변경: 기록 전에 해당 페이지에 배포된 마지막 변경입니다.",
+        "info": "주문과 양식은 추적 스니펫과 Shopify 픽셀에서, 딜은 HubSpot에서 가져옵니다. 주문은 한 번만 집계합니다. Google Analytics 구매는 기간 내에 스니펫이 금액 있는 주문을 하나도 집계하지 않았을 때만 일별, AI 플랫폼별, 랜딩 페이지별로 표시되며, 기타 주요 이벤트는 스니펫이 전환을 하나도 집계하지 않았을 때만 표시됩니다. 통화는 합산하지 않으며, 주문과 딜도 합산하지 않습니다. 변경: 기록 전에 해당 페이지에 배포된 마지막 변경입니다.",
         "search": "페이지 또는 기록 검색",
         "allSources": "모든 AI 소스",
         "kinds": {
@@ -19548,6 +19549,7 @@
           "form": "양식 · {name}",
           "deal": "딜 · {status, select, won {수주} open {진행 중} lost {실주} other {알 수 없음}}",
           "gaDay": "GA4 · {count, plural, other {구매 #건}}",
+          "gaRefund": "GA4 · 환불",
           "gaKeys": "GA4 · {count, plural, other {주요 이벤트 #건}}",
           "goals": {
             "signup": "가입",
@@ -19559,7 +19561,10 @@
         "changeHint": "기록 전에 이 페이지에 배포된 마지막 변경: {title} ({date})",
         "noChange": "유의미한 변화 없음",
         "fixedValue": "고정 값",
-        "landingByDay": "Google Analytics는 이를 페이지별이 아닌 일별로 보고합니다. 페이지는 아래 {section}에 있습니다.",
+        "landingUnknown": "페이지 정보 없음",
+        "landingUnknownHint": "Google Analytics가 이 방문을 랜딩 페이지 없이 기록했습니다.",
+        "noLanding": "랜딩 페이지 열이 없습니다. 이 기간에 페이지가 기록된 항목이 없기 때문입니다. 방문이 시작된 페이지를 Google Analytics가 기록했다면 표시됩니다. 추적 스니펫과 Shopify 픽셀은 항상 기록합니다.",
+        "noChanges": "변경 열이 없습니다. 이 기록 전에 해당 페이지에 배포된 변경이 없기 때문입니다. 액션의 변경이 이 중 한 페이지에 배포되면 표시됩니다.",
         "noMatch": "이 필터에 맞는 기록이 없습니다.",
         "openNote": "진행 중인 딜의 금액은 회색으로 표시됩니다. 아직 매출이 아닙니다.",
         "capped": "목록에는 {total}건 중 최신 {shown}건이 표시됩니다. 이전 기록을 보려면 더 짧은 기간을 선택하세요."

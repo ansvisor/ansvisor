@@ -19493,11 +19493,12 @@
         "conversions": "订单 + 表单",
         "conversionsSub": "占 AI 访问的 {share}",
         "revenue": "订单收入",
+        "perSession": "每个 AI 会话 {amount}",
         "perVisit": "每次 AI 访问 {amount}"
       },
       "table": {
         "title": "台账",
-        "info": "订单和表单来自跟踪代码段和 Shopify 像素，交易来自 HubSpot。每笔订单只计一次：仅当代码段在该时段内未统计到任何带金额的订单时，Google Analytics 的购买才会按天和 AI 平台显示；其他关键事件仅在代码段未统计到任何转化时才会显示。不同货币从不相加，订单也从不与交易相加。变更：记录之前该页面上线的最后一次变更。",
+        "info": "订单和表单来自跟踪代码段和 Shopify 像素，交易来自 HubSpot。每笔订单只计一次：仅当代码段在该时段内未统计到任何带金额的订单时，Google Analytics 的购买才会按天、AI 平台和着陆页显示；其他关键事件仅在代码段未统计到任何转化时才会显示。不同货币从不相加，订单也从不与交易相加。变更：记录之前该页面上线的最后一次变更。",
         "search": "搜索页面或记录",
         "allSources": "所有 AI 来源",
         "kinds": {
@@ -19521,6 +19522,7 @@
           "form": "表单 · {name}",
           "deal": "交易 · {status, select, won {已赢单} open {进行中} lost {已输单} other {未知}}",
           "gaDay": "GA4 · {count, plural, other {# 次购买}}",
+          "gaRefund": "GA4 · 退款",
           "gaKeys": "GA4 · {count, plural, other {# 个关键事件}}",
           "goals": {
             "signup": "注册",
@@ -19532,7 +19534,10 @@
         "changeHint": "记录之前该页面上线的最后一次变更：{title}（{date}）",
         "noChange": "无明显变化",
         "fixedValue": "固定价值",
-        "landingByDay": "Google Analytics 按天而非按页面报告这些数据。页面见下方的“{section}”。",
+        "landingUnknown": "未记录页面",
+        "landingUnknownHint": "Google Analytics 记录这些访问时没有着陆页。",
+        "noLanding": "未显示着陆页列：该时段内没有记录注明页面。如果 Google Analytics 记录了访问开始的页面，该列就会显示；跟踪代码段和 Shopify 像素始终会记录。",
+        "noChanges": "未显示变更列：在这些记录之前，这些页面没有上线过变更。当某个行动的变更在其中一个页面上线后，该列就会显示。",
         "noMatch": "没有符合这些筛选条件的记录。",
         "openNote": "进行中交易的金额显示为灰色：它们还不是收入。",
         "capped": "列表显示 {total} 条记录中最新的 {shown} 条。选择更短的时段以查看更早的记录。"

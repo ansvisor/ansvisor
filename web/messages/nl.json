@@ -19545,11 +19545,12 @@
         "conversions": "Bestellingen + formulieren",
         "conversionsSub": "{share} van de AI-bezoeken",
         "revenue": "Omzet uit bestellingen",
+        "perSession": "{amount} per AI-sessie",
         "perVisit": "{amount} per AI-bezoek"
       },
       "table": {
         "title": "Boek",
-        "info": "Bestellingen en formulieren komen uit de trackingsnippet en de Shopify-pixel, deals uit HubSpot. Een bestelling telt één keer: aankopen uit Google Analytics verschijnen, per dag en AI-platform, alleen als de snippet in de periode geen bestelling met een waarde telde, en de overige belangrijke gebeurtenissen alleen als die helemaal geen conversie telde. Valuta worden nooit opgeteld, en bestellingen nooit bij deals. Wijziging: de laatste wijziging die vóór de registratie op de pagina live ging.",
+        "info": "Bestellingen en formulieren komen uit de trackingsnippet en de Shopify-pixel, deals uit HubSpot. Een bestelling telt één keer: aankopen uit Google Analytics verschijnen, per dag, AI-platform en landingspagina, alleen als de snippet in de periode geen bestelling met een waarde telde, en de overige belangrijke gebeurtenissen alleen als die helemaal geen conversie telde. Valuta worden nooit opgeteld, en bestellingen nooit bij deals. Wijziging: de laatste wijziging die vóór de registratie op de pagina live ging.",
         "search": "Pagina's of registraties zoeken",
         "allSources": "Alle AI-bronnen",
         "kinds": {
@@ -19573,6 +19574,7 @@
           "form": "Formulier · {name}",
           "deal": "Deal · {status, select, won {gewonnen} open {open} lost {verloren} other {onbekend}}",
           "gaDay": "GA4 · {count, plural, one {# aankoop} other {# aankopen}}",
+          "gaRefund": "GA4 · terugbetaling",
           "gaKeys": "GA4 · {count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}",
           "goals": {
             "signup": "aanmelding",
@@ -19584,7 +19586,10 @@
         "changeHint": "De laatste wijziging die vóór de registratie op deze pagina live ging: {title} ({date})",
         "noChange": "Geen noemenswaardige verandering",
         "fixedValue": "vaste waarde",
-        "landingByDay": "Google Analytics rapporteert deze per dag, niet per pagina. De pagina's staan hieronder bij {section}.",
+        "landingUnknown": "Pagina niet vermeld",
+        "landingUnknownHint": "Google Analytics legde deze bezoeken vast zonder landingspagina.",
+        "noLanding": "Geen kolom voor de landingspagina: geen enkele registratie in deze periode vermeldt er een. Google Analytics vult die in als het de pagina vastlegde waar een bezoek begon; de trackingsnippet en de Shopify-pixel doen dat altijd.",
+        "noChanges": "Geen kolom voor wijzigingen: vóór deze registraties ging er op deze pagina's geen wijziging live. De kolom verschijnt zodra de wijziging van een actie op een van deze pagina's live gaat.",
         "noMatch": "Geen registraties komen overeen met deze filters.",
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
         "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."

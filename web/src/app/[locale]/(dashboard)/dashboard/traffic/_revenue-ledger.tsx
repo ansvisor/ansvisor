@@ -50,6 +50,7 @@ import {
   hasLedgerData,
   isFixedValue,
   isLedgerCapped,
+  ledgerColumns,
   ledgerProofTag,
   ledgerSummary,
   mainMoney,
@@ -84,7 +85,7 @@ import { useRangeReady } from './_range-ready';
  * deal with the last change shipped on its page. The two cards that were the
  * tab stay below it, as they were. Without a conversion from the snippet in
  * the range, Google Analytics' key events from AI sessions fill the forms'
- * place, one row per day and AI platform (00614). With nothing in the range,
+ * place, one row per day, AI platform and page (00614, 00757). With nothing in the range,
  * the five ways of filling it take its place, each with its state
  * (_ledger-setup.tsx).
  *
@@ -540,6 +541,9 @@ function ScoreToRevenue({
   const main = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
   const currencies = orders.revenue.filter((m) => m.currency !== null).length;
   const visits = summary?.totalVisits ?? null;
+  // Analytics' revenue over Analytics' own AI sessions, as the Overview's card divides it.
+  const gaSessions = ledger.totals.ga?.sessions ?? null;
+  const perSession = main && gaSessions ? main.amount / gaSessions : null;
   const conversions = orders.count + formFigures(ledger).count;
   const topPlatforms = [...(summary?.platformBreakdown ?? [])]
     .sort((a, b) => b.visits - a.visits)
@@ -585,11 +589,11 @@ function ScoreToRevenue({
     value: main ? money(main) : '—',
     // Per visit only in one currency: a share of all AI visits in each would mislead.
     sub:
-      main && visits && currencies <= 1
-        ? t('perVisit', {
-            amount: gaAmount(main.amount / visits, main.currency, 2),
-          })
-        : null,
+      perSession !== null && main
+        ? t('perSession', { amount: gaAmount(perSession, main.currency, 2) })
+        : main && visits && currencies <= 1 && orders.via === 'snippet'
+          ? t('perVisit', { amount: gaAmount(main.amount / visits, main.currency, 2) })
+          : null,
   });
 
   return (
@@ -638,6 +642,7 @@ function RecordLabel({ entry }: { entry: LedgerEntry }) {
     text = t('form', { name: entry.label ?? t(`goals.${formGoalOf(entry.goal)}`) });
   else if (entry.kind === 'deal') text = t('deal', { status: entry.status ?? 'other' });
   else if (entry.kind === 'ga_key') text = t('gaKeys', { count: entry.keyEvents ?? 0 });
+  else if (!entry.purchases && (entry.value ?? 0) < 0) text = t('gaRefund');
   else text = t('gaDay', { count: entry.purchases ?? 0 });
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
@@ -686,9 +691,14 @@ function ChangeCell({ change }: { change: LedgerChange | null }) {
   );
 }
 
-function LedgerRow({ entry }: { entry: LedgerEntry }) {
+function LedgerRow({
+  entry,
+  columns,
+}: {
+  entry: LedgerEntry;
+  columns: ReturnType<typeof ledgerColumns>;
+}) {
   const t = useTranslations('traffic.ledger');
-  const tConversions = useTranslations('traffic.conversions');
   const tCurrency = useTranslations('traffic.currency');
   const format = useFormatter();
   const at = new Date(entry.occurredAt);
@@ -722,27 +732,28 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
       <TableCell className="text-sm">
         {entry.aiSource ? getPlatformName(entry.aiSource) : '—'}
       </TableCell>
-      <TableCell className="max-w-[220px]">
-        {entry.landing ? (
-          <span
-            className="line-clamp-1 font-mono text-xs text-muted-foreground"
-            title={entry.landing}
-          >
-            {entry.landing}
-          </span>
-        ) : entry.kind === 'ga_day' || entry.kind === 'ga_key' ? (
-          // Analytics' records are whole days, with no page: say where the pages are.
-          <span
-            className="text-muted-foreground"
-            data-slot="ledger-landing-by-day"
-            title={t('table.landingByDay', { section: tConversions('title') })}
-          >
-            —
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
-      </TableCell>
+      {columns.landing && (
+        <TableCell className="max-w-[220px]">
+          {entry.landing ? (
+            <span
+              className="line-clamp-1 font-mono text-xs text-muted-foreground"
+              title={entry.landing}
+            >
+              {entry.landing}
+            </span>
+          ) : entry.source === 'ga4' ? (
+            <span
+              className="text-xs text-muted-foreground"
+              data-slot="ledger-landing-unknown"
+              title={t('table.landingUnknownHint')}
+            >
+              {t('table.landingUnknown')}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+        </TableCell>
+      )}
       <TableCell
         data-slot="ledger-amount"
         className={cn('text-end text-sm tabular-nums', notRevenue && 'text-muted-foreground')}
@@ -755,12 +766,16 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
           <span className="block text-[11px] text-muted-foreground">{t('table.fixedValue')}</span>
         )}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+      <TableCell
+        className={cn('whitespace-nowrap text-xs text-muted-foreground', !columns.change && 'pe-6')}
+      >
         {t(`sources.${entry.source}`)}
       </TableCell>
-      <TableCell className="pe-6">
-        <ChangeCell change={entry.change} />
-      </TableCell>
+      {columns.change && (
+        <TableCell className="pe-6">
+          <ChangeCell change={entry.change} />
+        </TableCell>
+      )}
     </TableRow>
   );
 }
@@ -774,6 +789,8 @@ function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportAction
     () => filterLedger(ledger.entries, { kind, aiSource, search }),
     [ledger.entries, kind, aiSource, search],
   );
+  // By every record, not the filtered ones: a filter never moves the columns.
+  const columns = useMemo(() => ledgerColumns(ledger.entries), [ledger.entries]);
   const pager = usePagination(rows.length, `${kind}|${aiSource}|${search}`, LEDGER_PAGE_SIZE);
   // No Deals chip on a plan without them.
   const kinds = LEDGER_FILTER_KINDS.filter(
@@ -862,15 +879,17 @@ function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportAction
                 <TableHead className="ps-6">{t('columns.date')}</TableHead>
                 <TableHead>{t('columns.record')}</TableHead>
                 <TableHead>{t('columns.aiSource')}</TableHead>
-                <TableHead>{t('columns.landing')}</TableHead>
+                {columns.landing && <TableHead>{t('columns.landing')}</TableHead>}
                 <TableHead className="text-end">{t('columns.amount')}</TableHead>
-                <TableHead>{t('columns.source')}</TableHead>
-                <TableHead className="pe-6">{t('columns.change')}</TableHead>
+                <TableHead className={cn(!columns.change && 'pe-6')}>
+                  {t('columns.source')}
+                </TableHead>
+                {columns.change && <TableHead className="pe-6">{t('columns.change')}</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.slice(pager.start, pager.end).map((entry) => (
-                <LedgerRow key={entry.id} entry={entry} />
+                <LedgerRow key={entry.id} entry={entry} columns={columns} />
               ))}
             </TableBody>
           </Table>
@@ -883,8 +902,11 @@ function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportAction
           end={pager.end}
           onPage={pager.setPage}
         />
-        {(hasOpenDeals || isLedgerCapped(ledger)) && (
+        {(hasOpenDeals || isLedgerCapped(ledger) || !columns.landing || !columns.change) && (
           <div className="space-y-1 border-t px-6 py-3 text-xs text-muted-foreground">
+            {/* A column with nothing in it is left out: what would fill it. */}
+            {!columns.landing && <p data-slot="ledger-no-landing">{t('noLanding')}</p>}
+            {!columns.change && <p data-slot="ledger-no-change">{t('noChanges')}</p>}
             {hasOpenDeals && <p>{t('openNote')}</p>}
             {isLedgerCapped(ledger) && (
               <p>

@@ -215,7 +215,7 @@ describe('RevenueLedgerSection', () => {
         counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 0 },
         totals: {
           ...emptyLedger().totals,
-          ga: { purchases: 4, revenue: 310, currency: null, prev: null },
+          ga: { purchases: 4, revenue: 310, sessions: 40, currency: null, prev: null },
         },
       }),
     );
@@ -226,6 +226,39 @@ describe('RevenueLedgerSection', () => {
     expect(kpi(0)).toContain('4 purchases · Currency not known yet');
     expect(kpi(0)).toContain('Google Analytics');
     expect(text('[data-slot="ledger-table"] tbody')).toContain('GA4 · 4 purchases');
+    // Over Analytics' own 40 AI sessions, not the page's 200 visits.
+    expect(step('revenue')).toBe('Order revenue3107.75 (currency not known yet) per AI session');
+  });
+
+  it('leaves out a column no record fills, and says what would fill it', async () => {
+    getTrafficLedger.mockResolvedValue(gaKeysLedger());
+    await render();
+    const heads = $$('[data-slot="ledger-table"] th').map((h) => h.textContent);
+    expect(heads).toEqual(['Date', 'Record', 'AI source', 'Amount', 'Source']);
+    expect(text('[data-slot="ledger-no-landing"]')).toContain('No landing page column');
+    expect(text('[data-slot="ledger-no-change"]')).toContain('No change column');
+  });
+
+  it('shows Analytics’ purchases on their page, a refund as one, and a page it didn’t name', async () => {
+    const day = { kind: 'ga_day', source: 'ga4', goal: null, currency: 'USD' } as const;
+    getTrafficLedger.mockResolvedValue(
+      emptyLedger({
+        entries: [
+          ledgerEntry({ ...day, id: 'a', landing: '/mugs', purchases: 2, change: ledgerChange() }),
+          ledgerEntry({ ...day, id: 'b', landing: null, purchases: 1 }),
+          ledgerEntry({ ...day, id: 'c', landing: '/mugs', purchases: 0, value: -20 }),
+        ],
+        counts: { order: 0, form: 0, deal: 0, ga_day: 3, ga_key: 0 },
+      }),
+    );
+    await render();
+    const rows = $$('[data-slot="ledger-table"] tbody tr').map((r) => r.textContent);
+    expect(rows[0]).toContain('/mugs');
+    expect(rows[0]).toContain('AC-03');
+    expect(rows[1]).toContain('Page not named');
+    expect(rows[2]).toContain('GA4 · refund');
+    expect($('[data-slot="ledger-no-landing"]')).toBeNull();
+    expect($('[data-slot="ledger-no-change"]')).toBeNull();
   });
 
   it('lists Google Analytics’ key events by day and platform, in the forms’ place (00614)', async () => {
@@ -246,17 +279,10 @@ describe('RevenueLedgerSection', () => {
 
     expect(kinds()).toEqual(['ga_key', 'ga_key']);
     const rows = $$('[data-slot="ledger-table"] tbody tr');
-    // A whole day, its platform, no page, no amount, Google Analytics, no change.
-    expect(rows[0].textContent).toBe('Dec 10GA4 · 3 key eventsChatGPT——Google Analytics—');
+    // A whole day, its platform, no amount, Google Analytics.
+    expect(rows[0].textContent).toBe('Dec 10GA4 · 3 key eventsChatGPT—Google Analytics');
     expect(rows[1].textContent).toContain('GA4 · 2 key eventsPerplexity');
     expect(rows[0].querySelector('[data-slot="ledger-amount"]')?.textContent).toBe('—');
-    // The missing page says why, and where the pages are.
-    expect(
-      rows[0].querySelector('[data-slot="ledger-landing-by-day"]')?.getAttribute('title'),
-    ).toBe(
-      'Google Analytics reports these by day, not by page. The pages are in Where AI visitors convert, below.',
-    );
-
     // Filed under Forms, with their count.
     expect($$('[data-kind-filter]').map((b) => b.textContent)).toEqual([
       'All2',
@@ -289,7 +315,7 @@ describe('RevenueLedgerSection', () => {
         counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 1 },
         totals: {
           ...emptyLedger().totals,
-          ga: { purchases: 1, revenue: 80, currency: 'USD', prev: null },
+          ga: { purchases: 1, revenue: 80, sessions: null, currency: 'USD', prev: null },
           gaKeys: { keyEvents: 1, prev: null },
         },
       }),
