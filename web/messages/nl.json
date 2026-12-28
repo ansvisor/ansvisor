@@ -18500,7 +18500,11 @@
       "notFound": "Nog niet gevonden op de startpagina van {domain}.",
       "unreachable": "Kon de startpagina van {domain} niet laden. Probeer het over een paar minuten opnieuw.",
       "noDomain": "Voeg het domein van uw website toe in de merkinstellingen om dit te controleren.",
-      "failed": "De controle is niet uitgevoerd. Probeer het opnieuw."
+      "failed": "De controle is niet uitgevoerd. Probeer het opnieuw.",
+      "rowTitle": "Trackingcode niet geïnstalleerd.",
+      "rowBody": "De cijfers komen uit Google Analytics. Met de code zie je bezoeken meteen en wordt elk formulier en elke bestelling apart geteld.",
+      "showSteps": "Stappen tonen",
+      "hideSteps": "Verbergen"
     },
     "copySnippet": "Trackingscript kopiëren",
     "snippetMessage": {

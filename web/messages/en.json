@@ -18479,7 +18479,11 @@
       "notFound": "Not found on {domain}'s home page yet.",
       "unreachable": "Couldn't read {domain}'s home page. Try again in a few minutes.",
       "noDomain": "Add your website's domain in the brand's settings to check it.",
-      "failed": "The check didn't run. Try again."
+      "failed": "The check didn't run. Try again.",
+      "rowTitle": "Tracking code not installed.",
+      "rowBody": "The figures come from Google Analytics. With the code, visits show at once, and each form and order is counted one by one.",
+      "showSteps": "Show steps",
+      "hideSteps": "Hide"
     },
     "copySnippet": "Copy tracking script",
     "snippetMessage": {

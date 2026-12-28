@@ -18502,7 +18502,11 @@
       "notFound": "Ainda não foi encontrado na página inicial de {domain}.",
       "unreachable": "Não foi possível carregar a página inicial de {domain}. Tente novamente em alguns minutos.",
       "noDomain": "Adicione o domínio do seu site nas configurações da marca para verificá-lo.",
-      "failed": "A verificação não foi executada. Tente novamente."
+      "failed": "A verificação não foi executada. Tente novamente.",
+      "rowTitle": "Código de rastreamento não instalado.",
+      "rowBody": "Os números vêm do Google Analytics. Com o código, as visitas aparecem na hora, e cada formulário e pedido é contado um a um.",
+      "showSteps": "Mostrar etapas",
+      "hideSteps": "Ocultar"
     },
     "copySnippet": "Copiar script de rastreamento",
     "snippetMessage": {

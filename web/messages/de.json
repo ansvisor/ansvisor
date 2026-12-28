@@ -18504,7 +18504,11 @@
       "notFound": "Auf der Startseite von {domain} noch nicht gefunden.",
       "unreachable": "Startseite von {domain} konnte nicht gelesen werden. Versuchen Sie es in wenigen Minuten erneut.",
       "noDomain": "Fügen Sie die Domain Ihrer Website in den Markeneinstellungen hinzu, um sie zu prüfen.",
-      "failed": "Die Prüfung konnte nicht ausgeführt werden. Versuchen Sie es erneut."
+      "failed": "Die Prüfung konnte nicht ausgeführt werden. Versuchen Sie es erneut.",
+      "rowTitle": "Tracking-Code nicht installiert.",
+      "rowBody": "Die Zahlen stammen aus Google Analytics. Mit dem Code erscheinen Besuche sofort, und jedes Formular und jede Bestellung wird einzeln gezählt.",
+      "showSteps": "Schritte anzeigen",
+      "hideSteps": "Ausblenden"
     },
     "copySnippet": "Tracking-Skript kopieren",
     "snippetMessage": {

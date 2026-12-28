@@ -18498,7 +18498,11 @@
       "notFound": "Aún no se ha encontrado en la página de inicio de {domain}.",
       "unreachable": "No se ha podido leer la página de inicio de {domain}. Inténtelo de nuevo en unos minutos.",
       "noDomain": "Añada el dominio de su sitio web en la configuración de la marca para comprobarlo.",
-      "failed": "La comprobación no se ejecutó. Inténtelo de nuevo."
+      "failed": "La comprobación no se ejecutó. Inténtelo de nuevo.",
+      "rowTitle": "Código de seguimiento no instalado.",
+      "rowBody": "Las cifras vienen de Google Analytics. Con el código, las visitas aparecen al momento y cada formulario y pedido se cuenta uno a uno.",
+      "showSteps": "Mostrar pasos",
+      "hideSteps": "Ocultar"
     },
     "copySnippet": "Copiar script de seguimiento",
     "snippetMessage": {

@@ -18492,7 +18492,11 @@
       "notFound": "{domain} ana sayfasında henüz bulunamadı.",
       "unreachable": "{domain} ana sayfası okunamadı. Birkaç dakika sonra tekrar deneyin.",
       "noDomain": "Kontrol etmek için marka ayarlarından web sitenizin alan adını ekleyin.",
-      "failed": "Kontrol çalıştırılamadı. Tekrar deneyin."
+      "failed": "Kontrol çalıştırılamadı. Tekrar deneyin.",
+      "rowTitle": "İzleme kodu kurulu değil.",
+      "rowBody": "Rakamlar Google Analytics'ten geliyor. Kod eklenirse ziyaretler anında görünür, form ve siparişler tek tek sayılır.",
+      "showSteps": "Kurulumu göster",
+      "hideSteps": "Gizle"
     },
     "copySnippet": "İzleme kodunu kopyala",
     "snippetMessage": {

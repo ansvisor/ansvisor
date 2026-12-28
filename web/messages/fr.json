@@ -18504,7 +18504,11 @@
       "notFound": "Pas encore trouvé sur la page d'accueil de {domain}.",
       "unreachable": "Impossible de lire la page d'accueil de {domain}. Réessayez dans quelques minutes.",
       "noDomain": "Ajoutez le domaine de votre site web dans les paramètres de la marque pour le vérifier.",
-      "failed": "La vérification n'a pas pu être effectuée. Réessayez."
+      "failed": "La vérification n'a pas pu être effectuée. Réessayez.",
+      "rowTitle": "Code de suivi non installé.",
+      "rowBody": "Les chiffres viennent de Google Analytics. Avec le code, les visites s'affichent aussitôt, et chaque formulaire et commande est compté un par un.",
+      "showSteps": "Afficher les étapes",
+      "hideSteps": "Masquer"
     },
     "copySnippet": "Copier le script de suivi",
     "snippetMessage": {

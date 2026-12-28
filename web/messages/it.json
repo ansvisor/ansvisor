@@ -18500,7 +18500,11 @@
       "notFound": "Non ancora trovato nella home page di {domain}.",
       "unreachable": "Impossibile leggere la home page di {domain}. Riprova tra qualche minuto.",
       "noDomain": "Aggiungi il dominio del tuo sito web nelle impostazioni del brand per controllarlo.",
-      "failed": "Il controllo non è stato eseguito. Riprova."
+      "failed": "Il controllo non è stato eseguito. Riprova.",
+      "rowTitle": "Codice di tracciamento non installato.",
+      "rowBody": "I dati arrivano da Google Analytics. Con il codice le visite compaiono subito e ogni modulo e ordine viene contato uno per uno.",
+      "showSteps": "Mostra i passaggi",
+      "hideSteps": "Nascondi"
     },
     "copySnippet": "Copia script di tracciamento",
     "snippetMessage": {

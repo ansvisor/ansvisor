@@ -961,6 +961,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                     trackingCode={brand.trackingCode}
                     conversions={conversions}
                     survey={brand.surveyEnabled}
+                    compact={sources !== null && googleSourceStatus(sources.ga) === 'connected'}
                     check={
                       sources
                         ? {
