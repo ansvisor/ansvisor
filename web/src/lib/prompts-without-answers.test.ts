@@ -11,7 +11,8 @@ import { readUnansweredPromptIds } from './prompts-without-answers';
 const BRAND = '11111111-1111-4111-8111-111111111111';
 
 /** A client whose prompts read records its calls and answers `rows`. */
-function client(rows: unknown[], error: { message: string } | null = null) {
+function client(rows: unknown[], error: { message: string } | null = null, more: unknown[][] = []) {
+  const pages = [rows, ...more];
   const queries: { table: string; calls: [string, ...unknown[]][] }[] = [];
   const from = (table: string) => {
     const calls: [string, ...unknown[]][] = [];
@@ -21,7 +22,8 @@ function client(rows: unknown[], error: { message: string } | null = null) {
       {
         get: (_, prop: string) => {
           if (prop === 'then') {
-            return (resolve: (v: unknown) => void) => resolve({ data: error ? null : rows, error });
+            return (resolve: (v: unknown) => void) =>
+              resolve({ data: error ? null : (pages.shift() ?? []), error });
           }
           return (...args: unknown[]) => {
             calls.push([prop, ...args]);
@@ -58,6 +60,19 @@ describe('readUnansweredPromptIds', () => {
       { id: 'p3', prompt_results: null },
     ]);
     expect(await readUnansweredPromptIds(supabase, BRAND)).toEqual(['p1', 'p3']);
+  });
+
+  it('reads a brand past 1,000 prompts to its end, each page from the last id', async () => {
+    const page = (from: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `p${String(from + i).padStart(5, '0')}`,
+        prompt_results: (from + i) % 2 ? [] : [{ id: 'r' }],
+      }));
+    const { supabase, queries } = client(page(0, 1000), null, [page(1000, 250)]);
+    expect(await readUnansweredPromptIds(supabase, BRAND)).toHaveLength(625);
+    expect(queries).toHaveLength(2);
+    expect(queries[0].calls.some(([method]) => method === 'gt')).toBe(false);
+    expect(queries[1].calls).toContainEqual(['gt', 'id', 'p00999']);
   });
 
   it('throws when the read fails, for the caller to treat as unread', async () => {
