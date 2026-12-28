@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SearchApi as an optional web-research provider.** With `SEARCHAPI_API_KEY` set, adding `searchapi` to `WEB_RESEARCH_PROVIDERS` lets Google results from SearchApi carry the suggestion research. Opt-in, so Tavily stays the default
 - **Docker Compose healthchecks.** `docker compose ps` shows whether the web app and the API server answer, and the web app starts only once the API is healthy (#3445)
 - **A Helm chart for Kubernetes.** `deploy/helm/ansvisor` runs the web app, the API server and the daily tracking job on your own cluster, with a Supabase project as the database. See [Deploy on Kubernetes](https://docs.ansvisor.com/self-host/kubernetes) (#3484)
+- **A guide to backups and restore.** [Backups and restore](https://docs.ansvisor.com/self-host/backups) has a script that backs up the database, uploaded files and env files every night, encrypted, and the steps to restore them into a new Supabase project (#3489)
 
 ### Fixed
 
