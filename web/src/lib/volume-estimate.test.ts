@@ -179,10 +179,10 @@ describe('formatEstimateRange, compact (Prompts › Volumes)', () => {
     );
   });
 
-  it('uses the language’s own short form: "B" for bin in Turkish', () => {
+  it('uses the language’s own short form: "bin" in Turkish', () => {
     setFormatLocale('tr');
     expect(formatEstimateRange({ low: 78_967, high: 212_346 }, { compact: true })).toMatch(
-      /^79\sB–212,3\sB$/,
+      /^79\sbin–212,3\sbin$/,
     );
   });
 

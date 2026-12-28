@@ -9,7 +9,7 @@ import {
   INTEGRATIONS_FOOT_ITEM,
   isNavItemActive,
 } from '@/lib/dashboard-navigation';
-import { FOOT_HIGHLIGHT } from '@/components/layout/nav-item-classes';
+import { FOOT_HIGHLIGHT, FOOT_ROW } from '@/components/layout/nav-item-classes';
 import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
 import { cn } from '@/lib/utils';
 
@@ -59,6 +59,7 @@ export function FootNavLink({
       title={compact ? label : undefined}
       onClick={onNavigate}
       className={cn(
+        FOOT_ROW,
         'flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50',
         active && 'bg-sidebar-accent text-sidebar-accent-foreground',
         compact && 'justify-center',

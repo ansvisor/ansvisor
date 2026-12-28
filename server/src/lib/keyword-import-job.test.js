@@ -23,6 +23,7 @@ const group = (key, label, extra = {}) => ({
   label,
   topic_id: null,
   topic_name: null,
+  want: 3,
   keywords: [
     { text: `${label} one`, volume: 300 },
     { text: `${label} two`, volume: 100 },
@@ -47,25 +48,20 @@ describe('batchRequest', () => {
       brand: { name: 'Acme' },
       groups: [group('a', 'Tents', { stage: 'choose' }), group('b', 'Boots', { stage: null })],
     });
-    expect(text).toMatch(/G1: "Tents"\n {2}stage: choose/);
-    expect(text).toMatch(/G2: "Boots"\n {2}stage: pick/);
+    expect(text).toMatch(/G1: "Tents"\n {2}write: 3 prompts\n {2}stage: choose/);
+    expect(text).toMatch(/G2: "Boots"\n {2}write: 3 prompts\n {2}stage: pick/);
   });
 });
 
 describe('batchSystem', () => {
-  it('names the language, the count and keeps the brand out', () => {
-    const text = batchSystem({
-      langName: 'Turkish',
-      brandName: 'Acme',
-      promptsPerGroup: 3,
-    });
-    expect(text).toContain('write 3 prompts');
+  it('names the language and keeps the brand out', () => {
+    const text = batchSystem({ langName: 'Turkish', brandName: 'Acme' });
     expect(text).toContain('Do NOT use the brand name "Acme"');
     expect(text).toContain('MUST be written in Turkish');
   });
 
   it('asks for one place or model a prompt, and fewer prompts before repeats', () => {
-    const text = batchSystem({ langName: 'Turkish', brandName: 'Acme', promptsPerGroup: 3 });
+    const text = batchSystem({ langName: 'Turkish', brandName: 'Acme' });
     expect(text).toContain('names one place, brand, model or budget');
     expect(text).toContain('never three or more');
     expect(text).toContain('write fewer');
@@ -73,11 +69,27 @@ describe('batchSystem', () => {
     expect(text).not.toContain('cover its most searched keywords');
   });
 
+  it('asks for the length picked, a mix without one', () => {
+    const of = (length) => batchSystem({ langName: 'Turkish', brandName: 'Acme', length });
+    expect(of()).toContain('MIX THE LENGTHS');
+    expect(of('short')).toContain('every prompt is 4 to 7 words');
+    expect(of('medium')).toContain('every prompt is 8 to 13 words');
+    expect(of('detailed')).toContain('every prompt is 14 to 22 words');
+    expect(of('short')).not.toContain('MIX THE LENGTHS');
+  });
+
+  it('asks for prompts on every keyword only when they were picked so', () => {
+    const base = { langName: 'Turkish', brandName: 'Acme' };
+    expect(batchSystem(base)).toContain('most different needs');
+    expect(batchSystem({ ...base, perKeyword: 2 })).toContain(
+      'write exactly 2 prompts for each keyword',
+    );
+  });
+
   it('gives the model only the stages ticked', () => {
     const text = batchSystem({
       langName: 'English',
       brandName: 'Acme',
-      promptsPerGroup: 5,
       stages: ['compare', 'choose'],
     });
     expect(text).toContain('among compare, choose');
@@ -123,7 +135,7 @@ describe('rowsFromAnswer', () => {
 
   it('writes rows with the matched topic, the stage and the keywords each covers', () => {
     const groups = [group('a', 'Tents', { topic_id: 'topic-tents', topic_name: 'Tents' })];
-    const { rows, written } = rowsFromAnswer({
+    const { rows, written, used } = rowsFromAnswer({
       answer: {
         groups: [
           {
@@ -158,7 +170,8 @@ describe('rowsFromAnswer', () => {
         source_data: { group: 'a', groupLabel: 'Tents', keywords: ['Tents one'], coversMore: 0 },
       }),
     ]);
-    expect(written.get('a')).toBe(1);
+    expect(written.get(0)).toBe(1);
+    expect([...used]).toEqual(['one tent']);
   });
 
   it("keeps a group's own stage, and the model's only for a group without one", () => {
@@ -239,6 +252,22 @@ describe('rowsFromAnswer', () => {
     expect(repeats).toBe(2);
   });
 
+  it('keeps no more prompts than a group wants', () => {
+    const { rows } = rowsFromAnswer({
+      answer: {
+        groups: [
+          { group: 'G1', prompts: ['One?', 'Two?', 'Three?'].map((q) => prompt(q, 'learn')) },
+        ],
+      },
+      groups: [group('a', 'Tents', { want: 2 })],
+      brandId: 'b1',
+      importId: 'i1',
+      topicsByKey,
+      seen: new Set(),
+    });
+    expect(rows.map((r) => r.suggested_text)).toEqual(['One?', 'Two?']);
+  });
+
   it('ignores a group id it was not given, and a group answered twice', () => {
     const { rows, written } = rowsFromAnswer({
       answer: {
@@ -267,6 +296,6 @@ describe('rowsFromAnswer', () => {
       seen: new Set(),
     });
     expect(rows.map((r) => r.suggested_text)).toEqual(['First answer here?']);
-    expect([...written.keys()]).toEqual(['a']);
+    expect([...written.keys()]).toEqual([0]);
   });
 });

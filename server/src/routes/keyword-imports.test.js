@@ -131,7 +131,9 @@ beforeEach(async () => {
   job.writeRound.mockReset().mockResolvedValue(undefined);
   job.dropUnwritten.mockReset().mockResolvedValue(undefined);
   job.countWaiting.mockReset().mockResolvedValue(0);
-  job.readOffer.mockReset().mockResolvedValue({ max: 10, groups: [offered(G1), offered(G2)] });
+  job.readOffer
+    .mockReset()
+    .mockResolvedValue({ max: 10, prompts: 50, groups: [offered(G1), offered(G2)] });
   const app = express();
   app.use(express.json({ limit: '5mb' }));
   app.use((req, _res, next) => {
