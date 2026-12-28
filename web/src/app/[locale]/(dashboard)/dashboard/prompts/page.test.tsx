@@ -1933,7 +1933,7 @@ describe('the tabs, in one row', () => {
     const views = container.querySelector('[data-toolbar-views]')!;
     expect(views.contains(range())).toBe(true);
     expect(views.querySelector('[role="group"][aria-label="View"]')!.nextElementSibling).toBe(
-      range()!.closest('[data-date-range]'),
+      range()!.closest('[data-date-range]')!.parentElement,
     );
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Date Range',
@@ -3018,9 +3018,11 @@ describe('the Prompt column: always readable, in full', () => {
     expect(search.querySelector('[data-slot="collapsed-search"]')).not.toBeNull();
 
     const filters = container.querySelector('[data-toolbar-filters]')!;
-    // Neither line wraps.
-    expect(views.className).not.toContain('flex-wrap');
-    expect(filters.className).not.toContain('flex-wrap');
+    // Neither line wraps, but on a phone or beside Chat.
+    expect(views.classList).not.toContain('flex-wrap');
+    expect(filters.classList).not.toContain('flex-wrap');
+    expect(views.classList).toContain('@max-[560px]/toolbar:flex-wrap');
+    expect(filters.classList).toContain('@max-[560px]/filters:flex-wrap');
     // Columns leads the table's own buttons; Suggest prompts is last, pinned at the right.
     expect(search.querySelector('button')!.textContent).toMatch(/^Columns/);
     expect(filters.textContent).not.toContain('Columns');
