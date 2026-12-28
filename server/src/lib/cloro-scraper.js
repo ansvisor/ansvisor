@@ -8,7 +8,7 @@
  */
 
 import logger from './logger.js';
-import { stripEntityMarkup } from './entity-markup.js';
+import { cleanAnswerText } from './answer-text.js';
 import { googleLocationFor, parseLocation } from './locations.js';
 
 export const CLORO_API = 'https://api.cloro.dev';
@@ -283,7 +283,7 @@ export function parseScraperResponse(result, scraperId) {
     // Model is forced to the shopping-specific id so Insights aggregates
     // (which exclude `platform = 'chatgpt-shopping'`) never mix this row
     // into brand-level visibility numbers.
-    const text = stripEntityMarkup(result.markdown || result.text || '');
+    const text = cleanAnswerText(result.markdown || result.text || '', toCitations(result.sources));
     const citations = toCitations(result.sources);
     // Since 2026-10-16 Cloro returns the listing ChatGPT attaches to a product
     // it names as `entities[n].product`, with the same shape as a card product
@@ -309,7 +309,7 @@ export function parseScraperResponse(result, scraperId) {
       throw noAnswerError('Google did not return an AI Overview for this query');
     }
 
-    const text = stripEntityMarkup(aio.markdown || aio.text || '');
+    const text = cleanAnswerText(aio.markdown || aio.text || '');
     const citations = toCitations(aio.sources);
 
     return { text, citations, model: 'google-aio', shopping_cards: [] };
@@ -317,7 +317,7 @@ export function parseScraperResponse(result, scraperId) {
 
   if (scraperId === 'google-aimode') {
     const aiMode = result.result || result;
-    const text = stripEntityMarkup(aiMode.markdown || aiMode.text || '');
+    const text = cleanAnswerText(aiMode.markdown || aiMode.text || '');
     const citations = toCitations(aiMode.sources);
 
     // AI Mode returns its product cards under camelCase `shoppingCards`
@@ -340,7 +340,7 @@ export function parseScraperResponse(result, scraperId) {
     // same shape (`text`, `markdown`, `sources`; its `citationPills` point at
     // the same pages as `sources`) and is stored under `meta-ai-web`.
     const bing = result.result || result;
-    const text = stripEntityMarkup(bing.markdown || bing.text || '');
+    const text = cleanAnswerText(bing.markdown || bing.text || '');
     // A Meta AI task that completed without any answer is its "no answer",
     // as a failed one is (NO_ANSWER_ON_FAILURE): an empty row would read as
     // an answer that names nobody.
@@ -356,7 +356,7 @@ export function parseScraperResponse(result, scraperId) {
     };
   }
 
-  const text = stripEntityMarkup(result.markdown || result.text || '');
+  const text = cleanAnswerText(result.markdown || result.text || '', toCitations(result.sources));
   const model = result.model || scraperId;
   const citations = toCitations(result.sources);
 

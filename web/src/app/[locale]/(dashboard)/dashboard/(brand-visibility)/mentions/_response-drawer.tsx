@@ -23,7 +23,7 @@ import { Link } from '@/i18n/navigation';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getMentionResponse } from '@/lib/actions/mentions';
 import { classifyDomain, extractHostname } from '@/lib/citations/classify';
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 import { mentionPlatformLabel } from '@/lib/mentions-headline';
 import type { MentionRow, MentionSentiment, SentimentOverride } from '@/lib/mentions-list';
 import { formatRegionDisplay } from '@/lib/region';
@@ -144,7 +144,8 @@ export function ResponseDrawer({
       : answer?.status === 'ok'
         ? answer.override
         : null;
-  const response = answer?.status === 'ok' ? stripEntityMarkup(answer.response) : '';
+  const response =
+    answer?.status === 'ok' ? cleanAnswerText(answer.response, answer.citations) : '';
 
   // The marks inside the rendered answer; keyed below so new names re-render it.
   const components = useMemo<Partial<Components>>(() => {

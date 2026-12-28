@@ -1,5 +1,5 @@
 import { withoutAnswerSources } from '@/lib/answer-sources';
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 
 /**
  * Finding a brand's or competitor's name in an AI answer the way tracking
@@ -97,7 +97,7 @@ function tablesAsProse(text: string): string {
  */
 export function answerProse(response: string): string {
   return tablesAsProse(
-    stripUrls(withoutAnswerSources(stripEntityMarkup(response))).replace(
+    stripUrls(withoutAnswerSources(cleanAnswerText(response))).replace(
       /^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+)/gm,
       '',
     ),
