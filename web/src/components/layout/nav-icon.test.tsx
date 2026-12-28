@@ -100,7 +100,8 @@ async function render() {
 /** On the sidebar, Connect AI apps (a window, not a page of the menu's config) sits at its foot. */
 const ON_MENU = [
   ...MAIN_ITEMS.map(([, motion]) => motion),
-  // The foot: Guide and MCP; Chat too while it is a mode, not a row.
+  // The foot: Guide, Integrations and MCP; Chat too while it is a mode, not a row.
+  'lift',
   'lift',
   'plug',
 ];

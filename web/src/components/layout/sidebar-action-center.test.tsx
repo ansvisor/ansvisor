@@ -160,6 +160,7 @@ describe('the menu', () => {
       'Audit',
       'Guide',
       'Chat',
+      'Integrations',
       'MCP',
     ]);
     expect(container.textContent).not.toContain('More');
@@ -177,7 +178,7 @@ describe('the menu', () => {
     expect(link('/dashboard/reports')?.closest('nav')).not.toBeNull();
   });
 
-  it('shows Guide in gold, then Chat, then MCP at the foot', async () => {
+  it('shows Guide in gold, then Chat, Integrations and MCP at the foot', async () => {
     await render();
     const guide = link('/dashboard/guide');
     const chat = container.querySelector('a[data-nav-foot][href="/dashboard/chat"]');
@@ -185,7 +186,11 @@ describe('the menu', () => {
     expect(guide?.className).toContain('bg-gold/15');
     expect(chat?.className).not.toContain('bg-gold/15');
     expect(guide?.nextElementSibling).toBe(chat);
-    expect(chat?.nextElementSibling).toBe(
+    const integrations = container.querySelector(
+      'a[data-nav-foot][href="/dashboard/settings/integrations"]',
+    );
+    expect(chat?.nextElementSibling).toBe(integrations);
+    expect(integrations?.nextElementSibling).toBe(
       container.querySelector('[data-action="connect-ai-apps.open"]'),
     );
   });
@@ -194,7 +199,7 @@ describe('the menu', () => {
     await render({ hidden: ['agent'] });
     expect(link('/dashboard/chat')).toBeNull();
     expect(link('/dashboard/guide')?.nextElementSibling).toBe(
-      container.querySelector('[data-action="connect-ai-apps.open"]'),
+      container.querySelector('a[data-nav-foot][href="/dashboard/settings/integrations"]'),
     );
   });
 
@@ -313,6 +318,8 @@ describe('the menu', () => {
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/reports');
     container.querySelector<HTMLElement>('a[data-nav-foot][href="/dashboard/chat"]')!.focus();
     await press('ArrowDown');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/settings/integrations');
+    await press('ArrowDown');
     expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
     // The last stays where it is.
     await press('ArrowDown');
@@ -361,6 +368,7 @@ describe('the menu', () => {
       '/dashboard/audit',
       '/dashboard/guide',
       '/dashboard/chat',
+      '/dashboard/settings/integrations',
     ]);
   });
 
