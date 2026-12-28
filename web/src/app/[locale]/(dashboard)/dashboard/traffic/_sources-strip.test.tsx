@@ -113,7 +113,7 @@ describe('SourcesStrip', () => {
       { title: 'AI bots', line: 'Cloudflare / Vercel / Fastly', button: null },
     ]);
     expect(container.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/settings?tab=integrations',
+      '/dashboard/settings/integrations?integration=google-analytics',
     );
   });
 

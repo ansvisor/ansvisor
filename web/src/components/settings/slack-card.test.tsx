@@ -363,7 +363,7 @@ describe('SlackCard', () => {
     });
     expect(client.startSlackConnect).toHaveBeenCalledWith(
       'b1',
-      `${window.location.origin}${window.location.pathname}`,
+      `${window.location.origin}/dashboard/settings/integrations?integration=slack`,
     );
     expect(open).toHaveBeenCalledWith(
       'https://slack.test/install',

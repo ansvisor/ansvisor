@@ -88,6 +88,7 @@ import {
 import {
   INTEGRATION_FILTERS,
   addressWith,
+  integrationReturnUrl,
   filterFromAddress,
   integrationFromAddress,
   isCategoryFilter,
@@ -229,6 +230,9 @@ interface BuiltInIntegration {
 }
 
 const ICON = 'h-4 w-4';
+
+/** A click this soon after the page got the focus back is the one that brought it back. */
+const RETURN_CLICK_MS = 500;
 
 /** A More tools card's icon while its product has no logo here; else a globe. */
 const GUIDE_ICONS: Partial<Record<GuideLine, LucideIcon>> = {
@@ -794,6 +798,16 @@ export function IntegrationsSection() {
       addressWith(window.location.href, { integration: key }),
     );
   }, []);
+  // When the page last got the focus back: a click that only returns to it, from a sign-in's
+  // window or another app, isn't one to close the panel.
+  const focusedAt = useRef(-Infinity);
+  useEffect(() => {
+    const onFocus = () => {
+      focusedAt.current = performance.now();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
   const closePanel = () => {
     setDrawerOpen(false);
     window.history.replaceState(
@@ -1119,8 +1133,11 @@ export function IntegrationsSection() {
       {/* Every panel, kept mounted: each reads on its own and reports to its card. */}
       <Sheet
         open={drawerOpen}
-        onOpenChange={(open) => {
-          if (!open) closePanel();
+        onOpenChange={(open, { reason }) => {
+          if (open) return;
+          const returning = performance.now() - focusedAt.current < RETURN_CLICK_MS;
+          if (reason === 'outside-press' && returning) return;
+          closePanel();
         }}
       >
         <SheetContent
@@ -1442,7 +1459,7 @@ function IntegrationCard({
   const [disconnecting, setDisconnecting] = useState(false);
   const { connecting, connect: handleConnect } = useIntegrationConnect(provider, {
     label,
-    callbackUrl: () => `${window.location.origin}/dashboard/settings?tab=integrations`,
+    callbackUrl: () => integrationReturnUrl(reportKey),
     onStatus: setStatus,
   });
 

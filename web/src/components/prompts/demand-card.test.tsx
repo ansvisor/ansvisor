@@ -239,7 +239,9 @@ describe('DemandSection without a source', () => {
     render(empty(), { gscStatus: 'unmapped' });
     expect(text()).toContain("Pick this brand's Search Console property to see real clicks.");
     expect(
-      container.querySelector('a[href="/dashboard/settings?tab=integrations"]'),
+      container.querySelector(
+        'a[href="/dashboard/settings/integrations?integration=google-search-console"]',
+      ),
     ).not.toBeNull();
     render(empty(), { gscStatus: 'syncing' });
     expect(text()).toContain('Search Console is syncing.');

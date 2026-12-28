@@ -10,6 +10,20 @@ import { INTEGRATION_CATEGORIES, type IntegrationCategory } from '@/config/integ
 export const INTEGRATION_PARAM = 'integration';
 export const FILTER_PARAM = 'filter';
 
+/** An integration's panel, open: where a page sends someone to finish setting it up. */
+export function integrationPanelPath(key: string): string {
+  return `/dashboard/settings/integrations?${INTEGRATION_PARAM}=${encodeURIComponent(key)}`;
+}
+
+/**
+ * Where a sign-in started in an integration's panel comes back to: that panel, open, so
+ * the step after it (the property, the channel) is on screen. The sign-in's window may
+ * land there too, or this tab when the window was blocked.
+ */
+export function integrationReturnUrl(key: string): string {
+  return `${window.location.origin}${integrationPanelPath(key)}`;
+}
+
 /** The filter tabs, in their order. */
 export const INTEGRATION_FILTERS = [
   'all',

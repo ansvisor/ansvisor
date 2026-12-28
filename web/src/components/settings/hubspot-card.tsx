@@ -58,6 +58,7 @@ import {
   type HubspotPageTemplate,
   templateName,
 } from '@/lib/hubspot-client';
+import { integrationReturnUrl } from '@/lib/integration-links';
 import { frictionFlow } from '@/lib/friction-events';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -232,7 +233,7 @@ export function HubspotCard() {
         return;
       }
       const started = await startHubspotConnect(brandId, {
-        callbackUrl: window.location.href.split('#')[0],
+        callbackUrl: integrationReturnUrl('hubspot'),
         consent,
       });
       if (!started.ok) {
