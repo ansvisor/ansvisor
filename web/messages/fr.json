@@ -19608,7 +19608,6 @@
           "deal": "Transactions"
         },
         "columns": {
-          "date": "Date",
           "record": "Enregistrement",
           "aiSource": "Source IA",
           "landing": "Page d'arrivée",
@@ -19640,7 +19639,10 @@
         "noChanges": "Pas de colonne Changement : aucun changement n'a été publié sur ces pages avant ces enregistrements. Elle se remplit dès que le changement d'une action est publié sur l'une d'elles.",
         "noMatch": "Aucun enregistrement ne correspond à ces filtres.",
         "openNote": "Les montants des transactions ouvertes sont en gris : ce n'est pas encore du chiffre d'affaires.",
-        "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens."
+        "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens.",
+        "noneShipped": "Aucun changement enregistré",
+        "onlySource": "Source : {source}",
+        "notCause": "Le changement est le dernier publié sur la page avant l'enregistrement. Cela ne veut pas dire qu'il a causé la vente."
       },
       "changes": {
         "title": "Revenus IA sur les pages modifiées",

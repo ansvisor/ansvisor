@@ -525,11 +525,57 @@ export function ledgerSummary(ledger: AiLedger): LedgerSummary {
 export function ledgerColumns(entries: readonly LedgerEntry[]): {
   landing: boolean;
   change: boolean;
+  /** Only when the records have more than one: a single source is said once, under the table. */
+  source: boolean;
 } {
   return {
+    source: new Set(entries.map((e) => e.source)).size > 1,
     landing: entries.some((e) => e.landing !== null),
     change: entries.some((e) => e.change !== null),
   };
+}
+
+/** Records shown under one day's heading. */
+export interface LedgerDay {
+  /** The day as `dayOf` gives it. */
+  day: string;
+  entries: LedgerEntry[];
+  /**
+   * The day's orders per currency, over every record kept, not the page
+   * alone. Deals and forms aren't in it: they're never added to orders.
+   */
+  revenue: { currency: string | null; amount: number }[];
+}
+
+/**
+ * The page's records under their days, in the order they come, each day with
+ * its total. `dayOf` names a record's day on the reader's clock; `all` is
+ * every record the filters keep, so a day split over two pages has one total.
+ * `partial` is a day the list holds only part of: it gets no total.
+ */
+export function ledgerDays(
+  page: readonly LedgerEntry[],
+  all: readonly LedgerEntry[],
+  dayOf: (entry: LedgerEntry) => string,
+  partial: string | null = null,
+): LedgerDay[] {
+  const days = new Map<string, LedgerDay>();
+  for (const entry of page) {
+    const day = dayOf(entry);
+    const group = days.get(day);
+    if (group) group.entries.push(entry);
+    else days.set(day, { day, entries: [entry], revenue: [] });
+  }
+  for (const entry of all) {
+    if (entry.value === null || filterKindOf(entry.kind) !== 'order') continue;
+    const day = dayOf(entry);
+    const group = days.get(day);
+    if (!group || day === partial) continue;
+    const sum = group.revenue.find((r) => r.currency === entry.currency);
+    if (sum) sum.amount += entry.value;
+    else group.revenue.push({ currency: entry.currency, amount: entry.value });
+  }
+  return [...days.values()];
 }
 
 // ─── The list ─────────────────────────────────────────────────────────────────

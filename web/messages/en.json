@@ -19583,7 +19583,6 @@
           "deal": "Deals"
         },
         "columns": {
-          "date": "Date",
           "record": "Record",
           "aiSource": "AI source",
           "landing": "Landing page",
@@ -19615,7 +19614,10 @@
         "noChanges": "No change column: no change was shipped on these pages before these records. It fills when an action's change goes live on one of them.",
         "noMatch": "No records match these filters.",
         "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
-        "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."
+        "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones.",
+        "noneShipped": "No change recorded",
+        "onlySource": "Source: {source}",
+        "notCause": "Change is the last one shipped on the page before the record. It doesn't mean it caused the sale."
       },
       "changes": {
         "title": "AI revenue on changed pages",

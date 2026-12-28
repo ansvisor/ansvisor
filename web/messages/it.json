@@ -19604,7 +19604,6 @@
           "deal": "Trattative"
         },
         "columns": {
-          "date": "Data",
           "record": "Registrazione",
           "aiSource": "Fonte IA",
           "landing": "Pagina di arrivo",
@@ -19636,7 +19635,10 @@
         "noChanges": "Nessuna colonna per le modifiche: nessuna modifica è stata pubblicata su queste pagine prima di queste registrazioni. Si compila quando la modifica di un'azione viene pubblicata su una di esse.",
         "noMatch": "Nessuna registrazione corrisponde a questi filtri.",
         "openNote": "Gli importi delle trattative aperte sono in grigio: non sono ancora ricavi.",
-        "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie."
+        "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie.",
+        "noneShipped": "Nessuna modifica registrata",
+        "onlySource": "Fonte: {source}",
+        "notCause": "La modifica è l'ultima pubblicata sulla pagina prima della registrazione. Non significa che abbia causato la vendita."
       },
       "changes": {
         "title": "Ricavi da IA sulle pagine modificate",

@@ -19606,7 +19606,6 @@
           "deal": "Negócios"
         },
         "columns": {
-          "date": "Data",
           "record": "Registro",
           "aiSource": "Fonte de IA",
           "landing": "Página de entrada",
@@ -19638,7 +19637,10 @@
         "noChanges": "Sem coluna de mudança: nenhuma mudança foi publicada nestas páginas antes destes registros. Ela é preenchida quando a mudança de uma ação é publicada em uma delas.",
         "noMatch": "Nenhum registro corresponde a esses filtros.",
         "openNote": "Os valores dos negócios abertos ficam em cinza: ainda não são receita.",
-        "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos."
+        "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos.",
+        "noneShipped": "Nenhuma alteração registrada",
+        "onlySource": "Fonte: {source}",
+        "notCause": "A alteração é a última publicada na página antes do registro. Isso não significa que ela causou a venda."
       },
       "changes": {
         "title": "Receita de IA nas páginas alteradas",

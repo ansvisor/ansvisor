@@ -19608,7 +19608,6 @@
           "deal": "Deals"
         },
         "columns": {
-          "date": "Datum",
           "record": "Eintrag",
           "aiSource": "KI-Quelle",
           "landing": "Einstiegsseite",
@@ -19640,7 +19639,10 @@
         "noChanges": "Keine Spalte für Änderungen: Vor diesen Einträgen ging auf diesen Seiten keine Änderung live. Sie füllt sich, sobald die Änderung einer Aktion auf einer davon live geht.",
         "noMatch": "Keine Einträge passen zu diesen Filtern.",
         "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
-        "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."
+        "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen.",
+        "noneShipped": "Keine Änderung erfasst",
+        "onlySource": "Quelle: {source}",
+        "notCause": "Die Änderung ist die letzte, die vor dem Eintrag auf der Seite live ging. Sie muss nicht der Grund für den Verkauf sein."
       },
       "changes": {
         "title": "KI-Umsatz auf geänderten Seiten",

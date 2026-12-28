@@ -53,6 +53,7 @@ import {
   isFixedValue,
   isLedgerCapped,
   ledgerColumns,
+  ledgerDays,
   ledgerProofTag,
   ledgerSummary,
   mainMoney,
@@ -858,6 +859,10 @@ function ChangeCell({ change }: { change: LedgerChange | null }) {
   );
 }
 
+/** Analytics' days and HubSpot's deals are dates; the snippet's records have their time. */
+const isDateOnly = (entry: LedgerEntry) =>
+  entry.kind === 'ga_day' || entry.kind === 'ga_key' || entry.kind === 'deal';
+
 function LedgerRow({
   entry,
   columns,
@@ -868,33 +873,17 @@ function LedgerRow({
   const t = useTranslations('traffic.ledger');
   const tCurrency = useTranslations('traffic.currency');
   const format = useFormatter();
-  const at = new Date(entry.occurredAt);
-  const thisYear = at.getUTCFullYear() === new Date().getUTCFullYear();
-  // Analytics' days and HubSpot's deals are dates; the snippet's records have their time.
-  const when =
-    entry.kind === 'ga_day' || entry.kind === 'ga_key' || entry.kind === 'deal'
-      ? format.dateTime(at, {
-          month: 'short',
-          day: 'numeric',
-          ...(thisYear ? {} : { year: 'numeric' }),
-          timeZone: 'UTC',
-        })
-      : format.dateTime(at, {
-          month: 'short',
-          day: 'numeric',
-          ...(thisYear ? {} : { year: 'numeric' }),
-          hour: 'numeric',
-          minute: '2-digit',
-        });
   // An open deal isn't revenue yet, nor is a lost one: their amounts are gray.
   const notRevenue = entry.kind === 'deal' && entry.status !== 'won';
   return (
     <TableRow data-kind={entry.kind} className="hover:bg-muted/50">
-      <TableCell className="ps-6 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-        {when}
-      </TableCell>
-      <TableCell className="text-sm">
+      <TableCell className="ps-6 text-sm">
         <RecordLabel entry={entry} />
+        {!isDateOnly(entry) && (
+          <span className="ms-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+            {format.dateTime(new Date(entry.occurredAt), { hour: 'numeric', minute: '2-digit' })}
+          </span>
+        )}
       </TableCell>
       <TableCell className="text-sm">
         {entry.aiSource ? getPlatformName(entry.aiSource) : '—'}
@@ -921,9 +910,24 @@ function LedgerRow({
           )}
         </TableCell>
       )}
+      {columns.change && (
+        <TableCell>
+          {entry.change || !entry.landing ? (
+            <ChangeCell change={entry.change} />
+          ) : (
+            // Its page is known, and nothing was shipped on it before.
+            <span className="text-xs text-muted-foreground">{t('table.noneShipped')}</span>
+          )}
+        </TableCell>
+      )}
+      {columns.source && (
+        <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+          {t(`sources.${entry.source}`)}
+        </TableCell>
+      )}
       <TableCell
         data-slot="ledger-amount"
-        className={cn('text-end text-sm tabular-nums', notRevenue && 'text-muted-foreground')}
+        className={cn('pe-6 text-end text-sm tabular-nums', notRevenue && 'text-muted-foreground')}
       >
         {entry.value === null ? '—' : formatMoney(entry.value, entry.currency)}
         {entry.kind === 'ga_day' && !!entry.value && !entry.currency && (
@@ -933,16 +937,6 @@ function LedgerRow({
           <span className="block text-[11px] text-muted-foreground">{t('table.fixedValue')}</span>
         )}
       </TableCell>
-      <TableCell
-        className={cn('whitespace-nowrap text-xs text-muted-foreground', !columns.change && 'pe-6')}
-      >
-        {t(`sources.${entry.source}`)}
-      </TableCell>
-      {columns.change && (
-        <TableCell className="pe-6">
-          <ChangeCell change={entry.change} />
-        </TableCell>
-      )}
     </TableRow>
   );
 }
@@ -968,6 +962,7 @@ function LedgerTable({
   const t = useTranslations('traffic.ledger.table');
   const tLedger = useTranslations('traffic.ledger');
   const tGoals = useTranslations('traffic.ledger.table.record.goals');
+  const format = useFormatter();
   const [chip, setChip] = useState<string>('all');
   const [aiSource, setAiSource] = useState('');
   const [search, setSearch] = useState('');
@@ -1006,6 +1001,26 @@ function LedgerTable({
   // By every record, not the filtered ones: a filter never moves the columns.
   const columns = ledgerColumns(ledger.entries);
   const pager = usePagination(rows.length, `${picked.id}|${aiSource}|${search}`, LEDGER_PAGE_SIZE);
+  const thisYear = new Date().getUTCFullYear();
+  const dayOf = (entry: LedgerEntry) => {
+    const at = new Date(entry.occurredAt);
+    return format.dateTime(at, {
+      month: 'long',
+      day: 'numeric',
+      ...(at.getUTCFullYear() === thisYear ? {} : { year: 'numeric' }),
+      ...(isDateOnly(entry) ? { timeZone: 'UTC' } : {}),
+    });
+  };
+  // A capped list may stop in the middle of its oldest day: no total for it.
+  const oldest = ledger.entries.at(-1);
+  const days = ledgerDays(
+    rows.slice(pager.start, pager.end),
+    rows,
+    dayOf,
+    oldest && isLedgerCapped(ledger) ? dayOf(oldest) : null,
+  );
+  // The record, the AI source and the amount, and the columns with something in them.
+  const span = 3 + Number(columns.landing) + Number(columns.change) + Number(columns.source);
   const sourceItems = [
     { value: '', label: t('allSources') },
     ...ledger.sources.map((s) => ({ value: s.source, label: getPlatformName(s.source) })),
@@ -1086,20 +1101,29 @@ function LedgerTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="ps-6">{t('columns.date')}</TableHead>
-                <TableHead>{t('columns.record')}</TableHead>
+                <TableHead className="ps-6">{t('columns.record')}</TableHead>
                 <TableHead>{t('columns.aiSource')}</TableHead>
                 {columns.landing && <TableHead>{t('columns.landing')}</TableHead>}
-                <TableHead className="text-end">{t('columns.amount')}</TableHead>
-                <TableHead className={cn(!columns.change && 'pe-6')}>
-                  {t('columns.source')}
-                </TableHead>
-                {columns.change && <TableHead className="pe-6">{t('columns.change')}</TableHead>}
+                {columns.change && <TableHead>{t('columns.change')}</TableHead>}
+                {columns.source && <TableHead>{t('columns.source')}</TableHead>}
+                <TableHead className="pe-6 text-end">{t('columns.amount')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.slice(pager.start, pager.end).map((entry) => (
-                <LedgerRow key={entry.id} entry={entry} columns={columns} />
+              {days.map((day) => (
+                <Fragment key={day.day}>
+                  <TableRow data-slot="ledger-day" className="bg-muted/40 hover:bg-muted/40">
+                    <TableCell colSpan={span - 1} className="ps-6 py-1.5 text-xs font-medium">
+                      {day.day}
+                    </TableCell>
+                    <TableCell className="py-1.5 pe-6 text-end text-xs font-medium tabular-nums">
+                      {day.revenue.map((r) => formatMoney(r.amount, r.currency)).join(' · ')}
+                    </TableCell>
+                  </TableRow>
+                  {day.entries.map((entry) => (
+                    <LedgerRow key={entry.id} entry={entry} columns={columns} />
+                  ))}
+                </Fragment>
               ))}
             </TableBody>
           </Table>
@@ -1112,8 +1136,14 @@ function LedgerTable({
           end={pager.end}
           onPage={pager.setPage}
         />
-        {(hasOpenDeals || isLedgerCapped(ledger) || !columns.landing || !columns.change) && (
+        {ledger.entries.length > 0 && (
           <div className="space-y-1 border-t px-6 py-3 text-xs text-muted-foreground">
+            {!columns.source && (
+              <p data-slot="ledger-source">
+                {t('onlySource', { source: tLedger(`sources.${ledger.entries[0].source}`) })}
+              </p>
+            )}
+            {columns.change && <p data-slot="ledger-not-cause">{t('notCause')}</p>}
             {/* A column with nothing in it is left out: what would fill it. */}
             {!columns.landing && <p data-slot="ledger-no-landing">{t('noLanding')}</p>}
             {!columns.change && <p data-slot="ledger-no-change">{t('noChanges')}</p>}

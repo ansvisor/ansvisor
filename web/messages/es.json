@@ -19602,7 +19602,6 @@
           "deal": "Negocios"
         },
         "columns": {
-          "date": "Fecha",
           "record": "Registro",
           "aiSource": "Fuente de IA",
           "landing": "Página de entrada",
@@ -19634,7 +19633,10 @@
         "noChanges": "Sin columna de cambio: no se publicó ningún cambio en estas páginas antes de estos registros. Se rellena cuando el cambio de una acción se publica en una de ellas.",
         "noMatch": "Ningún registro coincide con estos filtros.",
         "openNote": "Los importes de los negocios abiertos están en gris: aún no son ingresos.",
-        "capped": "La lista muestra los {shown} registros más recientes de {total}. Elija un periodo más corto para ver los anteriores."
+        "capped": "La lista muestra los {shown} registros más recientes de {total}. Elija un periodo más corto para ver los anteriores.",
+        "noneShipped": "Sin cambios registrados",
+        "onlySource": "Fuente: {source}",
+        "notCause": "El cambio es el último publicado en la página antes del registro. No significa que causara la venta."
       },
       "changes": {
         "title": "Ingresos por IA en páginas modificadas",
