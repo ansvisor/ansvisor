@@ -82,6 +82,7 @@
       "group": "Concepts",
       "pages": [
         "concepts/what-is-aeo",
+        "concepts/architecture",
         "concepts/visibility-scoring",
         "concepts/topics-and-prompts",
         "concepts/measuring-impact",
