@@ -22702,6 +22702,7 @@
       "title": "Częstotliwość śledzenia",
       "lead": "Jak często wybrane Prompty są zadawane na każdej platformie. Dzięki cotygodniowym Promptom plan obejmuje znacznie więcej Promptów.",
       "leadDaily": "Ile razy dziennie wybrane Prompty są zadawane na każdej platformie. Widoczność pokazuje średnią z dnia ze wszystkich uruchomień.",
+      "all": "Wszystkie częstotliwości",
       "daily": "Codziennie",
       "dailyHint": "każdego dnia · około {time}",
       "weekly": "Co tydzień",

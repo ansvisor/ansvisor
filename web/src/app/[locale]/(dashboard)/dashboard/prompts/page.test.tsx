@@ -886,6 +886,50 @@ describe('the Location filter', () => {
   });
 });
 
+describe('the Frequency filter', () => {
+  const openMore = async () => {
+    const more = container.querySelector<HTMLButtonElement>('[data-more-filters]')!;
+    await act(async () => more.click());
+    return document.querySelector<HTMLButtonElement>('[data-filter-key-more="frequency"] button');
+  };
+  const show = async (prompts: Prompt[]) => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts }],
+      visibility: {},
+      positions: {},
+    });
+    await render(false);
+  };
+
+  it('sits in More where a prompt is tracked weekly, and keeps those picked', async () => {
+    await show([
+      { ...prompt, id: 'p1', text: 'Asked every day' },
+      { ...prompt, id: 'p2', text: 'Asked once a week', trackingFrequency: 'weekly', weeklyDay: 1 },
+    ]);
+    const trigger = await openMore();
+    expect(trigger?.getAttribute('aria-label')).toBe('Frequency');
+    await act(async () => trigger!.click());
+    const weekly = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Weekly',
+    )!;
+    // Base UI picks the highlighted option: the pointer moves onto it first.
+    await act(async () => {
+      weekly.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => weekly.click());
+    const rows = [...container.querySelectorAll('tbody tr')].map((r) => r.textContent ?? '');
+    expect(rows.some((r) => r.includes('Asked once a week'))).toBe(true);
+    expect(rows.some((r) => r.includes('Asked every day'))).toBe(false);
+  });
+
+  it('is left out where every prompt is daily and the plan has no other choice', async () => {
+    await show([{ ...prompt, id: 'p1' }]);
+    expect(await openMore()).toBeNull();
+  });
+});
+
 describe('the Tags filter (#2378)', () => {
   const tagged = (id: string, text: string, tags: string[]): Prompt => ({
     ...prompt,

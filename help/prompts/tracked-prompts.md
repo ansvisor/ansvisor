@@ -48,10 +48,10 @@ The **Location** filter, for a brand tracked in more than one place, sits in the
 
 ## The table's toolbar
 
-The toolbar above the table has two lines that never wrap:
+The toolbar has two lines that never wrap:
 
 - **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
-- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source** and **Stage**, then **More** with **Tags** and **Work**. **Suggest prompts** is always at the right end.
+- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source** and **Stage**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.
 
 A filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Stage** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on.
 

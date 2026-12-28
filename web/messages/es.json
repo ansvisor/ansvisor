@@ -22706,6 +22706,7 @@
       "title": "Frecuencia de seguimiento",
       "lead": "Con qué frecuencia se preguntan los prompts seleccionados en cada plataforma. Los prompts semanales permiten que tu plan cubra muchos más prompts.",
       "leadDaily": "Cuántas veces al día se preguntan los prompts seleccionados en cada plataforma. La visibilidad muestra la media del día entre ejecuciones.",
+      "all": "Todas las frecuencias",
       "daily": "Diaria",
       "dailyHint": "cada día · hacia las {time}",
       "weekly": "Semanal",

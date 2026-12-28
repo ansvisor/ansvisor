@@ -22712,6 +22712,7 @@
       "title": "Tracking-Häufigkeit",
       "lead": "Wie oft die ausgewählten Prompts auf jeder Plattform gestellt werden. Mit wöchentlichen Prompts deckt Ihr Plan viel mehr Prompts ab.",
       "leadDaily": "Wie oft am Tag die ausgewählten Prompts auf jeder Plattform gestellt werden. Die Sichtbarkeit zeigt den Tagesdurchschnitt über alle Läufe.",
+      "all": "Alle Häufigkeiten",
       "daily": "Täglich",
       "dailyHint": "jeden Tag · gegen {time}",
       "weekly": "Wöchentlich",

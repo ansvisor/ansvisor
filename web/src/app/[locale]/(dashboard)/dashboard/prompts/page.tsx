@@ -352,6 +352,7 @@ import {
   stagePrompts,
   tagOptionsOf,
   type PerformanceFilter,
+  type FrequencyFilter,
 } from '@/lib/prompt-table';
 import { STAGE_FILTERS, stageSummaries, type StageFilter } from '@/lib/prompt-stage-filter';
 import {
@@ -4377,6 +4378,9 @@ function AllPromptsTab({
   // so its pinned header row shows under the toolbar, never behind it.
   const { ref: toolbarRef, height: toolbarHeight } = useElementHeight();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
+  // Only where the Frequency column shows: elsewhere every prompt is daily.
+  const [frequencyPick, setFrequencyFilter] = useState<FrequencyFilter>('all');
+  const frequencyFilter = runsShown ? frequencyPick : 'all';
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
   const performanceParam = useSearchParams().get('performance');
@@ -4583,11 +4587,31 @@ function AllPromptsTab({
         ? prompts
         : searchPrompts(
             prompts,
-            { search, status: statusFilter, work: workFilter, tags: tagFilter, tagMatch, board },
+            {
+              search,
+              status: statusFilter,
+              work: workFilter,
+              frequency: frequencyFilter,
+              tags: tagFilter,
+              tagMatch,
+              board,
+            },
             statusOf,
             now,
           ),
-    [server, prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
+    [
+      server,
+      prompts,
+      search,
+      statusFilter,
+      workFilter,
+      frequencyFilter,
+      board,
+      tagFilter,
+      tagMatch,
+      statusOf,
+      now,
+    ],
   );
   // The platform filter after them: its counts are out of the search and Status.
   const onPlatform = useMemo(
@@ -4786,6 +4810,7 @@ function AllPromptsTab({
     performanceFilter !== 'all' ||
     stageFilter !== 'all' ||
     workFilter !== 'all' ||
+    frequencyFilter !== 'all' ||
     tagFilter.length > 0 ||
     search.trim() !== '' ||
     onlyPromptIds !== null;
@@ -4802,7 +4827,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${sourceFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${frequencyFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${sourceFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(
@@ -4825,6 +4850,7 @@ function AllPromptsTab({
     search: search.trim(),
     status: statusFilter,
     work: workFilter,
+    ...(frequencyFilter !== 'all' && { frequency: frequencyFilter }),
     tags: tagFilter,
     tagMatch,
     stage: stageFilter,
@@ -5268,6 +5294,7 @@ function AllPromptsTab({
     stageFilter !== 'all' ||
     tagFilter.length > 0 ||
     (!board && workFilter !== 'all') ||
+    frequencyFilter !== 'all' ||
     search.trim() !== '';
   /** The table or the location matrix as a picture; the Board is a place to work, not a chart. */
   const picture = (card: string) => (
@@ -5286,6 +5313,7 @@ function AllPromptsTab({
     setSourceFilter(null);
     setStageFilter('all');
     setWorkFilter('all');
+    setFrequencyFilter('all');
     setTagFilter([]);
     setSearch('');
   };
@@ -5493,7 +5521,7 @@ function AllPromptsTab({
                     </Select>
                   ),
                 },
-                // Tags and Work are always in More (owner, 28 Dec 2026).
+                // Tags, Work and Frequency are always in More (owner, 28 Dec 2026).
                 ...((tagOptions ?? tagFilter).length > 0
                   ? [
                       {
@@ -5555,6 +5583,46 @@ function AllPromptsTab({
                         ),
                       },
                     ]),
+                ...(runsShown
+                  ? [
+                      {
+                        key: 'frequency',
+                        inMore: true,
+                        active: frequencyFilter !== 'all',
+                        node: (
+                          <Select
+                            value={frequencyFilter}
+                            onValueChange={(v) =>
+                              setFrequencyFilter((v as FrequencyFilter | null) ?? 'all')
+                            }
+                          >
+                            <SelectTrigger
+                              className={filterTriggerClass(frequencyFilter !== 'all')}
+                              aria-label={tColumns('labels.perDay')}
+                            >
+                              <SelectValue>
+                                {(value) => (
+                                  <FilterText
+                                    name={tColumns('labels.perDay')}
+                                    value={
+                                      value === 'daily' || value === 'weekly'
+                                        ? tPrompts(`frequency.${value}`)
+                                        : undefined
+                                    }
+                                  />
+                                )}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">{tPrompts('frequency.all')}</SelectItem>
+                              <SelectItem value="daily">{tPrompts('frequency.daily')}</SelectItem>
+                              <SelectItem value="weekly">{tPrompts('frequency.weekly')}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        ),
+                      },
+                    ]
+                  : []),
               ]}
             />
             {onSuggestPrompts && (

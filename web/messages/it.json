@@ -22708,6 +22708,7 @@
       "title": "Frequenza di monitoraggio",
       "lead": "Quanto spesso i prompt selezionati vengono posti su ogni piattaforma. I prompt settimanali permettono al tuo piano di coprire molti più prompt.",
       "leadDaily": "Quante volte al giorno i prompt selezionati vengono posti su ogni piattaforma. La visibilità mostra la media del giorno tra le esecuzioni.",
+      "all": "Tutte le frequenze",
       "daily": "Giornaliera",
       "dailyHint": "ogni giorno · verso le {time}",
       "weekly": "Settimanale",

@@ -22700,6 +22700,7 @@
       "title": "Takip sıklığı",
       "lead": "Seçili Prompt'ların her platformda ne sıklıkla sorulacağı. Haftalık Prompt'lar sayesinde planınız çok daha fazla Prompt'u kapsar.",
       "leadDaily": "Seçili Prompt'ların her platformda günde kaç kez sorulacağı. Görünürlük, günün çalıştırmalarının ortalamasını gösterir.",
+      "all": "Tüm sıklıklar",
       "daily": "Günlük",
       "dailyHint": "her gün · yaklaşık {time}",
       "weekly": "Haftalık",

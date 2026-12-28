@@ -25,6 +25,7 @@ import {
   stagePrompts,
   tagOptionsOf,
   type PerformanceFilter,
+  type FrequencyFilter,
   type WorkFilter,
 } from '@/lib/prompt-table';
 import {
@@ -43,6 +44,8 @@ export interface PromptTableQuery {
   search: string;
   status: PromptStatusFilter;
   work: WorkFilter;
+  /** Absent for All. */
+  frequency?: FrequencyFilter;
   tags: string[];
   tagMatch: 'all' | 'any';
   stage: StageFilter;
@@ -146,6 +149,7 @@ export function buildPromptTablePage(
       search: query.search,
       status: query.status,
       work: query.work,
+      frequency: query.frequency,
       tags: query.tags,
       tagMatch: query.tagMatch,
       board: query.board,
