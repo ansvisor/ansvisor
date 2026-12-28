@@ -827,6 +827,7 @@
       "requestIntegrations": "Een integratie aanvragen vereist een abonnement",
       "changeChatSettings": "Voor het wijzigen van de chatinstellingen is een abonnement vereist",
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
+      "changeTopic": "Voor het wijzigen van een onderwerp is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
       "addActions": "Acties toevoegen vereist een abonnement",
       "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig",
@@ -21682,6 +21683,18 @@
       "removed": "{count, plural, one {Tags verwijderd van # prompt} other {Tags verwijderd van # prompts}}",
       "saveFailed": "Kon de tags niet opslaan. Probeer het opnieuw."
     },
+    "bulkTopic": {
+      "bulkButton": "Onderwerp",
+      "title": "Onderwerp wijzigen",
+      "lead": "{count, plural, one {Verplaats de prompt naar een ander onderwerp. De tracking en resultaten blijven hetzelfde.} other {Verplaats de # geselecteerde prompts naar een ander onderwerp. De tracking en resultaten blijven hetzelfde.}}",
+      "newTopic": "Nieuw onderwerp…",
+      "newName": "Naam van het nieuwe onderwerp",
+      "same": "{count, plural, one {De prompt hoort al bij dit onderwerp.} other {De geselecteerde prompts horen al bij dit onderwerp.}}",
+      "save": "{count, plural, one {# prompt verplaatsen} other {# prompts verplaatsen}}",
+      "done": "{count, plural, one {# prompt verplaatst naar {topic}} other {# prompts verplaatst naar {topic}}}",
+      "loadFailed": "Je onderwerpen konden niet worden geladen. Sluit dit venster en probeer het opnieuw.",
+      "saveFailed": "Het onderwerp kon niet worden gewijzigd. Probeer het opnieuw."
+    },
     "bulkDelete": {
       "progress": "{done} van {total} prompts verwijderen…",
       "failed": "{count, plural, one {Kan de prompt niet verwijderen.} other {Kan de prompts niet verwijderen.}}",
@@ -22519,6 +22532,7 @@
       "pause": "Tracking pauzeren",
       "resume": "Tracking hervatten",
       "frequency": "Frequentie…",
+      "topic": "Onderwerp wijzigen…",
       "improve": "Positie verbeteren…",
       "openSuggestion": "Contentsuggestie openen",
       "suggesting": "Suggestie schrijven…",

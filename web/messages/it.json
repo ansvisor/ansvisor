@@ -827,6 +827,7 @@
       "requestIntegrations": "Per richiedere un'integrazione serve un piano",
       "changeChatSettings": "La modifica delle impostazioni della Chat richiede un piano",
       "changeTags": "La modifica dei tag richiede un piano",
+      "changeTopic": "Cambiare un argomento richiede un piano",
       "removeTags": "La rimozione dei tag richiede un piano",
       "addActions": "Aggiungere azioni richiede un piano",
       "setFrequency": "Per cambiare la frequenza serve un piano",
@@ -21682,6 +21683,18 @@
       "removed": "{count, plural, one {Tag rimossi da # prompt} other {Tag rimossi da # prompt}}",
       "saveFailed": "Impossibile salvare i tag. Riprova."
     },
+    "bulkTopic": {
+      "bulkButton": "Argomento",
+      "title": "Cambia argomento",
+      "lead": "{count, plural, one {Sposta il prompt in un altro argomento. Il monitoraggio e i risultati restano invariati.} other {Sposta i # prompt selezionati in un altro argomento. Il monitoraggio e i risultati restano invariati.}}",
+      "newTopic": "Nuovo argomento…",
+      "newName": "Nome del nuovo argomento",
+      "same": "{count, plural, one {Il prompt è già in questo argomento.} other {I prompt selezionati sono già in questo argomento.}}",
+      "save": "{count, plural, one {Sposta # prompt} other {Sposta # prompt}}",
+      "done": "{count, plural, one {# prompt spostato in {topic}} other {# prompt spostati in {topic}}}",
+      "loadFailed": "Impossibile caricare gli argomenti. Chiudi la finestra e riprova.",
+      "saveFailed": "Impossibile cambiare l'argomento. Riprova."
+    },
     "bulkDelete": {
       "progress": "Eliminazione di {done} su {total} prompt in corso…",
       "failed": "{count, plural, one {Impossibile eliminare il prompt.} other {Impossibile eliminare i prompt.}}",
@@ -22519,6 +22532,7 @@
       "pause": "Metti in pausa il monitoraggio",
       "resume": "Riprendi il monitoraggio",
       "frequency": "Frequenza…",
+      "topic": "Cambia argomento…",
       "improve": "Migliora la posizione…",
       "openSuggestion": "Apri il suggerimento di contenuto",
       "suggesting": "Scrittura di un suggerimento…",

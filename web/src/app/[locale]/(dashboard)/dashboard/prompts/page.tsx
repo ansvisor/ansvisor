@@ -155,6 +155,7 @@ import {
   FilePlus,
   FileText,
   RotateCw,
+  FolderInput,
   MessageSquareText,
   Sparkles,
   Check,
@@ -304,6 +305,7 @@ import {
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { FindReplaceDialog } from './_find-replace-dialog';
+import { ChangeTopicDialog } from './_change-topic-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
 import { WhileOpen } from '@/components/ui/while-open';
 import { WindowedTableBody } from '@/components/ui/windowed-table-body';
@@ -3158,6 +3160,7 @@ function RowActionsMenu({
   onEdit,
   onToggleActive,
   onFrequency,
+  onChangeTopic,
   workStatus,
   onWorkStatusChange,
   onImprove,
@@ -3175,6 +3178,8 @@ function RowActionsMenu({
   onToggleActive: () => void;
   /** Opens Frequency for this prompt (00638, 00659); absent where there is nothing to choose. */
   onFrequency?: () => void;
+  /** Opens Change topic for this prompt. */
+  onChangeTopic: () => void;
   /** The prompt's work status, set from its own submenu (the Work column starts hidden). */
   workStatus: PromptWorkStatus | null;
   onWorkStatusChange: (status: PromptWorkStatus | null) => void;
@@ -3253,6 +3258,10 @@ function RowActionsMenu({
             {tMenu('frequency')}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem className="gap-2" onClick={onChangeTopic}>
+          <FolderInput className="h-3.5 w-3.5" />
+          {tMenu('topic')}
+        </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="gap-2">
             <ListChecks className="h-3.5 w-3.5" />
@@ -4414,6 +4423,8 @@ function AllPromptsTab({
   // Add or remove platforms on the selected prompts (00564), where the plan
   // has tracking slots.
   // How often the selected prompts, or one row's, run (00638, 00659).
+  // Change topic: the selected prompts, or one row's.
+  const [topicFor, setTopicFor] = useState<ReadonlySet<string> | null>(null);
   const [frequencyFor, setFrequencyFor] = useState<ReadonlySet<string> | null>(null);
   const [bulkPlatforms, setBulkPlatforms] = useState<{
     open: boolean;
@@ -5653,6 +5664,9 @@ function AllPromptsTab({
               { action: tActions('removeLocations') },
             )}
             onReplace={guard(() => setReplacing(true), { action: tActions('editPrompts') })}
+            onTopic={guard(() => setTopicFor(new Set(selectedIds)), {
+              action: tActions('changeTopic'),
+            })}
             onAddTags={guard(() => setBulkTags({ open: true, preset: { mode: 'add' } }), {
               action: tActions('changeTags'),
             })}
@@ -6369,6 +6383,9 @@ function AllPromptsTab({
                                 })
                               : undefined
                           }
+                          onChangeTopic={guard(() => setTopicFor(new Set([p.id])), {
+                            action: tActions('changeTopic'),
+                          })}
                           workStatus={statusOf(p)}
                           onWorkStatusChange={guard(
                             (s: PromptWorkStatus | null) => handleStatusChange(p, s),
@@ -6510,6 +6527,18 @@ function AllPromptsTab({
               prompts={bulkRows}
               selectedIds={selectedIds}
               preset={bulkTags.preset}
+              onDone={onChanged}
+            />
+          </WhileOpen>
+          <WhileOpen open={topicFor !== null}>
+            <ChangeTopicDialog
+              open={topicFor !== null}
+              onOpenChange={(open) => {
+                if (!open) setTopicFor(null);
+              }}
+              brandId={activeBrandId}
+              prompts={bulkRows}
+              promptIds={topicFor ?? selectedIds}
               onDone={onChanged}
             />
           </WhileOpen>

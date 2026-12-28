@@ -827,6 +827,7 @@
       "requestIntegrations": "Asking for an integration needs a plan",
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
+      "changeTopic": "Changing a topic needs a plan",
       "removeTags": "Removing tags needs a plan",
       "addActions": "Adding actions needs a plan",
       "setFrequency": "Changing the frequency needs a plan",
@@ -21661,6 +21662,18 @@
       "removed": "{count, plural, one {Tags removed from # prompt} other {Tags removed from # prompts}}",
       "saveFailed": "Couldn't save the tags. Try again."
     },
+    "bulkTopic": {
+      "bulkButton": "Topic",
+      "title": "Change topic",
+      "lead": "{count, plural, one {Move the prompt to another topic. Its tracking and results stay as they are.} other {Move the # selected prompts to another topic. Their tracking and results stay as they are.}}",
+      "newTopic": "New topic…",
+      "newName": "Name of the new topic",
+      "same": "{count, plural, one {The prompt is already in this topic.} other {The selected prompts are already in this topic.}}",
+      "save": "{count, plural, one {Move # prompt} other {Move # prompts}}",
+      "done": "{count, plural, one {# prompt moved to {topic}} other {# prompts moved to {topic}}}",
+      "loadFailed": "Couldn't load your topics. Close this and try again.",
+      "saveFailed": "Couldn't change the topic. Try again."
+    },
     "bulkDelete": {
       "progress": "Deleting {done} of {total} prompts…",
       "failed": "{count, plural, one {Failed to delete the prompt.} other {Failed to delete the prompts.}}",
@@ -22498,6 +22511,7 @@
       "pause": "Pause tracking",
       "resume": "Resume tracking",
       "frequency": "Frequency…",
+      "topic": "Change topic…",
       "improve": "Improve position…",
       "openSuggestion": "Open content suggestion",
       "suggesting": "Writing a suggestion…",

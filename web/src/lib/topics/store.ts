@@ -47,12 +47,12 @@ function topicNameOf(name: string): { name: string } | BrandTopicResult {
 }
 
 /** The brand's active topic by that name, but `except`; null when it has none. */
-async function sameNamedTopic(
+export async function sameNamedTopic(
   supabase: Client,
   brandId: string,
   name: string,
   except?: string,
-): Promise<{ name: string } | null> {
+): Promise<{ id: string; name: string } | null> {
   const { data, error } = await supabase
     .from('topics')
     .select('id, name')
@@ -62,7 +62,7 @@ async function sameNamedTopic(
   const same = (data ?? []).find(
     (row) => row.id !== except && topicKey(row.name as string) === topicKey(name),
   );
-  return same ? { name: same.name as string } : null;
+  return same ? { id: same.id as string, name: same.name as string } : null;
 }
 
 const failed = (err: unknown): BrandTopicResult => ({

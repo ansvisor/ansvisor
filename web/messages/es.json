@@ -827,6 +827,7 @@
       "requestIntegrations": "Pedir una integración requiere un plan",
       "changeChatSettings": "Cambiar la configuración de Chat requiere un plan",
       "changeTags": "Cambiar las etiquetas requiere un plan",
+      "changeTopic": "Cambiar un tema requiere un plan",
       "removeTags": "Eliminar etiquetas requiere un plan",
       "addActions": "Añadir acciones requiere un plan",
       "setFrequency": "Para cambiar la frecuencia necesitas un plan",
@@ -21680,6 +21681,18 @@
       "removed": "{count, plural, one {Etiquetas eliminadas de # Prompt} other {Etiquetas eliminadas de # Prompts}}",
       "saveFailed": "No se pudieron guardar las etiquetas. Inténtelo de nuevo."
     },
+    "bulkTopic": {
+      "bulkButton": "Tema",
+      "title": "Cambiar de tema",
+      "lead": "{count, plural, one {Mueve el Prompt a otro tema. Su seguimiento y sus resultados no cambian.} other {Mueve los # Prompts seleccionados a otro tema. Su seguimiento y sus resultados no cambian.}}",
+      "newTopic": "Nuevo tema…",
+      "newName": "Nombre del nuevo tema",
+      "same": "{count, plural, one {El Prompt ya está en este tema.} other {Los Prompts seleccionados ya están en este tema.}}",
+      "save": "{count, plural, one {Mover # Prompt} other {Mover # Prompts}}",
+      "done": "{count, plural, one {# Prompt movido a {topic}} other {# Prompts movidos a {topic}}}",
+      "loadFailed": "No se pudieron cargar tus temas. Cierra la ventana e inténtalo de nuevo.",
+      "saveFailed": "No se pudo cambiar el tema. Inténtalo de nuevo."
+    },
     "bulkDelete": {
       "progress": "Eliminando {done} de {total} Prompts…",
       "failed": "{count, plural, one {No se pudo eliminar el Prompt.} other {No se pudieron eliminar los Prompts.}}",
@@ -22517,6 +22530,7 @@
       "pause": "Pausar seguimiento",
       "resume": "Reanudar seguimiento",
       "frequency": "Frecuencia…",
+      "topic": "Cambiar de tema…",
       "improve": "Mejorar posición…",
       "openSuggestion": "Abrir sugerencia de contenido",
       "suggesting": "Escribiendo una sugerencia…",

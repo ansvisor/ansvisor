@@ -827,6 +827,7 @@
       "requestIntegrations": "연동을 요청하려면 요금제가 필요합니다",
       "changeChatSettings": "Chat 설정을 변경하려면 플랜이 필요합니다",
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
+      "changeTopic": "주제를 변경하려면 플랜이 필요합니다",
       "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
       "addActions": "액션을 추가하려면 요금제가 필요합니다",
       "setFrequency": "빈도를 변경하려면 플랜이 필요합니다",
@@ -21657,6 +21658,18 @@
       "removed": "{count, plural, other {#개의 Prompt에서 태그 삭제됨}}",
       "saveFailed": "태그를 저장할 수 없습니다. 다시 시도해 주세요."
     },
+    "bulkTopic": {
+      "bulkButton": "주제",
+      "title": "주제 변경",
+      "lead": "{count, plural, other {선택한 Prompt #개를 다른 주제로 옮깁니다. 추적과 결과는 그대로 유지됩니다.}}",
+      "newTopic": "새 주제…",
+      "newName": "새 주제 이름",
+      "same": "{count, plural, other {선택한 Prompt는 이미 이 주제에 있습니다.}}",
+      "save": "{count, plural, other {Prompt #개 옮기기}}",
+      "done": "{count, plural, other {Prompt #개를 다음 주제로 옮겼습니다: {topic}}}",
+      "loadFailed": "주제를 불러오지 못했습니다. 창을 닫고 다시 시도하세요.",
+      "saveFailed": "주제를 변경하지 못했습니다. 다시 시도하세요."
+    },
     "bulkDelete": {
       "progress": "Prompt {total}개 중 {done}개 삭제 중…",
       "failed": "{count, plural, other {Prompt를 삭제하지 못했습니다.}}",
@@ -22494,6 +22507,7 @@
       "pause": "추적 일시 중지",
       "resume": "추적 재개",
       "frequency": "빈도…",
+      "topic": "주제 변경…",
       "improve": "순위 개선…",
       "openSuggestion": "콘텐츠 추천 열기",
       "suggesting": "추천 작성 중…",

@@ -827,6 +827,7 @@
       "requestIntegrations": "Prośba o integrację wymaga planu",
       "changeChatSettings": "Zmiana ustawień modułu Chat wymaga planu",
       "changeTags": "Zmiana tagów wymaga planu",
+      "changeTopic": "Zmiana tematu wymaga planu",
       "removeTags": "Usuwanie tagów wymaga planu",
       "addActions": "Dodawanie działań wymaga planu",
       "setFrequency": "Zmiana częstotliwości wymaga planu",
@@ -21676,6 +21677,18 @@
       "removed": "{count, plural, one {Usunięto tagi z # prompta} few {Usunięto tagi z # promptów} many {Usunięto tagi z # promptów} other {Usunięto tagi z # prompta}}",
       "saveFailed": "Nie udało się zapisać tagów. Spróbuj ponownie."
     },
+    "bulkTopic": {
+      "bulkButton": "Temat",
+      "title": "Zmień temat",
+      "lead": "{count, plural, one {Przenieś prompt do innego tematu. Jego śledzenie i wyniki się nie zmienią.} few {Przenieś # wybrane prompty do innego tematu. Ich śledzenie i wyniki się nie zmienią.} many {Przenieś # wybranych promptów do innego tematu. Ich śledzenie i wyniki się nie zmienią.} other {Przenieś # wybranego prompta do innego tematu. Ich śledzenie i wyniki się nie zmienią.}}",
+      "newTopic": "Nowy temat…",
+      "newName": "Nazwa nowego tematu",
+      "same": "{count, plural, one {Prompt jest już w tym temacie.} other {Wybrane prompty są już w tym temacie.}}",
+      "save": "{count, plural, one {Przenieś # prompt} few {Przenieś # prompty} many {Przenieś # promptów} other {Przenieś # prompta}}",
+      "done": "{count, plural, one {Przeniesiono # prompt do tematu {topic}} few {Przeniesiono # prompty do tematu {topic}} many {Przeniesiono # promptów do tematu {topic}} other {Przeniesiono # prompta do tematu {topic}}}",
+      "loadFailed": "Nie udało się wczytać tematów. Zamknij okno i spróbuj ponownie.",
+      "saveFailed": "Nie udało się zmienić tematu. Spróbuj ponownie."
+    },
     "bulkDelete": {
       "progress": "Usuwanie {done} z {total} promptów…",
       "failed": "{count, plural, one {Nie udało się usunąć prompta.} few {Nie udało się usunąć promptów.} many {Nie udało się usunąć promptów.} other {Nie udało się usunąć prompta.}}",
@@ -22513,6 +22526,7 @@
       "pause": "Wstrzymaj śledzenie",
       "resume": "Wznów śledzenie",
       "frequency": "Częstotliwość…",
+      "topic": "Zmień temat…",
       "improve": "Popraw pozycję…",
       "openSuggestion": "Otwórz sugestię treści",
       "suggesting": "Pisanie sugestii…",

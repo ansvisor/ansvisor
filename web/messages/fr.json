@@ -827,6 +827,7 @@
       "requestIntegrations": "Demander une intégration nécessite un forfait",
       "changeChatSettings": "La modification des paramètres du Chat nécessite un forfait",
       "changeTags": "La modification des tags nécessite un forfait",
+      "changeTopic": "Changer un sujet nécessite un forfait",
       "removeTags": "La suppression des tags nécessite un forfait",
       "addActions": "Ajouter des actions nécessite un forfait",
       "setFrequency": "Modifier la fréquence nécessite un plan",
@@ -21686,6 +21687,18 @@
       "removed": "{count, plural, one {Tags supprimés de # prompt} other {Tags supprimés de # prompts}}",
       "saveFailed": "Impossible d'enregistrer les tags. Réessayez."
     },
+    "bulkTopic": {
+      "bulkButton": "Sujet",
+      "title": "Changer de sujet",
+      "lead": "{count, plural, one {Déplacez le prompt vers un autre sujet. Son suivi et ses résultats ne changent pas.} other {Déplacez les # prompts sélectionnés vers un autre sujet. Leur suivi et leurs résultats ne changent pas.}}",
+      "newTopic": "Nouveau sujet…",
+      "newName": "Nom du nouveau sujet",
+      "same": "{count, plural, one {Le prompt est déjà dans ce sujet.} other {Les prompts sélectionnés sont déjà dans ce sujet.}}",
+      "save": "{count, plural, one {Déplacer # prompt} other {Déplacer # prompts}}",
+      "done": "{count, plural, one {# prompt déplacé vers {topic}} other {# prompts déplacés vers {topic}}}",
+      "loadFailed": "Impossible de charger vos sujets. Fermez la fenêtre et réessayez.",
+      "saveFailed": "Impossible de changer le sujet. Réessayez."
+    },
     "bulkDelete": {
       "progress": "Suppression de {done} sur {total} prompts…",
       "failed": "{count, plural, one {Échec de la suppression du prompt.} other {Échec de la suppression des prompts.}}",
@@ -22523,6 +22536,7 @@
       "pause": "Mettre le suivi en pause",
       "resume": "Reprendre le suivi",
       "frequency": "Fréquence…",
+      "topic": "Changer de sujet…",
       "improve": "Améliorer la position…",
       "openSuggestion": "Ouvrir la suggestion de contenu",
       "suggesting": "Rédaction d'une suggestion…",
