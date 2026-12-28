@@ -21074,6 +21074,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "Aus {page} geschrieben, einer von Ihnen gewählten Seite",
         "aiAssistants": "KI-Assistenten",
         "pickedLabel": "Gewählte Seite",
         "pickedTooltip": "Sie haben {page} für diese Liste gewählt ({sessions} Besuche in den letzten 28 Tagen).",
@@ -21202,6 +21203,7 @@
         "noSourceData": "Diese Quelle hat noch nichts Neues vorzuschlagen."
       },
       "picks": {
+        "noPages": "Noch keine Seiten. Sie erscheinen, sobald die Seitenliste Ihrer Website beim ersten Tracking-Lauf gelesen wurde.",
         "title": "Wählen Sie, woraus Vorschläge entstehen",
         "description": "Die nächste Liste entsteht nur daraus. Ein gewähltes Produkt braucht keine Verkaufsdaten.",
         "descriptionPages": "Die nächste Liste entsteht nur aus diesen Seiten: aus den Fragen, die sie beantworten, nicht aus ihren URLs.",
@@ -21216,6 +21218,11 @@
           "pages": "Seiten suchen…"
         },
         "columns": {
+          "sitePages": {
+            "name": "Seite",
+            "detail": "KI-Zitate",
+            "extra": "Titel"
+          },
           "categories": {
             "name": "Kategorie",
             "detail": "Produkte",

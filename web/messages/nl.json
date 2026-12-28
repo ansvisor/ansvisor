@@ -21070,6 +21070,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "Geschreven op basis van {page}, een pagina die je koos",
         "aiAssistants": "AI-assistenten",
         "pickedLabel": "Gekozen pagina",
         "pickedTooltip": "Je koos {page} voor deze lijst ({sessions} bezoeken in de afgelopen 28 dagen).",
@@ -21198,6 +21199,7 @@
         "noSourceData": "Die bron heeft nog niets nieuws om voor te stellen."
       },
       "picks": {
+        "noPages": "Nog geen pagina's. Ze verschijnen zodra de paginalijst van je site bij de eerste trackingrun is gelezen.",
         "title": "Kies waar suggesties vandaan komen",
         "description": "De volgende lijst wordt alleen hieruit geschreven. Een gekozen product heeft geen verkoopgegevens nodig.",
         "descriptionPages": "De volgende lijst wordt alleen uit deze pagina's geschreven: de vragen die ze beantwoorden, niet hun URL's.",
@@ -21212,6 +21214,11 @@
           "pages": "Pagina's zoeken…"
         },
         "columns": {
+          "sitePages": {
+            "name": "Pagina",
+            "detail": "AI-citaties",
+            "extra": "Titel"
+          },
           "categories": {
             "name": "Categorie",
             "detail": "Producten",

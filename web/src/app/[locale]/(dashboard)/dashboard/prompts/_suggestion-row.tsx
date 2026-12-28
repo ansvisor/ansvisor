@@ -65,7 +65,10 @@ function gaEvidence(d: GaSuggestionSourceData, t: Translate): { label: string; t
   if (d.kind === 'picked') {
     return {
       label: t('pickedLabel'),
-      tooltip: t('pickedTooltip', { page: d.landingPage, sessions: formatNumber(d.sessions) }),
+      tooltip:
+        d.sessions > 0
+          ? t('pickedTooltip', { page: d.landingPage, sessions: formatNumber(d.sessions) })
+          : t('pickedTooltipPage', { page: d.landingPage }),
     };
   }
   if (d.kind === 'ai_momentum') {

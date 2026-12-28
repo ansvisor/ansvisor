@@ -6363,7 +6363,7 @@
         },
         {
           "heading": "Choose where to start",
-          "text": "**Start from**, at the top of the **Find New Prompts** menu, has these choices:\n\n- **Data**, picked for you: the sources, stage and count below it.\n- **Topics**: pick topics and get prompts for each.\n- **Pages**: pick your site's pages, once Google Analytics is connected. An online shop whose catalog is read has **Products** instead, for its categories, products and pages.\n- **Keywords**: paste or upload your own keyword list."
+          "text": "**Start from**, at the top of the **Find New Prompts** menu, has these choices:\n\n- **Data**, picked for you: the sources, stage and count below it.\n- **Topics**: pick topics and get prompts for each.\n- **Pages**: pick your site's own pages. An online shop whose catalog is read has **Products** instead, for its categories, products and pages.\n- **Keywords**: paste or upload your own keyword list."
         },
         {
           "heading": "How many to find",
@@ -6375,7 +6375,7 @@
         },
         {
           "heading": "Pick pages, categories or products",
-          "text": "**Pages** or **Products**, under **Start from**, opens a window. An online shop has **Categories** and **Products** tabs. The **Pages** tab lists your site's pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**. Tick up to 25 in all, then **Find** writes the list from those only.\n\nOpen the menu again and the box says how many are picked. **Find prompts** then writes from the same ones; click **Data** to go back to the sources."
+          "text": "**Pages** or **Products**, under **Start from**, opens a window. An online shop has **Categories** and **Products** tabs. The **Pages** tab lists your site's pages from Google Analytics, most visited first. Without Analytics, it lists the pages your sitemap and AI answers name, most cited first, once your first tracking run has read them. The list asks the questions they answer, marked **Picked page**. Tick up to 25 in all, then **Find** writes the list from those only.\n\nOpen the menu again and the box says how many are picked. **Find prompts** then writes from the same ones; click **Data** to go back to the sources."
         },
         {
           "heading": "What \"8 new searches\" means",

@@ -10,16 +10,22 @@ export interface PickerPage {
   sessions: number;
   /** Of those, the ones AI assistants sent. */
   aiSessions: number;
+  /** Without Analytics: what the page calls itself, and how often AI answers cite it. */
+  title?: string | null;
+  citations?: number;
 }
+
+/** Where the pages come from: Analytics, or the site's own page list without it. */
+export type PickerPagesFrom = 'analytics' | 'site';
 
 /**
  * A page of the brand's site pages to pick a suggestion list from, most
- * visited first; none without Analytics. Null when it can't be read.
+ * visited first, or without Analytics most cited first. Null when it can't be read.
  */
 export async function listPickerPages(
   brandId: string,
   { search, offset }: { search: string; offset: number },
-): Promise<{ pages: PickerPage[]; total: number } | null> {
+): Promise<{ pages: PickerPage[]; total: number; from: PickerPagesFrom } | null> {
   try {
     const {
       data: { session },
@@ -35,8 +41,16 @@ export async function listPickerPages(
       },
     );
     if (!res.ok) return null;
-    const body = (await res.json()) as { pages?: PickerPage[]; total?: number };
-    return { pages: body.pages ?? [], total: Number(body.total ?? 0) };
+    const body = (await res.json()) as {
+      pages?: PickerPage[];
+      total?: number;
+      from?: PickerPagesFrom;
+    };
+    return {
+      pages: body.pages ?? [],
+      total: Number(body.total ?? 0),
+      from: body.from ?? 'analytics',
+    };
   } catch (err) {
     console.error('Failed to read the pages to pick from:', err);
     return null;

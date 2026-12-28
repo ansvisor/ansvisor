@@ -21049,6 +21049,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "You picked {page} for this list.",
         "aiAssistants": "AI assistants",
         "pickedLabel": "Picked page",
         "pickedTooltip": "You picked {page} ({sessions} visits in the last 28 days) for this list.",
@@ -21177,6 +21178,7 @@
         "noSourceData": "That source has nothing new to suggest yet."
       },
       "picks": {
+        "noPages": "No pages yet. They show once your site's page list has been read with the first tracking run.",
         "title": "Pick what suggestions come from",
         "description": "The next list is written from these only. A product you pick needs no sales data.",
         "descriptionPages": "The next list is written from these pages only: the questions they answer, not their URLs.",
@@ -21191,6 +21193,11 @@
           "pages": "Search pages…"
         },
         "columns": {
+          "sitePages": {
+            "name": "Page",
+            "detail": "AI citations",
+            "extra": "Title"
+          },
           "categories": {
             "name": "Category",
             "detail": "Products",

@@ -953,11 +953,10 @@ export function SuggestionsCard({
   const catalogInList = useMemo(() => suggestions.filter(fromCatalog).length, [suggestions]);
   // A store whose catalog was read can write a list from it alone.
   const catalogReady = Boolean(sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced);
-  // A site with Analytics data can write one from its pages.
-  const pagesReady = Boolean(sourceStates?.ga.mapped && sourceStates.ga.firstDataAt);
   const pickTabs: PickTab[] = [
     ...(catalogReady ? (['categories', 'products'] as const) : []),
-    ...(pagesReady ? (['pages'] as const) : []),
+    // Every site has pages: Analytics', else its own list (owner, 2026-12-28).
+    'pages',
   ];
   // Whether a data source can write a list: Search Console and Analytics need
   // connecting first; any source with nothing counted has nothing yet. Not
@@ -1397,7 +1396,7 @@ export function SuggestionsCard({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-96" data-slot="find-prompts-menu">
                       <FindStart
-                        picks={catalogReady ? 'products' : pickTabs.length > 0 ? 'pages' : null}
+                        picks={catalogReady ? 'products' : 'pages'}
                         picked={listSource === 'picked'}
                         pickedCount={pickedCount}
                         onData={() => setListSource((prev) => (prev === 'picked' ? 'all' : prev))}

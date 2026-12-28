@@ -21063,6 +21063,7 @@
         "countLabel": "{name} · {count}"
       },
       "evidence": {
+        "pickedTooltipPage": "選択したページ {page} から作成",
         "aiAssistants": "AIアシスタント",
         "pickedLabel": "選んだページ",
         "pickedTooltip": "このリストに{page}を選びました（過去28日間の訪問{sessions}回）。",
@@ -21191,6 +21192,7 @@
         "noSourceData": "このソースにはまだ新しく提案できるものがありません。"
       },
       "picks": {
+        "noPages": "ページはまだありません。最初のトラッキングでサイトのページ一覧が読み込まれると表示されます。",
         "title": "提案の元を選ぶ",
         "description": "次のリストはこれらだけから作成されます。選んだ商品に販売データは不要です。",
         "descriptionPages": "次のリストはこれらのページだけから作成されます。URLではなく、ページが答える質問をもとにします。",
@@ -21205,6 +21207,11 @@
           "pages": "ページを検索…"
         },
         "columns": {
+          "sitePages": {
+            "name": "ページ",
+            "detail": "AIの引用",
+            "extra": "タイトル"
+          },
           "categories": {
             "name": "カテゴリ",
             "detail": "商品数",

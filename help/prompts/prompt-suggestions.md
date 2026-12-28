@@ -135,7 +135,7 @@ A prompt added with **+** gets its first results with the next daily run.
 
 - **Data**, picked for you: the sources, stage and count below it.
 - **Topics**: pick topics and get prompts for each.
-- **Pages**: pick your site's pages, once Google Analytics is connected. An online shop whose catalog is read has **Products** instead, for its categories, products and pages.
+- **Pages**: pick your site's own pages. An online shop whose catalog is read has **Products** instead, for its categories, products and pages.
 - **Keywords**: paste or upload your own keyword list.
 
 ## How many to find
@@ -155,7 +155,7 @@ The choice lasts while the page is open. It uses as much AI as any list, except 
 
 ## Pick pages, categories or products
 
-**Pages** or **Products**, under **Start from**, opens a window. An online shop has **Categories** and **Products** tabs. The **Pages** tab lists your site's pages from Analytics, most visited first: the list asks the questions they answer, marked **Picked page**. Tick up to 25 in all, then **Find** writes the list from those only.
+**Pages** or **Products**, under **Start from**, opens a window. An online shop has **Categories** and **Products** tabs. The **Pages** tab lists your site's pages from Google Analytics, most visited first. Without Analytics, it lists the pages your sitemap and AI answers name, most cited first, once your first tracking run has read them. The list asks the questions they answer, marked **Picked page**. Tick up to 25 in all, then **Find** writes the list from those only.
 
 Open the menu again and the box says how many are picked. **Find prompts** then writes from the same ones; click **Data** to go back to the sources.
 

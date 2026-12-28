@@ -931,11 +931,17 @@ ${gscCandidates
     gaCandidates.length
       ? `
 
-Pages from this brand's own Google Analytics (last 28 days, none covered by a tracked prompt):
+${gaCandidates.some((c) => c.sessions > 0 || c.aiSessions > 0) ? "Pages from this brand's own Google Analytics (last 28 days, none covered by a tracked prompt)" : "Pages of this brand's own site"}:
 ${gaCandidates
   .map((c) => {
     if (c.kind === 'picked') {
-      return `  • ${c.landingPage} — picked by the person; ${c.sessions.toLocaleString('en-US')} sessions${c.aiSessions > 0 ? `, ${c.aiSessions.toLocaleString('en-US')} AI-referred` : ''} (the page wasn't read: infer the need it serves from its path)`;
+      const visits =
+        c.sessions > 0
+          ? `; ${c.sessions.toLocaleString('en-US')} sessions${c.aiSessions > 0 ? `, ${c.aiSessions.toLocaleString('en-US')} AI-referred` : ''}`
+          : '';
+      return c.pageText
+        ? `  • ${c.landingPage} — picked by the person${visits}\n    the page says: ${c.pageText.slice(0, 300)}`
+        : `  • ${c.landingPage} — picked by the person${visits} (the page wasn't read: infer the need it serves from its path)`;
     }
     const evidence =
       c.kind === 'revenue_blind_spot'

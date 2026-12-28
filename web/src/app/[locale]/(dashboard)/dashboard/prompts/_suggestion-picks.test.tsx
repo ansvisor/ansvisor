@@ -128,6 +128,7 @@ describe('SuggestionPicksDialog', () => {
         { path: '/pricing', sessions: 980, aiSessions: 41 },
       ],
       total: 2,
+      from: 'analytics',
     });
     await open(['pages']);
     expect(client.listFocusCategories).not.toHaveBeenCalled();
@@ -142,6 +143,23 @@ describe('SuggestionPicksDialog', () => {
       products: [],
       pages: [{ path: '/pricing' }],
     });
+  });
+
+  it('lists them with citations and titles without Analytics, and says when there are none', async () => {
+    pagesClient.listPickerPages.mockResolvedValueOnce({
+      pages: [{ path: '/guide', sessions: 0, aiSessions: 0, title: 'Buying guide', citations: 7 }],
+      total: 1,
+      from: 'site',
+    });
+    await open(['pages']);
+    const list = () => dialog().querySelector('[data-slot="suggestion-picks-list"]')!.textContent;
+    expect(list()).toContain('PageAI citationsTitle');
+    expect(list()).toContain('/guide7Buying guide');
+    act(() => root.unmount());
+    root = createRoot(container);
+    pagesClient.listPickerPages.mockResolvedValue({ pages: [], total: 0, from: 'site' });
+    await open(['pages']);
+    expect(list()).toContain('No pages yet.');
   });
 
   it('stops at 25 picks', async () => {
