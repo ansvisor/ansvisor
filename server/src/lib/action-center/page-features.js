@@ -10,6 +10,7 @@ import * as cheerio from 'cheerio';
 import { resolve } from '../../config/action-engine.js';
 import { signalRegistry } from '../audit/signals/index.js';
 import { describeSignal } from '../audit/rubric.js';
+import { pageWordCount } from '../audit/word-count.js';
 
 const { competitorPages: C } = resolve();
 
@@ -87,7 +88,7 @@ export function pageContext(url, html, now = Date.now()) {
     htmlBytes: Buffer.byteLength(html, 'utf8'),
     $,
     text,
-    wordCount: text ? text.split(/\s+/).length : 0,
+    wordCount: pageWordCount(text),
     robotsTxt: null,
     llmsTxt: null,
     query: null,

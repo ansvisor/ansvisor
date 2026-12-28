@@ -109,6 +109,21 @@ describe('readSite', () => {
     expect(answer.result.levels[2].status).toBe('open');
   });
 
+  it('reads a full home page in Japanese, Chinese or Thai as full: their words have no spaces', async () => {
+    const texts = {
+      ja: '当社は東京の小さな焙煎所で、毎朝新鮮な豆を焼いてお届けしています。産地ごとに味が違うため、初めての方には中煎りの豆をおすすめします。',
+      zh: '我们是一家位于上海的小型烘焙坊，每天早晨新鲜烘焙咖啡豆并送到您家。不同产地的味道各不相同，因此我们建议初次尝试的客人选择中度烘焙的豆子。',
+      th: 'เราเป็นโรงคั่วกาแฟเล็กๆในกรุงเทพฯและคั่วเมล็ดกาแฟสดใหม่ทุกเช้าแล้วส่งถึงบ้านคุณรสชาติของแต่ละแหล่งปลูกไม่เหมือนกันเราจึงแนะนำเมล็ดคั่วกลางสำหรับผู้เริ่มต้น',
+    };
+    for (const [lang, text] of Object.entries(texts)) {
+      const home = page(`${next}<script src="/app.js"></script>`)
+        .replace('lang="en"', `lang="${lang}"`)
+        .replace(words, text.repeat(4));
+      const answer = await read({ ...SITE, [HOME]: home });
+      expect(answer.result).toMatchObject({ level: 4, of: 4, fixes: [] });
+    }
+  });
+
   it('reads nothing more once robots.txt keeps AnsvisorBot out', async () => {
     const fetchImpl = siteFetch({
       ...SITE,

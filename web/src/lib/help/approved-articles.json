@@ -8740,6 +8740,10 @@
         "score changed",
         "plus or minus",
         "score margin",
+        "word count",
+        "Japanese page too short",
+        "Chinese page too short",
+        "Thai page too short",
         "strong evidence",
         "likely helps",
         "hygiene",
@@ -8817,7 +8821,7 @@
         "show notes"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-28",
       "sections": [
         {
           "heading": null,
@@ -8890,6 +8894,10 @@
         {
           "heading": "Signals",
           "text": "The **Signals** section lists every check by category, each with a pass, warning, fail or n/a icon and its evidence level: **Strong evidence** (studies tie it to AI citations or crawling), **Likely helps** (plausible, with weaker evidence) or **Hygiene / informational** (basic page health, or little evidence it moves AI citations). The level explains a signal; it doesn't change its weight. A check left out of the score says **Not in the score**. **Issues only** hides the passing ones. Open a signal to see:\n\n- the **Finding**: what this audit saw on the page, when the check reports it;\n- what the signal measures, and **Why** it matters to AI engines;\n- the **Recommended fix** written for this page, or the general **Fix** for signals without one. Recommended fixes follow the brand's rules from **Settings › Content › Brand rules**; the score doesn't change."
+        },
+        {
+          "heading": "How words are counted",
+          "text": "Several checks count the page's words: **Page length**, and **Citation density** and **Statistic density**, which are worked out per 1,000 words. Most languages put a space between words, so the words are counted at the spaces. Japanese, Chinese and Thai are written without them, so there the audit finds where each word ends in the text itself. A long article in one of these languages counts as long, as the same article would in English. The letters decide, not the language the page declares: a Japanese page marked as English is counted as Japanese, and a page in two languages has each part counted its own way. The free agent readiness check and the competitor pages the Action Center compares count the same way. Section length and Readability don't read these three languages yet."
         },
         {
           "heading": "Section length",
