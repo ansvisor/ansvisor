@@ -989,6 +989,10 @@ describe('the summary and the New marks', () => {
     expect(isClosedThisWeek(replaced, new Date())).toBe(false);
     expect(isRefreshedThisWeek(replaced, new Date())).toBe(true);
     expect(isClosedThisWeek({ ...replaced, replaced: false }, new Date())).toBe(true);
+    // Nor one that closed on its own once its signals resolved.
+    const resolved = { ...replaced, replaced: false, signalsResolved: true };
+    expect(isClosedThisWeek(resolved, new Date())).toBe(false);
+    expect(isRefreshedThisWeek(resolved, new Date())).toBe(false);
   });
 
   it('leaves the closed count out when it cannot be read', async () => {

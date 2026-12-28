@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 
 ARG VERSION=0.1.0
 LABEL org.opencontainers.image.title="Ansvisor Web"

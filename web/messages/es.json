@@ -122,7 +122,9 @@
       "impact": "Impacto",
       "score": "Puntuación",
       "relatedPrompt": "Prompt relacionado",
-      "suggested": "Sugerido"
+      "suggested": "Sugerido",
+      "source": "Fuente",
+      "sourceDetail": "Detalle de la fuente"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Paquete de contenido · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Aproximadamente, una de estas opciones",
     "pages": "<b>{count, number}</b> páginas nuevas",
     "optimizations": "<b>{count, number}</b> páginas optimizadas",
     "faqPages": "<b>{count, number}</b> páginas con FAQ",
     "also": "Además, +{opportunities} oportunidades de contenido y +{briefs} briefs",
+    "audits": "+{count, number} auditorías del sitio",
     "usage": "{multiplier}x de uso de IA, también para el Chat",
     "terms": "Un solo pago · hasta {date} · no se renueva",
-    "termsNoDate": "Un solo pago · hasta que se renueve su plan · no se renueva",
+    "termsNoDate": "Un solo pago · solo para el mes de facturación actual · no se renueva",
     "info": "Para qué alcanza un paquete",
     "infoText": "Las cifras son límites máximos aproximados. Las páginas nuevas, las optimizaciones y las FAQ comparten un mismo paquete. Las páginas más largas y el Chat consumen más. Cada {per} páginas con FAQ usan también una de sus oportunidades de contenido.",
     "until": "Hasta el {date}",
     "add": "Añadir paquete",
+    "fewer": "Un paquete menos: {pack}",
+    "more": "Un paquete más: {pack}",
     "ask": "Comprar un paquete de contenido",
     "done": "Paquete comprado. Cuenta en cuanto se confirme el pago.",
-    "briefsUsed": "Ha usado los {limit} briefs de contenido de este periodo de facturación. Un paquete de contenido añade más ahora, o espere a que se renueve su plan."
+    "doneMore": "Paquetes comprados. Cuentan en cuanto se confirme el pago.",
+    "briefsUsed": "Ha usado los {limit} briefs de contenido de este periodo de facturación. Un paquete de contenido añade más ahora, o espere al próximo mes de facturación."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "¿Pagar {price} ahora con la tarjeta registrada? Se suma a este periodo hasta que se renueve su plan.",
+        "confirm": "¿Pagar {price} ahora con la tarjeta registrada? Cuenta solo en el mes de facturación actual.",
         "pay": "Pagar {price}",
         "cancel": "Cancelar",
         "paying": "Pagando…",
@@ -2549,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Calculado con los prompts consultados en ambas semanas.",
       "sharp_drop": {
         "title": "Fuerte caída de la Visibilidad",
         "description": "Aparecía en el {from}% de las respuestas, ahora en el {to}%."
@@ -2970,6 +2978,7 @@
       "tags": {
         "signals": "{count, plural, one {1 señal} other {# señales}}",
         "signalResolved": "Señal resuelta, revisar",
+        "closedSignalsResolved": "Cerrada: señales resueltas",
         "prompts": "{count, plural, one {1 Prompt} other {# Prompts}}",
         "pages": "{count, plural, one {1 página} other {# páginas}}",
         "sources": "{count, plural, one {# fuente} other {# fuentes}}",
@@ -3349,6 +3358,7 @@
         "affectedPage": "Página",
         "affectedCompetitor": "Competidor",
         "affectedTopic": "Tema",
+        "affectedSource": "Sitio",
         "type": "Tipo",
         "entity": "Afectado",
         "signal": "Señal",
@@ -3372,7 +3382,8 @@
           "pages": "{count, plural, one {página} other {páginas}}",
           "platforms": "{count, plural, one {plataforma} other {plataformas}}",
           "competitors": "{count, plural, one {competidor} other {competidores}}",
-          "topics": "{count, plural, one {tema} other {temas}}"
+          "topics": "{count, plural, one {tema} other {temas}}",
+          "sources": "{count, plural, one {sitio} other {sitios}}"
         },
         "tabs": {
           "overview": "Información general",
@@ -3420,6 +3431,8 @@
           "issues": "Problemas",
           "competitors": "Competidores",
           "topics": "Temas",
+          "sources": "Sitios",
+          "examplePrompts": "Prompts de ejemplo",
           "more": "Mostrando {shown} de {total}",
           "empty": "No hay nada registrado que listar para esta acción.",
           "demand": "Demanda"
@@ -3453,6 +3466,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# página} other {# páginas}}",
             "topics": "prompts en {count, plural, one {# tema} other {# temas}}",
+            "sources": "{count, plural, one {# sitio} other {# sitios}}",
             "prompt": "«{label}»",
             "page": "{label}",
             "topic": "prompts en {label}",
@@ -3461,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {página} other {páginas}}",
-            "topics": "{count, plural, one {tema} other {temas}}"
+            "topics": "{count, plural, one {tema} other {temas}}",
+            "sources": "{count, plural, one {sitio} other {sitios}}"
           },
           "scope": {
             "all": "{count, plural, =2 {ambos {noun}} other {los # {noun}}}",
@@ -3495,6 +3510,11 @@
             "mentionLossAll": "Las respuestas de IA dejaron de nombrar a su marca{platforms}{when}.",
             "mentionGap": "Las respuestas de IA para {subject} nombran a su marca sin incluir Citas hacia usted{platforms}{when}.",
             "mentionGapAll": "Las respuestas de IA nombran a su marca sin incluir Citas hacia usted{platforms}{when}.",
+            "sourcePresence": "Las respuestas de IA citan {subject} y no mencionan su marca.",
+            "sourceRare": "Las respuestas de IA citan a menudo {subject} y rara vez mencionan su marca.",
+            "sourceLinks": "Las respuestas de IA que mencionan su marca citan {subject}.",
+            "topicLoss": "Su visibilidad en IA para {subject} disminuyó{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Su visibilidad en IA para {subject} es del {now}%} other {Su visibilidad en IA para {subject} es baja}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {está} other {están}}} other {Un competidor está}} por delante de usted en {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {está} other {están}}} other {Un competidor está}} por delante de usted{platforms}{when}.",
             "competitorAhead": "Usted superó a {competitor} en {subject}{platforms}{when}.",
@@ -3503,6 +3523,7 @@
             "trafficLossAll": "Las visitas de IA a su sitio cayeron{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {atrae} other {atraen}} menos visitas de IA de las que {count, plural, one {podría} other {podrían}}{when}.",
             "trafficGapAll": "Sus páginas atraen menos visitas de IA de las que podrían{when}.",
+            "noAiVisits": "{subject} no {count, plural, one {recibe} other {reciben}} visitas de IA.",
             "trafficGain": "Las visitas de IA a {subject} aumentaron{fromTo}{when}.",
             "trafficGainAll": "Las visitas de IA a su sitio aumentaron{fromTo}{when}.",
             "searchLoss": "Los clics de búsqueda de Google hacia {subject} cayeron{when}.",
@@ -3535,6 +3556,10 @@
             "mentionLossAll": "Volver a ser mencionado en las respuestas de IA{platforms} para el {date}.",
             "mentionGap": "Aparecer con Citas, no solo mencionado, en {scope} para el {date}.",
             "mentionGapAll": "Aparecer con Citas, no solo mencionado, en las respuestas de IA{platforms} para el {date}.",
+            "sourcePresence": "Aparecer mencionado en {scope} para el {date}.",
+            "sourceLinks": "Conseguir enlaces a sus páginas desde {scope} para el {date}.",
+            "topicLoss": "{hasRate, select, yes {Recuperar la visibilidad en IA para {subject} hasta el {target}%} other {Recuperar el nivel anterior de visibilidad en IA para {subject}}} para el {date}.",
+            "topicGap": "{hasRate, select, yes {Alcanzar una visibilidad en IA del {target}% para {subject}} other {Aumentar {points} puntos la visibilidad en IA para {subject}}} para el {date}.",
             "competitorBehind": "Superar a {competitor} en {scope} para el {date}.",
             "competitorBehindAll": "Volver a superar a {competitor}{platforms} para el {date}.",
             "competitorAhead": "Seguir por delante de {competitor} en {scope} hasta el {date}.",
@@ -3543,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {Recuperar las visitas de IA hasta {before}} other {Recuperar las visitas de IA}} para el {date}.",
             "trafficGap": "Más visitas de IA a {scope} para el {date}.",
             "trafficGapAll": "Más visitas de IA a sus páginas para el {date}.",
+            "noAiVisits": "Primeras visitas de IA a {scope} para el {date}.",
             "trafficGain": "{hasVisits, select, yes {Visitas de IA a {subject} en {now} o más} other {Visitas de IA mantenidas en {scope}}} hasta el {date}.",
             "trafficGainAll": "{hasVisits, select, yes {Visitas de IA en {now} o más} other {Visitas de IA mantenidas}} hasta el {date}.",
             "searchLoss": "Clics de búsqueda recuperados en {scope} para el {date}.",
@@ -3581,6 +3607,7 @@
           "reopened": "Acción reabierta — su condición se está activando de nuevo",
           "replaced": "Sustituida por una acción más reciente del mismo tipo: nadie había trabajado en ella en 30 días",
           "replaces": "Abierta en lugar de una acción anterior del mismo tipo en la que nadie había trabajado en 30 días",
+          "signals_resolved": "Cerrada automáticamente: todas las señales que la originaron se habían resuelto y nadie había empezado a trabajar en ella",
           "signals_linked": "{count, plural, one {1 señal nueva vinculada} other {# señales nuevas vinculadas}}",
           "status_changed": "Estado cambiado a {to}",
           "assigned": "Persona asignada cambiada",
@@ -5283,6 +5310,7 @@
         "triggeredBy": "Consolidado a partir de {count, plural, one {# señal} other {# señales}}",
         "dismissedBecause": "Descartado: {reason}.",
         "replaced": "Sustituida por una acción más reciente del mismo tipo: nadie había trabajado en ella en 30 días, así que los nuevos hallazgos abrieron una nueva.",
+        "signalsResolved": "Cerrada automáticamente: todas las señales que la originaron se habían resuelto y nadie había empezado a trabajar en ella. Si el problema vuelve, se abrirá una acción nueva.",
         "readings": "Lectura tras su cierre: {list}.",
         "reading": "día {day}, {outcome}",
         "finalOn": "La lectura final es el día {day}.",
@@ -5533,6 +5561,29 @@
     "sendFailed": "No se pudo enviar el mensaje"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} en {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Sobre todo, el cambio en la lista de Prompts, no las respuestas.",
+        "same_prompts": "También cambió en los mismos Prompts.",
+        "cannot_compare": "Muy pocos Prompts se consultaron en ambos periodos para compararlos.",
+        "no_detail": "De este cambio ya solo se pueden leer los dos valores."
+      },
+      "countedAll": "Este cambio se contó entonces sobre todos los Prompts.",
+      "whereRose": "Dónde subió más {name}",
+      "whereFell": "Dónde bajó más {name}",
+      "noMoved": "Ningún Prompt cambió mucho por sí solo.",
+      "tookPlace": "Dónde un competidor ocupó su puesto",
+      "tookCitations": "Dónde se cita a un competidor en su lugar",
+      "notTaken": "{name} no ocupó su puesto en los Prompts comparados.",
+      "noneTook": "Ningún competidor ocupó su puesto en los Prompts leídos.",
+      "citedNow": "Citadas ahora, antes no",
+      "ownLost": "Sus páginas que ya no se citan",
+      "site": "Sus páginas citadas que cambiaron",
+      "competitor": "Competidor",
+      "answers": "{count, plural, one {# respuesta} other {# respuestas}}"
+    },
     "aria": "Por qué ha cambiado",
     "versus": "{now} frente a {before}",
     "was": "antes {value}",
@@ -7057,7 +7108,8 @@
         "table": "Tabla",
         "prompt": "Prompt",
         "page": "Página",
-        "task": "Tarea del Centro de acciones"
+        "task": "Tarea del Centro de acciones",
+        "change": "Cambio brusco"
       }
     },
     "plus": {
@@ -11231,6 +11283,7 @@
       "autoPerRun": "Automático · {perRun} páginas por ejecución",
       "howItWorks": "Cómo funciona",
       "how1": "Su plan incluye <b>{limit} auditorías al mes</b>.",
+      "howExtra": "Los paquetes de contenido añaden <b>{extra}</b> más en este mes de facturación.",
       "how2": "El <b>{share}%</b> se ejecuta automáticamente: <b>{runShare}%</b> los días 1, 7, 14, 21 y 28 de su mes de facturación, en las páginas de máxima prioridad.",
       "how3": "El otro <b>{rest}%</b> queda para usted: una sola URL o en lote desde Oportunidades.",
       "how4": "Desactive la auditoría automática en <settings>Configuración</settings> para conservar las {limit}.",
@@ -13519,7 +13572,7 @@
       "title": "Cambios bruscos",
       "held": "mantenidos en los últimos 3 o 7 días frente a los 28 días anteriores",
       "infoLabel": "Sobre los cambios bruscos",
-      "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
+      "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
       "settings": "Configuración de alertas",
       "counts": "<rise>{up} suben</rise> · <fall>{down} bajan</fall>",
       "metrics": {
@@ -13547,7 +13600,8 @@
       "compare": "Comparar",
       "why": "Ver por qué",
       "whyQuestion": "¿Por qué cambió nuestra {metric} en {platform}: {current} en los {window} frente a {baseline} en los 28 días anteriores? Muéstrame las respuestas y el competidor que ocupó el puesto.",
-      "whyRivalQuestion": "¿Por qué subió la {metric} de {name} en {platform}: {current} en los {window} frente a {baseline} antes? Muéstrame las respuestas donde ocuparon nuestro puesto.",
+      "whyRivalQuestion": "¿Por qué subió la {metric} de {name} en {platform}: {current} en los {window} frente a {baseline} en los 28 días anteriores? Muéstrame las respuestas donde ocuparon nuestro puesto.",
+      "chatDays": "{days} frente a los 28 días anteriores",
       "close": "Ocultar este cambio durante una semana",
       "moreBoth": "Mostrar {up} más que suben · {down} más que bajan",
       "moreUp": "Mostrar {count} más que suben",
@@ -21522,7 +21576,8 @@
         "runs": "Ejecuciones",
         "added": "Añadido",
         "lastRun": "Última ejecución",
-        "perDay": "Frecuencia"
+        "perDay": "Frecuencia",
+        "source": "Fuente"
       },
       "picker": {
         "button": "Columnas · {count}",
@@ -21566,7 +21621,8 @@
         "lastRun": "Cuándo se comprobó este prompt por última vez.",
         "prompt": "Lo que la gente pregunta a la IA.",
         "topic": "El tema sobre el que la gente pregunta a la IA.",
-        "perDay": "Con qué frecuencia se pregunta este prompt en cada plataforma: a diario, varias veces al día o una vez por semana un día. Un prompt semanal cuenta 1/5 de sus ubicaciones en tu plan."
+        "perDay": "Con qué frecuencia se pregunta este prompt en cada plataforma: a diario, varias veces al día o una vez por semana un día. Un prompt semanal cuenta 1/5 de sus ubicaciones en tu plan.",
+        "source": "De dónde se añadió el prompt: escrito a mano, importado o de una sugerencia y los datos que la respaldan. «Añadido directamente» significa que su fuente no se registró."
       },
       "improving": {
         "label": "{code} · Mejorando",
@@ -22466,6 +22522,28 @@
       "cellDaily": "{count, plural, one {Diaria} other {#× al día}}",
       "cellWeekly": "Semanal · {day}",
       "next": "Próx.: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Añadido a mano",
+        "import": "Importado",
+        "library": "Biblioteca de prompts",
+        "setup": "Configuración de la marca",
+        "topic": "Por tema",
+        "url": "Desde una URL",
+        "paa": "Preguntas relacionadas",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Añadido directamente"
+      },
+      "category": "Categoría: {name}",
+      "product": "Producto: {name}",
+      "suggestedAfter": "{count, plural, one {Sugerido tras # respuesta} other {Sugerido tras # respuestas}}",
+      "filterTitle": "Muestra los prompts añadidos desde una sola fuente.",
+      "loading": "Leyendo las fuentes…",
+      "unavailable": "No se pueden leer las fuentes en este momento.",
+      "none": "Ningún prompt de esta lista procede de {source}.",
+      "showAll": "Mostrar todas las fuentes"
     }
   },
   "promptDemand": {
@@ -24620,6 +24698,7 @@
     "executiveSummary": "Resumen ejecutivo",
     "kpi": {
       "visibilityScore": "Puntuación de Visibilidad",
+      "visibilityRate": "Tasa de Visibilidad",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts con una mención",
       "promptsWithMentionSub": "{visible} de {total} Prompts",
@@ -25518,7 +25597,10 @@
         "integration": "Integraciones",
         "share": "Enlaces para compartir",
         "notification": "Notificaciones",
-        "agent": "Agentes y habilidades"
+        "agent": "Agentes y habilidades",
+        "site_audit": "Auditoría del sitio",
+        "export": "Exportaciones de archivos",
+        "import": "Importaciones"
       },
       "columns": {
         "when": "Cuándo",
@@ -25642,6 +25724,16 @@
           "run_ended": "Ejecutó el agente {name}",
           "run_ended_deleted": "Ejecutó un agente que ya se eliminó",
           "skill_used": "Usó la habilidad {name}"
+        },
+        "export": {
+          "downloaded": "Exportó datos a un archivo",
+          "sent": "Exportó datos a {app}"
+        },
+        "import": {
+          "added": "Importó datos"
+        },
+        "site_audit": {
+          "started": "Inició una auditoría del sitio de {count, plural, one {# página} other {# páginas}}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25686,7 +25778,34 @@
         "agent": "Iniciado por otro agente"
       },
       "runSkills": "{count, plural, one {Habilidad: {list}} other {Habilidades: {list}}}",
-      "skillPickedByChat": "Elegida por el Chat"
+      "skillPickedByChat": "Elegida por el Chat",
+      "transferRows": "{count, plural, one {# fila} other {# filas}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Sugerencias",
+        "topics": "Temas",
+        "fanouts": "Fan-outs",
+        "answers": "Respuestas",
+        "citations": "Citas",
+        "mentions": "Menciones",
+        "competitors": "Competidores",
+        "products": "Productos",
+        "traffic": "Tráfico de IA",
+        "audit": "Auditoría del sitio",
+        "opportunities": "Oportunidades de contenido",
+        "content": "Contenido",
+        "signals": "Señales",
+        "actions": "Acciones",
+        "reports": "Informes",
+        "dashboards": "Paneles",
+        "ads": "Anuncios",
+        "chat": "Chat",
+        "activity_log": "Registro de actividad",
+        "keywords": "Palabras clave",
+        "business_hub": "Business Hub",
+        "bot_logs": "Registros de bots de IA",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Transmitir a tu SIEM",
@@ -26109,7 +26228,7 @@
       "new": "Nuevo",
       "description": "Reciba un aviso cuando las cifras de una marca o de un competidor cambien bruscamente en una plataforma de IA. Se comprueba una vez al día tras la última ejecución de la marca: los últimos 3 y 7 días frente a los 28 días anteriores, así que un día atípico nunca genera una alerta.",
       "infoLabel": "Cómo se detectan los cambios",
-      "info": "Cada plataforma de IA se compara por separado. Un cambio se avisa una sola vez; el mismo movimiento no se vuelve a avisar durante 7 días. Un periodo con muy pocas respuestas no se compara.",
+      "info": "Cada plataforma de IA se compara por separado. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se avisa una sola vez; el mismo movimiento no se vuelve a avisar durante 7 días. Un periodo con muy pocas respuestas no se compara.",
       "competitorsTracked": "{count, plural, =0 {No se monitorizan competidores} one {# competidor monitorizado} other {# competidores monitorizados}}",
       "toggle": "Alertas de cambios para {brand}",
       "on": "Activadas",
@@ -26196,7 +26315,6 @@
       "label": "Idioma",
       "automatic": "Automático ({language})",
       "hint": "El idioma de las pantallas de Ansvisor, solo para usted. El idioma del contenido de sus marcas no cambia.",
-      "loading": "Cargando idiomas…",
       "moreSoon": "Pronto habrá más idiomas.",
       "preview": "El personal y las versiones de prueba también ven los idiomas que aún no tienen traducción. Muestran inglés donde falta texto.",
       "saved": "Idioma guardado",
@@ -26459,6 +26577,8 @@
         "brands": "{count, plural, =0 {Sin marcas adicionales} one {# marca adicional} other {# marcas adicionales}}",
         "dueToday": "A pagar hoy",
         "dueTodayNote": "El resto de este periodo por slots, seguimiento extra y marcas, y un paquete de contenido completo.",
+        "dueTodayPacks": "Se cobra una sola vez, completo.",
+        "dueTodayPlan": "El resto de este periodo por slots, seguimiento extra y marcas.",
         "slots": "Slots de {platform}",
         "slotsValue": "{slots} (+{extra} añadidos)",
         "volumeDiscount": "Descuento por volumen ({percent}%)",
@@ -26525,7 +26645,9 @@
         "undoAll": "Deshacer todos los cambios",
         "dueToday": "A pagar hoy: los elementos añadidos durante el resto de este periodo, que se muestran en Revisar y pagar.",
         "dueTodayAmount": "A pagar hoy: <b>{price}</b> por lo añadido, por el resto de este periodo.",
-        "dueTodayUntil": "A pagar hoy: <b>{price}</b>, solo por los días que quedan hasta el {date}. Desde el {date}, pagas el total {interval, select, year {anual} other {mensual}} de arriba."
+        "dueTodayUntil": "A pagar hoy: <b>{price}</b>, solo por los días que quedan hasta el {date}. Desde el {date}, pagas el total {interval, select, year {anual} other {mensual}} de arriba.",
+        "dueTodayPacks": "A pagar hoy: <b>{price}</b>, un solo cobro, completo.",
+        "dueTodayMixed": "A pagar hoy: <b>{price}</b>, por el resto de este periodo para lo que se añade a su plan, y los paquetes de contenido completos."
       }
     },
     "cancelsOn": "La suscripción finaliza el {date}",
@@ -30018,6 +30140,10 @@
       },
       "opencart": {
         "name": "OpenCart",
+        "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
+      },
+      "prestashop": {
+        "name": "PrestaShop",
         "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
       },
       "magento": {

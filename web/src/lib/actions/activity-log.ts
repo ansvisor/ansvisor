@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readMemberEmails } from '@/lib/member-emails';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { getMinimumPlanForFeature, hasFeature, type PlanId } from '@/config/plans';
 import {
@@ -101,7 +102,12 @@ interface Row {
 
 /** The person reading, if they are an Admin of a workspace whose plan has the log. */
 async function adminReader(): Promise<
-  | { ok: true; supabase: Awaited<ReturnType<typeof createClient>>; organizationId: string }
+  | {
+      ok: true;
+      supabase: Awaited<ReturnType<typeof createClient>>;
+      organizationId: string;
+      userId: string;
+    }
   | { ok: false; failure: ActivityLogFailure }
   | { ok: false; failure: 'locked'; requiredPlan: PlanId }
 > {
@@ -120,7 +126,7 @@ async function adminReader(): Promise<
   if (!hasFeature(await getOrgPlan(profile.organization_id), 'audit_log')) {
     return { ok: false, failure: 'locked', requiredPlan: getMinimumPlanForFeature('audit_log') };
   }
-  return { ok: true, supabase, organizationId: profile.organization_id };
+  return { ok: true, supabase, organizationId: profile.organization_id, userId: user.id };
 }
 
 /** The rows a filter picks, newest first, as a query still to be ranged. */
@@ -264,7 +270,7 @@ export async function exportActivityLog(
     if (!reader.ok) return reader;
     const parsed = filtersSchema.safeParse(filters);
     if (!parsed.success) return { ok: false, failure: 'failed' };
-    const { supabase, organizationId } = reader;
+    const { supabase, organizationId, userId } = reader;
     const rows: Row[] = [];
     // PostgREST answers at most 1,000 rows a request: read in pages.
     const BATCH = 1000;
@@ -282,16 +288,23 @@ export async function exportActivityLog(
     }
     const truncated = rows.length > ACTIVITY_CSV_MAX_ROWS;
     const people = await readPeople(organizationId);
-    return {
-      ok: true,
-      entries: await entriesOf(
-        supabase,
+    const entries = await entriesOf(
+      supabase,
+      organizationId,
+      rows.slice(0, ACTIVITY_CSV_MAX_ROWS),
+      people,
+    );
+    logAfterAnswer(() =>
+      logExport({
         organizationId,
-        rows.slice(0, ACTIVITY_CSV_MAX_ROWS),
-        people,
-      ),
-      truncated,
-    };
+        brandId: null,
+        userId,
+        kind: 'activity_log',
+        format: 'csv',
+        rows: entries.length,
+      }),
+    );
+    return { ok: true, entries, truncated };
   } catch (err) {
     console.error('Activity log: could not read the log for the CSV:', err);
     return { ok: false, failure: 'failed' };

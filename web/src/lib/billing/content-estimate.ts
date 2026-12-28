@@ -48,3 +48,25 @@ export type PackSize = (typeof PACK_SIZES)[keyof typeof PACK_SIZES];
 export function packSize(multiplier: number): PackSize | null {
   return PACK_SIZES[multiplier as keyof typeof PACK_SIZES] ?? null;
 }
+
+/** How many packs of one size a payment takes; the server refuses more. Buying again has no limit. */
+export const MAX_PACKS_PER_SIZE = 10;
+
+/** The packs in a cart: how many of each size, by its multiplier ("5", "10", "20"). */
+export type PackCounts = Record<string, number>;
+
+/** The packs of `sizes` in a cart, in their order, and what they cost together. */
+export function packCart<T extends { multiplier: number; priceCents: number }>(
+  sizes: readonly T[],
+  counts: PackCounts,
+): { lines: { pack: T; count: number; cents: number }[]; count: number; cents: number } {
+  const lines = sizes
+    .map((pack) => ({ pack, count: counts[pack.multiplier] ?? 0 }))
+    .filter((line) => line.count > 0)
+    .map((line) => ({ ...line, cents: line.pack.priceCents * line.count }));
+  return {
+    lines,
+    count: lines.reduce((sum, line) => sum + line.count, 0),
+    cents: lines.reduce((sum, line) => sum + line.cents, 0),
+  };
+}

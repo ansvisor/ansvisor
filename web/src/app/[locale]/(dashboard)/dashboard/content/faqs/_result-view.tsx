@@ -23,6 +23,7 @@ import {
   type FaqResults,
   type FaqSet,
 } from '@/lib/content/faqs-client';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { cn } from '@/lib/utils';
 import {
   ContentUse,
@@ -172,8 +173,9 @@ export function ResultView({
             variant="outline"
             onClick={async () => {
               const result = await downloadFaqs(brandId, [set.id]);
-              if (result.ok) saveHtml(result.value);
-              else fail(result);
+              if (!result.ok) return fail(result);
+              saveHtml(result.value);
+              noteExport(brandId, 'content', 'html');
             }}
           >
             <Download aria-hidden />

@@ -22,6 +22,7 @@ import {
 } from '@/components/brand-visibility/shell-context';
 import { OverviewSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { OVERVIEW_DEFAULT_RANGE } from '@/lib/brand-visibility';
 import { largestMove, rangeChipLabel } from '@/lib/chat/page-context';
 import {
@@ -915,6 +916,8 @@ export default function InsightsPage() {
       link.click();
 
       URL.revokeObjectURL(url);
+      // Without the line that says the file was cut short.
+      noteExport(brand.id, 'answers', 'csv', isCapped ? rows.length - 1 : rows.length);
     } catch (err) {
       toast.error(caughtError(err, t('page.exportFailed')));
     } finally {

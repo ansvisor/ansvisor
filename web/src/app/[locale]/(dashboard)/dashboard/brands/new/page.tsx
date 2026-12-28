@@ -35,6 +35,7 @@ import {
   sameTopics,
   tipLimit,
   topicsWithoutPrompts,
+  pickOrigin,
   type TopicPromptPicks,
   type WrittenTopicPrompts,
 } from '@/lib/onboarding-prompt-picks';
@@ -556,7 +557,8 @@ export default function NewBrandPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text, stage }) => ({
+          .map((pick) => ({ ...pick, addedFrom: pickOrigin(pick, tp.topic) }))
+          .map(({ text, stage, addedFrom }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
@@ -564,6 +566,7 @@ export default function NewBrandPage() {
             isActive: true,
             // The stage it was written for, kept on the prompt (00610).
             funnelStage: stage ?? null,
+            addedFrom,
           })),
       );
 
@@ -798,7 +801,9 @@ export default function NewBrandPage() {
   const addPromptToTopic = (topicIndex: number, prompt: string) => {
     setTopicPrompts((prev) =>
       prev.map((tp, i) =>
-        i === topicIndex ? { ...tp, prompts: [...tp.prompts, { text: prompt, picked: true }] } : tp,
+        i === topicIndex
+          ? { ...tp, prompts: [...tp.prompts, { text: prompt, picked: true, typed: true }] }
+          : tp,
       ),
     );
   };

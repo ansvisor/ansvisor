@@ -15,14 +15,32 @@ async function openPage(page: Page, path: string) {
   await expect(page.getByText(/application error|internal server error/i)).toHaveCount(0);
 }
 
+/**
+ * Fills the log-in form and waits until the page has taken both values. What
+ * is typed before React runs on the page is dropped, so it types again until
+ * the button is no longer dim, which only the form's own state changes.
+ */
+async function fillSignIn(page: Page) {
+  const email = page.getByLabel('Email', { exact: true });
+  const password = page.getByLabel('Password', { exact: true });
+  const logIn = page.getByRole('button', { name: 'Log in', exact: true });
+  await expect(async () => {
+    // Emptied first: typing the same text again would not count as a change.
+    await email.clear();
+    await email.fill(DEMO_EMAIL);
+    await password.clear();
+    await password.fill(DEMO_PASSWORD);
+    await expect(logIn).toHaveCSS('opacity', '1', { timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+}
+
 test('the demo account signs in and the dashboard pages render', async ({ page }) => {
   // An exception thrown in the browser (a crashed component) fails the test.
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await openPage(page, '/sign-in');
-  await page.getByLabel('Email', { exact: true }).fill(DEMO_EMAIL);
-  await page.getByLabel('Password', { exact: true }).fill(DEMO_PASSWORD);
+  await fillSignIn(page);
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
 
   // The dashboard, with the demo brand.

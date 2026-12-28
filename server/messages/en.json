@@ -360,6 +360,7 @@
     "deadline": "Some of {plan} are still working: this is where each one is now. They carry on."
   },
   "pulse": {
+    "samePrompts": "Counted on the prompts asked in both weeks.",
     "titleWeek": "Weekly Pulse",
     "titleDay": "Daily Pulse",
     "windowWeek": "last 7 days",

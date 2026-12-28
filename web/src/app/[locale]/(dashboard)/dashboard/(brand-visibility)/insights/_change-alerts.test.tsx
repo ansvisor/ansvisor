@@ -105,7 +105,10 @@ describe('ChangeAlerts', () => {
     );
     expect(line('a2').textContent).toContain('last 7 days vs the 28 days before · 2,870 answers');
     const compare = line('a2').querySelector('[data-action="insights.changeAlerts.compare"]')!;
-    expect(compare.getAttribute('href')).toBe('/dashboard/competitors?competitor=c1');
+    // On the change's own 7 days, at the comparison.
+    expect(compare.getAttribute('href')).toBe(
+      '/dashboard/competitors?competitor=c1&preset=custom&from=2026-12-18&to=2026-12-24&view=comparison',
+    );
     expect(line('a2').querySelector('.bg-amber-500')).not.toBeNull();
   });
 
@@ -250,8 +253,58 @@ describe('ChangeAlerts', () => {
     await act(async () => why.click());
     expect(fill).toHaveBeenCalledWith(
       'Why did our Visibility change on Gemini: 29.8/100 in the last 3 days (Dec 22 – 24) vs 41.2 in the 28 days before? Show me the answers and the rival that took the spot.',
+      {
+        reference: {
+          type: 'change',
+          id: 'a1',
+          label: 'Your brand on Gemini: Visibility 29.8/100, down from 41.2',
+          scope: { days: 'Dec 22 – 24' },
+        },
+        chips: [
+          {
+            key: 'dates',
+            label: 'Dec 22 – 24 vs the 28 days before',
+            value: '2026-12-22/2026-12-24',
+          },
+          { key: 'filter:platform', label: 'Gemini', value: 'gemini-web' },
+        ],
+      },
     );
     expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks about a competitor’s 7-day rise with the row’s own days, platform and values', async () => {
+    const fill = vi.fn();
+    chatPanel.value = { available: true, open: true, fill, toggle: vi.fn() };
+    await render({ ok: true, now: NOW, alerts: [rival] });
+    await act(async () =>
+      line('a2')
+        .querySelector<HTMLButtonElement>('[data-action="insights.changeAlerts.why"]')!
+        .click(),
+    );
+    const [text, about] = fill.mock.calls[0];
+    expect(text).toBe(
+      "Why did Peec AI's Visibility rise on Google AI Mode: 30.1/100 in the last 7 days (Dec 18 – 24) vs 18 in the 28 days before? Show me the answers where they took our spot.",
+    );
+    expect(about.reference).toMatchObject({ type: 'change', id: 'a2' });
+    expect(about.chips.map((chip: { value: string }) => chip.value)).toEqual([
+      '2026-12-18/2026-12-24',
+      'google-ai-mode',
+    ]);
+  });
+
+  it('compares a competitor’s fall on its own 3 days', async () => {
+    chatPanel.value = { available: true, open: true, fill: vi.fn(), toggle: vi.fn() };
+    await render({
+      ok: true,
+      now: NOW,
+      alerts: [change({ ...rival, window: '3d', current: 18, baseline: 30.1, change: -12.1 })],
+    });
+    expect(
+      line('a2')
+        .querySelector('[data-action="insights.changeAlerts.compare"]')!
+        .getAttribute('href'),
+    ).toContain('&from=2026-12-22&to=2026-12-24&view=comparison');
   });
 
   it('hides every change for a week with Hide all', async () => {

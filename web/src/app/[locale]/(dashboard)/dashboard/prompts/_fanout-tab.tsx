@@ -7,12 +7,13 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import {
-  getQueryFanout,
   trackFanoutQuery,
   classifyFanoutIntents,
   type QueryFanoutData,
   type FanoutSubQuery,
 } from '@/lib/actions/fanout';
+import { noteExport } from '@/lib/activity-log/note-transfer';
+import { readQueryFanout } from '@/lib/prompts-reads';
 import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import type { PromptRange } from '@/config/prompt-options';
 import { PlatformsCell } from '@/components/citations/source-cells';
@@ -124,6 +125,16 @@ export function fanoutExportRows(
 const INTENT_CHUNK_SIZE = 20;
 
 /**
+ * How many of the most searched are classified ahead of being looked at. A
+ * large brand has tens of thousands of searches a week, a request per twenty
+ * of them; the rest are classified as their page or prompt is opened.
+ */
+const INTENTS_AHEAD = 200;
+
+/** A range read earlier is shown again as it was, without a new read, for this long. */
+const RANGE_KEPT_MS = 5 * 60_000;
+
+/**
  * A sub-query as the server keys its intent (normalizeIntentQuery, #333):
  * whitespace collapsed, trimmed, lower-cased, at most 512 characters. A
  * lower-case-only key missed a query with doubled spaces.
@@ -162,7 +173,8 @@ export function QueryFanoutTab({
   dateRange = null,
 }: QueryFanoutTabProps) {
   const [data, setData] = useState<QueryFanoutData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Which brand and range `data` holds; another one is on its way while they differ.
+  const [shown, setShown] = useState<{ brandId: string; range: PromptRange | null } | null>(null);
   const [addingKey, setAddingKey] = useState<string | null>(null);
   // Intent is keyed by the lower-cased sub-query (matches the server cache key).
   const [intents, setIntents] = useState<Record<string, string>>({});
@@ -191,6 +203,15 @@ export function QueryFanoutTab({
   // the previous chain instead of racing it.
   const intentsRef = useRef<Record<string, string>>({});
   const intentRunRef = useRef(0);
+  // The ranges read so far, by brand and preset, and the read last asked for.
+  const readsRef = useRef(new Map<string, { at: number; data: QueryFanoutData }>());
+  const loadRunRef = useRef(0);
+
+  // The first read of a brand has nothing to show yet. A new range keeps the
+  // last one's rows in place, dimmed, until its own arrive: the page used to
+  // fold up and unfold at every switch.
+  const loading = shown?.brandId !== brandId;
+  const refreshing = !loading && shown?.range !== range;
 
   const filteredSubQueries = useMemo<FanoutSubQuery[]>(() => {
     if (!data) return [];
@@ -261,28 +282,41 @@ export function QueryFanoutTab({
         intentsRef.current = { ...intentsRef.current, ...map };
         setIntents(intentsRef.current);
       } catch {
-        // The background run still reaches them.
+        // Its rows keep the "—"; opened again, they are asked again.
       }
     }
   }, []);
 
   const load = useCallback(
-    async (options?: { silent?: boolean }) => {
-      const silent = options?.silent ?? false;
-      if (!silent) {
-        setLoading(true);
-      }
+    async (options?: { fresh?: boolean }) => {
+      const run = ++loadRunRef.current;
+      const key = `${brandId}|${rangePreset}|${rangePreset === 'custom' ? `${range?.from}|${range?.to}` : ''}`;
+      const show = (result: QueryFanoutData) => {
+        setData(result);
+        setShown({ brandId, range });
+        if (!isLocked)
+          void classifyProgressively(result.subQueries.slice(0, INTENTS_AHEAD).map((s) => s.query));
+      };
+      // After a Track every range has changed.
+      if (options?.fresh) readsRef.current.clear();
+      const kept = readsRef.current.get(key);
+      if (kept && Date.now() - kept.at < RANGE_KEPT_MS) return show(kept.data);
       try {
-        const result = await getQueryFanout(brandId, {
+        const result = await readQueryFanout(brandId, {
           days: range?.days,
           from: range?.from,
           to: range?.to,
+          fresh: options?.fresh,
         });
-        setData(result);
-        if (!isLocked) void classifyProgressively(result.subQueries.map((s) => s.query));
+        if (loadRunRef.current !== run) return;
+        readsRef.current.set(key, { at: Date.now(), data: result });
+        show(result);
       } catch (err) {
+        if (loadRunRef.current !== run) return;
         console.error('[fanout] load failed', err);
-        toast.error(userErrorMessage(err, t('loadFailed')));
+        toast.error(t('loadFailed'));
+        // A refresh after a Track keeps what is on screen.
+        if (options?.fresh) return;
         setData({
           subQueries: [],
           totalObserved: 0,
@@ -290,19 +324,17 @@ export function QueryFanoutTab({
           engines: [],
           truncated: false,
         });
-      } finally {
-        if (!silent) {
-          setLoading(false);
-        }
+        setShown({ brandId, range });
       }
     },
-    [brandId, range, classifyProgressively, isLocked, t],
+    [brandId, range, rangePreset, classifyProgressively, isLocked, t],
   );
 
   useEffect(() => {
-    load();
-    // Cancel the in-flight classification chain on unmount/brand switch.
+    void load();
+    // Cancel the in-flight read and classification chain on unmount/brand switch.
     return () => {
+      loadRunRef.current += 1;
       intentRunRef.current += 1;
     };
   }, [load]);
@@ -384,6 +416,15 @@ export function QueryFanoutTab({
     FANOUT_PAGE_SIZE,
   );
 
+  // The High frequency page on screen, for the ones past those classified
+  // ahead; a moment later, so typing a search doesn't ask at every letter.
+  useEffect(() => {
+    if (isLocked || loading || view !== 'frequency') return;
+    const rows = filteredSubQueries.slice(pager.start, pager.end).map((sq) => sq.query);
+    const timer = setTimeout(() => void classifyOpened(rows), 600);
+    return () => clearTimeout(timer);
+  }, [isLocked, loading, view, filteredSubQueries, pager.start, pager.end, classifyOpened]);
+
   const { askPlatforms } = usePlatformConfirm();
   async function handleTrack(query: string) {
     // The platforms first (owner, 2026-12-23): nothing starts until picked.
@@ -417,7 +458,7 @@ export function QueryFanoutTab({
           }),
         };
       });
-      await load({ silent: true });
+      await load({ fresh: true });
       await onTracked?.();
     } catch (err) {
       console.error('[fanout] track failed', err);
@@ -435,7 +476,7 @@ export function QueryFanoutTab({
 
   // Export CSV: every sub-query under the tab's filters, the High frequency
   // list in full (By prompt shows the same searches, grouped).
-  const canExport = !loading && filteredSubQueries.length > 0;
+  const canExport = !loading && !refreshing && filteredSubQueries.length > 0;
   const handleExportCsv = useCallback(async () => {
     if (!canExport) return;
     const csv = toCsv(fanoutExportRows(filteredSubQueries, intents), FANOUT_EXPORT_HEADERS);
@@ -449,7 +490,8 @@ export function QueryFanoutTab({
     );
     link.click();
     URL.revokeObjectURL(url);
-  }, [brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
+    noteExport(brandId, 'fanouts', 'csv', filteredSubQueries.length);
+  }, [brandId, brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
 
   return (
     <div className="space-y-4">
@@ -462,8 +504,13 @@ export function QueryFanoutTab({
           />,
           actionsSlot,
         )}
-      {!loading && data && !isEmpty && <FanoutWords brandId={brandId} data={data} />}
-      <Card>
+      {loading ? (
+        // The folded Words card's place, so the list doesn't move when it comes.
+        <Skeleton className="h-[76px] w-full rounded-xl" data-slot="fanout-words-loading" />
+      ) : (
+        data && !isEmpty && <FanoutWords brandId={brandId} data={data} />
+      )}
+      <Card aria-busy={loading || refreshing}>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-1">
@@ -484,7 +531,7 @@ export function QueryFanoutTab({
               <div className="contents" data-card-image="skip">
                 {dateRange}
               </div>
-              {!loading && !isEmpty && (
+              {(loading || !isEmpty) && (
                 <div
                   role="group"
                   aria-label={tHeader('tabs.fanout')}
@@ -518,15 +565,18 @@ export function QueryFanoutTab({
                   </button>
                 </div>
               )}
-              {!loading && !isEmpty && <CardImage card="query-fanouts" />}
+              {(loading || !isEmpty) && <CardImage card="query-fanouts" />}
             </div>
           </div>
           <p className="text-xs text-muted-foreground" data-fanout-intro>
             {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
           </p>
-          {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
+          {(loading || !isEmpty) && <PromptRoomLeft left={room.left} className="block" />}
         </CardHeader>
-        <CardContent>
+        <CardContent
+          className={cn('transition-opacity', refreshing && 'opacity-60')}
+          data-refreshing={refreshing || undefined}
+        >
           {!loading && data && data.engines.length > 0 && (
             <div className="mb-4 space-y-2.5">
               <FanoutEngineStrip
@@ -540,8 +590,11 @@ export function QueryFanoutTab({
           )}
           {loading ? (
             <div className="space-y-2">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-11 w-full" />
+              {/* The engine chips, the search box, then a page of rows. */}
+              <Skeleton className="h-7 w-2/3" />
+              <Skeleton className="h-8 w-60" />
+              {Array.from({ length: FANOUT_PAGE_SIZE }).map((_, i) => (
+                <Skeleton key={i} className="h-9 w-full" />
               ))}
             </div>
           ) : isEmpty ? (

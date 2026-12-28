@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
+import { logImport } from '../lib/activity-usage.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   MAX_ENTRIES,
@@ -54,18 +55,22 @@ function failed(req, res, err, what) {
   return res.status(500).json({ error: 'Failed to save the Business Hub numbers', code: 'failed' });
 }
 
-/** The brand the path names, once the person may reach it; null after answering. */
+/**
+ * The brand the path names, once the person may reach it; null after
+ * answering. Its workspace goes on in res.locals.orgId.
+ */
 async function brandOf(req, res, { write = false } = {}) {
   const parsed = z.guid().safeParse(req.params.brandId);
   if (!parsed.success) {
     res.status(400).json({ error: 'invalid', code: 'invalid', field: 'brandId' });
     return null;
   }
-  const { brand } = await assertBrandAccess(parsed.data, req.user.id);
+  const { brand, orgId } = await assertBrandAccess(parsed.data, req.user.id);
   if (write && brand?.is_demo) {
     res.status(402).json(DEMO_BRAND);
     return null;
   }
+  res.locals.orgId = orgId;
   return parsed.data;
 }
 
@@ -140,6 +145,13 @@ router.post('/:brandId/snapshots/import', async (req, res) => {
     const { saved, replaced } = await saveSnapshots(brandId, rows, {
       userId: req.user.id,
       source: 'csv',
+    });
+    void logImport({
+      orgId: res.locals.orgId,
+      brandId,
+      actorId: req.user.id,
+      kind: 'business_hub',
+      rows: saved.length,
     });
     await followUp(req, brandId);
     return res.json({ saved: saved.length, replaced, snapshots: saved });

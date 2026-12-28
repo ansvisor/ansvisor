@@ -506,6 +506,29 @@ describe('gated-content', () => {
     });
   });
 
+  it('leaves out a wall or a password field in the site’s frame or a template', () => {
+    const wall = 'Subscribe to continue reading <input type="password">';
+    for (const box of [
+      `<aside>${wall}</aside>`,
+      `<div role="navigation"><p>${wall}</p></div>`,
+      `<template><p>${wall}</p></template>`,
+    ]) {
+      expect(audit(box)).toMatchObject({ status: 'pass', evidence: { wall: null } });
+    }
+    expect(audit('<div><input type="PASSWORD"></div>')).toMatchObject({
+      status: 'fail',
+      evidence: { wall: 'password' },
+    });
+  });
+
+  it('reads a page whose main area holds tens of thousands of elements at once', () => {
+    const $ = cheerio.load(`<main>${'<p>word <b>x</b></p>'.repeat(30_000)}</main>`);
+    const start = Date.now();
+    gatedContent.evaluate({ html: '', $, url: 'https://news.example/tax', text: '' });
+    // Well under a second; sorting every element by its place took over ten.
+    expect(Date.now() - start).toBeLessThan(3000);
+  });
+
   it('warns on gated content marked up with isAccessibleForFree and a readable lead', () => {
     expect(
       audit(prose(20) + '<div class="paywall">Subscribe to continue reading.</div>', {

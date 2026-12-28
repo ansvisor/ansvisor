@@ -99,7 +99,7 @@ describe('ColumnsPanel', () => {
     );
   });
 
-  it('shows every column but Work and Citation position on by default, and saves a hidden one for the person', async () => {
+  it('shows every column but Work, Citation position and Source on by default, and saves a hidden one for the person', async () => {
     await open();
     expect(container.textContent).toContain('Columns · 13');
     const work = item('Work').querySelector('[role="checkbox"]') as HTMLElement;
@@ -120,14 +120,14 @@ describe('ColumnsPanel', () => {
     const runs = item('Runs').querySelector('[role="checkbox"]') as HTMLElement;
     expect(runs.getAttribute('aria-checked')).toBe('true');
     await act(async () => runs.click());
-    expect(views.mine?.hidden).toEqual(['work', 'citationPosition', 'runs']);
+    expect(views.mine?.hidden).toEqual(['work', 'citationPosition', 'source', 'runs']);
     expect(container.textContent).toContain('Columns · 12');
     // Saved once, a moment after the last change.
     expect(actions.savePromptTableView).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'citationPosition', 'runs'] },
+      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'citationPosition', 'source', 'runs'] },
       'mine',
     );
   });

@@ -453,6 +453,7 @@ export function ChatSuggestion({
       id: action.id,
       payload: action.payload,
       createdAt: action.createdAt,
+      status: action.status,
       dueDate: action.dueDate,
     }),
     [action],

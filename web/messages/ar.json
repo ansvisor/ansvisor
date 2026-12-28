@@ -122,7 +122,9 @@
       "impact": "التأثير",
       "score": "الدرجة",
       "relatedPrompt": "Prompt ذو صلة",
-      "suggested": "مقترح"
+      "suggested": "مقترح",
+      "source": "المصدر",
+      "sourceDetail": "تفاصيل المصدر"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "باقة المحتوى · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "تقريبًا، أحد هذه الخيارات",
     "pages": "<b>{count, number}</b> صفحة جديدة",
     "optimizations": "<b>{count, number}</b> صفحة محسّنة",
     "faqPages": "<b>{count, number}</b> صفحة بأسئلة شائعة",
     "also": "وأيضًا +{opportunities} فرصة محتوى و+{briefs} موجزًا",
+    "audits": "+{count, number} تدقيق للموقع",
     "usage": "استخدام AI بمقدار {multiplier}x، بما في ذلك الدردشة",
     "terms": "دفعة واحدة · حتى {date} · لا تتجدد",
-    "termsNoDate": "دفعة واحدة · حتى تجديد خطتك · لا تتجدد",
+    "termsNoDate": "دفعة واحدة · لشهر الفوترة الحالي فقط · لا تتجدد",
     "info": "ما الذي تكفيه الباقة",
     "infoText": "الأرقام حدود قصوى تقريبية. تتشارك الصفحات الجديدة والتحسينات والأسئلة الشائعة باقة واحدة. تستهلك الصفحات الأطول والدردشة قدرًا أكبر منها. كل {per} صفحات بأسئلة شائعة تستخدم أيضًا واحدة من فرص المحتوى في الباقة.",
     "until": "حتى {date}",
     "add": "إضافة باقة",
+    "fewer": "باقة أقل بواحدة: {pack}",
+    "more": "باقة أكثر بواحدة: {pack}",
     "ask": "شراء باقة محتوى",
     "done": "تم شراء الباقة. تُحتسب فور تأكيد الدفع.",
-    "briefsUsed": "لقد استخدمت جميع موجزات المحتوى في فترة الفوترة هذه وعددها {limit}. تضيف باقة المحتوى المزيد الآن، أو انتظر تجديد خطتك."
+    "doneMore": "تم شراء الباقات. تُحتسب فور تأكيد الدفع.",
+    "briefsUsed": "لقد استخدمت جميع موجزات المحتوى في فترة الفوترة هذه وعددها {limit}. تضيف باقة المحتوى المزيد الآن، أو انتظر شهر الفوترة القادم."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "هل تريد دفع {price} الآن من البطاقة المحفوظة؟ سيُضاف إلى هذه الفترة حتى تجديد خطتك.",
+        "confirm": "هل تريد دفع {price} الآن من البطاقة المحفوظة؟ يُحتسب في شهر الفوترة الحالي فقط.",
         "pay": "ادفع {price}",
         "cancel": "إلغاء",
         "paying": "جارٍ الدفع…",
@@ -2549,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "محسوب على البرومبتات التي طُرحت في كلا الأسبوعين.",
       "sharp_drop": {
         "title": "انخفاض حاد في مستوى الظهور",
         "description": "كنتَ ظاهرًا في {from}% من الإجابات، والآن {to}%."
@@ -2970,6 +2978,7 @@
       "tags": {
         "signals": "{count, plural, zero {0 إشارة} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}",
         "signalResolved": "تم حل الإشارة، يرجى المراجعة",
+        "closedSignalsResolved": "مغلق: تم حل الإشارات",
         "prompts": "{count, plural, zero {0 Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}",
         "pages": "{count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
         "sources": "{count, plural, zero {# مصدر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدراً} other {# مصدر}}",
@@ -3349,6 +3358,7 @@
         "affectedPage": "الصفحة",
         "affectedCompetitor": "المنافس",
         "affectedTopic": "الموضوع",
+        "affectedSource": "موقع",
         "type": "النوع",
         "entity": "المتأثر",
         "signal": "الإشارة",
@@ -3372,7 +3382,8 @@
           "pages": "{count, plural, zero {صفحات} one {صفحة} two {صفحتان} few {صفحات} many {صفحة} other {صفحة}}",
           "platforms": "{count, plural, zero {منصات} one {منصة} two {منصتان} few {منصات} many {منصة} other {منصة}}",
           "competitors": "{count, plural, zero {منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافساً} other {# منافس}}",
-          "topics": "{count, plural, zero {موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعاً} other {# موضوع}}"
+          "topics": "{count, plural, zero {موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعاً} other {# موضوع}}",
+          "sources": "{count, plural, zero {مواقع} one {موقع} two {موقعان} few {مواقع} many {موقعًا} other {موقع}}"
         },
         "tabs": {
           "overview": "نظرة عامة",
@@ -3420,6 +3431,8 @@
           "issues": "المشكلات",
           "competitors": "المنافسون",
           "topics": "المواضيع",
+          "sources": "المواقع",
+          "examplePrompts": "أمثلة على Prompts",
           "more": "يتم عرض {shown} من أصل {total}",
           "empty": "لا يوجد ما يمكن إدراجه لهذا الإجراء.",
           "demand": "الطلب"
@@ -3453,6 +3466,7 @@
             "prompts": "{count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
             "pages": "{count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
             "topics": "Prompts في {count, plural, zero {# موضوع} one {موضوع واحد} two {موضوعين} few {# مواضيع} many {# موضوعاً} other {# موضوع}}",
+            "sources": "{count, plural, zero {# موقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}}",
             "prompt": "\"{label}\"",
             "page": "{label}",
             "topic": "Prompts في {label}",
@@ -3461,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, zero {Prompts} one {Prompt} two {Prompts} few {Prompts} many {Prompts} other {Prompts}}",
             "pages": "{count, plural, zero {صفحة} one {صفحة} two {صفحتان} few {صفحات} many {صفحة} other {صفحة}}",
-            "topics": "{count, plural, zero {موضوع} one {موضوع} two {موضوعان} few {مواضيع} many {موضوعاً} other {موضوع}}"
+            "topics": "{count, plural, zero {موضوع} one {موضوع} two {موضوعان} few {مواضيع} many {موضوعاً} other {موضوع}}",
+            "sources": "{count, plural, zero {موقع} one {موقع} two {موقعين} few {مواقع} many {موقعًا} other {موقع}}"
           },
           "scope": {
             "all": "{count, plural, =2 {كلا الـ {noun}} other {جميع الـ {noun} البالغ عددها #}}",
@@ -3495,6 +3510,11 @@
             "mentionLossAll": "توقفت إجابات الذكاء الاصطناعي عن ذكر علامتك التجارية{platforms}{when}.",
             "mentionGap": "تذكر إجابات الذكاء الاصطناعي لـ {subject} علامتك التجارية دون الإشارة إلى المصدر{platforms}{when}.",
             "mentionGapAll": "تذكر إجابات الذكاء الاصطناعي علامتك التجارية دون الإشارة إلى المصدر{platforms}{when}.",
+            "sourcePresence": "تستشهد إجابات الذكاء الاصطناعي بـ {subject} ولا تذكر علامتك التجارية.",
+            "sourceRare": "تستشهد إجابات الذكاء الاصطناعي كثيرًا بـ {subject} ونادرًا ما تذكر علامتك التجارية.",
+            "sourceLinks": "إجابات الذكاء الاصطناعي التي تذكر علامتك التجارية تستشهد بـ {subject}.",
+            "topicLoss": "انخفض ظهورك في الذكاء الاصطناعي لـ {subject}{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {ظهورك في الذكاء الاصطناعي لـ {subject} هو {now}%} other {ظهورك في الذكاء الاصطناعي لـ {subject} منخفض}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, zero {يتقدم عليك} one {يتقدم عليك} two {يتقدمان عليك} few {يتقدمون عليك} many {يتقدمون عليك} other {يتقدم عليك}}} other {هناك منافس يتقدم عليك}} في {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, zero {يتقدم عليك} one {يتقدم عليك} two {يتقدمان عليك} few {يتقدمون عليك} many {يتقدمون عليك} other {يتقدم عليك}}} other {هناك منافس يتقدم عليك}}{platforms}{when}.",
             "competitorAhead": "لقد تقدمت على {competitor} في {subject}{platforms}{when}.",
@@ -3503,6 +3523,7 @@
             "trafficLossAll": "انخفضت زيارات الذكاء الاصطناعي إلى موقعك{fromTo}{when}.",
             "trafficGap": "{count, plural, zero {يجذب} one {يجذب} two {يجذبان} few {تجذب} many {تجذب} other {يجذب}} {subject} زيارات ذكاء اصطناعي أقل مما {count, plural, zero {يمكنه} one {يمكنه} two {يمكنهما} few {يمكنها} many {يمكنها} other {يمكنه}}{when}.",
             "trafficGapAll": "تجذب صفحاتك زيارات ذكاء اصطناعي أقل مما يمكنها{when}.",
+            "noAiVisits": "لا توجد زيارات من الذكاء الاصطناعي إلى {subject}.",
             "trafficGain": "ارتفعت زيارات الذكاء الاصطناعي إلى {subject}{fromTo}{when}.",
             "trafficGainAll": "ارتفعت زيارات الذكاء الاصطناعي إلى موقعك{fromTo}{when}.",
             "searchLoss": "انخفضت نقرات بحث Google إلى {subject}{when}.",
@@ -3535,6 +3556,10 @@
             "mentionLossAll": "إعادة الذكر بالاسم في إجابات الذكاء الاصطناعي{platforms} بحلول {date}.",
             "mentionGap": "الحصول على اقتباس، وليس مجرد ذكر، في {scope} بحلول {date}.",
             "mentionGapAll": "الحصول على اقتباس، وليس مجرد ذكر، في إجابات الذكاء الاصطناعي{platforms} بحلول {date}.",
+            "sourcePresence": "ذكر علامتك التجارية في {scope} بحلول {date}.",
+            "sourceLinks": "الحصول على روابط إلى صفحاتك من {scope} بحلول {date}.",
+            "topicLoss": "{hasRate, select, yes {استعادة الظهور في الذكاء الاصطناعي لـ {subject} إلى {target}%} other {استعادة المستوى السابق للظهور في الذكاء الاصطناعي لـ {subject}}} بحلول {date}.",
+            "topicGap": "{hasRate, select, yes {وصول الظهور في الذكاء الاصطناعي لـ {subject} إلى {target}%} other {زيادة الظهور في الذكاء الاصطناعي لـ {subject} بمقدار {points} نقاط}} بحلول {date}.",
             "competitorBehind": "التقدم على {competitor} في {scope} بحلول {date}.",
             "competitorBehindAll": "استعادة التقدم على {competitor}{platforms} بحلول {date}.",
             "competitorAhead": "مواصلة التقدم على {competitor} في {scope} حتى {date}.",
@@ -3543,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {استعادة زيارات الذكاء الاصطناعي لتبلغ {before}} other {استعادة زيارات الذكاء الاصطناعي}} بحلول {date}.",
             "trafficGap": "المزيد من زيارات الذكاء الاصطناعي إلى {scope} بحلول {date}.",
             "trafficGapAll": "المزيد من زيارات الذكاء الاصطناعي إلى صفحاتك بحلول {date}.",
+            "noAiVisits": "أول زيارات من الذكاء الاصطناعي إلى {scope} بحلول {date}.",
             "trafficGain": "{hasVisits, select, yes {زيارات الذكاء الاصطناعي إلى {subject} عند {now} أو أكثر} other {الحفاظ على زيارات الذكاء الاصطناعي إلى {scope}}} حتى {date}.",
             "trafficGainAll": "{hasVisits, select, yes {زيارات الذكاء الاصطناعي عند {now} أو أكثر} other {الحفاظ على زيارات الذكاء الاصطناعي}} حتى {date}.",
             "searchLoss": "استعادة نقرات البحث إلى {scope} بحلول {date}.",
@@ -3581,6 +3607,7 @@
           "reopened": "أُعيد فتح الإجراء — عاد شرطه للتحقق مجددًا",
           "replaced": "استُبدل بإجراء أحدث من النوع نفسه: لم يعمل أحد عليه منذ 30 يومًا",
           "replaces": "فُتح بدلًا من إجراء أقدم من النوع نفسه لم يعمل عليه أحد منذ 30 يومًا",
+          "signals_resolved": "أُغلق تلقائيًا: تم حل جميع الإشارات التي أدت إليه ولم يبدأ أحد العمل عليه",
           "signals_linked": "{count, plural, zero {لم يتم ربط أي إشارات جديدة} one {تم ربط إشارة جديدة واحدة} two {تم ربط إشارتين جديدتين} few {تم ربط # إشارات جديدة} many {تم ربط # إشارة جديدة} other {تم ربط # إشارة جديدة}}",
           "status_changed": "تغيرت الحالة إلى {to}",
           "assigned": "تم تغيير المسؤول المعين",
@@ -5270,6 +5297,7 @@
         "triggeredBy": "تم تجميعها من {count, plural, zero {0 إشارة} one {إشارة واحدة} two {إشارتين} few {# إشارات} many {# إشارة} other {# إشارة}}",
         "dismissedBecause": "تم التجاهل: {reason}.",
         "replaced": "استُبدل بإجراء أحدث من النوع نفسه: لم يعمل أحد على هذا الإجراء منذ 30 يومًا، لذا فتحت النتائج الجديدة إجراءً جديدًا.",
+        "signalsResolved": "أُغلق تلقائيًا: تم حل جميع الإشارات التي أدت إليه ولم يبدأ أحد العمل عليه. إذا عادت المشكلة، فسيُفتح إجراء جديد.",
         "readings": "القراءات بعد الإغلاق: {list}.",
         "reading": "اليوم {day}، {outcome}",
         "finalOn": "القراءة النهائية في اليوم {day}.",
@@ -5520,6 +5548,29 @@
     "sendFailed": "تعذّر إرسال الرسالة"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} على {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "السبب الأكبر هو تغيّر قائمة Prompts، لا الإجابات.",
+        "same_prompts": "حدث التغيّر في Prompts نفسها أيضًا.",
+        "cannot_compare": "عدد Prompts المطروحة في الفترتين معًا قليل جدًا للمقارنة.",
+        "no_detail": "لا يمكن الآن قراءة سوى القيمتين لهذا التغيّر."
+      },
+      "countedAll": "حُسب هذا التغيّر حينها على كل Prompts.",
+      "whereRose": "أين ارتفع {name} أكثر",
+      "whereFell": "أين انخفض {name} أكثر",
+      "noMoved": "لا يوجد Prompt واحد تغيّر كثيرًا.",
+      "tookPlace": "أين أخذ منافس مكانك",
+      "tookCitations": "أين يُستشهد بمنافس بدلًا منك",
+      "notTaken": "لم يأخذ {name} مكانك في Prompts التي تمت مقارنتها.",
+      "noneTook": "لم يأخذ أي منافس مكانك في Prompts التي تمت قراءتها.",
+      "citedNow": "يُستشهد بها الآن ولم تكن من قبل",
+      "ownLost": "صفحاتك التي لم يعد يُستشهد بها",
+      "site": "صفحاتك المستشهد بها التي تغيّرت",
+      "competitor": "منافس",
+      "answers": "{count, plural, one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}"
+    },
     "aria": "لماذا تغير هذا المؤشر",
     "versus": "{now} مقابل {before}",
     "was": "كانت {value}",
@@ -7044,7 +7095,8 @@
         "table": "جدول",
         "prompt": "Prompt",
         "page": "صفحة",
-        "task": "مهمة مركز الإجراءات"
+        "task": "مهمة مركز الإجراءات",
+        "change": "تغيّر حاد"
       }
     },
     "plus": {
@@ -11218,6 +11270,7 @@
       "autoPerRun": "تلقائي · {perRun} صفحة في كل عملية تشغيل",
       "howItWorks": "كيف يعمل",
       "how1": "تتضمن خطتك <b>{limit} عملية تدقيق شهريًا</b>.",
+      "howExtra": "تضيف باقات المحتوى <b>{extra}</b> أخرى في شهر الفوترة هذا.",
       "how2": "<b>{share}%</b> يتم تشغيله تلقائيًا: <b>{runShare}%</b> في الأيام 1 و7 و14 و21 و28 من شهر الفاتورة، على الصفحات ذات الأولوية القصوى.",
       "how3": "النسبة المتبقية <b>{rest}%</b> مخصصة لك: لعنوان URL واحد، أو بشكل مجمع من قسم الفرص.",
       "how4": "أوقف التدقيق التلقائي من <settings>الإعدادات</settings> للاحتفاظ بالكامل وهو {limit}.",
@@ -13506,7 +13559,7 @@
       "title": "تغيّرات حادة",
       "held": "استمرت خلال آخر 3 أو 7 أيام مقارنة بالأيام الـ 28 السابقة",
       "infoLabel": "حول التغيّرات الحادة",
-      "info": "يتم التحقق مرة يوميًا بعد آخر تشغيل للعلامة التجارية. تُقارن كل منصة ذكاء اصطناعي على حدة، لذا لا يظهر هنا أبدًا يوم شاذ واحد. يُدرج التغيّر لمدة 7 أيام. تُضبط الحدود في الإعدادات › الإشعارات.",
+      "info": "يتم التحقق مرة يوميًا بعد آخر تشغيل للعلامة التجارية. تُقارن كل منصة ذكاء اصطناعي على حدة، لذا لا يظهر هنا أبدًا يوم شاذ واحد. تُحتسب فقط الـ prompts التي طُرحت في كلتا الفترتين، لذا لا تظهر إضافة الـ prompts أو إيقافها مؤقتًا كتغيّر. يُدرج التغيّر لمدة 7 أيام. تُضبط الحدود في الإعدادات › الإشعارات.",
       "settings": "إعدادات التنبيهات",
       "counts": "<rise>{up} صعود</rise> · <fall>{down} هبوط</fall>",
       "metrics": {
@@ -13534,7 +13587,8 @@
       "compare": "مقارنة",
       "why": "اعرف السبب",
       "whyQuestion": "لماذا تغيّر {metric} لدينا على {platform}: {current} في {window} مقابل {baseline} في الـ 28 يومًا السابقة؟ أرني الإجابات والمنافس الذي أخذ المكان.",
-      "whyRivalQuestion": "لماذا ارتفع {metric} لدى {name} على {platform}: {current} في {window} مقابل {baseline} قبل ذلك؟ أرني الإجابات التي أخذوا فيها مكاننا.",
+      "whyRivalQuestion": "لماذا ارتفع {metric} لدى {name} على {platform}: {current} في {window} مقابل {baseline} في الـ 28 يومًا السابقة؟ أرني الإجابات التي أخذوا فيها مكاننا.",
+      "chatDays": "{days} مقابل الأيام الـ 28 السابقة",
       "close": "إخفاء هذا التغيّر لمدة أسبوع",
       "moreBoth": "عرض {up} صعود · {down} هبوط إضافي",
       "moreUp": "عرض {count} صعود إضافي",
@@ -21509,7 +21563,8 @@
         "runs": "عمليات التشغيل",
         "added": "تاريخ الإضافة",
         "lastRun": "آخر تشغيل",
-        "perDay": "الوتيرة"
+        "perDay": "الوتيرة",
+        "source": "المصدر"
       },
       "picker": {
         "button": "الأعمدة · {count}",
@@ -21553,7 +21608,8 @@
         "lastRun": "تاريخ آخر فحص لهذا الـ Prompt.",
         "prompt": "ما يسأله الناس للذكاء الاصطناعي.",
         "topic": "الموضوع الذي يسأل الناس الذكاء الاصطناعي عنه.",
-        "perDay": "عدد مرات طرح هذا الـ Prompt على كل منصة: يوميًا، أو أكثر من مرة في اليوم، أو أسبوعيًا في يوم واحد. يُحتسب الـ Prompt الأسبوعي بـ 1/5 من مواقعه في خطتك."
+        "perDay": "عدد مرات طرح هذا الـ Prompt على كل منصة: يوميًا، أو أكثر من مرة في اليوم، أو أسبوعيًا في يوم واحد. يُحتسب الـ Prompt الأسبوعي بـ 1/5 من مواقعه في خطتك.",
+        "source": "من أين أُضيف الـ Prompt: كُتب يدويًا، أو استُورد، أو جاء من اقتراح والبيانات التي وراءه. «أُضيف مباشرةً» تعني أن مصدره لم يُسجَّل."
       },
       "improving": {
         "label": "‏{code} · قيد التحسين",
@@ -22453,6 +22509,28 @@
       "cellDaily": "{count, plural, one {يومي} other {#× يوميًا}}",
       "cellWeekly": "أسبوعي · {day}",
       "next": "التالي: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "أُضيف يدويًا",
+        "import": "مستورد",
+        "library": "مكتبة الـ Prompts",
+        "setup": "إعداد العلامة التجارية",
+        "topic": "حسب الموضوع",
+        "url": "من عنوان URL",
+        "paa": "طرح أشخاص آخرون أسئلة أيضًا",
+        "chat": "الدردشة",
+        "mcp": "MCP",
+        "unknown": "أُضيف مباشرةً"
+      },
+      "category": "الفئة: {name}",
+      "product": "المنتج: {name}",
+      "suggestedAfter": "{count, plural, zero {اقتُرح بعد # إجابة} one {اقتُرح بعد إجابة واحدة} two {اقتُرح بعد إجابتين} few {اقتُرح بعد # إجابات} many {اقتُرح بعد # إجابة} other {اقتُرح بعد # إجابة}}",
+      "filterTitle": "يعرض الـ Prompts المضافة من مصدر واحد.",
+      "loading": "جارٍ قراءة المصادر…",
+      "unavailable": "تتعذّر قراءة المصادر الآن.",
+      "none": "لا يوجد في هذه القائمة Prompt مصدره {source}.",
+      "showAll": "عرض كل المصادر"
     }
   },
   "promptDemand": {
@@ -24607,6 +24685,7 @@
     "executiveSummary": "ملخص تنفيذي",
     "kpi": {
       "visibilityScore": "درجة الظهور",
+      "visibilityRate": "معدل الظهور",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts تتضمن ذكرًا",
       "promptsWithMentionSub": "{visible} من {total} Prompts",
@@ -25505,7 +25584,10 @@
         "integration": "عمليات الدمج",
         "share": "روابط المشاركة",
         "notification": "الإشعارات",
-        "agent": "الوكلاء والمهارات"
+        "agent": "الوكلاء والمهارات",
+        "site_audit": "تدقيق الموقع",
+        "export": "تصدير الملفات",
+        "import": "عمليات الاستيراد"
       },
       "columns": {
         "when": "الوقت",
@@ -25629,6 +25711,16 @@
           "run_ended": "شغّل الوكيل {name}",
           "run_ended_deleted": "شغّل وكيلاً حُذف لاحقاً",
           "skill_used": "استخدم المهارة {name}"
+        },
+        "export": {
+          "downloaded": "صدّر بيانات إلى ملف",
+          "sent": "صدّر بيانات إلى {app}"
+        },
+        "import": {
+          "added": "استورد بيانات"
+        },
+        "site_audit": {
+          "started": "بدأ تدقيق الموقع: {count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}"
         }
       },
       "streamHttps": "نقطة HTTPS",
@@ -25673,7 +25765,34 @@
         "agent": "بدأه وكيل آخر"
       },
       "runSkills": "{count, plural, one {المهارة: {list}} other {المهارات: {list}}}",
-      "skillPickedByChat": "اختارتها الدردشة"
+      "skillPickedByChat": "اختارتها الدردشة",
+      "transferRows": "{count, plural, zero {# صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفاً} other {# صف}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "الاقتراحات",
+        "topics": "المواضيع",
+        "fanouts": "عمليات fan-out",
+        "answers": "الإجابات",
+        "citations": "الاستشهادات",
+        "mentions": "الإشارات",
+        "competitors": "المنافسون",
+        "products": "المنتجات",
+        "traffic": "زيارات AI",
+        "audit": "تدقيق الموقع",
+        "opportunities": "فرص المحتوى",
+        "content": "المحتوى",
+        "signals": "الإشارات المرجعية",
+        "actions": "الإجراءات",
+        "reports": "التقارير",
+        "dashboards": "لوحات المعلومات",
+        "ads": "الإعلانات",
+        "chat": "الدردشة",
+        "activity_log": "سجل النشاط",
+        "keywords": "الكلمات المفتاحية",
+        "business_hub": "Business Hub",
+        "bot_logs": "سجلات روبوتات الذكاء الاصطناعي",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "البث إلى SIEM الخاص بك",
@@ -26096,7 +26215,7 @@
       "new": "جديد",
       "description": "اعرف متى تتغيّر أرقام علامة تجارية أو منافس بشكل حاد على منصة ذكاء اصطناعي. يتم التحقق مرة يوميًا بعد آخر تشغيل للعلامة التجارية: آخر 3 و7 أيام مقابل الأيام الـ 28 السابقة، لذا لا يُطلق يوم شاذ واحد تنبيهًا أبدًا.",
       "infoLabel": "كيف تُكتشف التغيّرات",
-      "info": "تُقارن كل منصة ذكاء اصطناعي على حدة. يُبلَّغ عن التغيّر مرة واحدة؛ ولا يُبلَّغ عن التحرك نفسه مجددًا لمدة 7 أيام. لا تُقارن الفترة التي تحتوي على إجابات قليلة جدًا.",
+      "info": "تُقارن كل منصة ذكاء اصطناعي على حدة. تُحتسب فقط الـ prompts التي طُرحت في كلتا الفترتين، لذا لا تظهر إضافة الـ prompts أو إيقافها مؤقتًا كتغيّر. يُبلَّغ عن التغيّر مرة واحدة؛ ولا يُبلَّغ عن التحرك نفسه مجددًا لمدة 7 أيام. لا تُقارن الفترة التي تحتوي على إجابات قليلة جدًا.",
       "competitorsTracked": "{count, plural, =0 {لا يوجد منافسون متتبَّعون} one {منافس واحد متتبَّع} two {منافسان متتبَّعان} few {# منافسين متتبَّعين} many {# منافسًا متتبَّعًا} other {# منافس متتبَّع}}",
       "toggle": "تنبيهات التغيّر لـ {brand}",
       "on": "مفعّل",
@@ -26183,7 +26302,6 @@
       "label": "اللغة",
       "automatic": "تلقائي ({language})",
       "hint": "لغة شاشات Ansvisor، لك أنت فقط. لا تتغير لغة محتوى علاماتك التجارية.",
-      "loading": "جارٍ تحميل اللغات…",
       "moreSoon": "المزيد من اللغات قادم قريبًا.",
       "preview": "يرى الموظفون والنسخ التجريبية أيضاً اللغات التي لا تحتوي على ترجمة بعد. وتعرض الإنجليزية حيثما كان النص مفقوداً.",
       "saved": "تم حفظ اللغة",
@@ -26446,6 +26564,8 @@
         "brands": "{count, plural, =0 {لا توجد علامات تجارية إضافية} one {علامة تجارية إضافية واحدة} two {علامتان تجاريتان إضافيتان} few {# علامات تجارية إضافية} many {# علامة تجارية إضافية} other {# علامة تجارية إضافية}}",
         "dueToday": "المبلغ المستحق اليوم",
         "dueTodayNote": "باقي هذه الفترة للـ slots والتتبع الإضافي والعلامات التجارية، مع باقة المحتوى كاملةً.",
+        "dueTodayPacks": "يُدفع مرة واحدة بالكامل.",
+        "dueTodayPlan": "باقي هذه الفترة للـ slots والتتبع الإضافي والعلامات التجارية.",
         "slots": "slots على {platform}",
         "slotsValue": "{slots} (+{extra} مضافة)",
         "volumeDiscount": "خصم الكمية ({percent}%)",
@@ -26512,7 +26632,9 @@
         "undoAll": "التراجع عن جميع التغييرات",
         "dueToday": "المستحق اليوم: العناصر المضافة لبقية هذه الفترة، ويظهر في صفحة المراجعة والدفع.",
         "dueTodayAmount": "المستحق اليوم: <b>{price}</b> للعناصر المضافة، لبقية هذه الفترة.",
-        "dueTodayUntil": "المستحق اليوم: <b>{price}</b>، فقط عن الأيام المتبقية حتى {date}. اعتبارًا من {date}، تدفع الإجمالي {interval, select, year {السنوي} other {الشهري}} أعلاه."
+        "dueTodayUntil": "المستحق اليوم: <b>{price}</b>، فقط عن الأيام المتبقية حتى {date}. اعتبارًا من {date}، تدفع الإجمالي {interval, select, year {السنوي} other {الشهري}} أعلاه.",
+        "dueTodayPacks": "المستحق اليوم: <b>{price}</b>، يُدفع مرة واحدة بالكامل.",
+        "dueTodayMixed": "المستحق اليوم: <b>{price}</b>، عن بقية هذه الفترة للعناصر المضافة إلى خطتك، مع باقات المحتوى كاملةً."
       }
     },
     "cancelsOn": "ينتهي الاشتراك في {date}",
@@ -30005,6 +30127,10 @@
       },
       "opencart": {
         "name": "OpenCart",
+        "description": "منتجات متجرك، تُقرأ ببيانات تسجيل الدخول الخاصة به."
+      },
+      "prestashop": {
+        "name": "PrestaShop",
         "description": "منتجات متجرك، تُقرأ ببيانات تسجيل الدخول الخاصة به."
       },
       "magento": {

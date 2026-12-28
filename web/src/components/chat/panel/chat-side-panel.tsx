@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { siteConfig } from '@/config/site';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import type { ChatListItem } from '@/lib/chat/conversations';
-import { MAX_SUGGESTIONS, contextChips, menuTitleOf } from '@/lib/chat/page-context';
+import { MAX_SUGGESTIONS, chipsAbout, contextChips, menuTitleOf } from '@/lib/chat/page-context';
 import { panelPageView } from '@/lib/chat/page-view';
 import {
   PANEL_FROM_PARAM,
@@ -191,6 +191,12 @@ export function ChatSidePanel() {
   /** Hand-offs up to this one belong to a chat no longer in the panel. */
   const [draftFloor, setDraftFloor] = useState(0);
   const [seenDraft, setSeenDraft] = useState(0);
+  /** A question with its own days and platform (See why): the chips × took off it, until it is sent. */
+  const [aboutOff, setAboutOff] = useState<{ nonce: number; keys: string[]; sent: boolean }>({
+    nonce: 0,
+    keys: [],
+    sent: false,
+  });
   const open = !!panel?.open;
   const draft = panel?.draft ?? null;
 
@@ -392,7 +398,7 @@ export function ChatSidePanel() {
   const { size, setup, page } = panel;
   const menuTitle = menuTitleOf(pathname);
   const removedKeys = new Set(removed.route === pathname ? removed.keys : []);
-  const chips = contextChips(
+  const pageChips = contextChips(
     page,
     {
       pageName: menuTitle ? getDashboardNavLabel(menuTitle, tNav) : null,
@@ -400,6 +406,12 @@ export function ChatSidePanel() {
     },
     removedKeys,
   );
+  // A question about one thing on the page carries that thing's days and platform; once it
+  // is sent, the page's are back.
+  const about = draft?.chips && draft.nonce > draftFloor ? draft : null;
+  const off = about && aboutOff.nonce === about.nonce ? aboutOff : null;
+  const ownChips = about?.chips && !off?.sent ? about.chips : null;
+  const chips = ownChips ? chipsAbout(pageChips, ownChips, new Set(off?.keys)) : pageChips;
   // What else the page shows, with the state its URL keeps (page-view.ts), read as the
   // message goes: only for a message from the page on screen, and none once its chip is off.
   const pageView = (route?: string) =>
@@ -600,11 +612,20 @@ export function ChatSidePanel() {
                 onConversation={remember}
                 chips={chips}
                 onRemoveChip={(key) =>
-                  setRemoved((was) => ({
-                    route: pathname,
-                    keys: [...(was.route === pathname ? was.keys : []), key],
-                  }))
+                  about && ownChips?.some((chip) => chip.key === key)
+                    ? setAboutOff({
+                        nonce: about.nonce,
+                        keys: [...(off?.keys ?? []), key],
+                        sent: false,
+                      })
+                    : setRemoved((was) => ({
+                        route: pathname,
+                        keys: [...(was.route === pathname ? was.keys : []), key],
+                      }))
                 }
+                onBoxSent={() => {
+                  if (about) setAboutOff({ nonce: about.nonce, keys: [], sent: true });
+                }}
                 pageReferences={page?.referenceables}
                 pageRoute={pathname}
                 pageView={pageView}

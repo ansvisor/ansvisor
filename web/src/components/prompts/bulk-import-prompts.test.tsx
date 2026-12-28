@@ -19,6 +19,8 @@ const { addCompetitors, getCompetitors } = vi.hoisted(() => ({
   addCompetitors: vi.fn(),
   getCompetitors: vi.fn(),
 }));
+const { noteTransfer } = vi.hoisted(() => ({ noteTransfer: vi.fn() }));
+vi.mock('@/lib/activity-log/note-transfer', () => ({ noteTransfer }));
 vi.mock('@/lib/actions/competitor', () => ({ addCompetitors, getCompetitors }));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 vi.mock('sonner', () => ({
@@ -135,24 +137,28 @@ describe('BulkImportPrompts', () => {
     expect(container.querySelector('[aria-label="Topic"]')?.textContent).toContain('No topic');
     await paste('Best espresso beans?\nBest green tea?');
     await act(async () => button('Import')!.click());
-    expect(importPrompts).toHaveBeenCalledWith('b1', [
-      {
-        idx: 0,
-        text: 'Best espresso beans?',
-        topic: null,
-        platforms: ['chatgpt-web'],
-        models: [],
-        regions: ['US'],
-      },
-      {
-        idx: 1,
-        text: 'Best green tea?',
-        topic: null,
-        platforms: ['chatgpt-web'],
-        models: [],
-        regions: ['US'],
-      },
-    ]);
+    expect(importPrompts).toHaveBeenCalledWith(
+      'b1',
+      [
+        {
+          idx: 0,
+          text: 'Best espresso beans?',
+          topic: null,
+          platforms: ['chatgpt-web'],
+          models: [],
+          regions: ['US'],
+        },
+        {
+          idx: 1,
+          text: 'Best green tea?',
+          topic: null,
+          platforms: ['chatgpt-web'],
+          models: [],
+          regions: ['US'],
+        },
+      ],
+      'import',
+    );
     expect(onImported).toHaveBeenCalled();
     expect(container.textContent).toContain('Import finished');
     await act(async () => button('Done')!.click());
@@ -477,6 +483,13 @@ describe('BulkImportPrompts: coming from another tool', () => {
     await act(async () => button('Import')!.click());
     expect(importPrompts).not.toHaveBeenCalled();
     expect(addCompetitors).toHaveBeenCalledWith('b1', [{ name: 'Rival', domain: 'rival.com' }]);
+    // In the activity log as an import: how many, never which (#3891).
+    expect(noteTransfer).toHaveBeenCalledWith({
+      direction: 'import',
+      brandId: 'b1',
+      kind: 'competitors',
+      rows: 1,
+    });
   });
 
   it('hands the rows to setup without saving any', async () => {

@@ -296,7 +296,7 @@ The Helm chart in [`deploy/helm/ansvisor`](deploy/helm/ansvisor) runs the web ap
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
 
-The Dev Container runs the same quickstart in the cloud: Node 20, Docker and the demo data, with nothing to install. Sign in with `demo@ansvisor.local` / `demo123` from VS Code connected to the Codespace (see [.devcontainer/README.md](.devcontainer/README.md)).
+The Dev Container runs the same quickstart in the cloud: Node 24, Docker and the demo data, with nothing to install. Sign in with `demo@ansvisor.local` / `demo123` from VS Code connected to the Codespace (see [.devcontainer/README.md](.devcontainer/README.md)).
 
 ### Full setup
 
@@ -304,7 +304,7 @@ The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://a
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) >= 20
+- [Node.js](https://nodejs.org/) >= 24
 - [Yarn](https://yarnpkg.com/) (for the web app)
 - A [Supabase](https://supabase.com/) project (free tier works)
 

@@ -20,6 +20,7 @@ import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { platformLabel } from '@/config/platform-labels';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
+import { MAX_PACKS_PER_SIZE, packCart, type PackCounts } from '@/lib/billing/content-estimate';
 import {
   applyAddOnChange,
   previewAddOnChange,
@@ -168,7 +169,7 @@ function PlanAddOnsBody({
     return addOns.tiers.find((tier) => tier.units > now && !tier.contactSales)?.units ?? now;
   });
   const [brands, setBrands] = useState(addOns.current.extraBrands);
-  const [topUp, setTopUp] = useState(0);
+  const [packCounts, setPackCounts] = useState<PackCounts>({});
   const [slotUnits, setSlotUnits] = useState<SlotUnits>(() =>
     slotsView ? currentSlotUnits(slotsView) : {},
   );
@@ -183,11 +184,22 @@ function PlanAddOnsBody({
   }, []);
 
   const slotsChanged = !!slotsView && slotUnitsChanged(slotsView, slotUnits);
-  const changed =
-    units !== addOns.current.trackingUnits ||
-    brands !== addOns.current.extraBrands ||
-    topUp > 0 ||
-    slotsChanged;
+  const packs = packCart(addOns.topUps, packCounts);
+  const setPacks = (multiplier: number, count: number) =>
+    setPackCounts((now) => ({
+      ...now,
+      [multiplier]: Math.min(MAX_PACKS_PER_SIZE, Math.max(0, count)),
+    }));
+  // What is charged for the rest of this period, and each period from the next renewal on.
+  const planChanged =
+    units !== addOns.current.trackingUnits || brands !== addOns.current.extraBrands || slotsChanged;
+  const changed = planChanged || packs.count > 0;
+  const packsAlone = packs.count > 0 && !planChanged;
+  // Something the plan has now goes down: only that leaves a credit.
+  const lowered =
+    units < addOns.current.trackingUnits ||
+    brands < addOns.current.extraBrands ||
+    (slotsView?.platforms ?? []).some((p) => (slotUnits[p.id] ?? 0) < p.units);
   const limits = { prompts: addOns.base.prompts + units, brands: addOns.base.brands + brands };
   const setSlots = (platform: string, next: number) =>
     setSlotUnits((u) => ({ ...u, [platform]: Math.max(0, next) }));
@@ -197,7 +209,7 @@ function PlanAddOnsBody({
   function undoAll() {
     setUnits(addOns.current.trackingUnits);
     setBrands(addOns.current.extraBrands);
-    setTopUp(0);
+    setPackCounts({});
     if (slotsView) setSlotUnits(currentSlotUnits(slotsView));
   }
 
@@ -217,18 +229,19 @@ function PlanAddOnsBody({
   const input = {
     trackingUnits: units,
     extraBrands: brands,
-    topUp,
+    packs: Object.fromEntries(packs.lines.map((l) => [l.pack.multiplier, l.count])),
     // Only what can be bought: slots once they are open.
     ...(slotsOpen ? { slots: { ...slotUnits } } : {}),
   };
 
   // What Pay will charge today for the cart as it stands: asked from Stripe a
   // moment after the last change, so the button can say it before Review.
+  // Content packs alone are their price, with nothing to ask.
   const inputKey = JSON.stringify(input);
   const canPreview = (open || slotsOpen || buyOpen) && changed;
   const [due, setDue] = useState<{ key: string; cents: number } | null>(null);
   useEffect(() => {
-    if (!canPreview) return;
+    if (!canPreview || packsAlone) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
@@ -244,8 +257,14 @@ function PlanAddOnsBody({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [inputKey, canPreview]);
-  const dueToday = canPreview && due?.key === inputKey ? due.cents : null;
+  }, [inputKey, canPreview, packsAlone]);
+  const dueToday = !canPreview
+    ? null
+    : packsAlone
+      ? packs.cents
+      : due?.key === inputKey
+        ? due.cents
+        : null;
 
   // "Nothing was changed or charged" holds for every refusal but one:
   // unconfirmed, where Pay reached Stripe and its answer was lost, so it may
@@ -288,12 +307,12 @@ function PlanAddOnsBody({
     if (units !== addOns.current.trackingUnits) {
       (units > addOns.current.trackingUnits ? added : removed).push(t('tracking.title'));
     }
-    if (topUp > 0) added.push(packNames.full(topUp));
+    added.push(...packs.lines.map((l) => packNames.counted(l.pack.multiplier, l.count)));
     const lines = [
       ...(added.length ? [t('notice.added', { items: added.join(', ') })] : []),
       ...(removed.length ? [t('notice.removed', { items: removed.join(', ') })] : []),
       ...(dueTodayCents > 0 ? [t('notice.charged', { price: money(dueTodayCents) })] : []),
-      ...(topUp > 0 ? [t('notice.topUpNote')] : []),
+      ...(packs.count > 0 ? [t('notice.topUpNote')] : []),
     ];
     return {
       kind: 'success',
@@ -321,7 +340,7 @@ function PlanAddOnsBody({
     }
     onNotice(done);
     toast.success(done.title, { description: done.lines.join(' ') });
-    setTopUp(0);
+    setPackCounts({});
     router.refresh();
     onChange();
   }
@@ -341,7 +360,6 @@ function PlanAddOnsBody({
   const slotLines = (slotsView?.platforms ?? []).filter((p) => (slotUnits[p.id] ?? 0) > 0);
   const slotsCents = discounts ? discounts.picked.listCents - discounts.picked.discountCents : 0;
   const tier = addOns.tiers.find((x) => x.units === units);
-  const topUpOption = addOns.topUps.find((x) => x.multiplier === topUp);
   const totalCents =
     (addOns.planPriceCents ?? 0) +
     slotsCents +
@@ -443,7 +461,7 @@ function PlanAddOnsBody({
             </Card>
           )}
 
-          {/* Content pack: an AI usage top-up, one payment until the plan renews. */}
+          {/* Content pack: an AI usage top-up, one payment for this billing month. */}
           {addOns.topUps.length > 0 && (
             <Card>
               <CardHeader>
@@ -453,12 +471,12 @@ function PlanAddOnsBody({
                 <ContentPackOptions
                   topUps={addOns.topUps}
                   currency={addOns.currency}
-                  picked={topUp || null}
+                  // None is in the cart until asked for, as the cart is paid as one.
+                  counts={packCounts}
                   disabled={!buyOpen}
-                  // None is picked until asked for, as the cart is paid as one: again takes it back.
-                  onPick={(multiplier) => setTopUp((now) => (now === multiplier ? 0 : multiplier))}
+                  onCount={setPacks}
                 />
-                <ContentPackTerms renewsOn={addOns.renewsOn} />
+                <ContentPackTerms until={addOns.packsUntil} />
               </CardContent>
             </Card>
           )}
@@ -596,15 +614,27 @@ function PlanAddOnsBody({
                   }}
                 />
               )}
-              {topUpOption && (
-                <CartLine
-                  label={packNames.full(topUp)}
-                  sub={renews ? tPack('until', { date: renews }) : undefined}
-                  price={t('topUp.once', { price: money(topUpOption.priceCents) })}
-                  onRemove={() => setTopUp(0)}
-                  names={{ remove: t('cart.remove', { item: packNames.full(topUp) }) }}
-                />
-              )}
+              {packs.lines.map(({ pack, count, cents }) => {
+                const name = packNames.full(pack.multiplier);
+                const size = packNames.size(pack.multiplier);
+                return (
+                  <CartLine
+                    key={pack.multiplier}
+                    label={packNames.counted(pack.multiplier, count)}
+                    sub={tPack('until', { date: formatDate(addOns.packsUntil, locale) })}
+                    price={t('topUp.once', { price: money(cents) })}
+                    onFewer={() => setPacks(pack.multiplier, count - 1)}
+                    onMore={() => setPacks(pack.multiplier, count + 1)}
+                    moreDisabled={count >= MAX_PACKS_PER_SIZE}
+                    onRemove={() => setPacks(pack.multiplier, 0)}
+                    names={{
+                      fewer: tPack('fewer', { pack: size }),
+                      more: tPack('more', { pack: size }),
+                      remove: t('cart.remove', { item: name }),
+                    }}
+                  />
+                );
+              })}
             </ul>
             <div className="flex flex-wrap items-end justify-between gap-3 xl:flex-col xl:items-stretch">
               <div className="space-y-0.5 text-sm">
@@ -634,14 +664,23 @@ function PlanAddOnsBody({
                 )}
                 <div className="text-muted-foreground">
                   {dueToday != null
-                    ? t.rich(renews ? 'cart.dueTodayUntil' : 'cart.dueTodayAmount', {
-                        price: money(dueToday),
-                        date: renews ?? '',
-                        interval,
-                        b: (chunks) => (
-                          <strong className="tabular-nums text-foreground">{chunks}</strong>
-                        ),
-                      })
+                    ? t.rich(
+                        packsAlone
+                          ? 'cart.dueTodayPacks'
+                          : packs.count > 0
+                            ? 'cart.dueTodayMixed'
+                            : renews
+                              ? 'cart.dueTodayUntil'
+                              : 'cart.dueTodayAmount',
+                        {
+                          price: money(dueToday),
+                          date: renews ?? '',
+                          interval,
+                          b: (chunks) => (
+                            <strong className="tabular-nums text-foreground">{chunks}</strong>
+                          ),
+                        },
+                      )
                     : t('cart.dueToday')}
                 </div>
               </div>
@@ -694,7 +733,7 @@ function PlanAddOnsBody({
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>{t('dialog.title')}</DialogTitle>
-              <DialogDescription>{t('dialog.credit')}</DialogDescription>
+              {lowered && <DialogDescription>{t('dialog.credit')}</DialogDescription>}
             </DialogHeader>
             <ul className="divide-y rounded-lg border text-sm">
               {slotsView?.platforms
@@ -741,14 +780,14 @@ function PlanAddOnsBody({
                   </span>
                 </li>
               )}
-              {topUpOption && (
-                <li className="flex justify-between gap-2 px-3 py-2">
-                  <span>{packNames.full(topUp)}</span>
+              {packs.lines.map(({ pack, count, cents }) => (
+                <li key={pack.multiplier} className="flex justify-between gap-2 px-3 py-2">
+                  <span>{packNames.counted(pack.multiplier, count)}</span>
                   <span className="tabular-nums text-muted-foreground">
-                    {t('topUp.once', { price: money(topUpOption.priceCents) })}
+                    {t('topUp.once', { price: money(cents) })}
                   </span>
                 </li>
-              )}
+              ))}
               {!enterprise && (
                 <li className="flex justify-between gap-2 px-3 py-2">
                   <span>{t('dialog.newLimits')}</span>
@@ -783,7 +822,15 @@ function PlanAddOnsBody({
                   {money(Math.max(0, preview.dueTodayCents))}
                 </strong>
               </div>
-              <p className="text-xs text-muted-foreground">{t('dialog.dueTodayNote')}</p>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  packsAlone
+                    ? 'dialog.dueTodayPacks'
+                    : packs.count > 0
+                      ? 'dialog.dueTodayNote'
+                      : 'dialog.dueTodayPlan',
+                )}
+              </p>
               <div className="flex justify-between gap-2">
                 <span>{t('dialog.total')}</span>
                 <span className="tabular-nums">
@@ -820,6 +867,7 @@ function CartLine({
   price,
   onFewer,
   onMore,
+  moreDisabled,
   onRemove,
   names,
   muted,
@@ -831,6 +879,8 @@ function CartLine({
   muted?: boolean;
   onFewer?: () => void;
   onMore?: () => void;
+  /** As many as one payment takes. */
+  moreDisabled?: boolean;
   onRemove?: () => void;
   names?: { fewer?: string; more?: string; remove?: string };
 }) {
@@ -860,7 +910,8 @@ function CartLine({
               type="button"
               aria-label={names?.more}
               onClick={onMore}
-              className="h-6 w-6 text-sm hover:bg-accent"
+              disabled={moreDisabled}
+              className="h-6 w-6 text-sm hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
               +
             </button>

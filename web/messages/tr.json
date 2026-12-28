@@ -122,7 +122,9 @@
       "impact": "Etki",
       "score": "Puan",
       "relatedPrompt": "İlgili Prompt",
-      "suggested": "Önerilen"
+      "suggested": "Önerilen",
+      "source": "Kaynak",
+      "sourceDetail": "Kaynak ayrıntısı"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "İçerik paketi · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Yaklaşık, şunlardan biri",
     "pages": "<b>{count, number}</b> yeni içerik",
     "optimizations": "<b>{count, number}</b> optimizasyon",
     "faqPages": "<b>{count, number}</b> sayfaya SSS",
     "also": "Ayrıca +{opportunities} içerik fırsatı ve +{briefs} brief",
+    "audits": "+{count, number} site denetimi",
     "usage": "{multiplier}x AI kullanımı, Sohbet dahil",
     "terms": "Tek ödeme · {date} tarihine kadar · yenilenmez",
-    "termsNoDate": "Tek ödeme · planınız yenilenene kadar · yenilenmez",
+    "termsNoDate": "Tek ödeme · yalnızca içinde bulunduğunuz fatura ayı için · yenilenmez",
     "info": "Bir paket neye yeter",
     "infoText": "Sayılar yaklaşık üst sınırdır. İçerik, optimizasyon ve SSS aynı paketi paylaşır. Uzun sayfalar ve Sohbet daha fazlasını kullanır. SSS yazılan her {per} sayfa, paketin içerik fırsatlarından da birini kullanır.",
     "until": "{date} tarihine kadar",
     "add": "Paket ekle",
+    "fewer": "{pack} paketi bir azalt",
+    "more": "{pack} paketi bir artır",
     "ask": "İçerik paketi satın al",
     "done": "Paket satın alındı. Ödeme onaylanır onaylanmaz geçerli olur.",
-    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz planınızın yenilenmesini bekleyin."
+    "doneMore": "Paketler satın alındı. Ödeme onaylanır onaylanmaz geçerli olurlar.",
+    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz bir sonraki fatura ayınızı bekleyin."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Planınız yenilenene kadar bu döneme eklenir.",
+        "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Yalnızca içinde bulunduğunuz fatura ayında geçerlidir.",
         "pay": "{price} öde",
         "cancel": "İptal",
         "paying": "Ödeniyor…",
@@ -2549,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Yalnızca iki haftada da sorulan promptlara göre.",
       "sharp_drop": {
         "title": "Görünürlük sert düştü",
         "description": "Yanıtların %{from} kadarında görünürdünüz, şimdi ise %{to}."
@@ -2970,6 +2978,7 @@
       "tags": {
         "signals": "{count, plural, one {1 sinyal} other {# sinyal}}",
         "signalResolved": "Sinyal çözüldü, inceleyin",
+        "closedSignalsResolved": "Kapandı: sinyaller çözüldü",
         "prompts": "{count, plural, one {1 Prompt} other {# Prompt}}",
         "pages": "{count, plural, one {1 sayfa} other {# sayfa}}",
         "sources": "{count, plural, one {# kaynak} other {# kaynak}}",
@@ -3349,6 +3358,7 @@
         "affectedPage": "Sayfa",
         "affectedCompetitor": "Rakip",
         "affectedTopic": "Konu",
+        "affectedSource": "Site",
         "type": "Tür",
         "entity": "Etkilenen",
         "signal": "Sinyal",
@@ -3372,7 +3382,8 @@
           "pages": "{count, plural, one {sayfa} other {sayfa}}",
           "platforms": "{count, plural, one {platform} other {platform}}",
           "competitors": "{count, plural, one {rakip} other {rakip}}",
-          "topics": "{count, plural, one {konu} other {konu}}"
+          "topics": "{count, plural, one {konu} other {konu}}",
+          "sources": "{count, plural, one {site} other {site}}"
         },
         "tabs": {
           "overview": "Genel Bakış",
@@ -3420,6 +3431,8 @@
           "issues": "Sorunlar",
           "competitors": "Rakipler",
           "topics": "Konular",
+          "sources": "Siteler",
+          "examplePrompts": "Örnek promptlar",
           "more": "{total} değerden {shown} kadarı gösteriliyor",
           "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi.",
           "demand": "Talep"
@@ -3453,6 +3466,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompt}}",
             "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
             "topics": "{count, plural, one {# konudaki} other {# konudaki}} promptlar",
+            "sources": "{count, plural, one {# site} other {# site}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} konusundaki promptlar",
@@ -3461,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompt}}",
             "pages": "{count, plural, one {sayfa} other {sayfa}}",
-            "topics": "{count, plural, one {konu} other {konu}}"
+            "topics": "{count, plural, one {konu} other {konu}}",
+            "sources": "{count, plural, one {site} other {site}}"
           },
           "scope": {
             "all": "{count, plural, =2 {her iki {noun}} other {tüm # {noun}}}",
@@ -3495,6 +3510,11 @@
             "mentionLossAll": "AI yanıtları markanızdan bahsetmeyi bıraktı{platforms}{when}.",
             "mentionGap": "{subject} için verilen AI yanıtları size atıfta bulunmadan markanızdan bahsediyor{platforms}{when}.",
             "mentionGapAll": "Yapay zeka yanıtları markanızdan size atıfta bulunmadan bahsediyor{platforms}{when}.",
+            "sourcePresence": "AI yanıtlarında kaynak gösterilen ama sizin anılmadığınız yerler: {subject}.",
+            "sourceRare": "AI yanıtlarında sık kaynak gösterilen ama sizin nadiren anıldığınız yerler: {subject}.",
+            "sourceLinks": "Sizi anan AI yanıtlarında kaynak gösterilen yerler: {subject}.",
+            "topicLoss": "{subject} için AI görünürlüğünüz{when}{fromTo} düştü.",
+            "topicGap": "{subject} için AI görünürlüğünüz {hasRate, select, yes {%{now}} other {düşük}}.",
             "competitorBehind": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} {subject} için verilen AI yanıtlarında sizin önünüzde{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} sizin önünüzde{platforms}{when}.",
             "competitorAhead": "{subject} için verilen AI yanıtlarında {competitor} önüne geçtiniz{platforms}{when}.",
@@ -3503,6 +3523,7 @@
             "trafficLossAll": "Sitenize yönelik yapay zeka ziyaretleri düştü{fromTo}{when}.",
             "trafficGap": "{subject}{when} alabileceği {count, plural, one {AI ziyaretinden} other {AI ziyaretlerinden}} daha azını alıyor.",
             "trafficGapAll": "Sayfalarınız alabileceğinden daha az yapay zeka ziyareti alıyor{when}.",
+            "noAiVisits": "{subject} hiç AI ziyareti almıyor.",
             "trafficGain": "{subject} için yapay zeka ziyaretleri arttı{fromTo}{when}.",
             "trafficGainAll": "Sitenize yönelik yapay zeka ziyaretleri arttı{fromTo}{when}.",
             "searchLoss": "{subject} için Google arama tıklamaları düştü{when}.",
@@ -3535,6 +3556,10 @@
             "mentionLossAll": "{date} tarihine kadar{platforms} AI yanıtlarında yeniden adından bahsedilme.",
             "mentionGap": "{date} tarihine kadar {scope} üzerinde yalnızca adı geçmeyip atıfta bulunulma.",
             "mentionGapAll": "{date} tarihine kadar yapay zeka yanıtlarında{platforms} yalnızca anılmakla kalmayıp atıf da yapılması.",
+            "sourcePresence": "{date} tarihine kadar adınızın geçmesi: {scope}.",
+            "sourceLinks": "{date} tarihine kadar sayfalarınıza bağlantı verilmesi: {scope}.",
+            "topicLoss": "{date} tarihine kadar {subject} için AI görünürlüğünün yeniden {hasRate, select, yes {%{target}} other {eski}} düzeyine çıkması.",
+            "topicGap": "{date} tarihine kadar {subject} için AI görünürlüğünün {hasRate, select, yes {%{target} düzeyine çıkması} other {{points} puan artması}}.",
             "competitorBehind": "{date} tarihine kadar {scope} genelinde {competitor} önünde olmak.",
             "competitorBehindAll": "{date} tarihine kadar {competitor}{platforms} karşısında yeniden önde.",
             "competitorAhead": "{date} tarihine kadar {competitor} karşısında {scope} üzerinde hâlâ önde.",
@@ -3543,6 +3568,7 @@
             "trafficLossAll": "{date} tarihine kadar {hasVisits, select, yes {AI ziyaretleri yeniden {before} seviyesinde} other {AI ziyaretleri yeniden eski seviyesinde}}.",
             "trafficGap": "{date} tarihine kadar {scope} için daha fazla AI ziyareti.",
             "trafficGapAll": "{date} tarihine kadar sayfalarınıza daha fazla AI ziyareti.",
+            "noAiVisits": "{date} tarihine kadar {scope} için ilk AI ziyaretleri.",
             "trafficGain": "{date} tarihine kadar {hasVisits, select, yes {{subject} için AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri {scope} üzerinde korundu}}.",
             "trafficGainAll": "{date} tarihine kadar {hasVisits, select, yes {AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri korundu}}.",
             "searchLoss": "{date} tarihine kadar {scope} üzerindeki arama tıklamaları geri kazanıldı.",
@@ -3581,6 +3607,7 @@
           "reopened": "Aksiyon yeniden açıldı — koşulu tekrar tetikleniyor",
           "replaced": "Aynı türden daha yeni bir aksiyonla değiştirildi: 30 gündür kimse bu aksiyon üzerinde çalışmamıştı",
           "replaces": "30 gündür kimsenin üzerinde çalışmadığı aynı türden eski bir aksiyonun yerine açıldı",
+          "signals_resolved": "Kendiliğinden kapandı: arkasındaki tüm sinyaller çözülmüştü ve kimse üzerinde çalışmaya başlamamıştı",
           "signals_linked": "{count, plural, one {1 yeni sinyal} other {# yeni sinyal}} bağlandı",
           "status_changed": "Durum {to} olarak değiştirildi",
           "assigned": "Atanan kişi değiştirildi",
@@ -5277,6 +5304,7 @@
         "triggeredBy": "{count, plural, one {# sinyalden} other {# sinyalden}} birleştirildi",
         "dismissedBecause": "Göz ardı edildi: {reason}.",
         "replaced": "Aynı türden daha yeni bir aksiyonla değiştirildi: 30 gündür kimse bu aksiyon üzerinde çalışmamıştı, bu yüzden yeni bulgular yeni bir aksiyon açtı.",
+        "signalsResolved": "Kendiliğinden kapandı: arkasındaki tüm sinyaller çözülmüştü ve kimse üzerinde çalışmaya başlamamıştı. Sorun geri gelirse yeni bir aksiyon açılır.",
         "readings": "Kapandıktan sonraki okumalar: {list}.",
         "reading": "{day}. gün, {outcome}",
         "finalOn": "Son okuma {day}. günde.",
@@ -5527,6 +5555,29 @@
     "sendFailed": "Mesaj gönderilemedi"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{engine} üzerinde {name}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Çoğunlukla değişen prompt listesinden, yanıtlardan değil.",
+        "same_prompts": "Aynı promptlarda da değişti.",
+        "cannot_compare": "Karşılaştırmak için iki dönemde de sorulan prompt sayısı çok az.",
+        "no_detail": "Bu değişiklik için artık yalnızca iki değer okunabiliyor."
+      },
+      "countedAll": "Bu değişiklik o sırada tüm promptlar üzerinden sayıldı.",
+      "whereRose": "{name} en çok nerede yükseldi",
+      "whereFell": "{name} en çok nerede düştü",
+      "noMoved": "Tek başına çok değişen bir prompt yok.",
+      "tookPlace": "Bir rakibin yerinizi aldığı promptlar",
+      "tookCitations": "Bir rakibin sizin yerinize kaynak gösterildiği promptlar",
+      "notTaken": "{name}, karşılaştırılan promptlarda yerinizi almadı.",
+      "noneTook": "Okunan promptlarda hiçbir rakip yerinizi almadı.",
+      "citedNow": "Şimdi kaynak gösterilen, önce gösterilmeyen sayfalar",
+      "ownLost": "Artık kaynak gösterilmeyen sayfalarınız",
+      "site": "Kaynak gösterilen sayfalarınızdan değişenler",
+      "competitor": "Rakip",
+      "answers": "{count, plural, one {# yanıt} other {# yanıt}}"
+    },
     "aria": "Neden değişti",
     "versus": "{now}, önceki dönem {before}",
     "was": "önce {value}",
@@ -7051,7 +7102,8 @@
         "table": "Tablo",
         "prompt": "Prompt",
         "page": "Sayfa",
-        "task": "Aksiyon Merkezi görevi"
+        "task": "Aksiyon Merkezi görevi",
+        "change": "Keskin değişim"
       }
     },
     "plus": {
@@ -11225,6 +11277,7 @@
       "autoPerRun": "Otomatik · çalıştırma başına {perRun} sayfa",
       "howItWorks": "Nasıl çalışır?",
       "how1": "Planınız <b>ayda {limit} denetim</b> içerir.",
+      "howExtra": "İçerik paketleri bu fatura ayına <b>{extra}</b> denetim daha ekler.",
       "how2": "<b>%{share}</b> otomatik olarak çalışır: Fatura ayınızın 1, 7, 14, 21 ve 28. günlerinde, en yüksek öncelikli sayfalarda <b>%{runShare}</b>.",
       "how3": "Kalan <b>%{rest}</b> ise size aittir: tek bir URL veya Fırsatlar'dan toplu olarak.",
       "how4": "Tüm {limit} denetimi korumak için <settings>Ayarlar</settings> bölümünden otomatik denetimi kapatın.",
@@ -13513,7 +13566,7 @@
       "title": "Keskin değişimler",
       "held": "son 3 veya 7 gündür süren (önceki 28 güne göre)",
       "infoLabel": "Keskin değişimler hakkında",
-      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
+      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
       "settings": "Uyarı ayarları",
       "counts": "<rise>{up} yükseliş</rise> · <fall>{down} düşüş</fall>",
       "metrics": {
@@ -13541,7 +13594,8 @@
       "compare": "Karşılaştır",
       "why": "Nedenini gör",
       "whyQuestion": "{platform} üzerinde {metric} neden değişti: {window} {current}, önceki 28 günde {baseline}? Yanıtları ve yerimizi alan rakibi göster.",
-      "whyRivalQuestion": "{name} için {metric} {platform} üzerinde neden yükseldi: {window} {current}, öncesinde {baseline}? Yerimizi aldıkları yanıtları göster.",
+      "whyRivalQuestion": "{name} için {metric} {platform} üzerinde neden yükseldi: {window} {current}, önceki 28 günde {baseline}? Yerimizi aldıkları yanıtları göster.",
+      "chatDays": "{days}, önceki 28 güne göre",
       "close": "Bu değişimi bir hafta gizle",
       "moreBoth": "{up} yükseliş · {down} düşüş daha göster",
       "moreUp": "{count} yükseliş daha göster",
@@ -21516,7 +21570,8 @@
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
         "lastRun": "Son çalıştırma",
-        "perDay": "Sıklık"
+        "perDay": "Sıklık",
+        "source": "Kaynak"
       },
       "picker": {
         "button": "Sütunlar · {count}",
@@ -21560,7 +21615,8 @@
         "lastRun": "Bu promptun en son kontrol edildiği tarih.",
         "prompt": "İnsanların AI'a sorduğu soru.",
         "topic": "İnsanların AI'a hangi konuda sorduğu.",
-        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar."
+        "perDay": "Bu Prompt'un her platformda ne sıklıkla sorulduğu: günlük, günde birden çok kez ya da haftada bir gün. Haftalık bir Prompt, planınızda konumlarının 1/5'ini sayar.",
+        "source": "Prompt’un nereden eklendiği: elle yazıldı, içe aktarıldı ya da bir öneriden ve arkasındaki veriden geldi. “Doğrudan eklendi”, kaynağının kaydedilmediği anlamına gelir."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",
@@ -22460,6 +22516,28 @@
       "cellDaily": "{count, plural, one {Günlük} other {Günde #×}}",
       "cellWeekly": "Haftalık · {day}",
       "next": "Sonraki: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Elle eklendi",
+        "import": "İçe aktarıldı",
+        "library": "Prompt kitaplığı",
+        "setup": "Marka kurulumu",
+        "topic": "Konuya göre",
+        "url": "URL’den",
+        "paa": "Kullanıcılar Bunları da Sordu",
+        "chat": "Sohbet",
+        "mcp": "MCP",
+        "unknown": "Doğrudan eklendi"
+      },
+      "category": "Kategori: {name}",
+      "product": "Ürün: {name}",
+      "suggestedAfter": "{count, plural, one {# cevaptan sonra önerildi} other {# cevaptan sonra önerildi}}",
+      "filterTitle": "Tek bir kaynaktan eklenen prompt’ları gösterir.",
+      "loading": "Kaynaklar okunuyor…",
+      "unavailable": "Kaynaklar şu anda okunamıyor.",
+      "none": "Bu listede {source} kaynağından gelen prompt yok.",
+      "showAll": "Tüm kaynakları göster"
     }
   },
   "promptDemand": {
@@ -24614,6 +24692,7 @@
     "executiveSummary": "Yönetici Özeti",
     "kpi": {
       "visibilityScore": "Görünürlük skoru",
+      "visibilityRate": "Görünürlük oranı",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Bahsedilen Prompt'lar",
       "promptsWithMentionSub": "{total} Prompt'tan {visible} tanesi",
@@ -25512,7 +25591,10 @@
         "integration": "Entegrasyonlar",
         "share": "Paylaşım linkleri",
         "notification": "Bildirimler",
-        "agent": "Ajanlar ve yetenekler"
+        "agent": "Ajanlar ve yetenekler",
+        "site_audit": "Site Denetimi",
+        "export": "Dosya dışa aktarmaları",
+        "import": "İçe aktarmalar"
       },
       "columns": {
         "when": "Ne zaman",
@@ -25636,6 +25718,16 @@
           "run_ended": "{name} ajanını çalıştırdı",
           "run_ended_deleted": "Sonradan silinen bir ajanı çalıştırdı",
           "skill_used": "{name} yeteneğini kullandı"
+        },
+        "export": {
+          "downloaded": "Verileri bir dosyaya aktardı",
+          "sent": "Verileri dışa aktardı: {app}"
+        },
+        "import": {
+          "added": "Veri içe aktardı"
+        },
+        "site_audit": {
+          "started": "{count, plural, one {# sayfa} other {# sayfa}} için Site Denetimi başlattı"
         }
       },
       "streamHttps": "HTTPS uç noktası",
@@ -25680,7 +25772,34 @@
         "agent": "Başka bir ajan başlattı"
       },
       "runSkills": "{count, plural, one {Yetenek: {list}} other {Yetenekler: {list}}}",
-      "skillPickedByChat": "Chat seçti"
+      "skillPickedByChat": "Chat seçti",
+      "transferRows": "{count, plural, one {# satır} other {# satır}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Öneriler",
+        "topics": "Konular",
+        "fanouts": "Fan-out'lar",
+        "answers": "Yanıtlar",
+        "citations": "Atıflar",
+        "mentions": "Bahsedilmeler",
+        "competitors": "Rakipler",
+        "products": "Ürünler",
+        "traffic": "AI Trafik",
+        "audit": "Site Denetimi",
+        "opportunities": "İçerik fırsatları",
+        "content": "İçerik",
+        "signals": "Sinyaller",
+        "actions": "Aksiyonlar",
+        "reports": "Raporlar",
+        "dashboards": "Dashboard'lar",
+        "ads": "Reklamlar",
+        "chat": "Sohbet",
+        "activity_log": "Etkinlik kaydı",
+        "keywords": "Anahtar Kelimeler",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI bot logları",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM’inize aktarın",
@@ -26103,7 +26222,7 @@
       "new": "Yeni",
       "description": "Bir markanın veya rakibin bir AI platformundaki sayıları keskin biçimde değiştiğinde haberiniz olsun. Markanın son çalıştırmasından sonra günde bir kez kontrol edilir: son 3 ve 7 gün, önceki 28 günle karşılaştırılır; böylece tek bir sıra dışı gün asla uyarı oluşturmaz.",
       "infoLabel": "Değişimler nasıl bulunur",
-      "info": "Her AI platformu kendi içinde karşılaştırılır. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
+      "info": "Her AI platformu kendi içinde karşılaştırılır. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
       "competitorsTracked": "{count, plural, =0 {Takip edilen rakip yok} one {# rakip takip ediliyor} other {# rakip takip ediliyor}}",
       "toggle": "{brand} için değişim uyarıları",
       "on": "Açık",
@@ -26190,7 +26309,6 @@
       "label": "Dil",
       "automatic": "Otomatik ({language})",
       "hint": "Ansvisor ekranlarının dili, yalnızca sizin için geçerlidir. Markalarınızın içerik dili değişmez.",
-      "loading": "Diller yükleniyor…",
       "moreSoon": "Daha fazla dil yolda.",
       "preview": "Personel ve test sürümleri henüz çevirisi olmayan dilleri de görebilir. Metnin eksik olduğu yerlerde İngilizce gösterilir.",
       "saved": "Dil kaydedildi",
@@ -26453,6 +26571,8 @@
         "brands": "{count, plural, =0 {Ek marka yok} one {# ek marka} other {# ek marka}}",
         "dueToday": "Bugün ödenecek tutar",
         "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile içerik paketinin tamamı.",
+        "dueTodayPacks": "Tek seferde, tam tutarıyla ödenir.",
+        "dueTodayPlan": "Slots, ekstra takip ve markalar için bu dönemin kalanı.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} eklendi)",
         "volumeDiscount": "Hacim indirimi (%{percent})",
@@ -26519,7 +26639,9 @@
         "undoAll": "Tüm değişiklikleri geri al",
         "dueToday": "Bugün ödenecek tutar: bu dönemin kalan süresi için eklenen öğeler, Gözden geçir ve öde adımında gösterilir.",
         "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>.",
-        "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz."
+        "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz.",
+        "dueTodayPacks": "Bugün ödenecek: <b>{price}</b>, tek seferde, tam tutarıyla.",
+        "dueTodayMixed": "Bugün ödenecek: <b>{price}</b>. Planınıza eklenenler için bu dönemin kalanı, içerik paketleri için tam tutar."
       }
     },
     "cancelsOn": "Abonelik {date} tarihinde sona eriyor",
@@ -30024,6 +30146,10 @@
       },
       "opencart": {
         "name": "OpenCart",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
+      "prestashop": {
+        "name": "PrestaShop",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
       "magento": {

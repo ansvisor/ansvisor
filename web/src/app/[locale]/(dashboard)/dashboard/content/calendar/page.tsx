@@ -30,6 +30,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { noteExport } from '@/lib/activity-log/note-transfer';
 import { weekStartOf } from '@/lib/date-grid';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
@@ -275,6 +276,7 @@ export default function ContentCalendarPage() {
     a.download = `${t('ics.file')}-${from}.ics`;
     a.click();
     URL.revokeObjectURL(url);
+    noteExport(activeBrandId, 'content', 'ics', planned.length);
   };
 
   const header = (

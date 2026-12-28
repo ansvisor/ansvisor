@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
-import { safeRedirectUrl } from '@/lib/auth-next';
+import { safeRedirectPath } from '@/lib/auth-next';
+import { redirectToPage } from '@/lib/auth-redirect';
 
 /**
  * GET /auth/confirm — server-side OTP verification for email-driven auth flows.
@@ -18,8 +18,10 @@ import { safeRedirectUrl } from '@/lib/auth-next';
  * verify the OTP server-side, set the session via the auth helper's
  * cookie machinery, then 302 to the original destination.
  *
- * Expected template URL:
- *   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&redirect_to={{ .RedirectTo }}
+ * Expected template URL (invite; a password reset has type=recovery):
+ *   {{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite
+ * `{{ .RedirectTo }}` is this route with its `?next=`, as we pass it to
+ * Supabase. Self-hosters set it up from docs/self-host/supabase-setup.mdx.
  *
  * Works for every email type Supabase ships — invite, signup, recovery,
  * magiclink, email_change. The type comes from the template, not from us.
@@ -30,23 +32,23 @@ export async function GET(request: Request) {
   const type = searchParams.get('type') as EmailOtpType | null;
   // Only to a page on this site (#1203): a crafted link can't send someone
   // who just confirmed an e-mail to another site.
-  const redirectTarget = safeRedirectUrl(
+  const next = safeRedirectPath(
     searchParams.get('redirect_to') ?? searchParams.get('next'),
     origin,
   );
 
   if (!tokenHash || !type) {
-    return NextResponse.redirect(`${origin}/sign-in?error=auth_confirm_missing_params`);
+    return redirectToPage('/sign-in?error=auth_confirm_missing_params');
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
 
   if (error) {
-    return NextResponse.redirect(
-      `${origin}/sign-in?error=auth_confirm_failed&reason=${encodeURIComponent(error.message)}`,
+    return redirectToPage(
+      `/sign-in?error=auth_confirm_failed&reason=${encodeURIComponent(error.message)}`,
     );
   }
 
-  return NextResponse.redirect(redirectTarget);
+  return redirectToPage(next);
 }

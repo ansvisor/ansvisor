@@ -10,10 +10,12 @@ import { Label } from '@/components/ui/label';
 import { MailCheck } from 'lucide-react';
 import { AUTH_FIELD } from '@/components/auth/auth-field';
 import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
+import { useTypedEarly } from '@/hooks/use-typed-early';
 
 export function ForgotPasswordForm() {
   const t = useTranslations('auth');
   const [email, setEmail] = useState('');
+  const form = useTypedEarly({ email: setEmail });
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -52,7 +54,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form ref={form} onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="email">{t('workEmail')}</Label>
         <Input

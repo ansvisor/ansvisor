@@ -8,6 +8,7 @@
  */
 
 import supabaseAdmin from '../../../config/supabase.js';
+import { CLOSED_BY_PASS } from '../closed-by-pass.js';
 
 /** Earlier rounds the writer is shown, newest first. */
 const PAST_ROUNDS = 3;
@@ -88,10 +89,11 @@ export async function loadPastRounds(action, { skip = () => false, limit = PAST_
     .order('updated_at', { ascending: false })
     .limit(limit + 1);
   if (error) throw new Error(`past rounds read failed: ${error.message}`);
-  // A round replaced after it went stale (00563) was never worked on or
-  // turned down: it tells the writer nothing.
+  // A round the nightly pass closed, replaced after it went stale (00563) or
+  // its signals resolved (00754), was never worked on or turned down: it
+  // tells the writer nothing.
   const rows = (data ?? [])
-    .filter((row) => row.id !== action.id && row.dismiss_reason !== 'replaced')
+    .filter((row) => row.id !== action.id && !CLOSED_BY_PASS.includes(row.dismiss_reason))
     .slice(0, limit);
   if (rows.length === 0) return [];
 

@@ -40,6 +40,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { noteTransfer } from '@/lib/activity-log/note-transfer';
 import { cn } from '@/lib/utils';
 import { toCsv } from '@/lib/csv';
 import { formatNumber } from '@/lib/format';
@@ -479,7 +480,7 @@ export function BulkImportPrompts({
       for (const [n, chunk] of chunks(rows, IMPORT_CHUNK_SIZE).entries()) {
         let result: Awaited<ReturnType<typeof importPrompts>>;
         try {
-          result = await importPrompts(brandId, chunk);
+          result = await importPrompts(brandId, chunk, 'import');
         } catch {
           result = { error: t('failed') };
         }
@@ -506,6 +507,14 @@ export function BulkImportPrompts({
             done.competitorsFailed += chunk.length;
           }
         }
+      }
+      if (done.competitors > 0) {
+        noteTransfer({
+          direction: 'import',
+          brandId,
+          kind: 'competitors',
+          rows: done.competitors,
+        });
       }
       if (fromTool) {
         track('prompts_brought_from_tool', {

@@ -122,7 +122,9 @@
       "impact": "영향도",
       "score": "점수",
       "relatedPrompt": "관련 Prompt",
-      "suggested": "추천일"
+      "suggested": "추천일",
+      "source": "소스",
+      "sourceDetail": "소스 세부 정보"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}배"
     },
     "named": "콘텐츠 팩 · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "대략 다음 중 하나",
     "pages": "새 페이지 <b>{count, number}</b>개",
     "optimizations": "페이지 최적화 <b>{count, number}</b>개",
     "faqPages": "FAQ 페이지 <b>{count, number}</b>개",
     "also": "콘텐츠 기회 +{opportunities}개와 브리프 +{briefs}개도 추가",
+    "audits": "사이트 감사 +{count, number}회",
     "usage": "AI 사용량 {multiplier}배, 채팅 포함",
     "terms": "1회 결제 · {date}까지 · 갱신되지 않음",
-    "termsNoDate": "1회 결제 · 플랜 갱신 시까지 · 갱신되지 않음",
+    "termsNoDate": "1회 결제 · 이번 결제 월에만 적용 · 갱신되지 않음",
     "info": "팩으로 할 수 있는 일",
     "infoText": "숫자는 대략적인 상한입니다. 새 페이지, 최적화, FAQ는 하나의 팩을 함께 사용합니다. 긴 페이지와 채팅은 더 많이 사용합니다. FAQ 페이지 {per}개마다 팩의 콘텐츠 기회도 1개 사용합니다.",
     "until": "{date}까지",
     "add": "팩 추가",
+    "fewer": "{pack} 팩 1개 줄이기",
+    "more": "{pack} 팩 1개 늘리기",
     "ask": "콘텐츠 팩 구매",
     "done": "팩을 구매했습니다. 결제가 확인되는 즉시 적용됩니다.",
-    "briefsUsed": "이번 결제 기간의 콘텐츠 브리프 {limit}개를 모두 사용했습니다. 콘텐츠 팩으로 지금 추가하거나 플랜이 갱신될 때까지 기다려 주세요."
+    "doneMore": "팩을 구매했습니다. 결제가 확인되는 즉시 모두 적용됩니다.",
+    "briefsUsed": "이번 결제 기간의 콘텐츠 브리프 {limit}개를 모두 사용했습니다. 콘텐츠 팩으로 지금 추가하거나 다음 결제 월까지 기다려 주세요."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "등록된 카드로 지금 {price}를 결제하시겠습니까? 요금제가 갱신될 때까지 이번 기간에 추가됩니다.",
+        "confirm": "등록된 카드로 지금 {price}를 결제하시겠습니까? 이번 결제 월에만 적용됩니다.",
         "pay": "{price} 결제",
         "cancel": "취소",
         "paying": "결제 중…",
@@ -2549,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "두 주 모두 질문한 프롬프트만으로 계산했습니다.",
       "sharp_drop": {
         "title": "가시성이 급격히 떨어졌습니다",
         "description": "응답의 {from}%에 노출되었으나 현재는 {to}%입니다."
@@ -2970,6 +2978,7 @@
       "tags": {
         "signals": "{count, plural, other {시그널 #개}}",
         "signalResolved": "신호 해결됨, 검토 필요",
+        "closedSignalsResolved": "종료됨: 시그널 해결됨",
         "prompts": "{count, plural, other {Prompt #개}}",
         "pages": "{count, plural, other {페이지 #개}}",
         "sources": "{count, plural, other {출처 #개}}",
@@ -3349,6 +3358,7 @@
         "affectedPage": "페이지",
         "affectedCompetitor": "경쟁사",
         "affectedTopic": "토픽",
+        "affectedSource": "사이트",
         "type": "유형",
         "entity": "영향을 받는 항목",
         "signal": "시그널",
@@ -3372,7 +3382,8 @@
           "pages": "{count, plural, other {페이지}}",
           "platforms": "{count, plural, other {플랫폼}}",
           "competitors": "{count, plural, other {경쟁사 #개}}",
-          "topics": "{count, plural, other {주제 #개}}"
+          "topics": "{count, plural, other {주제 #개}}",
+          "sources": "{count, plural, other {사이트}}"
         },
         "tabs": {
           "overview": "개요",
@@ -3420,6 +3431,8 @@
           "issues": "문제",
           "competitors": "경쟁사",
           "topics": "주제",
+          "sources": "사이트",
+          "examplePrompts": "Prompt 예시",
           "more": "{total}개 중 {shown}개 표시 중",
           "empty": "이 작업에 대해 기록된 항목이 없습니다.",
           "demand": "수요"
@@ -3453,6 +3466,7 @@
             "prompts": "{count, plural, other {#개 Prompt}}",
             "pages": "{count, plural, other {#개 페이지}}",
             "topics": "{count, plural, other {#개 주제}} 내 Prompt",
+            "sources": "{count, plural, other {#개 사이트}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label}의 프롬프트",
@@ -3461,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, other {개 프롬프트}}",
             "pages": "{count, plural, other {개 페이지}}",
-            "topics": "{count, plural, other {개 주제}}"
+            "topics": "{count, plural, other {개 주제}}",
+            "sources": "{count, plural, other {개 사이트}}"
           },
           "scope": {
             "all": "{count, plural, other {총 #{noun}}}",
@@ -3495,6 +3510,11 @@
             "mentionLossAll": "AI 답변에서 브랜드 언급이 중단되었습니다{platforms}{when}.",
             "mentionGap": "{subject}에 대한 AI 답변에서 인용 없이 브랜드만 언급되었습니다{platforms}{when}.",
             "mentionGapAll": "AI 답변에서 인용 없이 브랜드만 언급되었습니다{platforms}{when}.",
+            "sourcePresence": "AI 답변이 인용하지만 귀하의 브랜드는 언급하지 않는 사이트: {subject}.",
+            "sourceRare": "AI 답변이 자주 인용하지만 귀하의 브랜드는 드물게 언급하는 사이트: {subject}.",
+            "sourceLinks": "귀하의 브랜드를 언급하는 AI 답변이 인용하는 사이트: {subject}.",
+            "topicLoss": "{subject}에 대한 AI 가시성이 감소했습니다{fromTo}{when}.",
+            "topicGap": "{subject}에 대한 AI 가시성이 {hasRate, select, yes {{now}%입니다} other {낮습니다}}.",
             "competitorBehind": "{named, select, yes {{competitor}{competitors, plural, other {이(가)}}} other {경쟁업체가}} {subject}에서 귀하보다 앞서 있습니다{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor}{competitors, plural, other {이(가)}}} other {경쟁업체가}} 귀하보다 앞서 있습니다{platforms}{when}.",
             "competitorAhead": "{subject}에서 {competitor}보다 앞서 나갔습니다{platforms}{when}.",
@@ -3503,6 +3523,7 @@
             "trafficLossAll": "사이트의 AI 방문 수가 감소했습니다{fromTo}{when}.",
             "trafficGap": "{subject}{count, plural, other {이(가)}} 기대치보다 적은 AI 방문을 유치하고 있습니다{when}.",
             "trafficGapAll": "페이지가 기대치보다 적은 AI 방문을 유치하고 있습니다{when}.",
+            "noAiVisits": "{subject}에 AI 유입 방문이 없습니다.",
             "trafficGain": "{subject}의 AI 방문 수가 증가했습니다{fromTo}{when}.",
             "trafficGainAll": "사이트의 AI 방문 수가 증가했습니다{fromTo}{when}.",
             "searchLoss": "{subject}의 Google 검색 클릭수가 감소했습니다{when}.",
@@ -3535,6 +3556,10 @@
             "mentionLossAll": "{date}까지 AI 답변{platforms}에서 다시 언급.",
             "mentionGap": "{date}까지 {scope}에서 단순 언급을 넘어 인용 획득.",
             "mentionGapAll": "{date}까지 AI 답변{platforms}에서 단순 언급을 넘어 인용 획득.",
+            "sourcePresence": "{date}까지 {scope}에서 브랜드 언급 획득.",
+            "sourceLinks": "{date}까지 {scope}에서 내 페이지로 연결되는 링크 획득.",
+            "topicLoss": "{date}까지 {subject}에 대한 AI 가시성을 {hasRate, select, yes {{target}%로} other {이전 수준으로}} 복구.",
+            "topicGap": "{date}까지 {subject}에 대한 AI 가시성 {hasRate, select, yes {{target}% 달성} other {{points}%p 향상}}.",
             "competitorBehind": "{date}까지 {scope}에서 {competitor} 앞서기.",
             "competitorBehindAll": "{date}까지{platforms} {competitor}에 다시 앞서기.",
             "competitorAhead": "{date}까지 {scope}에서 {competitor}보다 계속 앞서기.",
@@ -3543,6 +3568,7 @@
             "trafficLossAll": "{date}까지 {hasVisits, select, yes {AI 방문수를 {before}(으)로 복구} other {AI 방문수 회복}}.",
             "trafficGap": "{date}까지 {scope}의 AI 유입 방문 수 증가.",
             "trafficGapAll": "{date}까지 페이지의 AI 유입 방문 수 증가.",
+            "noAiVisits": "{date}까지 {scope}에 첫 AI 유입 방문 발생.",
             "trafficGain": "{date}까지 {hasVisits, select, yes {{subject}의 AI 유입 방문 수를 {now} 이상으로 유지} other {{scope}의 AI 유입 방문 수 유지}}.",
             "trafficGainAll": "{date}까지 {hasVisits, select, yes {AI 유입 방문 수를 {now} 이상으로 유지} other {AI 유입 방문 수 유지}}.",
             "searchLoss": "{date}까지 {scope}의 검색 클릭 수 회복.",
@@ -3581,6 +3607,7 @@
           "reopened": "액션 다시 열림 — 조건이 다시 발생함",
           "replaced": "같은 종류의 더 새로운 액션으로 대체되었습니다: 30일 동안 아무도 진행하지 않았습니다",
           "replaces": "30일 동안 아무도 진행하지 않은 같은 종류의 이전 액션 대신 열렸습니다",
+          "signals_resolved": "자동으로 종료되었습니다: 근거가 된 시그널이 모두 해결되었고 아무도 시작하지 않았습니다",
           "signals_linked": "{count, plural, other {#개의 새로운 시그널}} 연결됨",
           "status_changed": "상태가 {to}(으)로 변경됨",
           "assigned": "담당자 변경됨",
@@ -5260,6 +5287,7 @@
         "triggeredBy": "{count, plural, other {#개 신호}}에서 통합됨",
         "dismissedBecause": "무시됨: {reason}.",
         "replaced": "같은 종류의 더 새로운 액션으로 대체되었습니다. 30일 동안 아무도 이 액션을 진행하지 않아 새로운 발견으로 새 액션이 열렸습니다.",
+        "signalsResolved": "자동으로 종료되었습니다: 근거가 된 시그널이 모두 해결되었고 아무도 시작하지 않았습니다. 문제가 다시 나타나면 새 액션이 열립니다.",
         "readings": "종료 후 확인된 수치: {list}.",
         "reading": "{day}일차, {outcome}",
         "finalOn": "최종 수치 측정일은 {day}일차입니다.",
@@ -5510,6 +5538,29 @@
     "sendFailed": "메시지를 보내지 못했습니다"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{engine}의 {name}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "답변이 아니라 주로 변경된 프롬프트 목록 때문입니다.",
+        "same_prompts": "같은 프롬프트에서도 변화가 있었습니다.",
+        "cannot_compare": "두 기간 모두에서 질문한 프롬프트가 너무 적어 비교할 수 없습니다.",
+        "no_detail": "이 변화는 이제 두 값만 확인할 수 있습니다."
+      },
+      "countedAll": "이 변화는 당시 전체 프롬프트를 기준으로 집계되었습니다.",
+      "whereRose": "{name}: 가장 많이 상승한 곳",
+      "whereFell": "{name}: 가장 많이 하락한 곳",
+      "noMoved": "단독으로 크게 변한 프롬프트는 없습니다.",
+      "tookPlace": "경쟁사가 내 자리를 차지한 곳",
+      "tookCitations": "내 사이트 대신 경쟁사가 인용된 곳",
+      "notTaken": "{name}: 비교한 프롬프트에서 내 자리를 차지하지 않았습니다.",
+      "noneTook": "확인한 프롬프트에서 내 자리를 차지한 경쟁사는 없습니다.",
+      "citedNow": "이전에는 없었고 지금 인용되는 페이지",
+      "ownLost": "더 이상 인용되지 않는 내 페이지",
+      "site": "변경된 내 인용 페이지",
+      "competitor": "경쟁사",
+      "answers": "{count, plural, other {답변 #개}}"
+    },
     "aria": "변동 원인 분석",
     "versus": "{now}, 이전 기간 {before}",
     "was": "이전 {value}",
@@ -7034,7 +7085,8 @@
         "table": "표",
         "prompt": "Prompt",
         "page": "페이지",
-        "task": "Action Center 작업"
+        "task": "Action Center 작업",
+        "change": "급격한 변화"
       }
     },
     "plus": {
@@ -11208,6 +11260,7 @@
       "autoPerRun": "자동 · 실행당 {perRun}개 페이지",
       "howItWorks": "이용 방식",
       "how1": "현재 플랜에는 <b>월 {limit}회의 감사</b>가 포함되어 있습니다.",
+      "howExtra": "콘텐츠 팩으로 이번 결제 월에 <b>{extra}</b>회가 추가됩니다.",
       "how2": "<b>{share}%</b>는 자동으로 실행됩니다. 결제 주기의 1일, 7일, 14일, 21일, 28일에 우선순위가 가장 높은 페이지를 대상으로 각각 <b>{runShare}%</b>씩 진행됩니다.",
       "how3": "나머지 <b>{rest}%</b>는 직접 사용할 수 있습니다. 개별 URL을 감사하거나 기회 탭에서 대량으로 실행하세요.",
       "how4": "{limit}회를 모두 보유하려면 <settings>설정</settings>에서 자동 감사를 끄세요.",
@@ -13496,7 +13549,7 @@
       "title": "급격한 변화",
       "held": "최근 3일 또는 7일 동안 유지됨, 그 전 28일 대비",
       "infoLabel": "급격한 변화 안내",
-      "info": "브랜드의 마지막 실행 후 하루에 한 번 확인합니다. AI 플랫폼마다 따로 비교하므로 하루만 튀는 값은 여기에 표시되지 않습니다. 변화는 7일 동안 표시됩니다. 기준값은 설정 › 알림에서 정합니다.",
+      "info": "브랜드의 마지막 실행 후 하루에 한 번 확인합니다. AI 플랫폼마다 따로 비교하므로 하루만 튀는 값은 여기에 표시되지 않습니다. 두 기간 모두에서 질문한 프롬프트만 집계하므로, 프롬프트를 추가하거나 일시 중지해도 변화로 표시되지 않습니다. 변화는 7일 동안 표시됩니다. 기준값은 설정 › 알림에서 정합니다.",
       "settings": "알림 설정",
       "counts": "<rise>상승 {up}</rise> · <fall>하락 {down}</fall>",
       "metrics": {
@@ -13524,7 +13577,8 @@
       "compare": "비교",
       "why": "이유 보기",
       "whyQuestion": "{platform}에서 우리 {metric}이(가) 왜 바뀌었나요? {window} {current}, 이전 28일 {baseline}. 답변과 그 자리를 차지한 경쟁사를 보여 주세요.",
-      "whyRivalQuestion": "{platform}에서 {name}의 {metric}이(가) 왜 올랐나요? {window} {current}, 이전 {baseline}. 그들이 우리 자리를 차지한 답변을 보여 주세요.",
+      "whyRivalQuestion": "{platform}에서 {name}의 {metric}이(가) 왜 올랐나요? {window} {current}, 이전 28일 {baseline}. 그들이 우리 자리를 차지한 답변을 보여 주세요.",
+      "chatDays": "{days} vs 그 전 28일",
       "close": "이 변화를 일주일 동안 숨기기",
       "moreBoth": "상승 {up}개 · 하락 {down}개 더 보기",
       "moreUp": "상승 {count}개 더 보기",
@@ -21499,7 +21553,8 @@
         "runs": "실행 수",
         "added": "추가됨",
         "lastRun": "최근 실행",
-        "perDay": "빈도"
+        "perDay": "빈도",
+        "source": "소스"
       },
       "picker": {
         "button": "열 · {count}",
@@ -21543,7 +21598,8 @@
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다.",
         "prompt": "사람들이 AI에게 묻는 것.",
         "topic": "사람들이 AI에게 묻는 주제.",
-        "perDay": "이 Prompt를 각 플랫폼에서 질문하는 빈도: 매일, 하루 여러 번, 또는 주 1회 지정한 요일. 주간 Prompt는 플랜에서 위치의 1/5로 계산됩니다."
+        "perDay": "이 Prompt를 각 플랫폼에서 질문하는 빈도: 매일, 하루 여러 번, 또는 주 1회 지정한 요일. 주간 Prompt는 플랜에서 위치의 1/5로 계산됩니다.",
+        "source": "Prompt가 추가된 경로입니다. 직접 입력, 가져오기, 또는 제안과 그 근거 데이터를 보여 줍니다. ‘바로 추가됨’은 소스가 기록되지 않았다는 뜻입니다."
       },
       "improving": {
         "label": "{code} · 개선 중",
@@ -22443,6 +22499,28 @@
       "cellDaily": "{count, plural, one {매일} other {하루 #회}}",
       "cellWeekly": "매주 · {day}",
       "next": "다음: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "직접 입력",
+        "import": "가져옴",
+        "library": "Prompt 라이브러리",
+        "setup": "브랜드 설정",
+        "topic": "토픽별",
+        "url": "URL에서",
+        "paa": "다른 사용자가 함께 찾은 질문",
+        "chat": "채팅",
+        "mcp": "MCP",
+        "unknown": "바로 추가됨"
+      },
+      "category": "카테고리: {name}",
+      "product": "제품: {name}",
+      "suggestedAfter": "답변 {count}개 후 제안됨",
+      "filterTitle": "한 소스에서 추가된 Prompt만 표시합니다.",
+      "loading": "소스를 읽는 중…",
+      "unavailable": "지금은 소스를 읽을 수 없습니다.",
+      "none": "이 목록에는 ‘{source}’에서 추가된 Prompt가 없습니다.",
+      "showAll": "모든 소스 표시"
     }
   },
   "promptDemand": {
@@ -24597,6 +24675,7 @@
     "executiveSummary": "경영진 요약 보고서",
     "kpi": {
       "visibilityScore": "가시성 점수",
+      "visibilityRate": "가시성 비율",
       "scoreValue": "{score}/100",
       "promptsWithMention": "언급된 Prompts",
       "promptsWithMentionSub": "전체 {total}개 중 {visible}개 Prompts",
@@ -25495,7 +25574,10 @@
         "integration": "연동",
         "share": "공유 링크",
         "notification": "알림",
-        "agent": "에이전트 및 스킬"
+        "agent": "에이전트 및 스킬",
+        "site_audit": "사이트 감사",
+        "export": "파일 내보내기",
+        "import": "가져오기"
       },
       "columns": {
         "when": "시간",
@@ -25619,6 +25701,16 @@
           "run_ended": "{name} 에이전트를 실행했습니다",
           "run_ended_deleted": "이후 삭제된 에이전트를 실행했습니다",
           "skill_used": "{name} 스킬을 사용했습니다"
+        },
+        "export": {
+          "downloaded": "데이터를 파일로 내보냈습니다",
+          "sent": "데이터를 {app}(으)로 내보냈습니다"
+        },
+        "import": {
+          "added": "데이터를 가져왔습니다"
+        },
+        "site_audit": {
+          "started": "{count, plural, other {#개 페이지}}의 사이트 감사를 시작했습니다"
         }
       },
       "streamHttps": "HTTPS 엔드포인트",
@@ -25663,7 +25755,34 @@
         "agent": "다른 에이전트가 시작함"
       },
       "runSkills": "{count, plural, other {스킬: {list}}}",
-      "skillPickedByChat": "채팅이 선택함"
+      "skillPickedByChat": "채팅이 선택함",
+      "transferRows": "{count, plural, other {#개 행}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "추천",
+        "topics": "주제",
+        "fanouts": "Fan-out",
+        "answers": "답변",
+        "citations": "인용",
+        "mentions": "멘션",
+        "competitors": "경쟁사",
+        "products": "제품",
+        "traffic": "AI 트래픽",
+        "audit": "사이트 감사",
+        "opportunities": "콘텐츠 기회",
+        "content": "콘텐츠",
+        "signals": "시그널",
+        "actions": "액션",
+        "reports": "보고서",
+        "dashboards": "대시보드",
+        "ads": "광고",
+        "chat": "채팅",
+        "activity_log": "활동 로그",
+        "keywords": "키워드",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI 봇 로그",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "SIEM으로 스트리밍",
@@ -26086,7 +26205,7 @@
       "new": "새 기능",
       "description": "브랜드나 경쟁사의 수치가 AI 플랫폼에서 급격히 바뀌면 알려 드립니다. 브랜드의 마지막 실행 후 하루에 한 번, 최근 3일과 7일을 그 전 28일과 비교하므로 하루만 튀는 값으로는 알림이 가지 않습니다.",
       "infoLabel": "변화를 찾는 방법",
-      "info": "AI 플랫폼마다 따로 비교합니다. 변화는 한 번만 알리며, 같은 변화는 7일 동안 다시 알리지 않습니다. 답변이 너무 적은 기간은 비교하지 않습니다.",
+      "info": "AI 플랫폼마다 따로 비교합니다. 두 기간 모두에서 질문한 프롬프트만 집계하므로, 프롬프트를 추가하거나 일시 중지해도 변화로 표시되지 않습니다. 변화는 한 번만 알리며, 같은 변화는 7일 동안 다시 알리지 않습니다. 답변이 너무 적은 기간은 비교하지 않습니다.",
       "competitorsTracked": "{count, plural, =0 {추적 중인 경쟁사 없음} other {경쟁사 #개 추적 중}}",
       "toggle": "{brand} 변화 알림",
       "on": "켜짐",
@@ -26173,7 +26292,6 @@
       "label": "언어",
       "automatic": "자동 ({language})",
       "hint": "Ansvisor 화면에 사용되는 언어이며, 나에게만 적용됩니다. 브랜드 콘텐츠 언어는 변경되지 않습니다.",
-      "loading": "언어를 불러오는 중…",
       "moreSoon": "더 많은 언어가 곧 추가될 예정입니다.",
       "preview": "직원 및 테스트 빌드에서는 아직 번역되지 않은 언어도 볼 수 있습니다. 텍스트가 없는 부분은 영문으로 표시됩니다.",
       "saved": "언어가 저장되었습니다",
@@ -26436,6 +26554,8 @@
         "brands": "{count, plural, =0 {추가 브랜드 없음} other {추가 브랜드 #개}}",
         "dueToday": "오늘 결제 금액",
         "dueTodayNote": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼, 콘텐츠 팩은 전액이 청구됩니다.",
+        "dueTodayPacks": "전액이 한 번만 청구됩니다.",
+        "dueTodayPlan": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼 청구됩니다.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} 추가)",
         "volumeDiscount": "볼륨 할인 ({percent}%)",
@@ -26502,7 +26622,9 @@
         "undoAll": "모든 변경 사항 취소",
         "dueToday": "오늘 결제 금액: 이번 기간의 남은 기간 동안 추가된 항목의 요금이며, 검토 및 결제 화면에 표시됩니다.",
         "dueTodayAmount": "오늘 결제: 추가 항목의 이번 기간 남은 기간분 <b>{price}</b>.",
-        "dueTodayUntil": "오늘 결제: <b>{price}</b>, {date}까지 남은 일수분만 결제됩니다. {date}부터는 위의 {interval, select, year {연간} other {월간}} 합계를 결제합니다."
+        "dueTodayUntil": "오늘 결제: <b>{price}</b>, {date}까지 남은 일수분만 결제됩니다. {date}부터는 위의 {interval, select, year {연간} other {월간}} 합계를 결제합니다.",
+        "dueTodayPacks": "오늘 결제: <b>{price}</b>, 전액이 한 번만 청구됩니다.",
+        "dueTodayMixed": "오늘 결제: <b>{price}</b>. 요금제 추가 항목은 이번 기간의 남은 기간분, 콘텐츠 팩은 전액입니다."
       }
     },
     "cancelsOn": "구독이 {date}에 종료됩니다",
@@ -29995,6 +30117,10 @@
       },
       "opencart": {
         "name": "OpenCart",
+        "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
+      },
+      "prestashop": {
+        "name": "PrestaShop",
         "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
       },
       "magento": {

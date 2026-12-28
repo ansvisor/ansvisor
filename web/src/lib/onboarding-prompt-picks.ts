@@ -1,4 +1,5 @@
 import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
+import type { PromptOrigin } from '@/lib/prompt-origin';
 
 /** How many of the suggested prompts the onboarding prompts step ticks at first. */
 export const DEFAULT_PICKED_PROMPTS = 18;
@@ -10,8 +11,16 @@ export interface PromptPick {
   stage?: FunnelStage | null;
   /** It came from another tool's file (#3841), with the file's tags and countries. */
   fromFile?: boolean;
+  /** The person typed it on the step. */
+  typed?: boolean;
   tags?: string[];
   regions?: string[];
+}
+
+/** Where a prompt of the step comes from, kept with it when it is saved (00751). */
+export function pickOrigin(pick: PromptPick, topic: string): PromptOrigin {
+  if (pick.fromFile) return { source: 'import' };
+  return pick.typed ? { source: 'manual' } : { source: 'setup', detail: topic };
 }
 
 export interface TopicPromptPicks {

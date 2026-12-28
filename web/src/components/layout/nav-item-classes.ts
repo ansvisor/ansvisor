@@ -34,10 +34,11 @@ export const NAV_HOVER = 'hover:bg-sidebar-accent hover:text-sidebar-accent-fore
 /**
  * A menu group's title (ANALYTICS, EXECUTION): near-black and semibold in
  * light mode, so the sections read at a glance on the menu (owner,
- * 7 Dec 2026, option D); its hint line stays grey. Dark mode keeps it grey.
+ * 7 Dec 2026, option D); its hint line stays grey. Dark mode has it in the gold
+ * of Guide's edge (owner, 28 Dec 2026): in grey it was lost among the items.
  */
 export const NAV_GROUP_TITLE =
-  'text-xs font-semibold uppercase tracking-wider text-foreground dark:font-medium dark:text-muted-foreground';
+  'text-xs font-semibold uppercase tracking-wider text-foreground dark:font-medium dark:text-gold';
 
 /** The quieter line under a menu group's title: what the group helps a team do. */
 export const NAV_GROUP_HINT = 'text-[11px] leading-4 text-muted-foreground';

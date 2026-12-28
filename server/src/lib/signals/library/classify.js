@@ -113,13 +113,15 @@ export function groupPrompts(prompts, t) {
  * is: a topic that went from 60% to 45% coverage is slipping even though 45%
  * would be a fine place to be for a topic that had never been higher.
  */
-export function classifyTopic({ tracked, visible, prevTracked, prevVisible }, t) {
+export function classifyTopic({ tracked, visible, both, bothVisible, bothPrevVisible }, t) {
   if (tracked < t.topicMinPrompts) return null;
   const cur = ratio(visible, tracked);
-  const prev = ratio(prevVisible, prevTracked);
+  // A decline is the same prompts' (asked in both weeks): prompts added or
+  // taken away change the coverage without an answer changing.
+  const prev = ratio(bothPrevVisible, both);
 
-  if (prevTracked >= t.topicMinPrompts && prev > 0) {
-    const fall = (prev - cur) / prev;
+  if (both >= t.topicMinPrompts && prev > 0) {
+    const fall = (prev - ratio(bothVisible, both)) / prev;
     if (prev >= t.topicLeadershipCoverage && fall >= t.slipRatio && fall < t.dropRatio) {
       return 'topic_slipping';
     }
@@ -138,8 +140,9 @@ export function topicCoverage(prompts, t) {
       topicId: p.topic_id,
       tracked: 0,
       visible: 0,
-      prevTracked: 0,
-      prevVisible: 0,
+      both: 0,
+      bothVisible: 0,
+      bothPrevVisible: 0,
       prompts: [],
       mapped: 0,
     };
@@ -147,9 +150,10 @@ export function topicCoverage(prompts, t) {
       e.tracked += 1;
       if (p.cur_mention_days > 0) e.visible += 1;
     }
-    if (p.prev_days >= t.promptMinDays) {
-      e.prevTracked += 1;
-      if (p.prev_mention_days > 0) e.prevVisible += 1;
+    if (isTracked(p, t) && p.prev_days >= t.promptMinDays) {
+      e.both += 1;
+      if (p.cur_mention_days > 0) e.bothVisible += 1;
+      if (p.prev_mention_days > 0) e.bothPrevVisible += 1;
     }
     if (p.has_target_url) e.mapped += 1;
     e.prompts.push(p);
@@ -196,16 +200,20 @@ export function classifyCountryGap(regions, t) {
  *
  * Leading and gaining are separate kinds and a competitor can be both: one is
  * a standing gap to close, the other a trend to answer, and the specification
- * gives them separate work.
+ * gives them separate work. The lead is over every answer; the gain is
+ * `week`, their mentions on the prompts asked in both weeks.
  */
 export function classifyCompetitor(c, brandMentions, t) {
   const kinds = [];
   const cur = c.cur_mentions ?? 0;
-  const prev = c.prev_mentions ?? 0;
+  const { cur: weekCur = 0, prev: weekPrev = 0 } = c.week ?? {};
   if (cur >= t.competitorLeadMinMentions && cur >= brandMentions * t.competitorLeadMultiple) {
     kinds.push('competitor_leads');
   }
-  if (prev >= t.competitorMomentumMin && (cur - prev) / prev >= t.competitorMomentumRatio) {
+  if (
+    weekPrev >= t.competitorMomentumMin &&
+    (weekCur - weekPrev) / weekPrev >= t.competitorMomentumRatio
+  ) {
     kinds.push('competitor_momentum');
   }
   return kinds;

@@ -122,7 +122,9 @@
       "impact": "Auswirkung",
       "score": "Score",
       "relatedPrompt": "Zugehöriger Prompt",
-      "suggested": "Vorgeschlagen"
+      "suggested": "Vorgeschlagen",
+      "source": "Quelle",
+      "sourceDetail": "Details zur Quelle"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Content-Paket · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Ungefähr eines davon",
     "pages": "<b>{count, number}</b> neue Seiten",
     "optimizations": "<b>{count, number}</b> optimierte Seiten",
     "faqPages": "<b>{count, number}</b> Seiten mit FAQ",
     "also": "Außerdem +{opportunities} Content-Opportunities und +{briefs} Briefings",
+    "audits": "+{count, number} Website-Audits",
     "usage": "{multiplier}x KI-Nutzung, auch für den Chat",
     "terms": "Einmalzahlung · bis {date} · verlängert sich nicht",
-    "termsNoDate": "Einmalzahlung · bis zur Tarifverlängerung · verlängert sich nicht",
+    "termsNoDate": "Einmalzahlung · nur für den aktuellen Abrechnungsmonat · verlängert sich nicht",
     "info": "Wofür ein Paket reicht",
     "infoText": "Die Zahlen sind ungefähre Obergrenzen. Neue Seiten, Optimierungen und FAQ teilen sich ein Paket. Längere Seiten und der Chat verbrauchen mehr davon. Je {per} Seiten mit FAQ verbrauchen außerdem eine seiner Content-Opportunities.",
     "until": "Bis {date}",
     "add": "Paket hinzufügen",
+    "fewer": "Ein Paket weniger: {pack}",
+    "more": "Ein Paket mehr: {pack}",
     "ask": "Ein Content-Paket kaufen",
     "done": "Paket gekauft. Es zählt, sobald die Zahlung bestätigt ist.",
-    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten, bis sich Ihr Tarif verlängert."
+    "doneMore": "Pakete gekauft. Sie zählen, sobald die Zahlung bestätigt ist.",
+    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten auf den nächsten Abrechnungsmonat."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Betrag wird dem aktuellen Zeitraum bis zur Verlängerung Ihres Tarifs hinzugefügt.",
+        "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Kauf zählt nur im aktuellen Abrechnungsmonat.",
         "pay": "{price} bezahlen",
         "cancel": "Abbrechen",
         "paying": "Zahlung läuft…",
@@ -2549,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Berechnet mit den Prompts, die in beiden Wochen gestellt wurden.",
       "sharp_drop": {
         "title": "Sichtbarkeit stark gesunken",
         "description": "Sie waren in {from} % der Antworten sichtbar, jetzt in {to} %."
@@ -2970,6 +2978,7 @@
       "tags": {
         "signals": "{count, plural, one {1 Signal} other {# Signale}}",
         "signalResolved": "Signal behoben, prüfen",
+        "closedSignalsResolved": "Geschlossen: Signale behoben",
         "prompts": "{count, plural, one {1 Prompt} other {# Prompts}}",
         "pages": "{count, plural, one {1 Seite} other {# Seiten}}",
         "sources": "{count, plural, one {# Quelle} other {# Quellen}}",
@@ -3349,6 +3358,7 @@
         "affectedPage": "Seite",
         "affectedCompetitor": "Mitbewerber",
         "affectedTopic": "Thema",
+        "affectedSource": "Website",
         "type": "Typ",
         "entity": "Betroffen",
         "signal": "Signal",
@@ -3372,7 +3382,8 @@
           "pages": "{count, plural, one {Seite} other {Seiten}}",
           "platforms": "{count, plural, one {Plattform} other {Plattformen}}",
           "competitors": "{count, plural, one {Mitbewerber} other {Mitbewerber}}",
-          "topics": "{count, plural, one {Thema} other {Themen}}"
+          "topics": "{count, plural, one {Thema} other {Themen}}",
+          "sources": "{count, plural, one {Website} other {Websites}}"
         },
         "tabs": {
           "overview": "Übersicht",
@@ -3420,6 +3431,8 @@
           "issues": "Probleme",
           "competitors": "Mitbewerber",
           "topics": "Themen",
+          "sources": "Websites",
+          "examplePrompts": "Beispiel-Prompts",
           "more": "{shown} von {total} angezeigt",
           "empty": "Für diese Aktion wurden keine Einträge erfasst.",
           "demand": "Nachfrage"
@@ -3453,6 +3466,7 @@
             "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
             "pages": "{count, plural, one {# Seite} other {# Seiten}}",
             "topics": "Prompts in {count, plural, one {# Thema} other {# Themen}}",
+            "sources": "{count, plural, one {# Website} other {# Websites}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "Prompts in {label}",
@@ -3461,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {Prompt} other {Prompts}}",
             "pages": "{count, plural, one {Seite} other {Seiten}}",
-            "topics": "{count, plural, one {Thema} other {Themen}}"
+            "topics": "{count, plural, one {Thema} other {Themen}}",
+            "sources": "{count, plural, one {Website} other {Websites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {beide {noun}} other {alle # {noun}}}",
@@ -3495,6 +3510,11 @@
             "mentionLossAll": "In KI-Antworten wird Ihre Marke nicht mehr genannt{platforms}{when}.",
             "mentionGap": "KI-Antworten auf {subject} nennen Ihre Marke, ohne Sie zu zitieren{platforms}{when}.",
             "mentionGapAll": "KI-Antworten nennen Ihre Marke, ohne Sie zu zitieren{platforms}{when}.",
+            "sourcePresence": "KI-Antworten zitieren {subject} und nennen Sie nicht.",
+            "sourceRare": "KI-Antworten zitieren {subject} häufig und nennen Sie selten.",
+            "sourceLinks": "KI-Antworten, die Sie nennen, zitieren {subject}.",
+            "topicLoss": "Ihre KI-Sichtbarkeit für {subject} ist gesunken{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Ihre KI-Sichtbarkeit für {subject} liegt bei {now} %} other {Ihre KI-Sichtbarkeit für {subject} ist niedrig}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {liegt} other {liegen}}} other {Ein Mitbewerber liegt}} bei {subject} vor Ihnen{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {liegt} other {liegen}}} other {Ein Mitbewerber liegt}} vor Ihnen{platforms}{when}.",
             "competitorAhead": "Sie haben {competitor} bei {subject} überholt{platforms}{when}.",
@@ -3503,6 +3523,7 @@
             "trafficLossAll": "KI-Besuche auf Ihrer Website sind gesunken{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {erzielt} other {erzielen}} weniger KI-Besuche als möglich{when}.",
             "trafficGapAll": "Ihre Seiten erzielen weniger KI-Besuche als möglich{when}.",
+            "noAiVisits": "{subject} {count, plural, one {erhält} other {erhalten}} keine KI-Besuche.",
             "trafficGain": "KI-Besuche auf {subject} sind gestiegen{fromTo}{when}.",
             "trafficGainAll": "KI-Besuche auf Ihrer Website sind gestiegen{fromTo}{when}.",
             "searchLoss": "Google-Suchklicks auf {subject} sind gesunken{when}.",
@@ -3535,6 +3556,10 @@
             "mentionLossAll": "Wieder namentlich in KI-Antworten{platforms} bis {date} genannt.",
             "mentionGap": "Zitiert, nicht nur genannt, auf {scope} bis {date}.",
             "mentionGapAll": "Zitiert, nicht nur genannt, in KI-Antworten{platforms} bis {date}.",
+            "sourcePresence": "Genannt auf {scope} bis {date}.",
+            "sourceLinks": "Links zu Ihren Seiten von {scope} bis {date}.",
+            "topicLoss": "{hasRate, select, yes {KI-Sichtbarkeit für {subject} wieder bei {target} %} other {KI-Sichtbarkeit für {subject} wieder auf dem früheren Stand}} bis {date}.",
+            "topicGap": "{hasRate, select, yes {KI-Sichtbarkeit für {subject} bei {target} %} other {KI-Sichtbarkeit für {subject} um {points} Prozentpunkte höher}} bis {date}.",
             "competitorBehind": "Vor {competitor} auf {scope} bis {date}.",
             "competitorBehindAll": "Wieder vor {competitor}{platforms} bis {date}.",
             "competitorAhead": "Weiterhin vor {competitor} auf {scope} bis {date}.",
@@ -3543,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {KI-Besuche wieder bei {before}} other {KI-Besuche zurück}} bis {date}.",
             "trafficGap": "Mehr KI-Besuche auf {scope} bis {date}.",
             "trafficGapAll": "Mehr KI-Besuche auf Ihren Seiten bis {date}.",
+            "noAiVisits": "Erste KI-Besuche auf {scope} bis {date}.",
             "trafficGain": "{hasVisits, select, yes {KI-Besuche auf {subject} bei mindestens {now}} other {KI-Besuche auf {scope} gehalten}} bis {date}.",
             "trafficGainAll": "{hasVisits, select, yes {KI-Besuche bei mindestens {now}} other {KI-Besuche gehalten}} bis {date}.",
             "searchLoss": "Suchklicks auf {scope} bis {date} zurückgewinnen.",
@@ -3581,6 +3607,7 @@
           "reopened": "Aktion wiedereröffnet — Bedingung tritt erneut auf",
           "replaced": "Durch eine neuere Aktion derselben Art ersetzt: Seit 30 Tagen hatte niemand daran gearbeitet",
           "replaces": "Anstelle einer älteren Aktion derselben Art geöffnet, an der seit 30 Tagen niemand gearbeitet hatte",
+          "signals_resolved": "Automatisch geschlossen: Alle zugrunde liegenden Signale waren behoben, und niemand hatte damit begonnen",
           "signals_linked": "{count, plural, one {1 neues Signal verknüpft} other {# neue Signale verknüpft}}",
           "status_changed": "Status in {to} geändert",
           "assigned": "Zuweisung geändert",
@@ -5289,6 +5316,7 @@
         "triggeredBy": "Zusammengefasst aus {count, plural, one {# Signal} other {# Signalen}}",
         "dismissedBecause": "Verworfen: {reason}.",
         "replaced": "Durch eine neuere Aktion derselben Art ersetzt: Seit 30 Tagen hatte niemand daran gearbeitet, daher haben die neuen Befunde eine neue geöffnet.",
+        "signalsResolved": "Automatisch geschlossen: Alle zugrunde liegenden Signale waren behoben, und niemand hatte damit begonnen. Tritt das Problem erneut auf, wird eine neue Aktion geöffnet.",
         "readings": "Nach Abschluss erfasst: {list}.",
         "reading": "Tag {day}, {outcome}",
         "finalOn": "Die finale Erfassung erfolgt an Tag {day}.",
@@ -5539,6 +5567,29 @@
     "sendFailed": "Nachricht konnte nicht gesendet werden"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} auf {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Vor allem die geänderte Prompt-Liste, nicht die Antworten.",
+        "same_prompts": "Auch bei denselben Prompts gab es die Veränderung.",
+        "cannot_compare": "Zu wenige Prompts wurden in beiden Zeiträumen gestellt, um sie zu vergleichen.",
+        "no_detail": "Für diese Veränderung sind nur noch die beiden Werte lesbar."
+      },
+      "countedAll": "Diese Veränderung wurde damals über alle Prompts gezählt.",
+      "whereRose": "Wo {name} am stärksten zugelegt hat",
+      "whereFell": "Wo {name} am stärksten gefallen ist",
+      "noMoved": "Kein einzelner Prompt hat sich stark verändert.",
+      "tookPlace": "Wo ein Wettbewerber Ihren Platz übernommen hat",
+      "tookCitations": "Wo ein Wettbewerber statt Ihnen zitiert wird",
+      "notTaken": "{name} hat bei den verglichenen Prompts Ihren Platz nicht übernommen.",
+      "noneTook": "Kein Wettbewerber hat bei den gelesenen Prompts Ihren Platz übernommen.",
+      "citedNow": "Jetzt zitiert, vorher nicht",
+      "ownLost": "Ihre Seiten, die nicht mehr zitiert werden",
+      "site": "Ihre zitierten Seiten, die sich geändert haben",
+      "competitor": "Wettbewerber",
+      "answers": "{count, plural, one {# Antwort} other {# Antworten}}"
+    },
     "aria": "Warum hat es sich verändert",
     "versus": "{now} ggü. {before}",
     "was": "vorher {value}",
@@ -7063,7 +7114,8 @@
         "table": "Tabelle",
         "prompt": "Prompt",
         "page": "Seite",
-        "task": "Aktionszentrum-Aufgabe"
+        "task": "Aktionszentrum-Aufgabe",
+        "change": "Starke Veränderung"
       }
     },
     "plus": {
@@ -11237,6 +11289,7 @@
       "autoPerRun": "Automatisch · {perRun} Seiten pro Durchlauf",
       "howItWorks": "So funktioniert es",
       "how1": "Ihr Tarif umfasst <b>{limit} Audits pro Monat</b>.",
+      "howExtra": "Content-Pakete ergänzen in diesem Abrechnungsmonat <b>{extra}</b> weitere.",
       "how2": "<b>{share} %</b> laufen automatisch: <b>{runShare} %</b> an den Tagen 1, 7, 14, 21 und 28 Ihres Abrechnungsmonats auf den Seiten mit höchster Priorität.",
       "how3": "Die anderen <b>{rest} %</b> stehen Ihnen frei zur Verfügung: für eine einzelne URL oder per Massenprüfung aus den Opportunities.",
       "how4": "Deaktivieren Sie das automatische Audit in den <settings>Einstellungen</settings>, um alle {limit} zu behalten.",
@@ -13525,7 +13578,7 @@
       "title": "Starke Veränderungen",
       "held": "über die letzten 3 oder 7 Tage anhaltend, im Vergleich zu den 28 Tagen davor",
       "infoLabel": "Über starke Veränderungen",
-      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
+      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
       "settings": "Benachrichtigungseinstellungen",
       "counts": "<rise>{up} hoch</rise> · <fall>{down} runter</fall>",
       "metrics": {
@@ -13553,7 +13606,8 @@
       "compare": "Vergleichen",
       "why": "Warum?",
       "whyQuestion": "Warum hat sich unsere {metric} auf {platform} verändert: {current} in den {window} gegenüber {baseline} in den 28 Tagen davor? Zeig mir die Antworten und den Wettbewerber, der den Platz übernommen hat.",
-      "whyRivalQuestion": "Warum ist die {metric} von {name} auf {platform} gestiegen: {current} in den {window} gegenüber {baseline} davor? Zeig mir die Antworten, in denen sie unseren Platz übernommen haben.",
+      "whyRivalQuestion": "Warum ist die {metric} von {name} auf {platform} gestiegen: {current} in den {window} gegenüber {baseline} in den 28 Tagen davor? Zeig mir die Antworten, in denen sie unseren Platz übernommen haben.",
+      "chatDays": "{days} ggü. den 28 Tagen davor",
       "close": "Diese Veränderung eine Woche ausblenden",
       "moreBoth": "{up} weitere hoch · {down} weitere runter anzeigen",
       "moreUp": "{count} weitere hoch anzeigen",
@@ -21528,7 +21582,8 @@
         "runs": "Durchläufe",
         "added": "Hinzugefügt",
         "lastRun": "Letzter Durchlauf",
-        "perDay": "Häufigkeit"
+        "perDay": "Häufigkeit",
+        "source": "Quelle"
       },
       "picker": {
         "button": "Spalten · {count}",
@@ -21572,7 +21627,8 @@
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde.",
         "prompt": "Was Menschen KI fragen.",
         "topic": "Worüber Menschen KI fragen.",
-        "perDay": "Wie oft dieser Prompt auf jeder Plattform gestellt wird: täglich, mehrmals am Tag oder wöchentlich an einem Tag. Ein wöchentlicher Prompt zählt 1/5 seiner Standorte in Ihrem Plan."
+        "perDay": "Wie oft dieser Prompt auf jeder Plattform gestellt wird: täglich, mehrmals am Tag oder wöchentlich an einem Tag. Ein wöchentlicher Prompt zählt 1/5 seiner Standorte in Ihrem Plan.",
+        "source": "Woher der Prompt stammt: eingetippt, importiert oder aus einem Vorschlag samt den Daten dahinter. „Direkt hinzugefügt“ heißt, dass die Quelle nicht erfasst wurde."
       },
       "improving": {
         "label": "{code} · Verbessern",
@@ -22472,6 +22528,28 @@
       "cellDaily": "{count, plural, one {Täglich} other {#× am Tag}}",
       "cellWeekly": "Wöchentlich · {day}",
       "next": "Nächster: {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Manuell hinzugefügt",
+        "import": "Importiert",
+        "library": "Prompt-Bibliothek",
+        "setup": "Marken-Einrichtung",
+        "topic": "Nach Thema",
+        "url": "Aus URL",
+        "paa": "Ähnliche Fragen",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Direkt hinzugefügt"
+      },
+      "category": "Kategorie: {name}",
+      "product": "Produkt: {name}",
+      "suggestedAfter": "{count, plural, one {Nach # Antwort vorgeschlagen} other {Nach # Antworten vorgeschlagen}}",
+      "filterTitle": "Zeigt die Prompts, die aus einer Quelle hinzugefügt wurden.",
+      "loading": "Quellen werden gelesen…",
+      "unavailable": "Die Quellen können gerade nicht gelesen werden.",
+      "none": "Kein Prompt in dieser Liste stammt aus der Quelle „{source}“.",
+      "showAll": "Alle Quellen anzeigen"
     }
   },
   "promptDemand": {
@@ -24626,6 +24704,7 @@
     "executiveSummary": "Executive Summary",
     "kpi": {
       "visibilityScore": "Sichtbarkeitsscore",
+      "visibilityRate": "Sichtbarkeitsrate",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts mit Erwähnung",
       "promptsWithMentionSub": "{visible} von {total} Prompts",
@@ -25524,7 +25603,10 @@
         "integration": "Integrationen",
         "share": "Freigabelinks",
         "notification": "Benachrichtigungen",
-        "agent": "Agenten und Skills"
+        "agent": "Agenten und Skills",
+        "site_audit": "Website-Audit",
+        "export": "Dateiexporte",
+        "import": "Importe"
       },
       "columns": {
         "when": "Wann",
@@ -25648,6 +25730,16 @@
           "run_ended": "Hat den Agenten {name} ausgeführt",
           "run_ended_deleted": "Hat einen inzwischen gelöschten Agenten ausgeführt",
           "skill_used": "Hat den Skill {name} verwendet"
+        },
+        "export": {
+          "downloaded": "Hat Daten in eine Datei exportiert",
+          "sent": "Hat Daten nach {app} exportiert"
+        },
+        "import": {
+          "added": "Hat Daten importiert"
+        },
+        "site_audit": {
+          "started": "Hat ein Website-Audit für {count, plural, one {# Seite} other {# Seiten}} gestartet"
         }
       },
       "streamHttps": "HTTPS-Endpunkt",
@@ -25692,7 +25784,34 @@
         "agent": "Von einem anderen Agenten gestartet"
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
-      "skillPickedByChat": "Vom Chat ausgewählt"
+      "skillPickedByChat": "Vom Chat ausgewählt",
+      "transferRows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Vorschläge",
+        "topics": "Themen",
+        "fanouts": "Fan-outs",
+        "answers": "Antworten",
+        "citations": "Zitierungen",
+        "mentions": "Erwähnungen",
+        "competitors": "Mitbewerber",
+        "products": "Produkte",
+        "traffic": "KI-Traffic",
+        "audit": "Website-Audit",
+        "opportunities": "Content-Chancen",
+        "content": "Inhalte",
+        "signals": "Signale",
+        "actions": "Aktionen",
+        "reports": "Berichte",
+        "dashboards": "Dashboards",
+        "ads": "Anzeigen",
+        "chat": "Chat",
+        "activity_log": "Aktivitätsprotokoll",
+        "keywords": "Keywords",
+        "business_hub": "Business Hub",
+        "bot_logs": "KI-Bot-Logs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "An Ihr SIEM streamen",
@@ -26115,7 +26234,7 @@
       "new": "Neu",
       "description": "Erfahren Sie, wenn sich die Zahlen einer Marke oder eines Wettbewerbers auf einer KI-Plattform stark verändern. Einmal täglich nach dem letzten Durchlauf der Marke geprüft: die letzten 3 und 7 Tage im Vergleich zu den 28 Tagen davor, ein einzelner Ausreißertag löst also nie eine Warnung aus.",
       "infoLabel": "Wie Veränderungen erkannt werden",
-      "info": "Jede KI-Plattform wird für sich verglichen. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
+      "info": "Jede KI-Plattform wird für sich verglichen. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
       "competitorsTracked": "{count, plural, =0 {Keine Wettbewerber getrackt} one {# Wettbewerber getrackt} other {# Wettbewerber getrackt}}",
       "toggle": "Veränderungswarnungen für {brand}",
       "on": "An",
@@ -26202,7 +26321,6 @@
       "label": "Sprache",
       "automatic": "Automatisch ({language})",
       "hint": "Die Sprache der Ansvisor-Oberfläche, nur für Sie. Die Inhaltssprache Ihrer Marken ändert sich nicht.",
-      "loading": "Sprachen werden geladen…",
       "moreSoon": "Weitere Sprachen folgen in Kürze.",
       "preview": "Mitarbeitende und Test-Builds sehen auch Sprachen, für die es noch keine Übersetzung gibt. Fehlender Text wird auf Englisch angezeigt.",
       "saved": "Sprache gespeichert",
@@ -26465,6 +26583,8 @@
         "brands": "{count, plural, =0 {Keine zusätzlichen Marken} one {# zusätzliche Marke} other {# zusätzliche Marken}}",
         "dueToday": "Heute fällig",
         "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie ein Content-Paket in voller Höhe.",
+        "dueTodayPacks": "Wird einmalig und in voller Höhe berechnet.",
+        "dueTodayPlan": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} hinzugefügt)",
         "volumeDiscount": "Mengenrabatt ({percent} %)",
@@ -26531,7 +26651,9 @@
         "undoAll": "Alle Änderungen rückgängig machen",
         "dueToday": "Heute fällig: die hinzugefügten Positionen für den Rest dieses Zeitraums, angezeigt unter „Prüfen und bezahlen“.",
         "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
-        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben."
+        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben.",
+        "dueTodayPacks": "Heute fällig: <b>{price}</b>, einmalig und in voller Höhe.",
+        "dueTodayMixed": "Heute fällig: <b>{price}</b>, für die Posten Ihres Tarifs der Rest dieses Zeitraums, Content-Pakete in voller Höhe."
       }
     },
     "cancelsOn": "Abonnement endet am {date}",
@@ -30024,6 +30146,10 @@
       },
       "opencart": {
         "name": "OpenCart",
+        "description": "Die Produkte Ihres Shops, ausgelesen mit eigenem Login."
+      },
+      "prestashop": {
+        "name": "PrestaShop",
         "description": "Die Produkte Ihres Shops, ausgelesen mit eigenem Login."
       },
       "magento": {

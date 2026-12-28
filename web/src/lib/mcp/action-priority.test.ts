@@ -408,6 +408,8 @@ describe('getActionFor', () => {
         dismiss_reason: 'wrong_data',
       });
       // A reason left from an earlier dismissal is not read once it moved on.
+      detail = { status: 'dismissed', validation: null, dismiss_reason: 'signals_resolved' };
+      expect(await getActionFor(auth, 'a1')).toMatchObject({ dismiss_reason: 'signals_resolved' });
       detail = { status: 'in_progress', validation: null, dismiss_reason: 'wrong_data' };
       expect(await getActionFor(auth, 'a1')).toMatchObject({ dismiss_reason: null });
     } finally {

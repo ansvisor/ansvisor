@@ -444,6 +444,7 @@ export type Database = {
           grant_bytes: number | null
           grant_opportunities: number | null
           grant_prompts: number | null
+          grant_site_audits: number | null
           grant_slots: number | null
           highlight: boolean
           id: string
@@ -471,6 +472,7 @@ export type Database = {
           grant_bytes?: number | null
           grant_opportunities?: number | null
           grant_prompts?: number | null
+          grant_site_audits?: number | null
           grant_slots?: number | null
           highlight?: boolean
           id: string
@@ -498,6 +500,7 @@ export type Database = {
           grant_bytes?: number | null
           grant_opportunities?: number | null
           grant_prompts?: number | null
+          grant_site_audits?: number | null
           grant_slots?: number | null
           highlight?: boolean
           id?: string
@@ -527,6 +530,7 @@ export type Database = {
           id: string
           organization_id: string
           product_id: string
+          quantity: number
           status: string
           stripe_checkout_session_id: string | null
           stripe_invoice_id: string | null
@@ -543,6 +547,7 @@ export type Database = {
           id?: string
           organization_id: string
           product_id: string
+          quantity?: number
           status?: string
           stripe_checkout_session_id?: string | null
           stripe_invoice_id?: string | null
@@ -559,6 +564,7 @@ export type Database = {
           id?: string
           organization_id?: string
           product_id?: string
+          quantity?: number
           status?: string
           stripe_checkout_session_id?: string | null
           stripe_invoice_id?: string | null
@@ -9385,6 +9391,7 @@ export type Database = {
       }
       prompts: {
         Row: {
+          added_from: Json | null
           category: string | null
           created_at: string
           daily_runs: number
@@ -9406,6 +9413,7 @@ export type Database = {
           work_status: string | null
         }
         Insert: {
+          added_from?: Json | null
           category?: string | null
           created_at?: string
           daily_runs?: number
@@ -9427,6 +9435,7 @@ export type Database = {
           work_status?: string | null
         }
         Update: {
+          added_from?: Json | null
           category?: string | null
           created_at?: string
           daily_runs?: number
@@ -10545,6 +10554,7 @@ export type Database = {
           paid_at: string
           purchase_id: string
           refunded_at: string | null
+          site_audits: number
           updated_at: string
         }
         Insert: {
@@ -10558,6 +10568,7 @@ export type Database = {
           paid_at: string
           purchase_id: string
           refunded_at?: string | null
+          site_audits?: number
           updated_at?: string
         }
         Update: {
@@ -10571,6 +10582,7 @@ export type Database = {
           paid_at?: string
           purchase_id?: string
           refunded_at?: string | null
+          site_audits?: number
           updated_at?: string
         }
         Relationships: [
@@ -11252,6 +11264,10 @@ export type Database = {
           prompts: number
           received: number
         }[]
+      }
+      brand_prompt_sources: {
+        Args: { p_brand_id: string }
+        Returns: Json
       }
       brand_prompts_columns: {
         Args: { p_brand_id: string }
@@ -12566,6 +12582,15 @@ export type Database = {
           p_date_from?: string
           p_date_to?: string
           p_region?: string
+        }
+        Returns: Json
+      }
+      query_fanout_window: {
+        Args: {
+          p_brand_id: string
+          p_from: string
+          p_platforms?: string[]
+          p_to?: string
         }
         Returns: Json
       }

@@ -77,7 +77,7 @@ export const ACCOUNT_READS = [
     class: 'read',
     area: 'account',
     description:
-      "The workspace's plan: its name and price, trial or not, what it includes and limits (counts), and what the next plan adds. Never an AI budget in dollars.",
+      "The workspace's plan: its name and price, trial or not, what it includes and limits (counts), and what the next plan adds. Never an AI budget in dollars. Limits are the plan's own: content packs bought this period add opportunities and Site Audits to them.",
     minRole: 'analyst',
     planGate: null,
     brandOf: null,

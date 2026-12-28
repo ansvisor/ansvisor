@@ -59,6 +59,7 @@ export function AffectedTab({
 
   return (
     <div className="space-y-6">
+      {affected.sources.length > 0 && <NameList label={t('sources')} names={affected.sources} />}
       {affected.prompts.length > 0 && (
         <PromptsTable rows={affected.prompts} total={affected.promptTotal} demand={demand} />
       )}
@@ -74,6 +75,7 @@ export function AffectedTab({
       )}
       {!hasRows &&
         !topicRows &&
+        affected.sources.length === 0 &&
         affected.competitors.length === 0 &&
         affected.topics.length === 0 && (
           <p className="text-xs text-muted-foreground">{t('empty')}</p>
@@ -108,7 +110,8 @@ function PromptsTable({
     <section data-card="box">
       <Heading
         card="affected-prompts"
-        title={t('prompts', { count: total })}
+        // A cited site's prompts are examples: no count to give.
+        title={total > 0 ? t('prompts', { count: total }) : t('examplePrompts')}
         shown={rows.length}
         total={total}
       />

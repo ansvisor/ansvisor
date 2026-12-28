@@ -292,6 +292,8 @@ describe('ActionExportButtons', () => {
     lostPages: [],
     competitors: [],
     topics: [],
+    sources: [],
+    sourceTotal: 0,
     ...over,
   });
   const prompt = (text: string) => ({

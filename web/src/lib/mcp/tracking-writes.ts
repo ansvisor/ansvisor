@@ -114,7 +114,15 @@ export async function addPromptsFor(
   params: { brandId: string; topicId: string; prompts: string[] },
 ) {
   if (!(await allowed(auth, params.brandId))) return null;
-  const added = await addTopicPromptsWith(admin, params.brandId, params.topicId, params.prompts);
+  const added = await addTopicPromptsWith(
+    admin,
+    params.brandId,
+    params.topicId,
+    params.prompts,
+    undefined,
+    undefined,
+    { source: 'mcp' },
+  );
   // The activity log (00602): in the key's own workspace, the brand checked above.
   if (added.ok && auth.organizationId) {
     await recordPromptChange('added', {

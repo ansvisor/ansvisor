@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { zipChatFiles } from '@/lib/chat/file-store';
 import { ZIP_MAX_FILES } from '@/lib/chat/files';
 import { chatActor, runFailure } from '@/lib/chat/run-api';
@@ -28,6 +29,15 @@ export async function POST(req: Request) {
         ? runFailure(413, 'failed', 'too_big', 'More than 100 MB')
         : runFailure(404, 'not_found', 'not_found', 'Not found');
     }
+    logAfterAnswer(() =>
+      logExport({
+        organizationId: actor.organizationId,
+        brandId: null,
+        userId: actor.userId,
+        kind: 'chat',
+        format: 'zip',
+      }),
+    );
     // Streamed as it is made: never held whole (a function's body is capped, a stream isn't).
     return new NextResponse(zip.stream, {
       headers: {

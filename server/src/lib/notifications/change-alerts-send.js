@@ -26,7 +26,8 @@ import {
  * Change alerts' sweep (00691), every hour: each active brand of a paying
  * workspace whose newest day is in (after its last run, dayIsReady, as the
  * warehouse export waits for it) and not yet checked is compared once
- * (change_alert_sums, detectChanges). A brand with no settings row has the
+ * (change_alert_sums: the prompts asked in both periods, 00748;
+ * detectChanges). A brand with no settings row has the
  * defaults (on, DEFAULT_SETTINGS); one an Admin or a Manager turned off is
  * left out. The changes not told within the cooldown are kept in
  * brand_change_alerts, e-mailed to the brand's people who keep "Change

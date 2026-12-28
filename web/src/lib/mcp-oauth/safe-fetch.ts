@@ -197,6 +197,8 @@ export function httpsGet(
       url,
       {
         method: 'GET',
+        // A connection of its own: a pooled one skips the lookup and its check.
+        agent: false,
         headers: { accept, 'user-agent': userAgent },
         lookup: lookup as unknown as typeof dns.lookup,
         signal,

@@ -126,17 +126,21 @@ export function highlightText(h, t, { format, signedIn }) {
 /** A warning's line as HTML (its parts escaped), in `t`'s language; empty for an unknown one. */
 export function warningText(w, t, { format }) {
   const fromTo = () => strong(`${format(w.from)} → ${format(w.to)}`);
+  // Judged by the prompts asked in both weeks (metrics.js), so it can differ from the score above.
+  const samePrompts = (line) => `${line}. ${t('pulse.samePrompts')}`;
   switch (w.type) {
     case 'sharp_drop':
-      return t('pulse.warning.sharpDrop', { change: fromTo() });
+      return samePrompts(t('pulse.warning.sharpDrop', { change: fromTo() }));
     case 'visibility_slipping':
-      return t('pulse.warning.slipping', { change: fromTo() });
+      return samePrompts(t('pulse.warning.slipping', { change: fromTo() }));
     case 'competitor_surge':
-      return t('pulse.warning.competitorSurge', {
-        competitor: strong(w.competitorName),
-        from: escapeHtml(format(w.from)),
-        to: escapeHtml(format(w.to)),
-      });
+      return samePrompts(
+        t('pulse.warning.competitorSurge', {
+          competitor: strong(w.competitorName),
+          from: escapeHtml(format(w.from)),
+          to: escapeHtml(format(w.to)),
+        }),
+      );
     case 'competitor_crossed':
       return t('pulse.warning.competitorCrossed', {
         competitor: strong(w.competitorName),

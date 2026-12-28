@@ -122,7 +122,9 @@
       "impact": "Impact",
       "score": "Score",
       "relatedPrompt": "Related Prompt",
-      "suggested": "Suggested"
+      "suggested": "Suggested",
+      "source": "Source",
+      "sourceDetail": "Source detail"
     }
   },
   "docs": {
@@ -335,21 +337,26 @@
       "other": "+{multiplier}x"
     },
     "named": "Content pack · {size}",
+    "counted": "{pack} × {count}",
     "oneOf": "Roughly, one of these",
     "pages": "<b>{count, number}</b> new pages",
     "optimizations": "<b>{count, number}</b> optimized pages",
     "faqPages": "<b>{count, number}</b> pages with FAQs",
     "also": "Also +{opportunities} content opportunities and +{briefs} briefs",
+    "audits": "+{count, number} Site Audits",
     "usage": "{multiplier}x AI usage, for Chat too",
     "terms": "One payment · until {date} · doesn't renew",
-    "termsNoDate": "One payment · until your plan renews · doesn't renew",
+    "termsNoDate": "One payment · this billing month only · doesn't renew",
     "info": "What a pack covers",
     "infoText": "The numbers are rough upper limits. New pages, optimizations and FAQs share one pack. Longer pages and Chat use more of it. Every {per} pages with FAQs also use one of its content opportunities.",
     "until": "Until {date}",
     "add": "Add pack",
+    "fewer": "One {pack} pack fewer",
+    "more": "One {pack} pack more",
     "ask": "Buy a content pack",
     "done": "Pack bought. It counts as soon as the payment is confirmed.",
-    "briefsUsed": "You've used all {limit} content briefs of this billing period. A content pack adds more now, or wait until your plan renews."
+    "doneMore": "Packs bought. They count as soon as the payment is confirmed.",
+    "briefsUsed": "You've used all {limit} content briefs of this billing period. A content pack adds more now, or wait for your next billing month."
   },
   "aiUsage": {
     "meter": {
@@ -379,7 +386,7 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "confirm": "Pay {price} now, from the card on file? It adds to this period until your plan renews.",
+        "confirm": "Pay {price} now, from the card on file? It counts in your current billing month only.",
         "pay": "Pay {price}",
         "cancel": "Cancel",
         "paying": "Paying…",
@@ -2549,6 +2556,7 @@
       }
     },
     "signalTexts": {
+      "samePrompts": "Counted on the prompts asked in both weeks.",
       "sharp_drop": {
         "title": "Visibility dropped sharply",
         "description": "You were visible in {from}% of responses, now {to}%."
@@ -2970,6 +2978,7 @@
       "tags": {
         "signals": "{count, plural, one {1 signal} other {# signals}}",
         "signalResolved": "Signal resolved, review",
+        "closedSignalsResolved": "Closed: signals resolved",
         "prompts": "{count, plural, one {1 prompt} other {# prompts}}",
         "pages": "{count, plural, one {1 page} other {# pages}}",
         "sources": "{count, plural, one {# source} other {# sources}}",
@@ -3349,6 +3358,7 @@
         "affectedPage": "Page",
         "affectedCompetitor": "Competitor",
         "affectedTopic": "Topic",
+        "affectedSource": "Site",
         "type": "Type",
         "entity": "Affected",
         "signal": "Signal",
@@ -3372,7 +3382,8 @@
           "pages": "{count, plural, one {page} other {pages}}",
           "platforms": "{count, plural, one {platform} other {platforms}}",
           "competitors": "{count, plural, one {competitor} other {competitors}}",
-          "topics": "{count, plural, one {topic} other {topics}}"
+          "topics": "{count, plural, one {topic} other {topics}}",
+          "sources": "{count, plural, one {site} other {sites}}"
         },
         "tabs": {
           "overview": "Overview",
@@ -3420,6 +3431,8 @@
           "issues": "Issues",
           "competitors": "Competitors",
           "topics": "Topics",
+          "sources": "Sites",
+          "examplePrompts": "Example prompts",
           "more": "Showing {shown} of {total}",
           "empty": "Nothing recorded to list for this action.",
           "demand": "Demand"
@@ -3453,6 +3466,7 @@
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",
             "pages": "{count, plural, one {# page} other {# pages}}",
             "topics": "prompts in {count, plural, one {# topic} other {# topics}}",
+            "sources": "{count, plural, one {# site} other {# sites}}",
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
@@ -3461,7 +3475,8 @@
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
             "pages": "{count, plural, one {page} other {pages}}",
-            "topics": "{count, plural, one {topic} other {topics}}"
+            "topics": "{count, plural, one {topic} other {topics}}",
+            "sources": "{count, plural, one {site} other {sites}}"
           },
           "scope": {
             "all": "{count, plural, =2 {both {noun}} other {all # {noun}}}",
@@ -3495,6 +3510,11 @@
             "mentionLossAll": "AI answers stopped naming your brand{platforms}{when}.",
             "mentionGap": "AI answers to {subject} name your brand without citing you{platforms}{when}.",
             "mentionGapAll": "AI answers name your brand without citing you{platforms}{when}.",
+            "sourcePresence": "AI answers cite {subject} and don't name you.",
+            "sourceRare": "AI answers often cite {subject} and rarely name you.",
+            "sourceLinks": "AI answers that name you cite {subject}.",
+            "topicLoss": "Your AI visibility on {subject} fell{fromTo}{when}.",
+            "topicGap": "{hasRate, select, yes {Your AI visibility on {subject} is {now}%} other {Your AI visibility on {subject} is low}}.",
             "competitorBehind": "{named, select, yes {{competitor} {competitors, plural, one {is} other {are}}} other {A competitor is}} ahead of you on {subject}{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitor} {competitors, plural, one {is} other {are}}} other {A competitor is}} ahead of you{platforms}{when}.",
             "competitorAhead": "You moved ahead of {competitor} on {subject}{platforms}{when}.",
@@ -3503,6 +3523,7 @@
             "trafficLossAll": "AI visits to your site fell{fromTo}{when}.",
             "trafficGap": "{subject} {count, plural, one {draws} other {draw}} fewer AI visits than {count, plural, one {it} other {they}} could{when}.",
             "trafficGapAll": "Your pages draw fewer AI visits than they could{when}.",
+            "noAiVisits": "{subject} {count, plural, one {gets} other {get}} no AI visits.",
             "trafficGain": "AI visits to {subject} rose{fromTo}{when}.",
             "trafficGainAll": "AI visits to your site rose{fromTo}{when}.",
             "searchLoss": "Google search clicks to {subject} fell{when}.",
@@ -3535,6 +3556,10 @@
             "mentionLossAll": "Named again in AI answers{platforms} by {date}.",
             "mentionGap": "Cited, not just named, on {scope} by {date}.",
             "mentionGapAll": "Cited, not just named, in AI answers{platforms} by {date}.",
+            "sourcePresence": "Named on {scope} by {date}.",
+            "sourceLinks": "Links to your pages from {scope} by {date}.",
+            "topicLoss": "{hasRate, select, yes {AI visibility on {subject} back to {target}%} other {AI visibility on {subject} back to where it was}} by {date}.",
+            "topicGap": "{hasRate, select, yes {AI visibility on {subject} at {target}%} other {AI visibility on {subject} up {points} points}} by {date}.",
             "competitorBehind": "Ahead of {competitor} on {scope} by {date}.",
             "competitorBehindAll": "Back ahead of {competitor}{platforms} by {date}.",
             "competitorAhead": "Still ahead of {competitor} on {scope} through {date}.",
@@ -3543,6 +3568,7 @@
             "trafficLossAll": "{hasVisits, select, yes {AI visits back to {before}} other {AI visits back}} by {date}.",
             "trafficGap": "More AI visits to {scope} by {date}.",
             "trafficGapAll": "More AI visits to your pages by {date}.",
+            "noAiVisits": "First AI visits to {scope} by {date}.",
             "trafficGain": "{hasVisits, select, yes {AI visits to {subject} at {now} or more} other {AI visits kept on {scope}}} through {date}.",
             "trafficGainAll": "{hasVisits, select, yes {AI visits at {now} or more} other {AI visits kept}} through {date}.",
             "searchLoss": "Search clicks back on {scope} by {date}.",
@@ -3581,6 +3607,7 @@
           "reopened": "Action reopened — its condition is firing again",
           "replaced": "Replaced by a newer action of the same kind: nobody had worked on this one for 30 days",
           "replaces": "Opened in place of an older action of the same kind that nobody had worked on for 30 days",
+          "signals_resolved": "Closed on its own: every signal behind it had resolved, and nobody had started on it",
           "signals_linked": "{count, plural, one {1 new signal} other {# new signals}} linked",
           "status_changed": "Status changed to {to}",
           "assigned": "Assignee changed",
@@ -5264,6 +5291,7 @@
         "triggeredBy": "Consolidated from {count, plural, one {# signal} other {# signals}}",
         "dismissedBecause": "Dismissed: {reason}.",
         "replaced": "Replaced by a newer action of the same kind: nobody had worked on this one for 30 days, so tonight's findings opened a new one.",
+        "signalsResolved": "Closed on its own: every signal behind it had resolved, and nobody had started on it. If the problem comes back, a new action opens.",
         "readings": "Read after it closed: {list}.",
         "reading": "day {day}, {outcome}",
         "finalOn": "The final reading is on day {day}.",
@@ -5514,6 +5542,29 @@
     "sendFailed": "Failed to send message"
   },
   "chatWhy": {
+    "change": {
+      "rivalOn": "{name} on {engine}: {metric}",
+      "rivalAll": "{name}: {metric}",
+      "lead": {
+        "prompt_list": "Mostly the changed prompt list, not the answers.",
+        "same_prompts": "It moved on the same prompts too.",
+        "cannot_compare": "Too few prompts were asked in both periods to compare them.",
+        "no_detail": "Only the two values can be read for this change now."
+      },
+      "countedAll": "This change was counted over every prompt at the time.",
+      "whereRose": "Where {name} rose most",
+      "whereFell": "Where {name} fell most",
+      "noMoved": "No single prompt moved much.",
+      "tookPlace": "Where a competitor took your place",
+      "tookCitations": "Where a competitor took your citations",
+      "notTaken": "{name} didn't take your place on the prompts compared.",
+      "noneTook": "No competitor took your place on the prompts read.",
+      "citedNow": "Cited now, not before",
+      "ownLost": "Your pages no longer cited",
+      "site": "Your cited pages that changed",
+      "competitor": "Competitor",
+      "answers": "{count, plural, one {# answer} other {# answers}}"
+    },
     "aria": "Why did it move",
     "versus": "{now} vs {before}",
     "was": "was {value}",
@@ -7038,7 +7089,8 @@
         "table": "Table",
         "prompt": "Prompt",
         "page": "Page",
-        "task": "Action Center task"
+        "task": "Action Center task",
+        "change": "Sharp change"
       }
     },
     "plus": {
@@ -11212,6 +11264,7 @@
       "autoPerRun": "Auto · {perRun} pages a run",
       "howItWorks": "How it works",
       "how1": "Your plan includes <b>{limit} audits a month</b>.",
+      "howExtra": "Content packs add <b>{extra}</b> more this billing month.",
       "how2": "<b>{share}%</b> runs automatically: <b>{runShare}%</b> on days 1, 7, 14, 21 and 28 of your billing month, on the top-priority pages.",
       "how3": "The other <b>{rest}%</b> is yours: a single URL, or in bulk from Opportunities.",
       "how4": "Turn auto-audit off in <settings>Settings</settings> to keep all {limit}.",
@@ -13500,7 +13553,7 @@
       "title": "Sharp changes",
       "held": "held over the last 3 or 7 days vs the 28 days before",
       "infoLabel": "About sharp changes",
-      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
+      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
       "settings": "Alert settings",
       "counts": "<rise>{up} up</rise> · <fall>{down} down</fall>",
       "metrics": {
@@ -13528,7 +13581,8 @@
       "compare": "Compare",
       "why": "See why",
       "whyQuestion": "Why did our {metric} change on {platform}: {current} in the {window} vs {baseline} in the 28 days before? Show me the answers and the rival that took the spot.",
-      "whyRivalQuestion": "Why did {name}'s {metric} rise on {platform}: {current} in the {window} vs {baseline} before? Show me the answers where they took our spot.",
+      "whyRivalQuestion": "Why did {name}'s {metric} rise on {platform}: {current} in the {window} vs {baseline} in the 28 days before? Show me the answers where they took our spot.",
+      "chatDays": "{days} vs the 28 days before",
       "close": "Hide this change for a week",
       "moreBoth": "Show {up} more up · {down} more down",
       "moreUp": "Show {count} more up",
@@ -21503,7 +21557,8 @@
         "runs": "Runs",
         "added": "Added",
         "lastRun": "Last run",
-        "perDay": "Frequency"
+        "perDay": "Frequency",
+        "source": "Source"
       },
       "picker": {
         "button": "Columns · {count}",
@@ -21547,7 +21602,8 @@
         "lastRun": "When this prompt was last checked.",
         "prompt": "What people ask AI.",
         "topic": "The subject people ask AI about.",
-        "perDay": "How often this prompt is asked on each platform: daily, more than once a day, or weekly on one day. A weekly prompt counts 1/5 of its locations on your plan."
+        "perDay": "How often this prompt is asked on each platform: daily, more than once a day, or weekly on one day. A weekly prompt counts 1/5 of its locations on your plan.",
+        "source": "Where the prompt was added from: typed in, imported, or a suggestion and the data behind it. “Added directly” means its source wasn’t recorded."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
@@ -22447,6 +22503,28 @@
       "cellDaily": "{count, plural, one {Daily} other {#× a day}}",
       "cellWeekly": "Weekly · {day}",
       "next": "Next {day}"
+    },
+    "origin": {
+      "names": {
+        "manual": "Added by hand",
+        "import": "Imported",
+        "library": "Prompt library",
+        "setup": "Brand setup",
+        "topic": "By topic",
+        "url": "From URL",
+        "paa": "People Also Ask",
+        "chat": "Chat",
+        "mcp": "MCP",
+        "unknown": "Added directly"
+      },
+      "category": "Category: {name}",
+      "product": "Product: {name}",
+      "suggestedAfter": "{count, plural, one {Suggested after # answer} other {Suggested after # answers}}",
+      "filterTitle": "Show the prompts added from one source.",
+      "loading": "Reading the sources…",
+      "unavailable": "The sources can't be read right now.",
+      "none": "No prompt in this list came from {source}.",
+      "showAll": "Show all sources"
     }
   },
   "promptDemand": {
@@ -24601,6 +24679,7 @@
     "executiveSummary": "Executive Summary",
     "kpi": {
       "visibilityScore": "Visibility score",
+      "visibilityRate": "Visibility rate",
       "scoreValue": "{score}/100",
       "promptsWithMention": "Prompts with a mention",
       "promptsWithMentionSub": "{visible} of {total} prompts",
@@ -25499,7 +25578,10 @@
         "integration": "Integrations",
         "share": "Share links",
         "notification": "Notifications",
-        "agent": "Agents and skills"
+        "agent": "Agents and skills",
+        "site_audit": "Site Audit",
+        "export": "File exports",
+        "import": "Imports"
       },
       "columns": {
         "when": "When",
@@ -25623,6 +25705,16 @@
           "run_ended": "Ran the agent {name}",
           "run_ended_deleted": "Ran an agent since deleted",
           "skill_used": "Used the skill {name}"
+        },
+        "export": {
+          "downloaded": "Exported data to a file",
+          "sent": "Exported data to {app}"
+        },
+        "import": {
+          "added": "Imported data"
+        },
+        "site_audit": {
+          "started": "Started a Site Audit of {count, plural, one {# page} other {# pages}}"
         }
       },
       "streamHttps": "HTTPS endpoint",
@@ -25667,7 +25759,34 @@
         "agent": "Started by another agent"
       },
       "runSkills": "{count, plural, one {Skill: {list}} other {Skills: {list}}}",
-      "skillPickedByChat": "Picked by Chat"
+      "skillPickedByChat": "Picked by Chat",
+      "transferRows": "{count, plural, one {# row} other {# rows}}",
+      "transferKinds": {
+        "prompts": "Prompts",
+        "suggestions": "Suggestions",
+        "topics": "Topics",
+        "fanouts": "Fan-outs",
+        "answers": "Answers",
+        "citations": "Citations",
+        "mentions": "Mentions",
+        "competitors": "Competitors",
+        "products": "Products",
+        "traffic": "AI Traffic",
+        "audit": "Site Audit",
+        "opportunities": "Content opportunities",
+        "content": "Content",
+        "signals": "Signals",
+        "actions": "Actions",
+        "reports": "Reports",
+        "dashboards": "Dashboards",
+        "ads": "Ads",
+        "chat": "Chat",
+        "activity_log": "Activity log",
+        "keywords": "Keywords",
+        "business_hub": "Business Hub",
+        "bot_logs": "AI bot logs",
+        "search_console": "Google Search Console"
+      }
     },
     "logStream": {
       "title": "Stream to your SIEM",
@@ -26090,7 +26209,7 @@
       "new": "New",
       "description": "Hear when a brand's or a competitor's numbers move sharply on an AI platform. Checked once a day after the brand's last run: the last 3 and 7 days against the 28 days before, so one odd day never alerts.",
       "infoLabel": "How changes are found",
-      "info": "Each AI platform is compared on its own. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
+      "info": "Each AI platform is compared on its own. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
       "competitorsTracked": "{count, plural, =0 {No competitors tracked} one {# competitor tracked} other {# competitors tracked}}",
       "toggle": "Change alerts for {brand}",
       "on": "On",
@@ -26177,7 +26296,6 @@
       "label": "Language",
       "automatic": "Automatic ({language})",
       "hint": "The language of Ansvisor’s screens, for you only. Your brands’ content language doesn’t change.",
-      "loading": "Loading languages…",
       "moreSoon": "More languages are on the way.",
       "preview": "Staff and test builds also see the languages that have no translation yet. They show English where text is missing.",
       "saved": "Language saved",
@@ -26440,6 +26558,8 @@
         "brands": "{count, plural, =0 {No extra brands} one {# extra brand} other {# extra brands}}",
         "dueToday": "Due today",
         "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and a content pack in full.",
+        "dueTodayPacks": "Charged once, in full.",
+        "dueTodayPlan": "The rest of this period for slots, extra tracking and brands.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} added)",
         "volumeDiscount": "Volume discount ({percent}%)",
@@ -26506,7 +26626,9 @@
         "undoAll": "Undo all changes",
         "dueToday": "Due today: the added items for the rest of this period, shown on Review and pay.",
         "dueTodayAmount": "Due today: <b>{price}</b> for the added items, for the rest of this period.",
-        "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above."
+        "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above.",
+        "dueTodayPacks": "Due today: <b>{price}</b>, charged once, in full.",
+        "dueTodayMixed": "Due today: <b>{price}</b>. The added items for the rest of this period, and content packs in full."
       }
     },
     "cancelsOn": "Subscription ends on {date}",
@@ -29997,6 +30119,10 @@
       },
       "opencart": {
         "name": "OpenCart",
+        "description": "Your store’s products, read with its own sign-in."
+      },
+      "prestashop": {
+        "name": "PrestaShop",
         "description": "Your store’s products, read with its own sign-in."
       },
       "magento": {

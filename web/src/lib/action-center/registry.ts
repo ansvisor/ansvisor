@@ -224,15 +224,25 @@ export const ACTION_DISMISS_REASONS = [
 export type ActionDismissReason = (typeof ACTION_DISMISS_REASONS)[number];
 
 /**
- * Why a dismissed action closed, as History says it: a person's reason, or
- * `replaced` when the nightly pass replaced it with a new one of its kind
- * after it went stale untouched (00563). Never offered to a person.
+ * The reasons only the nightly pass gives, for an action nobody touched:
+ * `replaced`, a new one of its kind took its place after it went stale
+ * (00563); `signals_resolved`, every signal behind it resolved (00754). Never
+ * offered to a person.
  */
-export type ActionClosedReason = ActionDismissReason | 'replaced';
+export const PASS_CLOSED_REASONS = ['replaced', 'signals_resolved'] as const;
+export type PassClosedReason = (typeof PASS_CLOSED_REASONS)[number];
 
-/** A stored dismiss reason as History reads it: a person's, or `replaced`; null otherwise. */
+/** Why a dismissed action closed, as History says it: a person's reason, or the nightly pass's. */
+export type ActionClosedReason = ActionDismissReason | PassClosedReason;
+
+/** Whether the nightly pass closed it, rather than a person. */
+export function isPassClosedReason(value: unknown): value is PassClosedReason {
+  return (PASS_CLOSED_REASONS as readonly unknown[]).includes(value);
+}
+
+/** A stored dismiss reason as History reads it: a person's, or the pass's; null otherwise. */
 export function closedReasonOf(value: unknown): ActionClosedReason | null {
-  return value === 'replaced' ? 'replaced' : dismissReasonOf(value);
+  return isPassClosedReason(value) ? value : dismissReasonOf(value);
 }
 
 /** A stored dismiss reason, if it is one of ACTION_DISMISS_REASONS; null otherwise. */

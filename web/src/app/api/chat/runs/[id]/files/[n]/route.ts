@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logAfterAnswer, logExport } from '@/lib/activity-log/usage';
 import { exportChatFile, type ChatFileFormat } from '@/lib/chat/file-export';
 import { CHAT_IMAGE_FORMATS } from '@/lib/chat/files';
 import { readRunFile } from '@/lib/chat/file-store';
@@ -46,6 +47,18 @@ export async function GET(req: Request, { params }: Params) {
     if (!file) return runFailure(404, 'not_found', 'not_found', 'Not found');
     const out = await exportChatFile(file, format);
     if (!out) return runFailure(404, 'not_found', 'format', 'Not offered for this file');
+    // Copy reads the file as Download does: only Download saves one (#3891).
+    if (url.searchParams.get('copy') !== '1') {
+      logAfterAnswer(() =>
+        logExport({
+          organizationId: actor.organizationId,
+          brandId: file.brandId ?? null,
+          userId: actor.userId,
+          kind: 'chat',
+          format: format,
+        }),
+      );
+    }
     return new NextResponse(Buffer.from(out.body), {
       headers: {
         'Content-Type': out.contentType,

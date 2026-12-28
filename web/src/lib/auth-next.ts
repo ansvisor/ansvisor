@@ -35,7 +35,8 @@ export function safeNextPath(value: string | null | undefined): string {
   if (/[\\\u0000-\u001f]/.test(value)) return DEFAULT_NEXT;
   try {
     const url = new URL(value, BASE);
-    if (url.origin !== BASE) return DEFAULT_NEXT;
+    // Resolving `.` and `..` can leave a path that starts with `//`.
+    if (url.origin !== BASE || url.pathname.startsWith('//')) return DEFAULT_NEXT;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return DEFAULT_NEXT;
@@ -54,25 +55,25 @@ export function signInNextPath(value: string | null | undefined): string {
 }
 
 /**
- * The absolute URL to send a visitor to after an e-mail link (`/auth/confirm`).
+ * The page to send a visitor to after an e-mail link (`/auth/confirm`).
  * `redirect_to` can be a whole URL, since Supabase expands `{{ .RedirectTo }}`
- * and we build that from NEXT_PUBLIC_APP_URL. Such a URL is kept only when its
- * origin is the request's or the app's own. A path goes through safeNextPath.
- * Anything else is the dashboard.
+ * and we build that from NEXT_PUBLIC_APP_URL. Such a URL counts only when its
+ * origin is the request's or the app's own, and then only its path. A path
+ * goes through safeNextPath. Anything else is the dashboard.
  */
-export function safeRedirectUrl(value: string | null | undefined, origin: string): string {
+export function safeRedirectPath(value: string | null | undefined, origin: string): string {
   if (value && /^https?:\/\//i.test(value)) {
     try {
       const url = new URL(value);
       if (ownOrigins(origin).has(url.origin)) {
-        return `${url.origin}${safeNextPath(`${url.pathname}${url.search}${url.hash}`)}`;
+        return safeNextPath(`${url.pathname}${url.search}${url.hash}`);
       }
     } catch {
       // Not a URL: falls through to the dashboard.
     }
-    return `${origin}${DEFAULT_NEXT}`;
+    return DEFAULT_NEXT;
   }
-  return `${origin}${safeNextPath(value)}`;
+  return safeNextPath(value);
 }
 
 function ownOrigins(origin: string): Set<string> {

@@ -23,6 +23,7 @@ import {
   useChatPanel,
   type ChatPanelSetup,
   type ChatPanelState,
+  type PanelAbout,
   type PanelDraft,
 } from './chat-panel-context';
 
@@ -68,9 +69,9 @@ export function ChatPanelProvider({
     setOpen(true);
   }, []);
 
-  const fill = useCallback((text: string) => {
+  const fill = useCallback((text: string, about?: PanelAbout) => {
     handoffs.current += 1;
-    setDraft({ nonce: handoffs.current, text });
+    setDraft({ nonce: handoffs.current, text, ...about });
   }, []);
 
   const openChat = useCallback((chatId: string) => {

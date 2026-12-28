@@ -33,6 +33,7 @@ import {
   type DayWindow,
 } from '@/lib/insights-windows';
 import { API_BASE_URL } from '@/config/api';
+import { logAfterAnswer, logMcpAudit } from '@/lib/activity-log/usage';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
 import { PLANS, type Feature, getMinimumPlanForFeature, hasFeature, isCloud } from '@/config/plans';
 import { assertSubscriptionActive } from '@/lib/mcp/subscription-gate';
@@ -68,9 +69,9 @@ import {
   type ConfidenceLevel,
 } from '@/lib/action-center/priority';
 import {
-  dismissReasonOf,
+  closedReasonOf,
   missingDismissReason,
-  type ActionDismissReason,
+  type ActionClosedReason,
 } from '@/lib/action-center/registry';
 import { locationCode, isValidLocation } from '@/lib/region';
 import type { DemandLevel } from '@/lib/prompt-demand';
@@ -110,9 +111,10 @@ import {
   topicForSuggestion,
 } from '@/lib/topics/suggested-topics';
 import { NO_TOPICS, brandHasTopics } from '@/lib/topics-required';
+import { suggestionOrigin } from '@/lib/prompt-origin';
 import {
   promptSourceData,
-  sourceDataRefused,
+  writeWithoutRefused,
   type PromptSuggestionSource,
   type SuggestionSourceData,
 } from '@/lib/prompt-suggestion-source';
@@ -1019,16 +1021,21 @@ export async function acceptPromptSuggestionFor(
     models: filtered.models,
     ...(waiting ? waitingPromptColumns() : { is_active: true }),
   };
-  const insertPrompt = (withSource: boolean) =>
-    supabaseAdmin
-      .from('prompts')
-      .insert(withSource && sourceData ? { ...promptRow, source_data: sourceData } : promptRow)
-      .select('id, text')
-      .single();
-  let { data: prompt, error: promptError } = await insertPrompt(true);
-  if (sourceData && sourceDataRefused(promptError)) {
-    ({ data: prompt, error: promptError } = await insertPrompt(false));
-  }
+  // And where the suggestion came from, for Tracked Prompts' Source column (00751).
+  const addedFrom = suggestionOrigin(suggestion);
+  const { data: prompt, error: promptError } = await writeWithoutRefused(
+    [...(sourceData ? ['source_data'] : []), ...(addedFrom ? ['added_from'] : [])],
+    (kept) =>
+      supabaseAdmin
+        .from('prompts')
+        .insert({
+          ...promptRow,
+          ...(kept.has('source_data') ? { source_data: sourceData } : {}),
+          ...(kept.has('added_from') ? { added_from: { ...addedFrom } } : {}),
+        })
+        .select('id, text')
+        .single(),
+  );
   if (promptError || !prompt) {
     await takeBackTopic();
     return { error: promptError?.message ?? 'Failed to add the prompt.' };
@@ -1818,6 +1825,11 @@ export async function runSiteAuditFor(
     audit: { id: string; brandId: string; url: string; status: string };
     alreadyRunning?: boolean;
   };
+  // The audit already running for the page was logged when it started.
+  if (!body.alreadyRunning) {
+    const { organizationId, userId } = auth;
+    logAfterAnswer(() => logMcpAudit({ organizationId, userId, brandId, auditId: body.audit.id }));
+  }
   return {
     id: body.audit.id,
     brandId: body.audit.brandId,
@@ -4410,8 +4422,8 @@ export interface ActionDetailForMcp {
   outcome: string | null;
   /** Its change net of the brand's prompts it didn't touch (learning B2); null when not netted. */
   net_of_control: McpNetOfControl | null;
-  /** Why it was dismissed, as the person said (learning A5); null otherwise. */
-  dismiss_reason: ActionDismissReason | null;
+  /** Why it was dismissed: the person's reason (learning A5) or the nightly pass's; null otherwise. */
+  dismiss_reason: ActionClosedReason | null;
   payload: Record<string, unknown>;
   kpi_keys: string[];
   assignee: { id: string; full_name: string | null } | null;
@@ -4455,6 +4467,8 @@ export interface ActionAffectedForMcp {
   page_total: number;
   competitors: string[];
   topics: string[];
+  /** Sites AI answers cite, for an action about them; its prompts are then examples. */
+  sources: string[];
 }
 
 /**
@@ -4470,6 +4484,7 @@ export function mcpAffected(affected: Affected): ActionAffectedForMcp {
     page_total: Math.max(affected.pageTotal, affected.pages.length),
     competitors: affected.competitors,
     topics: affected.topics,
+    sources: affected.sources,
   };
 }
 
@@ -4656,7 +4671,7 @@ export async function getActionFor(
     outcome: action.outcome ?? null,
     net_of_control: netOfControl(action.validation),
     // Only while it is dismissed: another status leaves an earlier reason in place.
-    dismiss_reason: action.status === 'dismissed' ? dismissReasonOf(action.dismiss_reason) : null,
+    dismiss_reason: action.status === 'dismissed' ? closedReasonOf(action.dismiss_reason) : null,
     // Without the up to a thousand ids a group keeps for its count: `affected` lists them.
     // Nor the estimated AI searches it keeps for ranking (withoutAiVolumes).
     payload: withoutAiVolumes(withoutTargetIds({ payload }).payload),
@@ -4858,8 +4873,8 @@ export interface ActionHistoryRow {
   reading_day: number | null;
   /** Its change net of the brand's prompts it didn't touch (learning B2); null when not netted. */
   net_of_control: McpNetOfControl | null;
-  /** Why it was dismissed, as the person said (learning A5); null otherwise. */
-  dismiss_reason: ActionDismissReason | null;
+  /** Why it was dismissed: the person's reason (learning A5) or the nightly pass's; null otherwise. */
+  dismiss_reason: ActionClosedReason | null;
 }
 
 /** An action's change net of a control basket's (learning B2). */
@@ -4980,7 +4995,7 @@ export async function actionHistoryPageFor(
       reading_day: days.length ? Math.max(...days) : null,
       net_of_control: netOfControl(validation),
       // Only while it is dismissed: another status leaves an earlier reason in place.
-      dismiss_reason: r.status === 'dismissed' ? dismissReasonOf(r.dismiss_reason) : null,
+      dismiss_reason: r.status === 'dismissed' ? closedReasonOf(r.dismiss_reason) : null,
     };
   });
   return { rows, total };

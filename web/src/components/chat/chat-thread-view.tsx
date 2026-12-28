@@ -240,6 +240,7 @@ export function ChatThreadView({
   usageNoticeSeen = null,
   chips: ownChips,
   onRemoveChip: ownRemoveChip,
+  onBoxSent,
   pageReferences,
   pageRoute: ownRoute,
   pageView,
@@ -275,6 +276,8 @@ export function ChatThreadView({
   /** The page's context as chips (the side panel, CHAT-01 item 20). */
   chips?: ComposerChip[];
   onRemoveChip?: (key: string) => void;
+  /** The box's text was taken as a message, with the chips it had. */
+  onBoxSent?: () => void;
   /** What on the page can be asked about, first in the @ menu. */
   pageReferences?: ChatReference[];
   /** The page the message is sent from, kept with it. */
@@ -719,7 +722,16 @@ export function ChatThreadView({
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         ...(sent.attachments.length > 0 ? { attachmentIds: sent.attachments } : {}),
         ...(sent.context.length > 0
-          ? { context: { route, chips: sent.context, view: pageView?.(route) } }
+          ? {
+              context: {
+                route,
+                chips: sent.context,
+                // What the page lists is on its own days and filters, not a sharp change's.
+                view: sent.references.some((ref) => ref.type === 'change')
+                  ? undefined
+                  : pageView?.(route),
+              },
+            }
           : {}),
         ...(sent.references.length > 0 ? { references: sent.references } : {}),
         ...(fromRunId ? { fromRunId } : {}),
@@ -749,6 +761,13 @@ export function ChatThreadView({
     updateRun(answerKey, (turn) => ({ ...turn, runId }));
     if (runId) void follow(answerKey, runId, res.body);
     return true;
+  }
+
+  /** The box's own message: the chips a question brought with it go once it is taken. */
+  async function sendFromBox(message: string, sent: ComposerSend): Promise<boolean> {
+    const taken = await send(message, sent);
+    if (taken) onBoxSent?.();
+    return taken;
   }
 
   // A question or shortcut picked on Home's page sends here, at once: its question and the
@@ -1138,7 +1157,7 @@ export function ChatThreadView({
           onSend={(message, sent) =>
             asking && last
               ? answerQuestion(last, composerAnswer(asking, message), 'composer')
-              : send(message, sent)
+              : sendFromBox(message, sent)
           }
           onStop={() => void stop()}
           onSteer={async (message, sent) => {
@@ -1147,7 +1166,7 @@ export function ChatThreadView({
               toast.error(t('sendFailed'));
               return false;
             }
-            return send(message, sent);
+            return sendFromBox(message, sent);
           }}
           searchReferences={
             brandId && !asking

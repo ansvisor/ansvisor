@@ -390,6 +390,38 @@ describe('generateActionsForBrand', () => {
     expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
   });
 
+  it('does not rest after the pass closed one itself because its signals resolved', async () => {
+    const byPass = {
+      dedup_key: 'recover_visibility',
+      dismiss_reason: 'signals_resolved',
+      completed_at: null,
+      updated_at: daysAgo(1),
+    };
+    mockDb({ signals: [signal({ action_id: 'closed-1' })], closedActions: [byPass] });
+    expect(await generateActionsForBrand(BRAND, { now: NOW })).toMatchObject({
+      created: 1,
+      resting: 0,
+    });
+
+    // A person's dismissal within the window still rests the kind.
+    mockDb({
+      signals: [signal()],
+      closedActions: [
+        byPass,
+        {
+          dedup_key: 'recover_visibility',
+          dismiss_reason: 'not_now',
+          completed_at: null,
+          updated_at: daysAgo(5),
+        },
+      ],
+    });
+    expect(await generateActionsForBrand(BRAND, { now: NOW })).toMatchObject({
+      created: 0,
+      resting: 1,
+    });
+  });
+
   it('does nothing for a kind with no matching open signals', async () => {
     const writes = mockDb({ signals: [] });
 
