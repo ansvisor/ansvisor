@@ -250,8 +250,8 @@
       "revenueNoCurrency": "{amount}（币种尚不清楚）"
     },
     "changeAlerts": {
-      "subject": "{brand}：AI 回答中有 {count} 项显著变化",
-      "title": "{brand} 有 {count} 项显著变化",
+      "subject": "{brand}：AI 回答中有 {count, plural, other {# 项}}显著变化",
+      "title": "{brand} 有 {count, plural, other {# 项}}显著变化",
       "line": "在品牌 {day} 的最近一次运行后检查。每项变化都在最近 3 天或 7 天持续，并与之前 28 天相比。",
       "counts": "上升 {up} · 下降 {down}",
       "you": "你的品牌",
@@ -274,7 +274,7 @@
         "worse": "{platform}：{subject}，{metric}下滑了 {change} 位，{baseline} → {current} ({window}，{answers} 个回答)。",
         "better": "{platform}：{subject}，{metric}提升了 {change} 位，{baseline} → {current} ({window}，{answers} 个回答)。"
       },
-      "more": "品牌可见度中还有 {count} 项变化。",
+      "more": "品牌可见度中还有 {count, plural, other {# 项}}变化。",
       "button": "查看变化",
       "why": "你收到此邮件是因为 {brand} 已开启变化提醒。每天最多一封。",
       "summaryWeek": "本周的显著变化，每项都持续了数天：",

@@ -250,8 +250,8 @@
       "revenueNoCurrency": "{amount} (valuta non ancora nota)"
     },
     "changeAlerts": {
-      "subject": "{brand}: {count, plural, one {# variazione netta} other {# variazioni nette}} nelle risposte dell’IA",
-      "title": "{count, plural, one {Una variazione netta} other {# variazioni nette}} per {brand}",
+      "subject": "{brand}: {count, plural, one {# variazione netta} many {# variazioni nette} other {# variazioni nette}} nelle risposte dell’IA",
+      "title": "{count, plural, one {Una variazione netta} many {# variazioni nette} other {# variazioni nette}} per {brand}",
       "line": "Verificato dopo l’ultima esecuzione del brand, il {day}. Ogni variazione si è mantenuta negli ultimi 3 o 7 giorni, rispetto ai 28 giorni precedenti.",
       "counts": "{up} in salita · {down} in calo",
       "you": "il tuo brand",
@@ -274,7 +274,7 @@
         "worse": "{platform}: {subject}, {metric} peggiorata di {change} posizioni, {baseline} → {current} ({window}, {answers} risposte).",
         "better": "{platform}: {subject}, {metric} migliorata di {change} posizioni, {baseline} → {current} ({window}, {answers} risposte)."
       },
-      "more": "{count, plural, one {E # altra variazione} other {E altre # variazioni}} in Visibilità del brand.",
+      "more": "{count, plural, one {E # altra variazione} many {E altre # variazioni} other {E altre # variazioni}} in Visibilità del brand.",
       "button": "Vedi le variazioni",
       "why": "Ricevi questa e-mail perché gli avvisi di variazione sono attivi per {brand}. Al massimo una al giorno.",
       "summaryWeek": "Variazioni nette di questa settimana, ognuna mantenuta per più giorni:",

@@ -250,8 +250,8 @@
       "revenueNoCurrency": "{amount} (devise pas encore connue)"
     },
     "changeAlerts": {
-      "subject": "{brand} : {count, plural, one {# changement marqué} other {# changements marqués}} dans les réponses de l’IA",
-      "title": "{count, plural, one {Un changement marqué} other {# changements marqués}} pour {brand}",
+      "subject": "{brand} : {count, plural, one {# changement marqué} many {# changements marqués} other {# changements marqués}} dans les réponses de l’IA",
+      "title": "{count, plural, one {Un changement marqué} many {# changements marqués} other {# changements marqués}} pour {brand}",
       "line": "Vérifié après la dernière exécution de la marque, le {day}. Chaque changement s’est maintenu sur les 3 ou 7 derniers jours, par rapport aux 28 jours précédents.",
       "counts": "{up} en hausse · {down} en baisse",
       "you": "votre marque",
@@ -274,7 +274,7 @@
         "worse": "{platform} : {subject}, {metric} en recul de {change} places, {baseline} → {current} ({window}, {answers} réponses).",
         "better": "{platform} : {subject}, {metric} en progrès de {change} places, {baseline} → {current} ({window}, {answers} réponses)."
       },
-      "more": "{count, plural, one {Et # autre changement} other {Et # autres changements}} dans Visibilité de la marque.",
+      "more": "{count, plural, one {Et # autre changement} many {Et # autres changements} other {Et # autres changements}} dans Visibilité de la marque.",
       "button": "Voir les changements",
       "why": "Vous recevez cet e-mail car les alertes de changement sont activées pour {brand}. Un par jour au maximum.",
       "summaryWeek": "Changements marqués de la semaine, chacun maintenu plusieurs jours :",

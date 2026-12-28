@@ -250,8 +250,8 @@
       "revenueNoCurrency": "{amount} (moneda aún desconocida)"
     },
     "changeAlerts": {
-      "subject": "{brand}: {count, plural, one {# cambio brusco} other {# cambios bruscos}} en las respuestas de la IA",
-      "title": "{count, plural, one {Un cambio brusco} other {# cambios bruscos}} para {brand}",
+      "subject": "{brand}: {count, plural, one {# cambio brusco} many {# cambios bruscos} other {# cambios bruscos}} en las respuestas de la IA",
+      "title": "{count, plural, one {Un cambio brusco} many {# cambios bruscos} other {# cambios bruscos}} para {brand}",
       "line": "Comprobado tras la última ejecución de la marca, el {day}. Cada cambio se mantuvo en los últimos 3 o 7 días, frente a los 28 días anteriores.",
       "counts": "{up} suben · {down} bajan",
       "you": "su marca",
@@ -274,7 +274,7 @@
         "worse": "{platform}: {subject}, {metric} empeoró {change} puestos, {baseline} → {current} ({window}, {answers} respuestas).",
         "better": "{platform}: {subject}, {metric} mejoró {change} puestos, {baseline} → {current} ({window}, {answers} respuestas)."
       },
-      "more": "{count, plural, one {Y # cambio más} other {Y # cambios más}} en Visibilidad de marca.",
+      "more": "{count, plural, one {Y # cambio más} many {Y # cambios más} other {Y # cambios más}} en Visibilidad de marca.",
       "button": "Ver los cambios",
       "why": "Recibe este correo porque las alertas de cambios están activadas para {brand}. Una al día como máximo.",
       "summaryWeek": "Cambios bruscos de esta semana, cada uno mantenido varios días:",
