@@ -6,6 +6,7 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { NO_ANSWER, apiFailure, responseFailure, type ReadFailure } from '@/lib/api-failure';
 import type { FunnelStage } from '@/lib/funnel-stages';
 import type { KeywordRow } from '@/lib/keyword-import';
+import type { PerKeyword, PromptLength } from '@/lib/prompts/keyword-spread';
 import { keywordRefusal, type KeywordRefusal } from '@/lib/prompts/keyword-import-rounds';
 
 /**
@@ -28,6 +29,8 @@ export interface KeywordImport {
   fileName: string | null;
   keywords: number;
   covered: number;
+  /** Its keywords prompts were written for, by it or an earlier list (00758). */
+  used: number;
   groups: number;
   topicGroups: number;
   groupsWritten: number;
@@ -65,7 +68,10 @@ export interface KeywordCatalogItem {
 export interface KeywordRoundGroup {
   id: string;
   label: string;
+  /** Its keywords no prompt was written for yet. */
   size: number;
+  /** The same, those that say the same counted once; absent from an API before 00758. */
+  distinct?: number;
   volume: number | null;
   /** The keywords that fit no group. */
   other: boolean;
@@ -82,10 +88,12 @@ export interface KeywordRoundGroup {
   sample: string[];
 }
 
-/** A group to write: its stage, and its topic and catalog item when the person changed them. */
+/** A group kept: its stage, its prompts, and its topic and catalog item when the person changed them. */
 export interface KeywordGroupPick {
   id: string;
   stage: FunnelStage | null;
+  /** The prompts it gets; 0 for none this round, keeping its place. */
+  prompts: number;
   topicId?: string;
   newTopic?: string;
   /** null: about nothing in the catalog. */
@@ -95,6 +103,8 @@ export interface KeywordGroupPick {
 export interface KeywordRound {
   /** Groups the plan writes in one round, at most. */
   max: number;
+  /** Prompts the plan writes in one round, at most; absent from an API before 00758. */
+  prompts?: number;
   /** The stages a group may have: the ones the person ticked, all three for Auto. */
   stages: FunnelStage[];
   /** The brand's topics, which a group may be moved to. */
@@ -126,6 +136,7 @@ interface ImportRow {
   file_name: string | null;
   keywords: number;
   covered: number;
+  used?: number;
   groups: number;
   topic_groups: number;
   groups_written: number;
@@ -152,6 +163,7 @@ function mapImport(row: ImportRow): KeywordImport {
     fileName: row.file_name,
     keywords: row.keywords,
     covered: row.covered,
+    used: row.used ?? 0,
     groups: row.groups,
     topicGroups: row.topic_groups,
     groupsWritten: row.groups_written,
@@ -214,7 +226,6 @@ export async function createKeywordImport(input: {
   language?: string;
   /** The funnel stages its prompts may have; all three for Auto. */
   stages: FunnelStage[];
-  promptsPerGroup: 3 | 5;
 }): Promise<KeywordImportResult<{ id: string }>> {
   await assertWritable({ brandId: input.brandId });
   const result = await call<{ id: string }>('', { method: 'POST', body: input });
@@ -245,16 +256,18 @@ export async function startKeywordImport(importId: string): Promise<KeywordImpor
 /**
  * A round of writing, in the background: prompts for the groups kept, each
  * at its stage (null: the model picks) and topic, from the ones the import's `round`
- * offers. The one call here that uses AI.
+ * offers. `perKeyword`: its prompts are that many for each keyword; `length`:
+ * how long they are. The one call here that uses AI.
  */
 export async function writeKeywordGroups(
   importId: string,
   groups: KeywordGroupPick[],
+  options: { perKeyword?: PerKeyword; length: PromptLength },
 ): Promise<KeywordImportResult<object>> {
   await assertWritable();
   const result = await call<object>(`/${encodeURIComponent(importId)}/next`, {
     method: 'POST',
-    body: { groups },
+    body: { groups, ...options },
   });
   return result.ok ? { ok: true } : result;
 }

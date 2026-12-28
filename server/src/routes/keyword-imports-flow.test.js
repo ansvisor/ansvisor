@@ -22,8 +22,9 @@ const DEFAULTS = {
     groups: 0,
     groups_written: 0,
     prompts_written: 0,
+    used: 0,
   },
-  keyword_import_groups: { status: 'waiting', skipped: false, prompts: 0 },
+  keyword_import_groups: { status: 'waiting', skipped: false, prompts: 0, rounds: 0 },
 };
 
 /** A query over the tables in memory: the filters and orders the routes use. */
@@ -119,6 +120,10 @@ const isTopicCall = ({ system }) => system.startsWith('You sort groups');
 /** The calls that wrote prompts. */
 const writes = () => generateObject.mock.calls.filter(([c]) => !isTopicCall(c));
 
+/** Each group of a call: its id, label, the prompts it wants and its keywords. */
+const ASKED =
+  /^(G\d+): "(.*)"\n(?: {2}topic: .*\n)? {2}write: (\d+) prompts\n(?: {2}(?!keywords).*\n)* {2}keywords: (.*)$/gm;
+
 const BRAND = '33333333-3333-4333-8333-333333333333';
 let server;
 let baseUrl;
@@ -176,19 +181,20 @@ beforeEach(async () => {
     keyword_imports: [],
   };
   reserveAiBudget.mockReset().mockResolvedValue({ charge: vi.fn(), release: vi.fn() });
-  // Two prompts for each group asked, the model calling every one "compare".
+  // Two prompts for each group asked, or the one it wants, covering every keyword
+  // shown; the model calls each "compare".
   // Asked for topics it names none, so the keywords' words decide.
   generateObject.mockReset().mockImplementation(async ({ prompt, system }) => ({
     usage: {},
     object: {
-      groups: (isTopicCall({ system }) ? [] : [...prompt.matchAll(/^(G\d+): "(.*)"$/gm)]).map(
-        ([, group, label]) => ({
+      groups: (isTopicCall({ system }) ? [] : [...prompt.matchAll(ASKED)]).map(
+        ([, group, label, want, keywords]) => ({
           group,
           topic: label,
-          prompts: [1, 2].map((n) => ({
+          prompts: [1, 2].slice(0, Number(want)).map((n) => ({
             text: `Question ${n} about ${label}?`,
             stage: 'compare',
-            keywords: [],
+            keywords: JSON.parse(`[${keywords}]`),
           })),
         }),
       ),
@@ -347,12 +353,9 @@ describe('topics', () => {
     ['alpha', 'beta', 'gamma'].map((c) => `${c}${i}q ${word(i)}`),
   ).flat();
 
-  it.each([
-    [3, 83],
-    [5, 50],
-  ])(
+  it.each([[3], [5]])(
     'makes ten new topics at most with 250 prompts at %i a group, over two rounds',
-    async (per, groups) => {
+    async (per) => {
       // The model names a topic for each group while it may, then takes the first there is.
       const write = generateObject.getMockImplementation();
       generateObject.mockImplementation(async (c) => {
@@ -366,7 +369,7 @@ describe('topics', () => {
       });
       const id = await group(big, { promptsPerGroup: per });
       const first = await offerOf(id);
-      expect(first.groups).toHaveLength(groups);
+      expect(first.groups).toHaveLength(120);
       expect(first.newTopics).toHaveLength(10);
       await call('POST', `/${id}/next`);
       await settled(id);
@@ -387,6 +390,100 @@ describe('topics', () => {
   );
 });
 
+describe('used keywords (00758)', () => {
+  /** The model writes one prompt a group, covering its first keyword alone. */
+  const coverFirst = () =>
+    generateObject.mockImplementation(async ({ prompt, system }) => ({
+      usage: {},
+      object: {
+        groups: (isTopicCall({ system }) ? [] : [...prompt.matchAll(ASKED)]).map(
+          ([, group, , , keywords]) => {
+            const [first] = JSON.parse(`[${keywords}]`);
+            return {
+              group,
+              prompts: [{ text: `What about ${first}?`, stage: 'learn', keywords: [first] }],
+            };
+          },
+        ),
+      },
+    }));
+  const state = async (id) => (await call('GET', `/${id}`)).body.import;
+
+  it('keeps a written group waiting with the keywords nothing was written for', async () => {
+    coverFirst();
+    const id = await group([...PRICE, ...LEARN]);
+    const round = await offerOf(id);
+    await call('POST', `/${id}/next`, {
+      groups: [
+        { id: named(round, 'boots').id, stage: null, prompts: 1 },
+        { id: named(round, 'trail').id, stage: null, prompts: 0 },
+      ],
+    });
+    await settled(id);
+    const next = await offerOf(id);
+    // The one nobody wrote for first, still ticked; then the rest of the other.
+    expect(next.groups.map((g) => [g.label, g.size, g.ticked])).toEqual([
+      ['Trail shoes', 4, true],
+      ['Boots', 2, true],
+    ]);
+    const [used] = db.keyword_uses.map((r) => r.keyword);
+    expect(db.keyword_uses).toHaveLength(1);
+    expect(next.groups[1].sample).toHaveLength(2);
+    expect(used).toContain('boot');
+    expect(await state(id)).toMatchObject({ used: 1, groups_written: 1, groups_waiting: 2 });
+
+    await call('POST', `/${id}/next`, {
+      groups: [{ id: next.groups[1].id, stage: null, prompts: 1 }],
+    });
+    await settled(id);
+    // Another keyword of it, and the group is counted once.
+    expect(db.keyword_uses).toHaveLength(2);
+    expect(await state(id)).toMatchObject({ used: 2, groups_written: 1, prompts_written: 2 });
+  });
+
+  it('leaves used keywords out when the same list is sent again', async () => {
+    coverFirst();
+    const first = await group(LEARN);
+    await call('POST', `/${first}/next`);
+    await settled(first);
+    // Its suggestion may be dismissed or gone by then.
+    db.prompt_suggestions = [];
+    const again = await group(LEARN);
+    expect((await offerOf(again)).groups[0].size).toBe(2);
+    expect(await state(again)).toMatchObject({ keywords: 3, used: 1 });
+  });
+
+  it('also reads the keywords stored with suggestions from before', async () => {
+    db.prompt_suggestions = [
+      {
+        id: 's1',
+        brand_id: BRAND,
+        source: 'keyword_import',
+        source_data: { keywords: [LEARN[0]] },
+      },
+    ];
+    expect((await offerOf(await group(LEARN))).groups[0].size).toBe(2);
+  });
+
+  it('writes a number of prompts for each keyword, like ones counted once', async () => {
+    const id = await group(['red socks', 'red sock', 'ski socks', 'wool socks']);
+    const [socks] = (await offerOf(id)).groups;
+    expect(socks).toMatchObject({ size: 4, distinct: 3 });
+    const res = await call('POST', `/${id}/next`, {
+      perKeyword: 2,
+      length: 'short',
+      groups: [{ id: socks.id, stage: null, prompts: 6 }],
+    });
+    expect(res.status).toBe(202);
+    await settled(id);
+    const [{ prompt, system }] = writes()[0];
+    expect(prompt).toContain('write: 6 prompts');
+    expect(prompt.match(/red sock/g)).toHaveLength(1);
+    expect(system).toContain('write exactly 2 prompts for each keyword');
+    expect(system).toContain('SHORT AND BROAD');
+  });
+});
+
 describe('limits', () => {
   /** Twelve groups of three keywords. */
   const many = Array.from({ length: 12 }, (_, i) =>
@@ -397,8 +494,8 @@ describe('limits', () => {
     db.plan = { limits: { maxPrompts: 50 } };
     const id = await group(many);
     const first = await offerOf(id);
-    expect(first.max).toBe(10);
-    expect(first.groups).toHaveLength(10);
+    expect(first).toMatchObject({ max: 50, prompts: 50 });
+    expect(first.groups).toHaveLength(12);
     expect((await call('GET', `/${id}`)).body.import.groups_waiting).toBe(12);
     await call('POST', `/${id}/next`);
     await settled(id);
@@ -407,14 +504,19 @@ describe('limits', () => {
     expect(db.prompt_suggestions).toHaveLength(20);
   });
 
-  it('takes no group past the ones offered', async () => {
+  it("takes no more prompts than the plan's cap, and no group of another list", async () => {
     db.plan = { limits: { maxPrompts: 50 } };
     const id = await group(many);
-    const offered = new Set((await offerOf(id)).groups.map((g) => g.id));
-    const past = db.keyword_import_groups.find((g) => !offered.has(g.id));
-    const res = await call('POST', `/${id}/next`, { groups: [{ id: past.id, stage: null }] });
-    expect(res.status).toBe(409);
+    const { groups } = await offerOf(id);
+    const ask = (picks) => call('POST', `/${id}/next`, { groups: picks });
+    const past = await ask(groups.map((g) => ({ id: g.id, stage: null, prompts: 5 })));
+    expect([past.status, past.body.code]).toEqual([409, 'groups_changed']);
+    const stray = await ask([{ id: uuid(), stage: null, prompts: 1 }]);
+    expect(stray.status).toBe(409);
+    const none = await ask([{ id: groups[0].id, stage: null, prompts: 0 }]);
+    expect([none.status, none.body.code]).toEqual([409, 'no_groups']);
     expect(writes()).toEqual([]);
+    expect(db.keyword_import_rounds ?? []).toEqual([]);
   });
 
   it('counts a round a write, three a day, however many lists are grouped', async () => {
@@ -423,6 +525,7 @@ describe('limits', () => {
       expect((await call('POST', `/${id}/next`)).status).toBe(202);
       await settled(id);
       db.prompt_suggestions = [];
+      db.keyword_uses = [];
     }
     const id = await group(PRICE);
     const calls = generateObject.mock.calls.length;

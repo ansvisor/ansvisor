@@ -78,7 +78,6 @@ export function KeywordImportDialog({
   const [read, setRead] = useState<KeywordFile | null>(null);
   const [reading, setReading] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
-  const [perGroup, setPerGroup] = useState<3 | 5>(5);
   // Auto takes a group's stage from its keywords; ticked ones hold it to those.
   const [auto, setAuto] = useState(true);
   const [ticked, setTicked] = useState<FunnelStage[]>([...FUNNEL_STAGES]);
@@ -131,7 +130,6 @@ export function KeywordImportDialog({
       fileName: mode === 'file' ? (fileName ?? undefined) : undefined,
       language,
       stages: auto ? [...FUNNEL_STAGES] : ticked,
-      promptsPerGroup: perGroup,
     }).catch(() => NO_ANSWER);
     if (!created.ok) {
       setSending(null);
@@ -363,32 +361,6 @@ export function KeywordImportDialog({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">{t('perGroup')}</span>
-            <div
-              role="group"
-              aria-label={t('perGroup')}
-              className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
-            >
-              {([3, 5] as const).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={perGroup === n}
-                  onClick={() => setPerGroup(n)}
-                  className={cn(
-                    'min-w-9 rounded-md px-2.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    perGroup === n ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                  )}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <DialogFooter>
           <Button variant="outline" onClick={close} disabled={!!sending}>
             {t('cancel')}
@@ -500,6 +472,9 @@ export function KeywordImportCard({
   // Every keyword is in a tracked prompt already: no group was made.
   const allCovered =
     current.status === 'ready' && current.groups + current.groupsWritten + left === 0;
+  // Its keywords in use: covered by a tracked prompt, or written for already.
+  const used = Math.min(current.keywords, current.covered + current.used);
+  const showsUse = !current.running && !toCheck && !allCovered && current.keywords > 0;
   const stop = async () => {
     setBusy(true);
     const result = await stopKeywordImport(current.id);
@@ -544,11 +519,7 @@ export function KeywordImportCard({
               ? step
               : toCheck
                 ? t('checkHint')
-                : t('doneDetail', {
-                    keywords: current.keywords,
-                    covered: current.covered,
-                    groups: current.groups,
-                  })}
+                : t('doneDetail', { keywords: current.keywords, groups: current.groups })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -592,10 +563,29 @@ export function KeywordImportCard({
           {current.status === 'failed' ? t('groupsFailed') : t('failed')}
         </p>
       )}
-      {!current.running && !toCheck && left > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {t('groupsLeft', { count: left, rounds: ROUNDS_PER_DAY })}
-        </p>
+      {showsUse && (
+        <div className="mt-3 space-y-1.5 text-xs text-muted-foreground" data-slot="keyword-use">
+          <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400"
+              style={{ width: `${(used / current.keywords) * 100}%` }}
+            />
+          </div>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+              />
+              {t('keywordsUsed', { count: used })}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="h-2 w-2 rounded-full border bg-muted" />
+              {t('keywordsWaiting', { count: current.keywords - used })}
+            </span>
+          </p>
+          {left > 0 && <p>{t('nextHint', { rounds: ROUNDS_PER_DAY })}</p>}
+        </div>
       )}
     </div>
   );

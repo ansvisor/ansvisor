@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { InfoTip } from '@/components/settings/info-tip';
 import { StageBadge } from '@/components/prompts/stage-badge';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
@@ -41,16 +42,28 @@ import {
   IMPORTS_PER_DAY_USED,
   ROUNDS_PER_DAY,
   ROUNDS_PER_DAY_USED,
-  roundEstimate,
 } from '@/lib/prompts/keyword-import-rounds';
+import {
+  PER_KEYWORD,
+  PROMPT_LENGTHS,
+  SPREADS,
+  roundEstimate,
+  roundSizes,
+  spreadPrompts,
+  usualRound,
+  type PerKeyword,
+  type PromptLength,
+  type Spread,
+} from '@/lib/prompts/keyword-spread';
 import { cn } from '@/lib/utils';
 import { CatalogSelect } from './_keyword-catalog';
 
 /**
  * The step before any prompt is written from a person's keywords (00731):
  * the groups the next round would write, each with a few of its keywords, its
- * topic, for a store what it is about in the catalog (00734), and its funnel
- * stage. The person unticks a group or changes those, and
+ * topic, for a store what it is about in the catalog (00734), its funnel
+ * stage and the prompts it gets. The person picks how the prompts are shared
+ * (00758), unticks a group or changes those, and
  * Write is the first click that uses AI. The first round and each "Write
  * next" go through it; until then the import waits here.
  */
@@ -125,8 +138,8 @@ export function KeywordGroupsStep({
     };
   }, [importId, reads]);
 
-  const write = async (groups: KeywordGroupPick[]) => {
-    const result = await writeKeywordGroups(importId, groups).catch(() => NO_ANSWER);
+  const write = async (groups: KeywordGroupPick[], options: WriteOptions) => {
+    const result = await writeKeywordGroups(importId, groups, options).catch(() => NO_ANSWER);
     if (result.ok) {
       onWriting();
       return;
@@ -205,6 +218,47 @@ const AUTO = 'auto';
 /** Before a new topic's name in a group's topic select. */
 const NEW_TOPIC = 'new:';
 
+type WriteOptions = Parameters<typeof writeKeywordGroups>[2];
+
+/** One of a few, side by side, as the window's other choices. */
+function Choice<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="min-w-24 text-muted-foreground">{label}</span>
+      <div
+        role="group"
+        aria-label={label}
+        className="inline-flex min-h-8 flex-wrap rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+      >
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              'min-w-9 rounded-md px-3 py-0.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              value === option.value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Groups({
   brandId,
   current,
@@ -216,17 +270,28 @@ function Groups({
   current: KeywordImport;
   round: KeywordRound;
   leave: React.ReactNode;
-  onWrite: (groups: KeywordGroupPick[]) => Promise<void>;
+  onWrite: (groups: KeywordGroupPick[], options: WriteOptions) => Promise<void>;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const { usage } = useAiUsage();
   const [groups, setGroups] = useState<KeywordRoundGroup[]>(round.groups);
   const [busy, setBusy] = useState(false);
+  // How the round's prompts are shared, how many, and how long they are (00758).
+  const cap = round.prompts ?? round.max * current.promptsPerGroup;
+  const [spread, setSpread] = useState<Spread>('auto');
+  const [total, setTotal] = useState(() => usualRound(cap));
+  const [perKeyword, setPerKeyword] = useState<PerKeyword>(1);
+  const [length, setLength] = useState<PromptLength>('mix');
 
   const change = (id: string, fields: Partial<KeywordRoundGroup>) =>
     setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, ...fields } : g)));
 
   const kept = groups.filter((g) => g.ticked);
+  const each = spread === 'each';
+  const counts = spreadPrompts(kept, { spread, total: each ? cap : total, perKeyword });
+  const promptsOf = new Map(kept.map((g, i) => [g.id, counts[i]]));
+  const prompts = counts.reduce((sum, n) => sum + n, 0);
+  const asked = kept.reduce((sum, g) => sum + (g.distinct ?? g.size), 0);
   // The "other" group is counted only when there is no group besides it.
   const real = groups.some((g) => !g.other);
   const offered = groups.filter((g) => !real || !g.other).length;
@@ -242,12 +307,8 @@ function Groups({
       .size;
 
   // What these groups take of the month's AI usage (customer priorities item 9).
-  const full =
-    usage && !usage.unlimited
-      ? usage.estimates?.[current.promptsPerGroup === 3 ? 'keywordImport3' : 'keywordImport5']
-      : undefined;
-  const estimate =
-    full !== undefined && kept.length > 0 ? roundEstimate(full, kept.length, round.max) : undefined;
+  const full = usage && !usage.unlimited ? usage.estimates?.keywordImport5 : undefined;
+  const estimate = full !== undefined && prompts > 0 ? roundEstimate(full, counts, cap) : undefined;
 
   const write = async () => {
     setBusy(true);
@@ -255,7 +316,7 @@ function Groups({
     await onWrite(
       kept.map(({ id, stage, topicId, topicName, catalog }) => {
         const before = given.get(id);
-        const pick: KeywordGroupPick = { id, stage };
+        const pick: KeywordGroupPick = { id, stage, prompts: promptsOf.get(id) ?? 0 };
         if (before?.topicId !== topicId || before.topicName !== topicName) {
           if (topicId) pick.topicId = topicId;
           else pick.newTopic = topicName;
@@ -265,6 +326,7 @@ function Groups({
         }
         return pick;
       }),
+      { ...(each && { perKeyword }), length },
     );
     setBusy(false);
   };
@@ -289,6 +351,40 @@ function Groups({
           {current.covered > 0 && ` ${t('coveredNote', { count: current.covered })}`}
         </DialogDescription>
       </DialogHeader>
+
+      <div className="space-y-2 rounded-lg border p-3 text-sm" data-slot="keyword-spread">
+        <Choice
+          label={t('spread.label')}
+          options={SPREADS.map((value) => ({ value, label: t(`spread.${value}`) }))}
+          value={spread}
+          onChange={setSpread}
+        />
+        <p className="text-xs text-muted-foreground">{t(`spread.${spread}Hint`)}</p>
+        {each ? (
+          <Choice
+            label={t('spread.perKeyword')}
+            options={PER_KEYWORD.map((value) => ({ value, label: String(value) }))}
+            value={perKeyword}
+            onChange={setPerKeyword}
+          />
+        ) : (
+          <Choice
+            label={t('spread.thisRound')}
+            options={roundSizes(cap).map((value) => ({
+              value,
+              label: t('spread.prompts', { count: value }),
+            }))}
+            value={total}
+            onChange={setTotal}
+          />
+        )}
+        <Choice
+          label={t('spread.length')}
+          options={PROMPT_LENGTHS.map((value) => ({ value, label: t(`spread.lengths.${value}`) }))}
+          value={length}
+          onChange={setLength}
+        />
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-2 font-medium">
@@ -323,7 +419,7 @@ function Groups({
       </div>
 
       <ul
-        className="-mx-1 max-h-[min(24rem,45dvh)] divide-y overflow-y-auto border-y px-1"
+        className="-mx-1 max-h-[min(24rem,36dvh)] divide-y overflow-y-auto border-y px-1"
         data-slot="keyword-groups"
       >
         {groups.map((group) => {
@@ -401,11 +497,28 @@ function Groups({
                   />
                 )}
               </div>
+              <span
+                className="ms-7 shrink-0 text-xs whitespace-nowrap tabular-nums text-muted-foreground md:ms-0 md:w-20 md:text-end"
+                data-slot="keyword-group-prompts"
+              >
+                {promptsOf.get(group.id)
+                  ? t('spread.prompts', { count: promptsOf.get(group.id) ?? 0 })
+                  : t('spread.later')}
+              </span>
             </li>
           );
         })}
       </ul>
 
+      {each && asked * perKeyword > prompts && (
+        <p className="text-xs text-muted-foreground" data-slot="keyword-each-note">
+          {t('spread.eachNote', {
+            keywords: formatNumber(asked),
+            total: formatNumber(asked * perKeyword),
+            now: formatNumber(prompts),
+          })}
+        </p>
+      )}
       {waiting > 0 && (
         <p className="text-xs text-muted-foreground">{t('moreWait', { count: waiting })}</p>
       )}
@@ -427,7 +540,7 @@ function Groups({
         {leave}
         <Button
           onClick={() => void write()}
-          disabled={busy || kept.length === 0}
+          disabled={busy || prompts === 0}
           className="gap-2"
           data-action="suggestions.writeKeywordGroups"
         >
@@ -436,7 +549,7 @@ function Groups({
           ) : (
             <Sparkles className="h-3.5 w-3.5" />
           )}
-          {t('write', { count: kept.length * current.promptsPerGroup })}
+          {t('write', { count: prompts })}
         </Button>
       </DialogFooter>
     </>
