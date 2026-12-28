@@ -139,6 +139,7 @@ import { FirstListWelcome, FirstListWriting } from './_first-list';
 import { FirstPromptsBar, OwnListStrip } from './_first-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
+import { TablePager, usePageSize, usePagination } from '@/components/table-pager';
 import { SuggestionRow } from './_suggestion-row';
 import { LockedSuggestions } from './_locked-preview';
 import type { LockedPreview } from '@/lib/prompts/locked-preview';
@@ -854,6 +855,26 @@ export function SuggestionsCard({
     () => new Map(suggestionBatches(visible).map((b) => [b.start, b])),
     [visible],
   );
+
+  // Fifty rows a page to start, as many as the person picks after (owner,
+  // 2026-12-28). Track All and Clear All still take every page.
+  const [pageSize, setPageSize] = usePageSize('ansvisor.suggestions.pageSize', 50);
+  const pager = usePagination(
+    visible.length,
+    JSON.stringify([brandId, sourceFilter, stageFilter, search, pageSize]),
+    pageSize,
+  );
+  const rowsScroll = useRef<HTMLDivElement>(null);
+  const goToPage = (page: number) => {
+    pager.setPage(page);
+    rowsScroll.current?.scrollTo?.({ top: 0 });
+  };
+  // A list's heading at its first row, and again where a page opens inside it.
+  const batchFor = (index: number) =>
+    batchAt.get(index) ??
+    (index === pager.start
+      ? [...batchAt.values()].filter((b) => b.start < index).at(-1)
+      : undefined);
 
   // Suggestions at each stage: the stage filter is offered once one has a stage.
   const stageCounts = useMemo(() => {
@@ -1867,80 +1888,94 @@ export function SuggestionsCard({
           // The rows scroll inside the card, under their headings, so the
           // title, search and toolbar above stay in view down a long list, as
           // Tracked Prompts' do (owner, 11 Dec 2026).
-          <div
-            data-slot="suggestions-scroll"
-            className="@container max-h-[calc(100dvh-12rem)] space-y-2 overflow-auto"
-          >
-            {/* Column headings, so the source column reads as a column rather
+          <>
+            <div
+              ref={rowsScroll}
+              data-slot="suggestions-scroll"
+              className="@container max-h-[calc(100dvh-12rem)] space-y-2 overflow-auto"
+            >
+              {/* Column headings, so the source column reads as a column rather
                 than as loose badges beside the text. They follow the card's
                 own width, not the window's: with the sidebar and Chat open the
                 card is narrow and the row stacks instead (owner, 24 Dec 2026). */}
-            <div className="sticky top-0 z-10 hidden gap-3 bg-card px-3 py-1 text-xs text-muted-foreground @3xl:grid @3xl:grid-cols-[2.25rem_minmax(0,1fr)_18rem_5rem]">
-              <span />
-              <span>{tCommon('prompt')}</span>
-              <span>{t('source')}</span>
-              <span />
-            </div>
+              <div className="sticky top-0 z-10 hidden gap-3 bg-card px-3 py-1 text-xs text-muted-foreground @3xl:grid @3xl:grid-cols-[2.25rem_minmax(0,1fr)_18rem_5rem]">
+                <span />
+                <span>{tCommon('prompt')}</span>
+                <span>{t('source')}</span>
+                <span />
+              </div>
 
-            {visible.length === 0 && lockedRows.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
-            ) : (
-              <ul className="space-y-2">
-                {visible.map((s, index) => {
-                  const batch = batchAt.get(index);
-                  return (
-                    <Fragment key={s.id}>
-                      {batch && (
-                        // A heading for each list once the tab holds more than
-                        // one: the newest on top (owner, 2026-12-22).
-                        <li
-                          data-slot="suggestion-batch"
-                          className="flex items-center gap-2 pt-2 text-xs text-muted-foreground first:pt-0"
-                        >
-                          <span className="font-medium text-foreground">
-                            {t(batch.newest ? 'batch.newest' : 'batch.earlier', {
-                              when: formatBatch.dateTime(new Date(batch.at), {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              }),
-                            })}
-                          </span>
-                          <Badge variant="secondary" className="tabular-nums">
-                            {batch.count}
-                          </Badge>
-                          <span aria-hidden className="h-px flex-1 bg-border" />
-                        </li>
-                      )}
-                      <SuggestionRow
-                        suggestion={s}
-                        number={index + 1}
-                        text={textOf(s)}
-                        edited={editedTexts[s.id] !== undefined}
-                        busy={pendingId === s.id}
-                        canManage={canManage}
-                        canDismiss={canDismiss}
-                        lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
-                        planFull={room.left === 0 && !trialFull}
-                        onPlans={plansAtLimit ? openPlans : undefined}
-                        onText={keepText}
-                        onAccept={acceptRow}
-                        onDismiss={dismissRow}
-                      />
-                    </Fragment>
-                  );
-                })}
-              </ul>
-            )}
-            {lockedPreview && lockedRows.length > 0 && (
-              <LockedSuggestions
-                brandId={brandId}
-                rows={lockedRows}
-                from={visible.length + 1}
-                preview={lockedPreview}
-                upgrade={upgradeButton}
-              />
-            )}
-          </div>
+              {visible.length === 0 && lockedRows.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
+              ) : (
+                <ul className="space-y-2">
+                  {visible.slice(pager.start, pager.end).map((s, i) => {
+                    const index = pager.start + i;
+                    const batch = batchFor(index);
+                    return (
+                      <Fragment key={s.id}>
+                        {batch && (
+                          // A heading for each list once the tab holds more than
+                          // one: the newest on top (owner, 2026-12-22).
+                          <li
+                            data-slot="suggestion-batch"
+                            className="flex items-center gap-2 pt-2 text-xs text-muted-foreground first:pt-0"
+                          >
+                            <span className="font-medium text-foreground">
+                              {t(batch.newest ? 'batch.newest' : 'batch.earlier', {
+                                when: formatBatch.dateTime(new Date(batch.at), {
+                                  dateStyle: 'medium',
+                                  timeStyle: 'short',
+                                }),
+                              })}
+                            </span>
+                            <Badge variant="secondary" className="tabular-nums">
+                              {batch.count}
+                            </Badge>
+                            <span aria-hidden className="h-px flex-1 bg-border" />
+                          </li>
+                        )}
+                        <SuggestionRow
+                          suggestion={s}
+                          number={index + 1}
+                          text={textOf(s)}
+                          edited={editedTexts[s.id] !== undefined}
+                          busy={pendingId === s.id}
+                          canManage={canManage}
+                          canDismiss={canDismiss}
+                          lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
+                          planFull={room.left === 0 && !trialFull}
+                          onPlans={plansAtLimit ? openPlans : undefined}
+                          onText={keepText}
+                          onAccept={acceptRow}
+                          onDismiss={dismissRow}
+                        />
+                      </Fragment>
+                    );
+                  })}
+                </ul>
+              )}
+              {lockedPreview && lockedRows.length > 0 && pager.page === pager.totalPages - 1 && (
+                <LockedSuggestions
+                  brandId={brandId}
+                  rows={lockedRows}
+                  from={visible.length + 1}
+                  preview={lockedPreview}
+                  upgrade={upgradeButton}
+                />
+              )}
+            </div>
+            <TablePager
+              page={pager.page}
+              totalPages={pager.totalPages}
+              total={visible.length}
+              start={pager.start}
+              end={pager.end}
+              onPage={goToPage}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
+            />
+          </>
         )}
         {!onTopics && loaded && countsFirst && (
           <FirstPromptsBar
