@@ -1,5 +1,5 @@
 import type { ConversionSetup } from '@/lib/conversion-setup';
-import type { GoogleSourceStatus } from '@/lib/traffic-sources';
+import type { GoogleSourceStatus, SnippetState } from '@/lib/traffic-sources';
 
 /**
  * The Revenue ledger's set-up list (conversion setup, part 4; mockup
@@ -197,4 +197,22 @@ export function ledgerWayGroups(setup: LedgerSetup): LedgerWayGroups {
     main: setup.ways.filter((w) => !aside(w)),
     other: setup.ways.filter(aside),
   };
+}
+
+/** The simplest next step on a forms or leads card with nothing in it, in order. */
+export type LeadsStep = 'snippet' | 'conversions' | 'page' | 'waiting';
+
+/**
+ * The step that fills the leads card without another tool: the snippet on
+ * the site, then conversions on, then a thank-you page; with one listed, only
+ * a visitor is missing. An unknown snippet state isn't called missing.
+ */
+export function leadsNextStep(input: {
+  snippet: SnippetState | null;
+  conversionsEnabled: boolean;
+  thankYouPages: number;
+}): LeadsStep {
+  if (input.snippet === 'not_detected') return 'snippet';
+  if (!input.conversionsEnabled) return 'conversions';
+  return input.thankYouPages === 0 ? 'page' : 'waiting';
 }

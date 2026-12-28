@@ -19522,12 +19522,7 @@
         "dealsTip": "처음에 AI 답변에서 온 연락처의 HubSpot 딜입니다. 수주 딜은 마감일 기준, 진행 중인 딜은 기간 내 생성되어 아직 진행 중인 딜입니다. 주문에는 더하지 않습니다.",
         "dealsSub": "수주 {won}건 · 진행 중 {open}건",
         "dealsOpenSub": "수주 {won}건 · 진행 중 {open}건 ({amount})",
-        "noDeals": "이 기간에 딜이 없습니다",
-        "locked": "{plan} 플랜에서 제공",
-        "upgrade": "업그레이드",
-        "askAdmin": "관리자에게 업그레이드를 요청하세요",
-        "hubspotOff": "HubSpot이 연결되지 않음",
-        "connect": "HubSpot 연결"
+        "noDeals": "이 기간에 딜이 없습니다"
       },
       "sources": {
         "shopify": "Shopify 픽셀",
@@ -19535,7 +19530,8 @@
         "page": "감사 페이지",
         "shopifyAndSnippet": "Shopify 픽셀 및 추적 스니펫",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "추적 스니펫과 감사 페이지"
       },
       "flow": {
         "label": "가시성에서 매출까지",
@@ -19543,11 +19539,11 @@
         "visibilitySub": "AI 가시성 점수(가시성 페이지와 동일)",
         "visibilityChange": "이전 기간 대비 {change}",
         "visits": "AI 방문",
-        "conversions": "주문 + 양식",
         "conversionsSub": "AI 방문의 {share}",
         "revenue": "주문 매출",
         "perSession": "AI 세션당 {amount}",
-        "perVisit": "AI 방문당 {amount}"
+        "perVisit": "AI 방문당 {amount}",
+        "notMeasured": "측정되지 않음"
       },
       "table": {
         "title": "원장",
@@ -19695,6 +19691,34 @@
             "ready": "연결됨: AI 어시스턴트에서 온 연락처의 딜이 생성되고 성사되는 대로 나타납니다.",
             "connect": "HubSpot 연결",
             "upgrade": "업그레이드"
+          }
+        }
+      },
+      "leads": {
+        "title": "리드",
+        "tip": "AI 어시스턴트에서 온 방문자의 가입, 데모 요청 및 기타 양식입니다. 추적 스니펫, 삽입된 양식, 감사 페이지로 각각 한 번만 집계합니다. 리드는 성사된 거래가 아닙니다. 변화는 이전 기간과 비교한 값입니다.",
+        "none": "이 기간에 리드가 없습니다",
+        "keyEvents": "주요 이벤트",
+        "topPage": "상위 페이지",
+        "topPageTip": "AI 어시스턴트에서 온 리드가 가장 많이 처음 도착한 페이지입니다.",
+        "topPageSub": "{total, plural, other {리드 #건}} 중 {count}건이 여기서 시작했습니다",
+        "otherWays": "다른 방법",
+        "steps": {
+          "snippet": {
+            "body": "먼저 추적 스니펫이 필요합니다. 사이트에서 찾을 수 없으며, 없으면 양식이나 페이지가 집계되지 않습니다.",
+            "action": "코드 보기"
+          },
+          "conversions": {
+            "body": "전환을 켠 다음 새 태그를 사이트에 넣으세요.",
+            "action": "켜기"
+          },
+          "page": {
+            "body": "양식을 보낸 뒤 열리는 페이지를 추가하세요(예: /thank-you).",
+            "action": "페이지 추가"
+          },
+          "waiting": {
+            "body": "{count, plural, other {#개 페이지가 등록됨}}: AI 방문자가 그중 하나에 도달하기를 기다리는 중입니다.",
+            "action": "테스트"
           }
         }
       }

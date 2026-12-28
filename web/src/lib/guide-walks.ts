@@ -1021,7 +1021,11 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
   mLedgerRead: [
     at(1, '[data-preset="30d"]'),
     seeAt(2, '[data-slot="ledger-flow"]'),
-    seeAt(3, '[data-slot="ledger-flow"] [data-step="conversions"]'),
+    // A store's strip has orders and no leads; a brand without orders, the other way round.
+    seeAt(
+      3,
+      '[data-slot="ledger-flow"] [data-step="leads"], [data-slot="ledger-flow"] [data-step="orders"]',
+    ),
   ],
   mLedgerFind: [press(1, 'mLedgerOrders'), press(2, 'mLedgerSources'), press(3, 'mLedgerSearch')],
   mLedgerThank: [

@@ -19540,12 +19540,7 @@
         "dealsTip": "最初にAIの回答から来たコンタクトのHubSpot案件。成約案件はクローズ日で、進行中の案件は期間内に作成されまだ進行中のものです。注文には加算しません。",
         "dealsSub": "成約{won}件・進行中{open}件",
         "dealsOpenSub": "成約{won}件・進行中{open}件（{amount}）",
-        "noDeals": "この期間の案件はありません",
-        "locked": "{plan}で利用可能",
-        "upgrade": "アップグレード",
-        "askAdmin": "管理者にアップグレードを依頼してください",
-        "hubspotOff": "HubSpotが接続されていません",
-        "connect": "HubSpotを接続"
+        "noDeals": "この期間の案件はありません"
       },
       "sources": {
         "shopify": "Shopifyピクセル",
@@ -19553,7 +19548,8 @@
         "page": "サンクスページ",
         "shopifyAndSnippet": "Shopifyピクセルとトラッキングスニペット",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "トラッキングスニペットとサンクスページ"
       },
       "flow": {
         "label": "可視性から収益へ",
@@ -19561,11 +19557,11 @@
         "visibilitySub": "AI可視性スコア（可視性ページと同じ）",
         "visibilityChange": "前の期間比{change}",
         "visits": "AI経由の訪問",
-        "conversions": "注文＋フォーム",
         "conversionsSub": "AI経由の訪問の{share}",
         "revenue": "注文収益",
         "perSession": "AIセッションあたり{amount}",
-        "perVisit": "AI経由の訪問1件あたり{amount}"
+        "perVisit": "AI経由の訪問1件あたり{amount}",
+        "notMeasured": "未計測"
       },
       "table": {
         "title": "台帳",
@@ -19713,6 +19709,34 @@
             "ready": "接続済み：AIアシスタント経由で来たコンタクトの案件が、作成・成約のたびに表示されます。",
             "connect": "HubSpotを接続",
             "upgrade": "アップグレード"
+          }
+        }
+      },
+      "leads": {
+        "title": "リード",
+        "tip": "AIアシスタントから来た訪問者の登録、デモ依頼、その他のフォームです。トラッキングスニペット、埋め込みフォーム、サンクスページで、それぞれ1回だけ数えます。リードは成約した商談ではありません。変化は前の期間との比較です。",
+        "none": "この期間のリードはありません",
+        "keyEvents": "キーイベント",
+        "topPage": "トップページ",
+        "topPageTip": "AIアシスタントから最初に訪れたリードが最も多いページです。",
+        "topPageSub": "{total, plural, other {リード#件}}中{count}件がここから始まりました",
+        "otherWays": "その他の方法",
+        "steps": {
+          "snippet": {
+            "body": "まずトラッキングスニペットです。サイトに見つからず、これがないとフォームもページも数えられません。",
+            "action": "コードを表示"
+          },
+          "conversions": {
+            "body": "コンバージョンをオンにしてから、新しいタグをサイトに設置してください。",
+            "action": "オンにする"
+          },
+          "page": {
+            "body": "フォーム送信後に開くページを追加してください（例：/thank-you）。",
+            "action": "ページを追加"
+          },
+          "waiting": {
+            "body": "{count, plural, other {#ページを登録済み}}：AI経由の訪問者がいずれかに到達するのを待っています。",
+            "action": "テストする"
           }
         }
       }

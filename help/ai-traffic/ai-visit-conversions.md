@@ -83,20 +83,32 @@ Every order, form and deal is listed on the **Revenue ledger** tab. From it, **T
 The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:
 
 - A sentence that sums it up, with **Ask why in Chat**.
-- **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.
-- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.
+- **AI orders**, each currency on its own, and **Leads** by type, with their top page; a store sees **Forms** instead. **Sales deals** need HubSpot connected.
+- A strip from your AI visibility score to AI visits, leads, orders and order revenue.
 - The ledger: every record, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.
 
-Filter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.
+Filter it by kind, lead type or AI source. Its Excel and CSV buttons export every record, and so does the page's **Export**.
 
 **Where AI visitors convert** and the AI-sourced pipeline stay below it.
+
+## Leads without a CRM
+
+You don't need HubSpot or another tool to count leads. A lead is a form sent, a meeting booked or a thank-you page reached by an AI visitor, each counted once. It isn't a deal: whether it was won, and for how much, only a CRM knows.
+
+While the card is empty, it shows the next step:
+
+1. **Show code**: put the tracking snippet on your site.
+2. **Turn on**: turn conversions on, then put the new tag on your site.
+3. **Add a page**: list the page that opens after a form, such as /thank-you.
+
+**Other ways** lists the rest: Google Analytics, forms, Shopify and HubSpot. Google Analytics' key events show as **Key events**, not leads, as Ansvisor gets their number but not what they were.
 
 ## How the ledger counts
 
 - Currencies are never added together, and orders are never added to deals.
 - An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day, AI platform and landing page, only when the tracking snippet and the Shopify pixel counted no order with a value in the range. Orders without an amount are then left out.
 - A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
-- **Not measured** isn't a zero: conversions are off, so nothing counts them.
+- **Not measured** isn't a zero: conversions are off.
 - Open deals' amounts are gray: they aren't revenue yet.
 - A column no record fills is left out, and a line under the table says what would fill it.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.

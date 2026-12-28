@@ -1,10 +1,10 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import {
   ArrowRight,
-  Crown,
+  Globe,
   FileText,
   Handshake,
   Search,
@@ -14,7 +14,6 @@ import {
 import { Link } from '@/i18n/navigation';
 import { ProofTagBadge } from '@/components/action-center/action-table';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
-import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -39,13 +38,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { actionHref } from '@/lib/action-center/queue';
 import {
   LEDGER_FILTER_KINDS,
   filterKindCount,
   filterLedger,
+  formGoalOf,
+  connectedDeals,
+  leadGoals,
+  leadsTopPage,
   formFigures,
   hasLedgerData,
   isFixedValue,
@@ -56,6 +58,7 @@ import {
   mainMoney,
   orderFigures,
   type AiLedger,
+  type FormGoal,
   type LedgerChange,
   type LedgerEntry,
   type LedgerFilterKind,
@@ -66,8 +69,11 @@ import { numberFormat } from '@/lib/number-format';
 import { useGaAmount } from '@/lib/use-ga-amount';
 import { oneOrderFact } from '@/lib/use-one-order-line';
 import { getPlatformName } from '@/lib/traffic-platforms';
-import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
+import type { SnippetState } from '@/lib/traffic-sources';
 import { getTrafficLedger, getTrafficVisibility } from '@/lib/traffic-reads';
+import { getThankYouPages } from '@/lib/actions/thank-you-pages';
+import { conversionsSettingsPath } from '@/lib/brand-path';
+import { leadsNextStep } from '@/lib/ledger-setup';
 import { fromKeptRead } from '@/lib/traffic-read-cache';
 import type { SourceState } from '@/lib/actions/integrations';
 import type { TrafficDateWindow, TrafficSummary, TrafficVisibility } from '@/lib/actions/traffic';
@@ -81,7 +87,7 @@ import { useRangeReady } from './_range-ready';
  * AI Traffic › Revenue ledger (the owner's mockup of 12 Dec 2026, section 1;
  * 00612): at the top of the tab that was Conversions, what visitors from AI
  * assistants brought in the page's range. A sentence that sums it up, with
- * "Ask why in Chat"; three cards (orders, forms, HubSpot deals); the strip
+ * "Ask why in Chat"; the cards (orders, leads, and deals with a CRM); the strip
  * from visibility to revenue; and the ledger itself, every order, form and
  * deal with the last change shipped on its page. The two cards that were the
  * tab stay below it, as they were. Without a conversion from the snippet in
@@ -98,12 +104,6 @@ import { useRangeReady } from './_range-ready';
 
 /** Rows a page of the ledger shows. */
 export const LEDGER_PAGE_SIZE = 25;
-
-const FORM_GOALS = ['signup', 'demo', 'newsletter', 'custom'] as const;
-type FormGoal = (typeof FORM_GOALS)[number];
-/** A form's goal as the ledger names it; another name counts as custom, as the snippet files it. */
-const formGoalOf = (goal: string | null): FormGoal =>
-  (FORM_GOALS as readonly string[]).includes(goal ?? '') ? (goal as FormGoal) : 'custom';
 
 const money = (m: Money) => formatMoney(m.amount, m.currency);
 
@@ -125,6 +125,9 @@ export function RevenueLedgerSection({
   canConnect,
   onConnected,
   conversionsEnabled,
+  sellsOnline,
+  snippet,
+  onShowCode,
   setupHidden,
   onHideSetup,
   exportActions,
@@ -141,6 +144,12 @@ export function RevenueLedgerSection({
   onConnected: () => void;
   /** Whether the brand follows AI visitors to conversions (CE-017). */
   conversionsEnabled: boolean;
+  /** An online store: orders lead, and its forms are forms, not leads. */
+  sellsOnline: boolean;
+  /** The tracking snippet's state; null while unknown. */
+  snippet: SnippetState | null;
+  /** Opens the snippet's code. */
+  onShowCode: () => void;
   /** Whether the person hid the ways to track revenue (useLedgerSetupHidden); null while it reads. */
   setupHidden: boolean | null;
   /** The ways' ×: the tab's … menu shows them again. */
@@ -201,6 +210,21 @@ export function RevenueLedgerSection({
 
   const current = loaded?.key === key ? loaded : null;
   const ledger = current?.result ?? null;
+  // Every way to fill the ledger, opened from a card's "Other ways".
+  const [waysOpen, setWaysOpen] = useState(false);
+  const ways = (hidden: boolean | null, onHide: () => void) => (
+    <LedgerSetupCard
+      brandId={brandId}
+      rangeLabel={rangeLabel}
+      visits={summary?.totalVisits ?? null}
+      ga={ga}
+      canConnect={canConnect}
+      onConnected={onConnected}
+      conversionsEnabled={conversionsEnabled}
+      hidden={hidden}
+      onHide={onHide}
+    />
+  );
 
   let body: ReactNode;
   if (!current) {
@@ -209,32 +233,31 @@ export function RevenueLedgerSection({
     body = <p className="text-sm text-muted-foreground">{t('failed')}</p>;
   } else if (!hasLedgerData(ledger)) {
     // Nothing in the range: the ways of filling it, each with its state (part 4).
-    body = (
-      <LedgerSetupCard
-        brandId={brandId}
-        rangeLabel={rangeLabel}
-        visits={summary?.totalVisits ?? null}
-        ga={ga}
-        canConnect={canConnect}
-        onConnected={onConnected}
-        conversionsEnabled={conversionsEnabled}
-        hidden={setupHidden}
-        onHide={onHideSetup}
-      />
-    );
+    body = ways(setupHidden, onHideSetup);
   } else {
     body = (
       <>
         <CardImageRow card="revenue-figures" title={t('title')} className="space-y-4">
           <LedgerSummaryLine ledger={ledger} />
-          <LedgerKpis ledger={ledger} conversionsEnabled={conversionsEnabled} />
+          <LedgerKpis
+            ledger={ledger}
+            brandId={brandId}
+            conversionsEnabled={conversionsEnabled}
+            sellsOnline={sellsOnline}
+            snippet={snippet}
+            onShowCode={onShowCode}
+            onOtherWays={() => setWaysOpen(true)}
+          />
           <ScoreToRevenue
             ledger={ledger}
             visibility={visibility?.key === key ? visibility.result : null}
             summary={summary}
+            conversionsEnabled={conversionsEnabled}
+            sellsOnline={sellsOnline}
           />
         </CardImageRow>
-        <LedgerTable ledger={ledger} exportActions={exportActions} />
+        {waysOpen && ways(false, () => setWaysOpen(false))}
+        <LedgerTable ledger={ledger} sellsOnline={sellsOnline} exportActions={exportActions} />
       </>
     );
   }
@@ -361,7 +384,8 @@ function SourceFoot({ children }: { children: ReactNode }) {
   return <p className="mt-auto truncate text-[11px] text-muted-foreground">{children}</p>;
 }
 
-const footButton = cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-6 self-start text-xs');
+const stepLink =
+  'rounded-sm text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground';
 
 /**
  * Which of the snippet's sources the orders came from: the Shopify pixel, the
@@ -376,17 +400,25 @@ function orderSourceKey(ledger: AiLedger): 'shopify' | 'snippet' | 'shopifyAndSn
 
 function LedgerKpis({
   ledger,
+  brandId,
   conversionsEnabled,
+  sellsOnline,
+  snippet,
+  onShowCode,
+  onOtherWays,
 }: {
   ledger: AiLedger;
+  brandId: string;
   conversionsEnabled: boolean;
+  sellsOnline: boolean;
+  snippet: SnippetState | null;
+  onShowCode: () => void;
+  onOtherWays: () => void;
 }) {
   const t = useTranslations('traffic.ledger');
   const tGoals = useTranslations('traffic.aiValue.goals');
   const tCurrency = useTranslations('traffic.currency');
   const locale = useLocale();
-  const { canUse, requiredPlanFor } = useFeatureGate();
-  const { canManage, canAdmin } = useUserRole();
 
   const orders = orderFigures(ledger);
   const main = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
@@ -403,41 +435,60 @@ function LedgerKpis({
   // The snippet's forms by goal, or Google Analytics' key events in their place.
   const forms = formFigures(ledger);
   const formsMeasured = forms.via === 'ga4' || forms.count > 0 || conversionsEnabled;
-  const goals = ledger.totals.forms.goals
+  const goals = leadGoals(ledger)
     .slice(0, 3)
-    .map((g) => tGoals(formGoalOf(g.goal), { count: g.count }))
+    .map((g) => tGoals(g.goal, { count: g.count }))
     .join(' · ');
 
+  // Orders always lead a store; another brand sees them once it has some.
+  const showOrders = sellsOnline || orders.count > 0;
+  const topPage = sellsOnline ? null : leadsTopPage(ledger);
+  const deals = connectedDeals(ledger);
+  const cards = 1 + Number(showOrders) + Number(topPage !== null) + Number(deals !== null);
+  // Analytics' key events may be anything the property marks: they keep their own name.
+  const formsTitle =
+    forms.via === 'ga4' ? 'leads.keyEvents' : sellsOnline ? 'kpis.forms' : 'leads.title';
+
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3" data-slot="ledger-kpis">
+    <div
+      className={cn(
+        'grid grid-cols-1 gap-4',
+        cards === 2 && 'sm:grid-cols-2',
+        cards === 3 && 'sm:grid-cols-3',
+        cards === 4 && 'sm:grid-cols-2 xl:grid-cols-4',
+      )}
+      data-slot="ledger-kpis"
+    >
+      {showOrders && (
+        <MetricCard
+          label={t('kpis.orders')}
+          tooltip={t('kpis.ordersTip')}
+          icon={ShoppingCart}
+          value={!ordersMeasured ? '—' : main ? money(main) : formatNumber(orders.count)}
+          delta={main ? upIsGood(orders.revenueChange, { percent: true, locale }) : null}
+          sub={
+            !ordersMeasured
+              ? t('kpis.ordersNotMeasured')
+              : orders.count === 0
+                ? t('kpis.noOrders')
+                : others.length > 0
+                  ? `${countText} · ${t('kpis.alsoIn', { amounts: others.map(money).join(' · ') })}`
+                  : main && !main.currency
+                    ? `${countText} · ${tCurrency('short')}`
+                    : countText
+          }
+          footer={
+            ordersMeasured && (
+              <SourceFoot>
+                {t(`sources.${orders.via === 'ga4' ? 'ga4' : orderSourceKey(ledger)}`)}
+              </SourceFoot>
+            )
+          }
+        />
+      )}
       <MetricCard
-        label={t('kpis.orders')}
-        tooltip={t('kpis.ordersTip')}
-        icon={ShoppingCart}
-        value={!ordersMeasured ? '—' : main ? money(main) : formatNumber(orders.count)}
-        delta={main ? upIsGood(orders.revenueChange, { percent: true, locale }) : null}
-        sub={
-          !ordersMeasured
-            ? t('kpis.ordersNotMeasured')
-            : orders.count === 0
-              ? t('kpis.noOrders')
-              : others.length > 0
-                ? `${countText} · ${t('kpis.alsoIn', { amounts: others.map(money).join(' · ') })}`
-                : main && !main.currency
-                  ? `${countText} · ${tCurrency('short')}`
-                  : countText
-        }
-        footer={
-          ordersMeasured && (
-            <SourceFoot>
-              {t(`sources.${orders.via === 'ga4' ? 'ga4' : orderSourceKey(ledger)}`)}
-            </SourceFoot>
-          )
-        }
-      />
-      <MetricCard
-        label={t('kpis.forms')}
-        tooltip={t('kpis.formsTip')}
+        label={t(formsTitle)}
+        tooltip={t(sellsOnline || forms.via === 'ga4' ? 'kpis.formsTip' : 'leads.tip')}
         icon={FileText}
         value={formsMeasured ? formatNumber(forms.count) : '—'}
         delta={
@@ -451,119 +502,185 @@ function LedgerKpis({
             : forms.via === 'ga4'
               ? t('kpis.keyEventsCount', { count: forms.count })
               : forms.count === 0
-                ? t('kpis.noForms')
+                ? t(sellsOnline ? 'kpis.noForms' : 'leads.none')
                 : goals
         }
-        footer={formsMeasured && <SourceFoot>{t(`sources.${forms.via}`)}</SourceFoot>}
+        footer={
+          forms.via === 'snippet' && forms.count > 0 ? (
+            <SourceFoot>{t(leadSourceKey(ledger))}</SourceFoot>
+          ) : (
+            <LeadsNextStep
+              brandId={brandId}
+              conversionsEnabled={conversionsEnabled}
+              snippet={snippet}
+              quiet={sellsOnline}
+              onShowCode={onShowCode}
+              onOtherWays={onOtherWays}
+            />
+          )
+        }
       />
-      <DealsCard
-        ledger={ledger}
-        allowed={canUse('crm_integrations')}
-        plan={requiredPlanFor('crm_integrations')}
-        canManage={canManage}
-        canAdmin={canAdmin}
-      />
+      {topPage && (
+        <MetricCard
+          label={t('leads.topPage')}
+          tooltip={t('leads.topPageTip')}
+          icon={Globe}
+          value={
+            <span className="block truncate font-mono text-base" title={topPage.page}>
+              {topPage.page}
+            </span>
+          }
+          sub={t('leads.topPageSub', { count: topPage.count, total: forms.count })}
+        />
+      )}
+      {deals && <DealsCard deals={deals} />}
+    </div>
+  );
+}
+
+/** Which of the snippet's sources the forms came from: its thank-you pages, itself, or both. */
+function leadSourceKey(ledger: AiLedger) {
+  const forms = ledger.entries.filter((e) => e.kind === 'form');
+  const pages = forms.filter((e) => e.source === 'page').length;
+  return pages === 0
+    ? 'sources.snippet'
+    : pages === forms.length
+      ? 'sources.page'
+      : 'sources.snippetAndPage';
+}
+
+/**
+ * What to do next on a forms or leads card with nothing in it: the simplest
+ * step that needs no other tool (owner, 28 Dec 2026). The snippet first, then
+ * conversions, then a thank-you page. "Other ways" opens the whole list.
+ */
+function LeadsNextStep({
+  brandId,
+  conversionsEnabled,
+  snippet,
+  quiet,
+  onShowCode,
+  onOtherWays,
+}: {
+  brandId: string;
+  conversionsEnabled: boolean;
+  snippet: SnippetState | null;
+  /** A store's: a link rather than a button, as its orders come first. */
+  quiet: boolean;
+  onShowCode: () => void;
+  onOtherWays: () => void;
+}) {
+  const t = useTranslations('traffic.ledger');
+  const { canManage } = useUserRole();
+  const [pages, setPages] = useState<{ brandId: string; count: number } | null>(null);
+  const needsPages = conversionsEnabled && snippet !== 'not_detected';
+  useEffect(() => {
+    if (!needsPages) return;
+    let cancelled = false;
+    getThankYouPages(brandId)
+      .then((list) => list.length)
+      .catch((err) => {
+        // The step then offers a page, as with none listed.
+        console.error('Failed to load the thank-you pages for the revenue ledger:', err);
+        return 0;
+      })
+      .then((count) => {
+        if (!cancelled) setPages({ brandId, count });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, needsPages]);
+
+  const count = pages?.brandId === brandId ? pages.count : null;
+  // Room for the step while it is read, so the card doesn't grow.
+  if (needsPages && count === null) return <Skeleton className="h-10 w-full" />;
+  const step = leadsNextStep({ snippet, conversionsEnabled, thankYouPages: count ?? 0 });
+  const label = t(`leads.steps.${step}.action`);
+  const button = quiet ? stepLink : cn(buttonVariants({ size: 'sm' }), 'h-7 text-xs');
+  return (
+    <div className="space-y-2" data-slot="leads-next-step" data-step={step} data-card-image="skip">
+      <p className="text-xs text-muted-foreground">
+        {t(`leads.steps.${step}.body`, { count: count ?? 0 })}
+      </p>
+      {canManage ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {step === 'snippet' ? (
+            <button type="button" onClick={onShowCode} className={button}>
+              {label}
+            </button>
+          ) : (
+            <Link href={conversionsSettingsPath(brandId)} className={button}>
+              {label}
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={onOtherWays}
+            data-slot="leads-other-ways"
+            className={stepLink}
+          >
+            {t('leads.otherWays')}
+          </button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">{t('empty.askManager')}</p>
+      )}
     </div>
   );
 }
 
 /**
  * HubSpot's deals: won ones' amount, the open ones' beside it, never added
- * to the orders. Below Growth the card says which plan brings them; without
- * HubSpot, that it isn't connected, with Connect for those who may.
+ * to the orders or the leads. Only with a CRM connected: without one there is
+ * no card, and a lead is never called a deal (owner, 28 Dec 2026).
  */
-function DealsCard({
-  ledger,
-  allowed,
-  plan,
-  canManage,
-  canAdmin,
-}: {
-  ledger: AiLedger;
-  allowed: boolean;
-  plan: string;
-  canManage: boolean;
-  canAdmin: boolean;
-}) {
+function DealsCard({ deals }: { deals: NonNullable<AiLedger['totals']['deals']> }) {
   const t = useTranslations('traffic.ledger.kpis');
   const tSources = useTranslations('traffic.ledger.sources');
-  const deals = ledger.totals.deals;
-  const card = (props: { value: string; sub: ReactNode; footer: ReactNode; locked?: boolean }) => (
+  const won = mainMoney(deals.won);
+  const open = mainMoney(deals.open);
+  return (
     <MetricCard
       label={t('deals')}
       tooltip={t('dealsTip')}
-      icon={props.locked ? Crown : Handshake}
-      value={props.value}
-      sub={props.sub}
-      footer={props.footer}
+      icon={Handshake}
+      value={won ? money(won) : formatNumber(deals.wonCount)}
+      sub={
+        deals.wonCount + deals.openCount === 0
+          ? t('noDeals')
+          : open
+            ? t('dealsOpenSub', { won: deals.wonCount, open: deals.openCount, amount: money(open) })
+            : t('dealsSub', { won: deals.wonCount, open: deals.openCount })
+      }
+      footer={<SourceFoot>{tSources('hubspot')}</SourceFoot>}
     />
   );
-  // Without deals the card only offers the plan or HubSpot: nothing for the row's picture.
-  const offer = (props: Parameters<typeof card>[0]) => (
-    <div className="contents" data-card-image="skip">
-      {card(props)}
-    </div>
-  );
-
-  if (!allowed || !deals) {
-    return offer({
-      locked: true,
-      value: '—',
-      sub: t('locked', { plan }),
-      footer: canAdmin ? (
-        <Link href={CHOOSE_PLAN_HREF} className={footButton}>
-          {t('upgrade')}
-        </Link>
-      ) : (
-        <SourceFoot>{t('askAdmin')}</SourceFoot>
-      ),
-    });
-  }
-  if (!deals.connected) {
-    return offer({
-      value: '—',
-      sub: t('hubspotOff'),
-      footer: canManage ? (
-        <Link href={HUBSPOT_SETTINGS_PATH} className={footButton}>
-          {t('connect')}
-        </Link>
-      ) : (
-        <SourceFoot>{tSources('hubspot')}</SourceFoot>
-      ),
-    });
-  }
-  const won = mainMoney(deals.won);
-  const open = mainMoney(deals.open);
-  return card({
-    value: won ? money(won) : formatNumber(deals.wonCount),
-    sub:
-      deals.wonCount + deals.openCount === 0
-        ? t('noDeals')
-        : open
-          ? t('dealsOpenSub', { won: deals.wonCount, open: deals.openCount, amount: money(open) })
-          : t('dealsSub', { won: deals.wonCount, open: deals.openCount }),
-    footer: <SourceFoot>{tSources('hubspot')}</SourceFoot>,
-  });
 }
 
 // ─── From visibility to revenue ───────────────────────────────────────────────
 
 /**
  * The strip from score to revenue: the AI visibility score (left out when it
- * can't be read), the AI visits the page counts, the orders and forms they
- * brought, and the orders' revenue in the main currency. Each step's line
+ * can't be read), the AI visits the page counts, the leads and the orders
+ * they brought (a store's orders only), and the orders' revenue in the main currency. Each step's line
  * says how it follows from the one before.
  */
 function ScoreToRevenue({
   ledger,
   visibility,
   summary,
+  conversionsEnabled,
+  sellsOnline,
 }: {
   ledger: AiLedger;
   visibility: TrafficVisibility | null;
   summary: TrafficSummary | null;
+  conversionsEnabled: boolean;
+  sellsOnline: boolean;
 }) {
   const t = useTranslations('traffic.ledger.flow');
+  const tLedger = useTranslations('traffic.ledger');
   const gaAmount = useGaAmount();
   const locale = useLocale();
   const f = numberFormat(locale);
@@ -574,7 +691,8 @@ function ScoreToRevenue({
   // Analytics' revenue over Analytics' own AI sessions, as the Overview's card divides it.
   const gaSessions = ledger.totals.ga?.sessions ?? null;
   const perSession = main && gaSessions ? main.amount / gaSessions : null;
-  const conversions = orders.count + formFigures(ledger).count;
+  const forms = formFigures(ledger);
+  const showOrders = sellsOnline || orders.count > 0;
   const topPlatforms = [...(summary?.platformBreakdown ?? [])]
     .sort((a, b) => b.visits - a.visits)
     .slice(0, 2)
@@ -607,24 +725,43 @@ function ScoreToRevenue({
             .join(' · ')
         : null,
   });
-  steps.push({
-    id: 'conversions',
-    label: t('conversions'),
-    value: formatNumber(conversions),
-    sub: visits ? t('conversionsSub', { share: f.percent((conversions / visits) * 100, 1) }) : null,
-  });
-  steps.push({
-    id: 'revenue',
-    label: t('revenue'),
-    value: main ? money(main) : '—',
-    // Per visit only in one currency: a share of all AI visits in each would mislead.
-    sub:
-      perSession !== null && main
-        ? t('perSession', { amount: gaAmount(perSession, main.currency, 2) })
-        : main && visits && currencies <= 1 && orders.via === 'snippet'
-          ? t('perVisit', { amount: gaAmount(main.amount / visits, main.currency, 2) })
-          : null,
-  });
+  // Leads and orders are steps of their own, never one sum (owner, 28 Dec 2026).
+  const share = (count: number) =>
+    visits ? t('conversionsSub', { share: f.percent((count / visits) * 100, 1) }) : null;
+  if (!sellsOnline) {
+    const measured = forms.via === 'ga4' || forms.count > 0 || conversionsEnabled;
+    steps.push({
+      id: 'leads',
+      label: tLedger(forms.via === 'ga4' ? 'leads.keyEvents' : 'leads.title'),
+      value: measured ? formatNumber(forms.count) : '—',
+      sub: !measured
+        ? t('notMeasured')
+        : forms.via === 'ga4'
+          ? tLedger('sources.ga4')
+          : share(forms.count),
+    });
+  }
+  if (showOrders) {
+    const measured = orders.via === 'ga4' || orders.count > 0 || conversionsEnabled;
+    steps.push({
+      id: 'orders',
+      label: tLedger('table.kinds.order'),
+      value: measured ? formatNumber(orders.count) : '—',
+      sub: measured ? share(orders.count) : t('notMeasured'),
+    });
+    steps.push({
+      id: 'revenue',
+      label: t('revenue'),
+      value: main ? money(main) : '—',
+      // Per visit only in one currency: a share of all AI visits in each would mislead.
+      sub:
+        perSession !== null && main
+          ? t('perSession', { amount: gaAmount(perSession, main.currency, 2) })
+          : main && visits && currencies <= 1 && orders.via === 'snippet'
+            ? t('perVisit', { amount: gaAmount(main.amount / visits, main.currency, 2) })
+            : null,
+    });
+  }
 
   return (
     <div
@@ -810,22 +947,65 @@ function LedgerRow({
   );
 }
 
-function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportActions?: ReactNode }) {
+/** A filter chip: a kind, or one type of lead. */
+interface LedgerChip {
+  id: string;
+  kind: LedgerFilterKind;
+  goal?: FormGoal;
+  label: string;
+  count: number;
+}
+
+function LedgerTable({
+  ledger,
+  sellsOnline,
+  exportActions,
+}: {
+  ledger: AiLedger;
+  sellsOnline: boolean;
+  exportActions?: ReactNode;
+}) {
   const t = useTranslations('traffic.ledger.table');
-  const [kind, setKind] = useState<LedgerFilterKind>('all');
+  const tLedger = useTranslations('traffic.ledger');
+  const tGoals = useTranslations('traffic.ledger.table.record.goals');
+  const [chip, setChip] = useState<string>('all');
   const [aiSource, setAiSource] = useState('');
   const [search, setSearch] = useState('');
-  const rows = useMemo(
-    () => filterLedger(ledger.entries, { kind, aiSource, search }),
-    [ledger.entries, kind, aiSource, search],
-  );
+  // A brand that isn't a store filters its leads by goal, where it has several.
+  const goals = sellsOnline ? [] : leadGoals(ledger);
+  const formChip =
+    ledger.totals.gaKeys !== null
+      ? tLedger('leads.keyEvents')
+      : sellsOnline
+        ? t('kinds.form')
+        : tLedger('leads.title');
+  // No Deals chip without a CRM.
+  const chips = LEDGER_FILTER_KINDS.flatMap((k): LedgerChip[] => {
+    if (k === 'deal' && !connectedDeals(ledger) && ledger.counts.deal === 0) return [];
+    if (k === 'form' && goals.length > 1) {
+      return goals.map((g) => ({
+        id: `form:${g.goal}`,
+        kind: k,
+        goal: g.goal,
+        label: tGoals(g.goal),
+        count: g.count,
+      }));
+    }
+    return [
+      {
+        id: k,
+        kind: k,
+        label: k === 'form' ? formChip : t(`kinds.${k}`),
+        count: filterKindCount(ledger, k),
+      },
+    ];
+  });
+  const picked = chips.find((c) => c.id === chip) ?? chips[0];
+  const { kind, goal } = picked;
+  const rows = filterLedger(ledger.entries, { kind, goal, aiSource, search });
   // By every record, not the filtered ones: a filter never moves the columns.
-  const columns = useMemo(() => ledgerColumns(ledger.entries), [ledger.entries]);
-  const pager = usePagination(rows.length, `${kind}|${aiSource}|${search}`, LEDGER_PAGE_SIZE);
-  // No Deals chip on a plan without them.
-  const kinds = LEDGER_FILTER_KINDS.filter(
-    (k) => k !== 'deal' || ledger.totals.deals !== null || ledger.counts.deal > 0,
-  );
+  const columns = ledgerColumns(ledger.entries);
+  const pager = usePagination(rows.length, `${picked.id}|${aiSource}|${search}`, LEDGER_PAGE_SIZE);
   const sourceItems = [
     { value: '', label: t('allSources') },
     ...ledger.sources.map((s) => ({ value: s.source, label: getPlatformName(s.source) })),
@@ -847,23 +1027,23 @@ function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportAction
         </div>
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <div role="group" aria-label={t('title')} className="contents">
-            {kinds.map((k) => (
+            {chips.map((c) => (
               <button
-                key={k}
+                key={c.id}
                 type="button"
-                data-kind-filter={k}
-                aria-pressed={kind === k}
-                onClick={() => setKind(k)}
+                data-kind-filter={c.id}
+                aria-pressed={picked.id === c.id}
+                onClick={() => setChip(c.id)}
                 className={cn(
                   'flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
-                  kind === k
+                  picked.id === c.id
                     ? SEGMENT_ON + ' border-transparent dark:border-foreground/30'
                     : SEGMENT_OFF,
                 )}
               >
-                {t(`kinds.${k}`)}
+                <span className="inline-block first-letter:uppercase">{c.label}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatNumber(filterKindCount(ledger, k))}
+                  {formatNumber(c.count)}
                 </span>
               </button>
             ))}

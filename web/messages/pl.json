@@ -19541,12 +19541,7 @@
         "dealsTip": "Szanse sprzedaży w HubSpot od kontaktów, które najpierw przyszły z odpowiedzi AI: wygrane według daty zamknięcia, otwarte utworzone w okresie i wciąż otwarte. Nigdy nie są dodawane do zamówień.",
         "dealsSub": "wygrane: {won} · otwarte: {open}",
         "dealsOpenSub": "wygrane: {won} · otwarte: {open} ({amount})",
-        "noDeals": "Brak szans sprzedaży w tym okresie",
-        "locked": "Dostępne w planie {plan}",
-        "upgrade": "Uaktualnij",
-        "askAdmin": "Poproś Administratora o uaktualnienie",
-        "hubspotOff": "HubSpot nie jest połączony",
-        "connect": "Połącz HubSpot"
+        "noDeals": "Brak szans sprzedaży w tym okresie"
       },
       "sources": {
         "shopify": "Piksel Shopify",
@@ -19554,7 +19549,8 @@
         "page": "Strona z podziękowaniem",
         "shopifyAndSnippet": "Piksel Shopify i fragment kodu śledzącego",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "Fragment kodu śledzącego i strony z podziękowaniem"
       },
       "flow": {
         "label": "Od widoczności do przychodu",
@@ -19562,11 +19558,11 @@
         "visibilitySub": "Wynik widoczności w AI, jak w Widoczności",
         "visibilityChange": "{change} względem poprzedniego okresu",
         "visits": "Wizyty z AI",
-        "conversions": "Zamówienia + formularze",
         "conversionsSub": "{share} wizyt z AI",
         "revenue": "Przychód z zamówień",
         "perSession": "{amount} na sesję z AI",
-        "perVisit": "{amount} na wizytę z AI"
+        "perVisit": "{amount} na wizytę z AI",
+        "notMeasured": "Brak pomiaru"
       },
       "table": {
         "title": "Księga",
@@ -19714,6 +19710,34 @@
             "ready": "Połączono: szanse sprzedaży kontaktów, które przyszły od asystentów AI, pojawiają się, gdy są tworzone i wygrywane.",
             "connect": "Połącz HubSpot",
             "upgrade": "Uaktualnij"
+          }
+        }
+      },
+      "leads": {
+        "title": "Leady",
+        "tip": "Rejestracje, prośby o demo i inne formularze od osób, które przyszły z asystenta AI, każde liczone raz: przez fragment kodu śledzącego, osadzone formularze i strony z podziękowaniem. Lead to nie wygrana transakcja. Zmiana jest liczona względem poprzedniego okresu.",
+        "none": "Brak leadów w tym okresie",
+        "keyEvents": "Kluczowe zdarzenia",
+        "topPage": "Najlepsza strona",
+        "topPageTip": "Strona, na którą najwięcej leadów trafiło po raz pierwszy z asystenta AI.",
+        "topPageSub": "{count} z {total, plural, one {# leada} few {# leadów} many {# leadów} other {# leada}} zaczęło się tutaj",
+        "otherWays": "Inne sposoby",
+        "steps": {
+          "snippet": {
+            "body": "Najpierw fragment kodu śledzącego: nie ma go w witrynie, a bez niego nie liczy się żaden formularz ani strona.",
+            "action": "Pokaż kod"
+          },
+          "conversions": {
+            "body": "Włącz konwersje, a potem umieść nowy tag w witrynie.",
+            "action": "Włącz"
+          },
+          "page": {
+            "body": "Dodaj stronę, która otwiera się po wysłaniu formularza, np. /dziekujemy.",
+            "action": "Dodaj stronę"
+          },
+          "waiting": {
+            "body": "{count, plural, one {# strona jest na liście} few {# strony są na liście} many {# stron jest na liście} other {# strony jest na liście}}: czekamy, aż odwiedzający z AI dotrze do jednej z nich.",
+            "action": "Przetestuj"
           }
         }
       }

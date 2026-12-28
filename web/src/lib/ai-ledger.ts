@@ -419,6 +419,44 @@ export function formFigures(ledger: AiLedger): FormFigures {
   return { via: 'snippet', count: forms.count, prevCount: forms.prev };
 }
 
+const FORM_GOALS = ['signup', 'demo', 'newsletter', 'custom'] as const;
+export type FormGoal = (typeof FORM_GOALS)[number];
+/** A form's goal as the ledger names it; another name counts as custom, as the snippet files it. */
+export const formGoalOf = (goal: string | null): FormGoal =>
+  (FORM_GOALS as readonly string[]).includes(goal ?? '') ? (goal as FormGoal) : 'custom';
+
+/** The snippet's forms by goal as the ledger names them, the most first. */
+export function leadGoals(ledger: AiLedger): { goal: FormGoal; count: number }[] {
+  const counts = new Map<FormGoal, number>();
+  for (const g of ledger.totals.forms.goals) {
+    const goal = formGoalOf(g.goal);
+    counts.set(goal, (counts.get(goal) ?? 0) + g.count);
+  }
+  return [...counts]
+    .map(([goal, count]) => ({ goal, count }))
+    .sort((a, b) => b.count - a.count || a.goal.localeCompare(b.goal));
+}
+
+/**
+ * The landing page most of the snippet's forms started on; null without one,
+ * or when the list doesn't hold every form of the range (LEDGER_LIMIT).
+ */
+export function leadsTopPage(ledger: AiLedger): { page: string; count: number } | null {
+  const forms = ledger.entries.filter((e) => e.kind === 'form');
+  if (forms.length === 0 || forms.length < ledger.counts.form) return null;
+  const counts = new Map<string, number>();
+  for (const { landing } of forms) {
+    if (landing) counts.set(landing, (counts.get(landing) ?? 0) + 1);
+  }
+  const [top] = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return top ? { page: top[0], count: top[1] } : null;
+}
+
+/** HubSpot's deals once it is connected for the brand: without a CRM there is nothing to show. */
+export function connectedDeals(ledger: AiLedger): LedgerTotals['deals'] {
+  return ledger.totals.deals?.connected ? ledger.totals.deals : null;
+}
+
 /** Every record in the range, past the limit read. */
 export function ledgerTotal(ledger: AiLedger): number {
   return LEDGER_KINDS.reduce((sum, kind) => sum + ledger.counts[kind], 0);
@@ -513,6 +551,8 @@ export function filterKindCount(ledger: AiLedger, kind: LedgerFilterKind): numbe
 
 export interface LedgerFilters {
   kind: LedgerFilterKind;
+  /** A form's goal, as formGoalOf names it; none for every one. */
+  goal?: FormGoal;
   /** An AI source's key; empty for all. */
   aiSource: string;
   search: string;
@@ -521,11 +561,12 @@ export interface LedgerFilters {
 /** The records a kind, an AI source and a search keep: the page, the label, the source or the change. */
 export function filterLedger(
   entries: readonly LedgerEntry[],
-  { kind, aiSource, search }: LedgerFilters,
+  { kind, goal, aiSource, search }: LedgerFilters,
 ): LedgerEntry[] {
   const needle = search.trim().toLowerCase();
   return entries.filter((e) => {
     if (kind !== 'all' && filterKindOf(e.kind) !== kind) return false;
+    if (goal && formGoalOf(e.goal) !== goal) return false;
     if (aiSource && e.aiSource !== aiSource) return false;
     if (!needle) return true;
     return [
