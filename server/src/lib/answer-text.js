@@ -56,7 +56,7 @@ export function cleanAnswerText(text, sources = []) {
   const pages = new Map();
   for (const { title, url } of sources) {
     const key = titleKey(title ?? '');
-    if (!key || !/^https?:\/\/[^\s()<>]+$/.test(url ?? '')) continue;
+    if (!key || !url || !/^https?:\/\/[^\s()<>]+$/.test(url)) continue;
     pages.set(key, pages.has(key) && pages.get(key) !== url ? null : url);
   }
   return clean.replace(INNER_LINK, (_, words) => {
