@@ -15,8 +15,18 @@ export const ORDER_MAX_PAGES = 100;
 const ORDER_SYNC_OVERLAP_MS = 5 * 60 * 1000;
 
 const API_PATH = '/wp-json/wc/v3';
+// The store's public API: what a visitor's page shows, read without the key.
+const STORE_API_PATH = '/wp-json/wc/store/v1';
 const PRODUCT_ERROR = "WooCommerce answered with a product list that couldn't be read.";
 const CATEGORY_ERROR = "WooCommerce answered with a category list that couldn't be read.";
+
+// The shared feed parser also accepts thousands separators. Give it an
+// unambiguous decimal matching the catalog's two-place money columns.
+const money = new Intl.NumberFormat('en-US', {
+  useGrouping: false,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 const cleanText = (value, max = 20000) =>
   typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null;
@@ -60,7 +70,7 @@ function storeBase(value) {
  * through ctx.request, which enforces HTTPS, public addresses, and safe ports.
  * The harness may use its private HTTP fake host in tests.
  */
-function apiRoot(value) {
+function apiRoot(value, path = API_PATH) {
   let url;
   try {
     url = new URL(String(value ?? '').trim());
@@ -76,7 +86,7 @@ function apiRoot(value) {
   ) {
     throw new ConnectorHttpError('invalid_url', "WooCommerce's store address isn't valid.");
   }
-  return `${url.origin}${url.pathname.replace(/\/+$/, '')}${API_PATH}`;
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}${path}`;
 }
 
 /** WooCommerce REST API keys are sent in HTTP Basic Auth headers, never query parameters. */
@@ -185,17 +195,9 @@ function currencyCode(product, variant) {
  * ISO currency code. This is a read-only request and does not require broader
  * settings permissions than the connector's read-only REST key.
  */
-async function readStoreCurrency(request, storeUrl) {
-  let endpoint;
+async function readStoreCurrency(request, storeApi) {
   try {
-    const url = new URL(String(storeUrl));
-    endpoint = `${url.origin}${url.pathname.replace(/\/+$/, '')}/wp-json/wc/store/v1/products`;
-  } catch {
-    return null;
-  }
-
-  try {
-    const { data } = await request(endpoint, { query: { per_page: 1, page: 1 } });
+    const { data } = await request(`${storeApi}/products`, { query: { per_page: 1, page: 1 } });
     const value = Array.isArray(data) ? data[0]?.prices?.currency_code : null;
     const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
     return /^[A-Z]{3}$/.test(code) ? code : null;
@@ -208,8 +210,66 @@ async function readStoreCurrency(request, storeUrl) {
 
 function moneyText(value, currency) {
   if (value == null || String(value).trim() === '') return undefined;
-  const amount = String(value).trim();
+  const number = Number(value);
+  const amount = Number.isFinite(number) ? money.format(number) : String(value).trim();
   return currency ? `${amount} ${currency}` : amount;
+}
+
+/**
+ * The price a product's page shows a visitor, from the Store API's answer:
+ * with tax where the store shows it with tax, and a sale price only while the
+ * sale runs. Null when the page has no price, which the Store API gives as 0.
+ */
+function shownPrice(item) {
+  const prices = item?.prices ?? {};
+  const amount = (value) => Number(value) / 10 ** prices.currency_minor_unit;
+  // A group's page starts from the price of its cheapest product.
+  const lowest = prices.price_range?.min_amount;
+  const now = amount(lowest ?? prices.price);
+  const regular = item?.on_sale && lowest == null ? amount(prices.regular_price) : now;
+  const price = Math.max(regular, now);
+  if (!(price > 0)) return null;
+  return {
+    price: moneyText(price, prices.currency_code),
+    sale_price: now < price ? moneyText(now, prices.currency_code) : undefined,
+  };
+}
+
+/**
+ * What the store's pages show for these products and variations, by id. REST
+ * v3 only has the prices as typed into WooCommerce: without the tax a store
+ * adds, and with sales that haven't started or are over. One that can't be
+ * read here keeps its typed price: that's no reason to fail the sync.
+ */
+async function readShownPrices(request, storeApi, listed) {
+  const shown = new Map();
+  let stopped = false;
+  const ask = async (items, query) => {
+    const ids = items.map((item) => item.id).filter((id) => !shown.has(id));
+    for (let start = 0; start < ids.length && !stopped; start += PER_PAGE) {
+      const include = ids.slice(start, start + PER_PAGE).join(',');
+      const { data } = await request(`${storeApi}/products`, {
+        query: { ...query, include, per_page: PER_PAGE, _fields: 'id,on_sale,prices' },
+      }).catch((err) => {
+        // One product can break the answer for its hundred (500). Any other
+        // error is about the store: it's closed, busy or too slow.
+        stopped = err.status !== 500;
+        return {};
+      });
+      for (const item of Array.isArray(data) ? data : []) {
+        shown.set(String(item?.id), shownPrice(item));
+      }
+    }
+  };
+  const products = listed.filter((item) => !item.item_group_id);
+  const variations = listed.filter((item) => item.item_group_id);
+  // A store can keep sold-out products out of its lists (Settings › Products ›
+  // Inventory). Asked for by their stock, they're listed all the same.
+  for (const stock of [{}, { stock_status: 'outofstock' }]) {
+    await ask(products, stock);
+    await ask(variations, { ...stock, type: 'variation' });
+  }
+  return shown;
 }
 
 /** A GTIN from WooCommerce core or common GTIN metadata fields. */
@@ -305,15 +365,11 @@ function attributesOf(product, variant, categoriesById, storeCurrency = null) {
   const selected = optionValues(variant);
   const values = optionValues(product);
   const currency = currencyCode(product, variant) ?? storeCurrency;
-  const regularPrice = [
-    variant?.regular_price,
-    product?.regular_price,
-    variant?.price,
-    product?.price,
-  ].find((value) => value != null && String(value).trim() !== '');
-  const salePrice = [variant?.sale_price, product?.sale_price].find(
+  const regularPrice = [variant?.regular_price, variant?.price].find(
     (value) => value != null && String(value).trim() !== '',
   );
+  // Also there before a planned sale starts and after it ends.
+  const salePrice = variant?.on_sale === false ? null : variant?.sale_price;
   const images = Array.isArray(product?.images) ? product.images : [];
   const primaryImage = cleanText(variant?.image?.src, 2048) ?? cleanText(images[0]?.src, 2048);
   const extraImages = images
@@ -512,7 +568,8 @@ export default {
 
   async readCatalog(source, { request, credentials }) {
     const base = apiRoot(source.url);
-    const storeCurrency = await readStoreCurrency(request, source.url);
+    const storeApi = apiRoot(source.url, STORE_API_PATH);
+    const storeCurrency = await readStoreCurrency(request, storeApi);
     const errors = [];
     const items = [];
 
@@ -542,6 +599,7 @@ export default {
     assertCompletePages(productsResult, 'products');
 
     let row = 0;
+    const listed = [];
     for (const product of productsResult.items) {
       if (!isPublished(product)) continue;
       const productId = product?.id == null ? '' : String(product.id);
@@ -579,26 +637,28 @@ export default {
           // A disabled variation (`private`) can't be bought: not a live product.
           if (!isPublished(variation)) continue;
           row += 1;
-          const out = toItem(
-            attributesOf(product, variation, categoriesById, storeCurrency),
-            row,
-            'Item',
-          );
-          if (out.item) items.push(out.item);
-          else errors.push(out.error);
+          const attributes = attributesOf(product, variation, categoriesById, storeCurrency);
+          listed.push({ row, attributes });
         }
         continue;
       }
 
       row += 1;
-      const out = toItem(
-        attributesOf(product, product, categoriesById, storeCurrency),
-        row,
-        'Item',
-      );
+      const attributes = attributesOf(product, product, categoriesById, storeCurrency);
+      listed.push({ row, attributes });
+    }
+
+    const shown = await readShownPrices(
+      request,
+      storeApi,
+      listed.map((entry) => entry.attributes),
+    );
+    for (const { row: number, attributes } of listed) {
+      const out = toItem({ ...attributes, ...shown.get(attributes.id) }, number, 'Item');
       if (out.item) items.push(out.item);
       else errors.push(out.error);
     }
+    errors.sort((a, b) => a.row - b.row);
 
     return { items, errors, format: 'woocommerce' };
   },
