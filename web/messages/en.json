@@ -20468,7 +20468,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "Your first results are in: you're in {mentioned} of {answers} answers.",
+      "due": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}} = {answers, plural, one {# answer} other {# answers}}.",
+      "dueMixed": "{prompts, plural, one {# prompt} other {# prompts}}, {answers, plural, one {# answer} other {# answers}} in all.",
+      "allIn": "You're in {mentioned} of them.",
+      "soFar": "{answers} are in so far, and you're in {mentioned} of those.",
       "rival": "{name} is ahead of you on {count, plural, one {# prompt} other {# prompts}}.",
       "show": "Show {count, plural, one {this prompt} other {these # prompts}}",
       "showing": "Showing the {count, plural, one {# prompt} other {# prompts}} {name} leads.",
@@ -21495,8 +21498,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# prompt has no answers yet} other {# prompts have no answers yet}}",
-      "hint": "These get their first answers with the next tracking run. Track now asks the AI engines now.",
+      "answered": "{answered} of {active, plural, one {# prompt} other {# prompts}} answered",
+      "hint": "{count, plural, one {The other one gets} other {The other # get}} first answers with the next tracking run. Track now asks the AI engines now.",
       "track": "Track now",
       "trackLabel": "{count, plural, one {Track # prompt now} other {Track # prompts now}}",
       "starting": "Starting tracking…",

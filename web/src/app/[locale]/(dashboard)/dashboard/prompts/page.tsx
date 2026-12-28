@@ -180,7 +180,13 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
 import { FirstResultsLine } from '@/components/prompts/first-results-line';
 import { getFirstResults } from '@/lib/actions/first-results';
-import { fixFirst, inFirstDays, type FirstResults, type PromptLeader } from '@/lib/first-results';
+import {
+  FIRST_RESULTS_POLL_MS,
+  fixFirst,
+  inFirstDays,
+  type FirstResults,
+  type PromptLeader,
+} from '@/lib/first-results';
 import { useJustIn } from '@/hooks/use-just-in';
 import { fillDone, fillProgress, platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
@@ -2316,7 +2322,23 @@ export default function PromptsPage() {
     return () => {
       live = false;
     };
-  }, [firstDays, firstRunGoing, activeBrandId, answeredCount]);
+    // `positions` is new with each read of the table: another platform's answer
+    // to an answered prompt counts too.
+  }, [firstDays, firstRunGoing, activeBrandId, answeredCount, positions]);
+  // While some of the first answers are still due, the line and the rows keep
+  // up with them; read no more once they're all in, or in a hidden tab.
+  const stillDue =
+    firstDays &&
+    !firstRunGoing &&
+    firstResults?.brandId === activeBrandId &&
+    firstResults.results.answers < firstResults.results.due.answers;
+  useEffect(() => {
+    if (!stillDue || filling || !promptDataWanted || loading) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) void loadData(undefined, { quiet: true });
+    }, FIRST_RESULTS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [stillDue, filling, promptDataWanted, loading, loadData]);
   const shownFirstResults =
     firstDays && firstResults?.brandId === activeBrandId ? firstResults.results : null;
   // "Show these 14 prompts": the table narrowed to them, until Show all.
@@ -2775,6 +2797,8 @@ export default function PromptsPage() {
                     {!loading && canManage && !firstRun && (
                       <TrackNowLine
                         count={trackNow.noAnswers.size}
+                        answered={trackNow.answeredCount}
+                        active={trackNow.activeCount}
                         starting={trackNow.starting}
                         startedCount={trackNow.startedCount}
                         onTrack={() => startTrackNow([...trackNow.noAnswers])}

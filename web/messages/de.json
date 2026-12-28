@@ -20493,7 +20493,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "Deine ersten Ergebnisse sind da: Du kommst in {mentioned} von {answers} Antworten vor.",
+      "due": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}} = {answers, plural, one {# Antwort} other {# Antworten}}.",
+      "dueMixed": "{prompts, plural, one {# Prompt} other {# Prompts}}, insgesamt {answers, plural, one {# Antwort} other {# Antworten}}.",
+      "allIn": "Du kommst in {mentioned} davon vor.",
+      "soFar": "Bisher sind {answers} da, du kommst in {mentioned} davon vor.",
       "rival": "{name} liegt bei {count, plural, one {# Prompt} other {# Prompts}} vor dir.",
       "show": "{count, plural, one {Diesen Prompt zeigen} other {Diese # Prompts zeigen}}",
       "showing": "{count, plural, one {# Prompt} other {# Prompts}}, bei denen {name} vorn liegt.",
@@ -21520,8 +21523,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# Prompt hat noch keine Antworten} other {# Prompts haben noch keine Antworten}}",
-      "hint": "Diese erhalten ihre ersten Antworten beim nächsten Tracking-Durchlauf. „Jetzt tracken“ fragt die KI-Engines sofort ab.",
+      "answered": "{answered} von {active, plural, one {# Prompt} other {# Prompts}} beantwortet",
+      "hint": "{count, plural, one {Der übrige Prompt bekommt} other {Die übrigen # Prompts bekommen}} die ersten Antworten beim nächsten Tracking-Lauf. „Jetzt tracken“ fragt die KI-Engines sofort.",
       "track": "Jetzt tracken",
       "trackLabel": "{count, plural, one {# Prompt jetzt tracken} other {# Prompts jetzt tracken}}",
       "starting": "Tracking wird gestartet…",

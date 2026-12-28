@@ -11,6 +11,7 @@ import type { FirstResults } from '@/lib/first-results';
 
 const results: FirstResults = {
   answers: 40,
+  due: { prompts: 10, platforms: 4, answers: 40 },
   answersWithBrand: 17,
   leaders: {},
   topRival: { name: 'Profound', promptIds: ['p1', 'p2'] },
@@ -48,9 +49,30 @@ const show = (props: Partial<Parameters<typeof FirstResultsLine>[0]> = {}) => {
 };
 
 describe('FirstResultsLine', () => {
+  it('says how many are in while some are still due', () => {
+    show({
+      results: {
+        ...results,
+        due: { prompts: 1250, platforms: 3, answers: 3750 },
+        answers: 2548,
+        answersWithBrand: 1712,
+      },
+    });
+    expect(host.textContent).toContain(
+      "1,250 prompts × 3 platforms = 3,750 answers. 2,548 are in so far, and you're in 1,712 of those.",
+    );
+  });
+
+  it('gives only the total when prompts ask different platforms', () => {
+    show({ results: { ...results, due: { prompts: 10, platforms: null, answers: 40 } } });
+    expect(host.textContent).toContain("10 prompts, 40 answers in all. You're in 17 of them.");
+  });
+
   it('says how many answers name the brand and who is ahead, and shows those prompts', () => {
     const { onShow } = show();
-    expect(host.textContent).toContain("Your first results are in: you're in 17 of 40 answers.");
+    expect(host.textContent).toContain(
+      "10 prompts × 4 platforms = 40 answers. You're in 17 of them.",
+    );
     expect(host.textContent).toContain('Profound is ahead of you on 2 prompts.');
     const button = [...host.querySelectorAll('button')].find(
       (b) => b.textContent === 'Show these 2 prompts',

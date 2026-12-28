@@ -6845,7 +6845,7 @@
         },
         {
           "heading": "Track new prompts now",
-          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the rows fill in as answers come in.\n\nThe line then says **Tracking N prompts now**. Their rows say **Arriving now** and fill in as answers come in, also after you refresh the page. **See answers** opens **Visibility**, which counts the answers as they arrive. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either."
+          "text": "A prompt gets its first answers with the next tracking run. While some have none, a line under the filters says so: *850 of 1,250 prompts answered*. Admins and managers click **Track now** to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the rows fill in as answers come in.\n\nThe line then says **Tracking N prompts now**. Their rows say **Arriving now** and fill in as answers come in, also after you refresh the page. **See answers** opens **Visibility**, which counts the answers as they arrive. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either."
         },
         {
           "heading": "New answers as they arrive",
@@ -6865,7 +6865,7 @@
         },
         {
           "heading": "Your first results",
-          "text": "In a brand's first three days, once its first tracking is done, the line above the table says how many of your first answers name you and which competitor is ahead of you on the most prompts. A competitor is ahead when the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
+          "text": "In a brand's first three days, once its first tracking is done, the line above the table does the sum: *1,250 prompts × 3 platforms = 3,750 answers*. Then how many are in, and how many name you. Each prompt counts once per platform, with its latest answer. It updates by itself until all are in.\n\nIt also names the competitor ahead of you on the most prompts: the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
         },
         {
           "heading": "Read each prompt in full",

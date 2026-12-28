@@ -20483,7 +20483,10 @@
   },
   "prompts": {
     "firstResults": {
-      "line": "Masz pierwsze wyniki: pojawiasz się w {mentioned} z {answers} odpowiedzi.",
+      "due": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Prompta}} × {platforms, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}.",
+      "dueMixed": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Prompta}}, łącznie {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}.",
+      "allIn": "Pojawiasz się w {mentioned} z nich.",
+      "soFar": "Odpowiedzi otrzymane do tej pory: {answers}. Pojawiasz się w {mentioned} z nich.",
       "rival": "{name} wyprzedza cię w {count, plural, one {# prompcie} few {# promptach} many {# promptach} other {# promptach}}.",
       "show": "{count, plural, one {Pokaż ten prompt} few {Pokaż te # prompty} many {Pokaż tych # promptów} other {Pokaż te prompty (#)}}",
       "showing": "Prompty, w których prowadzi {name}: {count}.",
@@ -21510,8 +21513,8 @@
       }
     },
     "trackNow": {
-      "count": "{count, plural, one {# Prompt nie ma jeszcze odpowiedzi} few {# Prompty nie mają jeszcze odpowiedzi} many {# Promptów nie ma jeszcze odpowiedzi} other {# Promptu nie ma jeszcze odpowiedzi}}",
-      "hint": "Otrzymają one pierwsze odpowiedzi przy następnym cyklu śledzenia. Opcja „Śledź teraz” natychmiast odpytuje silniki AI.",
+      "answered": "Prompty z odpowiedzią: {answered} z {active, plural, other {#}}",
+      "hint": "Pozostałe Prompty ({count, plural, other {#}}) dostaną pierwsze odpowiedzi przy następnym śledzeniu. Natychmiastowe śledzenie pyta silniki AI od razu.",
       "track": "Śledź teraz",
       "trackLabel": "{count, plural, one {Śledź teraz # Prompt} few {Śledź teraz # Prompty} many {Śledź teraz # Promptów} other {Śledź teraz # Promptu}}",
       "starting": "Rozpoczynanie śledzenia…",
