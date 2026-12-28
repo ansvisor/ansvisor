@@ -250,7 +250,7 @@ On Kubernetes or Render, run the same script on any Linux machine with Docker. L
 - A night that worked has a file named `complete` in its folder. A failed one may have a folder too, but not that file. Look at the complete ones once a week:
 
     ```bash
-    rclone lsf -R --max-depth 2 --include "/*/complete" backup:daily
+    rclone lsf -R --files-only --max-depth 2 --include "/*/complete" backup:daily | sort
     ```
 
     If last night is missing, `journalctl -u ansvisor-backup.service` shows why. A failed night deletes nothing, so the older backups stay.
@@ -284,7 +284,7 @@ You need `psql` from Postgres 17 or newer ([downloads](https://www.postgresql.or
 
     ```bash
     umask 077
-    rclone lsf -R --max-depth 2 --include "/*/complete" backup:daily
+    rclone lsf -R --files-only --max-depth 2 --include "/*/complete" backup:daily | sort
     rclone copy backup:daily/2026-12-27T033000Z /root/restore --exclude "/replaced-files/**"
     cd /root/restore
     ```
