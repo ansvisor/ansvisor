@@ -35,15 +35,15 @@ The filters are kept in the page's address, so a refresh or a shared link opens 
 
 ## The summary line
 
-Under the filters, one line on a dark card, as on Mentions, sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The domains and the top source follow the source choice, as **Unique Domains** does. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
+Under the filters, one line on a dark card, as on Mentions, sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The citations, the domains and the top source follow the source choice: under **You** it reads *40 of 900 citations*, your site's out of all of them. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
 
 ## Summary cards
 
 Four cards sit at the top of **Summary**:
 
-- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
+- **Total Citations**: the citations in the window in the source choice you made, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
-- **Avg citations per result**: the number of links per AI answer.
+- **Avg citations per result**: the number of those links per AI answer.
 - **Citation position**: where your site sits, on average, among the sources of the answers that cite it; 1 is the first source. Its arrow compares it with the period before (green: moved up), and hovering the card shows each platform's. It follows the filters but not the source choice.
 
 ## Source classes
@@ -77,7 +77,7 @@ Above the Domains and URLs tables, four buttons choose which sources they list:
 - **Third-Party**: every other site.
 - **All** (the default): every source.
 
-The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**.
+The choice doesn't change **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**.
 
 ## The Domains tab
 
@@ -92,7 +92,7 @@ On a domain that isn't yours or a tracked competitor's, the **+** button (**Add 
 
 ## The URLs tab
 
-The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.
+The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**; the total of the rows is under that heading. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.
 
 The tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page.
 

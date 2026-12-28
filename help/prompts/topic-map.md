@@ -17,7 +17,7 @@ The topic map shows your topic clusters at a glance: which topics you own, and w
 
 Three columns joined by lines. In the middle are your topics, the most mentioned first. On the left, each topic's most mentioned prompt. On the right, the sites AI platforms cite in the answers to each topic's prompts. Your own site is blue, competitors' sites are yellow and every other site is grey.
 
-Topics and prompts are sized by how often AI answers mention your brand. Sites are sized by citations, and a thicker line means more citations for that topic.
+Topics and prompts are sized by how often AI answers mention your brand. Sites are sized by their citations over the whole period, the same number **Citations** shows, and a thicker line means more citations for that topic. Your own subdomains count as your site.
 
 ## Focus a topic or a site
 
@@ -25,4 +25,4 @@ Click a topic, or move to it with Tab and press Enter, to bring forward its prom
 
 ## Limits
 
-The map shows your 20 most mentioned topics and up to 10 sites for each, 25 sites at most, so it stays readable. A note under the map says when topics are left out. The **Table** view still lists every topic.
+The map shows your 20 most mentioned topics and up to 10 sites for each, 25 sites at most, so it stays readable. Your own site always keeps its lines. A note under the map says when topics are left out. The **Table** view still lists every topic.

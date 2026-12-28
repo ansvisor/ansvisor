@@ -9,13 +9,14 @@ import { numberFormat } from '@/lib/number-format';
 
 /** A fact of the line: its message and values. */
 interface Fact {
-  key: 'citations' | 'domains' | 'topSource';
+  key: 'citations' | 'citationsOf' | 'domains' | 'topSource';
   values: Record<string, string | number>;
 }
 
 /**
  * The Citations tab's summary strip, as in the redesign's mockup: the
- * citations and the tracked results they come from, the cited domains, and
+ * citations (within the source choice, out of all of them) and the tracked
+ * results they come from, the cited domains, and
  * the source cited most, from the figures the cards below show (the domains
  * and the top source within the source choice, as Unique Domains counts
  * them). At its end, "Ask why in Chat" opens Chat's side panel with the
@@ -25,11 +26,14 @@ interface Fact {
  */
 export function CitationsSummaryLine({
   citations,
+  allCitations,
   results,
   domains,
   topSource,
 }: {
+  /** Within the source choice. */
   citations: number;
+  allCitations: number;
   results: number;
   domains: number;
   /** The domain cited most, with the share of tracked results citing it (0–100). */
@@ -37,10 +41,12 @@ export function CitationsSummaryLine({
 }) {
   const t = useTranslations('citations.summary');
   const f = numberFormat(useLocale());
-  if (citations === 0) return null;
+  if (allCitations === 0) return null;
 
   const facts: Fact[] = [
-    { key: 'citations', values: { count: citations, results } },
+    citations === allCitations
+      ? { key: 'citations', values: { count: citations, results } }
+      : { key: 'citationsOf', values: { count: citations, total: allCitations, results } },
     { key: 'domains', values: { count: domains } },
     ...(topSource
       ? [

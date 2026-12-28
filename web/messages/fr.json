@@ -23525,6 +23525,7 @@
     "summary": {
       "label": "Résumé",
       "citations": "{count, plural, one {<b>#</b> citation} other {<b>#</b> citations}} sur {results, plural, one {# résultat suivi} other {# résultats suivis}}",
+      "citationsOf": "<b>{count, number}</b> sur {total, plural, one {# citation} other {# citations}} dans {results, plural, one {# résultat suivi} other {# résultats suivis}}",
       "domains": "{count, plural, one {<b>#</b> domaine} other {<b>#</b> domaines}}",
       "topSource": "la source la plus citée est <b>{domain}</b> ({share})",
       "askWhyText": "Pourquoi nos citations ont-elles changé ? {summary}"
@@ -23667,6 +23668,7 @@
         "usage": "Utilisation",
         "avgCitations": "Citations moy.",
         "citations": "Citations",
+        "citationsTotal": "{count, number} au total",
         "addCompetitor": "Ajouter comme concurrent",
         "sourceType": "Type de source",
         "competitorAnswers": "Réponses des concurrents",

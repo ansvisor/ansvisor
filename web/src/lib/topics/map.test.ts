@@ -33,6 +33,8 @@ describe('topicMapFromParts', () => {
       prompts: [],
       promptMentions: {},
       links: [],
+      totals: [],
+      ownDomains: [],
       kindOf: () => 'other',
     });
     expect(data.topics).toHaveLength(MAP_MAX_TOPICS);
@@ -46,6 +48,8 @@ describe('topicMapFromParts', () => {
       prompts: [],
       promptMentions: {},
       links: [],
+      totals: [],
+      ownDomains: [],
       kindOf: () => 'other',
     });
     expect(data.topics.map((t) => t.id)).toEqual(['c', 'a', 'b']);
@@ -63,6 +67,8 @@ describe('topicMapFromParts', () => {
       prompts,
       promptMentions,
       links: [],
+      totals: [],
+      ownDomains: [],
       kindOf: () => 'other',
     });
     expect(data.prompts).toHaveLength(MAP_PROMPTS_PER_TOPIC);
@@ -85,6 +91,8 @@ describe('topicMapFromParts', () => {
       prompts: [],
       promptMentions: {},
       links,
+      totals: [],
+      ownDomains: [],
       kindOf: (d) => {
         seen.push(d);
         return d === 's13.com' ? 'you' : 'competitor';
@@ -95,6 +103,41 @@ describe('topicMapFromParts', () => {
     expect(data.links.some((l) => l.domain === 'zero.com' || l.domain === 'gone.com')).toBe(false);
     expect(data.siteKinds['s13.com']).toBe('you');
     expect(seen.filter((d) => d === 's13.com')).toHaveLength(1);
+  });
+
+  it("counts the brand's subdomains as its site and joins every topic citing it", () => {
+    const others = Array.from({ length: 12 }, (_, i) => ({
+      topicId: 'b',
+      domain: `s${i}.com`,
+      citations: 50 + i,
+    }));
+    const data = topicMapFromParts({
+      // Topic b's citations are the brand's own; its top sites leave the brand out.
+      topics: [topic('a', 3, 9), topic('b', 2, 4)],
+      prompts: [],
+      promptMentions: {},
+      links: [
+        { topicId: 'a', domain: 'acme.com', citations: 7 },
+        { topicId: 'a', domain: 'help.acme.com', citations: 2 },
+        { topicId: 'a', domain: 'notacme.com', citations: 1 },
+        ...others,
+      ],
+      totals: [
+        { domain: 'acme.com', citations: 14 },
+        { domain: 'help.acme.com', citations: 3 },
+        { domain: 'notacme.com', citations: 1 },
+      ],
+      ownDomains: ['acme.com'],
+      kindOf: (d) => (d.endsWith('.acme.com') || d === 'acme.com' ? 'you' : 'other'),
+    });
+    expect(data.links.filter((l) => l.domain === 'acme.com')).toEqual([
+      { topicId: 'a', domain: 'acme.com', citations: 9 },
+      { topicId: 'b', domain: 'acme.com', citations: 4 },
+    ]);
+    expect(data.siteTotals['acme.com']).toEqual({ citations: 17, topics: 2 });
+    expect(data.siteTotals['notacme.com']).toEqual({ citations: 1, topics: 1 });
+    const site = layoutTopicMap(data, 900).sites.find((s) => s.domain === 'acme.com')!;
+    expect([site.citations, site.topicCount, site.topicIds]).toEqual([17, 2, ['a', 'b']]);
   });
 });
 
@@ -113,6 +156,7 @@ const sample = (): TopicMapData => ({
     { topicId: 'c', domain: 'forum.com', citations: 4 },
   ],
   siteKinds: { 'mine.com': 'you', 'rival.com': 'competitor', 'forum.com': 'other' },
+  siteTotals: {},
 });
 
 describe('layoutTopicMap', () => {
@@ -164,7 +208,7 @@ describe('layoutTopicMap', () => {
       domain: `s${i}.com`,
       citations: i + 1,
     }));
-    const layout = layoutTopicMap({ ...sample(), links, siteKinds: {} }, 760);
+    const layout = layoutTopicMap({ ...sample(), links, siteKinds: {}, siteTotals: {} }, 760);
     expect(layout.sites).toHaveLength(MAP_MAX_SITES);
     expect(layout.sites.some((s) => s.domain === 's0.com')).toBe(false);
     expect(layout.sites.every((s) => s.kind === 'other')).toBe(true);
@@ -172,7 +216,14 @@ describe('layoutTopicMap', () => {
 
   it('lays out a brand with one topic and nothing cited', () => {
     const layout = layoutTopicMap(
-      { topics: [topic('a', 0)], totalTopics: 1, prompts: [], links: [], siteKinds: {} },
+      {
+        topics: [topic('a', 0)],
+        totalTopics: 1,
+        prompts: [],
+        links: [],
+        siteKinds: {},
+        siteTotals: {},
+      },
       500,
     );
     expect(layout.height).toBe(MAP_PAD * 2);

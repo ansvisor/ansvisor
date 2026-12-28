@@ -23513,6 +23513,7 @@
     "summary": {
       "label": "Özet",
       "citations": "Takip edilen {results, plural, other {# sonuç}} genelinde {count, plural, other {<b>#</b> atıf}}",
+      "citationsOf": "Takip edilen {results, plural, other {# sonuç}} genelinde {total, number} atıftan <b>{count, number}</b> tanesi",
       "domains": "{count, plural, other {<b>#</b> alan adı}}",
       "topSource": "en çok atıf alan kaynak <b>{domain}</b> ({share})",
       "askWhyText": "Atıflarımız neden değişti? {summary}"
@@ -23655,6 +23656,7 @@
         "usage": "Kullanım",
         "avgCitations": "Ort. Atıf",
         "citations": "Atıflar",
+        "citationsTotal": "Toplam {count, number}",
         "addCompetitor": "Rakip olarak ekle",
         "sourceType": "Kaynak türü",
         "competitorAnswers": "Rakip yanıtları",

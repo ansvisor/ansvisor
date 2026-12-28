@@ -47,6 +47,16 @@ vi.mock('@/lib/supabase/scoped', () => ({
     from: (table: string) => fakeQueryBuilder(table),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       rpcCalls.push({ fn, args });
+      if (fn === 'citations_domains_daily_json') {
+        return {
+          data: [
+            { domain: 'acme.example', total_citations: 20 },
+            { domain: 'help.acme.example', total_citations: '2' },
+            { domain: 'rival.example', total_citations: 7 },
+          ],
+          error: null,
+        };
+      }
       return {
         data: [
           { topic_id: 't1', domain: 'acme.example', citations: '12' },
@@ -106,8 +116,12 @@ describe('getTopicMap', () => {
           p_brand_id: 'b1',
           p_day_from: '2026-11-22',
           p_day_to: '2026-12-22',
-          p_per_topic: 10,
+          p_per_topic: 50,
         },
+      },
+      {
+        fn: 'citations_domains_daily_json',
+        args: { p_brand_id: 'b1', p_day_from: '2026-11-22', p_day_to: '2026-12-22' },
       },
     ]);
     expect(getTopicsOverview).toHaveBeenCalledWith('b1', window);
@@ -130,6 +144,8 @@ describe('getTopicMap', () => {
       ['p3', 2],
     ]);
     expect(map.links).toContainEqual({ topicId: 't1', domain: 'acme.example', citations: 12 });
+    // As Citations counts them, the brand's subdomain in its site.
+    expect(map.siteTotals['acme.example']).toEqual({ citations: 22, topics: 2 });
     expect(map.siteKinds).toEqual({
       'acme.example': 'you',
       'rival.example': 'competitor',
@@ -140,7 +156,14 @@ describe('getTopicMap', () => {
   it("reads as empty for a brand the person can't see", async () => {
     brandVisible = false;
     const map = await getTopicMap('someone-elses-brand', window);
-    expect(map).toEqual({ topics: [], totalTopics: 0, prompts: [], links: [], siteKinds: {} });
+    expect(map).toEqual({
+      topics: [],
+      totalTopics: 0,
+      prompts: [],
+      links: [],
+      siteKinds: {},
+      siteTotals: {},
+    });
     expect(rpcCalls).toEqual([]);
     expect(getTopicsOverview).not.toHaveBeenCalled();
   });

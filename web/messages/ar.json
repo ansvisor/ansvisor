@@ -23506,6 +23506,7 @@
     "summary": {
       "label": "الملخص",
       "citations": "{count, plural, other {<b>#</b> من الاستشهادات}} عبر {results, plural, other {# من النتائج المتتبعة}}",
+      "citationsOf": "<b>{count, number}</b> من أصل {total, plural, other {# من الاستشهادات}} عبر {results, plural, other {# من النتائج المتتبعة}}",
       "domains": "{count, plural, other {<b>#</b> من النطاقات}}",
       "topSource": "المصدر الأكثر استشهادًا به هو <b>{domain}</b> ({share})",
       "askWhyText": "لماذا تغيّرت استشهاداتنا؟ {summary}"
@@ -23648,6 +23649,7 @@
         "usage": "الاستخدام",
         "avgCitations": "متوسط الاستشهادات",
         "citations": "الاستشهادات",
+        "citationsTotal": "الإجمالي {count, number}",
         "addCompetitor": "إضافة كمنافس",
         "sourceType": "نوع المصدر",
         "competitorAnswers": "إجابات المنافسين",

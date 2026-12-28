@@ -37,6 +37,7 @@ const getTopicMap = vi.fn(async () => ({
   prompts: [],
   links: [{ topicId: 't1', domain: 'acme.example', citations: 6 }],
   siteKinds: { 'acme.example': 'you' },
+  siteTotals: {},
 }));
 // The leaderboard's rows: none unless a test gives some.
 let topicRows: Record<string, unknown>[] = [];

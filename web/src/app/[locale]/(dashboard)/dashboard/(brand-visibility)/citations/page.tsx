@@ -226,6 +226,7 @@ function KpiCard({
 const UrlsTable = memo(function UrlsTable({
   rows,
   allRows,
+  citations,
   page,
   onPage,
   filters,
@@ -237,6 +238,8 @@ const UrlsTable = memo(function UrlsTable({
   rows: CitationUrlRow[];
   /** Every cited URL, as the tab counts them: only the most cited are read. */
   allRows: number;
+  /** The citations of all of them, which the rows add up to. */
+  citations: number;
   page: number;
   onPage: (p: number) => void;
   filters: UIFilters;
@@ -273,7 +276,15 @@ const UrlsTable = memo(function UrlsTable({
             <TableHead className="text-xs">{t('columns.url')}</TableHead>
             <TableHead className="text-xs">{t('columns.platforms')}</TableHead>
             <TableHead className="text-xs">{t('columns.usage')}</TableHead>
-            <TableHead className="text-end text-xs">{t('columns.citations')}</TableHead>
+            <TableHead className="text-end text-xs">
+              {t('columns.citations')}
+              <span
+                data-slot="citations-total"
+                className="block text-[11px] font-normal text-muted-foreground tabular-nums"
+              >
+                {t('columns.citationsTotal', { count: citations })}
+              </span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -1397,11 +1408,12 @@ export default function CitationsPage() {
   };
   // Within the selected scope, as the URL count under it; the search doesn't change it.
   const domainsInScope = scopedDomainRows.length;
+  const citationsInScope = scopedDomainRows.reduce((n, row) => n + row.totalCitations, 0);
   const kpis = useMemo(
     () => [
       {
         title: t('kpiTotalCitations'),
-        value: totals ? formatNumber(totals.citations) : '—',
+        value: totals ? formatNumber(citationsInScope) : '—',
         sub: t('kpiTotalCitationsSub', {
           results: totals?.results ?? 0,
         }),
@@ -1417,7 +1429,11 @@ export default function CitationsPage() {
       },
       {
         title: t('kpiAvgPerResult'),
-        value: totals ? totals.avgCitationsPerResult.toFixed(1) : '—',
+        value: !totals
+          ? '—'
+          : totals.results > 0
+            ? (citationsInScope / totals.results).toFixed(1)
+            : '0.0',
         sub: t('kpiAvgPerResultSub'),
         icon: Layers,
       },
@@ -1450,7 +1466,7 @@ export default function CitationsPage() {
           .join('\n'),
       },
     ],
-    [totals, domainsInScope, citationPosition, positionPending, t],
+    [totals, domainsInScope, citationsInScope, citationPosition, positionPending, t],
   );
 
   // The rows and columns both exports carry: CSV and Google Sheets.
@@ -2053,7 +2069,8 @@ export default function CitationsPage() {
                   {arriving && totals && totals.citations === 0 && <AnswersArrivingNote />}
                   {totals && (
                     <CitationsSummaryLine
-                      citations={totals.citations}
+                      citations={citationsInScope}
+                      allCitations={totals.citations}
                       results={totals.results}
                       domains={domainsInScope}
                       topSource={topInScope}
@@ -2114,7 +2131,12 @@ export default function CitationsPage() {
                           <div className="mb-4 flex flex-wrap items-center gap-3">
                             <SourceScopeFilter
                               value={filters.sourceScope}
-                              onChange={(sourceScope) => setFilters((f) => ({ ...f, sourceScope }))}
+                              onChange={(sourceScope) => {
+                                // A class picked before is seldom in the new scope, and its chip
+                                // is hidden on URLs: Domains would count none with no reason.
+                                setClassFilter(null);
+                                setFilters((f) => ({ ...f, sourceScope }));
+                              }}
                             />
                             {sourceTab === 'domains' && classFilter && (
                               <Button
@@ -2206,6 +2228,11 @@ export default function CitationsPage() {
                               <UrlsTable
                                 rows={filteredUrlRows}
                                 allRows={needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)}
+                                citations={
+                                  needle
+                                    ? filteredUrlRows.reduce((n, r) => n + r.totalCitations, 0)
+                                    : citationsInScope
+                                }
                                 page={urlPager.page}
                                 onPage={urlPager.setPage}
                                 filters={filters}
