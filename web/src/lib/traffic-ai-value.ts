@@ -12,6 +12,7 @@
  */
 
 import { getFormatLocale } from '@/lib/format';
+import type { OrderNote } from '@/lib/one-order';
 import { LOW_SAMPLE_VISITS, visitChange, type VisitChange } from '@/lib/traffic-change';
 import { conversionRate, type ConversionRate } from '@/lib/traffic-conversions';
 import { COMPARISON_MIN_KEY_EVENTS, organicRatio } from '@/lib/traffic-kpis';
@@ -72,6 +73,8 @@ export interface TrafficAiValue {
   ai: AiFigures;
   /** The same-length period before; null for all time or when Analytics doesn't cover it. */
   prev: Omit<AiFigures, 'keyEventSessions'> | null;
+  /** One Analytics order that makes much of the revenue or its change (one-order.ts). */
+  oneOrder?: OrderNote | null;
   /** Google organic (the Organic Search channel) on the same days: the comparison. */
   organic: AiFigures;
   days: AiValueDay[];

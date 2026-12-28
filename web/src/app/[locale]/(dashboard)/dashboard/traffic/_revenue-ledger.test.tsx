@@ -230,6 +230,29 @@ describe('RevenueLedgerSection', () => {
     expect(step('revenue')).toBe('Order revenue3107.75 (currency not known yet) per AI session');
   });
 
+  it('says when one order makes much of the revenue', async () => {
+    getTrafficLedger.mockResolvedValue(
+      emptyLedger({
+        counts: { order: 0, form: 0, deal: 0, ga_day: 4, ga_key: 0 },
+        totals: {
+          ...emptyLedger().totals,
+          ga: {
+            purchases: 4,
+            revenue: 310,
+            sessions: 40,
+            currency: 'USD',
+            prev: null,
+            oneOrder: { day: '2026-12-10', amount: 155, period: 'current', share: 0.5 },
+          },
+        },
+      }),
+    );
+    await render();
+    expect(text('[data-slot="ledger-summary"]')).toContain(
+      '$310 in revenue · one order of $155 on Dec 10 is 50% of the revenue',
+    );
+  });
+
   it('leaves out a column no record fills, and says what would fill it', async () => {
     getTrafficLedger.mockResolvedValue(gaKeysLedger());
     await render();

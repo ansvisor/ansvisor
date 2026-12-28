@@ -19496,6 +19496,8 @@
         "revenue": "매출 <b>{amount}</b>",
         "revenueMore": "매출 <b>{amount}</b>, 그 외 {count, plural, other {통화 #개}}",
         "change": "이전 기간 대비 <b>{change}</b>",
+        "oneOrder": "{day} 주문 1건(<b>{amount}</b>)이 매출의 {share}입니다",
+        "oneOrderBefore": "{day} 주문 1건(<b>{amount}</b>)이 이전 기간 매출의 {share}였습니다",
         "forms": "<b>{count, plural, other {양식 #건}}</b> 제출",
         "keyEvents": "Google Analytics <b>{count, plural, other {주요 이벤트 #건}}</b>",
         "won": "<b>{count, plural, other {딜 #건}} 수주</b>",

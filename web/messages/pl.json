@@ -19515,6 +19515,8 @@
         "revenue": "<b>{amount}</b> przychodu",
         "revenueMore": "<b>{amount}</b> przychodu oraz {count, plural, one {# inna waluta} few {# inne waluty} many {# innych walut} other {# innej waluty}}",
         "change": "<b>{change}</b> względem poprzedniego okresu",
+        "oneOrder": "jedno zamówienie na <b>{amount}</b> z {day} to {share} przychodu",
+        "oneOrderBefore": "jedno zamówienie na <b>{amount}</b> z {day} stanowiło {share} przychodu w poprzednim okresie",
         "forms": "<b>{count, plural, one {# wysłany formularz} few {# wysłane formularze} many {# wysłanych formularzy} other {# wysłanego formularza}}</b>",
         "keyEvents": "<b>{count, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowego zdarzenia}}</b> w Google Analytics",
         "won": "<b>{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}}</b>",

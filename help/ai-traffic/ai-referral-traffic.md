@@ -61,6 +61,10 @@ The first card shows what AI visits are worth, from one source at a time:
 
 A range with no purchases says so; it isn't a missing number. Below 30 AI sessions (or 5 orders) in either period, the change is left out.
 
+## When one order makes the change
+
+With few purchases, one large order can move AI revenue on its own. When a single Google Analytics order is a quarter or more of the revenue, or of the period before's when revenue fell, the first card and the **Revenue ledger**'s sentence name its amount, day and share. Read such a change as that order, not as a trend.
+
 ## HubSpot deals on the first card
 
 With HubSpot connected (on plans with CRM integrations), the first card adds a line for the deals of AI-sourced contacts won in the range, with their amounts: **HubSpot: 3 deals won · $12,400**. Deals are never added to the revenue above it.

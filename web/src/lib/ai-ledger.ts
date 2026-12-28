@@ -20,6 +20,7 @@ import { percentChange } from '@/lib/format';
 import { proofTagOf, type ProofTag } from '@/lib/impact/proof';
 import { OUTCOMES, type ImpactOutcome } from '@/lib/impact/report';
 import { actionCode } from '@/lib/action-center/action-ref';
+import type { OrderNote } from '@/lib/one-order';
 import { getPlatformName } from '@/lib/traffic-platforms';
 
 /** The records the tab reads at most: it lists and pages these; the counts cover every one. */
@@ -126,6 +127,8 @@ export interface LedgerTotals {
     /** The property's currency (00755); null while it isn't known. */
     currency: string | null;
     prev: { purchases: number; revenue: number } | null;
+    /** One order that makes much of the revenue or its change (one-order.ts). */
+    oneOrder?: OrderNote | null;
   } | null;
   /**
    * Google Analytics' key events from AI sessions less its purchases, when
