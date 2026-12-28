@@ -121,7 +121,7 @@ export interface LedgerTotals {
   ga: {
     purchases: number;
     revenue: number;
-    /** Analytics' own AI sessions in the range (00757): what its revenue is divided by. */
+    /** Analytics' own AI sessions in the range (00760): what its revenue is divided by. */
     sessions: number | null;
     /** The property's currency (00758); null while it isn't known. */
     currency: string | null;
