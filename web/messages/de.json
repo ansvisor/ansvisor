@@ -18907,7 +18907,6 @@
       "sendPurchases": "Kaufumsatz aus Google Analytics senden",
       "sendPurchasesQuestion": "Wie sende ich den Kaufumsatz aus Google Analytics an Ansvisor?",
       "section": {
-        "revenueTitle": "Umsatz aus KI",
         "demandTitle": "Nachfrage aus KI",
         "revenueSub": "Kaufumsatz, den Google Analytics in Sitzungen von KI-Assistenten erfasst hat, {range} · täglich aktualisiert, Daten bis {day}",
         "ordersSub": "Bestellungen, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat, {range} · {source}, live",
@@ -18928,7 +18927,10 @@
           "conversions": "Conversions",
           "keyEvents": "Schlüsselereignisse",
           "rate": "Conversion-Rate",
-          "vsOrganic": "vs. Google organisch"
+          "vsOrganic": "vs. Google organisch",
+          "day": "Tag",
+          "amount": "Betrag",
+          "sessions": "Sitzungen"
         },
         "other": "Andere",
         "lowSample": "Kleine Stichprobe",
@@ -18940,8 +18942,28 @@
         "sources": "Conversions stammen aus dem Ansvisor-Tracking, Schlüsselereignisse und Raten aus Google Analytics. Sie werden nie addiert.",
         "pagesShown": "Top {shown, number} von {total, plural, one {# Landingpage} other {# Landingpages}}",
         "footnote": "Besuche aus AI Overviews und AI Mode sehen in Google Analytics wie Google organisch aus und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt.",
-        "footnoteSnippet": "AI Overviews und AI Mode senden keinen eigenen Referrer und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt."
-      }
+        "footnoteSnippet": "AI Overviews und AI Mode senden keinen eigenen Referrer und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt.",
+        "salesTitle": "Verkäufe über KI",
+        "byPurchase": "Käufe",
+        "total": "Gesamt",
+        "purchasesFailed": "Die Käufe konnten nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
+        "purchasesNone": "Keine Käufe in diesem Zeitraum.",
+        "pageNotNamed": "Seite nicht genannt",
+        "showAll": "Alle anzeigen",
+        "showFewer": "Weniger anzeigen",
+        "purchasesCapped": "Die Liste enthält die neuesten {shown, number} von {total, number} Käufen.",
+        "purchasesFromOrders": "{count, plural, one {Dies ist die # Bestellung} other {Dies sind die # Bestellungen}}, einzeln gezählt vom Tracking-Snippet und Shopify; die Summe oben stammt aus Google Analytics. Beide können abweichen und werden nie addiert.",
+        "pagesWithoutSales": "{count, plural, one {# Seite ohne Verkäufe} other {# Seiten ohne Verkäufe}}",
+        "otherPages": "{count, plural, one {# weitere Seite} other {# weitere Seiten}}"
+      },
+      "purchases": "Käufe über KI",
+      "purchasesTip": "Käufe in Besuchen, die von einem KI-Assistenten kamen, aus derselben Quelle wie der KI-Umsatz daneben. Der Durchschnitt ist dieser Umsatz geteilt durch die Käufe, in einer Währung.",
+      "purchasesPrevious": "{previous, number} im Zeitraum davor",
+      "averageOrder": "Im Schnitt {amount} pro Kauf",
+      "whichPages": "Welche Seiten?",
+      "sellingAssistants": "Assistenten mit Verkäufen",
+      "sellingAssistantsTip": "Die KI-Assistenten, deren Besucher etwas gekauft haben, mit den Käufen je Assistent.",
+      "sellingAssistantsNone": "Kein Kauf über einen KI-Assistenten in diesem Zeitraum"
     },
     "sources": {
       "label": "Datenquellen",

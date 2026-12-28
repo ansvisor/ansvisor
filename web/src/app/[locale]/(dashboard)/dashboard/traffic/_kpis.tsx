@@ -48,8 +48,17 @@ import { getTrafficGoogleTotals } from '@/lib/traffic-reads';
 import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import type { Change } from '../(brand-visibility)/insights/kpi-format';
-import { AiValueCard, AiValueSection, changeTint, useChangeDelta } from './_ai-value';
-import { aiValueMode } from '@/lib/traffic-ai-value';
+import {
+  AI_SALES_ID,
+  AiPurchasesCard,
+  AiValueCard,
+  AiValueSection,
+  SellingAssistantsCard,
+  changeTint,
+  useChangeDelta,
+  type SalesView,
+} from './_ai-value';
+import { aiValueMode, isRevenueMode } from '@/lib/traffic-ai-value';
 import { utcDay } from '@/lib/dates';
 
 type CardHead = { label: string; tooltip: string; icon: LucideIcon };
@@ -143,6 +152,8 @@ export function TrafficKpis({
   const gaAmount = useGaAmount();
   const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
+  // The tab picked in the section under the cards; the Purchases card picks it too.
+  const [salesView, setSalesView] = useState<SalesView | null>(null);
 
   const sourceReady = (state: TrafficSources['ga'] | undefined) =>
     state ? googleSourceStatus(state) === 'connected' : sourcesFailed;
@@ -341,8 +352,25 @@ export function TrafficKpis({
         />
         <KpiRail>
           {[
-            // What AI visits are worth, first (the owner's mockup).
+            // What AI visits are worth, first (the owner's mockup), then the
+            // purchases behind it and the assistants that brought them.
             valueCard,
+            ...(value && valueMode && isRevenueMode(valueMode)
+              ? [
+                  <AiPurchasesCard
+                    key="purchases"
+                    value={value}
+                    mode={valueMode}
+                    onShow={() => {
+                      setSalesView('purchases');
+                      document
+                        .getElementById(AI_SALES_ID)
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                  />,
+                  <SellingAssistantsCard key="selling" value={value} mode={valueMode} />,
+                ]
+              : []),
             // One visit per session; the sub-line gives the pageviews and the
             // previous period's visits (AT-003). Google Analytics reports no
             // pageviews, so when it filled any day (AT-004) the line says how
@@ -521,7 +549,15 @@ export function TrafficKpis({
       </CardImageRow>
       {/* Right under the cards: the first card's figure by day, assistant and page. */}
       {value && valueMode && valueMode !== 'none' && (
-        <AiValueSection value={value} mode={valueMode} range={valueRange} actions={valueActions} />
+        <AiValueSection
+          value={value}
+          mode={valueMode}
+          range={valueRange}
+          purchases={{ brandId, dateWindow }}
+          view={salesView}
+          onView={setSalesView}
+          actions={valueActions}
+        />
       )}
     </div>
   );

@@ -18903,7 +18903,6 @@
       "sendPurchases": "Aankoopomzet uit Google Analytics sturen",
       "sendPurchasesQuestion": "Hoe stuur ik aankoopomzet uit Google Analytics naar Ansvisor?",
       "section": {
-        "revenueTitle": "Omzet uit AI",
         "demandTitle": "Vraag uit AI",
         "revenueSub": "Aankoopomzet die Google Analytics vastlegde in sessies van AI-assistenten, {range} · dagelijks bijgewerkt, gegevens t/m {day}",
         "ordersSub": "Bestellingen toegeschreven aan de AI-assistent die de bezoeker als eerste stuurde, {range} · {source}, live",
@@ -18924,7 +18923,10 @@
           "conversions": "Conversies",
           "keyEvents": "Belangrijke gebeurtenissen",
           "rate": "Conversiepercentage",
-          "vsOrganic": "vs Google organisch"
+          "vsOrganic": "vs Google organisch",
+          "day": "Dag",
+          "amount": "Bedrag",
+          "sessions": "Sessies"
         },
         "other": "Overig",
         "lowSample": "Kleine steekproef",
@@ -18936,8 +18938,28 @@
         "sources": "Conversies komen uit Ansvisor-tracking; belangrijke gebeurtenissen en percentages uit Google Analytics. Ze worden nooit opgeteld.",
         "pagesShown": "Top {shown, number} van {total, plural, one {# landingspagina} other {# landingspagina’s}}",
         "footnote": "Bezoeken uit AI Overviews en AI Mode lijken in Google Analytics op Google organisch en tellen niet mee. Bezoeken zonder verwijzer tellen als Direct.",
-        "footnoteSnippet": "AI Overviews en AI Mode sturen geen eigen verwijzer en tellen niet mee. Bezoeken zonder verwijzer tellen als Direct."
-      }
+        "footnoteSnippet": "AI Overviews en AI Mode sturen geen eigen verwijzer en tellen niet mee. Bezoeken zonder verwijzer tellen als Direct.",
+        "salesTitle": "Verkopen via AI",
+        "byPurchase": "Aankopen",
+        "total": "Totaal",
+        "purchasesFailed": "De aankopen konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.",
+        "purchasesNone": "Geen aankopen in deze periode.",
+        "pageNotNamed": "Pagina niet genoemd",
+        "showAll": "Alles tonen",
+        "showFewer": "Minder tonen",
+        "purchasesCapped": "De lijst bevat de nieuwste {shown, number} van {total, number} aankopen.",
+        "purchasesFromOrders": "{count, plural, one {Dit is de # bestelling} other {Dit zijn de # bestellingen}} die het trackingfragment en Shopify één voor één telden; het totaal hierboven komt uit Google Analytics. Ze kunnen verschillen en worden nooit opgeteld.",
+        "pagesWithoutSales": "{count, plural, one {# pagina zonder verkopen} other {# pagina's zonder verkopen}}",
+        "otherPages": "{count, plural, one {# andere pagina} other {# andere pagina's}}"
+      },
+      "purchases": "Aankopen via AI",
+      "purchasesTip": "Aankopen in bezoeken via een AI-assistent, uit dezelfde bron als de AI-omzet ernaast. Het gemiddelde is die omzet gedeeld door de aankopen, in één valuta.",
+      "purchasesPrevious": "{previous, number} in de periode ervoor",
+      "averageOrder": "Gemiddeld {amount} per aankoop",
+      "whichPages": "Welke pagina's?",
+      "sellingAssistants": "Assistenten met verkopen",
+      "sellingAssistantsTip": "De AI-assistenten waarvan bezoekers iets kochten, met het aantal aankopen per assistent.",
+      "sellingAssistantsNone": "Geen aankoop via een AI-assistent in deze periode"
     },
     "sources": {
       "label": "Gegevensbronnen",

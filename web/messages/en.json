@@ -18882,7 +18882,6 @@
       "sendPurchases": "Send purchase revenue from Google Analytics",
       "sendPurchasesQuestion": "How do I send purchase revenue from Google Analytics to Ansvisor?",
       "section": {
-        "revenueTitle": "Revenue from AI",
         "demandTitle": "Demand from AI",
         "revenueSub": "Purchase revenue Google Analytics recorded in sessions from AI assistants, {range} · updated daily, data through {day}",
         "ordersSub": "Orders credited to the AI assistant that first sent the visitor, {range} · {source}, live",
@@ -18903,7 +18902,10 @@
           "conversions": "Conversions",
           "keyEvents": "Key events",
           "rate": "Conversion rate",
-          "vsOrganic": "vs Google organic"
+          "vsOrganic": "vs Google organic",
+          "day": "Day",
+          "amount": "Amount",
+          "sessions": "Sessions"
         },
         "other": "Other",
         "lowSample": "Low sample",
@@ -18915,8 +18917,28 @@
         "sources": "Conversions come from Ansvisor tracking; key events and rates from Google Analytics. They are never added together.",
         "pagesShown": "Top {shown, number} of {total, plural, one {# landing page} other {# landing pages}}",
         "footnote": "AI Overviews and AI Mode visits look like Google organic in Google Analytics and aren't included. Visits without a referrer count as Direct.",
-        "footnoteSnippet": "AI Overviews and AI Mode send no referrer of their own and aren't included. Visits without a referrer count as Direct."
-      }
+        "footnoteSnippet": "AI Overviews and AI Mode send no referrer of their own and aren't included. Visits without a referrer count as Direct.",
+        "salesTitle": "Sales from AI",
+        "byPurchase": "Purchases",
+        "total": "Total",
+        "purchasesFailed": "Couldn't load the purchases. Refresh the page to try again.",
+        "purchasesNone": "No purchases in this range.",
+        "pageNotNamed": "Page not named",
+        "showAll": "Show all",
+        "showFewer": "Show fewer",
+        "purchasesCapped": "The list holds the newest {shown, number} of {total, number} purchases.",
+        "purchasesFromOrders": "These are the {count, plural, one {# order} other {# orders}} the tracking snippet and Shopify counted one by one; the total above is Google Analytics'. The two can differ, and are never added together.",
+        "pagesWithoutSales": "{count, plural, one {# page without sales} other {# pages without sales}}",
+        "otherPages": "{count, plural, one {# other page} other {# other pages}}"
+      },
+      "purchases": "Purchases from AI",
+      "purchasesTip": "Purchases in visits that came from an AI assistant, from the same source as AI revenue beside it. The average is that revenue over the purchases, in one currency.",
+      "purchasesPrevious": "{previous, number} in the period before",
+      "averageOrder": "{amount} per purchase on average",
+      "whichPages": "Which pages?",
+      "sellingAssistants": "Assistants with sales",
+      "sellingAssistantsTip": "The AI assistants whose visitors bought something, with the purchases from each.",
+      "sellingAssistantsNone": "No purchase from an AI assistant in this range"
     },
     "sources": {
       "label": "Data sources",

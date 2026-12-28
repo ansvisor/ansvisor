@@ -18888,7 +18888,6 @@
       "sendPurchases": "إرسال إيرادات الشراء من Google Analytics",
       "sendPurchasesQuestion": "كيف أرسل إيرادات الشراء من Google Analytics إلى Ansvisor؟",
       "section": {
-        "revenueTitle": "الإيرادات من الذكاء الاصطناعي",
         "demandTitle": "الطلب من الذكاء الاصطناعي",
         "revenueSub": "إيرادات الشراء التي سجّلها Google Analytics في الجلسات القادمة من مساعدي الذكاء الاصطناعي، {range} · يُحدَّث يوميًا، بيانات حتى {day}",
         "ordersSub": "طلبات منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا، {range} · {source}، مباشر",
@@ -18909,7 +18908,10 @@
           "conversions": "التحويلات",
           "keyEvents": "الأحداث الرئيسية",
           "rate": "معدل التحويل",
-          "vsOrganic": "مقارنة بـ Google العضوي"
+          "vsOrganic": "مقارنة بـ Google العضوي",
+          "day": "اليوم",
+          "amount": "المبلغ",
+          "sessions": "الجلسات"
         },
         "other": "أخرى",
         "lowSample": "عينة صغيرة",
@@ -18921,8 +18923,28 @@
         "sources": "تأتي التحويلات من تتبع Ansvisor، والأحداث الرئيسية والمعدلات من Google Analytics. ولا تُجمع أبدًا.",
         "pagesShown": "أعلى {shown, number} من {total, plural, one {صفحة مقصودة واحدة} other {# صفحات مقصودة}}",
         "footnote": "تظهر زيارات AI Overviews وAI Mode في Google Analytics كأنها Google العضوي ولا تُحتسب. وتُحتسب الزيارات بلا مُحيل ضمن المباشر.",
-        "footnoteSnippet": "لا يرسل AI Overviews وAI Mode مُحيلًا خاصًا بهما ولا يُحتسبان. وتُحتسب الزيارات بلا مُحيل ضمن المباشر."
-      }
+        "footnoteSnippet": "لا يرسل AI Overviews وAI Mode مُحيلًا خاصًا بهما ولا يُحتسبان. وتُحتسب الزيارات بلا مُحيل ضمن المباشر.",
+        "salesTitle": "المبيعات من الذكاء الاصطناعي",
+        "byPurchase": "المشتريات",
+        "total": "الإجمالي",
+        "purchasesFailed": "تعذّر تحميل المشتريات. حدّث الصفحة للمحاولة مجددًا.",
+        "purchasesNone": "لا مشتريات في هذه الفترة.",
+        "pageNotNamed": "صفحة غير مسماة",
+        "showAll": "عرض الكل",
+        "showFewer": "عرض أقل",
+        "purchasesCapped": "تضم القائمة أحدث {shown, number} من أصل {total, number} عملية شراء.",
+        "purchasesFromOrders": "{count, plural, zero {# طلب} one {هذا طلب واحد} two {هذان طلبان} few {هذه # طلبات} many {هذه # طلبًا} other {هذه # طلب}} احتسبها كود التتبع وShopify واحدًا واحدًا؛ أما الإجمالي أعلاه فمن Google Analytics. قد يختلفان ولا يُجمعان أبدًا.",
+        "pagesWithoutSales": "{count, plural, zero {# صفحة بلا مبيعات} one {صفحة واحدة بلا مبيعات} two {صفحتان بلا مبيعات} few {# صفحات بلا مبيعات} many {# صفحة بلا مبيعات} other {# صفحة بلا مبيعات}}",
+        "otherPages": "{count, plural, zero {# صفحة أخرى} one {صفحة أخرى واحدة} two {صفحتان أخريان} few {# صفحات أخرى} many {# صفحة أخرى} other {# صفحة أخرى}}"
+      },
+      "purchases": "مشتريات من الذكاء الاصطناعي",
+      "purchasesTip": "المشتريات في الزيارات القادمة من مساعد ذكاء اصطناعي، من المصدر نفسه لإيرادات الذكاء الاصطناعي المجاورة. المتوسط هو ذلك الإيراد مقسومًا على عدد المشتريات، بعملة واحدة.",
+      "purchasesPrevious": "{previous, number} في الفترة السابقة",
+      "averageOrder": "{amount} لكل عملية شراء في المتوسط",
+      "whichPages": "أي الصفحات؟",
+      "sellingAssistants": "مساعدون حققوا مبيعات",
+      "sellingAssistantsTip": "مساعدو الذكاء الاصطناعي الذين اشترى زوارهم، مع عدد المشتريات من كل منهم.",
+      "sellingAssistantsNone": "لا مشتريات من مساعد ذكاء اصطناعي في هذه الفترة"
     },
     "sources": {
       "label": "مصادر البيانات",

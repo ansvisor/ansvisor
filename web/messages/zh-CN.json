@@ -18851,7 +18851,6 @@
       "sendPurchases": "从 Google Analytics 发送购买收入",
       "sendPurchasesQuestion": "如何把 Google Analytics 的购买收入发送到 Ansvisor？",
       "section": {
-        "revenueTitle": "来自 AI 的收入",
         "demandTitle": "来自 AI 的需求",
         "revenueSub": "Google Analytics 在来自 AI 助手的会话中记录的购买收入，{range} · 每日更新，数据截至 {day}",
         "ordersSub": "归因于最先带来访客的 AI 助手的订单，{range} · {source}，实时",
@@ -18872,7 +18871,10 @@
           "conversions": "转化",
           "keyEvents": "关键事件",
           "rate": "转化率",
-          "vsOrganic": "对比 Google 自然搜索"
+          "vsOrganic": "对比 Google 自然搜索",
+          "day": "日期",
+          "amount": "金额",
+          "sessions": "会话"
         },
         "other": "其他",
         "lowSample": "样本过少",
@@ -18884,8 +18886,28 @@
         "sources": "转化来自 Ansvisor 跟踪；关键事件和比率来自 Google Analytics。两者从不相加。",
         "pagesShown": "{total, plural, other {# 个着陆页}}中的前 {shown, number} 个",
         "footnote": "来自 AI Overviews 和 AI Mode 的访问在 Google Analytics 中显示为 Google 自然搜索，未包含在内。没有引荐来源的访问计为“直接”。",
-        "footnoteSnippet": "AI Overviews 和 AI Mode 不发送自己的引荐来源，未包含在内。没有引荐来源的访问计为“直接”。"
-      }
+        "footnoteSnippet": "AI Overviews 和 AI Mode 不发送自己的引荐来源，未包含在内。没有引荐来源的访问计为“直接”。",
+        "salesTitle": "来自 AI 的销售",
+        "byPurchase": "购买",
+        "total": "合计",
+        "purchasesFailed": "无法加载购买记录。请刷新页面重试。",
+        "purchasesNone": "此时段没有购买。",
+        "pageNotNamed": "未注明页面",
+        "showAll": "显示全部",
+        "showFewer": "收起",
+        "purchasesCapped": "列表包含 {total, number} 次购买中最新的 {shown, number} 次。",
+        "purchasesFromOrders": "{count, plural, other {这是跟踪代码和 Shopify 逐一统计的 # 个订单}}；上方合计来自 Google Analytics。两者可能不同，且从不相加。",
+        "pagesWithoutSales": "{count, plural, other {# 个没有销售的页面}}",
+        "otherPages": "{count, plural, other {其他 # 个页面}}"
+      },
+      "purchases": "来自 AI 的购买",
+      "purchasesTip": "来自 AI 助手的访问中产生的购买，与旁边的 AI 收入来源相同。平均值为该收入除以购买次数，仅限一种货币。",
+      "purchasesPrevious": "上一时段 {previous, number} 次",
+      "averageOrder": "平均每次购买 {amount}",
+      "whichPages": "哪些页面？",
+      "sellingAssistants": "带来销售的助手",
+      "sellingAssistantsTip": "访客有购买行为的 AI 助手，以及各自的购买次数。",
+      "sellingAssistantsNone": "此时段没有来自 AI 助手的购买"
     },
     "sources": {
       "label": "数据源",

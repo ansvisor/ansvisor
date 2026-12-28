@@ -18896,7 +18896,6 @@
       "sendPurchases": "Google Analyticsから購入収益を送信する",
       "sendPurchasesQuestion": "Google AnalyticsからAnsvisorに購入収益を送るにはどうすればよいですか？",
       "section": {
-        "revenueTitle": "AIからの収益",
         "demandTitle": "AIからの需要",
         "revenueSub": "AIアシスタントからのセッションでGoogle Analyticsが記録した購入収益、{range} · 毎日更新、{day}までのデータ",
         "ordersSub": "最初に訪問者を送ったAIアシスタントに紐づく注文、{range} · {source}、リアルタイム",
@@ -18917,7 +18916,10 @@
           "conversions": "コンバージョン",
           "keyEvents": "キーイベント",
           "rate": "コンバージョン率",
-          "vsOrganic": "Googleオーガニック比"
+          "vsOrganic": "Googleオーガニック比",
+          "day": "日付",
+          "amount": "金額",
+          "sessions": "セッション"
         },
         "other": "その他",
         "lowSample": "サンプル不足",
@@ -18929,8 +18931,28 @@
         "sources": "コンバージョンはAnsvisorトラッキング、キーイベントと率はGoogle Analyticsからです。合算はしません。",
         "pagesShown": "{total, plural, other {#件のランディングページ}}のうち上位{shown, number}件",
         "footnote": "AI OverviewsとAI Modeからの訪問はGoogle AnalyticsではGoogleオーガニックとして表示されるため、含まれません。リファラーのない訪問は「Direct」として数えられます。",
-        "footnoteSnippet": "AI OverviewsとAI Modeは独自のリファラーを送らないため、含まれません。リファラーのない訪問は「Direct」として数えられます。"
-      }
+        "footnoteSnippet": "AI OverviewsとAI Modeは独自のリファラーを送らないため、含まれません。リファラーのない訪問は「Direct」として数えられます。",
+        "salesTitle": "AI経由の売上",
+        "byPurchase": "購入",
+        "total": "合計",
+        "purchasesFailed": "購入を読み込めませんでした。ページを更新してもう一度お試しください。",
+        "purchasesNone": "この期間に購入はありません。",
+        "pageNotNamed": "ページ名なし",
+        "showAll": "すべて表示",
+        "showFewer": "表示を減らす",
+        "purchasesCapped": "リストには{total, number}件中、新しい順に{shown, number}件の購入が表示されています。",
+        "purchasesFromOrders": "{count, plural, other {トラッキングスニペットとShopifyが1件ずつ数えた#件の注文です}}。上の合計はGoogle Analyticsのものです。両者は異なる場合があり、合算されることはありません。",
+        "pagesWithoutSales": "{count, plural, other {売上のないページ#件}}",
+        "otherPages": "{count, plural, other {その他のページ#件}}"
+      },
+      "purchases": "AI経由の購入",
+      "purchasesTip": "AIアシスタントから来た訪問での購入です。隣のAI収益と同じデータ元です。平均は、その収益を購入数で割った値で、1つの通貨のみです。",
+      "purchasesPrevious": "前の期間は{previous, number}件",
+      "averageOrder": "1件あたり平均{amount}",
+      "whichPages": "どのページ？",
+      "sellingAssistants": "売上のあるアシスタント",
+      "sellingAssistantsTip": "訪問者が購入したAIアシスタントと、それぞれの購入数です。",
+      "sellingAssistantsNone": "この期間にAIアシスタント経由の購入はありません"
     },
     "sources": {
       "label": "データソース",
