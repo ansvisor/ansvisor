@@ -156,6 +156,34 @@ describe('Track on the Query Fan-out tab', () => {
   });
 });
 
+describe('Rows per page on the Query Fan-out tab', () => {
+  const rows = () => container.querySelectorAll('[aria-label^="Track “search "]').length;
+  const manySearches = (count: number): QueryFanoutData => ({
+    ...data,
+    subQueries: Array.from({ length: count }, (_, i) => ({
+      ...data.subQueries[0],
+      query: `search ${i}`,
+    })),
+    totalObserved: count,
+  });
+
+  afterEach(() => window.localStorage.clear());
+
+  it('opens with ten, and offers more', async () => {
+    reads.readQueryFanout.mockResolvedValue(manySearches(60));
+    await render(false);
+    expect(rows()).toBe(10);
+    expect(container.querySelector('[aria-label="Rows per page"]')?.textContent).toContain('10');
+  });
+
+  it('keeps the choice made before', async () => {
+    window.localStorage.setItem('ansvisor.fanouts.pageSize', '50');
+    reads.readQueryFanout.mockResolvedValue(manySearches(60));
+    await render(false);
+    expect(rows()).toBe(50);
+  });
+});
+
 describe('What a Track uses on the Query Fan-out tab (UX-01)', () => {
   const room = () => container.querySelector('[data-prompt-room]')?.textContent;
 
