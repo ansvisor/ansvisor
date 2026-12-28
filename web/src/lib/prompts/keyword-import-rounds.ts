@@ -16,7 +16,7 @@ export type KeywordRefusal =
   | typeof GROUPS_CHANGED;
 
 /** Rounds of writing a brand starts a day, as the API holds it (keyword-groups.js). */
-export const ROUNDS_PER_DAY = 3;
+export const ROUNDS_PER_DAY = 10;
 /** Lists a brand has grouped a day, as the API holds it (keyword-groups.js). */
 export const IMPORTS_PER_DAY = 10;
 

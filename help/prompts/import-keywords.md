@@ -90,6 +90,6 @@ With 10 prompts or more, they cover different needs, budgets, places and stages,
 
 ## Limits and AI usage
 
-A round writes up to your plan's limit; the window says how many groups wait. A brand can write up to three rounds and group up to ten lists a day. A new list replaces one whose groups you haven't written yet.
+A round writes up to your plan's limit; the window says how many groups wait. A brand can write up to ten rounds and group up to ten lists a day. A new list replaces one whose groups you haven't written yet.
 
 Writing prompts counts toward this month's AI usage, and the window says about how much the groups you ticked take. If the AI usage runs out, prompts written so far stay and the rest wait. A list is kept for 30 days.

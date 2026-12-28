@@ -20788,7 +20788,7 @@
         "infoLabel": "关于用关键词生成提示词",
         "info": "Ansvisor 对关键词分组，并把分组展示给你。只为你保留的分组撰写提示词。在你添加之前，不会追踪任何内容。",
         "infoVolume": "要按搜索量给分组排序，请粘贴电子表格中的两列并带上表头，例如 Keyword 和 Volume。",
-        "infoLimit": "每轮撰写多少条提示词由你选择，以套餐上限为准。之后可继续撰写，每天最多三轮。",
+        "infoLimit": "每轮撰写多少条提示词由你选择，以套餐上限为准。之后可继续撰写，每天最多 {rounds} 轮。",
         "description": "粘贴一份列表，或上传来自排名追踪工具、Search Console 或 Google Ads 的文件。",
         "modeFile": "上传文件",
         "modePaste": "粘贴列表",

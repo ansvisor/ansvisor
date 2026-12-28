@@ -399,7 +399,9 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
     }
     const round = await claimRound(imp);
     if (!round)
-      return res.status(429).json({ error: 'Three rounds a day', code: 'rounds_per_day' });
+      return res
+        .status(429)
+        .json({ error: `${ROUNDS_PER_DAY} rounds a day`, code: 'rounds_per_day' });
     if (!(await begin(imp, 'ready', 'writing'))) {
       // Another click started it first: this one's round is given back.
       await supabaseAdmin.from('keyword_import_rounds').delete().eq('id', round);

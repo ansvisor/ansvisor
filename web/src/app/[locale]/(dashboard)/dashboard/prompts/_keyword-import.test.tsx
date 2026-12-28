@@ -612,7 +612,7 @@ describe('KeywordImportDialog', () => {
     actions.writeKeywordGroups.mockResolvedValueOnce({ ok: false, failure: 'rounds_per_day' });
     await act(async () => button('Write 10 prompts').click());
     expect(toast.error).toHaveBeenLastCalledWith(
-      'This brand has used its 3 keyword rounds for today. Try again tomorrow.',
+      'This brand has used its 10 keyword rounds for today. Try again tomorrow.',
     );
     expect(onOpenChange).not.toHaveBeenCalled();
 
@@ -679,7 +679,7 @@ describe('KeywordImportCard', () => {
   it('opens the next groups of one written before, and reviews what it wrote', async () => {
     await renderCard({ groups: 5, groupsWritten: 3, groupsWaiting: 2, promptsWritten: 15 });
     expect(card()!.textContent).toContain('15 prompts written for 3 keyword groups');
-    expect(card()!.textContent).toContain('Up to 3 rounds a day.');
+    expect(card()!.textContent).toContain('Up to 10 rounds a day.');
     act(() => cardButton('Write next')!.click());
     expect(onGroups).toHaveBeenCalledWith('imp1');
     act(() => cardButton('Review')!.click());

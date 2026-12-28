@@ -20819,7 +20819,7 @@
         "infoLabel": "About prompts from your keywords",
         "info": "Ansvisor groups your keywords and shows you the groups. Prompts are written only for the groups you keep. Nothing is tracked until you add it.",
         "infoVolume": "To rank groups by searches, paste two spreadsheet columns with their headers, such as Keyword and Volume.",
-        "infoLimit": "You choose how many prompts a round writes, up to your plan's limit. Write more later, up to three rounds a day.",
+        "infoLimit": "You choose how many prompts a round writes, up to your plan's limit. Write more later, up to {rounds} rounds a day.",
         "description": "Paste a list, or upload a file from your rank tracker, Search Console or Google Ads.",
         "modeFile": "Upload a file",
         "modePaste": "Paste a list",

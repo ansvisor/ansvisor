@@ -20832,7 +20832,7 @@
         "infoLabel": "Anahtar kelimelerden prompt yazma hakkında",
         "info": "Ansvisor anahtar kelimelerinizi gruplar ve grupları size gösterir. Yalnızca bıraktığınız gruplar için prompt yazılır. Siz eklemedikçe hiçbir şey takip edilmez.",
         "infoVolume": "Grupları arama hacmine göre sıralamak için tablodan iki sütunu başlıklarıyla yapıştırın, örneğin Keyword ve Volume.",
-        "infoLimit": "Bir turda kaç prompt yazılacağını planınızın sınırına kadar siz seçersiniz. Daha sonra, günde en fazla üç tur yazabilirsiniz.",
+        "infoLimit": "Bir turda kaç prompt yazılacağını planınızın sınırına kadar siz seçersiniz. Daha sonra, günde en fazla {rounds} tur yazabilirsiniz.",
         "description": "Bir liste yapıştırın ya da sıralama takip aracınızdan, Search Console’dan veya Google Ads’ten bir dosya yükleyin.",
         "modeFile": "Dosya yükle",
         "modePaste": "Liste yapıştır",

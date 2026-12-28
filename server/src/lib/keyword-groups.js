@@ -57,8 +57,8 @@ export const PROMPTS_PER_KEYWORD = [1, 2, 3];
 export const PROMPT_LENGTHS = ['mix', 'short', 'medium', 'detailed'];
 /** Prompts the model writes a group: 3 or 5, the person's pick. */
 export const PROMPTS_PER_GROUP = [3, 5];
-/** Rounds of writing (the first and each "Write next") a brand may start a day. */
-export const ROUNDS_PER_DAY = 3;
+/** Rounds of writing (the first and each "Write next") a brand may start a day; the plan's AI budget holds what they cost. */
+export const ROUNDS_PER_DAY = 10;
 /**
  * Lists a brand may send to be grouped a day. Grouping uses no AI and counts
  * toward no round, so it has its own limit; a list that wasn't written

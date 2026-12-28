@@ -20840,7 +20840,7 @@
         "infoLabel": "Informazioni sui prompt dalle tue parole chiave",
         "info": "Ansvisor raggruppa le tue parole chiave e ti mostra i gruppi. I prompt vengono scritti solo per i gruppi che tieni. Nulla viene monitorato finché non lo aggiungi.",
         "infoVolume": "Per ordinare i gruppi per ricerche, incolla due colonne di un foglio di calcolo con le intestazioni, ad esempio Keyword e Volume.",
-        "infoLimit": "Scegli tu quanti prompt scrive un giro, fino al limite del tuo piano. Scrivine altri più tardi, fino a tre giri al giorno.",
+        "infoLimit": "Scegli tu quanti prompt scrive un giro, fino al limite del tuo piano. Scrivine altri più tardi, fino a {rounds} giri al giorno.",
         "description": "Incolla un elenco oppure carica un file dal tuo rank tracker, da Search Console o da Google Ads.",
         "modeFile": "Carica un file",
         "modePaste": "Incolla un elenco",

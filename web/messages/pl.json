@@ -20834,7 +20834,7 @@
         "infoLabel": "O promptach z Twoich słów kluczowych",
         "info": "Ansvisor grupuje Twoje słowa kluczowe i pokazuje Ci grupy. Prompty powstają tylko dla grup, które zostawisz. Nic nie jest śledzone, dopóki tego nie dodasz.",
         "infoVolume": "Aby uszeregować grupy według wyszukiwań, wklej dwie kolumny arkusza z nagłówkami, na przykład Keyword i Volume.",
-        "infoLimit": "To Ty wybierasz, ile promptów napisze runda, do limitu Twojego planu. Kolejne napiszesz później, do trzech rund dziennie.",
+        "infoLimit": "To Ty wybierasz, ile promptów napisze runda, do limitu Twojego planu. Kolejne napiszesz później, do {rounds} rund dziennie.",
         "description": "Wklej listę albo prześlij plik z narzędzia do śledzenia pozycji, Search Console lub Google Ads.",
         "modeFile": "Prześlij plik",
         "modePaste": "Wklej listę",

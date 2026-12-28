@@ -20838,7 +20838,7 @@
         "infoLabel": "Acerca de los prompts a partir de sus palabras clave",
         "info": "Ansvisor agrupa sus palabras clave y le muestra los grupos. Solo se escriben prompts para los grupos que conserve. No se rastrea nada hasta que lo añada.",
         "infoVolume": "Para ordenar los grupos por búsquedas, pegue dos columnas de una hoja de cálculo con sus encabezados, como Keyword y Volume.",
-        "infoLimit": "Usted elige cuántos prompts escribe una ronda, hasta el límite de su plan. Escriba más después, hasta tres rondas al día.",
+        "infoLimit": "Usted elige cuántos prompts escribe una ronda, hasta el límite de su plan. Escriba más después, hasta {rounds} rondas al día.",
         "description": "Pegue una lista o suba un archivo de su rastreador de posiciones, Search Console o Google Ads.",
         "modeFile": "Subir un archivo",
         "modePaste": "Pegar una lista",

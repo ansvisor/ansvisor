@@ -20844,7 +20844,7 @@
         "infoLabel": "Über Prompts aus Ihren Keywords",
         "info": "Ansvisor gruppiert Ihre Keywords und zeigt Ihnen die Gruppen. Prompts werden nur für die Gruppen geschrieben, die Sie behalten. Nichts wird verfolgt, bis Sie es hinzufügen.",
         "infoVolume": "Um Gruppen nach Suchvolumen zu sortieren, fügen Sie zwei Tabellenspalten mit Überschriften ein, etwa Keyword und Volume.",
-        "infoLimit": "Sie wählen, wie viele Prompts eine Runde schreibt, bis zum Limit Ihres Tarifs. Schreiben Sie später weitere, bis zu drei Runden pro Tag.",
+        "infoLimit": "Sie wählen, wie viele Prompts eine Runde schreibt, bis zum Limit Ihres Tarifs. Schreiben Sie später weitere, bis zu {rounds} Runden pro Tag.",
         "description": "Fügen Sie eine Liste ein oder laden Sie eine Datei aus Ihrem Rank-Tracker, der Search Console oder Google Ads hoch.",
         "modeFile": "Datei hochladen",
         "modePaste": "Liste einfügen",

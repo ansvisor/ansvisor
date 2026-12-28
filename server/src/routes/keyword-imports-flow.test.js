@@ -627,8 +627,14 @@ describe('limits', () => {
     expect(db.keyword_import_rounds ?? []).toEqual([]);
   });
 
-  it('counts a round a write, three a day, however many lists are grouped', async () => {
-    for (let i = 0; i < 3; i++) {
+  it('counts a round a write, ten a day, however many lists are grouped', async () => {
+    // Eight of the day's before these.
+    db.keyword_import_rounds = Array.from({ length: 8 }, () => ({
+      id: uuid(),
+      brand_id: BRAND,
+      started_at: new Date().toISOString(),
+    }));
+    for (let i = 0; i < 2; i++) {
       const id = await group(PRICE);
       expect((await call('POST', `/${id}/next`)).status).toBe(202);
       await settled(id);
