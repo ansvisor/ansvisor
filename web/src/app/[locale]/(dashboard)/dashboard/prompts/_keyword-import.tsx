@@ -33,11 +33,12 @@ import { getLatestKeywordImport } from '@/lib/prompt-tab-reads';
 import { ROUNDS_PER_DAY } from '@/lib/prompts/keyword-import-rounds';
 import { readKeywordFile } from '@/lib/keyword-file';
 import { KeywordGroupsStep, POLL_MS, useImportFailure } from './_keyword-groups';
-import { KeywordPickStep } from './_keyword-pick';
+import { KeywordListStep } from './_keyword-list';
 
 /**
  * Prompts › Suggestions › Find New Prompts › Your own keywords (#3645,
- * 00731): a pasted list, or a keyword file, turned into prompt suggestions.
+ * 00731): the brand's keywords (_keyword-list.tsx), and with none yet, or to
+ * add more, a pasted list or a keyword file, turned into prompt suggestions.
  * The list is read here, in the browser, and its keywords sent in parts; the
  * API groups them with no model, the window shows the groups
  * (_keyword-groups.tsx), and only the ones kept are written, in the
@@ -52,7 +53,6 @@ export function KeywordImportDialog({
   brandId,
   language,
   importId = null,
-  picking = false,
   open,
   onOpenChange,
   onStarted,
@@ -60,10 +60,8 @@ export function KeywordImportDialog({
   brandId: string;
   /** The page's language when it isn't the brand's; the brand's otherwise. */
   language?: string;
-  /** An import whose groups wait: the window opens on them. */
+  /** An import whose groups wait: the window opens on them; without one, on the brand's keywords. */
   importId?: string | null;
-  /** The window opens on that import's keywords, to pick from. */
-  picking?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Grouping or writing began: the card reads the import anew. */
@@ -76,6 +74,8 @@ export function KeywordImportDialog({
   const pasteHintId = useId();
   // The list sent from this window, while its groups show.
   const [sentId, setSentId] = useState<string | null>(null);
+  // The brand's keywords, or the step that adds some: `first` when it has none yet.
+  const [step, setStep] = useState<'list' | 'add' | 'first'>('list');
   const [mode, setMode] = useState<Mode>('paste');
   const [fileName, setFileName] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
@@ -163,6 +163,7 @@ export function KeywordImportDialog({
   const close = () => {
     if (sending) return;
     reset();
+    setStep('list');
     onOpenChange(false);
   };
   const writing = () => {
@@ -179,18 +180,31 @@ export function KeywordImportDialog({
           className="sm:max-w-3xl lg:has-data-[slot=keyword-catalog]:max-w-[min(64rem,calc(100%-2rem))]"
           data-slot="keyword-import-dialog"
         >
-          {picking && !sentId ? (
-            <KeywordPickStep key={shownId} importId={shownId} onClose={close} onWriting={writing} />
-          ) : (
-            <KeywordGroupsStep
-              key={shownId}
-              brandId={brandId}
-              importId={shownId}
-              onBack={sentId ? () => setSentId(null) : undefined}
-              onClose={close}
-              onWriting={writing}
-            />
-          )}
+          <KeywordGroupsStep
+            key={shownId}
+            brandId={brandId}
+            importId={shownId}
+            onBack={sentId ? () => setSentId(null) : undefined}
+            onClose={close}
+            onWriting={writing}
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  if (step === 'list') {
+    return (
+      <Dialog open={open} onOpenChange={(next) => !next && close()}>
+        <DialogContent className="sm:max-w-3xl" data-slot="keyword-import-dialog">
+          <KeywordListStep
+            key={brandId}
+            brandId={brandId}
+            onAdd={() => setStep('add')}
+            onEmpty={() => setStep('first')}
+            onClose={close}
+            onWriting={writing}
+          />
         </DialogContent>
       </Dialog>
     );
@@ -207,7 +221,10 @@ export function KeywordImportDialog({
               text={[t('info'), t('infoVolume'), t('infoLimit', { rounds: ROUNDS_PER_DAY })]}
             />
           </DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+          <DialogDescription>
+            {t('description')}
+            {step === 'add' && ` ${t('pick.addHint')}`}
+          </DialogDescription>
         </DialogHeader>
 
         <div
@@ -374,8 +391,12 @@ export function KeywordImportDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={close} disabled={!!sending}>
-            {t('cancel')}
+          <Button
+            variant="outline"
+            onClick={step === 'add' ? () => (reset(), setStep('list')) : close}
+            disabled={!!sending}
+          >
+            {t(step === 'add' ? 'back' : 'cancel')}
           </Button>
           <Button
             onClick={() => void handleGroup()}
@@ -404,7 +425,7 @@ const dismissedKey = (brandId: string) => `ansvisor.keywordImport.dismissed.${br
  * as they run, with Stop; its groups while they wait to be checked; once
  * written, Review to see its prompts under their groups, and Write next for
  * the next groups. Check and Write next open the groups' step (`onGroups`),
- * Pick keywords the list's keywords (`onPick`).
+ * Your keywords the brand's list (`onList`).
  * `reloadKey` changes when work starts here. `onWritten` reloads the list as
  * a round ends.
  */
@@ -415,7 +436,7 @@ export function KeywordImportCard({
   onWritten,
   onReview,
   onGroups,
-  onPick,
+  onList,
 }: {
   brandId: string;
   reloadKey: number;
@@ -423,7 +444,7 @@ export function KeywordImportCard({
   onWritten: () => void;
   onReview: (importId: string) => void;
   onGroups: (importId: string) => void;
-  onPick: (importId: string) => void;
+  onList: () => void;
 }) {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const failed = useImportFailure();
@@ -550,7 +571,7 @@ export function KeywordImportCard({
             </Button>
           )}
           {canManage && current.status === 'ready' && !current.running && current.keywords > 0 && (
-            <Button size="sm" variant="outline" onClick={() => onPick(current.id)}>
+            <Button size="sm" variant="outline" onClick={onList}>
               {t('pick.open')}
             </Button>
           )}

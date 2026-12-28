@@ -1,7 +1,7 @@
 ---
 title: Prompts from your own keywords
 route: /dashboard/prompts/suggestions
-keywords: [your own keywords, spread, mixed, every keyword, prompts per keyword, short prompts, prompt length, used keywords, unused keywords, pick keywords, reuse a keyword, more prompts for a keyword, 100 prompts from one keyword, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, keyword list, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
+keywords: [your own keywords, spread, mixed, every keyword, prompts per keyword, short prompts, prompt length, used keywords, unused keywords, pick keywords, reuse a keyword, keyword list, add keywords, remove keywords, where are my keywords, more prompts for a keyword, 100 prompts from one keyword, commas between keywords, one keyword per line, paste several keywords, use my keywords, group keywords, keyword funnel stage, keyword topics, too many topics, new topics, pick stages, auto stage, match keywords to catalog, catalog category, real prices in prompts, untick group, import keywords, keyword file, upload keywords, paste keywords, rank tracker export, search console queries, google ads keywords, keyword groups, keywords to prompts, write next, keyword import, review keywords, track keyword prompts]
 synonyms: [turn keywords into prompts, seo keywords to ai prompts, upload a csv of keywords, bring my keyword research, convert search terms to questions]
 plan: all
 updated: 2026-12-28
@@ -9,13 +9,13 @@ last_checked: 2026-12-28
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-topic-picks.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js, server/src/lib/keyword-picks.js]
+sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-topic-picks.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js, server/src/lib/keyword-picks.js, server/src/lib/keyword-list.js]
 ---
 **Keywords** in **Find New Prompts** turns a keyword list into prompts you can track. Paste a list, or upload a file from your rank tracker, Search Console or Google Ads. Ansvisor groups the keywords and shows you the groups. Prompts are written only for the groups you keep, and join your **Suggestions**. Nothing is tracked until you add it.
 
 ## Where to find it
 
-On the **Suggestions** tab of the **Prompts** page, open **Find New Prompts** and click **Keywords**, at the top. When the list is empty, click **Use my keywords** instead. Admins and managers can use it. **How many** and the stage in the menu don't apply to it: the window has its own.
+On the **Suggestions** tab of the **Prompts** page, open **Find New Prompts** and click **Keywords**, at the top. When the list is empty, click **Use my keywords** instead. The window opens on your keywords, or on the step to add some when you have none yet. Admins and managers can use it. **How many** and the stage in the menu don't apply to it: the window has its own.
 
 ## What list works
 
@@ -82,14 +82,23 @@ The card shows how far it is. You can leave the page; the card and a message tel
 
 Ansvisor remembers, for each brand, the keywords prompts were written for. The card shows how many of the list's keywords are used and how many wait. **Write next** starts with the groups nothing was written for, then the ones with keywords left; those you unticked come last. Send the same list again and the used keywords are left out, also when you dismissed their prompts.
 
-## Write more for one keyword
+## Your keywords
 
-Rounds skip used keywords, but you can use one again. Click **Pick keywords** on the card and search your list. Each keyword shows its searches and how many prompts it has; filter by **Unused** or **Used**. Tick up to 100, then choose 5, 10, 25, 50 or 100 prompts per keyword and their length.
+All keywords you sent are in one list. Open it from **Find New Prompts** › **Keywords**, or with **Your keywords** on the card. The top line counts them: all, used and waiting. Each row shows the keyword's searches and how many prompts it has. Search the list, or filter by **Waiting** or **Used**.
+
+- **Add keywords** opens the step to paste or upload more. They join the list, and a keyword you already have counts once.
+- To take one out, click the **×** on its row, or tick several and click **Remove**. Prompts already written for it stay.
+
+You can't remove keywords while prompts are being written.
+
+## Write for keywords you pick
+
+Rounds skip used keywords, but here you can use one again. Tick up to 100 keywords, then choose 1, 5, 10, 25, 50 or 100 prompts per keyword and their length.
 
 With 10 prompts or more, they cover different needs, budgets, places and stages, and leave out questions you already have. A narrow keyword has fewer real questions, so it can get fewer prompts than you asked for. This counts as one of the day's rounds.
 
 ## Limits and AI usage
 
-A round writes up to your plan's limit; the window says how many groups wait. A brand can write up to ten rounds and group up to ten lists a day. A new list replaces one whose groups you haven't written yet.
+A round writes up to your plan's limit; the window says how many groups wait. A brand can write up to ten rounds and group up to ten lists a day. Your lists hold up to 50,000 keywords together; past that, the oldest list with nothing written goes.
 
-Writing prompts counts toward this month's AI usage, and the window says about how much the groups you ticked take. If the AI usage runs out, prompts written so far stay and the rest wait. A list is kept for 30 days.
+Writing prompts counts toward this month's AI usage, and the window says about how much the groups you ticked take. If the AI usage runs out, prompts written so far stay and the rest wait. Your keywords are kept for 30 days after you last add some or write prompts from them.

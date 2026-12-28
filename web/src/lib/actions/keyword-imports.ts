@@ -275,7 +275,7 @@ export async function writeKeywordGroups(
 
 export type KeywordState = 'all' | 'used' | 'unused';
 
-/** A keyword of the list, as the person picks from it. */
+/** A keyword of the brand's list, as the person picks from it. */
 export interface ImportKeyword {
   text: string;
   volume: number | null;
@@ -287,23 +287,46 @@ export interface ImportKeyword {
 }
 
 export interface ImportKeywords {
-  /** How many the search finds; `keywords` has the most searched of them. */
+  /** The list a round for picked keywords runs on; null while there is none. */
+  importId: string | null;
+  /** A round is writing now: none starts and no keyword goes. */
+  running: boolean;
+  /** Every keyword of the brand's, and how many of them are used, whatever the search. */
+  all: number;
+  used: number;
+  /** How many the search finds; `keywords` has a page of them, the most searched first. */
   total: number;
   keywords: ImportKeyword[];
   /** Prompts the plan writes in one round, at most. */
   prompts: number;
 }
 
-/** An import's keywords, used ones too, those the search finds. */
-export async function listImportKeywords(
-  importId: string,
-  { search, state }: { search: string; state: KeywordState },
+/** The brand's keywords, over every list it sent, used ones too: a page of those the search finds. */
+export async function listBrandKeywords(
+  brandId: string,
+  { search, state, page }: { search: string; state: KeywordState; page: number },
 ): Promise<KeywordImportResult<{ list: ImportKeywords }>> {
-  const query = new URLSearchParams({ q: search.trim().slice(0, 200), state });
-  const result = await call<ImportKeywords>(`/${encodeURIComponent(importId)}/keywords?${query}`, {
-    method: 'GET',
+  const query = new URLSearchParams({
+    brandId,
+    q: search.trim().slice(0, 200),
+    state,
+    page: String(page),
   });
+  const result = await call<ImportKeywords>(`/list?${query}`, { method: 'GET' });
   return result.ok ? { ok: true, list: result.data } : result;
+}
+
+/** Takes keywords out of the brand's list; their prompts stay. */
+export async function removeBrandKeywords(
+  brandId: string,
+  keywords: string[],
+): Promise<KeywordImportResult<{ removed: number }>> {
+  await assertWritable({ brandId });
+  const result = await call<{ removed: number }>('/remove', {
+    method: 'POST',
+    body: { brandId, keywords },
+  });
+  return result.ok ? { ok: true, removed: result.data.removed } : result;
 }
 
 /**
