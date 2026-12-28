@@ -21,7 +21,7 @@ import {
   paletteOwnsShortcut,
   palettePages,
 } from '@/lib/command-palette';
-import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
+import { getDashboardNavLabel, INTEGRATIONS_FOOT_ITEM } from '@/lib/dashboard-navigation';
 import { hasPortfolio, PORTFOLIO_PATH } from '@/lib/portfolio';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -83,6 +83,7 @@ export function CommandPalette() {
 function PaletteBody({ onDone }: { onDone: () => void }) {
   const t = useTranslations('commandPalette');
   const tNav = useTranslations('nav');
+  const tSettings = useTranslations('settings');
   const router = useRouter();
   const pathname = usePathname();
   const listId = useId();
@@ -141,9 +142,12 @@ function PaletteBody({ onDone }: { onDone: () => void }) {
   };
 
   const pageLabel = (page: (typeof pages)[number]) =>
-    page.parent
-      ? `${getDashboardNavLabel(page.parent, tNav)} › ${getDashboardNavLabel(page.title, tNav)}`
-      : getDashboardNavLabel(page.title, tNav);
+    // Named by its Settings section, as at the menu's foot.
+    page.href === INTEGRATIONS_FOOT_ITEM.href
+      ? tSettings('integrations')
+      : page.parent
+        ? `${getDashboardNavLabel(page.parent, tNav)} › ${getDashboardNavLabel(page.title, tNav)}`
+        : getDashboardNavLabel(page.title, tNav);
 
   const options: Option[] = [
     ...filterSection(pages, query, pageLabel).map(

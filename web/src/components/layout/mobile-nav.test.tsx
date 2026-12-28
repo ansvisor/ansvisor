@@ -344,6 +344,18 @@ describe('MobileNav', () => {
     expect(guide?.parentElement?.firstElementChild).toBe(guide);
   });
 
+  it('has Integrations right above MCP at its foot, and closes when it is picked', async () => {
+    await open([], true);
+    const row = link('/dashboard/settings/integrations') as HTMLAnchorElement;
+    expect(row.textContent).toBe('Integrations');
+    expect(row.closest('nav')).toBeNull();
+    expect(row.previousElementSibling?.getAttribute('href')).toBe('/dashboard/chat');
+    expect(row.nextElementSibling?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+    row.addEventListener('click', (e) => e.preventDefault());
+    await act(async () => row.click());
+    expect(link('/dashboard/settings/integrations')).toBeNull();
+  });
+
   // Connect AI apps (MCP): under the menu, as the sidebar has it.
   describe('Connect AI apps', () => {
     const connect = () => document.querySelector('[data-action="connect-ai-apps.open"]');
