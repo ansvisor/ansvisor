@@ -23645,6 +23645,7 @@
       "searchNoMatch": "Nothing matches “{query}”",
       "searchClear": "Clear search",
       "columns": {
+        "nextStep": "What you can do",
         "rank": "Rank",
         "domain": "Domain",
         "url": "URL",
@@ -23655,11 +23656,9 @@
         "citationsTotal": "{count, number} total",
         "addCompetitor": "Add as competitor",
         "sourceType": "Source type",
-        "competitorAnswers": "Competitor answers",
+        "competitorAnswers": "Rival named, you're not",
         "whichCompetitors": "Which competitors",
-        "strength": "Strength",
-        "answersFeeding": "Answers feeding",
-        "alsoCitesUs": "Also cites us?"
+        "alsoCitesUs": "You're there too"
       },
       "openDomain": "Open {domain} in a new tab",
       "openPage": "Open cited page in a new tab",
@@ -23673,17 +23672,16 @@
       "showAll": "Show all data",
       "noMatch": "No citations match your filters",
       "noMatchBody": "Try widening your date range or removing filters.",
-      "gapMethodology": "Sources that appear in answers mentioning competitors but not you, weighted by how many sources each answer had.",
+      "gapMethodology": "Counts the answers that cite each site and name a competitor but not you, and beside it the answers that cite it with you in them. A site is listed from 2 answers without you.",
       "strengthTitle": "Strength {pct}%",
       "noGaps": "No gap domains for these filters",
-      "noGapsBody": "Every domain citing a competitor also cites you, or there isn't enough data yet.",
+      "noGapsBody": "No site is cited in 2 or more answers that name a competitor and not you, or there isn't enough data yet.",
       "noCompetitorData": "No competitor source data yet",
       "noCompetitorDataBody": "Add competitors (with domains) and let a few tracking runs complete.",
       "competitor": "Competitor",
-      "selectCompetitor": "Select competitor",
       "yes": "✓ Yes",
       "no": "✗ No",
-      "gapList": "Gap list",
+      "gapList": "All competitors",
       "byCompetitor": "By competitor",
       "howItWorks": "How this works",
       "lowVisibility": "Your visibility is low in this window, so this list may be broad — focus on baseline visibility first.",
@@ -23694,15 +23692,31 @@
       "tabOutreach": "Outreach list",
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
+      "gaps": {
+        "lead": "When AI names {competitor} and not {brand}, it relies on these sites most.",
+        "leadAny": "When AI names a competitor and not {brand}, it relies on these sites most.",
+        "ask": "AI cites {domain} in {count, plural, one {# answer that names} other {# answers that name}} {competitor} and not {brand}. Which prompts are these, and what should I do first on this site?",
+        "askAny": "AI cites {domain} in {count, plural, one {# answer that names} other {# answers that name}} a competitor and not {brand}. Which prompts are these, and what should I do first on this site?",
+        "stepHint": "Opens Chat with the question ready",
+        "steps": {
+          "reply": "Reply in a thread",
+          "post": "Post on this topic",
+          "feature": "Get featured here",
+          "write": "Write on this topic"
+        }
+      },
       "outreach": {
-        "lead": "Sites AI cites next to your competitors, never next to you.",
-        "method": "The same sites as Competitor Gaps: cited in at least 2 answers that name a competitor and not you, and in no answer you're in. Each row shows the pages cited, the prompts they were cited on and the competitors named. Ansvisor reads only what AI answers cite, never contact details.",
+        "all": "All",
+        "never": "Never with you",
+        "withYou": "{count, plural, one {# answer with you} other {# answers with you}}",
+        "lead": "Sites AI cites when it names a competitor and not you.",
+        "method": "The same sites as Competitor Gaps: cited in at least 2 answers that name a competitor and not you. Each row shows the pages cited, the prompts they were cited on and the competitors named. Ansvisor reads only what AI answers cite, never contact details.",
         "showing": "Top {shown} of {total} sites",
         "storesOut": "Stores and company sites left out: {count}",
         "storesWhy": "Why they're left out",
         "storesInfo": "Stores, marketplaces and companies' own sites sell their own products and won't feature another brand's, so they aren't sites to reach out to. Ansvisor knows them from the site's type, or from its cited pages: product and category pages, or titles such as “Buy online”. Add one that competes with you on the Competitors page.",
         "empty": "No outreach sites for these filters",
-        "emptyBody": "Every site cited next to a competitor is also cited where you are, or there isn't enough data yet.",
+        "emptyBody": "No site is cited in 2 or more answers that name a competitor and not you, or there isn't enough data yet.",
         "more": "+{count} more",
         "cited": "Cited in {count, plural, one {# answer} other {# answers}}",
         "columns": {
@@ -33798,7 +33812,7 @@
       },
       "vOutreach": {
         "title": "Build your outreach list",
-        "s1": "Open <b>{outreach}</b>: sites AI cites next to competitors and never next to you.",
+        "s1": "Open <b>{outreach}</b>: sites AI cites when it names a competitor and not you.",
         "s2": "Read <b>{pagesCited}</b> and <b>{competitorsNamed}</b> to see which page to ask about.",
         "s3": "Press <b>{exportCsv}</b> to work through the list with your team.",
         "why": "You write to the few sites that matter to AI answers."
@@ -33828,7 +33842,7 @@
         "title": "See what feeds one competitor",
         "s1": "Open <b>{gaps}</b> and press <b>{byCompetitor}</b>.",
         "s2": "Choose a competitor: its strongest sources come first.",
-        "s3": "<b>{alsoCitesUs}</b> marks the sites that already cite you.",
+        "s3": "<b>{alsoCitesUs}</b> counts the answers where the same site comes with you.",
         "why": "You see which sources carry a competitor and which you share."
       },
       "vSocial": {

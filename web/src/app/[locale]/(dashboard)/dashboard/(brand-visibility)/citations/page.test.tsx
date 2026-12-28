@@ -145,6 +145,9 @@ const overview = (urls: number): CitationsOverview => ({
 
 // Competitor Gaps, read with the overview for Source classes (plan item 05).
 const noGaps = {
+  sites: [],
+  sitesByCompetitor: {},
+  siteTotals: {},
   gapDomains: [],
   byCompetitor: {},
   competitors: [],
@@ -156,12 +159,14 @@ const noGaps = {
 // The Outreach list (growth plan items 13–14), read when its tab opens.
 const outreachList: CitationOutreach = {
   total: 3,
+  neverTotal: 1,
   stores: 0,
   rows: [
     {
       domain: 'reviews.example',
       category: 'review',
       answers: 4,
+      presentAnswers: 6,
       lastSeen: '2026-10-19T08:00:00+00:00',
       competitors: ['Rival', 'Other Rival'],
       pages: [
@@ -407,6 +412,14 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
+const gapSite = (domain: string, gapAnswers: number, presentAnswers: number) => ({
+  domain,
+  category: 'forum' as const,
+  gapAnswers,
+  presentAnswers,
+  competitors: ['Rival'],
+});
+
 describe('CitationsPage: filtered exports', () => {
   it('exports the sources feeding the selected competitor with the columns of that view', async () => {
     vi.mocked(readSheetStatus).mockResolvedValueOnce({
@@ -419,27 +432,26 @@ describe('CitationsPage: filtered exports', () => {
     });
     getCitationsOverview.mockResolvedValue(overview(7));
     getCitationGaps.mockResolvedValue({
-      competitors: [{ id: 'rival', name: 'Rival' }],
+      ...noGaps,
+      competitors: [
+        { id: 'other', name: 'Other' },
+        { id: 'rival', name: 'Rival' },
+      ],
+      siteTotals: { other: 1, rival: 150 },
+      sites: [gapSite('all.example', 5, 9)],
+      sitesByCompetitor: {
+        other: [gapSite('other.example', 3, 0)],
+        rival: [gapSite('rival.example', 2, 7)],
+      },
       gapDomains: [
         {
-          domain: 'all.example',
+          domain: 'never.example',
           category: 'editorial',
           competitorAnswers: 3,
           competitors: ['Rival'],
           strength: 1,
         },
       ],
-      byCompetitor: {
-        rival: [
-          {
-            domain: 'rival.example',
-            category: 'forum',
-            answersFeeding: 2,
-            alsoCitesUs: false,
-            strength: 0.5,
-          },
-        ],
-      },
     });
     await render('all');
     const click = (label: string) =>
@@ -449,17 +461,35 @@ describe('CitationsPage: filtered exports', () => {
           .click(),
       );
     await click('Competitor Gaps');
-    await click('By competitor');
-    // The competitor picker is named for screen readers (#3452).
-    expect(document.querySelector('[role="combobox"][aria-label="Competitor"]')).not.toBeNull();
+    // By competitor is the first view, and the open one.
+    const views = [...document.querySelectorAll('[aria-label="Competitor Gaps"] button')];
+    expect(views.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['By competitor', 'true'],
+      ['All competitors', 'false'],
+    ]);
+    // The first competitor's sites until another is picked.
+    const listed = () =>
+      [...container.querySelectorAll('[data-gap-site]')].map((el) =>
+        el.getAttribute('data-gap-site'),
+      );
+    expect(listed()).toEqual(['other.example']);
+    // The competitors are named as a group for screen readers (#3452).
+    const rivals = document.querySelector('[role="group"][aria-label="Competitor"]')!;
+    await act(async () =>
+      rivals.querySelector<HTMLButtonElement>('[data-gap-rival="rival"]')!.click(),
+    );
+    expect(listed()).toEqual(['rival.example']);
+    expect(container.textContent).toContain('When AI names Rival and not Acme');
+    expect(container.textContent).toContain('Top 1 of 150 sites');
+    expect(container.querySelector('[data-gap-site]')!.textContent).toContain('Reply in a thread');
     await click(messages.sheets.export);
     await click(messages.sheets.send);
     expect(writeGoogleSheet).toHaveBeenCalledWith(
       'b1',
       expect.objectContaining({
         values: [
-          ['Domain', 'Category', 'Competitor answers', 'Also cites you', 'Strength'],
-          ['rival.example', 'Forum', 2, 'No', 0.5],
+          ['Domain', 'Category', 'Competitor answers', 'Answers that name you', 'Competitors'],
+          ['rival.example', 'Forum', 2, 7, 'Rival'],
         ],
       }),
     );
@@ -626,17 +656,10 @@ describe('CitationsPage: a failed read', () => {
     expect(container.textContent).toContain("Couldn't load the competitor gaps");
     expect(container.textContent).not.toContain('Checking citation data');
 
-    getCitationGaps.mockResolvedValueOnce({
-      gapDomains: [],
-      byCompetitor: {},
-      competitors: [],
-      ourAnswerCount: 0,
-      totalAnswers: 0,
-      lowVisibility: false,
-    });
+    getCitationGaps.mockResolvedValueOnce(noGaps);
     await act(async () => retry()!.click());
     expect(getCitationGaps).toHaveBeenCalledTimes(2);
-    expect(container.textContent).toContain('No gap domains for these filters');
+    expect(container.textContent).toContain('No competitor source data yet');
   });
 });
 
@@ -1131,6 +1154,15 @@ describe('CitationsPage: Source classes', () => {
     await render('all', '&tab=summary');
     await act(async () => classCard('gap').click());
     expect(selectedTab()).toBe('Competitor Gaps');
+    expect(
+      container.querySelector('[aria-label="Competitor Gaps"] [aria-pressed="true"]')!.textContent,
+    ).toBe('All competitors');
+    // Its own sites: those never cited where the brand is.
+    expect(
+      [...container.querySelectorAll('[data-gap-site]')].map((el) =>
+        el.getAttribute('data-gap-site'),
+      ),
+    ).toEqual(['techcrunch.com']);
     expect(container.textContent).toContain('techcrunch.com');
   });
 
@@ -1197,6 +1229,13 @@ describe('CitationsPage: Outreach list', () => {
     expect(row.textContent).toContain('Best tools');
     expect(row.textContent).toContain('best tool for teams');
     expect(container.textContent).toContain('Top 1 of 3 sites');
+    expect(row.textContent).toContain('6 answers with you');
+    // Never with you leaves out a site that is also cited beside the brand.
+    const never = [...container.querySelectorAll('button')].find((b) =>
+      b.textContent!.startsWith('Never with you'),
+    )!;
+    await act(async () => never.click());
+    expect(container.querySelector('[data-outreach-domain]')).toBeNull();
     // Only Domains and URLs follow the source buttons.
     const scope = `[role="group"][aria-label="${messages.common.sources}"]`;
     expect(container.querySelector(scope)).toBeNull();
@@ -1244,8 +1283,8 @@ describe('CitationsPage: Outreach list', () => {
       });
       expect(text).toBe(
         [
-          'domain,category,answers,last_seen,competitors,page_count,page_urls,prompt_count,prompts',
-          'reviews.example,review,4,2026-10-19,Rival; Other Rival,2,' +
+          'domain,category,answers,answers_with_you,last_seen,competitors,page_count,page_urls,prompt_count,prompts',
+          'reviews.example,review,4,6,2026-10-19,Rival; Other Rival,2,' +
             '"https://reviews.example/best-tools\nhttps://reviews.example/compare",1,best tool for teams',
         ].join('\n'),
       );

@@ -18,6 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDate, formatNumber } from '@/lib/format';
+import { PickChip } from './_competitor-gaps';
 
 /** Pages, prompts and competitors shown in a row; the rest are counted. */
 const SHOWN_PAGES = 3;
@@ -33,6 +34,19 @@ function pageLabel(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** Every site, or only those never cited where the brand is. */
+export type OutreachScope = 'all' | 'never';
+
+/** The rows a choice shows. */
+export function shownOutreachRows(
+  outreach: CitationOutreach,
+  scope: OutreachScope,
+): CitationOutreachRow[] {
+  return scope === 'never'
+    ? outreach.rows.filter((row) => row.presentAnswers === 0)
+    : outreach.rows;
 }
 
 function More({ count }: { count: number }) {
@@ -69,7 +83,7 @@ function OutreachRow({ row }: { row: CitationOutreachRow }) {
         </div>
       </TableCell>
       <TableCell>
-        <ul className="flex max-w-[260px] flex-col gap-1">
+        <ul className="flex max-w-[380px] flex-col gap-1">
           {row.pages.slice(0, SHOWN_PAGES).map((page) => (
             <li key={page.url} className="min-w-0">
               <a
@@ -88,8 +102,8 @@ function OutreachRow({ row }: { row: CitationOutreachRow }) {
           </li>
         </ul>
       </TableCell>
-      <TableCell>
-        <ul className="flex max-w-[220px] flex-col gap-1">
+      <TableCell className="whitespace-normal">
+        <ul className="flex max-w-[380px] min-w-[200px] flex-col gap-1">
           {row.prompts.slice(0, SHOWN_PROMPTS).map((prompt) => (
             <li
               key={prompt.id}
@@ -105,7 +119,7 @@ function OutreachRow({ row }: { row: CitationOutreachRow }) {
         </ul>
       </TableCell>
       <TableCell>
-        <div className="flex max-w-[160px] flex-wrap items-center gap-1">
+        <div className="flex max-w-[220px] flex-wrap items-center gap-1">
           {row.competitors.slice(0, SHOWN_COMPETITORS).map((name) => (
             <Badge key={name} variant="outline" className="text-[10px] whitespace-nowrap">
               {name}
@@ -116,6 +130,11 @@ function OutreachRow({ row }: { row: CitationOutreachRow }) {
       </TableCell>
       <TableCell className="text-end">
         <div className="text-sm tabular-nums">{formatNumber(row.answers)}</div>
+        {row.presentAnswers > 0 && (
+          <div className="pt-0.5 text-[11px] whitespace-nowrap text-muted-foreground">
+            {t('outreach.withYou', { count: row.presentAnswers })}
+          </div>
+        )}
         <div className="pt-0.5 text-[11px] whitespace-nowrap text-muted-foreground">
           {formatDate(row.lastSeen, locale)}
         </div>
@@ -126,7 +145,7 @@ function OutreachRow({ row }: { row: CitationOutreachRow }) {
 
 /**
  * Citations › Outreach list (growth plan items 13–14): the sites AI answers
- * cite next to a competitor and never next to the brand, with the pages
+ * cite when they name a competitor and not the brand, with the pages
  * cited, the prompts and the competitors named, as a work list for PR and SEO
  * teams; Export CSV in the header downloads it with every page's address.
  * Read when the tab opens (the page owns the read, as for Competitor Gaps).
@@ -134,6 +153,9 @@ function OutreachRow({ row }: { row: CitationOutreachRow }) {
 export function OutreachListTab({
   loading,
   outreach,
+  rows,
+  scope,
+  onScopeChange,
   failed,
   onRetry,
   page,
@@ -144,6 +166,10 @@ export function OutreachListTab({
 }: {
   loading: boolean;
   outreach: CitationOutreach | null;
+  /** The rows of the choice made (shownOutreachRows). */
+  rows: CitationOutreachRow[];
+  scope: OutreachScope;
+  onScopeChange: (scope: OutreachScope) => void;
   /** The read failed: said, with Retry, not an endless spinner. */
   failed: boolean;
   onRetry: () => void;
@@ -172,7 +198,8 @@ export function OutreachListTab({
     return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
-  const { rows, total, stores } = outreach;
+  const { stores } = outreach;
+  const total = scope === 'never' ? outreach.neverTotal : outreach.total;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -192,6 +219,23 @@ export function OutreachListTab({
             <span>{t('outreach.showing', { shown: rows.length, total })}</span>
           )}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5" data-card-image="skip">
+        <PickChip
+          pressed={scope === 'all'}
+          onClick={() => onScopeChange('all')}
+          count={outreach.total}
+        >
+          {t('outreach.all')}
+        </PickChip>
+        <PickChip
+          pressed={scope === 'never'}
+          onClick={() => onScopeChange('never')}
+          count={outreach.neverTotal}
+        >
+          {t('outreach.never')}
+        </PickChip>
       </div>
 
       {rows.length === 0 ? (

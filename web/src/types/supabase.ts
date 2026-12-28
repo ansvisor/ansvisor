@@ -11383,6 +11383,7 @@ export type Database = {
           answers_feeding: number
           competitor_id: string
           domain: string
+          gap_answers: number
           strength: number
         }[]
       }
@@ -11422,6 +11423,7 @@ export type Database = {
           competitor_names: string[]
           domain: string
           our_answer_count: number
+          present_answers: number
           strength: number
           total_answers: number
         }[]
@@ -11494,6 +11496,8 @@ export type Database = {
           last_seen: string
           page_count: number
           pages: Json
+          never_domains: number
+          present_answers: number
           prompt_count: number
           prompts: Json
           total_domains: number
