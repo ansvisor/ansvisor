@@ -24665,6 +24665,7 @@
     "noData": "此期间无数据。",
     "you": "(您)",
     "kpiCitationsNote": "“品牌引用次数”统计 AI 回答中对您自身网站的引用次数。",
+    "samePromptsNote": "变化仅比较在两个周期内均有回答的 Prompt：{same}。本周期新增：{added}。本周期没有回答：{dropped}。",
     "leaderboardRankNote": "按可见度得分排名。在少于 {min} 个 Prompt 中提及的品牌将作为“样本量低”列在最后。",
     "lowSample": "样本量低",
     "lowSampleTip": "在此期间提及的 Prompt 少于 {min} 个：回答过少，无法排名。",

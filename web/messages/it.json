@@ -24717,6 +24717,7 @@
     "noData": "Nessun dato per questo periodo.",
     "you": "(tu)",
     "kpiCitationsNote": "\"Citazioni del brand\" conta le citazioni del tuo sito nelle risposte dell'IA.",
+    "samePromptsNote": "Le variazioni confrontano solo i Prompt con risposta in entrambi i periodi: {same}. Nuovi in questo periodo: {added}. Senza risposta in questo periodo: {dropped}.",
     "leaderboardRankNote": "Classifica in base al punteggio di Visibilità. I brand menzionati in meno di {min} prompt sono elencati per ultimi come Campione ridotto.",
     "lowSample": "Campione ridotto",
     "lowSampleTip": "Menzionato in meno di {min} prompt in questo periodo: troppe poche risposte per stabilire una posizione.",

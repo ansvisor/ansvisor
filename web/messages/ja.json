@@ -24710,6 +24710,7 @@
     "noData": "この期間のデータはありません。",
     "you": "(あなた)",
     "kpiCitationsNote": "「ブランド引用数」は、AIの回答内でお客様のサイトが引用された回数をカウントします。",
+    "samePromptsNote": "変化は、両方の期間で回答されたPromptのみを比較しています：{same}。この期間の新規：{added}。この期間に回答なし：{dropped}。",
     "leaderboardRankNote": "可視性スコア順にランク付け。言及された Prompt が {min} 件未満のブランドは、「サンプル不足」として末尾に表示されます。",
     "lowSample": "サンプル不足",
     "lowSampleTip": "この期間に言及された Prompt が {min} 件未満です。ランク付けに必要な回答数が不足しています。",

@@ -24721,6 +24721,7 @@
     "noData": "Aucune donnée pour cette période.",
     "you": "(vous)",
     "kpiCitationsNote": "« Citations de la marque » compte les Citations de votre propre site dans les réponses de l'IA.",
+    "samePromptsNote": "Les variations ne comparent que les Prompts ayant reçu une réponse sur les deux périodes : {same}. Nouveaux sur cette période : {added}. Sans réponse sur cette période : {dropped}.",
     "leaderboardRankNote": "Classé par score de Visibilité. Les marques citées dans moins de {min} prompts apparaissent en fin de liste sous « Échantillon faible ».",
     "lowSample": "Échantillon faible",
     "lowSampleTip": "Citée dans moins de {min} prompts sur cette période : trop peu de réponses pour établir un classement.",

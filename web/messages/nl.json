@@ -24717,6 +24717,7 @@
     "noData": "Geen gegevens voor deze periode.",
     "you": "(u)",
     "kpiCitationsNote": "\"Merkvermeldingen\" telt het aantal citaten van uw eigen site in AI-antwoorden.",
+    "samePromptsNote": "Wijzigingen vergelijken alleen de Prompts die in beide periodes zijn beantwoord: {same}. Nieuw in deze periode: {added}. Niet beantwoord in deze periode: {dropped}.",
     "leaderboardRankNote": "Gerangschikt op Zichtbaarheidsscore. Merken die in minder dan {min} prompts worden genoemd, staan onderaan als Kleine steekproef.",
     "lowSample": "Kleine steekproef",
     "lowSampleTip": "Genoemd in minder dan {min} prompts in deze periode: te weinig antwoorden om te rangschikken.",

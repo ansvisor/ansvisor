@@ -7132,6 +7132,8 @@
       "title": "Generate visibility reports",
       "route": "/dashboard/reports",
       "keywords": [
+        "same prompts",
+        "new prompts in a report",
         "report section as picture",
         "reports",
         "generate report",
@@ -7217,6 +7219,10 @@
         {
           "heading": "Read a report",
           "text": "A report opens with its **Executive Summary**: a short account of what changed versus the previous period, such as the headline visibility movement, mention and citation growth, and sentiment and competitor shifts. Its headline is your **Visibility score**, out of 100 with no % sign, and it calls the share of prompts that named or cited you **Prompts with a mention**. It names AI platforms as the rest of Ansvisor does, such as **Gemini**. One card per selected section follows, in a fixed order. Each metric is compared with the previous period of equal length, so a 30-day report is compared with the 30 days before it; **Site Audit Score** is the exception. Percentage changes read +X%, and point changes for visibility and sentiment +X pts. Because the snapshot is frozen, a report's numbers can differ from the live dashboards."
+        },
+        {
+          "heading": "When you add or remove prompts",
+          "text": "A report's changes compare only the prompts answered in both periods, as Overview's **Same prompts** does, so adding prompts never reads as a rise or a fall. The figures themselves still cover every prompt. When your prompt list changed, a line under the **Executive Summary** says how many prompts the changes compare, how many are new and how many weren't answered in this period, and the summary says it too. Reports made before this compare every prompt."
         },
         {
           "heading": "Mention Evidence",
