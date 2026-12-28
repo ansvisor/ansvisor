@@ -20689,6 +20689,23 @@
     "presenceRate": "Zichtbaarheidspercentage",
     "gaps": "Contenthiaten",
     "suggestions": {
+      "writing": {
+        "used": "{used} van {limit} prompts geschreven deze maand",
+        "left": "Deze maand {left, plural, one {is er nog # over} other {zijn er nog # over}}; zoveel worden er geschreven.",
+        "none": "De {limit, number} prompts van deze maand zijn geschreven. De telling begint opnieuw op {date}.",
+        "noneShort": "De prompts van deze maand zijn geschreven.",
+        "askAdmin": "Vraag een beheerder van je workspace om een groter abonnement.",
+        "off": "Prompts schrijven met AI staat nu uit voor je workspace.",
+        "contact": "Neem contact op",
+        "aboutLabel": "Wat telt mee",
+        "about": "Prompts die AI schrijft per onderwerp, op basis van je zoekwoorden en met nieuwe prompts zoeken. Prompts die je zelf typt of importeert tellen niet mee. Begint opnieuw op {date}.",
+        "planTitle": "De {limit, number} prompts van deze maand zijn geschreven",
+        "planBody": "De telling begint opnieuw op {date}. Een groter abonnement schrijft er elke maand meer.",
+        "planLine": "{count, number} door AI geschreven prompts per maand",
+        "customLine": "Je eigen aantal door AI geschreven prompts",
+        "current": "Je abonnement",
+        "notNow": "Niet nu"
+      },
       "rules": {
         "title": "Je regels",
         "applied": "{count, plural, one {# regel is van toepassing} other {# regels zijn van toepassing}}",
@@ -30880,6 +30897,29 @@
       "saved": "Prompts kunnen nu tot {runs} keer per dag draaien.",
       "turnedOff": "Runs per dag staat uit: elke prompt draait één keer per dag."
     },
+    "promptWriting": {
+      "title": "Prompts schrijven",
+      "description": "Prompts die AI schrijft als iemand in dit account erom vraagt: per onderwerp, op basis van zoekwoorden en met nieuwe prompts zoeken.",
+      "used": "{used} van {limit} geschreven deze maand · begint opnieuw op {date}",
+      "source": "Bron",
+      "prompts": "Prompts",
+      "cost": "Kosten voor ons",
+      "sources": {
+        "find": "Nieuwe prompts zoeken",
+        "topics": "Per onderwerp",
+        "keywords": "Eigen zoekwoorden"
+      },
+      "total": "Totaal",
+      "monthly": "Per maand",
+      "planDefault": "Abonnement: {count, number}",
+      "extra": "Extra deze maand",
+      "on": "Aan",
+      "off": "Uit",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "invalid": "Voer een geheel getal in tot {max, number}.",
+      "note": "Laat de maand leeg voor het aantal van het abonnement. Extra eindigt op {date}. Uit stopt nieuw schrijven; er wordt niets verwijderd."
+    },
     "weeklyTracking": {
       "title": "Wekelijkse tracking",
       "description": "Laat dit account prompts één keer per week uitvoeren. Een wekelijkse prompt telt als een vijfde promptlocatie.",
@@ -31032,6 +31072,10 @@
       "accountStarted": "Account opnieuw gestart ({status})",
       "automationChanged": "Automatische taken gewijzigd",
       "dailyRunsChanged": "Runs per dag gewijzigd van {from} naar {to}",
+      "promptWritingOn": "Prompts schrijven aangezet",
+      "promptWritingOff": "Prompts schrijven uitgezet",
+      "promptWritingMonthly": "Geschreven prompts per maand gewijzigd van {from, plural, =-1 {die van het abonnement} other {{from, number}}} naar {to, plural, =-1 {die van het abonnement} other {{to, number}}}",
+      "promptWritingExtra": "Extra prompts deze maand gewijzigd van {from, number} naar {to, number}",
       "weeklyTrackingChanged": "Wekelijkse tracking gewijzigd van {from, select, on {aan} off {uit} other {die van het abonnement}} naar {to, select, on {aan} off {uit} other {die van het abonnement}}",
       "limitChanged": "{limit} gewijzigd van {from} naar {to}",
       "ssoConnected": "Inloggen met bedrijfsaccount verbonden ({domains})",

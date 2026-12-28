@@ -27,11 +27,15 @@ vi.mock('@/lib/actions/prompt-rules', () => rules);
 vi.mock('@/lib/actions/topic', () => topicActions);
 const promptActions = vi.hoisted(() => ({ importPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);
-const suggestionActions = vi.hoisted(() => ({ keepTopicPrompts: vi.fn() }));
+const suggestionActions = vi.hoisted(() => ({
+  keepTopicPrompts: vi.fn(),
+  getWritingUsage: vi.fn(async () => null),
+}));
 vi.mock('@/lib/actions/prompt-suggestions', () => suggestionActions);
 const setup = vi.hoisted(() => {
   class SetupDailyLimitError extends Error {}
-  return { generateTopicTotal: vi.fn(), SetupDailyLimitError };
+  class WritingRefusedError extends Error {}
+  return { generateTopicTotal: vi.fn(), SetupDailyLimitError, WritingRefusedError };
 });
 vi.mock('@/lib/ai-brand-setup', () => setup);
 const GROWTH = { planId: 'growth', allowedModelIds: [], limits: { max_prompts: 250 } };

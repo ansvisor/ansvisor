@@ -18,6 +18,7 @@ import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
 import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
+import { isWritingRefusal, type WritingRefusal } from '@/lib/prompts/writing-limits';
 
 const API_BASE = BROWSER_API_BASE_URL;
 
@@ -42,6 +43,17 @@ export class SetupDailyLimitError extends Error {
   }
 }
 
+/** The month's allowance of prompts AI writes is used, or staff have writing off. */
+export class WritingRefusedError extends Error {
+  constructor(
+    message: string,
+    readonly code: WritingRefusal,
+  ) {
+    super(message);
+    this.name = 'WritingRefusedError';
+  }
+}
+
 /** How a suggestion call failed, as the onboarding steps tell it. */
 export type SuggestFailure = 'failed' | 'dailyLimit';
 
@@ -54,6 +66,10 @@ async function failure(res: Response, message: string): Promise<Error> {
   if (res.status === 429) {
     const body = (await res.json().catch(() => null)) as { code?: unknown } | null;
     if (body?.code === 'onboarding_daily_limit') return new SetupDailyLimitError(message);
+  }
+  if (res.status === 403) {
+    const body = (await res.json().catch(() => null)) as { code?: unknown } | null;
+    if (isWritingRefusal(body?.code)) return new WritingRefusedError(message, body.code);
   }
   return new Error(message);
 }

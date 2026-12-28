@@ -166,17 +166,17 @@ export const keywordImportModelId = () =>
 export const KEYWORD_IMPORT_CALL = { inputTokens: 5_000, outputTokens: 3_000 };
 
 /**
- * How many prompts an import writes on the plan, in groups: the plan's
- * tracked prompts at most (Starter 50, Growth 250), 500 on a larger or
- * unlimited plan; a free trial 100, a trial without a card 25.
+ * How many prompts an import writes a round on the plan, in groups (owner,
+ * 2026-12-28), as Find New Prompts' suggestionCountMax: 50 in a trial or on
+ * a plan that tracks up to 50 prompts, 250 on one that tracks 1,000 or more
+ * or has no limit, else 100.
  */
 export function importCaps(plan, promptsPerGroup = 5) {
   const max = plan?.limits?.maxPrompts;
-  let prompts;
-  if (plan?.noCardTrial === true) prompts = 25;
-  else if (plan?.trial === true) prompts = 100;
-  else if (typeof max === 'number' && max > 0) prompts = Math.min(max, 500);
-  else prompts = 500;
+  const trial = plan?.noCardTrial === true || plan?.trial === true;
+  let prompts = 100;
+  if (trial || (max > 0 && max <= 50)) prompts = 50;
+  else if (!(max > 0) || max >= 1000) prompts = 250;
   const groups = Math.max(1, Math.floor(prompts / promptsPerGroup));
   return { prompts, groups, calls: Math.ceil(groups / GROUPS_PER_CALL) };
 }
@@ -596,6 +596,30 @@ function pickedParts(group, stages) {
     want: Math.floor(group.want / count) + (i < group.want % count ? 1 : 0),
     ...(count > 1 && angles[i % angles.length]),
   }));
+}
+
+/**
+ * A round's parts cut to `most` prompts, the first ones first: what is left of
+ * the month's allowance (prompt-writing.js) can be less than was asked. Of
+ * the part it ends in, the rest is written; `perKeyword`, only whole keywords.
+ */
+export function withinMost(parts, most, perKeyword = null) {
+  const kept = [];
+  let left = most;
+  for (const part of parts) {
+    if (left <= 0) break;
+    if (part.want <= left) {
+      kept.push(part);
+      left -= part.want;
+      continue;
+    }
+    const each = perKeyword && !part.picked ? Math.floor(left / perKeyword) : null;
+    if (each === null) kept.push({ ...part, want: left });
+    else if (each > 0)
+      kept.push({ ...part, keywords: part.keywords.slice(0, each), want: each * perKeyword });
+    break;
+  }
+  return kept;
 }
 
 /** The parts in the calls that write them: PROMPTS_PER_CALL prompts and SMALL_GROUPS_PER_CALL parts at most. */

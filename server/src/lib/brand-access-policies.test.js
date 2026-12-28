@@ -96,6 +96,8 @@ const SERVER_ONLY = [
   // Which notification e-mail went to whom (00556): the senders' claims.
   'notification_sends',
   'prompt_improve_suggestions',
+  // Prompts AI wrote per ask (00765): the API counts them against the month's allowance.
+  'prompt_writing_usage',
   // Tracked Prompts' stored 30 days per large brand (00630), read through
   // prompt_summaries_30d_read and prompt_summaries_live.
   'prompt_summaries_30d',

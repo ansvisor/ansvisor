@@ -27,6 +27,7 @@ import {
   roundParts,
   partBatches,
   keywordKey,
+  withinMost,
 } from './keyword-groups.js';
 
 const kw = (text, volume = null) => ({ text, volume });
@@ -195,22 +196,39 @@ describe('rankGroups', () => {
 
 describe('importCaps', () => {
   it.each([
-    ['a trial without a card', { noCardTrial: true, limits: { maxPrompts: 25 } }, 25, 5, 1],
-    ['a trial', { trial: true, limits: { maxPrompts: 250 } }, 100, 20, 4],
+    ['a trial without a card', { noCardTrial: true, limits: { maxPrompts: 25 } }, 50, 10, 2],
+    ['a trial', { trial: true, limits: { maxPrompts: 250 } }, 50, 10, 2],
     ['Starter', { limits: { maxPrompts: 50 } }, 50, 10, 2],
-    ['Growth', { limits: { maxPrompts: 250 } }, 250, 50, 10],
-    ['Enterprise', { limits: { maxPrompts: 3000 } }, 500, 100, 20],
-    ['self-hosted', { limits: { maxPrompts: -1 } }, 500, 100, 20],
+    ['Growth', { limits: { maxPrompts: 250 } }, 100, 20, 4],
+    ['Enterprise', { limits: { maxPrompts: 3000 } }, 250, 50, 10],
+    ['self-hosted', { limits: { maxPrompts: -1 } }, 250, 50, 10],
   ])('%s', (_name, plan, prompts, groups, calls) => {
     expect(importCaps(plan)).toEqual({ prompts, groups, calls });
   });
 
   it('takes more groups at 3 prompts a group', () => {
     expect(importCaps({ limits: { maxPrompts: 250 } }, 3)).toEqual({
-      prompts: 250,
-      groups: 83,
-      calls: 17,
+      prompts: 100,
+      groups: 33,
+      calls: 7,
     });
+  });
+});
+
+describe('withinMost', () => {
+  const part = (id, want, keywords = []) => ({ id, want, keywords });
+
+  it('keeps the first parts whole and cuts the one the allowance ends in', () => {
+    const parts = [part('a', 5), part('b', 5), part('c', 5)];
+    expect(withinMost(parts, 15)).toEqual(parts);
+    expect(withinMost(parts, 7)).toEqual([part('a', 5), part('b', 2)]);
+    expect(withinMost(parts, 0)).toEqual([]);
+  });
+
+  it('writes whole keywords only when each gets its number', () => {
+    const parts = [part('a', 9, [kw('x'), kw('y'), kw('z')])];
+    expect(withinMost(parts, 7, 3)).toEqual([part('a', 6, [kw('x'), kw('y')])]);
+    expect(withinMost(parts, 2, 3)).toEqual([]);
   });
 });
 

@@ -20683,6 +20683,23 @@
     "presenceRate": "Wskaźnik obecności",
     "gaps": "Luki w treści",
     "suggestions": {
+      "writing": {
+        "used": "Napisane w tym miesiącu: {used} z {limit} promptów",
+        "left": "W tym miesiącu zostało {left}; tyle zostanie napisanych.",
+        "none": "Limit {limit, number} promptów na ten miesiąc jest wykorzystany. Licznik zacznie od nowa {date}.",
+        "noneShort": "Prompty na ten miesiąc są już napisane.",
+        "askAdmin": "Poproś administratora przestrzeni roboczej o większy plan.",
+        "off": "Pisanie promptów przez AI jest teraz wyłączone w Twojej przestrzeni roboczej.",
+        "contact": "Napisz do nas",
+        "aboutLabel": "Co się liczy",
+        "about": "Prompty, które AI pisze według tematu, z Twoich słów kluczowych i przy szukaniu nowych promptów. Wpisane lub zaimportowane przez Ciebie się nie liczą. Licznik zacznie od nowa {date}.",
+        "planTitle": "Limit {limit, number} promptów na ten miesiąc jest wykorzystany",
+        "planBody": "Licznik zacznie od nowa {date}. Większy plan pisze więcej co miesiąc.",
+        "planLine": "Prompty napisane przez AI miesięcznie: {count, number}",
+        "customLine": "Własna liczba promptów pisanych przez AI",
+        "current": "Twój plan",
+        "notNow": "Nie teraz"
+      },
       "rules": {
         "title": "Twoje reguły",
         "applied": "{count, plural, one {Obowiązuje # reguła} few {Obowiązują # reguły} many {Obowiązuje # reguł} other {Obowiązuje # reguły}}",
@@ -30874,6 +30891,29 @@
       "saved": "Prompty mogą teraz być uruchamiane do {runs} razy dziennie.",
       "turnedOff": "Uruchomienia dziennie są wyłączone: każdy Prompt jest uruchamiany raz dziennie."
     },
+    "promptWriting": {
+      "title": "Pisanie promptów",
+      "description": "Prompty, które AI pisze na prośbę kogoś z tego konta: według tematu, ze słów kluczowych i przy szukaniu nowych promptów.",
+      "used": "Napisane w tym miesiącu: {used} z {limit} · licznik zacznie od nowa {date}",
+      "source": "Źródło",
+      "prompts": "Prompty",
+      "cost": "Nasz koszt",
+      "sources": {
+        "find": "Znajdź nowe prompty",
+        "topics": "Według tematu",
+        "keywords": "Własne słowa kluczowe"
+      },
+      "total": "Razem",
+      "monthly": "Miesięcznie",
+      "planDefault": "Plan: {count, number}",
+      "extra": "Dodatkowo w tym miesiącu",
+      "on": "Wł.",
+      "off": "Wył.",
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "invalid": "Wpisz liczbę całkowitą do {max, number}.",
+      "note": "Zostaw pole miesiąca puste, aby użyć liczby z planu. Dodatek kończy się {date}. „Wył.” zatrzymuje pisanie; nic nie jest usuwane."
+    },
     "weeklyTracking": {
       "title": "Śledzenie cotygodniowe",
       "description": "Pozwala temu kontu uruchamiać Prompty raz w tygodniu. Cotygodniowy Prompt liczy się jako jedna piąta lokalizacji Promptu.",
@@ -31026,6 +31066,10 @@
       "accountStarted": "Uruchomiono ponownie konto ({status})",
       "automationChanged": "Zmieniono zadania automatyczne",
       "dailyRunsChanged": "Zmieniono uruchomienia dziennie z {from} na {to}",
+      "promptWritingOn": "Włączono pisanie promptów",
+      "promptWritingOff": "Wyłączono pisanie promptów",
+      "promptWritingMonthly": "Zmieniono liczbę promptów pisanych miesięcznie z {from, plural, =-1 {domyślnej w planie} other {{from, number}}} na {to, plural, =-1 {domyślną w planie} other {{to, number}}}",
+      "promptWritingExtra": "Zmieniono dodatkowe prompty w tym miesiącu z {from, number} na {to, number}",
       "weeklyTrackingChanged": "Zmieniono śledzenie cotygodniowe z {from, select, on {wł.} off {wył.} other {domyślnego w planie}} na {to, select, on {wł.} off {wył.} other {domyślne w planie}}",
       "limitChanged": "Zmieniono {limit} z {from} na {to}",
       "ssoConnected": "Połączono logowanie kontem firmowym ({domains})",

@@ -360,6 +360,7 @@ describe('topics', () => {
     'makes ten new topics at most with 250 prompts at %i a group, over two rounds',
     async (per) => {
       // The model names a topic for each group while it may, then takes the first there is.
+      db.plan = { limits: { maxPrompts: 3000 } };
       const write = generateObject.getMockImplementation();
       generateObject.mockImplementation(async (c) => {
         if (!isTopicCall(c)) return write(c);
@@ -516,7 +517,7 @@ describe('keywords picked from the list', () => {
       groups: [{ id: named(round, 'boots').id, stage: null, prompts: 2 }],
     });
     await settled(id);
-    expect(await listed()).toMatchObject({ total: 7, prompts: 250 });
+    expect(await listed()).toMatchObject({ total: 7, prompts: 100 });
     const used = await listed('&state=used');
     expect(used.keywords.map((k) => [k.text, k.prompts])).toEqual(
       expect.arrayContaining(LEARN.map((text) => [text, 2])),

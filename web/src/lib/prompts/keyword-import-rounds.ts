@@ -1,3 +1,5 @@
+import { WRITING_LIMIT, WRITING_OFF, type WritingRefusal } from '@/lib/prompts/writing-limits';
+
 /**
  * A keyword list's own refusals (#3645, 00731), as the API's codes name
  * them. A plain module, so the `'use server'` actions file
@@ -13,7 +15,8 @@ export const GROUPS_CHANGED = 'groups_changed';
 export type KeywordRefusal =
   | typeof ROUNDS_PER_DAY_USED
   | typeof IMPORTS_PER_DAY_USED
-  | typeof GROUPS_CHANGED;
+  | typeof GROUPS_CHANGED
+  | WritingRefusal;
 
 /** Rounds of writing a brand starts a day, as the API holds it (keyword-groups.js). */
 export const ROUNDS_PER_DAY = 10;
@@ -27,6 +30,8 @@ const REFUSALS: Record<string, KeywordRefusal> = {
   no_groups: GROUPS_CHANGED,
   not_ready: GROUPS_CHANGED,
   running: GROUPS_CHANGED,
+  writing_limit: WRITING_LIMIT,
+  writing_off: WRITING_OFF,
 };
 
 /** The refusal an answer's code names; null for any other failure. */

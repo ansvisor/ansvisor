@@ -38,6 +38,8 @@ export const SKIPPED = {
   keyword_import_rounds: "A brand's keyword import rounds a day (00666): a demo brand runs none.",
   keyword_uses:
     "The keywords a brand's own lists were written for (00758): a demo brand imports none.",
+  prompt_writing_usage:
+    'Prompts AI wrote when a person asked (00765): a demo brand asks for none (its writes are refused).',
   mention_recounts:
     "Which counting a brand's stored mentions have (00757): the recount on start notes it, a demo brand's included.",
   sent_pulses: 'Pulse e-mails sent: nobody is mailed about a demo brand.',

@@ -20682,6 +20682,23 @@
     "presenceRate": "掲載率",
     "gaps": "コンテンツギャップ",
     "suggestions": {
+      "writing": {
+        "used": "今月のPrompt作成数：{used} / {limit}",
+        "left": "今月の残りは{left}件のため、その件数だけ作成されます。",
+        "none": "今月の{limit, number}件のPromptはすべて作成済みです。{date}にリセットされます。",
+        "noneShort": "今月のPromptはすべて作成済みです。",
+        "askAdmin": "上位プランについては、ワークスペースの管理者にご相談ください。",
+        "off": "AIによるPrompt作成は、現在このワークスペースではオフになっています。",
+        "contact": "お問い合わせ",
+        "aboutLabel": "カウントの対象",
+        "about": "トピック別、キーワード、新しいPromptの検索でAIが作成したPromptが対象です。入力またはインポートしたPromptは含まれません。{date}にリセットされます。",
+        "planTitle": "今月の{limit, number}件のPromptはすべて作成済みです",
+        "planBody": "{date}にリセットされます。上位プランでは毎月さらに多く作成できます。",
+        "planLine": "AIが作成するPrompt：月{count, number}件",
+        "customLine": "AIが作成するPrompt数を個別に設定",
+        "current": "現在のプラン",
+        "notNow": "後で"
+      },
       "rules": {
         "title": "あなたのルール",
         "applied": "{count, plural, other {#件のルールを適用}}",
@@ -30873,6 +30890,29 @@
       "saved": "Promptを1日最大{runs}回実行できるようになりました。",
       "turnedOff": "1日あたりの実行回数はオフです。すべてのPromptは1日1回実行されます。"
     },
+    "promptWriting": {
+      "title": "Promptの作成",
+      "description": "このアカウントの依頼でAIが作成するPrompt：トピック別、キーワード、新しいPromptの検索。",
+      "used": "今月{used} / {limit}件作成 · {date}にリセット",
+      "source": "ソース",
+      "prompts": "Prompt",
+      "cost": "当社のコスト",
+      "sources": {
+        "find": "新しいPromptを探す",
+        "topics": "トピック別",
+        "keywords": "独自のキーワード"
+      },
+      "total": "合計",
+      "monthly": "月あたり",
+      "planDefault": "プラン：{count, number}",
+      "extra": "今月の追加分",
+      "on": "オン",
+      "off": "オフ",
+      "save": "保存",
+      "saved": "保存しました。",
+      "invalid": "{max, number}以下の整数を入力してください。",
+      "note": "プランの件数を使う場合は月あたりを空欄にします。追加分は{date}に終了します。オフにすると新規作成が止まりますが、何も削除されません。"
+    },
     "weeklyTracking": {
       "title": "週次トラッキング",
       "description": "このアカウントでPromptを週1回実行できるようにします。週次のPromptはPromptロケーション5分の1としてカウントされます。",
@@ -31025,6 +31065,10 @@
       "accountStarted": "アカウントを再開しました（{status}）",
       "automationChanged": "自動ジョブを変更しました",
       "dailyRunsChanged": "1日あたりの実行回数を{from}から{to}に変更",
+      "promptWritingOn": "Promptの作成をオンに変更",
+      "promptWritingOff": "Promptの作成をオフに変更",
+      "promptWritingMonthly": "月あたりの作成Prompt数を{from, plural, =-1 {プランのデフォルト} other {{from, number}}}から{to, plural, =-1 {プランのデフォルト} other {{to, number}}}に変更",
+      "promptWritingExtra": "今月の追加Prompt数を{from, number}から{to, number}に変更",
       "weeklyTrackingChanged": "週次トラッキングを{from, select, on {オン} off {オフ} other {プランのデフォルト}}から{to, select, on {オン} off {オフ} other {プランのデフォルト}}に変更",
       "limitChanged": "{limit}を{from}から{to}に変更",
       "ssoConnected": "会社アカウントでのログインを連携しました（{domains}）",

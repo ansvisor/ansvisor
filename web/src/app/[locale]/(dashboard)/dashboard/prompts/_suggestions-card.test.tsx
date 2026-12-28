@@ -26,6 +26,7 @@ function openSearch(root: ParentNode): HTMLInputElement {
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const actions = vi.hoisted(() => ({
+  getWritingUsage: vi.fn(async () => null),
   getPromptSuggestions: vi.fn(),
   refreshPromptSuggestions: vi.fn(),
   // Not due unless a test says otherwise (beforeEach): the list stays as it is.

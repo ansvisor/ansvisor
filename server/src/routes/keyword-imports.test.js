@@ -259,6 +259,7 @@ describe('rounds', () => {
     expect(job.writeRound).toHaveBeenCalledWith(expect.objectContaining({ id: MINE }), {
       groups: [expect.objectContaining({ id: G2, stage: 'compare' })],
       skipped: [expect.objectContaining({ id: G1 })],
+      most: expect.any(Number),
     });
   });
 

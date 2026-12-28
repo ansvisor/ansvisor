@@ -131,6 +131,7 @@ import {
 import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
+import { WritingLimitLine, WritingLimitProvider, useWritingLimitState } from './_writing-limit';
 import { DataSetsSource } from './_data-sets-source';
 import { FindCount } from './_find-count';
 import { PromptRulesDialog, PromptRulesLine } from './_prompt-rules';
@@ -148,6 +149,7 @@ import { useAllowedEngines } from './_prompt-defaults';
 import { AddChoice } from '@/components/prompts/add-choice';
 import { PlatformChips } from '@/components/prompts/platform-chips';
 import { usePlatformConfirm, type PickedEngines } from '@/components/prompts/platform-confirm';
+import { isWritingRefusal } from '@/lib/prompts/writing-limits';
 import { TrialPlansDialog } from '@/components/billing/trial-plans-dialog';
 import { firstPromptsGoal, isNewBrand, pickTheRest } from '@/lib/onboarding/first-prompts';
 import { ALL_MODELS, PROMPT_SCRAPERS } from '@/config/prompt-options';
@@ -350,11 +352,14 @@ export function SuggestionsCard({
   // How many Find New Prompts writes (owner, 2026-12-22): the plan's list
   // unless the person picks fewer.
   const planContext = usePlanContext();
-  // The list starts on the plan's own size; 250 only when picked (countMax).
+  // The list starts on the plan's own size, a trial's on its most; 250 only when picked.
   const listMax = suggestionListMax(planContext);
   const countMax = suggestionCountMax(planContext);
   const [listCount, setListCount] = useState<SuggestionCount | null>(null);
-  const count = listCount !== null && listCount <= countMax ? listCount : listMax;
+  const count =
+    listCount !== null && listCount <= countMax
+      ? listCount
+      : (Math.min(listMax, countMax) as SuggestionCount);
   // Where it writes from (owner, 2026-12-22, option A): every source, the
   // catalog alone, or the items picked in the dialog.
   const [listSource, setListSource] = useState<SuggestionSource>('all');
@@ -555,6 +560,8 @@ export function SuggestionsCard({
   const topicFirst = useTopicFirstDialog({ onAddTopic });
   // A failed generation in plain words, with the one thing to do (or the upgrade dialog).
   const failureToast = useFailureToast();
+  // The month's allowance of prompts AI writes, and the plans past it (owner, 2026-12-28).
+  const { limit: writing, dialog: writingPlans } = useWritingLimitState(brandId);
 
   const onLoadedRef = useRef(onLoaded);
   useEffect(() => {
@@ -699,6 +706,8 @@ export function SuggestionsCard({
           toast.error(t('from.noCatalog'));
         } else if (fresh.failure === NO_SOURCE_DATA) {
           toast.error(t('from.noSourceData'));
+        } else if (isWritingRefusal(fresh.failure)) {
+          writing.refused(fresh.failure);
         } else failureToast(fresh.failure);
         return;
       }
@@ -710,6 +719,7 @@ export function SuggestionsCard({
       setLockedPreview(fresh.lockedPreview ?? null);
       // The sources' counts change with every list: read again at the next open.
       countsRead.current = null;
+      if (!first) writing.refresh();
       if (!first && stage) writeLastSuggestionStage(brandId, stage);
       // A new list starts on every stage: the one narrowed to may have none now.
       setStageFilter('all');
@@ -1190,6 +1200,7 @@ export function SuggestionsCard({
         max={countMax}
         onCount={(n) => setListCount(n as SuggestionCount)}
       />
+      <WritingLimitLine asked={count} className="mx-1.5 mb-2" />
       <PromptRulesLine
         brandId={brandId}
         className="mx-1.5 mb-2"
@@ -1202,889 +1213,905 @@ export function SuggestionsCard({
   );
 
   return (
-    // overflow-visible: the first prompts' bar sticks to the page's foot.
-    <Card id="prompt-opportunities" className="overflow-visible">
-      <CardHeader className="pb-3">
-        {/* Title and the switch, what feeds them at the right; under them one
+    <WritingLimitProvider value={writing}>
+      {/* overflow-visible: the first prompts' bar sticks to the page's foot. */}
+      <Card id="prompt-opportunities" className="overflow-visible">
+        <CardHeader className="pb-3">
+          {/* Title and the switch, what feeds them at the right; under them one
             line on what the view is for, and the search (owner, 27 Dec 2026). */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
-          {newTopics ? (
-            <div
-              role="group"
-              aria-label={t('views.label')}
-              data-slot="suggestions-views"
-              className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
-            >
-              {(
-                [
-                  ['prompts', loaded ? suggestions.length : null],
-                  ['topics', newTopics.count],
-                ] as const
-              ).map(([id, n]) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={newTopics.view === id}
-                  data-view={id}
-                  onClick={() => newTopics.onChange(id)}
-                  className={cn(
-                    'flex items-center gap-1.5 rounded-md px-3 text-xs whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                    newTopics.view === id ? `${SEGMENT_ON} font-medium` : SEGMENT_OFF,
-                  )}
-                >
-                  {t(`views.${id}`)}
-                  {id === 'prompts' && loading ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    n !== null && n > 0 && <span className="tabular-nums opacity-70">{n}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          ) : loading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-          ) : (
-            loaded &&
-            suggestions.length > 0 && (
-              <Badge variant="secondary" className="text-xs tabular-nums">
-                {suggestions.length}
-              </Badge>
-            )
-          )}
-          {sources && <div className="ms-auto">{sources}</div>}
-        </div>
-        <div className="mt-1 flex min-h-8 flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <p className="text-xs text-muted-foreground" data-slot="suggestions-purpose">
-              {onTopics
-                ? t('views.topicsHint')
-                : canManage && !lockedPreview
-                  ? `${t('views.promptsHint')} ${t('views.promptsAdd')}`
-                  : t('views.promptsHint')}
-            </p>
-            {lockedPreview && !onTopics && (
-              // The limit said before anything is clicked (#3810).
-              <p className="text-xs" data-slot="suggestions-plan-full">
-                <span className="text-muted-foreground">
-                  {tLocked('tracked', { max: lockedPreview.maxPrompts })}
-                </span>
-                {' · '}
-                <span className="font-medium text-amber-700 dark:text-amber-300">
-                  {tLocked('noneLeft')}
-                </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
+            {newTopics ? (
+              <div
+                role="group"
+                aria-label={t('views.label')}
+                data-slot="suggestions-views"
+                className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+              >
+                {(
+                  [
+                    ['prompts', loaded ? suggestions.length : null],
+                    ['topics', newTopics.count],
+                  ] as const
+                ).map(([id, n]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={newTopics.view === id}
+                    data-view={id}
+                    onClick={() => newTopics.onChange(id)}
+                    className={cn(
+                      'flex items-center gap-1.5 rounded-md px-3 text-xs whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                      newTopics.view === id ? `${SEGMENT_ON} font-medium` : SEGMENT_OFF,
+                    )}
+                  >
+                    {t(`views.${id}`)}
+                    {id === 'prompts' && loading ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      n !== null && n > 0 && <span className="tabular-nums opacity-70">{n}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            ) : loading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+            ) : (
+              loaded &&
+              suggestions.length > 0 && (
+                <Badge variant="secondary" className="text-xs tabular-nums">
+                  {suggestions.length}
+                </Badge>
+              )
+            )}
+            {sources && <div className="ms-auto">{sources}</div>}
+          </div>
+          <div className="mt-1 flex min-h-8 flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs text-muted-foreground" data-slot="suggestions-purpose">
+                {onTopics
+                  ? t('views.topicsHint')
+                  : canManage && !lockedPreview
+                    ? `${t('views.promptsHint')} ${t('views.promptsAdd')}`
+                    : t('views.promptsHint')}
               </p>
+              {lockedPreview && !onTopics && (
+                // The limit said before anything is clicked (#3810).
+                <p className="text-xs" data-slot="suggestions-plan-full">
+                  <span className="text-muted-foreground">
+                    {tLocked('tracked', { max: lockedPreview.maxPrompts })}
+                  </span>
+                  {' · '}
+                  <span className="font-medium text-amber-700 dark:text-amber-300">
+                    {tLocked('noneLeft')}
+                  </span>
+                </p>
+              )}
+            </div>
+            {!onTopics && loaded && suggestions.length > 0 && (
+              // A small search button that opens the field (owner, 22 Dec 2026).
+              <div data-slot="suggestions-search">
+                <CollapsedSearch
+                  label={tCommon('searchPromptsLabel')}
+                  closeLabel={tCommon('closeSearch')}
+                  placeholder={tCommon('searchPrompts')}
+                  value={search}
+                  onChange={setSearch}
+                />
+              </div>
             )}
           </div>
           {!onTopics && loaded && suggestions.length > 0 && (
-            // A small search button that opens the field (owner, 22 Dec 2026).
-            <div data-slot="suggestions-search">
-              <CollapsedSearch
-                label={tCommon('searchPromptsLabel')}
-                closeLabel={tCommon('closeSearch')}
-                placeholder={tCommon('searchPrompts')}
-                value={search}
-                onChange={setSearch}
-              />
-            </div>
-          )}
-        </div>
-        {!onTopics && loaded && suggestions.length > 0 && (
-          // What narrows the list on the left, the language beside the
-          // sources; what writes or acts on it at the right.
-          <div data-slot="suggestions-toolbar" className="mt-3 flex flex-wrap items-center gap-2">
-            <Select
-              value={sourceFilter}
-              onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
-            >
-              <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('source')}>
-                <Filter className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-                <SelectValue placeholder={t('filters.all')}>
-                  {(value) => filterLabel((value as SourceFilter) ?? 'all')}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {filters.map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {filterLabel(key)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {languagePicker}
-
-            {showStageFilter && (
+            // What narrows the list on the left, the language beside the
+            // sources; what writes or acts on it at the right.
+            <div data-slot="suggestions-toolbar" className="mt-3 flex flex-wrap items-center gap-2">
               <Select
-                value={stageFilter}
-                onValueChange={(v) => setStageFilter((v as FunnelStage | 'all') ?? 'all')}
+                value={sourceFilter}
+                onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
               >
-                <SelectTrigger
-                  className="h-8 w-44 text-xs"
-                  aria-label={tFunnel('filter')}
-                  data-slot="suggestion-stage-filter"
-                >
-                  <SelectValue placeholder={tStage('filterAll')}>
-                    {(value) =>
-                      !value || value === 'all'
-                        ? tStage('filterAll')
-                        : stageName(value as FunnelStage)
-                    }
+                <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('source')}>
+                  <Filter className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                  <SelectValue placeholder={t('filters.all')}>
+                    {(value) => filterLabel((value as SourceFilter) ?? 'all')}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">
-                    {tStage('filterAll')}
-                    <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
-                      {suggestions.length}
-                    </span>
-                  </SelectItem>
-                  {FUNNEL_STAGES.map((stage) => (
-                    <SelectItem key={stage} value={stage}>
-                      {stageName(stage)}
-                      <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
-                        {stageCounts[stage]}
-                      </span>
+                  {filters.map((key) => (
+                    <SelectItem key={key} value={key}>
+                      {filterLabel(key)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-            )}
 
-            {/* Two groups that wrap as wholes, so a narrow card shows the
+              {languagePicker}
+
+              {showStageFilter && (
+                <Select
+                  value={stageFilter}
+                  onValueChange={(v) => setStageFilter((v as FunnelStage | 'all') ?? 'all')}
+                >
+                  <SelectTrigger
+                    className="h-8 w-44 text-xs"
+                    aria-label={tFunnel('filter')}
+                    data-slot="suggestion-stage-filter"
+                  >
+                    <SelectValue placeholder={tStage('filterAll')}>
+                      {(value) =>
+                        !value || value === 'all'
+                          ? tStage('filterAll')
+                          : stageName(value as FunnelStage)
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {tStage('filterAll')}
+                      <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
+                        {suggestions.length}
+                      </span>
+                    </SelectItem>
+                    {FUNNEL_STAGES.map((stage) => (
+                      <SelectItem key={stage} value={stage}>
+                        {stageName(stage)}
+                        <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
+                          {stageCounts[stage]}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+
+              {/* Two groups that wrap as wholes, so a narrow card shows the
                 finders on one line and Track All / Clear All on the next,
                 never one button alone (owner, 24 Dec 2026). */}
-            <div className="ms-auto flex flex-wrap items-center gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                {canUseHub && (
-                  <Button
-                    onClick={guard(() => setHubOpen(true), { action: tActions('suggestPrompts') })}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2"
-                  >
-                    <Building2 className="h-3.5 w-3.5" />
-                    {t('businessHub.button')}
-                  </Button>
-                )}
-
-                {canManage && isLocked && (
-                  // A read-only workspace gets the upgrade dialog, not the menu.
-                  <Button
-                    onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
-                    size="sm"
-                    className="gap-2"
-                    title={t('newSuggestionsTitle')}
-                    data-action="suggestions.findPrompts"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    {t('newSuggestions')}
-                    <ChevronDown className="h-3.5 w-3.5 opacity-70" />
-                  </Button>
-                )}
-                {canManage && !isLocked && (
-                  // Find New Prompts (owner, 11 Dec 2026): a click asks how many
-                  // prompts, where from and which ones, Mixed first (a third of
-                  // each stage, each suggestion tagged with its stage). Topics,
-                  // pages or products and the person's own keywords open their
-                  // windows from its top (owner, 2026-12-27).
-                  <DropdownMenu
-                    open={findOpen}
-                    onOpenChange={(open) => {
-                      setFindOpen(open);
-                      if (open) readSourceCounts();
-                    }}
-                  >
-                    <DropdownMenuTrigger
-                      disabled={refreshing}
-                      render={
-                        <Button
-                          size="sm"
-                          className="gap-2"
-                          title={t('newSuggestionsTitle')}
-                          data-action="suggestions.findPrompts"
-                        />
-                      }
+              <div className="ms-auto flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {canUseHub && (
+                    <Button
+                      onClick={guard(() => setHubOpen(true), {
+                        action: tActions('suggestPrompts'),
+                      })}
+                      size="sm"
+                      variant="outline"
+                      className="gap-2"
                     >
-                      {refreshing ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <RefreshCw className="h-3.5 w-3.5" />
-                      )}
-                      {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
+                      <Building2 className="h-3.5 w-3.5" />
+                      {t('businessHub.button')}
+                    </Button>
+                  )}
+
+                  {canManage && isLocked && (
+                    // A read-only workspace gets the upgrade dialog, not the menu.
+                    <Button
+                      onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
+                      size="sm"
+                      className="gap-2"
+                      title={t('newSuggestionsTitle')}
+                      data-action="suggestions.findPrompts"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      {t('newSuggestions')}
                       <ChevronDown className="h-3.5 w-3.5 opacity-70" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-96" data-slot="find-prompts-menu">
-                      <FindStart
-                        picks={catalogReady ? 'products' : 'pages'}
-                        picked={listSource === 'picked'}
-                        pickedCount={pickedCount}
-                        onData={() => setListSource((prev) => (prev === 'picked' ? 'all' : prev))}
-                        onTopics={guard(() => setByTopicOpen(true), {
-                          action: tActions('generatePrompts'),
-                        })}
-                        onPicks={guard(() => setPicking(true), {
-                          action: tActions('suggestPrompts'),
-                        })}
-                        onKeywords={() => openKeywords(null)}
-                      />
-                      <DropdownMenuSeparator />
-                      <DropdownMenuGroup data-slot="find-prompts-source">
-                        <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          {t('from.label')}
-                          <InfoTip label={t('from.aboutLabel')} text={sourceAbout} />
-                        </DropdownMenuLabel>
-                        {(catalogReady ? (['all', 'catalog'] as const) : (['all'] as const)).map(
-                          (value) => (
-                            <DropdownMenuItem
-                              key={value}
-                              data-source={value}
-                              className="py-1.5"
-                              // Picking where from leaves the menu open, for the stage.
-                              closeOnClick={false}
-                              onClick={() => setListSource(value)}
-                            >
-                              {value === 'all' ? (
-                                <Layers className="h-3.5 w-3.5" />
-                              ) : (
-                                <ShoppingBag className="h-3.5 w-3.5" />
-                              )}
-                              <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-                                {t(`from.${value}`)}
-                              </span>
-                              {listSource === value && <Check className="h-3.5 w-3.5" />}
-                            </DropdownMenuItem>
-                          ),
+                    </Button>
+                  )}
+                  {canManage && !isLocked && (
+                    // Find New Prompts (owner, 11 Dec 2026): a click asks how many
+                    // prompts, where from and which ones, Mixed first (a third of
+                    // each stage, each suggestion tagged with its stage). Topics,
+                    // pages or products and the person's own keywords open their
+                    // windows from its top (owner, 2026-12-27).
+                    <DropdownMenu
+                      open={findOpen}
+                      onOpenChange={(open) => {
+                        setFindOpen(open);
+                        if (open) {
+                          readSourceCounts();
+                          writing.refresh();
+                        }
+                      }}
+                    >
+                      <DropdownMenuTrigger
+                        disabled={refreshing}
+                        render={
+                          <Button
+                            size="sm"
+                            className="gap-2"
+                            title={t('newSuggestionsTitle')}
+                            data-action="suggestions.findPrompts"
+                          />
+                        }
+                      >
+                        {refreshing ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-3.5 w-3.5" />
                         )}
-                        {DATA_SOURCES.map((source) => {
-                          const state = dataSourceState(source);
-                          const Icon = DATA_SOURCE_ICONS[source];
-                          const name = (
-                            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium">
-                              <span className="truncate">{t(`from.${source}`)}</span>
-                              {/* Gaps are the new source (owner, 2026-12-27). */}
-                              {source === 'gap' && (
-                                <Badge
-                                  variant="outline"
-                                  className={cn('h-4 px-1 text-[10.5px]', LABEL_TONE.gap)}
+                        {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
+                        <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-96"
+                        data-slot="find-prompts-menu"
+                      >
+                        <FindStart
+                          picks={catalogReady ? 'products' : 'pages'}
+                          picked={listSource === 'picked'}
+                          pickedCount={pickedCount}
+                          onData={() => setListSource((prev) => (prev === 'picked' ? 'all' : prev))}
+                          onTopics={guard(() => setByTopicOpen(true), {
+                            action: tActions('generatePrompts'),
+                          })}
+                          onPicks={guard(() => setPicking(true), {
+                            action: tActions('suggestPrompts'),
+                          })}
+                          onKeywords={() => openKeywords(null)}
+                        />
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup data-slot="find-prompts-source">
+                          <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            {t('from.label')}
+                            <InfoTip label={t('from.aboutLabel')} text={sourceAbout} />
+                          </DropdownMenuLabel>
+                          {(catalogReady ? (['all', 'catalog'] as const) : (['all'] as const)).map(
+                            (value) => (
+                              <DropdownMenuItem
+                                key={value}
+                                data-source={value}
+                                className="py-1.5"
+                                // Picking where from leaves the menu open, for the stage.
+                                closeOnClick={false}
+                                onClick={() => setListSource(value)}
+                              >
+                                {value === 'all' ? (
+                                  <Layers className="h-3.5 w-3.5" />
+                                ) : (
+                                  <ShoppingBag className="h-3.5 w-3.5" />
+                                )}
+                                <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                                  {t(`from.${value}`)}
+                                </span>
+                                {listSource === value && <Check className="h-3.5 w-3.5" />}
+                              </DropdownMenuItem>
+                            ),
+                          )}
+                          {DATA_SOURCES.map((source) => {
+                            const state = dataSourceState(source);
+                            const Icon = DATA_SOURCE_ICONS[source];
+                            const name = (
+                              <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium">
+                                <span className="truncate">{t(`from.${source}`)}</span>
+                                {/* Gaps are the new source (owner, 2026-12-27). */}
+                                {source === 'gap' && (
+                                  <Badge
+                                    variant="outline"
+                                    className={cn('h-4 px-1 text-[10.5px]', LABEL_TONE.gap)}
+                                  >
+                                    {t('from.new')}
+                                  </Badge>
+                                )}
+                              </span>
+                            );
+                            if (state !== 'ready') {
+                              // Not offered, with why behind the (i): a menu item
+                              // that can't be picked can't show its tip either.
+                              return (
+                                <div
+                                  key={source}
+                                  data-source={source}
+                                  aria-disabled="true"
+                                  className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm"
                                 >
-                                  {t('from.new')}
-                                </Badge>
-                              )}
-                            </span>
-                          );
-                          if (state !== 'ready') {
-                            // Not offered, with why behind the (i): a menu item
-                            // that can't be picked can't show its tip either.
+                                  <span className="flex min-w-0 flex-1 items-center gap-1.5 opacity-50">
+                                    <Icon
+                                      className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])}
+                                    />
+                                    {name}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground">
+                                    {t(
+                                      state === 'notConnected'
+                                        ? 'from.notConnected'
+                                        : 'from.noneYet',
+                                    )}
+                                  </span>
+                                  <InfoTip
+                                    label={t(`from.${source}`)}
+                                    text={
+                                      state === 'notConnected'
+                                        ? t(`from.whyNotConnected.${source as 'gsc' | 'ga'}`)
+                                        : t(`from.whyNone.${source}`)
+                                    }
+                                  />
+                                </div>
+                              );
+                            }
+                            const n = dataSourceCount(sourceCounts, source);
                             return (
-                              <div
+                              <DropdownMenuItem
                                 key={source}
                                 data-source={source}
-                                aria-disabled="true"
-                                className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm"
+                                className="py-1.5"
+                                closeOnClick={false}
+                                onClick={() => setListSource(source)}
                               >
-                                <span className="flex min-w-0 flex-1 items-center gap-1.5 opacity-50">
-                                  <Icon
-                                    className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])}
+                                <Icon
+                                  className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])}
+                                />
+                                {name}
+                                {n === null && sourceCounts?.pending.includes(source) && (
+                                  <span
+                                    aria-hidden
+                                    data-slot="source-counting"
+                                    className="ms-auto h-3 w-16 animate-pulse rounded bg-muted motion-reduce:animate-none"
                                   />
-                                  {name}
+                                )}
+                                {n !== null && (
+                                  <span className="ms-auto whitespace-nowrap ps-2 text-xs tabular-nums text-muted-foreground">
+                                    {t(`from.counts.${source}`, { count: n })}
+                                  </span>
+                                )}
+                                {listSource === source && <Check className="h-3.5 w-3.5" />}
+                              </DropdownMenuItem>
+                            );
+                          })}
+                          <DataSetsSource
+                            dataSets={sourceCounts?.dataSets ?? null}
+                            industry={industry}
+                            picked={listSource === 'data_set'}
+                            onPick={() => setListSource('data_set')}
+                            onIndustry={setPickedIndustry}
+                          />
+                        </DropdownMenuGroup>
+                        {listSource === 'fanout' ? (
+                          // ChatGPT's searches come in as it ran them: no AI, so
+                          // no stage to write them for (owner, 2026-12-24).
+                          <DropdownMenuGroup data-slot="find-prompts-fanout">
+                            <DropdownMenuSeparator />
+                            {findCount}
+                            <DropdownMenuLabel className="flex items-center justify-between gap-2">
+                              {t('from.fanoutTitle')}
+                              <InfoTip
+                                label={t('from.fanoutAboutLabel')}
+                                text={t('from.fanoutAbout')}
+                              />
+                            </DropdownMenuLabel>
+                            <DropdownMenuItem
+                              data-action="suggestions.fanoutAsSearched"
+                              className="items-start py-1.5"
+                              onClick={guard(() => void runRefresh(false), {
+                                action: tActions('suggestPrompts'),
+                              })}
+                            >
+                              <span className="grid min-w-0 gap-0.5">
+                                <span className="flex items-center gap-2 text-[13px] font-medium">
+                                  {t('from.asSearched')}
+                                  <Badge variant="secondary" className="text-[11px] font-medium">
+                                    {tStage('recommended')}
+                                  </Badge>
                                 </span>
                                 <span className="text-xs text-muted-foreground">
-                                  {t(
-                                    state === 'notConnected' ? 'from.notConnected' : 'from.noneYet',
-                                  )}
+                                  {t('from.asSearchedHint')}
                                 </span>
-                                <InfoTip
-                                  label={t(`from.${source}`)}
-                                  text={
-                                    state === 'notConnected'
-                                      ? t(`from.whyNotConnected.${source as 'gsc' | 'ga'}`)
-                                      : t(`from.whyNone.${source}`)
-                                  }
-                                />
-                              </div>
-                            );
-                          }
-                          const n = dataSourceCount(sourceCounts, source);
-                          return (
-                            <DropdownMenuItem
-                              key={source}
-                              data-source={source}
-                              className="py-1.5"
-                              closeOnClick={false}
-                              onClick={() => setListSource(source)}
-                            >
-                              <Icon className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])} />
-                              {name}
-                              {n === null && sourceCounts?.pending.includes(source) && (
-                                <span
-                                  aria-hidden
-                                  data-slot="source-counting"
-                                  className="ms-auto h-3 w-16 animate-pulse rounded bg-muted motion-reduce:animate-none"
-                                />
-                              )}
-                              {n !== null && (
-                                <span className="ms-auto whitespace-nowrap ps-2 text-xs tabular-nums text-muted-foreground">
-                                  {t(`from.counts.${source}`, { count: n })}
-                                </span>
-                              )}
-                              {listSource === source && <Check className="h-3.5 w-3.5" />}
+                              </span>
                             </DropdownMenuItem>
-                          );
-                        })}
-                        <DataSetsSource
-                          dataSets={sourceCounts?.dataSets ?? null}
-                          industry={industry}
-                          picked={listSource === 'data_set'}
-                          onPick={() => setListSource('data_set')}
-                          onIndustry={setPickedIndustry}
-                        />
-                      </DropdownMenuGroup>
-                      {listSource === 'fanout' ? (
-                        // ChatGPT's searches come in as it ran them: no AI, so
-                        // no stage to write them for (owner, 2026-12-24).
-                        <DropdownMenuGroup data-slot="find-prompts-fanout">
-                          <DropdownMenuSeparator />
-                          {findCount}
-                          <DropdownMenuLabel className="flex items-center justify-between gap-2">
-                            {t('from.fanoutTitle')}
-                            <InfoTip
-                              label={t('from.fanoutAboutLabel')}
-                              text={t('from.fanoutAbout')}
-                            />
-                          </DropdownMenuLabel>
-                          <DropdownMenuItem
-                            data-action="suggestions.fanoutAsSearched"
-                            className="items-start py-1.5"
-                            onClick={guard(() => void runRefresh(false), {
-                              action: tActions('suggestPrompts'),
-                            })}
-                          >
-                            <span className="grid min-w-0 gap-0.5">
-                              <span className="flex items-center gap-2 text-[13px] font-medium">
-                                {t('from.asSearched')}
-                                <Badge variant="secondary" className="text-[11px] font-medium">
-                                  {tStage('recommended')}
-                                </Badge>
-                              </span>
-                              <span className="text-xs text-muted-foreground">
-                                {t('from.asSearchedHint')}
-                              </span>
-                            </span>
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                            {t('from.fanoutSkips')}
-                          </p>
-                        </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                              {t('from.fanoutSkips')}
+                            </p>
+                          </DropdownMenuGroup>
+                        ) : (
+                          <FindStage
+                            stage={listStage}
+                            onStage={setListStage}
+                            count={findCount}
+                            onFind={guard(
+                              () => {
+                                // A brand whose industry has no set picks one first.
+                                if (listSource === 'data_set' && !industry) {
+                                  toast.error(t('from.pickIndustry'));
+                                } else void runRefresh(false, listStage);
+                              },
+                              { action: tActions('suggestPrompts') },
+                            )}
+                          />
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {canManage && !lockedPreview && (
+                    <Button
+                      onClick={guard(() => askToTrack(visible.map((s) => s.id)), {
+                        action: tActions('addPrompts'),
+                      })}
+                      disabled={adding || clearing || visible.length === 0}
+                      size="sm"
+                      variant="outline"
+                      className="gap-2"
+                      title={t('addAllTitle')}
+                    >
+                      {adding ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <FindStage
-                          stage={listStage}
-                          onStage={setListStage}
-                          count={findCount}
-                          onFind={guard(
-                            () => {
-                              // A brand whose industry has no set picks one first.
-                              if (listSource === 'data_set' && !industry) {
-                                toast.error(t('from.pickIndustry'));
-                              } else void runRefresh(false, listStage);
-                            },
-                            { action: tActions('suggestPrompts') },
-                          )}
-                        />
+                        <ListPlus className="h-3.5 w-3.5" />
                       )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {canManage && !lockedPreview && (
-                  <Button
-                    onClick={guard(() => askToTrack(visible.map((s) => s.id)), {
-                      action: tActions('addPrompts'),
-                    })}
-                    disabled={adding || clearing || visible.length === 0}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2"
-                    title={t('addAllTitle')}
-                  >
-                    {adding ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <ListPlus className="h-3.5 w-3.5" />
-                    )}
-                    {adding ? t('addingAll') : t('addAll')}
-                  </Button>
-                )}
+                      {adding ? t('addingAll') : t('addAll')}
+                    </Button>
+                  )}
 
-                {canDismiss && (
-                  <Button
-                    onClick={guard(() => setConfirmClear(true), {
-                      action: tActions('dismissSuggestions'),
-                    })}
-                    disabled={clearing || adding || visible.length === 0}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2 text-muted-foreground"
-                    title={t('clearAllTitle')}
-                  >
-                    {clearing ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-3.5 w-3.5" />
-                    )}
-                    {t('clearAll')}
-                  </Button>
-                )}
+                  {canDismiss && (
+                    <Button
+                      onClick={guard(() => setConfirmClear(true), {
+                        action: tActions('dismissSuggestions'),
+                      })}
+                      disabled={clearing || adding || visible.length === 0}
+                      size="sm"
+                      variant="outline"
+                      className="gap-2 text-muted-foreground"
+                      title={t('clearAllTitle')}
+                    >
+                      {clearing ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                      {t('clearAll')}
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </CardHeader>
-      <Dialog open={confirmAdd} onOpenChange={setConfirmAdd}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('addAllConfirm.title', { count: toTrack.length })}</DialogTitle>
-            <DialogDescription>{t('addAllConfirm.body')}</DialogDescription>
-          </DialogHeader>
-          <PlatformChips
-            label={t('addAllConfirm.platforms')}
-            choices={engineChoices}
-            picked={engines}
-            onChange={setEngines}
-          />
-          <PromptRoomLine count={toTrack.length} left={room.left} className="text-sm" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmAdd(false)}>
-              {t('addAllConfirm.cancel')}
-            </Button>
-            <AddChoice
-              onAdd={(choice) => void handleAddAll(choice)}
-              disabled={engines.length === 0}
-            />
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={confirmClear} onOpenChange={setConfirmClear}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('clearAllConfirm.title')}</DialogTitle>
-            <DialogDescription>
-              {t('clearAllConfirm.body', { count: visible.length })}
-            </DialogDescription>
-          </DialogHeader>
-          {measuredToClear > 0 && (
-            <p className="text-sm text-muted-foreground">
-              {t('clearAllConfirm.measured', { count: measuredToClear })}
-            </p>
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmClear(false)}>
-              {t('clearAllConfirm.cancel')}
-            </Button>
-            <Button onClick={() => void handleClearAll()}>{t('clearAllConfirm.confirm')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      {onTopics && <CardContent>{newTopics.content}</CardContent>}
-      {/* Kept in place under New topics, so its filters, ticks and open
-          windows are there on the way back. */}
-      <CardContent className={cn(onTopics && 'hidden')}>
-        <GenerateByTopic
-          brandId={brandId}
-          open={byTopicOpen}
-          onOpenChange={setByTopicOpen}
-          roomLeft={room.left}
-          onAdded={() => {
-            onAccepted?.();
-            room.reload();
-          }}
-          onKept={handleKept}
-          onAddTopic={onAddTopic}
-          onNoTopics={topicFirst.show}
-        />
-        <KeywordImportDialog
-          brandId={brandId}
-          language={language === brandLanguage ? undefined : language}
-          importId={importId}
-          open={importOpen}
-          onOpenChange={setImportOpen}
-          onStarted={() => setImportStarted((n) => n + 1)}
-        />
-        <KeywordImportCard
-          brandId={brandId}
-          reloadKey={importStarted}
-          canManage={canManage}
-          onWritten={() => void load({ quiet: true })}
-          onReview={setReviewing}
-          onGroups={(id) => openKeywords(id)}
-          onList={() => openKeywords(null)}
-        />
-        {/* A store's focus categories and the next in turn (scale PR 24). */}
-        <CatalogFocus brandId={brandId} canManage={canManage} />
-        {limitNote && (
-          <div
-            role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30"
-          >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
-            <div className="min-w-0 flex-1 space-y-2.5 text-sm">
-              <div>
-                <p className="font-medium text-amber-900 dark:text-amber-200">
-                  {waitingTitle(tWaiting, limitNote.added, limitNote.waiting)}
-                </p>
-                <p className="text-amber-800/80 dark:text-amber-300/80">
-                  {tWaiting('body', { count: limitNote.waiting })}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href="/dashboard/prompts/tracked"
-                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                >
-                  {t('openTracked')}
-                </Link>
-                {limitActions}
-              </div>
-            </div>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="-my-1 h-7 w-7 shrink-0 text-amber-800/80 dark:text-amber-300/80"
-              onClick={() => setLimitNote(null)}
-              aria-label={t('closeLimitNote')}
-              title={t('closeLimitNote')}
-            >
-              <X className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        )}
-        {loaded && !loading && !error && notice && (
-          <div
-            className={cn(
-              'mb-4 flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between',
-              notice.kind === 'ready' ? 'border-primary/30 bg-primary/5' : 'bg-muted/30',
-            )}
-          >
-            <div className="flex items-start gap-2.5">
-              {notice.kind === 'ready' ? (
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              ) : (
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              )}
-              <p className={notice.kind === 'ready' ? '' : 'text-muted-foreground'}>
-                {notice.kind === 'ready'
-                  ? t('notice.ready', { names: joinNames(notice.names, t) })
-                  : t('notice.waiting', { names: joinNames(notice.names, t) })}
+        </CardHeader>
+        <Dialog open={confirmAdd} onOpenChange={setConfirmAdd}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t('addAllConfirm.title', { count: toTrack.length })}</DialogTitle>
+              <DialogDescription>{t('addAllConfirm.body')}</DialogDescription>
+            </DialogHeader>
+            <PlatformChips
+              label={t('addAllConfirm.platforms')}
+              choices={engineChoices}
+              picked={engines}
+              onChange={setEngines}
+            />
+            <PromptRoomLine count={toTrack.length} left={room.left} className="text-sm" />
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConfirmAdd(false)}>
+                {t('addAllConfirm.cancel')}
+              </Button>
+              <AddChoice
+                onAdd={(choice) => void handleAddAll(choice)}
+                disabled={engines.length === 0}
+              />
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={confirmClear} onOpenChange={setConfirmClear}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t('clearAllConfirm.title')}</DialogTitle>
+              <DialogDescription>
+                {t('clearAllConfirm.body', { count: visible.length })}
+              </DialogDescription>
+            </DialogHeader>
+            {measuredToClear > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {t('clearAllConfirm.measured', { count: measuredToClear })}
               </p>
-            </div>
-            {notice.kind === 'ready' && canManage && (
-              <Button
-                onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
-                disabled={refreshing}
-                size="sm"
-                className="shrink-0 gap-2"
-              >
-                {refreshing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <RefreshCw className="h-3.5 w-3.5" />
-                )}
-                {refreshing ? t('generatingSuggestions') : t('generateNew')}
-              </Button>
             )}
-          </div>
-        )}
-        {loaded && !loading && !error && catalogLine && (
-          <div
-            data-slot="catalog-line"
-            className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
-          >
-            <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-            <span className="min-w-0 flex-1">
-              {catalogLine === 'some'
-                ? t('catalogLine.some', { count: catalogInList })
-                : t('catalogLine.next')}
-            </span>
-            {catalogLine === 'some' && sourceFilter !== 'shopping' && (
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                onClick={() => setSourceFilter('shopping')}
-              >
-                {t('catalogLine.show')}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConfirmClear(false)}>
+                {t('clearAllConfirm.cancel')}
               </Button>
-            )}
-            {catalogLine === 'next' && canManage && (
-              <Button
-                type="button"
-                size="xs"
-                variant="ghost"
-                disabled={refreshing}
-                onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
-              >
-                {t('catalogLine.find')}
-              </Button>
-            )}
-          </div>
-        )}
-        {!onTopics && !reviewing && loaded && pickingFirst && onAddList && (
-          <OwnListStrip goal={firstGoal} onAdd={onAddList} />
-        )}
-        {reviewing ? (
-          <KeywordImportReview
-            importId={reviewing}
-            suggestions={suggestions}
+              <Button onClick={() => void handleClearAll()}>{t('clearAllConfirm.confirm')}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        {onTopics && <CardContent>{newTopics.content}</CardContent>}
+        {/* Kept in place under New topics, so its filters, ticks and open
+          windows are there on the way back. */}
+        <CardContent className={cn(onTopics && 'hidden')}>
+          <GenerateByTopic
+            brandId={brandId}
+            open={byTopicOpen}
+            onOpenChange={setByTopicOpen}
             roomLeft={room.left}
-            tracking={adding}
-            canManage={canManage}
-            onTrack={askToTrack}
-            onClose={() => setReviewing(null)}
+            onAdded={() => {
+              onAccepted?.();
+              room.reload();
+            }}
+            onKept={handleKept}
+            onAddTopic={onAddTopic}
+            onNoTopics={topicFirst.show}
           />
-        ) : loading ? (
-          <div className="flex items-center justify-center py-10">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-          </div>
-        ) : error ? (
-          <SuggestionsLoadError failure={error} onRetry={load} />
-        ) : suggestions.length === 0 && refreshing && !everGenerated ? (
-          <FirstListWriting />
-        ) : suggestions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-            <p className="text-sm font-medium mb-1">{t('emptyTitle')}</p>
-            {canManage ? (
-              <>
-                <p className="text-xs text-muted-foreground mb-3 max-w-sm text-balance">
-                  {t('emptyBody')}
+          <KeywordImportDialog
+            brandId={brandId}
+            language={language === brandLanguage ? undefined : language}
+            importId={importId}
+            open={importOpen}
+            onOpenChange={setImportOpen}
+            onStarted={() => setImportStarted((n) => n + 1)}
+          />
+          <KeywordImportCard
+            brandId={brandId}
+            reloadKey={importStarted}
+            canManage={canManage}
+            onWritten={() => void load({ quiet: true })}
+            onReview={setReviewing}
+            onGroups={(id) => openKeywords(id)}
+            onList={() => openKeywords(null)}
+          />
+          {/* A store's focus categories and the next in turn (scale PR 24). */}
+          <CatalogFocus brandId={brandId} canManage={canManage} />
+          {limitNote && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
+              <div className="min-w-0 flex-1 space-y-2.5 text-sm">
+                <div>
+                  <p className="font-medium text-amber-900 dark:text-amber-200">
+                    {waitingTitle(tWaiting, limitNote.added, limitNote.waiting)}
+                  </p>
+                  <p className="text-amber-800/80 dark:text-amber-300/80">
+                    {tWaiting('body', { count: limitNote.waiting })}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href="/dashboard/prompts/tracked"
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    {t('openTracked')}
+                  </Link>
+                  {limitActions}
+                </div>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="-my-1 h-7 w-7 shrink-0 text-amber-800/80 dark:text-amber-300/80"
+                onClick={() => setLimitNote(null)}
+                aria-label={t('closeLimitNote')}
+                title={t('closeLimitNote')}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          )}
+          {loaded && !loading && !error && notice && (
+            <div
+              className={cn(
+                'mb-4 flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between',
+                notice.kind === 'ready' ? 'border-primary/30 bg-primary/5' : 'bg-muted/30',
+              )}
+            >
+              <div className="flex items-start gap-2.5">
+                {notice.kind === 'ready' ? (
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                ) : (
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                )}
+                <p className={notice.kind === 'ready' ? '' : 'text-muted-foreground'}>
+                  {notice.kind === 'ready'
+                    ? t('notice.ready', { names: joinNames(notice.names, t) })
+                    : t('notice.waiting', { names: joinNames(notice.names, t) })}
                 </p>
-                {languagePicker && <div className="mb-3">{languagePicker}</div>}
+              </div>
+              {notice.kind === 'ready' && canManage && (
                 <Button
                   onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
                   disabled={refreshing}
                   size="sm"
-                  className="gap-2"
+                  className="shrink-0 gap-2"
                 >
                   {refreshing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <RefreshCw className="h-3.5 w-3.5" />
                   )}
-                  {t('generate')}
+                  {refreshing ? t('generatingSuggestions') : t('generateNew')}
                 </Button>
+              )}
+            </div>
+          )}
+          {loaded && !loading && !error && catalogLine && (
+            <div
+              data-slot="catalog-line"
+              className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+            >
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0 flex-1">
+                {catalogLine === 'some'
+                  ? t('catalogLine.some', { count: catalogInList })
+                  : t('catalogLine.next')}
+              </span>
+              {catalogLine === 'some' && sourceFilter !== 'shopping' && (
                 <Button
-                  onClick={guard(() => setByTopicOpen(true), {
-                    action: tActions('generatePrompts'),
-                  })}
-                  size="sm"
-                  variant="outline"
-                  className="mt-2 gap-2"
-                  title={t('byTopic.buttonTitle')}
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  onClick={() => setSourceFilter('shopping')}
                 >
-                  <Tags className="h-3.5 w-3.5" />
-                  {t('byTopic.emptyButton')}
+                  {t('catalogLine.show')}
                 </Button>
+              )}
+              {catalogLine === 'next' && canManage && (
                 <Button
-                  onClick={() => openKeywords(null)}
-                  size="sm"
-                  variant="outline"
-                  className="mt-2 gap-2"
-                  data-action="suggestions.openKeywords"
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  disabled={refreshing}
+                  onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
                 >
-                  <FileUp className="h-3.5 w-3.5" />
-                  {t('keywordImport.emptyButton')}
+                  {t('catalogLine.find')}
                 </Button>
-                {canUseHub && (
+              )}
+            </div>
+          )}
+          {!onTopics && !reviewing && loaded && pickingFirst && onAddList && (
+            <OwnListStrip goal={firstGoal} onAdd={onAddList} />
+          )}
+          {reviewing ? (
+            <KeywordImportReview
+              importId={reviewing}
+              suggestions={suggestions}
+              roomLeft={room.left}
+              tracking={adding}
+              canManage={canManage}
+              onTrack={askToTrack}
+              onClose={() => setReviewing(null)}
+            />
+          ) : loading ? (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : error ? (
+            <SuggestionsLoadError failure={error} onRetry={load} />
+          ) : suggestions.length === 0 && refreshing && !everGenerated ? (
+            <FirstListWriting />
+          ) : suggestions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
+              <p className="text-sm font-medium mb-1">{t('emptyTitle')}</p>
+              {canManage ? (
+                <>
+                  <p className="text-xs text-muted-foreground mb-3 max-w-sm text-balance">
+                    {t('emptyBody')}
+                  </p>
+                  {languagePicker && <div className="mb-3">{languagePicker}</div>}
                   <Button
-                    onClick={guard(() => setHubOpen(true), {
-                      action: tActions('suggestPrompts'),
+                    onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
+                    disabled={refreshing}
+                    size="sm"
+                    className="gap-2"
+                  >
+                    {refreshing ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5" />
+                    )}
+                    {t('generate')}
+                  </Button>
+                  <Button
+                    onClick={guard(() => setByTopicOpen(true), {
+                      action: tActions('generatePrompts'),
                     })}
                     size="sm"
                     variant="outline"
                     className="mt-2 gap-2"
+                    title={t('byTopic.buttonTitle')}
                   >
-                    <Building2 className="h-3.5 w-3.5" />
-                    {t('businessHub.button')}
+                    <Tags className="h-3.5 w-3.5" />
+                    {t('byTopic.emptyButton')}
                   </Button>
-                )}
-              </>
-            ) : (
-              <p className="text-xs text-muted-foreground max-w-sm">
-                {tManagers('suggestPrompts')}
-              </p>
-            )}
-          </div>
-        ) : (
-          // The rows scroll inside the card, under their headings, so the
-          // title, search and toolbar above stay in view down a long list, as
-          // Tracked Prompts' do (owner, 11 Dec 2026).
-          <>
-            <div
-              ref={rowsScroll}
-              data-slot="suggestions-scroll"
-              className="@container max-h-[calc(100dvh-12rem)] space-y-2 overflow-auto"
-            >
-              {/* Column headings, so the source column reads as a column rather
+                  <Button
+                    onClick={() => openKeywords(null)}
+                    size="sm"
+                    variant="outline"
+                    className="mt-2 gap-2"
+                    data-action="suggestions.openKeywords"
+                  >
+                    <FileUp className="h-3.5 w-3.5" />
+                    {t('keywordImport.emptyButton')}
+                  </Button>
+                  {canUseHub && (
+                    <Button
+                      onClick={guard(() => setHubOpen(true), {
+                        action: tActions('suggestPrompts'),
+                      })}
+                      size="sm"
+                      variant="outline"
+                      className="mt-2 gap-2"
+                    >
+                      <Building2 className="h-3.5 w-3.5" />
+                      {t('businessHub.button')}
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground max-w-sm">
+                  {tManagers('suggestPrompts')}
+                </p>
+              )}
+            </div>
+          ) : (
+            // The rows scroll inside the card, under their headings, so the
+            // title, search and toolbar above stay in view down a long list, as
+            // Tracked Prompts' do (owner, 11 Dec 2026).
+            <>
+              <div
+                ref={rowsScroll}
+                data-slot="suggestions-scroll"
+                className="@container max-h-[calc(100dvh-12rem)] space-y-2 overflow-auto"
+              >
+                {/* Column headings, so the source column reads as a column rather
                 than as loose badges beside the text. They follow the card's
                 own width, not the window's: with the sidebar and Chat open the
                 card is narrow and the row stacks instead (owner, 24 Dec 2026). */}
-              <div className="sticky top-0 z-10 hidden gap-3 bg-card px-3 py-1 text-xs text-muted-foreground @3xl:grid @3xl:grid-cols-[2.25rem_minmax(0,1fr)_18rem_5rem]">
-                <span />
-                <span>{tCommon('prompt')}</span>
-                <span>{t('source')}</span>
-                <span />
-              </div>
+                <div className="sticky top-0 z-10 hidden gap-3 bg-card px-3 py-1 text-xs text-muted-foreground @3xl:grid @3xl:grid-cols-[2.25rem_minmax(0,1fr)_18rem_5rem]">
+                  <span />
+                  <span>{tCommon('prompt')}</span>
+                  <span>{t('source')}</span>
+                  <span />
+                </div>
 
-              {visible.length === 0 && lockedRows.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
-              ) : (
-                <ul className="space-y-2">
-                  {visible.slice(pager.start, pager.end).map((s, i) => {
-                    const index = pager.start + i;
-                    const batch = batchFor(index);
-                    return (
-                      <Fragment key={s.id}>
-                        {batch && (
-                          // A heading for each list once the tab holds more than
-                          // one: the newest on top (owner, 2026-12-22).
-                          <li
-                            data-slot="suggestion-batch"
-                            className="flex items-center gap-2 pt-2 text-xs text-muted-foreground first:pt-0"
-                          >
-                            <span className="font-medium text-foreground">
-                              {t(batch.newest ? 'batch.newest' : 'batch.earlier', {
-                                when: formatBatch.dateTime(new Date(batch.at), {
-                                  dateStyle: 'medium',
-                                  timeStyle: 'short',
-                                }),
-                              })}
-                            </span>
-                            <Badge variant="secondary" className="tabular-nums">
-                              {batch.count}
-                            </Badge>
-                            <span aria-hidden className="h-px flex-1 bg-border" />
-                          </li>
-                        )}
-                        <SuggestionRow
-                          suggestion={s}
-                          number={index + 1}
-                          text={textOf(s)}
-                          edited={editedTexts[s.id] !== undefined}
-                          busy={pendingId === s.id}
-                          canManage={canManage}
-                          canDismiss={canDismiss}
-                          lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
-                          planFull={room.left === 0 && !trialFull}
-                          onPlans={plansAtLimit ? openPlans : undefined}
-                          onText={keepText}
-                          onAccept={acceptRow}
-                          onDismiss={dismissRow}
-                        />
-                      </Fragment>
-                    );
-                  })}
-                </ul>
-              )}
-              {lockedPreview && lockedRows.length > 0 && pager.page === pager.totalPages - 1 && (
-                <LockedSuggestions
-                  brandId={brandId}
-                  rows={lockedRows}
-                  from={visible.length + 1}
-                  preview={lockedPreview}
-                  upgrade={upgradeButton}
-                />
-              )}
-            </div>
-            <TablePager
-              page={pager.page}
-              totalPages={pager.totalPages}
-              total={visible.length}
-              start={pager.start}
-              end={pager.end}
-              onPage={goToPage}
-              pageSize={pageSize}
-              onPageSize={setPageSize}
+                {visible.length === 0 && lockedRows.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {visible.slice(pager.start, pager.end).map((s, i) => {
+                      const index = pager.start + i;
+                      const batch = batchFor(index);
+                      return (
+                        <Fragment key={s.id}>
+                          {batch && (
+                            // A heading for each list once the tab holds more than
+                            // one: the newest on top (owner, 2026-12-22).
+                            <li
+                              data-slot="suggestion-batch"
+                              className="flex items-center gap-2 pt-2 text-xs text-muted-foreground first:pt-0"
+                            >
+                              <span className="font-medium text-foreground">
+                                {t(batch.newest ? 'batch.newest' : 'batch.earlier', {
+                                  when: formatBatch.dateTime(new Date(batch.at), {
+                                    dateStyle: 'medium',
+                                    timeStyle: 'short',
+                                  }),
+                                })}
+                              </span>
+                              <Badge variant="secondary" className="tabular-nums">
+                                {batch.count}
+                              </Badge>
+                              <span aria-hidden className="h-px flex-1 bg-border" />
+                            </li>
+                          )}
+                          <SuggestionRow
+                            suggestion={s}
+                            number={index + 1}
+                            text={textOf(s)}
+                            edited={editedTexts[s.id] !== undefined}
+                            busy={pendingId === s.id}
+                            canManage={canManage}
+                            canDismiss={canDismiss}
+                            lockedAt={lockedPreview ? lockedPreview.maxPrompts : null}
+                            planFull={room.left === 0 && !trialFull}
+                            onPlans={plansAtLimit ? openPlans : undefined}
+                            onText={keepText}
+                            onAccept={acceptRow}
+                            onDismiss={dismissRow}
+                          />
+                        </Fragment>
+                      );
+                    })}
+                  </ul>
+                )}
+                {lockedPreview && lockedRows.length > 0 && pager.page === pager.totalPages - 1 && (
+                  <LockedSuggestions
+                    brandId={brandId}
+                    rows={lockedRows}
+                    from={visible.length + 1}
+                    preview={lockedPreview}
+                    upgrade={upgradeButton}
+                  />
+                )}
+              </div>
+              <TablePager
+                page={pager.page}
+                totalPages={pager.totalPages}
+                total={visible.length}
+                start={pager.start}
+                end={pager.end}
+                onPage={goToPage}
+                pageSize={pageSize}
+                onPageSize={setPageSize}
+              />
+            </>
+          )}
+          {!onTopics && loaded && countsFirst && (
+            <FirstPromptsBar
+              key={brandId}
+              brandId={brandId}
+              picked={firstPicked}
+              goal={firstGoal}
+              platforms={
+                firstEngines
+                  ? [...PROMPT_SCRAPERS, ...ALL_MODELS]
+                      .filter((e) =>
+                        [...firstEngines.platforms, ...firstEngines.models].includes(e.id),
+                      )
+                      .map((e) => e.label)
+                  : []
+              }
+              busy={adding}
+              onPlatforms={async () => {
+                const next = await askPlatforms(1, { keep: true });
+                if (next) setFirstEngines(next);
+              }}
+              onPickRest={
+                pickable.length > 0
+                  ? guard(() => void handlePickRest(), { action: tActions('addPrompts') })
+                  : null
+              }
             />
-          </>
-        )}
-        {!onTopics && loaded && countsFirst && (
-          <FirstPromptsBar
-            key={brandId}
-            brandId={brandId}
-            picked={firstPicked}
-            goal={firstGoal}
-            platforms={
-              firstEngines
-                ? [...PROMPT_SCRAPERS, ...ALL_MODELS]
-                    .filter((e) =>
-                      [...firstEngines.platforms, ...firstEngines.models].includes(e.id),
-                    )
-                    .map((e) => e.label)
-                : []
-            }
-            busy={adding}
-            onPlatforms={async () => {
-              const next = await askPlatforms(1, { keep: true });
-              if (next) setFirstEngines(next);
-            }}
-            onPickRest={
-              pickable.length > 0
-                ? guard(() => void handlePickRest(), { action: tActions('addPrompts') })
-                : null
-            }
-          />
-        )}
-        {plansAtLimit && (
-          <TrialPlansDialog
-            open={plansOpen}
-            onOpenChange={setPlansOpen}
-            max={room.max ?? lockedPreview?.maxPrompts ?? firstGoal}
-          />
-        )}
-        {topicFirst.dialog}
-        {!onTopics && loaded && suggestions.length > 0 && room.read && (
-          <FirstListWelcome
-            brandId={brandId}
-            count={suggestions.length}
-            room={room.left}
-            platforms={visibleScrapers.map((e) => e.label)}
-          />
-        )}
-        {rulesOpen && (
-          <PromptRulesDialog
-            brandId={brandId}
-            onClose={() => {
-              setRulesOpen(false);
-              setFindOpen(true);
-            }}
-          />
-        )}
-        {picking && (
-          <SuggestionPicksDialog
-            brandId={brandId}
-            tabs={pickTabs}
-            initial={picks}
-            onCancel={() => setPicking(false)}
-            onFind={(picked) => {
-              setPicking(false);
-              setPicks(picked);
-              setListSource('picked');
-              void runRefresh(false, 'balanced', suggestionFrom('picked', picked));
-            }}
-          />
-        )}
-        {canUseHub && (
-          <BusinessHubTopicsDialog
-            brandId={brandId}
-            open={hubOpen}
-            onOpenChange={setHubOpen}
-            onAdded={handleHubAdded}
-            onNoTopics={topicFirst.show}
-          />
-        )}
-      </CardContent>
-    </Card>
+          )}
+          {plansAtLimit && (
+            <TrialPlansDialog
+              open={plansOpen}
+              onOpenChange={setPlansOpen}
+              max={room.max ?? lockedPreview?.maxPrompts ?? firstGoal}
+            />
+          )}
+          {topicFirst.dialog}
+          {!onTopics && loaded && suggestions.length > 0 && room.read && (
+            <FirstListWelcome
+              brandId={brandId}
+              count={suggestions.length}
+              room={room.left}
+              platforms={visibleScrapers.map((e) => e.label)}
+            />
+          )}
+          {rulesOpen && (
+            <PromptRulesDialog
+              brandId={brandId}
+              onClose={() => {
+                setRulesOpen(false);
+                setFindOpen(true);
+              }}
+            />
+          )}
+          {picking && (
+            <SuggestionPicksDialog
+              brandId={brandId}
+              tabs={pickTabs}
+              initial={picks}
+              onCancel={() => setPicking(false)}
+              onFind={(picked) => {
+                setPicking(false);
+                setPicks(picked);
+                setListSource('picked');
+                void runRefresh(false, 'balanced', suggestionFrom('picked', picked));
+              }}
+            />
+          )}
+          {canUseHub && (
+            <BusinessHubTopicsDialog
+              brandId={brandId}
+              open={hubOpen}
+              onOpenChange={setHubOpen}
+              onAdded={handleHubAdded}
+              onNoTopics={topicFirst.show}
+            />
+          )}
+        </CardContent>
+      </Card>
+      {writingPlans}
+    </WritingLimitProvider>
   );
 }

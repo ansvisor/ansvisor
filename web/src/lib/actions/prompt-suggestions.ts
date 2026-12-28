@@ -30,6 +30,11 @@ import {
 } from '@/lib/prompts/suggestion-export';
 import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
 import {
+  isWritingRefusal,
+  type WritingRefusal,
+  type WritingUsage,
+} from '@/lib/prompts/writing-limits';
+import {
   NO_CATALOG,
   NO_SOURCE_DATA,
   pendingSources,
@@ -257,7 +262,12 @@ export type RefreshPromptSuggestionsResult =
   | { ok: true; suggestions: PromptSuggestion[]; lockedPreview: LockedPreview | null }
   | {
       ok: false;
-      failure: typeof NO_TOPICS | typeof LIST_FULL | typeof NO_CATALOG | typeof NO_SOURCE_DATA;
+      failure:
+        | typeof NO_TOPICS
+        | typeof LIST_FULL
+        | typeof NO_CATALOG
+        | typeof NO_SOURCE_DATA
+        | WritingRefusal;
     }
   | ReadFailure;
 
@@ -305,6 +315,7 @@ export async function refreshPromptSuggestions(
       if (body.code === LIST_FULL) return { ok: false, failure: LIST_FULL };
       if (body.code === NO_CATALOG) return { ok: false, failure: NO_CATALOG };
       if (body.code === NO_SOURCE_DATA) return { ok: false, failure: NO_SOURCE_DATA };
+      if (isWritingRefusal(body.code)) return { ok: false, failure: body.code };
       return {
         ok: false,
         failure: apiFailure(res.status, body),
@@ -319,6 +330,39 @@ export async function refreshPromptSuggestions(
   } catch {
     // No answer, or one cut off: a dropped connection.
     return NO_ANSWER;
+  }
+}
+
+/**
+ * The month's allowance of prompts AI writes for the brand's workspace
+ * (owner, 2026-12-28). Null self-hosted, which has none, and when it can't
+ * be read: the page then shows no count.
+ */
+export async function getWritingUsage(brandId: string): Promise<WritingUsage | null> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return null;
+  try {
+    const res = await fetch(
+      `${AEO_SERVER_URL}/api/prompts/suggestions/${encodeURIComponent(brandId)}/writing-usage`,
+      { headers: { Authorization: `Bearer ${session.access_token}` } },
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as Partial<WritingUsage>;
+    if (typeof body.limit !== 'number' || typeof body.used !== 'number' || !body.resetsAt) {
+      return null;
+    }
+    return {
+      limit: body.limit,
+      used: body.used,
+      remaining: body.remaining ?? Math.max(0, body.limit - body.used),
+      enabled: body.enabled !== false,
+      resetsAt: body.resetsAt,
+    };
+  } catch {
+    return null;
   }
 }
 

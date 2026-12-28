@@ -20691,6 +20691,23 @@
     "presenceRate": "Taxa de presença",
     "gaps": "Lacunas de Conteúdo",
     "suggestions": {
+      "writing": {
+        "used": "{used} de {limit} prompts escritos neste mês",
+        "left": "{left, plural, one {Resta #} other {Restam #}} neste mês; é o que será escrito.",
+        "none": "Os {limit, number} prompts deste mês já foram escritos. A contagem recomeça em {date}.",
+        "noneShort": "Os prompts deste mês já foram escritos.",
+        "askAdmin": "Peça um plano maior a um administrador do seu espaço de trabalho.",
+        "off": "A escrita de prompts com IA está desativada no momento para o seu espaço de trabalho.",
+        "contact": "Fale conosco",
+        "aboutLabel": "O que conta",
+        "about": "Prompts que a IA escreve por tópico, a partir das suas palavras-chave e ao buscar novos prompts. Os que você digita ou importa não contam. Recomeça em {date}.",
+        "planTitle": "Os {limit, number} prompts deste mês já foram escritos",
+        "planBody": "A contagem recomeça em {date}. Um plano maior escreve mais todo mês.",
+        "planLine": "{count, number} prompts escritos por IA por mês",
+        "customLine": "Seu próprio número de prompts escritos por IA",
+        "current": "Seu plano",
+        "notNow": "Agora não"
+      },
       "rules": {
         "title": "Suas regras",
         "applied": "{count, plural, one {# regra se aplica} other {# regras se aplicam}}",
@@ -30882,6 +30899,29 @@
       "saved": "Os prompts agora podem rodar até {runs} vezes por dia.",
       "turnedOff": "Execuções por dia desativado: cada prompt roda uma vez por dia."
     },
+    "promptWriting": {
+      "title": "Escrita de prompts",
+      "description": "Prompts que a IA escreve quando alguém desta conta pede: por tópico, a partir de palavras-chave e ao buscar novos prompts.",
+      "used": "{used} de {limit} escritos neste mês · recomeça em {date}",
+      "source": "Origem",
+      "prompts": "Prompts",
+      "cost": "Custo para nós",
+      "sources": {
+        "find": "Buscar novos prompts",
+        "topics": "Por tópico",
+        "keywords": "Palavras-chave próprias"
+      },
+      "total": "Total",
+      "monthly": "Por mês",
+      "planDefault": "Plano: {count, number}",
+      "extra": "Extra neste mês",
+      "on": "Ativada",
+      "off": "Desativada",
+      "save": "Salvar",
+      "saved": "Salvo.",
+      "invalid": "Digite um número inteiro de até {max, number}.",
+      "note": "Deixe o mês vazio para usar o número do plano. O extra termina em {date}. Desativada, a escrita para; nada é excluído."
+    },
     "weeklyTracking": {
       "title": "Monitoramento semanal",
       "description": "Permite que esta conta rode prompts uma vez por semana. Um prompt semanal conta como um quinto de localização de prompt.",
@@ -31034,6 +31074,10 @@
       "accountStarted": "Reativou a conta ({status})",
       "automationChanged": "Alterou as tarefas automáticas",
       "dailyRunsChanged": "Alterou as execuções por dia de {from} para {to}",
+      "promptWritingOn": "Ativou a escrita de prompts",
+      "promptWritingOff": "Desativou a escrita de prompts",
+      "promptWritingMonthly": "Alterou os prompts escritos por mês de {from, plural, =-1 {padrão do plano} other {{from, number}}} para {to, plural, =-1 {padrão do plano} other {{to, number}}}",
+      "promptWritingExtra": "Alterou os prompts extras deste mês de {from, number} para {to, number}",
       "weeklyTrackingChanged": "Alterou o monitoramento semanal de {from, select, on {ativado} off {desativado} other {padrão do plano}} para {to, select, on {ativado} off {desativado} other {padrão do plano}}",
       "limitChanged": "Alterou {limit} de {from} para {to}",
       "ssoConnected": "Conectou o login corporativo ({domains})",

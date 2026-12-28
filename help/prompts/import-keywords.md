@@ -99,6 +99,6 @@ With 10 prompts or more, they cover different needs, budgets, places and stages,
 
 ## Limits and AI usage
 
-A round writes up to your plan's limit; the window says how many groups wait. A brand can write up to ten rounds and group up to ten lists a day. Your lists hold up to 50,000 keywords together; past that, the oldest list with nothing written goes.
+A round writes up to 100 prompts, 50 on a plan that tracks up to 50 prompts and in a free trial, and 250 on Enterprise. They count toward the prompts AI writes a month; the window says how many are written and how many groups wait. A brand can write up to ten rounds and group up to ten lists a day. Your lists hold up to 50,000 keywords together; past that, the oldest list with nothing written goes.
 
 Writing prompts counts toward this month's AI usage, and the window says about how much the groups you ticked take. If the AI usage runs out, prompts written so far stay and the rest wait. Your keywords are kept for 30 days after you last add some or write prompts from them.

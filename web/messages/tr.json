@@ -20681,6 +20681,23 @@
     "presenceRate": "Bulunma Oranı",
     "gaps": "İçerik Açıkları",
     "suggestions": {
+      "writing": {
+        "used": "Bu ay {used} / {limit} prompt yazıldı",
+        "left": "Bu ay {left} prompt kaldı, o kadarı yazılacak.",
+        "none": "Bu ayın {limit, number} promptu yazıldı. Sayaç {date} tarihinde sıfırlanır.",
+        "noneShort": "Bu ayın promptları yazıldı.",
+        "askAdmin": "Daha büyük bir plan için çalışma alanınızın yöneticisine danışın.",
+        "off": "Yapay zekâ ile prompt yazma, çalışma alanınız için şu an kapalı.",
+        "contact": "Bize yazın",
+        "aboutLabel": "Neler sayılır",
+        "about": "Yapay zekânın konuya göre, anahtar kelimelerinizden ve “Yeni prompt bul” ile yazdığı promptlar sayılır. Kendi yazdığınız veya içe aktardığınız promptlar sayılmaz. Sayaç {date} tarihinde sıfırlanır.",
+        "planTitle": "Bu ayın {limit, number} promptu yazıldı",
+        "planBody": "Sayaç {date} tarihinde sıfırlanır. Daha büyük bir plan her ay daha fazlasını yazar.",
+        "planLine": "Ayda yapay zekânın yazdığı {count, number} prompt",
+        "customLine": "Yapay zekânın yazacağı prompt sayısı size özel",
+        "current": "Planınız",
+        "notNow": "Şimdi değil"
+      },
       "rules": {
         "title": "Kurallarınız",
         "applied": "{count, plural, one {# kural uygulanacak} other {# kural uygulanacak}}",
@@ -30872,6 +30889,29 @@
       "saved": "Prompt'lar artık günde en fazla {runs} kez çalışabilir.",
       "turnedOff": "Günlük çalıştırma sayısı kapalı: her Prompt günde bir kez çalışır."
     },
+    "promptWriting": {
+      "title": "Prompt yazma",
+      "description": "Bu hesaptaki biri istediğinde yapay zekânın yazdığı promptlar: konuya göre, anahtar kelimelerden ve “Yeni prompt bul” ile.",
+      "used": "Bu ay {used} / {limit} yazıldı · {date} tarihinde sıfırlanır",
+      "source": "Kaynak",
+      "prompts": "Prompt",
+      "cost": "Bize maliyeti",
+      "sources": {
+        "find": "Yeni prompt bul",
+        "topics": "Konuya göre",
+        "keywords": "Kendi anahtar kelimeleri"
+      },
+      "total": "Toplam",
+      "monthly": "Aylık",
+      "planDefault": "Plan: {count, number}",
+      "extra": "Bu ay ek",
+      "on": "Açık",
+      "off": "Kapalı",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "invalid": "En fazla {max, number} olan bir tam sayı girin.",
+      "note": "Planın sayısı için aylık alanı boş bırakın. Ek hak {date} tarihinde biter. Kapalı, yeni yazmayı durdurur; hiçbir şey silinmez."
+    },
     "weeklyTracking": {
       "title": "Haftalık takip",
       "description": "Bu hesabın Prompt'ları haftada bir çalıştırmasına izin verir. Haftalık bir Prompt, bir Prompt konumunun beşte biri sayılır.",
@@ -31024,6 +31064,10 @@
       "accountStarted": "Hesap yeniden başlatıldı ({status})",
       "automationChanged": "Otomatik işler değiştirildi",
       "dailyRunsChanged": "Günlük çalıştırma sayısı değişti: {from} → {to}",
+      "promptWritingOn": "Prompt yazmayı açtı",
+      "promptWritingOff": "Prompt yazmayı kapattı",
+      "promptWritingMonthly": "Aylık yazılan prompt sayısı değişti: {from, plural, =-1 {planınki} other {{from, number}}} → {to, plural, =-1 {planınki} other {{to, number}}}",
+      "promptWritingExtra": "Bu ayın ek promptları değişti: {from, number} → {to, number}",
       "weeklyTrackingChanged": "Haftalık takip değişti: {from, select, on {açık} off {kapalı} other {plan varsayılanı}} → {to, select, on {açık} off {kapalı} other {plan varsayılanı}}",
       "limitChanged": "{limit} değişti: {from} → {to}",
       "ssoConnected": "Şirket girişi bağlandı ({domains})",
