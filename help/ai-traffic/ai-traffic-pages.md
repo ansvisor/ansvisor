@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [no ai traffic, cited not clicked, broken ai links, untracked google searches, untracked google queries, own brand name search, showing the last 28 days, pages]
 synonyms: [pages without ai visits, 404 from ai, redirect suggestions, ai taking google clicks]
 plan: all
-updated: 2026-12-26
+updated: 2026-12-28
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -20,6 +20,8 @@ The **Pages** tab of **AI Traffic & Revenue** answers which pages get AI visits,
 - **Traffic, no prompt**: pages AI assistants sent visitors to that no tracked prompt's answer cited.
 - **Broken AI links**: pages AI visitors landed on that don't exist.
 - **All pages**: every page with AI visits, citations, traffic or a sitemap entry in the range.
+
+When Google Analytics runs inside a Shopify custom pixel, it reports the pixel's own long address. Ansvisor reads it as the page the visitor was on, and adds both together. This also covers days already stored.
 
 ## Next steps from a page
 
