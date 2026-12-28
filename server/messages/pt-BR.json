@@ -248,6 +248,37 @@
       "button": "Abrir esta semana →",
       "why": "Toda segunda-feira: visibilidade, tráfego de IA, ações, a Central de ações e rascunhos em um só resumo. Ative ou desative seções em",
       "revenueNoCurrency": "{amount} (moeda ainda não conhecida)"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# mudança brusca} other {# mudanças bruscas}} nas respostas da IA",
+      "title": "{count, plural, one {Uma mudança brusca} other {# mudanças bruscas}} para {brand}",
+      "line": "Verificado após a última execução da marca, em {day}. Cada mudança se manteve nos últimos 3 ou 7 dias, em comparação com os 28 dias anteriores.",
+      "counts": "{up} em alta · {down} em queda",
+      "you": "sua marca",
+      "rival": "{name}",
+      "aRival": "um concorrente",
+      "metrics": {
+        "visibility": "Visibilidade",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Sentimento negativo",
+        "average_position": "Posição média",
+        "citation_share": "Participação nas citações"
+      },
+      "windows": {
+        "3d": "últimos 3 dias",
+        "7d": "últimos 7 dias"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, subiu de {baseline} ({window}, {answers} respostas).",
+        "fell": "{platform}: {subject}, {metric} {current}, caiu de {baseline} ({window}, {answers} respostas).",
+        "worse": "{platform}: {subject}, {metric} piorou {change} posições, {baseline} → {current} ({window}, {answers} respostas).",
+        "better": "{platform}: {subject}, {metric} melhorou {change} posições, {baseline} → {current} ({window}, {answers} respostas)."
+      },
+      "more": "{count, plural, one {E mais # mudança} other {E mais # mudanças}} em Visibilidade da marca.",
+      "button": "Ver as mudanças",
+      "why": "Você recebe este e-mail porque os Alertas de mudança estão ativados para {brand}. No máximo um por dia.",
+      "summaryWeek": "Mudanças bruscas desta semana, cada uma mantida por vários dias:",
+      "summaryMonth": "Mudanças bruscas"
     }
   },
   "autoAudit": {

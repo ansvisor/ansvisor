@@ -248,6 +248,37 @@
       "button": "Deze week openen →",
       "why": "Elke maandag: zichtbaarheid, AI-verkeer, acties, het Actiecentrum en concepten in één overzicht. Zet onderdelen aan of uit:",
       "revenueNoCurrency": "{amount} (valuta nog niet bekend)"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# sterke verandering} other {# sterke veranderingen}} in AI-antwoorden",
+      "title": "{count, plural, one {Een sterke verandering} other {# sterke veranderingen}} voor {brand}",
+      "line": "Gecontroleerd na de laatste run van het merk op {day}. Elke verandering hield aan over de laatste 3 of 7 dagen, vergeleken met de 28 dagen ervoor.",
+      "counts": "{up} omhoog · {down} omlaag",
+      "you": "uw merk",
+      "rival": "{name}",
+      "aRival": "een concurrent",
+      "metrics": {
+        "visibility": "Zichtbaarheid",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Negatief sentiment",
+        "average_position": "Gemiddelde positie",
+        "citation_share": "Bronaandeel"
+      },
+      "windows": {
+        "3d": "laatste 3 dagen",
+        "7d": "laatste 7 dagen"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, gestegen van {baseline} ({window}, {answers} antwoorden).",
+        "fell": "{platform}: {subject}, {metric} {current}, gedaald van {baseline} ({window}, {answers} antwoorden).",
+        "worse": "{platform}: {subject}, {metric} {change} plaatsen slechter, {baseline} → {current} ({window}, {answers} antwoorden).",
+        "better": "{platform}: {subject}, {metric} {change} plaatsen beter, {baseline} → {current} ({window}, {answers} antwoorden)."
+      },
+      "more": "{count, plural, one {En nog # verandering} other {En nog # veranderingen}} bij Merkzichtbaarheid.",
+      "button": "Bekijk de veranderingen",
+      "why": "U ontvangt dit omdat Veranderingsmeldingen aanstaan voor {brand}. Hoogstens één per dag.",
+      "summaryWeek": "Sterke veranderingen van deze week, elk meerdere dagen aangehouden:",
+      "summaryMonth": "Sterke veranderingen"
     }
   },
   "autoAudit": {

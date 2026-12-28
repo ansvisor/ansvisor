@@ -248,6 +248,37 @@
       "button": "فتح هذا الأسبوع ←",
       "why": "كل يوم اثنين: الظهور، وزيارات الذكاء الاصطناعي، والإجراءات، ومركز الإجراءات، والمسودات في ملخص واحد. شغّل الأقسام أو أوقفها من",
       "revenueNoCurrency": "{amount} (العملة غير معروفة بعد)"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {تغيّر حاد واحد} two {تغيّران حادّان} few {# تغيّرات حادة} many {# تغيّرًا حادًا} other {# تغيّر حاد}} في إجابات الذكاء الاصطناعي",
+      "title": "{count, plural, one {تغيّر حاد} two {تغيّران حادّان} few {# تغيّرات حادة} many {# تغيّرًا حادًا} other {# تغيّر حاد}} لعلامة {brand}",
+      "line": "جرى التحقق بعد آخر تشغيل للعلامة في {day}. استمر كل تغيّر خلال آخر 3 أو 7 أيام مقارنة بالأيام الـ 28 السابقة.",
+      "counts": "{up} صعود · {down} هبوط",
+      "you": "علامتك",
+      "rival": "{name}",
+      "aRival": "أحد المنافسين",
+      "metrics": {
+        "visibility": "الظهور",
+        "share_of_voice": "حصة الصوت",
+        "negative_sentiment": "المشاعر السلبية",
+        "average_position": "متوسط الترتيب",
+        "citation_share": "حصة الاستشهادات"
+      },
+      "windows": {
+        "3d": "آخر 3 أيام",
+        "7d": "آخر 7 أيام"
+      },
+      "item": {
+        "rose": "{platform}: {subject}، {metric} {current}، ارتفاعًا من {baseline} ({window}، {answers} إجابة).",
+        "fell": "{platform}: {subject}، {metric} {current}، انخفاضًا من {baseline} ({window}، {answers} إجابة).",
+        "worse": "{platform}: {subject}، تراجع {metric} بمقدار {change} مراكز، {baseline} → {current} ({window}، {answers} إجابة).",
+        "better": "{platform}: {subject}، تحسّن {metric} بمقدار {change} مراكز، {baseline} → {current} ({window}، {answers} إجابة)."
+      },
+      "more": "{count, plural, one {وتغيّر آخر} two {وتغيّران آخران} few {و# تغيّرات أخرى} many {و# تغيّرًا آخر} other {و# تغيّر آخر}} في ظهور العلامة التجارية.",
+      "button": "عرض التغيّرات",
+      "why": "تصلك هذه الرسالة لأن تنبيهات التغيّر مفعّلة لعلامة {brand}. رسالة واحدة يوميًا كحد أقصى.",
+      "summaryWeek": "التغيّرات الحادة هذا الأسبوع، واستمر كل منها عدة أيام:",
+      "summaryMonth": "تغيّرات حادة"
     }
   },
   "autoAudit": {

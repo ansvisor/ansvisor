@@ -248,6 +248,37 @@
       "button": "Ouvrir cette semaine →",
       "why": "Chaque lundi : visibilité, trafic IA, actions, Centre d'actions et brouillons dans un seul résumé. Activez ou désactivez chaque section ici :",
       "revenueNoCurrency": "{amount} (devise pas encore connue)"
+    },
+    "changeAlerts": {
+      "subject": "{brand} : {count, plural, one {# changement marqué} other {# changements marqués}} dans les réponses de l’IA",
+      "title": "{count, plural, one {Un changement marqué} other {# changements marqués}} pour {brand}",
+      "line": "Vérifié après la dernière exécution de la marque, le {day}. Chaque changement s’est maintenu sur les 3 ou 7 derniers jours, par rapport aux 28 jours précédents.",
+      "counts": "{up} en hausse · {down} en baisse",
+      "you": "votre marque",
+      "rival": "{name}",
+      "aRival": "un concurrent",
+      "metrics": {
+        "visibility": "Visibilité",
+        "share_of_voice": "Part de voix",
+        "negative_sentiment": "Sentiment négatif",
+        "average_position": "Position moyenne",
+        "citation_share": "Part des citations"
+      },
+      "windows": {
+        "3d": "3 derniers jours",
+        "7d": "7 derniers jours"
+      },
+      "item": {
+        "rose": "{platform} : {subject}, {metric} {current}, en hausse depuis {baseline} ({window}, {answers} réponses).",
+        "fell": "{platform} : {subject}, {metric} {current}, en baisse depuis {baseline} ({window}, {answers} réponses).",
+        "worse": "{platform} : {subject}, {metric} en recul de {change} places, {baseline} → {current} ({window}, {answers} réponses).",
+        "better": "{platform} : {subject}, {metric} en progrès de {change} places, {baseline} → {current} ({window}, {answers} réponses)."
+      },
+      "more": "{count, plural, one {Et # autre changement} other {Et # autres changements}} dans Visibilité de la marque.",
+      "button": "Voir les changements",
+      "why": "Vous recevez cet e-mail car les alertes de changement sont activées pour {brand}. Un par jour au maximum.",
+      "summaryWeek": "Changements marqués de la semaine, chacun maintenu plusieurs jours :",
+      "summaryMonth": "Changements marqués"
     }
   },
   "autoAudit": {

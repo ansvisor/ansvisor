@@ -248,6 +248,37 @@
       "button": "打开本周概览 →",
       "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分：",
       "revenueNoCurrency": "{amount}（币种尚不清楚）"
+    },
+    "changeAlerts": {
+      "subject": "{brand}：AI 回答中有 {count} 项显著变化",
+      "title": "{brand} 有 {count} 项显著变化",
+      "line": "在品牌 {day} 的最近一次运行后检查。每项变化都在最近 3 天或 7 天持续，并与之前 28 天相比。",
+      "counts": "上升 {up} · 下降 {down}",
+      "you": "你的品牌",
+      "rival": "{name}",
+      "aRival": "某个竞争对手",
+      "metrics": {
+        "visibility": "可见度",
+        "share_of_voice": "声量份额",
+        "negative_sentiment": "负面情感",
+        "average_position": "平均排名",
+        "citation_share": "引用份额"
+      },
+      "windows": {
+        "3d": "最近 3 天",
+        "7d": "最近 7 天"
+      },
+      "item": {
+        "rose": "{platform}：{subject}，{metric} {current}，较 {baseline} 上升 ({window}，{answers} 个回答)。",
+        "fell": "{platform}：{subject}，{metric} {current}，较 {baseline} 下降 ({window}，{answers} 个回答)。",
+        "worse": "{platform}：{subject}，{metric}下滑了 {change} 位，{baseline} → {current} ({window}，{answers} 个回答)。",
+        "better": "{platform}：{subject}，{metric}提升了 {change} 位，{baseline} → {current} ({window}，{answers} 个回答)。"
+      },
+      "more": "品牌可见度中还有 {count} 项变化。",
+      "button": "查看变化",
+      "why": "你收到此邮件是因为 {brand} 已开启变化提醒。每天最多一封。",
+      "summaryWeek": "本周的显著变化，每项都持续了数天：",
+      "summaryMonth": "显著变化"
     }
   },
   "autoAudit": {

@@ -248,6 +248,37 @@
       "button": "Bu haftayı aç →",
       "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:",
       "revenueNoCurrency": "{amount} (para birimi henüz bilinmiyor)"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: AI yanıtlarında {count, plural, one {# keskin değişim} other {# keskin değişim}}",
+      "title": "{brand} için {count, plural, one {keskin bir değişim} other {# keskin değişim}}",
+      "line": "Markanın {day} tarihindeki son çalıştırmasından sonra kontrol edildi. Her değişim son 3 veya 7 gün boyunca sürdü ve önceki 28 günle karşılaştırıldı.",
+      "counts": "{up} yükseliş · {down} düşüş",
+      "you": "markanız",
+      "rival": "{name}",
+      "aRival": "bir rakip",
+      "metrics": {
+        "visibility": "Görünürlük",
+        "share_of_voice": "Ses payı",
+        "negative_sentiment": "Olumsuz duygu",
+        "average_position": "Ortalama sıra",
+        "citation_share": "Kaynak payı"
+      },
+      "windows": {
+        "3d": "son 3 gün",
+        "7d": "son 7 gün"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, {baseline} değerinden yükseldi ({window}, {answers} yanıt).",
+        "fell": "{platform}: {subject}, {metric} {current}, {baseline} değerinden düştü ({window}, {answers} yanıt).",
+        "worse": "{platform}: {subject}, {metric} {change} sıra kötüleşti, {baseline} → {current} ({window}, {answers} yanıt).",
+        "better": "{platform}: {subject}, {metric} {change} sıra iyileşti, {baseline} → {current} ({window}, {answers} yanıt)."
+      },
+      "more": "Marka Görünürlüğü'nde {count, plural, one {# değişim daha} other {# değişim daha}} var.",
+      "button": "Değişimleri görün",
+      "why": "Bu e-postayı {brand} için Değişim uyarıları açık olduğu için alıyorsunuz. Günde en fazla bir tane gönderilir.",
+      "summaryWeek": "Bu haftanın keskin değişimleri, her biri birkaç gün sürdü:",
+      "summaryMonth": "Keskin değişimler"
     }
   },
   "autoAudit": {
