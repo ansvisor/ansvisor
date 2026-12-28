@@ -93,6 +93,7 @@ import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
 import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
+import { recountOldMentionsOnStart } from './lib/mention-recount-fill.js';
 import { fillOpportunityImpactOnStart } from './lib/opportunity-impact-fill.js';
 import { rebuildQueuedCitationRollups, REBUILD_QUEUE_SCHEDULE } from './lib/citations-rollups.js';
 import { sweepActionValidation } from './lib/action-center/validate.js';
@@ -1214,6 +1215,10 @@ server.listen(PORT, async () => {
   // gives, the same way: in the background, brand by brand, one read once
   // every row is in step.
   fillOpportunityImpactOnStart();
+
+  // Stored answers counted again after the way mentions are counted changed
+  // (00756), brand by brand in the background, so trends show no step.
+  recountOldMentionsOnStart();
 
   // Rebuild the citation rollups of brands whose prompts changed topic
   // (00118), and the Insights days of deleted prompts (00192), within
