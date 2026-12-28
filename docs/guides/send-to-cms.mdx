@@ -138,7 +138,7 @@ Pages go to the repository as Markdown files, each in a pull request on a new br
 2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **GitHub** card, enter the **Repository** as `owner/name`, paste the token, and click **Connect**.
 3. Under **Where pages go**, pick the branch pull requests go into, the framework your site is built with (it fills in the folder, the file name and the front matter keys), the **Live address** of a page (filled in from the brand's domain), and the front matter keys. A key left empty leaves that field out. The preview shows the file a page makes. Click **Save**.
 
-The file name and live address take `{slug}`, `{date}` (`2026-12-24`), `{year}` and `{month}`. A file name ends in `.md` or `.mdx` and must hold `{slug}`. The page's HTML becomes Markdown (headings, lists, tables, code, links and image links); scripts and embeds are left out. Images stay as links to where they are: nothing is committed but the page's file.
+The file name and live address take `{slug}`, `{date}` (`2026-12-24`), `{year}` and `{month}`. A file name ends in `.md` or `.mdx` and must hold `{slug}`. The page's HTML becomes Markdown (headings, lists, tables, code, links and image links); scripts and embeds are left out. In the file, a letter right beside bold or italic text can be written as a code, such as `&#51008;`: your site shows the letter. Images stay as links to where they are: nothing is committed but the page's file.
 
 Before anything is kept, Ansvisor checks the token on the repository. It refuses:
 
