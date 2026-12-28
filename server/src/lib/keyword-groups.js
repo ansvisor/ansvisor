@@ -182,24 +182,38 @@ export function importCaps(plan, promptsPerGroup = 5) {
 }
 
 /**
+ * How much of a prompt a keyword's words must be for the prompt to cover it.
+ * A long prompt about one case ("a clean automatic car for sale in Izmir
+ * under 900,000 for a student") holds the words of "car for sale" too, and
+ * the most searched keywords, the short ones, were left out as covered with
+ * no prompt asking them (28 Dec 2026).
+ */
+const MIN_COVERED_SHARE = 1 / 3;
+
+/**
  * Whether tracked prompts cover each keyword: every word of the keyword in
- * one prompt. An index from word to prompts keeps it quick at 50,000
+ * one prompt, which isn't about something much narrower (MIN_COVERED_SHARE). An index from word to prompts keeps it quick at 50,000
  * keywords and 3,000 prompts.
  */
 export function coveredByTracked(trackedTexts) {
   const index = new Map();
+  const sizes = [];
   trackedTexts.forEach((text, i) => {
-    for (const w of new Set(keywordTokens(text))) {
+    const words = new Set(keywordTokens(text));
+    sizes[i] = words.size;
+    for (const w of words) {
       if (!index.has(w)) index.set(w, new Set());
       index.get(w).add(i);
     }
   });
   return (tokens) => {
     if (tokens.length === 0) return false;
+    const own = new Set(tokens).size;
     const sets = tokens.map((w) => index.get(w));
     if (sets.some((s) => !s)) return false;
     sets.sort((a, b) => a.size - b.size);
-    for (const i of sets[0]) if (sets.every((s) => s.has(i))) return true;
+    for (const i of sets[0])
+      if (own >= sizes[i] * MIN_COVERED_SHARE && sets.every((s) => s.has(i))) return true;
     return false;
   };
 }

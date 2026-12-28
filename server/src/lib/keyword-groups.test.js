@@ -69,6 +69,16 @@ describe('coveredByTracked', () => {
     expect(covered([])).toBe(false);
   });
 
+  it('leaves a broad keyword open when only a much narrower prompt holds its words', () => {
+    const narrow = 'I want a clean automatic car for sale in Izmir under 900000 for a student';
+    const covered = coveredByTracked([narrow]);
+    expect(covered(keywordTokens('car for sale'))).toBe(false);
+    expect(covered(keywordTokens('clean automatic car for sale izmir'))).toBe(true);
+    expect(
+      coveredByTracked([narrow, 'Find me a car for sale'])(keywordTokens('car for sale')),
+    ).toBe(true);
+  });
+
   it('needs the words in the same prompt', () => {
     const covered = coveredByTracked(['hiking boots guide', 'waterproof jackets']);
     expect(covered(keywordTokens('waterproof hiking boots'))).toBe(false);
