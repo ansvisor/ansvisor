@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   MAX_ITEMS,
@@ -62,6 +63,40 @@ describe('changeLine', () => {
         'en',
       ),
     ).toContain('average position improved by 1.5 places');
+  });
+});
+
+describe('the reader’s language', () => {
+  const locales = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'tr', 'zh-CN'];
+  const leaves = (o, at = '') =>
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'object' ? leaves(v, `${at}${k}.`) : [`${at}${k}`],
+    );
+  const read = (locale) =>
+    JSON.parse(readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), 'utf8'))
+      .notifications.changeAlerts;
+
+  it('has every text in each language, so none falls back to English', () => {
+    const wanted = leaves(read('en'));
+    for (const locale of locales) expect([locale, leaves(read(locale))]).toEqual([locale, wanted]);
+  });
+
+  it('writes a line and the subject in Turkish', () => {
+    expect(changeLine(change(), rivals, 'tr')).toBe(
+      'Gemini: markanız, Görünürlük 29,8/100, 41,2 değerinden düştü (son 3 gün, 1.240 yanıt).',
+    );
+  });
+
+  it('formats every line and the e-mail in each language without an error', () => {
+    for (const locale of locales) {
+      const lines = [
+        change(),
+        change({ change: 4, competitorId: 'c1' }),
+        change({ metric: 'average_position', change: 1.2 }),
+        change({ metric: 'average_position', change: -1.2, competitorId: 'gone' }),
+      ].map((c) => changeLine(c, rivals, locale));
+      for (const line of lines) expect(line).not.toMatch(/[{}]|changeAlerts/);
+    }
   });
 });
 

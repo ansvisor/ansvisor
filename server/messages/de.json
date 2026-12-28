@@ -248,6 +248,37 @@
       "button": "Diese Woche öffnen →",
       "why": "Jeden Montag: Sichtbarkeit, KI-Traffic, Aktionen, das Aktionszentrum und Entwürfe in einer Übersicht. Abschnitte ein- oder ausschalten:",
       "revenueNoCurrency": "{amount} (Währung noch nicht bekannt)"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# starke Veränderung} other {# starke Veränderungen}} in KI-Antworten",
+      "title": "{count, plural, one {Eine starke Veränderung} other {# starke Veränderungen}} für {brand}",
+      "line": "Geprüft nach dem letzten Lauf der Marke am {day}. Jede Veränderung hielt über die letzten 3 oder 7 Tage an, verglichen mit den 28 Tagen davor.",
+      "counts": "{up} hoch · {down} runter",
+      "you": "Ihre Marke",
+      "rival": "{name}",
+      "aRival": "ein Wettbewerber",
+      "metrics": {
+        "visibility": "Sichtbarkeit",
+        "share_of_voice": "Share of Voice",
+        "negative_sentiment": "Negatives Sentiment",
+        "average_position": "Durchschnittliche Position",
+        "citation_share": "Zitierungsanteil"
+      },
+      "windows": {
+        "3d": "letzte 3 Tage",
+        "7d": "letzte 7 Tage"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, gestiegen von {baseline} ({window}, {answers} Antworten).",
+        "fell": "{platform}: {subject}, {metric} {current}, gesunken von {baseline} ({window}, {answers} Antworten).",
+        "worse": "{platform}: {subject}, {metric} um {change} Plätze verschlechtert, {baseline} → {current} ({window}, {answers} Antworten).",
+        "better": "{platform}: {subject}, {metric} um {change} Plätze verbessert, {baseline} → {current} ({window}, {answers} Antworten)."
+      },
+      "more": "{count, plural, one {Und # weitere Veränderung} other {Und # weitere Veränderungen}} unter Markensichtbarkeit.",
+      "button": "Veränderungen ansehen",
+      "why": "Sie erhalten diese E-Mail, weil Veränderungswarnungen für {brand} aktiviert sind. Höchstens eine pro Tag.",
+      "summaryWeek": "Starke Veränderungen dieser Woche, jede hielt mehrere Tage an:",
+      "summaryMonth": "Starke Veränderungen"
     }
   },
   "autoAudit": {

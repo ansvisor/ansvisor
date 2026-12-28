@@ -248,6 +248,37 @@
       "button": "今週の内容を開く →",
       "why": "毎週月曜日に、可視性、AIトラフィック、アクション、アクションセンター、下書きを1通のサマリーでお届けします。セクションのオン/オフの切り替えはこちら：",
       "revenueNoCurrency": "{amount}（通貨はまだ不明）"
+    },
+    "changeAlerts": {
+      "subject": "{brand}：AIの回答に急な変化が{count, plural, other {#件}}",
+      "title": "{brand}に急な変化が{count, plural, other {#件}}",
+      "line": "{day}のブランドの前回の実行後に確認しました。いずれの変化も過去3日間または7日間続いたもので、その前の28日間と比較しています。",
+      "counts": "上昇 {up} · 下落 {down}",
+      "you": "あなたのブランド",
+      "rival": "{name}",
+      "aRival": "競合",
+      "metrics": {
+        "visibility": "可視性",
+        "share_of_voice": "シェア・オブ・ボイス",
+        "negative_sentiment": "ネガティブなセンチメント",
+        "average_position": "平均順位",
+        "citation_share": "引用シェア"
+      },
+      "windows": {
+        "3d": "過去3日間",
+        "7d": "過去7日間"
+      },
+      "item": {
+        "rose": "{platform}：{subject}、{metric} {current}、{baseline}から上昇 ({window}、{answers}件の回答)。",
+        "fell": "{platform}：{subject}、{metric} {current}、{baseline}から低下 ({window}、{answers}件の回答)。",
+        "worse": "{platform}：{subject}、{metric}が{change}位分悪化、{baseline} → {current} ({window}、{answers}件の回答)。",
+        "better": "{platform}：{subject}、{metric}が{change}位分改善、{baseline} → {current} ({window}、{answers}件の回答)。"
+      },
+      "more": "ブランドの可視性にほか{count, plural, other {#件}}の変化があります。",
+      "button": "変化を見る",
+      "why": "{brand}の変化アラートがオンになっているため、このメールをお送りしています。1日1通までです。",
+      "summaryWeek": "今週の急な変化（いずれも数日間継続）：",
+      "summaryMonth": "急な変化"
     }
   },
   "autoAudit": {

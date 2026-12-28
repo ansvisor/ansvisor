@@ -248,6 +248,37 @@
       "button": "Otwórz ten tydzień →",
       "why": "W każdy poniedziałek: widoczność, ruch z AI, działania, Centrum działań i wersje robocze w jednym podsumowaniu. Sekcje włączysz lub wyłączysz tutaj:",
       "revenueNoCurrency": "{amount} (waluta jeszcze nieznana)"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# gwałtowna zmiana} few {# gwałtowne zmiany} many {# gwałtownych zmian} other {# gwałtownej zmiany}} w odpowiedziach AI",
+      "title": "{count, plural, one {Gwałtowna zmiana} few {# gwałtowne zmiany} many {# gwałtownych zmian} other {# gwałtownej zmiany}} dla {brand}",
+      "line": "Sprawdzono po ostatnim uruchomieniu marki, {day}. Każda zmiana utrzymywała się przez ostatnie 3 lub 7 dni w porównaniu z 28 dniami wcześniej.",
+      "counts": "{up} w górę · {down} w dół",
+      "you": "Twoja marka",
+      "rival": "{name}",
+      "aRival": "konkurent",
+      "metrics": {
+        "visibility": "Widoczność",
+        "share_of_voice": "Udział w głosie",
+        "negative_sentiment": "Negatywny sentyment",
+        "average_position": "Średnia pozycja",
+        "citation_share": "Udział w cytowaniach"
+      },
+      "windows": {
+        "3d": "ostatnie 3 dni",
+        "7d": "ostatnie 7 dni"
+      },
+      "item": {
+        "rose": "{platform}: {subject}, {metric} {current}, wzrost z {baseline} ({window}, odpowiedzi: {answers}).",
+        "fell": "{platform}: {subject}, {metric} {current}, spadek z {baseline} ({window}, odpowiedzi: {answers}).",
+        "worse": "{platform}: {subject}, {metric} gorsza o {change} miejsc, {baseline} → {current} ({window}, odpowiedzi: {answers}).",
+        "better": "{platform}: {subject}, {metric} lepsza o {change} miejsc, {baseline} → {current} ({window}, odpowiedzi: {answers})."
+      },
+      "more": "{count, plural, one {I jeszcze # zmiana} few {I jeszcze # zmiany} many {I jeszcze # zmian} other {I jeszcze # zmiany}} w sekcji Widoczność marki.",
+      "button": "Zobacz zmiany",
+      "why": "Otrzymujesz tę wiadomość, ponieważ alerty o zmianach są włączone dla marki {brand}. Najwyżej jedna dziennie.",
+      "summaryWeek": "Gwałtowne zmiany w tym tygodniu, każda utrzymała się przez kilka dni:",
+      "summaryMonth": "Gwałtowne zmiany"
     }
   },
   "autoAudit": {
