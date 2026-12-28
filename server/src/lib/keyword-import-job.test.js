@@ -61,6 +61,30 @@ describe('batchRequest', () => {
   });
 });
 
+describe("the brand's topics in a call", () => {
+  it('names them by id, and asks for another one only when they are given', () => {
+    const groups = [group('a', 'Tents')];
+    const text = batchRequest({
+      brand: { name: 'Acme' },
+      groups,
+      topics: [{ name: 'Camping' }, { name: 'Trail "shoes"' }],
+    });
+    expect(text).toContain('T1: "Camping"\nT2: "Trail \\"shoes\\""');
+    expect(batchRequest({ brand: { name: 'Acme' }, groups })).not.toContain("The brand's topics");
+    const rules = { langName: 'English', brandName: 'Acme' };
+    expect(batchSystem({ ...rules, topics: true })).toContain('- TOPIC:');
+    expect(batchSystem(rules)).not.toContain('- TOPIC:');
+    const answer = {
+      groups: [
+        { group: 'G1', prompts: [{ text: 'Q?', stage: 'learn', keywords: [], topic: 'T2' }] },
+      ],
+    };
+    const topicOf = (schema) => schema.parse(answer).groups[0].prompts[0].topic;
+    expect(topicOf(batchSchema(3, ['learn'], { topics: true }))).toBe('T2');
+    expect(topicOf(batchSchema(3, ['learn']))).toBeUndefined();
+  });
+});
+
 describe('batchSystem', () => {
   it('names the language and keeps the brand out', () => {
     const text = batchSystem({ langName: 'Turkish', brandName: 'Acme' });
@@ -240,6 +264,46 @@ describe('rowsFromAnswer', () => {
       ['topic-camping', 'Camping'],
       [null, 'Trail shoes'],
     ]);
+  });
+
+  it("puts a prompt plainly about another of the brand's topics under that one, unless the person set the group's", () => {
+    const topics = [
+      { id: 't-cars', name: 'Cars for sale' },
+      { id: 't-offices', name: 'Offices' },
+    ];
+    const read = (extra) =>
+      rowsFromAnswer({
+        answer: {
+          groups: [
+            {
+              group: 'G1',
+              prompts: [
+                { ...prompt('Find me a reliable used car', 'choose'), topic: null },
+                { ...prompt('Find me an office to buy downtown', 'choose'), topic: 'T2' },
+                // Its own topic, and one the call never named: the group's.
+                { ...prompt('Which used vans are cheap to run?', 'choose'), topic: 'T1' },
+                { ...prompt('Where do I sell my old car?', 'choose'), topic: 'T9' },
+              ],
+            },
+          ],
+        },
+        groups: [
+          group('a', 'For sale', {
+            topic_id: 't-cars',
+            topic_name: 'Cars for sale',
+            want: 4,
+            ...extra,
+          }),
+        ],
+        brandId: 'b1',
+        importId: 'i1',
+        topicsByKey,
+        seen: new Set(),
+        topics,
+      }).rows.map((r) => [r.topic_id, r.topic_name, r.source_data.ownTopic]);
+    const cars = ['t-cars', 'Cars for sale', undefined];
+    expect(read()).toEqual([cars, ['t-offices', 'Offices', true], cars, cars]);
+    expect(read({ topic_set: true })).toEqual([cars, cars, cars, cars]);
   });
 
   it('leaves out a prompt repeating a tracked or waiting one, or one before it, and counts it', () => {

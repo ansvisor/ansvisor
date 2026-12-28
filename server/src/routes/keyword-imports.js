@@ -286,18 +286,22 @@ router.post('/:id/start', requireFeature('prompt_suggestions'), async (req, res)
  * The offered group with the topic picked for it: one of the brand's, a new
  * one the list makes already, or its own name as one more while the list may
  * (MAX_NEW_TOPICS, `names` holds them). Null: not one it may have.
+ * `topic_set`: the person changed it, so every prompt stays under it.
  */
 function withTopic(group, pick, offer, names) {
   if (pick.topicId) {
     const topic = offer.topics.find((t) => t.id === pick.topicId);
-    return topic ? { ...group, topic_id: topic.id, topic_name: topic.name } : null;
+    if (!topic) return null;
+    const topic_set = topic.id !== group.topic_id;
+    return { ...group, topic_id: topic.id, topic_name: topic.name, topic_set };
   }
   if (!pick.newTopic) return group;
   if (!names.has(pick.newTopic)) {
     if (pick.newTopic !== group.own_topic || names.size >= MAX_NEW_TOPICS) return null;
     names.add(pick.newTopic);
   }
-  return { ...group, topic_id: null, topic_name: pick.newTopic };
+  const topic_set = Boolean(group.topic_id) || pick.newTopic !== group.topic_name;
+  return { ...group, topic_id: null, topic_name: pick.newTopic, topic_set };
 }
 
 /**

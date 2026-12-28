@@ -50,9 +50,9 @@ Above the groups you pick how a round's prompts are shared. Each group shows how
 
 ## Topics
 
-Each group's prompts go under a topic. AI picks it by what the keywords mean: "honda civic" goes under your topic **Car models**. When none of your topics fits, the group gets a new one, marked **New**. Several groups can share a topic, so a list makes at most 10 new ones. If AI can't pick, such as when your AI usage has run out, the keywords' own words decide, and a group like none of the topics keeps its own name, even past 10. The line above the groups counts them, such as "50 groups · 6 of your topics · 4 new".
+Each group's prompts go under a topic. AI picks it by what the keywords mean: "honda civic" goes under your topic **Car models**. When none fits, the group gets a new one, marked **New**; a list makes at most 10. If AI can't pick, such as when your AI usage has run out, the keywords' own words decide, and a group like none of the topics keeps its own name, even past 10. The line above the groups counts them, such as "50 groups · 6 of your topics · 4 new".
 
-To change a group's topic, open the list beside it and pick one of your topics or one of the new ones. The prompts are written under the topics shown, no others. A new topic is created only when you track one of its prompts.
+To change a group's topic, pick another in the list beside it. The prompts go under the topic shown; one plainly about another of your topics goes under that one, unless you changed the group's topic for that round. A new topic is created only when you track one of its prompts.
 
 ## Your store's catalog
 
