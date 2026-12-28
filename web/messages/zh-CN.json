@@ -23632,6 +23632,8 @@
       "openDomain": "在新标签页中打开 {domain}",
       "openPage": "在新标签页中打开被引用页面",
       "openPageTitle": "打开被引用页面",
+      "siteOnly": "仅网站地址",
+      "siteOnlyHint": "Google AI Mode 等部分平台只给出网站，不给出具体页面。以这种方式给出的所有页面的引用都计入此处。",
       "loadFailedTitle": "无法加载引用数据",
       "loadFailedBody": "请重试。",
       "retry": "重试",
