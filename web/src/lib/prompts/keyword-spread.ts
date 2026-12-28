@@ -60,21 +60,21 @@ export function spreadPrompts(
   { spread, total, perKeyword = 1 }: { spread: Spread; total: number; perKeyword?: number },
 ): number[] {
   const counts = groups.map(() => 0);
-  let left = total;
+  let rest = total;
   if (spread === 'each') {
     return groups.map((group) => {
-      const keywords = Math.min(keywordsOf(group), Math.floor(left / perKeyword));
-      left -= keywords * perKeyword;
+      const keywords = Math.min(keywordsOf(group), Math.floor(rest / perKeyword));
+      rest -= keywords * perKeyword;
       return keywords * perKeyword;
     });
   }
   if (spread === 'mix') {
-    for (let given = true; left > 0 && given; ) {
+    for (let given = true; rest > 0 && given; ) {
       given = false;
-      for (let i = 0; i < groups.length && left > 0; i++) {
+      for (let i = 0; i < groups.length && rest > 0; i++) {
         if (counts[i] >= roomOf(groups[i])) continue;
         counts[i]++;
-        left--;
+        rest--;
         given = true;
       }
     }
@@ -83,7 +83,7 @@ export function spreadPrompts(
   // The square root keeps one very searched group from taking the round.
   const volumes = groups.some((g) => (g.volume ?? 0) > 0);
   const weights = groups.map((g) => (volumes ? Math.sqrt(g.volume ?? 0) : g.size) || 0.01);
-  for (; left > 0; left--) {
+  for (; rest > 0; rest--) {
     let best = -1;
     for (let i = 0; i < groups.length; i++) {
       if (counts[i] >= roomOf(groups[i])) continue;
