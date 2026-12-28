@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_TRAFFIC_PRESET,
   TRAFFIC_RANGE_KEY,
+  previousTrafficWindow,
   readTrafficRange,
+  trafficWindow,
   writeTrafficRange,
 } from './traffic-range';
 import { isHourlyWindow, listUtcHours, utcHourKey } from './traffic-buckets';
@@ -102,5 +104,49 @@ describe('trend buckets', () => {
 
   it('puts a visit in the hour it happened', () => {
     expect(utcHourKey('2026-10-17T09:30:12.123+00:00')).toBe('2026-10-17T09:00:00.000Z');
+  });
+});
+
+describe('trafficWindow', () => {
+  const now = new Date('2026-06-30T13:50:00.000Z');
+  const none = { from: '', to: '' };
+
+  it('reads 7, 30 and 90 days as that many whole UTC days, today included', () => {
+    // Opened mid-day, 30 days touched 31 of Analytics' days.
+    expect(trafficWindow('7d', none, now)).toEqual({ dateFrom: '2026-06-24T00:00:00.000Z' });
+    expect(trafficWindow('30d', none, now)).toEqual({ dateFrom: '2026-06-01T00:00:00.000Z' });
+    expect(trafficWindow('90d', none, now)).toEqual({ dateFrom: '2026-04-02T00:00:00.000Z' });
+  });
+
+  it('keeps the 24 hours rolling, a custom range its days, and all time open', () => {
+    expect(trafficWindow('24h', none, now)).toEqual({ dateFrom: '2026-06-29T13:50:00.000Z' });
+    expect(trafficWindow('custom', { from: '2026-06-01', to: '2026-06-05' }, now)).toEqual({
+      dateFrom: '2026-06-01',
+      dateTo: '2026-06-05T23:59:59.999Z',
+    });
+    expect(trafficWindow('all', none, now)).toEqual({});
+  });
+});
+
+describe('previousTrafficWindow', () => {
+  it('takes as many days just before, up to the same time of day', () => {
+    expect(previousTrafficWindow('2026-06-01T00:00:00.000Z', '2026-06-30T13:50:00.000Z')).toEqual({
+      from: '2026-05-02T00:00:00.000Z',
+      to: '2026-05-31T13:50:00.000Z',
+    });
+  });
+
+  it('never shares a day with a custom range', () => {
+    expect(previousTrafficWindow('2026-06-01', '2026-06-05T23:59:59.999Z')).toEqual({
+      from: '2026-05-27T00:00:00.000Z',
+      to: '2026-05-31T23:59:59.999Z',
+    });
+  });
+
+  it('is the 24 hours before for a window that opens mid-day', () => {
+    expect(previousTrafficWindow('2026-06-29T13:50:00.000Z', '2026-06-30T13:50:00.000Z')).toEqual({
+      from: '2026-06-28T13:50:00.000Z',
+      to: '2026-06-29T13:50:00.000Z',
+    });
   });
 });
