@@ -7,8 +7,11 @@
  * counts only written with a capital (or holding a digit), and only
  *   - as the text of a link to the brand's own site,
  *   - in a list with another site or a tracked name ("Acme, Globex and ..."),
- *   - or as the name a list line, heading or table cell opens with
- *     ("**Acme:** the widest choice").
+ *   - as the name a list line, heading or table cell opens with
+ *     ("**Acme:** the widest choice"),
+ *   - or as the start of a page's name ("Acme Istanbul Flats"), beside another
+ *     site's or, in an answer that also gives the site's address, as a link's
+ *     text: Google AI Mode writes one on a line of its own, mid-sentence.
  * Anywhere else it is left as a word.
  */
 
@@ -18,6 +21,9 @@ const SITE_NAME = /^([\p{L}\p{N}][\p{L}\p{N}-]{2,})(?:\.[a-z]{2,}){1,2}$/iu;
 const AND = 've|veya|ya da|and|or|und|oder|et|ou|y|o|e|en|of|i|lub';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** What follows the site in a page's name: " Istanbul 3+1 Flats". Written in capitals, as titles are. */
+const PAGE = "(?:[ \\t]+[\\p{Lu}\\p{N}][\\p{L}\\p{N}+&'’-]*){1,7}";
 
 /** The first part of a site's name, or null for any other name. */
 export function siteStem(name) {
@@ -50,6 +56,19 @@ function patternOf(source) {
   return regex;
 }
 
+/** Whether the text holds the entity's site address, in a link or written out. */
+export function givesAddress(text, { names, domains = [] }) {
+  const lower = text.toLowerCase();
+  return [...names.filter(siteStem), ...domains]
+    .map((site) =>
+      String(site ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/^www\./, ''),
+    )
+    .some((site) => site !== '' && lower.includes(site));
+}
+
 /**
  * Where the first part of the entity's site name stands for the entity, as
  * [start, end) ranges in the text as given (markdown and all), in order.
@@ -57,8 +76,15 @@ function patternOf(source) {
  * @param {string} text
  * @param {{ names: string[], domains?: string[] }} entity
  * @param {string[]} [others] - the other tracked names a list may hold
+ * @param {{ cited?: boolean }} [answer] - `cited`: the whole answer, its sources
+ *   included, gives the site's address; read from the text when left out
  */
-export function siteNameRanges(text, { names, domains = [] }, others = []) {
+export function siteNameRanges(
+  text,
+  { names, domains = [] },
+  others = [],
+  { cited = givesAddress(text, { names, domains }) } = {},
+) {
   const stems = [...new Set(names.map(siteStem).filter(Boolean).flatMap(spellings))];
   // Most answers don't hold the name at all: the patterns below are slow, and
   // counting an answer runs on the thread that serves every request.
@@ -81,10 +107,19 @@ export function siteNameRanges(text, { names, domains = [] }, others = []) {
     // "Acme, Globex", "Globex and Acme"
     `${here}${word}(?=${close}${join}${mark}${name})`,
     `${here}(?<=(?<![\\p{L}\\p{N}_])${name}${close}${join}${mark})${word}`,
+    // "Acme Istanbul Flats, Globex Istanbul", "Globex Istanbul and Acme Istanbul Flats"
+    `${here}${word}(?=${PAGE}${close}${join}${mark}${name})`,
+    `${here}(?<=(?<![\\p{L}\\p{N}_])${name}${PAGE}${close}${join}${mark})${word}(?=${PAGE})`,
     // "- **Acme:** ...", "## 2. Acme", "| Acme | ..."
     `${here}(?<=^[ \\t]*(?:(?:[-*+]|#{1,6}|\\d{1,2}[.)])[ \\t]+){1,2}${mark})${word}(?=${close}[ \\t]*(?:[:(–—-]|\\.?${close}[ \\t]*$|\\.\\*\\*))`,
     `${here}(?<=\\|[ \\t]*${mark})${word}(?=${close}[ \\t]*\\|)`,
   ];
+  if (cited) {
+    // "To filter them, use\nAcme Istanbul Flats\n and the map."
+    patterns.push(
+      `${here}(?<=^[ \\t]*(?:[-*+][ \\t]+)?)${word}(?=${PAGE}[ \\t]*\\n(?:[ \\t]+\\p{Ll}|[ \\t]*[,;.)]))`,
+    );
+  }
   // "[Acme – homes to rent](https://www.acme.com/rent)"
   const sites = domains.map((d) => String(d ?? '').replace(/^www\./i, '')).filter(Boolean);
   if (sites.length > 0) {

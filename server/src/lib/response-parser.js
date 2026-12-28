@@ -6,7 +6,7 @@
 import { stripEntityMarkup } from './entity-markup.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { withoutAnswerSources } from './answer-sources.js';
-import { siteNameRanges, siteStem } from './site-names.js';
+import { givesAddress, siteNameRanges, siteStem } from './site-names.js';
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
 const WORD_END = /[\p{L}\p{N}_]$/u;
@@ -42,15 +42,18 @@ const ownTerms = (brand) => [...ownBrandNames(brand), ...(brand?.domains || [])]
  */
 function matchableText(text, brand = null, competitors = []) {
   return stripUrls(
-    withSiteNames(withoutAnswerSources(stripEntityMarkup(text)), brand, competitors),
+    withSiteNames(withoutAnswerSources(stripEntityMarkup(text)), brand, competitors, text),
   );
 }
 
 /** A brand or competitor as siteNameRanges reads it. */
 const siteEntity = (names, domains) => ({ names, domains: (domains || []).filter(Boolean) });
 
-/** "Acme, Globex and Initech" → "acme.com, Globex and Initech" for a brand named acme.com. */
-function withSiteNames(text, brand, competitors) {
+/**
+ * "Acme, Globex and Initech" → "acme.com, Globex and Initech" for a brand named
+ * acme.com. `whole` is the answer with its sources, which name the sites it used.
+ */
+function withSiteNames(text, brand, competitors, whole) {
   const entities = [
     ...(brand ? [siteEntity(ownBrandNames(brand), brand.domains)] : []),
     ...(competitors || []).map((comp) =>
@@ -62,7 +65,10 @@ function withSiteNames(text, brand, competitors) {
     const full = entity.names.find((name) => siteStem(name));
     if (!full) continue;
     const others = entities.filter((e) => e !== entity).flatMap((e) => e.names);
-    for (const [start, end] of siteNameRanges(text, entity, others)) edits.push([start, end, full]);
+    const cited = givesAddress(whole, entity);
+    for (const [start, end] of siteNameRanges(text, entity, others, { cited })) {
+      edits.push([start, end, full]);
+    }
   }
   if (edits.length === 0) return text;
   let out = '';

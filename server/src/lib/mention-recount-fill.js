@@ -19,8 +19,11 @@ import supabaseAdmin from '../config/supabase.js';
 import { logger } from './logger.js';
 import { recountBrand } from './brand-recount.js';
 
-/** 1: a mention counted once, AI Mode's sources left out, sites by their first part. */
-export const MENTION_COUNT_VERSION = 1;
+/**
+ * 1: a mention counted once, AI Mode's sources left out, sites by their first part.
+ * 2: a site's first part that opens a page's name ("Acme Istanbul Flats").
+ */
+export const MENTION_COUNT_VERSION = 2;
 
 /** A pause between brands, as this shares the database with live pages. */
 export const BRAND_PAUSE_MS = 1000;
