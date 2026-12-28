@@ -293,6 +293,7 @@ fix(web): correct chart rendering on mobile
 - TypeScript with strict mode enabled
 - ESLint with `eslint-config-next` (core-web-vitals + typescript)
 - Run `yarn lint` before submitting
+- `web/eslint-suppressions.json` lists older `react-hooks` errors, counted per file, so new ones still fail. Don't add to it; after fixing some, run `yarn lint --prune-suppressions`
 - **Prettier owns formatting.** Run `yarn format` before submitting (or enable format-on-save with the repo's Prettier config). CI runs `yarn format:check`, so unformatted code will fail the check — don't hand-format or reformat unrelated lines.
 
 ### Server (`server/`)
