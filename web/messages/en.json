@@ -19504,12 +19504,7 @@
         "dealsTip": "HubSpot deals of contacts who first came from an AI answer: won ones by their close date, open ones created in the range and still open. Never added to the orders.",
         "dealsSub": "{won} won · {open} open",
         "dealsOpenSub": "{won} won · {open} open ({amount})",
-        "noDeals": "No deals in this range",
-        "locked": "Comes with {plan}",
-        "upgrade": "Upgrade",
-        "askAdmin": "Ask an admin to upgrade",
-        "hubspotOff": "HubSpot isn't connected",
-        "connect": "Connect HubSpot"
+        "noDeals": "No deals in this range"
       },
       "sources": {
         "shopify": "Shopify pixel",
@@ -19517,7 +19512,8 @@
         "page": "Thank-you page",
         "shopifyAndSnippet": "Shopify pixel and tracking snippet",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "Tracking snippet and thank-you pages"
       },
       "flow": {
         "label": "From visibility to revenue",
@@ -19525,11 +19521,11 @@
         "visibilitySub": "AI visibility score, as on Visibility",
         "visibilityChange": "{change} on the period before",
         "visits": "AI visits",
-        "conversions": "Orders + forms",
         "conversionsSub": "{share} of AI visits",
         "revenue": "Order revenue",
         "perSession": "{amount} per AI session",
-        "perVisit": "{amount} per AI visit"
+        "perVisit": "{amount} per AI visit",
+        "notMeasured": "Not measured"
       },
       "table": {
         "title": "Ledger",
@@ -19677,6 +19673,34 @@
             "ready": "Connected: deals of contacts who came from AI assistants come in as they're created and won.",
             "connect": "Connect HubSpot",
             "upgrade": "Upgrade"
+          }
+        }
+      },
+      "leads": {
+        "title": "Leads",
+        "tip": "Sign-ups, demo requests and other forms from visitors who came from an AI assistant, each counted once: by the tracking snippet, embedded forms and your thank-you pages. A lead isn't a deal won. The change is against the period before.",
+        "none": "No leads in this range",
+        "keyEvents": "Key events",
+        "topPage": "Top page",
+        "topPageTip": "The page the most leads first landed on from an AI assistant.",
+        "topPageSub": "{count} of {total, plural, one {# lead} other {# leads}} started here",
+        "otherWays": "Other ways",
+        "steps": {
+          "snippet": {
+            "body": "First, the tracking snippet: it isn't on your site, and without it no form or page is counted.",
+            "action": "Show code"
+          },
+          "conversions": {
+            "body": "Turn conversions on, then put the new tag on your site.",
+            "action": "Turn on"
+          },
+          "page": {
+            "body": "Add the page that opens after a form is sent, such as /thank-you.",
+            "action": "Add a page"
+          },
+          "waiting": {
+            "body": "{count, plural, one {# page is listed} other {# pages are listed}}: waiting for an AI visitor to reach one.",
+            "action": "Test it"
           }
         }
       }

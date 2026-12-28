@@ -19517,12 +19517,7 @@
         "dealsTip": "İlk olarak bir yapay zekâ yanıtından gelen kişilerin HubSpot fırsatları: kazanılanlar kapanış tarihine göre, açık olanlar bu aralıkta oluşturulup hâlâ açık olanlar. Siparişlere asla eklenmez.",
         "dealsSub": "{won} kazanıldı · {open} açık",
         "dealsOpenSub": "{won} kazanıldı · {open} açık ({amount})",
-        "noDeals": "Bu aralıkta fırsat yok",
-        "locked": "{plan} ile gelir",
-        "upgrade": "Yükselt",
-        "askAdmin": "Yükseltme için bir yöneticiye başvurun",
-        "hubspotOff": "HubSpot bağlı değil",
-        "connect": "HubSpot'u bağla"
+        "noDeals": "Bu aralıkta fırsat yok"
       },
       "sources": {
         "shopify": "Shopify pikseli",
@@ -19530,7 +19525,8 @@
         "page": "Teşekkür sayfası",
         "shopifyAndSnippet": "Shopify pikseli ve izleme kodu",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "İzleme kodu ve teşekkür sayfaları"
       },
       "flow": {
         "label": "Görünürlükten gelire",
@@ -19538,11 +19534,11 @@
         "visibilitySub": "Yapay zekâ görünürlük puanı, Görünürlük'teki gibi",
         "visibilityChange": "önceki döneme göre {change}",
         "visits": "Yapay zekâdan ziyaret",
-        "conversions": "Sipariş + form",
         "conversionsSub": "Yapay zekâ ziyaretlerine oranı {share}",
         "revenue": "Sipariş geliri",
         "perSession": "Yapay zekâ oturumu başına {amount}",
-        "perVisit": "Yapay zekâ ziyareti başına {amount}"
+        "perVisit": "Yapay zekâ ziyareti başına {amount}",
+        "notMeasured": "Ölçülmüyor"
       },
       "table": {
         "title": "Defter",
@@ -19690,6 +19686,34 @@
             "ready": "Bağlı: yapay zekâ asistanlarından gelen kişilerin fırsatları oluşturuldukça ve kazanıldıkça gelir.",
             "connect": "HubSpot'u bağla",
             "upgrade": "Yükselt"
+          }
+        }
+      },
+      "leads": {
+        "title": "Potansiyel müşteriler",
+        "tip": "Bir yapay zekâ asistanından gelen ziyaretçilerin kayıtları, demo talepleri ve diğer formları; her biri bir kez sayılır: izleme kodu, gömülü formlar ve teşekkür sayfalarınızla. Potansiyel müşteri, kazanılmış bir satış değildir. Değişim önceki döneme göredir.",
+        "none": "Bu aralıkta potansiyel müşteri yok",
+        "keyEvents": "Önemli etkinlikler",
+        "topPage": "En çok getiren sayfa",
+        "topPageTip": "En çok potansiyel müşterinin yapay zekâ asistanından ilk geldiği sayfa.",
+        "topPageSub": "{total, plural, other {# potansiyel müşteriden}} {count} tanesi burada başladı",
+        "otherWays": "Diğer yollar",
+        "steps": {
+          "snippet": {
+            "body": "Önce izleme kodu: sitenizde görünmüyor ve o olmadan form ya da sayfa sayılamaz.",
+            "action": "Kodu göster"
+          },
+          "conversions": {
+            "body": "Dönüşümleri açın, sonra yeni etiketi sitenize koyun.",
+            "action": "Aç"
+          },
+          "page": {
+            "body": "Form gönderilince açılan sayfayı ekleyin, örneğin /tesekkurler.",
+            "action": "Sayfa ekle"
+          },
+          "waiting": {
+            "body": "{count, plural, other {# sayfa listede}}: bir yapay zekâ ziyaretçisinin birine ulaşması bekleniyor.",
+            "action": "Test et"
           }
         }
       }

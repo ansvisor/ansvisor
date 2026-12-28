@@ -57,6 +57,7 @@ import { GoogleSection } from './_google-section';
 import { BotsReportSection } from './_bots-report';
 import { NeedsTag } from './_source-gate';
 import { googleSourceStatus, snippetStateOf } from '@/lib/traffic-sources';
+import { isEcommerceBrand } from '@/lib/brand-visibility';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useLatestRequest } from '@/hooks/use-latest-request';
 import { CardImage, CardImageScope } from '@/components/card-image';
@@ -748,6 +749,9 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       canConnect={canManage}
       onConnected={refreshSources}
       conversionsEnabled={conversions !== null}
+      sellsOnline={isEcommerceBrand(brand)}
+      snippet={snippet}
+      onShowCode={() => setCodeOpen(true)}
       setupHidden={ledgerSetup.hidden}
       onHideSetup={ledgerSetup.hide}
       exportActions={<TableExport exporter={exporter} section="ledger" />}

@@ -19473,12 +19473,7 @@
         "dealsTip": "首次来自 AI 回答的联系人的 HubSpot 交易：赢单的按成交日期计，进行中的为本时段内创建且仍在进行的交易。从不计入订单。",
         "dealsSub": "赢单 {won} · 进行中 {open}",
         "dealsOpenSub": "赢单 {won} · 进行中 {open}（{amount}）",
-        "noDeals": "此时段内没有交易",
-        "locked": "包含在 {plan} 方案中",
-        "upgrade": "升级",
-        "askAdmin": "请管理员进行升级",
-        "hubspotOff": "HubSpot 未连接",
-        "connect": "连接 HubSpot"
+        "noDeals": "此时段内没有交易"
       },
       "sources": {
         "shopify": "Shopify 像素",
@@ -19486,7 +19481,8 @@
         "page": "感谢页面",
         "shopifyAndSnippet": "Shopify 像素和跟踪代码段",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "跟踪代码和感谢页面"
       },
       "flow": {
         "label": "从可见度到收入",
@@ -19494,11 +19490,11 @@
         "visibilitySub": "AI 可见度得分，与可见度页面相同",
         "visibilityChange": "较上一时段 {change}",
         "visits": "AI 访问",
-        "conversions": "订单 + 表单",
         "conversionsSub": "占 AI 访问的 {share}",
         "revenue": "订单收入",
         "perSession": "每个 AI 会话 {amount}",
-        "perVisit": "每次 AI 访问 {amount}"
+        "perVisit": "每次 AI 访问 {amount}",
+        "notMeasured": "未测量"
       },
       "table": {
         "title": "台账",
@@ -19646,6 +19642,34 @@
             "ready": "已连接：来自 AI 助手的联系人的交易会在创建和赢单时显示。",
             "connect": "连接 HubSpot",
             "upgrade": "升级"
+          }
+        }
+      },
+      "leads": {
+        "title": "潜在客户",
+        "tip": "来自 AI 助手的访客提交的注册、演示申请和其他表单，每个只计一次：由跟踪代码、嵌入表单和感谢页面统计。潜在客户不等于已成交的交易。变化是与上一时段相比。",
+        "none": "此时段没有潜在客户",
+        "keyEvents": "关键事件",
+        "topPage": "最佳页面",
+        "topPageTip": "最多潜在客户从 AI 助手首次进入的页面。",
+        "topPageSub": "{total, plural, other {# 个潜在客户}}中有 {count} 个从这里开始",
+        "otherWays": "其他方式",
+        "steps": {
+          "snippet": {
+            "body": "先安装跟踪代码：您的网站上没有检测到，没有它就无法统计任何表单或页面。",
+            "action": "显示代码"
+          },
+          "conversions": {
+            "body": "开启转化，然后把新标签放到您的网站上。",
+            "action": "开启"
+          },
+          "page": {
+            "body": "添加提交表单后打开的页面，例如 /thank-you。",
+            "action": "添加页面"
+          },
+          "waiting": {
+            "body": "已列出 {count, plural, other {# 个页面}}：正在等待 AI 访客到达其中一个。",
+            "action": "测试"
           }
         }
       }

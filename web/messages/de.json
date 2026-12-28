@@ -19529,12 +19529,7 @@
         "dealsTip": "HubSpot-Deals von Kontakten, die zuerst über eine KI-Antwort kamen: gewonnene nach Abschlussdatum, offene, die im Zeitraum erstellt wurden und noch offen sind. Nie zu den Bestellungen addiert.",
         "dealsSub": "{won} gewonnen · {open} offen",
         "dealsOpenSub": "{won} gewonnen · {open} offen ({amount})",
-        "noDeals": "Keine Deals in diesem Zeitraum",
-        "locked": "Verfügbar mit {plan}",
-        "upgrade": "Upgraden",
-        "askAdmin": "Bitten Sie einen Administrator um ein Upgrade",
-        "hubspotOff": "HubSpot ist nicht verbunden",
-        "connect": "HubSpot verbinden"
+        "noDeals": "Keine Deals in diesem Zeitraum"
       },
       "sources": {
         "shopify": "Shopify-Pixel",
@@ -19542,7 +19537,8 @@
         "page": "Danke-Seite",
         "shopifyAndSnippet": "Shopify-Pixel und Tracking-Snippet",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "Tracking-Snippet und Danke-Seiten"
       },
       "flow": {
         "label": "Von der Sichtbarkeit zum Umsatz",
@@ -19550,11 +19546,11 @@
         "visibilitySub": "KI-Sichtbarkeitswert, wie unter Sichtbarkeit",
         "visibilityChange": "{change} gegenüber dem Zeitraum davor",
         "visits": "KI-Besuche",
-        "conversions": "Bestellungen + Formulare",
         "conversionsSub": "{share} der KI-Besuche",
         "revenue": "Bestellumsatz",
         "perSession": "{amount} pro KI-Sitzung",
-        "perVisit": "{amount} pro KI-Besuch"
+        "perVisit": "{amount} pro KI-Besuch",
+        "notMeasured": "Nicht gemessen"
       },
       "table": {
         "title": "Buch",
@@ -19702,6 +19698,34 @@
             "ready": "Verbunden: Deals von Kontakten, die über KI-Assistenten kamen, erscheinen, sobald sie angelegt und gewonnen werden.",
             "connect": "HubSpot verbinden",
             "upgrade": "Upgraden"
+          }
+        }
+      },
+      "leads": {
+        "title": "Leads",
+        "tip": "Registrierungen, Demo-Anfragen und andere Formulare von Besuchern, die von einem KI-Assistenten kamen, jeweils einmal gezählt: über das Tracking-Snippet, eingebettete Formulare und Ihre Danke-Seiten. Ein Lead ist kein gewonnener Deal. Die Veränderung bezieht sich auf den Zeitraum davor.",
+        "none": "Keine Leads in diesem Zeitraum",
+        "keyEvents": "Schlüsselereignisse",
+        "topPage": "Top-Seite",
+        "topPageTip": "Die Seite, auf der die meisten Leads von einem KI-Assistenten zuerst ankamen.",
+        "topPageSub": "{count} von {total, plural, one {# Lead} other {# Leads}} begannen hier",
+        "otherWays": "Weitere Wege",
+        "steps": {
+          "snippet": {
+            "body": "Zuerst das Tracking-Snippet: Es ist nicht auf Ihrer Website, und ohne es wird kein Formular und keine Seite gezählt.",
+            "action": "Code anzeigen"
+          },
+          "conversions": {
+            "body": "Aktivieren Sie Conversions und setzen Sie dann das neue Tag auf Ihre Website.",
+            "action": "Aktivieren"
+          },
+          "page": {
+            "body": "Fügen Sie die Seite hinzu, die sich nach dem Absenden eines Formulars öffnet, z. B. /danke.",
+            "action": "Seite hinzufügen"
+          },
+          "waiting": {
+            "body": "{count, plural, one {# Seite ist eingetragen} other {# Seiten sind eingetragen}}: Es wird gewartet, bis ein KI-Besucher eine davon erreicht.",
+            "action": "Testen"
           }
         }
       }

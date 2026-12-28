@@ -19525,12 +19525,7 @@
         "dealsTip": "HubSpot-deals van contacten die eerst via een AI-antwoord kwamen: gewonnen deals op sluitingsdatum, open deals die in de periode zijn aangemaakt en nog open zijn. Nooit opgeteld bij de bestellingen.",
         "dealsSub": "{won} gewonnen · {open} open",
         "dealsOpenSub": "{won} gewonnen · {open} open ({amount})",
-        "noDeals": "Geen deals in deze periode",
-        "locked": "Inbegrepen bij {plan}",
-        "upgrade": "Upgraden",
-        "askAdmin": "Vraag een Beheerder om te upgraden",
-        "hubspotOff": "HubSpot is niet gekoppeld",
-        "connect": "HubSpot koppelen"
+        "noDeals": "Geen deals in deze periode"
       },
       "sources": {
         "shopify": "Shopify-pixel",
@@ -19538,7 +19533,8 @@
         "page": "Bedankpagina",
         "shopifyAndSnippet": "Shopify-pixel en trackingsnippet",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "Trackingfragment en bedankpagina's"
       },
       "flow": {
         "label": "Van zichtbaarheid naar omzet",
@@ -19546,11 +19542,11 @@
         "visibilitySub": "AI-zichtbaarheidsscore, zoals bij Zichtbaarheid",
         "visibilityChange": "{change} ten opzichte van de periode ervoor",
         "visits": "AI-bezoeken",
-        "conversions": "Bestellingen + formulieren",
         "conversionsSub": "{share} van de AI-bezoeken",
         "revenue": "Omzet uit bestellingen",
         "perSession": "{amount} per AI-sessie",
-        "perVisit": "{amount} per AI-bezoek"
+        "perVisit": "{amount} per AI-bezoek",
+        "notMeasured": "Niet gemeten"
       },
       "table": {
         "title": "Boek",
@@ -19698,6 +19694,34 @@
             "ready": "Gekoppeld: deals van contacten die via AI-assistenten kwamen, verschijnen zodra ze worden aangemaakt en gewonnen.",
             "connect": "HubSpot koppelen",
             "upgrade": "Upgraden"
+          }
+        }
+      },
+      "leads": {
+        "title": "Leads",
+        "tip": "Aanmeldingen, demo-aanvragen en andere formulieren van bezoekers die via een AI-assistent kwamen, elk één keer geteld: door het trackingfragment, ingesloten formulieren en je bedankpagina's. Een lead is geen gewonnen deal. De verandering is ten opzichte van de periode ervoor.",
+        "none": "Geen leads in deze periode",
+        "keyEvents": "Belangrijke gebeurtenissen",
+        "topPage": "Toppagina",
+        "topPageTip": "De pagina waar de meeste leads het eerst binnenkwamen via een AI-assistent.",
+        "topPageSub": "{count} van {total, plural, one {# lead} other {# leads}} begonnen hier",
+        "otherWays": "Andere manieren",
+        "steps": {
+          "snippet": {
+            "body": "Eerst het trackingfragment: het staat niet op je site en zonder wordt geen formulier of pagina geteld.",
+            "action": "Code tonen"
+          },
+          "conversions": {
+            "body": "Zet conversies aan en plaats daarna de nieuwe tag op je site.",
+            "action": "Aanzetten"
+          },
+          "page": {
+            "body": "Voeg de pagina toe die opent na het versturen van een formulier, zoals /bedankt.",
+            "action": "Pagina toevoegen"
+          },
+          "waiting": {
+            "body": "{count, plural, one {# pagina staat in de lijst} other {# pagina's staan in de lijst}}: wachten tot een AI-bezoeker er een bereikt.",
+            "action": "Testen"
           }
         }
       }

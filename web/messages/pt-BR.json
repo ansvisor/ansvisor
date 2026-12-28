@@ -19527,12 +19527,7 @@
         "dealsTip": "Negócios do HubSpot de contatos que vieram primeiro de uma resposta de IA: os ganhos pela data de fechamento, os abertos criados no período e ainda abertos. Nunca somados aos pedidos.",
         "dealsSub": "{won} ganhos · {open} abertos",
         "dealsOpenSub": "{won} ganhos · {open} abertos ({amount})",
-        "noDeals": "Nenhum negócio neste período",
-        "locked": "Incluído no {plan}",
-        "upgrade": "Fazer upgrade",
-        "askAdmin": "Peça a um Administrador para fazer o upgrade",
-        "hubspotOff": "O HubSpot não está conectado",
-        "connect": "Conectar HubSpot"
+        "noDeals": "Nenhum negócio neste período"
       },
       "sources": {
         "shopify": "Pixel da Shopify",
@@ -19540,7 +19535,8 @@
         "page": "Página de agradecimento",
         "shopifyAndSnippet": "Pixel da Shopify e snippet de rastreamento",
         "ga4": "Google Analytics",
-        "hubspot": "HubSpot"
+        "hubspot": "HubSpot",
+        "snippetAndPage": "Snippet de rastreamento e páginas de agradecimento"
       },
       "flow": {
         "label": "Da visibilidade à receita",
@@ -19548,11 +19544,11 @@
         "visibilitySub": "Pontuação de visibilidade em IA, como em Visibilidade",
         "visibilityChange": "{change} em relação ao período anterior",
         "visits": "Visitas de IA",
-        "conversions": "Pedidos + formulários",
         "conversionsSub": "{share} das visitas de IA",
         "revenue": "Receita de pedidos",
         "perSession": "{amount} por sessão de IA",
-        "perVisit": "{amount} por visita de IA"
+        "perVisit": "{amount} por visita de IA",
+        "notMeasured": "Não medido"
       },
       "table": {
         "title": "Livro",
@@ -19700,6 +19696,34 @@
             "ready": "Conectado: os negócios de contatos que vieram de assistentes de IA aparecem conforme são criados e ganhos.",
             "connect": "Conectar HubSpot",
             "upgrade": "Fazer upgrade"
+          }
+        }
+      },
+      "leads": {
+        "title": "Leads",
+        "tip": "Cadastros, pedidos de demonstração e outros formulários de visitantes vindos de um assistente de IA, cada um contado uma vez: pelo snippet de rastreamento, por formulários incorporados e pelas suas páginas de agradecimento. Um lead não é um negócio ganho. A variação é em relação ao período anterior.",
+        "none": "Nenhum lead neste período",
+        "keyEvents": "Eventos principais",
+        "topPage": "Página principal",
+        "topPageTip": "A página em que mais leads chegaram primeiro a partir de um assistente de IA.",
+        "topPageSub": "{count} de {total, plural, one {# lead} other {# leads}} começaram aqui",
+        "otherWays": "Outras formas",
+        "steps": {
+          "snippet": {
+            "body": "Primeiro, o snippet de rastreamento: ele não está no seu site e, sem ele, nenhum formulário ou página é contado.",
+            "action": "Mostrar código"
+          },
+          "conversions": {
+            "body": "Ative as conversões e depois coloque a nova tag no seu site.",
+            "action": "Ativar"
+          },
+          "page": {
+            "body": "Adicione a página que abre depois do envio de um formulário, como /obrigado.",
+            "action": "Adicionar uma página"
+          },
+          "waiting": {
+            "body": "{count, plural, one {# página está na lista} other {# páginas estão na lista}}: aguardando um visitante de IA chegar a uma.",
+            "action": "Testar"
           }
         }
       }
