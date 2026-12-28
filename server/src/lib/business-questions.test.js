@@ -9,8 +9,27 @@ describe('businessQuestionsRule', () => {
     expect(rule).toContain('a listings or classifieds site');
   });
 
-  it('asks for the thing itself, not for the site to find it on', () => {
-    expect(businessQuestionsRule()).toContain('Do not ask which website');
+  it('holds back "which site" for listings sites alone', () => {
+    const lines = businessQuestionsRule().split('\n');
+    const about = lines.filter((l) => l.includes('which site to use'));
+    expect(about).toHaveLength(1);
+    expect(about[0]).toContain('a listings or classifieds site');
+    // For software and services, choosing one is what people ask.
+    expect(lines.find((l) => l.includes('software or an app'))).toContain('which tool to choose');
+    expect(lines.find((l) => l.includes('a clinic'))).toContain('which provider to choose');
+  });
+
+  it('asks for prices in every kind, and for prompts that are not all alike', () => {
+    for (const stages of [null, ['choose'], ['learn', 'compare', 'choose']]) {
+      const rule = businessQuestionsRule({ stages });
+      expect(rule).toContain('PRICE matters in every kind');
+      expect(rule).toContain('NOT ALL ALIKE');
+    }
+  });
+
+  it("keeps the examples' subjects out of other brands' prompts", () => {
+    expect(businessQuestionsRule()).toContain('The examples show the form, not the subject');
+    expect(businessQuestionsRule()).toContain("currency from the brand's own market");
   });
 
   it('gives each stage its share, and leaves Learn as it is', () => {
