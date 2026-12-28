@@ -365,7 +365,7 @@ function Groups({
               t('topicAbout', { max: round.maxNewTopics }),
               ...(round.catalog ? [t('catalogAbout')] : []),
               t('autoAbout'),
-              t('infoLimit'),
+              t('infoLimit', { rounds: ROUNDS_PER_DAY }),
             ]}
           />
         </DialogTitle>

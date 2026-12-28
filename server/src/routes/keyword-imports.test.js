@@ -5,7 +5,7 @@ import express from 'express';
  * /api/keyword-imports (#3645): an import started, its keywords sent in
  * chunks, grouped, its rounds started in the background and stopped. Every
  * import id is read within the caller's brand and organization; admins and
- * managers start, write and stop; a brand starts three rounds a day. The
+ * managers start, write and stop; a brand starts ten rounds a day. The
  * whole way, on tables kept in memory: keyword-imports-flow.test.js.
  */
 
@@ -282,8 +282,11 @@ describe('rounds', () => {
     expect(job.writeRound).not.toHaveBeenCalled();
   });
 
-  it('holds a brand to three rounds a day', async () => {
-    db.roundsToday = 3;
+  it('holds a brand to ten rounds a day', async () => {
+    db.roundsToday = 9;
+    expect((await call('POST', `/${MINE}/next`)).status).toBe(202);
+    job.writeRound.mockClear();
+    db.roundsToday = 10;
     const res = await call('POST', `/${MINE}/next`);
     expect(res.status).toBe(429);
     expect((await res.json()).code).toBe('rounds_per_day');

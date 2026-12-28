@@ -20844,7 +20844,7 @@
         "infoLabel": "À propos des prompts à partir de vos mots-clés",
         "info": "Ansvisor regroupe vos mots-clés et vous montre les groupes. Les prompts ne sont rédigés que pour les groupes que vous gardez. Rien n’est suivi tant que vous ne l’ajoutez pas.",
         "infoVolume": "Pour classer les groupes par volume de recherche, collez deux colonnes de tableur avec leurs en-têtes, comme Keyword et Volume.",
-        "infoLimit": "Vous choisissez combien de prompts un tour rédige, dans la limite de votre offre. Rédigez-en d’autres plus tard, jusqu’à trois tours par jour.",
+        "infoLimit": "Vous choisissez combien de prompts un tour rédige, dans la limite de votre offre. Rédigez-en d’autres plus tard, jusqu’à {rounds} tours par jour.",
         "description": "Collez une liste, ou importez un fichier depuis votre outil de suivi de positions, Search Console ou Google Ads.",
         "modeFile": "Importer un fichier",
         "modePaste": "Coller une liste",

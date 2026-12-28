@@ -20840,7 +20840,7 @@
         "infoLabel": "Over prompts uit uw zoekwoorden",
         "info": "Ansvisor groepeert uw zoekwoorden en laat u de groepen zien. Er worden alleen prompts geschreven voor de groepen die u houdt. Er wordt niets gevolgd totdat u het toevoegt.",
         "infoVolume": "Plak twee spreadsheetkolommen met hun kopteksten, zoals Keyword en Volume, om groepen op zoekvolume te rangschikken.",
-        "infoLimit": "U kiest hoeveel prompts een ronde schrijft, tot de limiet van uw abonnement. Schrijf later meer, tot drie rondes per dag.",
+        "infoLimit": "U kiest hoeveel prompts een ronde schrijft, tot de limiet van uw abonnement. Schrijf later meer, tot {rounds} rondes per dag.",
         "description": "Plak een lijst of upload een bestand uit uw rank tracker, Search Console of Google Ads.",
         "modeFile": "Bestand uploaden",
         "modePaste": "Lijst plakken",

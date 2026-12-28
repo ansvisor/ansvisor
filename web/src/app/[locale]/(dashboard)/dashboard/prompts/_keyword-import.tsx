@@ -202,7 +202,10 @@ export function KeywordImportDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
             {t('title')}
-            <InfoTip label={t('infoLabel')} text={[t('info'), t('infoVolume'), t('infoLimit')]} />
+            <InfoTip
+              label={t('infoLabel')}
+              text={[t('info'), t('infoVolume'), t('infoLimit', { rounds: ROUNDS_PER_DAY })]}
+            />
           </DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
