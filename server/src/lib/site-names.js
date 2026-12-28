@@ -36,6 +36,20 @@ function spellings(stem) {
   ];
 }
 
+/** Compiled patterns by their source: compiling one costs more than reading an answer with it. */
+const compiled = new Map();
+const MAX_COMPILED = 2000;
+
+function patternOf(source) {
+  let regex = compiled.get(source);
+  if (!regex) {
+    if (compiled.size >= MAX_COMPILED) compiled.clear();
+    regex = new RegExp(source, 'gmu');
+    compiled.set(source, regex);
+  }
+  return regex;
+}
+
 /**
  * Where the first part of the entity's site name stands for the entity, as
  * [start, end) ranges in the text as given (markdown and all), in order.
@@ -46,7 +60,11 @@ function spellings(stem) {
  */
 export function siteNameRanges(text, { names, domains = [] }, others = []) {
   const stems = [...new Set(names.map(siteStem).filter(Boolean).flatMap(spellings))];
-  if (stems.length === 0) return [];
+  // Most answers don't hold the name at all: the patterns below are slow, and
+  // counting an answer runs on the thread that serves every request.
+  if (!stems.some((stem) => text.includes(stem))) return [];
+  // Looked for first, so what must come before it is only read where it stands.
+  const here = `(?=${stems.map(escape).join('|')})`;
   const word = `(?<![\\p{L}\\p{N}_.@/-])(?:${stems.map(escape).join('|')})(?![\\p{L}\\p{N}_-]|\\.\\p{L})`;
   // Another name in the same list: a site's address, or a tracked name, also
   // by its own first part.
@@ -61,22 +79,22 @@ export function siteNameRanges(text, { names, domains = [] }, others = []) {
   const join = `(?:${gap}[,/&|]${gap}(?:(?:${AND})[ \\t]+)?|[ \\t\\n][ \\t]*(?:${AND})[ \\t]*[ \\t\\n])`;
   const patterns = [
     // "Acme, Globex", "Globex and Acme"
-    `${word}(?=${close}${join}${mark}${name})`,
-    `(?<=(?<![\\p{L}\\p{N}_])${name}${close}${join}${mark})${word}`,
+    `${here}${word}(?=${close}${join}${mark}${name})`,
+    `${here}(?<=(?<![\\p{L}\\p{N}_])${name}${close}${join}${mark})${word}`,
     // "- **Acme:** ...", "## 2. Acme", "| Acme | ..."
-    `(?<=^[ \\t]*(?:(?:[-*+]|#{1,6}|\\d{1,2}[.)])[ \\t]+){1,2}${mark})${word}(?=${close}[ \\t]*(?:[:(–—-]|\\.?${close}[ \\t]*$|\\.\\*\\*))`,
-    `(?<=\\|[ \\t]*${mark})${word}(?=${close}[ \\t]*\\|)`,
+    `${here}(?<=^[ \\t]*(?:(?:[-*+]|#{1,6}|\\d{1,2}[.)])[ \\t]+){1,2}${mark})${word}(?=${close}[ \\t]*(?:[:(–—-]|\\.?${close}[ \\t]*$|\\.\\*\\*))`,
+    `${here}(?<=\\|[ \\t]*${mark})${word}(?=${close}[ \\t]*\\|)`,
   ];
   // "[Acme – homes to rent](https://www.acme.com/rent)"
   const sites = domains.map((d) => String(d ?? '').replace(/^www\./i, '')).filter(Boolean);
   if (sites.length > 0) {
     patterns.push(
-      `(?<=\\[[*_]{0,2})${word}(?=[^\\]\\n]*\\]\\(https?://(?:[a-z0-9-]+\\.)*(?:${sites.map(escape).join('|')})(?:[/?#)]))`,
+      `${here}(?<=\\[[*_]{0,2})${word}(?=[^\\]\\n]*\\]\\(https?://(?:[a-z0-9-]+\\.)*(?:${sites.map(escape).join('|')})(?:[/?#)]))`,
     );
   }
   const found = new Map();
   for (const pattern of patterns) {
-    for (const match of text.matchAll(new RegExp(pattern, 'gmu'))) {
+    for (const match of text.matchAll(patternOf(pattern))) {
       found.set(match.index, [match.index, match.index + match[0].length]);
     }
   }

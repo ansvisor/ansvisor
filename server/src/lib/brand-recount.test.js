@@ -199,6 +199,17 @@ describe('recountBrand', () => {
     expect(result.written).toBe(RECOUNT_PAGE + 5);
   });
 
+  it('leaves the thread to other requests after every answer', async () => {
+    db.answers = Array.from({ length: 20 }, (_, i) =>
+      answer(`a${String(i).padStart(4, '0')}`, '2026-12-01T10:00:00Z', 'Lacoste.'),
+    );
+    let turns = 0;
+    const timer = setInterval(() => (turns += 1), 0);
+    await recountBrand('b1', { today: '2026-12-01', days: 1, pauseMs: 0 });
+    clearInterval(timer);
+    expect(turns).toBeGreaterThanOrEqual(15);
+  });
+
   it('refreshes 90 days a couple of weeks per call', async () => {
     db.answers = [
       answer('a1', '2026-09-03T10:00:00Z', 'Lacoste.'),

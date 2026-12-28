@@ -47,6 +47,12 @@ export const RECOUNT_ROLLUP_DAYS = 14;
 /** A pause between pages, as this shares the database with live pages. */
 export const RECOUNT_PAUSE_MS = 100;
 
+/**
+ * Counting an answer is work on the thread that serves every request: after
+ * each one the thread is free for as long as it took, and at least this long.
+ */
+export const RECOUNT_ROW_PAUSE_MS = 1;
+
 const ROW_COLUMNS =
   'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, competitor_mentions';
 
@@ -104,9 +110,14 @@ async function recountDay(brandId, day, { brandInfo, competitors }, tally, pause
       .order('id', { ascending: true })
       .range(offset, offset + RECOUNT_PAGE - 1);
     if (error) throw new Error(error.message);
-    const changes = (rows ?? [])
-      .map((row) => ({ id: row.id, next: recountRow(row, brandInfo, competitors) }))
-      .filter((change) => change.next);
+    const changes = [];
+    for (const row of rows ?? []) {
+      const started = Date.now();
+      const next = recountRow(row, brandInfo, competitors);
+      if (next) changes.push({ id: row.id, next });
+      // Never a page in one go: 200 answers held every other request for up to a minute.
+      await sleep(Math.max(RECOUNT_ROW_PAUSE_MS, Date.now() - started));
+    }
     for (let i = 0; i < changes.length; i += WRITE_CONCURRENCY) {
       await Promise.all(
         changes.slice(i, i + WRITE_CONCURRENCY).map(async ({ id, next }) => {
