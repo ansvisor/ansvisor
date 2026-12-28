@@ -131,8 +131,8 @@ describe('reportPortfolioBrand', () => {
     expect(assertWritable).toHaveBeenCalledWith({ brandId: 'b-sedir' });
     expect(calls.order).toEqual(['plan', 'role', 'can_access_brand:b-sedir']);
     expect(createReport).toHaveBeenCalledWith('b-sedir', {
-      dateFrom: '2026-12-03T09:30:00.000Z',
-      dateTo: '2026-12-10T09:30:00.000Z',
+      dateFrom: '2026-12-04T00:00:00.000Z',
+      dateTo: '2026-12-10T23:59:59.999Z',
       template: 'weekly_visibility',
       sections: ['kpis', 'trend', 'shareOfVoice'],
     });
