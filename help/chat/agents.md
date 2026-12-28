@@ -157,7 +157,7 @@ The demo brand's sample agents show their runs, but running or changing one open
 
 ## What Run now may use
 
-**Run now** on a card runs the agent on the brand you have open; on the agent's page, on each brand in its scope that you may use. It first says where it runs and what pays: your plan's AI usage, or your own key, by its provider.
+**Run now** on a card runs the agent on the brand you have open; on the agent's page, on each brand in its scope that you may use. It first says where it runs and what pays: your plan's AI usage, or your own key.
 
 On your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, you see how much of the limit is left, in amber when that's less than the estimate.
 
