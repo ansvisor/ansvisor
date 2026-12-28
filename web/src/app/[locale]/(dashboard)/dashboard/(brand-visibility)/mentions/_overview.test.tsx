@@ -247,7 +247,7 @@ describe('figures that are old', () => {
   it('show each figure without its change', () => {
     render(<OverviewKpis overview={overview} brand="Ansvisor" stale />);
     const text = container.textContent;
-    expect(text).toContain('times responses named Ansvisor');
+    expect(text).toContain('in 100 responses that name you');
     expect(text).not.toContain('260+30%');
     expect(text).not.toContain('25.0%+5');
     expect(text).not.toContain('+34−6');
@@ -267,13 +267,37 @@ describe('OverviewKpis', () => {
     const text = container.textContent;
     // Every time a response names the brand, as on Insights: 260 vs 200.
     expect(text).toContain('260+30%');
-    expect(text).toContain('times responses named Ansvisor');
+    expect(text).toContain('in 100 responses that name you');
     expect(text).toContain('25.0%+5');
-    expect(text).toContain('of 400 tracked responses');
+    expect(text).toContain('100 of 400 tracked responses');
     expect(text).toContain('15+25%');
     expect(text).toContain('of 20 tracked prompts');
     expect(text).toContain('+34−6');
-    expect(text).toContain('n=100');
+    expect(text).toContain('14%100 responses');
+  });
+
+  it("shows the sum behind each figure in the card's (?)", () => {
+    render(<OverviewKpis overview={overview} brand="Ansvisor" />);
+    const sums = [...container.querySelectorAll<HTMLElement>('[role="img"][tabindex="0"]')].map(
+      (tip) => {
+        act(() => tip.focus());
+        const lines = [...document.querySelectorAll('[data-slot="tip-math"] p')];
+        const text = lines.map((line) => line.textContent);
+        act(() => tip.blur());
+        return text;
+      },
+    );
+    expect(sums).toEqual([
+      ["How it's counted", '260 mentions ÷ 100 responses = 2.6 per response'],
+      ["How it's counted", '100 naming you ÷ 400 tracked = 25.0%'],
+      ["How it's counted", '15 with a mention ÷ 20 tracked = 75.0%'],
+      [
+        "How it's counted",
+        'Positive: 48 ÷ 100 = 48.0%',
+        'Negative: 14 ÷ 100 = 14.0%',
+        '48 − 14 = 34, shown as +34',
+      ],
+    ]);
   });
 
   it('takes each change on the prompts both windows answered, as Insights does (00195)', () => {

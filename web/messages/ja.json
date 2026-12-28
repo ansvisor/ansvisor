@@ -22825,19 +22825,27 @@
       "kpi": {
         "totalMentions": "総メンション数",
         "totalMentionsTip": "回答内で{brand}に言及した総回数です。概要タブと同様、1つの回答内で3回言及された場合は3回としてカウントされます。",
-        "totalMentionsSub": "回、回答で{brand}に言及",
+        "totalMentionsSub": "{count, plural, other {あなたに言及した回答#件で}}",
         "mentionRate": "メンション率",
         "mentionRateTip": "追跡された回答のうち、{brand}に言及している回答の割合です。",
-        "mentionRateSub": "/ 追跡された回答{count}件中",
+        "mentionRateSub": "追跡された回答{count}件中{named}件",
         "promptsWithMentions": "メンションがあったPrompts",
         "promptsWithMentionsTip": "この期間中に、{brand}に言及した回答が1件以上あるPromptsです。",
         "promptsWithMentionsSub": "/ 追跡されたPrompt {count}件中",
         "netSentiment": "ネットセンチメント",
-        "netSentimentTip": "{brand}に言及した回答におけるポジティブな割合からネガティブな割合を引いた値（-100〜+100）です。中立のメンションも合計に含まれます。",
-        "sampleTip": "この期間の{count, plural, other {{shown}件の追跡された回答}}に基づく。",
-        "sampleTipNamed": "この期間の{count, plural, other {{brand}に言及した#件の回答}}に基づく。",
+        "netSentimentTip": "{brand}に言及した回答には、ポジティブ、中立、ネガティブのいずれか1つのトーンが付きます。スコアはポジティブの割合からネガティブの割合を引いた値（-100〜+100）です。パーセントではなくスコアです。",
         "splitLabel": "ポジティブ {positive}件、中立 {neutral}件、ネガティブ {negative}件",
-        "lowSample": "{count, plural, other {サンプル数不足 · #件の回答}}"
+        "lowSample": "{count, plural, other {サンプル数不足 · #件の回答}}",
+        "splitCount": "{count, plural, other {回答#件}}",
+        "math": {
+          "title": "計算方法",
+          "average": "言及{times}回 ÷ 回答{count}件 = 1件あたり{average}回",
+          "rate": "言及した回答{part}件 ÷ 追跡{count}件 = {percent}",
+          "prompts": "言及があったもの{part}件 ÷ 追跡{count}件 = {percent}",
+          "positive": "ポジティブ：{part} ÷ {count} = {percent}",
+          "negative": "ネガティブ：{part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}、表示は{net}"
+        }
       },
       "sentiment": {
         "positive": "ポジティブ",
@@ -22879,7 +22887,7 @@
       },
       "says": {
         "title": "AIがあなたについて語っていること",
-        "tip": "{brand}に言及した最新のAI回答から、ブランド周辺の文章を回答のトーン別にまとめています。「修正」を押すと、批判をアクションセンターに送ります。",
+        "tip": "{brand}に言及した最新のAI回答から、ブランド周辺の文章を回答のトーン別にまとめています。「修正」を押すと、批判をアクションセンターに送ります。何回言及されていても、各回答はここでは1件として数えます。",
         "groupsLabel": "トーン",
         "group": {
           "positive": "称賛",

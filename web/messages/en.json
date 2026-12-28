@@ -22811,19 +22811,27 @@
       "kpi": {
         "totalMentions": "Total mentions",
         "totalMentionsTip": "Every time the responses name {brand}: a response naming you three times counts three, as on the Overview tab.",
-        "totalMentionsSub": "times responses named {brand}",
+        "totalMentionsSub": "{count, plural, one {in # response that names you} other {in # responses that name you}}",
         "mentionRate": "Mention rate",
         "mentionRateTip": "The share of tracked responses that name {brand}.",
-        "mentionRateSub": "of {count} tracked responses",
+        "mentionRateSub": "{named} of {count} tracked responses",
         "promptsWithMentions": "Prompts with mentions",
         "promptsWithMentionsTip": "Prompts with at least one response naming {brand} in this period.",
         "promptsWithMentionsSub": "of {count} tracked prompts",
         "netSentiment": "Net sentiment",
-        "netSentimentTip": "Positive minus negative share of the responses naming {brand}, from −100 to +100. Neutral mentions count in the total.",
-        "sampleTip": "{count, plural, one {Based on {shown} tracked response} other {Based on {shown} tracked responses}} in this period.",
-        "sampleTipNamed": "{count, plural, one {Based on # response naming {brand}} other {Based on # responses naming {brand}}} in this period.",
+        "netSentimentTip": "Each response naming {brand} has one tone: positive, neutral or negative. The score is the positive share minus the negative share, from −100 to +100. It is a score, not a percentage.",
         "splitLabel": "{positive} positive, {neutral} neutral, {negative} negative",
-        "lowSample": "{count, plural, one {Low sample · # response} other {Low sample · # responses}}"
+        "lowSample": "{count, plural, one {Low sample · # response} other {Low sample · # responses}}",
+        "splitCount": "{count, plural, one {# response} other {# responses}}",
+        "math": {
+          "title": "How it's counted",
+          "average": "{times} mentions ÷ {count} responses = {average} per response",
+          "rate": "{part} naming you ÷ {count} tracked = {percent}",
+          "prompts": "{part} with a mention ÷ {count} tracked = {percent}",
+          "positive": "Positive: {part} ÷ {count} = {percent}",
+          "negative": "Negative: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, shown as {net}"
+        }
       },
       "sentiment": {
         "positive": "Positive",
@@ -22865,7 +22873,7 @@
       },
       "says": {
         "title": "What AI says about you",
-        "tip": "The passages around {brand} in the newest AI answers that name it, grouped by the answer's tone. Fix sends a criticism to the Action Center.",
+        "tip": "The passages around {brand} in the newest AI answers that name it, grouped by the answer's tone. Fix sends a criticism to the Action Center. Each answer counts once here, however often it names you.",
         "groupsLabel": "Tone",
         "group": {
           "positive": "Praise",

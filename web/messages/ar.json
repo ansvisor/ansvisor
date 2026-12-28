@@ -22817,19 +22817,27 @@
       "kpi": {
         "totalMentions": "إجمالي الإشارات",
         "totalMentionsTip": "في كل مرة تذكر فيها الإجابات {brand}: يتم احتساب الإجابة التي تذكرك ثلاث مرات على أنها ثلاث، تماماً كما في علامة التبويب Overview.",
-        "totalMentionsSub": "مرات ذكر الإجابات لـ {brand}",
+        "totalMentionsSub": "{count, plural, zero {في # إجابة تذكرك} one {في إجابة واحدة تذكرك} two {في إجابتين تذكرانك} few {في # إجابات تذكرك} many {في # إجابة تذكرك} other {في # إجابة تذكرك}}",
         "mentionRate": "معدل الإشارة",
         "mentionRateTip": "نسبة الإجابات المتتبعة التي تذكر {brand}.",
-        "mentionRateSub": "من أصل {count} إجابة متتبعة",
+        "mentionRateSub": "{named} من أصل {count} إجابة متتبعة",
         "promptsWithMentions": "Prompts تتضمن إشارات",
         "promptsWithMentionsTip": "Prompts تتضمن إجابة واحدة على الأقل تذكر {brand} خلال هذه الفترة.",
         "promptsWithMentionsSub": "من أصل {count} من Prompts المتتبعة",
         "netSentiment": "صافي المشاعر",
-        "netSentimentTip": "نسبة الإيجابي ناقص السلبي من الإجابات التي تذكر {brand}، من ‎-100 إلى ‎+100. تُحتسب الإشارات المحايدة ضمن الإجمالي.",
-        "sampleTip": "{count, plural, zero {بناءً على {shown} إجابة متتبعة} one {بناءً على إجابة متتبعة واحدة} two {بناءً على إجابتين متتبعتين} few {بناءً على {shown} إجابات متتبعة} many {بناءً على {shown} إجابة متتبعة} other {بناءً على {shown} إجابة متتبعة}} في هذه الفترة.",
-        "sampleTipNamed": "{count, plural, zero {بناءً على # إجابة تذكر {brand}} one {بناءً على إجابة واحدة تذكر {brand}} two {بناءً على إجابتين تذكران {brand}} few {بناءً على # إجابات تذكر {brand}} many {بناءً على # إجابة تذكر {brand}} other {بناءً على # إجابة تذكر {brand}}} في هذه الفترة.",
+        "netSentimentTip": "لكل إجابة تذكر {brand} نبرة واحدة: إيجابية أو محايدة أو سلبية. الدرجة هي النسبة الإيجابية ناقص النسبة السلبية، من ‎-100 إلى ‎+100. وهي درجة وليست نسبة مئوية.",
         "splitLabel": "{positive} إيجابي، {neutral} محايد، {negative} سلبي",
-        "lowSample": "{count, plural, zero {عينة منخفضة · # إجابة} one {عينة منخفضة · إجابة واحدة} two {عينة منخفضة · إجابتان} few {عينة منخفضة · # إجابات} many {عينة منخفضة · # إجابة} other {عينة منخفضة · # إجابة}}"
+        "lowSample": "{count, plural, zero {عينة منخفضة · # إجابة} one {عينة منخفضة · إجابة واحدة} two {عينة منخفضة · إجابتان} few {عينة منخفضة · # إجابات} many {عينة منخفضة · # إجابة} other {عينة منخفضة · # إجابة}}",
+        "splitCount": "{count, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
+        "math": {
+          "title": "طريقة الحساب",
+          "average": "{times} إشارة ÷ {count} إجابة = {average} لكل إجابة",
+          "rate": "{part} تذكرك ÷ {count} متتبعة = {percent}",
+          "prompts": "{part} بها إشارة ÷ {count} متتبعة = {percent}",
+          "positive": "إيجابي: {part} ÷ {count} = {percent}",
+          "negative": "سلبي: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}، وتُعرض {net}"
+        }
       },
       "sentiment": {
         "positive": "إيجابي",
@@ -22871,7 +22879,7 @@
       },
       "says": {
         "title": "ما يقوله الذكاء الاصطناعي عنك",
-        "tip": "المقاطع المحيطة بـ {brand} في أحدث إجابات الذكاء الاصطناعي التي تذكرها، مجمّعة حسب نبرة الإجابة. «إصلاح» يرسل الانتقاد إلى مركز الإجراءات.",
+        "tip": "المقاطع المحيطة بـ {brand} في أحدث إجابات الذكاء الاصطناعي التي تذكرها، مجمّعة حسب نبرة الإجابة. «إصلاح» يرسل الانتقاد إلى مركز الإجراءات. تُحتسب كل إجابة هنا مرة واحدة، مهما تكرر ذكرك فيها.",
         "groupsLabel": "النبرة",
         "group": {
           "positive": "مديح",

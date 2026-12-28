@@ -22832,19 +22832,27 @@
       "kpi": {
         "totalMentions": "Totaal aantal vermeldingen",
         "totalMentionsTip": "Elke keer dat de responsen {brand} noemen: een respons die u drie keer noemt, telt voor drie, net als op het tabblad Overzicht.",
-        "totalMentionsSub": "keer dat responsen {brand} noemden",
+        "totalMentionsSub": "{count, plural, one {in # respons die je noemt} other {in # responsen die je noemen}}",
         "mentionRate": "Vermeldingspercentage",
         "mentionRateTip": "Het aandeel bijgehouden responsen waarin {brand} wordt genoemd.",
-        "mentionRateSub": "van {count} bijgehouden responsen",
+        "mentionRateSub": "{named} van {count} bijgehouden responsen",
         "promptsWithMentions": "Prompts met vermeldingen",
         "promptsWithMentionsTip": "Prompts met ten minste één respons waarin {brand} wordt genoemd in deze periode.",
         "promptsWithMentionsSub": "van {count} bijgehouden prompts",
         "netSentiment": "Netto sentiment",
-        "netSentimentTip": "Positief min negatief aandeel van de responsen waarin {brand} wordt genoemd, van −100 tot +100. Neutrale vermeldingen tellen mee in het totaal.",
-        "sampleTip": "{count, plural, one {Gebaseerd op {shown} bijgehouden respons} other {Gebaseerd op {shown} bijgehouden responsen}} in deze periode.",
-        "sampleTipNamed": "{count, plural, one {Gebaseerd op # respons waarin {brand} wordt genoemd} other {Gebaseerd op # responsen waarin {brand} wordt genoemd}} in deze periode.",
+        "netSentimentTip": "Elke respons die {brand} noemt, heeft één toon: positief, neutraal of negatief. De score is het positieve min het negatieve aandeel, van −100 tot +100. Het is een score, geen percentage.",
         "splitLabel": "{positive} positief, {neutral} neutraal, {negative} negatief",
-        "lowSample": "{count, plural, one {Kleine steekproef · # respons} other {Kleine steekproef · # responsen}}"
+        "lowSample": "{count, plural, one {Kleine steekproef · # respons} other {Kleine steekproef · # responsen}}",
+        "splitCount": "{count, plural, one {# respons} other {# responsen}}",
+        "math": {
+          "title": "Zo is het berekend",
+          "average": "{times} vermeldingen ÷ {count} responsen = {average} per respons",
+          "rate": "{part} die je noemen ÷ {count} bijgehouden = {percent}",
+          "prompts": "{part} met vermelding ÷ {count} bijgehouden = {percent}",
+          "positive": "Positief: {part} ÷ {count} = {percent}",
+          "negative": "Negatief: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, getoond als {net}"
+        }
       },
       "sentiment": {
         "positive": "Positief",
@@ -22886,7 +22894,7 @@
       },
       "says": {
         "title": "Wat AI over u zegt",
-        "tip": "De passages rond {brand} in de nieuwste AI-antwoorden die het noemen, gegroepeerd op de toon van het antwoord. Oplossen stuurt kritiek naar het Actiecentrum.",
+        "tip": "De passages rond {brand} in de nieuwste AI-antwoorden die het noemen, gegroepeerd op de toon van het antwoord. Oplossen stuurt kritiek naar het Actiecentrum. Elk antwoord telt hier één keer, hoe vaak het je ook noemt.",
         "groupsLabel": "Toon",
         "group": {
           "positive": "Lof",

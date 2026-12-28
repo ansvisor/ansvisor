@@ -84,7 +84,13 @@ import { isFirstMeasurement } from './summary-format';
 /** Half the tooltip's width (w-56, 224px) and an 8px margin from the window's edge. */
 const INFO_TIP_HALF_WIDTH = 120;
 
-export function InfoTip({ content }: { content: string }) {
+/** How a card's number was worked out, from its own figures: a heading, then a sum a line. */
+export interface TipMath {
+  title: string;
+  lines: string[];
+}
+
+export function InfoTip({ content, math }: { content: string; math?: TipMath | null }) {
   const t = useTranslations('insights.page');
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
@@ -135,6 +141,16 @@ export function InfoTip({ content }: { content: string }) {
             className="pointer-events-none fixed z-[9999] w-56 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
           >
             {content}
+            {math && (
+              <div data-slot="tip-math" className="mt-2 border-t pt-2">
+                <p className="font-medium">{math.title}</p>
+                {math.lines.map((line) => (
+                  <p key={line} className="mt-0.5 tabular-nums text-muted-foreground">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>,
           document.body,
         )}
@@ -308,6 +324,8 @@ function QuotaBar({ used, limit, label }: { used: number; limit: number; label: 
 interface MetricCardProps {
   label: string;
   tooltip: string;
+  /** Under the tooltip's words: the sum behind the number. */
+  math?: TipMath | null;
   icon: LucideIcon;
   value: React.ReactNode;
   delta?: Change | null;
@@ -358,6 +376,7 @@ interface MetricCardProps {
 export function MetricCard({
   label,
   tooltip,
+  math,
   icon: Icon,
   value,
   delta,
@@ -428,7 +447,7 @@ export function MetricCard({
         <span data-slot="kpi-label" className="line-clamp-2 min-w-0" title={label}>
           {label}
         </span>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} math={math} />
         {onFormula && (
           <button
             type="button"

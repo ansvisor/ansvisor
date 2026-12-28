@@ -22832,19 +22832,27 @@
       "kpi": {
         "totalMentions": "Menzioni totali",
         "totalMentionsTip": "Ogni volta che le risposte citano {brand}: una risposta che ti cita tre volte conta come tre, come nella scheda Panoramica.",
-        "totalMentionsSub": "volte in cui le risposte hanno citato {brand}",
+        "totalMentionsSub": "{count, plural, one {in # risposta che ti cita} other {in # risposte che ti citano}}",
         "mentionRate": "Tasso di menzione",
         "mentionRateTip": "La percentuale di risposte monitorate che citano {brand}.",
-        "mentionRateSub": "su {count} risposte monitorate",
+        "mentionRateSub": "{named} su {count} risposte monitorate",
         "promptsWithMentions": "Prompt con menzioni",
         "promptsWithMentionsTip": "Prompt con almeno una risposta che cita {brand} in questo periodo.",
         "promptsWithMentionsSub": "su {count} prompt monitorati",
         "netSentiment": "Sentiment netto",
-        "netSentimentTip": "Percentuale positiva meno percentuale negativa delle risposte che citano {brand}, da −100 a +100. Le menzioni neutre vengono conteggiate nel totale.",
-        "sampleTip": "{count, plural, one {In base a {shown} risposta monitorata} other {In base a {shown} risposte monitorate}} in questo periodo.",
-        "sampleTipNamed": "{count, plural, one {In base a # risposta che cita {brand}} other {In base a # risposte che citano {brand}}} in questo periodo.",
+        "netSentimentTip": "Ogni risposta che cita {brand} ha un solo tono: positivo, neutro o negativo. Il punteggio è la quota positiva meno quella negativa, da −100 a +100. È un punteggio, non una percentuale.",
         "splitLabel": "{positive} positive, {neutral} neutre, {negative} negative",
-        "lowSample": "{count, plural, one {Campione ridotto · # risposta} other {Campione ridotto · # risposte}}"
+        "lowSample": "{count, plural, one {Campione ridotto · # risposta} other {Campione ridotto · # risposte}}",
+        "splitCount": "{count, plural, one {# risposta} other {# risposte}}",
+        "math": {
+          "title": "Come si calcola",
+          "average": "{times} menzioni ÷ {count} risposte = {average} per risposta",
+          "rate": "{part} che ti citano ÷ {count} monitorate = {percent}",
+          "prompts": "{part} con menzione ÷ {count} monitorati = {percent}",
+          "positive": "Positive: {part} ÷ {count} = {percent}",
+          "negative": "Negative: {part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}, mostrato come {net}"
+        }
       },
       "sentiment": {
         "positive": "Positivo",
@@ -22886,7 +22894,7 @@
       },
       "says": {
         "title": "Cosa dice l’IA di te",
-        "tip": "I passaggi attorno a {brand} nelle risposte IA più recenti che lo nominano, raggruppati per tono della risposta. Correggi invia una critica al Centro azioni.",
+        "tip": "I passaggi attorno a {brand} nelle risposte IA più recenti che lo nominano, raggruppati per tono della risposta. Correggi invia una critica al Centro azioni. Qui ogni risposta conta una volta sola, indipendentemente da quante volte ti cita.",
         "groupsLabel": "Tono",
         "group": {
           "positive": "Elogi",

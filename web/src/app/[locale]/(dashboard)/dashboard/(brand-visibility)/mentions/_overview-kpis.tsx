@@ -17,7 +17,7 @@ import {
   type MentionsOverview,
 } from '@/lib/mentions-overview';
 import { MetricCard } from '../insights/_kpi-cards';
-import { atLeastCount, signedValue, upIsGood } from '../insights/kpi-format';
+import { signedValue, upIsGood } from '../insights/kpi-format';
 import { cn } from '@/lib/utils';
 import { SentimentLegend, SentimentSplitBar } from './_sentiment-split';
 
@@ -82,6 +82,12 @@ export function OverviewKpis({
   const changeOf = <T,>(delta: T): T | null => (stale ? null : delta);
   const promptShare = cur.prompts > 0 ? (cur.promptsWithMentions * 100) / cur.prompts : 0;
 
+  // The sum behind each number, in its (?): the same figures as on the cards.
+  const share = (part: number, whole: number) => f.percent((part * 100) / whole, 1);
+  const math = (lines: string[] | null) => lines && { title: t('math.title'), lines };
+  const named = f.number(cur.mentions);
+  const tenth = (n: number) => Math.round(n * 10) / 10;
+
   return (
     <CardImageRow
       card="mentions-figures"
@@ -91,6 +97,17 @@ export function OverviewKpis({
         main
         label={t('totalMentions')}
         tooltip={t('totalMentionsTip', { brand })}
+        math={math(
+          cur.mentions > 0
+            ? [
+                t('math.average', {
+                  times: f.number(cur.occurrences),
+                  count: named,
+                  average: f.number(tenth(cur.occurrences / cur.mentions)),
+                }),
+              ]
+            : null,
+        )}
         icon={MessageCircle}
         // Every time a response names the brand, as Insights counts mentions.
         value={f.number(cur.occurrences)}
@@ -100,12 +117,23 @@ export function OverviewKpis({
             locale,
           }),
         )}
-        sub={t('totalMentionsSub', { brand })}
+        sub={t('totalMentionsSub', { count: cur.mentions })}
         spark={trend.map((d) => d.occurrences)}
       />
       <MetricCard
         label={t('mentionRate')}
-        tooltip={`${t('mentionRateTip', { brand })} ${t('sampleTip', { count: cur.answers, shown: atLeastCount(cur.answers, locale) })}`}
+        tooltip={t('mentionRateTip', { brand })}
+        math={math(
+          cur.answers > 0
+            ? [
+                t('math.rate', {
+                  part: named,
+                  count: f.number(cur.answers),
+                  percent: share(cur.mentions, cur.answers),
+                }),
+              ]
+            : null,
+        )}
         icon={Percent}
         value={rate === null ? '—' : f.percent(rate, 1)}
         delta={
@@ -116,13 +144,24 @@ export function OverviewKpis({
         sub={
           rate !== null && lowAnswers
             ? t('lowSample', { count: cur.answers })
-            : t('mentionRateSub', { count: f.number(cur.answers) })
+            : t('mentionRateSub', { named, count: f.number(cur.answers) })
         }
         spark={trend.map((d) => d.rate)}
       />
       <MetricCard
         label={t('promptsWithMentions')}
         tooltip={t('promptsWithMentionsTip', { brand })}
+        math={math(
+          cur.prompts > 0
+            ? [
+                t('math.prompts', {
+                  part: f.number(cur.promptsWithMentions),
+                  count: f.number(cur.prompts),
+                  percent: share(cur.promptsWithMentions, cur.prompts),
+                }),
+              ]
+            : null,
+        )}
         icon={Layers}
         value={f.number(cur.promptsWithMentions)}
         delta={changeOf(
@@ -144,10 +183,26 @@ export function OverviewKpis({
       {sentimentShown && (
         <MetricCard
           label={t('netSentiment')}
-          tooltip={`${t('netSentimentTip', { brand })} ${t('sampleTipNamed', {
-            count: cur.mentions,
-            brand,
-          })}`}
+          tooltip={t('netSentimentTip', { brand })}
+          math={math(
+            split && net !== null
+              ? [
+                  ...(['positive', 'negative'] as const).map((tone) =>
+                    t(`math.${tone}`, {
+                      part: f.number(cur[tone]),
+                      count: named,
+                      percent: share(cur[tone], cur.mentions),
+                    }),
+                  ),
+                  t('math.net', {
+                    positive: f.number(tenth(split.positive)),
+                    negative: f.number(tenth(split.negative)),
+                    difference: f.number(tenth(tenth(split.positive) - tenth(split.negative))),
+                    net: signedValue(net, locale),
+                  }),
+                ]
+              : null,
+          )}
           icon={Smile}
           value={net === null ? '—' : signedValue(net, locale)}
           delta={

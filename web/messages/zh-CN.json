@@ -22780,19 +22780,27 @@
       "kpi": {
         "totalMentions": "总提及次数",
         "totalMentionsTip": "回答中每次提及 {brand} 的计数：一条回答提及三次即计为三次，与“概览”标签页一致。",
-        "totalMentionsSub": "回答中提及 {brand} 的次数",
+        "totalMentionsSub": "{count, plural, other {出现在 # 条提及您的回答中}}",
         "mentionRate": "提及率",
         "mentionRateTip": "提及 {brand} 的跟踪回答占比。",
-        "mentionRateSub": "占 {count} 条跟踪回答",
+        "mentionRateSub": "{count} 条跟踪回答中的 {named} 条",
         "promptsWithMentions": "含提及的 Prompts",
         "promptsWithMentionsTip": "在此期间至少有一条回答提及 {brand} 的 Prompts。",
         "promptsWithMentionsSub": "占 {count} 个跟踪的 Prompts",
         "netSentiment": "净情感度",
-        "netSentimentTip": "提及 {brand} 的回答中正面比例减去负面比例，范围为 −100 至 +100。中立提及计入总数。",
-        "sampleTip": "{count, plural, other {基于此期间的 {shown} 条跟踪回答。}}",
-        "sampleTipNamed": "{count, plural, other {基于此期间提及 {brand} 的 # 条回答。}}",
+        "netSentimentTip": "每条提及 {brand} 的回答只有一种语气：正面、中立或负面。得分为正面比例减去负面比例，范围为 −100 至 +100。这是得分，不是百分比。",
         "splitLabel": "{positive} 正面，{neutral} 中立，{negative} 负面",
-        "lowSample": "{count, plural, other {样本量低 · # 条回答}}"
+        "lowSample": "{count, plural, other {样本量低 · # 条回答}}",
+        "splitCount": "{count, plural, other {# 条回答}}",
+        "math": {
+          "title": "计算方式",
+          "average": "{times} 次提及 ÷ {count} 条回答 = 每条 {average} 次",
+          "rate": "提及您的 {part} ÷ 跟踪的 {count} = {percent}",
+          "prompts": "有提及的 {part} ÷ 跟踪的 {count} = {percent}",
+          "positive": "正面：{part} ÷ {count} = {percent}",
+          "negative": "负面：{part} ÷ {count} = {percent}",
+          "net": "{positive} − {negative} = {difference}，显示为 {net}"
+        }
       },
       "sentiment": {
         "positive": "正面",
@@ -22834,7 +22842,7 @@
       },
       "says": {
         "title": "AI 如何评价您",
-        "tip": "最新提到 {brand} 的 AI 回答中围绕它的段落，按回答语气分组。“修复”会将批评发送到行动中心。",
+        "tip": "最新提到 {brand} 的 AI 回答中围绕它的段落，按回答语气分组。“修复”会将批评发送到行动中心。无论提及您多少次，每条回答在此只计一次。",
         "groupsLabel": "语气",
         "group": {
           "positive": "称赞",
