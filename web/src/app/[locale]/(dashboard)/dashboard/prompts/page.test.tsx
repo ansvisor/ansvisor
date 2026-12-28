@@ -1986,6 +1986,9 @@ describe('the tabs, in one row', () => {
     expect(container.querySelector('[data-action="prompts.suggestPrompts"]')?.textContent).toBe(
       'Suggest prompts',
     );
+    // What it opens shows in our own tooltip on focus or hover, not the browser's slow note.
+    const suggest = container.querySelector<HTMLElement>('[data-action="prompts.suggestPrompts"]')!;
+    expect(suggest.getAttribute('title')).toBeNull();
   });
 
   it('follows the Topics tab’s own count once it has read its topics', async () => {
