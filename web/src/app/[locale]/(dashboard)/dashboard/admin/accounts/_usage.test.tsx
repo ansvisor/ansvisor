@@ -45,6 +45,7 @@ const saveRuns = vi.hoisted(() =>
 );
 vi.mock('@/lib/actions/staff-daily-runs', () => ({ saveDailyRuns: saveRuns }));
 const saveWeekly = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
+vi.mock('@/lib/actions/staff-prompt-writing', () => ({ savePromptWriting: vi.fn() }));
 vi.mock('@/lib/actions/staff-weekly-tracking', () => ({ saveWeeklyTracking: saveWeekly }));
 vi.mock('@/lib/actions/staff-pitch-projects', () => ({
   extendPitchProject: vi.fn(),
@@ -838,6 +839,49 @@ describe('weekly tracking (00659)', () => {
     expect(choice('plan').textContent).toBe('Plan default · off');
     expect(choice('on').getAttribute('aria-pressed')).toBe('true');
     expect(container.textContent).toContain('Changed weekly tracking from the plan’s to on');
+  });
+});
+
+describe('prompt writing (00765)', () => {
+  it('shows the month by source against its allowance, and logs what staff changed', async () => {
+    const before = { enabled: true, monthly: null, extra: 0 };
+    await render(
+      <AccountDetailView
+        dailyRuns={DAILY_RUNS}
+        weeklyTracking={{ override: null, weeklyPrompts: 0, planLocations: 0 }}
+        sso={SSO}
+        automation={AUTOMATION}
+        account={DETAIL}
+        promptWriting={{
+          settings: { enabled: true, monthly: 3000, extra: 500 },
+          planMonthly: 2500,
+          bySource: {
+            find: { prompts: 100, costUsd: 0.2 },
+            topics: { prompts: 200, costUsd: 0 },
+            keywords: { prompts: 40, costUsd: 2 },
+          },
+          resetsAt: '2027-01-12T12:00:00Z',
+        }}
+        changes={[
+          {
+            id: 'writing',
+            staffEmail: 'staff@ansvisor.example',
+            action: 'prompt_writing_changed',
+            details: {
+              before: { prompt_writing: before },
+              after: { prompt_writing: { enabled: false, monthly: 3000, extra: 500 } },
+            },
+            createdAt: '2026-12-29T10:00:00Z',
+          },
+        ]}
+      />,
+    );
+    const text = $('[data-slot="staff-prompt-writing"]')!.textContent;
+    expect(text).toContain('340 of 3,500 written this month');
+    expect($('[data-source="keywords"]')!.textContent).toContain('40');
+    expect(container.textContent).toContain(
+      'Turned prompt writing off · Changed prompts written a month from the plan’s to 3,000 · Changed this month’s extra prompts from 0 to 500',
+    );
   });
 });
 

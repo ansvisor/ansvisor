@@ -20674,6 +20674,23 @@
     "presenceRate": "معدل التواجد",
     "gaps": "فجوات المحتوى",
     "suggestions": {
+      "writing": {
+        "used": "كُتب {used} من {limit} من الـ Prompts هذا الشهر",
+        "left": "المتبقي هذا الشهر {left}، وسيُكتب هذا العدد فقط.",
+        "none": "كُتبت Prompts هذا الشهر كلها ({limit, number}). يبدأ العد من جديد في {date}.",
+        "noneShort": "كُتبت Prompts هذا الشهر كلها.",
+        "askAdmin": "اطلب خطة أكبر من أحد مشرفي مساحة العمل.",
+        "off": "كتابة Prompts بالذكاء الاصطناعي متوقفة حاليًا في مساحة عملك.",
+        "contact": "تواصل معنا",
+        "aboutLabel": "ما الذي يُحتسب",
+        "about": "تُحتسب الـ Prompts التي يكتبها الذكاء الاصطناعي حسب الموضوع ومن كلماتك المفتاحية وعند البحث عن Prompts جديدة. ما تكتبه أو تستورده بنفسك لا يُحتسب. يبدأ العد من جديد في {date}.",
+        "planTitle": "كُتبت Prompts هذا الشهر كلها ({limit, number})",
+        "planBody": "يبدأ العد من جديد في {date}. الخطة الأكبر تكتب المزيد كل شهر.",
+        "planLine": "{count, number} من الـ Prompts يكتبها الذكاء الاصطناعي شهريًا",
+        "customLine": "عدد خاص بك من الـ Prompts التي يكتبها الذكاء الاصطناعي",
+        "current": "خطتك",
+        "notNow": "ليس الآن"
+      },
       "rules": {
         "title": "قواعدك",
         "applied": "{count, plural, zero {لا توجد قواعد} one {تُطبَّق قاعدة واحدة} two {تُطبَّق قاعدتان} few {تُطبَّق # قواعد} many {تُطبَّق # قاعدة} other {تُطبَّق # قاعدة}}",
@@ -30865,6 +30882,29 @@
       "saved": "يمكن الآن تشغيل Prompts حتى {runs} مرات يوميًا.",
       "turnedOff": "عمليات التشغيل يوميًا متوقفة: كل Prompt يعمل مرة واحدة يوميًا."
     },
+    "promptWriting": {
+      "title": "كتابة الـ Prompts",
+      "description": "الـ Prompts التي يكتبها الذكاء الاصطناعي عند طلب أحد أفراد هذا الحساب: حسب الموضوع ومن الكلمات المفتاحية وعند البحث عن Prompts جديدة.",
+      "used": "كُتب {used} من {limit} هذا الشهر · يبدأ العد من جديد في {date}",
+      "source": "المصدر",
+      "prompts": "الـ Prompts",
+      "cost": "التكلفة علينا",
+      "sources": {
+        "find": "البحث عن Prompts جديدة",
+        "topics": "حسب الموضوع",
+        "keywords": "كلماته المفتاحية"
+      },
+      "total": "الإجمالي",
+      "monthly": "شهريًا",
+      "planDefault": "الخطة: {count, number}",
+      "extra": "إضافي هذا الشهر",
+      "on": "مفعّلة",
+      "off": "متوقفة",
+      "save": "حفظ",
+      "saved": "تم الحفظ.",
+      "invalid": "أدخل عددًا صحيحًا لا يتجاوز {max, number}.",
+      "note": "اترك الحقل الشهري فارغًا لاستخدام عدد الخطة. ينتهي الإضافي في {date}. الإيقاف يوقف الكتابة الجديدة ولا يحذف شيئًا."
+    },
     "weeklyTracking": {
       "title": "التتبع الأسبوعي",
       "description": "يسمح لهذا الحساب بتشغيل Prompts مرة أسبوعيًا. يُحتسب الـ Prompt الأسبوعي خُمس موقع Prompt.",
@@ -31017,6 +31057,10 @@
       "accountStarted": "تمت إعادة تشغيل الحساب ({status})",
       "automationChanged": "تم تغيير المهام التلقائية",
       "dailyRunsChanged": "تم تغيير عمليات التشغيل يوميًا من {from} إلى {to}",
+      "promptWritingOn": "تم تفعيل كتابة الـ Prompts",
+      "promptWritingOff": "تم إيقاف كتابة الـ Prompts",
+      "promptWritingMonthly": "تم تغيير عدد الـ Prompts المكتوبة شهريًا من {from, plural, =-1 {افتراضي الخطة} other {{from, number}}} إلى {to, plural, =-1 {افتراضي الخطة} other {{to, number}}}",
+      "promptWritingExtra": "تم تغيير الـ Prompts الإضافية لهذا الشهر من {from, number} إلى {to, number}",
       "weeklyTrackingChanged": "تم تغيير التتبع الأسبوعي من {from, select, on {مفعّل} off {متوقف} other {افتراضي الخطة}} إلى {to, select, on {مفعّل} off {متوقف} other {افتراضي الخطة}}",
       "limitChanged": "تم تغيير {limit} من {from} إلى {to}",
       "ssoConnected": "تم ربط تسجيل الدخول المؤسسي ({domains})",

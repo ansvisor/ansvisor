@@ -154,11 +154,11 @@ describe('suggestionCountMax', () => {
     expect(suggestionCountMax({ limits: { maxPrompts: -1 } })).toBe(250);
   });
 
-  it("keeps smaller plans and trials at the plan's list", () => {
+  it("keeps smaller plans at the plan's list, and a trial at 50", () => {
     expect(suggestionCountMax(growth)).toBe(100);
     expect(suggestionCountMax(starter)).toBe(50);
-    expect(suggestionCountMax({ limits: { maxPrompts: 3000 }, trial: true })).toBe(100);
-    expect(suggestionCountMax({ limits: { maxPrompts: 3000 }, noCardTrial: true })).toBe(100);
+    expect(suggestionCountMax({ limits: { maxPrompts: 3000 }, trial: true })).toBe(50);
+    expect(suggestionCountMax({ limits: { maxPrompts: 3000 }, noCardTrial: true })).toBe(50);
     expect(suggestionCountMax(null)).toBe(100);
   });
 });

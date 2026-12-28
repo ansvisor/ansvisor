@@ -11,6 +11,9 @@ vi.mock('../lib/topic-prompts-total.js', async (importOriginal) => ({
   ...(await importOriginal()),
   writeTopicTotal,
 }));
+/** The month's allowance (lib/prompt-writing.js): as asked, unless a test says less. */
+const writePrompts = vi.hoisted(() => vi.fn());
+vi.mock('../lib/prompt-writing.js', () => ({ promptWritingUsage: vi.fn(), writePrompts }));
 vi.mock('../config/supabase.js', () => ({ default: { from: vi.fn() } }));
 const access = vi.hoisted(() => ({
   MANAGER_ROLES: ['admin', 'manager'],
@@ -43,6 +46,7 @@ beforeEach(async () => {
   access.assertBrandAccess.mockResolvedValue({ brand, orgId: 'o1' });
   access.assertRole.mockResolvedValue(undefined);
   plan.getOrgPlan.mockResolvedValue({ limits: { maxPrompts: 250 } });
+  writePrompts.mockImplementation(async (ask, write) => (await write(ask.prompts)).value);
   writeTopicTotal.mockResolvedValue([{ topicId: TOPIC, topic: 'Tea', prompts: [], stages: [] }]);
   const app = express();
   app.use(express.json());
@@ -82,6 +86,38 @@ describe('POST /prompts/by-topic/:brandId', () => {
         stage: 'balanced',
       }),
     );
+  });
+
+  it('writes what is left of the month, and counts the prompts written', async () => {
+    let counted;
+    writePrompts.mockImplementation(async (ask, write) => {
+      const { value, written } = await write(40);
+      counted = { ...ask, written };
+      return value;
+    });
+    writeTopicTotal.mockResolvedValue([
+      { topicId: TOPIC, topic: 'Tea', prompts: ['a', 'b', 'c'], stages: [] },
+    ]);
+    expect((await post({ topicIds: [TOPIC], total: 100 })).status).toBe(200);
+    expect(writeTopicTotal.mock.calls[0][0].total).toBe(40);
+    expect(counted).toEqual({
+      orgId: 'o1',
+      brandId: 'b1',
+      source: 'topics',
+      prompts: 100,
+      written: 3,
+    });
+  });
+
+  it('says why nothing is written once the month is used, or staff have it off', async () => {
+    for (const code of ['writing_limit', 'writing_off']) {
+      writePrompts.mockRejectedValue(Object.assign(new Error('no'), { status: 403, code }));
+      expect(await post({ topicIds: [TOPIC], total: 25 })).toMatchObject({
+        status: 403,
+        body: { code },
+      });
+    }
+    expect(writeTopicTotal).not.toHaveBeenCalled();
   });
 
   it('refuses more than the plan writes at a time', async () => {

@@ -30,6 +30,7 @@ import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveAiBudget } from './plan-guard.js';
 import { promptRulesSection, readPromptRules } from './prompt-rules.js';
 import { withRetry } from './retry.js';
+import { noteWritingCall } from './writing-cost.js';
 import { businessQuestionsRule } from './business-questions.js';
 import { promptYearRule, withoutYear } from './current-year.js';
 import { FUNNEL_STAGES, stageDefinition } from './suggestion-funnel-stage.js';
@@ -59,6 +60,7 @@ import {
   partBatches,
   roundParts,
   startsTicked,
+  withinMost,
 } from './keyword-groups.js';
 
 export { KEYWORD_IMPORT_SOURCE };
@@ -889,14 +891,16 @@ async function keepPicks(imp, groups, skipped) {
  * waits for a later round. `settling`: for keywords the person picked
  * (keyword-picks.js), whose `groups` are one a keyword, the groups they are
  * from, of this list or of the brand's others (`import_id`). Ends with the
- * import 'ready'.
+ * import 'ready'. `most`: the prompts it may write, when the month's allowance
+ * leaves fewer than asked. Resolves to how many it wrote.
  */
 export async function writeRound(
   imp,
-  { groups, skipped = [], settling = null, perKeyword = null, length = 'mix' },
+  { groups, skipped = [], settling = null, perKeyword = null, length = 'mix', most = Infinity },
 ) {
   let reason = null;
   let through = 0;
+  let total = 0;
   let broken = 0;
   try {
     if (!settling) await keepPicks(imp, groups, skipped);
@@ -929,7 +933,7 @@ export async function writeRound(
       perKeyword,
       stages: importStages(imp),
     });
-    const batches = partBatches(parts);
+    const batches = partBatches(withinMost(parts, most, perKeyword));
     for (let i = 0; i < batches.length && !reason; i += CALLS_AT_ONCE) {
       if (await stopped(imp.id)) {
         reason = 'stopped';
@@ -962,6 +966,7 @@ export async function writeRound(
       for (const r of results) {
         if (r.status === 'fulfilled') {
           through++;
+          total += r.value.prompts;
           countsOf(imp.id).prompts += r.value.prompts;
           for (const key of r.value.used) used.add(key);
           for (const [id, n] of r.value.written) {
@@ -995,7 +1000,12 @@ export async function writeRound(
     reason = err?.status === 429 ? 'ai_limit' : 'failed';
   }
   await setImport(imp.id, { status: 'ready', stop_reason: reason, work_started_at: null });
+  return total;
 }
+
+/** The prompts a round is asked for, before the month's allowance. */
+export const roundPrompts = (imp, groups) =>
+  groups.reduce((sum, g) => sum + (g.want ?? imp.prompts_per_group), 0);
 
 /**
  * A group after a round wrote for it: written once no keyword of it is left,
@@ -1079,6 +1089,7 @@ async function writeBatch({
       { attempts: ATTEMPTS, baseDelayMs: 500, label: 'keyword-import' },
     );
     await meter.charge(usage);
+    noteWritingCall(model, usage);
     answer = object;
   } finally {
     await meter.release();

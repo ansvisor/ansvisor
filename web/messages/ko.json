@@ -20664,6 +20664,23 @@
     "presenceRate": "노출률",
     "gaps": "콘텐츠 갭",
     "suggestions": {
+      "writing": {
+        "used": "이번 달 Prompt {limit}개 중 {used}개 작성됨",
+        "left": "이번 달에 {left}개가 남아 있어 그만큼만 작성됩니다.",
+        "none": "이번 달 Prompt {limit, number}개가 모두 작성되었습니다. {date}에 다시 시작됩니다.",
+        "noneShort": "이번 달 Prompt가 모두 작성되었습니다.",
+        "askAdmin": "더 큰 요금제는 워크스페이스 관리자에게 문의하세요.",
+        "off": "AI Prompt 작성이 현재 이 워크스페이스에서 꺼져 있습니다.",
+        "contact": "문의하기",
+        "aboutLabel": "집계 대상",
+        "about": "주제별, 키워드, 새 Prompt 찾기로 AI가 작성한 Prompt가 집계됩니다. 직접 입력하거나 가져온 Prompt는 제외됩니다. {date}에 다시 시작됩니다.",
+        "planTitle": "이번 달 Prompt {limit, number}개가 모두 작성되었습니다",
+        "planBody": "{date}에 다시 시작됩니다. 더 큰 요금제는 매달 더 많이 작성합니다.",
+        "planLine": "AI가 작성하는 Prompt 월 {count, number}개",
+        "customLine": "AI가 작성하는 Prompt 수를 맞춤 설정",
+        "current": "현재 요금제",
+        "notNow": "나중에"
+      },
       "rules": {
         "title": "내 규칙",
         "applied": "{count, plural, other {규칙 #개 적용}}",
@@ -30855,6 +30872,29 @@
       "saved": "이제 Prompt를 하루 최대 {runs}회 실행할 수 있습니다.",
       "turnedOff": "하루 실행 횟수가 꺼졌습니다. 모든 Prompt가 하루 한 번 실행됩니다."
     },
+    "promptWriting": {
+      "title": "Prompt 작성",
+      "description": "이 계정의 요청으로 AI가 작성하는 Prompt: 주제별, 키워드, 새 Prompt 찾기.",
+      "used": "이번 달 {limit}개 중 {used}개 작성됨 · {date}에 다시 시작",
+      "source": "출처",
+      "prompts": "Prompt",
+      "cost": "당사 비용",
+      "sources": {
+        "find": "새 Prompt 찾기",
+        "topics": "주제별",
+        "keywords": "자체 키워드"
+      },
+      "total": "합계",
+      "monthly": "월간",
+      "planDefault": "요금제: {count, number}",
+      "extra": "이번 달 추가",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "save": "저장",
+      "saved": "저장되었습니다.",
+      "invalid": "{max, number} 이하의 정수를 입력하세요.",
+      "note": "요금제 수를 사용하려면 월간을 비워 두세요. 추가분은 {date}에 끝납니다. 끄면 새 작성이 중지되며 아무것도 삭제되지 않습니다."
+    },
     "weeklyTracking": {
       "title": "주간 추적",
       "description": "이 계정이 Prompt를 주 1회 실행할 수 있게 합니다. 주간 Prompt는 Prompt 위치의 5분의 1로 계산됩니다.",
@@ -31007,6 +31047,10 @@
       "accountStarted": "계정 다시 시작({status})",
       "automationChanged": "자동 작업 변경",
       "dailyRunsChanged": "하루 실행 횟수를 {from}에서 {to}(으)로 변경",
+      "promptWritingOn": "Prompt 작성을 켬",
+      "promptWritingOff": "Prompt 작성을 끔",
+      "promptWritingMonthly": "월간 작성 Prompt 수를 {from, plural, =-1 {요금제 기본값} other {{from, number}}}에서 {to, plural, =-1 {요금제 기본값} other {{to, number}}}(으)로 변경",
+      "promptWritingExtra": "이번 달 추가 Prompt를 {from, number}에서 {to, number}(으)로 변경",
       "weeklyTrackingChanged": "주간 추적을 {from, select, on {켜짐} off {꺼짐} other {요금제 기본값}}에서 {to, select, on {켜짐} off {꺼짐} other {요금제 기본값}}(으)로 변경",
       "limitChanged": "{limit}을(를) {from}에서 {to}(으)로 변경",
       "ssoConnected": "회사 로그인 연결({domains})",

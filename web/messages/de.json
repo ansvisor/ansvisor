@@ -20693,6 +20693,23 @@
     "presenceRate": "Präsenzrate",
     "gaps": "Inhaltslücken",
     "suggestions": {
+      "writing": {
+        "used": "{used} von {limit} Prompts diesen Monat geschrieben",
+        "left": "Diesen Monat {left, plural, one {ist noch # übrig} other {sind noch # übrig}}, so viele werden geschrieben.",
+        "none": "Die {limit, number} Prompts dieses Monats sind geschrieben. Die Zählung beginnt am {date} neu.",
+        "noneShort": "Die Prompts dieses Monats sind geschrieben.",
+        "askAdmin": "Bitten Sie einen Admin Ihres Workspace um einen größeren Plan.",
+        "off": "Das Schreiben von Prompts mit KI ist für Ihren Workspace derzeit ausgeschaltet.",
+        "contact": "Kontakt",
+        "aboutLabel": "Was zählt",
+        "about": "Prompts, die KI nach Thema, aus Ihren Keywords und mit „Neue Prompts finden“ schreibt. Selbst eingegebene oder importierte Prompts zählen nicht. Beginnt am {date} neu.",
+        "planTitle": "Die {limit, number} Prompts dieses Monats sind geschrieben",
+        "planBody": "Die Zählung beginnt am {date} neu. Ein größerer Plan schreibt jeden Monat mehr.",
+        "planLine": "{count, number} von KI geschriebene Prompts pro Monat",
+        "customLine": "Ihre eigene Anzahl von KI geschriebener Prompts",
+        "current": "Ihr Plan",
+        "notNow": "Nicht jetzt"
+      },
       "rules": {
         "title": "Ihre Regeln",
         "applied": "{count, plural, one {# Regel gilt} other {# Regeln gelten}}",
@@ -30884,6 +30901,29 @@
       "saved": "Prompts können jetzt bis zu {runs}-mal täglich laufen.",
       "turnedOff": "Durchläufe pro Tag ist aus: Jeder Prompt läuft einmal täglich."
     },
+    "promptWriting": {
+      "title": "Prompts schreiben",
+      "description": "Prompts, die KI auf Anfrage in diesem Konto schreibt: nach Thema, aus Keywords und mit „Neue Prompts finden“.",
+      "used": "{used} von {limit} diesen Monat geschrieben · beginnt am {date} neu",
+      "source": "Quelle",
+      "prompts": "Prompts",
+      "cost": "Unsere Kosten",
+      "sources": {
+        "find": "Neue Prompts finden",
+        "topics": "Nach Thema",
+        "keywords": "Eigene Keywords"
+      },
+      "total": "Gesamt",
+      "monthly": "Pro Monat",
+      "planDefault": "Plan: {count, number}",
+      "extra": "Extra diesen Monat",
+      "on": "An",
+      "off": "Aus",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "invalid": "Geben Sie eine ganze Zahl bis {max, number} ein.",
+      "note": "Lassen Sie den Monat leer, um die Zahl des Plans zu verwenden. Das Extra endet am {date}. „Aus“ stoppt neues Schreiben; nichts wird gelöscht."
+    },
     "weeklyTracking": {
       "title": "Wöchentliches Tracking",
       "description": "Erlaubt diesem Konto, Prompts einmal pro Woche auszuführen. Ein wöchentlicher Prompt zählt als ein Fünftel eines Prompt-Standorts.",
@@ -31036,6 +31076,10 @@
       "accountStarted": "Konto wieder gestartet ({status})",
       "automationChanged": "Automatische Aufgaben geändert",
       "dailyRunsChanged": "Durchläufe pro Tag von {from} auf {to} geändert",
+      "promptWritingOn": "Schreiben von Prompts eingeschaltet",
+      "promptWritingOff": "Schreiben von Prompts ausgeschaltet",
+      "promptWritingMonthly": "Geschriebene Prompts pro Monat von {from, plural, =-1 {Plan-Standard} other {{from, number}}} auf {to, plural, =-1 {Plan-Standard} other {{to, number}}} geändert",
+      "promptWritingExtra": "Extra-Prompts dieses Monats von {from, number} auf {to, number} geändert",
       "weeklyTrackingChanged": "Wöchentliches Tracking von {from, select, on {an} off {aus} other {Plan-Standard}} auf {to, select, on {an} off {aus} other {Plan-Standard}} geändert",
       "limitChanged": "{limit} von {from} auf {to} geändert",
       "ssoConnected": "Firmenanmeldung verbunden ({domains})",

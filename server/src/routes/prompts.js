@@ -24,6 +24,8 @@ import {
   SUGGESTION_COUNTS,
   SUGGESTION_SOURCES,
   refreshBrandSuggestions,
+  suggestionCountMax,
+  suggestionTarget,
 } from '../lib/prompt-suggestion-refresh.js';
 import { MAX_PICKED, pagePickerPage } from '../lib/catalog/suggestion-picks.js';
 import {
@@ -78,6 +80,7 @@ import {
   topicTotalMax,
   writeTopicTotal,
 } from '../lib/topic-prompts-total.js';
+import { promptWritingUsage, writePrompts } from '../lib/prompt-writing.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   BUSINESS_HUB_ATTEMPTS,
@@ -174,6 +177,35 @@ function writeListOnce(key, write) {
   return list;
 }
 
+/** How many suggestions the brand has, or with `status` of that kind. */
+async function countSuggestions(brandId, status) {
+  let query = supabaseAdmin
+    .from('prompt_suggestions')
+    .select('id', { count: 'exact', head: true })
+    .eq('brand_id', brandId);
+  if (status) query = query.eq('status', status);
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/**
+ * Writes a list on the month's allowance (lib/prompt-writing.js), `count`
+ * long or what is left of it. A brand's very first list, which the page
+ * writes by itself and names no count for, doesn't draw on it.
+ */
+async function writeAskedList(orgId, brandId, count, options) {
+  if (count === undefined && (await countSuggestions(brandId)) === 0) {
+    return refreshBrandSuggestions(brandId, options());
+  }
+  const [plan, before] = await Promise.all([getOrgPlan(orgId), countSuggestions(brandId, 'new')]);
+  const prompts = Math.min(count ?? suggestionTarget(plan), suggestionCountMax(plan));
+  return writePrompts({ orgId, brandId, source: 'find', prompts }, async (granted) => {
+    const list = await refreshBrandSuggestions(brandId, options(granted));
+    return { value: list, written: list.length - before };
+  });
+}
+
 router.post(
   '/suggestions/:brandId/refresh',
   requireFeature('prompt_suggestions'),
@@ -191,12 +223,12 @@ router.post(
       const suggestionsNow = await writeListOnce(
         `${req.params.brandId} ${JSON.stringify(body.data)}`,
         () =>
-          refreshBrandSuggestions(req.params.brandId, {
+          writeAskedList(brand.organization_id, req.params.brandId, body.data.count, (count) => ({
             orgId: brand.organization_id,
             log: req.log,
             language: body.data.language,
             stage: body.data.stage,
-            count: body.data.count,
+            count,
             source: body.data.source,
             industry: body.data.industry,
             picks:
@@ -208,7 +240,7 @@ router.post(
                   }
                 : null,
             append: true,
-          }),
+          })),
       );
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {
@@ -217,6 +249,30 @@ router.post(
       return res
         .status(status)
         .json({ error: error.message || 'Failed to generate suggestions', code: error.code });
+    }
+  },
+);
+
+/**
+ * GET /api/prompts/suggestions/:brandId/writing-usage
+ *
+ * The month's allowance of prompts AI writes for the workspace
+ * (lib/prompt-writing.js): { limit, used, remaining, enabled, resetsAt }, or
+ * { unlimited: true } self-hosted.
+ */
+router.get(
+  '/suggestions/:brandId/writing-usage',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    try {
+      const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+      return res.json(await promptWritingUsage(brand.organization_id));
+    } catch (error) {
+      const status = error.status || error.statusCode || 500;
+      req.log.error({ err: error }, 'prompt writing usage error');
+      return res
+        .status(status)
+        .json({ error: error.message || 'Failed to read the usage', code: error.code });
     }
   },
 );
@@ -925,7 +981,8 @@ Return the exact topic names as provided above.`,
  *
  * "By topic" on Prompt Suggestions (owner, 2026-12-28): `total` prompts
  * shared among the topics (lib/topic-prompts-total.js). More than the plan
- * writes a time is refused (`count_over_plan`). Nothing is saved.
+ * writes a time is refused (`count_over_plan`); with less left this month,
+ * what is left is written (lib/prompt-writing.js). Nothing is saved.
  */
 router.post('/by-topic/:brandId', requireFeature('prompt_suggestions'), async (req, res) => {
   try {
@@ -942,7 +999,22 @@ router.post('/by-topic/:brandId', requireFeature('prompt_suggestions'), async (r
         code: 'count_over_plan',
       });
     }
-    const topicPrompts = await writeTopicTotal({ brand, orgId, ...parsed.data, log: req.log });
+    const topicPrompts = await writePrompts(
+      { orgId, brandId: brand.id, source: 'topics', prompts: parsed.data.total },
+      async (total) => {
+        const written = await writeTopicTotal({
+          brand,
+          orgId,
+          ...parsed.data,
+          total,
+          log: req.log,
+        });
+        return {
+          value: written,
+          written: written.reduce((sum, topic) => sum + topic.prompts.length, 0),
+        };
+      },
+    );
     return res.json({ topicPrompts });
   } catch (error) {
     if (error.status || error instanceof PlanLimitError) {

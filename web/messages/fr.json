@@ -20693,6 +20693,23 @@
     "presenceRate": "Taux de présence",
     "gaps": "Lacunes de Contenu",
     "suggestions": {
+      "writing": {
+        "used": "{used} prompts sur {limit} rédigés ce mois-ci",
+        "left": "Il en reste {left} ce mois-ci : c’est ce qui sera rédigé.",
+        "none": "Les {limit, number} prompts de ce mois sont rédigés. Le compteur repart le {date}.",
+        "noneShort": "Les prompts de ce mois sont rédigés.",
+        "askAdmin": "Demandez un plan supérieur à un administrateur de votre espace de travail.",
+        "off": "La rédaction de prompts par IA est désactivée pour votre espace de travail en ce moment.",
+        "contact": "Nous contacter",
+        "aboutLabel": "Ce qui compte",
+        "about": "Les prompts que l’IA rédige par sujet, à partir de vos mots-clés et en cherchant de nouveaux prompts. Ceux que vous saisissez ou importez ne comptent pas. Repart le {date}.",
+        "planTitle": "Les {limit, number} prompts de ce mois sont rédigés",
+        "planBody": "Le compteur repart le {date}. Un plan supérieur en rédige plus chaque mois.",
+        "planLine": "{count, number} prompts rédigés par IA par mois",
+        "customLine": "Votre propre nombre de prompts rédigés par IA",
+        "current": "Votre plan",
+        "notNow": "Pas maintenant"
+      },
       "rules": {
         "title": "Vos règles",
         "applied": "{count, plural, one {# règle s'applique} other {# règles s'appliquent}}",
@@ -30884,6 +30901,29 @@
       "saved": "Les prompts peuvent désormais s’exécuter jusqu’à {runs} fois par jour.",
       "turnedOff": "Exécutions par jour désactivé : chaque prompt s’exécute une fois par jour."
     },
+    "promptWriting": {
+      "title": "Rédaction de prompts",
+      "description": "Prompts que l’IA rédige à la demande de ce compte : par sujet, à partir de mots-clés et en cherchant de nouveaux prompts.",
+      "used": "{used} sur {limit} rédigés ce mois-ci · repart le {date}",
+      "source": "Source",
+      "prompts": "Prompts",
+      "cost": "Coût pour nous",
+      "sources": {
+        "find": "Trouver de nouveaux prompts",
+        "topics": "Par sujet",
+        "keywords": "Mots-clés du client"
+      },
+      "total": "Total",
+      "monthly": "Par mois",
+      "planDefault": "Forfait : {count, number}",
+      "extra": "En plus ce mois-ci",
+      "on": "Activée",
+      "off": "Désactivée",
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "invalid": "Saisissez un nombre entier jusqu’à {max, number}.",
+      "note": "Laissez le mois vide pour le nombre du forfait. Le supplément prend fin le {date}. Désactivée, la rédaction s’arrête ; rien n’est supprimé."
+    },
     "weeklyTracking": {
       "title": "Suivi hebdomadaire",
       "description": "Permet à ce compte d’exécuter des prompts une fois par semaine. Un prompt hebdomadaire compte pour un cinquième d’emplacement de prompt.",
@@ -31036,6 +31076,10 @@
       "accountStarted": "Compte relancé ({status})",
       "automationChanged": "Tâches automatiques modifiées",
       "dailyRunsChanged": "Exécutions par jour changées de {from} à {to}",
+      "promptWritingOn": "Rédaction de prompts activée",
+      "promptWritingOff": "Rédaction de prompts désactivée",
+      "promptWritingMonthly": "Prompts rédigés par mois changés de {from, plural, =-1 {la valeur du forfait} other {{from, number}}} à {to, plural, =-1 {la valeur du forfait} other {{to, number}}}",
+      "promptWritingExtra": "Prompts en plus ce mois-ci changés de {from, number} à {to, number}",
       "weeklyTrackingChanged": "Suivi hebdomadaire changé de {from, select, on {activé} off {désactivé} other {la valeur du forfait}} à {to, select, on {activé} off {désactivé} other {la valeur du forfait}}",
       "limitChanged": "{limit} changé de {from} à {to}",
       "ssoConnected": "Connexion d'entreprise connectée ({domains})",

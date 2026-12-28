@@ -9,6 +9,7 @@ import { logger } from './logger.js';
 import { promptRulesSection, readPromptRules } from './prompt-rules.js';
 import { SUGGESTION_COUNTS, suggestionCountMax } from './prompt-suggestion-refresh.js';
 import { withRetry } from './retry.js';
+import { noteWritingCall } from './writing-cost.js';
 import { buyingPromptsRule } from './setup-buying-questions.js';
 import {
   FUNNEL_STAGES,
@@ -32,8 +33,6 @@ import {
  * plan's most holds whatever the web sends.
  */
 
-/** A trial's most a time (owner, 2026-12-28). */
-export const TRIAL_TOPIC_TOTAL = 50;
 /** One topic's prompts a call: a longer list repeats itself, so it is written in parts. */
 export const PROMPTS_PER_TOPIC_CALL = 25;
 /** All the prompts a call writes at most, so an answer comes in well under a minute. */
@@ -45,7 +44,6 @@ const CALLS_AT_ONCE = 5;
 
 /** The most prompts one ask may be for on this plan. */
 export function topicTotalMax(plan) {
-  if (plan?.trial === true || plan?.noCardTrial === true) return TRIAL_TOPIC_TOTAL;
   return suggestionCountMax(plan);
 }
 
@@ -137,10 +135,11 @@ async function writeCall({ call, brand, stage, trackedByTopic, rules }) {
   const tracked = trackedPromptsPart(
     new Map(names.filter((n) => trackedByTopic.has(n)).map((n) => [n, trackedByTopic.get(n)])),
   );
-  const { object } = await withRetry(
+  const model = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
+  const { object, usage } = await withRetry(
     () =>
       generateObject({
-        model: resolveModel(process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview'),
+        model: resolveModel(model),
         schema: topicPromptSchema(call.count),
         system: totalCallSystem({ brand, langName, stage, call, tracked, rules }),
         prompt: `Brand: ${brand.name}
@@ -155,6 +154,7 @@ Return the exact topic names as provided above, in the same order.`,
       }),
     { attempts: 3, baseDelayMs: 500, label: 'prompts-by-topic' },
   );
+  noteWritingCall(model, usage);
   const nameKey = (name) => String(name).trim().toLowerCase().replace(/\s+/g, ' ');
   const byName = new Map(object.topicPrompts.map((group) => [nameKey(group.topic), group]));
   const inOrder = object.topicPrompts.length === call.topics.length;

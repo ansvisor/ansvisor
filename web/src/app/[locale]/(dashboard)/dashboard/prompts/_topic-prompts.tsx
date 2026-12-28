@@ -30,7 +30,11 @@ import { FUNNEL_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
 import { getPromptCountByTopic, getTopics } from '@/lib/actions/topic';
 import { importPrompts } from '@/lib/actions/prompt';
 import { keepTopicPrompts, type PromptSuggestion } from '@/lib/actions/prompt-suggestions';
-import { SetupDailyLimitError, generateTopicTotal } from '@/lib/ai-brand-setup';
+import {
+  SetupDailyLimitError,
+  WritingRefusedError,
+  generateTopicTotal,
+} from '@/lib/ai-brand-setup';
 import {
   SUGGESTION_COUNTS,
   topicTotalMax,
@@ -44,6 +48,7 @@ import { brandLocation } from './_prompt-defaults';
 import { SuggestionText } from './_suggestion-text';
 import { CountBoxes } from './_find-count';
 import { PromptRulesLine } from './_prompt-rules';
+import { WritingLimitLine, useWritingLimit } from './_writing-limit';
 import { perTopicRange, topicPromptItems, type TopicPromptItem } from './topic-prompts';
 
 /**
@@ -120,6 +125,7 @@ export function GenerateByTopic({
   const serverError = useServerErrorText();
   const { guard } = useUpgradeGate();
   const { canManage } = useUserRole();
+  const writing = useWritingLimit();
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === brandId) ?? null);
   // The platforms are asked before anything is tracked (owner, 2026-12-23).
   const { askPlatforms } = usePlatformConfirm();
@@ -201,10 +207,12 @@ export function GenerateByTopic({
         toast.error(t('allTracked'));
         return false;
       }
+      writing.refresh();
       setGenerated({ brandId, topics: forTopics, total: count, stage: forStage, items });
       toast.success(t('generated', { count: items.length }));
       return true;
     } catch (err) {
+      if (err instanceof WritingRefusedError && writing.refused(err.code)) return false;
       toast.error(err instanceof SetupDailyLimitError ? t('dailyLimit') : t('failed'));
       return false;
     } finally {
@@ -476,6 +484,7 @@ export function GenerateByTopic({
                   className="block"
                 />
               </div>
+              <WritingLimitLine asked={picked.size > 0 ? total : 0} read />
               {brand && <PromptRulesLine brandId={brand.id} />}
             </fieldset>
           )}

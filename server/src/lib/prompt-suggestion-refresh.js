@@ -11,6 +11,7 @@ import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveRelevanceAllowance, settleRelevanceUsage } from './plan-guard.js';
 import { withRetry } from './retry.js';
+import { noteWritingCall } from './writing-cost.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
@@ -280,13 +281,16 @@ export function suggestionTarget(plan) {
     : SUGGESTIONS_PER_REFRESH;
 }
 
+/** A trial's most a time when the person picks a count (owner, 2026-12-28). */
+export const TRIAL_COUNT_MAX = 50;
+
 /**
  * The most one list may hold when the person picks a count: 250 on a plan
- * that tracks LARGE_LIST_MIN_PROMPTS or more or has no limit, outside a
- * trial; else the plan's list (suggestionTarget).
+ * that tracks LARGE_LIST_MIN_PROMPTS or more or has no limit, TRIAL_COUNT_MAX
+ * in a trial; else the plan's list (suggestionTarget).
  */
 export function suggestionCountMax(plan) {
-  if (plan?.trial === true || plan?.noCardTrial === true) return suggestionTarget(plan);
+  if (plan?.trial === true || plan?.noCardTrial === true) return TRIAL_COUNT_MAX;
   const max = plan?.limits?.maxPrompts;
   if (typeof max === 'number' && (max < 0 || max >= LARGE_LIST_MIN_PROMPTS)) {
     return LARGE_SUGGESTION_LIST;
@@ -1046,6 +1050,7 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
       { attempts: REFRESH_ATTEMPTS, baseDelayMs: 500, label: 'suggestion-refresh' },
     );
     usage = callUsage;
+    noteWritingCall(promptModel, callUsage);
     return object.suggestions.map((s) => ({ ...s, text: withoutYear(s.text) }));
   } finally {
     if (rate) await settleRating(log, reservation, { modelId: promptModel, attempts, usage });

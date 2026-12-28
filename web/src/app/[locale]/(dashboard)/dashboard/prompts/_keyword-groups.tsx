@@ -32,6 +32,7 @@ import {
   type KeywordRoundGroup,
 } from '@/lib/actions/keyword-imports';
 import { NO_ANSWER } from '@/lib/api-failure';
+import { isWritingRefusal } from '@/lib/prompts/writing-limits';
 import { percentLabel } from '@/lib/billing/ai-usage';
 import { formatNumber } from '@/lib/format';
 import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
@@ -58,6 +59,7 @@ import {
 import { cn } from '@/lib/utils';
 import { CatalogSelect } from './_keyword-catalog';
 import { PromptRulesLine } from './_prompt-rules';
+import { WritingLimitLine, useWritingLimit } from './_writing-limit';
 
 /**
  * The step before any prompt is written from a person's keywords (00731):
@@ -76,9 +78,12 @@ export const POLL_MS = 3_000;
 export function useImportFailure() {
   const t = useTranslations('prompts.suggestions.keywordImport');
   const failureToast = useFailureToast();
+  const { refused } = useWritingLimit();
   return useCallback(
     (result: Exclude<KeywordImportResult<object>, { ok: true }>) => {
-      if (result.failure === ROUNDS_PER_DAY_USED) {
+      if (isWritingRefusal(result.failure)) {
+        refused(result.failure);
+      } else if (result.failure === ROUNDS_PER_DAY_USED) {
         toast.error(t('roundsUsed', { count: ROUNDS_PER_DAY }));
       } else if (result.failure === IMPORTS_PER_DAY_USED) {
         toast.error(t('importsUsed', { count: IMPORTS_PER_DAY }));
@@ -88,7 +93,7 @@ export function useImportFailure() {
         failureToast(result.failure);
       }
     },
-    [t, failureToast],
+    [t, failureToast, refused],
   );
 }
 
@@ -548,6 +553,7 @@ function Groups({
         <p className="text-xs text-muted-foreground">{t('moreWait', { count: waiting })}</p>
       )}
       <PromptRulesLine brandId={brandId} />
+      <WritingLimitLine asked={prompts} read />
       <UsageLine estimate={estimate} />
 
       <DialogFooter>

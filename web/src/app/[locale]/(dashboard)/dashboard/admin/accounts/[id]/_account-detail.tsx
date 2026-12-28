@@ -77,6 +77,8 @@ import { PlanLimitsCard } from './_plan-limits';
 import { SsoCard } from './_sso';
 import type { SsoConnectionState } from '@/lib/staff-sso';
 import type { StaffPitch } from '@/lib/staff-pitches';
+import { writingFromStored, type PromptWritingState } from '@/lib/staff-prompt-writing';
+import { PromptWritingCard } from './_prompt-writing';
 import { PitchProjectsCard } from './_pitch-projects';
 
 /** The limits the Now / After table compares, in the mockup's order. */
@@ -126,6 +128,7 @@ export function AccountDetailView({
   weeklyTracking,
   sso,
   pitches = [],
+  promptWriting = null,
   changes,
 }: {
   account: AccountDetail;
@@ -135,6 +138,8 @@ export function AccountDetailView({
   sso: SsoConnectionState;
   /** Its pitch projects (00677), newest first. */
   pitches?: StaffPitch[];
+  /** The prompts AI writes for it, and staff's settings for them (00765). */
+  promptWriting?: PromptWritingState | null;
   changes: StaffChange[];
 }) {
   const t = useTranslations('staffAccounts');
@@ -366,6 +371,7 @@ export function AccountDetailView({
       <AutomationCard accountId={account.id} jobs={automation} />
       <DailyRunsCard accountId={account.id} planId={account.planId} state={dailyRuns} />
       <WeeklyTrackingCard accountId={account.id} planId={account.planId} state={weeklyTracking} />
+      {promptWriting && <PromptWritingCard accountId={account.id} state={promptWriting} />}
 
       <Card data-slot="staff-contract-plan">
         <CardHeader>
@@ -1105,6 +1111,27 @@ function ChangeLine({ change }: { change: StaffChange }) {
       from: side(before.weekly_tracking),
       to: side(after.weekly_tracking),
     });
+  }
+  if (change.action === 'prompt_writing_changed') {
+    // The settings as the card sent them, `extra` a number: not as the column keeps it.
+    const side = (value: unknown) => {
+      const { enabled, monthly } = writingFromStored(value);
+      const extra = (value as { extra?: unknown } | null)?.extra;
+      return { enabled, monthly: monthly ?? -1, extra: typeof extra === 'number' ? extra : 0 };
+    };
+    const from = side(before.prompt_writing);
+    const to = side(after.prompt_writing);
+    return [
+      ...(from.enabled !== to.enabled
+        ? [t(to.enabled ? 'promptWritingOn' : 'promptWritingOff')]
+        : []),
+      ...(from.monthly !== to.monthly
+        ? [t('promptWritingMonthly', { from: from.monthly, to: to.monthly })]
+        : []),
+      ...(from.extra !== to.extra
+        ? [t('promptWritingExtra', { from: from.extra, to: to.extra })]
+        : []),
+    ].join(' · ');
   }
   if (change.action === 'daily_runs_changed') {
     const runs = (value: unknown) => (typeof value === 'number' && value > 1 ? value : 1);

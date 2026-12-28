@@ -32,6 +32,7 @@ import {
 } from '@/lib/prompts/keyword-spread';
 import { Choice, UsageLine, useImportFailure } from './_keyword-groups';
 import { PromptRulesLine } from './_prompt-rules';
+import { WritingLimitLine } from './_writing-limit';
 
 /**
  * The brand's keywords, over every list it sent: how many are used and how
@@ -325,6 +326,7 @@ export function KeywordListStep({
         </p>
       )}
       <PromptRulesLine brandId={brandId} />
+      <WritingLimitLine asked={prompts} read />
       <UsageLine estimate={estimate} />
 
       <DialogFooter className="sm:items-center">

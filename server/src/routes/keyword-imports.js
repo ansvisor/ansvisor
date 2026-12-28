@@ -19,6 +19,7 @@ import { MAX_NEW_TOPICS, TOPIC_NAME_MAX } from '../lib/keyword-topics.js';
 import { catalogItems } from '../lib/keyword-catalog.js';
 import { MAX_REMOVED, listKeywords, removeKeywords } from '../lib/keyword-list.js';
 import { MAX_PER_PICK, MAX_PICKS, pickedGroups } from '../lib/keyword-picks.js';
+import { writePrompts } from '../lib/prompt-writing.js';
 import {
   brandImports,
   countWaiting,
@@ -28,6 +29,7 @@ import {
   isRunning,
   readOffer,
   writeRound,
+  roundPrompts,
 } from '../lib/keyword-import-job.js';
 
 /**
@@ -385,6 +387,32 @@ async function keywordWork(imp, picks) {
   return (await pickedGroups(imp, picks)) ?? { refused: CHANGED };
 }
 
+/**
+ * Starts a round on the month's allowance (lib/prompt-writing.js), cut to
+ * what is left of it. Resolves once it may write; the round goes on in the
+ * background. Rejects, with the round not started, when it may write nothing.
+ */
+function startRound(req, imp, work) {
+  return new Promise((held, refused) => {
+    writePrompts(
+      {
+        orgId: imp.organization_id,
+        brandId: imp.brand_id,
+        source: 'keywords',
+        prompts: roundPrompts(imp, work.groups),
+        held,
+      },
+      async (most) => ({
+        value: null,
+        written: await writeRound({ ...imp, status: 'writing' }, { ...work, most }),
+      }),
+    ).catch((err) => {
+      if (!err.status) req.log.error({ err }, 'keyword import round error');
+      refused(err);
+    });
+  });
+}
+
 router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) => {
   try {
     const parsed = nextBody.safeParse(req.body ?? {});
@@ -411,9 +439,17 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
       await supabaseAdmin.from('keyword_import_rounds').delete().eq('id', round);
       return res.status(409).json({ error: 'Already running', code: 'running' });
     }
-    writeRound({ ...imp, status: 'writing' }, { ...work, length: parsed.data.length }).catch(
-      (err) => req.log.error({ err }, 'keyword import round error'),
-    );
+    try {
+      await startRound(req, imp, { ...work, length: parsed.data.length });
+    } catch (error) {
+      // Nothing is written this month, or writing is off: as if it wasn't asked.
+      await supabaseAdmin.from('keyword_import_rounds').delete().eq('id', round);
+      await supabaseAdmin
+        .from('keyword_imports')
+        .update({ status: 'ready', work_started_at: null })
+        .eq('id', imp.id);
+      throw error;
+    }
     return res.status(202).json({ ok: true });
   } catch (error) {
     return fail(req, res, error, 'keyword import next error');

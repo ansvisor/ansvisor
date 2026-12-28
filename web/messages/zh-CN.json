@@ -20637,6 +20637,23 @@
     "presenceRate": "出现率",
     "gaps": "内容差距",
     "suggestions": {
+      "writing": {
+        "used": "本月已撰写 {used} / {limit} 条 Prompt",
+        "left": "本月还剩 {left} 条，将只撰写这些。",
+        "none": "本月的 {limit, number} 条 Prompt 已全部撰写。{date} 重新计数。",
+        "noneShort": "本月的 Prompt 已全部撰写。",
+        "askAdmin": "如需更高套餐，请联系工作区管理员。",
+        "off": "您的工作区目前已关闭 AI 撰写 Prompt。",
+        "contact": "联系我们",
+        "aboutLabel": "哪些会计入",
+        "about": "AI 按主题、根据您的关键词以及通过查找新 Prompt 撰写的 Prompt 会计入。您自己输入或导入的不计入。{date} 重新计数。",
+        "planTitle": "本月的 {limit, number} 条 Prompt 已全部撰写",
+        "planBody": "{date} 重新计数。更高套餐每月可撰写更多。",
+        "planLine": "每月由 AI 撰写 {count, number} 条 Prompt",
+        "customLine": "自定义 AI 撰写的 Prompt 数量",
+        "current": "您的套餐",
+        "notNow": "暂不"
+      },
       "rules": {
         "title": "您的规则",
         "applied": "{count, plural, other {应用 # 条规则}}",
@@ -30828,6 +30845,29 @@
       "saved": "Prompt 现在每天最多可运行 {runs} 次。",
       "turnedOff": "每日运行次数已关闭：每个 Prompt 每天运行一次。"
     },
+    "promptWriting": {
+      "title": "撰写 Prompt",
+      "description": "此账户有人请求时由 AI 撰写的 Prompt：按主题、根据关键词以及查找新 Prompt。",
+      "used": "本月已撰写 {used} / {limit} 条 · {date} 重新计数",
+      "source": "来源",
+      "prompts": "Prompt",
+      "cost": "我们的成本",
+      "sources": {
+        "find": "查找新 Prompt",
+        "topics": "按主题",
+        "keywords": "自有关键词"
+      },
+      "total": "合计",
+      "monthly": "每月",
+      "planDefault": "方案：{count, number}",
+      "extra": "本月额外",
+      "on": "开",
+      "off": "关",
+      "save": "保存",
+      "saved": "已保存。",
+      "invalid": "请输入不超过 {max, number} 的整数。",
+      "note": "每月留空则使用方案的数量。额外数量于 {date} 结束。关闭后停止新的撰写，不会删除任何内容。"
+    },
     "weeklyTracking": {
       "title": "每周跟踪",
       "description": "允许此账户每周运行一次 Prompt。每周 Prompt 计为五分之一个 Prompt 位置。",
@@ -30980,6 +31020,10 @@
       "accountStarted": "已重新启用账户（{status}）",
       "automationChanged": "已更改自动任务",
       "dailyRunsChanged": "已将每日运行次数从 {from} 更改为 {to}",
+      "promptWritingOn": "已开启 Prompt 撰写",
+      "promptWritingOff": "已关闭 Prompt 撰写",
+      "promptWritingMonthly": "已将每月撰写的 Prompt 从{from, plural, =-1 {方案默认} other {{from, number}}}更改为{to, plural, =-1 {方案默认} other {{to, number}}}",
+      "promptWritingExtra": "已将本月额外 Prompt 从 {from, number} 更改为 {to, number}",
       "weeklyTrackingChanged": "已将每周跟踪从{from, select, on {开} off {关} other {方案默认}}更改为{to, select, on {开} off {关} other {方案默认}}",
       "limitChanged": "已将{limit}从 {from} 更改为 {to}",
       "ssoConnected": "已连接公司账号登录（{domains}）",

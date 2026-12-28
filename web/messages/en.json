@@ -20668,6 +20668,23 @@
     "presenceRate": "Presence Rate",
     "gaps": "Content Gaps",
     "suggestions": {
+      "writing": {
+        "used": "{used} of {limit} prompts written this month",
+        "left": "{left, plural, one {# is} other {# are}} left this month, so that many will be written.",
+        "none": "This month’s {limit, number} prompts are written. The count starts again on {date}.",
+        "noneShort": "This month’s prompts are written.",
+        "askAdmin": "Ask an admin of your workspace for a larger plan.",
+        "off": "Writing prompts with AI is off for your workspace right now.",
+        "contact": "Contact us",
+        "aboutLabel": "What counts",
+        "about": "Prompts AI writes by topic, from your keywords and with Find New Prompts. Prompts you type or import don’t count. Starts again on {date}.",
+        "planTitle": "This month’s {limit, number} prompts are written",
+        "planBody": "The count starts again on {date}. A larger plan writes more every month.",
+        "planLine": "{count, number} prompts written by AI a month",
+        "customLine": "Your own number of prompts written by AI",
+        "current": "Your plan",
+        "notNow": "Not now"
+      },
       "rules": {
         "title": "Your rules",
         "applied": "{count, plural, one {# rule applies} other {# rules apply}}",
@@ -30857,6 +30874,29 @@
       "saved": "Prompts can now run up to {runs} times a day.",
       "turnedOff": "Runs per day is off: every prompt runs once a day."
     },
+    "promptWriting": {
+      "title": "Prompt writing",
+      "description": "Prompts AI writes when someone in this account asks: by topic, from keywords and with Find New Prompts.",
+      "used": "{used} of {limit} written this month · starts again on {date}",
+      "source": "Source",
+      "prompts": "Prompts",
+      "cost": "Cost to us",
+      "sources": {
+        "find": "Find New Prompts",
+        "topics": "By topic",
+        "keywords": "Own keywords"
+      },
+      "total": "Total",
+      "monthly": "A month",
+      "planDefault": "Plan: {count, number}",
+      "extra": "Extra this month",
+      "on": "On",
+      "off": "Off",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalid": "Enter a whole number up to {max, number}.",
+      "note": "Leave the month empty for the plan’s number. Extra ends on {date}. Off stops new writing; nothing is deleted."
+    },
     "weeklyTracking": {
       "title": "Weekly tracking",
       "description": "Lets this account run prompts once a week. A weekly prompt counts a fifth of a prompt location.",
@@ -31009,6 +31049,10 @@
       "accountStarted": "Started the account again ({status})",
       "automationChanged": "Changed the automatic jobs",
       "dailyRunsChanged": "Changed runs per day from {from} to {to}",
+      "promptWritingOn": "Turned prompt writing on",
+      "promptWritingOff": "Turned prompt writing off",
+      "promptWritingMonthly": "Changed prompts written a month from {from, plural, =-1 {the plan’s} other {{from, number}}} to {to, plural, =-1 {the plan’s} other {{to, number}}}",
+      "promptWritingExtra": "Changed this month’s extra prompts from {from, number} to {to, number}",
       "weeklyTrackingChanged": "Changed weekly tracking from {from, select, on {on} off {off} other {the plan’s}} to {to, select, on {on} off {off} other {the plan’s}}",
       "limitChanged": "Changed {limit} from {from} to {to}",
       "ssoConnected": "Connected company sign-in ({domains})",

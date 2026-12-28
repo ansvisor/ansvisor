@@ -223,6 +223,8 @@ export interface StaffChange {
     | 'daily_runs_changed'
     // Weekly tracking (00659, 00661): before and after give weekly_tracking, null for the plan's.
     | 'weekly_tracking_changed'
+    // Prompts AI writes (00765): before and after give the settings.
+    | 'prompt_writing_changed'
     // Company sign-in (00639): before and after give its domains, role and brands.
     | 'sso_connected'
     | 'sso_changed'

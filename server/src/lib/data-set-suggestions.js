@@ -16,6 +16,7 @@ import { keywordTokens } from './keyword-groups.js';
 import { getLanguageName } from './languages.js';
 import { promptRulesSection } from './prompt-rules.js';
 import { withRetry } from './retry.js';
+import { noteWritingCall } from './writing-cost.js';
 import { FUNNEL_STAGES } from './suggestion-funnel-stage.js';
 import { promptRepeatKey } from './topic-prompts-scale.js';
 
@@ -201,15 +202,14 @@ export async function chooseFromDataSet({
     translate,
     rules: ctx.promptRules,
   });
-  const model = resolveModel(
-    process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview',
-  );
+  const modelId = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
+  const model = resolveModel(modelId);
   const calls = [];
   for (let i = 0; i < pool.length; i += SHOWN_PER_CALL)
     calls.push(pool.slice(i, i + SHOWN_PER_CALL));
   const results = await Promise.allSettled(
     calls.map(async (shown) => {
-      const { object } = await withRetry(
+      const { object, usage } = await withRetry(
         () =>
           generateObject({
             model,
@@ -219,6 +219,7 @@ export async function chooseFromDataSet({
           }),
         { attempts: ATTEMPTS, baseDelayMs: 500, label: 'data-set-suggestions' },
       );
+      noteWritingCall(modelId, usage);
       return object.prompts.map((c) => ({
         prompt: shown[Number(String(c.key).replace(/^P/i, '')) - 1],
         text: c.text,

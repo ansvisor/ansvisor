@@ -14,9 +14,12 @@ import {
 } from '@/components/ui/dialog';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { usePlanFeatures } from '@/components/settings/plan-features';
+import { Link } from '@/i18n/navigation';
 import { CONTACT_SALES_URL, NO_CARD_TRIAL, PLANS } from '@/config/plans';
 import { track } from '@/lib/analytics';
 import { useUpgradeWallShown } from '@/lib/friction-events';
+import { formatDate } from '@/lib/format';
+import { MONTHLY_PROMPTS, plansFrom, type WritingUsage } from '@/lib/prompts/writing-limits';
 import { cn } from '@/lib/utils';
 import { START_PLAN_EVENT, type StartPlanRequest } from './start-plan-dialog';
 
@@ -29,26 +32,45 @@ const CUSTOM_LINES = ['prompts', 'platforms', 'access', 'export', 'agencies'] as
  * Billing's cards list it, and sales for enterprises and agencies; under
  * them the trial's one-time extension while it's unused, and keeping the
  * trial as it is. Start opens the start-plan window on that plan, which says
- * what is paid today. For an admin in a trial without a card only.
+ * what is paid today. For an admin in a trial without a card.
+ *
+ * With `writing`, the plans at the month's allowance of prompts AI writes
+ * (owner, 2026-12-28) instead, for an admin on any plan: the workspace's own
+ * plan and larger ones, each with its allowance first. A paid plan changes on
+ * Billing.
  */
 export function TrialPlansDialog({
   open,
   onOpenChange,
-  max,
+  max = 0,
+  writing,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The prompts the trial tracks: all of them picked. */
-  max: number;
+  max?: number;
+  /** The month's allowance of prompts AI writes, when that is what ran out. */
+  writing?: WritingUsage;
 }) {
   const t = useTranslations('noCardTrial.plans');
   const tTrial = useTranslations('noCardTrial');
   const tCards = useTranslations('settings.planCards');
   const tPlans = useTranslations('readOnly.plans');
-  const { trialExtended } = usePlanContext();
+  const tWriting = useTranslations('prompts.suggestions.writing');
+  const tFailure = useTranslations('apiFailure');
+  const { trialExtended, noCardTrial, trialEndsAt, planId } = usePlanContext();
+  // Billing's own: the plan paid for is not offered again.
+  const paidPlan = writing && !noCardTrial && !trialEndsAt ? planId : null;
+  const planIds = paidPlan ? plansFrom(paidPlan) : PLAN_IDS;
   const features = usePlanFeatures();
   useUpgradeWallShown(
-    open ? { reason: 'plan_limit', feature: 'max_prompts', source: 'trial_plans' } : null,
+    open
+      ? {
+          reason: 'plan_limit',
+          feature: writing ? 'prompt_writing' : 'max_prompts',
+          source: 'trial_plans',
+        }
+      : null,
   );
 
   const start = (request: StartPlanRequest, choice: string) => {
@@ -65,13 +87,21 @@ export function TrialPlansDialog({
       >
         <DialogHeader>
           <DialogTitle className="pe-8 text-xl leading-snug font-bold">
-            {t('title', { max })}
+            {writing ? tWriting('planTitle', { limit: writing.limit }) : t('title', { max })}
           </DialogTitle>
-          <DialogDescription>{t('body')}</DialogDescription>
+          <DialogDescription>
+            {writing ? tWriting('planBody', { date: formatDate(writing.resetsAt) }) : t('body')}
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3 md:grid-cols-3">
-          {PLAN_IDS.map((id) => {
+        <div
+          className={cn(
+            'grid gap-3',
+            planIds.length === 2 && 'md:grid-cols-3',
+            planIds.length === 1 && 'md:grid-cols-2',
+          )}
+        >
+          {planIds.map((id) => {
             const growth = id === 'growth';
             return (
               <section
@@ -95,21 +125,48 @@ export function TrialPlansDialog({
                     ),
                   })}
                 </p>
-                <Lines lines={features(id).map((f) => f.text)} />
-                <Button
-                  className="mt-auto w-full"
-                  variant={growth ? 'default' : 'outline'}
-                  onClick={() => start({ way: 'now', plan: id }, id)}
-                >
-                  {t('start', { plan: PLANS[id].name })}
-                </Button>
+                <Lines
+                  lines={[
+                    ...(writing ? [tWriting('planLine', { count: MONTHLY_PROMPTS[id] })] : []),
+                    ...features(id).map((f) => f.text),
+                  ]}
+                />
+                {paidPlan === id ? (
+                  <Button className="mt-auto w-full" variant="outline" disabled>
+                    {tWriting('current')}
+                  </Button>
+                ) : writing && !noCardTrial ? (
+                  <Link
+                    href="/dashboard/settings/billing"
+                    onClick={() => track('trial_plans_choice', { choice: id })}
+                    className={cn(
+                      buttonVariants({ variant: growth ? 'default' : 'outline' }),
+                      'mt-auto w-full',
+                    )}
+                  >
+                    {tFailure('upgrade')}
+                  </Link>
+                ) : (
+                  <Button
+                    className="mt-auto w-full"
+                    variant={growth ? 'default' : 'outline'}
+                    onClick={() => start({ way: 'now', plan: id }, id)}
+                  >
+                    {t('start', { plan: PLANS[id].name })}
+                  </Button>
+                )}
               </section>
             );
           })}
           <section data-plan="custom" className="flex flex-col gap-3 rounded-xl border p-4">
             <h3 className="font-semibold">{t('custom.name')}</h3>
             <p className="flex min-h-8 items-center text-lg font-semibold">{t('custom.price')}</p>
-            <Lines lines={CUSTOM_LINES.map((line) => t(`custom.lines.${line}`))} />
+            <Lines
+              lines={[
+                ...(writing ? [tWriting('customLine')] : []),
+                ...CUSTOM_LINES.map((line) => t(`custom.lines.${line}`)),
+              ]}
+            />
             <a
               href={CONTACT_SALES_URL}
               target="_blank"
@@ -124,7 +181,8 @@ export function TrialPlansDialog({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-muted/60 px-4 py-3 text-sm">
-          {!trialExtended && (
+          {/* Extending the trial writes no more prompts. */}
+          {!trialExtended && !writing && (
             <>
               <p className="min-w-56 flex-1">
                 <span className="font-semibold">{t('notReady')}</span>{' '}
@@ -151,7 +209,7 @@ export function TrialPlansDialog({
               onOpenChange(false);
             }}
           >
-            {t('keep', { max })}
+            {writing ? tWriting('notNow') : t('keep', { max })}
           </Button>
         </div>
       </DialogContent>
