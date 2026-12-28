@@ -20684,7 +20684,6 @@
       "addAllConfirm": {
         "title": "إضافة {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحاً} other {# اقتراح}} إلى الـ Prompts المتتبَّعة؟",
         "body": "يُتتبَّع كل منها في موقع علامتك التجارية، لذا يستخدم موقع Prompt واحداً من خطتك.",
-        "confirm": "إضافة {count, number}",
         "cancel": "إلغاء",
         "platforms": "التتبع على"
       },
@@ -22216,7 +22215,6 @@
         "repeat": "مطابق لـ Prompt آخر"
       },
       "platforms": "التتبع على",
-      "addButton": "{count, plural, =0 {إضافة Prompts} one {إضافة # Prompt} two {إضافة # Prompt} few {إضافة # Prompts} many {إضافة # Prompt} other {إضافة # Prompt}}",
       "loadFailed": "تعذّر تحميل مكتبة Prompts. أغلق هذه النافذة وحاول مرة أخرى."
     },
     "bulkImport": {
@@ -22506,6 +22504,12 @@
       "saving": "جارٍ الحفظ…",
       "removePlatform": "إزالة {name}"
     },
+    "addChoice": {
+      "trackNow": "تتبع الآن",
+      "justAdd": "إضافة فقط",
+      "aboutLabel": "التتبع الآن أو الإضافة فقط",
+      "about": "«تتبع الآن» يسأل محركات الذكاء الاصطناعي مباشرة. أما «إضافة فقط» فيترك الإجابات الأولى لعملية التتبع اليومية التالية."
+    },
     "addDialog": {
       "title": "إضافة Prompt",
       "description": "تتبّع Prompt جديدًا لهذه العلامة التجارية على المنصات المحددة.",
@@ -22515,9 +22519,6 @@
       "addToList": "إضافة إلى القائمة",
       "readyToSave": "جاهز للحفظ ({count})",
       "removeStaged": "إزالة \"{text}\" من القائمة",
-      "saveAndMore": "حفظ وإضافة المزيد",
-      "saveAndClose": "حفظ وإغلاق",
-      "saveCountAndClose": "حفظ {count} وإغلاق",
       "duplicate": "هذا الـ Prompt متتبَّع بالفعل أو موجود في القائمة.",
       "similar": {
         "label": "يشبه: \"{match}\"",

@@ -20699,7 +20699,6 @@
       "addAllConfirm": {
         "title": "Aggiungere {count, plural, one {# suggerimento} other {# suggerimenti}} ai prompt monitorati?",
         "body": "Ognuno viene monitorato nella posizione del tuo brand, quindi usa una delle posizioni dei prompt del piano.",
-        "confirm": "Aggiungi {count, number}",
         "cancel": "Annulla",
         "platforms": "Monitora su"
       },
@@ -22231,7 +22230,6 @@
         "repeat": "Uguale a un altro Prompt"
       },
       "platforms": "Monitora su",
-      "addButton": "{count, plural, =0 {Aggiungi Prompt} one {Aggiungi # Prompt} other {Aggiungi # Prompt}}",
       "loadFailed": "Impossibile caricare la libreria di Prompt. Chiudi questa finestra e riprova."
     },
     "bulkImport": {
@@ -22521,6 +22519,12 @@
       "saving": "Salvataggio…",
       "removePlatform": "Rimuovi {name}"
     },
+    "addChoice": {
+      "trackNow": "Monitora ora",
+      "justAdd": "Aggiungi soltanto",
+      "aboutLabel": "Monitora ora o aggiungi soltanto",
+      "about": "«Monitora ora» interroga subito i motori AI. «Aggiungi soltanto» lascia le prime risposte al prossimo monitoraggio quotidiano."
+    },
     "addDialog": {
       "title": "Aggiungi Prompt",
       "description": "Monitora un nuovo Prompt per questo brand sulle piattaforme selezionate.",
@@ -22530,9 +22534,6 @@
       "addToList": "Aggiungi all'elenco",
       "readyToSave": "Pronto da salvare ({count})",
       "removeStaged": "Rimuovi «{text}» dall'elenco",
-      "saveAndMore": "Salva e aggiungi altri",
-      "saveAndClose": "Salva e chiudi",
-      "saveCountAndClose": "Salva {count} e chiudi",
       "duplicate": "Questo Prompt è già monitorato o nell'elenco.",
       "similar": {
         "label": "Somiglia a: \"{match}\"",

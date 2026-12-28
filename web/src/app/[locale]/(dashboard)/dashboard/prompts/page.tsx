@@ -178,6 +178,7 @@ import {
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
+import { AddChoice } from '@/components/prompts/add-choice';
 import { FirstResultsLine } from '@/components/prompts/first-results-line';
 import { getFirstResults } from '@/lib/actions/first-results';
 import { fixFirst, inFirstDays, type FirstResults, type PromptLeader } from '@/lib/first-results';
@@ -729,7 +730,6 @@ function AddPromptDialog({
     useAllowedEngines(shoppingEnabled);
   const tCommon = useTranslations('common');
   const t = useTranslations('prompts.addDialog');
-  const tForm = useTranslations('prompts.form');
   const serverError = useServerErrorText();
 
   const [text, setText] = useState('');
@@ -840,9 +840,9 @@ function AddPromptDialog({
 
   /**
    * Save the list in one locked call (the same path as Bulk import, so the
-   * plan limit holds the same way), then close or stay open for more.
+   * plan limit holds the same way), then close. `start`: asked right away.
    */
-  const handleSave = async (closeAfter: boolean) => {
+  const handleSave = async ({ start }: { start: boolean }) => {
     if (toSave.length === 0 || saving) return;
     if (typed && !typedCounts && staged.length === 0) {
       setError(t('duplicate'));
@@ -861,6 +861,8 @@ function AddPromptDialog({
           models: s.models,
           regions: [defaultRegion],
         })),
+        'manual',
+        { start },
       );
       if ('error' in result) {
         PROMPT_ADD.failed(result.code);
@@ -886,8 +888,7 @@ function AddPromptDialog({
       setStaged([]);
       setText('');
       setDismissedNearKey(null);
-      if (closeAfter) onClose();
-      else setRefocusText((n) => n + 1);
+      onClose();
       onAdded();
     } catch {
       PROMPT_ADD.failed();
@@ -1038,33 +1039,11 @@ function AddPromptDialog({
                 <Button type="button" variant="outline" onClick={handleClose} disabled={saving}>
                   {tCommon('cancel')}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleSave(false)}
-                  disabled={saving || toSave.length === 0}
-                >
-                  {t('saveAndMore')}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => handleSave(true)}
-                  disabled={saving || toSave.length === 0}
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {tForm('saving')}
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="me-2 h-4 w-4" />
-                      {toSave.length > 1
-                        ? t('saveCountAndClose', { count: toSave.length })
-                        : t('saveAndClose')}
-                    </>
-                  )}
-                </Button>
+                <AddChoice
+                  onAdd={(choice) => void handleSave(choice)}
+                  busy={saving}
+                  disabled={toSave.length === 0}
+                />
               </DialogFooter>
             </TabsContent>
             <TabsContent value="bulk" className="mt-3">

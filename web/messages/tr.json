@@ -20691,7 +20691,6 @@
       "addAllConfirm": {
         "title": "{count, plural, one {# öneri} other {# öneri}} takip edilen Prompt'larınıza eklensin mi?",
         "body": "Her biri markanızın konumunda takip edilir, bu yüzden planınızın prompt konumlarından birini kullanır.",
-        "confirm": "{count, number} tanesini ekle",
         "cancel": "İptal",
         "platforms": "Takip edilecek platformlar"
       },
@@ -22223,7 +22222,6 @@
         "repeat": "Başka bir Prompt ile aynı"
       },
       "platforms": "Takip edilecek platformlar",
-      "addButton": "{count, plural, =0 {Prompt ekle} one {# Prompt ekle} other {# Prompt ekle}}",
       "loadFailed": "Prompt kitaplığı yüklenemedi. Bu pencereyi kapatıp tekrar deneyin."
     },
     "bulkImport": {
@@ -22513,6 +22511,12 @@
       "saving": "Kaydediliyor…",
       "removePlatform": "{name} kaldır"
     },
+    "addChoice": {
+      "trackNow": "Şimdi takip et",
+      "justAdd": "Sadece ekle",
+      "aboutLabel": "Şimdi takip et ya da sadece ekle",
+      "about": "Şimdi takip et, AI motorlarına hemen sorar. Sadece ekle, ilk cevapları bir sonraki günlük takibe bırakır."
+    },
     "addDialog": {
       "title": "Prompt ekle",
       "description": "Bu marka için seçili platformlarda yeni bir Prompt takip edin.",
@@ -22522,9 +22526,6 @@
       "addToList": "Listeye ekle",
       "readyToSave": "Kaydetmeye hazır ({count})",
       "removeStaged": "\"{text}\" öğesini listeden kaldır",
-      "saveAndMore": "Kaydet ve daha ekle",
-      "saveAndClose": "Kaydet ve kapat",
-      "saveCountAndClose": "{count} kaydet ve kapat",
       "duplicate": "Bu Prompt zaten takipte veya listede.",
       "similar": {
         "label": "Şuna benziyor: \"{match}\"",

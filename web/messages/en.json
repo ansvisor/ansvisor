@@ -20678,7 +20678,6 @@
       "addAllConfirm": {
         "title": "Add {count, plural, one {# suggestion} other {# suggestions}} to your tracked prompts?",
         "body": "Each one is tracked at your brand's location, so it uses one of your plan's prompt locations.",
-        "confirm": "Add {count, number}",
         "cancel": "Cancel",
         "platforms": "Track on"
       },
@@ -22210,7 +22209,6 @@
         "repeat": "Same as another prompt"
       },
       "platforms": "Track on",
-      "addButton": "{count, plural, =0 {Add prompts} one {Add # prompt} other {Add # prompts}}",
       "loadFailed": "The prompt library couldn't be loaded. Close this window and try again."
     },
     "bulkImport": {
@@ -22500,6 +22498,12 @@
       "saving": "Saving…",
       "removePlatform": "Remove {name}"
     },
+    "addChoice": {
+      "trackNow": "Track now",
+      "justAdd": "Just add",
+      "aboutLabel": "Track now or just add",
+      "about": "Track now asks the AI engines right away. Just add leaves the first answers to the next daily run."
+    },
     "addDialog": {
       "title": "Add Prompt",
       "description": "Track a new prompt for this brand across the selected platforms.",
@@ -22509,9 +22513,6 @@
       "addToList": "Add to list",
       "readyToSave": "Ready to save ({count})",
       "removeStaged": "Remove \"{text}\" from the list",
-      "saveAndMore": "Save & add more",
-      "saveAndClose": "Save & close",
-      "saveCountAndClose": "Save {count} & close",
       "duplicate": "This prompt is already tracked or in the list.",
       "similar": {
         "label": "Looks like: \"{match}\"",

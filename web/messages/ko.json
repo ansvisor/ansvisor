@@ -20674,7 +20674,6 @@
       "addAllConfirm": {
         "title": "{count, plural, other {제안 #개}}를 추적 중인 Prompt에 추가할까요?",
         "body": "각각 브랜드 위치에서 추적되므로 플랜의 Prompt 위치를 1개씩 사용합니다.",
-        "confirm": "{count, number}개 추가",
         "cancel": "취소",
         "platforms": "추적할 플랫폼"
       },
@@ -22206,7 +22205,6 @@
         "repeat": "다른 Prompt와 같음"
       },
       "platforms": "추적 플랫폼",
-      "addButton": "{count, plural, =0 {Prompt 추가} other {Prompt #개 추가}}",
       "loadFailed": "Prompt 라이브러리를 불러오지 못했습니다. 이 창을 닫고 다시 시도하세요."
     },
     "bulkImport": {
@@ -22496,6 +22494,12 @@
       "saving": "저장 중…",
       "removePlatform": "{name} 제거"
     },
+    "addChoice": {
+      "trackNow": "지금 추적",
+      "justAdd": "추가만 하기",
+      "aboutLabel": "지금 추적 또는 추가만 하기",
+      "about": "지금 추적하면 AI 엔진에 바로 질문합니다. 추가만 하면 첫 답변은 다음 일일 추적에서 받습니다."
+    },
     "addDialog": {
       "title": "Prompt 추가",
       "description": "선택한 플랫폼에서 이 브랜드의 새 Prompt를 추적합니다.",
@@ -22505,9 +22509,6 @@
       "addToList": "목록에 추가",
       "readyToSave": "저장 준비 완료({count})",
       "removeStaged": "\"{text}\"을(를) 목록에서 제거",
-      "saveAndMore": "저장 후 계속 추가",
-      "saveAndClose": "저장 후 닫기",
-      "saveCountAndClose": "{count}개 저장 후 닫기",
       "duplicate": "이 Prompt는 이미 추적 중이거나 목록에 있습니다.",
       "similar": {
         "label": "비슷한 항목: \"{match}\"",

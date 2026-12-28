@@ -205,10 +205,12 @@ const addAllButton = () =>
 const rows = () => container.querySelectorAll('li');
 
 // Add All asks first (UX-01): the dialog's Add N button confirms it.
-const confirmAddButton = () =>
-  [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((b) =>
-    /^Add \d+$/.test(b.textContent ?? ''),
+const confirmAddButton = (name = 'Track now') =>
+  [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+    (b) => b.textContent === name,
   );
+/** Said under the toast when the first run didn't start. */
+const NEXT_RUN = 'They will be picked up by the next tracking run.';
 
 /** Add All's call with the dialog's platforms left as they open: every one the plan has. */
 const ALL_PLATFORMS = {
@@ -293,10 +295,15 @@ describe('SuggestionsCard — Add All', () => {
 
     await clickAddAll();
 
-    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3), ALL_PLATFORMS);
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3), {
+      ...ALL_PLATFORMS,
+      start: true,
+    });
     expect(rows()).toHaveLength(0);
     expect(onAccepted).toHaveBeenCalledOnce();
-    expect(toast.success).toHaveBeenCalledWith('3 prompts added to your tracked list', undefined);
+    expect(toast.success).toHaveBeenCalledWith('3 prompts added to your tracked list', {
+      description: NEXT_RUN,
+    });
     expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -309,13 +316,18 @@ describe('SuggestionsCard — Add All', () => {
 
     await clickAddAll();
 
-    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 30), ALL_PLATFORMS);
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 30), {
+      ...ALL_PLATFORMS,
+      start: true,
+    });
     expect(toast.loading).toHaveBeenCalledWith('Adding 30 prompts…', {
       description: 'This keeps going if you leave the page.',
     });
     expect(toast.dismiss).toHaveBeenCalledWith('progress');
     expect(rows()).toHaveLength(0);
-    expect(toast.success).toHaveBeenCalledWith('30 prompts added to your tracked list', undefined);
+    expect(toast.success).toHaveBeenCalledWith('30 prompts added to your tracked list', {
+      description: NEXT_RUN,
+    });
   });
 
   it('shows every platform as a chip to drop before tracking, and needs one', async () => {
@@ -344,7 +356,30 @@ describe('SuggestionsCard — Add All', () => {
     expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 2), {
       platforms: ['chatgpt-web'],
       models: [],
+      start: true,
     });
+  });
+
+  it('asks right away on Track now, and leaves Just add to the next run', async () => {
+    await render(3);
+    actions.trackAllSuggestions.mockResolvedValue({
+      trackedIds: ids(1, 3),
+      skippedIds: [],
+      analysisStarted: true,
+    } satisfies TrackAllSuggestionsResult);
+    await clickAddAll();
+    expect(toast.success).toHaveBeenLastCalledWith(expect.any(String), {
+      description: 'Analyzing them now.',
+    });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(3);
+    actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 3), skippedIds: [] });
+    await clickAddAll({ confirm: false });
+    await act(async () => confirmAddButton('Just add')!.click());
+    expect(actions.trackAllSuggestions).toHaveBeenLastCalledWith(ids(1, 3), ALL_PLATFORMS);
+    expect(toast.success).toHaveBeenLastCalledWith(expect.any(String), { description: NEXT_RUN });
   });
 
   it('says how many were already tracked and stay listed', async () => {
@@ -357,7 +392,7 @@ describe('SuggestionsCard — Add All', () => {
     await clickAddAll();
     expect(rows()).toHaveLength(1);
     expect(toast.success).toHaveBeenCalledWith('2 prompts added to your tracked list', {
-      description: '1 was already tracked and stays in the list',
+      description: `${NEXT_RUN} 1 was already tracked and stays in the list`,
     });
   });
 
@@ -372,7 +407,9 @@ describe('SuggestionsCard — Add All', () => {
     await clickAddAll();
 
     expect(rows()).toHaveLength(2);
-    expect(toast.success).toHaveBeenCalledWith('1 prompt added to your tracked list', undefined);
+    expect(toast.success).toHaveBeenCalledWith('1 prompt added to your tracked list', {
+      description: NEXT_RUN,
+    });
     expect(toast.error).toHaveBeenCalledWith('Something broke');
     expect(container.querySelector('[role="alert"]')).toBeNull();
   });
@@ -418,7 +455,10 @@ describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', ()
       waitingIds: ids(4, 5),
     } satisfies TrackAllSuggestionsResult);
     await act(async () => confirmAddButton()!.click());
-    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 5), ALL_PLATFORMS);
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 5), {
+      ...ALL_PLATFORMS,
+      start: true,
+    });
     // The room is read again after the add.
     expect(quota.getLocationQuota).toHaveBeenCalledTimes(2);
   });
@@ -1985,6 +2025,7 @@ describe('SuggestionsCard — editing before adding', () => {
     expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3), {
       ...ALL_PLATFORMS,
       texts: { s2: 'Prompt two, edited' },
+      start: true,
     });
   });
 

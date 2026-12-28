@@ -1338,7 +1338,7 @@ describe('Add Prompt on a brand without topics', () => {
     await act(async () => button('Add prompt')!.click());
     expect(dialog()?.textContent).toContain('Add a topic first');
     expect(addTopic()).toBeDefined();
-    expect(button('Save & close')).toBeUndefined();
+    expect(button('Track now')).toBeUndefined();
     expect(actions.importPrompts).not.toHaveBeenCalled();
   });
 
@@ -1363,7 +1363,7 @@ describe('Add Prompt on a brand without topics', () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     expect(dialog()?.textContent).not.toContain('Add a topic first');
-    expect(button('Save & close')).toBeDefined();
+    expect(button('Track now')).toBeDefined();
   });
 
   it('reads the topics again on every open, so one added since counts', async () => {
@@ -1385,7 +1385,7 @@ describe('Add Prompt on a brand without topics', () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     await typePrompt('Best espresso beans?');
-    await act(async () => button('Save & close')!.click());
+    await act(async () => button('Track now')!.click());
     expect(actions.importPrompts).toHaveBeenCalled();
     expect(dialog()?.textContent).toContain('Add a topic first');
     expect(addTopic()).toBeDefined();
@@ -1407,7 +1407,7 @@ describe("Add Prompt's prompt_add flow", () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     await typePrompt(text);
-    await act(async () => button('Save & close')!.click());
+    await act(async () => button('Track now')!.click());
   }
 
   it('starts as the dialog opens and completes once prompts are added, never sending them', async () => {
@@ -1453,7 +1453,7 @@ describe("Add Prompt's prompt_add flow", () => {
   });
 });
 
-describe('Add Prompt: Save & add more', () => {
+describe('Add Prompt: Track now or Just add', () => {
   const TEA_TOPIC = { ...COFFEE_TOPIC, id: 't2', name: 'Tea' };
   const promptField = () => dialog()!.querySelector<HTMLInputElement>('input')!;
   const topicSelect = () => dialog()!.querySelector<HTMLElement>('[role="combobox"]')!;
@@ -1480,7 +1480,28 @@ describe('Add Prompt: Save & add more', () => {
     });
   });
 
-  it('keeps the picked topic and puts the cursor back in the prompt field', async () => {
+  it('adds without a run on Just add, and asks right away on Track now, then closes', async () => {
+    await render(false);
+    for (const [name, start] of [
+      ['Just add', false],
+      ['Track now', true],
+    ] as const) {
+      await act(async () => button('Add prompt')!.click());
+      await typePrompt(`Best green tea, ${name}?`);
+      await act(async () =>
+        [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === name)!.click(),
+      );
+      expect(actions.importPrompts).toHaveBeenLastCalledWith(
+        'b1',
+        [expect.objectContaining({ text: `Best green tea, ${name}?`, topic: 'Coffee' })],
+        'manual',
+        { start },
+      );
+      expect(dialog()).toBeNull();
+    }
+  });
+
+  it('keeps the picked topic for the next prompt after Add to list', async () => {
     await render(false);
     await act(async () => button('Add prompt')!.click());
     await act(async () => topicSelect().click());
@@ -1491,22 +1512,9 @@ describe('Add Prompt: Save & add more', () => {
       tea.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
     });
     await act(async () => tea.click());
-
     await typePrompt('Best green tea?');
-    await press('Save & add more');
-    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
-      expect.objectContaining({ text: 'Best green tea?', topic: 'Tea' }),
-    ]);
-    expect(dialog()).not.toBeNull();
-    expect(promptField().value).toBe('');
-    expect(document.activeElement).toBe(promptField());
+    await press('Add to list');
     expect(topicSelect().textContent).toContain('Tea');
-
-    await typePrompt('Best oolong?');
-    await press('Save & add more');
-    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
-      expect.objectContaining({ text: 'Best oolong?', topic: 'Tea' }),
-    ]);
     expect(document.activeElement).toBe(promptField());
   });
 
@@ -2083,7 +2091,7 @@ describe('a volume analysis already running', () => {
       setValue.call(input, second.text);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await act(async () => button('Save & close')!.click());
+    await act(async () => button('Track now')!.click());
     await act(async () => {});
 
     expect(cellOf(second, 'Stage').querySelector('[data-stage-analyzing]')).not.toBeNull();

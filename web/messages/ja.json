@@ -20692,7 +20692,6 @@
       "addAllConfirm": {
         "title": "{count, plural, other {#件の提案}}を追跡中のPromptに追加しますか？",
         "body": "それぞれブランドの所在地で追跡されるため、プランのPromptロケーションを1か所ずつ使用します。",
-        "confirm": "{count, number}件を追加",
         "cancel": "キャンセル",
         "platforms": "追跡するプラットフォーム"
       },
@@ -22224,7 +22223,6 @@
         "repeat": "他のPromptと同じ"
       },
       "platforms": "追跡先",
-      "addButton": "{count, plural, =0 {Promptを追加} other {#件のPromptを追加}}",
       "loadFailed": "Prompt ライブラリを読み込めませんでした。このウィンドウを閉じて、もう一度お試しください。"
     },
     "bulkImport": {
@@ -22514,6 +22512,12 @@
       "saving": "保存中…",
       "removePlatform": "{name} を削除"
     },
+    "addChoice": {
+      "trackNow": "今すぐ追跡",
+      "justAdd": "追加のみ",
+      "aboutLabel": "今すぐ追跡、または追加のみ",
+      "about": "「今すぐ追跡」はAIエンジンにすぐ質問します。「追加のみ」の場合、最初の回答は次回の毎日の追跡で取得します。"
+    },
     "addDialog": {
       "title": "Promptを追加",
       "description": "選択したプラットフォームで、このブランドの新しいPromptを追跡します。",
@@ -22523,9 +22527,6 @@
       "addToList": "リストに追加",
       "readyToSave": "保存の準備完了（{count}）",
       "removeStaged": "「{text}」をリストから削除",
-      "saveAndMore": "保存して続けて追加",
-      "saveAndClose": "保存して閉じる",
-      "saveCountAndClose": "{count}件を保存して閉じる",
       "duplicate": "このPromptはすでに追跡中か、リストに含まれています。",
       "similar": {
         "label": "類似：「{match}」",

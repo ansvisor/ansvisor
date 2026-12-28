@@ -144,6 +144,7 @@ import { SuggestionRow } from './_suggestion-row';
 import { LockedSuggestions } from './_locked-preview';
 import type { LockedPreview } from '@/lib/prompts/locked-preview';
 import { useAllowedEngines } from './_prompt-defaults';
+import { AddChoice } from '@/components/prompts/add-choice';
 import { PlatformChips } from '@/components/prompts/platform-chips';
 import { usePlatformConfirm, type PickedEngines } from '@/components/prompts/platform-confirm';
 import { TrialPlansDialog } from '@/components/billing/trial-plans-dialog';
@@ -544,6 +545,7 @@ export function SuggestionsCard({
   // Add All saved some waiting for a spot, the plan's prompt locations full.
   const [limitNote, setLimitNote] = useState<{ added: number; waiting: number } | null>(null);
   const tWaiting = useTranslations('prompts.waiting');
+  const tAdd = useTranslations('prompts.addDialog');
   const showWaiting = useWaitingForSpotToast();
   const [, startTransition] = useTransition();
   // A brand with no topic yet: generating or adding asks for one first.
@@ -1017,13 +1019,17 @@ export function SuggestionsCard({
    * the plan's prompt limit is reached: what was added leaves the list, the
    * rest stay and the note says how to make room for them.
    */
-  const handleAddAll = async () => {
+  const handleAddAll = async ({ start }: { start: boolean }) => {
     setConfirmAdd(false);
     const picked = new Set(engines);
-    await trackIds(toTrack, {
-      platforms: PROMPT_SCRAPERS.filter((e) => picked.has(e.id)).map((e) => e.id),
-      models: ALL_MODELS.filter((e) => picked.has(e.id)).map((e) => e.id),
-    });
+    await trackIds(
+      toTrack,
+      {
+        platforms: PROMPT_SCRAPERS.filter((e) => picked.has(e.id)).map((e) => e.id),
+        models: ALL_MODELS.filter((e) => picked.has(e.id)).map((e) => e.id),
+      },
+      start,
+    );
   };
 
   /**
@@ -1032,7 +1038,11 @@ export function SuggestionsCard({
    * (trackAllSuggestions), so it finishes on the server if the person
    * leaves; a toast says it is running, then how it went.
    */
-  const trackIds = async (ids: string[], picked: { platforms: string[]; models: string[] }) => {
+  const trackIds = async (
+    ids: string[],
+    picked: { platforms: string[]; models: string[] },
+    start = false,
+  ) => {
     if (ids.length === 0) return;
     // The texts edited before adding; the rest keep the suggestion's own.
     const edited = new Map(
@@ -1047,12 +1057,15 @@ export function SuggestionsCard({
     const gone: string[] = [];
     let waiting = 0;
     let duplicates = 0;
+    let started = false;
     let failure: { error: string; code?: PromptAddFailureCode } | null = null;
     try {
       const result = await trackAllSuggestions(ids, {
         ...picked,
         ...(edited.size > 0 && { texts: Object.fromEntries(edited) }),
+        ...(start && { start }),
       });
+      started = result.analysisStarted === true;
       added.push(...result.trackedIds);
       waiting = result.waitingIds?.length ?? 0;
       duplicates = result.duplicateIds?.length ?? 0;
@@ -1077,10 +1090,12 @@ export function SuggestionsCard({
       trackSavedWaiting('add_all', waiting);
       setLimitNote({ added: added.length - waiting, waiting });
     } else if (added.length > 0) {
-      toast.success(
-        t('addAllDone', { count: added.length }),
-        duplicates > 0 ? { description: t('addAllDuplicates', { count: duplicates }) } : undefined,
-      );
+      toast.success(t('addAllDone', { count: added.length }), {
+        description: [
+          tAdd(started ? 'analyzingNow' : 'nextRun'),
+          ...(duplicates > 0 ? [t('addAllDuplicates', { count: duplicates })] : []),
+        ].join(' '),
+      });
     }
     if (isNoTopics(failure)) {
       topicFirst.show();
@@ -1625,9 +1640,10 @@ export function SuggestionsCard({
             <Button variant="outline" onClick={() => setConfirmAdd(false)}>
               {t('addAllConfirm.cancel')}
             </Button>
-            <Button onClick={() => void handleAddAll()} disabled={engines.length === 0}>
-              {t('addAllConfirm.confirm', { count: toTrack.length })}
-            </Button>
+            <AddChoice
+              onAdd={(choice) => void handleAddAll(choice)}
+              disabled={engines.length === 0}
+            />
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -17,6 +17,8 @@ const state = vi.hoisted(() => ({
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://server' }));
+const { analyzeNewPrompts } = vi.hoisted(() => ({ analyzeNewPrompts: vi.fn() }));
+vi.mock('@/lib/actions/tracking', () => ({ analyzeNewPrompts }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn(async () => {}) }));
 vi.mock('@/lib/activity-log/record', () => ({
   recordPromptChange: vi.fn(async () => {}),
@@ -144,6 +146,20 @@ describe('trackAllSuggestions', () => {
   it("tracks on every platform the plan includes when none are picked, never a prompt's", async () => {
     await trackAllSuggestions(ids(2));
     expect(importRows.mock.calls[0][2][0].platforms).toEqual(['chatgpt-web', 'gemini-web']);
+  });
+
+  it('asks the tracked ones right away with start, and none without it', async () => {
+    analyzeNewPrompts.mockResolvedValue({ started: true });
+    expect((await trackAllSuggestions(ids(3))).analysisStarted).toBeUndefined();
+    expect(analyzeNewPrompts).not.toHaveBeenCalled();
+
+    importRows.mockImplementationOnce(async (_s: unknown, _b: string, rows: { idx: number }[]) => ({
+      imported: rows.map((r) => ({ idx: r.idx, id: `p${r.idx + 1}`, waiting: r.idx === 2 })),
+      duplicates: 0,
+    }));
+    const result = await trackAllSuggestions(ids(3), { start: true });
+    expect(result.analysisStarted).toBe(true);
+    expect(analyzeNewPrompts).toHaveBeenCalledExactlyOnceWith(expect.any(String), ['p1', 'p2']);
   });
 
   it('refuses an empty pick and more than a full list', async () => {
