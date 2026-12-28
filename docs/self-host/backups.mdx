@@ -36,6 +36,7 @@ You need, on the Linux server that runs Ansvisor:
 - Docker, and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) 3 or newer, which runs `pg_dump` in a container
 - [rclone](https://rclone.org/install/), a free tool that copies files between storage services and encrypts them
 - A **private** bucket on any S3-compatible storage, with an access key for that bucket only. Choose a different provider or account than your Supabase project's, so that one lost account doesn't take both
+- Free disk space in `/var/tmp` for one uncompressed copy of the database, which is deleted when the backup ends. Keep about twice the database's size free. This gives the size, in the SQL Editor: `select pg_size_pretty(pg_database_size(current_database()));`
 
 <Warning>
 A backup holds every account, all your data and all your keys. Keep the bucket private, let as few people as possible reach it, and never upload a dump unencrypted. rclone encrypts everything below before it leaves the server.
@@ -99,10 +100,12 @@ Run these commands as root (`sudo -i`): the files hold keys, and only root shoul
     ANSVISOR_DIR=/opt/ansvisor
     KEEP_DAYS=30
     SUPABASE_DB_URL=postgresql://postgres.your-project-ref:your-database-password@aws-0-your-region.pooler.supabase.com:5432/postgres
+    # PING_URL=https://monitor.example.com/your-check
     ```
 
     - `ANSVISOR_DIR` is the folder with `docker-compose.yml`.
     - `SUPABASE_DB_URL` comes from **Connect** at the top of your Supabase project. Take the **Session pooler** one (port `5432`): it works on servers without IPv6. The transaction pooler (port `6543`) doesn't work for backups. Write special characters in the password as [percent codes](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding), such as `%40` for `@`.
+    - `PING_URL` is optional, and the way to hear about a failed night. The script opens this address only after a backup that worked. Make a check in any monitoring service that alerts you when a daily ping doesn't come, and put its address here without the `#`.
 
     ```bash
     chmod 600 /etc/ansvisor-backup.env
@@ -117,8 +120,12 @@ Run these commands as root (`sudo -i`): the files hold keys, and only root shoul
     umask 077
 
     : "${ANSVISOR_DIR:?}" "${KEEP_DAYS:?}" "${SUPABASE_DB_URL:?}"
+    fail() { echo "Backup failed: $*" >&2; exit 1; }
     stamp=$(date -u +%Y-%m-%dT%H%M%SZ)
-    work=$(mktemp -d)
+    # On disk, not in /tmp, which is often in memory. The first line clears what a
+    # power cut left behind.
+    rm -rf /var/tmp/ansvisor-backup.*
+    work=$(mktemp -d /var/tmp/ansvisor-backup.XXXXXX)
     trap 'rm -rf "$work"' EXIT
     cd "$ANSVISOR_DIR"
 
@@ -127,32 +134,51 @@ Run these commands as root (`sudo -i`): the files hold keys, and only root shoul
     #    version 3 refuses it.
     dump() { (cd "$work" && supabase db dump --remote="$SUPABASE_DB_URL" "$@"); }
     dump -f "$work/roles.sql" --role-only
-    dump -f "$work/schema.sql"
+    dump -f "$work/schema.sql" --keep-comments
     # The list of files is left out: it is made again when the files are copied back.
     dump -f "$work/data.sql" --data-only --use-copy \
       -x storage.objects -x storage.buckets_vectors -x storage.vector_indexes
     # Which migrations ran. A database set up in the SQL Editor has no such list.
-    if dump -f "$work/history_schema.sql" --schema supabase_migrations; then
+    if dump -f "$work/history_schema.sql" --schema supabase_migrations 2>"$work/error.txt"; then
       dump -f "$work/history_data.sql" --data-only --use-copy --schema supabase_migrations
     else
+      cat "$work/error.txt" >&2
+      grep -q "no matching schemas" "$work/error.txt" || fail "the list of migrations can't be read"
+      echo "This database has no list of migrations, so the backup has none either."
       rm -f "$work/history_schema.sql"
     fi
+    rm -f "$work/error.txt"
 
-    # An empty file is a failed backup, whatever the exit code said.
+    # A dump that was cut short is a failed backup, whatever the exit code said.
     for file in schema.sql data.sql; do
-      [ -s "$work/$file" ] || { echo "$file is empty" >&2; exit 1; }
+      tail -n 20 "$work/$file" | grep "PostgreSQL database dump complete" >/dev/null ||
+        fail "$file is not complete"
     done
+    grep -q '^COPY "public"."brands" ' "$work/data.sql" || fail "data.sql has no brands table"
 
     # 2. The env files, and the version they ran with.
     cp web/.env "$work/web.env"
     cp server/.env "$work/server.env"
-    git rev-parse HEAD >"$work/version.txt"
+    git -c safe.directory="$ANSVISOR_DIR" rev-parse HEAD >"$work/version.txt"
     rclone copy "$work" "backup:daily/$stamp"
+    # Read it back and compare every byte.
+    rclone check "$work" "backup:daily/$stamp" --download
 
     # 3. The uploaded files: one current copy. What changed or was deleted since
     #    the last run moves into this day's folder instead of being lost.
+    #    Stop if Supabase suddenly shows nothing: that is a wrong key or project,
+    #    and a sync would clear the good copy.
+    buckets=$(rclone lsf --dirs-only supabase:)
+    [ -n "$buckets" ] || fail "supabase: shows no buckets"
+    if [ -z "$(rclone lsf -R --files-only supabase: | head -n 1)" ]; then
+      saved=$(rclone lsf -R --files-only --include "/files/**" backup:)
+      [ -z "$saved" ] || fail "supabase: shows no files, but the backup has some"
+    fi
     rclone sync supabase: backup:files --metadata \
       --backup-dir "backup:daily/$stamp/replaced-files"
+
+    # Everything is there: mark the day as complete.
+    echo "$stamp" | rclone rcat "backup:daily/$stamp/complete"
 
     # 4. Delete the days that are too old.
     oldest=$(date -u -d "$KEEP_DAYS days ago" +%Y-%m-%d)
@@ -161,6 +187,11 @@ Run these commands as root (`sudo -i`): the files hold keys, and only root shoul
         rclone purge "backup:daily/${day%/}"
       fi
     done
+
+    # 5. Tell the monitoring service, if there is one, that this night worked.
+    if [ -n "${PING_URL:-}" ]; then
+      curl -fsS -m 10 --retry 3 -o /dev/null "$PING_URL" || echo "The ping failed." >&2
+    fi
 
     echo "Backup $stamp is done."
     ```
@@ -216,7 +247,14 @@ On Kubernetes or Render, run the same script on any Linux machine with Docker. L
 
 `KEEP_DAYS=30` keeps 30 nightly copies of the database and env files, and 30 days of replaced and deleted files. The current files are stored once, however many days you keep.
 
-- Look at the list once a week: `rclone lsf backup:daily`. A failed night has no folder, and `systemctl status ansvisor-backup.service` shows why.
+- A night that worked has a file named `complete` in its folder. A failed one may have a folder too, but not that file. Look at the complete ones once a week:
+
+    ```bash
+    rclone lsf -R --max-depth 2 --include "/*/complete" backup:daily
+    ```
+
+    If last night is missing, `journalctl -u ansvisor-backup.service` shows why. A failed night deletes nothing, so the older backups stay.
+- With `PING_URL` set, you don't have to remember to look.
 - Someone who takes over the server can also delete its backups. If your storage has versioning or object lock, turn it on for the bucket, for a little longer than `KEEP_DAYS`.
 - Deleted data stays in the backups until they expire. Keep that in mind when someone asks you to delete theirs.
 - Before an upgrade, run `systemctl start ansvisor-backup.service` for a fresh copy.
@@ -242,11 +280,11 @@ You need `psql` from Postgres 17 or newer ([downloads](https://www.postgresql.or
     rclone obscure -
     ```
 
-    Paste the password and press Enter. Then pick a day and download it:
+    Paste the password and press Enter. Then pick a day from the list, which shows only the complete ones, and download it:
 
     ```bash
     umask 077
-    rclone lsf backup:daily
+    rclone lsf -R --max-depth 2 --include "/*/complete" backup:daily
     rclone copy backup:daily/2026-12-27T033000Z /root/restore --exclude "/replaced-files/**"
     cd /root/restore
     ```
@@ -309,7 +347,19 @@ You need `psql` from Postgres 17 or newer ([downloads](https://www.postgresql.or
     rclone copy backup:files supabase: --metadata
     ```
 
-    The database restore has already made the buckets. This is the latest copy of the files. For an older day, some may have been replaced or deleted since: run `rclone copy backup:daily/DAY/replaced-files supabase: --metadata` for each later day too, from the newest to the oldest.
+    The database restore has already made the buckets. This is the latest copy of the files. If you restore an older day, some were replaced or deleted since. Bring those back from every folder **after** your day, from the newest to the oldest, also the ones without `complete`:
+
+    ```bash
+    day=2026-12-27T033000Z
+    rclone lsf --dirs-only backup:daily | sort -r | while read -r later; do
+      [[ "${later%/}" > "$day" ]] || continue
+      if rclone lsf --dirs-only "backup:daily/${later%/}" | grep -x "replaced-files/" >/dev/null; then
+        rclone copy "backup:daily/${later%/}/replaced-files" supabase: --metadata
+      fi
+    done
+    ```
+
+    Files added after that day stay too. They do no harm.
   </Step>
   <Step title="Start Ansvisor">
     Get the code in the version of the backup, and put the env files back:
@@ -362,7 +412,7 @@ You need `psql` from Postgres 17 or newer ([downloads](https://www.postgresql.or
     rclone check backup:files supabase: --size-only
     ```
 
-    It ends with `0 differences found`.
+    It ends with `0 differences found`. After restoring an older day, it lists the files you brought back, which is right.
 5. **Check a new sign-up** with a second e-mail address, then remove it. It fails if `after.sql` didn't run.
 
 Images in content that you wrote before the restore still point to the **old** Supabase project, because their full address is saved in the text. They show as long as that project exists. Insert them again before you delete it.
