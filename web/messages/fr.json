@@ -20492,6 +20492,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Tous",
+      "label": "Concurrent",
+      "title": "Affiche les prompts où un concurrent est devant vous.",
+      "loading": "Lecture des concurrents…",
+      "unavailable": "Impossible de lire les concurrents pour le moment.",
+      "empty": "Aucun concurrent n’est devant vous sur ces prompts.",
+      "none": "{name} n’est devant vous sur aucun prompt de cette liste."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# plateforme} other {# plateformes}} = {answers, plural, one {# réponse} other {# réponses}}.",
       "dueMixed": "{prompts, plural, one {# Prompt} other {# Prompts}}, {answers, plural, one {# réponse} other {# réponses}} au total.",

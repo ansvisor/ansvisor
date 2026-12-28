@@ -13,6 +13,7 @@ import {
   type LostPrompts,
 } from '@/lib/lost-prompts';
 import { buildPromptMoves, parseWonPromptIds, type PromptMoves } from '@/lib/prompt-moves';
+import { parseRivalLeads, type RivalLead } from '@/lib/rival-leads';
 import type { Citation } from '@/types';
 
 /**
@@ -80,6 +81,29 @@ export async function getPromptMoves(
       ),
   ]);
   return buildPromptMoves(period, lost, won);
+}
+
+/**
+ * Tracked Prompts › Competitor: the prompts each tracked competitor is ahead
+ * on over the table's UTC days (rival_leads_daily, 00766), one platform's or
+ * every platform's. Null for a brand the caller can't see, and on a database
+ * before 00766 (PGRST202).
+ */
+export async function getRivalLeads(
+  brandId: string,
+  window: { from: string; to?: string; region?: string | null; platform?: string | null },
+): Promise<RivalLead[] | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('rival_leads_daily', {
+    p_brand_id: brandId,
+    p_day_from: new Date(window.from).toISOString().slice(0, 10),
+    p_day_to: (window.to ? new Date(window.to) : new Date()).toISOString().slice(0, 10),
+    p_region: window.region || undefined,
+    p_platform: window.platform || undefined,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseRivalLeads(data);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

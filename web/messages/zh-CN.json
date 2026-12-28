@@ -20436,6 +20436,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "全部",
+      "label": "竞争对手",
+      "title": "显示某个竞争对手领先于你的提示词。",
+      "loading": "正在读取竞争对手…",
+      "unavailable": "目前无法读取竞争对手。",
+      "empty": "在这些提示词上没有竞争对手领先于你。",
+      "none": "在此列表的任何提示词上，{name} 都没有领先于你。"
+    },
     "firstResults": {
       "due": "{prompts, plural, other {# 个}} Prompt × {platforms, plural, other {# 个}}平台 = {answers, plural, other {# 条}}回答。",
       "dueMixed": "{prompts, plural, other {# 个}} Prompt，共 {answers, plural, other {# 条}}回答。",

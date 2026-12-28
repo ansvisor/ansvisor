@@ -110,6 +110,11 @@ export const readPromptMoves = (
   ...args: Parameters<typeof lostPrompts.getPromptMoves>
 ): ReturnType<typeof lostPrompts.getPromptMoves> => read('moves', args);
 
+/** The Competitor filter: the prompts each competitor is ahead on over the table's days. */
+export const readRivalLeads = (
+  ...args: Parameters<typeof lostPrompts.getRivalLeads>
+): ReturnType<typeof lostPrompts.getRivalLeads> => read('rivalLeads', args);
+
 /** The platform filter: each prompt and platform's sums over the table's window. */
 export const readPromptPlatformFigures = (
   ...args: Parameters<typeof prompt.getPromptPlatformFigures>

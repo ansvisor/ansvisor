@@ -20480,6 +20480,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Tümü",
+      "label": "Rakip",
+      "title": "Tek bir rakibin senden önde olduğu prompt’ları gösterir.",
+      "loading": "Rakipler okunuyor…",
+      "unavailable": "Rakipler şu anda okunamıyor.",
+      "empty": "Bu prompt’larda senden önde olan rakip yok.",
+      "none": "{name} bu listedeki hiçbir prompt’ta senden önde değil."
+    },
     "firstResults": {
       "due": "{prompts, plural, other {# prompt}} × {platforms, plural, other {# platform}} = {answers, plural, other {# cevap}}.",
       "dueMixed": "{prompts, plural, other {# prompt}}, toplam {answers, plural, other {# cevap}}.",

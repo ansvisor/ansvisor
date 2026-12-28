@@ -20473,6 +20473,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "الكل",
+      "label": "المنافس",
+      "title": "يعرض الـ prompts التي يتقدّم فيها منافس واحد عليك.",
+      "loading": "جارٍ قراءة المنافسين…",
+      "unavailable": "تتعذّر قراءة المنافسين الآن.",
+      "empty": "لا يتقدّم أي منافس عليك في هذه الـ prompts.",
+      "none": "لا يتقدّم {name} عليك في أي prompt في هذه القائمة."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {Prompt واحد} other {# Prompts}} × {platforms, plural, one {منصة واحدة} two {منصتان} few {# منصات} other {# منصة}} = {answers, plural, one {إجابة واحدة} two {إجابتان} few {# إجابات} other {# إجابة}}.",
       "dueMixed": "{prompts, plural, one {Prompt واحد} other {# Prompts}}، والمجموع {answers, plural, one {إجابة واحدة} two {إجابتان} few {# إجابات} other {# إجابة}}.",

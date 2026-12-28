@@ -44,7 +44,8 @@ vi.mock('@/lib/supabase/server', () => ({
   })),
 }));
 
-const { getLostAnswers, getLostPrompts, getPromptMoves } = await import('./lost-prompts');
+const { getLostAnswers, getLostPrompts, getPromptMoves, getRivalLeads } =
+  await import('./lost-prompts');
 
 const PROMPT = '11111111-1111-4111-8111-111111111111';
 
@@ -265,5 +266,42 @@ describe('getLostAnswers', () => {
   it('shows no answer for a window without one', async () => {
     answerRows = { before: null, now: null };
     expect(await getLostAnswers('b1', ref)).toMatchObject({ before: null, now: null });
+  });
+});
+
+describe('getRivalLeads', () => {
+  const window = {
+    from: '2026-12-22T21:00:00.000Z',
+    to: '2026-12-29T09:00:00.000Z',
+    platform: 'gemini',
+  };
+
+  it('asks for the UTC days of the window, on the platform picked', async () => {
+    rpcBy.rival_leads_daily = {
+      data: [{ id: 'c1', name: 'Northbound', prompt_ids: ['p1'] }],
+      error: null,
+    };
+    expect(await getRivalLeads('b1', window)).toEqual([
+      { id: 'c1', name: 'Northbound', promptIds: ['p1'] },
+    ]);
+    expect(rpcCalls).toEqual([
+      [
+        'rival_leads_daily',
+        {
+          p_brand_id: 'b1',
+          p_day_from: '2026-12-22',
+          p_day_to: '2026-12-29',
+          p_region: undefined,
+          p_platform: 'gemini',
+        },
+      ],
+    ]);
+  });
+
+  it('is null on a database before the function, and throws on another error', async () => {
+    rpcBy.rival_leads_daily = { data: null, error: { code: 'PGRST202', message: 'missing' } };
+    expect(await getRivalLeads('b1', window)).toBeNull();
+    rpcBy.rival_leads_daily = { data: null, error: { message: 'timeout' } };
+    await expect(getRivalLeads('b1', window)).rejects.toThrow('timeout');
   });
 });

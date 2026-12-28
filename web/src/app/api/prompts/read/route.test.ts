@@ -19,6 +19,7 @@ const reads = vi.hoisted(() => ({
   getPromptVolumes: vi.fn(),
   getVolumeAnalysisStatus: vi.fn(),
   getPromptMoves: vi.fn(),
+  getRivalLeads: vi.fn(),
   getPromptPlatformFigures: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt', () => ({
@@ -30,7 +31,10 @@ vi.mock('@/lib/actions/volumes', () => ({
   getVolumeAnalysisStatus: reads.getVolumeAnalysisStatus,
 }));
 
-vi.mock('@/lib/actions/lost-prompts', () => ({ getPromptMoves: reads.getPromptMoves }));
+vi.mock('@/lib/actions/lost-prompts', () => ({
+  getPromptMoves: reads.getPromptMoves,
+  getRivalLeads: reads.getRivalLeads,
+}));
 
 const { POST } = await import('./route');
 
@@ -123,6 +127,17 @@ describe('POST /api/prompts/read', () => {
     expect(res.status).toBe(200);
     expect(reads.getPromptMoves).toHaveBeenCalledWith(BRAND, { period: 'week', region: null });
     expect((await post({ read: 'moves', args: [BRAND, { period: 'year' }] })).status).toBe(400);
+  });
+
+  it('reads the prompts each competitor leads over the window, and refuses a bad date', async () => {
+    user = { id: 'rl1' };
+    const leads = [{ id: 'c1', name: 'Northbound', promptIds: ['p1'] }];
+    reads.getRivalLeads.mockResolvedValue(leads);
+    const window = { from: '2026-12-01T00:00:00.000Z', region: null, platform: 'gemini' };
+    const res = await post({ read: 'rivalLeads', args: [BRAND, window] });
+    expect((await res.json()).data).toEqual(leads);
+    expect(reads.getRivalLeads).toHaveBeenCalledWith(BRAND, window);
+    expect((await post({ read: 'rivalLeads', args: [BRAND, { from: 'x' }] })).status).toBe(400);
   });
 
   it("reads each prompt and platform's figures for the platform filter, with the window", async () => {

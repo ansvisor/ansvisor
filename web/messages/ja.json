@@ -20481,6 +20481,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "すべて",
+      "label": "競合",
+      "title": "1社の競合があなたより上位にいるプロンプトを表示します。",
+      "loading": "競合を読み込んでいます…",
+      "unavailable": "現在、競合を読み込めません。",
+      "empty": "これらのプロンプトであなたより上位の競合はいません。",
+      "none": "このリストのプロンプトで、{name} があなたより上位のものはありません。"
+    },
     "firstResults": {
       "due": "{prompts, plural, other {#件}}のPrompt × {platforms, plural, other {#プラットフォーム}} = {answers, plural, other {#件}}の回答。",
       "dueMixed": "{prompts, plural, other {#件}}のPrompt、合計{answers, plural, other {#件}}の回答。",

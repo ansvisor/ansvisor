@@ -51,9 +51,9 @@ The **Location** filter, for a brand tracked in more than one place, sits in the
 The toolbar has two lines that never wrap:
 
 - **First line:** the view (**Table**, **Board** or **Locations**, each with its icon) and the date range at the left; at the right, **Columns**, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
-- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source** and **Stage**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.
+- **Second line:** the filters: **Platform**, **Location**, **Status**, **Performance**, **Source**, **Stage** and **Competitor**, then **More** with **Tags**, **Work** and, with weekly tracking, **Frequency**. **Suggest prompts** is always at the right end.
 
-A filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Stage** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on.
+A filter with a choice turns gold and says it, such as **Source: By topic**. **Clear filters**, beside the count, takes them all off and goes back to **Active + New**. With little room, more filters move into **More**, **Competitor** first, and **Columns** shows only its icon. **More** turns gold with a dot when a filter inside it is on.
 
 ## Prompt statuses
 
@@ -99,11 +99,17 @@ While a new brand's first tracking runs, the line above the table counts the ans
 
 ## Your first results
 
-In a brand's first three days, once its first tracking is done, the line above the table does the sum: *1,250 prompts × 3 platforms = 3,750 answers*. Then how many are in, and how many name you. Each prompt counts once per platform, with its latest answer. It updates by itself until all are in.
+In a brand's first three days, once its first tracking is done, the line above the table does the sum: *1,250 prompts × 3 platforms = 3,750 answers*. Then how many are in, and how many name you. Each prompt counts once per platform, with its latest answer. It updates by itself.
 
-It also names the competitor ahead of you on the most prompts: the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.
+It also names the competitor ahead of you on the most prompts: the AI names it and not you, or ranks it above you. **Show these prompts** picks it in the **Competitor** filter; **Show all** or **Clear filters** undoes it.
 
 Until you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab.
+
+## Prompts a competitor leads
+
+The **Competitor** filter lists the competitors ahead of you, with on how many prompts, most first. Pick one to see only those prompts; the count above the table then says how many. **All** in the same menu, or **Clear filters**, brings every prompt back.
+
+A competitor is ahead on a prompt when the AI names it and not you, or ranks it above you on average. It counts the days, location and platform picked on the page. In a brand's first three days it counts your first answers instead.
 
 ## Read each prompt in full
 

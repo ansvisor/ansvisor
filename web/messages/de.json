@@ -20492,6 +20492,15 @@
     }
   },
   "prompts": {
+    "rival": {
+      "all": "Alle",
+      "label": "Wettbewerber",
+      "title": "Zeigt die Prompts, bei denen ein Wettbewerber vor dir liegt.",
+      "loading": "Wettbewerber werden gelesen…",
+      "unavailable": "Die Wettbewerber können gerade nicht gelesen werden.",
+      "empty": "Bei diesen Prompts liegt kein Wettbewerber vor dir.",
+      "none": "{name} liegt bei keinem Prompt in dieser Liste vor dir."
+    },
     "firstResults": {
       "due": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}} = {answers, plural, one {# Antwort} other {# Antworten}}.",
       "dueMixed": "{prompts, plural, one {# Prompt} other {# Prompts}}, insgesamt {answers, plural, one {# Antwort} other {# Antworten}}.",

@@ -54,7 +54,11 @@ describe('summarizeFirstResults', () => {
       p2: { name: 'Profound', position: 1 },
       p4: { name: 'Semrush', position: null },
     });
-    expect(r.topRival).toEqual({ name: 'Profound', promptIds: ['p1', 'p2'] });
+    expect(r.topRival).toEqual({ id: 'profound', name: 'Profound', promptIds: ['p1', 'p2'] });
+    expect(r.rivals.map((l) => [l.name, l.promptIds.length])).toEqual([
+      ['Profound', 2],
+      ['Semrush', 2],
+    ]);
   });
 
   it('has no leader where the brand comes first or no competitor is named', () => {
