@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { InfoTip } from '@/components/settings/info-tip';
 import { cn } from '@/lib/utils';
 import { formatDateTime, formatMonthDay } from '@/lib/format';
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 import {
   brandChanges,
   diffAnswerText,
@@ -58,7 +58,7 @@ export function AnswerChanges({
     [previous, result],
   );
   const blocks = useMemo(
-    () => diffAnswerText(stripEntityMarkup(previous.response), stripEntityMarkup(result.response)),
+    () => diffAnswerText(cleanAnswerText(previous.response), cleanAnswerText(result.response)),
     [previous, result],
   );
   const counts = wordCounts(blocks);

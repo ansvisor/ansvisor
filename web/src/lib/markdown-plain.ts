@@ -1,4 +1,4 @@
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 
 /**
  * An AI answer's Markdown as one line of plain text, for a short passage
@@ -10,7 +10,7 @@ import { stripEntityMarkup } from '@/lib/entity-markup';
  */
 export function markdownToPlainText(markdown: string): string {
   return (
-    stripEntityMarkup(markdown)
+    cleanAnswerText(markdown)
       // Images and links keep their words.
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/\[([^\]]*)\]\([^)]+\)/g, '$1')

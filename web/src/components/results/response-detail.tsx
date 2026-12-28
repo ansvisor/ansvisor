@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { stripEntityMarkup } from '@/lib/entity-markup';
+import { cleanAnswerText } from '@/lib/answer-text';
 import { answerHighlightNames } from '@/lib/answer-highlight';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { HighlightedAnswer } from './highlighted-answer';
@@ -34,7 +34,7 @@ export function ResponseDetail({
 }) {
   const compact = variant === 'compact';
   const t = useTranslations('responseDetail');
-  const response = stripEntityMarkup(result.response);
+  const response = cleanAnswerText(result.response, result.citations);
   const searchQueries = visibleSearchQueries(result.searchQueries);
   const foldable = compact && response.length > FOLD_AT_CHARS;
   const [unfolded, setUnfolded] = useState(false);
