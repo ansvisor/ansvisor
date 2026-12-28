@@ -1,3 +1,5 @@
+import { numberFormat } from '@/lib/number-format';
+
 // Numbers and dates follow the interface language (LOC-002): 1,232 in English,
 // 1.232 in German, 1 232 in French. English keeps en-US, as before.
 //
@@ -60,9 +62,7 @@ export function percentChange(current: number, previous: number | null): number 
 export function formatCompactNumber(value: number, locale: string = formatLocale): string {
   // English keeps its k / M / B; other languages use their own compact form.
   if (!locale.startsWith('en')) {
-    return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(
-      value,
-    );
+    return numberFormat(locale).compact(value);
   }
   const format = (num: number) => num.toFixed(1).replace(/\.0$/, '');
 

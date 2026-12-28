@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Check, Download, Loader2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
+import { plainThousands } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
@@ -404,6 +405,7 @@ function ExportDialog({
   caughtError: (err: unknown, fallback: string) => string;
 }) {
   const t = useTranslations('settings.accountExport');
+  const locale = useLocale();
   const format = useFormatter();
   const size = useSize();
   const brands = useBrandStore((s) => s.brands);
@@ -537,7 +539,10 @@ function ExportDialog({
             {shown && (
               <p>
                 {t('dialog.estimate', {
-                  rows: format.number(shown.answers, { notation: 'compact' }),
+                  rows: plainThousands(
+                    format.number(shown.answers, { notation: 'compact' }),
+                    locale,
+                  ),
                   size: size(shown.bytes),
                 })}
               </p>
