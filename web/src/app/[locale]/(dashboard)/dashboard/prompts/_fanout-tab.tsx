@@ -33,7 +33,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Check, ChevronRight, Plus, Loader2, Search } from 'lucide-react';
-import { usePagination, TablePager } from '@/components/table-pager';
+import {
+  SHORT_PAGE_SIZE_OPTIONS,
+  TablePager,
+  usePageSize,
+  usePagination,
+} from '@/components/table-pager';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
@@ -143,6 +148,7 @@ export function intentKey(query: string): string {
   return query.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 512);
 }
 
+/** The rows a list opens with; people can pick more, kept in this browser. */
 const FANOUT_PAGE_SIZE = 10;
 
 /**
@@ -223,12 +229,19 @@ export function QueryFanoutTab({
     );
   }, [data, searchText, engine]);
 
+  // Both views' rows per page.
+  const [pageSize, setPageSize] = usePageSize(
+    'ansvisor.fanouts.pageSize',
+    FANOUT_PAGE_SIZE,
+    SHORT_PAGE_SIZE_OPTIONS,
+  );
+
   // Shared pager for the HighFrequencyView — reset whenever brandId, view, the engine or the search term changes.
   const pager = usePagination(
     filteredSubQueries.length,
     // resetKey: changing brand, switching away from/back to frequency view, picking an engine or typing a search term resets to page 0
-    `${brandId}::${view}::${engine}::${searchText}`,
-    FANOUT_PAGE_SIZE,
+    `${brandId}::${view}::${engine}::${searchText}::${pageSize}`,
+    pageSize,
   );
 
   /**
@@ -412,15 +425,18 @@ export function QueryFanoutTab({
   // window, not just those with observed fan-out, so it needs its own pager.
   const byPromptPager = usePagination(
     filteredByPrompt.length,
-    `${brandId}::${view}::${engine}::${searchText}`,
-    FANOUT_PAGE_SIZE,
+    `${brandId}::${view}::${engine}::${searchText}::${pageSize}`,
+    pageSize,
   );
 
   // The High frequency page on screen, for the ones past those classified
-  // ahead; a moment later, so typing a search doesn't ask at every letter.
+  // ahead; a moment later, so typing a search doesn't ask at every letter. Of
+  // a long page only its first ones, as many as are classified ahead.
   useEffect(() => {
     if (isLocked || loading || view !== 'frequency') return;
-    const rows = filteredSubQueries.slice(pager.start, pager.end).map((sq) => sq.query);
+    const rows = filteredSubQueries
+      .slice(pager.start, Math.min(pager.end, pager.start + INTENTS_AHEAD))
+      .map((sq) => sq.query);
     const timer = setTimeout(() => void classifyOpened(rows), 600);
     return () => clearTimeout(timer);
   }, [isLocked, loading, view, filteredSubQueries, pager.start, pager.end, classifyOpened]);
@@ -606,6 +622,8 @@ export function QueryFanoutTab({
               addingKey={addingKey}
               full={room.left === 0}
               pager={pager}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
               rangeLabel={rangeLabel}
               engine={engine}
               onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
@@ -620,6 +638,8 @@ export function QueryFanoutTab({
               addingKey={addingKey}
               full={room.left === 0}
               pager={byPromptPager}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
               rangeLabel={rangeLabel}
               engine={engine}
               onTrack={guard(handleTrack, { action: tActions('trackPrompts') })}
@@ -681,6 +701,8 @@ function HighFrequencyView({
   addingKey,
   full,
   pager,
+  pageSize,
+  onPageSize,
   rangeLabel,
   engine,
   onTrack,
@@ -693,6 +715,8 @@ function HighFrequencyView({
   /** The plan's prompt locations are all in use: a + saves it waiting. */
   full: boolean;
   pager: ReturnType<typeof usePagination>;
+  pageSize: number;
+  onPageSize: (size: number) => void;
   rangeLabel: string;
   engine: string | null;
   onTrack: (query: string) => void;
@@ -767,6 +791,9 @@ function HighFrequencyView({
             start={pager.start}
             end={pager.end}
             onPage={pager.setPage}
+            pageSize={pageSize}
+            onPageSize={onPageSize}
+            pageSizes={SHORT_PAGE_SIZE_OPTIONS}
           />
         </>
       )}
@@ -802,6 +829,8 @@ function ByPromptView({
   addingKey,
   full,
   pager,
+  pageSize,
+  onPageSize,
   rangeLabel,
   engine,
   onTrack,
@@ -817,6 +846,8 @@ function ByPromptView({
   /** The plan's prompt locations are all in use: a + saves it waiting. */
   full: boolean;
   pager: ReturnType<typeof usePagination>;
+  pageSize: number;
+  onPageSize: (size: number) => void;
   rangeLabel: string;
   engine: string | null;
   onTrack: (query: string) => void;
@@ -1008,6 +1039,9 @@ function ByPromptView({
             start={pager.start}
             end={pager.end}
             onPage={pager.setPage}
+            pageSize={pageSize}
+            onPageSize={onPageSize}
+            pageSizes={SHORT_PAGE_SIZE_OPTIONS}
           />
         </>
       )}

@@ -20,21 +20,22 @@ import {
 
 export const PAGE_SIZE = 100;
 
-export { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
+export { PAGE_SIZE_OPTIONS, SHORT_PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
 import { PAGE_SIZE_OPTIONS, parsePageSize } from '@/lib/page-size';
 
 /**
  * Rows per page, remembered in this browser under `storageKey`. Starts at
- * `initial` when nothing (or nothing valid) is stored.
+ * `initial` when nothing (or nothing valid, one of `options`) is stored.
  */
 export function usePageSize(
   storageKey: string,
   initial: number = PAGE_SIZE,
+  options: readonly number[] = PAGE_SIZE_OPTIONS,
 ): [number, (size: number) => void] {
   const [size, setSize] = useState<number>(() => {
     if (typeof window === 'undefined') return initial;
     try {
-      return parsePageSize(window.localStorage.getItem(storageKey)) ?? initial;
+      return parsePageSize(window.localStorage.getItem(storageKey), options) ?? initial;
     } catch {
       return initial;
     }
@@ -90,6 +91,7 @@ export function TablePager({
   onPage,
   pageSize,
   onPageSize,
+  pageSizes = PAGE_SIZE_OPTIONS,
 }: {
   page: number;
   totalPages: number;
@@ -102,12 +104,14 @@ export function TablePager({
   /** With onPageSize, a "Rows per page" choice shows beside the pages. */
   pageSize?: number;
   onPageSize?: (size: number) => void;
+  /** The rows per page to choose from, the fewest first. */
+  pageSizes?: readonly number[];
 }) {
   const t = useTranslations('common.pager');
   const sizes = onPageSize !== undefined && pageSize !== undefined;
   // The choice stays while there are more rows than its smallest option, so
   // someone who picked 1,000 can come back down.
-  if (totalPages <= 1 && !(sizes && total > PAGE_SIZE_OPTIONS[0])) return null;
+  if (totalPages <= 1 && !(sizes && total > pageSizes[0])) return null;
 
   return (
     // Which rows these are, for the card's picture (lib/card-image.ts).
@@ -130,16 +134,16 @@ export function TablePager({
             <Select
               value={String(pageSize)}
               onValueChange={(v) => {
-                const next = parsePageSize(v as string | null);
+                const next = parsePageSize(v as string | null, pageSizes);
                 if (next) onPageSize(next);
               }}
-              items={PAGE_SIZE_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
+              items={pageSizes.map((n) => ({ value: String(n), label: String(n) }))}
             >
               <SelectTrigger className="h-7 text-xs tabular-nums" aria-label={t('rowsPerPage')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {PAGE_SIZE_OPTIONS.map((n) => (
+                {pageSizes.map((n) => (
                   <SelectItem key={n} value={String(n)}>
                     {n}
                   </SelectItem>

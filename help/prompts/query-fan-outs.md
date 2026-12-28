@@ -53,7 +53,7 @@ Expand a prompt to see its searches, each with its **Engine**, **Times searched*
 - **Sourced prompts**: the tracked prompts whose answers ran it;
 - **Intent**: the kind of search, such as How-to, Comparison or Best / Top. The most searched ones fill in first; the others when you open their page or prompt.
 
-Both views have a search box to narrow the list.
+Both views have a search box to narrow the list, and show 10 rows a page. Under the list, **Rows per page** changes that to 50, 100, 250, 500 or 1000; your browser keeps the choice.
 
 ## Download the searches
 
