@@ -88,6 +88,10 @@ A mention is each time an AI answer names your brand or your domain; one answer 
 
 A citation is a source page that comes with an AI answer. The **Citations** card counts how often answers cited your pages, and the **Citations** tab of the **Visibility** page shows which domains and pages AI engines cite for your prompts.
 
+## How mentions are counted
+
+Your site's address counts as one mention, also when it is your brand's name. A brand named after its site, such as acme.com, is also counted where an answer calls it Acme in a list of sites, at the start of a list line or in a link to your site. Elsewhere it may be an everyday word, so it isn't counted. The sources Google AI Mode shows inside its answer are citations, not mentions. Competitors are counted the same way.
+
 ## Citation position
 
 Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.

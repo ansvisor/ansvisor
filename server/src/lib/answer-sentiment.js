@@ -35,7 +35,7 @@ export function rivalsOnlyWithBrand(env = process.env) {
 export function rivalsToRead(text, brandInfo, competitors, mentionCount, env = process.env) {
   if (brandInfo?.sentimentEnabled === false) return [];
   if (mentionCount <= 0 && rivalsOnlyWithBrand(env)) return [];
-  return namedCompetitors(text, competitors ?? []);
+  return namedCompetitors(text, competitors ?? [], brandInfo);
 }
 
 /**
