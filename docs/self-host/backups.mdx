@@ -123,7 +123,9 @@ Run these commands as root (`sudo -i`): the files hold keys, and only root shoul
     cd "$ANSVISOR_DIR"
 
     # 1. The database, in the five files Supabase's restore guide uses.
-    dump() { supabase db dump --remote="$SUPABASE_DB_URL" "$@"; }
+    #    Run outside the repo: the CLI would read supabase/config.toml there, and
+    #    version 3 refuses it.
+    dump() { (cd "$work" && supabase db dump --remote="$SUPABASE_DB_URL" "$@"); }
     dump -f "$work/roles.sql" --role-only
     dump -f "$work/schema.sql"
     # The list of files is left out: it is made again when the files are copied back.
