@@ -26931,7 +26931,6 @@
         "slots": "{platform} ekstra takip",
         "slotsCount": "{slots} slots",
         "remove": "{item} öğesini kaldır",
-        "discount": "Ekstra takipte %{percent} hacim indirimi, yukarıdaki fiyatlara dahildir.",
         "discountDrops": "Hacim indiriminiz %{from} seviyesinden %{to} seviyesine düşüyor, bu nedenle yukarıdaki fiyatlar artıyor.",
         "brands": "{count, plural, one {# marka} other {# marka}} · her biri {price}",
         "total": "Bir sonraki yenilemeden itibaren {interval, select, year {yıllık} other {aylık}} toplam: <b>{price}</b>",

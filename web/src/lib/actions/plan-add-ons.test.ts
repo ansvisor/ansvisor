@@ -878,7 +878,7 @@ describe('tracking slots (00564)', () => {
   const sentItems = () =>
     (stripeApi.update.mock.calls[0][1] as { items: Record<string, unknown>[] }).items;
 
-  it('prices slots per platform on the plan’s period, with no discount under $500', async () => {
+  it('prices slots per platform on the plan’s period, with no discount under $1,000', async () => {
     const preview = await previewAddOnChange({
       trackingUnits: 0,
       extraBrands: 0,
@@ -899,7 +899,7 @@ describe('tracking slots (00564)', () => {
   });
 
   it('puts the marginal volume discount on the slot items as one shared coupon', async () => {
-    // 20 × $60 = $1,200: 5% of $500 + 10% of $200 = $45, 3.75%.
+    // 20 × $60 = $1,200: 2% of $200 = $4, 0.33%.
     const preview = await previewAddOnChange({
       trackingUnits: 0,
       extraBrands: 0,
@@ -907,13 +907,13 @@ describe('tracking slots (00564)', () => {
     });
     expect(preview).toMatchObject({
       ok: true,
-      slotsPrice: { listCents: 120_000, percentOff: 3.75, discountCents: 4_500 },
-      totalCents: 24_900 + 120_000 - 4_500,
+      slotsPrice: { listCents: 120_000, percentOff: 0.33, discountCents: 396 },
+      totalCents: 24_900 + 120_000 - 396,
     });
     expect(stripeApi.createCoupon).toHaveBeenCalledWith(
       expect.objectContaining({
-        id: 'addon_slots_off_0375',
-        percent_off: 3.75,
+        id: 'addon_slots_off_0033',
+        percent_off: 0.33,
         applies_to: { products: ['prod_slots'] },
       }),
     );
@@ -921,7 +921,7 @@ describe('tracking slots (00564)', () => {
       {
         price: 'price_slots_claude_web_month',
         quantity: 20,
-        discounts: [{ coupon: 'addon_slots_off_0375' }],
+        discounts: [{ coupon: 'addon_slots_off_0033' }],
       },
     ]);
   });
@@ -944,7 +944,7 @@ describe('tracking slots (00564)', () => {
       {
         price: 'price_slots_claude_web_month',
         quantity: 20,
-        discounts: [{ coupon: 'addon_slots_off_0375' }],
+        discounts: [{ coupon: 'addon_slots_off_0033' }],
       },
       { id: 'si_plan', discounts: [{ coupon: 'SAVE50' }] },
     ]);

@@ -26937,7 +26937,6 @@
         "slots": "Seguimiento extra de {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Quitar {item}",
-        "discount": "Descuento por volumen del {percent}% en el seguimiento extra, incluido en los precios anteriores.",
         "discountDrops": "Su descuento por volumen baja del {from}% al {to}%, por lo que los precios anteriores aumentan.",
         "brands": "{count, plural, one {# marca} other {# marcas}} · {price} cada una",
         "total": "Total {interval, select, year {anual} other {mensual}} a partir de la próxima renovación: <b>{price}</b>",

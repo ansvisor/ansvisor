@@ -40,7 +40,6 @@ import {
 import { formatDate, formatPackPrice } from './add-ons-card';
 import {
   currentSlotUnits,
-  discounted,
   PlanSlotsCard,
   slotDiscounts,
   slotUnitsChanged,
@@ -567,7 +566,7 @@ function PlanAddOnsBody({
                         t('cart.slotsCount', { slots })
                       )
                     }
-                    price={per(discounted(p.unitCents * picked, discounts!.picked))}
+                    price={per(p.unitCents * picked)}
                     onFewer={slotsOpen ? () => stepSlots(p.id, -1) : undefined}
                     onMore={slotsOpen ? () => stepSlots(p.id, 1) : undefined}
                     moreDisabled={picked >= p.maxUnits}
@@ -590,9 +589,10 @@ function PlanAddOnsBody({
                   })}
                 </li>
               ) : discounts && slotLines.length > 0 && discounts.picked.percentOff > 0 ? (
-                <li className="px-3 py-1.5 text-xs text-muted-foreground">
-                  {t('cart.discount', { percent: discounts.picked.percentOff })}
-                </li>
+                <CartLine
+                  label={t('dialog.volumeDiscount', { percent: discounts.picked.percentOff })}
+                  price={`−${per(discounts.picked.discountCents)}`}
+                />
               ) : null}
               {showTiers && units > 0 && (
                 <CartLine

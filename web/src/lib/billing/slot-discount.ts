@@ -15,13 +15,12 @@ export interface SlotDiscountStep {
   percent: number;
 }
 
-/** $0–500 0%, $500–1k 5%, $1k–2k 10%, $2k–4k 15%, above $4k 20%. */
+/** $0–1k 0%, $1k–3k 2%, $3k–6k 3%, above $6k 5% (owner's decision, 29 Dec 2026). */
 export const SLOT_DISCOUNT_STEPS: readonly SlotDiscountStep[] = Object.freeze([
   { fromCents: 0, percent: 0 },
-  { fromCents: 50_000, percent: 5 },
-  { fromCents: 100_000, percent: 10 },
-  { fromCents: 200_000, percent: 15 },
-  { fromCents: 400_000, percent: 20 },
+  { fromCents: 100_000, percent: 2 },
+  { fromCents: 300_000, percent: 3 },
+  { fromCents: 600_000, percent: 5 },
 ]);
 
 export type SlotInterval = 'month' | 'year';
@@ -59,7 +58,7 @@ export function slotDiscount(listCents: number, interval: SlotInterval): SlotDis
   const list = Math.max(0, Math.round(listCents));
   const monthly = list / months;
   const exact = marginalCents(monthly) * months;
-  // Floor on the integer basis points, nudged so 5.25 isn't read as 5.2499….
+  // Floor on the integer basis points, nudged so 1.25 isn't read as 1.2499….
   const percentOff = list > 0 ? Math.floor((exact / list) * 10_000 + 1e-9) / 100 : 0;
   const reached = SLOT_DISCOUNT_STEPS.filter((s) => monthly >= s.fromCents);
   const step = reached[reached.length - 1] ?? SLOT_DISCOUNT_STEPS[0];

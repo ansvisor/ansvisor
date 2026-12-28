@@ -38,7 +38,8 @@ const price = (over: Partial<Stripe.Price> = {}) =>
   }) as unknown as Stripe.Price;
 
 const list = vi.fn();
-const stripe = { prices: { list } } as unknown as Stripe;
+const create = vi.fn();
+const stripe = { prices: { list, create } } as unknown as Stripe;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -93,5 +94,57 @@ describe('resolveAddOnPrice', () => {
       resolveAddOnPrice(stripe, { ...ROW, stripe_lookup_key: null }),
     ).resolves.toBeNull();
     expect(db.tables.add_on_products[0].stripe_price_id).toBeNull();
+    // Only slots open a price of their own.
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  describe('a slots price of 00771', () => {
+    const SLOTS = {
+      ...ROW,
+      id: 'slots_claude_web_month',
+      kind: 'slots' as const,
+      price_cents: 8000,
+      stripe_lookup_key: 'addon_slots_claude_web_month_v2',
+    };
+    const metadata = { addon: 'slots', platform: 'claude_web', units: '100' };
+    const old = price({ id: 'price_old', unit_amount: 6000, product: 'prod_slots', metadata });
+    const fresh = price({ id: 'price_new', unit_amount: 8000, metadata });
+    const byKey = (prices: Record<string, Stripe.Price>) =>
+      list.mockImplementation(async ({ lookup_keys: [key] }: { lookup_keys: string[] }) => ({
+        data: prices[key] ? [prices[key]] : [],
+      }));
+
+    it('is opened beside the one it follows, once', async () => {
+      byKey({ addon_slots_claude_web_month: old });
+      create.mockResolvedValue(fresh);
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+      expect(create).toHaveBeenCalledExactlyOnceWith({
+        product: 'prod_slots',
+        currency: 'usd',
+        unit_amount: 8000,
+        recurring: { interval: 'month' },
+        lookup_key: 'addon_slots_claude_web_month_v2',
+        metadata,
+      });
+    });
+
+    it('is the open one when there is one, or another cart opened it first', async () => {
+      byKey({ addon_slots_claude_web_month_v2: fresh });
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+      expect(create).not.toHaveBeenCalled();
+
+      byKey({ addon_slots_claude_web_month: old });
+      create.mockImplementation(async () => {
+        byKey({ addon_slots_claude_web_month: old, addon_slots_claude_web_month_v2: fresh });
+        throw new Error('lookup key taken');
+      });
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+    });
+
+    it('isn’t made without an older price to follow', async () => {
+      byKey({});
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBeNull();
+      expect(create).not.toHaveBeenCalled();
+    });
   });
 });

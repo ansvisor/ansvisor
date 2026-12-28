@@ -26939,7 +26939,6 @@
         "slots": "Extra tracking {platform}",
         "slotsCount": "{slots} slots",
         "remove": "{item} verwijderen",
-        "discount": "Staffelkorting van {percent}% op extra tracking, verwerkt in de prijzen hierboven.",
         "discountDrops": "Uw staffelkorting daalt van {from}% naar {to}%, waardoor de prijzen hierboven stijgen.",
         "brands": "{count, plural, one {# merk} other {# merken}} · {price} per stuk",
         "total": "{interval, select, year {Jaarlijks} other {Maandelijks}} totaal vanaf de volgende verlenging <b>{price}</b>",
