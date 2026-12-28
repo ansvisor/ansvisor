@@ -340,6 +340,19 @@ afterEach(() => {
 // Each test opens the page fresh: nothing kept from the one before.
 afterEach(() => forgetReads());
 
+describe("the table's columns", () => {
+  it('have set widths, so they stay in place as other rows are drawn', async () => {
+    await render(false);
+    const table = container.querySelector<HTMLTableElement>('[data-slot="table"]')!;
+    expect(table.className).toContain('table-fixed');
+    const cols = [...table.querySelectorAll('col')];
+    expect(cols).toHaveLength(table.tHead!.rows[0].cells.length);
+    // Prompt has none: it takes the room left.
+    expect(cols[0].style.width).toBe('');
+    for (const col of cols.slice(1)) expect(col.style.width).toMatch(/^\d+px$/);
+  });
+});
+
 describe("Tracked Prompts during the brand's first run", () => {
   it('reads the table again once the run is done, for this brand only', async () => {
     await render(false);
