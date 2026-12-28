@@ -19561,11 +19561,12 @@
         "conversions": "Zamówienia + formularze",
         "conversionsSub": "{share} wizyt z AI",
         "revenue": "Przychód z zamówień",
+        "perSession": "{amount} na sesję z AI",
         "perVisit": "{amount} na wizytę z AI"
       },
       "table": {
         "title": "Księga",
-        "info": "Zamówienia i formularze pochodzą z fragmentu kodu śledzącego i piksela Shopify, szanse sprzedaży z HubSpot. Zamówienie liczy się raz: zakupy z Google Analytics pojawiają się, według dnia i platformy AI, tylko gdy fragment kodu nie policzył w okresie żadnego zamówienia z wartością, a pozostałe kluczowe zdarzenia tylko wtedy, gdy nie policzył żadnej konwersji. Waluty nigdy nie są sumowane, a zamówienia z szansami sprzedaży. Zmiana: ostatnia zmiana opublikowana na stronie przed wpisem.",
+        "info": "Zamówienia i formularze pochodzą z fragmentu kodu śledzącego i piksela Shopify, szanse sprzedaży z HubSpot. Zamówienie liczy się raz: zakupy z Google Analytics pojawiają się, według dnia, platformy AI i strony docelowej, tylko gdy fragment kodu nie policzył w okresie żadnego zamówienia z wartością, a pozostałe kluczowe zdarzenia tylko wtedy, gdy nie policzył żadnej konwersji. Waluty nigdy nie są sumowane, a zamówienia z szansami sprzedaży. Zmiana: ostatnia zmiana opublikowana na stronie przed wpisem.",
         "search": "Szukaj stron lub wpisów",
         "allSources": "Wszystkie źródła AI",
         "kinds": {
@@ -19589,6 +19590,7 @@
           "form": "Formularz · {name}",
           "deal": "Szansa sprzedaży · {status, select, won {wygrana} open {otwarta} lost {przegrana} other {nieznana}}",
           "gaDay": "GA4 · {count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}}",
+          "gaRefund": "GA4 · zwrot",
           "gaKeys": "GA4 · {count, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowego zdarzenia}}",
           "goals": {
             "signup": "rejestracja",
@@ -19600,7 +19602,10 @@
         "changeHint": "Ostatnia zmiana opublikowana na tej stronie przed wpisem: {title} ({date})",
         "noChange": "Bez znaczącej zmiany",
         "fixedValue": "stała wartość",
-        "landingByDay": "Google Analytics podaje je według dni, a nie stron. Strony są niżej, w sekcji {section}.",
+        "landingUnknown": "Nie podano strony",
+        "landingUnknownHint": "Google Analytics zapisał te wizyty bez strony docelowej.",
+        "noLanding": "Brak kolumny strony docelowej: żaden wpis w tym okresie jej nie podaje. Google Analytics ją wypełnia, gdy zapisał stronę, na której zaczęła się wizyta; fragment kodu śledzącego i piksel Shopify robią to zawsze.",
+        "noChanges": "Brak kolumny zmian: przed tymi wpisami na tych stronach nie opublikowano żadnej zmiany. Wypełni się, gdy zmiana z działania zostanie opublikowana na jednej z nich.",
         "noMatch": "Żaden wpis nie pasuje do tych filtrów.",
         "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
         "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."

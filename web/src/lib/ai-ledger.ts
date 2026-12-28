@@ -2,7 +2,7 @@
  * AI Traffic › Revenue ledger (00612): the orders, forms and deals AI
  * assistants brought, in one list, each tied to the last change shipped on
  * its page. The orders and forms are the tracking snippet's and the Shopify
- * pixel's (00286); Google Analytics' AI purchases join by day and platform
+ * pixel's (00286); Google Analytics' AI purchases join by day, platform and page
  * only when neither credited an order with a value in the range, so an
  * order is counted once, and its other key events (00614) only when neither
  * counted a conversion at all; HubSpot's AI-sourced deals come with the
@@ -70,7 +70,7 @@ export interface LedgerEntry {
   status: DealStatus | null;
   /** The AI platform's key (chatgpt.com), or the raw source the list doesn't name. */
   aiSource: string | null;
-  /** The page the AI visit landed on, as a key ("/gift-guide"); null for Analytics' days. */
+  /** The page the AI visit landed on, as a key ("/gift-guide"); null when Analytics names none. */
   landing: string | null;
   /** Null when sent without a value (or, for an order, without its currency). */
   value: number | null;
@@ -81,9 +81,9 @@ export interface LedgerEntry {
   goal: string | null;
   /** The form's or the call's own name ("pricing-demo"). */
   label: string | null;
-  /** Analytics' purchases that day, for a ga_day. */
+  /** Analytics' purchases that day on that page, for a ga_day. */
   purchases: number | null;
-  /** Analytics' key events that day less its purchases, for a ga_key. */
+  /** Analytics' key events that day on that page less its purchases, for a ga_key. */
   keyEvents: number | null;
   change: LedgerChange | null;
 }
@@ -121,6 +121,8 @@ export interface LedgerTotals {
   ga: {
     purchases: number;
     revenue: number;
+    /** Analytics' own AI sessions in the range (00760): what its revenue is divided by. */
+    sessions: number | null;
     /** The property's currency (00755); null while it isn't known. */
     currency: string | null;
     prev: { purchases: number; revenue: number } | null;
@@ -273,6 +275,7 @@ export function parseAiLedger(raw: unknown, gaCurrency: string | null = null): A
         ? {
             purchases: num(ga.purchases),
             revenue: num(ga.revenue),
+            sessions: maybeNum(ga.sessions),
             currency: gaCurrency,
             prev: gaPrev
               ? { purchases: num(gaPrev.purchases), revenue: num(gaPrev.revenue) }
@@ -474,6 +477,17 @@ export function ledgerSummary(ledger: AiLedger): LedgerSummary {
     won:
       deals && deals.wonCount > 0 ? { count: deals.wonCount, money: mainMoney(deals.won) } : null,
     topPage: ledger.totals.topPage?.page ?? null,
+  };
+}
+
+/** Which of the list's columns have anything to show: an empty one is left out, with a line saying what fills it. */
+export function ledgerColumns(entries: readonly LedgerEntry[]): {
+  landing: boolean;
+  change: boolean;
+} {
+  return {
+    landing: entries.some((e) => e.landing !== null),
+    change: entries.some((e) => e.change !== null),
   };
 }
 

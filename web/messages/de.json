@@ -19571,11 +19571,12 @@
         "conversions": "Bestellungen + Formulare",
         "conversionsSub": "{share} der KI-Besuche",
         "revenue": "Bestellumsatz",
+        "perSession": "{amount} pro KI-Sitzung",
         "perVisit": "{amount} pro KI-Besuch"
       },
       "table": {
         "title": "Buch",
-        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag und KI-Plattform, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat, die übrigen Schlüsselereignisse nur, wenn es gar keine Conversion gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
+        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag, KI-Plattform und Einstiegsseite, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat, die übrigen Schlüsselereignisse nur, wenn es gar keine Conversion gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
         "search": "Seiten oder Einträge suchen",
         "allSources": "Alle KI-Quellen",
         "kinds": {
@@ -19599,6 +19600,7 @@
           "form": "Formular · {name}",
           "deal": "Deal · {status, select, won {gewonnen} open {offen} lost {verloren} other {unbekannt}}",
           "gaDay": "GA4 · {count, plural, one {# Kauf} other {# Käufe}}",
+          "gaRefund": "GA4 · Erstattung",
           "gaKeys": "GA4 · {count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
           "goals": {
             "signup": "Anmeldung",
@@ -19610,7 +19612,10 @@
         "changeHint": "Die letzte Änderung, die vor dem Eintrag auf dieser Seite live ging: {title} ({date})",
         "noChange": "Keine signifikante Veränderung",
         "fixedValue": "fester Wert",
-        "landingByDay": "Google Analytics meldet diese pro Tag, nicht pro Seite. Die Seiten stehen unten unter {section}.",
+        "landingUnknown": "Seite nicht genannt",
+        "landingUnknownHint": "Google Analytics hat diese Besuche ohne Einstiegsseite erfasst.",
+        "noLanding": "Keine Spalte für die Einstiegsseite: Kein Eintrag in diesem Zeitraum nennt eine. Google Analytics füllt sie, wenn es die Seite erfasst hat, auf der ein Besuch begann; das Tracking-Snippet und der Shopify-Pixel tun das immer.",
+        "noChanges": "Keine Spalte für Änderungen: Vor diesen Einträgen ging auf diesen Seiten keine Änderung live. Sie füllt sich, sobald die Änderung einer Aktion auf einer davon live geht.",
         "noMatch": "Keine Einträge passen zu diesen Filtern.",
         "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
         "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."

@@ -19546,11 +19546,12 @@
         "conversions": "Orders + forms",
         "conversionsSub": "{share} of AI visits",
         "revenue": "Order revenue",
+        "perSession": "{amount} per AI session",
         "perVisit": "{amount} per AI visit"
       },
       "table": {
         "title": "Ledger",
-        "info": "Orders and forms come from the tracking snippet and the Shopify pixel, deals from HubSpot. An order is counted once: Google Analytics' purchases appear, by day and AI platform, only when the snippet counted no order with a value in the range, and its other key events only when the snippet counted no conversion at all. Currencies are never added together, nor orders to deals. Change: the last change shipped on the page before the record.",
+        "info": "Orders and forms come from the tracking snippet and the Shopify pixel, deals from HubSpot. An order is counted once: Google Analytics' purchases appear, by day, AI platform and landing page, only when the snippet counted no order with a value in the range, and its other key events only when the snippet counted no conversion at all. Currencies are never added together, nor orders to deals. Change: the last change shipped on the page before the record.",
         "search": "Search pages or records",
         "allSources": "All AI sources",
         "kinds": {
@@ -19574,6 +19575,7 @@
           "form": "Form · {name}",
           "deal": "Deal · {status, select, won {won} open {open} lost {lost} other {unknown}}",
           "gaDay": "GA4 · {count, plural, one {# purchase} other {# purchases}}",
+          "gaRefund": "GA4 · refund",
           "gaKeys": "GA4 · {count, plural, one {# key event} other {# key events}}",
           "goals": {
             "signup": "sign-up",
@@ -19585,7 +19587,10 @@
         "changeHint": "The last change shipped on this page before the record: {title} ({date})",
         "noChange": "No meaningful change",
         "fixedValue": "fixed value",
-        "landingByDay": "Google Analytics reports these by day, not by page. The pages are in {section}, below.",
+        "landingUnknown": "Page not named",
+        "landingUnknownHint": "Google Analytics recorded these visits without a landing page.",
+        "noLanding": "No landing page column: no record in this range names one. Google Analytics fills it when it recorded the page a visit started on; the tracking snippet and the Shopify pixel always do.",
+        "noChanges": "No change column: no change was shipped on these pages before these records. It fills when an action's change goes live on one of them.",
         "noMatch": "No records match these filters.",
         "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
         "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."

@@ -19559,11 +19559,12 @@
         "conversions": "Sipariş + form",
         "conversionsSub": "Yapay zekâ ziyaretlerine oranı {share}",
         "revenue": "Sipariş geliri",
+        "perSession": "Yapay zekâ oturumu başına {amount}",
         "perVisit": "Yapay zekâ ziyareti başına {amount}"
       },
       "table": {
         "title": "Defter",
-        "info": "Siparişler ve formlar izleme kodundan ve Shopify pikselinden, fırsatlar HubSpot'tan gelir. Bir sipariş bir kez sayılır: Google Analytics'in satın almaları, gün ve yapay zekâ platformuna göre, yalnızca izleme kodu bu aralıkta değeri olan hiçbir sipariş saymadıysa görünür; diğer önemli etkinlikleri ise yalnızca izleme kodu hiç dönüşüm saymadıysa. Para birimleri asla toplanmaz, siparişler de fırsatlarla. Değişiklik: kayıttan önce o sayfada yayına giren son değişiklik.",
+        "info": "Siparişler ve formlar izleme kodundan ve Shopify pikselinden, fırsatlar HubSpot'tan gelir. Bir sipariş bir kez sayılır: Google Analytics'in satın almaları, gün, yapay zekâ platformu ve giriş sayfasına göre, yalnızca izleme kodu bu aralıkta değeri olan hiçbir sipariş saymadıysa görünür; diğer önemli etkinlikleri ise yalnızca izleme kodu hiç dönüşüm saymadıysa. Para birimleri asla toplanmaz, siparişler de fırsatlarla. Değişiklik: kayıttan önce o sayfada yayına giren son değişiklik.",
         "search": "Sayfa ya da kayıt ara",
         "allSources": "Tüm yapay zekâ kaynakları",
         "kinds": {
@@ -19587,6 +19588,7 @@
           "form": "Form · {name}",
           "deal": "Fırsat · {status, select, won {kazanıldı} open {açık} lost {kaybedildi} other {bilinmiyor}}",
           "gaDay": "GA4 · {count, plural, other {# satın alma}}",
+          "gaRefund": "GA4 · iade",
           "gaKeys": "GA4 · {count, plural, other {# önemli etkinlik}}",
           "goals": {
             "signup": "kayıt",
@@ -19598,7 +19600,10 @@
         "changeHint": "Kayıttan önce bu sayfada yayına giren son değişiklik: {title} ({date})",
         "noChange": "Anlamlı değişim yok",
         "fixedValue": "sabit değer",
-        "landingByDay": "Google Analytics bunları sayfa bazında değil gün bazında verir. Sayfalar aşağıda, {section} bölümünde.",
+        "landingUnknown": "Sayfa belirtilmemiş",
+        "landingUnknownHint": "Google Analytics bu ziyaretleri giriş sayfası olmadan kaydetmiş.",
+        "noLanding": "Giriş sayfası sütunu yok: bu aralıktaki hiçbir kayıtta sayfa belirtilmemiş. Google Analytics, ziyaretin başladığı sayfayı kaydettiyse sütun dolar; izleme kodu ve Shopify pikseli sayfayı her zaman kaydeder.",
+        "noChanges": "Değişiklik sütunu yok: bu kayıtlardan önce bu sayfalarda yayına giren bir değişiklik yok. Bir aksiyonun değişikliği bu sayfalardan birinde yayına girince dolar.",
         "noMatch": "Bu filtrelere uyan kayıt yok.",
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
         "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."

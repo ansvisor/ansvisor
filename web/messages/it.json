@@ -19567,11 +19567,12 @@
         "conversions": "Ordini + moduli",
         "conversionsSub": "{share} delle visite IA",
         "revenue": "Ricavi dagli ordini",
+        "perSession": "{amount} per sessione IA",
         "perVisit": "{amount} per visita IA"
       },
       "table": {
         "title": "Registro",
-        "info": "Ordini e moduli arrivano dallo snippet di monitoraggio e dal pixel Shopify, le trattative da HubSpot. Un ordine conta una volta: gli acquisti di Google Analytics compaiono, per giorno e piattaforma IA, solo quando lo snippet non ha contato alcun ordine con un valore nel periodo, e i suoi altri eventi chiave solo quando non ha contato alcuna conversione. Le valute non vengono mai sommate, né gli ordini alle trattative. Modifica: l'ultima modifica pubblicata sulla pagina prima della registrazione.",
+        "info": "Ordini e moduli arrivano dallo snippet di monitoraggio e dal pixel Shopify, le trattative da HubSpot. Un ordine conta una volta: gli acquisti di Google Analytics compaiono, per giorno, piattaforma IA e pagina di arrivo, solo quando lo snippet non ha contato alcun ordine con un valore nel periodo, e i suoi altri eventi chiave solo quando non ha contato alcuna conversione. Le valute non vengono mai sommate, né gli ordini alle trattative. Modifica: l'ultima modifica pubblicata sulla pagina prima della registrazione.",
         "search": "Cerca pagine o registrazioni",
         "allSources": "Tutte le fonti IA",
         "kinds": {
@@ -19595,6 +19596,7 @@
           "form": "Modulo · {name}",
           "deal": "Trattativa · {status, select, won {vinta} open {aperta} lost {persa} other {sconosciuta}}",
           "gaDay": "GA4 · {count, plural, one {# acquisto} other {# acquisti}}",
+          "gaRefund": "GA4 · rimborso",
           "gaKeys": "GA4 · {count, plural, one {# evento chiave} other {# eventi chiave}}",
           "goals": {
             "signup": "iscrizione",
@@ -19606,7 +19608,10 @@
         "changeHint": "L'ultima modifica pubblicata su questa pagina prima della registrazione: {title} ({date})",
         "noChange": "Nessuna variazione significativa",
         "fixedValue": "valore fisso",
-        "landingByDay": "Google Analytics li riporta per giorno, non per pagina. Le pagine sono più in basso, in {section}.",
+        "landingUnknown": "Pagina non indicata",
+        "landingUnknownHint": "Google Analytics ha registrato queste visite senza pagina di arrivo.",
+        "noLanding": "Nessuna colonna per la pagina di arrivo: nessuna registrazione del periodo la indica. Google Analytics la compila quando ha registrato la pagina in cui è iniziata la visita; lo snippet di monitoraggio e il pixel Shopify lo fanno sempre.",
+        "noChanges": "Nessuna colonna per le modifiche: nessuna modifica è stata pubblicata su queste pagine prima di queste registrazioni. Si compila quando la modifica di un'azione viene pubblicata su una di esse.",
         "noMatch": "Nessuna registrazione corrisponde a questi filtri.",
         "openNote": "Gli importi delle trattative aperte sono in grigio: non sono ancora ricavi.",
         "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie."
