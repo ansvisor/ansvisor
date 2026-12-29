@@ -106369,3 +106369,1177 @@ grant execute on function public.rival_leads_daily(uuid, date, date, text, text)
 comment on function public.rival_leads_daily(uuid, date, date, text, text) is
   'Tracked Prompts › Competitor (00766): per tracked competitor, the prompts it is ahead of the brand on over the days: named where the brand is not, or with the better average place. Null for a brand the caller can''t see.';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00767_citation_gap_lists_wider.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- 00767: Competitor Gaps and the Outreach list hold more than the sites that
+-- never cite the brand.
+--
+-- Both listed only sites cited in no answer the brand is in. A brand that AI
+-- names in most answers is somewhere beside almost every site, so its lists
+-- were nearly empty (4 sites of 1,134), though hundreds of answers name a
+-- competitor and not the brand. The lists now hold every site cited in at
+-- least two such answers, with the answers that have the brand beside them;
+-- the sites that never do stay a list of their own.
+--
+--   * citation_gaps_daily_json adds two lists, `wide` and `missing` (one per
+--     competitor). `gaps` and `sources` are as they were: the Gap source
+--     class and the API read them.
+--   * citation_outreach, citation_gap_domains and citation_competitor_sources
+--     (the last two for a single prompt) return a count more. A function's
+--     columns can't change in place, so those are dropped and made again, in
+--     this transaction; a caller that reads the old columns finds them.
+--
+-- Functions only: no table, index or data is touched.
+
+create or replace function public.citation_gaps_daily_json(
+  p_brand_id uuid,
+  p_brand_domains text[],
+  p_competitor_domains text[],
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_topic_ids uuid[] default null,
+  p_min_answers integer default 2,
+  p_limit integer default 100,
+  p_names integer default 6
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+set jit to 'off'
+as $$
+#variable_conflict use_column
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return null;
+  end if;
+
+  return (
+  with sums as materialized (
+    select d.domain collate "C" as dm,
+           sum(d.gap_answers)::bigint as ga,
+           sum(d.gap_strength) as gs,
+           sum(d.present_answers)::bigint as pa
+    from public.citation_gap_domain_daily d
+    where d.brand_id = p_brand_id
+      and (p_day_from  is null or d.day >= p_day_from)
+      and (p_day_to    is null or d.day <= p_day_to)
+      and (p_models    is null or d.model_used = any(p_models))
+      and (p_regions   is null or d.region = any(p_regions))
+      and (p_topic_ids is null or d.topic_id = any(p_topic_ids))
+    group by d.domain
+  ),
+  -- The brand's and its competitors' own sites, with their subdomains: each
+  -- site's name, and what follows each of its dots, looked up in the lists.
+  own as materialized (
+    select unnest(p_brand_domains) as dm
+    union
+    select unnest(p_competitor_domains)
+  ),
+  excluded as materialized (
+    select s.dm
+    from sums s
+    cross join lateral (select string_to_array(s.dm, '.') as parts) l
+    cross join lateral generate_series(1, cardinality(l.parts)) i
+    where array_to_string(l.parts[i:], '.') in (select o.dm from own o where o.dm is not null)
+    group by s.dm
+  ),
+  -- Third-party sites, numbered: the numbers group faster than the names.
+  sites as materialized (
+    select (row_number() over ())::int as sid, s.*
+    from sums s
+    where not exists (select 1 from excluded e where e.dm = s.dm)
+  ),
+  rivals as materialized (
+    select (row_number() over ())::int as rid, co.id::text as cid,
+           coalesce(nullif(trim(co.name), ''), 'Competitor') as cname
+    from public.competitors co
+    where co.brand_id = p_brand_id
+  ),
+  -- Each competitor's answers per site, read once for both lists below. An
+  -- answer that names a competitor is a gap or has the brand, so each of
+  -- these sites is among the ones above.
+  feeds as materialized (
+    select s.sid, r.rid,
+           -- As the answer gave it, for a competitor no longer the brand's.
+           case when r.rid is null then c.competitor_name end as old_name,
+           sum(c.answers)::bigint as af,
+           sum(c.strength) as st,
+           sum(c.gap_answers)::bigint as fg,
+           bool_or(c.gap_answers > 0) as in_gap
+    from public.citation_gap_competitor_daily c
+    -- distinct on tells the planner a name comes once, so it hashes this
+    -- short list and not the rollup.
+    join (select distinct on (t.dm) t.dm, t.sid from sites t) s on s.dm = c.domain
+    left join rivals r on r.cid = c.competitor_id
+    where c.brand_id = p_brand_id
+      and (p_day_from  is null or c.day >= p_day_from)
+      and (p_day_to    is null or c.day <= p_day_to)
+      and (p_models    is null or c.model_used = any(p_models))
+      and (p_regions   is null or c.region = any(p_regions))
+      and (p_topic_ids is null or c.topic_id = any(p_topic_ids))
+    group by 1, 2, 3
+  ),
+  gap_sites as materialized (
+    select s.sid, s.dm, s.ga, floor(s.gs * 1000 + 0.5) / 1000 as strength
+    from sites s
+    where s.pa = 0 and s.ga >= p_min_answers
+    order by 4 desc, 3 desc, 2
+    limit p_limit
+  ),
+  -- The competitors named in the gap answers citing each listed site.
+  gap_names as (
+    select n.sid, array_agg(n.cname order by n.cname) as names
+    from (
+      select distinct f.sid, coalesce(r.cname, f.old_name) as cname
+      from feeds f
+      left join rivals r on r.rid = f.rid
+      where f.in_gap and f.sid in (select g.sid from gap_sites g)
+    ) n
+    group by n.sid
+  ),
+  -- The sites cited where a competitor is named and the brand isn't in the
+  -- answer, whether or not other answers have both (00767).
+  wide_sites as materialized (
+    select s.sid, s.dm, s.ga, s.pa
+    from sites s
+    where s.ga >= p_min_answers
+    order by s.ga desc, s.pa, s.dm
+    limit p_limit
+  ),
+  wide_names as (
+    select n.sid, array_agg(n.cname order by n.cname) as names
+    from (
+      select distinct f.sid, coalesce(r.cname, f.old_name) as cname
+      from feeds f
+      left join rivals r on r.rid = f.rid
+      where f.in_gap and f.sid in (select w.sid from wide_sites w)
+    ) n
+    group by n.sid
+  ),
+  -- The same for each current competitor: the answers with it and without
+  -- the brand, and those with both.
+  missing as (
+    select f.rid, f.sid, f.fg, f.af - f.fg as both_in,
+           count(*) over (partition by f.rid) as total,
+           row_number() over (partition by f.rid order by f.fg desc, f.af, f.sid) as place
+    from feeds f
+    where f.rid is not null and f.fg >= p_min_answers
+  ),
+  -- Each current competitor's strongest sites.
+  sources as (
+    select x.*
+    from (
+      select f.rid, f.sid, f.af, floor(f.st * 1000 + 0.5) / 1000 as strength,
+             rank() over (partition by f.rid
+                          order by floor(f.st * 1000 + 0.5) desc, f.af desc) as place
+      from feeds f
+      where f.rid is not null
+    ) x
+    where x.place <= p_limit
+  ),
+  named_sources as (
+    select r.cid, s.dm, s.pa > 0 as in_ours, x.af, x.strength,
+           row_number() over (partition by x.rid order by x.place, s.dm) as place
+    from sources x
+    join rivals r on r.rid = x.rid
+    join sites s on s.sid = x.sid
+  ),
+  totals as (
+    select coalesce(sum(r.answers), 0)::bigint as total_answers,
+           coalesce(sum(r.present_answers), 0)::bigint as our_answer_count
+    from public.citation_result_daily r
+    where r.brand_id = p_brand_id
+      and (p_day_from  is null or r.day >= p_day_from)
+      and (p_day_to    is null or r.day <= p_day_to)
+      and (p_models    is null or r.model_used = any(p_models))
+      and (p_regions   is null or r.region = any(p_regions))
+      and (p_topic_ids is null or r.topic_id = any(p_topic_ids))
+  )
+  select jsonb_build_object(
+    'total_answers', t.total_answers,
+    'our_answer_count', t.our_answer_count,
+    'gaps', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'domain', g.dm, 'competitor_answers', g.ga, 'strength', g.strength,
+               'competitor_names', coalesce(to_jsonb(n.names[1:p_names]), '[]'::jsonb))
+             order by g.strength desc, g.ga desc, g.dm)
+      from gap_sites g
+      left join gap_names n on n.sid = g.sid), '[]'::jsonb),
+    'wide', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'domain', w.dm, 'competitor_answers', w.ga, 'present_answers', w.pa,
+               'competitor_names', coalesce(to_jsonb(n.names[1:p_names]), '[]'::jsonb))
+             order by w.ga desc, w.pa, w.dm)
+      from wide_sites w
+      left join wide_names n on n.sid = w.sid), '[]'::jsonb),
+    'missing', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'competitor_id', r.cid, 'domain', s.dm, 'gap_answers', m.fg,
+               'present_answers', m.both_in, 'total_sites', m.total)
+             order by r.cid, m.place)
+      from missing m
+      join rivals r on r.rid = m.rid
+      join sites s on s.sid = m.sid
+      where m.place <= p_limit), '[]'::jsonb),
+    'sources', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'competitor_id', s.cid, 'domain', s.dm, 'answers_feeding', s.af,
+               'strength', s.strength, 'appears_in_ours', s.in_ours)
+             order by s.cid, s.place)
+      from named_sources s
+      where s.place <= p_limit), '[]'::jsonb))
+  from totals t
+  );
+end;
+$$;
+
+-- ── The Outreach list ─────────────────────────────────────────────────────
+
+drop function if exists public.citation_outreach(uuid, date, date, text[], text[], uuid[], uuid[], text[], text[], integer, integer);
+
+create or replace function public.citation_outreach(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_topic_ids uuid[] default null,
+  p_prompt_ids uuid[] default null,
+  p_brand_domains text[] default '{}',
+  p_competitor_domains text[] default '{}',
+  p_min_answers integer default 2,
+  p_limit integer default 200
+)
+returns table (
+  domain text,
+  answers bigint,
+  last_seen timestamptz,
+  competitors text[],
+  pages jsonb,
+  page_count bigint,
+  prompts jsonb,
+  prompt_count bigint,
+  total_domains bigint,
+  present_answers bigint,
+  never_domains bigint
+)
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '64MB'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+#variable_conflict use_column
+declare
+  v_from  timestamptz := p_day_from::timestamp at time zone 'UTC';
+  v_to    timestamptz := (p_day_to + 1)::timestamp at time zone 'UTC';
+  v_min   integer := greatest(coalesce(p_min_answers, 2), 1);
+  v_limit integer := least(greatest(coalesce(p_limit, 200), 1), 500);
+  -- A single-prompt filter picks the sites from the raw rows (step 1).
+  v_raw   boolean := p_prompt_ids is not null;
+begin
+  if auth.role() is distinct from 'service_role'
+     and not public.can_access_brand(p_brand_id) then
+    return;
+  end if;
+
+  -- An end bound after now() excludes nothing, but it makes the planner
+  -- estimate ~1 row for recent windows (00111).
+  if v_to > now() then
+    v_to := null;
+  end if;
+
+  return query
+  with
+  -- ── 1. Which sites ─────────────────────────────────────────────────────────
+  -- From the daily rollups, unless a prompt is picked.
+  rolled as (
+    select d.domain as dm,
+           sum(d.gap_answers)::bigint as n,
+           sum(d.present_answers)::bigint as pa,
+           max(d.day) filter (where d.gap_answers > 0) as last_day
+    from public.citation_gap_domain_daily d
+    where not v_raw
+      and d.brand_id = p_brand_id
+      and (p_day_from is null or d.day >= p_day_from)
+      and (p_day_to   is null or d.day <= p_day_to)
+      and (p_models    is null or d.model_used = any(p_models))
+      and (p_regions   is null or d.region = any(p_regions))
+      and (p_topic_ids is null or d.topic_id = any(p_topic_ids))
+    group by d.domain
+  ),
+  -- Or from the picked prompt's answers and their citations.
+  res as materialized (
+    select pr.id as rid,
+           pr.created_at,
+           coalesce(pr.mention_count, 0) > 0 as we_mention,
+           coalesce(
+             jsonb_path_exists(pr.competitor_mentions, '$[*] ? (@.mention_count > 0)'),
+             false
+           ) as comp_present
+    from public.prompt_results pr
+    where v_raw
+      and pr.brand_id = p_brand_id
+      and pr.prompt_id = any(p_prompt_ids)
+      and pr.platform <> 'chatgpt-shopping'
+      and (v_from      is null or pr.created_at >= v_from)
+      and (v_to        is null or pr.created_at < v_to)
+      and (p_models    is null or pr.model_used = any(p_models))
+      and (p_regions   is null or pr.region = any(p_regions))
+      and (p_topic_ids is null or pr.prompt_id in (
+            select pp.id from public.prompts pp where pp.topic_id = any(p_topic_ids)))
+  ),
+  adom as materialized (
+    select distinct c.prompt_result_id as rid, cu.domain as d
+    from public.prompt_result_citations c
+    join public.citation_urls cu on cu.id = c.url_id
+    where c.prompt_result_id in (select r.rid from res r)
+  ),
+  dtags as materialized (
+    select s.d,
+      exists (select 1 from unnest(p_brand_domains) e
+              where s.d = e or right(s.d, length(e) + 1) = '.' || e) as is_you
+    from (select distinct ad.d from adom ad) s
+  ),
+  -- The answers citing one of the brand's sites.
+  you as (
+    select distinct ad.rid from adom ad join dtags t on t.d = ad.d and t.is_you
+  ),
+  flags as materialized (
+    select r.rid,
+           r.created_at,
+           r.we_mention or y.rid is not null as present,
+           r.comp_present
+    from res r
+    left join you y on y.rid = r.rid
+  ),
+  raw_rows as (
+    select ad.d as dm,
+           count(*) filter (where f.comp_present and not f.present) as n,
+           count(*) filter (where f.present) as pa,
+           ((max(f.created_at) filter (where f.comp_present and not f.present))
+             at time zone 'UTC')::date as last_day
+    from adom ad
+    join flags f on f.rid = ad.rid
+    group by ad.d
+  ),
+  -- Third-party sites with enough gap answers, whether or not another answer
+  -- cites them with the brand in it.
+  qualified as (
+    select c.dm as d, c.n, c.pa, c.last_day
+    from (select * from rolled union all select * from raw_rows) c
+    where c.n >= v_min
+      and not exists (select 1 from unnest(p_brand_domains) e
+                      where c.dm = e or right(c.dm, length(e) + 1) = '.' || e)
+      and not exists (select 1 from unnest(p_competitor_domains) e
+                      where c.dm = e or right(c.dm, length(e) + 1) = '.' || e)
+  ),
+  -- The strongest of them all, and of those never cited where the brand is:
+  -- each list is whole on its own, however many sites come before it.
+  ranked as (
+    select q.*,
+           count(*) over () as total,
+           count(*) filter (where q.pa = 0) over () as never_total,
+           row_number() over w as place,
+           row_number() over (partition by q.pa = 0
+                              order by q.n desc, q.last_day desc nulls last, q.d) as own_place
+    from qualified q
+    window w as (order by q.n desc, q.last_day desc nulls last, q.d)
+  ),
+  picked as materialized (
+    select r.d, r.n, r.pa, r.last_day, r.total, r.never_total
+    from ranked r
+    where r.place <= v_limit or (r.pa = 0 and r.own_place <= v_limit)
+  ),
+  -- ── 2. The picked sites' pages, prompts and competitors ───────────────────
+  -- The brand's own cited pages first, from its daily URL rollups: never
+  -- the picked sites' pages, which are every brand's (00611). A superset:
+  -- a day either side, no topic filter; the raw rows below decide.
+  own_urls as materialized (
+    select distinct u.url_id
+    from public.citation_url_daily u
+    where u.brand_id = p_brand_id
+      and (p_day_from is null or u.day >= p_day_from - 1)
+      and (p_day_to   is null or u.day <= p_day_to + 1)
+      and (p_models  is null or u.model_used = any(p_models))
+      and (p_regions is null or u.region = any(p_regions))
+  ),
+  -- Each of those pages' site, by its key.
+  own_pages as materialized (
+    select cu.id, cu.domain, cu.url, cu.title
+    from own_urls ou
+    join public.citation_urls cu on cu.id = ou.url_id
+  ),
+  picked_pages as materialized (
+    select op.id, op.domain, op.url, op.title
+    from own_pages op
+    where op.domain in (select k.d from picked k)
+  ),
+  -- The answers citing one of the brand's own pages: the brand is in them.
+  own_cited as materialized (
+    select distinct c.prompt_result_id as rid
+    from own_pages op
+    join public.prompt_result_citations c on c.url_id = op.id and c.brand_id = p_brand_id
+    where exists (select 1 from unnest(p_brand_domains) e
+                  where op.domain = e or right(op.domain, length(e) + 1) = '.' || e)
+      and (v_from is null or c.created_at >= v_from)
+      and (v_to   is null or c.created_at < v_to)
+  ),
+  -- Those pages' citations in the window (only the picked prompt's
+  -- answers when one is picked).
+  gap_cits as materialized (
+    select c.prompt_result_id as rid, pp.domain as d, pp.url, pp.title
+    from picked_pages pp
+    join public.prompt_result_citations c on c.url_id = pp.id and c.brand_id = p_brand_id
+    where (v_from is null or c.created_at >= v_from)
+      and (v_to   is null or c.created_at < v_to)
+      and (not v_raw or c.prompt_result_id in (select r.rid from res r))
+  ),
+  -- Those cited in answers that name a competitor, without the brand named
+  -- or one of its pages cited. Each citation reads its
+  -- answer by its key: the planner reads these answer filters as matching
+  -- almost nothing, and free to choose it starts from the brand's answers
+  -- and scans every citation above once for each of them (LIMIT 1 keeps
+  -- the subquery from being flattened into a reorderable join).
+  gap as materialized (
+    select gc.rid, gc.d, gc.url, gc.title,
+           pr.prompt_id, pr.created_at, pr.rivals
+    from gap_cits gc
+    cross join lateral (
+      select r.prompt_id, r.created_at, r.competitor_mentions as rivals
+      from public.prompt_results r
+      where r.id = gc.rid
+        and r.brand_id = p_brand_id
+        and r.platform <> 'chatgpt-shopping'
+        and coalesce(r.mention_count, 0) = 0
+        and jsonb_typeof(r.competitor_mentions) = 'array'
+        and jsonb_path_exists(r.competitor_mentions, '$[*] ? (@.mention_count > 0)')
+        and (p_models     is null or r.model_used = any(p_models))
+        and (p_regions    is null or r.region = any(p_regions))
+        and (p_prompt_ids is null or r.prompt_id = any(p_prompt_ids))
+        and (p_topic_ids  is null or r.prompt_id in (
+              select pp.id from public.prompts pp where pp.topic_id = any(p_topic_ids)))
+      limit 1
+    ) pr
+    where not exists (select 1 from own_cited oc where oc.rid = gc.rid)
+  ),
+  seen as (
+    select g.d, max(g.created_at) as at from gap g group by g.d
+  ),
+  page_counts as (
+    select g.d, g.url, g.title,
+           count(distinct g.rid) as n,
+           row_number() over (
+             partition by g.d order by count(distinct g.rid) desc, g.url
+           ) as rk
+    from gap g
+    group by g.d, g.url, g.title
+  ),
+  page_lists as (
+    select pc.d,
+           jsonb_agg(
+             jsonb_build_object('url', pc.url, 'title', pc.title, 'answers', pc.n)
+             order by pc.rk
+           ) filter (where pc.rk <= 20) as list,
+           count(*) as cnt
+    from page_counts pc
+    group by pc.d
+  ),
+  prompt_counts as (
+    select g.d, pp.id, pp.text,
+           count(distinct g.rid) as n,
+           row_number() over (
+             partition by g.d order by count(distinct g.rid) desc, pp.text, pp.id
+           ) as rk
+    from gap g
+    join public.prompts pp on pp.id = g.prompt_id
+    group by g.d, pp.id, pp.text
+  ),
+  prompt_lists as (
+    select pc.d,
+           jsonb_agg(
+             jsonb_build_object('id', pc.id, 'text', pc.text, 'answers', pc.n)
+             order by pc.rk
+           ) filter (where pc.rk <= 20) as list,
+           count(*) as cnt
+    from prompt_counts pc
+    group by pc.d
+  ),
+  -- The competitors those answers name, by their current name.
+  rival_names as (
+    select x.d, array_agg(distinct x.cname order by x.cname) as names
+    from (
+      select a.d,
+             case when co.id is not null
+                  then coalesce(nullif(trim(co.name), ''), 'Competitor')
+                  else coalesce(nullif(trim(m.e ->> 'name'), ''), 'Competitor')
+             end as cname
+      from (select distinct on (g.d, g.rid) g.d, g.rivals from gap g) a,
+      lateral jsonb_array_elements(a.rivals) m(e)
+      left join public.competitors co
+        on co.brand_id = p_brand_id and co.id::text = m.e ->> 'competitor_id'
+      where coalesce((m.e ->> 'mention_count')::numeric, 0) > 0
+    ) x
+    group by x.d
+  )
+  select k.d,
+         k.n,
+         s.at,
+         coalesce(rn.names, '{}'::text[]),
+         coalesce(pl.list, '[]'::jsonb),
+         coalesce(pl.cnt, 0)::bigint,
+         coalesce(ql.list, '[]'::jsonb),
+         coalesce(ql.cnt, 0)::bigint,
+         k.total,
+         k.pa::bigint,
+         k.never_total
+  from picked k
+  left join seen s on s.d = k.d
+  left join page_lists pl on pl.d = k.d
+  left join prompt_lists ql on ql.d = k.d
+  left join rival_names rn on rn.d = k.d
+  order by k.n desc, s.at desc nulls last, k.d;
+end;
+$$;
+
+revoke all on function public.citation_outreach(uuid, date, date, text[], text[], uuid[], uuid[], text[], text[], integer, integer) from public, anon;
+grant execute on function public.citation_outreach(uuid, date, date, text[], text[], uuid[], uuid[], text[], text[], integer, integer) to authenticated, service_role;
+
+comment on function public.citation_outreach(uuid, date, date, text[], text[], uuid[], uuid[], text[], text[], integer, integer) is
+  'Citations › Outreach list (00601, 00611, 00767): third-party sites cited in at least p_min_answers answers that name a competitor and don''t have the brand, over whole UTC days, from the daily rollups or, for a single prompt, the raw rows. Per site: those answers, the answers that have the brand (present_answers), last cited, competitors named, its 20 pages and 20 prompts cited most with full counts; the sites in all, and those in no answer the brand is in (never_domains). Read-only, and nothing for a brand the caller can''t see.';
+
+-- ── A single prompt's Competitor Gaps ──────────────────────────────────────
+
+drop function if exists public.citation_gap_domains(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]);
+
+create or replace function public.citation_gap_domains(
+  p_brand_id uuid,
+  p_brand_domains text[],
+  p_competitor_domains text[],
+  p_date_from timestamptz default null,
+  p_date_to timestamptz default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_prompt_ids uuid[] default null,
+  p_topic_ids uuid[] default null
+)
+returns table (
+  domain text,
+  competitor_answers bigint,
+  appears_in_ours boolean,
+  strength double precision,
+  competitor_names text[],
+  our_answer_count bigint,
+  total_answers bigint,
+  present_answers bigint
+)
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '96MB'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+#variable_conflict use_column
+begin
+  -- An end bound at or after now() excludes nothing, but it makes the
+  -- planner estimate ~1 row for recent windows (see the header).
+  if p_date_to >= now() then
+    p_date_to := null;
+  end if;
+
+  return query
+  with allowed as (
+    select 1 where auth.role() = 'service_role' or public.can_access_brand(p_brand_id)
+  ),
+  answers as materialized (
+    select pr.id as rid,
+           coalesce(pr.mention_count, 0) > 0 as we_mention,
+           coalesce(
+             jsonb_path_exists(pr.competitor_mentions, '$[*] ? (@.mention_count > 0)'),
+             false
+           ) as comp_present,
+           pr.competitor_mentions
+    from prompt_results pr
+    where exists (select 1 from allowed)
+      and pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'
+      and (p_date_from  is null or pr.created_at >= p_date_from)
+      and (p_date_to    is null or pr.created_at <= p_date_to)
+      and (p_models     is null or pr.model_used = any(p_models))
+      and (p_regions    is null or pr.region = any(p_regions))
+      and (p_prompt_ids is null or pr.prompt_id = any(p_prompt_ids))
+      and (p_topic_ids  is null or pr.prompt_id in (
+            select pp.id from public.prompts pp where pp.topic_id = any(p_topic_ids)))
+  ),
+  adomains as materialized (
+    select distinct c.prompt_result_id as rid, cu.domain as d
+    from prompt_result_citations c
+    join citation_urls cu on cu.id = c.url_id
+    where c.brand_id = p_brand_id
+      and c.prompt_result_id in (select rid from answers)
+  ),
+  dtags as materialized (
+    select s.d,
+      exists (select 1 from unnest(p_brand_domains) e
+              where s.d = e or right(s.d, length(e) + 1) = '.' || e) as is_you,
+      exists (select 1 from unnest(p_competitor_domains) e
+              where s.d = e or right(s.d, length(e) + 1) = '.' || e) as is_comp
+    from (select distinct ad.d from adomains ad) s
+  ),
+  per_answer as (
+    select ad.rid, 1.0 / count(*) as w, bool_or(t.is_you) as you_cited
+    from adomains ad join dtags t on t.d = ad.d
+    group by ad.rid
+  ),
+  flags as materialized (
+    select a.rid,
+           a.we_mention or coalesce(pa.you_cited, false) as we_present,
+           a.comp_present,
+           coalesce(pa.w, 0) as w
+    from answers a
+    left join per_answer pa on pa.rid = a.rid
+  ),
+  domain_rows as (
+    select ad.d,
+      count(*) filter (where f.comp_present and not f.we_present) as competitor_answers,
+      bool_or(f.we_present) as appears,
+      count(*) filter (where f.we_present) as present,
+      coalesce(sum(f.w) filter (where f.comp_present and not f.we_present), 0) as strength
+    from adomains ad
+    join dtags t on t.d = ad.d and not t.is_you and not t.is_comp
+    join flags f on f.rid = ad.rid
+    group by ad.d
+  ),
+  qualifying as (
+    select f.rid from flags f where f.comp_present and not f.we_present
+  ),
+  mention_names as (
+    select q.rid,
+      case when co.id is not null
+           then coalesce(nullif(trim(co.name), ''), 'Competitor')
+           else coalesce(nullif(trim(x.e ->> 'name'), ''), 'Competitor')
+      end as cname
+    from qualifying q
+    join answers a on a.rid = q.rid,
+    lateral jsonb_array_elements(a.competitor_mentions) x(e)
+    left join competitors co
+      on co.brand_id = p_brand_id and co.id::text = x.e ->> 'competitor_id'
+    where coalesce((x.e ->> 'mention_count')::numeric, 0) > 0
+  ),
+  domain_names as (
+    select ad.d, array_agg(distinct mn.cname order by mn.cname) as names
+    from adomains ad
+    join dtags t on t.d = ad.d and not t.is_you and not t.is_comp
+    join mention_names mn on mn.rid = ad.rid
+    group by ad.d
+  ),
+  totals as (
+    select count(*)::bigint as total_answers,
+           (count(*) filter (where f.we_present))::bigint as our_answer_count
+    from flags f
+  )
+  select dr.d, dr.competitor_answers::bigint, dr.appears, dr.strength::float8,
+         coalesce(dn.names, '{}'::text[]), t.our_answer_count, t.total_answers,
+         dr.present::bigint
+  from domain_rows dr
+  left join domain_names dn on dn.d = dr.d
+  cross join totals t
+  where dr.competitor_answers > 0 or dr.appears
+  union all
+  select null, 0, false, 0, '{}'::text[], t.our_answer_count, t.total_answers, null::bigint
+  from totals t;
+end;
+$$;
+
+revoke all on function public.citation_gap_domains(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]) from public, anon;
+grant execute on function public.citation_gap_domains(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]) to authenticated, service_role;
+
+comment on function public.citation_gap_domains(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]) is
+  'Competitor Gaps'' sites from the raw rows, for a single prompt (00767 adds present_answers: the answers citing the site that have the brand). The row without a domain carries the totals.';
+
+drop function if exists public.citation_competitor_sources(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]);
+
+create or replace function public.citation_competitor_sources(
+  p_brand_id uuid,
+  p_brand_domains text[],
+  p_competitor_domains text[],
+  p_date_from timestamptz default null,
+  p_date_to timestamptz default null,
+  p_models text[] default null,
+  p_regions text[] default null,
+  p_prompt_ids uuid[] default null,
+  p_topic_ids uuid[] default null
+)
+returns table (
+  competitor_id text,
+  domain text,
+  answers_feeding bigint,
+  strength double precision,
+  gap_answers bigint
+)
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+set work_mem to '96MB'
+set plan_cache_mode to 'force_custom_plan'
+as $$
+#variable_conflict use_column
+begin
+  -- An end bound at or after now() excludes nothing, but it makes the
+  -- planner estimate ~1 row for recent windows (see the header).
+  if p_date_to >= now() then
+    p_date_to := null;
+  end if;
+
+  return query
+  with allowed as (
+    select 1 where auth.role() = 'service_role' or public.can_access_brand(p_brand_id)
+  ),
+  answers as materialized (
+    select pr.id as rid, pr.competitor_mentions,
+           coalesce(pr.mention_count, 0) > 0 as we_mention
+    from prompt_results pr
+    where exists (select 1 from allowed)
+      and pr.brand_id = p_brand_id
+      and pr.platform <> 'chatgpt-shopping'
+      and (p_date_from  is null or pr.created_at >= p_date_from)
+      and (p_date_to    is null or pr.created_at <= p_date_to)
+      and (p_models     is null or pr.model_used = any(p_models))
+      and (p_regions    is null or pr.region = any(p_regions))
+      and (p_prompt_ids is null or pr.prompt_id = any(p_prompt_ids))
+      and (p_topic_ids  is null or pr.prompt_id in (
+            select pp.id from public.prompts pp where pp.topic_id = any(p_topic_ids)))
+  ),
+  adomains as materialized (
+    select distinct c.prompt_result_id as rid, cu.domain as d
+    from prompt_result_citations c
+    join citation_urls cu on cu.id = c.url_id
+    where c.brand_id = p_brand_id
+      and c.prompt_result_id in (select rid from answers)
+  ),
+  dtags as materialized (
+    select s.d,
+      exists (select 1 from unnest(p_brand_domains) e
+              where s.d = e or right(s.d, length(e) + 1) = '.' || e) as is_you,
+      exists (select 1 from unnest(p_competitor_domains) e
+              where s.d = e or right(s.d, length(e) + 1) = '.' || e) as is_comp
+    from (select distinct ad.d from adomains ad) s
+  ),
+  per_answer as (
+    select ad.rid, 1.0 / count(*) as w, bool_or(t.is_you) as you_cited
+    from adomains ad join dtags t on t.d = ad.d
+    group by ad.rid
+  ),
+  mentions as materialized (
+    select a.rid, a.we_mention, x.e ->> 'competitor_id' as competitor_id
+    from answers a,
+    lateral jsonb_array_elements(a.competitor_mentions) x(e)
+    where coalesce(
+            jsonb_path_exists(a.competitor_mentions, '$[*] ? (@.mention_count > 0)'),
+            false
+          )
+      and coalesce((x.e ->> 'mention_count')::numeric, 0) > 0
+  )
+  select m.competitor_id, ad.d,
+         count(distinct m.rid)::bigint as answers_feeding,
+         sum(pa.w)::float8 as strength,
+         (count(distinct m.rid) filter (where not (m.we_mention or pa.you_cited)))::bigint
+  from mentions m
+  join adomains ad on ad.rid = m.rid
+  join dtags t on t.d = ad.d and not t.is_you and not t.is_comp
+  join per_answer pa on pa.rid = m.rid
+  group by m.competitor_id, ad.d;
+end;
+$$;
+
+revoke all on function public.citation_competitor_sources(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]) from public, anon;
+grant execute on function public.citation_competitor_sources(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]) to authenticated, service_role;
+
+comment on function public.citation_competitor_sources(uuid, text[], text[], timestamptz, timestamptz, text[], text[], uuid[], uuid[]) is
+  'Each competitor''s cited sites from the raw rows, for a single prompt (00767 adds gap_answers: its answers citing the site that don''t have the brand).';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00768_perception_whole_words.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- 00768: What AI associates with a brand: whole words, from what it says
+--
+-- Perception (00161) listed broken and empty words on a Turkish brand:
+--
+--   * "lanları", "kinci": PostgreSQL's lower() turns the capital dotted I
+--     into an i and a combining dot, which isn't a letter, so "İlanları" was
+--     split after its first letter. It is read as an i now, in the answers,
+--     the questions and the names alike (mention_lower).
+--   * "göre", "üzerinden": words the Snowball list for Turkish leaves in.
+--     They are stop words now. "geniş" or "yüksek" say nothing alone: they
+--     count only in a phrase (mention_weak_word).
+--   * "fiyatları modelleri": the titles of the pages Google AI Mode cites,
+--     which its answers carry in their text. They are the pages' words, not
+--     what AI says of the brand, and are left out (mention_prose; the same
+--     reading as server/src/lib/answer-sources.js, for the mention counts).
+--
+-- Functions only: no table, index or data is touched. Stored days change
+-- when their terms are read again, after a run or by the nightly sweep.
+
+create or replace function public.mention_lower(p_text text)
+returns text
+language sql
+immutable
+parallel safe
+set search_path to 'public', 'pg_catalog'
+as $$
+  select replace(lower(translate(p_text, 'İ', 'i')), U&'\0307', '');
+$$;
+
+create or replace function public.mention_weak_word(p_word text)
+returns boolean
+language sql
+immutable
+parallel safe
+set search_path to 'public', 'pg_catalog'
+as $$
+  select p_word = any (array[
+    'large', 'big', 'wide', 'small', 'high', 'low', 'full', 'current',
+    'geniş', 'büyük', 'küçük', 'yüksek', 'düşük', 'yeni', 'güncel', 'uygun', 'ikinci',
+    'model', 'önemli', 'güçlü', 'kapsamlı', 'temel']);
+$$;
+
+-- An answer without the sources written into it: the chips after a word
+-- joiner, the closing "## Sources" list of links, and the lines above it that
+-- are a listed page's title, whole or cut short, a snippet cut short, or a
+-- title closing with its site's name. Any other answer is read as it is.
+create or replace function public.mention_prose(p_text text)
+returns text
+language plpgsql
+immutable
+parallel safe
+set search_path to 'public', 'pg_catalog'
+as $$
+declare
+  v_text   text;
+  v_head   text;
+  v_list   text;
+  v_titles text[];
+begin
+  if position(U&'\2060' in p_text) = 0 and position('# Sources' in p_text) = 0 then
+    return p_text;
+  end if;
+  v_text := regexp_replace(p_text, U&'\2060' || '[^\n]{0,80}(?=\n|$)', '', 'g');
+  -- The last "Sources" heading, with nothing but links under it.
+  v_list := (regexp_match(v_text,
+    '(?:^|\n)#{1,6}[ \t]+Sources[ \t]*((?:\n[ \t]*|\n[ \t]*[-*][ \t]+\[[^\n]*\]\([^\n]*\)[ \t]*)+)$'))[1];
+  if v_list is null or position('](' in v_list) = 0 then
+    return v_text;
+  end if;
+  v_head := left(v_text, length(v_text) - length(v_list));
+  select coalesce(array_agg(distinct x.k), '{}') into v_titles
+  from (
+    select public.mention_lower(btrim(m[1])) as k
+    from regexp_matches(v_list, '\n[ \t]*[-*][ \t]+\[([^\n]*)\]\(', 'g') m
+  ) x
+  where length(x.k) >= 8;
+
+  return (
+    select coalesce(string_agg(l.line, E'\n' order by l.n), '')
+    from (
+      select s.line, s.n,
+             public.mention_lower(btrim(regexp_replace(s.line, '^[ \t]*(?:[-*#]+[ \t]+)?', ''))) as k
+      from regexp_split_to_table(v_head, '\n') with ordinality as s(line, n)
+    ) l
+    where not (l.k = any (v_titles))
+      and l.k !~ '(\.{3}|…)$'
+      -- "Flats for sale - Acme": short, no sentence's end, a site's name last.
+      and not (length(l.k) <= 140
+               and l.k ~ '[^[:space:]][[:space:]]+[-–|·»][[:space:]]+[^-–|·»]{2,40}$'
+               and l.k !~ '[.:;!?]$|\*\*')
+  );
+end;
+$$;
+
+revoke all on function public.mention_lower(text) from public, anon, authenticated;
+revoke all on function public.mention_weak_word(text) from public, anon, authenticated;
+revoke all on function public.mention_prose(text) from public, anon, authenticated;
+grant execute on function public.mention_lower(text) to service_role;
+grant execute on function public.mention_weak_word(text) to service_role;
+grant execute on function public.mention_prose(text) to service_role;
+
+create or replace function public.mention_stopword(p_word text)
+returns boolean
+language sql
+stable
+parallel safe
+set search_path to 'public', 'pg_catalog'
+as $$
+  select p_word = any (array[
+           'best', 'top', 'also', 'like', 'well', 'great', 'good', 'better', 'many', 'much',
+           'more', 'most', 'other', 'others', 'one', 'two', 'three', 'first', 'second',
+           'third', 'new', 'known', 'popular', 'option', 'options', 'choice', 'choices',
+           'alternative', 'alternatives', 'include', 'includes', 'including', 'offer',
+           'offers', 'offering', 'provide', 'provides', 'providing', 'list', 'lists',
+           'brand', 'brands', 'company', 'companies', 'service', 'services', 'product',
+           'products', 'platform', 'platforms', 'tool', 'tools', 'solution', 'solutions',
+           'feature', 'features', 'use', 'used', 'using', 'user', 'users', 'customer',
+           'customers', 'help', 'helps', 'make', 'makes', 'get', 'gets', 'often',
+           'especially', 'consider', 'considered', 'overall', 'recommend', 'recommended',
+           'highly', 'rated', 'review', 'reviews', 'www', 'com', 'http', 'https', 'etc',
+           'whether', 'however', 'although', 'though', 'still', 'even', 'just', 'really',
+           'various', 'several', 'number', 'way', 'ways', 'thing', 'things', 'look',
+           'looking', 'want', 'need', 'needs', 'depending', 'depends', 'based', 'pick',
+           'picks', 'stand', 'stands', 'out', 'here', 'there', 'below', 'above',
+           -- Where a brand sits in a list, not what it is.
+           'ahead', 'behind', 'leads', 'lead', 'leading', 'comes', 'come', 'close',
+           'closely', 'rank', 'ranks', 'ranked', 'spot', 'place', 'placed', 'followed',
+           'follows', 'next', 'usual',
+           -- How answers talk about anything.
+           'solid', 'say', 'says', 'said', 'buyer', 'buyers', 'people', 'focus', 'focuses',
+           'focused', 'mention', 'mentions', 'mentioned', 'reviewer', 'reviewers', 'start',
+           'starts', 'starting', 'wants', 'worth', 'available',
+           -- Turkish: what its Snowball list leaves in, and how answers talk
+           -- about any site there.
+           'göre', 'üzerinden', 'üzerinde', 'üzerine', 'tarafından', 'olarak', 'olan',
+           'olup', 'olduğu', 'olduğunu', 'olabilir', 'arasında', 'arasındaki', 'ayrıca',
+           'başka', 'bazı', 'birçok', 'birkaç', 'özellikle', 'genellikle', 'genelde',
+           'yaklaşık', 'itibaren', 'itibarıyla', 'kadar', 'önce', 'sonra', 'sırada',
+           'şekilde', 'şeklinde', 'sayesinde', 'sahip', 'ilgili', 'doğrudan', 'bulunan',
+           'bulunur', 'bulunmaktadır', 'sunan', 'sunar', 'sunuyor', 'sunmaktadır', 'yer',
+           'alan', 'alır', 'alıyor', 'almaktadır', 'öne', 'çıkan', 'çıkıyor', 'gelen',
+           'bilinen', 'mevcut', 'farklı', 'çeşitli', 'tüm', 'diğer', 'ilk', 'popüler',
+           'seçenek', 'seçenekler', 'seçenekleri', 'site', 'siteler', 'siteleri',
+           'sitesi', 'sitesinde', 'sitelerinde', 'sitelerini', 'platformu', 'platformlar',
+           'platformları', 'platformlarda', 'platformlarında', 'platformlarını', 'marka',
+           'markalar', 'şirket', 'şirketler', 'firma', 'firmalar', 'hizmet', 'hizmetler',
+           'hizmetleri', 'ürün', 'ürünler', 'ürünleri', 'kullanıcı', 'kullanıcılar',
+           'kaynak', 'kaynaklar', 'inceleyebilirsiniz', 'bulabilirsiniz',
+           'bakabilirsiniz', 'edebilirsiniz', 'kullanabilirsiniz', 'ulaşabilirsiniz',
+           'karşılaştırabilirsiniz', 'yapabilirsiniz', 'edilebilir', 'gösterir',
+           'gösterebilir', 'değişir', 'değişebilir', 'gerekir', 'önerilir'])
+      or ts_lexize('english_stem', p_word) = '{}'
+      or ts_lexize('german_stem', p_word) = '{}'
+      or ts_lexize('french_stem', p_word) = '{}'
+      or ts_lexize('spanish_stem', p_word) = '{}'
+      or ts_lexize('italian_stem', p_word) = '{}'
+      or ts_lexize('portuguese_stem', p_word) = '{}'
+      or ts_lexize('dutch_stem', p_word) = '{}'
+      or ts_lexize('turkish_stem', p_word) = '{}'
+      or ts_lexize('swedish_stem', p_word) = '{}'
+      or ts_lexize('danish_stem', p_word) = '{}'
+      or ts_lexize('norwegian_stem', p_word) = '{}'
+      or ts_lexize('finnish_stem', p_word) = '{}'
+      or ts_lexize('russian_stem', p_word) = '{}';
+$$;
+
+create or replace function public.mention_terms(p_text text, p_names text[], p_exclude text[])
+returns text[]
+language sql
+stable
+parallel safe
+set search_path to 'public', 'pg_catalog'
+as $$
+  with clean as (
+    -- ChatGPT's entity tags read as their names, links as their labels, bare
+    -- URLs and markdown marks dropped.
+    select regexp_replace(regexp_replace(regexp_replace(regexp_replace(public.mention_prose(coalesce(p_text, '')),
+             '<Entity[^>]*?value="([^"]*)"[^>]*/>', '\1', 'g'),
+             '\[([^\]]*)\]\([^)]*\)', '\1', 'g'),
+             'https?://[^[:space:])>\]]+', ' ', 'g'),
+             '[*_`#>]+', ' ', 'g') as t
+  ),
+  sentences as (
+    select s.sentence, s.n
+    from clean,
+         regexp_split_to_table(clean.t, '[.!?]+[[:space:]]+|\n+') with ordinality as s(sentence, n)
+    where exists (
+      select 1 from unnest(p_names) nm
+      where length(btrim(nm)) > 0
+        and s.sentence ~* ('(^|[^[:alnum:]])'
+             || regexp_replace(btrim(nm), '([.^$*+?()\[\]{}|\\-])', '\\\1', 'g')
+             || '($|[^[:alnum:]])'))
+  ),
+  -- A phrase never spans a comma, a colon or a bracket.
+  chunks as (
+    select s.n as sn, c.chunk, c.cn
+    from sentences s,
+         regexp_split_to_table(s.sentence, '[,;:()"“”\[\]]+') with ordinality as c(chunk, cn)
+  ),
+  tokens as (
+    select ch.sn, ch.cn, w.pos, btrim(w.word, '-') as word
+    from chunks ch,
+         regexp_split_to_table(public.mention_lower(ch.chunk), '[^[:alnum:]-]+') with ordinality as w(word, pos)
+  ),
+  -- Each distinct word is looked up once.
+  words as (
+    select word from (select distinct word from tokens) d
+    where length(word) >= 3
+      and word !~ '^[0-9-]+$'
+      and not (word = any (coalesce(p_exclude, '{}')))
+      and not public.mention_stopword(word)
+  ),
+  kept as (
+    select t.sn, t.cn, t.pos, t.word from tokens t join words w on w.word = t.word
+  )
+  select coalesce(array_agg(distinct term order by term), '{}')
+  from (
+    -- A word that only colours another ("large") is no term alone.
+    select word as term from kept where not public.mention_weak_word(word)
+    union all
+    select k1.word || ' ' || k2.word
+    from kept k1
+    join kept k2 on k2.sn = k1.sn and k2.cn = k1.cn and k2.pos = k1.pos + 1
+    where not (public.mention_weak_word(k1.word) and public.mention_weak_word(k2.word))
+  ) t;
+$$;
+
+create or replace function public.refresh_mention_terms(
+  p_brand_id uuid,
+  p_day_from date,
+  p_day_to   date
+) returns void
+language plpgsql
+set search_path to 'public'
+as $$
+declare
+  -- The range's bounds as instants, so the answers are found by range.
+  v_from timestamptz := p_day_from::timestamp at time zone 'utc';
+  v_to   timestamptz := (p_day_to + 1)::timestamp at time zone 'utc';
+begin
+  -- One refresh per brand at a time, as refresh_mentions_daily (00192): a
+  -- run's refresh and the nightly sweep can cover the same days, and the
+  -- second insert would fail on the (result_id, entity) key. The lock
+  -- releases at commit.
+  perform pg_advisory_xact_lock(
+    hashtextextended('refresh_mention_terms:' || p_brand_id::text, 0));
+
+  delete from public.mentions_answer_terms
+    where brand_id = p_brand_id and created_at >= v_from and created_at < v_to;
+
+  -- The terms next to each entity an answer names, matched by the same names
+  -- tracking counts: the brand's name and domains, each competitor's name
+  -- and domain, and (00543) the names and domains merged into it.
+  with brand_names as (
+    select array_remove(array[b.name] || coalesce(
+             (select array_agg(bd.domain) from public.brand_domains bd where bd.brand_id = b.id),
+             '{}'), null) as names
+    from public.brands b
+    where b.id = p_brand_id
+  ),
+  competitor_names as (
+    select c.id::text as entity, array_remove(array[c.name, nullif(c.domain, '')], null) as names
+    from public.competitors c
+    where c.brand_id = p_brand_id
+    -- 00543: a merged competitor, by its own names, for the answers that
+    -- named it before the merge.
+    union all
+    select m.id::text, array_remove(array[m.name, nullif(m.domain, '')], null)
+    from public.merged_competitors m
+    where m.brand_id = p_brand_id
+  ),
+  -- 00543: the kept competitor's other names, each from its merge on.
+  -- Materialized: read once, not once per answer.
+  merged_names as materialized (
+    select m.merged_into_id::text as entity, n.name, m.merged_at as since
+    from public.merged_competitors m
+    cross join lateral unnest(array_remove(array[m.name, nullif(m.domain, '')], null)) as n(name)
+    where m.brand_id = p_brand_id
+  ),
+  name_words as (
+    select coalesce(array_agg(distinct w), '{}') as words
+    from (
+      select regexp_split_to_table(public.mention_lower(n), '[^[:alnum:]-]+') as w
+      from (
+        select unnest(names) as n from brand_names
+        union all
+        select unnest(names) from competitor_names
+      ) all_names
+    ) split
+    where w <> ''
+  )
+  insert into public.mentions_answer_terms (
+    brand_id, result_id, created_at, prompt_id, platform, region, entity, terms)
+  select
+    p_brand_id, pr.id, pr.created_at, pr.prompt_id, pr.platform, pr.region, e.entity,
+    public.mention_terms(
+      pr.response,
+      e.names,
+      (select words from name_words) || regexp_split_to_array(public.mention_lower(p.text), '[^[:alnum:]-]+'))
+  from public.prompt_results pr
+  join public.prompts p on p.id = pr.prompt_id
+  cross join lateral (
+    select 'brand'::text as entity, (select names from brand_names) as names
+    where pr.mention_count > 0
+    union all
+    select cn.entity,
+           cn.names || coalesce(array(
+             select mn.name from merged_names mn
+             where mn.entity = cn.entity and pr.created_at >= mn.since), '{}')
+    from competitor_names cn
+    where exists (
+      select 1
+      from jsonb_array_elements(coalesce(pr.competitor_mentions, '[]'::jsonb)) cm
+      where cm.value->>'competitor_id' = cn.entity
+        and coalesce((cm.value->>'mention_count')::int, 0) > 0)
+  ) e
+  where pr.brand_id = p_brand_id
+    and pr.prompt_id is not null
+    and pr.platform <> 'chatgpt-shopping'
+    and pr.created_at >= v_from
+    and pr.created_at < v_to;
+
+  -- The Perception tab's daily rollups of the same days (00231), in the
+  -- same transaction, so they never lag the terms.
+  perform public.refresh_mention_terms_daily(p_brand_id, p_day_from, p_day_to);
+end;
+$$;
+
+revoke execute on function public.refresh_mention_terms(uuid, date, date)
+  from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00769_brand_tracked_platforms.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- 00769: the platforms a brand's active prompts are asked on
+--
+-- Visibility's platform choices and the Competitors breakdown listed every
+-- platform the app or the plan knows, tracked or not. They list the brand's
+-- own now. Read here rather than from the prompts row by row: a brand can
+-- hold thousands of them, past the API's 1,000-row page.
+--
+-- A function only: no table, index or data is touched.
+
+create or replace function public.brand_tracked_platforms(p_brand_id uuid)
+returns text[]
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select coalesce(array_agg(distinct pl.platform order by pl.platform), '{}')
+  from public.prompt_sets ps
+  join public.prompts p on p.prompt_set_id = ps.id
+  cross join lateral unnest(p.platforms) as pl(platform)
+  where ps.brand_id = p_brand_id
+    and p.is_active
+    and pl.platform <> 'chatgpt-shopping';
+$$;
+
+revoke all on function public.brand_tracked_platforms(uuid) from public, anon;
+grant execute on function public.brand_tracked_platforms(uuid) to authenticated, service_role;
+
+comment on function public.brand_tracked_platforms(uuid) is
+  'The platforms the brand''s active prompts are asked on (00769), sorted, shopping left out: Visibility''s platform choices and the Competitors breakdown list these. Security invoker.';
+
+notify pgrst, 'reload schema';
+

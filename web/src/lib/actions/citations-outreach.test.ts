@@ -125,7 +125,7 @@ describe('getCitationOutreach', () => {
       p_brand_domains: ['acme.example'],
       p_competitor_domains: ['rival.example', 'old-rival.example'],
       p_min_answers: 2,
-      p_limit: 200,
+      p_limit: 100,
     });
   });
 
@@ -184,6 +184,7 @@ describe('getCitationOutreach', () => {
         domain: 'reviews.example',
         category: expect.any(String),
         answers: 4,
+        presentAnswers: 0,
         lastSeen: '2026-10-19T08:00:00+00:00',
         competitors: ['Rival'],
         pages: [
@@ -201,11 +202,28 @@ describe('getCitationOutreach', () => {
     expect(['you', 'competitor']).not.toContain(outreach.rows[0].category);
   });
 
+  it('lists the sites cited beside the brand too, and counts those never (00767)', async () => {
+    rpcResponse = {
+      data: [
+        { ...ROW, present_answers: 9, never_domains: 5 },
+        { ...ROW, domain: 'blog.example', present_answers: 0, never_domains: 5 },
+      ],
+      error: null,
+    };
+    const outreach = await getCitationOutreach('b1', { datePreset: '30d' });
+    expect(outreach.rows.map((r) => [r.domain, r.presentAnswers])).toEqual([
+      ['reviews.example', 9],
+      ['blog.example', 0],
+    ]);
+    expect([outreach.total, outreach.neverTotal]).toEqual([37, 5]);
+  });
+
   it('answers an empty list with a zero total', async () => {
     rpcResponse = { data: [], error: null };
     expect(await getCitationOutreach('b1', { datePreset: '30d' })).toEqual({
       rows: [],
       total: 0,
+      neverTotal: 0,
       stores: 0,
     });
   });
