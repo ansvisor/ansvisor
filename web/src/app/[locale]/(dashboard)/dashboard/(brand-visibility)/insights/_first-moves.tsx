@@ -605,7 +605,8 @@ export function FirstMovesBand({
       aria-label={t('label')}
       data-slot="first-moves"
       className={cn(
-        'grid rounded-none border-0 p-0 sm:p-0',
+        // Holds its own fold button (absolute) in its corner, off the section's eye.
+        'relative grid rounded-none border-0 p-0 sm:p-0',
         moves.length > 0 && 'min-[1100px]:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]',
       )}
     >
