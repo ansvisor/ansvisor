@@ -1170,7 +1170,9 @@
     "ready": "Ihre ersten Ergebnisse sind bereit",
     "moreArriving": "Neue Antworten treffen ein",
     "moreQueued": "Ihr Tracking beginnt, sobald es an der Reihe ist",
-    "updates": "Die Zahlen hier werden aktualisiert, sobald das Tracking abgeschlossen ist."
+    "updates": "Die Zahlen hier werden aktualisiert, sobald das Tracking abgeschlossen ist.",
+    "todayArriving": "Die heutigen Antworten treffen ein · {current} von {total}.",
+    "todayNote": "Die Scores werden aktualisiert, wenn das Tracking fertig ist."
   },
   "managersOnly": {
     "suggestPrompts": "Bitten Sie einen Administrator oder Manager, Prompt-Vorschläge zu generieren.",
@@ -21599,6 +21601,14 @@
           "text": "Erscheinen Sie in gesponserten KI-Antworten."
         }
       }
+    },
+    "today": {
+      "title": "Heute",
+      "hint": "Jeder Kreis steht für eine KI-Plattform. Er wird golden, sobald ihre heutige Antwort da ist. Die Scores werden aktualisiert, wenn das Tracking fertig ist.",
+      "waiting": "Als Nächstes",
+      "arriving": "{done} von {total} da",
+      "done": "Aktualisiert",
+      "line": "Tägliches Tracking läuft · {answered} von {total} Prompts beantwortet"
     },
     "trackNow": {
       "answered": "{answered} von {active, plural, one {# Prompt} other {# Prompts}} beantwortet",

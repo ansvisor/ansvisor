@@ -1170,7 +1170,9 @@
     "ready": "Sus primeros resultados están listos",
     "moreArriving": "Están llegando nuevas respuestas",
     "moreQueued": "Su seguimiento comenzará en cuanto le llegue su turno",
-    "updates": "Las cifras se actualizarán cuando finalice el seguimiento."
+    "updates": "Las cifras se actualizarán cuando finalice el seguimiento.",
+    "todayArriving": "Están llegando las respuestas de hoy · {current} de {total}.",
+    "todayNote": "Las puntuaciones se actualizan al terminar el seguimiento."
   },
   "managersOnly": {
     "suggestPrompts": "Pida a un administrador o gestor que genere sugerencias de prompts.",
@@ -21593,6 +21595,14 @@
           "text": "Aparezca en las respuestas de IA patrocinadas."
         }
       }
+    },
+    "today": {
+      "title": "Hoy",
+      "hint": "Cada círculo es una plataforma de IA. Se vuelve dorado cuando llega su respuesta de hoy. Las puntuaciones se actualizan al terminar el seguimiento.",
+      "waiting": "En cola",
+      "arriving": "{done} de {total}",
+      "done": "Actualizado",
+      "line": "Seguimiento diario en curso · {answered} de {total} Prompts respondidos"
     },
     "trackNow": {
       "answered": "{answered} de {active, plural, one {# Prompt} other {# Prompts}} con respuesta",

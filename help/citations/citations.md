@@ -110,7 +110,7 @@ It follows the page's filters, not the source choice. Ansvisor reads only what A
 
 ## Favorite sites on the Outreach list
 
-Click the star beside a site to add it to your favorites; click it again to take it off. **Favorites**, beside **All** and **Never with you**, lists only the starred sites, and the export says **yes** for them in its **favorite** column.
+Click the star beside a site to add it to your favorites; click it again to take it off. **Favorites**, beside **All** and **Never with you**, lists only the starred sites, and the export marks them in its **favorite** column.
 
 Favorites belong to the brand, so your whole team sees the same stars. Admins and Managers change them. A starred site shows while it is on the list for your filters; its star stays when it leaves and is there when it comes back.
 

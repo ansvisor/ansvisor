@@ -1170,7 +1170,9 @@
     "ready": "Uw eerste resultaten zijn gereed",
     "moreArriving": "Nieuwe antwoorden komen binnen",
     "moreQueued": "Uw tracking start zodra het aan de beurt is",
-    "updates": "De cijfers hier worden bijgewerkt wanneer de tracking is voltooid."
+    "updates": "De cijfers hier worden bijgewerkt wanneer de tracking is voltooid.",
+    "todayArriving": "De antwoorden van vandaag komen binnen · {current} van {total}.",
+    "todayNote": "De scores worden bijgewerkt als de tracking klaar is."
   },
   "managersOnly": {
     "suggestPrompts": "Vraag een Beheerder of een Manager om promptsuggesties te genereren.",
@@ -21595,6 +21597,14 @@
           "text": "Verschijn in gesponsorde AI-antwoorden."
         }
       }
+    },
+    "today": {
+      "title": "Vandaag",
+      "hint": "Elke cirkel is een AI-platform. Hij wordt goud zodra het antwoord van vandaag binnen is. De scores worden bijgewerkt als de tracking klaar is.",
+      "waiting": "In de rij",
+      "arriving": "{done} van {total}",
+      "done": "Bijgewerkt",
+      "line": "Dagelijkse tracking loopt · {answered} van {total} Prompts beantwoord"
     },
     "trackNow": {
       "answered": "{answered} van {active, plural, one {# prompt} other {# prompts}} beantwoord",

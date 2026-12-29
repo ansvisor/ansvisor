@@ -1170,7 +1170,9 @@
     "ready": "您的首批结果已就绪",
     "moreArriving": "新的回答正在生成中",
     "moreQueued": "轮到时将立即开始您的跟踪",
-    "updates": "跟踪完成后，此处的数据会更新。"
+    "updates": "跟踪完成后，此处的数据会更新。",
+    "todayArriving": "今日回答正在陆续到达 · {current} / {total}。",
+    "todayNote": "跟踪完成后，得分会更新。"
   },
   "managersOnly": {
     "suggestPrompts": "请联系管理员或经理生成 Prompt 建议。",
@@ -21543,6 +21545,14 @@
           "text": "出现在 AI 的赞助回答中。"
         }
       }
+    },
+    "today": {
+      "title": "今天",
+      "hint": "每个圆圈代表一个 AI 平台。收到该平台今天的回答后会变为金色。跟踪完成后，得分会更新。",
+      "waiting": "排队中",
+      "arriving": "已收到 {done}/{total}",
+      "done": "已更新",
+      "line": "每日跟踪进行中 · {total} 个 Prompt 中已有 {answered} 个收到回答"
     },
     "trackNow": {
       "answered": "{active, plural, other {# 个}} Prompt 中已有 {answered} 个获得回答",

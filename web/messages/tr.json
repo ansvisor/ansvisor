@@ -1170,7 +1170,9 @@
     "ready": "İlk sonuçlarınız hazır",
     "moreArriving": "Yeni yanıtlarınız geliyor",
     "moreQueued": "Takibiniz sırası gelince hemen başlayacak",
-    "updates": "Buradaki sayılar takip tamamlandığında güncellenir."
+    "updates": "Buradaki sayılar takip tamamlandığında güncellenir.",
+    "todayArriving": "Bugünün cevapları geliyor · {current} / {total}.",
+    "todayNote": "Skorlar takip bitince güncellenir."
   },
   "managersOnly": {
     "suggestPrompts": "Bir yönetici veya müdürden prompt önerileri oluşturmasını isteyin.",
@@ -21587,6 +21589,14 @@
           "text": "Sponsorlu yapay zeka yanıtlarında yer alın."
         }
       }
+    },
+    "today": {
+      "title": "Bugün",
+      "hint": "Her daire bir yapay zekâ platformudur. O platformun bugünkü cevabı gelince altın rengine döner. Skorlar takip bitince güncellenir.",
+      "waiting": "Sırada",
+      "arriving": "{done}/{total} geldi",
+      "done": "Güncellendi",
+      "line": "Günlük takip sürüyor · {answered} / {total} prompt cevaplandı"
     },
     "trackNow": {
       "answered": "{answered} / {active, plural, other {# prompt}} cevaplandı",

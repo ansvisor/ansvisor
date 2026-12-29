@@ -8,6 +8,7 @@ import type * as firstTimes from '@/lib/actions/first-times';
 import type * as insightsAnswers from '@/lib/actions/insights-answers';
 import type * as changeAlerts from '@/lib/actions/change-alerts';
 import type * as rivalAlerts from '@/lib/actions/rival-alerts';
+import type * as runProgress from '@/lib/actions/run-progress';
 import type * as thisMonth from '@/lib/actions/insights-this-month';
 import type * as openActions from '@/lib/actions/open-actions-by-kpi';
 import type * as businessHub from '@/lib/actions/business-hub';
@@ -63,6 +64,7 @@ export const VISIBILITY_READS = [
   'insightsLocationQuota',
   'insightsUserState',
   'filterOptions',
+  'runProgress',
   'trackingWindow',
   'prompts',
   'topics',
@@ -169,6 +171,7 @@ export const readUserBrandState =
 export const openDashboards = via<typeof dashboards.openDashboards>('openDashboards');
 
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
+export const getRunProgress = via<typeof runProgress.getRunProgress>('runProgress');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');
 export const getTopics = via<typeof topic.getTopics>('topics');

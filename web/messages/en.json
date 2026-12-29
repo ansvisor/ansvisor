@@ -1170,7 +1170,9 @@
     "ready": "Your first results are ready",
     "moreArriving": "New answers are arriving",
     "moreQueued": "Your tracking starts as soon as its turn comes",
-    "updates": "The numbers here update when tracking finishes."
+    "updates": "The numbers here update when tracking finishes.",
+    "todayArriving": "Today's answers are arriving · {current} of {total}.",
+    "todayNote": "Scores update when tracking finishes."
   },
   "managersOnly": {
     "suggestPrompts": "Ask an admin or a manager to generate prompt suggestions.",
@@ -21574,6 +21576,14 @@
           "text": "Show up in sponsored AI answers."
         }
       }
+    },
+    "today": {
+      "title": "Today",
+      "hint": "Each circle is an AI platform. It turns gold when today's answer from it is in. The scores update when tracking finishes.",
+      "waiting": "Next",
+      "arriving": "{done} of {total} in",
+      "done": "Updated",
+      "line": "Daily tracking is running · {answered} of {total} prompts answered"
     },
     "trackNow": {
       "answered": "{answered} of {active, plural, one {# prompt} other {# prompts}} answered",

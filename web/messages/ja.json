@@ -1170,7 +1170,9 @@
     "ready": "最初の結果の準備ができました",
     "moreArriving": "新しい回答が届いています",
     "moreQueued": "順番が来次第、トラッキングが開始されます",
-    "updates": "トラッキング完了後、ここの数値が更新されます。"
+    "updates": "トラッキング完了後、ここの数値が更新されます。",
+    "todayArriving": "今日の回答が届いています · {current} / {total}。",
+    "todayNote": "スコアはトラッキングの完了後に更新されます。"
   },
   "managersOnly": {
     "suggestPrompts": "Promptの提案を生成するには、管理者またはマネージャーに依頼してください。",
@@ -21588,6 +21590,14 @@
           "text": "スポンサー付きのAI回答に表示されます。"
         }
       }
+    },
+    "today": {
+      "title": "今日",
+      "hint": "それぞれの円はAIプラットフォームです。今日の回答が届くと金色に変わります。スコアはトラッキングの完了後に更新されます。",
+      "waiting": "待機中",
+      "arriving": "{done}/{total} 到着",
+      "done": "更新済み",
+      "line": "毎日のトラッキングを実行中 · {total}件中{answered}件のPromptに回答"
     },
     "trackNow": {
       "answered": "{active, plural, other {#件}}中{answered}件のPromptに回答あり",
