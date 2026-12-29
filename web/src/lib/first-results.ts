@@ -246,3 +246,48 @@ export function fixFirst(
   const behind = (id: string) => brandAvg[id] ?? Infinity;
   return ids.sort((a, b) => behind(b) - behind(a) || a.localeCompare(b))[0] ?? null;
 }
+
+/** What the line above Tracked Prompts counts over the page's dates. */
+export interface RangeAnswers {
+  /** The prompts with answers in the dates. */
+  prompts: number;
+  /** The platforms each of them asks; null when they differ, or some ask in several locations. */
+  platforms: number | null;
+  answers: number;
+  answersWithBrand: number;
+}
+
+/**
+ * The answers behind the table, from the figures it already has: every day's,
+ * not only the latest. Null while there are none. `located`: the figures are
+ * of one location, so each prompt counts there once.
+ */
+export function rangeAnswers(
+  prompts: readonly {
+    id: string;
+    platforms?: readonly string[] | null;
+    /** The API models it is also asked on: each answers like a platform. */
+    models?: readonly string[] | null;
+    regions?: readonly string[] | null;
+  }[],
+  figures: Readonly<Record<string, { runs: number; mentionAnswers: number } | undefined>>,
+  { located = false }: { located?: boolean } = {},
+): RangeAnswers | null {
+  const answered = prompts.filter((p) => (figures[p.id]?.runs ?? 0) > 0);
+  if (answered.length === 0) return null;
+  const { platforms } = dueAnswers(
+    answered.map((p) => ({
+      id: p.id,
+      platforms: [...(p.platforms ?? []), ...(p.models ?? [])],
+      regions: located ? [] : [...(p.regions ?? [])],
+    })),
+  );
+  let answers = 0;
+  let answersWithBrand = 0;
+  for (const p of answered) {
+    const f = figures[p.id]!;
+    answers += f.runs;
+    answersWithBrand += f.mentionAnswers;
+  }
+  return { prompts: answered.length, platforms, answers, answersWithBrand };
+}
