@@ -596,7 +596,6 @@
     "keepTrial": "继续试用",
     "extendNote": "卡片由 Stripe 保存 · {date} 之前不扣款",
     "extensionUsed": "您的试用已延长过。",
-    "limitHowExtend": "您的免费试用最多跟踪 {prompts} 个 Prompt。添加一张卡即可免费再用 {days} 天，最多跟踪 {extended} 个。",
     "result": {
       "started": "您的方案已开始，其额度已开放。",
       "saved": "卡片已保存。试用结束后将开始您的方案。",

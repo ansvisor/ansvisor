@@ -596,7 +596,6 @@
     "keepTrial": "トライアルを続ける",
     "extendNote": "カードはStripeが保管 · {date}までは請求なし",
     "extensionUsed": "トライアルはすでに延長されています。",
-    "limitHowExtend": "無料トライアルでは最大{prompts}件のPromptを追跡できます。カードを追加すると、さらに{days}日間無料で最大{extended}件まで追跡できます。",
     "result": {
       "started": "プランが開始されました。上限が解放されています。",
       "saved": "カードを保存しました。トライアル終了時にプランが開始されます。",

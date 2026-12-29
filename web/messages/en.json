@@ -596,7 +596,6 @@
     "keepTrial": "Keep trial",
     "extendNote": "Card saved by Stripe · no charge before {date}",
     "extensionUsed": "Your trial was extended already.",
-    "limitHowExtend": "Your free trial tracks up to {prompts} prompts. Add a card to track up to {extended}, free for {days} more days.",
     "result": {
       "started": "Your plan has started. Its limits are open.",
       "saved": "Card saved. Your plan starts when your trial ends.",

@@ -94,7 +94,7 @@ describe('StartPlanDialog', () => {
     );
     expect(way('now')!.textContent).toContain('Start Growth now');
     expect(way('now')!.textContent).toContain('$124.50');
-    expect(way('keep')!.textContent).toContain('25 prompts until Dec 29');
+    expect(way('keep')!.textContent).toContain('50 prompts until Dec 29');
     expect(go().textContent).toBe('Add card');
     expect(document.body.textContent).toContain('no charge before Jan 5');
   });

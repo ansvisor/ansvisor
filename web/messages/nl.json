@@ -596,7 +596,6 @@
     "keepTrial": "Proef houden",
     "extendNote": "Kaart bewaard door Stripe · geen afschrijving vóór {date}",
     "extensionUsed": "Uw proefperiode is al verlengd.",
-    "limitHowExtend": "Uw gratis proefperiode volgt tot {prompts} Prompts. Voeg een betaalkaart toe om er tot {extended} te volgen, nog {days} dagen gratis.",
     "result": {
       "started": "Uw abonnement is gestart. De limieten zijn vrijgegeven.",
       "saved": "Betaalkaart opgeslagen. Uw abonnement begint wanneer uw proefperiode afloopt.",

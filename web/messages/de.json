@@ -596,7 +596,6 @@
     "keepTrial": "Weiter testen",
     "extendNote": "Karte bei Stripe gespeichert · keine Belastung vor dem {date}",
     "extensionUsed": "Ihre Testversion wurde bereits verlängert.",
-    "limitHowExtend": "Ihre kostenlose Testversion trackt bis zu {prompts} Prompts. Fügen Sie eine Karte hinzu, um {days} Tage länger kostenlos bis zu {extended} zu tracken.",
     "result": {
       "started": "Ihr Tarif hat begonnen. Seine Limits sind freigeschaltet.",
       "saved": "Karte gespeichert. Ihr Tarif beginnt, wenn Ihre Testversion endet.",

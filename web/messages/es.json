@@ -596,7 +596,6 @@
     "keepTrial": "Seguir probando",
     "extendNote": "Tarjeta guardada por Stripe · sin cargos antes del {date}",
     "extensionUsed": "Su prueba ya se amplió.",
-    "limitHowExtend": "Su prueba gratuita monitoriza hasta {prompts} Prompts. Añada una tarjeta para monitorizar hasta {extended}, gratis durante {days} días más.",
     "result": {
       "started": "Su plan ha comenzado. Sus límites están desbloqueados.",
       "saved": "Tarjeta guardada. Su plan comenzará cuando termine su prueba.",

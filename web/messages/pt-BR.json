@@ -596,7 +596,6 @@
     "keepTrial": "Manter teste",
     "extendNote": "Cartão salvo pelo Stripe · nenhuma cobrança antes de {date}",
     "extensionUsed": "Seu teste já foi estendido.",
-    "limitHowExtend": "Seu teste gratuito monitora até {prompts} Prompts. Adicione um cartão para monitorar até {extended}, grátis por mais {days} dias.",
     "result": {
       "started": "Seu plano começou. Os limites dele foram liberados.",
       "saved": "Cartão salvo. Seu plano começa quando seu teste terminar.",

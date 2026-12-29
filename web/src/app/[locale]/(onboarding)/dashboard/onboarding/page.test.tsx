@@ -2504,7 +2504,7 @@ describe('setup after purchase', () => {
       expect(document.body.textContent).not.toContain('Your free trial includes');
       await act(async () => pill.click());
       expect(document.body.textContent).toContain('Your free trial includes');
-      expect(document.body.textContent).toContain('25 prompts');
+      expect(document.body.textContent).toContain('50 prompts');
       expect(document.body.textContent).toContain('1 brand');
       expect(document.body.textContent).toContain('ChatGPT, Gemini, and Google AI Overviews');
       expect(document.querySelector('[data-slot="manage-plan"]')?.textContent).toBe(
