@@ -124,7 +124,8 @@
       "relatedPrompt": "関連するPrompt",
       "suggested": "提案日時",
       "source": "ソース",
-      "sourceDetail": "ソースの詳細"
+      "sourceDetail": "ソースの詳細",
+      "favorite": "お気に入り"
     }
   },
   "docs": {

@@ -124,7 +124,8 @@
       "relatedPrompt": "관련 Prompt",
       "suggested": "추천일",
       "source": "소스",
-      "sourceDetail": "소스 세부 정보"
+      "sourceDetail": "소스 세부 정보",
+      "favorite": "즐겨찾기"
     }
   },
   "docs": {

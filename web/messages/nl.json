@@ -124,7 +124,8 @@
       "relatedPrompt": "Gerelateerde Prompt",
       "suggested": "Voorgesteld",
       "source": "Bron",
-      "sourceDetail": "Details van de bron"
+      "sourceDetail": "Details van de bron",
+      "favorite": "Favoriet"
     }
   },
   "docs": {

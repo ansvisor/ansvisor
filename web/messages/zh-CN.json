@@ -124,7 +124,8 @@
       "relatedPrompt": "相关 Prompt",
       "suggested": "建议时间",
       "source": "来源",
-      "sourceDetail": "来源详情"
+      "sourceDetail": "来源详情",
+      "favorite": "收藏"
     }
   },
   "docs": {
