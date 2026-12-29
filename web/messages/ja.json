@@ -22978,6 +22978,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "回答の言語",
+      "otherLanguage": "別の言語",
+      "answeredIn": "{language}で回答",
       "formLabel": "名前の出方",
       "form": {
         "list": "リスト",
@@ -23022,7 +23025,17 @@
       "searchAnswers": "プロンプトを検索"
     },
     "overview": {
+      "language": {
+        "title": "別の言語で返ってきた回答",
+        "tip": "プロンプトとは別の言語で返ってきた回答です。貴社の名前が出ているかどうかは問いません。短い回答、言語が混ざった回答、判別しにくい回答には印を付けず、ブランド名や製品名は数えません。スコアは変わりません。",
+        "none": "{read, plural, other {#件の回答}}のうち、プロンプトと別の言語で返ってきたものはありません。",
+        "lead": "{read}件の回答のうち{other, plural, other {#件}}が、プロンプトと別の言語で返ってきました。",
+        "of": "{read}件中{other}件",
+        "see": "見る",
+        "seeRow": "{name}の別の言語の回答を見る"
+      },
       "naming": {
+        "language": "言語",
         "view": "表示",
         "where": "場所",
         "how": "形式"

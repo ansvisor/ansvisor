@@ -25,6 +25,7 @@ const getMentionsAnswerPlace = vi.fn(async () => null);
 vi.mock('@/lib/visibility-reads', () => ({
   getMentionsAnswerPlace: () => getMentionsAnswerPlace(),
   getMentionsAnswerForms: vi.fn(async () => null),
+  getMentionsAnswerLanguage: vi.fn(async () => null),
   getMentionsOverview: (...args: unknown[]) => getMentionsOverview(...args),
 }));
 // The chart is loaded on demand and measured; its card is not what these tests read.

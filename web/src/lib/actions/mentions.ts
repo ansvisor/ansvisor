@@ -6,6 +6,7 @@ import { dbClient } from '@/lib/supabase/scoped';
 import { mentionExcerpt } from '@/lib/mention-match';
 import { timed } from '@/lib/perf/read-timing';
 import { parseAnswerFormsData, type AnswerFormsData } from '@/lib/answer-forms';
+import { parseAnswerLanguages, type AnswerLanguages } from '@/lib/answer-language';
 import { parseAnswerPlaces, type AnswerPlaces } from '@/lib/answer-place';
 import { MENTIONS_EXPORT_CAP } from '@/lib/mentions-export';
 import type { MentionsQuery } from '@/lib/mentions-filters';
@@ -97,6 +98,30 @@ export async function getMentionsAnswerForms(
   if (error?.code === 'PGRST202') return null;
   if (error) throw new Error(error.message);
   return parseAnswerFormsData(data);
+}
+
+/**
+ * How many answers came in another language than their prompt (#4237), per
+ * platform and market, naming the brand or not (mentions_answer_language,
+ * 00794). Null as getMentionsOverview.
+ */
+export async function getMentionsAnswerLanguage(
+  brandId: string,
+  query: MentionsQuery,
+): Promise<AnswerLanguages | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('mentions_answer_language', {
+    p_brand_id: brandId,
+    p_date_from: query.from,
+    p_date_to: query.to,
+    p_platform: query.platform,
+    p_region: query.region,
+    p_topic_id: query.topicId,
+    p_search: query.search,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseAnswerLanguages(data);
 }
 
 /**
@@ -199,6 +224,7 @@ function readMentionsPage(
     p_competitor_id: table.competitor || undefined,
     p_place: table.place || undefined,
     p_form: table.form || undefined,
+    p_other_language: table.language !== '' || undefined,
     p_sort: table.sort,
     p_group: table.group || undefined,
     p_limit: MENTIONS_PAGE_SIZE,
@@ -229,6 +255,7 @@ async function readOccurrences(
     p_competitor_id: table.competitor || undefined,
     p_place: table.place || undefined,
     p_form: table.form || undefined,
+    p_other_language: table.language !== '' || undefined,
   });
   if (error) {
     if (error.code !== 'PGRST202') console.error('[mentions] Occurrences not read:', error.message);

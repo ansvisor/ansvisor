@@ -108,6 +108,7 @@ const row = (id: string): MentionRow => ({
   brandsNamed: 2,
   place: null,
   forms: [],
+  otherLanguage: null,
   coMentioned: [{ competitorId: 'c1', name: 'Crema Club', position: 1 }],
   excerpt: 'Crema Club is first; Acme Coffee is pricier.',
   groupKey: null,

@@ -22933,6 +22933,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "回答的语言",
+      "otherLanguage": "其他语言",
+      "answeredIn": "以{language}回答",
       "formLabel": "您的名称如何出现",
       "form": {
         "list": "在列表中",
@@ -22977,7 +22980,17 @@
       "searchAnswers": "搜索 Prompt"
     },
     "overview": {
+      "language": {
+        "title": "以其他语言返回的回答",
+        "tip": "返回语言与提示词不同的回答，无论是否提到您。简短、混合或不明确的回答不会标记，品牌名和产品名不计入。不会改变任何分数。",
+        "none": "{read, plural, other {# 个回答}}中，没有一个的语言与提示词不同。",
+        "lead": "{read} 个回答中有 {other, plural, other {# 个}}的语言与提示词不同。",
+        "of": "{read} 个中的 {other} 个",
+        "see": "查看",
+        "seeRow": "查看 {name} 以其他语言返回的回答"
+      },
       "naming": {
+        "language": "语言",
         "view": "视图",
         "where": "位置",
         "how": "形式"

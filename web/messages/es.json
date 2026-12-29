@@ -22983,6 +22983,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "Idioma de la respuesta",
+      "otherLanguage": "En otro idioma",
+      "answeredIn": "Respondida en {language}",
       "formLabel": "Cómo aparece su nombre",
       "form": {
         "list": "En una lista",
@@ -23027,7 +23030,17 @@
       "searchAnswers": "Buscar Prompts"
     },
     "overview": {
+      "language": {
+        "title": "Respuestas en otro idioma",
+        "tip": "Respuestas que llegaron en un idioma distinto al de su prompt, le nombren o no. Las respuestas cortas, mezcladas o poco claras no se marcan, y los nombres de marcas y productos no cuentan. No cambia ninguna puntuación.",
+        "none": "De {read, plural, one {# respuesta} other {# respuestas}}, ninguna llegó en un idioma distinto al de su prompt.",
+        "lead": "{other, plural, one {# de {read} respuestas llegó} other {# de {read} respuestas llegaron}} en un idioma distinto al del prompt.",
+        "of": "{other} de {read}",
+        "see": "Ver",
+        "seeRow": "Ver las respuestas de {name} en otro idioma"
+      },
       "naming": {
+        "language": "Idioma",
         "view": "Vista",
         "where": "Dónde",
         "how": "Cómo"

@@ -22960,6 +22960,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "답변의 언어",
+      "otherLanguage": "다른 언어",
+      "answeredIn": "{language}로 답변",
       "formLabel": "이름이 나오는 형식",
       "form": {
         "list": "목록",
@@ -23004,7 +23007,17 @@
       "searchAnswers": "프롬프트 검색"
     },
     "overview": {
+      "language": {
+        "title": "다른 언어로 온 답변",
+        "tip": "프롬프트와 다른 언어로 온 답변입니다. 귀사를 언급했는지와는 상관없습니다. 짧거나 언어가 섞였거나 불분명한 답변은 표시하지 않으며, 브랜드와 제품 이름은 세지 않습니다. 점수는 바뀌지 않습니다.",
+        "none": "{read, plural, other {답변 #개}} 중 프롬프트와 다른 언어로 온 답변은 없습니다.",
+        "lead": "답변 {read}개 중 {other, plural, other {#개}}가 프롬프트와 다른 언어로 왔습니다.",
+        "of": "{read}개 중 {other}개",
+        "see": "보기",
+        "seeRow": "{name}의 다른 언어 답변 보기"
+      },
       "naming": {
+        "language": "언어",
         "view": "보기",
         "where": "위치",
         "how": "형식"

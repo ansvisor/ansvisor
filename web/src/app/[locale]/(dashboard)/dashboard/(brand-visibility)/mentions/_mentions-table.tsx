@@ -151,7 +151,12 @@ export function MentionsTable({
                   <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     <Highlighted text={row.excerpt} names={names} />
                   </span>
-                  <AnswerLabels place={row.place} forms={row.forms} className="mt-1.5" />
+                  <AnswerLabels
+                    place={row.place}
+                    forms={row.forms}
+                    language={row.otherLanguage}
+                    className="mt-1.5"
+                  />
                 </TableCell>
                 {sentimentShown && (
                   <TableCell>

@@ -18,6 +18,7 @@ const row = (over: Partial<MentionRow> = {}): MentionRow => ({
   brandsNamed: 4,
   place: 'middle',
   forms: ['list', 'text'],
+  otherLanguage: 'en',
   coMentioned: [
     { competitorId: 'c1', name: 'Crema Club', position: 1 },
     { competitorId: 'c2', name: 'Origin Box', position: 3 },
@@ -48,6 +49,7 @@ describe('mentionsCsv', () => {
           brandsNamed: null,
           place: null,
           forms: [],
+          otherLanguage: null,
           coMentioned: [],
           excerpt: '=SUM(A1) Acme Coffee',
         }),
@@ -58,11 +60,11 @@ describe('mentionsCsv', () => {
       'Search,"price, ""deals"""',
       'Mentions (n),107',
       '',
-      'date_utc,prompt,topic,platform,model,country,sentiment,times_named,position,brands_named,co_mentioned,excerpt,place_in_answer,named_in',
+      'date_utc,prompt,topic,platform,model,country,sentiment,times_named,position,brands_named,co_mentioned,excerpt,place_in_answer,named_in,other_language',
       '2026-10-16 11:28,Best espresso beans?,Beans,Gemini,gemini-2.5-flash,DE,negative,2,2,4,' +
-        'Crema Club; Origin Box,"Try Crema Club first. Acme Coffee is pricier, ""but fresh"".",middle,list; text',
+        'Crema Club; Origin Box,"Try Crema Club first. Acme Coffee is pricier, ""but fresh"".",middle,list; text,en',
       // A formula-looking excerpt gets a leading ' so a spreadsheet won't run it.
-      "2026-10-16 11:28,Best espresso beans?,,Gemini,,,,2,,,,'=SUM(A1) Acme Coffee,,",
+      "2026-10-16 11:28,Best espresso beans?,,Gemini,,,,2,,,,'=SUM(A1) Acme Coffee,,,",
     ]);
   });
 });
@@ -72,7 +74,7 @@ describe('mentionsCsv for a brand whose sentiment staff turned off (00622)', () 
     const csv = mentionsCsv([], [row()], { sentiment: false });
     const [header, line] = csv.split('\n').slice(1);
     expect(header).toBe(
-      'date_utc,prompt,topic,platform,model,country,times_named,position,brands_named,co_mentioned,excerpt,place_in_answer,named_in',
+      'date_utc,prompt,topic,platform,model,country,times_named,position,brands_named,co_mentioned,excerpt,place_in_answer,named_in,other_language',
     );
     expect(line).not.toContain('negative');
   });

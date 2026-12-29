@@ -1,7 +1,8 @@
 /**
- * Fill what the answers tracked before 00792 and 00793 don't have yet: where in
+ * Fill what the answers tracked before 00792, 00793 and 00794 don't have yet: where in
  * each answer your brand and its competitors first appear (mention_place,
- * #4241), and whether in a list, a sentence or a table (mention_forms, #4242),
+ * #4241), whether in a list, a sentence or a table (mention_forms, #4242), and
+ * whether it came in its prompt's language (language_mismatch, #4237),
  * read from the stored text by the rules new answers are written with.
  *
  * Run: `node src/scripts/backfill-answer-shape.js [--brand <id>] [--days <n>] [--dry-run]`
@@ -29,6 +30,7 @@ import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 import supabaseAdmin from '../config/supabase.js';
 import { allBrandIds } from '../lib/all-brand-ids.js';
+import { languageColumns, trackedNames } from '../lib/answer-language.js';
 import { UNKNOWN_FORM } from '../lib/answer-forms.js';
 import { brandContext } from '../lib/brand-recount.js';
 import { addDays, dayChunks, resultDayBound } from '../lib/citations-rollups.js';
@@ -43,7 +45,7 @@ const PAUSE_MS = 100;
 const SAMPLES = 3;
 
 const ROW_COLUMNS =
-  'id, created_at, response, citations, sentiment, mention_count, mention_place, mention_forms, competitor_mentions';
+  'id, created_at, response, citations, sentiment, mention_count, mention_place, mention_forms, language_mismatch, competitor_mentions, prompts(text)';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -66,6 +68,22 @@ export function parseArgs(argv) {
 
 /** What a stored answer is missing, or null when there is nothing to write. */
 export function shapeUpdate(row, brandInfo, trackedCompetitors) {
+  const competitors = competitorsAt(trackedCompetitors, row.created_at);
+  const next = {
+    // False without its prompt or a clear language: read, and not marked.
+    ...((row.language_mismatch ?? null) === null &&
+      languageColumns({
+        response: row.response ?? '',
+        prompt: row.prompts?.text ?? '',
+        names: trackedNames(brandInfo, competitors),
+      })),
+    ...namingUpdate(row, brandInfo, competitors),
+  };
+  return Object.keys(next).length > 0 ? next : null;
+}
+
+/** The places and forms it is missing. */
+function namingUpdate(row, brandInfo, competitors) {
   const entries = Array.isArray(row.competitor_mentions) ? row.competitor_mentions : [];
   const ownMissing = row.mention_count > 0 && !(row.mention_place && row.mention_forms);
   const missing = (entry) =>
@@ -76,7 +94,7 @@ export function shapeUpdate(row, brandInfo, trackedCompetitors) {
     { text: row.response ?? '', citations: Array.isArray(row.citations) ? row.citations : [] },
     brandInfo,
     row.sentiment ?? 'neutral',
-    competitorsAt(trackedCompetitors, row.created_at),
+    competitors,
   );
   const next = {};
   if (ownMissing) {
@@ -117,19 +135,16 @@ async function withRetry(fn, label) {
   }
 }
 
-/** Whether a day's rollups still hold mentions whose place or form wasn't read. */
+/** Whether a day's rollups still hold answers with something not read. */
 export async function dayNeedsFilling(db, brandId, day) {
-  for (const table of ['mentions_prompt_daily', 'mentions_competitor_daily']) {
+  const unread = 'and(mention_answers.gt.0,or(place_read.eq.0,form_read.eq.0))';
+  for (const [table, missing] of [
+    ['mentions_prompt_daily', `language_read.eq.0,${unread}`],
+    ['mentions_competitor_daily', unread],
+  ]) {
     const { data, error } = await withRetry(
       () =>
-        db
-          .from(table)
-          .select('day')
-          .eq('brand_id', brandId)
-          .eq('day', day)
-          .gt('mention_answers', 0)
-          .or('place_read.eq.0,form_read.eq.0')
-          .limit(1),
+        db.from(table).select('day').eq('brand_id', brandId).eq('day', day).or(missing).limit(1),
       'rollup probe',
     );
     if (error) throw new Error(error.message);
@@ -162,8 +177,9 @@ export async function fillDay(db, brandId, day, context, { dryRun, pauseMs = PAU
           if (!next) return;
           if (dryRun) {
             if (totals.samples.length < SAMPLES) {
-              const own = next.mention_place && [next.mention_place, ...next.mention_forms];
-              totals.samples.push(`${row.id}: ${own ? own.join(', ') : 'competitors only'}`);
+              const own = next.mention_place ? [next.mention_place, ...next.mention_forms] : [];
+              if (next.language_mismatch) own.push(`in ${next.answer_language}`);
+              totals.samples.push(`${row.id}: ${own.join(', ') || 'nothing to mark'}`);
             }
           } else {
             const { error: writeError } = await withRetry(

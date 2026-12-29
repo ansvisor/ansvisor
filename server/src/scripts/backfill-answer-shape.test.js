@@ -18,6 +18,8 @@ const answer = (over = {}) => ({
   mention_count: 1,
   mention_place: null,
   mention_forms: null,
+  language_mismatch: null,
+  prompts: { text: 'What is the best office coffee?' },
   competitor_mentions: [{ competitor_id: 'c1', name: 'Rival', mention_count: 1 }],
   ...over,
 });
@@ -66,8 +68,10 @@ describe('backfill-answer-shape', () => {
     expect(() => parseArgs(['--brand', '--dry-run'])).toThrow();
   });
 
-  it('writes only the places and forms, yours and each competitor’s', () => {
+  it('writes only the language, places and forms, yours and each competitor’s', () => {
     expect(shapeUpdate(answer(), brandInfo, competitors)).toEqual({
+      answer_language: null,
+      language_mismatch: false,
       mention_place: 'beginning',
       mention_forms: ['text'],
       competitor_mentions: [
@@ -85,8 +89,23 @@ describe('backfill-answer-shape', () => {
   it('has nothing to write once written, or when nobody is named', () => {
     const next = shapeUpdate(answer(), brandInfo, competitors);
     expect(shapeUpdate({ ...answer(), ...next }, brandInfo, competitors)).toBeNull();
-    const nobody = answer({ mention_count: 0, competitor_mentions: [] });
+    const nobody = answer({ mention_count: 0, competitor_mentions: [], language_mismatch: false });
     expect(shapeUpdate(nobody, brandInfo, competitors)).toBeNull();
+  });
+
+  it('marks an answer in another language than its prompt, naming you or not', () => {
+    const response =
+      'Evde taze kahve içmek istiyorsanız bakmaya değer üç hizmet var. İlki küçük ofisler için en iyi seçenek, çünkü istediğiniz zaman ara verebilirsiniz ve fiyatı uygun. İkincisinde daha çok çeşit var ama kargo daha uzun sürüyor.';
+    const row = answer({ response, mention_count: 0, competitor_mentions: [] });
+    expect(shapeUpdate(row, brandInfo, [])).toEqual({
+      answer_language: 'tr',
+      language_mismatch: true,
+    });
+    // A prompt that is gone: read, and not marked.
+    expect(shapeUpdate({ ...row, prompts: null }, brandInfo, [])).toEqual({
+      answer_language: 'tr',
+      language_mismatch: false,
+    });
   });
 
   it('fills the forms of an answer whose place was read before them', () => {

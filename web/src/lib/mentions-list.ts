@@ -1,4 +1,5 @@
 import { ANSWER_FORMS, parseAnswerForms, type AnswerForm } from '@/lib/answer-forms';
+import { OTHER_LANGUAGE, parseOtherLanguage, type LanguageChoice } from '@/lib/answer-language';
 import { ANSWER_PLACES, parseAnswerPlace, type AnswerPlace } from '@/lib/answer-place';
 import type { Sentiment } from '@/types';
 
@@ -28,6 +29,8 @@ export interface MentionsTableState {
   place: AnswerPlace | '';
   /** How it names you: in a list, a sentence or a table (#4242); empty for any. */
   form: AnswerForm | '';
+  /** Only the answers in another language than their prompt (#4237); empty for all. */
+  language: LanguageChoice;
   sort: MentionSort;
   /** Empty for no grouping. */
   group: MentionGroup | '';
@@ -38,6 +41,7 @@ export const DEFAULT_MENTIONS_TABLE: MentionsTableState = {
   competitor: '',
   place: '',
   form: '',
+  language: '',
   sort: 'newest',
   group: '',
 };
@@ -54,6 +58,7 @@ export function readMentionsTable(search: URLSearchParams): MentionsTableState {
     competitor: search.get('with') ?? '',
     place: pick(search.get('place'), ANSWER_PLACES),
     form: pick(search.get('form'), ANSWER_FORMS),
+    language: pick(search.get('language'), [OTHER_LANGUAGE] as const),
     sort: pick(search.get('sort'), MENTION_SORTS) || DEFAULT_MENTIONS_TABLE.sort,
     group: pick(search.get('group'), MENTION_GROUPS),
   };
@@ -66,6 +71,7 @@ export function mentionsTableParams(state: MentionsTableState): Record<string, s
     with: state.competitor || null,
     place: state.place || null,
     form: state.form || null,
+    language: state.language || null,
     sort: state.sort === DEFAULT_MENTIONS_TABLE.sort ? null : state.sort,
     group: state.group || null,
   };
@@ -92,6 +98,8 @@ export interface MentionRow {
   place: AnswerPlace | null;
   /** How it names you, every form it uses; none when unknown or not read yet. */
   forms: AnswerForm[];
+  /** The answer's language when it isn't its prompt's, else null. */
+  otherLanguage: string | null;
   /** Competitors named in the same answer, in the order they appear when known. */
   coMentioned: { competitorId: string; name: string; position: number | null }[];
   /** The passage around the brand's first mention. */
@@ -152,6 +160,7 @@ export function parseMentionsList(
       brandsNamed: num(row.mentioned_entity_count),
       place: parseAnswerPlace(row.mention_place),
       forms: parseAnswerForms(row.mention_forms),
+      otherLanguage: parseOtherLanguage(row.other_language),
       coMentioned: (Array.isArray(row.co_mentioned) ? (row.co_mentioned as Raw[]) : []).map(
         (c) => ({
           competitorId: String(c.competitor_id ?? ''),

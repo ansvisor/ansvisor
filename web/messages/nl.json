@@ -22985,6 +22985,9 @@
   },
   "mentions": {
     "inAnswer": {
+      "languageLabel": "Taal van het antwoord",
+      "otherLanguage": "In een andere taal",
+      "answeredIn": "Antwoord in het {language}",
       "formLabel": "Hoe uw naam voorkomt",
       "form": {
         "list": "In een lijst",
@@ -23029,7 +23032,17 @@
       "searchAnswers": "Prompts zoeken"
     },
     "overview": {
+      "language": {
+        "title": "Antwoorden in een andere taal",
+        "tip": "Antwoorden die in een andere taal kwamen dan hun prompt, of ze u nu noemen of niet. Een kort, gemengd of onduidelijk antwoord wordt niet gemarkeerd, en merk- en productnamen tellen niet mee. Geen enkele score verandert.",
+        "none": "Van {read, plural, one {# antwoord} other {# antwoorden}} kwam er geen in een andere taal dan de prompt.",
+        "lead": "{other, plural, one {# van {read} antwoorden kwam} other {# van {read} antwoorden kwamen}} in een andere taal dan de prompt.",
+        "of": "{other} van {read}",
+        "see": "Bekijken",
+        "seeRow": "Antwoorden van {name} in een andere taal bekijken"
+      },
       "naming": {
+        "language": "Taal",
         "view": "Weergave",
         "where": "Waar",
         "how": "Hoe"

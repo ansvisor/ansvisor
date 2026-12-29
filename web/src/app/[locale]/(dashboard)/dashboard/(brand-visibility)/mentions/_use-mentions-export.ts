@@ -160,13 +160,14 @@ export function useMentionsExport({
           ? [{ label: tTable('sentiment'), value: tSentiment(table.sentiment) }]
           : []),
         ...(table.competitor ? [{ label: tTable('coMentioned'), value: competitor }] : []),
-        ...(table.place || table.form
+        ...(table.place || table.form || table.language
           ? [
               {
                 label: tNaming('label'),
                 value: [
                   table.place && tNaming(`place.${table.place}`),
                   table.form && tNaming(`form.${table.form}`),
+                  table.language && tNaming('otherLanguage'),
                 ]
                   .filter(Boolean)
                   .join(' · '),
