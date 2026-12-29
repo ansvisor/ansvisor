@@ -44,6 +44,15 @@ describe('askNewPromptVolumes', () => {
     });
   });
 
+  it('says when they count toward the first 25', async () => {
+    await askNewPromptVolumes('brand-1', { firstPicks: true, untilGoal: true });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      brandId: 'brand-1',
+      firstPicks: true,
+      untilGoal: true,
+    });
+  });
+
   it('asks nothing without a brand or the secret', async () => {
     await askNewPromptVolumes(null);
     vi.stubEnv('CRON_SECRET', '');

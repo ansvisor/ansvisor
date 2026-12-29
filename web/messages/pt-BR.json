@@ -21386,6 +21386,7 @@
         "tooltip": "“{keyword}” é pesquisado no Google cerca de {searches} vezes por mês ({country}). Os mecanismos de IA não divulgam seus números."
       },
       "firstPrompts": {
+        "asking": "A IA recebe a pergunta em menos de um minuto.",
         "picked": "{picked} de {goal} escolhidos",
         "hint": "Escolha as perguntas que seus compradores fariam. Cada uma é feita à IA assim que você a adiciona.",
         "platforms": "Perguntados todos os dias em {platforms}.",

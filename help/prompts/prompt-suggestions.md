@@ -32,7 +32,7 @@ When Search Console or Analytics is connected, a share of each refresh is drawn 
 
 For a new brand's first two weeks, a bar under the list counts the prompts you've picked, such as **8 of 25 picked**, for admins and managers. On a plan that tracks fewer than 25, it counts up to your plan's number.
 
-Press **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. Tracking starts with each one, so you can go on before 25.
+Press **+** on the questions your buyers would ask. The first one asks which platforms to use; the rest of your first prompts use the same ones, and **Change** picks others for the next. AI is asked each one within a minute, on any day until you reach 25, so you don't wait for the daily run.
 
 **Pick the rest for me** adds what's missing in one go: for every five, two near a purchase, two comparing and one learning, spread over your topics. **×** closes the bar for good. Once all are picked, **See answers** opens your tracked prompts.
 
@@ -127,7 +127,7 @@ Use the search button (**Search prompts**), at the right of the card's title, to
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
-A prompt added with **+** gets its first results with the next daily run.
+A prompt added with **+** gets its first results with the next daily run. A new brand's first 25 are asked within a minute.
 
 ## Choose where to start
 

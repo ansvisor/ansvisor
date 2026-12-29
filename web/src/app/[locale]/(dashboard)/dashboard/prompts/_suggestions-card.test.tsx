@@ -2771,6 +2771,17 @@ describe("a new brand's first prompts", () => {
     await add();
     expect(bar()!.textContent).toContain('4 of 25 picked');
     expect(bar()!.textContent).toContain('Asked every day on');
+    // On any day until they are picked, not with the next daily run.
+    expect(toast.success).toHaveBeenLastCalledWith('Prompt added to your tracked list', {
+      description: 'AI is asked in under a minute.',
+    });
+  });
+
+  it('says only that it was added once they are picked', async () => {
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 250, used: 25 });
+    await render(30, undefined, {}, undefined, 25);
+    await add();
+    expect(toast.success).toHaveBeenLastCalledWith('Prompt added to your tracked list', undefined);
   });
 
   it('offers to add a list of one’s own until they are picked', async () => {
@@ -2799,6 +2810,10 @@ describe("a new brand's first prompts", () => {
         .click(),
     );
     expect(actions.trackAllSuggestions.mock.lastCall![0]).toHaveLength(22);
+    expect(actions.trackAllSuggestions.mock.lastCall![1]).toMatchObject({ untilGoal: true });
+    expect(toast.success).toHaveBeenLastCalledWith(expect.any(String), {
+      description: 'Analyzing them now.',
+    });
     expect(bar()!.textContent).toContain('All 25 prompts picked');
   });
 

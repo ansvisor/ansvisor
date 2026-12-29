@@ -21384,6 +21384,7 @@
         "tooltip": "Op Google wordt ongeveer {searches} keer per maand naar “{keyword}” gezocht ({country}). AI-platforms delen hun cijfers niet."
       },
       "firstPrompts": {
+        "asking": "De vraag gaat binnen een minuut naar de AI.",
         "picked": "{picked} van {goal} gekozen",
         "hint": "Kies de vragen die uw kopers zouden stellen. Elke vraag gaat naar AI zodra u hem toevoegt.",
         "platforms": "Dagelijks gesteld op {platforms}.",

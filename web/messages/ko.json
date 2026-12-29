@@ -21359,6 +21359,7 @@
         "tooltip": "{country}에서는 Google에서 “{keyword}”가 월 약 {searches}회 검색됩니다. AI 플랫폼은 자체 수치를 공개하지 않습니다."
       },
       "firstPrompts": {
+        "asking": "1분 안에 AI에게 질문합니다.",
         "picked": "{goal}개 중 {picked}개 선택됨",
         "hint": "구매자가 물어볼 질문을 고르세요. 추가하는 즉시 AI에 질문합니다.",
         "platforms": "매일 질문하는 플랫폼: {platforms}",

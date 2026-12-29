@@ -1054,6 +1054,8 @@ export function SuggestionsCard({
     ids: string[],
     picked: { platforms: string[]; models: string[] },
     start = false,
+    // Toward a new brand's first 25: the API asks them within a minute.
+    untilGoal = false,
   ) => {
     if (ids.length === 0) return;
     // The texts edited before adding; the rest keep the suggestion's own.
@@ -1076,6 +1078,7 @@ export function SuggestionsCard({
         ...picked,
         ...(edited.size > 0 && { texts: Object.fromEntries(edited) }),
         ...(start && { start }),
+        ...(untilGoal && { untilGoal }),
       });
       started = result.analysisStarted === true;
       added.push(...result.trackedIds);
@@ -1104,7 +1107,7 @@ export function SuggestionsCard({
     } else if (added.length > 0) {
       toast.success(t('addAllDone', { count: added.length }), {
         description: [
-          tAdd(started ? 'analyzingNow' : 'nextRun'),
+          tAdd(started || untilGoal ? 'analyzingNow' : 'nextRun'),
           ...(duplicates > 0 ? [t('addAllDuplicates', { count: duplicates })] : []),
         ].join(' '),
       });
@@ -1130,6 +1133,8 @@ export function SuggestionsCard({
     await trackIds(
       rest.map((s) => s.id),
       engines,
+      false,
+      true,
     );
   };
 
@@ -1160,7 +1165,10 @@ export function SuggestionsCard({
         room.reload();
         if (!result.waiting) countAdded(1);
         if (!showWaiting('suggestion', 0, result.waiting ? 1 : 0)) {
-          toast.success(t('addOneDone'));
+          toast.success(
+            t('addOneDone'),
+            pickingFirst ? { description: t('firstPrompts.asking') } : undefined,
+          );
         }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : t('addOneFailed'));

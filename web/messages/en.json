@@ -21363,6 +21363,7 @@
         "tooltip": "People in {country} search “{keyword}” on Google about {searches} times a month. AI engines don’t share their numbers."
       },
       "firstPrompts": {
+        "asking": "AI is asked in under a minute.",
         "picked": "{picked} of {goal} picked",
         "hint": "Pick the questions your buyers would ask. AI is asked each one as soon as you add it.",
         "platforms": "Asked every day on {platforms}.",
