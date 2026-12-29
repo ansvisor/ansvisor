@@ -6,7 +6,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useRouter } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { GUIDE_PLACES, setGuide, type GuideStep } from '@/lib/onboarding/guide';
-import { setWeek } from '@/lib/onboarding/first-week';
+import { setWeek } from '@/lib/onboarding/first-week-place';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useHasFirstWeek } from './use-first-week-on';

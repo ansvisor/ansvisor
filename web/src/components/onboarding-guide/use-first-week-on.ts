@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
-import { inFirstWeek, useWeekPlace } from '@/lib/onboarding/first-week';
+import { inFirstWeek } from '@/lib/onboarding/first-week';
+import { useWeekPlace } from '@/lib/onboarding/first-week-place';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /**

@@ -20,13 +20,11 @@ import {
   firstWeekSteps,
   nextOpenStep,
   onWeekPage,
-  openWeekStep,
-  setWeek,
-  useWeekPlace,
   type FirstWeekFacts,
   type FirstWeekStep,
   type WeekStop,
 } from '@/lib/onboarding/first-week';
+import { openWeekStep, setWeek, useWeekPlace } from '@/lib/onboarding/first-week-place';
 import { cn } from '@/lib/utils';
 import { getFirstWeek } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';

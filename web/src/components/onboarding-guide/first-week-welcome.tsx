@@ -15,13 +15,8 @@ import {
 } from '@/components/ui/dialog';
 import { useUserRole } from '@/hooks/use-user-role';
 import { track } from '@/lib/analytics';
-import {
-  OPEN_KEYWORDS_EVENT,
-  firstWeekSteps,
-  openWeekStep,
-  setWeek,
-  useWeekPlace,
-} from '@/lib/onboarding/first-week';
+import { OPEN_KEYWORDS_EVENT, firstWeekSteps } from '@/lib/onboarding/first-week';
+import { openWeekStep, setWeek, useWeekPlace } from '@/lib/onboarding/first-week-place';
 import { WELCOME_PARAM } from '@/lib/onboarding/two-step-setup';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { markFirstWeekStep } from '@/lib/actions/first-week';
