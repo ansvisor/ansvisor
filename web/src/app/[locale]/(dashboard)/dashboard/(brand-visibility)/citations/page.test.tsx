@@ -255,6 +255,7 @@ const decayPage = (
 ) => ({
   url,
   domain: new URL(url).hostname,
+  urlIds: [7, 8],
   title: url === DECAY_URL ? 'How to waterproof boots' : null,
   owner,
   competitor: owner === 'competitor' ? 'Northpeak' : null,
@@ -1657,7 +1658,7 @@ describe('CitationsPage: Decay', () => {
 
     const row = container.querySelector<HTMLElement>(`[data-decay-page="${DECAY_URL}"]`)!;
     await act(async () => row.click());
-    expect(getCitationDecayDetail).toHaveBeenCalledWith('b1', DECAY_URL, sharedFilters());
+    expect(getCitationDecayDetail).toHaveBeenCalledWith('b1', DECAY_URL, sharedFilters(), [7, 8]);
     const drawer = document.body.querySelector<HTMLElement>('[data-decay-where]')!;
     expect(drawer.textContent).toContain('Where it stopped');
     expect(drawer.textContent).toContain('2 prompts · 2 platforms · still cited on 1');

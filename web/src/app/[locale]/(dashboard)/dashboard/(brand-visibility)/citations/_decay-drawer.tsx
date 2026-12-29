@@ -101,7 +101,7 @@ export function DecayDrawer({
     let cancelled = false;
     const kept = cache.get<CitationDecayDetail>(key) ?? null;
     setRead({ key, detail: kept, failed: false });
-    getCitationDecayDetail(brandId, page.url, filters)
+    getCitationDecayDetail(brandId, page.url, filters, page.urlIds)
       .then((res) => {
         cache.set(key, res);
         if (!cancelled) setRead({ key, detail: res, failed: false });

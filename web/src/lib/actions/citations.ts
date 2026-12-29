@@ -1843,6 +1843,8 @@ export type CitationDecayOwner = 'you' | 'competitor' | 'other';
 
 export interface CitationDecayPage extends DecayResult {
   url: string;
+  /** The stored addresses counted as this page, for its details. */
+  urlIds: number[];
   domain: string;
   title: string | null;
   owner: CitationDecayOwner;
@@ -1949,6 +1951,7 @@ export async function getCitationDecay(
     days: DecayDay[];
     urls: {
       url: string;
+      url_ids?: number[];
       domain: string;
       title: string | null;
       days: string[];
@@ -1968,6 +1971,7 @@ export async function getCitationDecay(
     pages.push({
       ...decay,
       url: row.url,
+      urlIds: row.url_ids ?? [],
       domain,
       title: citedTitle(row.url, row.title),
       ...ownerOf(domain),
@@ -2028,16 +2032,20 @@ export interface CitationDecayDetail {
  * answers stopped citing it, the last day each did and the pages those
  * answers cite now. Read through citation_url_decay_detail (00668) as the
  * member, over the window the list used; the function checks the brand is
- * theirs. Only stored citations: no fetching and no model.
+ * theirs. `urlIds` are the page's addresses as the list named them; without
+ * them the function looks them up, which is slow on a large brand. Only
+ * stored citations: no fetching and no model.
  */
 export async function getCitationDecayDetail(
   brandId: string,
   url: string,
   filters: CitationsFilters,
+  urlIds: number[] = [],
 ): Promise<CitationDecayDetail> {
   if (typeof url !== 'string' || !url)
     return { pairs: [], prompts: 0, platforms: 0, stillCited: 0 };
   const window = decayDayWindow(filters);
+  const ids = (Array.isArray(urlIds) ? urlIds : []).filter((id) => Number.isSafeInteger(id));
   const supabase = await dbClient();
   const [ownerOf, res] = await Promise.all([
     decayOwnership(supabase, brandId),
@@ -2051,6 +2059,7 @@ export async function getCitationDecayDetail(
       p_prompt_ids:
         filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
       p_recent_days: DECAY_WINDOW_DAYS,
+      p_url_ids: ids.length > 0 ? ids.slice(0, 500) : undefined,
     }),
   ]);
   if (res.error) throw new Error(res.error.message);

@@ -57,3 +57,26 @@ describe('00780 counts a page under one key', () => {
     );
   });
 });
+
+describe("00781 opens a page's details by its addresses' ids", () => {
+  const name81 = readdirSync(dir).find((name) => name.startsWith('00781_'));
+  if (!name81) throw new Error('no migration 00781');
+  const DETAIL = readFileSync(`${dir}/${name81}`, 'utf8')
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  it('keeps one function, and its guard and grants', () => {
+    expect(DETAIL).toMatch(/drop function if exists public\.citation_url_decay_detail\(/);
+    expect(DETAIL).toMatch(
+      /revoke execute on function public\.citation_url_decay_detail\([^)]*bigint\[\]\) from public, anon;/,
+    );
+    expect(
+      DETAIL.match(/not public\.can_access_brand\(p_brand_id\) then return null;/g),
+    ).toHaveLength(2);
+  });
+
+  it("reads only the brand's own citations, whatever ids it is given", () => {
+    expect(DETAIL).toMatch(/c\.url_id = any \(v_url_ids\) and c\.brand_id = p_brand_id/);
+  });
+});
