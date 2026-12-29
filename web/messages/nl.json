@@ -983,6 +983,8 @@
     "managePlan": "Uw abonnement beheren",
     "steps": {
       "label": "Stap {current} van {total}",
+      "next": "daarna: {step}",
+      "last": "laatste stap",
       "brand": "Merk",
       "topics": "Onderwerpen",
       "prompts": "Prompts",

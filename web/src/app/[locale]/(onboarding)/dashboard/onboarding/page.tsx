@@ -1921,13 +1921,12 @@ export default function OnboardingPage() {
               </FromToolLine>
             )}
 
-            {/* White, numbered fields, the first empty one saying "Start here":
+            {/* White fields, the first empty one saying "Start here":
                 people missed the faint fields on the card (owner, 14 Dec 2026).
                 The market sits between the website and the description, one
                 step fewer (owner, 23 Dec 2026). */}
             <div className="space-y-5">
               <SetupField
-                number={1}
                 htmlFor="brandName"
                 label={tNewBrand('step1.brandName')}
                 state={brandFilled ? 'done' : 'current'}
@@ -1943,7 +1942,6 @@ export default function OnboardingPage() {
               </SetupField>
 
               <SetupField
-                number={2}
                 htmlFor="website"
                 label={tNewBrand('step1.website')}
                 state={websiteFilled ? 'done' : brandFilled ? 'current' : 'todo'}
@@ -1966,7 +1964,6 @@ export default function OnboardingPage() {
                 {/* Always set (a default market), so ticked from the start. Named
                     as the customers', not the app's own language (owner, 27 Dec 2026). */}
                 <SetupField
-                  number={3}
                   htmlFor="region"
                   label={
                     <>
@@ -1995,7 +1992,6 @@ export default function OnboardingPage() {
                 </SetupField>
 
                 <SetupField
-                  number={4}
                   htmlFor="language"
                   label={
                     <>
@@ -2046,7 +2042,6 @@ export default function OnboardingPage() {
               )}
 
               <SetupField
-                number={5}
                 htmlFor="description"
                 label={
                   <span>

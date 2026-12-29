@@ -210,12 +210,12 @@ describe("the new brand page's market, on its first step", () => {
     await render(false);
     const fields = [...container.querySelectorAll('label[for]')].map((l) => l.getAttribute('for'));
     expect(fields).toEqual(['brandName', 'website', 'region', 'language', 'description']);
-    // The named step tabs, as on the first brand's setup.
+    // The named steps, as on the first brand's setup.
     expect(tabs().map((li) => li.textContent)).toEqual([
-      '1Brand',
-      '2Topics',
-      '3Prompts',
-      '4Competitors',
+      'Brand',
+      'Topics',
+      'Prompts',
+      'Competitors',
     ]);
     // Continue waits for the name and the website.
     const cont = () =>
@@ -446,7 +446,7 @@ describe("an online store's product feed step", () => {
     );
     // The feed is a fifth named step, the current one.
     const tabs = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
-    expect(tabs.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
+    expect(tabs.map((li) => li.textContent)).toEqual([
       'Brand',
       'Topics',
       'Prompts',

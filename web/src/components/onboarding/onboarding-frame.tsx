@@ -16,7 +16,7 @@ export function OnboardingFrame({
   preview: React.ReactNode;
   /** The card's top right: the plan setup is on (OnboardingPlanBadge). */
   badge?: React.ReactNode;
-  /** Setup's named steps, across the card's top (SetupSteps). */
+  /** Where setup is, at the start of the card's top row (SetupSteps). */
   steps?: React.ReactNode;
   /**
    * Sized to the step's own content column, so no step floats in empty card.
@@ -60,9 +60,9 @@ export function OnboardingFrame({
           )}
         >
           {(badge || steps) && (
-            <div className="flex flex-col gap-3 px-6 pt-5 md:px-10 md:pt-7">
-              {badge && <div className="flex justify-end">{badge}</div>}
+            <div className="flex items-center gap-4 px-6 pt-5 md:px-10 md:pt-6">
               {steps}
+              {badge && <div className="ms-auto shrink-0">{badge}</div>}
             </div>
           )}
           {children}

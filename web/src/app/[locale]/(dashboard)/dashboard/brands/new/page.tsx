@@ -78,8 +78,8 @@ import {
 // ── Step indicator ─────────────────────────────────────────────────────────────
 
 /**
- * Add Brand's steps, named, across the top: the same segmented control as
- * the first brand's setup (owner, 23 Dec 2026). An online store's product
+ * Where Add Brand is, at the top: the same line as the first brand's setup
+ * (owner, 29 Dec 2026). An online store's product
  * feed is a fifth step.
  */
 function StepTabs({ current, feed }: { current: number; feed: boolean }) {

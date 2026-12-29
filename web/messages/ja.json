@@ -983,6 +983,8 @@
     "managePlan": "プランを管理",
     "steps": {
       "label": "ステップ {current}/{total}",
+      "next": "次は{step}",
+      "last": "最後のステップ",
       "brand": "ブランド",
       "topics": "トピック",
       "prompts": "Prompt",

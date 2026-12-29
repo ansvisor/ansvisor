@@ -2,8 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ArrowLeft } from 'lucide-react';
 
 /**
  * The main button of a setup step: larger than the app's, with a gold ring
@@ -73,17 +72,16 @@ export function SetupStep({
 }
 
 /**
- * A numbered field on the Brand step. The first one still empty says "Start
- * here", so people see where to type first; a filled one is ticked.
+ * A field on the Brand step. The first one still empty says "Start here", so
+ * people see where to type first. No numbers: they read as setup's own steps
+ * (owner, 29 Dec 2026).
  */
 export function SetupField({
-  number,
   label,
   htmlFor,
   state,
   children,
 }: {
-  number: number;
   label: ReactNode;
   htmlFor: string;
   /** current: the first required field still empty. */
@@ -94,19 +92,6 @@ export function SetupField({
   return (
     <div data-slot="setup-field" data-state={state} className="space-y-2">
       <label htmlFor={htmlFor} className="flex items-center gap-2 text-sm font-semibold">
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-[22px] shrink-0 items-center justify-center rounded-full text-xs font-bold',
-            state === 'done'
-              ? 'bg-primary text-primary-foreground'
-              : state === 'current'
-                ? 'bg-amber-500 text-white'
-                : 'bg-foreground/10 text-muted-foreground',
-          )}
-        >
-          {state === 'done' ? <Check className="size-3" strokeWidth={3} /> : number}
-        </span>
         {label}
         {state === 'current' && (
           <span className="ms-auto rounded-full bg-amber-100 px-2 py-px text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
