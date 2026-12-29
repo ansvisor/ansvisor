@@ -1,7 +1,7 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
 updated: 2026-12-29
@@ -107,6 +107,12 @@ The **Outreach list** tab turns **Competitor Gaps** into a work list: third-part
 - **Answers · last cited**: how many answers without you cite the site, how many have you too, and when it was last cited.
 
 It follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses.
+
+## Favorite sites on the Outreach list
+
+Click the star beside a site to add it to your favorites; click it again to take it off. **Favorites**, beside **All** and **Never with you**, lists only the starred sites, and the export says **yes** for them in its **favorite** column.
+
+Favorites belong to the brand, so your whole team sees the same stars. Admins and Managers change them. A starred site shows while it is on the list for your filters; its star stays when it leaves and is there when it comes back.
 
 ## Stores left out of the Outreach list
 

@@ -23704,6 +23704,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "사이트 옆의 별을 클릭하면 여기에 보관됩니다.",
+        "noFavorites": "아직 즐겨찾기한 사이트가 없습니다",
+        "starFailed": "즐겨찾기를 저장하지 못했습니다. 다시 시도하세요.",
+        "unstar": "{domain}을(를) 즐겨찾기에서 제거",
+        "star": "{domain}을(를) 즐겨찾기에 추가",
+        "favorites": "즐겨찾기",
         "all": "전체",
         "never": "회원님과 함께 나온 적 없음",
         "withYou": "{count, plural, other {회원님이 있는 답변 #개}}",

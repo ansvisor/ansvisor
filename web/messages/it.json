@@ -23729,6 +23729,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Fai clic sulla stella accanto a un sito per tenerlo qui.",
+        "noFavorites": "Ancora nessun sito preferito",
+        "starFailed": "Impossibile salvare il preferito. Riprova.",
+        "unstar": "Rimuovi {domain} dai preferiti",
+        "star": "Aggiungi {domain} ai preferiti",
+        "favorites": "Preferiti",
         "all": "Tutti",
         "never": "Mai con te",
         "withYou": "{count, plural, one {# risposta con te} many {# risposte con te} other {# risposte con te}}",

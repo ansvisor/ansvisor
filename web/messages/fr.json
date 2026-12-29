@@ -23733,6 +23733,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Cliquez sur l'étoile à côté d'un site pour le garder ici.",
+        "noFavorites": "Aucun site favori pour l'instant",
+        "starFailed": "Le favori n'a pas pu être enregistré. Réessayez.",
+        "unstar": "Retirer {domain} des favoris",
+        "star": "Ajouter {domain} aux favoris",
+        "favorites": "Favoris",
         "all": "Tous",
         "never": "Jamais avec vous",
         "withYou": "{count, plural, one {# réponse avec vous} many {# réponses avec vous} other {# réponses avec vous}}",

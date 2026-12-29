@@ -88,6 +88,10 @@ vi.mock('@/lib/visibility-reads', () => ({
   getBrandFilterOptions,
   getYoutubeOwnMarks,
 }));
+vi.mock('@/lib/actions/favorite-sites', () => ({
+  getFavoriteSites: vi.fn(async () => ({ domains: [], canEdit: true })),
+  setFavoriteSite: vi.fn(),
+}));
 vi.mock('@/lib/actions/youtube-own', () => ({
   setYoutubeVideoOwn,
   addYoutubeChannel,
@@ -1301,9 +1305,9 @@ describe('CitationsPage: Outreach list', () => {
       });
       expect(text).toBe(
         [
-          'domain,category,answers,answers_with_you,last_seen,competitors,page_count,page_urls,prompt_count,prompts',
+          'domain,category,answers,answers_with_you,last_seen,competitors,page_count,page_urls,prompt_count,prompts,favorite',
           'reviews.example,review,4,6,2026-10-19,Rival; Other Rival,2,' +
-            '"https://reviews.example/best-tools\nhttps://reviews.example/compare",1,best tool for teams',
+            '"https://reviews.example/best-tools\nhttps://reviews.example/compare",1,best tool for teams,',
         ].join('\n'),
       );
       expect(text).not.toMatch(/e-?mail|contact/i);

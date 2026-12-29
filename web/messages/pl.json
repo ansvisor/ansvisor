@@ -23723,6 +23723,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Kliknij gwiazdkę obok witryny, aby zachować ją tutaj.",
+        "noFavorites": "Brak ulubionych witryn",
+        "starFailed": "Nie udało się zapisać ulubionej witryny. Spróbuj ponownie.",
+        "unstar": "Usuń {domain} z ulubionych",
+        "star": "Dodaj {domain} do ulubionych",
+        "favorites": "Ulubione",
         "all": "Wszystkie",
         "never": "Nigdy z Tobą",
         "withYou": "{count, plural, one {# odpowiedź z Tobą} few {# odpowiedzi z Tobą} many {# odpowiedzi z Tobą} other {# odpowiedzi z Tobą}}",

@@ -23729,6 +23729,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Klik op de ster naast een site om die hier te bewaren.",
+        "noFavorites": "Nog geen favoriete sites hier",
+        "starFailed": "De favoriet kon niet worden opgeslagen. Probeer het opnieuw.",
+        "unstar": "{domain} verwijderen uit favorieten",
+        "star": "{domain} toevoegen aan favorieten",
+        "favorites": "Favorieten",
         "all": "Alle",
         "never": "Nooit met u",
         "withYou": "{count, plural, one {# antwoord met u} other {# antwoorden met u}}",

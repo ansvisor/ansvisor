@@ -23722,6 +23722,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "サイトの横の星をクリックすると、ここに保存されます。",
+        "noFavorites": "お気に入りのサイトはまだありません",
+        "starFailed": "お気に入りを保存できませんでした。もう一度お試しください。",
+        "unstar": "{domain}をお気に入りから削除",
+        "star": "{domain}をお気に入りに追加",
+        "favorites": "お気に入り",
         "all": "すべて",
         "never": "自社とは一度もなし",
         "withYou": "{count, plural, other {自社が登場する回答 #件}}",
