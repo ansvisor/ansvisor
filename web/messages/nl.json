@@ -1317,6 +1317,9 @@
     "contentPlan": "Planning",
     "contentEditor": "Editor",
     "arrange": {
+      "edit": "Menu bewerken",
+      "editing": "Sleep om te verplaatsen, druk op het oog om te verbergen.",
+      "done": "Klaar",
       "move": "Verplaatsen",
       "moveRow": "{label} verplaatsen met pijl omhoog en omlaag",
       "moved": "{label} is verplaatst",

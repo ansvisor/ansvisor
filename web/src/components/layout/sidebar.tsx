@@ -58,7 +58,16 @@ import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout
 import { TabSignal } from '@/components/layout/tab-signal';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { KeyboardShortcutsDialog } from '@/components/layout/keyboard-shortcuts-dialog';
-import { ChevronDown, ChevronsLeft, ChevronsRight, Crown, Lock, Pin } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
+  Crown,
+  Lock,
+  Pin,
+  Settings2,
+} from 'lucide-react';
 import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
@@ -249,6 +258,11 @@ export function Sidebar({
   // A menu of its own opens a narrow sidebar over the page, except on Chat: its
   // place there holds Chat's menu, shown or not by Chat's own switch.
   const compact = isCollapsed && !(peeking && canPeek) && !(menuOpen && !onChat);
+  // The person arranges their menu: its rows show the grip and the eye. Only
+  // from the button at the foot, so they aren't in the way every day.
+  const [arranging, setArranging] = useState(false);
+  const canArrange = !compact && !onChat && !onSettings;
+  const editing = arranging && canArrange;
   const t = useTranslations('nav');
   const { canUse, requiredPlanFor, isCloud } = useFeatureGate();
   // Probe once per session whether the org has a provider key for Chat.
@@ -599,7 +613,7 @@ export function Sidebar({
                             group,
                             rows: rowsOf(group),
                             label,
-                            off: compact,
+                            editing,
                           };
 
                           // Chat's own badge: "Set up" when the org has no provider key for
@@ -819,6 +833,7 @@ export function Sidebar({
                                     return (
                                       <li key={child.href}>
                                         <MenuRow
+                                          editing={editing}
                                           id={childRowId(item, child)}
                                           group={item.href}
                                           rows={allChildren.map((each) => childRowId(item, each))}
@@ -867,6 +882,7 @@ export function Sidebar({
                           id={groupKey(shown)}
                           group={SECTIONS}
                           rows={sections}
+                          editing={editing}
                           label={getDashboardNavGroupLabel(shown.title, t)}
                           heading={
                             <>
@@ -924,7 +940,7 @@ export function Sidebar({
               group={FOOT_GROUP}
               rows={menu.footIds}
               label={row.label}
-              off={compact}
+              editing={editing}
             >
               <FootRow id={row.id} compact={compact} />
             </MenuRow>
@@ -933,6 +949,17 @@ export function Sidebar({
               first two are narrower, so the rows above stay where they are as
               the menu opens (FOOT_ROW). Named for screen readers only: the owner asked for no
               hover labels on these. */}
+          {editing && (
+            <div
+              data-slot="menu-editing"
+              className="flex items-center gap-2 rounded-lg border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] leading-4"
+            >
+              <p className="min-w-0 flex-1">{t('arrange.editing')}</p>
+              <Button size="xs" className="shrink-0" onClick={() => setArranging(false)}>
+                {t('arrange.done')}
+              </Button>
+            </div>
+          )}
           <div
             data-slot="sidebar-foot-buttons"
             className={cn('flex items-center justify-between', !compact && 'gap-1')}
@@ -962,6 +989,19 @@ export function Sidebar({
             )}
             <div className="flex items-center gap-1">
               <ThemeToggle className={cn(BOTTOM_BUTTON, compact && 'w-6')} tooltip={false} />
+              {canArrange && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  data-action="menu.edit"
+                  onClick={() => setArranging(!arranging)}
+                  aria-pressed={arranging}
+                  aria-label={t('arrange.edit')}
+                  className={cn(BOTTOM_BUTTON, arranging && 'bg-sidebar-accent text-foreground')}
+                >
+                  {arranging ? <Check className="h-4 w-4" /> : <Settings2 className="h-4 w-4" />}
+                </Button>
+              )}
               {/* No pin on Chat: it never opens over the page there. */}
               {!compact && !onChat && !onSettings && (
                 <Button

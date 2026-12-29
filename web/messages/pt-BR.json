@@ -1317,6 +1317,9 @@
     "contentPlan": "Plano",
     "contentEditor": "Editor",
     "arrange": {
+      "edit": "Editar menu",
+      "editing": "Arraste para mover; pressione o olho para ocultar.",
+      "done": "Concluir",
       "move": "Mover",
       "moveRow": "Mover {label} com as setas para cima e para baixo",
       "moved": "{label}: movido",

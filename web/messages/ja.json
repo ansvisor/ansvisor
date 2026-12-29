@@ -1317,6 +1317,9 @@
     "contentPlan": "プラン",
     "contentEditor": "エディター",
     "arrange": {
+      "edit": "メニューを編集",
+      "editing": "ドラッグで移動、目のアイコンで非表示。",
+      "done": "完了",
       "move": "移動",
       "moveRow": "{label}を上下の矢印キーで移動",
       "moved": "{label}を移動しました",

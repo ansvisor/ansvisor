@@ -17,10 +17,11 @@ const rowsShown = (group: string) =>
   );
 
 /**
- * A row of the sidebar with its two controls, shown while the pointer or the
- * keyboard is on it: the grip moves it within its group (dragged, or with the
- * arrow keys), the eye takes it off the person's own menu. They lie over the
- * row's end, so nothing moves as they come. With a `heading` it is a titled
+ * A row of the sidebar with its two controls, there while the menu is being
+ * edited (the button at its foot): the grip moves it within its group
+ * (dragged, or with the arrow keys), the eye takes it off the person's own
+ * menu. They lie over the row's end, so nothing moves as they come. With a
+ * `heading` it is a titled
  * group: the controls are the heading's, and move or hide all under it.
  */
 export function MenuRow({
@@ -29,7 +30,7 @@ export function MenuRow({
   rows,
   label,
   chevron = false,
-  off = false,
+  editing = false,
   heading,
   children,
 }: {
@@ -40,8 +41,8 @@ export function MenuRow({
   label: string;
   /** The row ends with its chevron: the controls stand before it. */
   chevron?: boolean;
-  /** Icons alone: no controls. */
-  off?: boolean;
+  /** The menu is being edited: the controls show. */
+  editing?: boolean;
   heading?: ReactNode;
   children: ReactNode;
 }) {
@@ -129,11 +130,11 @@ export function MenuRow({
     moveTo(to);
   };
 
-  const tools = !off && (
+  const tools = editing && (
     <span
       data-slot="menu-row-tools"
       className={cn(
-        'absolute top-1/2 flex -translate-y-1/2 items-center rounded-md bg-sidebar-accent opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100',
+        'absolute top-1/2 flex -translate-y-1/2 items-center rounded-md bg-sidebar-accent',
         chevron ? 'end-7' : 'end-1',
       )}
     >
@@ -168,13 +169,12 @@ export function MenuRow({
       data-menu-group={group}
       className={cn(
         'relative rounded-md data-[dragging]:opacity-60',
-        !heading && 'group/row',
         'data-[drop]:before:absolute data-[drop]:before:inset-x-1 data-[drop]:before:z-10 data-[drop]:before:h-0.5 data-[drop]:before:rounded-full data-[drop]:before:bg-gold',
         'data-[drop=before]:before:-top-px data-[drop=after]:before:-bottom-px',
       )}
     >
       {heading && (
-        <div className="group/row relative">
+        <div className="relative">
           {heading}
           {tools}
         </div>

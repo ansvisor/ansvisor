@@ -1317,6 +1317,9 @@
     "contentPlan": "الخطة",
     "contentEditor": "المحرر",
     "arrange": {
+      "edit": "تعديل القائمة",
+      "editing": "اسحب للنقل، واضغط على العين للإخفاء.",
+      "done": "تم",
       "move": "نقل",
       "moveRow": "انقل {label} بسهمي الأعلى والأسفل",
       "moved": "تم نقل {label}",

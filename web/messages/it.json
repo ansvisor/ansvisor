@@ -1317,6 +1317,9 @@
     "contentPlan": "Piano",
     "contentEditor": "Editor",
     "arrange": {
+      "edit": "Modifica menu",
+      "editing": "Trascina per spostare, premi l’occhio per nascondere.",
+      "done": "Fine",
       "move": "Sposta",
       "moveRow": "Sposta {label} con le frecce su e giù",
       "moved": "{label}: spostamento fatto",

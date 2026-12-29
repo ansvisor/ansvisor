@@ -495,7 +495,7 @@ describe('Sidebar', () => {
     it('has no pin, and its logo goes home as everywhere', async () => {
       useChatRailStore.setState({ open: true });
       await render();
-      expect(container.querySelector('aside button[aria-pressed]')).toBeNull();
+      expect(container.querySelector('aside button[aria-pressed]:not([data-action])')).toBeNull();
       expect(button('Let the sidebar hide')).toBeNull();
       expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
       const logo = () => container.querySelector('aside [data-image]')!.closest('a')!;
@@ -513,7 +513,9 @@ describe('Sidebar', () => {
       expect(aside().className).toContain('w-60');
       expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
       expect(container.querySelector('a[data-nav-item][href="/dashboard/agent"]')).not.toBeNull();
-      expect(container.querySelector('aside button[aria-pressed]')).not.toBeNull();
+      expect(
+        container.querySelector('aside button[aria-pressed]:not([data-action])'),
+      ).not.toBeNull();
     });
   });
   describe('a collapsed sidebar opening over the page (UX audit CH-01)', () => {
@@ -1066,7 +1068,7 @@ describe('Sidebar', () => {
       [null, true], // MCP, a button.
     ];
     await show();
-    expect(parts()).toEqual({ rows, stacked: false, heights: [true, true, true] });
+    expect(parts()).toEqual({ rows, stacked: false, heights: [true, true, true, true] });
     act(() => useSidebarStore.setState({ isCollapsed: true }));
     expect(parts()).toEqual({ rows, stacked: false, heights: [true, true] });
   });
@@ -1253,7 +1255,8 @@ describe('Sidebar', () => {
     const aside = () => container.querySelector('aside')!;
     const button = (label: string) =>
       container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
-    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const pin = () =>
+      container.querySelector<HTMLButtonElement>('aside button[aria-pressed]:not([data-action])');
     const hover = () =>
       act(async () => {
         aside().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -1358,7 +1361,8 @@ describe('Sidebar', () => {
     const room = () => aside().previousElementSibling!;
     const button = (label: string) =>
       container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
-    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const pin = () =>
+      container.querySelector<HTMLButtonElement>('aside button[aria-pressed]:not([data-action])');
     const pinned = () => useSidebarStore.getState().isCollapsed;
 
     afterEach(() => vi.useRealTimers());

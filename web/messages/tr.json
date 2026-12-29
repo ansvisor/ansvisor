@@ -1317,6 +1317,9 @@
     "contentPlan": "Plan",
     "contentEditor": "Düzenleyici",
     "arrange": {
+      "edit": "Menüyü düzenle",
+      "editing": "Taşımak için sürükleyin, gizlemek için göze basın.",
+      "done": "Bitti",
       "move": "Taşı",
       "moveRow": "{label}: yukarı ve aşağı oklarla taşı",
       "moved": "{label} taşındı",

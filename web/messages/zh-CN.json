@@ -1317,6 +1317,9 @@
     "contentPlan": "计划",
     "contentEditor": "编辑器",
     "arrange": {
+      "edit": "编辑菜单",
+      "editing": "拖动可移动，点按眼睛图标可隐藏。",
+      "done": "完成",
       "move": "移动",
       "moveRow": "用上下箭头键移动{label}",
       "moved": "已移动{label}",

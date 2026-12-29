@@ -1317,6 +1317,9 @@
     "contentPlan": "Plan",
     "contentEditor": "Edytor",
     "arrange": {
+      "edit": "Edytuj menu",
+      "editing": "Przeciągnij, aby przenieść; naciśnij oko, aby ukryć.",
+      "done": "Gotowe",
       "move": "Przenieś",
       "moveRow": "Przenieś {label} strzałkami w górę i w dół",
       "moved": "Przeniesiono: {label}",
