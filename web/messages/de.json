@@ -108,6 +108,7 @@
       "peakWeekCitations": "Zitierungen in der stärksten Woche",
       "lastCited": "Zuletzt zitiert",
       "latestWeekCitations": "Zitierungen in der letzten Woche",
+      "previousWeekCitations": "Zitierungen in der Woche davor",
       "decline": "Rückgang (%)",
       "days": "Tage im Rückgang",
       "group": "Gruppe",
@@ -23987,8 +23988,33 @@
         "communitiesEmpty": "Keine Reddit-Community mit diesen Filtern zitiert"
       }
     },
+    "change": {
+      "tab": "Veränderung",
+      "rising": "Steigend",
+      "falling": "Fallend",
+      "readError": "Die steigenden Seiten konnten nicht geladen werden",
+      "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit mehr Zitationen · {yours} eigene",
+      "summaryNone": "Keine Seite hat Zitationen gewonnen",
+      "method": "Eine Seite erscheint, wenn sich ihre Zitationen in den letzten 7 Tracking-Tagen gegenüber den 7 davor mindestens verdoppelt haben. Nötig sind mindestens 5 Zitationen an 3 Tagen. Es zählen nur Prompts, die in beiden Wochen gestellt wurden; neue Prompts wirken also nicht wie ein Anstieg. Verglichen wird auch pro Antwort. Neu: in diesem Zeitraum erstmals zitiert. Erholt sich: steigt, liegt aber noch unter der besten früheren Woche. Gelesen aus den Zitationen, die Ansvisor bereits speichert.",
+      "promptFilterBody": "Entferne den Prompt-Filter, um zu sehen, welche Seiten Zitationen gewonnen haben.",
+      "empty": "Bei keiner Seite haben sich die Zitationen in der letzten Woche verdoppelt",
+      "emptyBody": "Eine Seite erscheint hier, sobald KI sie mindestens doppelt so oft wie in der Vorwoche und mindestens 5-mal zitiert.",
+      "times": "{times}×",
+      "firstTime": "erstmals",
+      "fromNone": "keine in der Vorwoche",
+      "columns": {
+        "now": "Letzte 7 Tage",
+        "prev": "7 Tage davor",
+        "gained": "Zuwachs"
+      },
+      "drawer": {
+        "chart": "Tägliche Zitationen, letzte {days} Tage. Die letzten 7 Tracking-Tage sind grün; ein Tag ohne Lauf ist gestrichelt.",
+        "whereTitle": "Wo sie zulegte",
+        "whereSummary": "{prompts, plural, one {# Prompt} other {# Prompts}} · {platforms, plural, one {# Plattform} other {# Plattformen}}",
+        "readError": "Konnte nicht laden, wo die Seite zulegte"
+      }
+    },
     "decay": {
-      "tab": "Rückgang",
       "readError": "Der Zitationsrückgang konnte nicht geladen werden",
       "filter": {
         "all": "Alle Seiten",
@@ -24002,7 +24028,10 @@
       },
       "status": {
         "stopped": "Gestoppt",
-        "fading": "Rückläufig"
+        "fading": "Rückläufig",
+        "new": "Neu",
+        "rising": "Steigend",
+        "recovering": "Erholt sich"
       },
       "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit Zitationsverlust · {yours} eigene · {lost, plural, one {# Zitation} other {# Zitationen}} weniger pro Woche",
       "summaryNone": "Keine Seite hat Zitationen verloren",
@@ -24011,10 +24040,10 @@
         "widened": "Die letzten 28 Tage: Ein kürzerer Zeitraum reicht nicht, um einen Rückgang zu sehen.",
         "capped": "Die letzten 90 Tage."
       },
-      "promptFilter": "Rückgang betrachtet alle Prompts",
+      "promptFilter": "Diese Liste betrachtet alle Prompts",
       "promptFilterBody": "Entferne den Prompt-Filter, um zu sehen, welche Seiten Zitationen verloren haben.",
       "notEnoughDays": "Noch nicht genug Tracking-Tage",
-      "notEnoughDaysBody": "Rückgang vergleicht zwei Wochen Tracking. Schau nach 14 Tracking-Tagen wieder vorbei oder wähle einen längeren Zeitraum.",
+      "notEnoughDaysBody": "Diese Liste vergleicht zwei Wochen Tracking. Schau nach 14 Tracking-Tagen wieder vorbei oder wähle einen längeren Zeitraum.",
       "empty": "Keine Seite hat in diesem Zeitraum Zitationen verloren",
       "emptyBody": "Jede Seite, die KI in einer Woche mindestens 5-mal zitiert hat, wird noch mit mindestens der Hälfte dieser Rate zitiert. Wähle 90 Tage, um weiter zurückzuschauen.",
       "columns": {
@@ -33901,7 +33930,7 @@
         "title": "Einen längeren Zeitraum ansehen",
         "s1": "Wählen Sie rechts neben den Tabs 30 oder 90 Tage oder <b>{allTime}</b>.",
         "s2": "Drücken Sie <b>{custom}</b> und legen Sie <b>{dateFrom}</b> und <b>{dateTo}</b> für eine Kampagne oder Saison fest.",
-        "s3": "Die Tabellen zählen diese Tage. <b>{decay}</b> braucht einige Wochen, um einen Rückgang zu zeigen.",
+        "s3": "Die Tabellen zählen diese Tage. <b>{citeChange}</b> braucht einige Wochen, um einen Rückgang zu zeigen.",
         "why": "Ein langer Zeitraum zeigt die Seiten, zu denen die KI zurückkehrt, nicht nur die Auswahl eines Tages."
       },
       "vTopUrls": {
@@ -33942,7 +33971,7 @@
       },
       "decay": {
         "title": "Seiten erkennen, die Zitierungen verlieren",
-        "s1": "Öffnen Sie <b>{decay}</b>.",
+        "s1": "Öffnen Sie <b>{citeChange}</b> und dann <b>{falling}</b>.",
         "s2": "Wählen Sie <b>{yours}</b>.",
         "s3": "Klicken Sie auf eine Seite, um zu sehen, wo sie nicht mehr zitiert wird und wer dort jetzt zitiert wird.",
         "why": "So können Sie eine Seite auffrischen, bevor sie aus den Antworten verschwindet."

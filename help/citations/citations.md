@@ -1,8 +1,8 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
+keywords: [citations, favorite sites, starred sites, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, change tab, rising pages, pages cited more, new cited pages, recovering pages, falling pages, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, citations rising, page cited more often, which pages gained citations, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
 updated: 2026-12-29
 last_checked: 2026-12-29
@@ -68,7 +68,7 @@ At the end of **Summary**, this card lists the main forums and review sites of e
 
 ## Top Sources and the source choice
 
-On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
+On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Google vs AI** and **Change**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -144,9 +144,25 @@ Mark the videos that are yours to compare them with the rest:
 
 Admins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column.
 
-## The Decay tab
+## The Change tab
 
-The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:
+The **Change** tab shows which pages AI cites more and which it cites less. Choose **Rising** or **Falling**, then **All pages**, **Yours** or **Competitors**. Click a page for its details. A page that is climbing back can be on both lists.
+
+It needs 14 days of tracking. With 24h or 7d it reads the last 28 days.
+
+## Rising pages
+
+**Rising** lists the pages whose citations at least doubled in the last 7 tracking days, against the 7 before them. A page needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't look like a rise.
+
+- **New**: first cited in this period.
+- **Rising**: cited more than the week before.
+- **Recovering**: rising, but still below its best earlier week in the period.
+
+In a page's details, **Where it rose** lists each prompt and platform that cites it, with its citations before and in the last 7 days. The most gained come first.
+
+## Falling pages
+
+**Falling** lists the cited pages whose citations fell over the period. Each row shows:
 
 - **Peak**: the day the page was cited most, and its citations that week.
 - **Last cited**: the last day an answer cited it.
@@ -154,11 +170,11 @@ The **Decay** tab lists the cited pages whose citations fell over the period. **
 - **Decline**: how far it fell from its best week, and in how many days.
 - **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
 
-A page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
+A page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged.
 
-## A decaying page's details
+## A falling page's details
 
-Click a row on the **Decay** tab to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.
+Click a row under **Falling** to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.
 
 **Where it stopped** lists each prompt and platform whose answers cited the page, with the last day they did and its citations before and in the last 7 days. Where answers stopped citing it, **Cited there now** shows the page those answers cite most since, marked as yours, a competitor's or a third party's. **Still cited** means it was cited there in the last 7 days.
 

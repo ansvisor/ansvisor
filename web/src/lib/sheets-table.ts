@@ -79,6 +79,7 @@ const COLUMN_LABELS: Record<string, string> = {
   peak_week_citations: 'peakWeekCitations',
   last_cited: 'lastCited',
   latest_week_citations: 'latestWeekCitations',
+  previous_week_citations: 'previousWeekCitations',
   decline_pct: 'decline',
   days: 'days',
   label: 'group',

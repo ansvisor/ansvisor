@@ -197,7 +197,12 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     press(2, 'you'),
     at(3, 'tbody a[href*="/dashboard/citations/"]'),
   ],
-  decay: [press(1, 'decay'), press(2, 'yours'), at(3, '[data-decay-page]')],
+  decay: [
+    press(1, 'citeChange'),
+    press(1, 'falling'),
+    press(2, 'yours'),
+    at(3, '[data-decay-page]'),
+  ],
   gaps: [press(1, 'gaps'), seeAt(2, ROW), press(3, 'outreach')],
   google: [
     see(1, 'googleVsAi'),
@@ -478,7 +483,7 @@ export const GUIDE_WALKS: Readonly<Record<string, readonly WalkStop[]>> = {
     press(2, 'sentimentWrong'),
     see(3, 'saveCorrection'),
   ],
-  vCiteRange: [at(1, '[data-preset="90d"]'), at(2, '[data-preset="custom"]'), see(3, 'decay')],
+  vCiteRange: [at(1, '[data-preset="90d"]'), at(2, '[data-preset="custom"]'), see(3, 'citeChange')],
   vTopUrls: [
     at(1, '[data-preset="30d"]'),
     press(1, 'sources'),

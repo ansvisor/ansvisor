@@ -97,6 +97,9 @@ export const VISIBILITY_READS = [
   // Citations › Decay (#3648): the pages AI stopped citing.
   'citationDecay',
   'citationDecayDetail',
+  // Citations › Change: the pages AI cites more than the week before.
+  'citationRise',
+  'citationRiseDetail',
   // Citations › Google vs AI (#3481): Search Console beside the citations, per page.
   'citationGoogleVsAi',
   'hasCitations',
@@ -207,6 +210,9 @@ export const getCitationRedditCommunities = via<typeof citations.getCitationRedd
 export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
 export const getCitationDecayDetail =
   via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
+export const getCitationRise = via<typeof citations.getCitationRise>('citationRise');
+export const getCitationRiseDetail =
+  via<typeof citations.getCitationRiseDetail>('citationRiseDetail');
 export const getCitationGoogleVsAi =
   via<typeof citations.getCitationGoogleVsAi>('citationGoogleVsAi');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');

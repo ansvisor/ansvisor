@@ -35,6 +35,8 @@ const {
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationRise,
+  getCitationRiseDetail,
   getCitationGoogleVsAi,
   getCitationSocial,
   getCitationSocialPrompts,
@@ -58,6 +60,8 @@ const {
   getCitationSocialPrompts: vi.fn(),
   getCitationRedditCommunities: vi.fn(),
   getCitationDecayDetail: vi.fn(),
+  getCitationRise: vi.fn(),
+  getCitationRiseDetail: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
   getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
@@ -79,6 +83,8 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationRise,
+  getCitationRiseDetail,
   getCitationGoogleVsAi,
   getCitationSocial,
   getCitationSocialPrompts,
@@ -342,6 +348,38 @@ const decayList = {
   totals: { pages: 2, yours: 1, lostPerWeek: 32 },
 };
 
+const risePage = (url: string, owner: 'you' | 'competitor', now: number, prev: number) => ({
+  url,
+  domain: new URL(url).hostname,
+  urlIds: [9],
+  title: null,
+  owner,
+  competitor: owner === 'competitor' ? 'Northpeak' : null,
+  status: prev === 0 ? 'new' : 'rising',
+  now,
+  prev,
+  daily: [0, null, 1, 4, 5],
+  nowIndex: 3,
+});
+const riseWeeks = { prevFrom: '2026-12-10', nowFrom: '2026-12-17' };
+const riseList = {
+  status: 'ok',
+  window: decayList.window,
+  weeks: riseWeeks,
+  pages: [
+    risePage('https://northpeak.com/blog/laces', 'competitor', 33, 10),
+    risePage('https://acme.com/guides/insoles', 'you', 9, 0),
+  ],
+  totals: { pages: 2, yours: 1 },
+};
+const riseDetail = {
+  pairs: [
+    { promptId: 'p1', promptText: 'best boot laces', model: 'chatgpt-web', prev: 2, now: 11 },
+  ],
+  prompts: 1,
+  platforms: 1,
+};
+
 const THREAD = 'https://www.reddit.com/r/running/comments/abc123/acme_vs_rival/';
 const socialList: CitationSocial = {
   posts: [
@@ -385,6 +423,8 @@ beforeEach(() => {
   removeYoutubeChannel.mockClear();
   getCitationDecay.mockReset().mockResolvedValue(decayList);
   getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
+  getCitationRise.mockReset().mockResolvedValue(riseList);
+  getCitationRiseDetail.mockReset().mockResolvedValue(riseDetail);
   getCitationGoogleVsAi.mockReset().mockResolvedValue(googleVsAiList);
   getCitationSocial.mockReset().mockResolvedValue(socialList);
   getCitationSocialPrompts.mockReset().mockResolvedValue([
@@ -890,7 +930,7 @@ describe('CitationsPage: Export CSV', () => {
 // Source Types left the card: Source classes above it holds the same shares
 // (owner, 12 Dec 2026). Every tab left exports.
 describe('CitationsPage: Top Sources tabs', () => {
-  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube, Social, Decay and Google vs AI', async () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube, Social, Google vs AI and Change last', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
@@ -901,8 +941,8 @@ describe('CitationsPage: Top Sources tabs', () => {
       messages.citations.page.tabOutreach,
       messages.citations.page.tabYoutube,
       messages.citations.page.tabSocial,
-      messages.citations.decay.tab,
       messages.citations.googleVsAi.tab,
+      messages.citations.change.tab,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
     // The tabs wrap on a narrow card instead of running past its edge
@@ -1610,15 +1650,19 @@ describe('CitationsPage: YouTube', () => {
 });
 
 /**
- * Citations › Decay (#3648): read only once its tab opens, with the tab's
- * filters; Yours and Competitors narrow the list; a failed read says so with
+ * Citations › Change (#3648): Rising first, Falling beside it, each read only
+ * once it opens, with the tab's filters; Yours and Competitors narrow the list; a failed read says so with
  * Retry.
  */
-describe('CitationsPage: Decay', () => {
+describe('CitationsPage: Change', () => {
   const tab = () =>
     [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (el) => el.textContent === 'Decay',
+      (el) => el.textContent === 'Change',
     )!;
+  const openFalling = async () => {
+    await act(async () => tab().click());
+    await act(async () => button('Falling')!.click());
+  };
   const button = (label: string) =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === label);
   const rows = () =>
@@ -1626,12 +1670,53 @@ describe('CitationsPage: Decay', () => {
       (el) => el.dataset.decayPage,
     );
 
-  it('is read when its tab opens, and lists the pages that lost citations', async () => {
+  it('opens on the pages that gained citations, whose pages stays in Falling', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationRise).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationRise).toHaveBeenCalledWith('b1', sharedFilters());
+    expect(getCitationDecay).not.toHaveBeenCalled();
+    const rising = [...container.querySelectorAll<HTMLElement>('[data-rise-page]')];
+    expect(rising.map((el) => el.dataset.risePage)).toEqual([
+      'https://northpeak.com/blog/laces',
+      'https://acme.com/guides/insoles',
+    ]);
+    expect(rising[0].textContent).toContain('+23');
+    expect(rising[0].textContent).toContain('3.3×');
+    expect(rising[1].textContent).toContain('New');
+    expect(rising[1].textContent).toContain('first time');
+    expect(container.textContent).toContain('2 pages gained citations · 1 yours');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+
+    await act(async () => button('Yours')!.click());
+    expect(container.querySelectorAll('[data-rise-page]')).toHaveLength(1);
+    await act(async () => button('Falling')!.click());
+    expect(rows()).toEqual([DECAY_URL]);
+  });
+
+  it("opens a rising page's details: where it rose, over the weeks the list compared", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    await act(async () => tab().click());
+    const row = container.querySelector<HTMLElement>('[data-rise-page]')!;
+    await act(async () => row.click());
+    expect(getCitationRiseDetail).toHaveBeenCalledWith('b1', [9], riseWeeks, sharedFilters());
+    const drawer = document.body.querySelector<HTMLElement>('[data-rise-where]')!;
+    expect(drawer.textContent).toContain('Where it rose');
+    expect(drawer.textContent).toContain('1 prompt · 1 platform');
+    expect(drawer.textContent).toContain('best boot laces');
+    expect(drawer.textContent).toContain('2 → 11');
+  });
+
+  it('reads Falling when it opens, and lists the pages that lost citations', async () => {
     getCitationsOverview.mockResolvedValue(overview(7));
     await render('all');
     expect(getCitationDecay).not.toHaveBeenCalled();
 
-    await act(async () => tab().click());
+    await openFalling();
     expect(getCitationDecay).toHaveBeenCalledTimes(1);
     expect(getCitationDecay).toHaveBeenCalledWith('b1', sharedFilters());
     expect(rows()).toEqual([DECAY_URL, 'https://northpeak.com/blog/tents']);
@@ -1653,7 +1738,7 @@ describe('CitationsPage: Decay', () => {
   it("opens a page's details on its row: where it stopped, and what is cited there now", async () => {
     getCitationsOverview.mockResolvedValue(overview(7));
     await render('all');
-    await act(async () => tab().click());
+    await openFalling();
     expect(getCitationDecayDetail).not.toHaveBeenCalled();
 
     const row = container.querySelector<HTMLElement>(`[data-decay-page="${DECAY_URL}"]`)!;
@@ -1682,7 +1767,7 @@ describe('CitationsPage: Decay', () => {
       totals: { pages: 0, yours: 0, lostPerWeek: 0 },
     });
     await render('all');
-    await act(async () => tab().click());
+    await openFalling();
     expect(container.textContent).toContain('Not enough tracking days yet');
   });
 
@@ -1690,7 +1775,7 @@ describe('CitationsPage: Decay', () => {
     getCitationsOverview.mockResolvedValue(overview(7));
     getCitationDecay.mockRejectedValueOnce(new Error('statement timeout'));
     await render('all');
-    await act(async () => tab().click());
+    await openFalling();
     expect(container.textContent).toContain("Couldn't load the citation decay");
 
     await act(async () => button('Retry')!.click());

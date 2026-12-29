@@ -108,6 +108,7 @@
       "peakWeekCitations": "Zirve haftasındaki atıflar",
       "lastCited": "Son atıf",
       "latestWeekCitations": "Son haftadaki atıflar",
+      "previousWeekCitations": "Önceki haftadaki atıflar",
       "decline": "Düşüş (%)",
       "days": "Düşüşteki gün sayısı",
       "group": "Grup",
@@ -23975,8 +23976,33 @@
         "communitiesEmpty": "Bu filtrelerde atıf alan Reddit topluluğu yok"
       }
     },
+    "change": {
+      "tab": "Değişim",
+      "rising": "Yükselenler",
+      "falling": "Düşenler",
+      "readError": "Yükselen sayfalar yüklenemedi",
+      "summary": "{pages} sayfa atıf kazandı · {yours} tanesi sizin",
+      "summaryNone": "Atıf kazanan sayfa yok",
+      "method": "Bir sayfa, atıfları son 7 takip gününde önceki 7 güne göre en az iki katına çıktığında listelenir. 3 günde en az 5 atıf olmalı. Yalnız iki haftada da sorulan promptlar sayılır; prompt eklemek yükseliş gibi görünmez. Atıflar cevap başına da karşılaştırılır. Yeni: bu dönemde ilk kez atıf aldı. Toparlıyor: artıyor, ama daha önceki en iyi haftasının altında. Ansvisor'ın zaten sakladığı atıflardan okunur.",
+      "promptFilterBody": "Atıf kazanan sayfaları görmek için prompt filtresini kaldırın.",
+      "empty": "Son haftada atıfı iki katına çıkan sayfa yok",
+      "emptyBody": "AI bir sayfaya önceki haftanın en az iki katı ve en az 5 kez atıf yaptığında sayfa burada listelenir.",
+      "times": "{times} kat",
+      "firstTime": "ilk kez",
+      "fromNone": "önceki hafta yoktu",
+      "columns": {
+        "now": "Son 7 gün",
+        "prev": "Önceki 7 gün",
+        "gained": "Artış"
+      },
+      "drawer": {
+        "chart": "Günlük atıflar, son {days} gün. Son 7 takip günü yeşil; tur olmayan gün kesik çizgi.",
+        "whereTitle": "Nerede yükseldi",
+        "whereSummary": "{prompts, plural, other {# prompt}} · {platforms, plural, other {# platform}}",
+        "readError": "Sayfanın nerede yükseldiği yüklenemedi"
+      }
+    },
     "decay": {
-      "tab": "Düşüş",
       "readError": "Atıf düşüşü yüklenemedi",
       "filter": {
         "all": "Tüm sayfalar",
@@ -23990,7 +24016,10 @@
       },
       "status": {
         "stopped": "Durdu",
-        "fading": "Azalıyor"
+        "fading": "Azalıyor",
+        "new": "Yeni",
+        "rising": "Yükseliyor",
+        "recovering": "Toparlıyor"
       },
       "summary": "{pages} sayfa atıf kaybetti · {yours} tanesi sizin · haftada {lost} atıf daha az",
       "summaryNone": "Atıf kaybeden sayfa yok",
@@ -23999,10 +24028,10 @@
         "widened": "Son 28 gün gösteriliyor: daha kısa bir dönem düşüşü görmeye yetmez.",
         "capped": "Son 90 gün gösteriliyor."
       },
-      "promptFilter": "Düşüş tüm promptlara bakar",
+      "promptFilter": "Bu liste tüm promptlara bakar",
       "promptFilterBody": "Atıf kaybeden sayfaları görmek için prompt filtresini kaldırın.",
       "notEnoughDays": "Henüz yeterli takip günü yok",
-      "notEnoughDaysBody": "Düşüş iki haftalık takibi karşılaştırır. 14 günlük takipten sonra tekrar bakın veya daha uzun bir dönem seçin.",
+      "notEnoughDaysBody": "Bu liste iki haftalık takibi karşılaştırır. 14 günlük takipten sonra tekrar bakın veya daha uzun bir dönem seçin.",
       "empty": "Bu dönemde atıf kaybeden sayfa yok",
       "emptyBody": "Bir haftada en az 5 atıf alan her sayfa hâlâ o oranın en az yarısında atıf alıyor. Daha geriye bakmak için 90 günü deneyin.",
       "columns": {
@@ -33889,7 +33918,7 @@
         "title": "Daha uzun bir döneme bakın",
         "s1": "Sekmelerin sağında 30 ya da 90 günü veya <b>{allTime}</b> seçeneğini seçin.",
         "s2": "Bir kampanya ya da sezon için <b>{custom}</b> düğmesine basın, <b>{dateFrom}</b> ve <b>{dateTo}</b> alanlarını doldurun.",
-        "s3": "Tablolar o günleri sayar; <b>{decay}</b> sekmesinin bir düşüşü göstermesi birkaç hafta ister.",
+        "s3": "Tablolar o günleri sayar; <b>{citeChange}</b> sekmesinin bir düşüşü göstermesi birkaç hafta ister.",
         "why": "Uzun bir aralık, AI’nin bir günlük seçimini değil, tekrar döndüğü sayfaları gösterir."
       },
       "vTopUrls": {
@@ -33930,7 +33959,7 @@
       },
       "decay": {
         "title": "Atıf kaybeden sayfaları yakalayın",
-        "s1": "<b>{decay}</b> görünümünü açın.",
+        "s1": "<b>{citeChange}</b> sekmesini, sonra <b>{falling}</b> listesini açın.",
         "s2": "<b>{yours}</b> seçeneğini seçin.",
         "s3": "Nerede durduğunu ve şimdi orada kimin kaynak gösterildiğini görmek için bir sayfaya tıklayın.",
         "why": "Bir sayfayı yanıtlardan tamamen kaybolmadan yenileyebilirsiniz."

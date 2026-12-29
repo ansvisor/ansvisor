@@ -54,7 +54,7 @@ import {
   type CitationYoutube,
   type CitationSocial,
   type CitationDecay,
-  type CitationDecayPage,
+  type CitationRise,
   type CitationGoogleVsAi,
 } from '@/lib/actions/citations';
 import {
@@ -150,8 +150,7 @@ import {
   channelName,
   socialChannelSummaries,
 } from '@/lib/citations/social-channels';
-import { DecayDrawer } from './_decay-drawer';
-import { DecayTab } from './_decay-tab';
+import { ChangeTab, type ChangeView } from './_change-tab';
 import { GoogleVsAiTab } from './_google-vs-ai-tab';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -404,10 +403,13 @@ const SOURCE_TABS = [
   'outreach',
   'youtube',
   'social',
-  'decay',
   'googleVsAi',
+  // The Change tab's two lists.
+  'rising',
+  'decay',
 ] as const;
 type SourceTab = (typeof SOURCE_TABS)[number];
+const isChange = (tab: SourceTab): tab is ChangeView => tab === 'rising' || tab === 'decay';
 
 /** The tab's own tabs (owner, 26 Dec 2026): the sources table first, the figures beside it. */
 const CITATIONS_VIEWS = ['sources', 'summary'] as const;
@@ -1086,9 +1088,9 @@ export default function CitationsPage() {
     [social, socialView.channel],
   );
 
-  // Citations › Decay (#3648): the tab reads its own list; kept here for the export.
+  // Citations › Change (#3648): the tab reads its own lists; kept here for the export.
+  const [rise, setRise] = useState<CitationRise | null>(null);
   const [decay, setDecay] = useState<CitationDecay | null>(null);
-  const [decayPage, setDecayPage] = useState<CitationDecayPage | null>(null);
   // Citations › Google vs AI (#3481): read by the tab; kept here for the export and Chat.
   const [googleVsAi, setGoogleVsAi] = useState<CitationGoogleVsAi | null>(null);
 
@@ -1547,6 +1549,26 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'rising' && rise) {
+      return {
+        headers: [
+          'url',
+          'title',
+          'owner',
+          'status',
+          'latest_week_citations',
+          'previous_week_citations',
+        ],
+        rows: rise.pages.map((p) => ({
+          url: p.url,
+          title: p.title ?? '',
+          owner: p.owner === 'competitor' ? (p.competitor ?? 'competitor') : p.owner,
+          status: p.status,
+          latest_week_citations: p.now,
+          previous_week_citations: p.prev,
+        })),
+      };
+    }
     if (sourceTab === 'decay' && decay) {
       return {
         headers: [
@@ -1612,6 +1634,7 @@ export default function CitationsPage() {
     socialChannels,
     socialPosts,
     t,
+    rise,
     decay,
     googleVsAi,
     youtube,
@@ -1812,6 +1835,7 @@ export default function CitationsPage() {
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
     (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube)) ||
     (sourceTab === 'social' && (socialLoading || socialFailed || !social)) ||
+    (sourceTab === 'rising' && !rise) ||
     (sourceTab === 'decay' && !decay) ||
     (sourceTab === 'googleVsAi' && !googleVsAi?.pages.length);
   const exportDisabled = isExporting || sourceUnread;
@@ -1828,11 +1852,13 @@ export default function CitationsPage() {
 
   // The Sources card's picture: only of a tab that has rows to show.
   const sourceRows =
-    sourceTab === 'decay'
-      ? decay?.pages.length
-      : sourceTab === 'youtube' && youtubeView === 'pages'
-        ? youtubePages.length
-        : tabRows.total;
+    sourceTab === 'rising'
+      ? rise?.pages.length
+      : sourceTab === 'decay'
+        ? decay?.pages.length
+        : sourceTab === 'youtube' && youtubeView === 'pages'
+          ? youtubePages.length
+          : tabRows.total;
   const sourcesShown = !sourceUnread && (sourceRows ?? 0) > 0;
   const imageRange = rangeChipLabel(
     filters.datePreset,
@@ -2029,12 +2055,14 @@ export default function CitationsPage() {
                           </div>
                         )}
                         <Tabs
-                          value={sourceTab}
-                          onValueChange={(v) => openSourceTab(v as SourceTab)}
+                          value={isChange(sourceTab) ? 'change' : sourceTab}
+                          onValueChange={(v) =>
+                            openSourceTab(v === 'change' ? 'rising' : (v as SourceTab))
+                          }
                         >
                           {/* The tabs wrap onto a second line on a narrow card rather
-                      than run past its edge, where Social was cut and Decay
-                      hidden (owner, 24 Dec 2026). */}
+                      than run past its edge, where the last ones were hidden
+                      (owner, 24 Dec 2026). */}
                           <TabsList
                             variant="sub"
                             data-slot="source-tabs"
@@ -2053,8 +2081,8 @@ export default function CitationsPage() {
                             <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
                             <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
                             <TabsTrigger value="social">{t('page.tabSocial')}</TabsTrigger>
-                            <TabsTrigger value="decay">{t('decay.tab')}</TabsTrigger>
                             <TabsTrigger value="googleVsAi">{t('googleVsAi.tab')}</TabsTrigger>
+                            <TabsTrigger value="change">{t('change.tab')}</TabsTrigger>
                           </TabsList>
                           {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
@@ -2199,25 +2227,21 @@ export default function CitationsPage() {
                               brandNames={[brand.name, ...(brand.aliases ?? [])]}
                             />
                           </TabsContent>
-                          <TabsContent value="decay" className="mt-4">
-                            <DecayTab
-                              brandId={activeBrandId ?? ''}
-                              filters={gapFilters}
-                              onLoaded={setDecay}
-                              onOpenPage={setDecayPage}
-                            />
-                            <DecayDrawer
-                              brandId={activeBrandId ?? ''}
-                              filters={gapFilters}
-                              page={decayPage}
-                              onClose={() => setDecayPage(null)}
-                            />
-                          </TabsContent>
                           <TabsContent value="googleVsAi" className="mt-4">
                             <GoogleVsAiTab
                               brandId={activeBrandId ?? ''}
                               filters={gapFilters}
                               onLoaded={setGoogleVsAi}
+                            />
+                          </TabsContent>
+                          <TabsContent value="change" className="mt-4">
+                            <ChangeTab
+                              brandId={activeBrandId ?? ''}
+                              filters={gapFilters}
+                              view={isChange(sourceTab) ? sourceTab : 'rising'}
+                              onView={openSourceTab}
+                              onRise={setRise}
+                              onDecay={setDecay}
                             />
                           </TabsContent>
                         </Tabs>
