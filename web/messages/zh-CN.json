@@ -21316,17 +21316,6 @@
         "promptsAdd": "用 + 添加，我们每天跟踪。",
         "topicsHint": "您尚未跟踪的主题。添加后会自带相应的 Prompt。"
       },
-      "welcome": {
-        "title": "买家向 AI 提出的 {count} 个问题",
-        "body": "最多选择 {max} 个进行跟踪。我们每天向 AI 提问，并展示您与竞争对手相比的位置。",
-        "bodyNoLimit": "选择要跟踪的问题。我们每天向 AI 提问，并展示您与竞争对手相比的位置。",
-        "step1": "用 + 选择对您重要的问题",
-        "step2": "我们每天询问 {platforms}",
-        "step2Any": "我们每天询问各个 AI 平台",
-        "step3": "查看谁被提及，以及该怎么做",
-        "showMe": "带我看看",
-        "lookAround": "我自己看看"
-      },
       "googleKeyword": {
         "searches": "每月{searches}次",
         "tooltip": "在{country}，Google 上每月约有 {searches} 次搜索“{keyword}”。AI 平台不公开自己的数据。"
@@ -35892,6 +35881,110 @@
       "upNext": "接下来",
       "notHere": "您的页面上还没有此项。这可能取决于您的数据、套餐或角色。",
       "openDraft": "此操作需在打开的草稿中进行。请先打开一份草稿。"
+    }
+  },
+  "firstWeek": {
+    "label": "您的第一周",
+    "continue": "继续",
+    "next": "下一步",
+    "finish": "完成",
+    "hide": "隐藏第一周",
+    "close": "关闭",
+    "skipStop": "跳过",
+    "nextStop": "下一个",
+    "gotIt": "知道了",
+    "nameDone": "{name}，已完成",
+    "noKeywordList": "我没有关键词列表，从现成的建议中选择",
+    "names": {
+      "keywords": "关键词",
+      "suggestions": "建议",
+      "tracked": "已跟踪",
+      "overview": "概览",
+      "explore": "探索",
+      "content": "内容",
+      "audit": "审计",
+      "connect": "连接",
+      "plan": "套餐",
+      "team": "团队"
+    },
+    "welcome": {
+      "title": "您的第一周已准备就绪",
+      "body": "{count} 个小步骤，大多不到 10 分钟。下一步始终显示在顶部的栏中。",
+      "pick": {
+        "when": "第 1 天",
+        "title": "选择并跟踪",
+        "body": "添加您的关键词，选择适合您的问题。我们每天收集 AI 的回答。"
+      },
+      "read": {
+        "when": "第 2 – 3 天",
+        "title": "阅读并拓展",
+        "body": "您在哪里被推荐？ChatGPT 还会问什么？"
+      },
+      "act": {
+        "when": "第 4 – 7 天",
+        "title": "采取行动",
+        "body": "撰写内容、审计网站，并连接数据来衡量结果。"
+      },
+      "after": "从第 2 周起，由您自己的数据决定该做什么。",
+      "start": "开始第 1 天"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "输入或粘贴您的关键词",
+          "body": "每行一个。如果列表是文件，请选择上传。"
+        },
+        "group": {
+          "title": "然后点击这里",
+          "body": "我们按主题对关键词分组。在您添加之前，不会跟踪任何内容。"
+        },
+        "prompts": {
+          "title": "分组合适就点击这里",
+          "body": "建议会在一两分钟内出现在列表中。"
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "点击这里：+",
+          "body": "点击 + 的问题会立即开始跟踪。"
+        },
+        "count": {
+          "title": "这里显示您选了多少",
+          "body": "选满 25 个后，我们会收集您的首批回答。请继续选择。"
+        },
+        "more": {
+          "title": "需要更多想法？",
+          "body": "在这里用您的数据、主题或关键词生成新建议。"
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "用筛选缩小范围",
+          "body": "例如，只查看您从未出现的 Prompt。"
+        },
+        "open": {
+          "title": "每一行是一个问题",
+          "body": "点击此按钮查看您在回答中的位置。"
+        },
+        "answer": {
+          "title": "AI 的真实回答",
+          "body": "在这里打开全文：提到了谁，AI 依据了哪些页面。"
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "从这里开始",
+          "body": "您所有 Prompt 的汇总：您在 AI 回答中的可见程度。"
+        },
+        "tabs": {
+          "title": "每个标签页回答一个问题",
+          "body": "{overview}：我们的品牌在 AI 回答中的可见度如何？\n{mentions}：人们如何谈论我们的品牌？\n{citations}：用户被引导到哪些 URL？"
+        },
+        "down": {
+          "title": "向下滚动查看详情",
+          "body": "您的竞争对手、平台和主题都在此页面。可随时回来查看。"
+        }
+      }
     }
   },
   "onboardingGuide": {

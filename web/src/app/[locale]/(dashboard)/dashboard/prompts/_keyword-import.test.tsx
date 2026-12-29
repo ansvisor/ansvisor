@@ -36,6 +36,7 @@ const rules = vi.hoisted(() => ({
 vi.mock('@/lib/actions/prompt-rules', () => rules);
 vi.mock('@/lib/catalog-client', () => catalogClient);
 vi.mock('@/lib/actions/keyword-imports', () => actions);
+vi.mock('@/lib/actions/first-week', () => ({ markFirstWeekStep: vi.fn() }));
 vi.mock('@/lib/prompt-tab-reads', () => actions);
 let usage: AiUsage | null = null;
 vi.mock('@/components/providers/ai-usage-provider', () => ({

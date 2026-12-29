@@ -91,6 +91,7 @@ vi.mock('@/components/providers/plan-provider', async (original) => {
 // Generate by topic's picker reads the brand's topics; its own tests are in _topic-prompts.test.
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn(async () => []) }));
 vi.mock('@/lib/actions/topic', () => topicActions);
+vi.mock('@/lib/actions/first-week', () => ({ markFirstWeekStep: vi.fn() }));
 
 const toast = vi.hoisted(() => ({
   success: vi.fn(),

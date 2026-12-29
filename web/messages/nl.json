@@ -21368,17 +21368,6 @@
         "promptsAdd": "Voeg er een toe met + en we volgen die elke dag.",
         "topicsHint": "Onderwerpen die u nog niet volgt. Voeg er een toe en het komt met eigen prompts."
       },
-      "welcome": {
-        "title": "{count} vragen die uw kopers aan AI stellen",
-        "body": "Kies er maximaal {max} om te volgen. We stellen ze elke dag aan AI en laten zien waar u staat ten opzichte van uw concurrenten.",
-        "bodyNoLimit": "Kies welke u wilt volgen. We stellen ze elke dag aan AI en laten zien waar u staat ten opzichte van uw concurrenten.",
-        "step1": "Kies met + de vragen die voor u belangrijk zijn",
-        "step2": "We vragen het elke dag aan {platforms}",
-        "step2Any": "We vragen het elke dag aan de AI-platforms",
-        "step3": "Zie wie er wordt genoemd en wat u kunt doen",
-        "showMe": "Laat zien",
-        "lookAround": "Ik kijk zelf rond"
-      },
       "googleKeyword": {
         "searches": "{searches}/mnd",
         "tooltip": "Op Google wordt ongeveer {searches} keer per maand naar “{keyword}” gezocht ({country}). AI-platforms delen hun cijfers niet."
@@ -35944,6 +35933,110 @@
       "upNext": "Hierna",
       "notHere": "Dit staat nog niet op uw pagina. Dat kan aan uw gegevens, uw abonnement of uw rol liggen.",
       "openDraft": "Dit doet u in een geopend concept. Open eerst een van uw concepten."
+    }
+  },
+  "firstWeek": {
+    "label": "Uw eerste week",
+    "continue": "Doorgaan",
+    "next": "Volgende stap",
+    "finish": "Voltooien",
+    "hide": "Eerste week verbergen",
+    "close": "Sluiten",
+    "skipStop": "Overslaan",
+    "nextStop": "Volgende",
+    "gotIt": "Begrepen",
+    "nameDone": "{name}, klaar",
+    "noKeywordList": "Ik heb geen zoekwoordenlijst, ik kies uit kant-en-klare suggesties",
+    "names": {
+      "keywords": "Zoekwoorden",
+      "suggestions": "Suggesties",
+      "tracked": "Gevolgd",
+      "overview": "Overzicht",
+      "explore": "Ontdekken",
+      "content": "Content",
+      "audit": "Audit",
+      "connect": "Koppelen",
+      "plan": "Abonnement",
+      "team": "Team"
+    },
+    "welcome": {
+      "title": "Uw eerste week staat klaar",
+      "body": "{count} kleine stappen, de meeste korter dan 10 minuten. De volgende staat altijd in de balk bovenaan.",
+      "pick": {
+        "when": "Dag 1",
+        "title": "Kies en volg",
+        "body": "Voeg uw zoekwoorden toe en kies de vragen die bij u passen. Wij verzamelen de AI-antwoorden elke dag."
+      },
+      "read": {
+        "when": "Dag 2 – 3",
+        "title": "Lees en breid uit",
+        "body": "Waar wordt u aanbevolen? Wat vraagt ChatGPT nog meer?"
+      },
+      "act": {
+        "when": "Dag 4 – 7",
+        "title": "Ga aan de slag",
+        "body": "Schrijf content, controleer uw site en koppel uw data om het resultaat te meten."
+      },
+      "after": "Vanaf week 2 bepalen uw eigen gegevens wat u doet.",
+      "start": "Start dag 1"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Typ of plak uw zoekwoorden",
+          "body": "Eén zoekwoord per regel. Staat uw lijst in een bestand, upload het dan."
+        },
+        "group": {
+          "title": "Klik daarna hier",
+          "body": "We groeperen de zoekwoorden per onderwerp. Niets wordt gevolgd totdat u het toevoegt."
+        },
+        "prompts": {
+          "title": "Kloppen de groepen? Klik dan hier",
+          "body": "De suggesties staan binnen een à twee minuten in uw lijst."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Klik hier: +",
+          "body": "De vraag waarbij u op + klikt, wordt meteen gevolgd."
+        },
+        "count": {
+          "title": "Hier ziet u hoeveel u er koos",
+          "body": "Bij 25 verzamelen we uw eerste antwoorden. Blijf kiezen."
+        },
+        "more": {
+          "title": "Meer ideeën nodig?",
+          "body": "Laat hier nieuwe suggesties schrijven uit uw data, onderwerpen of zoekwoorden."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Verfijn met filters",
+          "body": "Bekijk bijvoorbeeld alleen de Prompts waarin u nooit voorkomt."
+        },
+        "open": {
+          "title": "Elke rij is één vraag",
+          "body": "Klik op deze knop om uw plek in de antwoorden te zien."
+        },
+        "answer": {
+          "title": "Het echte antwoord van AI",
+          "body": "Open hier de volledige tekst: wie wordt genoemd en op welke pagina’s AI zich baseerde."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Begin hier",
+          "body": "Al uw Prompts samen: hoe zichtbaar u bent in AI-antwoorden."
+        },
+        "tabs": {
+          "title": "Elk tabblad beantwoordt één vraag",
+          "body": "{overview}: hoe zichtbaar is ons merk in AI-antwoorden?\n{mentions}: hoe wordt er over ons merk gesproken?\n{citations}: naar welke URL’s worden gebruikers gestuurd?"
+        },
+        "down": {
+          "title": "Scrol omlaag voor de details",
+          "body": "Uw concurrenten, de platforms en uw onderwerpen staan op deze pagina. Kom terug wanneer u wilt."
+        }
+      }
     }
   },
   "onboardingGuide": {

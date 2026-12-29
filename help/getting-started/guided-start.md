@@ -1,45 +1,45 @@
 ---
-title: The guided start
+title: Your first week
 route: /dashboard/prompts/suggestions
-keywords: [add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
+keywords: [first week, first week bar, next step, 7 day plan, add my list, own prompt list, guided start, onboarding guide, show me, skip the guide, first steps, first results are ready, take the tour, product tour, quick tour, tour again, restart the tour, i'll look around]
 synonyms: [show me around, walkthrough, tutorial, onboarding tour]
 plan: starter
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: true
-sources: [web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx, web/src/components/onboarding-guide/guide-windows.tsx]
+sources: [web/src/lib/onboarding/first-week.ts, web/src/components/onboarding-guide/first-week.tsx, web/src/lib/onboarding/guide.ts, web/src/components/onboarding-guide/onboarding-guide.tsx, web/src/components/onboarding-guide/guide-windows.tsx]
 ---
 
-After setup, **Prompt Suggestions** opens with a short window. **Show me** starts the guide: small cards that point at the real buttons, one at a time. **I'll look around** leaves you on the page without it.
+A new brand's first seven days are ten small steps in a bar at the top of every page: **Keywords**, **Suggestions**, **Tracked**, **Overview**, **Explore**, **Content**, **Audit**, **Connect**, **Plan** and **Team**. The next step is marked, and **Continue** takes you to it. Right after setup, a window shows what the week holds; **Start day 1** opens the first step.
 
-## Pick your prompts
+## How a step works
 
-The first cards show **Find New Prompts** and the **+** that starts tracking. Once you press **+**, or **Start picking**, the guide steps aside while you choose. AI is asked each prompt within about a minute; you don't wait for the next day.
+On the first four steps' pages, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished. Nothing is ever pressed for you.
 
-With your first 25 picked, or as many as your plan tracks, the bar under the list counts how many AI has answered. When they are in it says *Your first results are ready*, and **See results** opens **Tracked**.
+## Keywords and suggestions
 
-## If you already have a list
+**Keywords** opens the window for your own list: type or paste one keyword per line, press **Group keywords**, then have prompts written. No list? Press *I have no keyword list, let me pick from ready suggestions*.
 
-Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 25. The line goes away once those are picked.
+On **Suggestions**, press **+** on the questions that fit you. AI is asked each one right away. The bar under the list counts to 25, or as many as your plan tracks, and then how many AI has answered.
 
-## When your first answers arrive
+## If you already have a prompt list
 
-On **Tracked**, the guide points at a prompt's place in AI answers, then at **See AI answers**, where the full text is. The next card is on **Visibility** and says what each tab shows: **Overview**, **Mentions** and **Citations**. On another page, a small bar says *Your first results are ready*; **Show me** takes you there.
+Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 25.
 
-## From the results to the work
+## How steps are ticked
 
-The next card points at **Execution** in the menu. **Open Action Center** starts the work there; **Content** and **Audit** open from the same card. **Keep exploring** closes the guide and leaves you on the page.
+A step is ticked once your brand's data shows it, wherever and by whomever on your team it was done. **Content** needs a page improved, a new page written and one FAQ. **Connect** needs Search Console, Google Analytics, the AI traffic code and, for a store, the product catalog. **Tracked** and **Overview** are ticked once you have been through their cards.
 
-If you opened one, the next card points at **Ask Ansvisor**, for a question about any page.
+## Who sees it
 
-The last window shows where to go next: invite your team, connect your data, competitors, reports and more. A lock marks what opens when your plan starts. **Open my next step** goes to the Action Center.
+Admins and Managers see the bar. **Plan** and **Team** are for Admins. Seven days after the brand was added, the bar goes away by itself.
 
-## Skip it or go back
+## Hide it or bring it back
 
-**Next** goes on, also on a card that asks you to press something. **Back** shows the card before. **Skip**, or the bar's **×**, puts the guide away. Your place is kept in this browser, for each brand.
+The bar's **×** hides it in this browser. To bring it back, open **Guide** in the menu and press **Take the tour**.
 
-## Take it again
+## The tour of an older brand
 
-Open **Guide** in the menu and press **Take the tour**. It is also on Chat Home's welcome card, and in Chat's settings under **Product tour**. A brand with answers starts at **Tracked**; a new one starts at picking prompts.
+After the first week, and for people who can't add prompts, **Take the tour** shows short cards instead: where prompts are tracked, your place in AI answers, the full answers, what each **Visibility** tab shows, and where the work is done. **Next** and **Back** move between them, **Skip** puts them away.

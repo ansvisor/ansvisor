@@ -21372,17 +21372,6 @@
         "promptsAdd": "Ajoutez-en une avec + et nous la suivons chaque jour.",
         "topicsHint": "Des sujets que vous ne suivez pas encore. Ajoutez-en un : il arrive avec ses propres Prompts."
       },
-      "welcome": {
-        "title": "{count} questions que vos acheteurs posent à l’IA",
-        "body": "Choisissez-en jusqu’à {max} à suivre. Nous les posons à l’IA chaque jour et vous montrons où vous en êtes face à vos concurrents.",
-        "bodyNoLimit": "Choisissez celles à suivre. Nous les posons à l’IA chaque jour et vous montrons où vous en êtes face à vos concurrents.",
-        "step1": "Choisissez avec + les questions qui comptent pour vous",
-        "step2": "Nous interrogeons chaque jour {platforms}",
-        "step2Any": "Nous interrogeons les plateformes d’IA chaque jour",
-        "step3": "Voyez qui est cité et quoi faire",
-        "showMe": "Montrez-moi",
-        "lookAround": "Je regarde par moi-même"
-      },
       "googleKeyword": {
         "searches": "{searches}/mois",
         "tooltip": "« {keyword} » est recherché environ {searches} fois par mois sur Google ({country}). Les moteurs d’IA ne partagent pas leurs chiffres."
@@ -35948,6 +35937,110 @@
       "upNext": "À suivre",
       "notHere": "Cet élément n’est pas encore sur votre page. Cela peut dépendre de vos données, de votre offre ou de votre rôle.",
       "openDraft": "Cela se fait dans un brouillon ouvert. Ouvrez d’abord l’un de vos brouillons."
+    }
+  },
+  "firstWeek": {
+    "label": "Votre première semaine",
+    "continue": "Continuer",
+    "next": "Étape suivante",
+    "finish": "Terminer",
+    "hide": "Masquer la première semaine",
+    "close": "Fermer",
+    "skipStop": "Passer",
+    "nextStop": "Suivant",
+    "gotIt": "Compris",
+    "nameDone": "{name}, terminé",
+    "noKeywordList": "Je n’ai pas de liste de mots-clés, je choisis parmi les suggestions prêtes",
+    "names": {
+      "keywords": "Mots-clés",
+      "suggestions": "Suggestions",
+      "tracked": "Suivis",
+      "overview": "Vue d'ensemble",
+      "explore": "Explorer",
+      "content": "Contenu",
+      "audit": "Audit",
+      "connect": "Connexions",
+      "plan": "Forfait",
+      "team": "Équipe"
+    },
+    "welcome": {
+      "title": "Votre première semaine est prête",
+      "body": "{count} petites étapes, la plupart de moins de 10 minutes. La suivante vous attend toujours dans la barre du haut.",
+      "pick": {
+        "when": "Jour 1",
+        "title": "Choisissez et suivez",
+        "body": "Ajoutez vos mots-clés et choisissez les questions qui vous correspondent. Nous collectons les réponses de l’IA chaque jour."
+      },
+      "read": {
+        "when": "Jours 2 – 3",
+        "title": "Lisez et élargissez",
+        "body": "Où êtes-vous recommandé ? Que demande encore ChatGPT ?"
+      },
+      "act": {
+        "when": "Jours 4 – 7",
+        "title": "Passez à l’action",
+        "body": "Rédigez du contenu, auditez votre site et connectez vos données pour mesurer le résultat."
+      },
+      "after": "Dès la semaine 2, vos propres données décident de la suite.",
+      "start": "Commencer le jour 1"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Saisissez ou collez vos mots-clés",
+          "body": "Un mot-clé par ligne. Si votre liste est un fichier, choisissez de l’importer."
+        },
+        "group": {
+          "title": "Puis appuyez ici",
+          "body": "Nous regroupons les mots-clés par sujet. Rien n’est suivi tant que vous ne l’ajoutez pas."
+        },
+        "prompts": {
+          "title": "Si les groupes conviennent, appuyez ici",
+          "body": "Les suggestions arrivent dans votre liste en une à deux minutes."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Appuyez ici : +",
+          "body": "La question sur laquelle vous appuyez + est suivie aussitôt."
+        },
+        "count": {
+          "title": "Votre nombre de choix est ici",
+          "body": "À 25, nous collectons vos premières réponses. Continuez à choisir."
+        },
+        "more": {
+          "title": "Besoin d’autres idées ?",
+          "body": "Faites écrire ici de nouvelles suggestions à partir de vos données, sujets ou mots-clés."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Affinez avec les filtres",
+          "body": "Par exemple, ne voyez que les Prompts où vous n’apparaissez jamais."
+        },
+        "open": {
+          "title": "Chaque ligne est une question",
+          "body": "Appuyez sur ce bouton pour voir votre place dans les réponses."
+        },
+        "answer": {
+          "title": "La vraie réponse de l’IA",
+          "body": "Ouvrez ici le texte complet : qui est cité et sur quelles pages l’IA s’est appuyée."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Commencez ici",
+          "body": "Tous vos Prompts réunis : votre visibilité dans les réponses de l’IA."
+        },
+        "tabs": {
+          "title": "Chaque onglet répond à une question",
+          "body": "{overview} : quelle est la visibilité de notre marque dans les réponses de l’IA ?\n{mentions} : comment parle-t-on de notre marque ?\n{citations} : vers quelles URL les utilisateurs sont-ils dirigés ?"
+        },
+        "down": {
+          "title": "Descendez pour voir le détail",
+          "body": "Vos concurrents, les plateformes et vos sujets sont sur cette page. Revenez quand vous voulez."
+        }
+      }
     }
   },
   "onboardingGuide": {

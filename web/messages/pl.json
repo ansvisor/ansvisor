@@ -21362,17 +21362,6 @@
         "promptsAdd": "Dodaj pytanie przyciskiem +, a będziemy je śledzić codziennie.",
         "topicsHint": "Tematy, których jeszcze nie śledzisz. Dodaj temat, a dostaniesz go z jego promptami."
       },
-      "welcome": {
-        "title": "Pytania, które kupujący zadają AI: {count}",
-        "body": "Wybierz maksymalnie {max} do śledzenia. Codziennie zadajemy je AI i pokazujemy, jak wypadasz na tle konkurencji.",
-        "bodyNoLimit": "Wybierz te, które chcesz śledzić. Codziennie zadajemy je AI i pokazujemy, jak wypadasz na tle konkurencji.",
-        "step1": "Wybierz przyciskiem + pytania, które są dla Ciebie ważne",
-        "step2": "Codziennie pytamy: {platforms}",
-        "step2Any": "Codziennie pytamy platformy AI",
-        "step3": "Zobacz, kto jest wymieniany i co z tym zrobić",
-        "showMe": "Pokaż",
-        "lookAround": "Rozejrzę się"
-      },
       "googleKeyword": {
         "searches": "{searches}/mies.",
         "tooltip": "„{keyword}” wyszukuje się w Google około {searches} razy w miesiącu ({country}). Platformy AI nie udostępniają swoich danych."
@@ -35938,6 +35927,110 @@
       "upNext": "Następne",
       "notHere": "Tego jeszcze nie ma na Twojej stronie. Może to zależeć od danych, planu lub roli.",
       "openDraft": "Działa to w otwartym szkicu. Najpierw otwórz jeden ze swoich szkiców."
+    }
+  },
+  "firstWeek": {
+    "label": "Twój pierwszy tydzień",
+    "continue": "Kontynuuj",
+    "next": "Następny krok",
+    "finish": "Zakończ",
+    "hide": "Ukryj pierwszy tydzień",
+    "close": "Zamknij",
+    "skipStop": "Pomiń",
+    "nextStop": "Dalej",
+    "gotIt": "Rozumiem",
+    "nameDone": "{name}, gotowe",
+    "noKeywordList": "Nie mam listy słów kluczowych, wybiorę z gotowych sugestii",
+    "names": {
+      "keywords": "Słowa kluczowe",
+      "suggestions": "Sugestie",
+      "tracked": "Śledzone",
+      "overview": "Przegląd",
+      "explore": "Odkrywaj",
+      "content": "Treści",
+      "audit": "Audyt",
+      "connect": "Połączenia",
+      "plan": "Plan",
+      "team": "Zespół"
+    },
+    "welcome": {
+      "title": "Twój pierwszy tydzień jest gotowy",
+      "body": "Małe kroki: {count}, większość krótsza niż 10 minut. Następny zawsze czeka na pasku u góry.",
+      "pick": {
+        "when": "Dzień 1",
+        "title": "Wybierz i śledź",
+        "body": "Dodaj słowa kluczowe i wybierz pasujące pytania. Odpowiedzi AI zbieramy codziennie."
+      },
+      "read": {
+        "when": "Dni 2 – 3",
+        "title": "Czytaj i poszerzaj",
+        "body": "Gdzie Cię polecają? O co jeszcze pyta ChatGPT?"
+      },
+      "act": {
+        "when": "Dni 4 – 7",
+        "title": "Działaj",
+        "body": "Pisz treści, sprawdź swoją witrynę i połącz dane, aby zmierzyć wynik."
+      },
+      "after": "Od 2. tygodnia o kolejnych zadaniach decydują Twoje własne dane.",
+      "start": "Zacznij dzień 1"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Wpisz lub wklej słowa kluczowe",
+          "body": "Jedno w wierszu. Jeśli masz listę w pliku, wybierz przesłanie pliku."
+        },
+        "group": {
+          "title": "Potem naciśnij tutaj",
+          "body": "Grupujemy słowa kluczowe według tematu. Nic nie jest śledzone, dopóki tego nie dodasz."
+        },
+        "prompts": {
+          "title": "Jeśli grupy pasują, naciśnij tutaj",
+          "body": "Sugestie pojawią się na liście za minutę lub dwie."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Naciśnij tutaj: +",
+          "body": "Pytanie, przy którym naciśniesz +, jest od razu śledzone."
+        },
+        "count": {
+          "title": "Tu widać, ile wybrano",
+          "body": "Przy 25 zbieramy pierwsze odpowiedzi. Wybieraj dalej."
+        },
+        "more": {
+          "title": "Potrzebujesz więcej pomysłów?",
+          "body": "Tutaj utworzysz nowe sugestie z danych, tematów lub słów kluczowych."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Zawęź filtrami",
+          "body": "Na przykład pokaż tylko Prompty, w których nigdy się nie pojawiasz."
+        },
+        "open": {
+          "title": "Każdy wiersz to jedno pytanie",
+          "body": "Naciśnij ten przycisk, aby zobaczyć swoje miejsce w odpowiedziach."
+        },
+        "answer": {
+          "title": "Prawdziwa odpowiedź AI",
+          "body": "Otwórz tutaj pełny tekst: kto jest wymieniony i na jakich stronach oparła się AI."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Zacznij tutaj",
+          "body": "Wszystkie Twoje Prompty razem: jak widać Cię w odpowiedziach AI."
+        },
+        "tabs": {
+          "title": "Każda karta odpowiada na jedno pytanie",
+          "body": "{overview}: jak widoczna jest nasza marka w odpowiedziach AI?\n{mentions}: jak mówi się o naszej marce?\n{citations}: na jakie adresy URL trafiają użytkownicy?"
+        },
+        "down": {
+          "title": "Przewiń w dół, aby poznać szczegóły",
+          "body": "Konkurenci, platformy i tematy są na tej stronie. Wracaj, kiedy chcesz."
+        }
+      }
     }
   },
   "onboardingGuide": {

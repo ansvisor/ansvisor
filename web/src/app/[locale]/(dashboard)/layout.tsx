@@ -71,6 +71,7 @@ import { planEndOf } from '@/lib/billing/tracking-stopped';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
 import { GuideWalkHost } from '@/components/guide/guide-walk-host';
+import { FirstWeek } from '@/components/onboarding-guide/first-week';
 import { OnboardingGuide } from '@/components/onboarding-guide/onboarding-guide';
 import { InviteNudge } from '@/components/team/invite-nudge';
 import { CatalogReadFinished } from '@/components/layout/catalog-read-finished';
@@ -579,6 +580,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                   <DemoBanner />
                                   <PausedBrandBanner />
                                   <PitchBrandBanner />
+                                  {/* A new brand's first week, one step at a time. */}
+                                  <FirstWeek />
                                   {/* No e-mail choice saved: their optional e-mails are off (#3817). */}
                                   <PickEmailsCard userId={user.id} show={noEmailChoices} />
                                   {/* The only scroll of a page. Relative: what a page places

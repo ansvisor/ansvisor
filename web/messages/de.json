@@ -21372,17 +21372,6 @@
         "promptsAdd": "Fügen Sie eine mit + hinzu, und wir verfolgen sie jeden Tag.",
         "topicsHint": "Themen, die Sie noch nicht verfolgen. Fügen Sie eines hinzu, und es bringt eigene Prompts mit."
       },
-      "welcome": {
-        "title": "{count} Fragen, die Ihre Käufer der KI stellen",
-        "body": "Wählen Sie bis zu {max} zum Tracken aus. Wir stellen sie der KI jeden Tag und zeigen Ihnen, wo Sie gegenüber Ihren Mitbewerbern stehen.",
-        "bodyNoLimit": "Wählen Sie aus, welche Sie tracken möchten. Wir stellen sie der KI jeden Tag und zeigen Ihnen, wo Sie gegenüber Ihren Mitbewerbern stehen.",
-        "step1": "Wählen Sie mit + die Fragen aus, die für Sie wichtig sind",
-        "step2": "Wir fragen jeden Tag {platforms}",
-        "step2Any": "Wir fragen die KI-Plattformen jeden Tag",
-        "step3": "Sehen Sie, wer genannt wird und was Sie tun können",
-        "showMe": "Zeigen",
-        "lookAround": "Ich sehe mich selbst um"
-      },
       "googleKeyword": {
         "searches": "{searches}/Monat",
         "tooltip": "In {country} wird „{keyword}“ etwa {searches} Mal im Monat bei Google gesucht. KI-Plattformen geben ihre Zahlen nicht weiter."
@@ -35948,6 +35937,110 @@
       "upNext": "Als Nächstes",
       "notHere": "Das ist auf Ihrer Seite noch nicht vorhanden. Es kann an Ihren Daten, Ihrem Tarif oder Ihrer Rolle liegen.",
       "openDraft": "Das geht in einem geöffneten Entwurf. Öffnen Sie zuerst einen Ihrer Entwürfe."
+    }
+  },
+  "firstWeek": {
+    "label": "Ihre erste Woche",
+    "continue": "Fortfahren",
+    "next": "Nächster Schritt",
+    "finish": "Fertigstellen",
+    "hide": "Erste Woche ausblenden",
+    "close": "Schließen",
+    "skipStop": "Überspringen",
+    "nextStop": "Weiter",
+    "gotIt": "Verstanden",
+    "nameDone": "{name}, erledigt",
+    "noKeywordList": "Ich habe keine Keyword-Liste und wähle aus fertigen Vorschlägen",
+    "names": {
+      "keywords": "Keywords",
+      "suggestions": "Vorschläge",
+      "tracked": "Getrackt",
+      "overview": "Übersicht",
+      "explore": "Entdecken",
+      "content": "Inhalte",
+      "audit": "Audit",
+      "connect": "Verbinden",
+      "plan": "Tarif",
+      "team": "Team"
+    },
+    "welcome": {
+      "title": "Ihre erste Woche ist bereit",
+      "body": "{count} kleine Schritte, die meisten unter 10 Minuten. Der nächste steht immer in der Leiste oben.",
+      "pick": {
+        "when": "Tag 1",
+        "title": "Auswählen und tracken",
+        "body": "Fügen Sie Ihre Keywords hinzu und wählen Sie passende Fragen. Die KI-Antworten sammeln wir jeden Tag."
+      },
+      "read": {
+        "when": "Tag 2 – 3",
+        "title": "Lesen und erweitern",
+        "body": "Wo werden Sie empfohlen? Was fragt ChatGPT noch?"
+      },
+      "act": {
+        "when": "Tag 4 – 7",
+        "title": "Handeln",
+        "body": "Schreiben Sie Inhalte, prüfen Sie Ihre Website und verbinden Sie Ihre Daten, um das Ergebnis zu messen."
+      },
+      "after": "Ab Woche 2 bestimmen Ihre eigenen Daten, was zu tun ist.",
+      "start": "Tag 1 starten"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Keywords eingeben oder einfügen",
+          "body": "Ein Keyword pro Zeile. Liegt Ihre Liste als Datei vor, laden Sie sie hoch."
+        },
+        "group": {
+          "title": "Dann hier klicken",
+          "body": "Wir gruppieren die Keywords nach Thema. Nichts wird getrackt, bevor Sie es hinzufügen."
+        },
+        "prompts": {
+          "title": "Passen die Gruppen? Dann hier klicken",
+          "body": "Die Vorschläge sind in ein bis zwei Minuten in Ihrer Liste."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Hier klicken: +",
+          "body": "Die Frage, bei der Sie + drücken, wird sofort getrackt."
+        },
+        "count": {
+          "title": "Hier sehen Sie, wie viele Sie gewählt haben",
+          "body": "Bei 25 sammeln wir Ihre ersten Antworten. Wählen Sie weiter."
+        },
+        "more": {
+          "title": "Mehr Ideen?",
+          "body": "Lassen Sie hier neue Vorschläge aus Ihren Daten, Themen oder Keywords schreiben."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Mit Filtern eingrenzen",
+          "body": "Sehen Sie zum Beispiel nur Prompts, bei denen Sie nie vorkommen."
+        },
+        "open": {
+          "title": "Jede Zeile ist eine Frage",
+          "body": "Klicken Sie hier, um Ihren Platz in den Antworten zu sehen."
+        },
+        "answer": {
+          "title": "Die echte Antwort der KI",
+          "body": "Öffnen Sie hier den ganzen Text: wer genannt wird und auf welche Seiten sich die KI stützt."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Beginnen Sie hier",
+          "body": "Alle Ihre Prompts zusammen: wie sichtbar Sie in KI-Antworten sind."
+        },
+        "tabs": {
+          "title": "Jeder Tab beantwortet eine Frage",
+          "body": "{overview}: Wie sichtbar ist unsere Marke in KI-Antworten?\n{mentions}: Wie wird über unsere Marke gesprochen?\n{citations}: Auf welche URLs werden Nutzer geleitet?"
+        },
+        "down": {
+          "title": "Für Details nach unten scrollen",
+          "body": "Ihre Wettbewerber, die Plattformen und Ihre Themen finden Sie auf dieser Seite. Kommen Sie jederzeit zurück."
+        }
+      }
     }
   },
   "onboardingGuide": {

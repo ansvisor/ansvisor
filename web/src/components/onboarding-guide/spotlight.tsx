@@ -80,6 +80,12 @@ export function find(selector: string): HTMLElement | null {
 /** Whether a window or a side panel is over the page. */
 export const isCovered = () => find(COVERS) !== null;
 
+/** Whether what a card would point at is on screen, and not under a window. */
+export function canLight(selector: string): boolean {
+  const el = find(selector);
+  return el !== null && (!isCovered() || el.closest(OVER_COVERS) !== null);
+}
+
 /**
  * Its place in the window, followed as the page moves; null while it isn't
  * there or a window is over it. `target` is a selector, or what finds it: the

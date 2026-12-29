@@ -5,6 +5,7 @@ import type * as dashboards from '@/lib/actions/dashboards';
 import type * as dataHealth from '@/lib/actions/data-health';
 import type * as firstResults from '@/lib/actions/first-results';
 import type * as firstTimes from '@/lib/actions/first-times';
+import type * as firstWeek from '@/lib/actions/first-week';
 import type * as insightsAnswers from '@/lib/actions/insights-answers';
 import type * as changeAlerts from '@/lib/actions/change-alerts';
 import type * as rivalAlerts from '@/lib/actions/rival-alerts';
@@ -53,6 +54,8 @@ export const VISIBILITY_READS = [
   'firstTimes',
   // How far AI is with a new brand's first prompts.
   'firstAnswers',
+  // What a new brand has done of its first week.
+  'firstWeek',
   // Overview's cards and panels.
   'insightsAnswers',
   'insightsBreakdown',
@@ -154,6 +157,7 @@ export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
 export const getChosenFirst = via<typeof chosenFirst.getChosenFirst>('chosenFirst');
 export const getFirstAnswers = via<typeof firstResults.getFirstAnswers>('firstAnswers');
+export const getFirstWeek = via<typeof firstWeek.getFirstWeek>('firstWeek');
 export const getFirstTimes = via<typeof firstTimes.getFirstTimes>('firstTimes');
 // Overview's cards and panels.
 export const getInsightsAnswers = via<typeof insightsAnswers.getInsightsAnswers>('insightsAnswers');

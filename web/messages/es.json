@@ -21366,17 +21366,6 @@
         "promptsAdd": "Añada una con + y la seguimos cada día.",
         "topicsHint": "Temas que aún no sigue. Añada uno y llega con sus propios prompts."
       },
-      "welcome": {
-        "title": "{count} preguntas que sus compradores hacen a la IA",
-        "body": "Elija hasta {max} para seguirlas. Las preguntamos a la IA cada día y le mostramos su posición frente a sus competidores.",
-        "bodyNoLimit": "Elija las que quiera seguir. Las preguntamos a la IA cada día y le mostramos su posición frente a sus competidores.",
-        "step1": "Elija con + las preguntas que le importan",
-        "step2": "Preguntamos cada día a {platforms}",
-        "step2Any": "Preguntamos cada día a las plataformas de IA",
-        "step3": "Vea a quién se nombra y qué hacer al respecto",
-        "showMe": "Mostrar",
-        "lookAround": "Miraré por mi cuenta"
-      },
       "googleKeyword": {
         "searches": "{searches}/mes",
         "tooltip": "«{keyword}» se busca en Google unas {searches} veces al mes ({country}). Los motores de IA no comparten sus cifras."
@@ -35942,6 +35931,110 @@
       "upNext": "A continuación",
       "notHere": "Esto aún no está en su página. Puede depender de sus datos, su plan o su rol.",
       "openDraft": "Esto se hace en un borrador abierto. Abra primero uno de sus borradores."
+    }
+  },
+  "firstWeek": {
+    "label": "Su primera semana",
+    "continue": "Continuar",
+    "next": "Siguiente paso",
+    "finish": "Finalizar",
+    "hide": "Ocultar la primera semana",
+    "close": "Cerrar",
+    "skipStop": "Omitir",
+    "nextStop": "Siguiente",
+    "gotIt": "Entendido",
+    "nameDone": "{name}, hecho",
+    "noKeywordList": "No tengo lista de palabras clave, elegiré entre las sugerencias listas",
+    "names": {
+      "keywords": "Palabras clave",
+      "suggestions": "Sugerencias",
+      "tracked": "Monitorizados",
+      "overview": "Resumen",
+      "explore": "Explorar",
+      "content": "Contenido",
+      "audit": "Auditoría",
+      "connect": "Conectar",
+      "plan": "Plan",
+      "team": "Equipo"
+    },
+    "welcome": {
+      "title": "Su primera semana está lista",
+      "body": "{count} pasos pequeños, casi todos de menos de 10 minutos. El siguiente está siempre en la barra superior.",
+      "pick": {
+        "when": "Día 1",
+        "title": "Elija y monitorice",
+        "body": "Añada sus palabras clave y elija las preguntas que encajan con usted. Recogemos las respuestas de la IA cada día."
+      },
+      "read": {
+        "when": "Días 2 – 3",
+        "title": "Lea y amplíe",
+        "body": "¿Dónde le recomiendan? ¿Qué más pregunta ChatGPT?"
+      },
+      "act": {
+        "when": "Días 4 – 7",
+        "title": "Actúe",
+        "body": "Escriba contenido, audite su sitio y conecte sus datos para medir el resultado."
+      },
+      "after": "Desde la semana 2, sus propios datos deciden qué hacer.",
+      "start": "Empezar el día 1"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Escriba o pegue sus palabras clave",
+          "body": "Una por línea. Si su lista es un archivo, elija subirlo."
+        },
+        "group": {
+          "title": "Después pulse aquí",
+          "body": "Agrupamos las palabras clave por tema. Nada se monitoriza hasta que usted lo añade."
+        },
+        "prompts": {
+          "title": "Si los grupos están bien, pulse aquí",
+          "body": "Las sugerencias llegan a su lista en uno o dos minutos."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Pulse aquí: +",
+          "body": "La pregunta en la que pulse + se monitoriza al momento."
+        },
+        "count": {
+          "title": "Aquí ve cuántas ha elegido",
+          "body": "Al llegar a 25, recogemos sus primeras respuestas. Siga eligiendo."
+        },
+        "more": {
+          "title": "¿Quiere más ideas?",
+          "body": "Genere aquí nuevas sugerencias a partir de sus datos, temas o palabras clave."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Acote con los filtros",
+          "body": "Por ejemplo, vea solo los Prompts en los que nunca aparece."
+        },
+        "open": {
+          "title": "Cada fila es una pregunta",
+          "body": "Pulse este botón para ver su posición en las respuestas."
+        },
+        "answer": {
+          "title": "La respuesta real de la IA",
+          "body": "Abra aquí el texto completo: a quién nombra y en qué páginas se apoyó la IA."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Empiece aquí",
+          "body": "Todos sus Prompts juntos: cuánta visibilidad tiene en las respuestas de la IA."
+        },
+        "tabs": {
+          "title": "Cada pestaña responde a una pregunta",
+          "body": "{overview}: ¿Qué visibilidad tiene nuestra marca en las respuestas de la IA?\n{mentions}: ¿Cómo hablan de nuestra marca?\n{citations}: ¿A qué URL se envía a los usuarios?"
+        },
+        "down": {
+          "title": "Baje para ver el detalle",
+          "body": "Sus competidores, las plataformas y sus temas están en esta página. Vuelva cuando quiera."
+        }
+      }
     }
   },
   "onboardingGuide": {

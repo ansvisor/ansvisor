@@ -34,6 +34,7 @@ import { openDashboards } from '@/lib/actions/dashboards';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
 import { getRunProgress } from '@/lib/actions/run-progress';
 import { getFirstAnswers } from '@/lib/actions/first-results';
+import { getFirstWeek } from '@/lib/actions/first-week';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
@@ -101,6 +102,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   chosenFirst: getChosenFirst,
   firstTimes: getFirstTimes,
   firstAnswers: getFirstAnswers,
+  firstWeek: getFirstWeek,
   insightsAnswers: getInsightsAnswers,
   insightsBreakdown: getInsightsBreakdown,
   insightsBrandChanges: getBrandChanges,

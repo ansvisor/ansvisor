@@ -21347,17 +21347,6 @@
         "promptsAdd": "Add one with + and we track it every day.",
         "topicsHint": "Subjects you don't track yet. Add one and it comes with its own prompts."
       },
-      "welcome": {
-        "title": "Here are {count} questions your buyers ask AI",
-        "body": "Pick up to {max} to track. We ask them to AI every day and show you where you stand against your competitors.",
-        "bodyNoLimit": "Pick the ones to track. We ask them to AI every day and show you where you stand against your competitors.",
-        "step1": "Pick the questions that matter to you with +",
-        "step2": "We ask {platforms} every day",
-        "step2Any": "We ask the AI platforms every day",
-        "step3": "See who gets named, and what to do about it",
-        "showMe": "Show me",
-        "lookAround": "I’ll look around"
-      },
       "googleKeyword": {
         "searches": "{searches}/mo",
         "tooltip": "People in {country} search “{keyword}” on Google about {searches} times a month. AI engines don’t share their numbers."
@@ -35921,6 +35910,110 @@
       "upNext": "Up next",
       "notHere": "This isn't on your page yet. It can depend on your data, your plan or your role.",
       "openDraft": "This works on an open draft. Open one of your drafts first."
+    }
+  },
+  "firstWeek": {
+    "label": "Your first week",
+    "continue": "Continue",
+    "next": "Next step",
+    "finish": "Finish",
+    "hide": "Hide the first week",
+    "close": "Close",
+    "skipStop": "Skip",
+    "nextStop": "Next",
+    "gotIt": "Got it",
+    "nameDone": "{name}, done",
+    "noKeywordList": "I have no keyword list, let me pick from ready suggestions",
+    "names": {
+      "keywords": "Keywords",
+      "suggestions": "Suggestions",
+      "tracked": "Tracked",
+      "overview": "Overview",
+      "explore": "Explore",
+      "content": "Content",
+      "audit": "Audit",
+      "connect": "Connect",
+      "plan": "Plan",
+      "team": "Team"
+    },
+    "welcome": {
+      "title": "Your first week is ready",
+      "body": "{count} small steps, most of them under 10 minutes. The next one always waits in the bar at the top.",
+      "pick": {
+        "when": "Day 1",
+        "title": "Pick and track",
+        "body": "Add your keywords and pick the questions that fit you. We collect AI’s answers every day."
+      },
+      "read": {
+        "when": "Days 2 – 3",
+        "title": "Read and widen",
+        "body": "Where are you recommended? What else does ChatGPT ask?"
+      },
+      "act": {
+        "when": "Days 4 – 7",
+        "title": "Act on it",
+        "body": "Write content, audit your site and connect your data to measure the result."
+      },
+      "after": "From week 2 on, your own data decides what to do.",
+      "start": "Start day 1"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Type or paste your keywords",
+          "body": "One keyword per line. If your list is a file, choose to upload it."
+        },
+        "group": {
+          "title": "Then press here",
+          "body": "We group the keywords by topic. Nothing is tracked until you add it."
+        },
+        "prompts": {
+          "title": "If the groups look right, press here",
+          "body": "The suggestions reach your list in a minute or two."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Press here: +",
+          "body": "The question you press + on is tracked right away."
+        },
+        "count": {
+          "title": "How many you’ve picked is here",
+          "body": "At 25, we collect your first answers. Keep picking."
+        },
+        "more": {
+          "title": "Want more ideas?",
+          "body": "Write new suggestions here, from your data, topics or keywords."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Narrow it down with filters",
+          "body": "For example, see only the prompts where you never come up."
+        },
+        "open": {
+          "title": "Every row is one question",
+          "body": "Press this button to see your place in the answers."
+        },
+        "answer": {
+          "title": "AI’s real answer",
+          "body": "Open the full text here: who is named, and which pages AI relied on."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Start here",
+          "body": "All your prompts together: how visible you are in AI answers."
+        },
+        "tabs": {
+          "title": "Each tab answers one question",
+          "body": "{overview}: How visible is our brand in AI answers?\n{mentions}: How do they talk about our brand?\n{citations}: Which URLs are people sent to?"
+        },
+        "down": {
+          "title": "Scroll down for the detail",
+          "body": "Your competitors, the platforms and your topics are on this page. Come back any time."
+        }
+      }
     }
   },
   "onboardingGuide": {

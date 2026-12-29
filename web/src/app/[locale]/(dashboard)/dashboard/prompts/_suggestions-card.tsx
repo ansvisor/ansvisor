@@ -137,7 +137,9 @@ import { FindCount } from './_find-count';
 import { PromptRulesDialog, PromptRulesLine } from './_prompt-rules';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
-import { FirstListWelcome, FirstListWriting } from './_first-list';
+import { OPEN_KEYWORDS_EVENT } from '@/lib/onboarding/first-week';
+import { FirstWeekWelcome } from '@/components/onboarding-guide/first-week-welcome';
+import { FirstListWriting } from './_first-list';
 import { FirstPromptsBar, OwnListStrip } from './_first-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
@@ -652,6 +654,18 @@ export function SuggestionsCard({
     openKeywords(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canManage]);
+  // The first week's first step, pressed while this page is already open.
+  const onKeywordsAsked = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    onKeywordsAsked.current = () => {
+      if (canManage) openKeywords(null);
+    };
+  });
+  useEffect(() => {
+    const open = () => onKeywordsAsked.current();
+    window.addEventListener(OPEN_KEYWORDS_EVENT, open);
+    return () => window.removeEventListener(OPEN_KEYWORDS_EVENT, open);
+  }, []);
 
   /** By topic's unticked prompts join the list at its top (owner, 2026-12-14). */
   const handleKept = (kept: PromptSuggestion[]) => {
@@ -2064,14 +2078,7 @@ export function SuggestionsCard({
             />
           )}
           {topicFirst.dialog}
-          {!onTopics && loaded && suggestions.length > 0 && room.read && (
-            <FirstListWelcome
-              brandId={brandId}
-              count={suggestions.length}
-              room={room.left}
-              platforms={visibleScrapers.map((e) => e.label)}
-            />
-          )}
+          {!onTopics && loaded && suggestions.length > 0 && <FirstWeekWelcome brandId={brandId} />}
           {rulesOpen && (
             <PromptRulesDialog
               brandId={brandId}
