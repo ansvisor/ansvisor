@@ -22984,6 +22984,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "Nella risposta",
+      "clear": "Cancella",
+      "placeLabel": "Dove compare per primo il tuo nome",
+      "place": {
+        "beginning": "All'inizio",
+        "middle": "A metà",
+        "end": "Alla fine"
+      }
+    },
     "chat": {
       "leastPlatform": "Quale piattaforma IA ci menziona di meno e perché?",
       "insteadOfUs": "Quali concorrenti vengono menzionati al posto nostro?",
@@ -23013,6 +23023,17 @@
       "searchAnswers": "Cerca prompt"
     },
     "overview": {
+      "place": {
+        "title": "Il tuo posto nella risposta",
+        "tip": "Dove compare per primo il tuo nome, per terzi del testo che il lettore vede. I link e l'elenco delle fonti non contano. Le risposte sotto le 60 parole sono escluse. La posizione è un'altra cosa: quanti brand una risposta nomina prima di te.",
+        "countedFrom": "Conteggio dal {day}",
+        "notYet": "Le risposte vengono contate qui a partire dalla prossima esecuzione del monitoraggio.",
+        "lead": "Nel {share} {answers, plural, one {della # risposta che ti nomina} other {delle # risposte che ti nominano}}, il tuo nome compare all'inizio.",
+        "byPlatform": "Per piattaforma",
+        "withCompetitors": "Tu e i tuoi concorrenti",
+        "all": "Mostra tutto",
+        "less": "Mostra meno"
+      },
       "sectionLabel": "Panoramica Menzioni",
       "loadError": "Impossibile caricare la panoramica",
       "unavailable": "I dati delle menzioni non sono ancora disponibili. Appariranno una volta preparati i dati delle menzioni.",

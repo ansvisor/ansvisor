@@ -7,6 +7,7 @@ import { ArrowUpRight, ChevronDown, Copy, ExternalLink, Send, Sparkles } from 'l
 import { toast } from 'sonner';
 import type { Components } from 'react-markdown';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import { AnswerLabels } from '@/components/brand-visibility/answer-labels';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Markdown } from '@/components/ui/markdown-lazy';
@@ -229,6 +230,7 @@ export function ResponseDrawer({
                       : t('positionOnly', { position: row.position })}
                   </span>
                 )}
+                <AnswerLabels place={row.place} />
                 {row.topicName && (
                   <span className={chip}>{t('topic', { topic: row.topicName })}</span>
                 )}

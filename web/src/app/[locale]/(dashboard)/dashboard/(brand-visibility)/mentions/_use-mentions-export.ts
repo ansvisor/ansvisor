@@ -90,6 +90,7 @@ export function useMentionsExport({
   const tBrandVisibility = useTranslations('brandVisibility');
   const tFilters = useTranslations('mentions.filters');
   const tTable = useTranslations('mentions.table');
+  const tNaming = useTranslations('mentions.inAnswer');
   const tSentiment = useTranslations('mentions.overview.sentiment');
   const tHeadline = useTranslations('mentions.overview.headline');
   const tKpi = useTranslations('mentions.overview.kpi');
@@ -159,6 +160,9 @@ export function useMentionsExport({
           ? [{ label: tTable('sentiment'), value: tSentiment(table.sentiment) }]
           : []),
         ...(table.competitor ? [{ label: tTable('coMentioned'), value: competitor }] : []),
+        ...(table.place
+          ? [{ label: tNaming('label'), value: tNaming(`place.${table.place}`) }]
+          : []),
         { label: t('facts.responses'), value: overview.current.answers },
         // The card's Total mentions (every time a response names the brand),
         // then the responses the rows below are.

@@ -22976,6 +22976,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "Yanıtta",
+      "clear": "Temizle",
+      "placeLabel": "Adınızın ilk geçtiği yer",
+      "place": {
+        "beginning": "Başta",
+        "middle": "Ortada",
+        "end": "Sonda"
+      }
+    },
     "chat": {
       "leastPlatform": "Bizden en az bahseden AI platformu hangisi ve neden?",
       "insteadOfUs": "Bizim yerimize hangi rakiplerden bahsediliyor?",
@@ -23005,6 +23015,17 @@
       "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
+      "place": {
+        "title": "AI yanıtında yeriniz",
+        "tip": "Adınızın ilk geçtiği yer, okurun gördüğü metnin üçte birlik dilimlerine göre. Bağlantılar ve kaynak listesi sayılmaz. 60 kelimeden kısa yanıtlar dışarıda kalır. Konum farklıdır: bir yanıtta sizden önce kaç markanın anıldığını gösterir.",
+        "countedFrom": "{day} tarihinden beri sayılıyor",
+        "notYet": "Yanıtlar burada bir sonraki takip çalışmanızdan itibaren sayılır.",
+        "lead": "Sizi anan {answers, plural, one {# yanıtın} other {# yanıtın}} {share} kadarında adınız başta geçiyor.",
+        "byPlatform": "Platforma göre",
+        "withCompetitors": "Siz ve rakipleriniz",
+        "all": "Tümünü göster",
+        "less": "Daha az göster"
+      },
       "sectionLabel": "Bahsedilmelere genel bakış",
       "loadError": "Genel bakış yüklenemedi",
       "unavailable": "Bahsedilme sayıları henüz mevcut değil. Bahsedilmeler verisi hazırlandığında görünecektir.",

@@ -22986,6 +22986,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "Na resposta",
+      "clear": "Limpar",
+      "placeLabel": "Onde seu nome aparece primeiro",
+      "place": {
+        "beginning": "No início",
+        "middle": "No meio",
+        "end": "No fim"
+      }
+    },
     "chat": {
       "leastPlatform": "Qual plataforma de IA nos menciona menos e por quê?",
       "insteadOfUs": "Quais concorrentes são mencionados em vez de nós?",
@@ -23015,6 +23025,17 @@
       "searchAnswers": "Pesquisar Prompts"
     },
     "overview": {
+      "place": {
+        "title": "Seu lugar na resposta",
+        "tip": "Onde seu nome aparece primeiro, por terços do texto que o leitor vê. Links e a lista de fontes não contam. Respostas com menos de 60 palavras ficam de fora. Posição é outra coisa: quantas marcas uma resposta cita antes de você.",
+        "countedFrom": "Contado desde {day}",
+        "notYet": "As respostas são contadas aqui a partir da sua próxima execução de monitoramento.",
+        "lead": "Em {share} {answers, plural, one {da # resposta que cita você} other {das # respostas que citam você}}, seu nome aparece no início.",
+        "byPlatform": "Por plataforma",
+        "withCompetitors": "Você e seus concorrentes",
+        "all": "Mostrar tudo",
+        "less": "Mostrar menos"
+      },
       "sectionLabel": "Visão geral de Menções",
       "loadError": "Não foi possível carregar a visão geral",
       "unavailable": "Os números de Menções ainda não estão disponíveis. Eles aparecerão assim que os dados de Menções forem preparados.",

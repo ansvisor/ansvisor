@@ -160,6 +160,7 @@ describe('the cached reads', () => {
       'citationsOverview',
       'filterOptions',
       'lostPrompts',
+      'mentionsAnswerPlace',
       'mentionsList',
       'mentionsOverview',
       'mentionsPerception',
@@ -195,6 +196,9 @@ describe('the cached reads', () => {
     const now = at('2026-11-20T12:00:00Z');
     expect(key([q, table, 0], now)).not.toEqual(key([q, table, 1], now));
     expect(key([q, { ...table, sort: 'oldest' }, 0], now)).not.toEqual(key([q, table, 0], now));
+    expect(key([q, { ...table, place: 'end' }, 0], now)).not.toEqual(key([q, table, 0], now));
+    // No place chosen keeps the key it had.
+    expect(key([q, { ...table, place: '' }, 0], now)).toEqual(key([q, table, 0], now));
     expect(key([q, null, 0], now)).toBeNull();
   });
 });

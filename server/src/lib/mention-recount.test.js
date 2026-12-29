@@ -217,4 +217,19 @@ describe('recountRow and competitor sentiment (00688)', () => {
     expect(next.competitor_mentions[1]).not.toHaveProperty('sentiment');
     expect(next.competitor_mentions[1]).not.toHaveProperty('sentiment_reason');
   });
+
+  it('writes where each brand first appears, and clears it with the mention', () => {
+    const text = `Acme leads. ${'plain words '.repeat(60)} Rival`;
+    const row = stored(text);
+    const next = recountRow(row, brandInfo, competitors);
+    expect(next.mention_place).toBe('beginning');
+    expect(next.competitor_mentions[0].mention_place).toBe('end');
+    expect(next.competitor_mentions[1]).not.toHaveProperty('mention_place');
+    expect(recountRow(written(row, next), brandInfo, competitors)).toBeNull();
+
+    const gone = { ...written(row, next), response: 'Nobody here.' };
+    const cleared = recountRow(gone, brandInfo, competitors);
+    expect(cleared.mention_place).toBeNull();
+    expect(cleared.competitor_mentions[0]).not.toHaveProperty('mention_place');
+  });
 });

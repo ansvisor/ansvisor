@@ -116,6 +116,7 @@ describe('listMentions', () => {
             mention_count: 2,
             mention_position: 2,
             mentioned_entity_count: 4,
+            mention_place: 'end',
             co_mentioned: [{ competitor_id: 'c1', name: 'Crema Club', mention_position: 1 }],
             response: 'Try **Crema Club** first. Acme Coffee is pricier.',
             group_key: null,
@@ -134,7 +135,13 @@ describe('listMentions', () => {
     const list = await listMentions(
       'b1',
       { from: '2026-10-10T00:00:00.000Z', platform: 'gemini-web' },
-      { ...DEFAULT_MENTIONS_TABLE, sentiment: 'negative', competitor: 'c1', sort: 'co_mentions' },
+      {
+        ...DEFAULT_MENTIONS_TABLE,
+        sentiment: 'negative',
+        competitor: 'c1',
+        sort: 'co_mentions',
+        place: 'end',
+      },
       2,
     );
     expect(rpc).toHaveBeenCalledWith('mentions_list', {
@@ -147,6 +154,7 @@ describe('listMentions', () => {
       p_search: undefined,
       p_sentiment: 'negative',
       p_competitor_id: 'c1',
+      p_place: 'end',
       p_sort: 'co_mentions',
       p_group: undefined,
       p_limit: 100,
@@ -164,6 +172,7 @@ describe('listMentions', () => {
       p_search: undefined,
       p_sentiment: 'negative',
       p_competitor_id: 'c1',
+      p_place: 'end',
     });
     expect(list).toMatchObject({
       total: 214,
@@ -185,6 +194,7 @@ describe('listMentions', () => {
       occurrences: 2,
       position: 2,
       brandsNamed: 4,
+      place: 'end',
       coMentioned: [{ competitorId: 'c1', name: 'Crema Club', position: 1 }],
       excerpt: 'Try Crema Club first. Acme Coffee is pricier.',
       groupKey: null,

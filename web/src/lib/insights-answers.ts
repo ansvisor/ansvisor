@@ -1,3 +1,4 @@
+import { parseAnswerPlace, type AnswerPlace } from '@/lib/answer-place';
 import { mentionExcerpt } from '@/lib/mention-match';
 import type { BreakdownMetric } from '@/lib/insights-breakdown';
 import type { MetricWindow } from '@/lib/insights-windows';
@@ -31,6 +32,8 @@ export interface InsightsAnswer {
   status: AnswerStatus;
   /** The brand's place among the brands the answer names; null when it isn't placed. */
   position: number | null;
+  /** Where in the answer your name first appears; null for a short answer, or one not read yet. */
+  place: AnswerPlace | null;
   excerpt: string;
   /** Sources the answer cited, and how many of them are the brand's own domains. */
   sources: number;
@@ -164,6 +167,12 @@ export function answersUtcDays(
   return days.length > 0 ? { from: days[0], to: days[days.length - 1] } : null;
 }
 
+/** The Answers tab's own filter, on how an answer names you. */
+export interface AnswerNaming {
+  /** Where in the answer your name first appears (#4241). */
+  place?: AnswerPlace | '';
+}
+
 /** One prompt_results row as the action reads it. */
 export interface AnswerRow {
   id: string;
@@ -176,6 +185,7 @@ export interface AnswerRow {
   citations: unknown;
   mention_count: number | null;
   mention_position: number | null;
+  mention_place?: string | null;
   citation_count: number | null;
   prompts?: { text?: string | null } | { text?: string | null }[] | null;
 }
@@ -199,6 +209,7 @@ export function mapAnswerRow(row: AnswerRow, brandTerms: string[]): InsightsAnsw
     createdAt: row.created_at,
     status,
     position: status === 'mentioned' ? (row.mention_position ?? null) : null,
+    place: status === 'mentioned' ? parseAnswerPlace(row.mention_place) : null,
     excerpt: status === 'noAnswer' ? '' : answerExcerpt(response, brandTerms),
     sources: Array.isArray(row.citations) ? row.citations.length : 0,
     ownSources: row.citation_count ?? 0,

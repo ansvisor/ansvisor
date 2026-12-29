@@ -22978,6 +22978,16 @@
     }
   },
   "mentions": {
+    "inAnswer": {
+      "label": "W odpowiedzi",
+      "clear": "Wyczyść",
+      "placeLabel": "Gdzie Twoja nazwa pojawia się po raz pierwszy",
+      "place": {
+        "beginning": "Na początku",
+        "middle": "W środku",
+        "end": "Na końcu"
+      }
+    },
     "chat": {
       "leastPlatform": "Która platforma AI wspomina o nas najrzadziej i dlaczego?",
       "insteadOfUs": "Którzy konkurenci są wymieniani zamiast nas?",
@@ -23007,6 +23017,17 @@
       "searchAnswers": "Szukaj promptów"
     },
     "overview": {
+      "place": {
+        "title": "Twoje miejsce w odpowiedzi",
+        "tip": "Gdzie Twoja nazwa pojawia się po raz pierwszy, według trzech równych części tekstu widocznego dla czytelnika. Linki i lista źródeł się nie liczą. Odpowiedzi poniżej 60 słów są pomijane. Pozycja to coś innego: ile marek odpowiedź wymienia przed Tobą.",
+        "countedFrom": "Liczone od {day}",
+        "notYet": "Odpowiedzi są tu liczone od następnego uruchomienia śledzenia.",
+        "lead": "W {share} {answers, plural, one {z # odpowiedzi, która Cię wymienia,} few {z # odpowiedzi, które Cię wymieniają,} many {z # odpowiedzi, które Cię wymieniają,} other {z # odpowiedzi, które Cię wymieniają,}} Twoja nazwa pojawia się na początku.",
+        "byPlatform": "Według platformy",
+        "withCompetitors": "Ty i Twoi konkurenci",
+        "all": "Pokaż wszystko",
+        "less": "Pokaż mniej"
+      },
       "sectionLabel": "Przegląd wzmianek",
       "loadError": "Nie udało się załadować przeglądu",
       "unavailable": "Dane o wzmiankach nie są jeszcze dostępne. Pojawią się po przetworzeniu danych o wzmiankach.",

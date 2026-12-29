@@ -47,6 +47,7 @@ vi.mock('@/lib/actions/tracking', () => ({
 }));
 vi.mock('@/lib/actions/mentions', () => ({
   getMentionsOverview: reads.getMentionsOverview,
+  getMentionsAnswerPlace: vi.fn(),
   getMentionsPerception: vi.fn(),
   listMentions: reads.listMentions,
 }));

@@ -72,6 +72,7 @@ const row = (over: Partial<MentionRow>): MentionRow => ({
   occurrences: 1,
   position: 2,
   brandsNamed: 3,
+  place: null,
   coMentioned: [{ competitorId: 'c1', name: 'Crema Club', position: 1 }],
   excerpt: 'Crema Club is first; Acme Coffee is pricier.',
   groupKey: null,
@@ -168,7 +169,7 @@ describe('MentionsListTab', () => {
     const [brandId, , table, page] = listMentions.mock.calls[0];
     expect([brandId, table, page]).toEqual([
       'b1',
-      { sentiment: 'negative', competitor: 'c1', sort: 'newest', group: '' },
+      { sentiment: 'negative', competitor: 'c1', place: '', sort: 'newest', group: '' },
       0,
     ]);
     expect(container.textContent).toContain('2 responses · 1 prompt');

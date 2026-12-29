@@ -72,7 +72,7 @@ const ANALYSIS_CONCURRENCY = 5;
 export const ANALYSIS_FAILS_IN_A_ROW = 5;
 
 const ROW_COLUMNS =
-  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, competitor_mentions';
+  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, mention_place, competitor_mentions';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -86,7 +86,7 @@ export function recountRange(today = utcDay(), days = RECOUNT_DAYS) {
  * with them. Throws when one can't be read: counted without its domains or
  * competitors, every answer would lose those mentions and positions.
  */
-async function brandContext(brandId) {
+export async function brandContext(brandId) {
   const [brandRes, domainsRes, competitorsRes, aliases, merged] = await Promise.all([
     supabaseAdmin
       .from('brands')
