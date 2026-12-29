@@ -21892,10 +21892,10 @@
         "status": "Nowe: dodane w ciągu ostatnich 24 godzin. Aktywne: obecnie śledzone. Wstrzymane: nieśledzone.",
         "platforms": "Platformy AI, na których śledzony jest ten Prompt. Najedź na logo, aby zobaczyć nazwę.",
         "work": "Prace nad treścią dla tego promptu.",
-        "visibility": "Wynik od 0 do 100 w okresie: {range}. Wzmianki 60%, cytowania 25%, pozycja 15%.",
-        "mentions": "Jak często odpowiedzi AI wymieniały Twoją markę w okresie: {range}.",
-        "citations": "Jak często odpowiedzi AI cytowały Twoje strony w okresie: {range}.",
-        "positions": "Gdzie odpowiedzi AI średnio wymieniają Twoją markę w okresie: {range}. Im niższa wartość, tym lepiej.",
+        "visibility": "Wynik od 0 do 100 ze wszystkich odpowiedzi ({range}):\ndo 60 punktów: ile odpowiedzi podaje Twoją nazwę\ndo 25 punktów: ile korzysta z Twojej witryny jako źródła\ndo 15 punktów: jak wcześnie pada Twoja nazwa\nOdpowiedzi bez Twojej nazwy obniżają wynik.",
+        "mentions": "Ile razy łącznie odpowiedzi AI podają Twoją nazwę ({range}). Jedna odpowiedź może podać ją kilka razy.",
+        "citations": "Ile razy łącznie odpowiedzi AI korzystają z Twoich stron jako źródła ({range}). Jedna odpowiedź może użyć kilku.",
+        "positions": "Twoje średnie miejsce w odpowiedziach z Twoją nazwą ({range}). Najlepsze jest 1. Odpowiedzi bez Twojej nazwy się nie liczą.",
         "citationPosition": "Średnie miejsce Twojej witryny wśród źródeł odpowiedzi AI, które ją cytują, w okresie: {range}. 1 to pierwsze źródło. Im niższa wartość, tym lepiej.",
         "volume": "Popyt pokazuje, jak często temat tego Promptu jest wyszukiwany w Google w porównaniu z Twoimi innymi Promptami: więcej słupków, więcej wyszukiwań. Najedź na słupki, aby zobaczyć słowa kluczowe Google i ich miesięczne wyszukiwania. To nie jest liczba wyszukiwań w AI.",
         "competition": "Konkurencja w Google Ads dla powiązanych słów kluczowych: Niska, Średnia lub Wysoka.",
@@ -22679,6 +22679,20 @@
     "workFilter": {
       "all": "Wszystkie prace"
     },
+    "scoreCard": {
+      "open": "Widoczność {score}: z czego składa się ten wynik",
+      "title": "Z czego składa się ten wynik",
+      "over": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} · {range}",
+      "named": "Odpowiedzi z Twoją nazwą: {count} z {total}.",
+      "cited": "Odpowiedzi z Twoją witryną jako źródłem: {count} z {total}.",
+      "place": "Jak wcześnie pojawia się Twoja nazwa w tych odpowiedziach.",
+      "placeAverage": "W odpowiedziach z Twoją nazwą Twoje średnie miejsce to {place}.",
+      "placeFew": "Ta część liczy się mało, dopóki niewiele odpowiedzi podaje Twoją nazwę.",
+      "placeNone": "Żadna odpowiedź nie podaje jeszcze Twojej nazwy.",
+      "gapNamed": "Najwięcej punktów do zdobycia: odpowiedzi bez Twojej nazwy ({count}).",
+      "gapCited": "Najwięcej punktów do zdobycia: odpowiedzi bez Twojej witryny jako źródła ({count}).",
+      "gapNone": "Każda odpowiedź podaje Twoją nazwę i korzysta z Twojej witryny jako źródła."
+    },
     "visibilityChange": {
       "up": "Widoczność {now}/100, wzrost z {before} w poprzednim okresie",
       "down": "Widoczność {now}/100, spadek z {before} w poprzednim okresie"
@@ -22706,8 +22720,6 @@
       "actions": "Akcje",
       "citedTitle": "{cited} z {total} docelowych adresów URL zacytowano w odpowiedziach AI",
       "cited": "{cited}/{total} zacytowano",
-      "visibilityTitle": "Wspomniano w {mentioned} z {runs} odpowiedzi ({range}) · zacytowano w {cited}",
-      "visibilityTitleFactor": "Wspomniano w {mentioned} z {runs} odpowiedzi ({range}) · zacytowano w {cited} · współczynnik pozycji {factor}",
       "viewPositions": "Zobacz pozycje dla: {prompt}",
       "morePlatforms": "+{count} więcej",
       "morePlatformsLabel": "Śledzony też na: {names}",

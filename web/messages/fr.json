@@ -21902,10 +21902,10 @@
         "status": "Nouveau : ajouté au cours des dernières 24 heures. Actif : suivi en cours. En pause : non suivi.",
         "platforms": "Les plateformes d'IA sur lesquelles ce Prompt est suivi. Survolez un logo pour voir son nom.",
         "work": "Votre travail de Contenu sur ce prompt.",
-        "visibility": "Score de 0 à 100 sur la période suivante : {range} : mentions 60 %, citations 25 %, position 15 %.",
-        "mentions": "Fréquence à laquelle les réponses de l'IA ont nommé votre marque sur la période suivante : {range}.",
-        "citations": "Fréquence à laquelle les réponses de l'IA ont cité vos pages sur la période suivante : {range}.",
-        "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
+        "visibility": "Score de 0 à 100 sur toutes les réponses ({range}) :\njusqu’à 60 points : combien de réponses vous nomment\njusqu’à 25 points : combien utilisent votre site comme source\njusqu’à 15 points : à quel point vous êtes nommé tôt\nLes réponses qui ne vous nomment pas le font baisser.",
+        "mentions": "Combien de fois les réponses de l’IA vous nomment au total ({range}). Une réponse peut vous nommer plusieurs fois.",
+        "citations": "Combien de fois les réponses de l’IA utilisent vos pages comme source au total ({range}). Une réponse peut en utiliser plusieurs.",
+        "positions": "Votre place moyenne dans les réponses qui vous nomment ({range}). 1 est la meilleure. Les réponses qui ne vous nomment pas ne comptent pas.",
         "citationPosition": "Rang moyen de votre site parmi les sources des réponses de l'IA qui le citent, sur la période suivante : {range}. 1 correspond à la première source. Plus il est bas, mieux c'est.",
         "volume": "La demande indique à quel point le sujet de ce Prompt est recherché sur Google, par rapport à vos autres Prompts : plus de barres, plus de recherches. Survolez les barres pour voir ses mots-clés Google et leurs recherches mensuelles. Ce n'est pas un nombre de recherches IA.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
@@ -22689,6 +22689,20 @@
     "workFilter": {
       "all": "Tout le travail"
     },
+    "scoreCard": {
+      "open": "Visibilité {score} : comment ce score est calculé",
+      "title": "Comment ce score est calculé",
+      "over": "{count, plural, one {# réponse} many {# réponses} other {# réponses}} · {range}",
+      "named": "Votre nom figure dans {count} réponses sur {total}.",
+      "cited": "Votre site est une source dans {count} réponses sur {total}.",
+      "place": "À quel point vous êtes nommé tôt dans ces réponses.",
+      "placeAverage": "Dans les réponses qui vous nomment, votre place moyenne est {place}.",
+      "placeFew": "Cette partie compte peu tant que peu de réponses vous nomment.",
+      "placeNone": "Aucune réponse ne vous nomme encore.",
+      "gapNamed": "Le plus de points à gagner : {count, plural, one {# réponse qui ne vous nomme pas} many {# réponses qui ne vous nomment pas} other {# réponses qui ne vous nomment pas}}.",
+      "gapCited": "Le plus de points à gagner : {count, plural, one {# réponse qui n’utilise pas votre site comme source} many {# réponses qui n’utilisent pas votre site comme source} other {# réponses qui n’utilisent pas votre site comme source}}.",
+      "gapNone": "Chaque réponse vous nomme et utilise votre site comme source."
+    },
     "visibilityChange": {
       "up": "Visibilité {now}/100, en hausse par rapport à {before} sur la période précédente",
       "down": "Visibilité {now}/100, en baisse par rapport à {before} sur la période précédente"
@@ -22716,8 +22730,6 @@
       "actions": "Actions",
       "citedTitle": "{cited} URL cibles sur {total} citées dans les réponses IA",
       "cited": "{cited}/{total} citées",
-      "visibilityTitle": "Mentionné dans {mentioned} réponses sur {runs} ({range}) · cité dans {cited}",
-      "visibilityTitleFactor": "Mentionné dans {mentioned} réponses sur {runs} ({range}) · cité dans {cited} · facteur de position {factor}",
       "viewPositions": "Voir les positions de {prompt}",
       "morePlatforms": "+{count} de plus",
       "morePlatformsLabel": "Suivi aussi sur : {names}",

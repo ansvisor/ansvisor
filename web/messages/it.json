@@ -21898,10 +21898,10 @@
         "status": "Nuovo: aggiunto nelle ultime 24 ore. Attivo: attualmente monitorato. In pausa: non monitorato.",
         "platforms": "Le piattaforme di IA su cui questo Prompt è monitorato. Passa sopra un logo per vederne il nome.",
         "work": "Il tuo lavoro sui Contenuti per questo prompt.",
-        "visibility": "Punteggio da 0 a 100 nell'intervallo {range}: menzioni 60%, citazioni 25%, posizione 15%.",
-        "mentions": "Frequenza con cui le risposte dell'IA hanno menzionato il tuo brand nell'intervallo {range}.",
-        "citations": "Frequenza con cui le risposte dell'IA hanno citato le tue pagine nell'intervallo {range}.",
-        "positions": "Posizione media in cui le risposte dell'IA menzionano il tuo brand nell'intervallo {range}. Più bassa è, meglio è.",
+        "visibility": "Punteggio da 0 a 100 su tutte le risposte ({range}):\nfino a 60 punti: quante risposte ti nominano\nfino a 25 punti: quante usano il tuo sito come fonte\nfino a 15 punti: quanto presto vieni nominato\nLe risposte che non ti nominano lo abbassano.",
+        "mentions": "Quante volte in totale le risposte dell’IA ti nominano ({range}). Una risposta può nominarti più volte.",
+        "citations": "Quante volte in totale le risposte dell’IA usano le tue pagine come fonte ({range}). Una risposta può usarne più di una.",
+        "positions": "La tua posizione media nelle risposte che ti nominano ({range}). 1 è la migliore. Le risposte che non ti nominano non contano.",
         "citationPosition": "Posizione media del tuo sito tra le fonti delle risposte dell'IA che lo citano, nell'intervallo {range}. 1 è la prima fonte. Più bassa è, meglio è.",
         "volume": "La domanda indica quanto l'argomento di questo Prompt viene cercato su Google, rispetto agli altri tuoi Prompt: più barre, più ricerche. Passa sopra le barre per vedere le sue parole chiave Google e le ricerche mensili. Non è un conteggio di ricerche con l'AI.",
         "competition": "Concorrenza di Google Ads per le relative parole chiave: Bassa, Media o Alta.",
@@ -22685,6 +22685,20 @@
     "workFilter": {
       "all": "Tutto il lavoro"
     },
+    "scoreCard": {
+      "open": "Visibilità {score}: come si forma questo punteggio",
+      "title": "Come si forma questo punteggio",
+      "over": "{count, plural, one {# risposta} many {# risposte} other {# risposte}} · {range}",
+      "named": "Il tuo nome compare in {count} risposte su {total}.",
+      "cited": "Il tuo sito è una fonte in {count} risposte su {total}.",
+      "place": "Quanto presto vieni nominato in quelle risposte.",
+      "placeAverage": "Nelle risposte che ti nominano, la tua posizione media è {place}.",
+      "placeFew": "Questa parte conta poco finché poche risposte ti nominano.",
+      "placeNone": "Nessuna risposta ti nomina ancora.",
+      "gapNamed": "Dove puoi guadagnare più punti: {count, plural, one {# risposta che non ti nomina} many {# risposte che non ti nominano} other {# risposte che non ti nominano}}.",
+      "gapCited": "Dove puoi guadagnare più punti: {count, plural, one {# risposta che non usa il tuo sito come fonte} many {# risposte che non usano il tuo sito come fonte} other {# risposte che non usano il tuo sito come fonte}}.",
+      "gapNone": "Ogni risposta ti nomina e usa il tuo sito come fonte."
+    },
     "visibilityChange": {
       "up": "Visibilità {now}/100, in salita da {before} nel periodo precedente",
       "down": "Visibilità {now}/100, in calo da {before} nel periodo precedente"
@@ -22712,8 +22726,6 @@
       "actions": "Azioni",
       "citedTitle": "{cited} URL di destinazione su {total} citati nelle risposte IA",
       "cited": "{cited}/{total} citati",
-      "visibilityTitle": "Menzionato in {mentioned} risposte su {runs} ({range}) · citato in {cited}",
-      "visibilityTitleFactor": "Menzionato in {mentioned} risposte su {runs} ({range}) · citato in {cited} · fattore di posizione {factor}",
       "viewPositions": "Vedi le posizioni di {prompt}",
       "morePlatforms": "+{count} altre",
       "morePlatformsLabel": "Monitorato anche su: {names}",

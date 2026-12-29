@@ -21891,10 +21891,10 @@
         "status": "新規: 過去24時間以内に追加。アクティブ: 追跡中。一時停止: 追跡停止中。",
         "platforms": "このPromptを追跡しているAIプラットフォームです。ロゴにカーソルを合わせると名前が表示されます。",
         "work": "このPromptに対するコンテンツ施策です。",
-        "visibility": "{range}の0〜100のスコア（言及 60%、引用 25%、掲載順位 15%）。",
-        "mentions": "{range}でAIの回答があなたのブランドに言及した頻度です。",
-        "citations": "{range}でAIの回答があなたのページを引用した頻度です。",
-        "positions": "{range}でAIの回答があなたのブランドに言及した平均順位です。数字が小さいほど優れています。",
+        "visibility": "すべての回答から計算した0～100のスコア（{range}）：\n最大60点：名前が出る回答の数\n最大25点：サイトを情報源にする回答の数\n最大15点：名前がどれだけ早く出るか\n名前が出ない回答はスコアを下げます。",
+        "mentions": "AIの回答に名前が出た合計回数です（{range}）。1件の回答に複数回出ることがあります。",
+        "citations": "AIの回答でページが情報源になった合計回数です（{range}）。1件の回答で複数回になることがあります。",
+        "positions": "名前が出た回答での平均順位です（{range}）。1位が最高です。名前が出ない回答は数えません。",
         "citationPosition": "{range}で、あなたのサイトを引用したAI回答の出典の中で、サイトが平均何番目に表示されたかです。1は最初の出典です。数字が小さいほど優れています。",
         "volume": "需要は、このPromptのトピックがほかのPromptと比べてGoogleでどれだけ検索されているかを示します。バーが多いほど検索が多くなります。バーにカーソルを合わせると、Googleキーワードと月間検索数が表示されます。AI検索の回数ではありません。",
         "competition": "キーワードのGoogle広告の競合度: 低、中、高。",
@@ -22678,6 +22678,20 @@
     "workFilter": {
       "all": "すべての作業"
     },
+    "scoreCard": {
+      "open": "可視性{score}：スコアの内訳",
+      "title": "スコアの内訳",
+      "over": "{count}件の回答 · {range}",
+      "named": "{total}件中{count}件の回答に名前が出ています。",
+      "cited": "{total}件中{count}件の回答でサイトが情報源になっています。",
+      "place": "その回答の中でどれだけ早く名前が出るか。",
+      "placeAverage": "名前が出た回答での平均順位は{place}位です。",
+      "placeFew": "名前が出る回答が少ないうちは、この部分の影響は小さくなります。",
+      "placeNone": "名前が出た回答はまだありません。",
+      "gapNamed": "最も点を伸ばせるところ：名前が出ていない{count}件の回答。",
+      "gapCited": "最も点を伸ばせるところ：サイトが情報源になっていない{count}件の回答。",
+      "gapNone": "すべての回答に名前が出て、サイトが情報源になっています。"
+    },
     "visibilityChange": {
       "up": "可視性 {now}/100、前の期間の{before}から上昇",
       "down": "可視性 {now}/100、前の期間の{before}から低下"
@@ -22705,8 +22719,6 @@
       "actions": "操作",
       "citedTitle": "{total}件のターゲットURLのうち{cited}件がAI回答で引用",
       "cited": "{cited}/{total}件引用",
-      "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用",
-      "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor}",
       "viewPositions": "{prompt}の順位を表示",
       "morePlatforms": "+{count} 件",
       "morePlatformsLabel": "ほかの追跡先: {names}",

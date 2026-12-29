@@ -21902,10 +21902,10 @@
         "status": "Neu: in den letzten 24 Stunden hinzugefügt. Aktiv: wird getrackt. Pausiert: wird nicht getrackt.",
         "platforms": "Die KI-Plattformen, auf denen dieser Prompt getrackt wird. Fahren Sie über ein Logo, um den Namen zu sehen.",
         "work": "Ihre Inhalte-Arbeit an diesem Prompt.",
-        "visibility": "Wert von 0 bis 100 über den {range}: Erwähnungen 60 %, Zitierungen 25 %, Position 15 %.",
-        "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",
-        "citations": "Wie oft KI-Antworten Ihre Seiten über den {range} zitiert haben.",
-        "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
+        "visibility": "Wert von 0 bis 100 über alle Antworten ({range}):\nbis zu 60 Punkte: wie viele Antworten Sie nennen\nbis zu 25 Punkte: wie viele Ihre Website als Quelle nutzen\nbis zu 15 Punkte: wie früh Sie genannt werden\nAntworten, die Sie nicht nennen, senken den Wert.",
+        "mentions": "Wie oft KI-Antworten Sie insgesamt nennen ({range}). Eine Antwort kann Sie mehrmals nennen.",
+        "citations": "Wie oft KI-Antworten Ihre Seiten insgesamt als Quelle nutzen ({range}). Eine Antwort kann mehrere nutzen.",
+        "positions": "Ihr durchschnittlicher Platz in den Antworten, die Sie nennen ({range}). 1 ist am besten. Antworten ohne Ihren Namen zählen nicht.",
         "citationPosition": "An welcher Stelle Ihre Website unter den Quellen der KI-Antworten steht, die sie zitieren, durchschnittlich über den {range}. 1 ist die erste Quelle. Niedriger ist besser.",
         "volume": "Nachfrage zeigt, wie oft das Thema dieses Prompts bei Google gesucht wird, verglichen mit Ihren anderen Prompts: mehr Balken, mehr Suchen. Fahren Sie über die Balken, um die Google-Keywords und ihre monatlichen Suchen zu sehen. Es ist keine Zahl von KI-Suchen.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
@@ -22689,6 +22689,20 @@
     "workFilter": {
       "all": "Alle Arbeit"
     },
+    "scoreCard": {
+      "open": "Sichtbarkeit {score}: So setzt sich der Wert zusammen",
+      "title": "So setzt sich der Wert zusammen",
+      "over": "{count, plural, one {# Antwort} other {# Antworten}} · {range}",
+      "named": "Ihr Name steht in {count} von {total} Antworten.",
+      "cited": "Ihre Website ist in {count} von {total} Antworten eine Quelle.",
+      "place": "Wie früh Sie in diesen Antworten genannt werden.",
+      "placeAverage": "In den Antworten, die Sie nennen, stehen Sie im Schnitt auf Platz {place}.",
+      "placeFew": "Dieser Teil zählt wenig, solange nur wenige Antworten Sie nennen.",
+      "placeNone": "Noch nennt Sie keine Antwort.",
+      "gapNamed": "Die meisten Punkte bringt: {count, plural, one {# Antwort, die Sie nicht nennt} other {# Antworten, die Sie nicht nennen}}.",
+      "gapCited": "Die meisten Punkte bringt: {count, plural, one {# Antwort ohne Ihre Website als Quelle} other {# Antworten ohne Ihre Website als Quelle}}.",
+      "gapNone": "Jede Antwort nennt Sie und nutzt Ihre Website als Quelle."
+    },
     "visibilityChange": {
       "up": "Sichtbarkeit {now}/100, gestiegen von {before} im Zeitraum davor",
       "down": "Sichtbarkeit {now}/100, gesunken von {before} im Zeitraum davor"
@@ -22716,8 +22730,6 @@
       "actions": "Aktionen",
       "citedTitle": "{cited} von {total} Ziel-URLs in KI-Antworten zitiert",
       "cited": "{cited}/{total} zitiert",
-      "visibilityTitle": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert",
-      "visibilityTitleFactor": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Positionsfaktor {factor}",
       "viewPositions": "Positionen für {prompt} ansehen",
       "morePlatforms": "+{count} weitere",
       "morePlatformsLabel": "Auch verfolgt auf: {names}",

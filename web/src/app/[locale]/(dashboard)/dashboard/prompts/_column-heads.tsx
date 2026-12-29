@@ -53,7 +53,7 @@ export function InfoTip({ content, inHeader = false }: { content: string; inHead
         createPortal(
           <div
             style={{ left: pos.x, top: pos.y, transform: 'translateX(-50%)' }}
-            className="pointer-events-none fixed z-[9999] w-56 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
+            className="pointer-events-none fixed z-[9999] w-64 rounded-md border bg-popover px-3 py-2 text-xs whitespace-pre-line text-popover-foreground shadow-md"
           >
             {content}
           </div>,

@@ -21896,10 +21896,10 @@
         "status": "Nuevo: añadido en las últimas 24 horas. Activo: en seguimiento. En pausa: sin seguimiento.",
         "platforms": "Las plataformas de IA en las que se monitoriza este Prompt. Pase el cursor sobre un logo para ver su nombre.",
         "work": "Su trabajo de Contenido en este prompt.",
-        "visibility": "Puntuación de 0 a 100 durante el {range}: menciones 60 %, citas 25 %, posición 15 %.",
-        "mentions": "Con qué frecuencia las respuestas de IA mencionaron su marca durante el {range}.",
-        "citations": "Con qué frecuencia las respuestas de IA citaron sus páginas durante el {range}.",
-        "positions": "Dónde mencionan su marca las respuestas de IA, en promedio, durante el {range}. Cuanto más bajo, mejor.",
+        "visibility": "Puntuación de 0 a 100 sobre todas las respuestas ({range}):\nhasta 60 puntos: cuántas respuestas le nombran\nhasta 25 puntos: cuántas usan su sitio como fuente\nhasta 15 puntos: lo pronto que se le nombra\nLas respuestas que no le nombran la bajan.",
+        "mentions": "Cuántas veces le nombran en total las respuestas de IA ({range}). Una respuesta puede nombrarle más de una vez.",
+        "citations": "Cuántas veces usan sus páginas como fuente en total las respuestas de IA ({range}). Una respuesta puede usar más de una.",
+        "positions": "Su puesto medio en las respuestas que le nombran ({range}). El 1 es el mejor. Las que no le nombran no cuentan.",
         "citationPosition": "Dónde se sitúa su sitio entre las fuentes de las respuestas de IA que lo citan, en promedio, durante el {range}. 1 es la primera fuente. Cuanto más bajo, mejor.",
         "volume": "La demanda muestra cuánto se busca en Google el tema de este Prompt, en comparación con sus otros Prompts: más barras, más búsquedas. Pase el cursor por las barras para ver sus palabras clave de Google y sus búsquedas mensuales. No es un recuento de búsquedas con IA.",
         "competition": "Competencia en Google Ads para sus palabras clave: Baja, Media o Alta.",
@@ -22683,6 +22683,20 @@
     "workFilter": {
       "all": "Todo el trabajo"
     },
+    "scoreCard": {
+      "open": "Visibilidad {score}: cómo se forma esta puntuación",
+      "title": "Cómo se forma esta puntuación",
+      "over": "{count, plural, one {# respuesta} many {# respuestas} other {# respuestas}} · {range}",
+      "named": "Su nombre aparece en {count} de {total} respuestas.",
+      "cited": "Su sitio es una fuente en {count} de {total} respuestas.",
+      "place": "Lo pronto que se le nombra en esas respuestas.",
+      "placeAverage": "En las respuestas que le nombran, su puesto medio es el {place}.",
+      "placeFew": "Esta parte cuenta poco mientras pocas respuestas le nombren.",
+      "placeNone": "Ninguna respuesta le nombra todavía.",
+      "gapNamed": "Donde más puntos puede ganar: {count, plural, one {# respuesta que no le nombra} many {# respuestas que no le nombran} other {# respuestas que no le nombran}}.",
+      "gapCited": "Donde más puntos puede ganar: {count, plural, one {# respuesta que no usa su sitio como fuente} many {# respuestas que no usan su sitio como fuente} other {# respuestas que no usan su sitio como fuente}}.",
+      "gapNone": "Todas las respuestas le nombran y usan su sitio como fuente."
+    },
     "visibilityChange": {
       "up": "Visibilidad {now}/100, por encima de {before} del periodo anterior",
       "down": "Visibilidad {now}/100, por debajo de {before} del periodo anterior"
@@ -22710,8 +22724,6 @@
       "actions": "Acciones",
       "citedTitle": "{cited} de {total} URL objetivo citadas en respuestas de IA",
       "cited": "{cited}/{total} citadas",
-      "visibilityTitle": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited}",
-      "visibilityTitleFactor": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited} · factor de posición {factor}",
       "viewPositions": "Ver posiciones de {prompt}",
       "morePlatforms": "+{count} más",
       "morePlatformsLabel": "También se sigue en: {names}",
