@@ -255,6 +255,7 @@ export function OpportunitiesTable({
                   <TableHead className="w-8 pe-0">
                     <Checkbox
                       aria-label={t('selectAll')}
+                      data-guide="audit-ticks"
                       disabled={selectable.length === 0}
                       checked={
                         ticked === 0 ? false : ticked === selectable.length ? true : 'indeterminate'

@@ -36053,7 +36053,61 @@
           "title": "Scroll down for the detail",
           "body": "Your competitors, the platforms and your topics are on this page. Come back any time."
         }
+      },
+      "content": {
+        "new": {
+          "title": "New ideas start here",
+          "body": "Opportunities are the gaps in AI’s answers. New ones arrive by themselves; ask for more with this button."
+        },
+        "open": {
+          "title": "Open an opportunity",
+          "body": "Press its title to see why it matters and what to write."
+        },
+        "brief": {
+          "title": "Start with the brief",
+          "body": "“{brief}” lists what the page should cover. Give it to your writer, or go straight on."
+        },
+        "send": {
+          "title": "Working in your own tools?",
+          "body": "From this menu you can send the opportunity to your own system by webhook."
+        },
+        "write": {
+          "title": "Have it written",
+          "body": "“{write}” prepares the brief and the draft together. Nothing is published without you.\nThis step is done once you have improved a page, written a new one and written an FAQ."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Enter a page and press “{run}”",
+          "body": "Your own address is already there; you can type any page. We check whether AI can open, read and use it."
+        },
+        "open": {
+          "title": "Open a result",
+          "body": "Audited pages are listed under {pages}. Press one to see its details."
+        },
+        "example": {
+          "title": "This is what a result looks like",
+          "body": "There’s no result to show yet. Once a page is audited, you see its score and what to fix, like this."
+        },
+        "score": {
+          "title": "The page’s score",
+          "body": "What passed, what needs attention and what failed are counted here."
+        },
+        "fixes": {
+          "title": "The details are below",
+          "body": "See what to fix, and the score of each part. Start with what failed."
+        },
+        "bulk": {
+          "title": "Audit many pages at once",
+          "body": "Under {issues}, tick the pages and start them together. The box at the top ticks the whole list."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Example",
+      "ok": "AI bots can open the page",
+      "warn": "The first paragraph doesn’t answer the question",
+      "bad": "No author or date on the page"
     }
   },
   "onboardingGuide": {

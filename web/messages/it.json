@@ -36076,7 +36076,61 @@
           "title": "Scorri in basso per i dettagli",
           "body": "Concorrenti, piattaforme e argomenti sono in questa pagina. Torna quando vuoi."
         }
+      },
+      "content": {
+        "new": {
+          "title": "Le nuove idee partono da qui",
+          "body": "Le opportunità sono i vuoti nelle risposte dell’IA. Arrivano da sole; con questo pulsante puoi chiederne altre."
+        },
+        "open": {
+          "title": "Apri un’opportunità",
+          "body": "Premi il titolo per vedere perché conta e cosa scrivere."
+        },
+        "brief": {
+          "title": "Prima il brief",
+          "body": "“{brief}” elenca cosa deve trattare la pagina. Dallo a chi scrive o prosegui subito."
+        },
+        "send": {
+          "title": "Usi i tuoi strumenti?",
+          "body": "Da questo menu puoi inviare l’opportunità al tuo sistema tramite webhook."
+        },
+        "write": {
+          "title": "Falla scrivere",
+          "body": "“{write}” prepara insieme il brief e la bozza. Nulla viene pubblicato senza di te.\nQuesto passaggio è completo quando hai migliorato una pagina, scritto una nuova pagina e una FAQ."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Inserisci una pagina e premi “{run}”",
+          "body": "Il tuo indirizzo è già inserito; puoi scrivere qualsiasi pagina. Controlliamo se l’IA riesce ad aprirla, leggerla e usarla."
+        },
+        "open": {
+          "title": "Apri un risultato",
+          "body": "Le pagine analizzate sono in {pages}. Premi una pagina per vederne i dettagli."
+        },
+        "example": {
+          "title": "Ecco come appare un risultato",
+          "body": "Non c’è ancora un risultato da mostrare. Dopo l’audit di una pagina vedrai il punteggio e cosa correggere, come qui."
+        },
+        "score": {
+          "title": "Il punteggio della pagina",
+          "body": "Qui si contano gli elementi superati, da controllare e non superati."
+        },
+        "fixes": {
+          "title": "I dettagli sono più sotto",
+          "body": "Guarda cosa correggere e il punteggio di ogni parte. Inizia da ciò che non è superato."
+        },
+        "bulk": {
+          "title": "Analizza molte pagine insieme",
+          "body": "In {issues}, seleziona le pagine e avviale insieme. La casella in alto seleziona tutta la lista."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Esempio",
+      "ok": "I bot IA possono aprire la pagina",
+      "warn": "Il primo paragrafo non risponde alla domanda",
+      "bad": "Nessun autore né data nella pagina"
     }
   },
   "onboardingGuide": {

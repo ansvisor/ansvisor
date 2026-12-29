@@ -36078,7 +36078,61 @@
           "title": "Role para baixo para ver os detalhes",
           "body": "Seus concorrentes, as plataformas e seus temas estão nesta página. Volte quando quiser."
         }
+      },
+      "content": {
+        "new": {
+          "title": "As novas ideias começam aqui",
+          "body": "Oportunidades são as lacunas nas respostas da IA. Novas chegam sozinhas; peça mais com este botão."
+        },
+        "open": {
+          "title": "Abra uma oportunidade",
+          "body": "Clique no título para ver por que ela importa e o que escrever."
+        },
+        "brief": {
+          "title": "Primeiro, o brief",
+          "body": "“{brief}” lista o que a página deve cobrir. Entregue a quem escreve ou siga direto."
+        },
+        "send": {
+          "title": "Usa suas próprias ferramentas?",
+          "body": "Por este menu você envia a oportunidade ao seu sistema por webhook."
+        },
+        "write": {
+          "title": "Peça para escrever",
+          "body": "“{write}” prepara o brief e o rascunho juntos. Nada é publicado sem você.\nEsta etapa termina quando você melhorar uma página, escrever uma nova e criar um FAQ."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Digite uma página e clique em “{run}”",
+          "body": "Seu endereço já está preenchido; você pode digitar qualquer página. Verificamos se a IA consegue abrir, ler e usar a página."
+        },
+        "open": {
+          "title": "Abra um resultado",
+          "body": "As páginas auditadas ficam em {pages}. Clique em uma para ver os detalhes."
+        },
+        "example": {
+          "title": "É assim que um resultado aparece",
+          "body": "Ainda não há resultado para mostrar. Quando uma página for auditada, você verá a pontuação e o que corrigir, como aqui."
+        },
+        "score": {
+          "title": "A pontuação da página",
+          "body": "Aqui contamos o que passou, o que precisa de atenção e o que falhou."
+        },
+        "fixes": {
+          "title": "Os detalhes estão abaixo",
+          "body": "Veja o que corrigir e a pontuação de cada parte. Comece pelo que falhou."
+        },
+        "bulk": {
+          "title": "Audite muitas páginas de uma vez",
+          "body": "Em {issues}, marque as páginas e inicie todas juntas. A caixa do topo marca a lista inteira."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Exemplo",
+      "ok": "Os bots de IA conseguem abrir a página",
+      "warn": "O primeiro parágrafo não responde à pergunta",
+      "bad": "Não há autor nem data na página"
     }
   },
   "onboardingGuide": {

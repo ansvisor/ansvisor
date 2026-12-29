@@ -147,6 +147,7 @@ export function OpportunityActions({
               size="sm"
               onClick={brief.onGenerate}
               disabled={brief.generating || brief.blockedReason !== null}
+              data-guide="opportunity-brief"
               className="gap-2"
             >
               {brief.generating ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
@@ -184,6 +185,7 @@ export function OpportunityActions({
                 className="gap-2"
                 onClick={content.onWriteThis}
                 disabled={draftId === undefined}
+                data-guide="opportunity-write"
                 title={t('writeThis.menuHint')}
               >
                 {draftId === undefined ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
@@ -220,6 +222,7 @@ export function OpportunityActions({
         <DropdownMenuTrigger
           className="inline-flex h-8 w-8 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           aria-label={t('moreActions')}
+          data-guide="opportunity-more"
         >
           <MoreHorizontal className="h-4 w-4" />
         </DropdownMenuTrigger>

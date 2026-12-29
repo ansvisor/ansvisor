@@ -380,6 +380,7 @@ function OpportunityTextCell({
       <button
         type="button"
         onClick={onOpen}
+        data-guide="opportunity"
         className="block min-w-0 flex-1 text-start hover:underline"
       >
         <ClampedText
@@ -1106,6 +1107,7 @@ export default function ContentPage() {
       <Button
         onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
         disabled={generating || loading || limitReached}
+        data-guide="new-opportunities"
         className="gap-2"
       >
         {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
