@@ -30973,15 +30973,14 @@
         },
         "site_audit": {
           "name": "Audit del sito",
-          "note": "Impostazione del cliente: Impostazioni › Audit del sito",
+          "note": "Il limite conta anche gli audit avviati dal cliente. Disattivare ferma solo quelli automatici.",
           "runs": "Secondo la pianificazione del cliente"
         }
       },
       "noCap": "Nessun limite",
       "capLabel": "Limite mensile per {job}",
       "switchLabel": "{job} attivo",
-      "perBrand": "Per brand",
-      "customer": "Cliente",
+      "sentimentOff": "Disattivato per {off} su {total, plural, one {# brand} other {# brand}} · imposta per brand",
       "footer": "Disattivo: il processo non viene eseguito per questo account. Un limite lo ferma per il resto del mese (opportunità, attività o esecuzioni, a seconda di come conta ogni processo). Il monitoraggio stesso si controlla con Ferma su ogni brand.",
       "save": "Salva",
       "saving": "Salvataggio…",
@@ -31053,6 +31052,8 @@
       "saved": "{limit} impostato a {value}.",
       "reset": "{limit} è tornato al predefinito del piano.",
       "note": "Abbassare un limite non rimuove nulla di ciò che il cliente ha già aggiunto; non potrà aggiungere altro finché non scende sotto il limite. I componenti aggiuntivi acquistati si sommano.",
+      "platformsPick": "Piattaforme che questo account può monitorare",
+      "platformsHint": "Vengono proposte ai nuovi prompt. Un prompt mantiene le sue piattaforme: quella rimossa qui non viene più interrogata dalla prossima esecuzione; quella aggiunta va scelta per quel prompt.",
       "rows": {
         "maxBrands": "Brand",
         "maxPrompts": "Prompt",

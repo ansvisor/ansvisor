@@ -93,6 +93,8 @@ const OPEN_ACTIONS: Record<string, string> = {
     "Ansvisor staff only (STAFF_EMAILS): adds or changes a workspace's company sign-in in Supabase Auth and sso_connections; nothing that runs or costs",
   'staff-sso.ts:removeSsoConnection':
     "Ansvisor staff only (STAFF_EMAILS): removes a workspace's company sign-in; people keep their accounts; nothing that runs or costs",
+  'staff-accounts.ts:setPlanPlatforms':
+    "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's AI platforms in plan_overrides, a column the client may not write",
   'staff-accounts.ts:setPlanLimit':
     "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's own limits in plan_overrides, a column the client may not write; nothing that runs or costs",
   // The staff Sentiment page (00622): the API analyses again the answers saved

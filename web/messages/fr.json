@@ -30977,15 +30977,14 @@
         },
         "site_audit": {
           "name": "Audit de site",
-          "note": "Paramètre du client : Paramètres › Audit de site",
+          "note": "La limite compte aussi les audits lancés par le client. Désactiver n’arrête que les audits automatiques.",
           "runs": "Selon le calendrier du client"
         }
       },
       "noCap": "Sans plafond",
       "capLabel": "Plafond mensuel pour {job}",
       "switchLabel": "{job} activée",
-      "perBrand": "Par marque",
-      "customer": "Client",
+      "sentimentOff": "Désactivé pour {off} sur {total, plural, one {# marque} other {# marques}} · régler par marque",
       "footer": "Désactivée : la tâche ne s’exécute pas pour ce compte. Un plafond l’arrête pour le reste du mois (opportunités, tâches ou exécutions, selon ce que chaque tâche compte). Le suivi lui-même se contrôle avec Arrêter sur chaque marque.",
       "save": "Enregistrer",
       "saving": "Enregistrement…",
@@ -31057,6 +31056,8 @@
       "saved": "{limit} défini sur {value}.",
       "reset": "{limit} est revenu à la valeur du forfait.",
       "note": "Baisser une limite ne retire rien de ce que le client a déjà ajouté ; il ne peut plus rien ajouter tant qu’il ne repasse pas en dessous. Les options qu’il a achetées s’ajoutent par-dessus.",
+      "platformsPick": "Plateformes que ce compte peut suivre",
+      "platformsHint": "Elles sont proposées aux nouveaux prompts. Un prompt garde ses plateformes : une plateforme retirée ici n’est plus interrogée dès la prochaine exécution ; une plateforme ajoutée doit être choisie pour ce prompt.",
       "rows": {
         "maxBrands": "Marques",
         "maxPrompts": "Prompts",

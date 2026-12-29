@@ -1,4 +1,4 @@
-import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
+import { ALL_MODELS, ALL_SCRAPERS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import type { PlanLimits } from '@/config/plans';
 import { wholeModels } from '@/lib/model-families';
 import { platformFamily, platformName } from '@/lib/signals/names';
@@ -257,7 +257,7 @@ type PlatformLimits = Pick<PlanLimits, 'allowedScrapers' | 'allowedModels'>;
 export function planPlatforms(limits: PlatformLimits | null | undefined): PlanPlatforms | null {
   if (!limits || (!limits.allowedScrapers && !limits.allowedModels)) return null;
   const scrapers = limits.allowedScrapers
-    ? ALL_SCRAPERS.filter((s) => limits.allowedScrapers!.includes(s.id)).map((s) => s.id)
+    ? PROMPT_SCRAPERS.filter((s) => limits.allowedScrapers!.includes(s.id)).map((s) => s.id)
     : ALL_SCRAPERS.map((s) => s.id);
   const models = limits.allowedModels
     ? ALL_MODELS.filter((m) => limits.allowedModels!.includes(m.id)).map((m) => m.id)

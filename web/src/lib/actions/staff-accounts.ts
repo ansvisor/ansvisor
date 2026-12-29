@@ -23,6 +23,10 @@ import {
   overrideValueOf,
   withOverride,
   type OverrideKey,
+  overridesOf,
+  ownPlatformsOf,
+  parsePlatforms,
+  withPlatforms,
 } from '@/lib/staff-plan-overrides';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -547,7 +551,7 @@ export async function startAccount(orgId: string): Promise<StaffAccountResult> {
 
 /**
  * Sets one of a hand-made Enterprise contract's own limits (scale PR 8):
- * brands, prompts, AI platforms, team members or domains per brand, in
+ * brands, prompts, team members or domains per brand, in
  * organizations.plan_overrides over the Enterprise plan's; null removes it,
  * and the plan's applies again. Every other key there is kept. Only on
  * Enterprise without a contract plan: a contract plan's limits are its
@@ -593,6 +597,59 @@ export async function setPlanLimit(
   if (error) throw new Error(error.message);
 
   await logChange(org.id, email, 'plan_limit_changed', { [key]: before }, { [key]: value });
+  revalidate(org.id);
+  return { ok: true };
+}
+
+/**
+ * Sets the AI platforms of a hand-made Enterprise contract (owner, 29 Dec
+ * 2026), in organizations.plan_overrides; null gives back the plan's. New
+ * prompts are offered these. A prompt keeps the platforms it has: one taken
+ * off here isn't asked from the next run, one added has to be picked for it.
+ * The same accounts as setPlanLimit, logged the same way.
+ */
+export async function setPlanPlatforms(
+  orgId: string,
+  input: string[] | null,
+): Promise<StaffAccountResult> {
+  const email = await staffEmail();
+  const platforms = input === null ? null : parsePlatforms(input);
+  if (!isUuid(orgId) || (input !== null && !platforms)) return refuse('invalid');
+
+  const { data, error: readError } = await supabaseAdmin
+    .from('organizations')
+    .select('id, plan, contract_plan, plan_overrides')
+    .eq('id', orgId)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  const org = data as {
+    id: string;
+    plan: string | null;
+    contract_plan: string | null;
+    plan_overrides: unknown;
+  } | null;
+  if (!org) return refuse('not_found');
+  if (org.plan !== 'enterprise' || contractPlanOf(org)) return refuse('not_hand_made_enterprise');
+
+  const before = ownPlatformsOf(org.plan_overrides);
+  const next = withPlatforms(org.plan_overrides, platforms);
+  const kept = overridesOf(org.plan_overrides);
+  if (JSON.stringify(next ?? {}) === JSON.stringify(kept)) return { ok: true };
+
+  const { error } = await supabaseAdmin
+    .from('organizations')
+    .update({ plan_overrides: next })
+    .eq('id', org.id)
+    .eq('plan', 'enterprise');
+  if (error) throw new Error(error.message);
+
+  await logChange(
+    org.id,
+    email,
+    'plan_limit_changed',
+    { allowedScrapers: before },
+    { allowedScrapers: platforms },
+  );
   revalidate(org.id);
   return { ok: true };
 }

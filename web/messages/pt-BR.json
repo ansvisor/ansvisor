@@ -30975,15 +30975,14 @@
         },
         "site_audit": {
           "name": "Auditoria do site",
-          "note": "Configuração do cliente: Configurações › Auditoria do site",
+          "note": "O limite também conta as auditorias iniciadas pelo cliente. Desativar interrompe só as automáticas.",
           "runs": "Na programação do cliente"
         }
       },
       "noCap": "Sem limite",
       "capLabel": "Limite mensal de {job}",
       "switchLabel": "{job} ativada",
-      "perBrand": "Por marca",
-      "customer": "Cliente",
+      "sentimentOff": "Desativado em {off} de {total, plural, one {# marca} other {# marcas}} · ajustar por marca",
       "footer": "Desativada: a tarefa não roda para esta conta. Um limite a interrompe pelo resto do mês (oportunidades, tarefas ou execuções, conforme cada tarefa conta). O monitoramento em si é controlado por Parar em cada marca.",
       "save": "Salvar",
       "saving": "Salvando…",
@@ -31055,6 +31054,8 @@
       "saved": "{limit} definido como {value}.",
       "reset": "{limit} voltou ao padrão do plano.",
       "note": "Reduzir um limite não remove nada que o cliente já adicionou; ele só não pode adicionar mais até ficar abaixo do limite. Os complementos comprados são somados.",
+      "platformsPick": "Plataformas que esta conta pode acompanhar",
+      "platformsHint": "Elas são oferecidas aos novos prompts. Um prompt mantém as plataformas dele: a que você remover aqui deixa de ser consultada a partir da próxima execução; a que você adicionar precisa ser escolhida nesse prompt.",
       "rows": {
         "maxBrands": "Marcas",
         "maxPrompts": "Prompts",

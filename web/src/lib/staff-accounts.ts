@@ -7,6 +7,7 @@ import { getOrgLocationUsage, promptLocationCount } from '@/lib/prompt-locations
 import {
   AUTOMATION_JOBS,
   JOB_LEDGER_FEATURE,
+  sentimentOn,
   settingsFromStored,
   type AutomationJob,
   type AutomationJobs,
@@ -648,12 +649,18 @@ export async function loadAutomationJobs(
 ): Promise<AutomationJobs | null> {
   if (!isUuid(id)) return null;
   const since = new Date(now.getTime() - USAGE_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const [org, ledger] = await Promise.all([
+  const [org, ledger, brands] = await Promise.all([
     supabaseAdmin.from('organizations').select('automation_settings').eq('id', id).maybeSingle(),
     supabaseAdmin.rpc('staff_ai_usage_by_feature', { p_organization_id: id, p_since: since }),
+    supabaseAdmin
+      .from('brands')
+      .select('sentiment_enabled')
+      .eq('organization_id', id)
+      .eq('is_demo', false),
   ]);
   if (org.error) throw new Error(org.error.message);
   if (ledger.error) throw new Error(ledger.error.message);
+  if (brands.error) throw new Error(brands.error.message);
   if (!org.data) return null;
   const byFeature = new Map<string, JobUsage>();
   for (const row of (ledger.data ?? []) as {
@@ -668,12 +675,15 @@ export async function loadAutomationJobs(
     const feature = JOB_LEDGER_FEATURE[job];
     usage[job] = feature ? (byFeature.get(feature) ?? { uses: 0, costUsd: 0 }) : null;
   }
-  return {
-    settings: settingsFromStored(
-      (org.data as { automation_settings?: unknown }).automation_settings,
-    ),
-    usage,
+  const settings = settingsFromStored(
+    (org.data as { automation_settings?: unknown }).automation_settings,
+  );
+  const sentimentBrands = {
+    total: (brands.data ?? []).length,
+    off: (brands.data ?? []).filter((b) => b.sentiment_enabled === false).length,
   };
+  settings.sentiment.enabled = sentimentOn(settings, sentimentBrands);
+  return { settings, usage, sentimentBrands };
 }
 
 /** A workspace's runs per day (00638), for its staff page. */

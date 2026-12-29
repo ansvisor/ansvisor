@@ -123,14 +123,16 @@ export function boughtSlots(value: unknown): Record<string, number> {
 export function withSlots(plan: Plan, addOnSlots: unknown): Plan {
   if (plan.limits.maxPrompts < 0) return plan;
   const slots = includedSlots(plan.limits);
-  for (const [id, extra] of Object.entries(boughtSlots(addOnSlots))) {
-    slots[id] = (slots[id] ?? 0) + extra;
-  }
+  const bought = boughtSlots(addOnSlots);
+  for (const [id, extra] of Object.entries(bought)) slots[id] = (slots[id] ?? 0) + extra;
+  // An account's own list of platforms (staff-plan-overrides.ts) covers the bought ones too.
+  const own = plan.limits.allowedScrapers;
   return {
     ...plan,
     slots,
     limits: {
       ...plan.limits,
+      ...(own ? { allowedScrapers: [...new Set([...own, ...Object.keys(bought)])] } : {}),
       maxPrompts: Math.max(plan.limits.maxPrompts, ...Object.values(slots)),
     },
   };
