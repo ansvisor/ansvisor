@@ -298,7 +298,7 @@ export function FillPromptsDialog({
 function Head({ title, about }: { title: string; about?: React.ReactNode }) {
   return (
     <DialogHeader className="px-5 pt-5 pb-3">
-      <DialogTitle>{title}</DialogTitle>
+      <DialogTitle className="pe-6">{title}</DialogTitle>
       {about ? <DialogDescription>{about}</DialogDescription> : null}
     </DialogHeader>
   );
@@ -685,7 +685,7 @@ function ReviewStep({
             aria-pressed={only === source}
             onClick={() => setOnly(source)}
             className={cn(
-              'flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs whitespace-nowrap',
+              'flex min-h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-start text-xs',
               only === source ? 'border-gold bg-gold/12 font-medium' : 'text-muted-foreground',
             )}
           >
