@@ -13283,7 +13283,7 @@
       "empty": "Ancora nessun Prompt monitorato su una piattaforma di IA in questo periodo.",
       "emptyPaused": "Il tracciamento di questo brand è in pausa, quindi non sono attese risposte in questo periodo.",
       "loadFailed": "Impossibile caricare lo stato dei dati",
-      "footnote": "Attese = Prompt monitorati oggi × località × giorni dall'aggiunta di ciascun Prompt. Un giorno senza risposta conta come non monitorato, mai come non menzionato.",
+      "footnote": "Attese = Prompt monitorati oggi × località × giorni dall'aggiunta di ciascun Prompt. Il giorno in cui un Prompt viene aggiunto conta solo se è stato monitorato quel giorno. Un giorno senza risposta conta come non monitorato, mai come non menzionato.",
       "pausedNote": "Un Prompt messo in pausa per un periodo può risultare mancante in quei giorni. Le risposte di oggi contano man mano che arrivano, mai come mancanti.",
       "runNote": "Le ultime 24 ore contano l'ultima esecuzione completata e i prompt monitorati dopo: una risposta che non è arrivata conta come mancante.",
       "scopePrompts": "{prompts, plural, one {# prompt} other {# prompt}}",

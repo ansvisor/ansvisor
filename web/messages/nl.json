@@ -13283,7 +13283,7 @@
       "empty": "Nog geen gevolgde Prompts op een AI-platform in deze periode.",
       "emptyPaused": "Tracking voor dit merk is gepauzeerd, dus in deze periode worden geen antwoorden verwacht.",
       "loadFailed": "Gegevensgezondheid kon niet worden geladen",
-      "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
+      "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. De dag waarop een Prompt wordt toegevoegd, telt alleen als die dag gevolgd is. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
       "pausedNote": "Een Prompt die een tijd gepauzeerd was, kan op die dagen als ontbrekend verschijnen. De antwoorden van vandaag tellen zodra ze binnenkomen, nooit als ontbrekend.",
       "runNote": "De laatste 24 uur tellen de laatste voltooide run en de prompts die daarna zijn gevolgd: een antwoord dat niet binnenkwam, telt als ontbrekend.",
       "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",

@@ -13262,7 +13262,7 @@
       "empty": "No tracked Prompts on any AI platform in this window yet.",
       "emptyPaused": "Tracking is paused for this brand, so no answers are expected in this window.",
       "loadFailed": "Couldn't load data health",
-      "footnote": "Expected = today's tracked prompts × locations × days since each prompt was added. A day with no answer counts as not tracked, never as not mentioned.",
+      "footnote": "Expected = today's tracked prompts × locations × days since each prompt was added. The day a prompt is added counts only if it was tracked that day. A day with no answer counts as not tracked, never as not mentioned.",
       "pausedNote": "A prompt paused for a while can show as missing on those days. Today's answers count as they arrive, never as missing.",
       "runNote": "Last 24 hours counts the last finished run and the prompts tracked after it: an answer that didn't come in counts as missing.",
       "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",

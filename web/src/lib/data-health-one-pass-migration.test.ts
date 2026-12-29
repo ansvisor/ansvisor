@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * 00724: Data health reads a long range in one pass. The repository has no
+ * 00774: a prompt's first day is due only where it was asked. 00724's
+ * function otherwise: Data health reads a long range in one pass. The repository has no
  * database tests, so the SQL is read: one function replaced, nothing filled,
  * RLS still deciding the brand, the same columns and arguments.
  */
@@ -21,7 +22,7 @@ const oneLine = (sql: string) =>
     .trim()
     .toLowerCase();
 
-const RAW = read('00724_data_health_one_pass.sql');
+const RAW = read('00774_data_health_added_day.sql');
 const HEAD = oneLine(RAW.slice(0, RAW.indexOf('$function$')));
 const BODY = oneLine(RAW.match(/\$function\$([\s\S]*?)\$function\$/)![1]);
 
@@ -54,5 +55,13 @@ describe('Data health in one pass', () => {
     expect(BODY).toContain('count(distinct (a.cell, m.day))');
     expect(BODY).toContain('get_bit(a.days, m.day - b.day_from) = 1');
     expect(BODY).toContain("m.reason in ('failed', 'no_answer')");
+  });
+
+  it('leaves out the day a prompt was added unless it was asked that day', () => {
+    // Not due by itself; its answers count, and so does one asked for that never came.
+    expect(BODY).toContain('- case when c.added_day is null then 0 else 1 end');
+    expect(BODY).toContain('get_bit(a.days, c.added_day - b.day_from) = 1');
+    expect(BODY).toContain('and c.added_day = m.day');
+    expect(BODY).toContain('coalesce(fa.days, 0) + coalesce(ff.days, 0) as expected');
   });
 });
