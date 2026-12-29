@@ -1488,7 +1488,8 @@ export default function InsightsPage() {
                   />
                 )}
 
-                {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010). */}
+                {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010),
+                    which fills down to the funnel's bottom. */}
                 {(funnel || heatmapColumns) && (
                   <div ref={lowerCards} className="flex flex-wrap items-start gap-4">
                     {funnel && (
