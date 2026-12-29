@@ -22,6 +22,15 @@ describe('markdownToPlainText', () => {
     );
   });
 
+  it('keeps underscores inside words, and drops them as emphasis marks', () => {
+    expect(
+      markdownToPlainText('Track the `add_to_cart` event and set utm_source=chatgpt, @my_brand'),
+    ).toBe('Track the add_to_cart event and set utm_source=chatgpt, @my_brand');
+    expect(markdownToPlainText('_Acme_, __bold__, **_both_** and (_so_)')).toBe(
+      'Acme, bold, both and (so)',
+    );
+  });
+
   it('drops entity tags and folds whitespace', () => {
     expect(markdownToPlainText('  <Entity category="software" value="Acme"/>\n\n leads  ')).toBe(
       'Acme leads',
