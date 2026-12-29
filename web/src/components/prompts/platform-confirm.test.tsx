@@ -6,6 +6,7 @@ import messages from '../../../messages/en.json';
 import {
   PlatformConfirmProvider,
   usePlatformConfirm,
+  usePlatformsOnce,
   type PickedEngines,
 } from './platform-confirm';
 
@@ -89,5 +90,73 @@ describe('usePlatformConfirm (owner, 23 Dec 2026)', () => {
     await render(false);
     const picked = await asker.ask!(1);
     expect(picked!.platforms).toContain('chatgpt-web');
+  });
+});
+
+describe('usePlatformsOnce (owner, 29 Dec 2026)', () => {
+  const list: { current: ReturnType<typeof usePlatformsOnce> | null } = { current: null };
+  function List({ brandId }: { brandId: string }) {
+    const once = usePlatformsOnce(brandId);
+    useEffect(() => {
+      list.current = once;
+    });
+    return null;
+  }
+  const show = (brandId: string | null) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <PlatformConfirmProvider>{brandId && <List brandId={brandId} />}</PlatformConfirmProvider>
+        </NextIntlClientProvider>,
+      ),
+    );
+  const pick = async () => {
+    let answer: Promise<PickedEngines | null> = Promise.resolve(null);
+    await act(async () => {
+      answer = list.current!.pick(1);
+    });
+    return answer;
+  };
+  const dialog = () => document.body.querySelector('[data-slot="platform-confirm"]');
+
+  it('asks with the first one only, also after the list was left', async () => {
+    await show('b1');
+    let first: Promise<PickedEngines | null> = Promise.resolve(null);
+    await act(async () => {
+      first = list.current!.pick(1);
+    });
+    await act(async () => byLabel('Remove ChatGPT')!.click());
+    await act(async () => button('Track 1 prompt')!.click());
+    const picked = await first;
+    expect(await pick()).toEqual(picked);
+    await show(null);
+    await show('b1');
+    expect(await pick()).toEqual(picked);
+    expect(list.current!.labels).not.toContain('ChatGPT');
+  });
+
+  it('asks again for another brand, and after Cancel', async () => {
+    await show('b1');
+    for (const brandId of ['b1', 'b1', 'b2']) {
+      await show(brandId);
+      let answer: Promise<PickedEngines | null> = Promise.resolve(null);
+      await act(async () => {
+        answer = list.current!.pick(1);
+      });
+      expect(dialog()).not.toBeNull();
+      await act(async () => button(brandId === 'b2' ? 'Track 1 prompt' : 'Cancel')!.click());
+      expect((await answer) === null).toBe(brandId === 'b1');
+    }
+  });
+
+  it('changes them for the next ones', async () => {
+    await show('b1');
+    await act(async () => void list.current!.change());
+    expect(dialog()!.textContent).toContain(
+      'Which platforms should your next prompts be asked on?',
+    );
+    await act(async () => byLabel('Remove ChatGPT')!.click());
+    await act(async () => button('Save')!.click());
+    expect((await pick())!.platforms).not.toContain('chatgpt-web');
   });
 });

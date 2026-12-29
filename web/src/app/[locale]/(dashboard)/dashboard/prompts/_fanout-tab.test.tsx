@@ -133,6 +133,10 @@ describe('Track on the Query Fan-out tab', () => {
       expect.objectContaining({ platforms: expect.any(Array) }),
     );
     expect(openUpgrade).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith('Added as a tracked prompt', {
+      description: expect.stringMatching(/^Asked every day on .*ChatGPT/),
+      action: { label: 'Change', onClick: expect.any(Function) },
+    });
     expect(actions.classifyFanoutIntents).toHaveBeenCalledWith(['best coffee beans']);
   });
 
