@@ -26791,6 +26791,10 @@
     "planAddOns": {
       "title": "플랜에 더 추가하기",
       "slots": {
+        "contactTitle": "추가 추적",
+        "contact": "slot이 더 필요하거나 다른 플랫폼이 필요하신가요? 필요한 수를 알려 주시면 계약에 맞춰 설정해 드립니다.",
+        "max": "여기서는 플랫폼마다 추가 slot을 {max}개까지 구매할 수 있습니다. 더 필요하시면 견적을 드립니다.",
+        "contactUs": "문의하기",
         "title": "추가 slot 구매",
         "description": "{plan} 플랜에는 각 표준 플랫폼당 slot {included}개가 포함되어 있습니다. 원하는 플랫폼에 추가 slot을 선택하세요. 각 항목은 0까지 줄일 수 있습니다.",
         "descriptionNone": "원하는 플랫폼에 추가 slot을 선택하세요. 각 항목은 0까지 줄일 수 있습니다.",
@@ -26909,7 +26913,7 @@
         "trial": "애드온은 플랜이 시작된 후에 구매할 수 있습니다.",
         "no_plan": "애드온은 플랜이 활성 상태일 때 구매할 수 있습니다.",
         "ending": "플랜이 종료될 예정입니다. 애드온을 변경하려면 플랜을 유지해 주세요.",
-        "contact_sales": "이 등급은 영업팀을 통해 판매됩니다.",
+        "contact_sales": "이 정도 규모의 추적은 문의해 주세요. 견적을 드립니다.",
         "unavailable": "지금은 이 애드온을 구매할 수 없습니다.",
         "below_usage": "현재 Prompt 위치 {prompts}개와 브랜드 {brands}개를 사용 중이며, 새 한도는 각각 {limitPrompts}개와 {limitBrands}개입니다. 먼저 Prompts를 일시중지하거나 브랜드를 삭제해 주세요.",
         "payment_failed": "결제가 완료되지 않았습니다.",

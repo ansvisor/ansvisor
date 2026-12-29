@@ -57,6 +57,7 @@ const VIEW: PlanAddOnsView = {
 
 const SLOTS: NonNullable<PlanAddOnsView['slots']> = {
   state: 'open',
+  contactSales: false,
   platforms: [
     {
       id: 'chatgpt-web',
@@ -65,6 +66,7 @@ const SLOTS: NonNullable<PlanAddOnsView['slots']> = {
       unitSlots: 100,
       included: 250,
       units: 0,
+      maxUnits: 20,
       inUse: 120,
     },
     {
@@ -74,9 +76,17 @@ const SLOTS: NonNullable<PlanAddOnsView['slots']> = {
       unitSlots: 100,
       included: 0,
       units: 0,
+      maxUnits: 20,
       inUse: 0,
     },
   ],
+};
+
+/** Enterprise: no price, nothing to buy; what it holds can be lowered. */
+const CONTRACT_SLOTS: typeof SLOTS = {
+  ...SLOTS,
+  contactSales: true,
+  platforms: SLOTS.platforms.map((p) => ({ ...p, unitCents: 0, maxUnits: 0 })),
 };
 
 const SLOTS_PRICE = { listCents: 0, percentOff: 0, discountCents: 0, next: null };
@@ -618,17 +628,56 @@ describe('the add-ons card', () => {
     expect(container.querySelector('[aria-label="Extra tracking tiers"]')).not.toBeNull();
   });
 
-  it('lets Enterprise buy slots, extra brands and top-ups, not the retired tiers', async () => {
-    await render({ state: 'enterprise', planId: 'enterprise', slots: SLOTS, tiers: [] });
+  it('sends Enterprise to us for slots, and sells it extra brands and top-ups', async () => {
+    await render({ state: 'enterprise', planId: 'enterprise', slots: CONTRACT_SLOTS, tiers: [] });
     const text = container.textContent ?? '';
-    expect(text).toContain('Buy extra slots');
+    expect(text).toContain('More tracking');
+    expect(text).toContain('Need more slots or another platform?');
     expect(text).toContain('Enterprise plan');
     expect(text).toContain('Extra brands');
     expect(text).toContain('Content pack');
     expect(container.querySelector('[aria-label="Extra tracking tiers"]')).toBeNull();
-    expect(text).not.toContain('Your contract sets');
-    await click(document.querySelector<HTMLElement>('[aria-label="100 more ChatGPT slots"]')!);
-    expect(byText('Review and pay')?.hasAttribute('disabled')).toBe(false);
+    // No slot prices, discount steps or steppers anywhere.
+    const card = container.querySelector('[data-slot="plan-slots"]')!;
+    expect(card.textContent).not.toContain('$');
+    expect(card.querySelector('table')).toBeNull();
+    expect(card.querySelector('[data-slot="slots-discount"]')).toBeNull();
+    expect(card.querySelector('[data-slot="slots-contact"] a')?.getAttribute('href')).toBe(
+      'https://www.ansvisor.com/contact-us',
+    );
+  });
+
+  it('lets Enterprise lower the slots it holds, never raise them', async () => {
+    const [chatgpt, claude] = CONTRACT_SLOTS.platforms;
+    await render({
+      state: 'enterprise',
+      planId: 'enterprise',
+      slots: {
+        ...CONTRACT_SLOTS,
+        platforms: [chatgpt, { ...claude, unitCents: 6000, units: 3, maxUnits: 3 }],
+      },
+      tiers: [],
+    });
+    const rows = [...container.querySelectorAll('tr[data-platform]')];
+    expect(rows.map((r) => r.getAttribute('data-platform'))).toEqual(['claude-web']);
+    const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
+    expect(more.hasAttribute('disabled')).toBe(true);
+    await click(document.querySelector<HTMLElement>('[aria-label="100 fewer Claude slots"]')!);
+    expect(more.hasAttribute('disabled')).toBe(false);
+    expect(container.textContent).toContain('was 300');
+  });
+
+  it('stops at 2,000 extra slots a platform and says how to get more', async () => {
+    await render({
+      slots: { ...SLOTS, platforms: [{ ...SLOTS.platforms[1], units: 19 }] },
+    });
+    const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
+    await click(more);
+    expect(more.hasAttribute('disabled')).toBe(true);
+    expect(container.textContent).toContain('Up to 2,000 extra slots on each platform here.');
+    expect(document.querySelector('[data-slot="add-ons-cart"]')!.textContent).toContain(
+      '2,000 slots',
+    );
   });
 
   it('lets Enterprise buy an extra brand with no slots on sale', async () => {

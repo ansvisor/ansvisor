@@ -26816,6 +26816,10 @@
     "planAddOns": {
       "title": "Voeg meer toe aan uw abonnement",
       "slots": {
+        "contactTitle": "Meer tracking",
+        "contact": "Meer slots of een ander platform nodig? Laat weten hoeveel: we regelen het via uw contract.",
+        "max": "Hier tot {max} extra slots per platform. Meer nodig? We doen u een aanbod.",
+        "contactUs": "Neem contact op",
         "title": "Extra slots kopen",
         "description": "{plan} bevat {included} slots op elk standaardplatform. Kies extra slots op elk platform; u kunt ze verlagen tot 0.",
         "descriptionNone": "Kies extra slots op elk platform; u kunt ze verlagen tot 0.",
@@ -26934,7 +26938,7 @@
         "trial": "Add-ons kunnen worden gekocht zodra uw abonnement is gestart.",
         "no_plan": "Add-ons kunnen worden gekocht zolang uw abonnement actief is.",
         "ending": "Uw abonnement staat op het punt te eindigen. Behoud uw abonnement om de add-ons te wijzigen.",
-        "contact_sales": "Dit niveau wordt verkocht door ons salesteam.",
+        "contact_sales": "Neem voor zoveel tracking contact met ons op: we doen u een aanbod.",
         "unavailable": "Deze add-on kan momenteel niet worden gekocht.",
         "below_usage": "U gebruikt {prompts} Prompt-locaties en {brands} merken; de nieuwe limieten zijn {limitPrompts} en {limitBrands}. Pauzeer eerst Prompts of verwijder merken.",
         "payment_failed": "De betaling is niet gelukt.",

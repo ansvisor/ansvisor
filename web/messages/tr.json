@@ -26808,6 +26808,10 @@
     "planAddOns": {
       "title": "Planınıza daha fazlasını ekleyin",
       "slots": {
+        "contactTitle": "Ek takip",
+        "contact": "Daha fazla slot ya da başka bir platform mu gerekiyor? Kaç tane istediğinizi yazın, sözleşmenize göre ekleyelim.",
+        "max": "Buradan her platform için en fazla {max} ek slot alabilirsiniz. Daha fazlası için size teklif hazırlayalım.",
+        "contactUs": "Bize yazın",
         "title": "Ek slot satın alın",
         "description": "{plan}, her standart platformda {included} slot içerir. Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
         "descriptionNone": "Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
@@ -26926,7 +26930,7 @@
         "trial": "Eklentiler, planınız başladıktan sonra satın alınabilir.",
         "no_plan": "Eklentiler, planınız aktifken satın alınabilir.",
         "ending": "Planınızın sona ermesi ayarlandı. Eklentilerini değiştirmek için planınızı sürdürün.",
-        "contact_sales": "Bu kademe satış ekibimiz tarafından satılmaktadır.",
+        "contact_sales": "Bu kadar takip için bize yazın, size teklif hazırlayalım.",
         "unavailable": "Bu eklenti şu anda satın alınamıyor.",
         "below_usage": "{prompts} Prompt konumu ve {brands} marka kullanıyorsunuz; yeni limitler {limitPrompts} ve {limitBrands}. Önce Prompt'ları duraklatın veya markaları kaldırın.",
         "payment_failed": "Ödeme gerçekleşmedi.",

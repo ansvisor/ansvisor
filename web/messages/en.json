@@ -26795,6 +26795,10 @@
     "planAddOns": {
       "title": "Add more to your plan",
       "slots": {
+        "contactTitle": "More tracking",
+        "contact": "Need more slots or another platform? Tell us how many: we set them up with your contract.",
+        "max": "Up to {max} extra slots on each platform here. Need more? We'll make you an offer.",
+        "contactUs": "Contact us",
         "title": "Buy extra slots",
         "description": "{plan} includes {included} slots on each standard platform. Choose extra slots on any platform; you can lower any of them, down to 0.",
         "descriptionNone": "Choose extra slots on any platform; you can lower any of them, down to 0.",
@@ -26913,7 +26917,7 @@
         "trial": "Add-ons can be bought once your plan has started.",
         "no_plan": "Add-ons can be bought while your plan is active.",
         "ending": "Your plan is set to end. Keep your plan to change its add-ons.",
-        "contact_sales": "This tier is sold by our sales team.",
+        "contact_sales": "For this much tracking, contact us: we'll make you an offer.",
         "unavailable": "This add-on can't be bought right now.",
         "below_usage": "You use {prompts} prompt locations and {brands} brands; the new limits are {limitPrompts} and {limitBrands}. Pause prompts or remove brands first.",
         "payment_failed": "The payment didn't go through.",

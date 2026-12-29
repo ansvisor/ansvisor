@@ -12,15 +12,21 @@ approved: true
 sources: [web/src/components/ai-usage/content-pack.tsx, web/src/components/ai-usage/add-pack.tsx, web/src/lib/billing/content-estimate.ts, web/src/components/settings/plan-add-ons-card.tsx, web/src/components/settings/plan-slots-section.tsx, web/src/lib/billing/slot-discount.ts, web/src/lib/actions/plan-add-ons.ts, web/src/components/settings/add-ons-card.tsx, web/src/components/ai-usage/get-more.tsx, web/src/lib/actions/add-ons.ts]
 ---
 
-**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys the same slots, extra brands and content packs, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
+**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys extra brands and content packs at the same prices, and gets more slots with its contract; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
 
 ## Slots
 
-A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). The table lists them under **Included in your plan**, the rest under **Add a platform**. Click **+** or **−** to add or remove 100 slots.
+A slot tracks one prompt in one location on one platform, every day. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Click **+** or **−** to add or remove 100 slots.
 
 Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
 
-You can't go below the slots a platform uses: remove it from some prompts first.
+If you go below what a platform uses, the newest prompt locations past your slots wait for a slot.
+
+## More slots than you can buy here
+
+On Growth, you can add up to 2,000 extra slots on each platform. For more, click **Contact us** under the table and we make you an offer.
+
+On Enterprise, slots come with your contract: the card shows **Contact us** instead of prices. You can still lower slots you bought before.
 
 ## Meta AI slots
 

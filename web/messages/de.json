@@ -26820,6 +26820,10 @@
     "planAddOns": {
       "title": "Ihren Tarif erweitern",
       "slots": {
+        "contactTitle": "Mehr Tracking",
+        "contact": "Sie brauchen mehr Slots oder eine weitere Plattform? Sagen Sie uns, wie viele: Wir richten sie mit Ihrem Vertrag ein.",
+        "max": "Hier bis zu {max} zusätzliche Slots je Plattform. Sie brauchen mehr? Wir machen Ihnen ein Angebot.",
+        "contactUs": "Kontakt aufnehmen",
         "title": "Zusätzliche Slots kaufen",
         "description": "{plan} enthält {included} Slots pro Standardplattform. Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
         "descriptionNone": "Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
@@ -26938,7 +26942,7 @@
         "trial": "Add-ons können gekauft werden, sobald Ihr Tarif gestartet ist.",
         "no_plan": "Add-ons können gekauft werden, solange Ihr Tarif aktiv ist.",
         "ending": "Ihr Tarif läuft aus. Behalten Sie Ihren Tarif, um dessen Add-ons zu ändern.",
-        "contact_sales": "Diese Stufe wird von unserem Vertriebsteam verkauft.",
+        "contact_sales": "Für so viel Tracking kontaktieren Sie uns bitte: Wir machen Ihnen ein Angebot.",
         "unavailable": "Dieses Add-on kann derzeit nicht gekauft werden.",
         "below_usage": "Sie nutzen {prompts} Prompt-Standorte und {brands} Marken; die neuen Limits sind {limitPrompts} und {limitBrands}. Pausieren Sie zuerst Prompts oder entfernen Sie Marken.",
         "payment_failed": "Die Zahlung ist fehlgeschlagen.",

@@ -9,7 +9,12 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getPlan, isCloud } from '@/config/plans';
 import { assertWritable, SubscriptionInactiveError } from '@/lib/subscription-guard';
 import { getOrgLocationUsage, getOrgSlotUsage } from '@/lib/prompt-locations';
-import { SLOT_PLATFORMS, slotPlatform, type SlotGroup } from '@/config/tracking-slots';
+import {
+  SELF_SERVE_MAX_SLOTS,
+  SLOT_PLATFORMS,
+  slotPlatform,
+  type SlotGroup,
+} from '@/config/tracking-slots';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, boughtSlots } from '@/lib/guards/plan-row';
 import { slotDiscount } from '@/lib/billing/slot-discount';
 import { ensureSlotCoupon } from '@/lib/billing/slot-coupon';
@@ -86,7 +91,8 @@ import {
  *   - trial: the free trial can't buy them ("Start my plan now" first).
  *   - no_plan: the plan isn't active (ended, past due, no subscription).
  *   - ending: the plan is set to end; "Keep my plan" first.
- *   - contact_sales: the tier is sold by sales (+5,000, +10,000).
+ *   - contact_sales: the tier is sold by sales (+5,000, +10,000), and so are
+ *     more slots on Enterprise, and past 2,000 a platform on Growth.
  *   - unavailable: the tier or the brand isn't on sale here (no Stripe
  *     price that fits it, switched off, no Stripe key, or the plan's brands
  *     are unlimited: an Enterprise contract's, 00548).
@@ -559,8 +565,8 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
     .maybeSingle();
   if (!org) return refuse('failed');
   const planId = (org.plan as string | null) ?? 'starter';
-  // Enterprise buys tracking slots, extra brands and AI top-ups here (00564,
-  // 00566); the retired tracking tiers are Growth's.
+  // Enterprise buys extra brands and AI top-ups here, and can lower the slots
+  // it holds (00564, 00566); the retired tracking tiers are Growth's.
   const enterprise = planId === 'enterprise';
   if (planId !== 'growth' && !enterprise) return refuse('not_growth', { plan: planId });
   if (enterprise && input.trackingUnits > 0) {
@@ -677,6 +683,14 @@ async function prepare(raw: AddOnChangeInput): Promise<Cart | AddOnChangeRefusal
       slotListCents += (heldPrice.unit_amount ?? 0) * units;
       slotProduct ??= idOf(heldPrice.product as string | { id: string });
       continue;
+    }
+    // More slots than the subscription holds: Enterprise's come with its
+    // contract, and Growth's stop at the self-serve limit. Lowering stays open.
+    if (
+      units > (held?.units ?? 0) &&
+      (enterprise || units * (row?.grant_slots ?? 100) > SELF_SERVE_MAX_SLOTS)
+    ) {
+      return refuse('contact_sales');
     }
     if (!row || row.sale === 'contact_sales') return refuse('unavailable');
     const priceId =
@@ -894,11 +908,13 @@ export interface PlanAddOnsView {
 export interface PlanSlotsView {
   /** Why the workspace can't change its slots now, or `open` when it can. */
   state: Exclude<PlanAddOnsState, 'starter' | 'enterprise'>;
+  /** More slots come with the contract (Enterprise): no price, no buying; the ones held can be lowered. */
+  contactSales: boolean;
   /** Each platform on sale on the plan's period, in the config's order. */
   platforms: {
     id: string;
     group: SlotGroup;
-    /** One unit's price on the plan's period, in cents. */
+    /** One unit's price on the plan's period, in cents; 0 where it comes with the contract. */
     unitCents: number;
     /** The slots one unit adds (100). */
     unitSlots: number;
@@ -906,6 +922,8 @@ export interface PlanSlotsView {
     included: number;
     /** The units bought now. */
     units: number;
+    /** The most units it can be set to here. */
+    maxUnits: number;
     /** Slots its prompts use now. */
     inUse: number;
   }[];
@@ -1087,6 +1105,7 @@ async function slotsView(
   usage: () => Promise<Map<string, number>>,
 ): Promise<PlanSlotsView | null> {
   if (!rows.length) return null;
+  const contactSales = org.plan === 'enterprise';
   const plan = planFromOrgRow(org);
   const bought = boughtSlots(org.add_on_slots);
   let used = new Map<string, number>();
@@ -1101,15 +1120,20 @@ async function slotsView(
     if (!row) continue;
     const unitSlots = row.grant_slots ?? 100;
     const total = plan.slots?.[config.id] ?? 0;
+    const units = Math.floor((bought[config.id] ?? 0) / unitSlots);
     platforms.push({
       id: config.id,
       group: config.group,
-      unitCents: row.price_cents,
+      // Enterprise's price comes with its contract: only what it holds shows one.
+      unitCents: contactSales && !units ? 0 : row.price_cents,
       unitSlots,
       included: total < 0 ? -1 : Math.max(0, total - (bought[config.id] ?? 0)),
-      units: Math.floor((bought[config.id] ?? 0) / unitSlots),
+      units,
+      maxUnits: contactSales
+        ? units
+        : Math.max(units, Math.floor(SELF_SERVE_MAX_SLOTS / unitSlots)),
       inUse: used.get(config.id) ?? 0,
     });
   }
-  return platforms.length ? { state, platforms } : null;
+  return platforms.length ? { state, contactSales, platforms } : null;
 }

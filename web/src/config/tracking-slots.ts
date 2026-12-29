@@ -18,6 +18,13 @@
 /** How many slots one Stripe unit adds. */
 export const SLOT_UNIT = 100;
 
+/**
+ * The most extra slots a workspace buys by itself on one platform (owner's
+ * decision, 29 Dec 2026). Past it, and on Enterprise for any, sales set the
+ * price with the contract.
+ */
+export const SELF_SERVE_MAX_SLOTS = 2000;
+
 export type SlotGroup = 'standard' | 'mid' | 'signed_in';
 export type SlotInterval = 'month' | 'year';
 

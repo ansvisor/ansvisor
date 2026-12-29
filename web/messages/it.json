@@ -26816,6 +26816,10 @@
     "planAddOns": {
       "title": "Aggiunga altro al Suo piano",
       "slots": {
+        "contactTitle": "Più monitoraggio",
+        "contact": "Ti servono più slot o un'altra piattaforma? Dicci quanti: li aggiungiamo al tuo contratto.",
+        "max": "Fino a {max} slot extra per piattaforma qui. Te ne servono di più? Ti faremo un'offerta.",
+        "contactUs": "Contattaci",
         "title": "Acquista slot extra",
         "description": "{plan} include {included} slot per ogni piattaforma standard. Scegli slot extra su qualsiasi piattaforma; puoi ridurli fino a 0.",
         "descriptionNone": "Scegli slot extra su qualsiasi piattaforma; puoi ridurli fino a 0.",
@@ -26934,7 +26938,7 @@
         "trial": "Gli add-on possono essere acquistati una volta avviato il piano.",
         "no_plan": "Gli add-on possono essere acquistati finché il piano è attivo.",
         "ending": "Il tuo piano è in scadenza. Mantieni il piano per modificarne gli add-on.",
-        "contact_sales": "Questo livello è venduto dal nostro team commerciale.",
+        "contact_sales": "Per questo volume di monitoraggio contattaci: ti faremo un'offerta.",
         "unavailable": "Questo add-on non può essere acquistato al momento.",
         "below_usage": "Utilizzi {prompts} posizioni di Prompt e {brands} brand; i nuovi limiti sono {limitPrompts} e {limitBrands}. Metti prima in pausa i Prompt o rimuovi dei brand.",
         "payment_failed": "Il pagamento non è andato a buon fine.",
