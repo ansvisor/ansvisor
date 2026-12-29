@@ -113,7 +113,7 @@ function latest(lastRunAt: string, answersUntil?: string | null): string {
  * 233 prompts read as 474 expected answers, two days' worth). Prompts tracked
  * after the run join it as their answers land, up to the newest one: a brand
  * that tracked 200 more in the afternoon still read as its first 51 until the
- * next morning. When that reaches a later day, only the run's own days are
+ * next morning, and while the next run went on. When that reaches a later day, only the run's own days are
  * due; the later day's cells count once answered. Before the
  * brand's first run, the two UTC days a rolling 24 hours touches, today's
  * cells counting once answered.

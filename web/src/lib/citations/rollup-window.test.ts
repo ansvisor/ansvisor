@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollupDayWindow, runDayWindow } from './rollup-window';
+import { rollupDayWindow, runDayWindow, withOutOfRunAnswers } from './rollup-window';
 
 const NOW = new Date('2026-10-08T21:00:00Z');
 
@@ -48,5 +48,31 @@ describe('runDayWindow', () => {
     expect(
       runDayWindow({ started_at: '2026-10-07T23:40:00Z', completed_at: '2026-10-08T02:10:00Z' }),
     ).toEqual({ dayFrom: '2026-10-07', dayTo: '2026-10-08' });
+  });
+});
+
+describe('withOutOfRunAnswers', () => {
+  const window = {
+    anchored: { dateFrom: '2026-10-07T11:04:00Z', dateTo: '2026-10-08T11:04:00Z' },
+    runDays: { dayFrom: '2026-10-08', dayTo: '2026-10-08' },
+  };
+
+  it('takes in the answers that came after the run', () => {
+    expect(withOutOfRunAnswers(window, '2026-10-09T20:00:00Z', null)).toEqual({
+      anchored: { dateFrom: window.anchored.dateFrom, dateTo: '2026-10-09T20:00:00Z' },
+      runDays: { dayFrom: '2026-10-08', dayTo: '2026-10-09' },
+    });
+  });
+
+  it('keeps them while the next run streams in, its own day left out', () => {
+    const next = '2026-10-09T00:00:00Z';
+    expect(withOutOfRunAnswers(window, '2026-10-08T20:00:00Z', next)).toEqual({
+      anchored: { dateFrom: window.anchored.dateFrom, dateTo: '2026-10-08T20:00:00Z' },
+      runDays: window.runDays,
+    });
+    // Tracked on the run's own day, before it: that day holds both.
+    expect(
+      withOutOfRunAnswers(window, '2026-10-09T00:30:00Z', '2026-10-09T01:00:00Z').runDays,
+    ).toEqual(window.runDays);
   });
 });
