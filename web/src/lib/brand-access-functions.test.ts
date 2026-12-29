@@ -349,7 +349,8 @@ function functionState(all: Statement[]): Map<string, Fn> {
   // Dropped in a migration, by name: a function created again in the same
   // migration with the same arguments and more after them, each with a
   // default (00592's p_intents), is the same function, every call made
-  // before still resolving to it, and keeps its history.
+  // before still resolving to it, and keeps its history. So is one created
+  // with the same arguments (00767: more columns returned).
   const dropped = new Map<string, { migration: string; fn: Fn }[]>();
   const successor = (name: string, args: string, migration: string): Fn | undefined => {
     const types = argumentTypes(args);
@@ -358,7 +359,7 @@ function functionState(all: Statement[]): Map<string, Fn> {
       const before = argumentTypes(fn.args);
       return (
         at === migration &&
-        types.length > before.length &&
+        types.length >= before.length &&
         before.every((type, i) => types[i] === type) &&
         parts.slice(before.length).every((arg) => /\s(?:default\b|=)/i.test(arg))
       );

@@ -954,15 +954,12 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(3, done('=outreach.csv')),
   ],
   vRivalSources: [
-    beat(1, keys('!gaps', 'outreach'), keys('citations.page.gapList', '*!byCompetitor')),
+    beat(1, keys('!gaps', 'outreach'), keys('*!byCompetitor', 'citations.page.gapList')),
     beat(2, menu(`*${RIVAL}`, RIVAL_2)),
     beat(
       3,
       title('alsoCitesUs'),
-      rows(
-        ['=beanreview.example', '~citations.page.yes'],
-        ['=coffeeforum.example', '_citations.page.no'],
-      ),
+      rows(['=beanreview.example', '=18'], ['=coffeeforum.example', '=0']),
     ),
   ],
   vClasses: [

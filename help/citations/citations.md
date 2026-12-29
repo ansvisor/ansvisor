@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-23
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -98,13 +98,13 @@ The tab lists up to the 2,000 most-cited URLs, and its count gives the full numb
 
 ## The Outreach list tab
 
-The **Outreach list** tab turns the gap sites into a work list. It lists the same sites as **Competitor Gaps**: third-party sites cited in at least two answers that name a competitor and not you, and never in an answer where you appear. It shows up to 200 sites, most cited first, with these columns:
+The **Outreach list** tab turns **Competitor Gaps** into a work list: third-party sites cited in at least two answers that name a competitor and not you. **All** shows the 100 cited most, and **Never with you** up to 100 that no answer with you cites. The columns:
 
 - **Site**: the domain, its source type and a link that opens it.
 - **Pages cited**: the site's pages those answers cite, most cited first.
 - **Prompts**: the tracked prompts those answers came from.
 - **Competitors named**: the competitors those answers name.
-- **Answers · last cited**: how many answers cite the site, and when it was last cited.
+- **Answers · last cited**: how many answers without you cite the site, how many have you too, and when it was last cited.
 
 It follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses.
 
@@ -176,8 +176,8 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 
 - **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.
 - **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.
-- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
-- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
+- **Competitor Gaps**: the list on screen: source types, answers without and with you, and competitors.
+- **Outreach list**: each site with the same figures, its last cited date, and its most cited pages and prompts (up to 20 of each).
 - **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.
 - **Social**: the view on screen: the channels, a channel's posts, Reddit's communities or its pages.
 

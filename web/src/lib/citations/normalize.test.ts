@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { citationUrlMatchKey, normalizeCitationUrl } from './normalize.js';
+import {
+  citationUrlMatchKey,
+  citedTitle,
+  isSiteAddress,
+  normalizeCitationUrl,
+} from './normalize.js';
 
 describe('normalizeCitationUrl', () => {
   it('preserves the YouTube video id while discarding tracking parameters and fragments', () => {
@@ -51,5 +56,31 @@ describe('citationUrlMatchKey', () => {
 
   it('returns null for unparseable input', () => {
     expect(citationUrlMatchKey('not a URL')).toBeNull();
+  });
+});
+
+describe('citedTitle', () => {
+  it("leaves out the stored title of a site's address: it is one page's, given for many", () => {
+    for (const url of [
+      'https://www.owner.example',
+      'https://www.owner.example/',
+      'https://owner.example/?utm_source=chatgpt.com',
+    ]) {
+      expect(isSiteAddress(url)).toBe(true);
+      expect(citedTitle(url, 'One of its pages')).toBe('');
+    }
+  });
+
+  it("keeps a page's title", () => {
+    for (const url of [
+      'https://owner.example/guide',
+      'https://owner.example/?p=123',
+      'https://help.owner.example/a/',
+    ]) {
+      expect(isSiteAddress(url)).toBe(false);
+      expect(citedTitle(url, 'The guide')).toBe('The guide');
+    }
+    expect(citedTitle('https://owner.example/guide', null)).toBe('');
+    expect(isSiteAddress('not an address')).toBe(false);
   });
 });
