@@ -579,6 +579,21 @@ describe('CitationsPage: Competitor Gaps, page by page', () => {
     expect(getCitationGapPages).toHaveBeenCalledTimes(1);
   });
 
+  it("says when an answer gave only the site's address, and counts pages as pages", async () => {
+    const bare = { ...gapPage('x', 2, 0), url: 'https://www.youtube.com/', title: 'Some video' };
+    getCitationGapPages.mockReset().mockResolvedValue({
+      pages: [gapPage('aaa', 4, 0), bare],
+      totals: { missing: 9, sometimes: 0, present: 0 },
+    });
+    await open();
+    await act(async () => siteButton().click());
+    const rows = [...container.querySelectorAll('[data-gap-page]')].map((row) => row.textContent);
+    expect(rows[0]).not.toContain('The answer gave only the site');
+    expect(rows[1]).toContain('youtube.comThe answer gave only the site, not the page');
+    expect(rows[1]).not.toContain('Some video');
+    expect(container.textContent).toContain('First 2 of 9 pages');
+  });
+
   it('says when the pages could not be read, and reads them again', async () => {
     getCitationGapPages.mockReset().mockRejectedValueOnce(new Error('timeout'));
     await open();

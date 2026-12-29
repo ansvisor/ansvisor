@@ -4,20 +4,24 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * 00776: the pages of Competitor Gaps' sites. The repository has no database
+ * 00776, and 00778 that replaces it: the pages of Competitor Gaps' sites. The repository has no database
  * tests, so the SQL is read: one function, read only, and closed to anyone
  * who can't see the brand.
  */
 
 const dir = fileURLToPath(new URL('../../../supabase/migrations', import.meta.url));
-const file = readdirSync(dir).find((name) => name.startsWith('00776_'));
-if (!file) throw new Error('no migration 00776');
-const sql = readFileSync(`${dir}/${file}`, 'utf8')
-  .replace(/--[^\n]*/g, '')
-  .replace(/\s+/g, ' ')
-  .toLowerCase();
+const read = (number: string) => {
+  const file = readdirSync(dir).find((name) => name.startsWith(`${number}_`));
+  if (!file) throw new Error(`no migration ${number}`);
+  return readFileSync(`${dir}/${file}`, 'utf8')
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+};
 
-describe('00776', () => {
+describe.each(['00776', '00778'])('%s', (number) => {
+  const sql = read(number);
+
   it('adds a read-only function and nothing else', () => {
     expect(sql.match(/create or replace function/g)).toHaveLength(1);
     expect(sql).not.toMatch(
@@ -38,5 +42,15 @@ describe('00776', () => {
     expect(sql).toContain('r.brand_id = p_brand_id');
     expect(sql.match(/c\.brand_id = p_brand_id/g)).toHaveLength(2);
     expect(sql).toContain("r.platform <> 'chatgpt-shopping'");
+  });
+});
+
+describe('00778', () => {
+  const sql = read('00778');
+
+  it("makes a page's tagged addresses one row, and puts a site's bare address last", () => {
+    expect(sql).toContain('utm_[a-z_]+=');
+    expect(sql).toContain('partition by k.status order by k.home, k.gap desc');
+    expect(sql).toContain('order by k.home, k.gap desc, k.present desc');
   });
 });

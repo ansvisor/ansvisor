@@ -23773,6 +23773,8 @@
         "pagesLoading": "Odczytywanie stron…",
         "pagesFailed": "Nie udało się odczytać stron.",
         "noPages": "Brak stron do pokazania.",
+        "showing": "Pierwsze {shown} z {total} stron",
+        "siteOnly": "Odpowiedź podała tylko witrynę, bez strony",
         "lead": "Gdy AI wymienia {competitor}, a nie {brand}, najczęściej opiera się na tych witrynach.",
         "leadAny": "Gdy AI wymienia konkurenta, a nie {brand}, najczęściej opiera się na tych witrynach.",
         "ask": "AI cytuje {domain} w {count, plural, one {# odpowiedzi, która wymienia} few {# odpowiedziach, które wymieniają} many {# odpowiedziach, które wymieniają} other {# odpowiedzi, które wymieniają}} {competitor}, a nie {brand}. Które to Prompty i co zrobić najpierw na tej witrynie?",

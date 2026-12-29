@@ -23777,6 +23777,8 @@
         "pagesLoading": "Leyendo las páginas…",
         "pagesFailed": "No se pudieron leer las páginas.",
         "noPages": "No hay páginas que mostrar aquí.",
+        "showing": "Primeras {shown} de {total} páginas",
+        "siteOnly": "La respuesta solo indicó el sitio, no la página",
         "lead": "Cuando la IA nombra a {competitor} y no a {brand}, se apoya sobre todo en estos sitios.",
         "leadAny": "Cuando la IA nombra a un competidor y no a {brand}, se apoya sobre todo en estos sitios.",
         "ask": "La IA cita {domain} en {count, plural, one {# respuesta que nombra} many {# respuestas que nombran} other {# respuestas que nombran}} a {competitor} y no a {brand}. ¿Qué Prompts son y qué debo hacer primero en este sitio?",

@@ -23779,6 +23779,8 @@
         "pagesLoading": "Pagina's worden gelezen…",
         "pagesFailed": "De pagina's konden niet worden gelezen.",
         "noPages": "Hier zijn geen pagina's.",
+        "showing": "Eerste {shown} van {total} pagina's",
+        "siteOnly": "Het antwoord noemde alleen de site, niet de pagina",
         "lead": "Als AI {competitor} noemt en {brand} niet, leunt die het meest op deze sites.",
         "leadAny": "Als AI een concurrent noemt en {brand} niet, leunt die het meest op deze sites.",
         "ask": "AI citeert {domain} in {count, plural, one {# antwoord dat {competitor} noemt} other {# antwoorden die {competitor} noemen}} en {brand} niet. Welke Prompts zijn dit, en wat moet ik als eerste doen op deze site?",

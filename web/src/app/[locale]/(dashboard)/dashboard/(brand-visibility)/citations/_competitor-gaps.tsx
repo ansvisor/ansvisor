@@ -169,6 +169,9 @@ function StatusBadge({ page }: { page: CitationGapPage }) {
 /** The page's address without its scheme, as it is read. */
 const shownAddress = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
+/** Only the site's own address: the answer didn't say which page it read. */
+export const isSiteOnly = (url: string) => !/[/?#]/.test(shownAddress(url));
+
 function PageRow({
   page,
   brandName,
@@ -183,6 +186,7 @@ function PageRow({
 }) {
   const t = useTranslations('citations.page.gaps');
   const [open, setOpen] = useState(false);
+  const siteOnly = isSiteOnly(page.url);
   const tone = nested ? 'bg-muted/40 hover:bg-muted/60' : undefined;
   return (
     <Fragment>
@@ -195,15 +199,20 @@ function PageRow({
               target="_blank"
               rel="noreferrer noopener"
               className="group min-w-0 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              title={page.title ? `${page.title}\n${page.url}` : page.url}
+              title={page.title && !siteOnly ? `${page.title}\n${page.url}` : page.url}
             >
               <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
                 <span className="truncate group-hover:underline">
-                  {page.title || shownAddress(page.url)}
+                  {(!siteOnly && page.title) || shownAddress(page.url)}
                 </span>
                 <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
               </span>
-              {page.title && (
+              {siteOnly && (
+                <span className="block text-xs whitespace-normal text-muted-foreground">
+                  {t('siteOnly')}
+                </span>
+              )}
+              {page.title && !siteOnly && (
                 <span className="block truncate text-xs text-muted-foreground" dir="ltr">
                   {shownAddress(page.url)}
                 </span>
@@ -236,7 +245,12 @@ function PageRow({
         </TableCell>
         <TableCell>
           {page.gapAnswers > 0 ? (
-            <NextStep site={page} url={page.url} brandName={brandName} competitor={competitor} />
+            <NextStep
+              site={page}
+              url={siteOnly ? undefined : page.url}
+              brandName={brandName}
+              competitor={competitor}
+            />
           ) : (
             <span className="text-xs text-muted-foreground">–</span>
           )}
@@ -416,7 +430,7 @@ function SitesTable({
                       <span className="text-xs text-muted-foreground">
                         {pages.pages.length === 0
                           ? t('gaps.noPages')
-                          : t('outreach.showing', { shown: pages.pages.length, total: all })}
+                          : t('gaps.showing', { shown: pages.pages.length, total: all })}
                       </span>
                     )}
                   </TableCell>
@@ -475,7 +489,7 @@ function PagesList({
         ))}
         {total > pages.length && (
           <span className="ms-auto text-xs text-muted-foreground">
-            {t('outreach.showing', { shown: pages.length, total })}
+            {t('gaps.showing', { shown: pages.length, total })}
           </span>
         )}
       </div>
