@@ -280,6 +280,14 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     bridgeTargetMinSessions: 20,
     /** A page the sitemap dates within this many days, not cited or visited from AI yet, is a target too. */
     bridgeNewPageDays: 60,
+
+    // Sold-out products AI recommends (#4233)
+    /** Days of answers read… */
+    soldOutWindowDays: 7,
+    /** …the days of them a product must be on a card: one day raises nothing… */
+    soldOutMinDays: 3,
+    /** …and how old the catalog's stock may be: older may be wrong by now. */
+    soldOutStockMaxAgeDays: 3,
   }),
 
   /** Guards against the engine talking over itself. */

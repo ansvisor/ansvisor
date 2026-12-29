@@ -4,11 +4,13 @@ import { timed } from '@/lib/perf/read-timing';
 import {
   getResellerPriceAlerts,
   getShoppingMerchantSplit,
+  getShoppingSoldOutProducts,
   type ShoppingFilters,
 } from '@/lib/actions/shopping';
 import { getTrafficSources, type TrafficSources } from '@/lib/actions/traffic';
 import type { CatalogSource } from '@/lib/catalog';
 import type { ShoppingMerchantSplit } from '@/lib/shopping-merchant-split';
+import type { SoldOutProducts } from '@/lib/shopping/sold-out';
 import type { ResellerPriceAlert } from '@/lib/shopping-reseller-price-alert';
 
 /**
@@ -35,21 +37,27 @@ export async function getProductSources(brandId: string): Promise<ProductSources
   return { catalog, google, merchantCenterOffered };
 }
 
-/** Where AI sends shoppers, and the resellers cheaper than the brand's store (#1277). */
+/**
+ * Where AI sends shoppers, the resellers cheaper than the brand's store
+ * (#1277), and the sold-out products AI recommends (#4233).
+ */
 export interface ShoppingDestinationsRead {
   split: ShoppingMerchantSplit | null;
   priceAlerts: ResellerPriceAlert[];
+  /** Null when they couldn't be read. */
+  soldOut: SoldOutProducts | null;
 }
 
 export async function getShoppingDestinations(
   brandId: string,
   filters: ShoppingFilters,
 ): Promise<ShoppingDestinationsRead> {
-  const [split, priceAlerts] = await Promise.all([
+  const [split, priceAlerts, soldOut] = await Promise.all([
     timed('merchantSplit', () => getShoppingMerchantSplit(brandId, filters)).catch(() => null),
     timed('priceAlerts', () => getResellerPriceAlerts(brandId, filters)).catch(
       () => [] as ResellerPriceAlert[],
     ),
+    timed('soldOut', () => getShoppingSoldOutProducts(brandId, filters)).catch(() => null),
   ]);
-  return { split, priceAlerts };
+  return { split, priceAlerts, soldOut };
 }

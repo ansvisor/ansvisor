@@ -51,6 +51,8 @@ export const LIBRARY_SIGNAL_KINDS = {
   bridge_link_gap: { stateKey: 'opportunity', positive: false },
   product_pages_to_optimize: { stateKey: 'opportunity', positive: false },
   // Google spend rising where AI already picks the brand (Ads Phase 1 P4).
+  // Sold-out products AI answers recommend (#4233).
+  sold_out_recommended: { stateKey: 'issue', positive: false },
   paid_overlap: { stateKey: 'opportunity', positive: false },
   broken_citation_target: { stateKey: 'issue', positive: false },
   cited_page_uncrawled: { stateKey: 'issue', positive: false },

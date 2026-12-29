@@ -2822,6 +2822,10 @@
         "title": "Google-advertentie-uitgaven stijgen voor {targets} waar AI u al voor kiest",
         "description": "AI kiest u al in de antwoorden op deze koopprompts, en wat u aan Google betaalt voor de bijbehorende zoektermen is gestegen ten opzichte van de voorgaande 30 dagen."
       },
+      "sold_out_recommended": {
+        "title": "AI beveelt uitverkochte producten aan op {targets}",
+        "description": "AI-antwoorden toonden deze producten op meerdere dagen van de afgelopen week, maar je catalogus heeft geen maat of kleur ervan op voorraad."
+      },
       "bridge_link_gap": {
         "title": "Link {targets} naar pagina's die converteren",
         "description": "AI stuurt lezers naar deze pagina's en weinigen van hen converteren. Pagina's over hetzelfde onderwerp die wel converteren, hebben weinig AI-verkeer."
@@ -4627,6 +4631,12 @@
         "description": "AI kiest u al in de antwoorden op deze koopprompts, en uw Google-uitgaven voor de bijbehorende zoektermen stijgen. Mogelijk betaalt u voor klikken die u anders ook zou krijgen.",
         "goal": "Besteed aan advertenties waar ze extra klikken opleveren, en behoud het AI-antwoord."
       },
+      "link_sold_out_products": {
+        "title": "Link {targets} van uitverkochte producten naar producten op voorraad",
+        "titleGeneric": "Link uitverkochte producten die AI aanbeveelt naar producten op voorraad",
+        "description": "AI-antwoorden toonden deze producten op meerdere dagen van de afgelopen week, maar je catalogus heeft geen maat of kleur ervan op voorraad.",
+        "goal": "Kopers die AI naar een uitverkocht product stuurt, vinden er een die ze kunnen kopen."
+      },
       "bridge_links": {
         "title": "Link {targets} naar pagina's die converteren",
         "titleGeneric": "Link door AI bezochte pagina's naar pagina's die converteren",
@@ -5099,6 +5109,8 @@
       "review_link_plan_target": "Beoordeel de links die moeten worden toegevoegd aan {targets}",
       "review_paid_overlap": "Beoordeel de Google-advertenties voor deze zoektermen",
       "review_paid_overlap_target": "Beoordeel de Google-advertenties voor {targets}",
+      "link_in_stock_products": "Link de pagina's van uitverkochte producten naar vergelijkbare op voorraad",
+      "link_in_stock_products_target": "Link op {targets} naar vergelijkbare producten op voorraad",
       "define_validation_baseline": "Leg de nulmeting vast om tegen af te zetten",
       "define_validation_baseline_target": "Leg de nulmeting vast voor {targets}",
       "create_content_brief": "Maak een contentbriefing",
@@ -5212,6 +5224,7 @@
       "add_internal_links": "De pagina's die ernaar moeten linken doen dat, opnieuw opgehaald",
       "review_link_plan": "Elke link en de bijbehorende ankertekst is goedgekeurd of gewijzigd: u bevestigt dit",
       "review_paid_overlap": "De advertentie voor elke zoekterm is behouden, verlaagd of onderbroken in Google Ads: u bevestigt dit",
+      "link_in_stock_products": "De pagina van elk uitverkocht product linkt naar een product op voorraad, of het product is terug: jij bevestigt het",
       "improve_cta_path": "De call-to-action staat live op de pagina: u bevestigt dit",
       "publish_content": "De pagina is gepubliceerd op het adres en reageert wanneer deze wordt opgehaald",
       "fix_crawler_access": "robots.txt en de pagina laten de AI-crawlers toe, opnieuw opgehaald",
@@ -24676,6 +24689,23 @@
       "untitled": "Naamloos product",
       "unknownMerchant": "Onbekende verkoper",
       "openLink": "Open {merchant} in een nieuw tabblad"
+    },
+    "soldOut": {
+      "title": "Uitverkochte producten die AI aanbeveelt",
+      "description": "In AI-antwoorden van de laatste {days} dagen, maar niet op voorraad. De meeste antwoorden eerst.",
+      "infoLabel": "Hoe uitverkochte producten worden gevonden",
+      "info": "Een product staat hier alleen als alle maten en kleuren in je catalogus uitverkocht zijn. Pre-order en nabestelling tellen als op voorraad. Het verdwijnt zodra je catalogus het weer op voorraad heeft.",
+      "answers": "{count, plural, one {# antwoord} other {# antwoorden}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, one {nog # vraag} other {nog # vragen}}",
+      "alternatives": "Vergelijkbaar, op voorraad:",
+      "noAlternatives": "Geen ander product uit de categorie is op voorraad.",
+      "stockAsOf": "Voorraad van {date}: de bron van dit product is sindsdien niet volledig gelezen.",
+      "openPageLabel": "Open {product} op je site in een nieuw tabblad",
+      "empty": "Alle producten die AI aanbeveelt zijn op voorraad.",
+      "nothingShown": "Geen AI-antwoord toonde een product uit je catalogus in de laatste {days} dagen.",
+      "failed": "De voorraad kon nu niet worden gelezen.",
+      "more": "{count, plural, one {Nog # product is uitverkocht.} other {Nog # producten zijn uitverkocht.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT in de VS",

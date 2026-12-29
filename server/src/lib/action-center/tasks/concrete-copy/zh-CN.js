@@ -660,4 +660,12 @@ export default {
     'AI 回答已将您列在该 Prompt 的前列：检查广告是否带来了这些回答带不来的销售',
   'review_paid_overlap.how.decide': '降低出价或将这些字词暂停两周，并观察您的销售情况',
   'review_paid_overlap.doneWhen': '您已决定对 {paidPrompt} 的支出是保持、降低还是暂停。',
+  'link_in_stock_products.title': '将 {products} 链接到有库存的产品',
+  'link_in_stock_products.where': '售罄产品的页面',
+  'link_in_stock_products.how.product':
+    '{product}（7 天内 AI 回答：{n}）：添加指向有库存类似产品的链接',
+  'link_in_stock_products.how.link':
+    '{product}（7 天内 AI 回答：{n}）：添加指向以下产品的链接：{links}',
+  'link_in_stock_products.how.back': '如果产品会补货，请在页面上注明时间，并在到货后立即更新 Feed',
+  'link_in_stock_products.doneWhen': '{products} 的页面链接到有库存的产品，或该产品已恢复库存。',
 };

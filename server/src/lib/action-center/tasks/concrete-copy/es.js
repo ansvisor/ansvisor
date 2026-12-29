@@ -908,4 +908,14 @@ export default {
     'Bajar las pujas o pausar los términos durante dos semanas, y seguir sus ventas',
   'review_paid_overlap.doneWhen':
     'Ha decidido mantener, reducir o pausar el gasto en {paidPrompt}.',
+  'link_in_stock_products.title': 'Enlaza {products} con productos en stock',
+  'link_in_stock_products.where': 'Las páginas de los productos agotados',
+  'link_in_stock_products.how.product':
+    '{product} (respuestas de IA en 7 días: {n}): añade un enlace a un producto similar en stock',
+  'link_in_stock_products.how.link':
+    '{product} (respuestas de IA en 7 días: {n}): añade enlaces a {links}',
+  'link_in_stock_products.how.back':
+    'Si un producto va a volver, indica cuándo en su página y actualiza tu feed en cuanto esté en stock',
+  'link_in_stock_products.doneWhen':
+    'La página de {products} enlaza con un producto en stock, o el producto vuelve a estar en stock.',
 };

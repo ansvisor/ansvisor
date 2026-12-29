@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Products tab
 route: /dashboard/shopping
-keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
+keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping, sold out, out of stock, stock]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -23,7 +23,7 @@ When the brand's site is an online store but Shopping mode is off, the tab says 
 
 A second row of tabs holds its views, as on the Mentions tab:
 
-- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.
+- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, sold-out products AI recommends, and each shopping question's latest shelf, with **Why not you?** where you're missing.
 - **Categories**: each category of your catalog, its shelf share and its rival.
 - **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.
 - **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
@@ -42,6 +42,16 @@ On **Readiness**, **Countries your products are sold in** reads your feed's targ
 - **Currency doesn't match the country**: a price in USD for Germany, for example. This may be fine: check it.
 
 Ansvisor never guesses a country, and your score doesn't change. Products from a store or Google Merchant Center say **Not checked**, since those don't tell us the countries. OpenAI's standard feed upload targets only the US for now; other countries need OpenAI's approval first. A feed is checked each time it's read. For an uploaded file, choose **Update** and upload it again.
+
+## Sold-out products AI recommends
+
+On **Shelf**, once a catalog is connected, **Sold-out products AI recommends** lists the products AI answers showed in the last 7 days, whatever the range, that your catalog has out of stock. Each row shows how many answers, on which platforms and for which questions, and up to three products in stock from the same category to link to.
+
+- A product is listed only when all its sizes and colors are sold out. Pre-order, backorder and no stock given keep it off the list.
+- It leaves the list once your catalog has it in stock again.
+- Stock last read more than two days ago shows its date.
+
+When a product stays sold out and AI shows it on 3 of the 7 days, Action Center can suggest linking its page to products in stock. Stock older than three days raises no action.
 
 ## Reading a shelf
 

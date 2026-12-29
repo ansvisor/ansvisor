@@ -913,4 +913,14 @@ export default {
     'Teklifleri düşürün ya da terimleri iki haftalığına duraklatın ve satışlarınızı izleyin',
   'review_paid_overlap.doneWhen':
     '{paidPrompt} için harcamayı sürdürme, düşürme ya da duraklatma kararınızı verdiniz.',
+  'link_in_stock_products.title': '{products} sayfasından stoktaki ürünlere bağlantı verin',
+  'link_in_stock_products.where': 'Tükenmiş ürünlerin sayfaları',
+  'link_in_stock_products.how.product':
+    '{product} (7 günde AI yanıtı: {n}): stokta olan benzer bir ürüne bağlantı ekleyin',
+  'link_in_stock_products.how.link':
+    '{product} (7 günde AI yanıtı: {n}): şu ürünlere bağlantı ekleyin: {links}',
+  'link_in_stock_products.how.back':
+    "Ürün yeniden gelecekse sayfasına tarihini yazın ve stoğa girince feed'inizi güncelleyin",
+  'link_in_stock_products.doneWhen':
+    '{products} sayfası stoktaki bir ürüne bağlantı veriyor ya da ürün yeniden stokta.',
 };

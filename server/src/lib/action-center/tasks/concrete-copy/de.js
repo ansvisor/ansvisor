@@ -923,4 +923,14 @@ export default {
     'Die Gebote senken oder die Suchbegriffe zwei Wochen pausieren und Ihre Verkäufe beobachten',
   'review_paid_overlap.doneWhen':
     'Sie haben entschieden, die Ausgaben für {paidPrompt} beizubehalten, zu senken oder zu pausieren.',
+  'link_in_stock_products.title': 'Von {products} auf vorrätige Produkte verlinken',
+  'link_in_stock_products.where': 'Die Seiten der ausverkauften Produkte',
+  'link_in_stock_products.how.product':
+    '{product} (KI-Antworten in 7 Tagen: {n}): einen Link zu einem ähnlichen vorrätigen Produkt ergänzen',
+  'link_in_stock_products.how.link':
+    '{product} (KI-Antworten in 7 Tagen: {n}): Links ergänzen zu {links}',
+  'link_in_stock_products.how.back':
+    'Kommt ein Produkt wieder, nennen Sie auf der Seite das Datum und aktualisieren Sie den Feed, sobald es auf Lager ist',
+  'link_in_stock_products.doneWhen':
+    'Die Seite von {products} verlinkt ein vorrätiges Produkt, oder das Produkt ist wieder auf Lager.',
 };

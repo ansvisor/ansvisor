@@ -2822,6 +2822,10 @@
         "title": "Wydatki na reklamy Google rosną dla {targets}, dla których AI już Cię wybiera",
         "description": "AI już wybiera Cię w odpowiedziach na te intencje zakupowe, a Twoje wydatki w Google na powiązane wyszukiwane hasła wzrosły w porównaniu z poprzednimi 30 dniami."
       },
+      "sold_out_recommended": {
+        "title": "AI poleca wyprzedane produkty: {targets}",
+        "description": "Odpowiedzi AI pokazywały te produkty w kilku dniach ostatniego tygodnia, ale w katalogu żaden ich rozmiar ani kolor nie jest dostępny."
+      },
       "bridge_link_gap": {
         "title": "Połącz {targets} ze stronami, które konwertują",
         "description": "AI kieruje czytelników na te strony, ale niewiele z nich generuje konwersje. Strony o tej samej tematyce, które konwertują, mają niewielki ruch z AI."
@@ -4621,6 +4625,12 @@
         "description": "AI już wybiera Cię w odpowiedziach na te intencje zakupowe, a Twoje wydatki w Google na powiązane wyszukiwane hasła rosną. Możesz płacić za kliknięcia, które i tak byś zyskał.",
         "goal": "Inwestuj w reklamy tam, gdzie przynoszą dodatkowe kliknięcia, i zachowaj odpowiedź AI."
       },
+      "link_sold_out_products": {
+        "title": "Podlinkuj dostępne produkty na stronach wyprzedanych: {targets}",
+        "titleGeneric": "Podlinkuj dostępne produkty przy wyprzedanych, które poleca AI",
+        "description": "Odpowiedzi AI pokazywały te produkty w kilku dniach ostatniego tygodnia, ale w katalogu żaden ich rozmiar ani kolor nie jest dostępny.",
+        "goal": "Kupujący, których AI kieruje do wyprzedanego produktu, znajdują taki, który mogą kupić."
+      },
       "bridge_links": {
         "title": "Podlinkuj {targets} do stron, które konwertują",
         "titleGeneric": "Podlinkuj strony odwiedzane przez AI do stron, które konwertują",
@@ -5093,6 +5103,8 @@
       "review_link_plan_target": "Przejrzyj linki do dodania na {targets}",
       "review_paid_overlap": "Przejrzyj reklamy Google dla tych wyszukiwanych haseł",
       "review_paid_overlap_target": "Przejrzyj reklamy Google dla {targets}",
+      "link_in_stock_products": "Dodaj na stronach wyprzedanych produktów linki do podobnych dostępnych",
+      "link_in_stock_products_target": "Dodaj linki do podobnych dostępnych produktów: {targets}",
       "define_validation_baseline": "Zapisz linię bazową do pomiaru wyników",
       "define_validation_baseline_target": "Zarejestruj punkt odniesienia dla {targets}",
       "create_content_brief": "Utwórz brief treści",
@@ -5206,6 +5218,7 @@
       "add_internal_links": "Strony, które powinny do niej linkować, robią to (potwierdzone ponownym pobraniem)",
       "review_link_plan": "Każdy link i jego tekst zakotwiczenia (anchor) zostały zatwierdzone lub zmienione – potwierdzasz to",
       "review_paid_overlap": "Reklama każdego wyszukiwanego hasła została zachowana, ograniczona lub wstrzymana w Google Ads: potwierdzasz to",
+      "link_in_stock_products": "Strona każdego wyprzedanego produktu prowadzi do dostępnego albo produkt znów jest dostępny: Ty to potwierdzasz",
       "improve_cta_path": "Wezwanie do działania (CTA) działa na stronie – potwierdzasz to",
       "publish_content": "Strona została opublikowana pod swoim adresem i odpowiada przy pobraniu",
       "fix_crawler_access": "Plik robots.txt oraz strona zezwalają na dostęp robotom AI (potwierdzone ponownym pobraniem)",
@@ -24670,6 +24683,23 @@
       "untitled": "Produkt bez tytułu",
       "unknownMerchant": "Nieznany sprzedawca",
       "openLink": "Otwórz {merchant} w nowej karcie"
+    },
+    "soldOut": {
+      "title": "Wyprzedane produkty, które poleca AI",
+      "description": "W odpowiedziach AI z ostatnich {days} dni, ale niedostępne. Najpierw te z największą liczbą odpowiedzi.",
+      "infoLabel": "Jak znajdujemy wyprzedane produkty",
+      "info": "Produkt jest na liście tylko wtedy, gdy w katalogu wyprzedane są wszystkie jego rozmiary i kolory. Przedsprzedaż i zamówienie oczekujące liczą się jako dostępne. Znika z listy, gdy w katalogu znów jest dostępny.",
+      "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+      "prompt": "„{prompt}”",
+      "morePrompts": "{count, plural, one {jeszcze # pytanie} few {jeszcze # pytania} many {jeszcze # pytań} other {jeszcze # pytania}}",
+      "alternatives": "Podobne, dostępne:",
+      "noAlternatives": "Żaden inny produkt z tej kategorii nie jest dostępny.",
+      "stockAsOf": "Stan na {date}: od tego dnia źródło tego produktu nie zostało odczytane w całości.",
+      "openPageLabel": "Otwórz {product} w swojej witrynie w nowej karcie",
+      "empty": "Wszystkie produkty polecane przez AI są dostępne.",
+      "nothingShown": "Żadna odpowiedź AI z ostatnich {days} dni nie pokazała produktu z Twojego katalogu.",
+      "failed": "Nie udało się teraz odczytać stanów.",
+      "more": "{count, plural, one {Jeszcze # produkt jest wyprzedany.} few {Jeszcze # produkty są wyprzedane.} many {Jeszcze # produktów jest wyprzedanych.} other {Jeszcze # produktu jest wyprzedane.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT w USA",

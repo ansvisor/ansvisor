@@ -2386,6 +2386,7 @@ export type Database = {
           label: string | null
           last_counts: Json | null
           last_error: string | null
+          last_ok_at: string | null
           last_status: string | null
           last_synced_at: string | null
           sync_started_at: string | null
@@ -2402,6 +2403,7 @@ export type Database = {
           label?: string | null
           last_counts?: Json | null
           last_error?: string | null
+          last_ok_at?: string | null
           last_status?: string | null
           last_synced_at?: string | null
           sync_started_at?: string | null
@@ -2418,6 +2420,7 @@ export type Database = {
           label?: string | null
           last_counts?: Json | null
           last_error?: string | null
+          last_ok_at?: string | null
           last_status?: string | null
           last_synced_at?: string | null
           sync_started_at?: string | null
@@ -13012,6 +13015,16 @@ export type Database = {
           p_platforms?: string[]
           p_regions?: string[]
           p_to?: string
+        }
+        Returns: Json
+      }
+      shopping_sold_out_products: {
+        Args: {
+          p_brand_id: string
+          p_chatgpt_regions?: string[]
+          p_from: string
+          p_platforms?: string[]
+          p_regions?: string[]
         }
         Returns: Json
       }

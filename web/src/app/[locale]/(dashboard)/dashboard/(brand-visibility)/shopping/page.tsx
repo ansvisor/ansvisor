@@ -130,6 +130,7 @@ import { MerchantSplitCard } from './merchant_split_card';
 import { OpenAiIndexCard } from './openai_index_card';
 import { ProductMatchScores } from './product_match_scores';
 import { ResellerPriceAlerts } from './reseller_price_alerts';
+import { SoldOutCard } from './sold_out_card';
 import { useKeyedRead } from './use_keyed_read';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
@@ -284,6 +285,7 @@ export default function ShoppingPage() {
   const firstRun = useFirstRun({ enabled: isEmpty });
   // The catalog sources read, and none: "Add feed" where the catalog counts.
   const catalogMissing = sources.loaded && sources.catalog !== null && !sources.catalog.length;
+  const hasCatalog = !!sources.catalog?.length;
 
   // ── Shelf (ECOM-006) ───────────────────────────────────────────────────────
   // Readiness reads it too, for its channel cards, with every channel shown.
@@ -610,6 +612,13 @@ export default function ShoppingPage() {
                         loading={destinationsLoading}
                       />
                     </div>
+                    {/* The catalog beside the answers: nothing without a catalog.
+                        One column where the page is narrow (Chat's panel open). */}
+                    {hasCatalog && (
+                      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-4">
+                        <SoldOutCard soldOut={destinations.soldOut} loading={destinationsLoading} />
+                      </div>
+                    )}
                     {shelf !== 'failed' && (
                       <ShelfRows
                         shelf={shelf}

@@ -104,6 +104,7 @@ import {
   getShoppingKpis,
   getShoppingMerchantSplit,
   getShoppingOverview,
+  getShoppingSoldOutProducts,
 } from './shopping';
 
 function card(i: number, role: 'own' | 'competitor' | 'other', matched?: string) {
@@ -407,5 +408,26 @@ describe('getResellerPriceAlerts', () => {
   it('is empty when the RPC returns no offers', async () => {
     rpcData.shopping_own_product_offers = [];
     expect(await getResellerPriceAlerts('brand-1', { datePreset: '30d' })).toEqual([]);
+  });
+});
+
+describe('getShoppingSoldOutProducts', () => {
+  it('reads the last seven days whatever the range, with the page’s filters', async () => {
+    rpcData.shopping_sold_out_products = {
+      shown: 4,
+      total: 1,
+      products: [{ product_id: 'p1', title: 'Down Coat', answers: 9 }],
+    };
+    const read = await getShoppingSoldOutProducts('brand-1', {
+      datePreset: '90d',
+      regions: ['US'],
+    });
+
+    expect(read).toMatchObject({ shown: 4, total: 1 });
+    const { fn, args } = rpcCalls[0];
+    expect(fn).toBe('shopping_sold_out_products');
+    expect(args.p_regions).toEqual(['US']);
+    const days = (Date.now() - Date.parse(args.p_from as string)) / 86_400_000;
+    expect(Math.round(days)).toBe(7);
   });
 });

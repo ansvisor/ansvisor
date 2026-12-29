@@ -2822,6 +2822,10 @@
         "title": "Dépenses publicitaires Google en hausse sur {targets} où l'IA vous sélectionne déjà",
         "description": "L'IA vous sélectionne déjà dans les réponses à ces prompts d'achat, et vos dépenses Google pour leurs termes de recherche ont augmenté par rapport aux 30 jours précédents."
       },
+      "sold_out_recommended": {
+        "title": "L'IA recommande des produits épuisés sur {targets}",
+        "description": "Des réponses d'IA ont montré ces produits plusieurs jours de la semaine passée, mais votre catalogue n'en a aucune taille ni couleur en stock."
+      },
       "bridge_link_gap": {
         "title": "Liez {targets} aux pages qui convertissent",
         "description": "L'IA redirige des lecteurs vers ces pages et peu d'entre eux convertissent. Les pages sur le même sujet qui convertissent reçoivent peu de trafic IA."
@@ -4631,6 +4635,12 @@
         "description": "L'IA vous sélectionne déjà dans les réponses à ces prompts d'achat, et vos dépenses Google sur leurs termes de recherche augmentent. Vous payez peut-être pour des clics que vous obtiendriez de toute façon.",
         "goal": "Dépensez en publicité là où elle apporte des clics, tout en conservant la réponse de l'IA."
       },
+      "link_sold_out_products": {
+        "title": "Relier {targets} de produits épuisés à d'autres en stock",
+        "titleGeneric": "Relier les produits épuisés que l'IA recommande à d'autres en stock",
+        "description": "Des réponses d'IA ont montré ces produits plusieurs jours de la semaine passée, mais votre catalogue n'en a aucune taille ni couleur en stock.",
+        "goal": "Les acheteurs que l'IA envoie vers un produit épuisé en trouvent un à acheter."
+      },
       "bridge_links": {
         "title": "Liez {targets} aux pages qui convertissent",
         "titleGeneric": "Liez les pages visitées par l'IA aux pages qui convertissent",
@@ -5103,6 +5113,8 @@
       "review_link_plan_target": "Vérifier les liens à ajouter sur {targets}",
       "review_paid_overlap": "Examiner les annonces Google sur ces termes de recherche",
       "review_paid_overlap_target": "Examiner les annonces Google sur {targets}",
+      "link_in_stock_products": "Relier les pages des produits épuisés à des produits similaires en stock",
+      "link_in_stock_products_target": "Sur {targets}, ajouter des liens vers des produits similaires en stock",
       "define_validation_baseline": "Définir la référence de départ pour les mesures",
       "define_validation_baseline_target": "Enregistrer la référence pour {targets}",
       "create_content_brief": "Créer un brief de contenu",
@@ -5216,6 +5228,7 @@
       "add_internal_links": "Les pages qui doivent pointer vers elle le font, après nouvelle récupération",
       "review_link_plan": "Chaque lien et son texte d'ancrage sont approuvés ou modifiés : vous le confirmez",
       "review_paid_overlap": "L'annonce de chaque terme de recherche est conservée, réduite ou mise en veille dans Google Ads : vous confirmez",
+      "link_in_stock_products": "La page de chaque produit épuisé renvoie vers un produit en stock, ou le produit est de retour : vous le confirmez",
       "improve_cta_path": "L'appel à l'action est en ligne sur la page : vous le confirmez",
       "publish_content": "La page est publiée à son adresse et répond lors de la récupération",
       "fix_crawler_access": "Le fichier robots.txt et la page autorisent les crawlers IA, après nouvelle récupération",
@@ -24680,6 +24693,23 @@
       "untitled": "Produit sans titre",
       "unknownMerchant": "Marchand inconnu",
       "openLink": "Ouvrir {merchant} dans un nouvel onglet"
+    },
+    "soldOut": {
+      "title": "Produits épuisés que l'IA recommande",
+      "description": "Dans des réponses d'IA ces {days} derniers jours, mais en rupture de stock. Les plus cités d'abord.",
+      "infoLabel": "Comment les produits épuisés sont trouvés",
+      "info": "Un produit n'apparaît que si toutes ses tailles et couleurs sont épuisées dans votre catalogue. Précommande et réapprovisionnement comptent comme en stock. Il quitte la liste dès que votre catalogue l'a de nouveau en stock.",
+      "answers": "{count, plural, one {# réponse} other {# réponses}}",
+      "prompt": "« {prompt} »",
+      "morePrompts": "{count, plural, one {# autre question} other {# autres questions}}",
+      "alternatives": "Similaires, en stock :",
+      "noAlternatives": "Aucun autre produit de sa catégorie n'est en stock.",
+      "stockAsOf": "Stock au {date} : la source de ce produit n'a pas été lue en entier depuis.",
+      "openPageLabel": "Ouvrir {product} sur votre site dans un nouvel onglet",
+      "empty": "Tous les produits que l'IA recommande sont en stock.",
+      "nothingShown": "Aucune réponse d'IA n'a montré de produit de votre catalogue ces {days} derniers jours.",
+      "failed": "Impossible de lire le stock pour le moment.",
+      "more": "{count, plural, one {# autre produit est épuisé.} other {# autres produits sont épuisés.}}"
     },
     "openaiIndex": {
       "title": "ChatGPT aux États-Unis",

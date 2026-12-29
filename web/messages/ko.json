@@ -2822,6 +2822,10 @@
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 지출 증가",
         "description": "AI가 이러한 구매 관련 프롬프트의 답변에서 이미 귀하를 추천하고 있으며, 해당 검색어에 대해 Google에 지불하는 비용이 지난 30일 대비 증가했습니다."
       },
+      "sold_out_recommended": {
+        "title": "AI가 {targets}의 품절 제품을 추천함",
+        "description": "지난 한 주 중 여러 날 AI 답변이 이 제품들을 보여 주었지만, 카탈로그에는 재고가 있는 사이즈나 색상이 없습니다."
+      },
       "bridge_link_gap": {
         "title": "{targets}을(를) 전환율이 높은 페이지로 연결",
         "description": "AI가 독자를 이 페이지로 유입시키고 있지만 전환율은 낮습니다. 동일한 주제의 전환율이 높은 페이지에는 AI 트래픽이 거의 없습니다."
@@ -4602,6 +4606,12 @@
         "description": "AI가 이러한 구매 관련 프롬프트 답변에서 이미 귀하를 추천하고 있으며, 해당 검색어에 대한 Google 광고 지출이 증가하고 있습니다. 이미 유입될 클릭에 불필요한 비용을 지불하고 있을 수 있습니다.",
         "goal": "클릭이 추가되는 광고에만 비용을 지출하고 AI 답변 점유율은 유지하세요."
       },
+      "link_sold_out_products": {
+        "title": "품절 제품의 {targets}를 재고 있는 제품으로 연결하기",
+        "titleGeneric": "AI가 추천하는 품절 제품을 재고 있는 제품으로 연결하기",
+        "description": "지난 한 주 중 여러 날 AI 답변이 이 제품들을 보여 주었지만, 카탈로그에는 재고가 있는 사이즈나 색상이 없습니다.",
+        "goal": "AI를 통해 품절 제품에 온 구매자가 살 수 있는 제품을 찾습니다."
+      },
       "bridge_links": {
         "title": "{targets}을(를) 전환율이 높은 페이지로 링크하기",
         "titleGeneric": "AI가 방문한 페이지를 전환율이 높은 페이지로 링크하기",
@@ -5074,6 +5084,8 @@
       "review_link_plan_target": "{targets}에 추가할 링크 검토",
       "review_paid_overlap": "해당 검색어의 Google 광고 검토",
       "review_paid_overlap_target": "{targets}의 Google 광고 검토",
+      "link_in_stock_products": "품절 제품 페이지에서 재고 있는 비슷한 제품으로 연결하기",
+      "link_in_stock_products_target": "{targets}에서 재고 있는 비슷한 제품으로 연결하기",
       "define_validation_baseline": "측정 기준이 될 기준선 기록",
       "define_validation_baseline_target": "{targets}의 기준선 기록",
       "create_content_brief": "콘텐츠 브리프 작성",
@@ -5187,6 +5199,7 @@
       "add_internal_links": "해당 페이지로 연결되어야 하는 페이지들의 링크가 연결되고 다시 가져와졌을 때",
       "review_link_plan": "각 링크와 앵커 텍스트가 승인되거나 변경되어 직접 확인했을 때",
       "review_paid_overlap": "Google Ads에서 각 검색어의 광고가 유지, 감액 또는 일시중지됨: 확인 완료",
+      "link_in_stock_products": "각 품절 제품 페이지가 재고 있는 제품으로 연결되거나 재고가 돌아옴: 직접 확인합니다",
       "improve_cta_path": "페이지에 콜투액션(CTA)이 적용되어 직접 확인했을 때",
       "publish_content": "페이지가 해당 주소에 게시되고 가져왔을 때 정상 응답할 때",
       "fix_crawler_access": "robots.txt 및 페이지에서 AI 크롤러의 접근을 허용하고 다시 가져와졌을 때",
@@ -24651,6 +24664,23 @@
       "untitled": "제목 없는 제품",
       "unknownMerchant": "알 수 없는 판매자",
       "openLink": "새 탭에서 {merchant} 열기"
+    },
+    "soldOut": {
+      "title": "AI가 추천하는 품절 제품",
+      "description": "최근 {days}일간 AI 답변에 나왔지만 재고가 없는 제품입니다. 답변이 많은 순입니다.",
+      "infoLabel": "품절 제품을 찾는 방법",
+      "info": "카탈로그에서 모든 사이즈와 색상이 품절된 제품만 표시합니다. 예약 주문과 입고 대기는 재고 있음으로 봅니다. 카탈로그에 재고가 다시 생기면 목록에서 사라집니다.",
+      "answers": "{count, plural, other {답변 #개}}",
+      "prompt": "“{prompt}”",
+      "morePrompts": "{count, plural, other {질문 #개 더}}",
+      "alternatives": "재고가 있는 비슷한 제품:",
+      "noAlternatives": "같은 카테고리에 재고가 있는 다른 제품이 없습니다.",
+      "stockAsOf": "{date} 기준 재고입니다. 그 이후로 이 제품의 소스를 끝까지 읽지 못했습니다.",
+      "openPageLabel": "새 탭에서 내 사이트의 {product} 열기",
+      "empty": "AI가 추천하는 제품이 모두 재고가 있습니다.",
+      "nothingShown": "최근 {days}일간 카탈로그의 제품을 보여 준 AI 답변이 없습니다.",
+      "failed": "지금은 재고를 읽을 수 없습니다.",
+      "more": "{count, plural, other {제품 #개가 더 품절입니다.}}"
     },
     "openaiIndex": {
       "title": "미국 내 ChatGPT",

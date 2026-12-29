@@ -1000,4 +1000,14 @@ export default {
     'Obniż stawki lub wstrzymaj te hasła na dwa tygodnie i obserwuj sprzedaż',
   'review_paid_overlap.doneWhen':
     'Podjęto decyzję, czy utrzymać, obniżyć, czy wstrzymać wydatki na Prompt {paidPrompt}.',
+  'link_in_stock_products.title': 'Podlinkuj dostępne produkty przy {products}',
+  'link_in_stock_products.where': 'Strony wyprzedanych produktów',
+  'link_in_stock_products.how.product':
+    '{product} (odpowiedzi AI w 7 dni: {n}): dodaj link do podobnego dostępnego produktu',
+  'link_in_stock_products.how.link':
+    '{product} (odpowiedzi AI w 7 dni: {n}): dodaj linki do {links}',
+  'link_in_stock_products.how.back':
+    'Jeśli produkt wróci, podaj termin na jego stronie i zaktualizuj feed, gdy tylko będzie dostępny',
+  'link_in_stock_products.doneWhen':
+    'Strona produktu prowadzi do dostępnego produktu albo produkt znów jest dostępny: {products}.',
 };

@@ -59,6 +59,8 @@ const TEMPLATES = Object.freeze({
   // The bridge links' pairs, read before they go on the pages (AC plan P-10).
   review_link_plan: { check: 'manual' },
   // In the person's own Google Ads account: they confirm it.
+  // On the person's own product pages: they confirm it (#4233).
+  link_in_stock_products: { check: 'manual' },
   review_paid_overlap: { check: 'manual' },
 });
 

@@ -902,4 +902,14 @@ export default {
     'Reduzir os lances ou pausar os termos por duas semanas e acompanhar suas vendas',
   'review_paid_overlap.doneWhen':
     'Você decidiu manter, reduzir ou pausar o gasto com {paidPrompt}.',
+  'link_in_stock_products.title': 'Ligue {products} a produtos em estoque',
+  'link_in_stock_products.where': 'As páginas dos produtos esgotados',
+  'link_in_stock_products.how.product':
+    '{product} (respostas de IA em 7 dias: {n}): adicione um link para um produto parecido em estoque',
+  'link_in_stock_products.how.link':
+    '{product} (respostas de IA em 7 dias: {n}): adicione links para {links}',
+  'link_in_stock_products.how.back':
+    'Se um produto vai voltar, diga quando na página dele e atualize o feed assim que estiver em estoque',
+  'link_in_stock_products.doneWhen':
+    'A página de {products} leva a um produto em estoque, ou o produto voltou ao estoque.',
 };

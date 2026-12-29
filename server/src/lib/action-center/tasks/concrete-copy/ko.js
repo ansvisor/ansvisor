@@ -828,4 +828,14 @@ export default {
     '입찰가를 낮추거나 2주 동안 검색어를 일시중지하고 판매 추이를 지켜보세요',
   'review_paid_overlap.doneWhen':
     '{paidPrompt}에 대한 지출을 유지할지, 줄일지, 일시중지할지 결정했습니다.',
+  'link_in_stock_products.title': '{products}에서 재고 있는 제품으로 연결하기',
+  'link_in_stock_products.where': '품절 제품 페이지',
+  'link_in_stock_products.how.product':
+    '{product} (7일간 AI 답변: {n}): 재고가 있는 비슷한 제품으로 가는 링크를 추가하세요',
+  'link_in_stock_products.how.link':
+    '{product} (7일간 AI 답변: {n}): 다음 제품으로 가는 링크를 추가하세요: {links}',
+  'link_in_stock_products.how.back':
+    '재입고 예정이면 제품 페이지에 시기를 적고, 재고가 들어오면 바로 피드를 업데이트하세요',
+  'link_in_stock_products.doneWhen':
+    '{products} 페이지가 재고 있는 제품으로 연결되거나 제품의 재고가 돌아왔습니다.',
 };

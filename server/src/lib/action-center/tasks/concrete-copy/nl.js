@@ -903,4 +903,14 @@ export default {
     'Verlaag de biedingen of pauzeer de zoektermen twee weken, en volg uw verkopen',
   'review_paid_overlap.doneWhen':
     'U hebt besloten de uitgaven voor {paidPrompt} te behouden, te verlagen of te pauzeren.',
+  'link_in_stock_products.title': 'Link {products} naar producten op voorraad',
+  'link_in_stock_products.where': 'De pagina’s van de uitverkochte producten',
+  'link_in_stock_products.how.product':
+    '{product} (AI-antwoorden in 7 dagen: {n}): voeg een link toe naar een vergelijkbaar product op voorraad',
+  'link_in_stock_products.how.link':
+    '{product} (AI-antwoorden in 7 dagen: {n}): voeg links toe naar {links}',
+  'link_in_stock_products.how.back':
+    'Komt een product terug, zet dan op de pagina wanneer en werk je feed bij zodra het op voorraad is',
+  'link_in_stock_products.doneWhen':
+    'De pagina van {products} linkt naar een product op voorraad, of het product is weer op voorraad.',
 };

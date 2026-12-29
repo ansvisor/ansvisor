@@ -920,4 +920,14 @@ export default {
     'Baisser les enchères ou mettre les termes en pause pendant deux semaines, et suivre vos ventes',
   'review_paid_overlap.doneWhen':
     'Vous avez décidé de maintenir, de réduire ou de suspendre les dépenses sur {paidPrompt}.',
+  'link_in_stock_products.title': 'Relier {products} à des produits en stock',
+  'link_in_stock_products.where': 'Les pages des produits épuisés',
+  'link_in_stock_products.how.product':
+    '{product} (réponses d’IA en 7 jours : {n}) : ajoutez un lien vers un produit similaire en stock',
+  'link_in_stock_products.how.link':
+    '{product} (réponses d’IA en 7 jours : {n}) : ajoutez des liens vers {links}',
+  'link_in_stock_products.how.back':
+    'Si un produit revient, indiquez la date sur sa page et mettez votre flux à jour dès qu’il est en stock',
+  'link_in_stock_products.doneWhen':
+    'La page de {products} renvoie vers un produit en stock, ou le produit est de nouveau en stock.',
 };

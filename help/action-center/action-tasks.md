@@ -1,15 +1,15 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed, search console, google searches, impressions, clicks, click rate, fan-out searches, country, region, platform, perplexity, google ads, ad spend, paid overlap]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed, search console, google searches, impressions, clicks, click rate, fan-out searches, country, region, platform, perplexity, google ads, ad spend, paid overlap, sold out, out of stock]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js, server/src/lib/action-center/tasks/search-facts.js, server/src/lib/action-center/tasks/place-facts.js, server/src/lib/action-center/tasks/paid-facts.js]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js, server/src/lib/action-center/tasks/search-facts.js, server/src/lib/action-center/tasks/place-facts.js, server/src/lib/action-center/tasks/paid-facts.js, server/src/lib/action-center/tasks/sold-out-facts.js]
 ---
 Each action comes with tasks: concrete steps such as "Update /subscriptions to answer “Is a coffee subscription worth it?”" or "Add structured data to these pages". You find them on the action's **Tasks** tab. A new action's tasks name the prompt, page or competitor they are about, and come with **Where**, **How** and **Done when** already filled in from what the action found.
 
@@ -41,6 +41,10 @@ An action about AI visits names its pages by path, and what the night measured o
 - **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.
 
 These come from what **AI Traffic & Revenue** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal.
+
+## Tasks for sold-out products
+
+When AI answers show a product on 3 of the last 7 days and your catalog has every size and color of it sold out, the task names up to three such products, how many answers showed each, and the products in stock from the same category. Link each sold-out product's page to them, then mark the task done. Ansvisor doesn't change your store or your feed. **Visibility › Products › Shelf** lists every such product.
 
 ## Tasks for a technical fix
 

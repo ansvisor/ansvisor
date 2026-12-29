@@ -875,4 +875,13 @@ export default {
     'Lower the bids or pause the terms for two weeks, and watch your sales',
   'review_paid_overlap.doneWhen':
     'You’ve decided to keep, lower or pause the spend on {paidPrompt}.',
+  'link_in_stock_products.title': 'Link {products} to products in stock',
+  'link_in_stock_products.where': 'The sold-out products’ pages',
+  'link_in_stock_products.how.product':
+    '{product} (AI answers in 7 days: {n}): add a link to a similar product you have in stock',
+  'link_in_stock_products.how.link': '{product} (AI answers in 7 days: {n}): add links to {links}',
+  'link_in_stock_products.how.back':
+    'If a product is coming back, say when on its page, and update your feed as soon as it is in stock',
+  'link_in_stock_products.doneWhen':
+    'The page of {products} links to a product in stock, or the product is back in stock.',
 };

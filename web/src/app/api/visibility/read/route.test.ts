@@ -103,6 +103,7 @@ const shopping = vi.hoisted(() => ({
   getShoppingProducts: vi.fn(),
   getShoppingSearchAppearance: vi.fn(),
   getShoppingShelf: vi.fn(),
+  getShoppingSoldOutProducts: vi.fn(),
 }));
 vi.mock('@/lib/actions/shopping', () => shopping);
 vi.mock('@/lib/actions/shopping-market', () => ({ getBrandMarketCountries: vi.fn() }));
@@ -351,9 +352,10 @@ describe('POST /api/visibility/read', () => {
   it('reads where AI sends shoppers in one read, a part that fails coming back empty', async () => {
     shopping.getShoppingMerchantSplit.mockRejectedValue(new Error('down'));
     shopping.getResellerPriceAlerts.mockResolvedValue([{ productTitle: 'Beans' }]);
+    shopping.getShoppingSoldOutProducts.mockRejectedValue(new Error('down'));
     const res = await post({ read: 'shoppingDestinations', args: [BRAND, { datePreset: '7d' }] });
     expect(await res.json()).toEqual({
-      data: { split: null, priceAlerts: [{ productTitle: 'Beans' }] },
+      data: { split: null, priceAlerts: [{ productTitle: 'Beans' }], soldOut: null },
     });
   });
 });

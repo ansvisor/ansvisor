@@ -815,4 +815,14 @@ export default {
     'اخفض عروض الأسعار أو أوقف العبارات مؤقتًا لمدة أسبوعين، وراقب مبيعاتك',
   'review_paid_overlap.doneWhen':
     'قررت الإبقاء على الإنفاق على {paidPrompt} أو خفضه أو إيقافه مؤقتًا.',
+  'link_in_stock_products.title': 'اربط {products} بمنتجات متوفرة',
+  'link_in_stock_products.where': 'صفحات المنتجات النافدة',
+  'link_in_stock_products.how.product':
+    '{product} (إجابات الذكاء الاصطناعي في 7 أيام: {n}): أضف رابطًا إلى منتج مشابه متوفر',
+  'link_in_stock_products.how.link':
+    '{product} (إجابات الذكاء الاصطناعي في 7 أيام: {n}): أضف روابط إلى {links}',
+  'link_in_stock_products.how.back':
+    'إن كان المنتج سيعود، فاذكر الموعد في صفحته وحدّث ملف المنتجات فور توفره',
+  'link_in_stock_products.doneWhen':
+    'ترتبط صفحة {products} بمنتج متوفر، أو عاد المنتج إلى المخزون.',
 };
