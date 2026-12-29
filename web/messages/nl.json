@@ -55,6 +55,7 @@
       "custom": "geselecteerde datums"
     },
     "columns": {
+      "youInAnswers": "U in de antwoorden",
       "prompt": "Prompt",
       "topic": "Onderwerp",
       "category": "Categorie",
@@ -23718,7 +23719,6 @@
         "addCompetitor": "Toevoegen als concurrent",
         "sourceType": "Brontype",
         "competitorAnswers": "Concurrent wel, u niet",
-        "whichCompetitors": "Welke concurrenten",
         "alsoCitesUs": "U staat er ook"
       },
       "openDomain": "{domain} openen in een nieuw tabblad",
@@ -23735,7 +23735,7 @@
       "showAll": "Alle gegevens tonen",
       "noMatch": "Geen vermeldingen komen overeen met uw filters",
       "noMatchBody": "Probeer uw datumbereik te vergroten of filters te verwijderen.",
-      "gapMethodology": "Telt per site de antwoorden die de site citeren en een concurrent noemen maar u niet, met daarnaast de antwoorden waarin u voorkomt. Een site staat in de lijst vanaf 2 antwoorden zonder u.",
+      "gapMethodology": "Telt per site de antwoorden die de site citeren en een concurrent noemen maar u niet, met daarnaast de antwoorden waarin u voorkomt. Een site staat in de lijst vanaf 2 antwoorden zonder u. Open een site om de pagina's te zien. Of u aanwezig bent, volgt uit de antwoorden die de pagina citeren, niet uit de tekst erop.",
       "strengthTitle": "Sterkte {pct}%",
       "noGaps": "Geen gapdomeinen voor deze filters",
       "noGapsBody": "Geen site wordt geciteerd in 2 of meer antwoorden die een concurrent noemen en u niet, of er zijn nog niet genoeg gegevens.",
@@ -23756,12 +23756,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
       "gaps": {
+        "rowsLabel": "Tonen",
+        "rows": {
+          "sites": "Sites",
+          "pages": "Pagina's"
+        },
+        "allPages": "Alle pagina's",
+        "status": {
+          "missing": "U ontbreekt",
+          "sometimes": "Soms aanwezig",
+          "present": "U bent aanwezig"
+        },
+        "columns": {
+          "site": "Site en de pagina's",
+          "page": "Pagina",
+          "status": "U in de antwoorden",
+          "prompts": "Prompts"
+        },
+        "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "promptAnswers": "zonder u: {missing} · met u: {present}",
+        "morePrompts": "{count, plural, one {nog # prompt} other {nog # prompts}}",
+        "pagesLoading": "Pagina's worden gelezen…",
+        "pagesFailed": "De pagina's konden niet worden gelezen.",
+        "noPages": "Hier zijn geen pagina's.",
         "lead": "Als AI {competitor} noemt en {brand} niet, leunt die het meest op deze sites.",
         "leadAny": "Als AI een concurrent noemt en {brand} niet, leunt die het meest op deze sites.",
         "ask": "AI citeert {domain} in {count, plural, one {# antwoord dat {competitor} noemt} other {# antwoorden die {competitor} noemen}} en {brand} niet. Welke Prompts zijn dit, en wat moet ik als eerste doen op deze site?",
         "askAny": "AI citeert {domain} in {count, plural, one {# antwoord dat een concurrent noemt} other {# antwoorden die een concurrent noemen}} en {brand} niet. Welke Prompts zijn dit, en wat moet ik als eerste doen op deze site?",
         "stepHint": "Opent Chat met de vraag klaar",
         "steps": {
+          "video": "Maak een video over dit onderwerp",
+          "featurePage": "Kom op deze pagina",
           "reply": "Reageer in een discussie",
           "post": "Plaats iets over dit onderwerp",
           "feature": "Zorg dat u hier staat",

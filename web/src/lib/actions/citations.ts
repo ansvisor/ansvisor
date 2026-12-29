@@ -26,6 +26,7 @@ import { previousWindow } from '@/lib/prompt-position-summary';
 import {
   groupYoutubeUrls,
   youtubeVideoId,
+  youtubeWatchUrl,
   YOUTUBE_DOMAINS,
   type YoutubePage,
   type YoutubeVideo,
@@ -965,6 +966,135 @@ export async function getCitationGaps(
     ourAnswerCount,
     totalAnswers,
     lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
+  };
+}
+
+// ─── Competitor Gaps' pages ──────────────────────────────────────────────────
+
+/** A prompt behind a page, with the page's answers to it. */
+export interface CitationGapPagePrompt {
+  id: string;
+  text: string;
+  gapAnswers: number;
+  presentAnswers: number;
+}
+
+/** A page (or video) of a Competitor Gaps site. */
+export interface CitationGapPage {
+  domain: string;
+  category: SourceCategory;
+  url: string;
+  title: string;
+  /** Answers citing it with a competitor (the one picked) and without the brand. */
+  gapAnswers: number;
+  /** Answers citing it with the brand in them (and the competitor picked). */
+  presentAnswers: number;
+  /** The prompts it was cited on most, and how many in all. */
+  prompts: CitationGapPagePrompt[];
+  promptCount: number;
+}
+
+export interface CitationGapPages {
+  pages: CitationGapPage[];
+  /** Every page of each kind; the list holds GAP_MAX_ROWS of each at most. */
+  totals: { missing: number; sometimes: number; present: number };
+}
+
+interface GapPagesJson {
+  missing: number;
+  sometimes: number;
+  present: number;
+  pages: {
+    domain: string;
+    url: string;
+    title: string | null;
+    gap: number;
+    present: number;
+    prompts: { id: string; text: string; gap: number; present: number }[];
+    prompt_count: number;
+  }[];
+}
+
+/**
+ * The pages behind Competitor Gaps' sites (citation_gap_pages, 00776): which
+ * address AI answers cite where a competitor is named and the brand isn't,
+ * and which where it is. `domains` are the sites on screen; the competitor is
+ * the one picked, or null for any. Same window and rule as getCitationGaps,
+ * from the stored citations; the function checks the brand is the member's.
+ */
+export async function getCitationGapPages(
+  brandId: string,
+  filters: CitationsFilters,
+  domains: string[],
+  competitorId: string | null,
+): Promise<CitationGapPages> {
+  const sites = [...new Set(domains.map(normalizeDomain).filter(Boolean))].slice(0, GAP_MAX_ROWS);
+  if (sites.length === 0) {
+    return { pages: [], totals: { missing: 0, sometimes: 0, present: 0 } };
+  }
+  const supabase = await dbClient();
+
+  const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    competitorDomainRows(supabase, brandId),
+    rollupWindow(supabase, brandId, filters),
+  ]);
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitorDomains = (competitorRows ?? [])
+    .map((r) => normalizeDomain(r.domain))
+    .filter(Boolean);
+
+  // The sites' own window: whole UTC days, or the filters' range as it is.
+  const range = window
+    ? {
+        from: window.dayFrom && `${window.dayFrom}T00:00:00.000Z`,
+        to: window.dayTo && `${window.dayTo}T23:59:59.999Z`,
+      }
+    : resolveDateRange(filters);
+
+  const { data, error } = await supabase.rpc('citation_gap_pages', {
+    p_brand_id: brandId,
+    p_domains: sites,
+    p_brand_domains: brandDomains,
+    p_competitor_id: competitorId ?? undefined,
+    p_date_from: range.from ?? undefined,
+    p_date_to: (window ? range.to : expandDateToEndOfDay(range.to)) ?? undefined,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+    p_prompt_ids: filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+    p_limit: GAP_MAX_ROWS,
+  });
+  if (error) throw new Error(error.message);
+
+  const read = data as unknown as GapPagesJson | null;
+  const classifyCtx = { brandDomains, competitorDomains };
+  return {
+    pages: (read?.pages ?? []).map((page) => {
+      const videoId = youtubeVideoId(page.url);
+      return {
+        domain: page.domain,
+        category: classifyDomain(page.domain, classifyCtx),
+        url: videoId ? youtubeWatchUrl(videoId) : page.url,
+        title: citedTitle(page.url, page.title),
+        gapAnswers: Number(page.gap),
+        presentAnswers: Number(page.present),
+        prompts: page.prompts.map((prompt) => ({
+          id: prompt.id,
+          text: prompt.text,
+          gapAnswers: Number(prompt.gap),
+          presentAnswers: Number(prompt.present),
+        })),
+        promptCount: Number(page.prompt_count),
+      };
+    }),
+    totals: {
+      missing: Number(read?.missing ?? 0),
+      sometimes: Number(read?.sometimes ?? 0),
+      present: Number(read?.present ?? 0),
+    },
   };
 }
 

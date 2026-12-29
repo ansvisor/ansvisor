@@ -62,6 +62,7 @@ import {
   getBrandFilterOptions,
   getBrandPrompts,
   getCitationClassTrend,
+  getCitationGapPages,
   getCitationGaps,
   getCitationOutreach,
   getCitationPositionSummary,
@@ -129,7 +130,17 @@ import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { CitationsSummaryLine } from './_summary-line';
 import { DomainsTable, EmptyRows } from './_domains-table';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
-import { CompetitorGapsTab, shownGapSites, type GapScope, type GapView } from './_competitor-gaps';
+import {
+  CompetitorGapsTab,
+  gapStatus,
+  shownGapPages,
+  shownGapSites,
+  type GapPagesRead,
+  type GapRows,
+  type GapScope,
+  type GapStatus,
+  type GapView,
+} from './_competitor-gaps';
 import { OutreachListTab, shownOutreachRows, type OutreachScope } from './_outreach-list';
 import { YoutubeTab, type YoutubeView } from './_youtube-tab';
 import { SocialTab, type SocialViewState } from './_social-tab';
@@ -820,6 +831,50 @@ export default function CitationsPage() {
     };
   }, [activeBrandId, gapFilters, urlRead, needsGaps, gapsAttempt, cache]);
 
+  // Those sites' pages: a site's when it is opened, all of them for the page
+  // list, each for the competitor picked (any, on All competitors).
+  const [gapRows, setGapRows] = useState<GapRows>('sites');
+  const [gapPageStatus, setGapPageStatus] = useState<GapStatus | 'all'>('all');
+  const gapRival = gapView === 'byCompetitor' ? gapCompetitorId : null;
+  const gapPagesKey = JSON.stringify([
+    activeBrandId,
+    gapFilters,
+    gapRival,
+    gapSites.map((site) => site.domain),
+  ]);
+  const readGapPages = useCallback(
+    (domains: string[]) => getCitationGapPages(activeBrandId!, gapFilters, domains, gapRival),
+    [activeBrandId, gapFilters, gapRival],
+  );
+  const [gapPagesRead, setGapPagesRead] = useState<{ key: string; read: GapPagesRead } | null>(
+    null,
+  );
+  const [gapPagesAttempt, setGapPagesAttempt] = useState(0);
+  const gapPages = useMemo<GapPagesRead>(
+    () => (gapPagesRead?.key === gapPagesKey ? gapPagesRead.read : { state: 'loading' }),
+    [gapPagesRead, gapPagesKey],
+  );
+  const needsGapPages = sourceTab === 'gaps' && gapRows === 'pages' && gapSites.length > 0;
+  useEffect(() => {
+    if (!needsGapPages || gapsLoading) return;
+    let cancelled = false;
+    const [, , , domains] = JSON.parse(gapPagesKey) as [string, unknown, unknown, string[]];
+    readGapPages(domains)
+      .then((read) => {
+        if (!cancelled) setGapPagesRead({ key: gapPagesKey, read: { state: 'read', read } });
+      })
+      .catch(() => {
+        if (!cancelled) setGapPagesRead({ key: gapPagesKey, read: { state: 'failed' } });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsGapPages, gapsLoading, gapPagesKey, readGapPages, gapPagesAttempt]);
+  const gapPageRows = useMemo(
+    () => shownGapPages(gapPages, gapPageStatus),
+    [gapPages, gapPageStatus],
+  );
+
   // The Outreach list (growth plan items 13–14): read once its tab is first
   // opened, then again when the shared scoping filters change (the source
   // scope doesn't apply to it, as to Competitor Gaps). A list read before
@@ -1285,6 +1340,30 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'gaps' && gaps && gapRows === 'pages') {
+      return {
+        headers: [
+          'url',
+          'title',
+          'domain',
+          'category',
+          'you_in_answers',
+          'competitor_answers',
+          'answers_with_you',
+          'prompts',
+        ],
+        rows: gapPageRows.map((page) => ({
+          url: page.url,
+          title: page.title,
+          domain: page.domain,
+          category: page.category,
+          you_in_answers: gapStatus(page),
+          competitor_answers: page.gapAnswers,
+          answers_with_you: page.presentAnswers,
+          prompts: csvList(page.prompts.map((prompt) => prompt.text)),
+        })),
+      };
+    }
     if (sourceTab === 'gaps' && gaps) {
       // The list on screen: the competitor picked, or all of them.
       return {
@@ -1543,6 +1622,8 @@ export default function CitationsPage() {
     data,
     gaps,
     gapSites,
+    gapRows,
+    gapPageRows,
     outreach,
     outreachRows,
     favoriteSites,
@@ -1608,63 +1689,68 @@ export default function CitationsPage() {
             })),
             total: filteredUrlRows.length,
           }
-        : sourceTab === 'gaps' && gaps
+        : sourceTab === 'gaps' && gaps && gapRows === 'pages'
           ? {
-              rows: viewRows(gapSites, (row) => ({ ref: row.domain, label: row.domain })),
-              total: gapSites.length,
+              rows: viewRows(gapPageRows, (row) => ({ ref: row.url, label: row.title || row.url })),
+              total: gapPageRows.length,
             }
-          : sourceTab === 'outreach' && outreach
+          : sourceTab === 'gaps' && gaps
             ? {
-                rows: viewRows(
-                  outreachRows.slice(outreachPager.start, outreachPager.end),
-                  (row) => ({ ref: row.domain, label: row.domain }),
-                ),
-                total:
-                  outreachScope === 'favorites'
-                    ? outreachRows.length
-                    : outreachScope === 'never'
-                      ? outreach.neverTotal
-                      : outreach.total,
+                rows: viewRows(gapSites, (row) => ({ ref: row.domain, label: row.domain })),
+                total: gapSites.length,
               }
-            : sourceTab === 'youtube' && youtube
+            : sourceTab === 'outreach' && outreach
               ? {
                   rows: viewRows(
-                    youtubeVideos.slice(youtubePager.start, youtubePager.end),
-                    (row) => ({ ref: row.url, label: row.title || row.url }),
+                    outreachRows.slice(outreachPager.start, outreachPager.end),
+                    (row) => ({ ref: row.domain, label: row.domain }),
                   ),
-                  total: youtubeVideos.length,
+                  total:
+                    outreachScope === 'favorites'
+                      ? outreachRows.length
+                      : outreachScope === 'never'
+                        ? outreach.neverTotal
+                        : outreach.total,
                 }
-              : sourceTab === 'social' && social
-                ? socialView.view === 'channels'
-                  ? {
-                      rows: viewRows(socialChannels, (row) => ({
-                        ref: row.id,
-                        label:
-                          row.id === OTHER_CHANNEL
-                            ? t('page.social.otherCommunities')
-                            : (channelName(row.id) ?? row.id),
-                      })),
-                      total: socialChannels.length,
-                    }
-                  : {
-                      rows: viewRows(socialPosts.slice(0, 25), (row) => ({
-                        ref: row.url,
-                        label: row.title || row.url,
-                      })),
-                      total: socialPosts.length,
-                    }
-                : sourceTab === 'googleVsAi' && googleVsAi
-                  ? {
-                      rows: viewRows(googleVsAi.pages.slice(0, 25), (row) => ({
-                        ref: row.url,
-                        // The figures beside the page, so Chat can answer "why not cited?".
-                        label: `${row.title || row.url} · ${row.label} · Google position ${
-                          row.google?.position ?? 'none'
-                        }, ${row.google?.clicks ?? 0} clicks · ${row.ai.citations} AI citations`,
-                      })),
-                      total: googleVsAi.pages.length,
-                    }
-                  : {};
+              : sourceTab === 'youtube' && youtube
+                ? {
+                    rows: viewRows(
+                      youtubeVideos.slice(youtubePager.start, youtubePager.end),
+                      (row) => ({ ref: row.url, label: row.title || row.url }),
+                    ),
+                    total: youtubeVideos.length,
+                  }
+                : sourceTab === 'social' && social
+                  ? socialView.view === 'channels'
+                    ? {
+                        rows: viewRows(socialChannels, (row) => ({
+                          ref: row.id,
+                          label:
+                            row.id === OTHER_CHANNEL
+                              ? t('page.social.otherCommunities')
+                              : (channelName(row.id) ?? row.id),
+                        })),
+                        total: socialChannels.length,
+                      }
+                    : {
+                        rows: viewRows(socialPosts.slice(0, 25), (row) => ({
+                          ref: row.url,
+                          label: row.title || row.url,
+                        })),
+                        total: socialPosts.length,
+                      }
+                  : sourceTab === 'googleVsAi' && googleVsAi
+                    ? {
+                        rows: viewRows(googleVsAi.pages.slice(0, 25), (row) => ({
+                          ref: row.url,
+                          // The figures beside the page, so Chat can answer "why not cited?".
+                          label: `${row.title || row.url} · ${row.label} · Google position ${
+                            row.google?.position ?? 'none'
+                          }, ${row.google?.clicks ?? 0} clicks · ${row.ai.citations} AI citations`,
+                        })),
+                        total: googleVsAi.pages.length,
+                      }
+                    : {};
   useChatPageContext(
     brand
       ? {
@@ -1722,6 +1808,7 @@ export default function CitationsPage() {
     isLoading ||
     ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
     (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
+    (needsGapPages && gapPages.state !== 'read') ||
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
     (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube)) ||
     (sourceTab === 'social' && (socialLoading || socialFailed || !social)) ||
@@ -2036,6 +2123,17 @@ export default function CitationsPage() {
                               brandName={brand.name}
                               competitorId={gapCompetitorId}
                               onSelect={setPickedCompetitor}
+                              rowsView={gapRows}
+                              onRowsViewChange={setGapRows}
+                              pagesRead={gapPages}
+                              onPagesRetry={() => {
+                                setGapPagesRead(null);
+                                setGapPagesAttempt((n) => n + 1);
+                              }}
+                              status={gapPageStatus}
+                              onStatusChange={setGapPageStatus}
+                              readPages={readGapPages}
+                              readKey={gapPagesKey}
                               failed={gapsFailed}
                               onRetry={() => setGapsAttempt((n) => n + 1)}
                             />

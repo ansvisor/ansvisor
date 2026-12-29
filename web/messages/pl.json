@@ -55,6 +55,7 @@
       "custom": "wybrane daty"
     },
     "columns": {
+      "youInAnswers": "Marka w odpowiedziach",
       "prompt": "Prompt",
       "topic": "Temat",
       "category": "Kategoria",
@@ -23712,7 +23713,6 @@
         "addCompetitor": "Dodaj jako konkurenta",
         "sourceType": "Typ źródła",
         "competitorAnswers": "Konkurent jest, Ciebie nie ma",
-        "whichCompetitors": "Którzy konkurenci",
         "alsoCitesUs": "Też tam jesteś"
       },
       "openDomain": "Otwórz {domain} w nowej karcie",
@@ -23729,7 +23729,7 @@
       "showAll": "Pokaż wszystkie dane",
       "noMatch": "Żadne cytowania nie pasują do filtrów",
       "noMatchBody": "Spróbuj rozszerzyć zakres dat lub usunąć filtry.",
-      "gapMethodology": "Liczy dla każdej witryny odpowiedzi, które ją cytują i wymieniają konkurenta, a nie Ciebie, a obok te, w których się pojawiasz. Witryna trafia na listę od 2 odpowiedzi bez Ciebie.",
+      "gapMethodology": "Liczy dla każdej witryny odpowiedzi, które ją cytują i wymieniają konkurenta, a nie Ciebie, a obok te, w których się pojawiasz. Witryna trafia na listę od 2 odpowiedzi bez Ciebie. Otwórz witrynę, aby zobaczyć jej strony. Obecność marki wynika z odpowiedzi cytujących stronę, a nie z jej treści.",
       "strengthTitle": "Siła {pct}%",
       "noGaps": "Brak domen z luką dla tych filtrów",
       "noGapsBody": "Żadna witryna nie jest cytowana w 2 lub więcej odpowiedziach, które wymieniają konkurenta, a nie Ciebie, albo nie ma jeszcze dość danych.",
@@ -23750,12 +23750,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
       "gaps": {
+        "rowsLabel": "Pokaż",
+        "rows": {
+          "sites": "Witryny",
+          "pages": "Strony"
+        },
+        "allPages": "Wszystkie strony",
+        "status": {
+          "missing": "Brak marki",
+          "sometimes": "Czasem obecna",
+          "present": "Marka obecna"
+        },
+        "columns": {
+          "site": "Witryna i jej strony",
+          "page": "Strona",
+          "status": "Marka w odpowiedziach",
+          "prompts": "Prompty"
+        },
+        "promptCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+        "promptAnswers": "bez marki: {missing} · z marką: {present}",
+        "morePrompts": "{count, plural, one {jeszcze # prompt} few {jeszcze # prompty} many {jeszcze # promptów} other {jeszcze # promptu}}",
+        "pagesLoading": "Odczytywanie stron…",
+        "pagesFailed": "Nie udało się odczytać stron.",
+        "noPages": "Brak stron do pokazania.",
         "lead": "Gdy AI wymienia {competitor}, a nie {brand}, najczęściej opiera się na tych witrynach.",
         "leadAny": "Gdy AI wymienia konkurenta, a nie {brand}, najczęściej opiera się na tych witrynach.",
         "ask": "AI cytuje {domain} w {count, plural, one {# odpowiedzi, która wymienia} few {# odpowiedziach, które wymieniają} many {# odpowiedziach, które wymieniają} other {# odpowiedzi, które wymieniają}} {competitor}, a nie {brand}. Które to Prompty i co zrobić najpierw na tej witrynie?",
         "askAny": "AI cytuje {domain} w {count, plural, one {# odpowiedzi, która wymienia} few {# odpowiedziach, które wymieniają} many {# odpowiedziach, które wymieniają} other {# odpowiedzi, które wymieniają}} konkurenta, a nie {brand}. Które to Prompty i co zrobić najpierw na tej witrynie?",
         "stepHint": "Otwiera Chat z gotowym pytaniem",
         "steps": {
+          "video": "Nagraj film na ten temat",
+          "featurePage": "Pojaw się na tej stronie",
           "reply": "Odpowiedz w wątku",
           "post": "Opublikuj coś na ten temat",
           "feature": "Zadbaj o obecność tutaj",

@@ -55,6 +55,7 @@
       "custom": "seçilen tarihler"
     },
     "columns": {
+      "youInAnswers": "Cevaplarda siz",
       "prompt": "Prompt",
       "topic": "Konu",
       "category": "Kategori",
@@ -23710,7 +23711,6 @@
         "addCompetitor": "Rakip olarak ekle",
         "sourceType": "Kaynak türü",
         "competitorAnswers": "Rakip var, siz yoksunuz",
-        "whichCompetitors": "Hangi rakipler",
         "alsoCitesUs": "Siz de varsınız"
       },
       "openDomain": "{domain} alan adını yeni sekmede aç",
@@ -23727,7 +23727,7 @@
       "showAll": "Tüm verileri göster",
       "noMatch": "Filtrelerinizle eşleşen atıf yok",
       "noMatchBody": "Tarih aralığını genişletmeyi veya filtreleri kaldırmayı deneyin.",
-      "gapMethodology": "Her site için bir rakibi anıp sizi anmayan yanıtları, yanında da sizin yer aldığınız yanıtları sayar. Bir site, sizin olmadığınız 2 yanıttan itibaren listelenir.",
+      "gapMethodology": "Her site için bir rakibi anıp sizi anmayan yanıtları, yanında da sizin yer aldığınız yanıtları sayar. Bir site, sizin olmadığınız 2 yanıttan itibaren listelenir. Adreslerini görmek için siteyi açın. Var ya da yok olmanız, o adresi kaynak gösteren cevaplara göredir; sayfanın içine bakılmaz.",
       "strengthTitle": "Güç %{pct}",
       "noGaps": "Bu filtreler için boşluk alan adı yok",
       "noGapsBody": "Bir rakibi anıp sizi anmayan 2 veya daha fazla yanıtta atıf alan site yok ya da henüz yeterli veri yok.",
@@ -23748,12 +23748,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "Sosyal",
       "gaps": {
+        "rowsLabel": "Göster",
+        "rows": {
+          "sites": "Siteler",
+          "pages": "Adresler"
+        },
+        "allPages": "Tüm adresler",
+        "status": {
+          "missing": "Yoksunuz",
+          "sometimes": "Bazen varsınız",
+          "present": "Varsınız"
+        },
+        "columns": {
+          "site": "Site ve adresleri",
+          "page": "Adres",
+          "status": "Cevaplarda siz",
+          "prompts": "Prompt'lar"
+        },
+        "promptCount": "{count, plural, other {# prompt}}",
+        "promptAnswers": "siz yoksunuz: {missing} · siz de varsınız: {present}",
+        "morePrompts": "{count, plural, other {# prompt daha}}",
+        "pagesLoading": "Adresler okunuyor…",
+        "pagesFailed": "Adresler okunamadı.",
+        "noPages": "Burada gösterilecek adres yok.",
         "lead": "Yapay zekâ {competitor} markasını anıp {brand} markasını anmadığında en çok bu sitelere dayanıyor.",
         "leadAny": "Yapay zekâ bir rakibi anıp {brand} markasını anmadığında en çok bu sitelere dayanıyor.",
         "ask": "Yapay zekâ, {competitor} markasını anıp {brand} markasını anmayan {count, plural, one {# yanıtta} other {# yanıtta}} {domain} sitesine atıf yapıyor. Bunlar hangi Prompt'lar ve bu sitede önce ne yapmalıyım?",
         "askAny": "Yapay zekâ, bir rakibi anıp {brand} markasını anmayan {count, plural, one {# yanıtta} other {# yanıtta}} {domain} sitesine atıf yapıyor. Bunlar hangi Prompt'lar ve bu sitede önce ne yapmalıyım?",
         "stepHint": "Soruyu hazır yazıp Chat'i açar",
         "steps": {
+          "video": "Bu konuda video çekin",
+          "featurePage": "Bu sayfada yer alın",
           "reply": "Konuya yanıt yazın",
           "post": "Bu konuda paylaşım yapın",
           "feature": "Bu sitede yer alın",

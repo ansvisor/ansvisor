@@ -55,6 +55,7 @@
       "custom": "selected dates"
     },
     "columns": {
+      "youInAnswers": "You in the answers",
       "prompt": "Prompt",
       "topic": "Topic",
       "category": "Category",
@@ -23697,7 +23698,6 @@
         "addCompetitor": "Add as competitor",
         "sourceType": "Source type",
         "competitorAnswers": "Rival named, you're not",
-        "whichCompetitors": "Which competitors",
         "alsoCitesUs": "You're there too"
       },
       "openDomain": "Open {domain} in a new tab",
@@ -23714,7 +23714,7 @@
       "showAll": "Show all data",
       "noMatch": "No citations match your filters",
       "noMatchBody": "Try widening your date range or removing filters.",
-      "gapMethodology": "Counts the answers that cite each site and name a competitor but not you, and beside it the answers that cite it with you in them. A site is listed from 2 answers without you.",
+      "gapMethodology": "Counts the answers that cite each site and name a competitor but not you, and beside it the answers that cite it with you in them. A site is listed from 2 answers without you. Open a site to see its pages. Whether you're there is read from the answers that cite the page, not from the text on it.",
       "strengthTitle": "Strength {pct}%",
       "noGaps": "No gap domains for these filters",
       "noGapsBody": "No site is cited in 2 or more answers that name a competitor and not you, or there isn't enough data yet.",
@@ -23735,12 +23735,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
       "gaps": {
+        "rowsLabel": "Show",
+        "rows": {
+          "sites": "Sites",
+          "pages": "Pages"
+        },
+        "allPages": "All pages",
+        "status": {
+          "missing": "You're missing",
+          "sometimes": "Sometimes there",
+          "present": "You're there"
+        },
+        "columns": {
+          "site": "Site and its pages",
+          "page": "Page",
+          "status": "You in the answers",
+          "prompts": "Prompts"
+        },
+        "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "promptAnswers": "without you: {missing} · with you: {present}",
+        "morePrompts": "{count, plural, one {# more prompt} other {# more prompts}}",
+        "pagesLoading": "Reading the pages…",
+        "pagesFailed": "Couldn't read the pages.",
+        "noPages": "No pages to show here.",
         "lead": "When AI names {competitor} and not {brand}, it relies on these sites most.",
         "leadAny": "When AI names a competitor and not {brand}, it relies on these sites most.",
         "ask": "AI cites {domain} in {count, plural, one {# answer that names} other {# answers that name}} {competitor} and not {brand}. Which prompts are these, and what should I do first on this site?",
         "askAny": "AI cites {domain} in {count, plural, one {# answer that names} other {# answers that name}} a competitor and not {brand}. Which prompts are these, and what should I do first on this site?",
         "stepHint": "Opens Chat with the question ready",
         "steps": {
+          "video": "Make a video on this topic",
+          "featurePage": "Get featured on this page",
           "reply": "Reply in a thread",
           "post": "Post on this topic",
           "feature": "Get featured here",

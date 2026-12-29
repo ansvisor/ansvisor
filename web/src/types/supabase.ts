@@ -11537,6 +11537,23 @@ export type Database = {
         }
         Returns: Json
       }
+      citation_gap_pages: {
+        Args: {
+          p_brand_domains?: string[]
+          p_brand_id: string
+          p_competitor_id?: string
+          p_date_from?: string
+          p_date_to?: string
+          p_domains: string[]
+          p_limit?: number
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_prompts?: number
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
       citation_outreach: {
         Args: {
           p_brand_domains?: string[]

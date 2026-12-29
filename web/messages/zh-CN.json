@@ -55,6 +55,7 @@
       "custom": "所选日期"
     },
     "columns": {
+      "youInAnswers": "回答中的您",
       "prompt": "Prompt",
       "topic": "主题",
       "category": "类别",
@@ -23666,7 +23667,6 @@
         "addCompetitor": "添加为竞争对手",
         "sourceType": "来源类型",
         "competitorAnswers": "有竞争对手,没有您",
-        "whichCompetitors": "涉及哪些竞争对手",
         "alsoCitesUs": "也有您"
       },
       "openDomain": "在新标签页中打开 {domain}",
@@ -23683,7 +23683,7 @@
       "showAll": "显示全部数据",
       "noMatch": "没有符合筛选条件的引用",
       "noMatchBody": "请尝试扩大日期范围或移除筛选条件。",
-      "gapMethodology": "对每个网站,统计引用它且提及竞争对手但未提及您的回答数,并在旁边显示包含您的回答数。未包含您的回答达到 2 条即会列出。",
+      "gapMethodology": "对每个网站,统计引用它且提及竞争对手但未提及您的回答数,并在旁边显示包含您的回答数。未包含您的回答达到 2 条即会列出。打开网站即可查看其页面。是否提及您，以引用该页面的回答为准，而非页面正文。",
       "strengthTitle": "强度 {pct}%",
       "noGaps": "这些筛选条件下没有差距域名",
       "noGapsBody": "没有网站在 2 条或以上提及竞争对手但未提及您的回答中被引用,或数据尚不足。",
@@ -23704,12 +23704,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "社交",
       "gaps": {
+        "rowsLabel": "显示",
+        "rows": {
+          "sites": "网站",
+          "pages": "页面"
+        },
+        "allPages": "所有页面",
+        "status": {
+          "missing": "未提及您",
+          "sometimes": "有时提及您",
+          "present": "已提及您"
+        },
+        "columns": {
+          "site": "网站及其页面",
+          "page": "页面",
+          "status": "回答中的您",
+          "prompts": "提示词"
+        },
+        "promptCount": "{count, plural, other {# 个提示词}}",
+        "promptAnswers": "未提及您：{missing} · 提及您：{present}",
+        "morePrompts": "{count, plural, other {另有 # 个提示词}}",
+        "pagesLoading": "正在读取页面…",
+        "pagesFailed": "无法读取页面。",
+        "noPages": "此处没有可显示的页面。",
         "lead": "当 AI 提及 {competitor} 而未提及 {brand} 时,最依赖这些网站。",
         "leadAny": "当 AI 提及竞争对手而未提及 {brand} 时,最依赖这些网站。",
         "ask": "AI 在 {count, plural, other {# 条}}提及 {competitor} 但未提及 {brand} 的回答中引用了 {domain}。这些是哪些 Prompt?我应该先在这个网站上做什么?",
         "askAny": "AI 在 {count, plural, other {# 条}}提及竞争对手但未提及 {brand} 的回答中引用了 {domain}。这些是哪些 Prompt?我应该先在这个网站上做什么?",
         "stepHint": "打开 Chat 并填好问题",
         "steps": {
+          "video": "就此主题制作视频",
+          "featurePage": "争取在此页面被提及",
           "reply": "在讨论中回复",
           "post": "就此主题发帖",
           "feature": "争取在此网站露出",
