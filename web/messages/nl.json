@@ -1287,6 +1287,7 @@
     "execution": "Uitvoering",
     "analyticsHint": "Volgen · meten · ontdekken",
     "executionHint": "Handelen · verbeteren · winnen",
+    "aboutGroup": "Over {name}",
     "actions": "Acties",
     "signals": "Signalen",
     "agents": "Agents",

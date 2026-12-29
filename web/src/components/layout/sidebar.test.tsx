@@ -1002,22 +1002,23 @@ describe('Sidebar', () => {
       stored.set('ansvisor.sidebar.contentOpen', '0');
       await renderSidebar();
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
-      expect(title.tagName).toBe('DIV');
+      expect(title.tagName).toBe('SPAN');
       expect(title.textContent).toBe('Analytics & Data');
-      // Under each title, a quieter line says what the group helps a team do.
-      expect(container.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
-        'Track · measure · discover',
-      );
-      expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
-        'Act · improve · win',
-      );
-      // Near-black and semibold in light mode (option D), gold in dark; the hint stays grey.
+      // Beside each title, an (i) says what the group helps a team do; no line under it.
+      const about = (name: string) => {
+        const button = container.querySelector(`button[aria-label="About ${name}"]`)!;
+        return document.getElementById(button.getAttribute('aria-describedby')!)!;
+      };
+      expect(about('Analytics & Data').textContent).toBe('Track · measure · discover');
+      expect(about('Analytics & Data').hidden).toBe(true);
+      expect(about('Execution').textContent).toBe('Act · improve · win');
+      expect(container.querySelector('[data-nav-group-hint]')).toBeNull();
+      // As written, not in capitals (owner, 30 Dec 2026).
+      expect(title.className).not.toContain('uppercase');
+      // Near-black and semibold in light mode (option D), gold in dark.
       expect(title.className).toContain('text-foreground');
       expect(title.className).toContain('font-semibold');
       expect(title.className).toContain('dark:text-gold');
-      expect(container.querySelector('[data-nav-group-hint="Analytics"]')!.className).toContain(
-        'text-muted-foreground',
-      );
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();

@@ -163,7 +163,9 @@ describe('PublicDemo', () => {
       for (let i = 0; i < count; i++) {
         const b = buttons()[i];
         const isTheme = /mode/i.test(b.getAttribute('aria-label') ?? '');
-        if (isTheme || b.hasAttribute('aria-pressed')) continue;
+        // An (i) shows its words on hover and focus.
+        const isTip = b.dataset.slot === 'info-tip';
+        if (isTheme || isTip || b.hasAttribute('aria-pressed')) continue;
         act(() => b.click());
         expect(dialog(), `${section}: ${b.textContent}`).not.toBeNull();
         act(() => button('Keep looking', dialog()!).click());

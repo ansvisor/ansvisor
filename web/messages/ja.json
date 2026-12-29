@@ -1287,6 +1287,7 @@
     "execution": "実行",
     "analyticsHint": "追跡 · 測定 · 発見",
     "executionHint": "実行 · 改善 · 成果",
+    "aboutGroup": "{name}について",
     "actions": "アクション",
     "signals": "シグナル",
     "agents": "エージェント",

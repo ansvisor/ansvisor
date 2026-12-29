@@ -70,14 +70,13 @@ import {
 } from 'lucide-react';
 import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
+import { NavGroupHeading } from './nav-group-heading';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
 import {
   MENU_BOTTOM_BUTTON as BOTTOM_BUTTON,
   NAV_ACTIVE,
   NAV_ACTIVE_PARENT,
-  NAV_GROUP_HINT,
-  NAV_GROUP_TITLE,
   NAV_HOVER,
   NAV_ITEM,
 } from './nav-item-classes';
@@ -590,7 +589,6 @@ export function Sidebar({
                 <SidebarSettingsMenu compact={compact} prefetchOnIntent={prefetchOnIntent} />
               ) : (
                 visibleNav.map((shown, i) => {
-                  const hint = shown.title && getDashboardNavGroupHint(shown.title, t);
                   const body = (
                     <>
                       {/* A group with no title has no header to set it apart, so it
@@ -885,23 +883,12 @@ export function Sidebar({
                           editing={editing}
                           label={getDashboardNavGroupLabel(shown.title, t)}
                           heading={
-                            <>
-                              <div
-                                data-nav-group={shown.title}
-                                className={cn('px-2', NAV_GROUP_TITLE, !hint && 'mb-1')}
-                              >
-                                {getDashboardNavGroupLabel(shown.title, t)}
-                              </div>
-                              {/* What the group helps a team do, on a quieter line under the title. */}
-                              {hint && (
-                                <div
-                                  data-nav-group-hint={shown.title}
-                                  className={cn('mb-1.5 px-2', NAV_GROUP_HINT)}
-                                >
-                                  {hint}
-                                </div>
-                              )}
-                            </>
+                            <NavGroupHeading
+                              group={shown.title}
+                              label={getDashboardNavGroupLabel(shown.title, t)}
+                              hint={getDashboardNavGroupHint(shown.title, t)}
+                              className="px-2"
+                            />
                           }
                         >
                           {body}

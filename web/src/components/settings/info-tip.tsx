@@ -36,10 +36,13 @@ function TipLines({ text }: { text: string | string[] }) {
 export function InfoTip({
   label,
   text,
+  side,
   className,
 }: {
   label: string;
   text: string | string[];
+  /** Where the tooltip opens; above by default. */
+  side?: 'top' | 'right' | 'bottom' | 'left';
   className?: string;
 }) {
   const id = useId();
@@ -65,7 +68,7 @@ export function InfoTip({
         >
           <Info className="h-3.5 w-3.5" aria-hidden />
         </TooltipTrigger>
-        <TooltipContent className="max-w-72">
+        <TooltipContent side={side} className="max-w-72">
           <TipLines text={text} />
         </TooltipContent>
       </Tooltip>

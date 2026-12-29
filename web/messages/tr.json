@@ -1287,6 +1287,7 @@
     "execution": "Aksiyonlar",
     "analyticsHint": "Takip et · ölç · keşfet",
     "executionHint": "Uygula · iyileştir · kazan",
+    "aboutGroup": "{name} hakkında",
     "actions": "Aksiyonlar",
     "signals": "Sinyaller",
     "agents": "Ajanlar",
