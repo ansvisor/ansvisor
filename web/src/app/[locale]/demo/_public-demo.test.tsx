@@ -142,14 +142,14 @@ describe('PublicDemo', () => {
       b.textContent!.replace(/0\/\d+$/, ''),
     );
     expect(areas).toEqual([
-      'Visibility',
-      'Prompts',
-      'Competitors',
-      'AI Traffic & Revenue',
-      'Reports',
       'Action Center',
       'Content',
       'Audit',
+      'Prompts',
+      'Visibility',
+      'Competitors',
+      'AI Traffic & Revenue',
+      'Reports',
       'Chat',
     ]);
     expect(fetchSpy).not.toHaveBeenCalled();
