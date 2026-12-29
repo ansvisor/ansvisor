@@ -3568,7 +3568,7 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
@@ -3616,7 +3616,7 @@
         },
         {
           "heading": "The Outreach list tab",
-          "text": "The **Outreach list** tab turns the gap sites into a work list. It lists the same sites as **Competitor Gaps**: third-party sites cited in at least two answers that name a competitor and not you, and never in an answer where you appear. It shows up to 200 sites, most cited first, with these columns:\n\n- **Site**: the domain, its source type and a link that opens it.\n- **Pages cited**: the site's pages those answers cite, most cited first.\n- **Prompts**: the tracked prompts those answers came from.\n- **Competitors named**: the competitors those answers name.\n- **Answers · last cited**: how many answers cite the site, and when it was last cited.\n\nIt follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses."
+          "text": "The **Outreach list** tab turns **Competitor Gaps** into a work list: third-party sites cited in at least two answers that name a competitor and not you. **All** shows the 100 cited most, and **Never with you** up to 100 that no answer with you cites. The columns:\n\n- **Site**: the domain, its source type and a link that opens it.\n- **Pages cited**: the site's pages those answers cite, most cited first.\n- **Prompts**: the tracked prompts those answers came from.\n- **Competitors named**: the competitors those answers name.\n- **Answers · last cited**: how many answers without you cite the site, how many have you too, and when it was last cited.\n\nIt follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses."
         },
         {
           "heading": "Stores left out of the Outreach list",
@@ -3648,7 +3648,7 @@
         },
         {
           "heading": "Export CSV",
-          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.\n- **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.\n- **Social**: the view on screen: the channels, a channel's posts, Reddit's communities or its pages."
+          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the list on screen: source types, answers without and with you, and competitors.\n- **Outreach list**: each site with the same figures, its last cited date, and its most cited pages and prompts (up to 20 of each).\n- **YouTube**: each video with its id, address, title, citations, answers, platforms and every cited address of it; or, on **Channels & pages**, each page with its channel.\n- **Social**: the view on screen: the channels, a channel's posts, Reddit's communities or its pages."
         },
         {
           "heading": "Source types",
@@ -3689,15 +3689,15 @@
         "page citations"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
-          "text": "Every URL that AI engines cite has its own page in Ansvisor. Open it from the **URLs** tab of the **Top Sources** card, on Visibility's **Citations** tab, by clicking a page's title. It opens with the Citations tab's date range, platform and region, but not its topic or prompt. You can change the date range and platform on the URL's page. **Citations** at the top goes back."
+          "text": "Every URL that AI engines cite has its own page in Ansvisor. Open it from the **URLs** tab of the **Top Sources** card, on Visibility's **Citations** tab, by clicking a page's title. It opens with the Citations tab's date range, platform and region, but not its topic or prompt. You can change the date range and platform on the URL's page. **Citations** at the top goes back to the list as you left it."
         },
         {
           "heading": "The header",
-          "text": "The header shows the page's title and address, and its source type. When Ansvisor can tell from the address and title, it also shows the article type: **Topic Guide**, **How-to Guide**, **Review**, **Ranked List** or **Comparison**.\n\nYour own pages are marked **Owned**. Any other page has **Add as competitor**, which adds the page's domain to your tracked competitors."
+          "text": "The header shows the page's title and address, and its source type. Some platforms, such as Google AI Mode, name a site without the page. Citations of any page they give this way are counted under the site's address, shown without a title. When Ansvisor can tell from the address and title, it also shows the article type: **Topic Guide**, **How-to Guide**, **Review**, **Ranked List** or **Comparison**.\n\nYour own pages are marked **Owned**. Any other page has **Add as competitor**, which adds the page's domain to your tracked competitors."
         },
         {
           "heading": "The summary cards",
@@ -3728,9 +3728,11 @@
       "keywords": [
         "competitor gaps",
         "gap list",
+        "all competitors",
+        "never with you",
+        "what you can do",
         "by competitor",
         "outreach targets",
-        "strength",
         "third-party sources"
       ],
       "synonyms": [
@@ -3741,31 +3743,31 @@
         "sites that skip us"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
-          "text": "**Competitor Gaps** is a tab of the **Top Sources** card on Visibility's **Citations** tab. It lists the third-party domains that AI engines cite when they name a competitor and not you. These are outreach targets: sites AI engines already trust for your prompts, where a mention or a citation of your own is missing."
-        },
-        {
-          "heading": "Gap list",
-          "text": "The **Gap list** view shows domains cited in at least two answers that name a competitor while your brand isn't named and none of your domains is cited, and never cited in an answer where you appear. It lists up to 100 domains, strongest first, with these columns:\n\n- **Domain**;\n- **Source type**;\n- **Competitor answers**: how many of those answers cite it;\n- **Which competitors**: the competitors those answers name;\n- **Strength**."
+          "text": "**Competitor Gaps** is a tab of the **Top Sources** card on Visibility's **Citations** tab. It lists the third-party sites that AI engines cite when they name a competitor and not you, and what you can do on each. AI already trusts these sites for your prompts, so a mention there helps you most."
         },
         {
           "heading": "By competitor",
-          "text": "**By competitor** shows one competitor at a time: pick it from the list to see the third-party domains cited in the answers that name it, with these columns:\n\n- **Domain** and **Source type**;\n- **Answers feeding**: how many answers that name the competitor cite the domain;\n- **Also cites us?**: whether the domain also appears in an answer where you appear;\n- **Strength**."
+          "text": "**By competitor** opens first. Pick a competitor above the table: the number beside each name is how many sites carry it without you. The table lists its sites, up to 100, most answers first:\n\n- **Domain**, with its source type;\n- **Rival named, you're not**: the answers that cite the site and name that competitor but not you;\n- **You're there too**: the answers that cite the site and have you both;\n- **What you can do**: the next step for that kind of site.\n\nA site is listed from two answers without you."
         },
         {
-          "heading": "How Strength works",
-          "text": "**Strength** weighs each answer by how many sources it had, so a source in a two-source answer counts more than one in a twenty-source answer. Hover **How this works** beside the views for a short note on the method.\n\nWhen your brand appears in fewer than one answer in ten in the window, a note says the list may be broad. Work on your baseline visibility first."
+          "heading": "All competitors",
+          "text": "**All competitors** lists the same sites for every competitor together, with **Which competitors** those answers name. **You're there too** counts every answer that cites the site and has you in it.\n\n**Never with you** keeps only the sites that no answer with you cites. These are the hardest to notice and often the best to win. When your brand is in many answers, this list is short.\n\nYou're in an answer when it names your brand or cites one of your domains."
+        },
+        {
+          "heading": "What you can do on a site",
+          "text": "The step depends on the kind of site: **Reply in a thread** on forums, **Post on this topic** on social networks, **Get featured here** on news, review and editorial sites, and **Write on this topic** for the rest.\n\nClick it to open Chat with a question about that site written for you. Nothing is sent until you press send. Chat then finds the prompts behind the site and what to do first.\n\nWhen your brand appears in fewer than one answer in ten in the window, a note says the list may be broad. Work on your baseline visibility first."
         },
         {
           "heading": "Filters and export",
-          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV**, the download icon at the right of Visibility's tabs, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
+          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV**, the download icon at the right of Visibility's tabs, with this tab open, downloads the list on screen: each domain with its source type, the answers without you, the answers with you and the competitors."
         },
         {
           "heading": "Close a gap with these sources",
-          "text": "1. On the **Competitors** page, find the prompts where a competitor leads you, under **Where Acme wins** (named after the competitor).\n2. Here, in **By competitor**, see the sources AI cites with that competitor and not with you.\n3. Create content for the prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked."
+          "text": "1. On the **Competitors** page, find the prompts where a competitor leads you, under **Where Acme wins** (named after the competitor).\n2. Here, in **By competitor**, see the sites AI cites when it names that competitor and not you.\n3. Create content for the prompt in **Content**.\n4. Publish it, earn placements on those sources, and watch the prompt in the head-to-head comparison as new answers are tracked."
         }
       ]
     },
@@ -5605,7 +5607,7 @@
         },
         {
           "heading": "What AI associates with your brand",
-          "text": "The first card lists the words and phrases that appear next to your brand, ranked by the number of responses they appear in, each with its change from the previous period. Hover over a count to see its share of the responses naming you."
+          "text": "The first card lists the words and phrases that appear next to your brand, ranked by the number of responses they appear in, each with its change from the previous period. Filler words, the prompt's own words and the titles of cited pages are left out, and general words such as *large* or *high* count only in a phrase. Hover over a count to see its share of the responses naming you."
         },
         {
           "heading": "Brand shape and Brand × attribute",

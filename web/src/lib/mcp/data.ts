@@ -3,6 +3,7 @@ import { DEFAULT_WEEKLY_DAY } from '@/lib/weekly-tracking';
 import messages from '../../../messages/en.json';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readCitationList } from '@/lib/citations/aggregate-reads';
+import { citedTitle } from '@/lib/citations/normalize';
 import { allowedBrands, brandAccessFor, hasBrandAccess } from '@/lib/brand-access';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 import type { Citation } from '@/types';
@@ -2779,16 +2780,16 @@ function aggregateCitedAnswers(
       const url = urlMap.get(key) ?? {
         domain: host,
         category,
-        title: cite.title || '',
+        title: citedTitle(cite.url, cite.title),
         total: 0,
         results: new Set<string>(),
         models: new Set<string>(),
-        type: articleType,
+        type: classifyArticleType(cite.url, citedTitle(cite.url, cite.title)),
       };
       url.total += 1;
       url.results.add(result.id);
       if (modelKey) url.models.add(modelKey);
-      if (!url.title && cite.title) url.title = cite.title;
+      url.title ||= citedTitle(cite.url, cite.title);
       urlMap.set(key, url);
     }
     if (!hasSourceFilter || matchedInResult) resultsWithCitations += 1;
