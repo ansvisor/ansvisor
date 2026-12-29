@@ -21873,10 +21873,10 @@
         "status": "신규: 지난 24시간 내에 추가됨. 활성: 추적 중. 일시 중지: 추적되지 않음.",
         "platforms": "이 Prompt를 추적하는 AI 플랫폼입니다. 로고에 마우스를 올리면 이름이 표시됩니다.",
         "work": "이 프롬프트에 대한 콘텐츠 작업입니다.",
-        "visibility": "{range} 동안 0에서 100까지의 점수: 언급 60%, 인용 25%, 순위 15%.",
-        "mentions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 빈도입니다.",
-        "citations": "{range} 동안 AI 답변에서 내 페이지가 인용된 빈도입니다.",
-        "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
+        "visibility": "모든 답변을 기준으로 한 0~100점({range}):\n최대 60점: 이름이 나오는 답변 수\n최대 25점: 사이트를 출처로 쓰는 답변 수\n최대 15점: 이름이 얼마나 앞에 나오는지\n이름이 나오지 않은 답변은 점수를 낮춥니다.",
+        "mentions": "AI 답변에 이름이 나온 총횟수입니다({range}). 한 답변에 여러 번 나올 수 있습니다.",
+        "citations": "AI 답변이 페이지를 출처로 쓴 총횟수입니다({range}). 한 답변에서 여러 번 쓰일 수 있습니다.",
+        "positions": "이름이 나온 답변에서의 평균 순위입니다({range}). 1위가 가장 좋습니다. 이름이 나오지 않은 답변은 세지 않습니다.",
         "citationPosition": "{range} 동안 내 사이트를 인용한 AI 답변의 출처 중 사이트가 평균 몇 번째에 있었는지입니다. 1은 첫 번째 출처입니다. 낮을수록 좋습니다.",
         "volume": "수요는 이 Prompt의 주제가 다른 Prompt에 비해 Google에서 얼마나 검색되는지 보여줍니다. 막대가 많을수록 검색이 많습니다. 막대에 마우스를 올리면 Google 키워드와 월간 검색량을 볼 수 있습니다. AI 검색 횟수가 아닙니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
@@ -22660,6 +22660,20 @@
     "workFilter": {
       "all": "모든 작업"
     },
+    "scoreCard": {
+      "open": "가시성 {score}: 이 점수의 구성",
+      "title": "이 점수의 구성",
+      "over": "답변 {count}건 · {range}",
+      "named": "답변 {total}건 중 {count}건에 이름이 나옵니다.",
+      "cited": "답변 {total}건 중 {count}건에서 사이트가 출처로 쓰였습니다.",
+      "place": "그 답변에서 이름이 얼마나 앞에 나오는지입니다.",
+      "placeAverage": "이름이 나온 답변에서 평균 순위는 {place}위입니다.",
+      "placeFew": "이름이 나온 답변이 적을 때는 이 부분의 영향이 작습니다.",
+      "placeNone": "아직 이름이 나온 답변이 없습니다.",
+      "gapNamed": "점수를 가장 많이 올릴 곳: 이름이 나오지 않은 답변 {count}건.",
+      "gapCited": "점수를 가장 많이 올릴 곳: 사이트가 출처로 쓰이지 않은 답변 {count}건.",
+      "gapNone": "모든 답변에 이름이 나오고 사이트가 출처로 쓰였습니다."
+    },
     "visibilityChange": {
       "up": "Visibility {now}/100, 이전 기간 {before}에서 상승",
       "down": "Visibility {now}/100, 이전 기간 {before}에서 하락"
@@ -22687,8 +22701,6 @@
       "actions": "작업",
       "citedTitle": "대상 URL {total}개 중 {cited}개가 AI 답변에서 인용됨",
       "cited": "{cited}/{total} 인용됨",
-      "visibilityTitle": "답변 {runs}건 중 {mentioned}건에서 언급({range}) · {cited}건에서 인용",
-      "visibilityTitleFactor": "답변 {runs}건 중 {mentioned}건에서 언급({range}) · {cited}건에서 인용 · 순위 계수 {factor}",
       "viewPositions": "{prompt} 순위 보기",
       "morePlatforms": "+{count}개 더",
       "morePlatformsLabel": "추가 추적 플랫폼: {names}",

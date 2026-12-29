@@ -21877,10 +21877,10 @@
         "status": "New: added in the last 24 hours. Active: being tracked. Paused: not tracked.",
         "platforms": "The AI platforms this prompt is tracked on. Hover a logo for its name.",
         "work": "Your content work on this prompt.",
-        "visibility": "Score from 0 to 100 over the {range}: mentions 60%, citations 25%, position 15%.",
-        "mentions": "How often AI answers named your brand over the {range}.",
-        "citations": "How often AI answers cited your pages over the {range}.",
-        "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
+        "visibility": "Score from 0 to 100 over all answers ({range}):\nup to 60 points: how many answers name you\nup to 25 points: how many use your site as a source\nup to 15 points: how early you’re named\nAnswers that don’t name you lower it.",
+        "mentions": "How many times AI answers name you in total ({range}). One answer can name you more than once.",
+        "citations": "How many times AI answers use your pages as a source in total ({range}). One answer can use more than one.",
+        "positions": "Your average place in the answers that name you ({range}). 1 is best. Answers that don’t name you aren’t counted.",
         "citationPosition": "Where your site ranks among the sources of the AI answers that cite it, on average, over the {range}. 1 is the first source. Lower is better.",
         "volume": "Demand shows how much this prompt's topic is searched on Google, compared with your other prompts: more bars, more searches. Hover the bars to see its Google keywords and their monthly searches. It isn't a count of AI searches.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
@@ -22664,6 +22664,20 @@
     "workFilter": {
       "all": "All work"
     },
+    "scoreCard": {
+      "open": "Visibility {score}: how this score is made up",
+      "title": "How this score is made up",
+      "over": "{count, plural, one {# answer} other {# answers}} · {range}",
+      "named": "Your name is in {count} of {total} answers.",
+      "cited": "Your site is a source in {count} of {total} answers.",
+      "place": "How early you’re named in those answers.",
+      "placeAverage": "You’re #{place} on average in the answers that name you.",
+      "placeFew": "This part counts for little while few answers name you.",
+      "placeNone": "No answer names you yet.",
+      "gapNamed": "Most points to gain: {count, plural, one {the # answer that doesn’t name you} other {the # answers that don’t name you}}.",
+      "gapCited": "Most points to gain: {count, plural, one {the # answer that doesn’t use your site as a source} other {the # answers that don’t use your site as a source}}.",
+      "gapNone": "Every answer names you and uses your site as a source."
+    },
     "visibilityChange": {
       "up": "Visibility {now}/100, up from {before} the period before",
       "down": "Visibility {now}/100, down from {before} the period before"
@@ -22691,8 +22705,6 @@
       "actions": "Actions",
       "citedTitle": "{cited} of {total} target URLs cited in AI answers",
       "cited": "{cited}/{total} cited",
-      "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited}",
-      "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor}",
       "viewPositions": "View positions for {prompt}",
       "morePlatforms": "+{count} more",
       "morePlatformsLabel": "Also tracked on: {names}",

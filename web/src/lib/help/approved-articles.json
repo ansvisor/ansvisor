@@ -6683,6 +6683,9 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "how the score is made up",
+        "why is my score low",
+        "score breakdown",
         "how many answers",
         "answers in total",
         "prompts times platforms",
@@ -6958,6 +6961,10 @@
         {
           "heading": "What each column means",
           "text": "Each column header has a **(?)** that explains the column. On a computer it shows when you point at the header, or reach it with the Tab key, so the header row stays calm (column help). Point at the **(?)** to read the hint. On a phone or tablet, the **(?)** always shows."
+        },
+        {
+          "heading": "How a prompt's score is made up",
+          "text": "Point at a prompt's **Visibility** score, or press it, to see what it is made of over the range you picked:\n\n- **Mentions**, up to 60 points: how many of the answers name you.\n- **Citations**, up to 25: how many use your site as a source.\n- **Positions**, up to 15: how early you're named. It counts for little while few answers name you.\n\nThe last line says where the most points are, such as the answers that don't name you.\n\nA score can be low with a good place. Named in 3 of 6 answers, 1.7th on average, and cited in 2, a prompt scores 39.9: half of the answers leave you out. The **Mentions** column counts every time you're named, so 3 answers can show 6. **Positions** looks only at the answers that name you."
         },
         {
           "heading": "How Visibility changed",

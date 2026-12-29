@@ -63,3 +63,46 @@ export function computeAiVisibilityScore(c: VisibilityScoreComponents): number |
       w.position * (c.positionFactor ?? 0) * positionSupport);
   return Math.round(raw * 10) / 10;
 }
+
+export interface VisibilityScoreParts {
+  /** The points each part gives, one decimal; together exactly the score shown. */
+  mention: number;
+  citation: number;
+  position: number;
+  /** Where the most points are missing; null when every answer names and cites the entity. */
+  gap: 'mention' | 'citation' | null;
+  /** Few answers name the entity, so its position gives less than half of what it could. */
+  fewMentions: boolean;
+}
+
+/** What the score is made of, for someone reading it. Null when the scope has no answers. */
+export function visibilityScoreParts(c: VisibilityScoreComponents): VisibilityScoreParts | null {
+  const score = computeAiVisibilityScore(c);
+  if (score === null) return null;
+  const w = VISIBILITY_SCORE_WEIGHTS;
+  const support = c.mentionAnswers / (c.mentionAnswers + POSITION_SUPPORT_ANSWERS);
+  // In tenths of a point. Rounded on their own they can miss the score by one
+  // (30 + 8.3 + 1.5 beside 39.9), so what is left goes to the most cut down.
+  const exact = [
+    (1000 * w.mention * c.mentionAnswers) / c.answers,
+    (1000 * w.citation * c.citationAnswers) / c.answers,
+    1000 * w.position * (c.positionFactor ?? 0) * support,
+  ];
+  const tenths = exact.map((part) => Math.floor(part + 1e-6));
+  let left = Math.round(score * 10) - tenths.reduce((sum, part) => sum + part, 0);
+  const byCut = [0, 1, 2].sort((a, b) => exact[b] - tenths[b] - (exact[a] - tenths[a]));
+  for (const i of byCut) {
+    if (left <= 0) break;
+    tenths[i] += 1;
+    left -= 1;
+  }
+  const unnamed = w.mention * (c.answers - c.mentionAnswers);
+  const uncited = w.citation * (c.answers - c.citationAnswers);
+  return {
+    mention: tenths[0] / 10,
+    citation: tenths[1] / 10,
+    position: tenths[2] / 10,
+    gap: unnamed <= 0 && uncited <= 0 ? null : unnamed >= uncited ? 'mention' : 'citation',
+    fewMentions: c.mentionAnswers < POSITION_SUPPORT_ANSWERS,
+  };
+}

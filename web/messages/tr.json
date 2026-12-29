@@ -21890,10 +21890,10 @@
         "status": "Yeni: son 24 saat içinde eklendi. Etkin: takip ediliyor. Duraklatıldı: takip edilmiyor.",
         "platforms": "Bu Prompt'un takip edildiği yapay zekâ platformları. Adını görmek için logonun üzerine gelin.",
         "work": "Bu prompt üzerindeki içerik çalışmanız.",
-        "visibility": "{range} boyunca 0 ile 100 arası puan: bahsedilmeler %60, atıflar %25, konum %15.",
-        "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",
-        "citations": "{range} boyunca AI yanıtlarının sayfalarınıza ne sıklıkla atıfta bulunduğu.",
-        "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
+        "visibility": "Tüm cevaplara göre 0–100 arası puan ({range}):\nen çok 60 puan: cevapların kaçında adınız geçiyor\nen çok 25 puan: kaçında siteniz kaynak gösteriliyor\nen çok 15 puan: adınız kaçıncı sırada geçiyor\nAdınızın geçmediği cevaplar puanı düşürür.",
+        "mentions": "Adınızın AI cevaplarında toplam kaç kez geçtiği ({range}). Bir cevapta birden çok kez geçebilir.",
+        "citations": "Sayfalarınızın AI cevaplarında toplam kaç kez kaynak gösterildiği ({range}). Bir cevapta birden çok kez olabilir.",
+        "positions": "Adınızın geçtiği cevaplarda ortalama sıranız ({range}). 1 en iyisidir. Adınızın geçmediği cevaplar sayılmaz.",
         "citationPosition": "Sitenizin, onu kaynak gösteren AI yanıtlarının kaynakları arasında {range} boyunca ortalama kaçıncı sırada yer aldığı. 1 ilk kaynaktır. Düşük olması daha iyidir.",
         "volume": "Talep, bu Prompt'un konusunun Google'da diğer Prompt'larınıza göre ne kadar arandığını gösterir: çubuk ne kadar çoksa arama o kadar çok. Google anahtar kelimelerini ve aylık aramalarını görmek için çubukların üzerine gelin. AI aramalarının sayısı değildir.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
@@ -22677,6 +22677,20 @@
     "workFilter": {
       "all": "Tüm işler"
     },
+    "scoreCard": {
+      "open": "Görünürlük {score}: bu puan nasıl oluştu",
+      "title": "Bu puan nasıl oluştu?",
+      "over": "{count, plural, other {# cevap}} · {range}",
+      "named": "{total} cevaptan {count} tanesinde adınız geçti.",
+      "cited": "{total} cevaptan {count} tanesinde siteniz kaynak gösterildi.",
+      "place": "Adınızın bu cevaplarda kaçıncı sırada geçtiği.",
+      "placeAverage": "Adınızın geçtiği cevaplarda ortalama sıranız #{place}.",
+      "placeFew": "Adınız az cevapta geçtiği için bu bölümün etkisi düşük.",
+      "placeNone": "Adınız henüz hiçbir cevapta geçmedi.",
+      "gapNamed": "En çok puan burada: adınızın geçmediği {count, plural, other {# cevap}}.",
+      "gapCited": "En çok puan burada: sitenizin kaynak gösterilmediği {count, plural, other {# cevap}}.",
+      "gapNone": "Her cevapta adınız geçti ve siteniz kaynak gösterildi."
+    },
     "visibilityChange": {
       "up": "Görünürlük {now}/100, önceki dönemdeki {before} değerinden yükseldi",
       "down": "Görünürlük {now}/100, önceki dönemdeki {before} değerinden düştü"
@@ -22704,8 +22718,6 @@
       "actions": "İşlemler",
       "citedTitle": "AI yanıtlarında {total} hedef URL'nin {cited} tanesi atıf aldı",
       "cited": "{cited}/{total} atıf",
-      "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı",
-      "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor}",
       "viewPositions": "{prompt} için pozisyonları gör",
       "morePlatforms": "+{count} daha",
       "morePlatformsLabel": "Şunlarda da izleniyor: {names}",

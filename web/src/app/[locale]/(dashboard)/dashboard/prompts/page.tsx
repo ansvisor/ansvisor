@@ -168,7 +168,6 @@ import { siteTypeOf } from '@/lib/content/page-types';
 import { GOLD_BUTTON } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
-import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
   opensPositionsPanel,
@@ -313,6 +312,7 @@ import {
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { FilterText, filterTriggerClass } from './_filter-trigger';
 import { VisibilityChange } from './_visibility-change';
+import { VisibilityScore } from './_visibility-score';
 import { PlanLimitButtons, PlanUpgradeButton } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
@@ -6327,42 +6327,12 @@ function AllPromptsTab({
                   visibility: (
                     <TableCell key="visibility" className="text-center">
                       {vis ? (
-                        // The number's slot is as wide as the change's, so the bar sits
-                        // on the column's center line and the numbers line up.
-                        <div
-                          className="inline-flex items-center gap-2"
-                          title={tPrompts(
-                            vis.positionFactor !== null
-                              ? 'table.visibilityTitleFactor'
-                              : 'table.visibilityTitle',
-                            {
-                              mentioned: vis.mentionAnswers,
-                              runs: vis.runs,
-                              range: rangeLabel,
-                              cited: vis.citationAnswers,
-                              factor: vis.positionFactor?.toFixed(2) ?? '',
-                            },
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              'w-9 shrink-0 text-end text-sm font-semibold tabular-nums',
-                              visibilityColorClass(vis.score ?? 0),
-                            )}
-                          >
-                            {vis.score ?? 0}
-                          </span>
-                          <div className="h-1.5 w-16 rounded-full bg-muted overflow-hidden">
-                            <div
-                              className={cn(
-                                'h-full rounded-full',
-                                visibilityBarClass(vis.score ?? 0),
-                              )}
-                              style={{
-                                width: `${Math.min(100, Math.max(0, vis.score ?? 0))}%`,
-                              }}
-                            />
-                          </div>
+                        <div className="inline-flex items-center gap-2">
+                          <VisibilityScore
+                            vis={vis}
+                            avgPosition={positions[p.id]?.avg ?? null}
+                            rangeLabel={rangeLabel}
+                          />
                           <VisibilityChange score={vis.score} previous={vis.previousScore} />
                         </div>
                       ) : (

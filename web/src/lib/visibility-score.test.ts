@@ -3,6 +3,7 @@ import {
   computeAiVisibilityScore,
   POSITION_SUPPORT_ANSWERS,
   VISIBILITY_SCORE_WEIGHTS,
+  visibilityScoreParts,
 } from './visibility-score';
 
 describe('computeAiVisibilityScore', () => {
@@ -105,5 +106,54 @@ describe('computeAiVisibilityScore', () => {
     const { mention, citation, position } = VISIBILITY_SCORE_WEIGHTS;
     expect(mention + citation + position).toBe(1);
     expect(POSITION_SUPPORT_ANSWERS).toBeGreaterThan(0);
+  });
+});
+
+describe('visibilityScoreParts', () => {
+  it('adds up to the score shown, to the tenth', () => {
+    // Named 1st, 1st and 3rd in 3 of 6 answers, cited in 2: 30 + 8.33 + 1.52.
+    const answers = { answers: 6, mentionAnswers: 3, citationAnswers: 2, positionFactor: 7 / 9 };
+    expect(computeAiVisibilityScore(answers)).toBe(39.9);
+    expect(visibilityScoreParts(answers)).toEqual({
+      mention: 30,
+      citation: 8.4,
+      position: 1.5,
+      gap: 'mention',
+      fewMentions: true,
+    });
+    for (let mentionAnswers = 0; mentionAnswers <= 41; mentionAnswers += 1) {
+      for (const citationAnswers of [0, 7, 41]) {
+        const c = {
+          answers: 41,
+          mentionAnswers,
+          citationAnswers,
+          positionFactor: mentionAnswers ? 0.37 : null,
+        };
+        const { mention, citation, position } = visibilityScoreParts(c)!;
+        expect(Math.round((mention + citation + position) * 10) / 10).toBe(
+          computeAiVisibilityScore(c),
+        );
+      }
+    }
+  });
+
+  it('says where the most points are missing', () => {
+    const of = (mentionAnswers: number, citationAnswers: number) =>
+      visibilityScoreParts({ answers: 30, mentionAnswers, citationAnswers, positionFactor: 1 })!;
+    expect(of(15, 5).gap).toBe('mention');
+    expect(of(30, 5).gap).toBe('citation');
+    expect(of(30, 30).gap).toBeNull();
+    expect(of(30, 30).fewMentions).toBe(false);
+  });
+
+  it('has nothing to say about no answers', () => {
+    expect(
+      visibilityScoreParts({
+        answers: 0,
+        mentionAnswers: 0,
+        citationAnswers: 0,
+        positionFactor: null,
+      }),
+    ).toBeNull();
   });
 });

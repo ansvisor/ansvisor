@@ -21900,10 +21900,10 @@
         "status": "Novo: adicionado nas últimas 24 horas. Ativo: sendo monitorado. Pausado: não monitorado.",
         "platforms": "As plataformas de IA em que este Prompt é monitorado. Passe o cursor sobre um logo para ver o nome.",
         "work": "Seu trabalho de Conteúdo neste prompt.",
-        "visibility": "Pontuação de 0 a 100 durante o {range}: Menções 60%, Citações 25%, posição 15%.",
-        "mentions": "Com que frequência as respostas de IA mencionaram sua marca durante o {range}.",
-        "citations": "Com que frequência as respostas de IA citaram suas páginas durante o {range}.",
-        "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
+        "visibility": "Pontuação de 0 a 100 sobre todas as respostas ({range}):\naté 60 pontos: quantas respostas citam você\naté 25 pontos: quantas usam seu site como fonte\naté 15 pontos: quão cedo você é citado\nRespostas que não citam você reduzem a pontuação.",
+        "mentions": "Quantas vezes as respostas de IA citam seu nome no total ({range}). Uma resposta pode citar mais de uma vez.",
+        "citations": "Quantas vezes as respostas de IA usam suas páginas como fonte no total ({range}). Uma resposta pode usar mais de uma.",
+        "positions": "Sua posição média nas respostas que citam você ({range}). 1 é a melhor. Respostas que não citam você não contam.",
         "citationPosition": "Onde seu site aparece entre as fontes das respostas de IA que o citam, em média, durante o {range}. 1 é a primeira fonte. Menor é melhor.",
         "volume": "A demanda mostra o quanto o tema deste Prompt é buscado no Google, em comparação com seus outros Prompts: mais barras, mais buscas. Passe o mouse sobre as barras para ver as palavras-chave do Google e suas buscas mensais. Não é uma contagem de buscas com IA.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
@@ -22687,6 +22687,20 @@
     "workFilter": {
       "all": "Todo o trabalho"
     },
+    "scoreCard": {
+      "open": "Visibilidade {score}: como esta pontuação é formada",
+      "title": "Como esta pontuação é formada",
+      "over": "{count, plural, one {# resposta} many {# respostas} other {# respostas}} · {range}",
+      "named": "Seu nome aparece em {count} de {total} respostas.",
+      "cited": "Seu site é uma fonte em {count} de {total} respostas.",
+      "place": "Quão cedo você é citado nessas respostas.",
+      "placeAverage": "Nas respostas que citam você, sua posição média é {place}.",
+      "placeFew": "Esta parte conta pouco enquanto poucas respostas citam você.",
+      "placeNone": "Nenhuma resposta cita você ainda.",
+      "gapNamed": "Onde há mais pontos a ganhar: {count, plural, one {# resposta que não cita você} many {# respostas que não citam você} other {# respostas que não citam você}}.",
+      "gapCited": "Onde há mais pontos a ganhar: {count, plural, one {# resposta que não usa seu site como fonte} many {# respostas que não usam seu site como fonte} other {# respostas que não usam seu site como fonte}}.",
+      "gapNone": "Todas as respostas citam você e usam seu site como fonte."
+    },
     "visibilityChange": {
       "up": "Visibilidade {now}/100, acima dos {before} do período anterior",
       "down": "Visibilidade {now}/100, abaixo dos {before} do período anterior"
@@ -22714,8 +22728,6 @@
       "actions": "Ações",
       "citedTitle": "{cited} de {total} URLs de destino citadas em respostas de IA",
       "cited": "{cited}/{total} citadas",
-      "visibilityTitle": "Mencionada em {mentioned} de {runs} respostas ({range}) · citada em {cited}",
-      "visibilityTitleFactor": "Mencionada em {mentioned} de {runs} respostas ({range}) · citada em {cited} · fator de posição {factor}",
       "viewPositions": "Ver posições de {prompt}",
       "morePlatforms": "+{count} mais",
       "morePlatformsLabel": "Também acompanhado em: {names}",

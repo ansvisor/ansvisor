@@ -21898,10 +21898,10 @@
         "status": "Nieuw: toegevoegd in de afgelopen 24 uur. Actief: wordt gevolgd. Gepauzeerd: wordt niet gevolgd.",
         "platforms": "De AI-platforms waarop deze Prompt wordt gevolgd. Beweeg over een logo voor de naam.",
         "work": "Uw contentwerkzaamheden voor deze prompt.",
-        "visibility": "Score van 0 tot 100 over het {range}: vermeldingen 60%, citaten 25%, positie 15%.",
-        "mentions": "Hoe vaak AI-antwoorden uw merk noemden over het {range}.",
-        "citations": "Hoe vaak AI-antwoorden uw pagina's citeerden over het {range}.",
-        "positions": "Waar AI-antwoorden uw merk gemiddeld noemen over het {range}. Lager is beter.",
+        "visibility": "Score van 0 tot 100 over alle antwoorden ({range}):\ntot 60 punten: hoeveel antwoorden u noemen\ntot 25 punten: hoeveel uw site als bron gebruiken\ntot 15 punten: hoe vroeg u wordt genoemd\nAntwoorden die u niet noemen, verlagen de score.",
+        "mentions": "Hoe vaak AI-antwoorden u in totaal noemen ({range}). Eén antwoord kan u meer dan eens noemen.",
+        "citations": "Hoe vaak AI-antwoorden uw pagina’s in totaal als bron gebruiken ({range}). Eén antwoord kan er meer dan één gebruiken.",
+        "positions": "Uw gemiddelde plaats in de antwoorden die u noemen ({range}). 1 is het best. Antwoorden die u niet noemen, tellen niet mee.",
         "citationPosition": "Waar uw site gemiddeld staat tussen de bronnen van de AI-antwoorden die hem citeren, over het {range}. 1 is de eerste bron. Lager is beter.",
         "volume": "Vraag laat zien hoeveel het onderwerp van deze Prompt op Google wordt gezocht, vergeleken met je andere Prompts: meer balken, meer zoekopdrachten. Ga met de muis over de balken om de Google-zoekwoorden en hun maandelijkse zoekopdrachten te zien. Het is geen aantal AI-zoekopdrachten.",
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
@@ -22685,6 +22685,20 @@
     "workFilter": {
       "all": "Al het werk"
     },
+    "scoreCard": {
+      "open": "Zichtbaarheid {score}: hoe deze score is opgebouwd",
+      "title": "Hoe deze score is opgebouwd",
+      "over": "{count, plural, one {# antwoord} other {# antwoorden}} · {range}",
+      "named": "Uw naam staat in {count} van {total} antwoorden.",
+      "cited": "Uw site is een bron in {count} van {total} antwoorden.",
+      "place": "Hoe vroeg u in die antwoorden wordt genoemd.",
+      "placeAverage": "In de antwoorden die u noemen, staat u gemiddeld op plaats {place}.",
+      "placeFew": "Dit deel telt weinig zolang weinig antwoorden u noemen.",
+      "placeNone": "Nog geen antwoord noemt u.",
+      "gapNamed": "Meeste punten te winnen: {count, plural, one {# antwoord dat u niet noemt} other {# antwoorden die u niet noemen}}.",
+      "gapCited": "Meeste punten te winnen: {count, plural, one {# antwoord dat uw site niet als bron gebruikt} other {# antwoorden die uw site niet als bron gebruiken}}.",
+      "gapNone": "Elk antwoord noemt u en gebruikt uw site als bron."
+    },
     "visibilityChange": {
       "up": "Visibility {now}/100, gestegen van {before} in de periode ervoor",
       "down": "Visibility {now}/100, gedaald van {before} in de periode ervoor"
@@ -22712,8 +22726,6 @@
       "actions": "Acties",
       "citedTitle": "{cited} van {total} doel-URL's geciteerd in AI-antwoorden",
       "cited": "{cited}/{total} geciteerd",
-      "visibilityTitle": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited}",
-      "visibilityTitleFactor": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · positiefactor {factor}",
       "viewPositions": "Posities voor {prompt} bekijken",
       "morePlatforms": "+{count} meer",
       "morePlatformsLabel": "Ook gevolgd op: {names}",
