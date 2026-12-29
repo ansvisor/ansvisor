@@ -31,6 +31,7 @@ vi.mock('@/lib/visibility-reads', () => {
     brands: [],
   }));
   return {
+    getBrandFilterOptions: vi.fn(async () => ({ regions: [], models: [], platforms: null })),
     getCompetitors: competitorActions.getCompetitors,
     getMergedCompetitors: competitorActions.getMergedCompetitors,
     getCompetitorTimeline: competitorActions.getCompetitorTimeline,

@@ -15,7 +15,7 @@ The **Mentions** tab of **Visibility** (it used to be the Mentions & Sentiment p
 
 ## Filters
 
-All three views share the same filters, for the brand active in the sidebar. The date range, at the right of Visibility's tabs, offers 24h, 7d, 30d (the default), 90d or Custom; a custom range's **From** and **To** appear in the filter bar, and it is read as whole UTC days. In the filter bar, each filter is a button showing its choice, such as **Platform: All**. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them.
+All three views share the same filters, for the brand active in the sidebar. The date range, at the right of Visibility's tabs, offers 24h, 7d, 30d (the default), 90d or Custom; a custom range's **From** and **To** appear in the filter bar, and it is read as whole UTC days. In the filter bar, each filter is a button showing its choice, such as **Platform: All**. **Platform** picks one of the AI platforms you track, or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them.
 
 ## Search
 

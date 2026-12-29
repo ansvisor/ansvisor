@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Contentpakket",
-    "line": "Niet zomaar content. Content op basis van AI-zoekdata.",
-    "source": "Begint bij de vragen die uw kopers stellen en waar ChatGPT naar zoekt.",
+    "line": "Iedereen kan de data exporteren. Wij maken er content van die AI kan citeren.",
+    "source": "Begint bij de vragen die uw kopers aan AI stellen en de antwoorden die ze krijgen.",
+    "steps": {
+      "signals": {
+        "title": "Signalen",
+        "text": "Vindt de vragen waarbij een concurrent voorligt en u niet wordt genoemd."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Bouwt voort op de pagina's die AI citeert en de zoekopdrachten die het voor een antwoord uitvoert."
+      },
+      "rules": {
+        "title": "Regels",
+        "text": "Schrijft met uw merkfeiten en kwaliteitsregels en laat zien wat nog openstaat."
+      },
+      "results": {
+        "title": "Resultaten",
+        "text": "Volgt de citaties van uw pagina en stelt een update voor als ze stoppen."
+      },
+      "info": "Waar dit vandaan komt",
+      "infoText": "Geciteerde pagina's komen van alle AI-platforms die u volgt. Zoekopdrachten komen van de platforms die ze delen, op dit moment vooral ChatGPT."
+    },
     "label": "Contentpakketten",
     "sizes": {
       "small": "Klein",
@@ -23668,6 +23688,7 @@
       "searchNoMatch": "Niets komt overeen met ‘{query}’",
       "searchClear": "Zoekopdracht wissen",
       "columns": {
+        "nextStep": "Wat u kunt doen",
         "rank": "Rang",
         "domain": "Domein",
         "url": "URL",
@@ -23678,15 +23699,15 @@
         "citationsTotal": "{count, number} totaal",
         "addCompetitor": "Toevoegen als concurrent",
         "sourceType": "Brontype",
-        "competitorAnswers": "Antwoorden van concurrenten",
+        "competitorAnswers": "Concurrent wel, u niet",
         "whichCompetitors": "Welke concurrenten",
-        "strength": "Sterkte",
-        "answersFeeding": "Bijdragende antwoorden",
-        "alsoCitesUs": "Citeert ook u?"
+        "alsoCitesUs": "U staat er ook"
       },
       "openDomain": "{domain} openen in een nieuw tabblad",
       "openPage": "Geciteerde pagina openen in een nieuw tabblad",
       "openPageTitle": "Geciteerde pagina openen",
+      "siteOnly": "Alleen het siteadres",
+      "siteOnlyHint": "Sommige platforms, zoals Google AI Mode, noemen de site zonder de pagina. Citaties van alle pagina's die zo worden vermeld, tellen hier mee.",
       "loadFailedTitle": "Kan vermeldingsgegevens niet laden",
       "loadFailedBody": "Probeer het opnieuw.",
       "retry": "Opnieuw proberen",
@@ -23696,17 +23717,16 @@
       "showAll": "Alle gegevens tonen",
       "noMatch": "Geen vermeldingen komen overeen met uw filters",
       "noMatchBody": "Probeer uw datumbereik te vergroten of filters te verwijderen.",
-      "gapMethodology": "Bronnen die voorkomen in antwoorden waarin concurrenten worden genoemd maar u niet, gewogen naar het aantal bronnen per antwoord.",
+      "gapMethodology": "Telt per site de antwoorden die de site citeren en een concurrent noemen maar u niet, met daarnaast de antwoorden waarin u voorkomt. Een site staat in de lijst vanaf 2 antwoorden zonder u.",
       "strengthTitle": "Sterkte {pct}%",
       "noGaps": "Geen gapdomeinen voor deze filters",
-      "noGapsBody": "Elk domein dat een concurrent citeert, citeert ook u, of er zijn nog onvoldoende gegevens.",
+      "noGapsBody": "Geen site wordt geciteerd in 2 of meer antwoorden die een concurrent noemen en u niet, of er zijn nog niet genoeg gegevens.",
       "noCompetitorData": "Nog geen brongegevens van concurrenten",
       "noCompetitorDataBody": "Voeg concurrenten (met domeinen) toe en laat een paar trackingruns voltooien.",
       "competitor": "Concurrent",
-      "selectCompetitor": "Concurrent selecteren",
       "yes": "✓ Ja",
       "no": "✗ Nee",
-      "gapList": "Gaplijst",
+      "gapList": "Alle concurrenten",
       "byCompetitor": "Per concurrent",
       "howItWorks": "Zo werkt het",
       "lowVisibility": "Uw zichtbaarheid is laag in deze periode, dus deze lijst kan breed zijn — richt u eerst op de basiszichtbaarheid.",
@@ -23717,15 +23737,31 @@
       "tabOutreach": "Outreachlijst",
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
+      "gaps": {
+        "lead": "Als AI {competitor} noemt en {brand} niet, leunt die het meest op deze sites.",
+        "leadAny": "Als AI een concurrent noemt en {brand} niet, leunt die het meest op deze sites.",
+        "ask": "AI citeert {domain} in {count, plural, one {# antwoord dat {competitor} noemt} other {# antwoorden die {competitor} noemen}} en {brand} niet. Welke Prompts zijn dit, en wat moet ik als eerste doen op deze site?",
+        "askAny": "AI citeert {domain} in {count, plural, one {# antwoord dat een concurrent noemt} other {# antwoorden die een concurrent noemen}} en {brand} niet. Welke Prompts zijn dit, en wat moet ik als eerste doen op deze site?",
+        "stepHint": "Opent Chat met de vraag klaar",
+        "steps": {
+          "reply": "Reageer in een discussie",
+          "post": "Plaats iets over dit onderwerp",
+          "feature": "Zorg dat u hier staat",
+          "write": "Schrijf over dit onderwerp"
+        }
+      },
       "outreach": {
-        "lead": "Sites die AI naast uw concurrenten citeert, maar nooit naast u.",
-        "method": "Dezelfde sites als bij Concurrentiekloven: geciteerd in minstens 2 antwoorden die een concurrent noemen en u niet, en in geen enkel antwoord waarin u voorkomt. Elke rij toont de geciteerde pagina's, de Prompts waarbij ze werden geciteerd en de genoemde concurrenten. Ansvisor leest alleen wat AI-antwoorden citeren, nooit contactgegevens.",
+        "all": "Alle",
+        "never": "Nooit met u",
+        "withYou": "{count, plural, one {# antwoord met u} other {# antwoorden met u}}",
+        "lead": "Sites die AI citeert als die een concurrent noemt en u niet.",
+        "method": "Dezelfde sites als bij Concurrentiekloven: geciteerd in minstens 2 antwoorden die een concurrent noemen en u niet. Elke rij toont de geciteerde pagina's, de Prompts waarbij ze werden geciteerd en de genoemde concurrenten. Ansvisor leest alleen wat AI-antwoorden citeren, nooit contactgegevens.",
         "showing": "Top {shown} van {total} sites",
         "storesOut": "Weggelaten winkels en bedrijfssites: {count}",
         "storesWhy": "Waarom ze ontbreken",
         "storesInfo": "Winkels, marktplaatsen en de eigen sites van bedrijven verkopen hun eigen producten en tonen die van een ander merk niet, dus het zijn geen sites om te benaderen. Ansvisor herkent ze aan het type site of aan de geciteerde pagina’s: product- en categoriepagina’s, of titels als ‘Online kopen’. Voeg er een die met je concurreert toe op de pagina Concurrenten.",
         "empty": "Geen outreachsites voor deze filters",
-        "emptyBody": "Elke site die naast een concurrent wordt geciteerd, wordt ook geciteerd waar u voorkomt, of er zijn nog onvoldoende gegevens.",
+        "emptyBody": "Geen site wordt geciteerd in 2 of meer antwoorden die een concurrent noemen en u niet, of er zijn nog niet genoeg gegevens.",
         "more": "+{count} meer",
         "cited": "Geciteerd in {count, plural, one {# antwoord} other {# antwoorden}}",
         "columns": {
@@ -26802,6 +26838,10 @@
     "planAddOns": {
       "title": "Voeg meer toe aan uw abonnement",
       "slots": {
+        "contactTitle": "Meer tracking",
+        "contact": "Meer slots of een ander platform nodig? Laat weten hoeveel: we regelen het via uw contract.",
+        "max": "Hier tot {max} extra slots per platform. Meer nodig? We doen u een aanbod.",
+        "contactUs": "Neem contact op",
         "title": "Extra slots kopen",
         "description": "{plan} bevat {included} slots op elk standaardplatform. Kies extra slots op elk platform; u kunt ze verlagen tot 0.",
         "descriptionNone": "Kies extra slots op elk platform; u kunt ze verlagen tot 0.",
@@ -26920,7 +26960,7 @@
         "trial": "Add-ons kunnen worden gekocht zodra uw abonnement is gestart.",
         "no_plan": "Add-ons kunnen worden gekocht zolang uw abonnement actief is.",
         "ending": "Uw abonnement staat op het punt te eindigen. Behoud uw abonnement om de add-ons te wijzigen.",
-        "contact_sales": "Dit niveau wordt verkocht door ons salesteam.",
+        "contact_sales": "Neem voor zoveel tracking contact met ons op: we doen u een aanbod.",
         "unavailable": "Deze add-on kan momenteel niet worden gekocht.",
         "below_usage": "U gebruikt {prompts} Prompt-locaties en {brands} merken; de nieuwe limieten zijn {limitPrompts} en {limitBrands}. Pauzeer eerst Prompts of verwijder merken.",
         "payment_failed": "De betaling is niet gelukt.",
@@ -26937,7 +26977,6 @@
         "slots": "Extra tracking {platform}",
         "slotsCount": "{slots} slots",
         "remove": "{item} verwijderen",
-        "discount": "Staffelkorting van {percent}% op extra tracking, verwerkt in de prijzen hierboven.",
         "discountDrops": "Uw staffelkorting daalt van {from}% naar {to}%, waardoor de prijzen hierboven stijgen.",
         "brands": "{count, plural, one {# merk} other {# merken}} · {price} per stuk",
         "total": "{interval, select, year {Jaarlijks} other {Maandelijks}} totaal vanaf de volgende verlenging <b>{price}</b>",
@@ -33823,7 +33862,7 @@
       },
       "vOutreach": {
         "title": "Uw outreachlijst opbouwen",
-        "s1": "Open <b>{outreach}</b>: sites die AI naast concurrenten citeert en nooit naast u.",
+        "s1": "Open <b>{outreach}</b>: sites die AI citeert als die een concurrent noemt en u niet.",
         "s2": "Lees <b>{pagesCited}</b> en <b>{competitorsNamed}</b> om te zien naar welke pagina u kunt vragen.",
         "s3": "Klik op <b>{exportCsv}</b> om de lijst met uw team af te werken.",
         "why": "U schrijft naar de paar sites die tellen voor AI-antwoorden."
@@ -33853,7 +33892,7 @@
         "title": "Zien wat één concurrent voedt",
         "s1": "Open <b>{gaps}</b> en klik op <b>{byCompetitor}</b>.",
         "s2": "Kies een concurrent: de sterkste bronnen staan bovenaan.",
-        "s3": "<b>{alsoCitesUs}</b> markeert de sites die u al citeren.",
+        "s3": "<b>{alsoCitesUs}</b> telt de antwoorden waarin dezelfde site samen met u voorkomt.",
         "why": "U ziet welke bronnen een concurrent dragen en welke u deelt."
       },
       "vSocial": {

@@ -15,9 +15,16 @@ const search = vi.hoisted(() => ({ params: new URLSearchParams() }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => search.params }));
 const getCitationUrlDetail = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/citations', () => ({ getCitationUrlDetail }));
-vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: () => ({ getActiveBrand: () => ({ id: 'b1', name: 'Acme' }) }),
-}));
+vi.mock('@/stores/use-brand-store', () => {
+  const state = {
+    activeBrandId: 'b1',
+    brands: [{ id: 'b1', name: 'Acme' }],
+    getActiveBrand: () => ({ id: 'b1', name: 'Acme' }),
+  };
+  return {
+    useBrandStore: (pick?: (s: typeof state) => unknown) => (pick ? pick(state) : state),
+  };
+});
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
@@ -32,6 +39,8 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>
   ),
+  usePathname: () => '/dashboard/citations/url',
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 const { default: CitationUrlDetailPage } = await import('./page');
@@ -97,5 +106,28 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
 
   it('says nothing without an address', async () => {
     expect(await render('')).toBeNull();
+  });
+});
+
+describe('the link back to Citations', () => {
+  it('opens the tab as it was left: its scope, list and range', async () => {
+    const memory = new Map([
+      [
+        'ansvisor.visibility-address',
+        JSON.stringify({
+          tab: 'citations',
+          search: '?preset=7d&scope=third_party&list=domains',
+          brandId: 'b1',
+        }),
+      ],
+    ]);
+    Object.defineProperty(window, 'sessionStorage', {
+      configurable: true,
+      value: { getItem: (key: string) => memory.get(key) ?? null },
+    });
+    await render('u=https%3A%2F%2Facme.example%2Fpricing&preset=7d');
+    expect(container.querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/citations?preset=7d&scope=third_party&list=domains',
+    );
   });
 });

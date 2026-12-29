@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "İçerik paketi",
-    "line": "Herhangi bir içerik değil. AI arama verisiyle üretin.",
-    "source": "Alıcılarınızın sorduğu ve ChatGPT'nin arattığı sorulardan yola çıkar.",
+    "line": "Veriyi herkes indirebilir. Biz onu yapay zekânın kaynak gösterebileceği içeriğe çeviririz.",
+    "source": "Alıcılarınızın yapay zekâya sorduğu sorulardan ve aldıkları cevaplardan yola çıkar.",
+    "steps": {
+      "signals": {
+        "title": "Sinyal",
+        "text": "Rakibin önde olduğu, sizin anılmadığınız soruları bulur."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "Yapay zekânın kaynak gösterdiği sayfaları ve cevap verirken yaptığı aramaları temel alır."
+      },
+      "rules": {
+        "title": "Kurallar",
+        "text": "Marka bilginiz ve kalite kurallarınızla yazar, açık kalanı gösterir."
+      },
+      "results": {
+        "title": "Sonuç",
+        "text": "Sayfanızın atıflarını izler, atıf kesilirse güncelleme önerir."
+      },
+      "info": "Bunlar nereden geliyor",
+      "infoText": "Kaynak gösterilen sayfalar, takip ettiğiniz tüm yapay zekâ platformlarından gelir. Aramalar ise bunları paylaşan platformlardan, bugün en çok ChatGPT'den gelir."
+    },
     "label": "İçerik paketleri",
     "sizes": {
       "small": "Küçük",
@@ -1557,7 +1577,7 @@
       "competitors": "Rakip karşılaştırması yüklenemedi",
       "trend": "Görünürlük trendi yüklenemedi",
       "gaps": "Rakip açıkları yüklenemedi",
-      "outreach": "Ulaşılacak siteler yüklenemedi",
+      "outreach": "Ulaşılabilecek siteler yüklenemedi",
       "youtube": "YouTube atıfları yüklenemedi",
       "social": "Sosyal atıflar yüklenemedi",
       "sections": "Bazı bölümler yüklenemediği için hariç tutuldu."
@@ -23660,6 +23680,7 @@
       "searchNoMatch": "“{query}” ile eşleşen sonuç yok",
       "searchClear": "Aramayı temizle",
       "columns": {
+        "nextStep": "Ne yapabilirsiniz",
         "rank": "Sıra",
         "domain": "Alan adı",
         "url": "URL",
@@ -23670,15 +23691,15 @@
         "citationsTotal": "Toplam {count, number}",
         "addCompetitor": "Rakip olarak ekle",
         "sourceType": "Kaynak türü",
-        "competitorAnswers": "Rakip yanıtları",
+        "competitorAnswers": "Rakip var, siz yoksunuz",
         "whichCompetitors": "Hangi rakipler",
-        "strength": "Güç",
-        "answersFeeding": "Besleyen yanıtlar",
-        "alsoCitesUs": "Bizden de atıf yapıyor mu?"
+        "alsoCitesUs": "Siz de varsınız"
       },
       "openDomain": "{domain} alan adını yeni sekmede aç",
       "openPage": "Atıf yapılan sayfayı yeni sekmede aç",
       "openPageTitle": "Atıf yapılan sayfayı aç",
+      "siteOnly": "Yalnız site adresi",
+      "siteOnlyHint": "Google AI Mode gibi bazı platformlar sayfayı belirtmeden yalnız siteyi verir. Sitenin bu şekilde verilen tüm sayfalarının atıfları burada sayılır.",
       "loadFailedTitle": "Atıf verileri yüklenemedi",
       "loadFailedBody": "Lütfen tekrar deneyin.",
       "retry": "Tekrar dene",
@@ -23688,17 +23709,16 @@
       "showAll": "Tüm verileri göster",
       "noMatch": "Filtrelerinizle eşleşen atıf yok",
       "noMatchBody": "Tarih aralığını genişletmeyi veya filtreleri kaldırmayı deneyin.",
-      "gapMethodology": "Rakiplerden bahseden ancak sizden bahsetmeyen yanıtlarda görünen kaynaklar; her yanıttaki kaynak sayısına göre ağırlıklandırılmıştır.",
+      "gapMethodology": "Her site için bir rakibi anıp sizi anmayan yanıtları, yanında da sizin yer aldığınız yanıtları sayar. Bir site, sizin olmadığınız 2 yanıttan itibaren listelenir.",
       "strengthTitle": "Güç %{pct}",
       "noGaps": "Bu filtreler için boşluk alan adı yok",
-      "noGapsBody": "Bir rakibe atıf yapan her alan adı size de atıf yapıyor veya henüz yeterli veri yok.",
+      "noGapsBody": "Bir rakibi anıp sizi anmayan 2 veya daha fazla yanıtta atıf alan site yok ya da henüz yeterli veri yok.",
       "noCompetitorData": "Henüz rakip kaynak verisi yok",
       "noCompetitorDataBody": "Rakipleri (alan adlarıyla) ekleyin ve birkaç takip çalıştırmasının tamamlanmasını bekleyin.",
       "competitor": "Rakip",
-      "selectCompetitor": "Rakip seçin",
       "yes": "✓ Evet",
       "no": "✗ Hayır",
-      "gapList": "Boşluk listesi",
+      "gapList": "Tüm rakipler",
       "byCompetitor": "Rakibe göre",
       "howItWorks": "Bu nasıl çalışır?",
       "lowVisibility": "Bu aralıkta Görünürlüğünüz düşük, bu nedenle bu liste geniş olabilir — önce temel Görünürlüğe odaklanın.",
@@ -23706,18 +23726,34 @@
       "checkFailedToast": "Atıf verileri kontrol edilemedi. Tekrar deneyin.",
       "exportFailed": "CSV dışa aktarılamadı. Tekrar deneyin.",
       "tabGaps": "Rakip Boşlukları",
-      "tabOutreach": "Ulaşılacak siteler",
+      "tabOutreach": "Ulaşılabilecek siteler",
       "tabYoutube": "YouTube",
       "tabSocial": "Sosyal",
+      "gaps": {
+        "lead": "Yapay zekâ {competitor} markasını anıp {brand} markasını anmadığında en çok bu sitelere dayanıyor.",
+        "leadAny": "Yapay zekâ bir rakibi anıp {brand} markasını anmadığında en çok bu sitelere dayanıyor.",
+        "ask": "Yapay zekâ, {competitor} markasını anıp {brand} markasını anmayan {count, plural, one {# yanıtta} other {# yanıtta}} {domain} sitesine atıf yapıyor. Bunlar hangi Prompt'lar ve bu sitede önce ne yapmalıyım?",
+        "askAny": "Yapay zekâ, bir rakibi anıp {brand} markasını anmayan {count, plural, one {# yanıtta} other {# yanıtta}} {domain} sitesine atıf yapıyor. Bunlar hangi Prompt'lar ve bu sitede önce ne yapmalıyım?",
+        "stepHint": "Soruyu hazır yazıp Chat'i açar",
+        "steps": {
+          "reply": "Konuya yanıt yazın",
+          "post": "Bu konuda paylaşım yapın",
+          "feature": "Bu sitede yer alın",
+          "write": "Aynı konuda sayfa yazın"
+        }
+      },
       "outreach": {
-        "lead": "Yapay zekânın rakiplerinizin yanında atıf yaptığı, sizin yanınızda hiç atıf yapmadığı siteler.",
-        "method": "Rakip Boşlukları ile aynı siteler: bir rakibi anan ve sizi anmayan en az 2 yanıtta atıf alan, sizin yer aldığınız hiçbir yanıtta geçmeyen siteler. Her satırda atıf alan sayfalar, atıf aldıkları Prompt'lar ve anılan rakipler yer alır. Ansvisor yalnızca yapay zekâ yanıtlarının atıf yaptığı şeyleri okur, iletişim bilgilerini asla okumaz.",
+        "all": "Tümü",
+        "never": "Sizi hiç anmayanlar",
+        "withYou": "{count, plural, one {Siz de # yanıtta varsınız} other {Siz de # yanıtta varsınız}}",
+        "lead": "Yapay zekânın bir rakibi anıp sizi anmadığında atıf yaptığı siteler.",
+        "method": "Rakip Boşlukları ile aynı siteler: bir rakibi anan ve sizi anmayan en az 2 yanıtta atıf alan siteler. Her satırda atıf alan sayfalar, atıf aldıkları Prompt'lar ve anılan rakipler yer alır. Ansvisor yalnızca yapay zekâ yanıtlarının atıf yaptığı şeyleri okur, iletişim bilgilerini asla okumaz.",
         "showing": "{total} siteden ilk {shown} tanesi",
         "storesOut": "Listede olmayan mağaza ve şirket siteleri: {count}",
         "storesWhy": "Neden listede yoklar",
         "storesInfo": "Mağazalar, pazaryerleri ve şirketlerin kendi siteleri kendi ürünlerini satar; başka bir markanın ürününü öne çıkarmaz, bu yüzden ulaşılacak site değildir. Ansvisor bunları sitenin türünden ya da atıf alan sayfalarından tanır: ürün ve kategori sayfaları ya da “Satın al” gibi başlıklar. Sizinle rekabet eden birini Rakipler sayfasından ekleyin.",
         "empty": "Bu filtreler için ulaşılacak site yok",
-        "emptyBody": "Bir rakibin yanında atıf alan her site, sizin yer aldığınız yanıtlarda da atıf alıyor ya da henüz yeterli veri yok.",
+        "emptyBody": "Bir rakibi anıp sizi anmayan 2 veya daha fazla yanıtta atıf alan site yok ya da henüz yeterli veri yok.",
         "more": "+{count} daha",
         "cited": "{count, plural, one {# yanıtta} other {# yanıtta}} atıf aldı",
         "columns": {
@@ -26794,6 +26830,10 @@
     "planAddOns": {
       "title": "Planınıza daha fazlasını ekleyin",
       "slots": {
+        "contactTitle": "Ek takip",
+        "contact": "Daha fazla slot ya da başka bir platform mu gerekiyor? Kaç tane istediğinizi yazın, sözleşmenize göre ekleyelim.",
+        "max": "Buradan her platform için en fazla {max} ek slot alabilirsiniz. Daha fazlası için size teklif hazırlayalım.",
+        "contactUs": "Bize yazın",
         "title": "Ek slot satın alın",
         "description": "{plan}, her standart platformda {included} slot içerir. Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
         "descriptionNone": "Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
@@ -26912,7 +26952,7 @@
         "trial": "Eklentiler, planınız başladıktan sonra satın alınabilir.",
         "no_plan": "Eklentiler, planınız aktifken satın alınabilir.",
         "ending": "Planınızın sona ermesi ayarlandı. Eklentilerini değiştirmek için planınızı sürdürün.",
-        "contact_sales": "Bu kademe satış ekibimiz tarafından satılmaktadır.",
+        "contact_sales": "Bu kadar takip için bize yazın, size teklif hazırlayalım.",
         "unavailable": "Bu eklenti şu anda satın alınamıyor.",
         "below_usage": "{prompts} takip hakkı ve {brands} marka kullanıyorsunuz; yeni limitler {limitPrompts} ve {limitBrands}. Önce Prompt'ları duraklatın veya markaları kaldırın.",
         "payment_failed": "Ödeme gerçekleşmedi.",
@@ -26929,7 +26969,6 @@
         "slots": "{platform} ekstra takip",
         "slotsCount": "{slots} slots",
         "remove": "{item} öğesini kaldır",
-        "discount": "Ekstra takipte %{percent} hacim indirimi, yukarıdaki fiyatlara dahildir.",
         "discountDrops": "Hacim indiriminiz %{from} seviyesinden %{to} seviyesine düşüyor, bu nedenle yukarıdaki fiyatlar artıyor.",
         "brands": "{count, plural, one {# marka} other {# marka}} · her biri {price}",
         "total": "Bir sonraki yenilemeden itibaren {interval, select, year {yıllık} other {aylık}} toplam: <b>{price}</b>",
@@ -33814,8 +33853,8 @@
         "why": "İletişime geçebileceğiniz blog, forum ve medya sitelerinin hazır listesini alırsınız."
       },
       "vOutreach": {
-        "title": "Ulaşılacak siteler listenizi oluşturun",
-        "s1": "<b>{outreach}</b> sekmesini açın: AI’nin rakiplerle birlikte kaynak gösterdiği ama sizinle hiç göstermediği siteler.",
+        "title": "Ulaşılabilecek siteler listenizi oluşturun",
+        "s1": "<b>{outreach}</b> sekmesini açın: yapay zekânın bir rakibi anıp sizi anmadığında atıf yaptığı siteler.",
         "s2": "Hangi sayfa için yazacağınızı görmek üzere <b>{pagesCited}</b> ve <b>{competitorsNamed}</b> sütunlarını okuyun.",
         "s3": "Listeyi ekibinizle ele almak için <b>{exportCsv}</b> düğmesine basın.",
         "why": "AI yanıtları için önemli olan az sayıda siteye yazarsınız."
@@ -33845,7 +33884,7 @@
         "title": "Bir rakibi neyin beslediğini görün",
         "s1": "<b>{gaps}</b> sekmesini açın ve <b>{byCompetitor}</b> düğmesine basın.",
         "s2": "Bir rakip seçin: en güçlü kaynakları en üstte gelir.",
-        "s3": "<b>{alsoCitesUs}</b> sütunu, sizi zaten kaynak gösteren siteleri işaretler.",
+        "s3": "<b>{alsoCitesUs}</b>, aynı sitenin sizinle birlikte geçtiği yanıtları sayar.",
         "why": "Hangi kaynakların rakibi taşıdığını, hangilerinin ortak olduğunu görürsünüz."
       },
       "vSocial": {

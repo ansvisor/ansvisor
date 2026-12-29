@@ -6,6 +6,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts'
 import { OWN_BRAND_COLOR } from '@/lib/insights-trend';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { COMPETITOR_COLOR, type TimelineWeek } from '@/lib/competitor-timeline';
+import { loneDot } from '@/lib/chart-dot';
 const HEIGHT = 220;
 
 /** The chart's width follows its box. */
@@ -156,7 +157,7 @@ export function CompetitorTimelineChart({
             dataKey="brand"
             stroke={OWN_BRAND_COLOR}
             strokeWidth={2}
-            dot={false}
+            dot={loneDot(weeks, 'brand', OWN_BRAND_COLOR)}
             isAnimationActive={false}
           />
           <Line
@@ -164,7 +165,7 @@ export function CompetitorTimelineChart({
             dataKey="competitor"
             stroke={COMPETITOR_COLOR}
             strokeWidth={2}
-            dot={false}
+            dot={loneDot(weeks, 'competitor', COMPETITOR_COLOR)}
             isAnimationActive={false}
           />
         </LineChart>

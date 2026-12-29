@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Content-Paket",
-    "line": "Nicht irgendein Content. Content auf Basis von KI-Suchdaten.",
-    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer stellen und nach denen ChatGPT sucht.",
+    "line": "Daten exportieren kann jeder. Wir machen daraus Content, den KI zitieren kann.",
+    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer der KI stellen, und die Antworten, die sie erhalten.",
+    "steps": {
+      "signals": {
+        "title": "Signale",
+        "text": "Findet die Fragen, bei denen ein Wettbewerber vorn liegt und Sie nicht genannt werden."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Stützt sich auf die Seiten, die KI zitiert, und auf die Suchen, die sie für ihre Antwort ausführt."
+      },
+      "rules": {
+        "title": "Regeln",
+        "text": "Schreibt mit Ihren Markenfakten und Qualitätsregeln und zeigt, was noch offen ist."
+      },
+      "results": {
+        "title": "Ergebnisse",
+        "text": "Verfolgt die Zitate Ihrer Seite und schlägt eine Aktualisierung vor, wenn sie ausbleiben."
+      },
+      "info": "Woher das kommt",
+      "infoText": "Zitierte Seiten stammen von allen KI-Plattformen, die Sie verfolgen. Suchen stammen von den Plattformen, die sie teilen, derzeit vor allem von ChatGPT."
+    },
     "label": "Content-Pakete",
     "sizes": {
       "small": "Klein",
@@ -23672,6 +23692,7 @@
       "searchNoMatch": "Nichts passt zu „{query}“",
       "searchClear": "Suche löschen",
       "columns": {
+        "nextStep": "Was Sie tun können",
         "rank": "Rang",
         "domain": "Domain",
         "url": "URL",
@@ -23682,15 +23703,15 @@
         "citationsTotal": "{count, number} gesamt",
         "addCompetitor": "Als Wettbewerber hinzufügen",
         "sourceType": "Quellentyp",
-        "competitorAnswers": "Antworten von Wettbewerbern",
+        "competitorAnswers": "Wettbewerber ja, Sie nicht",
         "whichCompetitors": "Welche Wettbewerber",
-        "strength": "Stärke",
-        "answersFeeding": "Zugehörige Antworten",
-        "alsoCitesUs": "Zitiert auch uns?"
+        "alsoCitesUs": "Sie sind auch dabei"
       },
       "openDomain": "{domain} in neuem Tab öffnen",
       "openPage": "Zitierte Seite in neuem Tab öffnen",
       "openPageTitle": "Zitierte Seite öffnen",
+      "siteOnly": "Nur die Website-Adresse",
+      "siteOnlyHint": "Einige Plattformen wie Google AI Mode nennen die Website ohne die Seite. Zitierungen aller so angegebenen Seiten werden hier gezählt.",
       "loadFailedTitle": "Zitierungsdaten konnten nicht geladen werden",
       "loadFailedBody": "Bitte versuchen Sie es erneut.",
       "retry": "Erneut versuchen",
@@ -23700,17 +23721,16 @@
       "showAll": "Alle Daten anzeigen",
       "noMatch": "Keine Zitierungen entsprechen Ihren Filtern",
       "noMatchBody": "Erweitern Sie den Zeitraum oder entfernen Sie Filter.",
-      "gapMethodology": "Quellen, die in Antworten mit Erwähnungen von Wettbewerbern, aber nicht von Ihnen vorkommen, gewichtet nach der Anzahl der Quellen pro Antwort.",
+      "gapMethodology": "Zählt je Website die Antworten, die sie zitieren und einen Wettbewerber nennen, Sie aber nicht, und daneben die Antworten, in denen Sie vorkommen. Eine Website erscheint ab 2 Antworten ohne Sie.",
       "strengthTitle": "Stärke {pct} %",
       "noGaps": "Keine Lücken-Domains für diese Filter",
-      "noGapsBody": "Jede Domain, die einen Wettbewerber zitiert, zitiert auch Sie, oder es liegen noch nicht genug Daten vor.",
+      "noGapsBody": "Keine Website wird in 2 oder mehr Antworten zitiert, die einen Wettbewerber und nicht Sie nennen, oder es gibt noch nicht genug Daten.",
       "noCompetitorData": "Noch keine Quellendaten zu Wettbewerbern",
       "noCompetitorDataBody": "Fügen Sie Wettbewerber (mit Domains) hinzu und lassen Sie einige Tracking-Läufe abschließen.",
       "competitor": "Wettbewerber",
-      "selectCompetitor": "Wettbewerber auswählen",
       "yes": "✓ Ja",
       "no": "✗ Nein",
-      "gapList": "Lückenliste",
+      "gapList": "Alle Wettbewerber",
       "byCompetitor": "Nach Wettbewerber",
       "howItWorks": "So funktioniert es",
       "lowVisibility": "Ihre Sichtbarkeit ist in diesem Zeitraum gering, daher kann diese Liste breit ausfallen – konzentrieren Sie sich zuerst auf die Grundsichtbarkeit.",
@@ -23721,15 +23741,31 @@
       "tabOutreach": "Outreach-Liste",
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
+      "gaps": {
+        "lead": "Wenn KI {competitor} und nicht {brand} nennt, stützt sie sich am meisten auf diese Websites.",
+        "leadAny": "Wenn KI einen Wettbewerber und nicht {brand} nennt, stützt sie sich am meisten auf diese Websites.",
+        "ask": "KI zitiert {domain} in {count, plural, one {# Antwort, die {competitor} und nicht {brand} nennt} other {# Antworten, die {competitor} und nicht {brand} nennen}}. Welche Prompts sind das, und was sollte ich auf dieser Website zuerst tun?",
+        "askAny": "KI zitiert {domain} in {count, plural, one {# Antwort, die einen Wettbewerber und nicht {brand} nennt} other {# Antworten, die einen Wettbewerber und nicht {brand} nennen}}. Welche Prompts sind das, und was sollte ich auf dieser Website zuerst tun?",
+        "stepHint": "Öffnet den Chat mit der fertigen Frage",
+        "steps": {
+          "reply": "In einem Thread antworten",
+          "post": "Zu diesem Thema posten",
+          "feature": "Hier erwähnt werden",
+          "write": "Zu diesem Thema schreiben"
+        }
+      },
       "outreach": {
-        "lead": "Websites, die KI neben Ihren Wettbewerbern zitiert, aber nie neben Ihnen.",
-        "method": "Dieselben Websites wie bei Wettbewerber-Lücken: in mindestens 2 Antworten zitiert, die einen Wettbewerber nennen und Sie nicht, und in keiner Antwort, in der Sie vorkommen. Jede Zeile zeigt die zitierten Seiten, die Prompts, bei denen sie zitiert wurden, und die genannten Wettbewerber. Ansvisor liest nur, was KI-Antworten zitieren, niemals Kontaktdaten.",
+        "all": "Alle",
+        "never": "Nie mit Ihnen",
+        "withYou": "{count, plural, one {# Antwort mit Ihnen} other {# Antworten mit Ihnen}}",
+        "lead": "Websites, die KI zitiert, wenn sie einen Wettbewerber und nicht Sie nennt.",
+        "method": "Dieselben Websites wie bei Wettbewerber-Lücken: in mindestens 2 Antworten zitiert, die einen Wettbewerber nennen und Sie nicht. Jede Zeile zeigt die zitierten Seiten, die Prompts, bei denen sie zitiert wurden, und die genannten Wettbewerber. Ansvisor liest nur, was KI-Antworten zitieren, niemals Kontaktdaten.",
         "showing": "Top {shown} von {total} Websites",
         "storesOut": "Ausgelassene Shops und Unternehmensseiten: {count}",
         "storesWhy": "Warum sie fehlen",
         "storesInfo": "Shops, Marktplätze und die eigenen Websites von Unternehmen verkaufen ihre eigenen Produkte und zeigen keine einer anderen Marke, daher sind sie keine Websites für Outreach. Ansvisor erkennt sie am Typ der Website oder an ihren zitierten Seiten: Produkt- und Kategorieseiten oder Titel wie „Online kaufen“. Eine, die mit Ihnen konkurriert, fügen Sie auf der Seite Mitbewerber hinzu.",
         "empty": "Keine Outreach-Websites für diese Filter",
-        "emptyBody": "Jede Website, die neben einem Wettbewerber zitiert wird, wird auch dort zitiert, wo Sie vorkommen, oder es gibt noch nicht genug Daten.",
+        "emptyBody": "Keine Website wird in 2 oder mehr Antworten zitiert, die einen Wettbewerber und nicht Sie nennen, oder es gibt noch nicht genug Daten.",
         "more": "+{count} weitere",
         "cited": "In {count, plural, one {# Antwort} other {# Antworten}} zitiert",
         "columns": {
@@ -26806,6 +26842,10 @@
     "planAddOns": {
       "title": "Ihren Tarif erweitern",
       "slots": {
+        "contactTitle": "Mehr Tracking",
+        "contact": "Sie brauchen mehr Slots oder eine weitere Plattform? Sagen Sie uns, wie viele: Wir richten sie mit Ihrem Vertrag ein.",
+        "max": "Hier bis zu {max} zusätzliche Slots je Plattform. Sie brauchen mehr? Wir machen Ihnen ein Angebot.",
+        "contactUs": "Kontakt aufnehmen",
         "title": "Zusätzliche Slots kaufen",
         "description": "{plan} enthält {included} Slots pro Standardplattform. Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
         "descriptionNone": "Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
@@ -26924,7 +26964,7 @@
         "trial": "Add-ons können gekauft werden, sobald Ihr Tarif gestartet ist.",
         "no_plan": "Add-ons können gekauft werden, solange Ihr Tarif aktiv ist.",
         "ending": "Ihr Tarif läuft aus. Behalten Sie Ihren Tarif, um dessen Add-ons zu ändern.",
-        "contact_sales": "Diese Stufe wird von unserem Vertriebsteam verkauft.",
+        "contact_sales": "Für so viel Tracking kontaktieren Sie uns bitte: Wir machen Ihnen ein Angebot.",
         "unavailable": "Dieses Add-on kann derzeit nicht gekauft werden.",
         "below_usage": "Sie nutzen {prompts} Prompt-Standorte und {brands} Marken; die neuen Limits sind {limitPrompts} und {limitBrands}. Pausieren Sie zuerst Prompts oder entfernen Sie Marken.",
         "payment_failed": "Die Zahlung ist fehlgeschlagen.",
@@ -26941,7 +26981,6 @@
         "slots": "Zusätzliches Tracking für {platform}",
         "slotsCount": "{slots} slots",
         "remove": "{item} entfernen",
-        "discount": "Mengenrabatt {percent} % auf zusätzliches Tracking, in den obigen Preisen enthalten.",
         "discountDrops": "Ihr Mengenrabatt sinkt von {from} % auf {to} %, sodass die obigen Preise steigen.",
         "brands": "{count, plural, one {# Marke} other {# Marken}} · je {price}",
         "total": "{interval, select, year {Jährliche} other {Monatliche}} Summe ab der nächsten Verlängerung: <b>{price}</b>",
@@ -33827,7 +33866,7 @@
       },
       "vOutreach": {
         "title": "Ihre Outreach-Liste aufbauen",
-        "s1": "Öffnen Sie <b>{outreach}</b>: Websites, die die KI neben Wettbewerbern zitiert, aber nie neben Ihnen.",
+        "s1": "Öffnen Sie <b>{outreach}</b>: Websites, die KI zitiert, wenn sie einen Wettbewerber und nicht Sie nennt.",
         "s2": "Lesen Sie <b>{pagesCited}</b> und <b>{competitorsNamed}</b>, um zu sehen, nach welcher Seite Sie fragen sollten.",
         "s3": "Drücken Sie <b>{exportCsv}</b>, um die Liste mit Ihrem Team abzuarbeiten.",
         "why": "Sie schreiben den wenigen Websites, die für KI-Antworten zählen."
@@ -33857,7 +33896,7 @@
         "title": "Quellen eines Wettbewerbers sehen",
         "s1": "Öffnen Sie <b>{gaps}</b> und drücken Sie <b>{byCompetitor}</b>.",
         "s2": "Wählen Sie einen Wettbewerber: Seine stärksten Quellen stehen zuerst.",
-        "s3": "<b>{alsoCitesUs}</b> markiert die Websites, die Sie schon zitieren.",
+        "s3": "<b>{alsoCitesUs}</b> zählt die Antworten, in denen dieselbe Website zusammen mit Ihnen vorkommt.",
         "why": "Sie sehen, welche Quellen einen Wettbewerber tragen und welche Sie gemeinsam haben."
       },
       "vSocial": {

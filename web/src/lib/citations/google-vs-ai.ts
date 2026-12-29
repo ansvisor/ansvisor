@@ -1,3 +1,4 @@
+import { citedTitle } from '@/lib/citations/normalize';
 import { pagePathKey } from '@/lib/page-path-key';
 
 /**
@@ -142,7 +143,8 @@ export function mergeGoogleVsAi(
     };
     if (row.citations > (mostCited.get(key) ?? -1)) {
       mostCited.set(key, row.citations);
-      if (row.title?.trim()) page.title = row.title.trim();
+      const title = citedTitle(row.url, row.title).trim();
+      if (title) page.title = title;
       if (!page.google) page.url = row.url;
     }
   }

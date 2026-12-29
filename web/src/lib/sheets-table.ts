@@ -50,6 +50,7 @@ const COLUMN_LABELS: Record<string, string> = {
   answers_feeding: 'competitorAnswers',
   competitor_answers: 'competitorAnswers',
   also_cites_brand: 'alsoCitesBrand',
+  answers_with_you: 'visibleAnswers',
   strength: 'strength',
   competitors: 'competitors',
   answers: 'answers',

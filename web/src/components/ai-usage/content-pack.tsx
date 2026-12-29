@@ -2,7 +2,17 @@
 
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { FilePlus, MessageCircleQuestionMark, Minus, Plus, RefreshCw } from 'lucide-react';
+import {
+  ChartLine,
+  FilePlus,
+  FileSearch,
+  ListChecks,
+  MessageCircleQuestionMark,
+  Minus,
+  Plus,
+  Radar,
+  RefreshCw,
+} from 'lucide-react';
 import { formatDate, formatPackPrice } from '@/components/settings/add-ons-card';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
@@ -42,14 +52,43 @@ export function usePackNames() {
   return { size, full, counted };
 }
 
+/** How a page is made, from the data to its results: what a pack pays for beyond the data itself. */
+const STEPS = [
+  { key: 'signals', Icon: Radar },
+  { key: 'brief', Icon: FileSearch },
+  { key: 'rules', Icon: ListChecks },
+  { key: 'results', Icon: ChartLine },
+] as const;
+
 /** What a content pack is, over its sizes. `title` is the place's own heading element. */
 export function ContentPackPromise({ title }: { title: ReactNode }) {
   const t = useTranslations('contentPack');
   return (
-    <div className="min-w-0">
+    <div className="@container min-w-0">
       {title}
       <p className="mt-1 text-lg font-semibold tracking-tight text-balance">{t('line')}</p>
-      <p className="mt-0.5 text-sm text-muted-foreground">{t('source')}</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">
+        {t('source')} <InfoTip label={t('steps.info')} text={t('steps.infoText')} />
+      </p>
+      <ol
+        data-slot="content-pack-steps"
+        className="mt-3 grid gap-2 @md:grid-cols-2 @3xl:grid-cols-4"
+      >
+        {STEPS.map(({ key, Icon }, i) => (
+          <li
+            key={key}
+            className="min-w-0 rounded-lg bg-[color-mix(in_oklab,var(--gold)_14%,var(--card))] p-3 text-sm"
+          >
+            <span className="flex items-center gap-2 font-medium">
+              <Icon aria-hidden className="size-4 shrink-0 text-gold-foreground" />
+              {i + 1}. {t(`steps.${key}.title`)}
+            </span>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              {t(`steps.${key}.text`)}
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

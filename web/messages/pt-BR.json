@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Pacote de conteúdo",
-    "line": "Não é um conteúdo qualquer. É conteúdo criado com dados de busca em IA.",
-    "source": "Parte das perguntas que seus compradores fazem e que o ChatGPT pesquisa.",
+    "line": "Qualquer um pode exportar os dados. Nós os transformamos em conteúdo que a IA pode citar.",
+    "source": "Parte das perguntas que seus compradores fazem à IA e das respostas que recebem.",
+    "steps": {
+      "signals": {
+        "title": "Sinais",
+        "text": "Encontra as perguntas em que um concorrente está à frente e você não é mencionado."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Baseia-se nas páginas que a IA cita e nas buscas que ela faz para responder."
+      },
+      "rules": {
+        "title": "Regras",
+        "text": "Escreve com os fatos da sua marca e suas regras de qualidade, e mostra o que ainda falta."
+      },
+      "results": {
+        "title": "Resultados",
+        "text": "Acompanha as citações da sua página e sugere uma atualização quando elas param."
+      },
+      "info": "De onde vem isto",
+      "infoText": "As páginas citadas vêm de todas as plataformas de IA que você acompanha. As buscas vêm das plataformas que as compartilham, hoje principalmente o ChatGPT."
+    },
     "label": "Pacotes de conteúdo",
     "sizes": {
       "small": "Pequeno",
@@ -23670,6 +23690,7 @@
       "searchNoMatch": "Nada corresponde a “{query}”",
       "searchClear": "Limpar pesquisa",
       "columns": {
+        "nextStep": "O que você pode fazer",
         "rank": "Posição",
         "domain": "Domínio",
         "url": "URL",
@@ -23680,15 +23701,15 @@
         "citationsTotal": "{count, number} no total",
         "addCompetitor": "Adicionar como concorrente",
         "sourceType": "Tipo de fonte",
-        "competitorAnswers": "Respostas de concorrentes",
+        "competitorAnswers": "Concorrente sim, você não",
         "whichCompetitors": "Quais concorrentes",
-        "strength": "Força",
-        "answersFeeding": "Respostas alimentadas",
-        "alsoCitesUs": "Também cita você?"
+        "alsoCitesUs": "Você também aparece"
       },
       "openDomain": "Abrir {domain} em uma nova aba",
       "openPage": "Abrir a página citada em uma nova aba",
       "openPageTitle": "Abrir página citada",
+      "siteOnly": "Somente o endereço do site",
+      "siteOnlyHint": "Algumas plataformas, como o Google AI Mode, informam o site sem a página. As citações de todas as páginas informadas assim são contadas aqui.",
       "loadFailedTitle": "Não foi possível carregar os dados de citações",
       "loadFailedBody": "Tente novamente.",
       "retry": "Tentar novamente",
@@ -23698,17 +23719,16 @@
       "showAll": "Mostrar todos os dados",
       "noMatch": "Nenhuma citação corresponde aos seus filtros",
       "noMatchBody": "Tente ampliar o intervalo de datas ou remover filtros.",
-      "gapMethodology": "Fontes que aparecem em respostas que mencionam concorrentes, mas não você, ponderadas pelo número de fontes de cada resposta.",
+      "gapMethodology": "Conta, para cada site, as respostas que o citam e mencionam um concorrente, mas não você, e ao lado as respostas em que você aparece. Um site entra na lista a partir de 2 respostas sem você.",
       "strengthTitle": "Força {pct}%",
       "noGaps": "Nenhum domínio com lacuna para estes filtros",
-      "noGapsBody": "Todo domínio que cita um concorrente também cita você, ou ainda não há dados suficientes.",
+      "noGapsBody": "Nenhum site é citado em 2 ou mais respostas que mencionam um concorrente e não você, ou ainda não há dados suficientes.",
       "noCompetitorData": "Ainda não há dados de fontes de concorrentes",
       "noCompetitorDataBody": "Adicione concorrentes (com domínios) e deixe algumas execuções de monitoramento serem concluídas.",
       "competitor": "Concorrente",
-      "selectCompetitor": "Selecionar concorrente",
       "yes": "✓ Sim",
       "no": "✗ Não",
-      "gapList": "Lista de lacunas",
+      "gapList": "Todos os concorrentes",
       "byCompetitor": "Por concorrente",
       "howItWorks": "Como isso funciona",
       "lowVisibility": "Sua Visibilidade está baixa neste período, então esta lista pode ser ampla — concentre-se primeiro na Visibilidade básica.",
@@ -23719,15 +23739,31 @@
       "tabOutreach": "Lista de outreach",
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
+      "gaps": {
+        "lead": "Quando a IA menciona {competitor} e não {brand}, ela se apoia mais nestes sites.",
+        "leadAny": "Quando a IA menciona um concorrente e não {brand}, ela se apoia mais nestes sites.",
+        "ask": "A IA cita {domain} em {count, plural, one {# resposta que menciona} many {# respostas que mencionam} other {# respostas que mencionam}} {competitor} e não {brand}. Quais são esses Prompts e o que devo fazer primeiro neste site?",
+        "askAny": "A IA cita {domain} em {count, plural, one {# resposta que menciona} many {# respostas que mencionam} other {# respostas que mencionam}} um concorrente e não {brand}. Quais são esses Prompts e o que devo fazer primeiro neste site?",
+        "stepHint": "Abre o Chat com a pergunta pronta",
+        "steps": {
+          "reply": "Responda em um tópico",
+          "post": "Publique sobre este tema",
+          "feature": "Apareça neste site",
+          "write": "Escreva sobre este tema"
+        }
+      },
       "outreach": {
-        "lead": "Sites que a IA cita ao lado dos seus concorrentes, nunca ao seu lado.",
-        "method": "Os mesmos sites de Lacunas de concorrentes: citados em pelo menos 2 respostas que mencionam um concorrente e não você, e em nenhuma resposta em que você aparece. Cada linha mostra as páginas citadas, os Prompts em que foram citadas e os concorrentes mencionados. O Ansvisor lê apenas o que as respostas da IA citam, nunca dados de contato.",
+        "all": "Todos",
+        "never": "Nunca com você",
+        "withYou": "{count, plural, one {# resposta com você} many {# respostas com você} other {# respostas com você}}",
+        "lead": "Sites que a IA cita quando menciona um concorrente e não você.",
+        "method": "Os mesmos sites de Lacunas de concorrentes: citados em pelo menos 2 respostas que mencionam um concorrente e não você. Cada linha mostra as páginas citadas, os Prompts em que foram citadas e os concorrentes mencionados. O Ansvisor lê apenas o que as respostas da IA citam, nunca dados de contato.",
         "showing": "Os {shown} primeiros de {total} sites",
         "storesOut": "Lojas e sites de empresas deixados de fora: {count}",
         "storesWhy": "Por que ficam de fora",
         "storesInfo": "Lojas, marketplaces e sites próprios de empresas vendem os próprios produtos e não destacam os de outra marca, por isso não são sites para contatar. O Ansvisor os reconhece pelo tipo do site ou pelas páginas citadas: páginas de produto e de categoria, ou títulos como “Comprar online”. Adicione um que concorra com você na página Concorrentes.",
         "empty": "Nenhum site de outreach para estes filtros",
-        "emptyBody": "Todo site citado ao lado de um concorrente também é citado onde você aparece, ou ainda não há dados suficientes.",
+        "emptyBody": "Nenhum site é citado em 2 ou mais respostas que mencionam um concorrente e não você, ou ainda não há dados suficientes.",
         "more": "+{count} a mais",
         "cited": "Citado em {count, plural, one {# resposta} other {# respostas}}",
         "columns": {
@@ -26804,6 +26840,10 @@
     "planAddOns": {
       "title": "Adicione mais ao seu plano",
       "slots": {
+        "contactTitle": "Mais rastreamento",
+        "contact": "Precisa de mais slots ou de outra plataforma? Diga quantos: nós os incluímos no seu contrato.",
+        "max": "Até {max} slots extras por plataforma aqui. Precisa de mais? Faremos uma proposta.",
+        "contactUs": "Fale conosco",
         "title": "Compre slots extras",
         "description": "O plano {plan} inclui {included} slots em cada plataforma padrão. Escolha slots extras em qualquer plataforma; você pode reduzir qualquer um deles até 0.",
         "descriptionNone": "Escolha slots extras em qualquer plataforma; você pode reduzir qualquer um deles até 0.",
@@ -26922,7 +26962,7 @@
         "trial": "Os complementos podem ser comprados depois que seu plano começar.",
         "no_plan": "Os complementos podem ser comprados enquanto seu plano estiver ativo.",
         "ending": "Seu plano está programado para terminar. Mantenha seu plano para alterar os complementos.",
-        "contact_sales": "Este nível é vendido pela nossa equipe de vendas.",
+        "contact_sales": "Para esse volume de rastreamento, fale conosco: faremos uma proposta.",
         "unavailable": "Este complemento não pode ser comprado no momento.",
         "below_usage": "Você usa {prompts} locais de Prompts e {brands} marcas; os novos limites são {limitPrompts} e {limitBrands}. Pause Prompts ou remova marcas primeiro.",
         "payment_failed": "O pagamento não foi concluído.",
@@ -26939,7 +26979,6 @@
         "slots": "Monitoramento extra de {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Remover {item}",
-        "discount": "Desconto por volume de {percent}% no monitoramento extra, já incluído nos preços acima.",
         "discountDrops": "Seu desconto por volume cai de {from}% para {to}%, então os preços acima aumentam.",
         "brands": "{count, plural, one {# marca} other {# marcas}} · {price} cada",
         "total": "Total {interval, select, year {anual} other {mensal}} a partir da próxima renovação <b>{price}</b>",
@@ -33825,7 +33864,7 @@
       },
       "vOutreach": {
         "title": "Monte sua lista de contatos",
-        "s1": "Abra <b>{outreach}</b>: sites que a IA cita junto de concorrentes e nunca junto de você.",
+        "s1": "Abra <b>{outreach}</b>: sites que a IA cita quando menciona um concorrente e não você.",
         "s2": "Leia <b>{pagesCited}</b> e <b>{competitorsNamed}</b> para saber sobre qual página falar.",
         "s3": "Clique em <b>{exportCsv}</b> para trabalhar a lista com sua equipe.",
         "why": "Você escreve para os poucos sites que contam nas respostas de IA."
@@ -33855,7 +33894,7 @@
         "title": "Veja o que alimenta um concorrente",
         "s1": "Abra <b>{gaps}</b> e clique em <b>{byCompetitor}</b>.",
         "s2": "Escolha um concorrente: as fontes mais fortes dele vêm primeiro.",
-        "s3": "<b>{alsoCitesUs}</b> marca os sites que já citam você.",
+        "s3": "<b>{alsoCitesUs}</b> conta as respostas em que o mesmo site aparece com você.",
         "why": "Você vê quais fontes sustentam um concorrente e quais vocês dividem."
       },
       "vSocial": {

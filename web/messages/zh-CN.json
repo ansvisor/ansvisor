@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "内容包",
-    "line": "不是普通的内容，而是基于 AI 搜索数据的内容。",
-    "source": "从买家提出、ChatGPT 会搜索的问题出发。",
+    "line": "谁都可以导出数据。我们把它变成 AI 可以引用的内容。",
+    "source": "从买家向 AI 提出的问题以及他们得到的回答出发。",
+    "steps": {
+      "signals": {
+        "title": "信号",
+        "text": "找出竞争对手领先而您未被提及的问题。"
+      },
+      "brief": {
+        "title": "简报",
+        "text": "以 AI 引用的页面以及它为回答而进行的搜索为基础。"
+      },
+      "rules": {
+        "title": "规则",
+        "text": "按您的品牌事实和质量规则撰写，并显示尚未满足的部分。"
+      },
+      "results": {
+        "title": "成效",
+        "text": "跟踪您页面的引用，引用停止时建议更新。"
+      },
+      "info": "数据来自哪里",
+      "infoText": "被引用的页面来自您跟踪的所有 AI 平台。 搜索来自会共享搜索的平台，目前主要是 ChatGPT。"
+    },
     "label": "内容包",
     "sizes": {
       "small": "小",
@@ -23616,6 +23636,7 @@
       "searchNoMatch": "没有与“{query}”匹配的结果",
       "searchClear": "清除搜索",
       "columns": {
+        "nextStep": "您可以做什么",
         "rank": "排名",
         "domain": "域名",
         "url": "URL",
@@ -23626,15 +23647,15 @@
         "citationsTotal": "共 {count, number}",
         "addCompetitor": "添加为竞争对手",
         "sourceType": "来源类型",
-        "competitorAnswers": "竞争对手回答",
+        "competitorAnswers": "有竞争对手,没有您",
         "whichCompetitors": "涉及哪些竞争对手",
-        "strength": "强度",
-        "answersFeeding": "相关回答",
-        "alsoCitesUs": "是否也引用了我们?"
+        "alsoCitesUs": "也有您"
       },
       "openDomain": "在新标签页中打开 {domain}",
       "openPage": "在新标签页中打开被引用页面",
       "openPageTitle": "打开被引用页面",
+      "siteOnly": "仅网站地址",
+      "siteOnlyHint": "Google AI Mode 等部分平台只给出网站，不给出具体页面。以这种方式给出的所有页面的引用都计入此处。",
       "loadFailedTitle": "无法加载引用数据",
       "loadFailedBody": "请重试。",
       "retry": "重试",
@@ -23644,17 +23665,16 @@
       "showAll": "显示全部数据",
       "noMatch": "没有符合筛选条件的引用",
       "noMatchBody": "请尝试扩大日期范围或移除筛选条件。",
-      "gapMethodology": "出现在提及竞争对手但未提及您的回答中的来源,并按每条回答的来源数量加权。",
+      "gapMethodology": "对每个网站,统计引用它且提及竞争对手但未提及您的回答数,并在旁边显示包含您的回答数。未包含您的回答达到 2 条即会列出。",
       "strengthTitle": "强度 {pct}%",
       "noGaps": "这些筛选条件下没有差距域名",
-      "noGapsBody": "所有引用竞争对手的域名也都引用了您,或者目前数据不足。",
+      "noGapsBody": "没有网站在 2 条或以上提及竞争对手但未提及您的回答中被引用,或数据尚不足。",
       "noCompetitorData": "暂无竞争对手来源数据",
       "noCompetitorDataBody": "请添加竞争对手(含域名),并等待几次跟踪运行完成。",
       "competitor": "竞争对手",
-      "selectCompetitor": "选择竞争对手",
       "yes": "✓ 是",
       "no": "✗ 否",
-      "gapList": "差距列表",
+      "gapList": "所有竞争对手",
       "byCompetitor": "按竞争对手",
       "howItWorks": "工作原理",
       "lowVisibility": "在此时间范围内您的可见度较低,因此此列表可能较宽泛,请先关注基础可见度。",
@@ -23665,15 +23685,31 @@
       "tabOutreach": "外联列表",
       "tabYoutube": "YouTube",
       "tabSocial": "社交",
+      "gaps": {
+        "lead": "当 AI 提及 {competitor} 而未提及 {brand} 时,最依赖这些网站。",
+        "leadAny": "当 AI 提及竞争对手而未提及 {brand} 时,最依赖这些网站。",
+        "ask": "AI 在 {count, plural, other {# 条}}提及 {competitor} 但未提及 {brand} 的回答中引用了 {domain}。这些是哪些 Prompt?我应该先在这个网站上做什么?",
+        "askAny": "AI 在 {count, plural, other {# 条}}提及竞争对手但未提及 {brand} 的回答中引用了 {domain}。这些是哪些 Prompt?我应该先在这个网站上做什么?",
+        "stepHint": "打开 Chat 并填好问题",
+        "steps": {
+          "reply": "在讨论中回复",
+          "post": "就此主题发帖",
+          "feature": "争取在此网站露出",
+          "write": "就此主题写文章"
+        }
+      },
       "outreach": {
-        "lead": "AI 在您的竞争对手旁引用、却从未在您旁边引用的网站。",
-        "method": "与竞品差距中的网站相同:在至少 2 条提及竞争对手但未提及您的回答中被引用,且从未出现在包含您的回答中。每一行显示被引用的页面、引用它们的 Prompt 以及被提及的竞争对手。Ansvisor 只读取 AI 回答所引用的内容,从不读取联系方式。",
+        "all": "全部",
+        "never": "从未与您一起出现",
+        "withYou": "{count, plural, other {# 条包含您的回答}}",
+        "lead": "AI 提及竞争对手而未提及您时引用的网站。",
+        "method": "与竞品差距中的网站相同:在至少 2 条提及竞争对手但未提及您的回答中被引用。每一行显示被引用的页面、引用它们的 Prompt 以及被提及的竞争对手。Ansvisor 只读取 AI 回答所引用的内容,从不读取联系方式。",
         "showing": "{total} 个网站中的前 {shown} 个",
         "storesOut": "已排除的商店和企业网站：{count}",
         "storesWhy": "排除原因",
         "storesInfo": "商店、电商平台和企业自有网站销售自己的产品，不会推荐其他品牌的产品，因此不是外联目标。Ansvisor 根据网站类型或其被引用的页面（商品页和分类页，或“立即购买”等标题）识别它们。与你竞争的网站可在竞争对手页面添加。",
         "empty": "这些筛选条件下没有外联网站",
-        "emptyBody": "所有在竞争对手旁被引用的网站也在包含您的回答中被引用,或者目前数据不足。",
+        "emptyBody": "没有网站在 2 条或以上提及竞争对手但未提及您的回答中被引用,或数据尚不足。",
         "more": "另外 {count} 个",
         "cited": "在 {count, plural, other {# 条回答}}中被引用",
         "columns": {
@@ -26750,6 +26786,10 @@
     "planAddOns": {
       "title": "为您的套餐添加更多内容",
       "slots": {
+        "contactTitle": "更多跟踪",
+        "contact": "需要更多 slots 或其他平台?告诉我们数量,我们会按您的合同开通。",
+        "max": "此处每个平台最多可添加 {max} 个额外 slots。需要更多?我们为您报价。",
+        "contactUs": "联系我们",
         "title": "购买额外 slots",
         "description": "{plan} 在每个标准平台上包含 {included} 个 slots。可在任意平台选择额外 slots,也可以随时下调,最低为 0。",
         "descriptionNone": "可在任意平台选择额外 slots,也可以随时下调,最低为 0。",
@@ -26868,7 +26908,7 @@
         "trial": "套餐开始后即可购买附加项。",
         "no_plan": "套餐生效期间可购买附加项。",
         "ending": "您的套餐即将结束。请保留套餐以更改其附加项。",
-        "contact_sales": "此档位由我们的销售团队提供。",
+        "contact_sales": "如需这么多跟踪,请联系我们,我们为您报价。",
         "unavailable": "此附加项目前无法购买。",
         "below_usage": "您正在使用 {prompts} 个 Prompt 位置和 {brands} 个品牌;新的限额为 {limitPrompts} 和 {limitBrands}。请先暂停 Prompts 或移除品牌。",
         "payment_failed": "付款未成功。",
@@ -26885,7 +26925,6 @@
         "slots": "{platform} 额外追踪",
         "slotsCount": "{slots} 个 slots",
         "remove": "移除 {item}",
-        "discount": "额外追踪享 {percent}% 批量折扣,已计入上方价格。",
         "discountDrops": "您的批量折扣将从 {from}% 降至 {to}%,因此上方价格将上涨。",
         "brands": "{count, plural, other {# 个品牌}} · 每个 {price}",
         "total": "{interval, select, year {年度} other {月度}}总计（自下次续订起）<b>{price}</b>",
@@ -33771,7 +33810,7 @@
       },
       "vOutreach": {
         "title": "建立外联列表",
-        "s1": "打开<b>{outreach}</b>：AI 引用这些网站时提到竞争对手，却从未提到您。",
+        "s1": "打开 <b>{outreach}</b>:AI 提及竞争对手而未提及您时引用的网站。",
         "s2": "查看<b>{pagesCited}</b>和<b>{competitorsNamed}</b>，确定就哪个页面去联系。",
         "s3": "点击<b>{exportCsv}</b>，与团队一起处理这份列表。",
         "why": "您只需联系少数对 AI 回答真正重要的网站。"
@@ -33801,7 +33840,7 @@
         "title": "查看某个竞争对手的来源",
         "s1": "打开<b>{gaps}</b>，点击<b>{byCompetitor}</b>。",
         "s2": "选择一个竞争对手：最强的来源排在最前面。",
-        "s3": "<b>{alsoCitesUs}</b>标出已经引用您的网站。",
+        "s3": "<b>{alsoCitesUs}</b> 统计同一网站与您一起出现的回答数。",
         "why": "您能看出哪些来源在支撑竞争对手，哪些是你们共有的。"
       },
       "vSocial": {

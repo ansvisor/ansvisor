@@ -15,7 +15,7 @@ The **Perception** view, on Visibility's **Mentions** tab, shows the words AI us
 
 ## What AI associates with your brand
 
-The first card lists the words and phrases that appear next to your brand, ranked by the number of responses they appear in, each with its change from the previous period. Hover over a count to see its share of the responses naming you.
+The first card lists the words and phrases that appear next to your brand, ranked by the number of responses they appear in, each with its change from the previous period. Filler words, the prompt's own words and the titles of cited pages are left out, and general words such as *large* or *high* count only in a phrase. Hover over a count to see its share of the responses naming you.
 
 ## Brand shape and Brand × attribute
 
