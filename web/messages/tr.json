@@ -31959,8 +31959,7 @@
       "connect_hubspot": "HubSpot'u bağla",
       "see_integrations": "Diğer yollara bak",
       "add_prompts": "Önerilen prompt'ları ekle",
-      "review_first": "Önce gözden geçir",
-      "add_prompts_count": "{count, plural, one {# önerilen prompt’u ekle} other {# önerilen prompt’u ekle}}",
+      "review_first": "Önerilere bak",
       "add_competitors": "Önerilen rakipleri ekle",
       "choose": "Seç",
       "open_shelf": "Rafları aç",
@@ -31991,7 +31990,7 @@
       "connect_hubspot": "Bağla",
       "see_integrations": "Gör",
       "add_prompts": "Ekle",
-      "review_first": "İncele",
+      "review_first": "Öneriler",
       "add_competitors": "Ekle",
       "choose": "Seç",
       "open_shelf": "Aç",
@@ -32053,7 +32052,6 @@
       "default": "Başlamak için seçimimiz. Prompt’larınızın arama verisi geldikten sonra öneriyi buna göre yaparız."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# prompt önerisi hazır} other {# prompt önerisi hazır}}",
       "backToPlaybook": "Playbook’uma dön",
       "inProgress": "Devam ediyor",
       "seeSteps": "Bu yolun adımlarını gör",
@@ -32081,9 +32079,6 @@
       "assignedTo": "{name} kişisine atandı",
       "unassignDone": "Artık bu adım kimsede değil",
       "assignFailed": "Adım atanamadı. Tekrar deneyin.",
-      "promptsAdded": "{count, plural, one {# prompt eklendi} other {# prompt eklendi}}",
-      "promptsAddFailed": "Prompt’lar eklenemedi. Tekrar deneyin.",
-      "promptsNoneLeft": "Bu öneriler zaten eklenmiş veya kapatılmış.",
       "connectAbout": "Buradan bağla. Bağlantı kurulunca adım kendiliğinden tamamlanır.",
       "started": "Playbook başlatıldı",
       "startFailed": "Playbook başlatılamadı. Tekrar deneyin.",
@@ -32132,6 +32127,104 @@
         "name": "Yapay zekadan daha çok kayıt",
         "about": "Sizinki gibi uygulamalar hakkındaki daha çok yapay zeka cevabında anılın, sonra ziyaretleri kayda çevirin.",
         "measure": "Ölçü: yapay zeka ziyaretlerinden gelen kayıtlar"
+      }
+    },
+    "fill": {
+      "title": "{count, plural, one {# boş hakkınızı doldurun} other {# boş hakkınızı doldurun}}",
+      "about": "Haklarınızı prompt kaynaklarına nasıl bölebileceğinizi öneriyoruz. Sayıları istediğiniz gibi değiştirin, toplam aynı kalır.",
+      "tomorrow": "Yarın",
+      "tomorrowNote": "Fan-out’lar ve takip soruları kendi promptlarınızın cevaplarından gelir. Bu yüzden onları bir sonraki günlük çalışmadan sonra yazarız. Bu haklar ayrılır ama kilitlenmez, istediğiniz şey için kullanabilirsiniz.",
+      "sources": {
+        "catalog": {
+          "name": "Ürünleriniz",
+          "about": "Alışveriş yapanların kategorileriniz ve ürünleriniz hakkında sorduğu sorular"
+        },
+        "keywords": {
+          "name": "Anahtar kelimeler ve konular",
+          "about": "İnsanların konularınızla ilgili Google’da yaptığı aramalar"
+        },
+        "own": {
+          "name": "Kendi listeniz",
+          "about": "Bir sonraki adımda yapıştıracağınız ya da yükleyeceğiniz promptlar"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "İnsanları sitenize zaten getiren aramalar"
+        },
+        "fanout": {
+          "name": "ChatGPT fan-out’ları",
+          "about": "ChatGPT’nin promptlarınızı cevaplarken yaptığı aramalar"
+        },
+        "follow_up": {
+          "name": "Takip soruları",
+          "about": "ChatGPT’nin cevabın ardından yanıtlamayı önerdiği sorular"
+        }
+      },
+      "closed": {
+        "catalog": "Henüz bağlı ürün yok",
+        "keywords": "Henüz prompt yazılacak konu yok",
+        "own": "Şu an eklenecek bir şey yok",
+        "gsc": "Bağlı değil ya da henüz kullanılacak arama yok",
+        "fanout": "Henüz kullanılacak fan-out yok",
+        "follow_up": "Henüz kullanılacak takip sorusu yok"
+      },
+      "less": "{source} kaynağından daha az",
+      "more": "{source} kaynağından daha çok",
+      "reset": "Önerilen dağılıma dön",
+      "next": "İleri",
+      "back": "Geri",
+      "splitFoot": "Her promptu takibe alınmadan önce siz gözden geçirirsiniz.",
+      "noFreeTitle": "Boş hakkınız yok",
+      "noFree": "Planınızdaki tüm prompt hakları kullanımda. Yenisine yer açmak için bir promptu duraklatın.",
+      "loading": "Açılıyor…",
+      "loadFailed": "Boş haklarınız açılamadı",
+      "retry": "Tekrar dene",
+      "startFailed": "Başlatılamadı. Tekrar deneyin.",
+      "busy": "Bu marka için zaten bir liste yazılıyor.",
+      "ownTitle": "Kendi listeniz",
+      "ownAbout": "Her satıra bir tane gelecek şekilde en fazla {count, plural, one {# prompt} other {# prompt}} yapıştırın. Boş bıraktığınız haklar anahtar kelimelere ve konulara gider.",
+      "ownPlaceholder": "düz taban için en iyi koşu ayakkabısı hangisi\nen uzun ömürlü koşu ayakkabıları hangileri",
+      "ownFile": "Dosya yükle",
+      "ownBadFile": "Bu dosyadaki promptlar okunamadı. Her satırında bir prompt olan .xlsx, .csv ya da .txt dosyası kullanın.",
+      "ownCount": "{count, plural, one {# prompt} other {# prompt}}",
+      "ownOver": "{count, plural, one {# prompt} other {# prompt}} var, ilk {used} tanesini kullanıyoruz",
+      "ownSkip": "Atla",
+      "writingTitle": "Listeniz yazılıyor",
+      "writingAbout": "Bu birkaç dakika sürer. Pencereyi kapatabilirsiniz, listeniz Playbook’ta sizi bekler.",
+      "written": "{count} / {total}",
+      "found": "{count, plural, one {# prompt} other {# prompt}}",
+      "state": {
+        "waiting": "Bekliyor",
+        "empty": "Bir şey bulunamadı",
+        "limit": "Aylık limit doldu",
+        "failed": "Yazılamadı"
+      },
+      "reviewTitle": "{count, plural, one {# promptu gözden geçirin} other {# promptu gözden geçirin}}",
+      "reviewAbout": "İstemediklerinizin işaretini kaldırın. Yalnızca işaretli olanlar takip edilir.",
+      "all": "Tümü",
+      "restStay": "Diğerleri Öneriler’de kalır.",
+      "overFree": "{count, plural, one {# boş hakkınız var} other {# boş hakkınız var}}, kalanlar yer açılmasını bekler.",
+      "track": "{count} promptu takip et",
+      "again": "Yeni dağılım",
+      "tracked": "{count, plural, one {# prompt artık takipte} other {# prompt artık takipte}}",
+      "trackFailed": "Promptlar takibe alınamadı. Tekrar deneyin.",
+      "laterNote": "Bir sonraki günlük çalışmadan sonra {count, plural, one {# prompt daha gelecek} other {# prompt daha gelecek}}.",
+      "freeNote": "{count, plural, one {# hak boş kalıyor} other {# hak boş kalıyor}}. Başka iyi soru bulamadık, zayıf bir soru da yalnızca yer doldururdu.",
+      "limitNote": "Planınızın aylık prompt yazma limiti doldu.",
+      "failedNote": "Bazı promptlar yazılamadı. Tekrar denemek için yeni bir dağılım başlatın.",
+      "nothingTitle": "Gözden geçirilecek bir şey yok",
+      "nothing": "Son listedeki tüm promptlar için karar verildi.",
+      "note": {
+        "free": "{count, plural, one {# boş hak} other {# boş hak}}",
+        "writing": "Listeniz yazılıyor",
+        "ready": "{count, plural, one {# prompt gözden geçirmeye hazır} other {# prompt gözden geçirmeye hazır}}",
+        "tomorrow": "{count, plural, one {# prompt yarın geliyor} other {# prompt yarın geliyor}}"
+      },
+      "button": {
+        "fill": "Doldur",
+        "writing": "Bak",
+        "ready": "Gözden geçir",
+        "tomorrow": "Değiştir"
       }
     }
   },

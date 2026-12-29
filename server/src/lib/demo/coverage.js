@@ -38,6 +38,8 @@ export const SKIPPED = {
   keyword_import_rounds: "A brand's keyword import rounds a day (00666): a demo brand runs none.",
   keyword_uses:
     "The keywords a brand's own lists were written for (00758): a demo brand imports none.",
+  prompt_fills:
+    "The Playbook's prompt fill (00785): a person asks for it; the demo brand's writes are refused.",
   prompt_writing_usage:
     'Prompts AI wrote when a person asked (00765): a demo brand asks for none (its writes are refused).',
   mention_recounts:

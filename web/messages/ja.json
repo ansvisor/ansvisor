@@ -31960,8 +31960,7 @@
       "connect_hubspot": "HubSpotを連携",
       "see_integrations": "他の方法を見る",
       "add_prompts": "提案されたPromptsを追加",
-      "review_first": "先に確認する",
-      "add_prompts_count": "{count, plural, other {提案されたPromptsを#件追加}}",
+      "review_first": "提案を見る",
       "add_competitors": "提案された競合を追加",
       "choose": "選ぶ",
       "open_shelf": "棚を開く",
@@ -31992,7 +31991,7 @@
       "connect_hubspot": "接続",
       "see_integrations": "表示",
       "add_prompts": "追加",
-      "review_first": "確認",
+      "review_first": "提案",
       "add_competitors": "追加",
       "choose": "選択",
       "open_shelf": "開く",
@@ -32054,7 +32053,6 @@
       "default": "まず選ぶならこちらがおすすめです。Promptsの検索データが集まったら、そのデータをもとにおすすめします。"
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, other {#件のプロンプト候補を用意済み}}",
       "backToPlaybook": "自分のプレイブックに戻る",
       "inProgress": "進行中",
       "seeSteps": "このルートのステップを見る",
@@ -32082,9 +32080,6 @@
       "assignedTo": "{name}さんに割り当て済み",
       "unassignDone": "このステップの担当者はいなくなりました",
       "assignFailed": "ステップを割り当てられませんでした。もう一度お試しください。",
-      "promptsAdded": "{count, plural, other {Promptsを#件追加しました}}",
-      "promptsAddFailed": "Promptsを追加できませんでした。もう一度お試しください。",
-      "promptsNoneLeft": "これらの提案はすでに追加または却下されています。",
       "connectAbout": "ここで接続します。接続が完了すると、このステップは自動で完了になります。",
       "started": "Playbookを開始しました",
       "startFailed": "Playbookを開始できませんでした。もう一度お試しください。",
@@ -32133,6 +32128,104 @@
         "name": "AIからの登録を増やす",
         "about": "あなたのようなアプリについてのAIの回答で名前が挙がるようにし、訪問を登録につなげます。",
         "measure": "指標: AI経由の訪問からの登録"
+      }
+    },
+    "fill": {
+      "title": "{count, plural, other {空きslot #件}}を埋める",
+      "about": "Promptの取得元ごとの配分をおすすめします。数は自由に変えられ、合計は変わりません。",
+      "tomorrow": "明日",
+      "tomorrowNote": "fan-outとフォローアップ質問は、追跡中のPromptの回答から得られるため、次の日次実行の後に作成します。その分のslotは確保されますが、固定はされません。ほかの用途にも使えます。",
+      "sources": {
+        "catalog": {
+          "name": "自社の商品",
+          "about": "カテゴリーや商品について購入者が尋ねる質問"
+        },
+        "keywords": {
+          "name": "キーワードとトピック",
+          "about": "自社のトピックに関してGoogleで検索されている内容"
+        },
+        "own": {
+          "name": "自分のリスト",
+          "about": "次のステップで貼り付けるかアップロードするPrompt"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "すでにサイトへの訪問につながっている検索"
+        },
+        "fanout": {
+          "name": "ChatGPT fan-out",
+          "about": "ChatGPTがPromptに答える際に行う検索"
+        },
+        "follow_up": {
+          "name": "フォローアップ質問",
+          "about": "ChatGPTが次に答えようと提案する内容"
+        }
+      },
+      "closed": {
+        "catalog": "商品がまだ接続されていません",
+        "keywords": "もとになるトピックがまだありません",
+        "own": "今は追加するものがありません",
+        "gsc": "未接続か、使える検索がまだありません",
+        "fanout": "使えるfan-outがまだありません",
+        "follow_up": "使えるフォローアップ質問がまだありません"
+      },
+      "less": "{source}を減らす",
+      "more": "{source}を増やす",
+      "reset": "おすすめの配分に戻す",
+      "next": "次へ",
+      "back": "戻る",
+      "splitFoot": "追跡を始める前に、すべてのPromptを確認できます。",
+      "noFreeTitle": "空きslotはありません",
+      "noFree": "プランのPrompt slotはすべて使用中です。空きを作るには、いずれかのPromptを一時停止してください。",
+      "loading": "開いています…",
+      "loadFailed": "空きslotを開けませんでした",
+      "retry": "もう一度試す",
+      "startFailed": "開始できませんでした。もう一度お試しください。",
+      "busy": "このブランドのリストはすでに作成中です。",
+      "ownTitle": "自分のリスト",
+      "ownAbout": "最大{count, plural, other {#件のPrompt}}を1行に1件ずつ貼り付けてください。残ったslotはキーワードとトピックに使います。",
+      "ownPlaceholder": "扁平足に合うランニングシューズのおすすめは？\n一番長持ちするランニングシューズはどれ？",
+      "ownFile": "ファイルをアップロード",
+      "ownBadFile": "このファイルからPromptを読み取れませんでした。1行に1件ずつPromptを入れた.xlsx、.csv、.txtファイルを使ってください。",
+      "ownCount": "{count, plural, other {#件のPrompt}}",
+      "ownOver": "{count, plural, other {#件のPrompt}}のうち、最初の{used}件を使います",
+      "ownSkip": "スキップ",
+      "writingTitle": "リストを作成中",
+      "writingAbout": "数分かかります。このウィンドウを閉じても、リストはPlaybookで待っています。",
+      "written": "{total}件中{count}件",
+      "found": "{count, plural, other {#件のPrompt}}",
+      "state": {
+        "waiting": "待機中",
+        "empty": "見つかりませんでした",
+        "limit": "月間上限に到達",
+        "failed": "作成できませんでした"
+      },
+      "reviewTitle": "{count, plural, other {#件のPromptを確認}}",
+      "reviewAbout": "不要なもののチェックを外してください。チェックの付いたものだけを追跡します。",
+      "all": "すべて",
+      "restStay": "ほかのPromptは提案に残ります。",
+      "overFree": "{count, plural, other {空きslotは#件です。}}残りは空きを待ちます。",
+      "track": "{count}件を追跡",
+      "again": "配分し直す",
+      "tracked": "{count, plural, other {#件のPromptの追跡を始めました}}",
+      "trackFailed": "Promptを追跡できませんでした。もう一度お試しください。",
+      "laterNote": "次の日次実行の後に、{count, plural, other {さらに#件のPromptが届きます}}。",
+      "freeNote": "{count, plural, other {#件のslotは空きのままです}}。ほかに良い質問が見つからず、弱い質問で埋めても意味がないためです。",
+      "limitNote": "Prompt作成のプラン月間上限に達しました。",
+      "failedNote": "一部のPromptを作成できませんでした。もう一度試すには、配分し直してください。",
+      "nothingTitle": "確認するものはありません",
+      "nothing": "前回のリストのPromptは、すべて対応済みです。",
+      "note": {
+        "free": "{count, plural, other {空きslot #件}}",
+        "writing": "リストを作成しています",
+        "ready": "{count, plural, other {#件のPromptを確認できます}}",
+        "tomorrow": "{count, plural, other {明日#件のPromptが届きます}}"
+      },
+      "button": {
+        "fill": "埋める",
+        "writing": "見る",
+        "ready": "確認",
+        "tomorrow": "変更"
       }
     }
   },

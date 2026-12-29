@@ -138,12 +138,23 @@ describe('a step rule', () => {
     const rule = { kind: 'prompts_quota', share: 0.8 } as const;
     expect(evaluateRule(rule, facts({ promptLocationsUsed: 142 }), null, NOW)).toEqual({
       done: false,
-      progress: { value: 142, target: 200 },
+      progress: { value: 142, target: 250 },
     });
     expect(evaluateRule(rule, facts({ promptLocationsUsed: 200 }), null, NOW).done).toBe(true);
     expect(
       evaluateRule(rule, facts({ promptLocationLimit: null, brandPrompts: 25 }), null, NOW),
     ).toEqual({ done: true, progress: { value: 25, target: 25 } });
+  });
+
+  it('keeps the quota open while its list is on its way or to review, but not on a full plan', () => {
+    const rule = { kind: 'prompts_quota', share: 0.8 } as const;
+    const promptFill = { state: 'tomorrow', count: 40 } as const;
+    expect(
+      evaluateRule(rule, facts({ promptLocationsUsed: 210, promptFill }), null, NOW).done,
+    ).toBe(false);
+    expect(
+      evaluateRule(rule, facts({ promptLocationsUsed: 250, promptFill }), null, NOW).done,
+    ).toBe(true);
   });
 
   it('waits the first week from the first answer', () => {

@@ -7,6 +7,7 @@ import { capturePostHog } from '@/lib/posthog-server';
 import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
 import { allPlaybookKeys, optionFor } from '@/lib/playbooks/definitions';
 import { parseTeamTarget } from '@/lib/playbooks/target';
+import { fillIds, openFill, parsePromptFill, type PromptFill } from '@/lib/prompts/fill';
 
 /**
  * What a playbook keeps that only a person says (00584): the goal picked, a
@@ -61,6 +62,34 @@ export async function readPrompts(supabase: Client, brandId: string, organizatio
     promptLocationLimit: max === -1 ? null : max,
     brandPrompts: row?.brand_active ?? 0,
   };
+}
+
+/**
+ * The brand's latest prompt fill (00785) with the suggestions still waiting
+ * for a decision; null without one. `brandId`'s rows as the client may see
+ * them: a caller with the service role has checked the brand first.
+ */
+export async function readPromptFill(
+  supabase: Client,
+  brandId: string,
+): Promise<PromptFill | null> {
+  const { data, error } = await supabase
+    .from('prompt_fills')
+    .select('run_id, status, parts, created_at, updated_at')
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const fill = parsePromptFill(data);
+  if (!fill || fill.status === 'writing' || fillIds(fill).length === 0) return fill;
+  // A brand's waiting list is capped well under one read's 1,000 rows.
+  const open = await supabase
+    .from('prompt_suggestions')
+    .select('id')
+    .eq('brand_id', brandId)
+    .eq('status', 'new')
+    .limit(1000);
+  if (open.error) throw new Error(open.error.message);
+  return openFill(fill, new Set((open.data ?? []).map((row) => row.id)));
 }
 
 /**

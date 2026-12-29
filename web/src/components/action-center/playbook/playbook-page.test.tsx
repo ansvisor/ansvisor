@@ -78,11 +78,18 @@ const MEMBERS = [
   { userId: 'u2', email: 'ada@example.com', fullName: 'Ada Park', avatarUrl: null },
 ];
 vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => MEMBERS) }));
-const suggestions = vi.hoisted(() => ({
-  getPromptSuggestions: vi.fn(),
-  trackSuggestions: vi.fn(),
+vi.mock('@/lib/actions/prompt-fill', () => ({ getPromptFill: vi.fn(async () => null) }));
+// The fill dialog as a stand-in: its button closes it.
+vi.mock('./fill-prompts-dialog', () => ({
+  FillPromptsDialog: ({ open, onChanged }: { open: boolean; onChanged: () => void }) =>
+    open ? (
+      <div data-testid="fill-dialog">
+        <button type="button" onClick={onChanged}>
+          close
+        </button>
+      </div>
+    ) : null,
 }));
-vi.mock('@/lib/actions/prompt-suggestions', () => suggestions);
 const competitorActions = vi.hoisted(() => ({
   getCompetitors: vi.fn(async () => [
     { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.example', type: null },
@@ -227,7 +234,6 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   Element.prototype.scrollIntoView = vi.fn();
-  suggestions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
 });
 
 afterEach(() => {
@@ -341,7 +347,7 @@ describe('PlaybookPage', () => {
       'google',
     ]);
     // The prompt quota counts its prompts; the first week waits with no button.
-    expect(step('prompts')?.textContent).toContain('142 of 200 prompts');
+    expect(step('prompts')?.textContent).toContain('142 of 250 prompts');
     expect(step('first_week')?.getAttribute('data-state')).toBe('waiting');
     expect(step('first_week')?.querySelector('a, [data-action]')).toBeNull();
     // Growing waits for the first wins, and can still be started.
@@ -360,9 +366,9 @@ describe('PlaybookPage', () => {
     expect(
       step('shelf_feed_gaps')!.querySelector('[data-action="list_products"]')?.getAttribute('href'),
     ).toBe('/dashboard/shopping?tab=readiness');
-    // With no suggestion to add, the prompts step keeps its link.
+    // The prompts step fills in place, with a link to the suggestions beside it.
     expect(
-      step('prompts')!.querySelector('[data-action="add_prompts"]')?.getAttribute('href'),
+      step('prompts')!.querySelector('[data-action="review_first"]')?.getAttribute('href'),
     ).toBe('/dashboard/prompts/suggestions');
   });
 
@@ -544,57 +550,31 @@ describe('PlaybookPage', () => {
     );
   });
 
-  it('adds every suggested prompt from the step, in batches, and ticks it from the data', async () => {
-    const ids = Array.from({ length: 30 }, (_, i) => `s${i}`);
-    suggestions.getPromptSuggestions.mockResolvedValue({
-      ok: true,
-      suggestions: ids.map((id) => ({ id })),
-    });
-    suggestions.trackSuggestions.mockImplementation(async (batch: string[]) => ({
-      trackedIds: batch,
-      skippedIds: [],
-    }));
+  it('fills the free slots from the step, and says where the list stands', async () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
-    const add = step('prompts')!.querySelector('[data-action="add_prompts"]')!;
+    const fill = step('prompts')!.querySelector('[data-action="add_prompts"]')!;
     // The button says what it does; the count is in the step's text.
-    expect(add.textContent).toBe('Add');
-    expect(add.getAttribute('title')).toBe('Add 30 suggested prompts');
-    expect(step('prompts')!.querySelector('[data-suggestions]')?.textContent).toBe(
-      '30 prompt suggestions ready',
-    );
-    await click(add);
-    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(
-      1,
-      ids.slice(0, 25),
-      expect.objectContaining({ platforms: expect.any(Array) }),
-    );
-    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(
-      2,
-      ids.slice(25),
-      expect.objectContaining({ platforms: expect.any(Array) }),
-    );
-    expect(toast.success).toHaveBeenCalledWith('30 prompts added');
+    expect(fill.textContent).toBe('Fill');
+    expect(step('prompts')!.querySelector('[data-fill]')?.textContent).toBe('108 free slots');
+    expect(q('[data-testid="fill-dialog"]')).toBeNull();
+    await click(fill);
+    await click(q('[data-testid="fill-dialog"] button'));
+    // Closing it reads the playbook again.
     expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
-    // None left: back to the link.
-    expect(step('prompts')!.querySelector('[data-action="add_prompts"]')?.tagName).toBe('A');
   });
 
-  it('stops adding prompts where the plan says no, and says why', async () => {
-    suggestions.getPromptSuggestions.mockResolvedValue({
-      ok: true,
-      suggestions: [{ id: 's1' }, { id: 's2' }],
-    });
-    suggestions.trackSuggestions.mockResolvedValue({
-      trackedIds: [],
-      skippedIds: [],
-      error: 'Something went wrong',
-    });
-    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+  it.each([
+    ['writing', 0, 'See', 'Your list is being written'],
+    ['ready', 84, 'Review', '84 prompts ready to review'],
+    ['tomorrow', 90, 'Change', '90 prompts come tomorrow'],
+  ] as const)('shows a list that is %s on the step', async (state, count, verb, text) => {
+    actions.getPlaybook.mockResolvedValue(
+      playbook(record('shelf'), { promptFill: { state, count } }),
+    );
     await render();
-    await click(step('prompts')!.querySelector('[data-action="add_prompts"]'));
-    expect(toast.error).toHaveBeenCalled();
-    expect(actions.getPlaybook).toHaveBeenCalledTimes(1);
+    expect(step('prompts')!.querySelector('[data-action="add_prompts"]')?.textContent).toBe(verb);
+    expect(step('prompts')!.querySelector('[data-fill]')?.textContent).toBe(text);
   });
 
   it('adds the suggested competitors picked, leaving out the ones the brand has', async () => {
@@ -619,10 +599,9 @@ describe('PlaybookPage', () => {
 
   it('keeps the links for members who can’t add or assign', async () => {
     canManage = false;
-    suggestions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [{ id: 's1' }] });
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
-    expect(suggestions.getPromptSuggestions).not.toHaveBeenCalled();
+    expect(step('prompts')!.querySelector('[data-fill]')).toBeNull();
     expect(step('prompts')!.querySelector('[data-action="add_prompts"]')?.tagName).toBe('A');
     expect(step('competitors')!.querySelector('[data-action="add_competitors"]')?.tagName).toBe(
       'A',
@@ -738,21 +717,14 @@ describe('PlaybookPage', () => {
     window.history.replaceState(null, '', window.location.pathname);
   });
 
-  it('says only the verb on a Board card, its full label as the tooltip and the count in the text', async () => {
+  it('says only the verb on a Board card, and the count in the text', async () => {
     window.history.replaceState(null, '', '?view=board');
-    suggestions.getPromptSuggestions.mockResolvedValue({
-      ok: true,
-      suggestions: Array.from({ length: 98 }, (_, i) => ({ id: `s${i}` })),
-    });
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     const card = q('[data-slot="playbook-board-card"][data-step="prompts"]')!;
     const add = card.querySelector('[data-action="add_prompts"]')!;
-    expect(add.textContent).toBe('Add');
-    expect(add.getAttribute('title')).toBe('Add 98 suggested prompts');
-    expect(card.querySelector('[data-suggestions]')?.textContent).toBe(
-      '98 prompt suggestions ready',
-    );
+    expect(add.textContent).toBe('Fill');
+    expect(card.querySelector('[data-fill]')?.textContent).toBe('108 free slots');
     for (const button of q('[data-playbook-view="board"]')!.querySelectorAll(
       '[data-slot="playbook-board-card"] [data-action]',
     )) {

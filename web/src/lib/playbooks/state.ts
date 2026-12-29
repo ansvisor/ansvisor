@@ -7,6 +7,7 @@
 
 import type { SiteType } from '@/lib/content/page-types';
 import type { ConversionStep, SetupStepDetail } from '@/lib/conversion-setup';
+import type { FillNote } from '@/lib/prompts/fill';
 import {
   PLAYBOOK_PHASES,
   optionFor,
@@ -43,6 +44,8 @@ export interface PlaybookFacts {
   promptLocationLimit: number | null;
   /** The brand's active prompts. */
   brandPrompts: number;
+  /** Where the list filling the free slots stands (00785); null with none to finish. */
+  promptFill?: FillNote | null;
   competitors: number;
   /** A KPI is saved, as Getting started reads it. */
   kpis: boolean;
@@ -88,6 +91,8 @@ export interface PlaybookStep extends PlaybookStepDef {
   assigneeId: string | null;
   /** Its line from the data, when it has one. */
   detail?: SetupStepDetail | null;
+  /** On a step that adds prompts: the free slots (null: no limit) and the list filling them. */
+  fill?: { free: number | null; note: FillNote | null };
 }
 
 export interface PlaybookPhaseStatus {
@@ -157,13 +162,18 @@ export function evaluateRule(
       return flag(facts.gsc && facts.ga);
     case 'hubspot':
       return flag(facts.hubspot);
-    case 'prompts_quota':
-      return facts.promptLocationLimit === null
-        ? count(facts.brandPrompts, UNLIMITED_PROMPTS_TARGET)
-        : count(
-            facts.promptLocationsUsed,
-            Math.max(1, Math.ceil(facts.promptLocationLimit * rule.share)),
-          );
+    case 'prompts_quota': {
+      const limit = facts.promptLocationLimit;
+      if (limit === null) return count(facts.brandPrompts, UNLIMITED_PROMPTS_TARGET);
+      const used = facts.promptLocationsUsed;
+      // A list on its way or to review keeps it open past the share, while it has room.
+      const enough = used >= Math.max(1, Math.ceil(limit * rule.share));
+      return {
+        done: used >= limit || (enough && !facts.promptFill),
+        // Against the plan's own number, the one the person knows.
+        progress: progress(used, Math.max(1, limit)),
+      };
+    }
     case 'competitors':
       return count(facts.competitors, rule.min);
     case 'kpis':
@@ -200,6 +210,9 @@ export function evaluateRule(
     }
   }
 }
+
+const freeSlotsOf = ({ promptLocationLimit, promptLocationsUsed }: PlaybookFacts) =>
+  promptLocationLimit === null ? null : Math.max(0, promptLocationLimit - promptLocationsUsed);
 
 /** A step's line from the brand's data, or null. */
 function detailOf(
@@ -257,6 +270,9 @@ export function buildPlaybook(input: {
       progress: result.progress,
       assigneeId: rec?.assigneeId ?? null,
       ...(detail ? { detail } : {}),
+      ...(def.actions.some((action) => action.kind === 'add_prompts')
+        ? { fill: { free: freeSlotsOf(facts), note: facts.promptFill ?? null } }
+        : {}),
     } satisfies PlaybookStep;
   });
 

@@ -19,6 +19,7 @@ import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.
 import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
+import { writeLaterParts } from '../lib/prompt-fill.js';
 import { firstTopicIdeas } from '../lib/topic-ideas.js';
 import { sweepBudgetCheck } from '../lib/sweep-ai-budget.js';
 import { recordJobUnits } from '../lib/automation-jobs.js';
@@ -1457,6 +1458,20 @@ async function trackBrand(
           plan: suggestionPlan,
           subscriptionStatus: org?.subscription_status ?? null,
           log: logger,
+        });
+      }
+      // The rest of a new brand's prompt fill: ChatGPT's searches and
+      // follow-ups, now that its prompts have answers (prompt-fill.js). It
+      // waits with the nightly suggestions when the AI budget is used up.
+      if (isFullRun) {
+        writeLaterParts(brandId, {
+          orgId: brand.organization_id,
+          plan: suggestionPlan,
+          subscriptionStatus: org?.subscription_status ?? null,
+          log: logger,
+          stopped: () =>
+            source === 'cron' &&
+            sweepBudgetCheck('[prompt-fill]', { job: 'prompt_suggestions' })(brand.organization_id),
         });
       }
       if (hasFeature(plan, 'content_optimization')) {

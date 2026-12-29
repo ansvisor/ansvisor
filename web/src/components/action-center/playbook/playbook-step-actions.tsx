@@ -1,6 +1,5 @@
 'use client';
 
-import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Loader2, Plus, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -25,11 +24,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { assignPlaybookStep } from '@/lib/actions/playbooks';
-import { getPromptSuggestions, trackSuggestions } from '@/lib/actions/prompt-suggestions';
+import { getPromptFill } from '@/lib/actions/prompt-fill';
 import { addCompetitors, getCompetitors, getMergedCompetitors } from '@/lib/actions/competitor';
 import type { TeamMember } from '@/lib/actions/team';
 import type { SuggestedCompetitor } from '@/lib/ai-brand-setup';
@@ -38,6 +36,7 @@ import type { PlaybookStep } from '@/lib/playbooks/state';
 import type { StepAction } from '@/lib/playbooks/definitions';
 import type { SiteType } from '@/lib/content/page-types';
 import type { Competitor } from '@/types';
+import { FillPromptsDialog } from './fill-prompts-dialog';
 
 /** What a step's own buttons work with: the brand, its people, who may change it, and a reload. */
 export interface PlaybookActionsValue {
@@ -53,9 +52,6 @@ export interface PlaybookActionsValue {
 }
 
 export const PlaybookActionsContext = createContext<PlaybookActionsValue | null>(null);
-
-/** One trackSuggestions call takes at most this many (its own limit). */
-const TRACK_BATCH = 25;
 
 const chip = 'h-7 max-w-[220px]';
 
@@ -74,71 +70,17 @@ export function useActionLabel(short: boolean) {
 }
 
 /**
- * The brand's open prompt suggestions, read once per brand and shared by the
- * step's Add button and the line that says how many there are; adding some
- * updates both.
+ * How a step that adds prompts stands: its free slots, or the list filling
+ * them being written, waiting for a review or coming tomorrow.
  */
-const suggestionIds = new Map<string, string[] | null>();
-const suggestionReads = new Map<string, Promise<void>>();
-const suggestionListeners = new Map<string, Set<() => void>>();
-
-function setSuggestionIds(brandId: string, ids: string[]) {
-  suggestionIds.set(brandId, ids);
-  suggestionListeners.get(brandId)?.forEach((listen) => listen());
-}
-
-export function usePromptSuggestionIds(
-  brandId: string | null,
-): [string[] | null, (ids: string[]) => void] {
-  const [, rerender] = useState(0);
-  useEffect(() => {
-    if (!brandId) return;
-    const listen = () => rerender((n) => n + 1);
-    const listeners = suggestionListeners.get(brandId) ?? new Set();
-    listeners.add(listen);
-    suggestionListeners.set(brandId, listeners);
-    if (!suggestionReads.has(brandId)) {
-      suggestionReads.set(
-        brandId,
-        getPromptSuggestions(brandId)
-          .then((read) =>
-            // Rows locked at the plan's limit (#3810) stay out of Track all.
-            setSuggestionIds(
-              brandId,
-              read.ok ? read.suggestions.filter((s) => !s.locked).map((s) => s.id) : [],
-            ),
-          )
-          .catch(() => setSuggestionIds(brandId, [])),
-      );
-    }
-    return () => {
-      listeners.delete(listen);
-      // The page left: read them afresh next time, as the Suggestions tab may have changed them.
-      if (listeners.size === 0) {
-        suggestionReads.delete(brandId);
-        suggestionIds.delete(brandId);
-      }
-    };
-  }, [brandId]);
-  const ids = brandId ? (suggestionIds.get(brandId) ?? null) : null;
-  return [ids, (next) => brandId && setSuggestionIds(brandId, next)];
-}
-
-/** Forget the read suggestions (tests, and a brand's data read again). */
-export function resetPromptSuggestionIds() {
-  suggestionIds.clear();
-  suggestionReads.clear();
-}
-
-/** "98 prompt suggestions ready": the count the Add button no longer carries. */
-export function PromptSuggestionsNote({ className }: { className?: string }) {
-  const t = useTranslations('playbooks.page');
-  const ctx = useContext(PlaybookActionsContext);
-  const [ids] = usePromptSuggestionIds(ctx?.canManage ? ctx.brandId : null);
-  if (!ids || ids.length === 0) return null;
+export function PromptFillNote({ step, className }: { step: PlaybookStep; className?: string }) {
+  const t = useTranslations('playbooks.fill.note');
+  if (!step.fill) return null;
+  const { free, note } = step.fill;
+  if (!note && !free) return null;
   return (
-    <span className={className} data-suggestions={ids.length}>
-      {t('promptSuggestionsReady', { count: ids.length })}
+    <span className={className} data-fill={note?.state ?? 'free'}>
+      {note ? t(note.state, { count: note.count }) : t('free', { count: free ?? 0 })}
     </span>
   );
 }
@@ -224,82 +166,67 @@ export function useAssigneeName(step: PlaybookStep): string | null {
   return member ? memberLabel(member) : null;
 }
 
+/** How often the step reads a list still being written. */
+const FILL_POLL_MS = 10_000;
+
 /**
- * The brand's open prompt suggestions, tracked at once from the step (the
- * Suggestions tab's Add all): the button says how many. Each passes the
- * plan's check, so a full plan saves the rest waiting for a spot, as the
- * tab does. With none to add (or none written yet) the step keeps its link
- * to the Suggestions tab: `fallback`.
+ * Fills the brand's free prompt slots from the step (FillPromptsDialog); the
+ * button says what comes next: start, look at the writing, review, or change
+ * the split. Without a slot to fill, or for anyone but an admin or a manager,
+ * the step keeps its link to the Suggestions tab: `fallback`.
  */
-export function AddPromptsButton({
+export function FillPromptsButton({
+  step,
   primary,
   fallback,
-  short = false,
 }: {
+  step: PlaybookStep;
   primary: boolean;
   fallback: React.ReactNode;
-  short?: boolean;
 }) {
-  const t = useTranslations('playbooks');
+  const t = useTranslations('playbooks.fill');
   const tActions = useTranslations('readOnly.actions');
   const ctx = useContext(PlaybookActionsContext);
   const { guard } = useUpgradeGate();
-  const serverError = useServerErrorText();
-  const waitingToast = useWaitingForSpotToast();
-  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState(false);
   const brandId = ctx?.canManage ? ctx.brandId : null;
-  const [ids, setIds] = usePromptSuggestionIds(brandId);
-  const { askPlatforms } = usePlatformConfirm();
-  const label = useActionLabel(short)('add_prompts');
+  const onChanged = ctx?.onChanged;
+  const state = step.fill?.note?.state ?? null;
 
-  if (!ctx || !brandId || !ids || ids.length === 0) return <>{fallback}</>;
+  // The list is written in the background: the step says so once it is there.
+  const watching = state === 'writing' && !open;
+  useEffect(() => {
+    if (!watching || !brandId || !onChanged) return;
+    const timer = setInterval(() => {
+      getPromptFill(brandId)
+        .then((fill) => {
+          if (fill?.status !== 'writing') onChanged();
+        })
+        .catch((err) => console.error('[playbook] could not read the prompt fill:', err));
+    }, FILL_POLL_MS);
+    return () => clearInterval(timer);
+  }, [watching, brandId, onChanged]);
 
-  const addAll = async () => {
-    // The platforms first (owner, 2026-12-23): nothing starts until picked.
-    const engines = await askPlatforms(ids.length);
-    if (!engines) return;
-    setAdding(true);
-    let added = 0;
-    let waiting = 0;
-    const handled: string[] = [];
-    let failure: { error: string; code?: string } | null = null;
-    try {
-      for (let i = 0; i < ids.length && !failure; i += TRACK_BATCH) {
-        const result = await trackSuggestions(ids.slice(i, i + TRACK_BATCH), engines);
-        added += result.trackedIds.length;
-        waiting += result.waitingIds?.length ?? 0;
-        handled.push(...result.trackedIds, ...result.skippedIds);
-        if (result.error) failure = { error: result.error, code: result.code };
-      }
-    } catch (err) {
-      console.error('[playbook] could not add the suggestions:', err);
-      failure = { error: t('page.promptsAddFailed') };
-    }
-    const gone = new Set(handled);
-    setIds(ids.filter((id) => !gone.has(id)));
-    if (!waitingToast('playbook', added - waiting, waiting) && added > 0) {
-      toast.success(t('page.promptsAdded', { count: added }));
-    }
-    if (failure) toast.error(serverError(failure, t('page.promptsAddFailed')));
-    else if (added === 0) toast.info(t('page.promptsNoneLeft'));
-    if (added > 0) ctx.onChanged();
-    setAdding(false);
-  };
+  if (!ctx || !brandId || !step.fill || (step.fill.free === 0 && !state)) return <>{fallback}</>;
 
   return (
-    <Button
-      variant={primary ? 'default' : 'outline'}
-      size="sm"
-      className="max-w-full"
-      disabled={adding}
-      onClick={guard(() => void addAll(), { action: tActions('addPrompts') })}
-      data-action="add_prompts"
-      data-count={ids.length}
-      title={t('actions.add_prompts_count', { count: ids.length })}
-    >
-      {adding ? <Loader2 className="animate-spin" /> : <Plus />}
-      <span className="truncate">{label.text}</span>
-    </Button>
+    <>
+      <Button
+        variant={primary ? 'default' : 'outline'}
+        size="sm"
+        className="max-w-full"
+        onClick={guard(() => setOpen(true), { action: tActions('addPrompts') })}
+        data-action="add_prompts"
+      >
+        <span className="truncate">{t(`button.${state ?? 'fill'}`)}</span>
+      </Button>
+      <FillPromptsDialog
+        brandId={brandId}
+        open={open}
+        onOpenChange={setOpen}
+        onChanged={ctx.onChanged}
+      />
+    </>
   );
 }
 

@@ -55,6 +55,10 @@ describe('suggestionOrigin', () => {
     expect(suggestionOrigin({ source: 'heuristic', source_data: null })).toEqual({
       source: 'agents',
     });
+    // The person's own list, from the Playbook's prompt fill.
+    expect(suggestionOrigin({ source: 'llm', source_data: { own: true } })).toEqual({
+      source: 'import',
+    });
     expect(suggestionOrigin({ source: 'later', source_data: {} })).toBeNull();
     expect(suggestionOrigin({ source: null, source_data: null })).toBeNull();
   });

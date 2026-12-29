@@ -130,7 +130,7 @@ describe('getPlaybook', () => {
     expect(stepOf(pb, 'feed').state).toBe('done');
     expect(stepOf(pb, 'google').state).toBe('open');
     expect(stepOf(pb, 'see_shelf').state).toBe('done');
-    expect(stepOf(pb, 'prompts').progress).toEqual({ value: 142, target: 200 });
+    expect(stepOf(pb, 'prompts').progress).toEqual({ value: 142, target: 250 });
     // Nothing counts as done since a start that hasn't happened.
     expect(stepOf(pb, 'shelf_product_pages').progress).toEqual({ value: 0, target: 5 });
   });

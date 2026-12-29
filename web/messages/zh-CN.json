@@ -31915,8 +31915,7 @@
       "connect_hubspot": "连接 HubSpot",
       "see_integrations": "查看其他方式",
       "add_prompts": "添加建议的 Prompts",
-      "review_first": "先审阅",
-      "add_prompts_count": "{count, plural, other {添加 # 个建议的 Prompts}}",
+      "review_first": "查看建议",
       "add_competitors": "添加建议的竞争对手",
       "choose": "选择",
       "open_shelf": "打开货架",
@@ -31947,7 +31946,7 @@
       "connect_hubspot": "连接",
       "see_integrations": "查看",
       "add_prompts": "添加",
-      "review_first": "审核",
+      "review_first": "建议",
       "add_competitors": "添加",
       "choose": "选择",
       "open_shelf": "打开",
@@ -32009,7 +32008,6 @@
       "default": "我们推荐的起点。等您的 Prompts 的搜索数据汇入后，我们会据此推荐。"
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, other {已备好 # 条提示词建议}}",
       "backToPlaybook": "返回我的 Playbook",
       "inProgress": "进行中",
       "seeSteps": "查看此路线的步骤",
@@ -32037,9 +32035,6 @@
       "assignedTo": "已分配给 {name}",
       "unassignDone": "这一步现在无人负责",
       "assignFailed": "无法分配该步骤。请重试。",
-      "promptsAdded": "{count, plural, other {已添加 # 个 Prompts}}",
-      "promptsAddFailed": "无法添加 Prompts。请重试。",
-      "promptsNoneLeft": "这些建议已被添加或忽略。",
       "connectAbout": "在这里连接。连接完成后，此步骤会自动完成。",
       "started": "Playbook 已开始",
       "startFailed": "无法开始该 Playbook。请重试。",
@@ -32088,6 +32083,104 @@
         "name": "从 AI 获得更多注册",
         "about": "在更多关于同类应用的 AI 回答中被提到，再把访问转化为注册。",
         "measure": "衡量：AI 访问带来的注册"
+      }
+    },
+    "fill": {
+      "title": "填满您的 {count, plural, other {# 个空闲 slot}}",
+      "about": "我们会建议如何按 Prompt 的来源分配名额。您可以随意调整数字，总数保持不变。",
+      "tomorrow": "明天",
+      "tomorrowNote": "fan-out 和后续问题来自您自己的 Prompt 的回答，因此我们会在下一次每日运行后撰写。它们的 slot 会预留，但不会锁定：您可以用于任何用途。",
+      "sources": {
+        "catalog": {
+          "name": "您的产品",
+          "about": "购物者就您的类别和产品提出的问题"
+        },
+        "keywords": {
+          "name": "关键词和主题",
+          "about": "人们在 Google 上围绕您的主题搜索的内容"
+        },
+        "own": {
+          "name": "您自己的列表",
+          "about": "您在下一步粘贴或上传的 Prompt"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "已经为您的网站带来访客的搜索"
+        },
+        "fanout": {
+          "name": "ChatGPT fan-out",
+          "about": "ChatGPT 回答您的 Prompt 时进行的搜索"
+        },
+        "follow_up": {
+          "name": "后续问题",
+          "about": "ChatGPT 提议接着回答的内容"
+        }
+      },
+      "closed": {
+        "catalog": "尚未连接产品",
+        "keywords": "暂无可用于撰写的主题",
+        "own": "目前没有要添加的内容",
+        "gsc": "未连接，或暂无可用的搜索",
+        "fanout": "暂无可用的 fan-out",
+        "follow_up": "暂无可用的后续问题"
+      },
+      "less": "减少{source}",
+      "more": "增加{source}",
+      "reset": "恢复建议的分配",
+      "next": "下一步",
+      "back": "返回",
+      "splitFoot": "每个 Prompt 在开始跟踪前都由您审核。",
+      "noFreeTitle": "没有空闲 slot",
+      "noFree": "您套餐中的所有 Prompt slot 均已使用。暂停一个 Prompt，即可为其他 Prompt 腾出空间。",
+      "loading": "正在打开…",
+      "loadFailed": "无法打开您的空闲 slot",
+      "retry": "重试",
+      "startFailed": "无法开始，请重试。",
+      "busy": "正在为该品牌撰写列表。",
+      "ownTitle": "您自己的列表",
+      "ownAbout": "最多粘贴 {count, plural, other {# 个 Prompt}}，每行一个。剩余的 slot 会用于关键词和主题。",
+      "ownPlaceholder": "扁平足适合穿什么跑鞋\n哪款跑鞋最耐穿",
+      "ownFile": "上传文件",
+      "ownBadFile": "无法从此文件读取 Prompt。请使用 .xlsx、.csv 或 .txt 文件，每行一个 Prompt。",
+      "ownCount": "{count, plural, other {# 个 Prompt}}",
+      "ownOver": "{count, plural, other {# 个 Prompt}}：我们使用前 {used} 个",
+      "ownSkip": "跳过",
+      "writingTitle": "正在撰写您的列表",
+      "writingAbout": "这需要几分钟。您可以关闭此窗口：列表会在 Playbook 中等您。",
+      "written": "{count}/{total}",
+      "found": "{count, plural, other {# 个 Prompt}}",
+      "state": {
+        "waiting": "等待中",
+        "empty": "未找到内容",
+        "limit": "已达每月上限",
+        "failed": "无法撰写"
+      },
+      "reviewTitle": "{count, plural, other {审核 # 个 Prompt}}",
+      "reviewAbout": "取消勾选不需要的。只有勾选的才会被跟踪。",
+      "all": "全部",
+      "restStay": "其余的会保留在建议中。",
+      "overFree": "{count, plural, other {您有 # 个空闲 slot}}：其余的会等待空位。",
+      "track": "跟踪 {count} 个",
+      "again": "重新分配",
+      "tracked": "{count, plural, other {现已跟踪 # 个 Prompt}}",
+      "trackFailed": "无法跟踪这些 Prompt，请重试。",
+      "laterNote": "下一次每日运行后，{count, plural, other {还会有 # 个 Prompt}}。",
+      "freeNote": "{count, plural, other {# 个 slot 保持空闲}}：我们没有找到更多好问题，而质量不佳的问题只会占用位置。",
+      "limitNote": "您套餐的每月 Prompt 撰写上限已用完。",
+      "failedNote": "部分 Prompt 无法撰写。请重新分配后再试。",
+      "nothingTitle": "没有需要审核的内容",
+      "nothing": "上一份列表中的每个 Prompt 都已处理。",
+      "note": {
+        "free": "{count, plural, other {# 个空闲 slot}}",
+        "writing": "正在撰写您的列表",
+        "ready": "{count, plural, other {# 个 Prompt 可供审核}}",
+        "tomorrow": "{count, plural, other {明天会有 # 个 Prompt}}"
+      },
+      "button": {
+        "fill": "填充",
+        "writing": "查看",
+        "ready": "审核",
+        "tomorrow": "更改"
       }
     }
   },

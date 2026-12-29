@@ -8913,6 +8913,44 @@ export type Database = {
           },
         ]
       }
+      prompt_fills: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          parts: Json
+          run_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          parts?: Json
+          run_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          parts?: Json
+          run_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prompt_fills_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prompt_notes: {
         Row: {
           author_id: string | null
