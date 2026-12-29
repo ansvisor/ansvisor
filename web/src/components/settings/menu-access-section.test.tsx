@@ -160,7 +160,7 @@ describe('MenuAccessSection', () => {
       expect(box(`${role} sees Ads`)?.getAttribute('aria-checked')).toBe('true');
     }
     await click(box('Analyst sees Ads'));
-    expect(actions.setRoleMenu).toHaveBeenCalledWith('analyst', ['ads', 'content', 'audit']);
+    expect(actions.setRoleMenu).toHaveBeenCalledWith('analyst', ['content', 'audit', 'ads']);
   });
 
   it('leaves Agents out while the new Chat is off, Chat staying', async () => {
@@ -260,12 +260,12 @@ describe('MenuAccessSection', () => {
       option.click();
     });
     expect(actions.setRoleMenu).toHaveBeenCalledWith('manager', [
-      'shopping',
-      'prompts',
-      'traffic',
-      'ads',
       'content',
       'audit',
+      'prompts',
+      'shopping',
+      'traffic',
+      'ads',
     ]);
     expect(box('Manager sees Content')?.getAttribute('aria-checked')).toBe('false');
   });
@@ -302,12 +302,12 @@ describe('MenuAccessSection', () => {
 describe('hiddenForSet', () => {
   it('hides what a ready-made set leaves out, never Action Center', () => {
     expect(hiddenForSet('brand')).toEqual([
-      'shopping',
-      'prompts',
-      'traffic',
-      'ads',
       'content',
       'audit',
+      'prompts',
+      'shopping',
+      'traffic',
+      'ads',
     ]);
     // Ads is for the sets that weigh paid and earned answers.
     expect(hiddenForSet('growth')).not.toContain('ads');
@@ -344,21 +344,21 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(rows()).toEqual([
       '# Chat',
       'agent',
-      '# Analytics & Data',
-      'insights',
-      'mentions',
-      'citations',
-      'shopping',
-      'prompts',
-      'competitors',
-      'traffic',
-      'dashboards',
-      'reports',
       '# Execution',
       'action-center',
       'agents',
       'content',
       'audit',
+      '# Analytics & Data',
+      'prompts',
+      'insights',
+      'mentions',
+      'citations',
+      'shopping',
+      'competitors',
+      'traffic',
+      'reports',
+      'dashboards',
       '# Bottom of the menu',
       'connect-ai-apps',
     ]);
@@ -398,15 +398,15 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(box('Everyone sees Action Center')?.disabled).toBe(true);
   });
 
-  it('leaves Agents out while the new Chat is off, and lists Ads after AI Traffic with Ads on, Dashboards and Reports closing Analytics', async () => {
+  it('leaves Agents out while the new Chat is off, and lists Ads after AI Traffic with Ads on, Reports and Dashboards closing Analytics', async () => {
     chatOn = false;
     adsOn = true;
     await render();
     expect(rows()).not.toContain('agents');
     const all = rows();
     expect(all.indexOf('ads')).toBe(all.indexOf('traffic') + 1);
-    expect(all.indexOf('dashboards')).toBe(all.indexOf('ads') + 1);
-    expect(all.indexOf('# Execution')).toBe(all.indexOf('reports') + 1);
+    expect(all.indexOf('reports')).toBe(all.indexOf('ads') + 1);
+    expect(all.indexOf('# Bottom of the menu')).toBe(all.indexOf('dashboards') + 1);
   });
 });
 
@@ -462,7 +462,7 @@ describe('MenuAccessSection: the preview', () => {
     expect(items()).not.toContain('/dashboard/content');
     expect(items()).not.toContain('/dashboard/audit');
     // Each area with the tabs it keeps.
-    const visibility = dashboardNav[1].items.find((item) => item.href === '/dashboard/insights')!;
+    const visibility = dashboardNav[2].items.find((item) => item.href === '/dashboard/insights')!;
     expect(tabsOf('/dashboard/insights')).toBe(
       visibleNavChildren(visibility, hidden, {
         brandPrefs: { ecommerce: false },

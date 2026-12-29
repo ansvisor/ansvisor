@@ -4,14 +4,14 @@ route: /dashboard/competitors
 keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank, sentiment, competitor sentiment, positive, neutral, negative]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-25
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/competitors.mdx, docs/concepts/visibility-scoring.mdx]
 ---
-The **Competitors** page, under **Analytics & Data** in the sidebar, right after **Prompts**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand.
+The **Competitors** page, under **Analytics & Data** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand.
 
 ## Your next goal
 

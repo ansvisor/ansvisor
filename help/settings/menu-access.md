@@ -4,8 +4,8 @@ route: /dashboard/settings/menu-access
 keywords: [menu access, hide menu sections, role menu, customize menu, sidebar sections, page tabs, open an area, close an area, menu arrow, menu preview, connect ai apps, mcp button]
 synonyms: [hide pages from users, left menu per role, restrict menu, simplify sidebar, hide the mcp button]
 plan: all
-updated: 2026-12-28
-last_checked: 2026-12-22
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -17,13 +17,13 @@ The page has three tabs: **Roles**, **People** (with how many people it lists) a
 
 ## Areas and their pages
 
-The left menu lists the areas under **Analytics & Data** (track, measure and discover) and **Execution** (act, improve and win). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Guide**, in gold, **Chat**, **Integrations** and **MCP** sit at the bottom.
+The left menu lists the areas under **Execution** (act, improve and win) and **Analytics & Data** (track, measure and discover). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Chat**, **Integrations**, **MCP** and, in gold, **Guide** sit at the bottom.
 
 **Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too.
 
 ## Choose what each role sees
 
-The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics & Data**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. The Lost prompts page goes with **Overview**: it has no line of its own. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.
+The **Roles** tab lists the menu's sections in its groups: **Chat**, **Execution**, **Analytics & Data** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. The Lost prompts page goes with **Overview**: it has no line of its own. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.
 
 - **Admin** always sees **Everything**.
 - **Action Center** is on everyone's menu and can't be turned off.

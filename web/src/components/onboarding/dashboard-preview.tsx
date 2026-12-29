@@ -249,10 +249,6 @@ export function DashboardPreview({
 
         <div className="space-y-1 p-2">
           <div data-preview-foot className="space-y-1">
-            <span className={cn(NAV_ITEM, 'w-full', FOOT_HIGHLIGHT)}>
-              <NavIcon icon={GUIDE_NAV_ITEM.icon} />
-              <span className="flex-1 truncate">{t('guide')}</span>
-            </span>
             {showModes && (
               <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
                 <NavIcon icon={CHAT_FOOT_ITEM.icon} />
@@ -266,6 +262,10 @@ export function DashboardPreview({
             <span className={cn(NAV_ITEM, 'w-full text-muted-foreground')}>
               <NavIcon icon={Plug} />
               <span className="flex-1 truncate">{tApps('menuLabel')}</span>
+            </span>
+            <span className={cn(NAV_ITEM, 'w-full', FOOT_HIGHLIGHT)}>
+              <NavIcon icon={GUIDE_NAV_ITEM.icon} />
+              <span className="flex-1 truncate">{t('guide')}</span>
             </span>
           </div>
           <div className="flex items-center justify-between gap-1">

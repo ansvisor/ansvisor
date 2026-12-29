@@ -198,7 +198,7 @@ describe('Sidebar', () => {
     expect(place()).toBe(drawn);
     expect(place().className).toContain(width);
     // Told to the server for the next page.
-    expect(document.cookie).toContain(`ansvisor_sidebar=${collapsed ? 'closed' : 'open'}`);
+    expect(document.cookie).toContain(`ansvisor_menu=${collapsed ? 'closed' : 'open'}`);
     act(() => hydrated.unmount());
   });
 
@@ -1062,10 +1062,10 @@ describe('Sidebar', () => {
         );
       });
     const rows = [
-      ['/dashboard/guide', true],
       ['/dashboard/chat', true],
       ['/dashboard/settings/integrations', true],
       [null, true], // MCP, a button.
+      ['/dashboard/guide', true],
     ];
     await show();
     expect(parts()).toEqual({ rows, stacked: false, heights: [true, true, true, true] });
@@ -1151,8 +1151,9 @@ describe('Sidebar', () => {
 
     it('sits at the foot as MCP, under the menu and above the bottom row, with no tooltip, and opens the window', async () => {
       await renderWith();
-      // Last of the links the arrow keys reach, out of the menu that scrolls.
-      expect(items().at(-1)).toBe(connect());
+      // Right above Guide, the last of the links the arrow keys reach, out of the menu that scrolls.
+      expect(items().at(-2)).toBe(connect());
+      expect(items().at(-1)?.getAttribute('href')).toBe('/dashboard/guide');
       expect(connect()!.closest('[data-slot="scroll-area"]')).toBeNull();
       expect(connect()!.closest('nav')).toBeNull();
       // Above the bottom row's buttons.
@@ -1168,7 +1169,7 @@ describe('Sidebar', () => {
     it('stays at the foot when Chat is off the menu', async () => {
       await renderWith(['agent']);
       expect(container.querySelector('a[href="/dashboard/agent"]')).toBeNull();
-      expect(items().at(-1)).toBe(connect());
+      expect(items().at(-2)).toBe(connect());
     });
 
     // Menu access (Connect AI apps (MCP)): off the viewer's menu, only the

@@ -19,7 +19,7 @@ export interface MenuLayout {
 
 export const EMPTY_LAYOUT: MenuLayout = { order: {}, hidden: [] };
 
-/** The rows at the menu's foot: Guide, Chat, Integrations and MCP. */
+/** The rows at the menu's foot: Chat, Integrations, MCP and Guide. */
 export const FOOT_GROUP = 'foot';
 
 /** The menu's titled groups (Analytics, Execution), as rows of the menu itself. */

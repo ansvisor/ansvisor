@@ -240,7 +240,7 @@ describe('where a dot shows', () => {
   });
 
   it('puts the strongest of a group on its title', () => {
-    const [, analytics, execution] = nav;
+    const [, execution, analytics] = nav;
     // Execution's dots without the Action Center's, as More's were.
     const more = { items: execution.items.filter((i) => i.href !== '/dashboard/action-center') };
     const dots = menuDots(night(), manager, ALL);

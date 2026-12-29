@@ -59,12 +59,13 @@ export function useArrangedMenu({
     Icon: item.icon,
   });
   const foot: ArrangedRow[] = [
-    footItem(GUIDE_NAV_ITEM),
     ...(chat ? [footItem(CHAT_FOOT_ITEM)] : []),
     footItem(INTEGRATIONS_FOOT_ITEM, tSettings('integrations')),
     ...(mcp
       ? [{ id: CONNECT_AI_APPS_SECTION, href: null, label: tMcp('menuLabel'), Icon: Plug }]
       : []),
+    // Help last, under what the person works with (owner, 29 Dec 2026).
+    footItem(GUIDE_NAV_ITEM),
   ];
   const areaRow = (item: NavItem): ArrangedRow => ({
     id: item.href,

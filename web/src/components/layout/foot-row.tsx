@@ -5,7 +5,7 @@ import { FootNavLink, IntegrationsNavLink } from '@/components/layout/foot-nav-l
 import { CHAT_FOOT_ITEM, INTEGRATIONS_FOOT_ITEM } from '@/lib/dashboard-navigation';
 import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 
-/** One row of the menu's foot by its name in the person's layout: Guide, Chat, Integrations or MCP. */
+/** One row of the menu's foot by its name in the person's layout: Chat, Integrations, MCP or Guide. */
 export function FootRow({
   id,
   compact,
