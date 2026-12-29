@@ -856,10 +856,10 @@ describe('topic suggestions', () => {
     const current = () =>
       container.querySelector('[data-slot="setup-field"][data-state="current"] label')?.textContent;
     expect(container.querySelector('[data-slot="tracking-plan"]')).toBeNull();
-    expect(current()).toBe('1Brand nameStart here');
+    expect(current()).toBe('Brand nameStart here');
     expect(summary()).toBe('Add your brand name and website to continue');
     await type('brandName', 'Acme');
-    expect(current()).toBe('2WebsiteStart here');
+    expect(current()).toBe('WebsiteStart here');
     await type('website', 'acme.com');
     expect(current()).toBeUndefined();
     expect(summary()).toBe('Ready: next, pick your topics');
@@ -1241,7 +1241,7 @@ describe('the plan step', () => {
     expect(text()).not.toContain('What do you work on?');
     // The named steps: five (the market is on Brand), the plan's the current one.
     const steps = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
-    expect(steps.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
+    expect(steps.map((li) => li.textContent)).toEqual([
       'Brand',
       'Topics',
       'Prompts',

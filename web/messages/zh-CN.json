@@ -983,6 +983,8 @@
     "managePlan": "管理您的方案",
     "steps": {
       "label": "第 {current} 步，共 {total} 步",
+      "next": "下一步：{step}",
+      "last": "最后一步",
       "brand": "品牌",
       "topics": "主题",
       "prompts": "Prompt",

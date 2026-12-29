@@ -983,6 +983,8 @@
     "managePlan": "إدارة خطتك",
     "steps": {
       "label": "الخطوة {current} من {total}",
+      "next": "التالي: {step}",
+      "last": "الخطوة الأخيرة",
       "brand": "العلامة التجارية",
       "topics": "المواضيع",
       "prompts": "Prompt",

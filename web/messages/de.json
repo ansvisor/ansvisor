@@ -983,6 +983,8 @@
     "managePlan": "Ihr Paket verwalten",
     "steps": {
       "label": "Schritt {current} von {total}",
+      "next": "als Nächstes: {step}",
+      "last": "letzter Schritt",
       "brand": "Marke",
       "topics": "Themen",
       "prompts": "Prompts",

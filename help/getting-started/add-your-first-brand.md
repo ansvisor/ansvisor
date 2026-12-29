@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx, web/src/lib/public-demo/snapshot.ts]
 ---
-When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has two or four steps, shown as tabs across the top of the card: **Brand** and **Competitors**, or **Brand**, **Topics**, **Prompts** and **Competitors**. The step you're on is highlighted in amber, and done steps get a green tick. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+When you start with Ansvisor, a setup wizard walks you through your first brand. It takes a few minutes, and you need your brand's website. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has two or four steps: **Brand** and **Competitors**, or **Brand**, **Topics**, **Prompts** and **Competitors**. The top of the card names the step you're on and the next one, with a thin line that fills as you go. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
 ## Setup in two steps
 
@@ -72,7 +72,7 @@ Behind the setup card, a blurred preview of your dashboard fills in as you go: y
 
 ## Step 1: Brand basics
 
-**Set up your brand** asks for five numbered fields. The first one still empty says **Start here**, and a filled one is ticked:
+**Set up your brand** asks for five things. The first one still empty says **Start here**:
 
 - **Brand name**: exactly how the brand is named in the wild, not an abbreviation. Mention detection ignores upper and lower case.
 - **Website**: your main domain, such as example.com; the https part is already filled in. It's used to recognize citations of your site and to suggest competitors.

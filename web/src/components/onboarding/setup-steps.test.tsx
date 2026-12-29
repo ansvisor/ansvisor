@@ -9,7 +9,7 @@ import { SetupSteps } from './setup-steps';
   true;
 
 describe('SetupSteps', () => {
-  it('names every step, ticks the done ones and marks the current one', () => {
+  it('names the step, what comes next, and fills the line up to it', () => {
     const container = document.createElement('div');
     const root = createRoot(container);
     act(() =>
@@ -22,12 +22,16 @@ describe('SetupSteps', () => {
     const list = container.querySelector('[data-slot="setup-steps"]')!;
     expect(list.getAttribute('aria-label')).toBe('Step 3 of 5');
     const steps = [...list.querySelectorAll('li')];
+    expect(container.querySelector('[data-slot="setup-step-line"]')!.textContent).toBe(
+      'PromptsStep 3 of 5 · next: Competitors',
+    );
+    // Every step keeps its name for screen readers.
     expect(steps.map((li) => li.textContent)).toEqual([
       'Brand',
       'Topics',
-      '3Prompts',
-      '4Competitors',
-      '5Plan',
+      'Prompts',
+      'Competitors',
+      'Plan',
     ]);
     expect(steps.map((li) => li.getAttribute('aria-current'))).toEqual([
       null,
@@ -36,19 +40,29 @@ describe('SetupSteps', () => {
       null,
       null,
     ]);
-    // Done steps show a tick instead of their number.
-    expect(steps[0].querySelector('svg')).not.toBeNull();
-    // One boxed control; long names (zh, de…) truncate on one line, never wrap.
-    expect(list.className).toContain('border');
-    expect(list.className).toContain('bg-card');
-    for (const li of steps) {
-      expect(li.className).toContain('whitespace-nowrap');
-      expect(li.lastElementChild!.className).toContain('truncate');
-    }
-    // The current segment is filled amber, with a dark-theme variant.
-    expect(steps[2].className).toContain('bg-amber-50');
-    expect(steps[2].className).toContain('dark:bg-amber-950/30');
-    expect(steps[3].className).toContain('text-muted-foreground');
+    expect(steps.map((li) => li.className.includes('bg-amber-500'))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    act(() => root.unmount());
+  });
+
+  it('says the last step is the last', () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    act(() =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SetupSteps current={2} steps={['brand', 'competitors']} />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(container.querySelector('[data-slot="setup-step-line"]')!.textContent).toBe(
+      'CompetitorsStep 2 of 2 · last step',
+    );
     act(() => root.unmount());
   });
 });

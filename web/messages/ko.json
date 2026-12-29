@@ -983,6 +983,8 @@
     "managePlan": "플랜 관리",
     "steps": {
       "label": "{total}단계 중 {current}단계",
+      "next": "다음: {step}",
+      "last": "마지막 단계",
       "brand": "브랜드",
       "topics": "주제",
       "prompts": "Prompt",

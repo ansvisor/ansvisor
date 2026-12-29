@@ -983,6 +983,8 @@
     "managePlan": "Gestisci il tuo piano",
     "steps": {
       "label": "Passo {current} di {total}",
+      "next": "poi: {step}",
+      "last": "ultimo passo",
       "brand": "Brand",
       "topics": "Temi",
       "prompts": "Prompt",

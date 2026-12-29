@@ -983,6 +983,8 @@
     "managePlan": "Gérer votre forfait",
     "steps": {
       "label": "Étape {current} sur {total}",
+      "next": "ensuite : {step}",
+      "last": "dernière étape",
       "brand": "Marque",
       "topics": "Thèmes",
       "prompts": "Prompts",

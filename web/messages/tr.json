@@ -983,6 +983,8 @@
     "managePlan": "Planınızı yönetin",
     "steps": {
       "label": "Adım {current}/{total}",
+      "next": "sırada {step}",
+      "last": "son adım",
       "brand": "Marka",
       "topics": "Konular",
       "prompts": "Prompt'lar",
