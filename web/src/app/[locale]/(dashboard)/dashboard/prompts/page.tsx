@@ -187,10 +187,12 @@ import {
   FIRST_RESULTS_POLL_MS,
   fixFirst,
   inFirstDays,
+  rangeAnswers,
   type FirstResults,
   type PromptLeader,
 } from '@/lib/first-results';
 import { useJustIn } from '@/hooks/use-just-in';
+import { useRangeRivals } from '@/hooks/use-range-rivals';
 import { useRunProgress } from '@/hooks/use-run-progress';
 import { fillDone, fillProgress, platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
@@ -2304,7 +2306,7 @@ export default function PromptsPage() {
   const promptCount = server ? server.summary.promptCount : allPrompts.length;
 
   // A brand's first days (inFirstDays): once its first run is done, the line
-  // above the table says how its first answers went and who leads; the table
+  // above the table counts them over 24 hours and says who leads; the table
   // lists the prompts it's furthest behind on first, each row naming the
   // competitor ahead there. Not for a large brand read through the server.
   const firstDays = !server && inFirstDays(allPrompts, now.getTime());
@@ -2312,7 +2314,8 @@ export default function PromptsPage() {
   const answeredCount = Object.keys(visibility).length;
   const [firstResults, setFirstResults] = useState<{
     brandId: string;
-    results: FirstResults;
+    /** Null when they couldn't be read. */
+    results: FirstResults | null;
   } | null>(null);
   useEffect(() => {
     if (!firstDays || firstRunGoing || !activeBrandId || answeredCount === 0) return undefined;
@@ -2321,7 +2324,13 @@ export default function PromptsPage() {
       .then((results) => {
         if (live) setFirstResults({ brandId: activeBrandId, results });
       })
-      .catch(() => {});
+      .catch(() => {
+        // A later read that fails keeps the ones shown.
+        if (live)
+          setFirstResults((prev) =>
+            prev?.brandId === activeBrandId ? prev : { brandId: activeBrandId, results: null },
+          );
+      });
     return () => {
       live = false;
     };
@@ -2334,6 +2343,7 @@ export default function PromptsPage() {
     firstDays &&
     !firstRunGoing &&
     firstResults?.brandId === activeBrandId &&
+    firstResults.results !== null &&
     firstResults.results.answers < firstResults.results.due.answers;
   useEffect(() => {
     if (!stillDue || filling || !promptDataWanted || loading) return undefined;
@@ -2350,6 +2360,39 @@ export default function PromptsPage() {
     null,
   );
   const rival = pickedRival?.brandId === activeBrandId ? pickedRival.rival : null;
+  // The line above the table: every answer in the page's dates, and who is ahead
+  // over them. Not for a large brand, whose rows aren't all here.
+  // In a brand's first days, 24 hours is each prompt's latest answer: a day it
+  // was also asked by hand would count it twice.
+  const latestWanted = firstDays && rangePreset === '24h' && regionFilter === '';
+  const latestResults = latestWanted && shownFirstResults?.answers ? shownFirstResults : null;
+  // Until they're read the line waits, rather than change its numbers.
+  const latestPending = latestWanted && firstResults?.brandId !== activeBrandId;
+  const rangeResults = useMemo(
+    () =>
+      server || firstRunGoing || latestPending
+        ? null
+        : latestResults
+          ? {
+              prompts: latestResults.due.prompts,
+              platforms: latestResults.due.platforms,
+              answers: latestResults.answers,
+              answersWithBrand: latestResults.answersWithBrand,
+            }
+          : rangeAnswers(allPrompts, visibility, { located: regionFilter !== '' }),
+    [server, firstRunGoing, latestPending, latestResults, allPrompts, visibility, regionFilter],
+  );
+  const readRivals = useRangeRivals(
+    rangeResults && !latestResults && !loading ? activeBrandId : null,
+    {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || null,
+      // Read again with each read of the table.
+      readFor: visibility,
+    },
+  );
+  const rangeRivals = latestResults ? latestResults.rivals : readRivals;
   const changeRival = useCallback(
     (next: PickedRival | null) =>
       setPickedRival(
@@ -2738,9 +2781,11 @@ export default function PromptsPage() {
                   platforms={newAnswersPlatforms}
                 />
               )}
-              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && !focus && (
+              {!firstRun && rangeResults && !focus && (
                 <FirstResultsLine
-                  results={shownFirstResults}
+                  results={rangeResults}
+                  period={rangePreset === '24h' ? '24h' : positionsWindow.days}
+                  rivals={rangeRivals ?? []}
                   rivalId={rival?.id ?? null}
                   onShow={changeRival}
                   onShowAll={() => changeRival(null)}
@@ -2823,6 +2868,8 @@ export default function PromptsPage() {
                 }
                 firstDays={firstDays}
                 firstResults={shownFirstResults}
+                rangeRivals={rangeRivals}
+                rivalSaidAbove={!firstRun && rangeResults !== null && !focus}
                 rival={rival}
                 onRivalChange={changeRival}
                 moves={promptMoves}
@@ -3515,6 +3562,8 @@ function AllPromptsTab({
   trackNow,
   firstDays = false,
   firstResults = null,
+  rangeRivals = null,
+  rivalSaidAbove = false,
   rival = null,
   onRivalChange,
   moves = null,
@@ -3604,6 +3653,10 @@ function AllPromptsTab({
   firstDays?: boolean;
   /** Its first results (getFirstResults): who leads each prompt, and so which to fix first. */
   firstResults?: FirstResults | null;
+  /** Who is ahead over the page's dates and location, on every platform; null until read. */
+  rangeRivals?: RivalLead[] | null;
+  /** The line above the table says how many prompts the picked competitor leads. */
+  rivalSaidAbove?: boolean;
   /** The competitor picked in the filter: the prompts it is ahead on; null for all. */
   rival?: PickedRival | null;
   onRivalChange?: (rival: PickedRival | null) => void;
@@ -3878,13 +3931,17 @@ function AllPromptsTab({
   }, [citationPositionKey]);
   const citationPositions =
     citationPositionRead?.key === citationPositionKey ? citationPositionRead.byPrompt : null;
-  // Competitor (00766): the prompts one competitor is ahead on. In a brand's
-  // first days its first answers say who is ahead, as the line above the table
-  // does; after them it is read over the table's days, once the menu opened or
-  // one is picked. A large brand's table, paged on the server, has no such filter.
+  // Competitor (00766): the prompts one competitor is ahead on over the table's
+  // days, as the line above the table read them (rangeRivals); for one
+  // platform, read here once the menu opened or one is picked. A large
+  // brand's table, paged on the server, has no such filter.
   const [rivalMenuOpened, setRivalMenuOpened] = useState(false);
   const rivalsKey =
-    !firstResults && !server && !loading && activeBrandId && (rivalMenuOpened || rival)
+    !(rangeRivals && !platformFilter) &&
+    !server &&
+    !loading &&
+    activeBrandId &&
+    (rivalMenuOpened || rival)
       ? JSON.stringify([
           activeBrandId,
           positionsWindow.from,
@@ -3919,7 +3976,11 @@ function AllPromptsTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rivalsKey, rosterVisibility]);
   const rivalLeads =
-    firstResults?.rivals ?? (rivalsRead?.key === rivalsKey ? rivalsRead.leads : null);
+    rangeRivals && !platformFilter
+      ? rangeRivals
+      : rivalsRead?.key === rivalsKey
+        ? rivalsRead.leads
+        : null;
   const rivalsLoading = rivalsKey !== null && rivalsRead?.key !== rivalsKey;
   // Source (00751): one source's prompts. The sources are read only while the
   // column shows, one is picked or the filter's menu was opened.
@@ -5383,7 +5444,9 @@ function AllPromptsTab({
     frequencyFilter !== 'all' ||
     search.trim() !== '';
   const rivalAhead =
-    rivalOn && !firstResults ? rivalCounts?.find((r) => r.id === rival.id) : undefined;
+    rivalOn && !(rivalSaidAbove && !platformFilter)
+      ? rivalCounts?.find((r) => r.id === rival.id)
+      : undefined;
   /** The table or the location matrix as a picture; the Board is a place to work, not a chart. */
   const picture = (card: string) => (
     <CardImageScope
@@ -5803,7 +5866,7 @@ function AllPromptsTab({
                 />
               </span>
             )}
-            {/* In a brand's first days the line above the table says it. */}
+            {/* Where the line above the table doesn't say it. */}
             {rivalAhead && (
               <span data-rival-ahead className="text-xs text-muted-foreground">
                 {tFirstResults('rival', rivalAhead)}

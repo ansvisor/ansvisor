@@ -497,13 +497,17 @@ describe("Tracked Prompts in a brand's first days", () => {
     });
   });
 
+  beforeEach(() => {
+    pageReads.readRivalLeads.mockResolvedValue([{ id: 'c1', name: 'Profound', promptIds: ['p1'] }]);
+  });
+
   const rows = () => [...container.querySelectorAll('tbody tr')].map((r) => r.textContent ?? '');
 
   it('says how the first answers went, lists the furthest behind first and names who leads', async () => {
     await render(false);
     expect(firstResults.getFirstResults).toHaveBeenCalledWith('b1');
     expect(container.textContent).toContain(
-      "2 prompts × 2 platforms = 4 answers. You're in 2 of them.",
+      "2 prompts × 2 platforms × 24h = 4 answers. You're in 2 of them.",
     );
     expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
     expect(rows()[0]).toContain('Best coffee subscription?');
@@ -511,6 +515,20 @@ describe("Tracked Prompts in a brand's first days", () => {
     expect(rows()[0]).toContain('Fix this first');
     expect(rows()[1]).not.toContain('Fix this first');
     expect(container.querySelectorAll('[data-leader]')).toHaveLength(1);
+  });
+
+  it('counts every answer of a longer range, and reads who is ahead over it', async () => {
+    query.search = 'range=7d';
+    await render(false);
+    // Two prompts of one platform with two days' answers each.
+    expect(container.textContent).toContain(
+      "2 prompts × 1 platform × 7d: 4 answers. You're in 1 of them.",
+    );
+    expect(pageReads.readRivalLeads).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ region: null, platform: null }),
+    );
+    expect(container.textContent).toContain('Profound is ahead of you on 1 prompt.');
   });
 
   it('wraps the words of a prompt that is not named, clear of See answer', async () => {
@@ -541,7 +559,7 @@ describe("Tracked Prompts in a brand's first days", () => {
     expect(filter()).toBe('Competitor');
     await act(async () => button('Show this prompt')?.click());
     expect(filter()).toBe('Competitor: Profound');
-    // The first answers say who is ahead: nothing more is read.
+    // The latest answers say who is ahead: nothing more is read.
     expect(pageReads.readRivalLeads).not.toHaveBeenCalled();
     await act(async () => clear()!.click());
     expect(filter()).toBe('Competitor');

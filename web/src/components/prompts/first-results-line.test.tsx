@@ -5,20 +5,18 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { FirstResultsLine } from './first-results-line';
-import type { FirstResults } from '@/lib/first-results';
+import type { RangeAnswers } from '@/lib/first-results';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const profound = { id: 'c1', name: 'Profound', promptIds: ['p1', 'p2'] };
 const peec = { id: 'c2', name: 'Peec', promptIds: ['p2'] };
 
-const results: FirstResults = {
-  answers: 40,
-  due: { prompts: 10, platforms: 4, answers: 40 },
-  answersWithBrand: 17,
-  leaders: {},
-  rivals: [profound, peec],
-  topRival: profound,
+const results: RangeAnswers = {
+  prompts: 10,
+  platforms: 4,
+  answers: 280,
+  answersWithBrand: 117,
 };
 
 let root: Root;
@@ -41,6 +39,8 @@ const show = (props: Partial<Parameters<typeof FirstResultsLine>[0]> = {}) => {
       <NextIntlClientProvider locale="en" messages={messages}>
         <FirstResultsLine
           results={results}
+          period={7}
+          rivals={[profound, peec]}
           rivalId={null}
           onShow={onShow}
           onShowAll={onShowAll}
@@ -53,29 +53,57 @@ const show = (props: Partial<Parameters<typeof FirstResultsLine>[0]> = {}) => {
 };
 
 describe('FirstResultsLine', () => {
-  it('says how many are in while some are still due', () => {
+  it('counts every day of the dates, named as their button is', () => {
     show({
+      results: { prompts: 1250, platforms: 3, answers: 26_250, answersWithBrand: 6_671 },
+    });
+    expect(host.textContent).toContain(
+      "1,250 prompts × 3 platforms × 7d = 26,250 answers. You're in 6,671 of them.",
+    );
+    show({
+      period: '24h',
+      results: { prompts: 1250, platforms: 3, answers: 3_750, answersWithBrand: 953 },
+    });
+    expect(host.textContent).toContain('1,250 prompts × 3 platforms × 24h = 3,750 answers.');
+  });
+
+  it('drops the equals sign when some of those answers aren’t there', () => {
+    show({ results: { prompts: 1250, platforms: 3, answers: 6_299, answersWithBrand: 1_600 } });
+    expect(host.textContent).toContain('1,250 prompts × 3 platforms × 7d: 6,299 answers.');
+  });
+
+  it('shortens the numbers from a million on', () => {
+    show({
+      period: 30,
       results: {
-        ...results,
-        due: { prompts: 1250, platforms: 3, answers: 3750 },
-        answers: 2548,
-        answersWithBrand: 1712,
+        prompts: 1_200_000,
+        platforms: 3,
+        answers: 108_000_000,
+        answersWithBrand: 1_000_000,
       },
     });
     expect(host.textContent).toContain(
-      "1,250 prompts × 3 platforms = 3,750 answers. 2,548 are in so far, and you're in 1,712 of those.",
+      "1.2M prompts × 3 platforms × 30d = 108M answers. You're in 1M of them.",
     );
   });
 
+  it('gives only the total when there are more answers than one a day', () => {
+    show({
+      period: '24h',
+      results: { prompts: 1250, platforms: 3, answers: 4_100, answersWithBrand: 900 },
+    });
+    expect(host.textContent).toContain('1,250 prompts, 4,100 answers in all.');
+  });
+
   it('gives only the total when prompts ask different platforms', () => {
-    show({ results: { ...results, due: { prompts: 10, platforms: null, answers: 40 } } });
-    expect(host.textContent).toContain("10 prompts, 40 answers in all. You're in 17 of them.");
+    show({ results: { ...results, platforms: null } });
+    expect(host.textContent).toContain("10 prompts, 280 answers in all. You're in 117 of them.");
   });
 
   it('says how many answers name the brand and who is ahead, and shows those prompts', () => {
     const { onShow } = show();
     expect(host.textContent).toContain(
-      "10 prompts × 4 platforms = 40 answers. You're in 17 of them.",
+      "10 prompts × 4 platforms × 7d = 280 answers. You're in 117 of them.",
     );
     expect(host.textContent).toContain('Profound is ahead of you on 2 prompts.');
     const button = [...host.querySelectorAll('button')].find(
@@ -99,7 +127,7 @@ describe('FirstResultsLine', () => {
   });
 
   it('says only the count when no competitor is ahead', () => {
-    show({ results: { ...results, rivals: [], topRival: null } });
+    show({ rivals: [] });
     expect(host.textContent).not.toContain('is ahead of you on');
     expect([...host.querySelectorAll('button')].map((b) => b.textContent)).not.toContain(
       'Show all',

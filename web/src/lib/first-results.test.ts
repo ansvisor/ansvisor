@@ -7,6 +7,7 @@ import {
   latestAnswers,
   summarizeFirstResults,
   type FirstAnswer,
+  rangeAnswers,
 } from './first-results';
 
 const rival = (id: string, position: number | null, mentioned = true) => ({
@@ -143,5 +144,33 @@ describe('latestAnswers', () => {
     );
     expect(kept.map((r) => r.n)).toEqual([1, 5, 6]);
     expect(kept.length).toBeLessThanOrEqual(dueAnswers(prompts).answers);
+  });
+});
+
+describe('rangeAnswers', () => {
+  const p = (id: string, platforms = ['chatgpt-web', 'gemini-web'], regions = ['TR']) => ({
+    id,
+    platforms,
+    regions,
+  });
+  const f = (runs: number, mentionAnswers: number) => ({ runs, mentionAnswers });
+
+  it("adds up every day's answers, of the prompts that have some", () => {
+    expect(rangeAnswers([p('a'), p('b'), p('c')], { a: f(4, 3), b: f(2, 0) })).toEqual({
+      prompts: 2,
+      platforms: 2,
+      answers: 6,
+      answersWithBrand: 3,
+    });
+    expect(rangeAnswers([p('a')], {})).toBeNull();
+  });
+
+  it('names no platform count when prompts differ, or run in several locations', () => {
+    expect(
+      rangeAnswers([p('a'), p('b', ['chatgpt-web'])], { a: f(2, 0), b: f(1, 0) })?.platforms,
+    ).toBeNull();
+    const two = [p('a', undefined, ['TR', 'US'])];
+    expect(rangeAnswers(two, { a: f(4, 0) })?.platforms).toBeNull();
+    expect(rangeAnswers(two, { a: f(2, 0) }, { located: true })?.platforms).toBe(2);
   });
 });

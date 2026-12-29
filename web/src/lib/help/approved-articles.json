@@ -6675,6 +6675,9 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "how many answers",
+        "answers in total",
+        "prompts times platforms",
         "group by topic",
         "sort by topic",
         "sort by stage",
@@ -6897,8 +6900,12 @@
           "text": "While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. The bar under it has one segment per platform, ChatGPT, Gemini and Google AI Overviews first, and each segment fills as that platform answers. It's gold while answers come in, green once they're all in, and grey before the first one. Under each segment, such as **ChatGPT 10/10**, you see that platform's answers so far. With more than six platforms, or when the page is narrow, such as with Chat open beside it, the names sit in a row of their own under the bar. The **(i)** beside the line explains the bar. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it."
         },
         {
+          "heading": "The sum above the table",
+          "text": "The line above the table adds up your answers in the dates you picked: *1,250 prompts × 3 platforms × 7d = 26,250 answers*, then how many of them name you. The last part is the date button you chose: **24h**, **7d**, **30d**, **90d** or your own dates. From a million on, numbers are shortened, such as **1.2M**.\n\nWithout an equals sign, some answers aren't there: a prompt was added later, a day had no tracking yet or a platform didn't answer. The line then counts only the answers that came in. When prompts ask different platforms, or some were asked more than once a day, it gives just the total.\n\nIt also names the competitor ahead of you on the most prompts: the AI names it and not you, or ranks it above you. **Show these prompts** picks it in the **Competitor** filter; **Show all** or **Clear filters** undoes it."
+        },
+        {
           "heading": "Your first results",
-          "text": "In a brand's first three days, once its first tracking is done, the line above the table does the sum: *1,250 prompts × 3 platforms = 3,750 answers*. Then how many are in, and how many name you. Each prompt counts once per platform, with its latest answer. It updates by itself.\n\nIt also names the competitor ahead of you on the most prompts: the AI names it and not you, or ranks it above you. **Show these prompts** picks it in the **Competitor** filter; **Show all** or **Clear filters** undoes it.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
+          "text": "In a brand's first three days, once its first tracking is done, the line's **24h** counts each prompt once per platform, with its latest answer. It updates by itself.\n\nUntil you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab."
         },
         {
           "heading": "Prompts a competitor leads",
