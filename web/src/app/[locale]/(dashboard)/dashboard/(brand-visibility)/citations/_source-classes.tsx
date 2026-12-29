@@ -15,6 +15,7 @@ import {
   type SourceClassShare,
 } from '@/lib/citations/classes';
 import { regionLabel } from '@/lib/region';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 
 /**
@@ -142,7 +143,7 @@ export function SourceClassesCard({
                   onClick={() => onSelect(share.sourceClass)}
                   className={cn(
                     'rounded-lg border p-3 text-start transition-colors enabled:hover:bg-muted/50 disabled:opacity-60',
-                    selected === share.sourceClass && 'border-foreground ring-1 ring-foreground',
+                    selected === share.sourceClass && cn('border-gold', GOLD_SELECTED),
                   )}
                 >
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide">

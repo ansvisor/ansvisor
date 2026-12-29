@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/table';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { RowsLoading } from '@/components/ui/rows-loading';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 
 export type DecayOwnerFilter = 'all' | 'you' | 'competitor';
@@ -217,9 +218,7 @@ export function DecayTab({
       aria-pressed={owner === value}
       className={cn(
         'rounded px-2.5 py-1 transition-colors',
-        owner === value
-          ? 'bg-muted font-medium text-foreground'
-          : 'text-muted-foreground hover:text-foreground',
+        owner === value ? GOLD_SELECTED : 'text-muted-foreground hover:text-foreground',
       )}
     >
       {label}
@@ -238,7 +237,7 @@ export function DecayTab({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
-          className="inline-flex rounded-md border p-0.5 text-xs"
+          className="inline-flex gap-0.5 rounded-md border p-0.5 text-xs"
           role="group"
           aria-label={t('tab')}
         >

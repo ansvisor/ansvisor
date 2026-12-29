@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatNumber } from '@/lib/format';
+import { GOLD_SELECTED } from '@/components/ui/selected';
 import { cn } from '@/lib/utils';
 import { EmptyRows } from './_domains-table';
 
@@ -66,7 +67,7 @@ export function PickChip({
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         pressed
-          ? 'border-foreground bg-foreground text-background'
+          ? cn('border-gold', GOLD_SELECTED)
           : 'bg-card text-muted-foreground hover:text-foreground',
       )}
       {...props}
@@ -283,7 +284,7 @@ export function CompetitorGapsTab({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
-          className="inline-flex rounded-md border p-0.5 text-xs"
+          className="inline-flex gap-0.5 rounded-md border p-0.5 text-xs"
           role="group"
           aria-label={t('tabGaps')}
         >
@@ -295,9 +296,7 @@ export function CompetitorGapsTab({
               onClick={() => onViewChange(id)}
               className={cn(
                 'rounded px-2.5 py-1 transition-colors',
-                view === id
-                  ? 'bg-muted font-medium text-foreground'
-                  : 'text-muted-foreground hover:text-foreground',
+                view === id ? GOLD_SELECTED : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {t(id === 'list' ? 'gapList' : 'byCompetitor')}
