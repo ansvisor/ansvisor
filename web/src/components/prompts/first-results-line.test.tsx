@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { FirstResultsLine } from './first-results-line';
+import { setFormatLocale } from '@/lib/format';
 import type { RangeAnswers } from '@/lib/first-results';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -84,6 +85,26 @@ describe('FirstResultsLine', () => {
     });
     expect(host.textContent).toContain(
       "1.2M prompts × 3 platforms × 30d = 108M answers. You're in 1M of them.",
+    );
+  });
+
+  it('writes a million as 1,2m in Turkish', () => {
+    setFormatLocale('tr');
+    try {
+      show({
+        period: '24h',
+        results: {
+          prompts: 1_200_000,
+          platforms: 3,
+          answers: 3_600_000,
+          answersWithBrand: 1_000_000,
+        },
+      });
+    } finally {
+      setFormatLocale('en');
+    }
+    expect(host.textContent).toContain(
+      "1,2m prompts × 3 platforms × 24h = 3,6m answers. You're in 1m of them.",
     );
   });
 

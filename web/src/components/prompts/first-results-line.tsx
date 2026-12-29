@@ -7,8 +7,12 @@ import type { RangeAnswers } from '@/lib/first-results';
 import { formatCompactNumber, formatNumber } from '@/lib/format';
 import type { RivalLead } from '@/lib/rival-leads';
 
-/** In full up to a million, then "1.2M", so the line keeps to one row. */
-const count = (n: number) => (n >= 1_000_000 ? formatCompactNumber(n) : formatNumber(n));
+/**
+ * In full up to a million, then "1.2M", so the line keeps to one row. Turkish
+ * writes "1,2m" here (owner, 29 Dec 2026), shorter than its "1,2 Mn".
+ */
+const count = (n: number) =>
+  n >= 1_000_000 ? formatCompactNumber(n).replace(/\sMn$/, 'm') : formatNumber(n);
 
 /**
  * The line above Tracked Prompts, over the page's dates: "1,250 prompts × 3
