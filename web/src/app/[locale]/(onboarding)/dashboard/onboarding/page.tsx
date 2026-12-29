@@ -258,7 +258,10 @@ export default function OnboardingPage() {
   const [description, setDescription] = useState('');
 
   // Step 2
-  const { region, language, pickRegion, pickLanguage } = useTargetMarket(website);
+  const { region, language, pickRegion, pickLanguage } = useTargetMarket(
+    website,
+    step === 1 && !isLoading,
+  );
   const [usState, setUsState] = useState('');
 
   // Intermediate state
@@ -2022,7 +2025,11 @@ export default function OnboardingPage() {
                   <Select
                     items={stateItems}
                     value={usState || 'nationwide'}
-                    onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                    onValueChange={(v) => {
+                      // A state is a choice of the country too.
+                      pickRegion('US');
+                      setUsState(!v || v === 'nationwide' ? '' : v);
+                    }}
                   >
                     <SelectTrigger id="usState" className={cn(SETUP_FIELD_CLASS, 'w-full')}>
                       <SelectValue />

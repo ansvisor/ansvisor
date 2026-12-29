@@ -42,6 +42,7 @@ const generatePromptsFromTopics = vi.hoisted(() => vi.fn());
 const suggestCompetitors = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/ai-brand-setup', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/ai-brand-setup')>()),
+  readSiteLanguage: async () => null,
   suggestTopics,
   detectSiteType,
   generatePromptsFromTopics,

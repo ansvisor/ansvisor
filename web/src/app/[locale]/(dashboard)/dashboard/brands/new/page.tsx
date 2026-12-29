@@ -180,7 +180,10 @@ export default function NewBrandPage() {
   const [brandName, setBrandName] = useState('');
   const [website, setWebsite] = useState('');
   const [description, setDescription] = useState('');
-  const { region, language, pickRegion, pickLanguage } = useTargetMarket(website);
+  const { region, language, pickRegion, pickLanguage } = useTargetMarket(
+    website,
+    step === 1 && !isLoading,
+  );
   const [usState, setUsState] = useState('');
 
   // Intermediate state
@@ -928,7 +931,11 @@ export default function NewBrandPage() {
                 <Select
                   items={stateItems}
                   value={usState || 'nationwide'}
-                  onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                  onValueChange={(v) => {
+                    // A state is a choice of the country too.
+                    pickRegion('US');
+                    setUsState(!v || v === 'nationwide' ? '' : v);
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />

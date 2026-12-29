@@ -317,7 +317,7 @@ export function brandHost(domains) {
 }
 
 /** The home page's HTML, at the host as added and then with "www.", or null. */
-async function readHomePage(host, fetcher) {
+export async function readHomePage(host, fetcher) {
   for (const h of host.startsWith('www.') ? [host] : [host, `www.${host}`]) {
     try {
       const { html } = await fetcher(`https://${h}/`, { truncate: true, maxBytes: PAGE_BYTES });

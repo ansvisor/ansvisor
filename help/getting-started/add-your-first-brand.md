@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [two step setup, short setup, see your prompt ideas, first questions, pick questions, start picking, compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -83,9 +83,9 @@ There's no separate industry field: put your industry in the description.
 
 ## Your market: country and language
 
-Under the website, pick the country and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
+Under the website, pick the country and language your audience uses. Both lists can be searched. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
-It follows your website's ending: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Picking a country brings its main language; one you pick yourself stays.
+It follows your website's ending: a .com.tr site picks Türkiye and Turkish; for .com it reads your home page's language, and keeps the United States and English when it can't tell. Picking a country brings its main language; one you pick yourself stays.
 
 Your choice decides:
 
