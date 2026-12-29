@@ -269,6 +269,7 @@ describe('embedded forms (00619)', () => {
       p_url: 'https://acme.example/book',
       p_order_ref: null,
     });
-    expect(JSON.stringify(rpcs)).not.toMatch(/ann@example|555/);
+    // The whole number: a random id can hold 555 by chance.
+    expect(JSON.stringify(rpcs)).not.toMatch(/ann@example|555 000/);
   });
 });
