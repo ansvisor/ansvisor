@@ -180,6 +180,27 @@ export function mentionsPlatformOf(engine: string): string {
 }
 
 /**
+ * The platforms Mentions' filter offers: those the brand's active prompts are
+ * asked on, and those it has answers from, in the app's order. One starts to
+ * show when a prompt tracks it. The platform picked stays listed, so a link's
+ * choice can be seen and changed. Nothing known yet lists nothing but it.
+ */
+export function mentionsPlatformOptions(
+  known: { models: readonly string[]; platforms?: readonly string[] | null } | undefined,
+  picked: string,
+): { value: string; label: string }[] {
+  const ids = new Set<string>([
+    ...(known?.platforms ?? []),
+    ...(known?.models ?? []).map(mentionsPlatformOf),
+    picked,
+  ]);
+  return POSITION_PLATFORMS.filter((platform) => ids.has(platform.id)).map((platform) => ({
+    value: platform.id,
+    label: platform.label,
+  }));
+}
+
+/**
  * The query string (with its `?`, or empty) that opens a tab on these
  * filters, in the tab's own names. No range picked, or one the tab doesn't
  * offer (Mentions has no All time), opens the tab's default, as mentionsHref

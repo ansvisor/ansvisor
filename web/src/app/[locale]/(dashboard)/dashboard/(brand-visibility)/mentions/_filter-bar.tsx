@@ -5,7 +5,6 @@ import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import { PROMPT_RANGE_PRESETS } from '@/config/prompt-options';
-import { POSITION_PLATFORMS } from '@/lib/prompt-positions';
 import { formatRegionDisplay } from '@/lib/region';
 import type { MentionsFilters } from '@/lib/mentions-filters';
 import type { Topic } from '@/types';
@@ -25,6 +24,7 @@ import type { Topic } from '@/types';
 export function MentionsFilterBar({
   filters,
   onChange,
+  platforms,
   regions,
   topics,
   searchPlaceholder,
@@ -32,6 +32,8 @@ export function MentionsFilterBar({
 }: {
   filters: MentionsFilters;
   onChange: (patch: Partial<MentionsFilters>) => void;
+  /** The brand's own platforms (mentionsPlatformOptions), not every one there is. */
+  platforms: { value: string; label: string }[];
   regions: string[];
   topics: Topic[];
   /** The search box's hint; "Search prompts…" when not given. */
@@ -58,7 +60,7 @@ export function MentionsFilterBar({
         label={t('platform')}
         value={filters.platform}
         allLabel={t('allPlatforms')}
-        options={POSITION_PLATFORMS.map((p) => ({ value: p.id as string, label: p.label }))}
+        options={platforms}
         onChange={(platform) => onChange({ platform })}
       />
       {regions.length > 1 && (
