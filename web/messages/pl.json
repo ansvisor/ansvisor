@@ -23988,7 +23988,7 @@
       "readError": "Nie udało się wczytać rosnących stron",
       "summary": "Stron, które zyskały cytowania: {pages} · Twoich: {yours}",
       "summaryNone": "Żadna strona nie zyskała cytowań",
-      "method": "Strona pojawia się, gdy jej cytowania co najmniej się podwoiły w ostatnich 7 dniach śledzenia względem 7 poprzednich. Potrzeba co najmniej 5 cytowań w 3 dni. Liczą się tylko prompty zadane w obu tygodniach, więc dodanie promptów nie wygląda na wzrost, a cytowania porównuje się też na odpowiedź. Nowa: cytowana po raz pierwszy w tym okresie. Odbija: rośnie, ale wciąż jest poniżej swojego najlepszego wcześniejszego tygodnia. Odczytywane z cytowań, które Ansvisor już przechowuje.",
+      "method": "Strona pojawia się, gdy jej cytowania co najmniej się podwoiły w ostatnich 7 dniach śledzenia względem 7 poprzednich. Potrzeba co najmniej 5 cytowań w 3 dni. Liczą się tylko prompty zadane w obu tygodniach, więc dodanie promptów nie wygląda na wzrost, podobnie jak platforma, która w każdej odpowiedzi cytuje więcej stron. Nowa: cytowana po raz pierwszy w tym okresie. Odbija: rośnie, ale wciąż jest poniżej swojego najlepszego wcześniejszego tygodnia. Odczytywane z cytowań, które Ansvisor już przechowuje.",
       "promptFilterBody": "Usuń filtr promptu, aby zobaczyć, które strony zyskały cytowania.",
       "empty": "Żadna strona nie podwoiła cytowań w ostatnim tygodniu",
       "emptyBody": "Strona pojawia się tutaj, gdy AI cytuje ją co najmniej dwa razy częściej niż tydzień wcześniej i co najmniej 5 razy.",

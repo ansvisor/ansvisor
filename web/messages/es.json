@@ -23992,7 +23992,7 @@
       "readError": "No se pudieron cargar las páginas en alza",
       "summary": "{pages, plural, one {# página ganó} other {# páginas ganaron}} citas · {yours} tuyas",
       "summaryNone": "Ninguna página ganó citas",
-      "method": "Una página aparece cuando sus citas al menos se duplicaron en los últimos 7 días de seguimiento frente a los 7 anteriores. Necesita al menos 5 citas en 3 días. Solo cuentan los prompts consultados en ambas semanas, así que añadir prompts no parece un alza, y las citas se comparan también por respuesta. Nueva: citada por primera vez en este periodo. Recuperándose: sube, pero sigue por debajo de su mejor semana anterior. Se lee de las citas que Ansvisor ya guarda.",
+      "method": "Una página aparece cuando sus citas al menos se duplicaron en los últimos 7 días de seguimiento frente a los 7 anteriores. Necesita al menos 5 citas en 3 días. Solo cuentan los prompts consultados en ambas semanas, así que añadir prompts no parece un alza, y tampoco que una plataforma cite más páginas en cada respuesta. Nueva: citada por primera vez en este periodo. Recuperándose: sube, pero sigue por debajo de su mejor semana anterior. Se lee de las citas que Ansvisor ya guarda.",
       "promptFilterBody": "Quita el filtro de prompt para ver qué páginas ganaron citas.",
       "empty": "Ninguna página duplicó sus citas en la última semana",
       "emptyBody": "Una página aparece aquí cuando la IA la cita al menos el doble que la semana anterior y al menos 5 veces.",

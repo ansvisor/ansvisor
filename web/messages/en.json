@@ -23973,7 +23973,7 @@
       "readError": "Couldn't load the rising pages",
       "summary": "{pages, plural, one {# page} other {# pages}} gained citations · {yours} yours",
       "summaryNone": "No page gained citations",
-      "method": "A page is listed when its citations at least doubled in the last 7 tracking days, against the 7 before them. It needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't show as a rise, and citations are also compared per answer. New: first cited in this period. Recovering: rising, but still below its best earlier week. Read from the citations Ansvisor already stores.",
+      "method": "A page is listed when its citations at least doubled in the last 7 tracking days, against the 7 before them. It needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't show as a rise, and a platform citing more pages in every answer doesn't either. New: first cited in this period. Recovering: rising, but still below its best earlier week. Read from the citations Ansvisor already stores.",
       "promptFilterBody": "Clear the prompt filter to see which pages gained citations.",
       "empty": "No page's citations doubled in the last week",
       "emptyBody": "A page is listed here once AI cites it at least twice as much as the week before, and at least 5 times.",

@@ -3651,7 +3651,7 @@
         },
         {
           "heading": "Rising pages",
-          "text": "**Rising** lists the pages whose citations at least doubled in the last 7 tracking days, against the 7 before them. A page needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't look like a rise.\n\n- **New**: first cited in this period.\n- **Rising**: cited more than the week before.\n- **Recovering**: rising, but still below its best earlier week in the period.\n\nIn a page's details, **Where it rose** lists each prompt and platform that cites it, with its citations before and in the last 7 days. The most gained come first."
+          "text": "**Rising** lists the pages whose citations at least doubled in the last 7 tracking days, against the 7 before them. A page needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't look like a rise. When a platform starts citing more pages in every answer, that isn't one either.\n\n- **New**: first cited in this period.\n- **Rising**: cited more than the week before.\n- **Recovering**: rising, but still below its best earlier week in the period.\n\nIn a page's details, **Where it rose** lists each prompt and platform that cites it, with its citations before and in the last 7 days. The most gained come first."
         },
         {
           "heading": "Falling pages",

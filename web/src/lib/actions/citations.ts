@@ -2147,7 +2147,7 @@ export interface CitationRise {
 /**
  * Citations › Change › Rising: the pages cited at least twice as much in the
  * latest 7 tracking days as in the 7 before, over the prompts asked in both.
- * Read through citation_url_rise (00782), as the member: the function checks
+ * Read through citation_url_rise (00783), as the member: the function checks
  * the brand is theirs. The rule (lib/citations/rise.ts) runs here. No fetching
  * and no model.
  */
@@ -2184,8 +2184,6 @@ export async function getCitationRise(
     days: DecayDay[];
     prev_from: string | null;
     now_from: string | null;
-    prev_answers: number;
-    now_answers: number;
     urls: {
       url: string;
       url_ids: number[];
@@ -2193,6 +2191,7 @@ export async function getCitationRise(
       title: string | null;
       days: string[];
       counts: number[];
+      level: number;
     }[];
   } | null;
   if (!data?.prev_from || !data.now_from) return empty('notEnoughDays');
@@ -2205,11 +2204,7 @@ export async function getCitationRise(
   const pages: CitationRisePage[] = [];
   for (const row of data.urls ?? []) {
     const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
-    const rise = pageRise(tracked, cited, {
-      ...weeks,
-      prevAnswers: data.prev_answers,
-      nowAnswers: data.now_answers,
-    });
+    const rise = pageRise(tracked, cited, weeks, Number(row.level));
     if (!rise) continue;
     const domain = normalizeDomain(row.domain);
     pages.push({

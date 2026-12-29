@@ -23994,7 +23994,7 @@
       "readError": "De stijgende pagina's konden niet worden geladen",
       "summary": "{pages, plural, one {# pagina kreeg} other {# pagina's kregen}} meer citaties · {yours} eigen",
       "summaryNone": "Geen pagina kreeg meer citaties",
-      "method": "Een pagina verschijnt als haar citaties in de laatste 7 trackingdagen minstens verdubbelden ten opzichte van de 7 ervoor. Daarvoor zijn minstens 5 citaties op 3 dagen nodig. Alleen prompts die in beide weken zijn gesteld tellen mee, dus toegevoegde prompts lijken geen stijging, en citaties worden ook per antwoord vergeleken. Nieuw: voor het eerst geciteerd in deze periode. Herstellend: stijgt, maar nog onder de beste eerdere week. Gelezen uit de citaties die Ansvisor al opslaat.",
+      "method": "Een pagina verschijnt als haar citaties in de laatste 7 trackingdagen minstens verdubbelden ten opzichte van de 7 ervoor. Daarvoor zijn minstens 5 citaties op 3 dagen nodig. Alleen prompts die in beide weken zijn gesteld tellen mee, dus toegevoegde prompts lijken geen stijging, en een platform dat in elk antwoord meer pagina's citeert ook niet. Nieuw: voor het eerst geciteerd in deze periode. Herstellend: stijgt, maar nog onder de beste eerdere week. Gelezen uit de citaties die Ansvisor al opslaat.",
       "promptFilterBody": "Haal het promptfilter weg om te zien welke pagina's citaties wonnen.",
       "empty": "Van geen pagina verdubbelden de citaties in de laatste week",
       "emptyBody": "Een pagina verschijnt hier zodra AI haar minstens twee keer zo vaak citeert als de week ervoor, en minstens 5 keer.",
