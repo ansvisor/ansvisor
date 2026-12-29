@@ -161,7 +161,6 @@ describe('the cached reads', () => {
       'filterOptions',
       'lostPrompts',
       'mentionsAnswerForms',
-      'mentionsAnswerForms',
       'mentionsAnswerLanguage',
       'mentionsAnswerPlace',
       'mentionsList',
