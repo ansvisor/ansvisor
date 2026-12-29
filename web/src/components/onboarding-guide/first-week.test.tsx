@@ -116,10 +116,9 @@ const card = () => document.querySelector('[data-slot="onboarding-guide"]');
 const current = () => bar()?.querySelector('[aria-current="step"]')?.getAttribute('data-week-step');
 const ticked = () =>
   [...bar()!.querySelectorAll('[data-done]')].map((el) => el.getAttribute('data-week-step'));
-const press = (label: string) =>
-  act(async () =>
-    [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click(),
-  );
+const find = (label: string) =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent === label);
+const press = (label: string) => act(async () => find(label)!.click());
 
 describe('FirstWeek', () => {
   it('shows ten steps to a new brand, the first one next', async () => {
@@ -240,6 +239,39 @@ describe('FirstWeek', () => {
     document.querySelector('textarea')!.value = 'running shoes';
     await wait();
     expect(next().disabled).toBe(false);
+  });
+
+  it('goes back to the box, and Next presses the button that groups the words', async () => {
+    openWeekStep('b1', 'keywords');
+    await show(SUGGESTIONS, WINDOW.replace(' disabled', ''));
+    expect(find('Back')).toBeUndefined();
+    document.querySelector('textarea')!.value = 'running shoes';
+    await wait();
+    await press('Next');
+    await wait();
+    // Nothing after it is there yet: no Skip, which would only put the card away.
+    expect(find('Skip')).toBeUndefined();
+    await press('Back');
+    await wait();
+    expect(document.querySelector('textarea')!.value).toBe('running shoes');
+    expect(card()!.textContent).toContain('1 / 3');
+    await press('Next');
+    await wait();
+    const grouped = vi.fn();
+    document
+      .querySelector('[data-action="suggestions.groupKeywords"]')!
+      .addEventListener('click', grouped);
+    await press('Next');
+    expect(grouped).toHaveBeenCalledOnce();
+  });
+
+  it('comes back to the press whose window was closed again', async () => {
+    openWeekStep('b1', 'tracked');
+    setWeek('b1', { stop: 2 });
+    await show(TRACKED, '<button data-guide="positions">See</button>');
+    expect(card()).toBeNull();
+    await wait(3_500);
+    expect(card()!.textContent).toContain('2 / 3');
   });
 
   it('lights nothing under an open menu, which would look switched off', async () => {

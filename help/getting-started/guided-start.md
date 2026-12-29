@@ -16,7 +16,7 @@ A new brand's first seven days are ten small steps in a bar at the top of every 
 
 ## How a step works
 
-On the pages of the first four steps, **Content** and **Audit**, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished. Nothing is ever pressed for you.
+On the pages of the first four steps, **Content** and **Audit**, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Next** and **Back** on the card move between them; **Next** may open a window for you, but tracks, writes or audits nothing by itself. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished.
 
 ## Keywords and suggestions
 

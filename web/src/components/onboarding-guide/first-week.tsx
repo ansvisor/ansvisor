@@ -67,6 +67,10 @@ function useWeekFacts(brandId: string, pathname: string, watching: boolean) {
 interface Lit {
   at: number;
   instead: boolean;
+  /** The stop before it that can be gone back to: on this page and not under a window. */
+  back: number | null;
+  /** Whether a later one of this page's can be gone to without pressing this one. */
+  ahead: boolean;
 }
 
 /**
@@ -82,13 +86,15 @@ function useLitStop(stops: readonly WeekStop[], from: number, home: boolean): Li
     const look = () => {
       // A button that can't be pressed yet isn't pointed at.
       const works = (stop: WeekStop) => !stop.press || !find(stop.target)?.matches(':disabled');
-      const ahead = stops.findIndex(
-        (stop, i) => here(stop, i) && canLight(stop.target) && works(stop),
-      );
+      const ready = (stop: WeekStop) =>
+        !stop.under === home && canLight(stop.target) && works(stop);
+      const ahead = stops.findIndex((stop, i) => i >= from && ready(stop));
       waited = ahead === first ? 0 : waited + LOOK_MS;
       const late = waited >= WAIT_MS;
       const stand = stops[first]?.instead;
-      const next: Lit | null =
+      // What the last press opened was closed again: that press once more.
+      const again = stops[from - 1];
+      const spot =
         first === -1
           ? null
           : ahead === first
@@ -97,11 +103,28 @@ function useLitStop(stops: readonly WeekStop[], from: number, home: boolean): Li
               ? { at: first, instead: true }
               : late && ahead > first
                 ? { at: ahead, instead: false }
-                : null;
-      setLit((was) => (was?.at === next?.at && was?.instead === next?.instead ? was : next));
+                : late && again?.press && ready(again)
+                  ? { at: from - 1, instead: false }
+                  : null;
+      const next: Lit | null = spot && {
+        ...spot,
+        back: stops.slice(0, spot.at).findLastIndex(ready),
+        ahead: stops.slice(spot.at + 1).some(ready),
+      };
+      if (next?.back === -1) next.back = null;
+      setLit((was) =>
+        was?.at === next?.at &&
+        was?.instead === next?.instead &&
+        was?.back === next?.back &&
+        was?.ahead === next?.ahead
+          ? was
+          : next,
+      );
     };
+    const soon = requestAnimationFrame(look);
     const timer = setInterval(look, LOOK_MS);
     return () => {
+      cancelAnimationFrame(soon);
       clearInterval(timer);
       setLit(null);
     };
@@ -310,6 +333,10 @@ function Week({ brandId }: { brandId: string }) {
           at={place.stop}
           home={onStepHome(step, pathname)}
           onPast={past}
+          onBack={(stop) => {
+            track('first_week', { step, stop, how: 'back' });
+            setWeek(brandId, { stop });
+          }}
           onClose={() => {
             track('first_week', { step, stop: place.stop, how: 'close' });
             setWeek(brandId, { quiet: true });
@@ -327,6 +354,7 @@ function Coach({
   at,
   home,
   onPast,
+  onBack,
   onClose,
 }: {
   step: FirstWeekStep;
@@ -335,6 +363,8 @@ function Coach({
   /** On the step's own page, not one under it. */
   home: boolean;
   onPast: (stop: number, how: string) => void;
+  /** Back to a stop. */
+  onBack: (stop: number) => void;
   onClose: () => void;
 }) {
   const t = useTranslations('firstWeek');
@@ -390,7 +420,9 @@ function Coach({
 
   const filled = useFilled(stop?.fill ? target : null);
 
-  if (!stop || lit === null || !box) return null;
+  if (!stop || !found || lit === null || !box) return null;
+  const last = lit + 1 === stops.length;
+  const { back } = found;
   return createPortal(
     <GuideCard
       key={stop.key}
@@ -406,11 +438,18 @@ function Coach({
       }
       skip={t('close')}
       onSkip={onClose}
-      back={stop.press ? t('skipStop') : null}
-      onBack={() => onPast(lit, 'skip')}
-      next={stop.press ? null : lit + 1 === stops.length ? t('gotIt') : t('nextStop')}
+      back={back === null ? null : t('back')}
+      onBack={() => back !== null && onBack(back)}
+      // Left out where nothing would come after it: the card would only go away.
+      other={
+        stop.press && !stop.go && (last || found.ahead)
+          ? { label: t('skipStop'), onClick: () => onPast(lit, 'skip') }
+          : undefined
+      }
+      next={stop.go || !stop.press ? (last ? t('gotIt') : t('nextStop')) : null}
       nextOff={stop.fill && !filled}
-      onNext={() => onPast(lit, 'next')}
+      // A press that only opens something is done by Next too: it is heard above.
+      onNext={() => (stop.go && target ? find(target)?.click() : onPast(lit, 'next'))}
     />,
     document.body,
   );
