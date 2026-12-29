@@ -38,7 +38,8 @@ const price = (over: Partial<Stripe.Price> = {}) =>
   }) as unknown as Stripe.Price;
 
 const list = vi.fn();
-const stripe = { prices: { list } } as unknown as Stripe;
+const create = vi.fn();
+const stripe = { prices: { list, create } } as unknown as Stripe;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -93,5 +94,80 @@ describe('resolveAddOnPrice', () => {
       resolveAddOnPrice(stripe, { ...ROW, stripe_lookup_key: null }),
     ).resolves.toBeNull();
     expect(db.tables.add_on_products[0].stripe_price_id).toBeNull();
+    // Only a raised price (…_v2) is opened by the app.
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  describe('a slots price of 00771', () => {
+    const SLOTS = {
+      ...ROW,
+      id: 'slots_claude_web_month',
+      kind: 'slots' as const,
+      price_cents: 8000,
+      stripe_lookup_key: 'addon_slots_claude_web_month_v2',
+    };
+    const metadata = { addon: 'slots', platform: 'claude_web', units: '100' };
+    const old = price({ id: 'price_old', unit_amount: 6000, product: 'prod_slots', metadata });
+    const fresh = price({ id: 'price_new', unit_amount: 8000, metadata });
+    const byKey = (prices: Record<string, Stripe.Price>) =>
+      list.mockImplementation(async ({ lookup_keys: [key] }: { lookup_keys: string[] }) => ({
+        data: prices[key] ? [prices[key]] : [],
+      }));
+
+    it('is opened beside the one it follows, once', async () => {
+      byKey({ addon_slots_claude_web_month: old });
+      create.mockResolvedValue(fresh);
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+      expect(create).toHaveBeenCalledExactlyOnceWith({
+        product: 'prod_slots',
+        currency: 'usd',
+        unit_amount: 8000,
+        recurring: { interval: 'month' },
+        lookup_key: 'addon_slots_claude_web_month_v2',
+        metadata,
+      });
+    });
+
+    it('is the open one when there is one, or another cart opened it first', async () => {
+      byKey({ addon_slots_claude_web_month_v2: fresh });
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+      expect(create).not.toHaveBeenCalled();
+
+      byKey({ addon_slots_claude_web_month: old });
+      create.mockImplementation(async () => {
+        byKey({ addon_slots_claude_web_month: old, addon_slots_claude_web_month_v2: fresh });
+        throw new Error('lookup key taken');
+      });
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+    });
+
+    it('is one payment for a content pack (00773)', async () => {
+      const pack = {
+        ...ROW,
+        id: 'ai_topup_5x',
+        kind: 'ai_topup' as const,
+        price_cents: 5900,
+        billing: 'one_time' as const,
+        stripe_lookup_key: 'addon_ai_topup_5x_v2',
+      };
+      const meta = { addon: 'ai_topup', units: '5' };
+      const one = { recurring: null, metadata: meta, product: 'prod_pack' };
+      byKey({ addon_ai_topup_5x: price({ id: 'price_39', unit_amount: 3900, ...one }) });
+      create.mockResolvedValue(price({ id: 'price_59', unit_amount: 5900, ...one }));
+      await expect(resolveAddOnPrice(stripe, pack)).resolves.toBe('price_59');
+      expect(create).toHaveBeenCalledExactlyOnceWith({
+        product: 'prod_pack',
+        currency: 'usd',
+        unit_amount: 5900,
+        lookup_key: 'addon_ai_topup_5x_v2',
+        metadata: meta,
+      });
+    });
+
+    it('isn’t made without an older price to follow', async () => {
+      byKey({});
+      await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBeNull();
+      expect(create).not.toHaveBeenCalled();
+    });
   });
 });

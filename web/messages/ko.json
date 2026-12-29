@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "콘텐츠 팩",
-    "line": "평범한 콘텐츠가 아닙니다. AI 검색 데이터로 만드는 콘텐츠입니다.",
-    "source": "구매자가 묻고 ChatGPT가 검색하는 질문에서 출발합니다.",
+    "line": "데이터는 누구나 내보낼 수 있습니다. 저희는 그것을 AI가 인용할 수 있는 콘텐츠로 만듭니다.",
+    "source": "구매자가 AI에 묻는 질문과 그들이 받는 답변에서 출발합니다.",
+    "steps": {
+      "signals": {
+        "title": "신호",
+        "text": "경쟁사가 앞서 있고 귀사가 언급되지 않는 질문을 찾습니다."
+      },
+      "brief": {
+        "title": "브리프",
+        "text": "AI가 인용하는 페이지와 답변을 위해 실행하는 검색을 바탕으로 합니다."
+      },
+      "rules": {
+        "title": "규칙",
+        "text": "브랜드 정보와 품질 규칙에 따라 작성하고, 아직 남은 항목을 보여 줍니다."
+      },
+      "results": {
+        "title": "결과",
+        "text": "페이지의 인용을 추적하고, 인용이 멈추면 업데이트를 제안합니다."
+      },
+      "info": "데이터 출처",
+      "infoText": "인용된 페이지는 추적 중인 모든 AI 플랫폼에서 가져옵니다. 검색은 이를 공유하는 플랫폼에서 가져오며, 현재는 주로 ChatGPT입니다."
+    },
     "label": "콘텐츠 팩",
     "sizes": {
       "small": "소형",
@@ -5665,7 +5685,7 @@
   },
   "cardImage": {
     "answer": "채팅 답변에서",
-    "figures": "주요 수치",
+    "figures": "주요 지표",
     "label": "이미지로 저장",
     "png": "PNG 다운로드",
     "copy": "이미지 복사",
@@ -13054,6 +13074,7 @@
       "firstMeasurementHint": "이전 기간에 비교할 답변이 있으면 변화가 표시됩니다."
     },
     "kpi": {
+      "railHint": "오른쪽으로 스크롤해 더 보기",
       "notNamedYet": "아직 언급 없음",
       "notNamedSub": "AI 답변에 언급되면 표시됩니다",
       "showAll": "지표 {count}개 모두 보기",
@@ -13656,7 +13677,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "첫 측정 · 경쟁사와 나란히",
+      "title": "첫 측정",
       "subtitle": "첫 추적 답변의 가시성 점수",
       "rank": "#{rank} / {count}",
       "behind": "{name}의 점수가 {value} 더 높습니다",
@@ -23031,6 +23052,7 @@
       }
     },
     "table": {
+      "summaryNamed": "Prompt {prompts, plural, other {#개}}에 대한 답변 {responses, plural, other {#개}}에서 {brand}이(가) 총 {mentions, plural, other {#번}} 언급되었습니다",
       "sectionLabel": "언급 표",
       "tableLabel": "귀사 브랜드를 언급한 답변",
       "sentiment": "감정",
@@ -26791,6 +26813,10 @@
     "planAddOns": {
       "title": "플랜에 더 추가하기",
       "slots": {
+        "contactTitle": "추가 추적",
+        "contact": "slot이 더 필요하거나 다른 플랫폼이 필요하신가요? 필요한 수를 알려 주시면 계약에 맞춰 설정해 드립니다.",
+        "max": "여기서는 플랫폼마다 추가 slot을 {max}개까지 구매할 수 있습니다. 더 필요하시면 견적을 드립니다.",
+        "contactUs": "문의하기",
         "title": "추가 slot 구매",
         "description": "{plan} 플랜에는 각 표준 플랫폼당 slot {included}개가 포함되어 있습니다. 원하는 플랫폼에 추가 slot을 선택하세요. 각 항목은 0까지 줄일 수 있습니다.",
         "descriptionNone": "원하는 플랫폼에 추가 slot을 선택하세요. 각 항목은 0까지 줄일 수 있습니다.",
@@ -26909,7 +26935,7 @@
         "trial": "애드온은 플랜이 시작된 후에 구매할 수 있습니다.",
         "no_plan": "애드온은 플랜이 활성 상태일 때 구매할 수 있습니다.",
         "ending": "플랜이 종료될 예정입니다. 애드온을 변경하려면 플랜을 유지해 주세요.",
-        "contact_sales": "이 등급은 영업팀을 통해 판매됩니다.",
+        "contact_sales": "이 정도 규모의 추적은 문의해 주세요. 견적을 드립니다.",
         "unavailable": "지금은 이 애드온을 구매할 수 없습니다.",
         "below_usage": "현재 Prompt 위치 {prompts}개와 브랜드 {brands}개를 사용 중이며, 새 한도는 각각 {limitPrompts}개와 {limitBrands}개입니다. 먼저 Prompts를 일시중지하거나 브랜드를 삭제해 주세요.",
         "payment_failed": "결제가 완료되지 않았습니다.",
@@ -26926,7 +26952,6 @@
         "slots": "{platform} 추가 추적",
         "slotsCount": "{slots} slots",
         "remove": "{item} 제거",
-        "discount": "추가 추적에 볼륨 할인 {percent}%가 위 가격에 반영되어 있습니다.",
         "discountDrops": "볼륨 할인이 {from}%에서 {to}%로 낮아져 위 가격이 올라갑니다.",
         "brands": "{count, plural, other {브랜드 #개}} · 개당 {price}",
         "total": "다음 갱신부터 {interval, select, year {연간} other {월간}} 합계 <b>{price}</b>",

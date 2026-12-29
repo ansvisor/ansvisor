@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "内容包",
-    "line": "不是普通的内容，而是基于 AI 搜索数据的内容。",
-    "source": "从买家提出、ChatGPT 会搜索的问题出发。",
+    "line": "谁都可以导出数据。我们把它变成 AI 可以引用的内容。",
+    "source": "从买家向 AI 提出的问题以及他们得到的回答出发。",
+    "steps": {
+      "signals": {
+        "title": "信号",
+        "text": "找出竞争对手领先而您未被提及的问题。"
+      },
+      "brief": {
+        "title": "简报",
+        "text": "以 AI 引用的页面以及它为回答而进行的搜索为基础。"
+      },
+      "rules": {
+        "title": "规则",
+        "text": "按您的品牌事实和质量规则撰写，并显示尚未满足的部分。"
+      },
+      "results": {
+        "title": "成效",
+        "text": "跟踪您页面的引用，引用停止时建议更新。"
+      },
+      "info": "数据来自哪里",
+      "infoText": "被引用的页面来自您跟踪的所有 AI 平台。 搜索来自会共享搜索的平台，目前主要是 ChatGPT。"
+    },
     "label": "内容包",
     "sizes": {
       "small": "小",
@@ -5638,7 +5658,7 @@
   },
   "cardImage": {
     "answer": "来自 Chat 的回答",
-    "figures": "关键数据",
+    "figures": "关键指标",
     "label": "保存为图片",
     "png": "下载 PNG",
     "copy": "复制图片",
@@ -13027,6 +13047,7 @@
       "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
+      "railHint": "向右滑动查看更多",
       "notNamedYet": "尚未被提及",
       "notNamedSub": "AI 回答提及您后显示",
       "showAll": "显示全部 {count} 项指标",
@@ -13629,7 +13650,7 @@
       "change": "{score}/100，{change}"
     },
     "firstMeasurement": {
-      "title": "首次测量 · 与竞争对手并列",
+      "title": "首次测量",
       "subtitle": "来自首批跟踪回答的可见度分数",
       "rank": "#{rank} / {count}",
       "behind": "{name} 的分数高出 {value}",
@@ -23004,6 +23025,7 @@
       }
     },
     "table": {
+      "summaryNamed": "在针对 {prompts, plural, other {# 个}} Prompt 的 {responses, plural, other {# 条}}回答中,{brand} 共出现 {mentions, plural, other {# 次}}",
       "sectionLabel": "提及表格",
       "tableLabel": "提及您品牌的回答",
       "sentiment": "情感倾向",
@@ -26764,6 +26786,10 @@
     "planAddOns": {
       "title": "为您的套餐添加更多内容",
       "slots": {
+        "contactTitle": "更多跟踪",
+        "contact": "需要更多 slots 或其他平台?告诉我们数量,我们会按您的合同开通。",
+        "max": "此处每个平台最多可添加 {max} 个额外 slots。需要更多?我们为您报价。",
+        "contactUs": "联系我们",
         "title": "购买额外 slots",
         "description": "{plan} 在每个标准平台上包含 {included} 个 slots。可在任意平台选择额外 slots,也可以随时下调,最低为 0。",
         "descriptionNone": "可在任意平台选择额外 slots,也可以随时下调,最低为 0。",
@@ -26882,7 +26908,7 @@
         "trial": "套餐开始后即可购买附加项。",
         "no_plan": "套餐生效期间可购买附加项。",
         "ending": "您的套餐即将结束。请保留套餐以更改其附加项。",
-        "contact_sales": "此档位由我们的销售团队提供。",
+        "contact_sales": "如需这么多跟踪,请联系我们,我们为您报价。",
         "unavailable": "此附加项目前无法购买。",
         "below_usage": "您正在使用 {prompts} 个 Prompt 位置和 {brands} 个品牌;新的限额为 {limitPrompts} 和 {limitBrands}。请先暂停 Prompts 或移除品牌。",
         "payment_failed": "付款未成功。",
@@ -26899,7 +26925,6 @@
         "slots": "{platform} 额外追踪",
         "slotsCount": "{slots} 个 slots",
         "remove": "移除 {item}",
-        "discount": "额外追踪享 {percent}% 批量折扣,已计入上方价格。",
         "discountDrops": "您的批量折扣将从 {from}% 降至 {to}%,因此上方价格将上涨。",
         "brands": "{count, plural, other {# 个品牌}} · 每个 {price}",
         "total": "{interval, select, year {年度} other {月度}}总计（自下次续订起）<b>{price}</b>",

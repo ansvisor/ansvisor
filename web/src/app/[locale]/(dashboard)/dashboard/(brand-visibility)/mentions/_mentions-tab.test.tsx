@@ -173,6 +173,15 @@ describe('MentionsListTab', () => {
     ]);
     expect(container.textContent).toContain('2 responses · 1 prompt');
 
+    // Once read, how many times those answers name the brand, by its name.
+    listMentions.mockResolvedValue(list({ occurrences: 5 }));
+    render(null);
+    render(tab());
+    await settle();
+    expect(container.textContent).toContain(
+      'Acme Coffee is named 5 times in 2 answers to 1 prompt',
+    );
+
     const rows = container.querySelectorAll('tbody tr[tabindex]');
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('Best espresso beans?');

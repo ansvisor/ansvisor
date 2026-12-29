@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import { axisDays } from '@/lib/chart-axis';
+import { loneDot } from '@/lib/chart-dot';
 
 // Ink, the theme's primary, as Mentions' trend draws it: black on light,
 // near-white on dark. A second series is grey and dashed, told apart by
@@ -123,7 +124,7 @@ export function ShoppingTrendChartView({ width, data, labels }: ShoppingTrendCha
         stroke={INK}
         strokeWidth={2}
         fill="url(#shoppingTrendFill)"
-        dot={false}
+        dot={loneDot(data, 'ownCards', INK)}
         activeDot={{ r: 4 }}
       />
 
@@ -136,7 +137,7 @@ export function ShoppingTrendChartView({ width, data, labels }: ShoppingTrendCha
         stroke={SECOND}
         strokeWidth={2}
         strokeDasharray="4 3"
-        dot={false}
+        dot={loneDot(data, 'totalCards', SECOND)}
         activeDot={{ r: 4 }}
       />
     </ComposedChart>

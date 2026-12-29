@@ -4,23 +4,29 @@ route: /dashboard/settings/billing
 keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, content pack, add pack, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
 synonyms: [several content packs, more site audits, extra audits, buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
 plan: starter
-updated: 2026-12-28
-last_checked: 2026-12-28
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: true
 sources: [web/src/components/ai-usage/content-pack.tsx, web/src/components/ai-usage/add-pack.tsx, web/src/lib/billing/content-estimate.ts, web/src/components/settings/plan-add-ons-card.tsx, web/src/components/settings/plan-slots-section.tsx, web/src/lib/billing/slot-discount.ts, web/src/lib/actions/plan-add-ons.ts, web/src/components/settings/add-ons-card.tsx, web/src/components/ai-usage/get-more.tsx, web/src/lib/actions/add-ons.ts]
 ---
 
-**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys the same slots, extra brands and content packs, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
+**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys extra brands and content packs at the same prices, and gets more slots with its contract; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
 
 ## Slots
 
-A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). The table lists them under **Included in your plan**, the rest under **Add a platform**. Click **+** or **−** to add or remove 100 slots.
+A slot tracks one prompt in one location on one platform, every day. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Click **+** or **−** to add or remove 100 slots.
 
-Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
+Prices per 100 slots a month: $20 on the standard platforms, $60 on ChatGPT Ads and Meta AI, $80 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period. Slots you already pay for keep their price until you change how many you have.
 
-You can't go below the slots a platform uses: remove it from some prompts first.
+If you go below what a platform uses, the newest prompt locations past your slots wait for a slot.
+
+## More slots than you can buy here
+
+On Growth, you can add up to 2,000 extra slots on each platform. For more, click **Contact us** under the table and we make you an offer.
+
+On Enterprise, slots come with your contract: the card shows **Contact us** instead of prices. You can still lower slots you bought before.
 
 ## Meta AI slots
 
@@ -28,7 +34,7 @@ Meta AI is tracked as a signed-out visitor sees it, in every country but China a
 
 ## Volume discount
 
-The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. A bar with marks at $500, $1k, $2k and $4k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan.
+The more slots you add, the less each costs: 2% off the part of your monthly slots price above $1,000, 3% above $3,000 and 5% above $6,000. A bar with marks at $1k, $3k and $6k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan.
 
 ## Add more to your plan (Growth)
 
@@ -40,9 +46,20 @@ On a yearly plan, slots and brands show yearly prices, with 2 months free.
 
 ## Content packs
 
-A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.
+A content pack is for making more content this billing month. It was called an AI usage top-up. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.
 
 Each size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this.
+
+## What a content pack does with your data
+
+You can export your data any time. A pack pays for turning it into pages, in four steps:
+
+1. **Signals**: Ansvisor finds the questions where a competitor is ahead and you aren't named.
+2. **Brief**: the page builds on the pages AI cites and the searches it runs to answer.
+3. **Rules**: it's written with your brand facts and quality rules, and the editor shows the rules still open.
+4. **Results**: Ansvisor follows the page's citations and suggests an update when they stop.
+
+Cited pages come from every AI platform you track. Searches come from the platforms that share them, today mostly ChatGPT. No tool can promise that AI cites a page.
 
 ## How many packs you can buy
 

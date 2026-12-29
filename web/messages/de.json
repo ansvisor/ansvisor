@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Content-Paket",
-    "line": "Nicht irgendein Content. Content auf Basis von KI-Suchdaten.",
-    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer stellen und nach denen ChatGPT sucht.",
+    "line": "Daten exportieren kann jeder. Wir machen daraus Content, den KI zitieren kann.",
+    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer der KI stellen, und die Antworten, die sie erhalten.",
+    "steps": {
+      "signals": {
+        "title": "Signale",
+        "text": "Findet die Fragen, bei denen ein Wettbewerber vorn liegt und Sie nicht genannt werden."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Stützt sich auf die Seiten, die KI zitiert, und auf die Suchen, die sie für ihre Antwort ausführt."
+      },
+      "rules": {
+        "title": "Regeln",
+        "text": "Schreibt mit Ihren Markenfakten und Qualitätsregeln und zeigt, was noch offen ist."
+      },
+      "results": {
+        "title": "Ergebnisse",
+        "text": "Verfolgt die Zitate Ihrer Seite und schlägt eine Aktualisierung vor, wenn sie ausbleiben."
+      },
+      "info": "Woher das kommt",
+      "infoText": "Zitierte Seiten stammen von allen KI-Plattformen, die Sie verfolgen. Suchen stammen von den Plattformen, die sie teilen, derzeit vor allem von ChatGPT."
+    },
     "label": "Content-Pakete",
     "sizes": {
       "small": "Klein",
@@ -5694,7 +5714,7 @@
   },
   "cardImage": {
     "answer": "Aus einer Chat-Antwort",
-    "figures": "Kennzahlen",
+    "figures": "Wichtigste Kennzahlen",
     "label": "Als Bild speichern",
     "png": "PNG herunterladen",
     "copy": "Bild kopieren",
@@ -13083,6 +13103,7 @@
       "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
+      "railHint": "Für mehr nach rechts scrollen",
       "notNamedYet": "Noch nicht genannt",
       "notNamedSub": "Erscheint, sobald KI-Antworten Sie nennen",
       "showAll": "Alle {count} Kennzahlen anzeigen",
@@ -13685,7 +13706,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Erste Messung · neben Ihren Wettbewerbern",
+      "title": "Erste Messung",
       "subtitle": "Sichtbarkeitswert aus den ersten Tracking-Antworten",
       "rank": "#{rank} / {count}",
       "behind": "{name} erzielt {value} mehr",
@@ -23060,6 +23081,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} wird {mentions, plural, one {#-mal} other {#-mal}} genannt, in {responses, plural, one {# Antwort} other {# Antworten}} auf {prompts, plural, one {# Prompt} other {# Prompts}}",
       "sectionLabel": "Tabelle der Erwähnungen",
       "tableLabel": "Antworten, die Ihre Marke erwähnen",
       "sentiment": "Sentiment",
@@ -26820,6 +26842,10 @@
     "planAddOns": {
       "title": "Ihren Tarif erweitern",
       "slots": {
+        "contactTitle": "Mehr Tracking",
+        "contact": "Sie brauchen mehr Slots oder eine weitere Plattform? Sagen Sie uns, wie viele: Wir richten sie mit Ihrem Vertrag ein.",
+        "max": "Hier bis zu {max} zusätzliche Slots je Plattform. Sie brauchen mehr? Wir machen Ihnen ein Angebot.",
+        "contactUs": "Kontakt aufnehmen",
         "title": "Zusätzliche Slots kaufen",
         "description": "{plan} enthält {included} Slots pro Standardplattform. Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
         "descriptionNone": "Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
@@ -26938,7 +26964,7 @@
         "trial": "Add-ons können gekauft werden, sobald Ihr Tarif gestartet ist.",
         "no_plan": "Add-ons können gekauft werden, solange Ihr Tarif aktiv ist.",
         "ending": "Ihr Tarif läuft aus. Behalten Sie Ihren Tarif, um dessen Add-ons zu ändern.",
-        "contact_sales": "Diese Stufe wird von unserem Vertriebsteam verkauft.",
+        "contact_sales": "Für so viel Tracking kontaktieren Sie uns bitte: Wir machen Ihnen ein Angebot.",
         "unavailable": "Dieses Add-on kann derzeit nicht gekauft werden.",
         "below_usage": "Sie nutzen {prompts} Prompt-Standorte und {brands} Marken; die neuen Limits sind {limitPrompts} und {limitBrands}. Pausieren Sie zuerst Prompts oder entfernen Sie Marken.",
         "payment_failed": "Die Zahlung ist fehlgeschlagen.",
@@ -26955,7 +26981,6 @@
         "slots": "Zusätzliches Tracking für {platform}",
         "slotsCount": "{slots} slots",
         "remove": "{item} entfernen",
-        "discount": "Mengenrabatt {percent} % auf zusätzliches Tracking, in den obigen Preisen enthalten.",
         "discountDrops": "Ihr Mengenrabatt sinkt von {from} % auf {to} %, sodass die obigen Preise steigen.",
         "brands": "{count, plural, one {# Marke} other {# Marken}} · je {price}",
         "total": "{interval, select, year {Jährliche} other {Monatliche}} Summe ab der nächsten Verlängerung: <b>{price}</b>",

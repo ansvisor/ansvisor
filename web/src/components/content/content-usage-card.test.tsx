@@ -114,7 +114,7 @@ describe('Add pack on the content usage card', () => {
     expect(container.textContent).toContain('Limit reached');
     await click(button('Add pack'));
     expect(packWindow()?.textContent).toContain(
-      'Not just any content. Content built on AI search data.',
+      'Anyone can export the data. We turn it into content AI can cite.',
     );
     expect(packs().map((p) => p.textContent?.match(/^(Small|Medium|Large)\$\d+/)?.[0])).toEqual([
       // The price, then how many: one Medium.

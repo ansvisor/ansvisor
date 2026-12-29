@@ -10,7 +10,7 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
-import { InfoTip, KPI_TREND_TINTS, KpiRows } from './_kpi-cards';
+import { InfoTip, KPI_TREND_TINTS, KpiRail, KpiRows } from './_kpi-cards';
 
 // The person's pinned cards (00586): none saved, so the defaults; what's saved is kept here.
 const pinStore = vi.hoisted(() => ({ saved: null as string[] | null, kept: [] as string[][] }));
@@ -211,6 +211,26 @@ describe('the rail (owner, 21 Dec 2026)', () => {
     // jsdom lays nothing out: the row is as wide as its cards.
     expect(container.querySelector('[data-slot="kpi-rail-next"]')).toBeNull();
     expect(container.querySelector('[data-slot="kpi-rail-prev"]')).toBeNull();
+  });
+
+  it('tells its owner while cards wait past the end', () => {
+    const onMore = vi.fn();
+    const width = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    try {
+      act(() =>
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages}>
+            <KpiRail onMore={onMore}>
+              <div />
+            </KpiRail>
+          </NextIntlClientProvider>,
+        ),
+      );
+      expect(onMore).toHaveBeenLastCalledWith(true);
+      expect(container.querySelector('[data-slot="kpi-rail-next"]')).not.toBeNull();
+    } finally {
+      width.mockRestore();
+    }
   });
 
   it('show no Net sentiment card when staff turned the brand’s sentiment off (00622)', () => {

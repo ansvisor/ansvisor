@@ -96,6 +96,23 @@ describe('highlightSegments', () => {
     ]);
   });
 
+  it('marks a site’s first part where the brand is named no other way', () => {
+    const names = { brand: ['acme.com'], competitors: ['Globex'] };
+    expect(highlightSegments('Look at Acme and Globex; an acme of its kind.', names)).toEqual([
+      { text: 'Look at ' },
+      { text: 'Acme', kind: 'brand' },
+      { text: ' and ' },
+      { text: 'Globex', kind: 'competitor' },
+      { text: '; an acme of its kind.' },
+    ]);
+    // Named in full, the everyday word stays a word.
+    expect(highlightSegments('Acme of all: acme.com.', names)).toEqual([
+      { text: 'Acme of all: ' },
+      { text: 'acme.com', kind: 'brand' },
+      { text: '.' },
+    ]);
+  });
+
   it('leaves text without names whole', () => {
     expect(highlightSegments('Nothing here', { brand: ['Acme'], competitors: [] })).toEqual([
       { text: 'Nothing here' },

@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Contentpakket",
-    "line": "Niet zomaar content. Content op basis van AI-zoekdata.",
-    "source": "Begint bij de vragen die uw kopers stellen en waar ChatGPT naar zoekt.",
+    "line": "Iedereen kan de data exporteren. Wij maken er content van die AI kan citeren.",
+    "source": "Begint bij de vragen die uw kopers aan AI stellen en de antwoorden die ze krijgen.",
+    "steps": {
+      "signals": {
+        "title": "Signalen",
+        "text": "Vindt de vragen waarbij een concurrent voorligt en u niet wordt genoemd."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Bouwt voort op de pagina's die AI citeert en de zoekopdrachten die het voor een antwoord uitvoert."
+      },
+      "rules": {
+        "title": "Regels",
+        "text": "Schrijft met uw merkfeiten en kwaliteitsregels en laat zien wat nog openstaat."
+      },
+      "results": {
+        "title": "Resultaten",
+        "text": "Volgt de citaties van uw pagina en stelt een update voor als ze stoppen."
+      },
+      "info": "Waar dit vandaan komt",
+      "infoText": "Geciteerde pagina's komen van alle AI-platforms die u volgt. Zoekopdrachten komen van de platforms die ze delen, op dit moment vooral ChatGPT."
+    },
     "label": "Contentpakketten",
     "sizes": {
       "small": "Klein",
@@ -5690,7 +5710,7 @@
   },
   "cardImage": {
     "answer": "Uit een Chat-antwoord",
-    "figures": "Kerncijfers",
+    "figures": "Belangrijkste statistieken",
     "label": "Opslaan als afbeelding",
     "png": "PNG downloaden",
     "copy": "Afbeelding kopiëren",
@@ -13079,6 +13099,7 @@
       "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
+      "railHint": "Scrol naar rechts voor meer",
       "notNamedYet": "Nog niet genoemd",
       "notNamedSub": "Verschijnt zodra AI-antwoorden je noemen",
       "showAll": "Alle {count} statistieken tonen",
@@ -13681,7 +13702,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Eerste meting · naast uw concurrenten",
+      "title": "Eerste meting",
       "subtitle": "Zichtbaarheidsscore uit de eerste trackingantwoorden",
       "rank": "#{rank} / {count}",
       "behind": "{name} scoort {value} hoger",
@@ -23056,6 +23077,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} wordt {mentions, plural, one {# keer} other {# keer}} genoemd in {responses, plural, one {# antwoord} other {# antwoorden}} op {prompts, plural, one {# prompt} other {# prompts}}",
       "sectionLabel": "Tabel met vermeldingen",
       "tableLabel": "Antwoorden waarin uw merk wordt genoemd",
       "sentiment": "Sentiment",
@@ -26816,6 +26838,10 @@
     "planAddOns": {
       "title": "Voeg meer toe aan uw abonnement",
       "slots": {
+        "contactTitle": "Meer tracking",
+        "contact": "Meer slots of een ander platform nodig? Laat weten hoeveel: we regelen het via uw contract.",
+        "max": "Hier tot {max} extra slots per platform. Meer nodig? We doen u een aanbod.",
+        "contactUs": "Neem contact op",
         "title": "Extra slots kopen",
         "description": "{plan} bevat {included} slots op elk standaardplatform. Kies extra slots op elk platform; u kunt ze verlagen tot 0.",
         "descriptionNone": "Kies extra slots op elk platform; u kunt ze verlagen tot 0.",
@@ -26934,7 +26960,7 @@
         "trial": "Add-ons kunnen worden gekocht zodra uw abonnement is gestart.",
         "no_plan": "Add-ons kunnen worden gekocht zolang uw abonnement actief is.",
         "ending": "Uw abonnement staat op het punt te eindigen. Behoud uw abonnement om de add-ons te wijzigen.",
-        "contact_sales": "Dit niveau wordt verkocht door ons salesteam.",
+        "contact_sales": "Neem voor zoveel tracking contact met ons op: we doen u een aanbod.",
         "unavailable": "Deze add-on kan momenteel niet worden gekocht.",
         "below_usage": "U gebruikt {prompts} Prompt-locaties en {brands} merken; de nieuwe limieten zijn {limitPrompts} en {limitBrands}. Pauzeer eerst Prompts of verwijder merken.",
         "payment_failed": "De betaling is niet gelukt.",
@@ -26951,7 +26977,6 @@
         "slots": "Extra tracking {platform}",
         "slotsCount": "{slots} slots",
         "remove": "{item} verwijderen",
-        "discount": "Staffelkorting van {percent}% op extra tracking, verwerkt in de prijzen hierboven.",
         "discountDrops": "Uw staffelkorting daalt van {from}% naar {to}%, waardoor de prijzen hierboven stijgen.",
         "brands": "{count, plural, one {# merk} other {# merken}} · {price} per stuk",
         "total": "{interval, select, year {Jaarlijks} other {Maandelijks}} totaal vanaf de volgende verlenging <b>{price}</b>",

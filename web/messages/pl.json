@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Pakiet treści",
-    "line": "Nie byle jakie treści. Treści oparte na danych z wyszukiwania AI.",
-    "source": "Punktem wyjścia są pytania, które zadają Twoi kupujący i których szuka ChatGPT.",
+    "line": "Dane może wyeksportować każdy. My zamieniamy je w treści, które AI może cytować.",
+    "source": "Punktem wyjścia są pytania, które Twoi kupujący zadają AI, i odpowiedzi, które dostają.",
+    "steps": {
+      "signals": {
+        "title": "Sygnały",
+        "text": "Znajduje pytania, w których konkurent jest z przodu, a Ty nie jesteś wymieniany."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "Opiera się na stronach, które AI cytuje, i na wyszukiwaniach, które wykonuje, by odpowiedzieć."
+      },
+      "rules": {
+        "title": "Reguły",
+        "text": "Pisze z użyciem faktów o Twojej marce i reguł jakości oraz pokazuje, co jest jeszcze otwarte."
+      },
+      "results": {
+        "title": "Wyniki",
+        "text": "Śledzi cytowania Twojej strony i proponuje aktualizację, gdy ustaną."
+      },
+      "info": "Skąd to pochodzi",
+      "infoText": "Cytowane strony pochodzą ze wszystkich platform AI, które śledzisz. Wyszukiwania pochodzą z platform, które je udostępniają, dziś głównie z ChatGPT."
+    },
     "label": "Pakiety treści",
     "sizes": {
       "small": "Mały",
@@ -5684,7 +5704,7 @@
   },
   "cardImage": {
     "answer": "Z odpowiedzi w Chacie",
-    "figures": "Kluczowe liczby",
+    "figures": "Kluczowe wskaźniki",
     "label": "Zapisz jako obraz",
     "png": "Pobierz PNG",
     "copy": "Kopiuj obraz",
@@ -13073,6 +13093,7 @@
       "firstMeasurementHint": "Zmiany pojawią się, gdy wcześniejszy okres będzie miał odpowiedzi do porównania."
     },
     "kpi": {
+      "railHint": "Przewiń w prawo, aby zobaczyć więcej",
       "notNamedYet": "Jeszcze bez wzmianki",
       "notNamedSub": "Pojawi się, gdy odpowiedzi AI Cię wymienią",
       "showAll": "Pokaż wszystkie wskaźniki ({count})",
@@ -13675,7 +13696,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Pierwszy pomiar · obok Twoich konkurentów",
+      "title": "Pierwszy pomiar",
       "subtitle": "Wynik widoczności z pierwszych śledzonych odpowiedzi",
       "rank": "#{rank} / {count}",
       "behind": "{name} ma wynik wyższy o {value}",
@@ -23050,6 +23071,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} pojawia się {mentions, plural, one {# raz} few {# razy} many {# razy} other {# razy}} w {responses, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}} na {prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
       "sectionLabel": "Tabela wzmianek",
       "tableLabel": "Odpowiedzi wymieniające Twoją markę",
       "sentiment": "Wydźwięk",
@@ -26810,6 +26832,10 @@
     "planAddOns": {
       "title": "Rozszerz swój plan",
       "slots": {
+        "contactTitle": "Więcej śledzenia",
+        "contact": "Potrzebujesz więcej slotów lub innej platformy? Napisz, ile: dodamy je w ramach umowy.",
+        "max": "Tutaj do {max} dodatkowych slotów na każdej platformie. Potrzebujesz więcej? Przygotujemy ofertę.",
+        "contactUs": "Skontaktuj się z nami",
         "title": "Kup dodatkowe sloty",
         "description": "{plan} obejmuje {included} slotów na każdej standardowej platformie. Wybierz dodatkowe sloty na dowolnej platformie; możesz je zmniejszyć nawet do 0.",
         "descriptionNone": "Wybierz dodatkowe sloty na dowolnej platformie; możesz je zmniejszyć nawet do 0.",
@@ -26928,7 +26954,7 @@
         "trial": "Dodatki można kupić po rozpoczęciu planu.",
         "no_plan": "Dodatki można kupić, gdy Twój plan jest aktywny.",
         "ending": "Twój plan wkrótce się zakończy. Zachowaj plan, aby zmieniać jego dodatki.",
-        "contact_sales": "Ten poziom jest sprzedawany przez nasz zespół sprzedaży.",
+        "contact_sales": "W sprawie tak dużego śledzenia skontaktuj się z nami: przygotujemy ofertę.",
         "unavailable": "Tego dodatku nie można teraz kupić.",
         "below_usage": "Używasz {prompts} lokalizacji Prompts i {brands} marek; nowe limity to {limitPrompts} i {limitBrands}. Najpierw wstrzymaj Prompts lub usuń marki.",
         "payment_failed": "Płatność nie powiodła się.",
@@ -26945,7 +26971,6 @@
         "slots": "Dodatkowe śledzenie {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Usuń: {item}",
-        "discount": "Rabat ilościowy {percent}% na dodatkowe śledzenie, uwzględniony w cenach powyżej.",
         "discountDrops": "Twój rabat ilościowy spada z {from}% do {to}%, więc ceny powyżej wzrosną.",
         "brands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}} · {price} za sztukę",
         "total": "{interval, select, year {Suma roczna} other {Suma miesięczna}} od następnego odnowienia: <b>{price}</b>",

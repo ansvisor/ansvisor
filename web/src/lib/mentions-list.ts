@@ -86,9 +86,11 @@ export interface MentionRow {
 }
 
 export interface MentionsList {
-  /** Mentions over every page, and the prompts they answer. */
+  /** Answers naming the brand over every page, and the prompts they answer. */
   total: number;
   prompts: number;
+  /** How many times those answers name the brand; absent when it wasn't read. */
+  occurrences?: number | null;
   rows: MentionRow[];
   /** The names the brand is matched by (name and domains), for highlighting. */
   brandTerms: string[];
