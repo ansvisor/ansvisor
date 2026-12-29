@@ -8827,6 +8827,7 @@ export type Database = {
           id: string
           kpi_pins: string[] | null
           menu_hidden: string[]
+          menu_layout: Json | null
           menu_shown: string[]
           onboarding_completed: boolean | null
           organization_id: string | null
@@ -8847,6 +8848,7 @@ export type Database = {
           id: string
           kpi_pins?: string[] | null
           menu_hidden?: string[]
+          menu_layout?: Json | null
           menu_shown?: string[]
           onboarding_completed?: boolean | null
           organization_id?: string | null
@@ -8867,6 +8869,7 @@ export type Database = {
           id?: string
           kpi_pins?: string[] | null
           menu_hidden?: string[]
+          menu_layout?: Json | null
           menu_shown?: string[]
           onboarding_completed?: boolean | null
           organization_id?: string | null
