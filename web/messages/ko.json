@@ -1317,6 +1317,9 @@
     "contentPlan": "플랜",
     "contentEditor": "에디터",
     "arrange": {
+      "edit": "메뉴 편집",
+      "editing": "끌어서 이동하고, 눈 아이콘을 눌러 숨기세요.",
+      "done": "완료",
       "move": "이동",
       "moveRow": "위아래 화살표 키로 {label} 이동",
       "moved": "{label} 이동됨",

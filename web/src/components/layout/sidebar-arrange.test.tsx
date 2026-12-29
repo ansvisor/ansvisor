@@ -92,7 +92,11 @@ afterEach(() => {
 
 async function render(
   initial: MenuLayout = EMPTY_LAYOUT,
-  { off = [], mobile = false }: { off?: string[]; mobile?: boolean } = {},
+  {
+    off = [],
+    mobile = false,
+    edit = true,
+  }: { off?: string[]; mobile?: boolean; edit?: boolean } = {},
 ) {
   await act(async () => {
     root.render(
@@ -108,6 +112,8 @@ async function render(
       </NextIntlClientProvider>,
     );
   });
+  const button = container.querySelector('[data-action="menu.edit"]');
+  if (edit && button) await click(button);
 }
 
 const row = (id: string) => container.querySelector<HTMLElement>(`[data-menu-row="${id}"]`);
@@ -122,6 +128,19 @@ const click = (el: Element) =>
 const kept = () => saveMenuLayout.mock.lastCall?.[0] as MenuLayout;
 
 describe("a person's own menu", () => {
+  it('shows the grips and eyes only while the menu is being edited', async () => {
+    await render(EMPTY_LAYOUT, { edit: false });
+    const tools = () => container.querySelectorAll('[data-slot="menu-row-tools"]').length;
+    const button = () => container.querySelector('[data-action="menu.edit"]')!;
+    expect(tools()).toBe(0);
+    expect(button().getAttribute('aria-label')).toBe('Edit menu');
+    await click(button());
+    expect(tools()).toBe(container.querySelectorAll('[data-menu-row]').length);
+    await click(container.querySelector('[data-slot="menu-editing"] button')!);
+    expect(tools()).toBe(0);
+    expect(button().getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('hides an area, an area’s page and a row at the foot, and lists them behind one button', async () => {
     await render();
     expect(container.querySelector('[data-action="menu.hidden"]')).toBeNull();
@@ -237,6 +256,7 @@ describe("a person's own menu", () => {
     expect(container.querySelector('[data-action="menu.hidden"]')).toBeNull();
     await act(async () => useSidebarStore.setState({ isCollapsed: true }));
     expect(container.querySelector('[data-slot="menu-row-tools"]')).toBeNull();
+    expect(container.querySelector('[data-action="menu.edit"]')).toBeNull();
   });
 
   const titles = () =>

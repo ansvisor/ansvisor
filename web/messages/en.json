@@ -1318,6 +1318,9 @@
     "contentPlan": "Plan",
     "contentEditor": "Editor",
     "arrange": {
+      "edit": "Edit menu",
+      "editing": "Drag to move, press the eye to hide.",
+      "done": "Done",
       "move": "Move",
       "moveRow": "Move {label}: up and down arrow keys",
       "moved": "{label} moved",

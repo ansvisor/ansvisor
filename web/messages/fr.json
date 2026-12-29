@@ -1317,6 +1317,9 @@
     "contentPlan": "Planning",
     "contentEditor": "Éditeur",
     "arrange": {
+      "edit": "Modifier le menu",
+      "editing": "Glissez pour déplacer, touchez l’œil pour masquer.",
+      "done": "Terminé",
       "move": "Déplacer",
       "moveRow": "Déplacer {label} avec les flèches haut et bas",
       "moved": "{label} : déplacé",

@@ -1317,6 +1317,9 @@
     "contentPlan": "Plan",
     "contentEditor": "Editor",
     "arrange": {
+      "edit": "Menü bearbeiten",
+      "editing": "Ziehen zum Verschieben, Auge zum Ausblenden.",
+      "done": "Fertig",
       "move": "Verschieben",
       "moveRow": "{label} mit den Pfeiltasten nach oben und unten verschieben",
       "moved": "{label} wurde verschoben",
