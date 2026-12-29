@@ -89,6 +89,7 @@ const {
   removeContractPlan,
   setAgencyPlans,
   setPlanLimit,
+  setPlanPlatforms,
   startAccount,
   stopAccount,
 } = await import('./staff-accounts');
@@ -715,5 +716,67 @@ describe('setPlanLimit (scale PR 8)', () => {
     }
     expect(state.updates).toEqual([]);
     expect(state.inserts).toEqual([]);
+  });
+});
+
+describe('setPlanPlatforms', () => {
+  const handMade = (overrides: Row = {}) =>
+    org({
+      plan: 'enterprise',
+      stripe_customer_id: null,
+      plan_overrides: { allowedModels: [], maxPrompts: 250 },
+      ...overrides,
+    });
+  const PICKED = ['google-aimode', 'google-aio', 'gemini-web', 'chatgpt-web'];
+
+  beforeEach(() => {
+    state.orgs = [handMade()];
+  });
+
+  it('is there for staff only', async () => {
+    state.user = { email: 'someone@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' };
+    await expect(setPlanPlatforms(ORG, PICKED)).rejects.toThrow('Not found');
+    expect(state.updates).toEqual([]);
+  });
+
+  it('keeps the platforms picked beside the other limits, and gives them back', async () => {
+    expect(await setPlanPlatforms(ORG, PICKED)).toEqual({ ok: true });
+    expect(state.orgs[0].plan_overrides).toEqual({
+      allowedModels: [],
+      maxPrompts: 250,
+      // Shopping runs beside ChatGPT.
+      allowedScrapers: [
+        'chatgpt-web',
+        'gemini-web',
+        'google-aio',
+        'google-aimode',
+        'chatgpt-shopping',
+      ],
+      maxPlatforms: 4,
+    });
+    expect(state.inserts[0].payload).toMatchObject({
+      action: 'plan_limit_changed',
+      details: {
+        before: { allowedScrapers: null },
+        after: { allowedScrapers: ['chatgpt-web', 'gemini-web', 'google-aio', 'google-aimode'] },
+      },
+    });
+    // The same again changes and logs nothing.
+    expect(await setPlanPlatforms(ORG, PICKED)).toEqual({ ok: true });
+    expect(state.updates).toHaveLength(1);
+    expect(await setPlanPlatforms(ORG, null)).toEqual({ ok: true });
+    expect(state.orgs[0].plan_overrides).toEqual({ allowedModels: [], maxPrompts: 250 });
+  });
+
+  it('refuses none, an unknown platform, and any but a hand-made Enterprise', async () => {
+    for (const input of [[], ['chatgpt-web', 'nope'], 'chatgpt-web'] as unknown as string[][]) {
+      expect(await setPlanPlatforms(ORG, input)).toEqual({ ok: false, reason: 'invalid' });
+    }
+    state.orgs = [handMade({ plan: 'growth' })];
+    expect(await setPlanPlatforms(ORG, PICKED)).toEqual({
+      ok: false,
+      reason: 'not_hand_made_enterprise',
+    });
+    expect(state.updates).toEqual([]);
   });
 });

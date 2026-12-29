@@ -18,6 +18,7 @@ import {
 } from './improve-cost.js';
 import { FAQ_PAGES_PER_CONTENT } from '../config/faqs.js';
 import { effectiveModelId, isLocalModel } from './local-model.js';
+import { jobSettingOf } from './automation-jobs.js';
 import { logger } from './logger.js';
 import { chatAgenticEnabled } from './chat-flag.js';
 import { creditRoomUsd, creditsLeftUsd, drawCredits } from './ai-credits.js';
@@ -103,6 +104,26 @@ function noPlanOf(org) {
 const noPlanMark = (plan) => (plan.noPlan ? { noPlan: true } : {});
 
 /**
+ * The plan with what staff set for the workspace's Site Audits (00631,
+ * `automation_settings.site_audit`): a monthly cap, over every audit of the
+ * month, the customer's own too, and never above the plan's own limit; and
+ * whether its automatic runs are turned off. `auditSetting` keeps the plan's
+ * own limit, which decides whether automatic runs are on by default: capping
+ * an unlimited plan must not start them.
+ */
+export function applyAuditSetting(plan, settings) {
+  const { enabled, monthlyCap } = jobSettingOf(settings, 'site_audit');
+  if (enabled && monthlyCap === null) return plan;
+  const own = plan.limits.maxSiteAudits;
+  const max = monthlyCap === null ? own : own === -1 ? monthlyCap : Math.min(own, monthlyCap);
+  return {
+    ...plan,
+    auditSetting: { autoOff: !enabled, ownLimit: own },
+    limits: { ...plan.limits, maxSiteAudits: max },
+  };
+}
+
+/**
  * Resolve an organization's plan directly by org id.
  * Self-hosted → returns self_hosted plan (unlimited).
  *
@@ -115,7 +136,7 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
   const { data: org } = await supabaseAdmin
     .from('organizations')
     .select(
-      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan, no_card_trial_extended_at',
+      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan, no_card_trial_extended_at, automation_settings',
     )
     .eq('id', orgId)
     .single();
@@ -138,7 +159,10 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
     applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org),
     org,
   );
-  return applyTopUps(plan, await topUpsThisPeriod(orgId, org));
+  return applyTopUps(
+    applyAuditSetting(plan, org.automation_settings),
+    await topUpsThisPeriod(orgId, org),
+  );
 }
 
 /**
@@ -1192,7 +1216,13 @@ async function readSiteAuditSettings(orgId) {
  * each run's share, the five runs and which are recorded, the share the runs
  * still to come keep out of the user's pool, and the run whose turn it is.
  */
-async function siteAuditAutoStatus(orgId, limit, periodStart, now, { noPlan = false } = {}) {
+async function siteAuditAutoStatus(
+  orgId,
+  limit,
+  periodStart,
+  now,
+  { noPlan = false, off = false, ownLimit = limit } = {},
+) {
   const [settings, { data: runRows, error }] = await Promise.all([
     readSiteAuditSettings(orgId),
     supabaseAdmin
@@ -1204,7 +1234,9 @@ async function siteAuditAutoStatus(orgId, limit, periodStart, now, { noPlan = fa
   if (error) throw new Error(error.message);
 
   // No plan, no runs: the morning sweep skips an organization without one.
-  const enabled = !noPlan && autoAuditEnabled(settings.autoAudit, limit);
+  // Nor where staff turned them off. The default follows the plan's own
+  // limit, not a cap staff put on it.
+  const enabled = !noPlan && !off && autoAuditEnabled(settings.autoAudit, ownLimit);
   const perRun = perRunSlots(limit);
   const periodEnd = shiftMonthClamped(periodStart, 1);
   const schedule = runSchedule(periodStart, periodEnd);
@@ -1255,6 +1287,8 @@ async function siteAuditQuota(orgId, now, { readOnly = false } = {}) {
     limit === -1 ? 0 : countRunningSiteAudits(orgId, 'auto'),
     siteAuditAutoStatus(orgId, limit - extra, periodStart, now, {
       noPlan: plan.noPlan === true,
+      off: plan.auditSetting?.autoOff,
+      ownLimit: plan.auditSetting?.ownLimit,
     }),
   ]);
   // The quota card tells the runs' audits (done and running) from the user's.

@@ -7,18 +7,28 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PlatformChips } from '@/components/prompts/platform-chips';
+import { ENGINE_NAMES } from '@/config/platform-labels';
 import { PLANS } from '@/config/plans';
+import { STANDARD_SLOT_PLATFORMS } from '@/config/tracking-slots';
 import { useRouter } from '@/i18n/navigation';
-import { setPlanLimit } from '@/lib/actions/staff-accounts';
+import { setPlanLimit, setPlanPlatforms } from '@/lib/actions/staff-accounts';
 import { formatNumber } from '@/lib/format';
 import type { AccountDetail } from '@/lib/staff-accounts';
 import {
   OVERRIDE_LIMITS,
+  PICKABLE_PLATFORMS,
   isValidOverride,
   overrideMax,
   overrideValueOf,
+  overridesOf,
+  ownPlatformsOf,
   type OverrideKey,
 } from '@/lib/staff-plan-overrides';
+
+/** Platform ids by their names, in one line. */
+export const platformNames = (ids: readonly unknown[]) =>
+  ids.map((id) => ENGINE_NAMES[String(id)] ?? String(id)).join(', ');
 
 /**
  * A hand-made Enterprise contract's own limits (scale PR 8): each limit
@@ -176,10 +186,127 @@ export function PlanLimitsCard({ account }: { account: AccountDetail }) {
                 </tr>
               );
             })}
+            <PlatformsRow account={account} />
           </tbody>
         </table>
         <p className="mt-3 text-xs text-muted-foreground">{t('note')}</p>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * The AI platforms the account tracks on (owner, 29 Dec 2026): picked by
+ * name, not as a number, or the plan's own.
+ */
+function PlatformsRow({ account }: { account: AccountDetail }) {
+  const t = useTranslations('staffAccounts.planLimits');
+  const tErrors = useTranslations('staffAccounts.errors');
+  const router = useRouter();
+  const own = ownPlatformsOf(account.planOverrides);
+  // A number set before platforms were picked by name; nothing reads it as a list.
+  const hasOld = overridesOf(account.planOverrides).maxPlatforms !== undefined;
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const limit = t('rows.maxPlatforms');
+
+  async function save(next: string[] | null) {
+    setBusy(true);
+    try {
+      const result = await setPlanPlatforms(account.id, next);
+      if (!result.ok) {
+        toast.error(tErrors(result.reason));
+        return;
+      }
+      toast.success(
+        next === null
+          ? t('reset', { limit })
+          : t('saved', {
+              limit,
+              value: platformNames(PICKABLE_PLATFORMS.filter((id) => next.includes(id))),
+            }),
+      );
+      setDraft(null);
+      router.refresh();
+    } catch (err) {
+      toast.error(tErrors('failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const cells = (
+    <>
+      <td className="py-2">{limit}</td>
+      <td className="py-2 text-end text-muted-foreground tabular-nums">
+        {formatNumber(STANDARD_SLOT_PLATFORMS.length)}
+      </td>
+    </>
+  );
+
+  // Picking takes the rest of the row: thirteen names don't fit one column.
+  if (draft) {
+    return (
+      <tr className="border-t align-top" data-limit="platforms">
+        {cells}
+        <td className="py-2 ps-4" colSpan={2}>
+          <PlatformChips
+            label={t('platformsPick')}
+            choices={PICKABLE_PLATFORMS.map((id) => ({ id, label: platformNames([id]) }))}
+            picked={draft}
+            onChange={setDraft}
+            disabled={busy}
+          />
+          <p className="mt-2 text-xs text-muted-foreground">{t('platformsHint')}</p>
+          <div className="mt-3 flex gap-2">
+            <Button
+              size="sm"
+              disabled={busy || draft.length === 0}
+              data-action="staff-platforms.save"
+              onClick={() => void save(draft)}
+            >
+              {t('save')}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDraft(null)}>
+              {t('cancel')}
+            </Button>
+          </div>
+        </td>
+      </tr>
+    );
+  }
+
+  return (
+    <tr className="border-t align-top" data-limit="platforms">
+      {cells}
+      <td className="py-2 ps-4">
+        {own ? (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span className="font-medium">{platformNames(own)}</span>
+            <Badge variant="secondary">{t('custom')}</Badge>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{platformNames(STANDARD_SLOT_PLATFORMS)}</span>
+        )}
+      </td>
+      <td className="py-2 ps-4 text-end whitespace-nowrap">
+        <span className="inline-flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            data-action="staff-platforms.edit"
+            onClick={() => setDraft(own ?? [...STANDARD_SLOT_PLATFORMS])}
+          >
+            {t(own ? 'change' : 'set')}
+          </Button>
+          {(own || hasOld) && (
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void save(null)}>
+              {t('useDefault')}
+            </Button>
+          )}
+        </span>
+      </td>
+    </tr>
   );
 }

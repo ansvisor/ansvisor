@@ -30948,15 +30948,14 @@
         },
         "site_audit": {
           "name": "Site audit",
-          "note": "Customer setting: Settings › Site audit",
+          "note": "The cap also counts audits the customer starts. Off stops only the automatic ones.",
           "runs": "On the customer’s schedule"
         }
       },
       "noCap": "No cap",
       "capLabel": "Monthly cap for {job}",
       "switchLabel": "{job} on",
-      "perBrand": "Per brand",
-      "customer": "Customer",
+      "sentimentOff": "Off for {off} of {total, plural, one {# brand} other {# brands}} · set by brand",
       "footer": "Off: the job doesn’t run for this account. A cap stops it for the rest of the month (opportunities, tasks or runs, as each job counts). Tracking itself is controlled by Stop on each brand.",
       "save": "Save",
       "saving": "Saving…",
@@ -31028,6 +31027,8 @@
       "saved": "{limit} set to {value}.",
       "reset": "{limit} is back to the plan default.",
       "note": "Lowering a limit removes nothing the customer already added; they can’t add more until they are under it. Add-ons they bought come on top.",
+      "platformsPick": "Platforms this account can track",
+      "platformsHint": "New prompts are offered these. A prompt keeps the platforms it has: one you remove here isn’t asked from the next run; one you add has to be picked for that prompt.",
       "rows": {
         "maxBrands": "Brands",
         "maxPrompts": "Prompts",

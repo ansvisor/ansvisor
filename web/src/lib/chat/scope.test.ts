@@ -219,6 +219,11 @@ describe('platforms', () => {
     const growth = planPlatforms(PLANS.growth.limits)!;
     expect(growth.someScrapers).toBe(false);
     expect(growth.families.has('anthropic')).toBe(false);
+    // An account's own list may hold platforms no plan starts with.
+    expect(
+      planPlatforms({ allowedScrapers: ['chatgpt-web', 'perplexity-web'], allowedModels: [] })!
+        .scrapers,
+    ).toEqual(expect.arrayContaining(['chatgpt-web', 'perplexity-web']));
     expect(planPlatforms(null)).toBeNull();
   });
 

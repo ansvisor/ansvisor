@@ -30975,15 +30975,14 @@
         },
         "site_audit": {
           "name": "Site Audit",
-          "note": "Kundeneinstellung: Einstellungen › Site Audit",
+          "note": "Das Limit zählt auch Audits, die der Kunde startet. Aus stoppt nur die automatischen.",
           "runs": "Nach dem Zeitplan des Kunden"
         }
       },
       "noCap": "Kein Limit",
       "capLabel": "Monatliches Limit für {job}",
       "switchLabel": "{job} an",
-      "perBrand": "Pro Marke",
-      "customer": "Kunde",
+      "sentimentOff": "Aus für {off} von {total, plural, one {# Marke} other {# Marken}} · pro Marke einstellen",
       "footer": "Aus: Die Aufgabe läuft für dieses Konto nicht. Ein Limit stoppt sie für den Rest des Monats (Chancen, Aufgaben oder Läufe, je nachdem, was die Aufgabe zählt). Das Tracking selbst steuern Sie mit Stoppen bei jeder Marke.",
       "save": "Speichern",
       "saving": "Wird gespeichert…",
@@ -31055,6 +31054,8 @@
       "saved": "{limit} auf {value} gesetzt.",
       "reset": "{limit} ist wieder auf dem Plan-Standard.",
       "note": "Ein gesenktes Limit entfernt nichts, was der Kunde bereits hinzugefügt hat; er kann erst wieder etwas hinzufügen, wenn er darunter liegt. Gekaufte Add-ons kommen obendrauf.",
+      "platformsPick": "Plattformen, die dieses Konto tracken kann",
+      "platformsHint": "Neue Prompts bekommen diese angeboten. Ein Prompt behält seine Plattformen: Eine hier entfernte wird ab dem nächsten Lauf nicht mehr abgefragt, eine hinzugefügte muss für den Prompt ausgewählt werden.",
       "rows": {
         "maxBrands": "Marken",
         "maxPrompts": "Prompts",

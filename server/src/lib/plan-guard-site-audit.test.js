@@ -14,6 +14,7 @@ let autoRunning;
 let runningQuery;
 let settings;
 let recordedDays;
+let org;
 
 function query(table) {
   const filters = [];
@@ -31,7 +32,7 @@ function query(table) {
     maybeSingle: () => builder,
     then: (resolve) => {
       if (table === 'organizations') {
-        return resolve({ data: { plan: 'starter', subscription_status: 'active' }, error: null });
+        return resolve({ data: org, error: null });
       }
       if (table === 'site_audit_usage') {
         const auto = filters.some(([, col, val]) => col === 'source' && val === 'auto');
@@ -69,6 +70,7 @@ beforeEach(async () => {
   autoRunning = 0;
   settings = null;
   recordedDays = [];
+  org = { plan: 'starter', subscription_status: 'active' };
   vi.doMock('../config/supabase.js', () => ({ default: { from: (t) => query(t) } }));
   quota = await import('./plan-guard.js');
 });
@@ -211,6 +213,47 @@ describe('Site Audit quota', () => {
     expect(await quota.getSiteAuditQuotaStatus('org-1', { now })).toMatchObject({
       remaining: -1,
       auto: { enabled: true, emailAfterRun: true, reserved: 0, due: { day: 7 } },
+    });
+  });
+});
+
+describe('what staff set for a workspace (automation_settings.site_audit)', () => {
+  const staff = (site_audit, plan = 'enterprise') => {
+    org = { plan, subscription_status: 'active', automation_settings: { site_audit } };
+  };
+
+  it('caps an unlimited plan without starting automatic runs by it', async () => {
+    staff({ enabled: true, monthly_cap: 40 });
+    used = 38;
+    expect(await quota.getSiteAuditQuotaStatus('org-1', { now })).toMatchObject({
+      limit: 40,
+      remaining: 2,
+      auto: { enabled: false, reserved: 0 },
+    });
+    await expect(quota.enforceSiteAuditQuota('org-1', 3, { now })).rejects.toMatchObject({
+      statusCode: 429,
+    });
+  });
+
+  it("keeps the customer's own automatic runs, within the cap", async () => {
+    staff({ enabled: true, monthly_cap: 40 });
+    settings = { auto_audit: true, email_after_run: false };
+    const { auto } = await quota.getSiteAuditQuotaStatus('org-1', { now });
+    expect(auto).toMatchObject({ enabled: true, perRun: 2 });
+  });
+
+  it('never gives more than the plan has', async () => {
+    staff({ enabled: true, monthly_cap: 5000 }, 'starter');
+    expect(await quota.getSiteAuditQuotaStatus('org-1', { now })).toMatchObject({ limit: 100 });
+  });
+
+  it('turned off, stops the automatic runs and leaves the audits people start', async () => {
+    staff({ enabled: false, monthly_cap: null }, 'starter');
+    settings = { auto_audit: true, email_after_run: false };
+    expect(await quota.getSiteAuditQuotaStatus('org-1', { now })).toMatchObject({
+      limit: 100,
+      remaining: 100,
+      auto: { enabled: false, reserved: 0, due: null },
     });
   });
 });

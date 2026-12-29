@@ -30971,15 +30971,14 @@
         },
         "site_audit": {
           "name": "Site-audit",
-          "note": "Klantinstelling: Instellingen › Site-audit",
+          "note": "De limiet telt ook audits die de klant start. Uit stopt alleen de automatische.",
           "runs": "Volgens het schema van de klant"
         }
       },
       "noCap": "Geen limiet",
       "capLabel": "Maandlimiet voor {job}",
       "switchLabel": "{job} aan",
-      "perBrand": "Per merk",
-      "customer": "Klant",
+      "sentimentOff": "Uit voor {off} van {total, plural, one {# merk} other {# merken}} · per merk instellen",
       "footer": "Uit: de taak draait niet voor dit account. Een limiet stopt de taak voor de rest van de maand (kansen, taken of runs, afhankelijk van hoe elke taak telt). De tracking zelf wordt geregeld met Stoppen bij elk merk.",
       "save": "Opslaan",
       "saving": "Opslaan…",
@@ -31051,6 +31050,8 @@
       "saved": "{limit} ingesteld op {value}.",
       "reset": "{limit} staat weer op de standaard van het abonnement.",
       "note": "Een limiet verlagen verwijdert niets wat de klant al heeft toegevoegd; de klant kan pas meer toevoegen als die eronder zit. Gekochte add-ons komen erbovenop.",
+      "platformsPick": "Platforms die dit account kan volgen",
+      "platformsHint": "Nieuwe prompts krijgen deze aangeboden. Een prompt houdt zijn eigen platforms: een platform dat je hier weghaalt, wordt vanaf de volgende run niet meer bevraagd; een platform dat je toevoegt, moet je bij die prompt kiezen.",
       "rows": {
         "maxBrands": "Merken",
         "maxPrompts": "Prompts",
