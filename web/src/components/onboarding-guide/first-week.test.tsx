@@ -227,6 +227,33 @@ describe('FirstWeek', () => {
     expect(card()!.textContent).toContain('“Build brief” lists');
   });
 
+  const WINDOW =
+    '<div role="dialog" data-slot="keyword-import-dialog"><textarea></textarea><button data-action="suggestions.groupKeywords" disabled>Group</button></div>';
+
+  it('keeps Next off until the box has something in it, and the window it is in lit', async () => {
+    openWeekStep('b1', 'keywords');
+    await show(SUGGESTIONS, WINDOW);
+    const next = () =>
+      [...card()!.querySelectorAll('button')].find((b) => b.textContent === 'Next')!;
+    expect(next().disabled).toBe(true);
+    expect(document.querySelector('[data-slot="guide-around"]')).not.toBeNull();
+    document.querySelector('textarea')!.value = 'running shoes';
+    await wait();
+    expect(next().disabled).toBe(false);
+  });
+
+  it('lights nothing under an open menu, which would look switched off', async () => {
+    openWeekStep('b1', 'suggestions');
+    await show(SUGGESTIONS, '<button data-guide="pick">+</button>');
+    expect(card()).not.toBeNull();
+    document.body.insertAdjacentHTML('beforeend', '<div data-slot="popover-content"></div>');
+    await wait();
+    expect(card()).toBeNull();
+    document.querySelector('[data-slot="popover-content"]')!.remove();
+    await wait();
+    expect(card()).not.toBeNull();
+  });
+
   const AUDIT = '/dashboard/audit';
   const FIELD =
     '<div data-guide="audit-run"><input type="url" /><button data-action="audit.run">Run</button></div>';
