@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
-import { plainThousands } from '@/lib/number-format';
+import { plainCompact } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
@@ -539,10 +539,7 @@ function ExportDialog({
             {shown && (
               <p>
                 {t('dialog.estimate', {
-                  rows: plainThousands(
-                    format.number(shown.answers, { notation: 'compact' }),
-                    locale,
-                  ),
+                  rows: plainCompact(format.number(shown.answers, { notation: 'compact' }), locale),
                   size: size(shown.bytes),
                 })}
               </p>

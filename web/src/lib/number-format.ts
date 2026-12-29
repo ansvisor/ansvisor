@@ -38,10 +38,12 @@ const decimals = (digits?: number): Intl.NumberFormatOptions =>
 
 /**
  * Turkish shortens a thousand to "B" ("10 B"), which reads as a billion beside
- * "Mn" and "Mr": written out as "10 bin" instead. Other languages as they are.
+ * "Mr": written out as "10 bin" instead. A million is "1,2m", not "1,2 Mn"
+ * (owner, 29 Dec 2026). Other languages as they are.
  */
-export function plainThousands(text: string, locale: string): string {
-  return locale.split('-')[0] === 'tr' ? text.replace(/(\s)B$/, '$1bin') : text;
+export function plainCompact(text: string, locale: string): string {
+  if (locale.split('-')[0] !== 'tr') return text;
+  return text.replace(/(\s)B$/, '$1bin').replace(/\sMn$/, 'm');
 }
 
 export function numberFormat(locale: string): NumberFormat {
@@ -51,7 +53,7 @@ export function numberFormat(locale: string): NumberFormat {
     percent: (n, digits) =>
       formatter(locale, { style: 'percent', ...decimals(digits) }).format(n / 100),
     compact: (n) =>
-      plainThousands(
+      plainCompact(
         formatter(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n),
         locale,
       ),
