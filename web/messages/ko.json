@@ -30778,6 +30778,7 @@
       "plan": "요금제",
       "status": "상태",
       "brands": "브랜드",
+      "prompts": "추적 중인 Prompt",
       "answers": "AI 답변",
       "aiUses": "AI 사용",
       "estCost": "예상 비용",
@@ -30934,7 +30935,7 @@
       "empty": "아직 브랜드가 없습니다.",
       "columns": {
         "brand": "브랜드",
-        "status": "상태",
+        "prompts": "추적 중인 Prompt",
         "answers": "AI 답변",
         "aiUses": "AI 사용",
         "content": "콘텐츠 초안",
@@ -30945,6 +30946,8 @@
       "paused": "고객이 일시 중지함",
       "notTied": "브랜드와 연결되지 않음(Chat, 브리프)",
       "stopped": "Ansvisor가 중지함",
+      "lastAnswer": "마지막 {date}",
+      "stoppedNote": "중지되거나 일시중지된 브랜드는 이제 비용이 들지 않습니다. 수치는 최근 {days}일 중 중지되기 전에 사용한 양입니다.",
       "actionsLabel": "중지 또는 시작",
       "stop": "중지",
       "start": "다시 시작",
@@ -31089,7 +31092,7 @@
       "platformsHint": "새 프롬프트에는 이 플랫폼이 제시됩니다. 기존 프롬프트는 자체 플랫폼을 유지합니다. 여기서 제거한 플랫폼은 다음 실행부터 질문하지 않으며, 추가한 플랫폼은 해당 프롬프트에서 선택해야 합니다.",
       "rows": {
         "maxBrands": "브랜드",
-        "maxPrompts": "Prompt",
+        "maxPrompts": "추적 중인 Prompt",
         "maxPlatforms": "AI 플랫폼",
         "maxTeamMembers": "팀 구성원",
         "maxDomainsPerBrand": "브랜드당 도메인"

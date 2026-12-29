@@ -30795,6 +30795,7 @@
       "plan": "Plan",
       "status": "Durum",
       "brands": "Markalar",
+      "prompts": "Takip edilen prompt'lar",
       "answers": "AI yanıtları",
       "aiUses": "AI kullanımları",
       "estCost": "Tahm. maliyet",
@@ -30951,7 +30952,7 @@
       "empty": "Henüz marka yok.",
       "columns": {
         "brand": "Marka",
-        "status": "Durum",
+        "prompts": "Takip edilen prompt'lar",
         "answers": "AI yanıtları",
         "aiUses": "AI kullanımı",
         "content": "İçerik taslakları",
@@ -30962,6 +30963,8 @@
       "paused": "Müşteri duraklattı",
       "notTied": "Bir markaya bağlı değil (Chat, brief'ler)",
       "stopped": "Ansvisor durdurdu",
+      "lastAnswer": "son {date}",
+      "stoppedNote": "Durdurulan veya duraklatılan marka artık maliyet oluşturmaz. Rakamları, son {days} günde durmadan önce kullandıklarıdır.",
       "actionsLabel": "Durdur veya başlat",
       "stop": "Durdur",
       "start": "Yeniden başlat",
@@ -31106,7 +31109,7 @@
       "platformsHint": "Yeni prompt'lara bunlar önerilir. Mevcut prompt'lar kendi platformlarını korur: buradan kaldırdığınız platform sonraki çalıştırmadan itibaren sorulmaz, eklediğiniz platformun o prompt'ta ayrıca seçilmesi gerekir.",
       "rows": {
         "maxBrands": "Markalar",
-        "maxPrompts": "Prompt'lar",
+        "maxPrompts": "Takip edilen prompt'lar",
         "maxPlatforms": "AI platformları",
         "maxTeamMembers": "Ekip üyeleri",
         "maxDomainsPerBrand": "Marka başına alan adı"

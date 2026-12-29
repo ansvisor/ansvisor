@@ -30751,6 +30751,7 @@
       "plan": "方案",
       "status": "状态",
       "brands": "品牌",
+      "prompts": "跟踪中的 Prompt",
       "answers": "AI 回答",
       "aiUses": "AI 使用次数",
       "estCost": "预估成本",
@@ -30907,7 +30908,7 @@
       "empty": "暂无品牌。",
       "columns": {
         "brand": "品牌",
-        "status": "状态",
+        "prompts": "跟踪中的 Prompt",
         "answers": "AI 回答",
         "aiUses": "AI 使用次数",
         "content": "内容草稿",
@@ -30918,6 +30919,8 @@
       "paused": "已被客户暂停",
       "notTied": "未关联到品牌（Chat、简报）",
       "stopped": "已被 Ansvisor 停用",
+      "lastAnswer": "最近 {date}",
+      "stoppedNote": "已停用或暂停的品牌现在不再产生成本。这些数字是它在最近 {days} 天内、停用之前的用量。",
       "actionsLabel": "停用或启用",
       "stop": "停用",
       "start": "重新启用",
@@ -31062,7 +31065,7 @@
       "platformsHint": "新提示词会提供这些平台。已有提示词保留各自的平台：在此移除的平台从下次运行起不再提问；新增的平台需要在该提示词中选择。",
       "rows": {
         "maxBrands": "品牌",
-        "maxPrompts": "Prompt",
+        "maxPrompts": "跟踪中的 Prompt",
         "maxPlatforms": "AI 平台",
         "maxTeamMembers": "团队成员",
         "maxDomainsPerBrand": "每个品牌的域名数"

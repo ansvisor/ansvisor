@@ -30796,6 +30796,7 @@
       "plan": "プラン",
       "status": "ステータス",
       "brands": "ブランド",
+      "prompts": "追跡中のPrompt",
       "answers": "AI回答",
       "aiUses": "AI利用",
       "estCost": "推定コスト",
@@ -30952,7 +30953,7 @@
       "empty": "まだブランドはありません。",
       "columns": {
         "brand": "ブランド",
-        "status": "ステータス",
+        "prompts": "追跡中のPrompt",
         "answers": "AI回答",
         "aiUses": "AI利用",
         "content": "コンテンツの下書き",
@@ -30963,6 +30964,8 @@
       "paused": "お客様が一時停止",
       "notTied": "ブランドに紐付かないもの（チャット、ブリーフ）",
       "stopped": "Ansvisor により停止",
+      "lastAnswer": "最終 {date}",
+      "stoppedNote": "停止中または一時停止中のブランドに、現在コストはかかっていません。数字は、直近{days}日間のうち停止前に使った分です。",
       "actionsLabel": "停止または再開",
       "stop": "停止",
       "start": "再開",
@@ -31107,7 +31110,7 @@
       "platformsHint": "新しいプロンプトにはこれらが提示されます。既存のプロンプトは自身のプラットフォームを保ちます。ここで外したものは次回の実行から質問されず、追加したものはそのプロンプトで選ぶ必要があります。",
       "rows": {
         "maxBrands": "ブランド",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "追跡中のPrompt",
         "maxPlatforms": "AIプラットフォーム",
         "maxTeamMembers": "チームメンバー",
         "maxDomainsPerBrand": "ブランドあたりのドメイン"

@@ -93,6 +93,8 @@ const SUMMARY: AccountSummary = {
   cancelAtPeriodEnd: false,
   brandsUsed: 2,
   brandLimit: 10,
+  promptsUsed: 40,
+  promptLimit: 100,
   brandStates: [
     { id: 'b-one', name: 'Brand One', active: true, stoppedAt: null },
     { id: 'b-two', name: 'Brand Two', active: false, stoppedAt: null },
@@ -117,8 +119,6 @@ const SSO: SsoConnectionState = {
 const DETAIL: AccountDetail = {
   ...SUMMARY,
   memberCount: 3,
-  promptsUsed: 40,
-  promptLimit: 100,
   limits: PLANS.enterprise.limits,
   planOverrides: null,
   brands: [
@@ -127,6 +127,8 @@ const DETAIL: AccountDetail = {
       name: 'Brand One',
       active: true,
       stoppedAt: null,
+      prompts: 25,
+      lastAnswerAt: '2026-12-28T10:00:00Z',
       usage: usage({ answers: 12000, aiUses: 300, contentDrafts: 4, estCostUsd: 1200 }),
     },
     {
@@ -134,6 +136,8 @@ const DETAIL: AccountDetail = {
       name: 'Brand Two',
       active: false,
       stoppedAt: null,
+      prompts: 15,
+      lastAnswerAt: '2026-12-14T09:00:00Z',
       usage: usage({ answers: 480, siteAudits: 1, estCostUsd: 0.4 }),
     },
     {
@@ -141,6 +145,8 @@ const DETAIL: AccountDetail = {
       name: null,
       active: true,
       stoppedAt: null,
+      prompts: 0,
+      lastAnswerAt: null,
       usage: usage({ aiUses: 12, estCostUsd: 34 }),
     },
   ],
@@ -343,13 +349,13 @@ describe('AccountDetailView', () => {
     );
     const rows = $$('[data-slot="staff-brands"] tbody tr');
     expect(rows.map((row) => cells(row)[0])).toEqual([
-      'Brand One',
-      'Brand Two',
+      'Brand OneRunning',
+      'Brand TwoPaused by the customer',
       'Not tied to a brand (Chat, briefs)',
     ]);
     expect(cells(rows[0]).slice(1)).toEqual([
-      'Running',
-      '12,000',
+      '25',
+      '12,000last Dec 28, 2026',
       '300',
       '4',
       '0',
@@ -357,8 +363,8 @@ describe('AccountDetailView', () => {
       'Stop',
     ]);
     expect(cells(rows[1]).slice(1)).toEqual([
-      'Paused by the customer',
-      '480',
+      '15',
+      '480last Dec 14, 2026',
       '0',
       '0',
       '1',
@@ -387,7 +393,10 @@ describe('AccountDetailView', () => {
       />,
     );
     const rows = $$('[data-slot="staff-brands"] tbody tr');
-    expect(cells(rows[1])[1]).toBe('Stopped by Ansvisor');
+    expect(cells(rows[1])[0]).toContain('Stopped by AnsvisorDec 14, 2026');
+    // What it cost was before it stopped: the date of its last answer, and the note, say so.
+    expect(cells(rows[1])[2]).toBe('480last Dec 14, 2026');
+    expect($$('[data-slot="staff-brands-note"]')[0].textContent).toContain('costs nothing now');
     expect(cells(rows[1]).at(-1)).toBe('Start again');
 
     await act(async () => rows[0].querySelector<HTMLButtonElement>('button')!.click());
@@ -918,7 +927,7 @@ describe('custom limits (scale PR 8)', () => {
     );
     expect(cells(row('maxBrands'))).toEqual(['Brands', '1', '4Custom', 'ChangeUse plan default']);
     expect(cells(row('maxPrompts'))).toEqual([
-      'Prompts',
+      'Tracked prompts',
       '3,000',
       'UnlimitedCustom',
       'ChangeUse plan default',
@@ -1023,7 +1032,11 @@ describe('custom limits (scale PR 8)', () => {
         changes={[change(null, 10_000), change(10_000, null)]}
       />,
     );
-    expect(container.textContent).toContain('Changed Prompts from the plan default to 10,000');
-    expect(container.textContent).toContain('Changed Prompts from 10,000 to the plan default');
+    expect(container.textContent).toContain(
+      'Changed Tracked prompts from the plan default to 10,000',
+    );
+    expect(container.textContent).toContain(
+      'Changed Tracked prompts from 10,000 to the plan default',
+    );
   });
 });

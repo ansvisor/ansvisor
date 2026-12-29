@@ -233,6 +233,7 @@ export function AccountsList({
                 <TableHead>{t('columns.plan')}</TableHead>
                 <TableHead>{t('columns.status')}</TableHead>
                 <TableHead>{t('columns.brands')}</TableHead>
+                <TableHead className="text-end">{t('columns.prompts')}</TableHead>
                 <TableHead className="text-end">{t('columns.answers')}</TableHead>
                 <TableHead className="text-end">{t('columns.aiUses')}</TableHead>
                 <TableHead className="text-end">{t('columns.estCost')}</TableHead>
@@ -277,6 +278,15 @@ export function AccountsList({
                       })}
                     </span>
                     <BrandNames brands={account.brandStates} />
+                  </TableCell>
+                  <TableCell
+                    className="whitespace-nowrap text-end tabular-nums"
+                    data-slot="staff-prompts"
+                  >
+                    {t('usedOfLimit', {
+                      used: formatNumber(account.promptsUsed),
+                      limit: limitText(account.promptLimit),
+                    })}
                   </TableCell>
                   <TableCell className="text-end">
                     <Count value={account.usage.answers} />

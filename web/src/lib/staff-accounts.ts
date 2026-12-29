@@ -3,7 +3,11 @@ import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
 import { readMemberEmails } from '@/lib/member-emails';
 import { extraRunLocations, isDailyRuns } from '@/lib/daily-runs';
-import { getOrgLocationUsage, promptLocationCount } from '@/lib/prompt-locations';
+import {
+  getOrgLocationUsage,
+  promptLocationCount,
+  type OrgLocationUsage,
+} from '@/lib/prompt-locations';
 import {
   AUTOMATION_JOBS,
   JOB_LEDGER_FEATURE,
@@ -137,6 +141,10 @@ export interface BrandUsage {
   active: boolean;
   /** When Ansvisor staff stopped it (00624): it stays paused until staff start it again. */
   stoppedAt: string | null;
+  /** The prompt locations it tracks, as the plan counts them. */
+  prompts: number;
+  /** When its last AI answer was collected; null without one in the last USAGE_DAYS days. */
+  lastAnswerAt: string | null;
   usage: UsageFigures;
 }
 
@@ -175,6 +183,9 @@ export interface AccountSummary {
   brandLimit: number;
   /** Those brands by name, each running, paused or stopped. */
   brandStates: BrandState[];
+  /** Prompt locations tracked, and the most its plan, add-ons and own limits allow (-1: none). */
+  promptsUsed: number;
+  promptLimit: number;
   /** In a free trial without a card (00582). */
   noCardTrial: boolean;
   stripeCustomerId: string | null;
@@ -186,9 +197,6 @@ export interface AccountSummary {
 /** One account in full, for its page. */
 export interface AccountDetail extends AccountSummary {
   memberCount: number;
-  /** Prompt locations tracked, and the plan's limit (-1: none). */
-  promptsUsed: number;
-  promptLimit: number;
   /** The limits it has now: its plan's, a contract's overrides and add-ons included. */
   limits: PlanLimits;
   /** organizations.plan_overrides as stored: staff set a hand-made Enterprise contract's here. */
@@ -345,9 +353,11 @@ function summaryOf(
   ownerEmail: string | null,
   brands: StaffBrandRow[],
   usage: UsageFigures,
+  promptsUsed: number,
 ): AccountSummary {
   const planId = toPlanIdOf(row.plan);
   const contractPlan = contractPlanOf(row);
+  const { limits } = usagePlanFromOrgRow(row).plan;
   return {
     id: row.id,
     name: row.name,
@@ -363,7 +373,9 @@ function summaryOf(
     subscriptionEndsAt: row.subscription_ends_at,
     cancelAtPeriodEnd: row.cancel_at_period_end === true,
     brandsUsed: brands.length,
-    brandLimit: usagePlanFromOrgRow(row).plan.limits.maxBrands,
+    brandLimit: limits.maxBrands,
+    promptsUsed,
+    promptLimit: limits.maxPrompts,
     brandStates: brands.map((brand) => ({
       id: brand.id,
       name: brand.name,
@@ -375,6 +387,41 @@ function summaryOf(
     agencyPlans: row.agency_plans === true,
     usage,
   };
+}
+
+/** The prompt locations one organization tracks, as its plan counts them. */
+const readPrompts = (orgId: string): Promise<OrgLocationUsage> =>
+  getOrgLocationUsage(supabaseAdmin as unknown as Parameters<typeof getOrgLocationUsage>[0], orgId);
+
+/** How many organizations' prompts are counted at once: one small count each. */
+const PROMPT_COUNTS_AT_ONCE = 10;
+
+/** The prompt locations each organization tracks. */
+async function promptsOf(orgIds: string[]): Promise<Map<string, number>> {
+  const totals = new Map<string, number>();
+  for (let i = 0; i < orgIds.length; i += PROMPT_COUNTS_AT_ONCE) {
+    const ids = orgIds.slice(i, i + PROMPT_COUNTS_AT_ONCE);
+    const counts = await Promise.all(ids.map(readPrompts));
+    ids.forEach((id, at) => totals.set(id, counts[at].total));
+  }
+  return totals;
+}
+
+/** When each brand's last AI answer was collected, among those that have any lately. */
+async function lastAnswersOf(brandIds: string[]): Promise<Map<string, string>> {
+  const last = await Promise.all(
+    brandIds.map(async (id) => {
+      const { data, error } = await supabaseAdmin
+        .from('prompt_results')
+        .select('created_at')
+        .eq('brand_id', id)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) throw new Error(error.message);
+      return [id, data?.[0]?.created_at] as const;
+    }),
+  );
+  return new Map(last.flatMap(([id, at]) => (at ? [[id, at] as const] : [])));
 }
 
 /** Each organization's first Admin's e-mail. */
@@ -456,10 +503,11 @@ async function matchingRows(query: AccountQuery): Promise<AccountRow[]> {
 /** The list's accounts: their owners, brand counts and usage read beside them. */
 async function summariesOf(rows: AccountRow[], now: Date): Promise<AccountSummary[]> {
   const ids = rows.map((row) => row.id);
-  const [owners, brands, usage] = await Promise.all([
+  const [owners, brands, usage, prompts] = await Promise.all([
     ownerEmails(ids),
     brandsOf(ids),
     readUsage(ids, now),
+    promptsOf(ids),
   ]);
   const rate = answerCostUsd();
   return rows.map((row) =>
@@ -468,6 +516,7 @@ async function summariesOf(rows: AccountRow[], now: Date): Promise<AccountSummar
       owners.get(row.id) ?? null,
       brands.get(row.id) ?? [],
       withEstimate(totalOf(usage.get(row.id)), rate),
+      prompts.get(row.id) ?? 0,
     ),
   );
 }
@@ -546,6 +595,7 @@ export function brandUsageOf(
   brands: StaffBrandRow[],
   usage: Map<string | null, Counts> | undefined,
   rate: number | null,
+  tracked: { prompts?: Map<string, number>; lastAnswers?: Map<string, string> } = {},
 ): BrandUsage[] {
   const rows: BrandUsage[] = brands
     .map((brand) => ({
@@ -553,6 +603,8 @@ export function brandUsageOf(
       name: brand.name,
       active: brand.is_active !== false,
       stoppedAt: brand.staff_stopped_at ?? null,
+      prompts: tracked.prompts?.get(brand.id) ?? 0,
+      lastAnswerAt: tracked.lastAnswers?.get(brand.id) ?? null,
       usage: withEstimate(usage?.get(brand.id) ?? NO_COUNTS, rate),
     }))
     .sort((a, b) => byCost(a.usage, b.usage));
@@ -570,6 +622,8 @@ export function brandUsageOf(
       name: null,
       active: true,
       stoppedAt: null,
+      prompts: 0,
+      lastAnswerAt: null,
       usage: withEstimate(loose, rate),
     });
   }
@@ -597,10 +651,7 @@ export async function loadAccount(
       .from('profiles')
       .select('id', { count: 'exact', head: true })
       .eq('organization_id', row.id),
-    getOrgLocationUsage(
-      supabaseAdmin as unknown as Parameters<typeof getOrgLocationUsage>[0],
-      row.id,
-    ),
+    readPrompts(row.id),
     readUsage([row.id], now),
   ]);
   if (members.error) throw new Error(members.error.message);
@@ -608,14 +659,22 @@ export async function loadAccount(
   const rate = answerCostUsd();
   const orgUsage = usage.get(row.id);
   const brandRows = brands.get(row.id) ?? [];
+  // Only the brands with answers in the period: the others have none to date.
+  const lastAnswers = await lastAnswersOf(
+    brandRows.filter((b) => (orgUsage?.get(b.id)?.answers ?? 0) > 0).map((b) => b.id),
+  );
   return {
-    ...summaryOf(row, owners.get(row.id) ?? null, brandRows, withEstimate(totalOf(orgUsage), rate)),
+    ...summaryOf(
+      row,
+      owners.get(row.id) ?? null,
+      brandRows,
+      withEstimate(totalOf(orgUsage), rate),
+      prompts.total,
+    ),
     memberCount: members.count ?? 0,
-    promptsUsed: prompts.total,
-    promptLimit: limits.maxPrompts,
     limits,
     planOverrides: row.plan_overrides ?? null,
-    brands: brandUsageOf(brandRows, orgUsage, rate),
+    brands: brandUsageOf(brandRows, orgUsage, rate, { prompts: prompts.byBrand, lastAnswers }),
   };
 }
 

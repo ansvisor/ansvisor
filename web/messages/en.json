@@ -30780,6 +30780,7 @@
       "plan": "Plan",
       "status": "Status",
       "brands": "Brands",
+      "prompts": "Tracked prompts",
       "answers": "AI answers",
       "aiUses": "AI uses",
       "estCost": "Est. cost",
@@ -30936,7 +30937,7 @@
       "empty": "No brands yet.",
       "columns": {
         "brand": "Brand",
-        "status": "Status",
+        "prompts": "Tracked prompts",
         "answers": "AI answers",
         "aiUses": "AI uses",
         "content": "Content drafts",
@@ -30947,6 +30948,8 @@
       "paused": "Paused by the customer",
       "notTied": "Not tied to a brand (Chat, briefs)",
       "stopped": "Stopped by Ansvisor",
+      "lastAnswer": "last {date}",
+      "stoppedNote": "A stopped or paused brand costs nothing now. Its figures are what it used in the last {days} days, before it stopped.",
       "actionsLabel": "Stop or start",
       "stop": "Stop",
       "start": "Start again",
@@ -31091,7 +31094,7 @@
       "platformsHint": "New prompts are offered these. A prompt keeps the platforms it has: one you remove here isn’t asked from the next run; one you add has to be picked for that prompt.",
       "rows": {
         "maxBrands": "Brands",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "Tracked prompts",
         "maxPlatforms": "AI platforms",
         "maxTeamMembers": "Team members",
         "maxDomainsPerBrand": "Domains per brand"

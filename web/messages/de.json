@@ -30807,6 +30807,7 @@
       "plan": "Plan",
       "status": "Status",
       "brands": "Marken",
+      "prompts": "Getrackte Prompts",
       "answers": "KI-Antworten",
       "aiUses": "KI-Nutzungen",
       "estCost": "Geschätzte Kosten",
@@ -30963,7 +30964,7 @@
       "empty": "Noch keine Marken.",
       "columns": {
         "brand": "Marke",
-        "status": "Status",
+        "prompts": "Getrackte Prompts",
         "answers": "KI-Antworten",
         "aiUses": "KI-Nutzungen",
         "content": "Inhaltsentwürfe",
@@ -30974,6 +30975,8 @@
       "paused": "Vom Kunden pausiert",
       "notTied": "Keiner Marke zugeordnet (Chat, Briefs)",
       "stopped": "Von Ansvisor gestoppt",
+      "lastAnswer": "zuletzt {date}",
+      "stoppedNote": "Eine gestoppte oder pausierte Marke kostet jetzt nichts mehr. Ihre Zahlen zeigen, was sie in den letzten {days} Tagen vor dem Stopp genutzt hat.",
       "actionsLabel": "Stoppen oder starten",
       "stop": "Stoppen",
       "start": "Wieder starten",
@@ -31118,7 +31121,7 @@
       "platformsHint": "Neue Prompts bekommen diese angeboten. Ein Prompt behält seine Plattformen: Eine hier entfernte wird ab dem nächsten Lauf nicht mehr abgefragt, eine hinzugefügte muss für den Prompt ausgewählt werden.",
       "rows": {
         "maxBrands": "Marken",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "Getrackte Prompts",
         "maxPlatforms": "KI-Plattformen",
         "maxTeamMembers": "Teammitglieder",
         "maxDomainsPerBrand": "Domains pro Marke"

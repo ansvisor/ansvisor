@@ -30805,6 +30805,7 @@
       "plan": "Plano",
       "status": "Status",
       "brands": "Marcas",
+      "prompts": "Prompts monitorados",
       "answers": "Respostas de IA",
       "aiUses": "Usos de IA",
       "estCost": "Custo est.",
@@ -30961,7 +30962,7 @@
       "empty": "Nenhuma marca ainda.",
       "columns": {
         "brand": "Marca",
-        "status": "Status",
+        "prompts": "Prompts monitorados",
         "answers": "Respostas de IA",
         "aiUses": "Usos de IA",
         "content": "Rascunhos de conteúdo",
@@ -30972,6 +30973,8 @@
       "paused": "Pausada pelo cliente",
       "notTied": "Sem marca vinculada (Chat, briefs)",
       "stopped": "Parada pelo Ansvisor",
+      "lastAnswer": "última: {date}",
+      "stoppedNote": "Uma marca parada ou pausada não custa mais nada. Os números são o que ela usou nos últimos {days} dias, antes de parar.",
       "actionsLabel": "Parar ou reativar",
       "stop": "Parar",
       "start": "Reativar",
@@ -31116,7 +31119,7 @@
       "platformsHint": "Elas são oferecidas aos novos prompts. Um prompt mantém as plataformas dele: a que você remover aqui deixa de ser consultada a partir da próxima execução; a que você adicionar precisa ser escolhida nesse prompt.",
       "rows": {
         "maxBrands": "Marcas",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "Prompts monitorados",
         "maxPlatforms": "Plataformas de IA",
         "maxTeamMembers": "Membros da equipe",
         "maxDomainsPerBrand": "Domínios por marca"

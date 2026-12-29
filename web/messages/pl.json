@@ -30797,6 +30797,7 @@
       "plan": "Plan",
       "status": "Status",
       "brands": "Marki",
+      "prompts": "Śledzone Prompty",
       "answers": "Odpowiedzi AI",
       "aiUses": "Użycia AI",
       "estCost": "Szac. koszt",
@@ -30953,7 +30954,7 @@
       "empty": "Brak marek.",
       "columns": {
         "brand": "Marka",
-        "status": "Status",
+        "prompts": "Śledzone Prompty",
         "answers": "Odpowiedzi AI",
         "aiUses": "Użycia AI",
         "content": "Szkice treści",
@@ -30964,6 +30965,8 @@
       "paused": "Wstrzymana przez klienta",
       "notTied": "Niepowiązane z marką (Czat, briefy)",
       "stopped": "Zatrzymana przez Ansvisor",
+      "lastAnswer": "ostatnia: {date}",
+      "stoppedNote": "Zatrzymana lub wstrzymana marka nic już nie kosztuje. Jej liczby to zużycie z ostatnich {days} dni, sprzed zatrzymania.",
       "actionsLabel": "Zatrzymaj lub uruchom",
       "stop": "Zatrzymaj",
       "start": "Uruchom ponownie",
@@ -31108,7 +31111,7 @@
       "platformsHint": "Są proponowane nowym promptom. Prompt zachowuje swoje platformy: usunięta tutaj nie jest odpytywana od następnego uruchomienia, a dodaną trzeba wybrać dla danego promptu.",
       "rows": {
         "maxBrands": "Marki",
-        "maxPrompts": "Prompty",
+        "maxPrompts": "Śledzone Prompty",
         "maxPlatforms": "Platformy AI",
         "maxTeamMembers": "Członkowie zespołu",
         "maxDomainsPerBrand": "Domeny na markę"

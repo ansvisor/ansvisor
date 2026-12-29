@@ -30803,6 +30803,7 @@
       "plan": "Abonnement",
       "status": "Status",
       "brands": "Merken",
+      "prompts": "Gevolgde prompts",
       "answers": "AI-antwoorden",
       "aiUses": "AI-gebruik",
       "estCost": "Geschatte kosten",
@@ -30959,7 +30960,7 @@
       "empty": "Nog geen merken.",
       "columns": {
         "brand": "Merk",
-        "status": "Status",
+        "prompts": "Gevolgde prompts",
         "answers": "AI-antwoorden",
         "aiUses": "AI-gebruik",
         "content": "Contentconcepten",
@@ -30970,6 +30971,8 @@
       "paused": "Gepauzeerd door de klant",
       "notTied": "Niet gekoppeld aan een merk (Chat, briefings)",
       "stopped": "Gestopt door Ansvisor",
+      "lastAnswer": "laatste {date}",
+      "stoppedNote": "Een gestopt of gepauzeerd merk kost nu niets meer. De cijfers tonen wat het in de laatste {days} dagen gebruikte, vóór het stopte.",
       "actionsLabel": "Stoppen of starten",
       "stop": "Stoppen",
       "start": "Opnieuw starten",
@@ -31114,7 +31117,7 @@
       "platformsHint": "Nieuwe prompts krijgen deze aangeboden. Een prompt houdt zijn eigen platforms: een platform dat je hier weghaalt, wordt vanaf de volgende run niet meer bevraagd; een platform dat je toevoegt, moet je bij die prompt kiezen.",
       "rows": {
         "maxBrands": "Merken",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "Gevolgde prompts",
         "maxPlatforms": "AI-platforms",
         "maxTeamMembers": "Teamleden",
         "maxDomainsPerBrand": "Domeinen per merk"
