@@ -94,6 +94,7 @@ const COLUMN_LABELS: Record<string, string> = {
   score: 'score',
   related_prompt: 'relatedPrompt',
   suggested_at: 'suggested',
+  favorite: 'favorite',
 };
 
 /** A column that means something else in one report than in the others. */

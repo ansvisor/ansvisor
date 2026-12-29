@@ -124,7 +124,8 @@
       "relatedPrompt": "İlgili Prompt",
       "suggested": "Önerilen",
       "source": "Kaynak",
-      "sourceDetail": "Kaynak ayrıntısı"
+      "sourceDetail": "Kaynak ayrıntısı",
+      "favorite": "Favori"
     }
   },
   "docs": {
@@ -23743,6 +23744,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Bir siteyi burada tutmak için yanındaki yıldıza tıklayın.",
+        "noFavorites": "Henüz favori site yok",
+        "starFailed": "Favori kaydedilemedi. Tekrar deneyin.",
+        "unstar": "{domain} sitesini favorilerden çıkar",
+        "star": "{domain} sitesini favorilere ekle",
+        "favorites": "Favoriler",
         "all": "Tümü",
         "never": "Sizi hiç anmayanlar",
         "withYou": "{count, plural, one {Siz de # yanıtta varsınız} other {Siz de # yanıtta varsınız}}",

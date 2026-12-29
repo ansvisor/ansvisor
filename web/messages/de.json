@@ -124,7 +124,8 @@
       "relatedPrompt": "Zugehöriger Prompt",
       "suggested": "Vorgeschlagen",
       "source": "Quelle",
-      "sourceDetail": "Details zur Quelle"
+      "sourceDetail": "Details zur Quelle",
+      "favorite": "Favorit"
     }
   },
   "docs": {
@@ -23755,6 +23756,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Klicken Sie auf den Stern neben einer Website, um sie hier zu behalten.",
+        "noFavorites": "Noch keine Favoriten hier",
+        "starFailed": "Der Favorit konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+        "unstar": "{domain} aus Favoriten entfernen",
+        "star": "{domain} zu Favoriten hinzufügen",
+        "favorites": "Favoriten",
         "all": "Alle",
         "never": "Nie mit Ihnen",
         "withYou": "{count, plural, one {# Antwort mit Ihnen} other {# Antworten mit Ihnen}}",

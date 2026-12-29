@@ -124,7 +124,8 @@
       "relatedPrompt": "Related Prompt",
       "suggested": "Suggested",
       "source": "Source",
-      "sourceDetail": "Source detail"
+      "sourceDetail": "Source detail",
+      "favorite": "Favorite"
     }
   },
   "docs": {
@@ -23730,6 +23731,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "Click the star beside a site to keep it here.",
+        "noFavorites": "No favorite sites here yet",
+        "starFailed": "The favorite couldn't be saved. Try again.",
+        "unstar": "Remove {domain} from favorites",
+        "star": "Add {domain} to favorites",
+        "favorites": "Favorites",
         "all": "All",
         "never": "Never with you",
         "withYou": "{count, plural, one {# answer with you} other {# answers with you}}",

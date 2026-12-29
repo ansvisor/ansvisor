@@ -124,7 +124,8 @@
       "relatedPrompt": "相关 Prompt",
       "suggested": "建议时间",
       "source": "来源",
-      "sourceDetail": "来源详情"
+      "sourceDetail": "来源详情",
+      "favorite": "收藏"
     }
   },
   "docs": {
@@ -23699,6 +23700,12 @@
         }
       },
       "outreach": {
+        "noFavoritesBody": "点击网站旁的星标,即可将其保留在此处。",
+        "noFavorites": "还没有收藏的网站",
+        "starFailed": "无法保存收藏,请重试。",
+        "unstar": "将 {domain} 移出收藏",
+        "star": "将 {domain} 加入收藏",
+        "favorites": "收藏",
         "all": "全部",
         "never": "从未与您一起出现",
         "withYou": "{count, plural, other {# 条包含您的回答}}",

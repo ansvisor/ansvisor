@@ -72,6 +72,11 @@ import {
   getYoutubeOwnMarks,
 } from '@/lib/visibility-reads';
 import type { YoutubeOwnState } from '@/lib/actions/youtube-own';
+import {
+  getFavoriteSites,
+  setFavoriteSite,
+  type FavoriteSites,
+} from '@/lib/actions/favorite-sites';
 import { markOwnYoutube, youtubeSide, type YoutubeSide } from '@/lib/citations/youtube';
 import type { CitationPositionSummary } from '@/lib/citation-position';
 import { platformLabel } from '@/config/platform-labels';
@@ -848,9 +853,51 @@ export default function CitationsPage() {
     };
   }, [activeBrandId, gapFilters, urlRead, outreachOpened, outreachAttempt, cache]);
   const [outreachScope, setOutreachScope] = useState<OutreachScope>('all');
+  // The starred sites (00772), read with the tab; a failed read shows none,
+  // with nothing to change.
+  const [favorites, setFavorites] = useState<{ brandId: string; state: FavoriteSites } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!activeBrandId || !outreachOpened) return;
+    let cancelled = false;
+    getFavoriteSites(activeBrandId)
+      .then((state) => {
+        if (!cancelled) setFavorites({ brandId: activeBrandId, state });
+      })
+      .catch(() => {
+        if (!cancelled) setFavorites(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, outreachOpened]);
+  const favoriteSites = favorites?.brandId === activeBrandId ? favorites.state : null;
+  /** Shown at once; put back when it couldn't be saved. */
+  const onFavorite = async (domain: string, favorite: boolean) => {
+    if (!activeBrandId) return;
+    const brandId = activeBrandId;
+    const put = (on: boolean) =>
+      setFavorites((prev) => {
+        if (prev?.brandId !== brandId) return prev;
+        const rest = prev.state.domains.filter((d) => d !== domain);
+        return {
+          brandId,
+          state: { ...prev.state, domains: on ? [...rest, domain] : rest },
+        };
+      });
+    put(favorite);
+    try {
+      await setFavoriteSite({ brandId, domain, favorite });
+    } catch (err) {
+      put(!favorite);
+      toast.error(caughtError(err, t('page.outreach.starFailed')));
+    }
+  };
   const outreachRows = useMemo(
-    () => (outreach ? shownOutreachRows(outreach, outreachScope) : []),
-    [outreach, outreachScope],
+    () =>
+      outreach ? shownOutreachRows(outreach, outreachScope, favoriteSites?.domains ?? []) : [],
+    [outreach, outreachScope, favoriteSites],
   );
   const outreachPager = usePagination(
     outreachRows.length,
@@ -1267,6 +1314,7 @@ export default function CitationsPage() {
           'page_urls',
           'prompt_count',
           'prompts',
+          'favorite',
         ],
         rows: outreachRows.map((r) => ({
           domain: r.domain,
@@ -1279,6 +1327,7 @@ export default function CitationsPage() {
           page_urls: csvList(r.pages.map((page) => page.url)),
           prompt_count: r.promptCount,
           prompts: csvList(r.prompts.map((prompt) => prompt.text)),
+          favorite: favoriteSites?.domains.includes(r.domain) ? true : '',
         })),
       };
     }
@@ -1496,6 +1545,7 @@ export default function CitationsPage() {
     gapSites,
     outreach,
     outreachRows,
+    favoriteSites,
     filteredDomainRows,
     filteredUrlRows,
   ]);
@@ -1569,7 +1619,12 @@ export default function CitationsPage() {
                   outreachRows.slice(outreachPager.start, outreachPager.end),
                   (row) => ({ ref: row.domain, label: row.domain }),
                 ),
-                total: outreachScope === 'never' ? outreach.neverTotal : outreach.total,
+                total:
+                  outreachScope === 'favorites'
+                    ? outreachRows.length
+                    : outreachScope === 'never'
+                      ? outreach.neverTotal
+                      : outreach.total,
               }
             : sourceTab === 'youtube' && youtube
               ? {
@@ -1992,6 +2047,8 @@ export default function CitationsPage() {
                               rows={outreachRows}
                               scope={outreachScope}
                               onScopeChange={setOutreachScope}
+                              favorites={favoriteSites}
+                              onFavorite={onFavorite}
                               failed={outreachFailed}
                               onRetry={() => setOutreachAttempt((n) => n + 1)}
                               page={outreachPager.page}

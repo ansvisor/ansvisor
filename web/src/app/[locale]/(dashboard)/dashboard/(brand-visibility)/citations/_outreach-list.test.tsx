@@ -4,7 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CitationOutreach, CitationOutreachRow } from '@/lib/actions/citations';
-import { OutreachListTab } from './_outreach-list';
+import type { FavoriteSites } from '@/lib/actions/favorite-sites';
+import { OutreachListTab, shownOutreachRows } from './_outreach-list';
 
 /**
  * Citations › Outreach list (growth plan items 13–14): each site with a few
@@ -42,11 +43,13 @@ const site = (over: Partial<CitationOutreachRow> = {}): CitationOutreachRow => (
 let container: HTMLDivElement;
 let root: Root;
 const onRetry = vi.fn();
+const onFavorite = vi.fn();
 
 async function render(props: {
   outreach: CitationOutreach | null;
   loading?: boolean;
   failed?: boolean;
+  favorites?: FavoriteSites;
 }) {
   const rows = props.outreach?.rows.length ?? 0;
   await act(async () => {
@@ -58,6 +61,8 @@ async function render(props: {
           rows={props.outreach?.rows ?? []}
           scope="all"
           onScopeChange={() => {}}
+          favorites={props.favorites ?? null}
+          onFavorite={onFavorite}
           failed={props.failed ?? false}
           onRetry={onRetry}
           page={1}
@@ -76,6 +81,7 @@ const row = (domain: string) =>
 
 beforeEach(() => {
   onRetry.mockReset();
+  onFavorite.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -87,6 +93,33 @@ afterEach(() => {
 });
 
 describe('OutreachListTab', () => {
+  it('stars a site, counts the starred ones and lists them alone', async () => {
+    const outreach = {
+      rows: [site(), site({ domain: 'news.example' })],
+      total: 2,
+      neverTotal: 0,
+      stores: 0,
+    };
+    await render({ outreach, favorites: { domains: ['news.example'], canEdit: true } });
+    const star = (domain: string) =>
+      container.querySelector<HTMLButtonElement>(`[data-outreach-star="${domain}"]`);
+    expect(star('news.example')?.getAttribute('aria-pressed')).toBe('true');
+    act(() => star('reviews.example')!.click());
+    act(() => star('news.example')!.click());
+    expect(onFavorite.mock.calls).toEqual([
+      ['reviews.example', true],
+      ['news.example', false],
+    ]);
+    const chips = [...container.querySelectorAll('button')].map((b) => b.textContent);
+    expect(chips).toContain('Favorites1');
+    expect(shownOutreachRows(outreach, 'favorites', ['news.example'])).toEqual([outreach.rows[1]]);
+
+    // Someone who can't change them sees the stars that are there.
+    await render({ outreach, favorites: { domains: ['news.example'], canEdit: false } });
+    expect(star('news.example')?.disabled).toBe(true);
+    expect(star('reviews.example')).toBeNull();
+  });
+
   it('lists each site with its pages, prompts and competitors, the rest counted', async () => {
     await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 0 } });
 
