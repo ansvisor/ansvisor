@@ -1144,6 +1144,8 @@ interface AddPromptInput {
   funnelStage?: FunnelStage | null;
   /** Where it was added from (prompts.added_from, 00751); checked before it is written. */
   addedFrom?: PromptOrigin | null;
+  /** Picked on Prompt Suggestions: a new brand's first 25 are asked within a minute. */
+  untilGoal?: boolean;
 }
 
 /**
@@ -1283,7 +1285,10 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
   });
   // Its keyword analysis (funnel stage, Demand) within minutes, and on the
   // brand's first day its first answers too.
-  await askNewPromptVolumes(ps.brand_id as string, { firstPicks: true });
+  await askNewPromptVolumes(ps.brand_id as string, {
+    firstPicks: true,
+    ...(input.untilGoal === true && { untilGoal: true }),
+  });
   const prompt = mapPromptRow(data as Record<string, unknown>);
   return waiting ? { prompt, waiting: true } : { prompt };
 }

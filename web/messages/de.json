@@ -21388,6 +21388,7 @@
         "tooltip": "In {country} wird „{keyword}“ etwa {searches} Mal im Monat bei Google gesucht. KI-Plattformen geben ihre Zahlen nicht weiter."
       },
       "firstPrompts": {
+        "asking": "Die KI wird in weniger als einer Minute gefragt.",
         "picked": "{picked} von {goal} ausgewählt",
         "hint": "Wählen Sie die Fragen, die Ihre Käufer stellen würden. Jede wird der KI gestellt, sobald Sie sie hinzufügen.",
         "platforms": "Täglich gestellt auf {platforms}.",

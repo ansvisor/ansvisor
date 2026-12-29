@@ -21332,6 +21332,7 @@
         "tooltip": "在{country}，Google 上每月约有 {searches} 次搜索“{keyword}”。AI 平台不公开自己的数据。"
       },
       "firstPrompts": {
+        "asking": "一分钟内会向 AI 提问。",
         "picked": "已选 {picked}/{goal}",
         "hint": "选择您的买家会问的问题。添加后会立即向 AI 提问。",
         "platforms": "每天在 {platforms} 上提问。",

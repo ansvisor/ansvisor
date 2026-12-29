@@ -21376,6 +21376,7 @@
         "tooltip": "{country} içinde Google’da ayda yaklaşık {searches} kez “{keyword}” aranıyor. Yapay zekâ platformları kendi sayılarını paylaşmıyor."
       },
       "firstPrompts": {
+        "asking": "Bir dakika içinde yapay zekâya soruluyor.",
         "picked": "{goal} promptun {picked} tanesi seçildi",
         "hint": "Alıcılarınızın soracağı soruları seçin. Eklediğiniz her soru hemen yapay zekâya sorulur.",
         "platforms": "Her gün şuralarda soruluyor: {platforms}.",

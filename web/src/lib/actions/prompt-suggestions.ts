@@ -779,6 +779,7 @@ export async function acceptSuggestion(
     sourceData: sourceOfRow(row),
     addedFrom: suggestionOrigin(row),
     funnelStage: parseFunnelStage(row.funnel_stage as string | null),
+    untilGoal: true,
   });
   if ('error' in result) {
     // A topic made for a prompt that wasn't added would sit empty.
@@ -976,6 +977,8 @@ export async function trackAllSuggestions(
     texts?: Record<string, string>;
     /** Track now: the tracked ones are asked right away, not with the next daily run. */
     start?: boolean;
+    /** Pick the rest for me: toward a new brand's first 25, asked at once. */
+    untilGoal?: boolean;
   },
 ): Promise<TrackAllSuggestionsResult> {
   const ids = Array.isArray(suggestionIds)
@@ -1060,7 +1063,9 @@ export async function trackAllSuggestions(
     };
   });
   const made = [...topicOf.values()].map((t) => t.madeTopicId).filter((t): t is string => !!t);
-  const result = await importPromptRowsWith(supabase, brandId, importRows);
+  const result = await importPromptRowsWith(supabase, brandId, importRows, {
+    untilGoal: options?.untilGoal === true,
+  });
   if ('error' in result) {
     if (made.length) await supabase.from('topics').delete().in('id', made);
     return {

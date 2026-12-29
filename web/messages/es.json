@@ -21382,6 +21382,7 @@
         "tooltip": "«{keyword}» se busca en Google unas {searches} veces al mes ({country}). Los motores de IA no comparten sus cifras."
       },
       "firstPrompts": {
+        "asking": "Se le pregunta a la IA en menos de un minuto.",
         "picked": "{picked} de {goal} elegidos",
         "hint": "Elija las preguntas que harían sus compradores. Cada una se hace a la IA en cuanto la añade.",
         "platforms": "Se preguntan cada día en {platforms}.",

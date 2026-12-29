@@ -188,6 +188,8 @@ export async function importPromptRowsWith(
   supabase: Client,
   brandId: string,
   rows: ImportPromptRow[],
+  /** Picked toward a new brand's first 25: asked at once after its first day too. */
+  { untilGoal = false }: { untilGoal?: boolean } = {},
 ): Promise<ImportPromptRowsResult> {
   // Prompts are grouped under topics: a brand without one adds a topic first,
   // even when the file names topics of its own.
@@ -297,7 +299,9 @@ export async function importPromptRowsWith(
   await settleOrgSlots(orgId, plan);
   // Their keyword analysis (funnel stage, Demand) within minutes, and on the
   // brand's first day their first answers too.
-  if (inserted?.length) await askNewPromptVolumes(brandId, { firstPicks: true });
+  if (inserted?.length) {
+    await askNewPromptVolumes(brandId, { firstPicks: true, ...(untilGoal && { untilGoal }) });
+  }
   return { imported: (inserted ?? []) as ImportedPromptRow[], duplicates };
 }
 

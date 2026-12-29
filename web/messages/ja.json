@@ -21377,6 +21377,7 @@
         "tooltip": "{country}のGoogleでは「{keyword}」が月に約{searches}回検索されています。AIプラットフォームは検索数を公開していません。"
       },
       "firstPrompts": {
+        "asking": "1分以内に AI に質問します。",
         "picked": "{goal}件中{picked}件を選択済み",
         "hint": "購入者が尋ねそうな質問を選んでください。追加するとすぐにAIに質問します。",
         "platforms": "毎日質問するプラットフォーム: {platforms}",

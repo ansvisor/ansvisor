@@ -21378,6 +21378,7 @@
         "tooltip": "„{keyword}” wyszukuje się w Google około {searches} razy w miesiącu ({country}). Platformy AI nie udostępniają swoich danych."
       },
       "firstPrompts": {
+        "asking": "Pytanie trafi do AI w ciągu minuty.",
         "picked": "Wybrano {picked} z {goal}",
         "hint": "Wybierz pytania, które zadaliby Twoi kupujący. Każde trafia do AI, gdy tylko je dodasz.",
         "platforms": "Zadawane codziennie na: {platforms}.",
