@@ -124,7 +124,8 @@
       "relatedPrompt": "Powiązany Prompt",
       "suggested": "Sugerowane",
       "source": "Źródło",
-      "sourceDetail": "Szczegóły źródła"
+      "sourceDetail": "Szczegóły źródła",
+      "favorite": "Ulubione"
     }
   },
   "docs": {

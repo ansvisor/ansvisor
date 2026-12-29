@@ -1327,7 +1327,7 @@ export default function CitationsPage() {
           page_urls: csvList(r.pages.map((page) => page.url)),
           prompt_count: r.promptCount,
           prompts: csvList(r.prompts.map((prompt) => prompt.text)),
-          favorite: favoriteSites?.domains.includes(r.domain) ? 'yes' : '',
+          favorite: favoriteSites?.domains.includes(r.domain) ? true : '',
         })),
       };
     }
