@@ -70,7 +70,7 @@ Most steps are done without leaving the playbook:
 
 Admins and managers press **Fill** on the prompts step. It shows your free slots split over where prompts can come from: your products, keywords and topics, your own list, Search Console, ChatGPT fan-outs and follow-up questions. Change any number with **−** and **+**; the total stays the same. A source with nothing to give says why.
 
-Next, paste or upload your own list, or press **Skip** and its slots go to keywords and topics. The writing takes a few minutes, and you can close the window. One fill writes up to 250 prompts and counts toward your plan's monthly writing limit. Slots with no good question stay free.
+Next, paste or upload your own list, or press **Skip** and its slots go to keywords and topics. The writing takes a few minutes, and you can close the window. One fill writes up to 250 prompts, even with more slots free, and counts toward your plan's monthly writing limit. Slots with no good question stay free.
 
 On a new brand, fan-outs and follow-up questions say **Tomorrow**: they come from your prompts' own answers, after the next daily run. Their slots are kept for them, not locked.
 

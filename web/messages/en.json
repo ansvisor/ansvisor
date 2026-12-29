@@ -32117,6 +32117,7 @@
     "fill": {
       "title": "Fill your {count, plural, one {# free slot} other {# free slots}}",
       "about": "We suggest how to split them over where your prompts come from. Change the numbers as you like; the total stays the same.",
+      "capped": "You have {free} free slots, and one list fills up to {count}.",
       "tomorrow": "Tomorrow",
       "tomorrowNote": "Fan-outs and follow-up questions come from your own prompts’ answers, so we write them after the next daily run. Their slots are kept, not locked: you can use them for anything.",
       "sources": {

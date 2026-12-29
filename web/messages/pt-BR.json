@@ -32142,6 +32142,7 @@
     "fill": {
       "title": "Preencha {count, plural, one {sua # vaga livre} other {suas # vagas livres}}",
       "about": "Sugerimos como dividi-las conforme a origem dos seus prompts. Mude os números como quiser; o total continua o mesmo.",
+      "capped": "Você tem {free} vagas livres, e uma lista preenche até {count}.",
       "tomorrow": "Amanhã",
       "tomorrowNote": "Os fan-outs e as perguntas de acompanhamento vêm das respostas aos seus próprios prompts, então escrevemos esses prompts depois do próximo monitoramento diário. As vagas deles ficam guardadas, não bloqueadas: você pode usá-las para qualquer coisa.",
       "sources": {

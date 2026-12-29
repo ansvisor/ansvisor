@@ -62,7 +62,11 @@ beforeEach(() => {
 describe('the prompt fill', () => {
   it('asks for a split of the free slots; a full plan and another’s brand ask nothing', async () => {
     answer(200, { total: 38, sources: [] });
-    expect(await getPromptFillSplit('b1')).toEqual({ ok: true, split: { total: 38, sources: [] } });
+    expect(await getPromptFillSplit('b1')).toEqual({
+      ok: true,
+      split: { total: 38, sources: [] },
+      free: 38,
+    });
     expect(fetchMock.mock.calls[0][0]).toBe('http://api/api/prompt-fills/b1/plan?free=38');
     fetchMock.mockClear();
     h.max = 12;

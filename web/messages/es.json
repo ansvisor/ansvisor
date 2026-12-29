@@ -32138,6 +32138,7 @@
     "fill": {
       "title": "Llene {count, plural, one {su # hueco libre} other {sus # huecos libres}}",
       "about": "Le sugerimos cómo repartirlos según de dónde vienen sus prompts. Cambie los números como quiera; el total no cambia.",
+      "capped": "Tiene {free} huecos libres y una lista llena hasta {count}.",
       "tomorrow": "Mañana",
       "tomorrowNote": "Los fan-outs y las preguntas de seguimiento salen de las respuestas a sus propios prompts, así que los escribimos después del próximo seguimiento diario. Sus huecos quedan guardados, no bloqueados: puede usarlos para lo que quiera.",
       "sources": {

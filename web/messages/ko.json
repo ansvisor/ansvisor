@@ -32115,6 +32115,7 @@
     "fill": {
       "title": "{count, plural, other {빈 slot #개}} 채우기",
       "about": "Prompt를 어디에서 가져올지 나누는 방법을 추천합니다. 숫자는 원하는 대로 바꾸세요. 합계는 그대로입니다.",
+      "capped": "빈 slot이 {free}개 있으며, 한 목록으로 최대 {count}개까지 채웁니다.",
       "tomorrow": "내일",
       "tomorrowNote": "fan-out과 후속 질문은 내 Prompt의 답변에서 나오므로 다음 일일 실행 후에 작성합니다. 해당 slot은 남겨 두지만 잠기지는 않으며, 어디에든 쓸 수 있습니다.",
       "sources": {

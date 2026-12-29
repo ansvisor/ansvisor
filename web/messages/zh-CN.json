@@ -32088,6 +32088,7 @@
     "fill": {
       "title": "填满您的 {count, plural, other {# 个空闲 slot}}",
       "about": "我们会建议如何按 Prompt 的来源分配名额。您可以随意调整数字，总数保持不变。",
+      "capped": "您有 {free} 个空闲 slot，一份列表最多填充 {count} 个。",
       "tomorrow": "明天",
       "tomorrowNote": "fan-out 和后续问题来自您自己的 Prompt 的回答，因此我们会在下一次每日运行后撰写。它们的 slot 会预留，但不会锁定：您可以用于任何用途。",
       "sources": {

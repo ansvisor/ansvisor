@@ -32140,6 +32140,7 @@
     "fill": {
       "title": "Vul uw {count, plural, one {# vrije slot} other {# vrije slots}}",
       "about": "Wij stellen voor hoe u ze verdeelt over de bronnen van uw prompts. Pas de aantallen aan zoals u wilt, het totaal blijft gelijk.",
+      "capped": "U hebt {free} vrije slots en één lijst vult er maximaal {count}.",
       "tomorrow": "Morgen",
       "tomorrowNote": "Fan-outs en vervolgvragen komen uit de antwoorden op uw eigen prompts, dus schrijven we ze na de volgende dagelijkse run. Hun slots zijn gereserveerd, niet vergrendeld: u kunt ze overal voor gebruiken.",
       "sources": {

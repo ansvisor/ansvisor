@@ -32134,6 +32134,7 @@
     "fill": {
       "title": "{count, plural, one {Wypełnij # wolne miejsce} few {Wypełnij # wolne miejsca} many {Wypełnij # wolnych miejsc} other {Wypełnij # wolnego miejsca}}",
       "about": "Podpowiadamy, jak podzielić je między źródła promptów. Zmieniaj liczby, jak chcesz. Suma pozostaje ta sama.",
+      "capped": "Liczba Twoich wolnych miejsc: {free}. Jedna lista zapełnia ich najwyżej {count}.",
       "tomorrow": "Jutro",
       "tomorrowNote": "Fan-outy i pytania uzupełniające pochodzą z odpowiedzi na Twoje własne prompty, dlatego piszemy je po następnym codziennym uruchomieniu. Trzymamy dla nich miejsca, ale ich nie blokujemy: możesz je wykorzystać na cokolwiek.",
       "sources": {

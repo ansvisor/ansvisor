@@ -32144,6 +32144,7 @@
     "fill": {
       "title": "{count, plural, one {Ihren # freien Slot füllen} other {Ihre # freien Slots füllen}}",
       "about": "Wir schlagen vor, wie Sie die Slots auf die Quellen Ihrer Prompts verteilen. Ändern Sie die Zahlen nach Wunsch, die Summe bleibt gleich.",
+      "capped": "Sie haben {free} freie Slots, eine Liste füllt bis zu {count}.",
       "tomorrow": "Morgen",
       "tomorrowNote": "Fan-outs und Folgefragen stammen aus den Antworten auf Ihre eigenen Prompts. Deshalb schreiben wir sie nach dem nächsten täglichen Durchlauf. Ihre Slots sind reserviert, aber nicht gesperrt: Sie können sie für alles nutzen.",
       "sources": {

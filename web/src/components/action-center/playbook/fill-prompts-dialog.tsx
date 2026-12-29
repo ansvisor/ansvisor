@@ -106,7 +106,7 @@ export function FillPromptsDialog({
   onChanged: () => void;
 }) {
   const [step, setStep] = useState<Step>('loading');
-  const [split, setSplit] = useState<FillSplit | null>(null);
+  const [split, setSplit] = useState<(FillSplit & { free: number }) | null>(null);
   // The split as the person left it, while they give their own list.
   const [sources, setSources] = useState<FillShare[] | null>(null);
   const [fill, setFill] = useState<PromptFill | null>(null);
@@ -117,7 +117,7 @@ export function FillPromptsDialog({
     setStep('loading');
     setSources(null);
     const read = await getPromptFillSplit(brandId).catch(() => ({ ok: false }) as const);
-    if (read.ok) setSplit(read.split);
+    if (read.ok) setSplit({ ...read.split, free: read.free });
     setStep(read.ok ? 'split' : 'failed');
   };
   const loadReview = async () => {
@@ -145,7 +145,7 @@ export function FillPromptsDialog({
         } else {
           const read = await getPromptFillSplit(brandId);
           if (gone) return;
-          if (read.ok) setSplit(read.split);
+          if (read.ok) setSplit({ ...read.split, free: read.free });
           setStep(read.ok ? 'split' : 'failed');
         }
       } catch (err) {
@@ -320,7 +320,7 @@ function SplitStep({
   start,
   onNext,
 }: {
-  split: FillSplit;
+  split: FillSplit & { free: number };
   /** The counts to open on: the split's, or as the person left them. */
   start: FillShare[];
   onNext: (sources: FillShare[]) => Promise<void> | void;
@@ -344,7 +344,14 @@ function SplitStep({
 
   return (
     <>
-      <Head title={t('title', { count: split.total })} about={t('about')} />
+      <Head
+        title={t('title', { count: split.total })}
+        about={
+          split.free > split.total
+            ? `${t('capped', { free: split.free, count: split.total })} ${t('about')}`
+            : t('about')
+        }
+      />
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-3">
         <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
           {sources

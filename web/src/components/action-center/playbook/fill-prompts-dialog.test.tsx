@@ -102,7 +102,7 @@ const REVIEW = {
 beforeEach(() => {
   vi.clearAllMocks();
   fills.getPromptFill.mockResolvedValue(null);
-  fills.getPromptFillSplit.mockResolvedValue({ ok: true, split: SPLIT });
+  fills.getPromptFillSplit.mockResolvedValue({ ok: true, split: SPLIT, free: 100 });
   fills.getPromptFillReview.mockResolvedValue(REVIEW);
   fills.startPromptFill.mockResolvedValue({ ok: true });
   askPlatforms.mockResolvedValue({ platforms: ['chatgpt-web'], models: [] });
@@ -150,6 +150,17 @@ describe('FillPromptsDialog', () => {
     });
     expect(dialog().getAttribute('data-step')).toBe('writing');
     expect(q('[data-part="tomorrow"]')?.textContent).toContain('Tomorrow');
+  });
+
+  it('says so when more slots are free than one list fills', async () => {
+    const line = 'You have 843 free slots, and one list fills up to 100.';
+    await render();
+    expect(dialog().textContent).not.toContain('one list fills');
+    act(() => root.unmount());
+    root = createRoot(container);
+    fills.getPromptFillSplit.mockResolvedValue({ ok: true, split: SPLIT, free: 843 });
+    await render();
+    expect(dialog().textContent).toContain(line);
   });
 
   it('gives the slots of a skipped own list to keywords', async () => {
@@ -233,7 +244,11 @@ describe('FillPromptsDialog', () => {
     fills.getPromptFillSplit.mockResolvedValueOnce({ ok: false });
     await render();
     expect(dialog().getAttribute('data-step')).toBe('failed');
-    fills.getPromptFillSplit.mockResolvedValue({ ok: true, split: { total: 0, sources: [] } });
+    fills.getPromptFillSplit.mockResolvedValue({
+      ok: true,
+      split: { total: 0, sources: [] },
+      free: 0,
+    });
     await click(button('Try again'));
     expect(dialog().textContent).toContain('No free slots');
   });
