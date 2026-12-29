@@ -232,8 +232,9 @@ function Week({ brandId }: { brandId: string }) {
         aria-label={t('label')}
         className={cn(
           '@container flex items-center gap-2 border-b bg-card px-4 py-1.5 text-[13px]',
-          // Lit with what the step's card points at.
-          coaching && 'relative z-[61]',
+          // Lit with what the step's card points at, but never over a window: a tall
+          // one reaches the bar, which would hide its title and close button.
+          coaching && 'relative z-[61] [body:has([data-slot=dialog-overlay])_&]:z-auto',
         )}
       >
         <ol className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
