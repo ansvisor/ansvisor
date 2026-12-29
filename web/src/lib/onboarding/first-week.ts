@@ -124,10 +124,19 @@ export interface WeekStop {
   target: string;
   /** Pressing it goes on; otherwise the person presses Next. */
   press?: true;
+  /** The one button in it whose press goes on, or Enter in its field, when not any part of it. */
+  pressOn?: string;
+  /** On a page under the step's own (one audit's result), not on that page itself. */
+  under?: true;
+  /** Lit under other words when the target isn't there: an example, say. */
+  instead?: { key: string; target: string };
+  /** Where to go for it from another of the step's pages, when not the step's address. */
+  href?: string;
 }
 
 const SUGGESTIONS = '/dashboard/prompts/suggestions';
 const TRACKED = '/dashboard/prompts/tracked';
+const AUDIT = '/dashboard/audit';
 const KEYWORDS_WINDOW = '[data-slot="keyword-import-dialog"]';
 
 /** Asks Prompt Suggestions, already open, for its window of the person's own keywords. */
@@ -135,7 +144,15 @@ export const OPEN_KEYWORDS_EVENT = 'ansvisor:open-keywords';
 
 /** Where each step is done, and what is lit there, in order. */
 export const WEEK_PLACES: Readonly<
-  Record<FirstWeekStep, { href: string; stops: readonly WeekStop[] }>
+  Record<
+    FirstWeekStep,
+    {
+      href: string;
+      stops: readonly WeekStop[];
+      /** Done midway through its stops: it goes on after the last, not once it is done. */
+      whole?: true;
+    }
+  >
 > = {
   keywords: {
     // Opens the window for them.
@@ -171,15 +188,70 @@ export const WEEK_PLACES: Readonly<
     ],
   },
   explore: { href: SUGGESTIONS, stops: [] },
-  content: { href: '/dashboard/content', stops: [] },
-  audit: { href: '/dashboard/audit', stops: [] },
+  content: {
+    href: '/dashboard/content',
+    stops: [
+      { key: 'new', target: '[data-guide="new-opportunities"]' },
+      {
+        key: 'open',
+        target: '[data-guide="opportunity"], [data-action="content.board.open"]',
+        press: true,
+      },
+      // In the opportunity's own panel.
+      { key: 'brief', target: '[data-guide="opportunity-brief"]' },
+      { key: 'send', target: '[data-guide="opportunity-more"]' },
+      { key: 'write', target: '[data-guide="opportunity-write"]', press: true },
+    ],
+  },
+  audit: {
+    href: AUDIT,
+    whole: true,
+    stops: [
+      {
+        key: 'run',
+        // With pages audited, Overview has a button to the field instead.
+        target: '[data-guide="audit-run"], [data-action="audit.open_run"]',
+        press: true,
+        pressOn: '[data-action="audit.run"]',
+      },
+      {
+        key: 'open',
+        target:
+          '[data-guide="audit-result"], [data-tab="pages"]:not([aria-selected="true"]):not([data-empty])',
+        press: true,
+        pressOn: '[data-guide="audit-result"]',
+        instead: { key: 'example', target: '[data-guide="audit-run"]:not([data-busy])' },
+      },
+      {
+        key: 'score',
+        target: '[data-guide="audit-score"]',
+        under: true,
+        // The page couldn't be read.
+        instead: { key: 'example', target: '[data-testid="audit-failed"]' },
+      },
+      {
+        key: 'fixes',
+        target: '[data-guide="audit-fixes"], [data-guide="audit-categories"]',
+        under: true,
+      },
+      {
+        key: 'bulk',
+        target: '[data-guide="audit-ticks"], [data-tab="issues"]:not([aria-selected="true"])',
+        href: `${AUDIT}?tab=issues`,
+      },
+    ],
+  },
   connect: { href: '/dashboard/settings/integrations', stops: [] },
   plan: { href: '/dashboard/settings/billing', stops: [] },
   team: { href: '/dashboard/settings/team', stops: [] },
 };
 
-/** Whether the page on screen is the step's: `/dashboard/prompts` alone opens on Tracked. */
-export function onWeekPage(step: FirstWeekStep, pathname: string): boolean {
+/** Whether the page on screen is the step's own: `/dashboard/prompts` alone opens on Tracked. */
+export function onStepHome(step: FirstWeekStep, pathname: string): boolean {
   const path = WEEK_PLACES[step].href.split('?')[0];
   return pathname === path || (path === TRACKED && pathname === '/dashboard/prompts');
 }
+
+/** Or one under it that its stops go through: an audit's result. */
+export const onWeekPage = (step: FirstWeekStep, pathname: string): boolean =>
+  onStepHome(step, pathname) || (step === 'audit' && pathname.startsWith(`${AUDIT}/`));

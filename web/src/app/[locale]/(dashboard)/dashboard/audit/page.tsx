@@ -1088,7 +1088,11 @@ export default function SiteAuditPage() {
               <TabsTrigger value="overview" data-tab="overview">
                 {t('lists.overview')}
               </TabsTrigger>
-              <TabsTrigger value="pages" data-tab="pages">
+              <TabsTrigger
+                value="pages"
+                data-tab="pages"
+                data-empty={!loading && pagesTotal === 0 ? '' : undefined}
+              >
                 {t('lists.pages')}
                 {!loading && !error && <TabCount count={pagesTotal} />}
               </TabsTrigger>
@@ -1142,7 +1146,11 @@ export default function SiteAuditPage() {
 
           {/* Run audit, on Pages; Overview has it until a page is audited, then a button to it. */}
           {fieldShown && (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div
+              className="flex flex-col gap-2 sm:flex-row sm:items-center"
+              data-guide="audit-run"
+              data-busy={running || undefined}
+            >
               <div className="relative min-w-0 flex-1">
                 <LinkIcon
                   aria-hidden

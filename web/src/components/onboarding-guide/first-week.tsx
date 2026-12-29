@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, CircleCheck, CircleX, TriangleAlert, X } from 'lucide-react';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useSettingsNav } from '@/components/settings/settings-nav';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useUserRole } from '@/hooks/use-user-role';
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -19,6 +20,7 @@ import {
   firstWeekDone,
   firstWeekSteps,
   nextOpenStep,
+  onStepHome,
   onWeekPage,
   type FirstWeekFacts,
   type FirstWeekStep,
@@ -61,22 +63,45 @@ function useWeekFacts(brandId: string, pathname: string, watching: boolean) {
   return read?.brandId === brandId ? read.facts : null;
 }
 
-/** Which stop is lit: the one the person is at, or a later one when that isn't on the page. */
-function useLitStop(stops: readonly WeekStop[], from: number): number | null {
-  const [lit, setLit] = useState<number | null>(null);
+/** What is lit: a stop's part, or what stands in for it. */
+interface Lit {
+  at: number;
+  instead: boolean;
+}
+
+/**
+ * Which stop is lit: the one the person is at, or a later one when that isn't
+ * on the page. The stops of the step's other pages are passed by at once.
+ */
+function useLitStop(stops: readonly WeekStop[], from: number, home: boolean): Lit | null {
+  const [lit, setLit] = useState<Lit | null>(null);
   useEffect(() => {
     let waited = 0;
+    const here = (stop: WeekStop, i: number) => i >= from && !stop.under === home;
+    const first = stops.findIndex(here);
     const look = () => {
-      const ahead = stops.findIndex((stop, i) => i >= from && canLight(stop.target));
-      waited = ahead === from ? 0 : waited + LOOK_MS;
-      setLit(ahead === from || (ahead > from && waited >= WAIT_MS) ? ahead : null);
+      const ahead = stops.findIndex((stop, i) => here(stop, i) && canLight(stop.target));
+      waited = ahead === first ? 0 : waited + LOOK_MS;
+      const late = waited >= WAIT_MS;
+      const stand = stops[first]?.instead;
+      const next: Lit | null =
+        first === -1
+          ? null
+          : ahead === first
+            ? { at: first, instead: false }
+            : late && stand && canLight(stand.target)
+              ? { at: first, instead: true }
+              : late && ahead > first
+                ? { at: ahead, instead: false }
+                : null;
+      setLit((was) => (was?.at === next?.at && was?.instead === next?.instead ? was : next));
     };
     const timer = setInterval(look, LOOK_MS);
     return () => {
       clearInterval(timer);
       setLit(null);
     };
-  }, [stops, from]);
+  }, [stops, from, home]);
   return lit;
 }
 
@@ -115,14 +140,17 @@ function Week({ brandId }: { brandId: string }) {
     done: false,
   });
   const read = facts !== null;
+  const reading = kept !== null && !!WEEK_PLACES[kept].whole && onPage && !place.quiet;
   useEffect(() => {
     if (!read) return;
     const was = wasDone.current;
     wasDone.current = { step: kept, done: doneNow };
+    // Its cards aren't over yet: `past` goes on after the last.
+    if (reading) return;
     if (doneNow && next && was.step === kept && !was.done) {
       setWeek(brandId, { step: next, stop: 0, quiet: false });
     }
-  }, [read, kept, doneNow, next, brandId]);
+  }, [read, kept, doneNow, next, reading, brandId]);
 
   const hrefOf = (each: FirstWeekStep) =>
     each === 'team' && !settings.includes('team')
@@ -131,7 +159,7 @@ function Week({ brandId }: { brandId: string }) {
   const open = (each: FirstWeekStep, how: string) => {
     track('first_week', { step: each, how });
     openWeekStep(brandId, each);
-    if (!onWeekPage(each, pathname)) router.push(hrefOf(each));
+    if (!onStepHome(each, pathname)) router.push(hrefOf(each));
     else if (each === 'keywords') window.dispatchEvent(new Event(OPEN_KEYWORDS_EVENT));
   };
   /** Gone through a step only looked at: done for the whole team. */
@@ -157,8 +185,22 @@ function Week({ brandId }: { brandId: string }) {
   const past = (stop: number, how: string) => {
     if (!step) return;
     track('first_week', { step, stop, how });
-    if (stop + 1 < stops.length) return setWeek(brandId, { stop: stop + 1 });
-    if (!SEEN_STEPS.has(step)) return setWeek(brandId, { quiet: true });
+    const home = onStepHome(step, pathname);
+    // Past a page's last: what is left is on another of the step's pages.
+    const rest = stops.slice(stop + 1);
+    if (rest.length > 0) {
+      setWeek(brandId, { stop: stop + 1 });
+      const back = rest.find((each) => !each.under);
+      if (!home && back && !rest.some((each) => each.under && canLight(each.target))) {
+        router.push(back.href ?? hrefOf(step));
+      }
+      return;
+    }
+    const whole = WEEK_PLACES[step].whole && done.has(step);
+    if (!SEEN_STEPS.has(step)) {
+      const on = whole ? nextOpenStep(steps, done, step) : null;
+      return setWeek(brandId, on ? { step: on, stop: 0, quiet: false } : { quiet: true });
+    }
     seen(step);
     const after = nextOpenStep(steps, new Set([...done, step]), step);
     setWeek(brandId, after ? { step: after, stop: 0, quiet: false } : { quiet: true });
@@ -246,6 +288,7 @@ function Week({ brandId }: { brandId: string }) {
           step={step}
           stops={stops}
           at={place.stop}
+          home={onStepHome(step, pathname)}
           onPast={past}
           onClose={() => {
             track('first_week', { step, stop: place.stop, how: 'close' });
@@ -262,19 +305,27 @@ function Coach({
   step,
   stops,
   at,
+  home,
   onPast,
   onClose,
 }: {
   step: FirstWeekStep;
   stops: readonly WeekStop[];
   at: number;
+  /** On the step's own page, not one under it. */
+  home: boolean;
   onPast: (stop: number, how: string) => void;
   onClose: () => void;
 }) {
   const t = useTranslations('firstWeek');
   const tTabs = useTranslations('brandVisibility.tabs');
-  const lit = useLitStop(stops, at);
-  const stop = lit === null ? null : stops[lit];
+  const tContent = useTranslations('content');
+  const tAudit = useTranslations('audit');
+  const found = useLitStop(stops, at, home);
+  const lit = found?.at ?? null;
+  const own = lit === null ? null : stops[lit];
+  // What stands in for it is only looked at.
+  const stop: WeekStop | null = found?.instead && own?.instead ? own.instead : own;
   const target = stop?.target ?? null;
   const box = useTargetBox(target);
   const words = useCallback(
@@ -283,8 +334,13 @@ function Coach({
         overview: tTabs('overview'),
         mentions: tTabs('mentions'),
         citations: tTabs('citations'),
+        brief: tContent('generateBrief'),
+        write: tContent('writeThis.menu'),
+        run: tAudit('runAudit'),
+        pages: tAudit('lists.pages'),
+        issues: tAudit('lists.issues'),
       }),
-    [t, tTabs, step],
+    [t, tTabs, tContent, tAudit, step],
   );
 
   // What it asks to press, pressed by the person: on to the next.
@@ -292,15 +348,25 @@ function Coach({
   useEffect(() => {
     pressed.current = () => lit !== null && onPast(lit, 'press');
   });
-  const pressTarget = stop?.press ? target : null;
+  const pressTarget = stop?.press ? (stop.pressOn ?? target) : null;
+  const field = stop?.pressOn ? target : null;
   useEffect(() => {
     if (!pressTarget) return;
     const onClick = (event: MouseEvent) => {
       if (event.target instanceof Element && event.target.closest(pressTarget)) pressed.current();
     };
+    // Enter in the lit field is its button's press.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || !field || !(event.target instanceof HTMLInputElement)) return;
+      if (event.target.closest(field)) pressed.current();
+    };
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
-  }, [pressTarget]);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [pressTarget, field]);
 
   if (!stop || lit === null || !box) return null;
   return createPortal(
@@ -309,7 +375,12 @@ function Coach({
       box={box}
       progress={`${lit + 1} / ${stops.length}`}
       title={words(stop.key, 'title')}
-      body={<p className="whitespace-pre-line">{words(stop.key, 'body')}</p>}
+      body={
+        <>
+          <p className="whitespace-pre-line">{words(stop.key, 'body')}</p>
+          {step === 'audit' && stop.key === 'example' && <ExampleAudit />}
+        </>
+      }
       skip={t('close')}
       onSkip={onClose}
       back={stop.press ? t('skipStop') : null}
@@ -318,5 +389,33 @@ function Coach({
       onNext={() => onPast(lit, 'next')}
     />,
     document.body,
+  );
+}
+
+/** What an audit's result looks like, for someone who has none yet; marked as an example. */
+function ExampleAudit() {
+  const t = useTranslations('firstWeek.exampleAudit');
+  const lines = [
+    { key: 'ok', Icon: CircleCheck, tone: 'text-emerald-600 dark:text-emerald-400' },
+    { key: 'warn', Icon: TriangleAlert, tone: 'text-amber-600 dark:text-amber-400' },
+    { key: 'bad', Icon: CircleX, tone: 'text-red-600 dark:text-red-400' },
+  ] as const;
+  return (
+    <div data-slot="example-audit" className="mt-3 rounded-lg border bg-muted/40 p-3 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <Badge variant="outline">{t('label')}</Badge>
+        <span className="text-foreground tabular-nums">
+          <span className="text-lg font-semibold">64</span>/100
+        </span>
+      </div>
+      <ul className="mt-2 flex flex-col gap-1.5">
+        {lines.map(({ key, Icon, tone }) => (
+          <li key={key} className="flex items-start gap-1.5">
+            <Icon className={cn('mt-px size-3.5 shrink-0', tone)} aria-hidden />
+            <span>{t(key)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

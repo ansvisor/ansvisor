@@ -36080,7 +36080,61 @@
           "title": "Descendez pour voir le détail",
           "body": "Vos concurrents, les plateformes et vos sujets sont sur cette page. Revenez quand vous voulez."
         }
+      },
+      "content": {
+        "new": {
+          "title": "Les nouvelles idées partent d’ici",
+          "body": "Les opportunités sont les manques dans les réponses de l’IA. De nouvelles arrivent d’elles-mêmes ; demandez-en d’autres avec ce bouton."
+        },
+        "open": {
+          "title": "Ouvrez une opportunité",
+          "body": "Cliquez sur son titre pour voir pourquoi elle compte et quoi écrire."
+        },
+        "brief": {
+          "title": "D’abord le brief",
+          "body": "« {brief} » liste ce que la page doit couvrir. Donnez-le à votre rédacteur ou continuez directement."
+        },
+        "send": {
+          "title": "Vous utilisez vos propres outils ?",
+          "body": "Depuis ce menu, envoyez l’opportunité à votre système par webhook."
+        },
+        "write": {
+          "title": "Faites-la rédiger",
+          "body": "« {write} » prépare le brief et le brouillon ensemble. Rien n’est publié sans vous.\nCette étape est terminée quand vous avez amélioré une page, écrit une nouvelle page et une FAQ."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Saisissez une page et cliquez sur « {run} »",
+          "body": "Votre adresse est déjà là ; vous pouvez saisir n’importe quelle page. Nous vérifions si l’IA peut l’ouvrir, la lire et l’utiliser."
+        },
+        "open": {
+          "title": "Ouvrez un résultat",
+          "body": "Les pages auditées sont dans {pages}. Cliquez sur l’une d’elles pour voir les détails."
+        },
+        "example": {
+          "title": "Voici à quoi ressemble un résultat",
+          "body": "Il n’y a pas encore de résultat à montrer. Une fois une page auditée, vous voyez son score et ce qu’il faut corriger, comme ici."
+        },
+        "score": {
+          "title": "Le score de la page",
+          "body": "Ce qui est réussi, à surveiller ou en échec est compté ici."
+        },
+        "fixes": {
+          "title": "Les détails sont plus bas",
+          "body": "Voyez quoi corriger et le score de chaque partie. Commencez par les échecs."
+        },
+        "bulk": {
+          "title": "Auditez plusieurs pages à la fois",
+          "body": "Dans {issues}, cochez les pages et lancez-les ensemble. La case du haut coche toute la liste."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Exemple",
+      "ok": "Les robots IA peuvent ouvrir la page",
+      "warn": "Le premier paragraphe ne répond pas à la question",
+      "bad": "Ni auteur ni date sur la page"
     }
   },
   "onboardingGuide": {

@@ -36070,7 +36070,61 @@
           "title": "Przewiń w dół, aby poznać szczegóły",
           "body": "Konkurenci, platformy i tematy są na tej stronie. Wracaj, kiedy chcesz."
         }
+      },
+      "content": {
+        "new": {
+          "title": "Nowe pomysły zaczynają się tutaj",
+          "body": "Szanse to luki w odpowiedziach AI. Nowe pojawiają się same; tym przyciskiem poprosisz o więcej."
+        },
+        "open": {
+          "title": "Otwórz szansę",
+          "body": "Naciśnij tytuł, aby zobaczyć, dlaczego jest ważna i co napisać."
+        },
+        "brief": {
+          "title": "Najpierw brief",
+          "body": "„{brief}” wypisuje, co strona powinna zawierać. Przekaż go osobie piszącej albo przejdź dalej."
+        },
+        "send": {
+          "title": "Pracujesz we własnych narzędziach?",
+          "body": "Z tego menu wyślesz szansę do swojego systemu przez webhook."
+        },
+        "write": {
+          "title": "Zleć napisanie",
+          "body": "„{write}” przygotuje razem brief i szkic. Nic nie zostanie opublikowane bez Ciebie.\nTen krok jest gotowy, gdy ulepszysz jedną stronę, napiszesz nową i utworzysz FAQ."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Wpisz stronę i naciśnij „{run}”",
+          "body": "Twój adres jest już wpisany; możesz podać dowolną stronę. Sprawdzamy, czy AI może ją otworzyć, odczytać i wykorzystać."
+        },
+        "open": {
+          "title": "Otwórz wynik",
+          "body": "Sprawdzone strony są w zakładce {pages}. Naciśnij jedną, aby zobaczyć szczegóły."
+        },
+        "example": {
+          "title": "Tak wygląda wynik",
+          "body": "Nie ma jeszcze wyniku do pokazania. Po audycie strony zobaczysz jej ocenę i co poprawić, tak jak tutaj."
+        },
+        "score": {
+          "title": "Ocena strony",
+          "body": "Tutaj liczymy, co przeszło, co wymaga uwagi i co nie przeszło."
+        },
+        "fixes": {
+          "title": "Szczegóły są niżej",
+          "body": "Zobacz, co poprawić, i ocenę każdej części. Zacznij od tego, co nie przeszło."
+        },
+        "bulk": {
+          "title": "Sprawdź wiele stron naraz",
+          "body": "W zakładce {issues} zaznacz strony i uruchom je razem. Pole u góry zaznacza całą listę."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Przykład",
+      "ok": "Boty AI mogą otworzyć stronę",
+      "warn": "Pierwszy akapit nie odpowiada na pytanie",
+      "bad": "Na stronie nie ma autora ani daty"
     }
   },
   "onboardingGuide": {

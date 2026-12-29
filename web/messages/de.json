@@ -36080,7 +36080,61 @@
           "title": "Für Details nach unten scrollen",
           "body": "Ihre Wettbewerber, die Plattformen und Ihre Themen finden Sie auf dieser Seite. Kommen Sie jederzeit zurück."
         }
+      },
+      "content": {
+        "new": {
+          "title": "Neue Ideen beginnen hier",
+          "body": "Chancen sind die Lücken in den Antworten der KI. Neue kommen von selbst; mit dieser Schaltfläche fordern Sie weitere an."
+        },
+        "open": {
+          "title": "Öffnen Sie eine Chance",
+          "body": "Klicken Sie auf den Titel, um zu sehen, warum sie wichtig ist und was zu schreiben ist."
+        },
+        "brief": {
+          "title": "Zuerst das Briefing",
+          "body": "„{brief}“ listet auf, was die Seite abdecken soll. Geben Sie es weiter oder machen Sie direkt weiter."
+        },
+        "send": {
+          "title": "Arbeiten Sie mit eigenen Tools?",
+          "body": "Über dieses Menü senden Sie die Chance per Webhook an Ihr eigenes System."
+        },
+        "write": {
+          "title": "Lassen Sie es schreiben",
+          "body": "„{write}“ erstellt Briefing und Entwurf zusammen. Ohne Sie wird nichts veröffentlicht.\nDieser Schritt ist erledigt, wenn Sie eine Seite verbessert, eine neue geschrieben und eine FAQ erstellt haben."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Geben Sie eine Seite ein und klicken Sie auf „{run}“",
+          "body": "Ihre eigene Adresse steht schon da; Sie können jede Seite eingeben. Wir prüfen, ob die KI sie öffnen, lesen und nutzen kann."
+        },
+        "open": {
+          "title": "Öffnen Sie ein Ergebnis",
+          "body": "Geprüfte Seiten stehen unter {pages}. Klicken Sie auf eine, um die Details zu sehen."
+        },
+        "example": {
+          "title": "So sieht ein Ergebnis aus",
+          "body": "Noch gibt es kein Ergebnis. Sobald eine Seite geprüft ist, sehen Sie ihre Punktzahl und was zu beheben ist, so wie hier."
+        },
+        "score": {
+          "title": "Die Punktzahl der Seite",
+          "body": "Hier wird gezählt, was bestanden ist, was Aufmerksamkeit braucht und was durchgefallen ist."
+        },
+        "fixes": {
+          "title": "Die Details stehen darunter",
+          "body": "Sehen Sie, was zu beheben ist und wie jeder Teil abschneidet. Beginnen Sie mit dem, was durchgefallen ist."
+        },
+        "bulk": {
+          "title": "Viele Seiten auf einmal prüfen",
+          "body": "Markieren Sie unter {issues} die Seiten und starten Sie sie zusammen. Das oberste Kästchen markiert die ganze Liste."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Beispiel",
+      "ok": "KI-Bots können die Seite öffnen",
+      "warn": "Der erste Absatz beantwortet die Frage nicht",
+      "bad": "Kein Autor und kein Datum auf der Seite"
     }
   },
   "onboardingGuide": {

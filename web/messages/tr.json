@@ -36068,7 +36068,61 @@
           "title": "Aşağı kaydırıp detaylı inceleyin",
           "body": "Rakipleriniz, platformlar ve konular bu sayfada. Dilediğiniz zaman dönüp bakın."
         }
+      },
+      "content": {
+        "new": {
+          "title": "Yeni fikirler buradan çıkar",
+          "body": "Fırsatlar, AI cevaplarında eksik kaldığınız yerlerdir. Yenileri kendiliğinden gelir; bu düğmeyle siz de isteyebilirsiniz."
+        },
+        "open": {
+          "title": "Bir fırsatı açın",
+          "body": "Neden önemli olduğunu ve ne yazılacağını görmek için başlığına basın."
+        },
+        "brief": {
+          "title": "Önce brief",
+          "body": "“{brief}”, sayfada nelerin anlatılacağını çıkarır. Yazarınıza verin ya da doğrudan devam edin."
+        },
+        "send": {
+          "title": "Kendi araçlarınızı mı kullanıyorsunuz?",
+          "body": "Bu menüden fırsatı webhook ile kendi sisteminize gönderebilirsiniz."
+        },
+        "write": {
+          "title": "İçeriği yazdırın",
+          "body": "“{write}”, brief’i ve taslağı birlikte hazırlar. Siz onaylamadan hiçbir şey yayınlanmaz.\nBir sayfayı iyileştirip bir yeni sayfa ve bir SSS yazdığınızda bu adım tamamlanır."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Bir sayfa girin ve “{run}” düğmesine basın",
+          "body": "Kendi adresiniz hazır yazılı; istediğiniz sayfayı girebilirsiniz. AI bu sayfayı açıp okuyabiliyor mu, kontrol ederiz."
+        },
+        "open": {
+          "title": "Bir sonucu açın",
+          "body": "Denetlenen sayfalar {pages} sekmesinde. Ayrıntılarını görmek için birine basın."
+        },
+        "example": {
+          "title": "Sonuç böyle görünür",
+          "body": "Henüz gösterilecek bir sonuç yok. Bir sayfa denetlendiğinde puanını ve düzeltilecekleri böyle görürsünüz."
+        },
+        "score": {
+          "title": "Sayfanın puanı",
+          "body": "Geçenler, dikkat isteyenler ve kalanlar burada sayılır."
+        },
+        "fixes": {
+          "title": "Ayrıntılar aşağıda",
+          "body": "Neyi düzelteceğinizi ve her bölümün puanını görün. Başarısız olanlardan başlayın."
+        },
+        "bulk": {
+          "title": "Birçok sayfayı birlikte denetleyin",
+          "body": "{issues} sekmesinde sayfaları işaretleyip hepsini birlikte başlatın. En üstteki kutu listenin tamamını seçer."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Örnek",
+      "ok": "AI botları sayfayı açabiliyor",
+      "warn": "İlk paragraf soruyu cevaplamıyor",
+      "bad": "Sayfada yazar ve tarih yok"
     }
   },
   "onboardingGuide": {

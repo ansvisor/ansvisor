@@ -36076,7 +36076,61 @@
           "title": "Scrol omlaag voor de details",
           "body": "Uw concurrenten, de platforms en uw onderwerpen staan op deze pagina. Kom terug wanneer u wilt."
         }
+      },
+      "content": {
+        "new": {
+          "title": "Nieuwe ideeën beginnen hier",
+          "body": "Kansen zijn de gaten in de antwoorden van AI. Nieuwe komen vanzelf; met deze knop vraag je er meer aan."
+        },
+        "open": {
+          "title": "Open een kans",
+          "body": "Druk op de titel om te zien waarom die telt en wat je schrijft."
+        },
+        "brief": {
+          "title": "Eerst de briefing",
+          "body": "‘{brief}’ zet op een rij wat de pagina moet behandelen. Geef het aan je schrijver of ga meteen verder."
+        },
+        "send": {
+          "title": "Werk je met eigen tools?",
+          "body": "Via dit menu stuur je de kans met een webhook naar je eigen systeem."
+        },
+        "write": {
+          "title": "Laat het schrijven",
+          "body": "‘{write}’ maakt de briefing en het concept samen. Zonder jou wordt niets gepubliceerd.\nDeze stap is klaar als je een pagina hebt verbeterd, een nieuwe hebt geschreven en een FAQ hebt gemaakt."
+        }
+      },
+      "audit": {
+        "run": {
+          "title": "Vul een pagina in en druk op ‘{run}’",
+          "body": "Je eigen adres staat er al; je kunt elke pagina invullen. We controleren of AI de pagina kan openen, lezen en gebruiken."
+        },
+        "open": {
+          "title": "Open een resultaat",
+          "body": "Gecontroleerde pagina’s staan onder {pages}. Druk op een pagina voor de details."
+        },
+        "example": {
+          "title": "Zo ziet een resultaat eruit",
+          "body": "Er is nog geen resultaat. Zodra een pagina is gecontroleerd, zie je de score en wat je moet verbeteren, zoals hier."
+        },
+        "score": {
+          "title": "De score van de pagina",
+          "body": "Hier wordt geteld wat goed is, wat aandacht vraagt en wat niet slaagt."
+        },
+        "fixes": {
+          "title": "De details staan hieronder",
+          "body": "Zie wat je moet verbeteren en de score van elk onderdeel. Begin met wat niet slaagt."
+        },
+        "bulk": {
+          "title": "Controleer veel pagina’s tegelijk",
+          "body": "Vink onder {issues} de pagina’s aan en start ze samen. Het bovenste vakje vinkt de hele lijst aan."
+        }
       }
+    },
+    "exampleAudit": {
+      "label": "Voorbeeld",
+      "ok": "AI-bots kunnen de pagina openen",
+      "warn": "De eerste alinea beantwoordt de vraag niet",
+      "bad": "Geen auteur of datum op de pagina"
     }
   },
   "onboardingGuide": {

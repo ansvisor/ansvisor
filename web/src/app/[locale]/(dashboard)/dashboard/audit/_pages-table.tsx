@@ -319,6 +319,7 @@ export function AuditPagesTable({
               <TableHead className="w-8 pe-0">
                 <Checkbox
                   aria-label={t('pages.selectAll')}
+                  data-guide="audit-ticks"
                   disabled={selectable.length === 0}
                   checked={
                     ticked === 0 ? false : ticked === selectable.length ? true : 'indeterminate'
@@ -401,6 +402,7 @@ export function AuditPagesTable({
                         <TableCell className="max-w-0">
                           <Link
                             href={`/dashboard/audit/${page.auditId}`}
+                            data-guide="audit-result"
                             onClick={(e) => e.stopPropagation()}
                             title={page.url}
                             className="block truncate font-medium hover:underline"

@@ -16,13 +16,19 @@ A new brand's first seven days are ten small steps in a bar at the top of every 
 
 ## How a step works
 
-On the first four steps' pages, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished. Nothing is ever pressed for you.
+On the pages of the first four steps, **Content** and **Audit**, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished. Nothing is ever pressed for you.
 
 ## Keywords and suggestions
 
 **Keywords** opens the window for your own list: type or paste one keyword per line, press **Group keywords**, then have prompts written. No list? Press *I have no keyword list, let me pick from ready suggestions*.
 
 On **Suggestions**, press **+** on the questions that fit you. AI is asked each one right away. The bar under the list counts to 25, or as many as your plan tracks, and then how many AI has answered.
+
+## Content and Audit
+
+**Content** starts at **New opportunities**, then asks you to open an opportunity. In its panel you see **Build brief**, the menu that sends it to your own system by webhook, and **Write this**.
+
+**Audit** starts at the address field: enter a page and press **Run Audit**. Next come the result's score and what to fix, then how to tick many pages and audit them together. With no result yet, or when the page can't be read, you see one marked **Example**.
 
 ## If you already have a prompt list
 

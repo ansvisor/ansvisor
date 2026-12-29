@@ -1,3 +1,4 @@
+import messages from '../../../messages/en.json';
 import { describe, expect, it } from 'vitest';
 import {
   FIRST_WEEK_STEPS,
@@ -6,7 +7,9 @@ import {
   firstWeekSteps,
   inFirstWeek,
   nextOpenStep,
+  onStepHome,
   onWeekPage,
+  WEEK_PLACES,
   type FirstWeekFacts,
 } from './first-week';
 
@@ -85,5 +88,17 @@ describe('the first week', () => {
     expect(onWeekPage('keywords', '/dashboard/prompts/suggestions')).toBe(true);
     expect(onWeekPage('tracked', '/dashboard/prompts')).toBe(true);
     expect(onWeekPage('content', '/dashboard/content/faqs')).toBe(false);
+    // An audit's result is one of the audit step's pages, though not its own.
+    expect(onWeekPage('audit', '/dashboard/audit/a1')).toBe(true);
+    expect(onStepHome('audit', '/dashboard/audit/a1')).toBe(false);
+    expect(onWeekPage('audit', '/dashboard/audits')).toBe(false);
+  });
+
+  it('has words for every card in English', () => {
+    const words = messages.firstWeek.stops as Record<string, Record<string, unknown>>;
+    for (const step of FIRST_WEEK_STEPS)
+      for (const stop of WEEK_PLACES[step].stops)
+        for (const key of [stop.key, ...(stop.instead ? [stop.instead.key] : [])])
+          expect(words[step]?.[key], `${step}.${key}`).toBeTruthy();
   });
 });

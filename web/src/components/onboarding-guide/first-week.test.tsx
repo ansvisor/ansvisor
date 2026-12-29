@@ -209,6 +209,87 @@ describe('FirstWeek', () => {
     expect(current()).toBe('suggestions');
   });
 
+  it('goes from an opportunity to the buttons in its panel', async () => {
+    openWeekStep('b1', 'content');
+    await show(
+      '/dashboard/content',
+      '<button data-guide="new-opportunities">New</button><button data-guide="opportunity">Idea</button>',
+    );
+    expect(card()!.textContent).toContain('New ideas start here');
+    await press('Next');
+    await wait();
+    expect(card()!.textContent).toContain('Open an opportunity');
+    document
+      .querySelector('main')!
+      .insertAdjacentHTML('beforeend', '<button data-guide="opportunity-brief">Brief</button>');
+    await press('Idea');
+    await wait();
+    expect(card()!.textContent).toContain('“Build brief” lists');
+  });
+
+  const AUDIT = '/dashboard/audit';
+  const FIELD =
+    '<div data-guide="audit-run"><input type="url" /><button data-action="audit.run">Run</button></div>';
+
+  it('goes on from the audit field by its button or Enter, not by typing in it', async () => {
+    openWeekStep('b1', 'audit');
+    await show(AUDIT, FIELD);
+    expect(card()!.textContent).toContain('press “Run Audit”');
+    const input = document.querySelector('input')!;
+    await act(async () => input.click());
+    await wait();
+    expect(card()!.textContent).toContain('press “Run Audit”');
+    await act(async () =>
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
+    );
+    await wait(3_900);
+    expect(card()!.textContent).not.toContain('press “Run Audit”');
+  });
+
+  it('shows an example, marked as one, when there is no result yet', async () => {
+    openWeekStep('b1', 'audit');
+    setWeek('b1', { stop: 1 });
+    await show(AUDIT, FIELD);
+    expect(card()).toBeNull();
+    await wait(3_900);
+    const example = card()!.querySelector('[data-slot="example-audit"]');
+    expect(example!.textContent).toContain('Example');
+  });
+
+  it("goes through a result's parts though the step is done, then back for many pages", async () => {
+    openWeekStep('b1', 'audit');
+    setWeek('b1', { stop: 1 });
+    await show(
+      `${AUDIT}/a1`,
+      '<div data-guide="audit-score"></div><div data-guide="audit-fixes"></div>',
+    );
+    expect(card()!.textContent).toContain('The page’s score');
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, audited: true });
+    await wait(FACTS_POLL_MS);
+    expect(current()).toBe('audit');
+    await press('Next');
+    await wait();
+    expect(card()!.textContent).toContain('The details are below');
+    expect(nav.push).not.toHaveBeenCalled();
+    await press('Next');
+    expect(nav.push).toHaveBeenCalledWith(`${AUDIT}?tab=issues`);
+    await show(AUDIT, '<button data-guide="audit-ticks"></button>');
+    expect(card()!.textContent).toContain('Audit many pages at once');
+    await press('Got it');
+    await wait();
+    expect(current()).not.toBe('audit');
+  });
+
+  it('goes on to many pages when the page could not be read', async () => {
+    openWeekStep('b1', 'audit');
+    setWeek('b1', { stop: 1 });
+    await show(`${AUDIT}/a1`, '<div data-testid="audit-failed"></div>');
+    await wait(3_900);
+    expect(card()!.querySelector('[data-slot="example-audit"]')).not.toBeNull();
+    await press('Next');
+    expect(nav.push).toHaveBeenCalledWith(`${AUDIT}?tab=issues`);
+  });
+
   it('is put away by the ×, and its cards alone by Close', async () => {
     openWeekStep('b1', 'suggestions');
     await show(SUGGESTIONS, '<button data-guide="pick">+</button>');
