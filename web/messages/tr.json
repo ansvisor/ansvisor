@@ -21009,7 +21009,7 @@
         "doneToast": "Anahtar kelimelerinizden {count, plural, one {# prompt} other {# prompt}} yazıldı",
         "runningTitle": "{file} üzerinde çalışılıyor",
         "pastedList": "listeniz",
-        "stepWriting": "Prompt’lar yazılıyor: {groups} gruptan {written} tanesi tamamlandı. Bu sayfadan ayrılabilirsiniz.",
+        "stepWriting": "Prompt’lar yazılıyor: {groups} gruptan {written} tanesi tamamlandı.",
         "doneTitle": "{groups, plural, one {# anahtar kelime grubu} other {# anahtar kelime grubu}} için {count, plural, one {# prompt} other {# prompt}} yazıldı",
         "doneDetail": "{groups, plural, one {# grupta} other {# grupta}} {keywords, plural, one {# anahtar kelime} other {# anahtar kelime}}",
         "stop": "Durdur",

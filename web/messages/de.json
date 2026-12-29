@@ -21021,7 +21021,7 @@
         "doneToast": "{count, plural, one {# Prompt} other {# Prompts}} aus Ihren Keywords geschrieben",
         "runningTitle": "{file} wird verarbeitet",
         "pastedList": "Ihre Liste",
-        "stepWriting": "Prompts werden geschrieben: {written} von {groups} Gruppen fertig. Sie können diese Seite verlassen.",
+        "stepWriting": "Prompts werden geschrieben: {written} von {groups} Gruppen fertig.",
         "doneTitle": "{count, plural, one {# Prompt} other {# Prompts}} für {groups, plural, one {# Keyword-Gruppe} other {# Keyword-Gruppen}} geschrieben",
         "doneDetail": "{keywords, plural, one {# Keyword} other {# Keywords}} in {groups, plural, one {# Gruppe} other {# Gruppen}}",
         "stop": "Stoppen",

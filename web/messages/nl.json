@@ -21017,7 +21017,7 @@
         "doneToast": "{count, plural, one {# prompt} other {# prompts}} geschreven op basis van je zoekwoorden",
         "runningTitle": "Bezig met {file}",
         "pastedList": "je lijst",
-        "stepWriting": "Prompts schrijven: {written} van {groups} groepen klaar. Je kunt deze pagina verlaten.",
+        "stepWriting": "Prompts schrijven: {written} van {groups} groepen klaar.",
         "doneTitle": "{count, plural, one {# prompt} other {# prompts}} geschreven voor {groups, plural, one {# zoekwoordgroep} other {# zoekwoordgroepen}}",
         "doneDetail": "{keywords, plural, one {# zoekwoord} other {# zoekwoorden}} in {groups, plural, one {# groep} other {# groepen}}",
         "stop": "Stoppen",

@@ -21019,7 +21019,7 @@
         "doneToast": "{count, plural, one {# prompt escrito} other {# prompts escritos}} a partir das suas palavras-chave",
         "runningTitle": "Processando {file}",
         "pastedList": "sua lista",
-        "stepWriting": "Escrevendo prompts: {written} de {groups} grupos concluídos. Você pode sair desta página.",
+        "stepWriting": "Escrevendo prompts: {written} de {groups} grupos concluídos.",
         "doneTitle": "{count, plural, one {# prompt escrito} other {# prompts escritos}} para {groups, plural, one {# grupo de palavras-chave} other {# grupos de palavras-chave}}",
         "doneDetail": "{keywords, plural, one {# palavra-chave} other {# palavras-chave}} em {groups, plural, one {# grupo} other {# grupos}}",
         "stop": "Parar",
