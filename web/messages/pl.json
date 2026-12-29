@@ -30965,15 +30965,14 @@
         },
         "site_audit": {
           "name": "Audyt witryny",
-          "note": "Ustawienie klienta: Ustawienia › Audyt witryny",
+          "note": "Limit obejmuje też audyty uruchamiane przez klienta. Wyłączenie zatrzymuje tylko automatyczne.",
           "runs": "Według harmonogramu klienta"
         }
       },
       "noCap": "Bez limitu",
       "capLabel": "Limit miesięczny dla {job}",
       "switchLabel": "{job} włączone",
-      "perBrand": "Dla każdej marki",
-      "customer": "Klient",
+      "sentimentOff": "Wyłączone dla {off} z {total} marek · ustaw dla marki",
       "footer": "Wył.: zadanie nie jest uruchamiane dla tego konta. Limit zatrzymuje je do końca miesiąca (szanse, zadania lub uruchomienia, zależnie od tego, co liczy dane zadanie). Samym śledzeniem steruje przycisk Zatrzymaj przy każdej marce.",
       "save": "Zapisz",
       "saving": "Zapisywanie…",
@@ -31045,6 +31044,8 @@
       "saved": "{limit}: ustawiono {value}.",
       "reset": "{limit}: przywrócono wartość domyślną planu.",
       "note": "Obniżenie limitu nie usuwa niczego, co klient już dodał; nie może on dodać więcej, dopóki nie zejdzie poniżej limitu. Kupione dodatki są doliczane.",
+      "platformsPick": "Platformy, które to konto może śledzić",
+      "platformsHint": "Są proponowane nowym promptom. Prompt zachowuje swoje platformy: usunięta tutaj nie jest odpytywana od następnego uruchomienia, a dodaną trzeba wybrać dla danego promptu.",
       "rows": {
         "maxBrands": "Marki",
         "maxPrompts": "Prompty",

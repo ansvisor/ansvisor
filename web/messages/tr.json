@@ -30963,15 +30963,14 @@
         },
         "site_audit": {
           "name": "Site Denetimi",
-          "note": "Müşteri ayarı: Ayarlar › Site Denetimi",
+          "note": "Sınır, müşterinin başlattığı denetimleri de sayar. Kapatmak yalnızca otomatik olanları durdurur.",
           "runs": "Müşterinin belirlediği takvimle"
         }
       },
       "noCap": "Sınır yok",
       "capLabel": "{job} için aylık sınır",
       "switchLabel": "{job} açık",
-      "perBrand": "Marka bazında",
-      "customer": "Müşteri",
+      "sentimentOff": "{total} markadan {off} tanesinde kapalı · marka bazında ayarla",
       "footer": "Kapalı: iş bu hesap için çalışmaz. Sınır, işi ayın geri kalanında durdurur (her iş kendi birimiyle sayar: fırsat, görev veya çalışma). Takibin kendisi her markadaki Durdur ile yönetilir.",
       "save": "Kaydet",
       "saving": "Kaydediliyor…",
@@ -31043,6 +31042,8 @@
       "saved": "{limit}: {value} olarak ayarlandı.",
       "reset": "{limit} plan varsayılanına döndü.",
       "note": "Limiti düşürmek, müşterinin daha önce eklediği hiçbir şeyi kaldırmaz; limitin altına inene kadar yenisini ekleyemez. Satın aldığı ek paketler bunun üstüne eklenir.",
+      "platformsPick": "Bu hesabın takip edebileceği platformlar",
+      "platformsHint": "Yeni prompt'lara bunlar önerilir. Mevcut prompt'lar kendi platformlarını korur: buradan kaldırdığınız platform sonraki çalıştırmadan itibaren sorulmaz, eklediğiniz platformun o prompt'ta ayrıca seçilmesi gerekir.",
       "rows": {
         "maxBrands": "Markalar",
         "maxPrompts": "Prompt'lar",

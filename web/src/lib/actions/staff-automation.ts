@@ -5,6 +5,7 @@ import { isChatStaff } from '@/lib/chat/staff';
 import { isUuid } from '@/lib/staff-accounts';
 import {
   parseAutomationSettings,
+  sentimentOn,
   settingsFromStored,
   storedFromSettings,
 } from '@/lib/staff-automation';
@@ -56,9 +57,37 @@ export async function saveAutomationSettings(
   if (error) throw new Error(error.message);
   if (!org) return { ok: false, reason: 'not_found' };
 
-  const before = storedFromSettings(settingsFromStored(org.automation_settings));
+  const { data: brands, error: brandsError } = await supabaseAdmin
+    .from('brands')
+    .select('sentiment_enabled')
+    .eq('organization_id', org.id)
+    .eq('is_demo', false);
+  if (brandsError) throw new Error(brandsError.message);
+
+  // Sentiment is each brand's (00622): turned here, it turns on every brand,
+  // and a brand added later follows the setting (00777). Left as it was, a
+  // brand set by itself on the Sentiment page stays so. The brands go first:
+  // if the setting then fails to save, saving again finishes it.
+  const stored = settingsFromStored(org.automation_settings);
+  const wasOn = sentimentOn(stored, {
+    total: (brands ?? []).length,
+    off: (brands ?? []).filter((b) => b.sentiment_enabled === false).length,
+  });
+  if (settings.sentiment.enabled !== wasOn) {
+    const { error: sentimentError } = await supabaseAdmin
+      .from('brands')
+      .update({ sentiment_enabled: settings.sentiment.enabled })
+      .eq('organization_id', org.id)
+      .eq('is_demo', false);
+    if (sentimentError) throw new Error(sentimentError.message);
+  }
+
+  const before = storedFromSettings(stored);
   const after = storedFromSettings(settings);
-  if (JSON.stringify(before) === JSON.stringify(after)) return { ok: true };
+  if (JSON.stringify(before) === JSON.stringify(after)) {
+    revalidatePath(`/dashboard/admin/accounts/${org.id}`);
+    return { ok: true };
+  }
 
   const { error: updateError } = await supabaseAdmin
     .from('organizations')

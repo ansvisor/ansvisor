@@ -1,4 +1,5 @@
 import type { PlanLimits } from '@/config/plans';
+import { SLOT_PLATFORMS } from '@/config/tracking-slots';
 
 /**
  * The limits Ansvisor staff set per customer on an Enterprise contract set
@@ -14,7 +15,6 @@ import type { PlanLimits } from '@/config/plans';
 export const OVERRIDE_LIMITS = [
   { key: 'maxBrands', max: 1_000 },
   { key: 'maxPrompts', max: 100_000 },
-  { key: 'maxPlatforms', max: 20 },
   { key: 'maxTeamMembers', max: 10_000 },
   { key: 'maxDomainsPerBrand', max: 1_000 },
 ] as const satisfies readonly { key: keyof PlanLimits; max: number }[];
@@ -69,4 +69,50 @@ export function withOverride(
 export function overrideValueOf(raw: unknown, key: OverrideKey): number | null {
   const value = overridesOf(raw)[key];
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/** ChatGPT Shopping runs beside ChatGPT and is never picked by itself. */
+const SHOPPING = 'chatgpt-shopping';
+
+/** The platforms staff may pick for an account, in the order they're offered. */
+export const PICKABLE_PLATFORMS: readonly string[] = SLOT_PLATFORMS.map((p) => p.id);
+
+/**
+ * The platforms staff picked for the account, in the order they're offered:
+ * plan_overrides.allowedScrapers, the list the pickers, the saves and the
+ * nightly run all keep to. Null when the plan's own apply.
+ */
+export function ownPlatformsOf(raw: unknown): string[] | null {
+  const own = overridesOf(raw).allowedScrapers;
+  return Array.isArray(own) ? PICKABLE_PLATFORMS.filter((id) => own.includes(id)) : null;
+}
+
+/** The platforms sent, checked: at least one, each offered; null for anything else. */
+export function parsePlatforms(input: unknown): string[] | null {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  if (!input.every((id) => PICKABLE_PLATFORMS.includes(id))) return null;
+  return PICKABLE_PLATFORMS.filter((id) => input.includes(id));
+}
+
+/**
+ * plan_overrides with the account's platforms set, or given back to the
+ * plan's (null), every other key kept. `maxPlatforms`, the number the app
+ * shows, follows them and the contract's API models.
+ */
+export function withPlatforms(
+  raw: unknown,
+  platforms: readonly string[] | null,
+): Record<string, unknown> | null {
+  const next = overridesOf(raw);
+  if (platforms === null) {
+    delete next.allowedScrapers;
+    delete next.maxPlatforms;
+  } else {
+    const models = Array.isArray(next.allowedModels) ? next.allowedModels.length : 0;
+    next.allowedScrapers = platforms.includes('chatgpt-web')
+      ? [...platforms, SHOPPING]
+      : [...platforms];
+    next.maxPlatforms = platforms.length + models;
+  }
+  return Object.keys(next).length > 0 ? next : null;
 }

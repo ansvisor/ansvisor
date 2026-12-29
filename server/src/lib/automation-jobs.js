@@ -9,6 +9,9 @@ import { logger } from './logger.js';
  * a job with no entry is on with no cap, as before the setting existed.
  * The same keys are in web/src/lib/automation-jobs.ts.
  *
+ * Two more entries are read elsewhere: `site_audit` (applyAuditSetting,
+ * plan-guard.js) and `sentiment`, which the staff page writes to each brand.
+ *
  * What each job counts toward its cap, written by the job itself to
  * `automation_job_usage` as it works:
  * - content_opportunities: opportunities the nightly run wrote;
