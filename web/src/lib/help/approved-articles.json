@@ -6375,7 +6375,7 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nA prompt added with **+** gets its first results with the next daily run. A new brand's first 25 are asked within a minute."
+          "text": "Use the search button (**Search prompts**), at the right of the card's title, to open a box that narrows the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to add a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console, Analytics or ChatGPT follow-ups stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nThe first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others.\n\nA prompt added with **+** gets its first results with the next daily run. A new brand's first 25 are asked within a minute."
         },
         {
           "heading": "Choose where to start",
@@ -6538,7 +6538,7 @@
         },
         {
           "heading": "Track a search as a prompt",
-          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's short description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first."
+          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's short description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first."
         },
         {
           "heading": "Pick the date range",

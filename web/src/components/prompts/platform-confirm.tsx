@@ -26,6 +26,11 @@ type AskPlatforms = (count: number, options?: { keep?: boolean }) => Promise<Pic
 
 const PlatformConfirmContext = createContext<AskPlatforms | null>(null);
 
+/** A brand's platforms picked with its first "+", kept while the dashboard is open. */
+type KeptEngines = { brandId: string; engines: PickedEngines } | null;
+type KeptState = [KeptEngines, (next: KeptEngines) => void];
+const KeptEnginesContext = createContext<KeptState | null>(null);
+
 /** Every platform and API model the plan includes, as chips. */
 function usePlanEngineChoices() {
   const { visibleScrapers, visibleModels } = useAllowedEngines(false);
@@ -59,6 +64,8 @@ export function PlatformConfirmProvider({ children }: { children: React.ReactNod
   const [count, setCount] = useState<number | null>(null);
   const [keep, setKeep] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  const [kept, setKept] = useState<KeptEngines>(null);
+  const keptState = useMemo<KeptState>(() => [kept, setKept], [kept]);
   const resolver = useRef<((value: PickedEngines | null) => void) | null>(null);
 
   const askPlatforms = useCallback<AskPlatforms>(
@@ -80,7 +87,7 @@ export function PlatformConfirmProvider({ children }: { children: React.ReactNod
 
   return (
     <PlatformConfirmContext.Provider value={askPlatforms}>
-      {children}
+      <KeptEnginesContext.Provider value={keptState}>{children}</KeptEnginesContext.Provider>
       <Dialog
         open={count !== null}
         onOpenChange={(open) => {
@@ -126,4 +133,33 @@ export function usePlatformConfirm(): { askPlatforms: AskPlatforms } {
     [choices],
   );
   return { askPlatforms: ask ?? fallback };
+}
+
+/**
+ * For a list whose prompts are added one by one with "+": the platforms are
+ * asked with the first one and kept for the rest of the visit (owner,
+ * 2026-12-29), so adding ten asks once. `labels` names the ones kept, empty
+ * before; `change` asks again, for the next prompts. Another brand has its own.
+ */
+export function usePlatformsOnce(brandId: string) {
+  const { askPlatforms } = usePlatformConfirm();
+  const local = useState<KeptEngines>(null);
+  const [kept, setKept] = useContext(KeptEnginesContext) ?? local;
+  const engines = kept?.brandId === brandId ? kept.engines : null;
+  const ask = async (count: number, options?: { keep?: boolean }) => {
+    const picked = await askPlatforms(count, options);
+    if (picked) setKept({ brandId, engines: picked });
+    return picked;
+  };
+  return {
+    labels: engines ? engineLabels(engines) : [],
+    pick: async (count: number) => engines ?? (await ask(count)),
+    change: () => ask(1, { keep: true }),
+  };
+}
+
+/** The platforms and API models by name, in the order the app lists them. */
+export function engineLabels({ platforms, models }: PickedEngines): string[] {
+  const on = new Set([...platforms, ...models]);
+  return [...PROMPT_SCRAPERS, ...ALL_MODELS].filter((e) => on.has(e.id)).map((e) => e.label);
 }

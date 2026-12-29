@@ -1,9 +1,9 @@
 'use client';
 
-import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
+import { engineLabels, usePlatformsOnce } from '@/components/prompts/platform-confirm';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import {
@@ -192,6 +192,9 @@ export function QueryFanoutTab({
   // instead, and the intents (an AI call the API refuses then) aren't asked.
   const { guard, isLocked } = useUpgradeGate();
   const t = useTranslations('prompts.fanout');
+  // The words for the platforms kept, shared with Prompt Suggestions.
+  const tPicks = useTranslations('prompts.suggestions.firstPrompts');
+  const format = useFormatter();
   const tHeader = useTranslations('prompts.header');
   const tActions = useTranslations('readOnly.actions');
   const brandSlug = useBrandStore(
@@ -441,10 +444,11 @@ export function QueryFanoutTab({
     return () => clearTimeout(timer);
   }, [isLocked, loading, view, filteredSubQueries, pager.start, pager.end, classifyOpened]);
 
-  const { askPlatforms } = usePlatformConfirm();
+  // Asked with the first search tracked, kept for the next ones.
+  const once = usePlatformsOnce(brandId);
   async function handleTrack(query: string) {
     // The platforms first (owner, 2026-12-23): nothing starts until picked.
-    const engines = await askPlatforms(1);
+    const engines = await once.pick(1);
     if (!engines) return;
     setAddingKey(query.toLowerCase());
     try {
@@ -455,7 +459,12 @@ export function QueryFanoutTab({
         return;
       }
       if (!showWaiting('fanout', 0, result.waiting ? 1 : 0)) {
-        toast.success(t('tracked'));
+        toast.success(t('tracked'), {
+          description: tPicks('platforms', {
+            platforms: format.list(engineLabels(engines), { type: 'conjunction' }),
+          }),
+          action: { label: tPicks('change'), onClick: () => void once.change() },
+        });
       }
       room.reload();
       setData((prev) => {

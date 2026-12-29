@@ -68,7 +68,7 @@ When the tab has no searches, the icon is faded and says why.
 
 ## Track a search as a prompt
 
-Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.
+Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.
 
 Each search you track uses one of your plan's prompt locations; a line under the tab's short description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first.
 

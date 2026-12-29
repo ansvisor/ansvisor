@@ -127,6 +127,8 @@ Use the search button (**Search prompts**), at the right of the card's title, to
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
+The first **+** asks which platforms to use; the next ones use the same, and **Change** in the note picks others.
+
 A prompt added with **+** gets its first results with the next daily run. A new brand's first 25 are asked within a minute.
 
 ## Choose where to start

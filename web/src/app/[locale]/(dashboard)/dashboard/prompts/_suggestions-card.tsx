@@ -148,7 +148,7 @@ import type { LockedPreview } from '@/lib/prompts/locked-preview';
 import { useAllowedEngines } from './_prompt-defaults';
 import { AddChoice } from '@/components/prompts/add-choice';
 import { PlatformChips } from '@/components/prompts/platform-chips';
-import { usePlatformConfirm, type PickedEngines } from '@/components/prompts/platform-confirm';
+import { engineLabels, usePlatformsOnce } from '@/components/prompts/platform-confirm';
 import { isWritingRefusal } from '@/lib/prompts/writing-limits';
 import { TrialPlansDialog } from '@/components/billing/trial-plans-dialog';
 import { firstPromptsGoal, isNewBrand, pickTheRest } from '@/lib/onboarding/first-prompts';
@@ -523,7 +523,8 @@ export function SuggestionsCard({
     setConfirmAdd(true);
   };
   const [adding, setAdding] = useState(false);
-  const { askPlatforms } = usePlatformConfirm();
+  // Asked with the first "+", kept for the next ones.
+  const once = usePlatformsOnce(brandId);
   // The plan's prompt locations left, read once for the card and again after an add.
   const room = usePromptRoom(brandId);
   // A trial without a card at its limit: "+" opens the plans, for an admin.
@@ -542,14 +543,6 @@ export function SuggestionsCard({
   const firstGoal = firstPromptsGoal(room.max);
   const firstPicked = (tracked ?? 0) + addedSince.count;
   const pickingFirst = countsFirst && firstPicked < firstGoal;
-  // Asked with the first prompt, and kept for the rest of the first ones.
-  const [firstEngines, setFirstEngines] = useState<PickedEngines | null>(null);
-  const askFirst = async (n: number) => {
-    if (pickingFirst && firstEngines) return firstEngines;
-    const picked = await askPlatforms(n);
-    if (picked && pickingFirst) setFirstEngines(picked);
-    return picked;
-  };
   // Add All saved some waiting for a spot, the plan's prompt locations full.
   const [limitNote, setLimitNote] = useState<{ added: number; waiting: number } | null>(null);
   const tWaiting = useTranslations('prompts.waiting');
@@ -1127,7 +1120,7 @@ export function SuggestionsCard({
     const missing = Math.min(firstGoal - firstPicked, room.left ?? Infinity);
     const rest = pickTheRest(pickable, missing);
     if (rest.length === 0) return;
-    const engines = await askFirst(rest.length);
+    const engines = await once.pick(rest.length);
     if (!engines) return;
     track('first_prompts_picked_for_me', { count: rest.length });
     await trackIds(
@@ -1144,7 +1137,7 @@ export function SuggestionsCard({
       setPlansOpen(true);
       return;
     }
-    const engines = await askFirst(1);
+    const engines = await once.pick(1);
     if (!engines) return;
     setPendingId(s.id);
     startTransition(async () => {
@@ -1165,10 +1158,15 @@ export function SuggestionsCard({
         room.reload();
         if (!result.waiting) countAdded(1);
         if (!showWaiting('suggestion', 0, result.waiting ? 1 : 0)) {
-          toast.success(
-            t('addOneDone'),
-            pickingFirst ? { description: t('firstPrompts.asking') } : undefined,
-          );
+          toast.success(t('addOneDone'), {
+            description: [
+              ...(pickingFirst ? [t('firstPrompts.asking')] : []),
+              t('firstPrompts.platforms', {
+                platforms: formatBatch.list(engineLabels(engines), { type: 'conjunction' }),
+              }),
+            ].join(' '),
+            action: { label: t('firstPrompts.change'), onClick: () => void once.change() },
+          });
         }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : t('addOneFailed'));
@@ -2048,20 +2046,9 @@ export function SuggestionsCard({
               brandId={brandId}
               picked={firstPicked}
               goal={firstGoal}
-              platforms={
-                firstEngines
-                  ? [...PROMPT_SCRAPERS, ...ALL_MODELS]
-                      .filter((e) =>
-                        [...firstEngines.platforms, ...firstEngines.models].includes(e.id),
-                      )
-                      .map((e) => e.label)
-                  : []
-              }
+              platforms={once.labels}
               busy={adding}
-              onPlatforms={async () => {
-                const next = await askPlatforms(1, { keep: true });
-                if (next) setFirstEngines(next);
-              }}
+              onPlatforms={() => void once.change()}
               onPickRest={
                 pickable.length > 0
                   ? guard(() => void handlePickRest(), { action: tActions('addPrompts') })
