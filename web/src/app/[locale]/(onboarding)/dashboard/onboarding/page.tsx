@@ -50,6 +50,7 @@ import { fromToolOf, importSkipped, rememberImportSkipped } from '@/lib/signup-f
 import type { ImportTool } from '@/lib/import-tools';
 import { bringPrompts, waitingPicks } from '@/lib/onboarding/brought-prompts';
 import type { CollectedImport } from '@/components/prompts/bulk-import-prompts';
+import { useTargetMarket } from '@/hooks/use-target-market';
 import { regionLabel } from '@/lib/region';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
@@ -255,9 +256,8 @@ export default function OnboardingPage() {
   const [description, setDescription] = useState('');
 
   // Step 2
-  const [region, setRegion] = useState('US');
+  const { region, language, pickRegion, pickLanguage } = useTargetMarket(website);
   const [usState, setUsState] = useState('');
-  const [language, setLanguage] = useState('en');
 
   // Intermediate state
   const [createdBrand, setCreatedBrand] = useState<Brand | null>(null);
@@ -871,9 +871,9 @@ export default function OnboardingPage() {
             setBrandName(mapped.name);
             setWebsite(mapped.domains[0]?.domain || '');
             setDescription(mapped.description || '');
-            setRegion(mapped.region || 'US');
+            pickRegion(mapped.region || 'US');
             setUsState(mapped.state || '');
-            setLanguage(mapped.language || 'en');
+            pickLanguage(mapped.language || 'en');
 
             const topics = await getTopics(mapped.id);
             if (topics.length > 0 || importSkipped(mapped.id)) setImportAsked(true);
@@ -931,7 +931,7 @@ export default function OnboardingPage() {
       }
     }
     checkResume();
-  }, [router, addBrand, setActiveBrand]);
+  }, [router, addBrand, setActiveBrand, pickRegion, pickLanguage]);
 
   // Fire `onboarding_step_viewed` whenever the wizard advances (or resumes).
   // This is the funnel surface — PostHog will compute drop-off between any
@@ -1981,7 +1981,7 @@ export default function OnboardingPage() {
                     options={countryOptions(locale, region)}
                     value={region}
                     onChange={(v) => {
-                      setRegion(v);
+                      pickRegion(v);
                       if (v !== 'US') setUsState('');
                     }}
                     searchPlaceholder={tMarket('searchCountries')}
@@ -2008,7 +2008,7 @@ export default function OnboardingPage() {
                     id="language"
                     options={languageOptions(locale, language)}
                     value={language}
-                    onChange={setLanguage}
+                    onChange={pickLanguage}
                     searchPlaceholder={tMarket('searchLanguages')}
                     emptyText={tMarket('empty')}
                     className={cn(SETUP_FIELD_CLASS, 'w-full')}

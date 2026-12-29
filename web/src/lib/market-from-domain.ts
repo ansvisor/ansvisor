@@ -1,3 +1,4 @@
+import { ALL_LANGUAGE_CODES } from '@/config/markets';
 import type { LanguageCode, RegionCode } from '@/config/prompt-options';
 
 /**
@@ -89,6 +90,18 @@ export function regionFromDomain(website: string): RegionCode | null {
 /** The main language of a region the step offers. */
 export function languageForRegion(region: RegionCode): LanguageCode {
   return REGION_LANGUAGES[region];
+}
+
+/** The main language of any country in the market list; English where it isn't known. */
+export function mainLanguageOf(region: string): string {
+  const own = (REGION_LANGUAGES as Readonly<Record<string, string>>)[region];
+  if (own) return own;
+  try {
+    const { language } = new Intl.Locale(`und-${region}`).maximize();
+    return ALL_LANGUAGE_CODES.includes(language) ? language : DEFAULT_MARKET.language;
+  } catch {
+    return DEFAULT_MARKET.language;
+  }
 }
 
 /**
