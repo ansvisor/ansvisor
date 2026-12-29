@@ -210,6 +210,23 @@ describe('pageDecay', () => {
     const { days, cited } = period([...Array(7).fill(2), ...Array(14).fill(0)]);
     expect(pageDecay([...days].reverse(), cited)?.peakDay).toBe(dayAt(6));
   });
+
+  it('is no fall when the platform only cites fewer pages', () => {
+    const { days, cited } = period([
+      ...Array(14).fill(6),
+      ...Array(7).fill(6),
+      ...Array(7).fill(2),
+    ]);
+    const at = (share: number) =>
+      new Map([...cited].map(([day, n]) => [day, day >= dayAt(21) ? n : n * share]));
+    expect(pageDecay(days, cited)?.status).toBe('fading');
+    // A third of the links an answer now: the page keeps its place.
+    expect(pageDecay(days, cited, at(1 / 3))).toBeNull();
+    // It lost more than its platform did; the numbers stay the ones counted.
+    expect(pageDecay(days, cited, at(0.8))).toMatchObject({ peakCitations: 42, nowCitations: 14 });
+    // Too few citations at today's level to say anything.
+    expect(pageDecay(days, cited, at(0.05))).toBeNull();
+  });
 });
 
 describe('fillDays', () => {

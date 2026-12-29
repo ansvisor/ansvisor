@@ -170,7 +170,7 @@ In a page's details, **Where it rose** lists each prompt and platform that cites
 - **Decline**: how far it fell from its best week, and in how many days.
 - **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
 
-A page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged.
+A page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall, nor does a platform citing fewer pages in every answer. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged.
 
 ## A falling page's details
 

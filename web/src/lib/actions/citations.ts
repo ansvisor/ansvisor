@@ -1958,6 +1958,8 @@ export async function getCitationDecay(
       title: string | null;
       days: string[];
       counts: number[];
+      /** At each platform's level of the latest 7 tracking days (00784). */
+      levels?: number[];
     }[];
   };
 
@@ -1967,7 +1969,10 @@ export async function getCitationDecay(
   const pages: CitationDecayPage[] = [];
   for (const row of data.urls ?? []) {
     const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
-    const decay = pageDecay(days, cited);
+    const levels = row.levels
+      ? new Map(row.days.map((day, i) => [day, Number(row.levels?.[i] ?? 0)]))
+      : cited;
+    const decay = pageDecay(days, cited, levels);
     if (!decay) continue;
     const domain = normalizeDomain(row.domain);
     pages.push({

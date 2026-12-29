@@ -155,7 +155,11 @@ async function stoppedOwnedPages(ctx) {
   for (const row of read?.urls ?? []) {
     if (!isOwn(row.url)) continue;
     const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
-    const decay = pageDecay(days, cited, rule);
+    // At the platforms' own level (00784): one that cites less is no loss.
+    const levels = row.levels
+      ? new Map(row.days.map((day, i) => [day, Number(row.levels[i] ?? 0)]))
+      : cited;
+    const decay = pageDecay(days, cited, rule, levels);
     if (decay?.status === 'stopped') {
       stopped.push({
         url: row.url,

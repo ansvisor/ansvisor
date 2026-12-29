@@ -80,3 +80,24 @@ describe("00781 opens a page's details by its addresses' ids", () => {
     expect(DETAIL).toMatch(/c\.url_id = any \(v_url_ids\) and c\.brand_id = p_brand_id/);
   });
 });
+
+describe('00784 a platform that cites less is no fall', () => {
+  const name = readdirSync(dir).find((each) => each.startsWith('00784_'))!;
+  const NEXT = readFileSync(`${dir}/${name}`, 'utf8')
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ');
+
+  it('changes the list only, still for the brand’s own people', () => {
+    expect(NEXT.match(/create or replace function public\.\w+/g)).toEqual([
+      'create or replace function public.citation_url_decay',
+    ]);
+    expect(NEXT).toMatch(/not public\.can_access_brand\(p_brand_id\) then return null;/);
+    expect(NEXT).toMatch(/revoke execute on function [^;]* from public, anon;/);
+  });
+
+  it('gives the citations at each platform’s level, sites and pages apart', () => {
+    expect(NEXT).toContain("'levels', to_jsonb(pp.levels)");
+    expect(NEXT).toMatch(/s\.platform = c\.platform and s\.site = pu\.site/);
+    expect(NEXT).toMatch(/when l\.day >= v_now then 1 when n\.answers is null then 0/);
+  });
+});
