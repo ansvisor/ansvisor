@@ -123,7 +123,7 @@ describe('DashboardPreview', () => {
     expect(classes(title)).toEqual(expect.arrayContaining(NAV_GROUP_TITLE.split(' ')));
     // The (i) as a picture: nothing in the preview can be pressed.
     expect(title?.parentElement?.querySelector('svg')).not.toBeNull();
-    expect(container.querySelector('aside [data-slot="info-tip"]')).toBeNull();
+    expect(container.querySelector('aside [data-action="menu.aboutGroup"]')).toBeNull();
     expect(container.querySelector('aside [data-preview-foot]')?.textContent).toBe(
       'ChatIntegrationsMCPGuide',
     );

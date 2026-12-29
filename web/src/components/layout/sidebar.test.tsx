@@ -1005,14 +1005,18 @@ describe('Sidebar', () => {
       expect(title.tagName).toBe('SPAN');
       expect(title.textContent).toBe('Analytics & Data');
       // Beside each title, an (i) says what the group helps a team do; no line under it.
-      const about = (name: string) => {
-        const button = container.querySelector(`button[aria-label="About ${name}"]`)!;
-        return document.getElementById(button.getAttribute('aria-describedby')!)!;
-      };
-      expect(about('Analytics & Data').textContent).toBe('Track · measure · discover');
-      expect(about('Analytics & Data').hidden).toBe(true);
-      expect(about('Execution').textContent).toBe('Act · improve · win');
-      expect(container.querySelector('[data-nav-group-hint]')).toBeNull();
+      const hint = (group: string) => document.querySelector(`[data-nav-group-hint="${group}"]`);
+      expect(hint('Analytics')).toBeNull();
+      for (const [group, name, words] of [
+        ['Analytics', 'Analytics & Data', 'Track · measure · discover'],
+        ['Execution', 'Execution', 'Act · improve · win'],
+      ]) {
+        const about = container.querySelector<HTMLElement>(`button[aria-label="About ${name}"]`)!;
+        await act(async () => about.click());
+        expect(hint(group)?.textContent).toBe(words);
+        expect(container.contains(hint(group))).toBe(false);
+        await act(async () => about.click());
+      }
       // As written, not in capitals (owner, 30 Dec 2026).
       expect(title.className).not.toContain('uppercase');
       // Near-black and semibold in light mode (option D), gold in dark.

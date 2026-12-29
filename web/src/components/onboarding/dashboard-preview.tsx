@@ -209,7 +209,7 @@ export function DashboardPreview({
                   group={group.title}
                   label={getDashboardNavGroupLabel(group.title, t)}
                   hint={getDashboardNavGroupHint(group.title, t)}
-                  mode="still"
+                  still
                   className="px-2"
                 />
               )}

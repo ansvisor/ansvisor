@@ -202,7 +202,6 @@ export function MobileNav() {
                       group={group.title}
                       label={getDashboardNavGroupLabel(group.title, t)}
                       hint={getDashboardNavGroupHint(group.title, t)}
-                      mode="tap"
                       className="px-3"
                     />
                   )}

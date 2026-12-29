@@ -18,20 +18,11 @@ function TooltipContent({
   children,
   side = 'top',
   sideOffset = 6,
-  align,
-  anchor,
   ...props
-}: TooltipPrimitive.Popup.Props &
-  Pick<TooltipPrimitive.Positioner.Props, 'side' | 'sideOffset' | 'align' | 'anchor'>) {
+}: TooltipPrimitive.Popup.Props & Pick<TooltipPrimitive.Positioner.Props, 'side' | 'sideOffset'>) {
   return (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        anchor={anchor}
-        className="isolate z-50"
-      >
+      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className="isolate z-50">
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
