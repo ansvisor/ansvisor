@@ -53,8 +53,9 @@ import { demoWriter } from './write.js';
  * 14: The countries the feed says its products are sold in (Readiness, #3856).
  * 15: The currency Google Analytics' revenue is in (00755).
  * 16: Where in each answer the brand and its rivals first appear (00792).
+ * 17: Whether it names them in a list, a sentence or a table (00793).
  */
-export const DEMO_VERSION = 16;
+export const DEMO_VERSION = 17;
 
 /**
  * Data older than this is rebuilt, so the demo's latest run stays recent. A

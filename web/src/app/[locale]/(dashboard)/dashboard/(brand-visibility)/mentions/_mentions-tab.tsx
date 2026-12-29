@@ -24,7 +24,6 @@ import {
   type MentionsList,
   type MentionsTableState,
 } from '@/lib/mentions-list';
-import { ANSWER_PLACES } from '@/lib/answer-place';
 import { writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { listMentions } from '@/lib/visibility-reads';
@@ -35,7 +34,7 @@ import { ResponseDrawer } from './_response-drawer';
 import { useMentionActions } from './_use-mention-actions';
 import type { useMentionsExport } from './_use-mentions-export';
 import { scheduleRead } from './_read-delay';
-import { AnswerFilter } from '@/components/brand-visibility/answer-filter';
+import { NamingFilter } from '@/components/brand-visibility/naming-filter';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { readKey } from '@/components/brand-visibility/read-cache';
 import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
@@ -82,7 +81,6 @@ export function MentionsListTab({
   onChatView?: (view: ChatPageView | null) => void;
 }) {
   const t = useTranslations('mentions.table');
-  const tNaming = useTranslations('mentions.inAnswer');
   const tActions = useTranslations('mentions.actions');
   const tExport = useTranslations('mentions.export');
   const tSentiment = useTranslations('mentions.overview.sentiment');
@@ -286,17 +284,7 @@ export function MentionsListTab({
         ]}
         onChange={(competitor) => patch({ competitor })}
       />
-      <AnswerFilter
-        groups={[
-          {
-            key: 'place',
-            label: tNaming('placeLabel'),
-            value: table.place,
-            options: ANSWER_PLACES.map((p) => ({ value: p, label: tNaming(`place.${p}`) })),
-            onChange: (v) => patch({ place: v as MentionsTableState['place'] }),
-          },
-        ]}
-      />
+      <NamingFilter value={table} onChange={patch} />
       <FilterSelect
         label={t('groupBy')}
         value={table.group}

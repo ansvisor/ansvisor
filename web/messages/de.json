@@ -22989,6 +22989,12 @@
   },
   "mentions": {
     "inAnswer": {
+      "formLabel": "Wie Ihr Name vorkommt",
+      "form": {
+        "list": "In einer Liste",
+        "text": "In einem Satz",
+        "table": "In einer Tabelle"
+      },
       "label": "In der Antwort",
       "clear": "Zurücksetzen",
       "placeLabel": "Wo Ihr Name zuerst vorkommt",
@@ -23027,6 +23033,25 @@
       "searchAnswers": "Prompts durchsuchen"
     },
     "overview": {
+      "naming": {
+        "view": "Ansicht",
+        "where": "Wo",
+        "how": "Wie"
+      },
+      "forms": {
+        "title": "Wie Antworten Sie nennen",
+        "tip": "Der Anteil der Antworten, die Sie in einer Liste, in einem Satz (auch in Überschriften) oder in einer Tabelle nennen. Eine Antwort mit zwei Formen zählt bei beiden, daher können die Anteile zusammen über 100 % liegen.",
+        "meaning": "In einer Liste oder Tabelle stehen Sie neben anderen Marken. In einem Satz sagt die Antwort etwas über Sie.",
+        "unknown": "Format unbekannt",
+        "unknownTip": "Die meisten Antworten dieser Plattform kamen ohne Formatierung. Listen und Tabellen lassen sich daher nicht von Sätzen unterscheiden.",
+        "gaps": "{count, plural, one {# Prompt zeigt} other {# Prompts zeigen}} einen Wettbewerber in einer Liste oder Tabelle, Sie aber nie",
+        "show": "Anzeigen",
+        "hide": "Ausblenden",
+        "open": "Öffnen",
+        "openPrompt": "Antwort auf „{prompt}“ öffnen",
+        "first": "{count, plural, one {Der erste wird angezeigt.} other {Die ersten # werden angezeigt.}}",
+        "failed": "Konnte nicht geladen werden. Aktualisieren Sie die Seite, um es erneut zu versuchen."
+      },
       "place": {
         "title": "Ihr Platz in der Antwort",
         "tip": "Wo Ihr Name zuerst vorkommt, nach Dritteln des sichtbaren Textes. Links und die Quellenliste zählen nicht. Antworten unter 60 Wörtern bleiben außen vor. Position ist etwas anderes: wie viele Marken eine Antwort vor Ihnen nennt.",

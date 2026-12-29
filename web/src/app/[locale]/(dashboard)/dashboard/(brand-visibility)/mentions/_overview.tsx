@@ -16,7 +16,7 @@ import type { MentionSentiment } from '@/lib/mentions-list';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import { cn } from '@/lib/utils';
 import { getMentionsOverview } from '@/lib/visibility-reads';
-import { AnswerPlaceCard } from './_answer-place';
+import { AnswerNamingCard } from './_answer-naming';
 import { AnswerReach } from './_answer-reach';
 import { CompetitorTable } from './_competitor-table';
 import { Headline } from './_headline';
@@ -153,7 +153,7 @@ export function MentionsOverviewTab({
               />
             )}
             <AnswerReach overview={overview} brand={brand} />
-            <AnswerPlaceCard
+            <AnswerNamingCard
               brandId={brandId}
               brand={brand}
               query={query}

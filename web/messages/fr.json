@@ -22989,6 +22989,12 @@
   },
   "mentions": {
     "inAnswer": {
+      "formLabel": "Comment votre nom apparaît",
+      "form": {
+        "list": "Dans une liste",
+        "text": "Dans une phrase",
+        "table": "Dans un tableau"
+      },
       "label": "Dans la réponse",
       "clear": "Effacer",
       "placeLabel": "Où votre nom apparaît en premier",
@@ -23027,6 +23033,25 @@
       "searchAnswers": "Rechercher des Prompts"
     },
     "overview": {
+      "naming": {
+        "view": "Vue",
+        "where": "Où",
+        "how": "Comment"
+      },
+      "forms": {
+        "title": "Comment les réponses vous citent",
+        "tip": "La part des réponses qui vous citent dans une liste, dans une phrase (titres compris) ou dans un tableau. Une réponse qui le fait de deux façons compte dans les deux : le total peut donc dépasser 100 %.",
+        "meaning": "Dans une liste ou un tableau, vous êtes à côté d'autres marques. Dans une phrase, la réponse dit quelque chose de vous.",
+        "unknown": "Format inconnu",
+        "unknownTip": "La plupart des réponses de cette plateforme sont arrivées sans mise en forme : impossible de distinguer les listes et les tableaux des phrases.",
+        "gaps": "{count, plural, one {# prompt montre} other {# prompts montrent}} un concurrent dans une liste ou un tableau, et jamais vous",
+        "show": "Afficher",
+        "hide": "Masquer",
+        "open": "Ouvrir",
+        "openPrompt": "Ouvrir la réponse à « {prompt} »",
+        "first": "{count, plural, one {Le premier est affiché.} other {Les # premiers sont affichés.}}",
+        "failed": "Le chargement a échoué. Actualisez la page pour réessayer."
+      },
       "place": {
         "title": "Votre place dans la réponse",
         "tip": "Où votre nom apparaît en premier, par tiers du texte visible. Les liens et la liste des sources ne comptent pas. Les réponses de moins de 60 mots sont exclues. La position est différente : elle indique combien de marques une réponse cite avant vous.",

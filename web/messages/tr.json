@@ -22977,6 +22977,12 @@
   },
   "mentions": {
     "inAnswer": {
+      "formLabel": "Adınızın geçme biçimi",
+      "form": {
+        "list": "Listede",
+        "text": "Cümlede",
+        "table": "Tabloda"
+      },
       "label": "Yanıtta",
       "clear": "Temizle",
       "placeLabel": "Adınızın ilk geçtiği yer",
@@ -23015,6 +23021,25 @@
       "searchAnswers": "Prompt'ları ara"
     },
     "overview": {
+      "naming": {
+        "view": "Görünüm",
+        "where": "Nerede",
+        "how": "Nasıl"
+      },
+      "forms": {
+        "title": "Yanıtlar sizi nasıl anıyor",
+        "tip": "Sizi listede, cümlede (başlıklar dahil) veya tabloda anan yanıtların payı. Bunu iki biçimde yapan yanıt ikisinde de sayılır; bu yüzden payların toplamı %100'ü geçebilir.",
+        "meaning": "Listede veya tabloda diğer markalarla yan yana durursunuz. Cümlede yanıt sizin hakkınızda bir şey söyler.",
+        "unknown": "Biçim bilinmiyor",
+        "unknownTip": "Bu platformun yanıtlarının çoğu biçimlendirme olmadan geldi; bu yüzden listeler ve tablolar cümlelerden ayırt edilemiyor.",
+        "gaps": "{count, plural, one {# promptta} other {# promptta}} rakip listede veya tabloda, siz hiç yoksunuz",
+        "show": "Göster",
+        "hide": "Gizle",
+        "open": "Aç",
+        "openPrompt": "“{prompt}” yanıtını aç",
+        "first": "{count, plural, one {İlk # tanesi gösteriliyor.} other {İlk # tanesi gösteriliyor.}}",
+        "failed": "Yüklenemedi. Tekrar denemek için sayfayı yenileyin."
+      },
       "place": {
         "title": "AI yanıtında yeriniz",
         "tip": "Adınızın ilk geçtiği yer, okurun gördüğü metnin üçte birlik dilimlerine göre. Bağlantılar ve kaynak listesi sayılmaz. 60 kelimeden kısa yanıtlar dışarıda kalır. Konum farklıdır: bir yanıtta sizden önce kaç markanın anıldığını gösterir.",

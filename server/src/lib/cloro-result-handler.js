@@ -166,6 +166,8 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     mentioned_entity_count: metrics.mentionedEntityCount,
     // Beginning, middle or end of the answer (#4241); null when it doesn't name the brand.
     mention_place: metrics.mentionPlace ?? null,
+    // In a list, a sentence or a table (#4242), or unknown without formatting.
+    mention_forms: metrics.mentionForms ?? null,
     shopping_cards: aiResponse.shopping_cards ?? [],
     inline_products: aiResponse.inline_products ?? [],
     search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],

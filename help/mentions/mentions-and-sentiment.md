@@ -1,7 +1,7 @@
 ---
 title: Visibility’s Mentions tab
 route: /dashboard/mentions
-keywords: [place in the answer, beginning of the answer, mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
+keywords: [list or table, format unknown, place in the answer, beginning of the answer, mentions, sentiment, what ai says about you, praise, criticism, fix criticism, answers that skip you, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
 synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
 plan: all
 updated: 2026-12-30
@@ -31,13 +31,19 @@ Under the four cards on **Summary**, one bar holds every AI answer to your track
 
 ## Your place in the answer
 
-On **Summary**, **Your place in the answer** shows where each answer first names you: **At the beginning**, **In the middle** or **At the end**, by thirds of the text a reader sees. Links and the source list don't count, and answers under 60 words are left out. One list compares the AI platforms, the other compares you with your competitors. The percentage is the share at the beginning, with what it was in the previous period.
+On **Summary**, **Your place in the answer** (the card's **Where** view) shows where each answer first names you: **At the beginning**, **In the middle** or **At the end**, by thirds of the text a reader sees. Links and the source list don't count, and answers under 60 words are left out. One list compares the AI platforms, the other compares you with your competitors. The percentage is the share at the beginning, with what it was in the previous period.
 
 This isn't **Position**, which counts the brands an answer names before you: you can be the first brand named and still come at the end of a long answer. It doesn't change your visibility score. Under 20 answers, a row says **Low sample**. When earlier answers aren't counted yet, the card says from which day it counts.
 
-## Find answers by your place
+## In a list, a sentence or a table
 
-On the **Answers** view, the **In the answer** button filters the table by where your name first appears, and each row shows it as a small label under the text. The label is also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no label.
+On the same card, **How** shows the share of answers that name you in a list, in a sentence (headings too) or in a table, by AI platform and next to your competitors. An answer that does it in two ways counts in both, so the shares can add up to more than 100%. When most of a platform's answers came without formatting, its row says **Format unknown**.
+
+In a list or table you stand beside other brands; in a sentence the answer says something about you. Below, a line counts the prompts that show a competitor in a list or table and never you: press **Show**, then **Open** to read the answer.
+
+## Find answers by place and form
+
+On the **Answers** view, the **In the answer** button filters the table by where your name first appears and by how: in a list, a sentence or a table. Each row shows both as small labels under the text. The labels are also in the answer's side panel, in the exported file, and in the **Answers** list that opens from a card on Visibility's **Overview**, which has the same button. A short answer has no place label.
 
 ## What AI says about you
 

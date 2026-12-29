@@ -9,10 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ResponseDetail } from '@/components/results/response-detail';
-import { AnswerFilter } from '@/components/brand-visibility/answer-filter';
 import { AnswerLabels } from '@/components/brand-visibility/answer-labels';
+import { NamingFilter, type NamingChoice } from '@/components/brand-visibility/naming-filter';
 import { platformLabel } from '@/config/platform-labels';
-import { ANSWER_PLACES, type AnswerPlace } from '@/lib/answer-place';
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { getInsightsAnswers } from '@/lib/visibility-reads';
@@ -37,7 +36,6 @@ export function AnswersTab({
   filters?: BreakdownFilters;
 }) {
   const t = useTranslations('insights.breakdownSheet.answers');
-  const tNaming = useTranslations('mentions.inAnswer');
   const caughtError = useCaughtErrorText();
   const f = numberFormat(useLocale());
   // The cursor each page read so far starts at; the first page has none.
@@ -49,9 +47,11 @@ export function AnswersTab({
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const filtersKey = useMemo(() => JSON.stringify(filters ?? {}), [filters]);
-  const [place, setPlace] = useState<AnswerPlace | ''>('');
+  const [naming, setNaming] = useState<NamingChoice>({ place: '', form: '' });
+  const namingKey = Object.values(naming).join('|');
+  const named = namingKey !== '|';
   // Other filters, another list: start again from its first page.
-  const listKey = `${brandId}|${metric}|${filtersKey}|${place}`;
+  const listKey = `${brandId}|${metric}|${filtersKey}|${namingKey}`;
   const [pagedFor, setPagedFor] = useState(listKey);
   if (pagedFor !== listKey) {
     setPagedFor(listKey);
@@ -62,7 +62,7 @@ export function AnswersTab({
     let cancelled = false;
     setLoading(true);
     setError(null);
-    getInsightsAnswers(brandId, metric, filters, cursor, ...(place ? ([{ place }] as const) : []))
+    getInsightsAnswers(brandId, metric, filters, cursor, ...(named ? ([naming] as const) : []))
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -75,9 +75,9 @@ export function AnswersTab({
     return () => {
       cancelled = true;
     };
-    // filtersKey is the stable dependency; `filters` is intentionally omitted.
+    // filtersKey and namingKey are the stable dependencies of `filters` and `naming`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandId, metric, filtersKey, place, cursor, page, caughtError, t]);
+  }, [brandId, metric, filtersKey, namingKey, cursor, page, caughtError, t]);
 
   const nextCursor = data?.nextCursor ?? null;
   const paged = page > 0 || nextCursor !== null;
@@ -85,16 +85,9 @@ export function AnswersTab({
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">{t('hint', { metric })}</p>
-      <AnswerFilter
-        groups={[
-          {
-            key: 'place',
-            label: tNaming('placeLabel'),
-            value: place,
-            options: ANSWER_PLACES.map((p) => ({ value: p, label: tNaming(`place.${p}`) })),
-            onChange: (v) => setPlace(v as AnswerPlace | ''),
-          },
-        ]}
+      <NamingFilter
+        value={naming}
+        onChange={(next) => setNaming((prev) => ({ ...prev, ...next }))}
       />
 
       {loading && (
@@ -190,7 +183,7 @@ function AnswerItem({ answer: a, onOpen }: { answer: InsightsAnswer; onOpen: () 
       <p className="line-clamp-3 text-xs text-muted-foreground">
         {a.status === 'noAnswer' ? t('noAnswerNote') : a.excerpt}
       </p>
-      <AnswerLabels place={a.place} />
+      <AnswerLabels place={a.place} forms={a.forms} />
       {a.status !== 'noAnswer' && (
         <Button variant="link" size="sm" className="h-auto gap-1 px-0 text-xs" onClick={onOpen}>
           <Maximize2 className="h-3 w-3" aria-hidden />
@@ -228,7 +221,13 @@ function StatusBadge({ answer: a }: { answer: InsightsAnswer }) {
 }
 
 /** One answer in full, read when opened, as on the prompt's page. */
-function FullAnswerDialog({ resultId, onClose }: { resultId: string | null; onClose: () => void }) {
+export function FullAnswerDialog({
+  resultId,
+  onClose,
+}: {
+  resultId: string | null;
+  onClose: () => void;
+}) {
   const t = useTranslations('insights.breakdownSheet.answers');
   const caughtError = useCaughtErrorText();
   // Keyed by the answer it was read for: another answer reads as loading.

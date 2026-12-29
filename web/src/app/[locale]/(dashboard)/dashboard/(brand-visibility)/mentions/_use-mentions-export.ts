@@ -160,8 +160,18 @@ export function useMentionsExport({
           ? [{ label: tTable('sentiment'), value: tSentiment(table.sentiment) }]
           : []),
         ...(table.competitor ? [{ label: tTable('coMentioned'), value: competitor }] : []),
-        ...(table.place
-          ? [{ label: tNaming('label'), value: tNaming(`place.${table.place}`) }]
+        ...(table.place || table.form
+          ? [
+              {
+                label: tNaming('label'),
+                value: [
+                  table.place && tNaming(`place.${table.place}`),
+                  table.form && tNaming(`form.${table.form}`),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              },
+            ]
           : []),
         { label: t('facts.responses'), value: overview.current.answers },
         // The card's Total mentions (every time a response names the brand),

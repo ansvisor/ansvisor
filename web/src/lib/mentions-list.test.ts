@@ -16,6 +16,7 @@ describe('the table controls in the URL', () => {
       sentiment: 'negative',
       competitor: 'c1',
       place: '',
+      form: '',
       sort: 'co_mentions',
       group: 'platform',
     });
@@ -32,6 +33,7 @@ describe('the table controls in the URL', () => {
       sentiment: null,
       with: null,
       place: null,
+      form: null,
       sort: null,
       group: null,
     });
@@ -40,6 +42,7 @@ describe('the table controls in the URL', () => {
         sentiment: 'neutral',
         competitor: 'none',
         place: 'middle',
+        form: 'table',
         sort: 'oldest',
         group: 'prompt',
       }),
@@ -47,6 +50,7 @@ describe('the table controls in the URL', () => {
       sentiment: 'neutral',
       with: 'none',
       place: 'middle',
+      form: 'table',
       sort: 'oldest',
       group: 'prompt',
     });
@@ -83,6 +87,7 @@ describe('parseMentionsList', () => {
       position: null,
       brandsNamed: null,
       place: null,
+      forms: [],
       topicName: null,
       coMentioned: [],
       excerpt: 'excerpt of text',

@@ -72,7 +72,7 @@ const ANALYSIS_CONCURRENCY = 5;
 export const ANALYSIS_FAILS_IN_A_ROW = 5;
 
 const ROW_COLUMNS =
-  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, mention_place, competitor_mentions';
+  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, mention_place, mention_forms, competitor_mentions';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

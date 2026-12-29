@@ -17,6 +17,7 @@ const answer = (over = {}) => ({
   sentiment: 'positive',
   mention_count: 1,
   mention_place: null,
+  mention_forms: null,
   competitor_mentions: [{ competitor_id: 'c1', name: 'Rival', mention_count: 1 }],
   ...over,
 });
@@ -31,6 +32,7 @@ function fakeDb({ rows = [], probe = () => [] } = {}) {
       select: () => chain,
       gte: () => chain,
       lt: () => chain,
+      or: () => chain,
       order: () => chain,
       eq: (c, v) => ((q.id = c === 'id' ? v : q.id), chain),
       gt: (c, v) => ((q.after = c === 'id' ? v : q.after), chain),
@@ -64,11 +66,18 @@ describe('backfill-answer-shape', () => {
     expect(() => parseArgs(['--brand', '--dry-run'])).toThrow();
   });
 
-  it('writes only the places, yours and each competitor’s', () => {
+  it('writes only the places and forms, yours and each competitor’s', () => {
     expect(shapeUpdate(answer(), brandInfo, competitors)).toEqual({
       mention_place: 'beginning',
+      mention_forms: ['text'],
       competitor_mentions: [
-        { competitor_id: 'c1', name: 'Rival', mention_count: 1, mention_place: 'end' },
+        {
+          competitor_id: 'c1',
+          name: 'Rival',
+          mention_count: 1,
+          mention_place: 'end',
+          mention_forms: ['text'],
+        },
       ],
     });
   });
@@ -80,10 +89,16 @@ describe('backfill-answer-shape', () => {
     expect(shapeUpdate(nobody, brandInfo, competitors)).toBeNull();
   });
 
+  it('fills the forms of an answer whose place was read before them', () => {
+    const next = shapeUpdate(answer({ mention_place: 'end' }), brandInfo, []);
+    expect(next.mention_forms).toEqual(['text']);
+  });
+
   it('marks a name today’s rule no longer finds, so the day can finish', () => {
     const row = answer({ response: words });
     const next = shapeUpdate(row, brandInfo, []);
     expect(next.mention_place).toBe('unknown');
+    expect(next.mention_forms).toEqual(['unknown']);
     expect(next.competitor_mentions[0].mention_place).toBe('unknown');
   });
 
@@ -107,7 +122,7 @@ describe('backfill-answer-shape', () => {
     const db = fakeDb({ rows: [answer()] });
     const totals = { written: 0, samples: [] };
     await fillDay(db, 'b1', '2026-12-01', context, { dryRun: true, pauseMs: 0 }, totals);
-    expect(totals).toEqual({ written: 1, samples: ['r1: beginning'] });
+    expect(totals).toEqual({ written: 1, samples: ['r1: beginning, text'] });
     expect(db.updates).toEqual([]);
     expect(db.rpc).not.toHaveBeenCalled();
   });

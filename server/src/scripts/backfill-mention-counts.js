@@ -143,7 +143,7 @@ async function brandContext(brand) {
 }
 
 const ROW_COLUMNS =
-  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, mention_place, competitor_mentions';
+  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, mention_place, mention_forms, competitor_mentions';
 
 /** Rows a dry run prints per brand, before → after. */
 const DRY_RUN_SAMPLES = 3;

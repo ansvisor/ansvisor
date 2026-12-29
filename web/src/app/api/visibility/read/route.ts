@@ -41,6 +41,7 @@ import { getFirstWeek } from '@/lib/actions/first-week';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
 import {
+  getMentionsAnswerForms,
   getMentionsAnswerPlace,
   getMentionsOverview,
   getMentionsPerception,
@@ -129,6 +130,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   mentionsOverview: getMentionsOverview,
   mentionsList: listMentions,
   mentionsAnswerPlace: getMentionsAnswerPlace,
+  mentionsAnswerForms: getMentionsAnswerForms,
   mentionsPerception: getMentionsPerception,
   citationsOverview: getCitationsOverview,
   citationGaps: getCitationGaps,
