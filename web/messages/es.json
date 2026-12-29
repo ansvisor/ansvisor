@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Paquete de contenido",
-    "line": "No es un contenido cualquiera. Es contenido creado con datos de búsqueda en IA.",
-    "source": "Parte de las preguntas que hacen sus compradores y que ChatGPT busca.",
+    "line": "Cualquiera puede exportar los datos. Nosotros los convertimos en contenido que la IA puede citar.",
+    "source": "Parte de las preguntas que sus compradores hacen a la IA y de las respuestas que reciben.",
+    "steps": {
+      "signals": {
+        "title": "Señales",
+        "text": "Encuentra las preguntas en las que un competidor va por delante y a usted no se le menciona."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "Se basa en las páginas que la IA cita y en las búsquedas que hace para responder."
+      },
+      "rules": {
+        "title": "Reglas",
+        "text": "Escribe con los datos de su marca y sus reglas de calidad, y muestra lo que queda pendiente."
+      },
+      "results": {
+        "title": "Resultados",
+        "text": "Sigue las citas de su página y sugiere una actualización cuando se detienen."
+      },
+      "info": "De dónde sale esto",
+      "infoText": "Las páginas citadas vienen de todas las plataformas de IA que sigue. Las búsquedas vienen de las plataformas que las comparten, hoy sobre todo ChatGPT."
+    },
     "label": "Paquetes de contenido",
     "sizes": {
       "small": "Pequeño",

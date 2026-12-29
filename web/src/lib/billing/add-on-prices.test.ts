@@ -94,7 +94,7 @@ describe('resolveAddOnPrice', () => {
       resolveAddOnPrice(stripe, { ...ROW, stripe_lookup_key: null }),
     ).resolves.toBeNull();
     expect(db.tables.add_on_products[0].stripe_price_id).toBeNull();
-    // Only slots open a price of their own.
+    // Only a raised price (…_v2) is opened by the app.
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -139,6 +139,29 @@ describe('resolveAddOnPrice', () => {
         throw new Error('lookup key taken');
       });
       await expect(resolveAddOnPrice(stripe, SLOTS)).resolves.toBe('price_new');
+    });
+
+    it('is one payment for a content pack (00773)', async () => {
+      const pack = {
+        ...ROW,
+        id: 'ai_topup_5x',
+        kind: 'ai_topup' as const,
+        price_cents: 5900,
+        billing: 'one_time' as const,
+        stripe_lookup_key: 'addon_ai_topup_5x_v2',
+      };
+      const meta = { addon: 'ai_topup', units: '5' };
+      const one = { recurring: null, metadata: meta, product: 'prod_pack' };
+      byKey({ addon_ai_topup_5x: price({ id: 'price_39', unit_amount: 3900, ...one }) });
+      create.mockResolvedValue(price({ id: 'price_59', unit_amount: 5900, ...one }));
+      await expect(resolveAddOnPrice(stripe, pack)).resolves.toBe('price_59');
+      expect(create).toHaveBeenCalledExactlyOnceWith({
+        product: 'prod_pack',
+        currency: 'usd',
+        unit_amount: 5900,
+        lookup_key: 'addon_ai_topup_5x_v2',
+        metadata: meta,
+      });
     });
 
     it('isn’t made without an older price to follow', async () => {

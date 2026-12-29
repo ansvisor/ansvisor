@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Pacchetto contenuti",
-    "line": "Non contenuti qualsiasi. Contenuti basati sui dati di ricerca IA.",
-    "source": "Parte dalle domande che i tuoi acquirenti fanno e che ChatGPT cerca.",
+    "line": "Chiunque può esportare i dati. Noi li trasformiamo in contenuti che l'IA può citare.",
+    "source": "Parte dalle domande che i tuoi acquirenti fanno all'IA e dalle risposte che ricevono.",
+    "steps": {
+      "signals": {
+        "title": "Segnali",
+        "text": "Trova le domande in cui un concorrente è avanti e tu non sei nominato."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "Si basa sulle pagine che l'IA cita e sulle ricerche che fa per rispondere."
+      },
+      "rules": {
+        "title": "Regole",
+        "text": "Scrive con i dati del tuo brand e le tue regole di qualità, e mostra cosa resta aperto."
+      },
+      "results": {
+        "title": "Risultati",
+        "text": "Segue le citazioni della tua pagina e propone un aggiornamento quando si fermano."
+      },
+      "info": "Da dove viene",
+      "infoText": "Le pagine citate vengono da tutte le piattaforme IA che monitori. Le ricerche vengono dalle piattaforme che le condividono, oggi soprattutto ChatGPT."
+    },
     "label": "Pacchetti contenuti",
     "sizes": {
       "small": "Piccolo",

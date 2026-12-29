@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Content-Paket",
-    "line": "Nicht irgendein Content. Content auf Basis von KI-Suchdaten.",
-    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer stellen und nach denen ChatGPT sucht.",
+    "line": "Daten exportieren kann jeder. Wir machen daraus Content, den KI zitieren kann.",
+    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer der KI stellen, und die Antworten, die sie erhalten.",
+    "steps": {
+      "signals": {
+        "title": "Signale",
+        "text": "Findet die Fragen, bei denen ein Wettbewerber vorn liegt und Sie nicht genannt werden."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Stützt sich auf die Seiten, die KI zitiert, und auf die Suchen, die sie für ihre Antwort ausführt."
+      },
+      "rules": {
+        "title": "Regeln",
+        "text": "Schreibt mit Ihren Markenfakten und Qualitätsregeln und zeigt, was noch offen ist."
+      },
+      "results": {
+        "title": "Ergebnisse",
+        "text": "Verfolgt die Zitate Ihrer Seite und schlägt eine Aktualisierung vor, wenn sie ausbleiben."
+      },
+      "info": "Woher das kommt",
+      "infoText": "Zitierte Seiten stammen von allen KI-Plattformen, die Sie verfolgen. Suchen stammen von den Plattformen, die sie teilen, derzeit vor allem von ChatGPT."
+    },
     "label": "Content-Pakete",
     "sizes": {
       "small": "Klein",

@@ -147,7 +147,7 @@ describe('the add-ons card', () => {
   it('shows the top-ups as content packs, each with what it is enough for, none picked', async () => {
     await render();
     const text = container.textContent ?? '';
-    expect(text).toContain('Not just any content. Content built on AI search data.');
+    expect(text).toContain('Anyone can export the data. We turn it into content AI can cite.');
     const packs = [
       ...document.querySelectorAll(
         '[role="group"][aria-label="Content packs"] [data-slot="content-pack-size"]',

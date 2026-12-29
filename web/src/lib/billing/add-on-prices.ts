@@ -30,31 +30,31 @@ export function priceMismatch(row: ResolvableRow, price: Stripe.Price): string |
   return null;
 }
 
-/** A slots price's lookup key since 00771, and the key before it. */
-const SLOTS_KEY = /^(addon_slots_.+_(?:month|year))_v2$/;
+/** A lookup key of a price raised in 00771 (slots) or 00773 (content packs), and the key before it. */
+const NEW_KEY = /^(addon_(?:slots_.+_(?:month|year)|ai_topup_\d+x))_v2$/;
 
 const activePrice = async (stripe: Stripe, key: string): Promise<Stripe.Price | null> =>
   (await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 })).data[0] ?? null;
 
 /**
- * Opens a slots row's new price in Stripe (00771) beside the one it follows:
+ * Opens a row's new price in Stripe (00771, 00773) beside the one it follows:
  * the same product, currency, tax setting and metadata at the row's amount,
  * as ensureSlotCoupon makes a rate's coupon. An amount can't change on a
  * price, and subscriptions keep the old one. Null when the row has no older
  * price to follow. Two carts at once get the one price, by its lookup key.
  */
-async function openSlotsPrice(stripe: Stripe, row: ResolvableRow): Promise<Stripe.Price | null> {
+async function openNewPrice(stripe: Stripe, row: ResolvableRow): Promise<Stripe.Price | null> {
   const key = row.stripe_lookup_key ?? '';
-  const before = row.kind === 'slots' ? SLOTS_KEY.exec(key)?.[1] : undefined;
+  const before = NEW_KEY.exec(key)?.[1];
   const interval = addOnInterval(row);
-  const old = before && interval ? await activePrice(stripe, before) : null;
-  if (!old || !interval) return null;
+  const old = before ? await activePrice(stripe, before) : null;
+  if (!old) return null;
   try {
     return await stripe.prices.create({
       product: typeof old.product === 'string' ? old.product : old.product.id,
       currency: row.currency,
       unit_amount: row.price_cents,
-      recurring: { interval },
+      ...(interval ? { recurring: { interval } } : {}),
       lookup_key: key,
       ...(old.tax_behavior ? { tax_behavior: old.tax_behavior } : {}),
       ...(old.nickname ? { nickname: old.nickname } : {}),
@@ -70,7 +70,7 @@ async function openSlotsPrice(stripe: Stripe, row: ResolvableRow): Promise<Strip
 
 /**
  * The row's Stripe price id: kept on the row, or found by its lookup key,
- * checked and kept. A slots price that isn't open yet is opened first. Null
+ * checked and kept. A new price that isn't open yet is opened first. Null
  * when the key finds no price or one that doesn't
  * fit the row (logged for staff): the add-on is then not sold.
  */
@@ -81,7 +81,7 @@ export async function resolveAddOnPrice(
   if (row.stripe_price_id) return row.stripe_price_id;
   if (!row.stripe_lookup_key) return null;
   const price =
-    (await activePrice(stripe, row.stripe_lookup_key)) ?? (await openSlotsPrice(stripe, row));
+    (await activePrice(stripe, row.stripe_lookup_key)) ?? (await openNewPrice(stripe, row));
   if (!price) {
     console.error(`[add-ons] No active Stripe price for ${row.stripe_lookup_key}`);
     return null;
