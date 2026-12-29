@@ -395,7 +395,13 @@ export function PlanSwitcher({
       {/* How a plan starts, or the billing period (a year up front saves 20%),
           and every feature on the pricing page. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        {/* The start choice sizes itself to its room (@container), so its own
+            width counts as nothing: the row gives it one. 32rem fits it on one
+            line; with less beside the links, it takes a row of its own. */}
+        <div
+          data-slot="plan-choice"
+          className={cn('flex flex-wrap items-center gap-3', ended && 'min-w-0 flex-[1_1_32rem]')}
+        >
           {ended ? (
             <StartChoicePicker
               choice={choice}
