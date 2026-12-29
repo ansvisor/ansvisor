@@ -1245,6 +1245,8 @@ describe('what to do first', () => {
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
       expect(hide()!.getAttribute('data-action')).toBe('visibility.firstMovesHide');
+      // The button sits in the band's own corner, not over the section's eye.
+      expect(band()!.className.split(' ')).toContain('relative');
       await act(async () => hide()!.click());
       expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves-open');
       expect(band()).toBeNull();
