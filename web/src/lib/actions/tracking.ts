@@ -42,7 +42,7 @@ import {
   normalizeDomain,
   type SourceCategory,
 } from '@/lib/citations/classify';
-import { normalizeCitationUrl } from '@/lib/citations/normalize';
+import { citedTitle, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { getTopicById } from '@/lib/actions/topic';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { getOrgLocationUsage } from '@/lib/prompt-locations';
@@ -680,6 +680,8 @@ export interface InsightsFilterOptions {
   regions: string[];
   /** Distinct model_used slugs for the brand (shopping excluded), sorted. */
   models: string[];
+  /** The platforms its active prompts are asked on (00769); null when that read failed. */
+  platforms: string[] | null;
 }
 
 /**
@@ -695,12 +697,20 @@ export async function getBrandFilterOptions(brandId: string): Promise<InsightsFi
 
 async function getInsightsFilterOptions(brandId: string): Promise<InsightsFilterOptions> {
   const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('insights_filter_options', { p_brand_id: brandId });
+  const [{ data, error }, tracked] = await Promise.all([
+    supabase.rpc('insights_filter_options', { p_brand_id: brandId }),
+    supabase.rpc('brand_tracked_platforms', { p_brand_id: brandId }),
+  ]);
   if (error) throw new Error(error.message);
+  // Without it the choices are the platforms that answered; the page still opens.
+  if (tracked.error) {
+    console.error('[tracking] tracked platforms read failed:', tracked.error.message);
+  }
   const row = (data as { regions: string[] | null; models: string[] | null }[] | null)?.[0];
   return {
     regions: row?.regions ?? [],
     models: row?.models ?? [],
+    platforms: tracked.error ? null : (tracked.data ?? []),
   };
 }
 
@@ -2299,7 +2309,7 @@ export async function getPromptDetail(
         url: normalizedUrl,
         domain: host,
         category,
-        title: cite.title || '',
+        title: citedTitle(cite.url, cite.title),
         totalCitations: 0,
         resultsCiting: new Set<string>(),
         models: new Set<string>(),
@@ -2307,7 +2317,7 @@ export async function getPromptDetail(
       urlAgg.totalCitations += 1;
       urlAgg.resultsCiting.add(result.id);
       if (modelKey) urlAgg.models.add(modelKey);
-      if (!urlAgg.title && cite.title) urlAgg.title = cite.title;
+      urlAgg.title ||= citedTitle(cite.url, cite.title);
       urlMap.set(normalizedUrl, urlAgg);
     }
   }

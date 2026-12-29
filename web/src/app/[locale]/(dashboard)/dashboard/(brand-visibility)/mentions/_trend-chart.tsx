@@ -7,6 +7,7 @@ import { numberFormat } from '@/lib/number-format';
 import { LOW_SAMPLE_MENTIONS, type MentionTrendDay } from '@/lib/mentions-overview';
 import { dayLabel, signedValue } from '../insights/kpi-format';
 import { axisDays } from '@/lib/chart-axis';
+import { loneDot } from '@/lib/chart-dot';
 
 export type TrendMetric = 'mentions' | 'rate' | 'net';
 
@@ -154,7 +155,7 @@ export function MentionTrendChart({
             strokeWidth={2}
             fill={metric === 'net' ? 'none' : 'url(#mentionsTrendFill)'}
             connectNulls
-            dot={false}
+            dot={loneDot(days, key, STROKE)}
             activeDot={{ r: 4 }}
             isAnimationActive={false}
           />
