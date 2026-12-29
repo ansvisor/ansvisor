@@ -355,7 +355,15 @@ export async function promptScores(brandId, from, to) {
   return map;
 }
 
-/** All prompt ids (and texts) belonging to a brand. */
+/** Prompts read per request: PostgREST answers 1,000 at most, and a brand may hold 10,000. */
+const PROMPTS_PAGE = 1000;
+
+/**
+ * All prompt ids (and texts) belonging to a brand, a page at a time: read in
+ * one request, only the first 1,000 came back, and the pulse then named a
+ * first citation without the prompt it was found for (#…). The set ids are
+ * chunked for the same reason (chunked-in.js).
+ */
 async function brandPrompts(brandId) {
   const { data: sets } = await supabaseAdmin
     .from('prompt_sets')
@@ -363,11 +371,20 @@ async function brandPrompts(brandId) {
     .eq('brand_id', brandId);
   const setIds = (sets ?? []).map((s) => s.id);
   if (!setIds.length) return [];
-  const { data: prompts } = await supabaseAdmin
-    .from('prompts')
-    .select('id, text')
-    .in('prompt_set_id', setIds);
-  return prompts ?? [];
+  const prompts = [];
+  for (const chunk of chunkIds(setIds)) {
+    for (let from = 0; ; from += PROMPTS_PAGE) {
+      const { data } = await supabaseAdmin
+        .from('prompts')
+        .select('id, text')
+        .in('prompt_set_id', chunk)
+        .order('id')
+        .range(from, from + PROMPTS_PAGE - 1);
+      prompts.push(...(data ?? []));
+      if ((data ?? []).length < PROMPTS_PAGE) break;
+    }
+  }
+  return prompts;
 }
 
 /** Target URLs cited for the first time inside the window. */
