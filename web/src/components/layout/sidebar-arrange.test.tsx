@@ -195,6 +195,19 @@ describe("a person's own menu", () => {
     expect(names('foot')).toEqual(['Chat', 'Integrations', 'Guide', 'MCP']);
   });
 
+  it('sends only the latest of the changes made while a save is on its way', async () => {
+    let done!: (answer: { ok: boolean }) => void;
+    saveMenuLayout.mockImplementationOnce(() => new Promise((resolve) => (done = resolve)));
+    await render();
+    await click(tool('/dashboard/reports', 'hide'));
+    await click(tool('/dashboard/dashboards', 'hide'));
+    await click(tool('/dashboard/competitors', 'hide'));
+    expect(saveMenuLayout).toHaveBeenCalledTimes(1);
+    await act(async () => done({ ok: true }));
+    expect(saveMenuLayout).toHaveBeenCalledTimes(2);
+    expect(kept().hidden).toHaveLength(3);
+  });
+
   it('goes back to what is kept when a change could not be saved', async () => {
     saveMenuLayout.mockResolvedValue({ ok: false });
     await render();

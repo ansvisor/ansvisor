@@ -44,11 +44,15 @@ export function MenuLayoutProvider({
   const saved = useRef(initial);
   // One save at a time, in the order made: a slow one never lands over a later one.
   const saves = useRef(Promise.resolve());
+  // The latest arrangement: one still waiting behind it is never sent.
+  const latest = useRef(initial);
 
   const keep = useCallback(
     (next: MenuLayout) => {
       setLayout(next);
+      latest.current = next;
       saves.current = saves.current.then(async () => {
+        if (latest.current !== next) return;
         const { ok } = await saveMenuLayout(next).catch(() => ({ ok: false }));
         if (ok) {
           saved.current = next;
