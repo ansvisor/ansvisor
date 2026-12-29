@@ -21,7 +21,7 @@ On the **Suggestions** tab of the **Prompts** page, open **Find New Prompts** an
 
 Up to 50,000 keywords, pasted or in a CSV, TSV, TXT or XLSX file.
 
-**Paste a list**: one keyword per line, or several on a line with commas or semicolons between them. Put a keyword that has a comma of its own in quotes: "tents, 2 person". The window counts the keywords as you type.
+**Paste a list**: one keyword per line, or several on a line with commas or semicolons between them. Put a keyword that has a comma of its own in quotes: "tents, 2 person". The box is empty and ready to type in, with example keywords under it. The window counts the keywords as you type.
 
 **A table or a file**: Ansvisor finds the keyword column by its name (Keyword, Query, Search term, Top queries) and a volume column if there is one (Volume, Search volume, Avg. monthly searches, Impressions, Clicks). To rank groups by searches, paste both columns with their headers.
 

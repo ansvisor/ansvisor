@@ -20991,6 +20991,7 @@
         "dropHint": "CSV、TSV、TXT、XLSX に対応、最大 50,000 キーワード。キーワード列とボリューム列は自動で検出されます。",
         "pastePlaceholder": "ランニングシューズ\nトレイルシューズ\n扁平足 靴",
         "pasteHint": "1 行に 1 キーワード。カンマ区切りも使えます。",
+        "pasteExample": "例：{words}",
         "unreadable": "このファイルを読み取れませんでした。CSV または XLSX で保存し直してもう一度お試しください。",
         "noKeywords": "キーワードが見つかりません。ファイルに Keyword または Query 列があるか確認してください。",
         "summary": "{count, plural, other {# 件のキーワードをグループ分けできます}}",

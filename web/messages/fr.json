@@ -21002,6 +21002,7 @@
         "dropHint": "CSV, TSV, TXT ou XLSX, jusqu’à 50 000 mots-clés. Les colonnes Keyword et Volume sont détectées automatiquement.",
         "pastePlaceholder": "chaussures de running\nchaussures de trail\nchaussures pour pieds plats",
         "pasteHint": "Un mot-clé par ligne. Les virgules fonctionnent aussi.",
+        "pasteExample": "Par exemple : {words}.",
         "unreadable": "Ce fichier n’a pas pu être lu. Enregistrez-le en CSV ou XLSX et réessayez.",
         "noKeywords": "Aucun mot-clé trouvé. Vérifiez que le fichier a une colonne Keyword ou Query.",
         "summary": "{count, plural, one {# mot-clé prêt à regrouper} other {# mots-clés prêts à regrouper}}",

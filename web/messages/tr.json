@@ -20990,6 +20990,7 @@
         "dropHint": "CSV, TSV, TXT veya XLSX, en fazla 50.000 anahtar kelime. Keyword ve Volume sütunları otomatik bulunur.",
         "pastePlaceholder": "koşu ayakkabısı\narazi ayakkabısı\ndüztaban için ayakkabı",
         "pasteHint": "Her satıra bir anahtar kelime yazın. Virgülle de ayırabilirsiniz.",
+        "pasteExample": "Örneğin: {words}.",
         "unreadable": "Bu dosya okunamadı. CSV veya XLSX olarak kaydedip tekrar deneyin.",
         "noKeywords": "Anahtar kelime bulunamadı. Dosyada Keyword veya Query sütunu olduğundan emin olun.",
         "summary": "{count, plural, one {# anahtar kelime} other {# anahtar kelime}} gruplamaya hazır",

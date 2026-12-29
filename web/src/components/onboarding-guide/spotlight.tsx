@@ -17,6 +17,9 @@ const LOOK_MS = 250;
 /** The room between what is pointed at and its outline. */
 const PAD = 6;
 
+/** Everything around it dimmed. */
+const DIMMED = 'shadow-[0_0_0_200vmax_rgb(0_0_0/0.45)]';
+
 /** How often what is pointed at is brought back on screen: a page still loading jumps to its top. */
 const BRING_BACK = 12;
 /** What a person scrolls with. */
@@ -67,6 +70,17 @@ const COVERS = '[data-slot="dialog-overlay"], [data-slot="sheet-overlay"]';
 const OVER_COVERS =
   '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-base-ui-portal]';
 
+/** A menu, a list or a small window opened from a button: what is pressed next is in it. */
+const POPUPS = [
+  'popover-content',
+  'dropdown-menu-content',
+  'dropdown-menu-sub-content',
+  'select-content',
+  'combobox-content',
+]
+  .map((slot) => `[data-slot="${slot}"]`)
+  .join(', ');
+
 /** The first one on screen: a phone's and a desktop's copy can both be on the page. */
 export function find(selector: string): HTMLElement | null {
   return (
@@ -77,22 +91,47 @@ export function find(selector: string): HTMLElement | null {
   );
 }
 
-/** Whether a window or a side panel is over the page. */
-export const isCovered = () => find(COVERS) !== null;
+/** Whether a window, a side panel or an open menu is over the page. */
+export const isCovered = () => find(COVERS) !== null || find(POPUPS) !== null;
+
+/** Whether something is open over it that it isn't in: dimmed too, that would look dead. */
+function isUnder(el: HTMLElement) {
+  const popup = find(POPUPS);
+  if (popup && !popup.contains(el)) return true;
+  return find(COVERS) !== null && el.closest(OVER_COVERS) === null;
+}
 
 /** Whether what a card would point at is on screen, and not under a window. */
 export function canLight(selector: string): boolean {
   const el = find(selector);
-  return el !== null && (!isCovered() || el.closest(OVER_COVERS) !== null);
+  return el !== null && !isUnder(el);
 }
+
+/** Its place, and the whole window or side panel it is in: all of that stays lit. */
+export interface LitBox extends Box {
+  around?: Box;
+}
+
+const boxOf = (el: HTMLElement): Box => {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return { left, top, width, height };
+};
+const same = (a: Box | undefined, b: Box | undefined) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.left === b.left &&
+    a.top === b.top &&
+    a.width === b.width &&
+    a.height === b.height);
 
 /**
  * Its place in the window, followed as the page moves; null while it isn't
  * there or a window is over it. `target` is a selector, or what finds it: the
  * same function while it points at the same thing.
  */
-export function useTargetBox(target: string | (() => HTMLElement | null) | null): Box | null {
-  const [box, setBox] = useState<Box | null>(null);
+export function useTargetBox(target: string | (() => HTMLElement | null) | null): LitBox | null {
+  const [box, setBox] = useState<LitBox | null>(null);
   useEffect(() => {
     if (!target) return;
     let seen: HTMLElement | null = null;
@@ -102,7 +141,7 @@ export function useTargetBox(target: string | (() => HTMLElement | null) | null)
     const look = () => {
       const el = typeof target === 'string' ? find(target) : target();
       // What a step points at may be in the side panel that is open itself.
-      if (!el || (find(COVERS) && !el.closest(OVER_COVERS))) {
+      if (!el || isUnder(el)) {
         seen = null;
         setBox(null);
         return;
@@ -112,22 +151,16 @@ export function useTargetBox(target: string | (() => HTMLElement | null) | null)
         tries = BRING_BACK;
         bring(el);
       }
-      let at = el.getBoundingClientRect();
       if (tries > 0 && isOff(el)) {
         tries -= 1;
         bring(el);
-        at = el.getBoundingClientRect();
       }
-      const next = { left: at.left, top: at.top, width: at.width, height: at.height };
-      setBox((was) =>
-        was &&
-        was.left === next.left &&
-        was.top === next.top &&
-        was.width === next.width &&
-        was.height === next.height
-          ? was
-          : next,
-      );
+      const around = el.closest<HTMLElement>('[role="dialog"]');
+      const next: LitBox = {
+        ...boxOf(el),
+        around: around && around !== el ? boxOf(around) : undefined,
+      };
+      setBox((was) => (was && same(was, next) && same(was.around, next.around) ? was : next));
     };
     const first = requestAnimationFrame(look);
     const timer = setInterval(look, LOOK_MS);
@@ -161,11 +194,12 @@ export function GuideCard({
   onBack,
   other,
   next,
+  nextOff = false,
   onNext,
   beside = false,
   wide = false,
 }: {
-  box: Box | null;
+  box: LitBox | null;
   progress: string;
   title: string;
   body: ReactNode;
@@ -177,6 +211,8 @@ export function GuideCard({
   other?: { label: string; onClick: () => void };
   /** Null when what it points at is pressed instead. */
   next: string | null;
+  /** Next waits for what it points at to be filled in. */
+  nextOff?: boolean;
   onNext: () => void;
   /** Next to what it points at (the left menu) rather than under it. */
   beside?: boolean;
@@ -201,11 +237,24 @@ export function GuideCard({
 
   return (
     <div data-slot="onboarding-guide">
-      {/* The rest of the page dimmed; every press goes through it. */}
+      {/* The rest of the page dimmed; every press goes through it. In a window
+          the whole window stays lit: dimmed, its buttons looked switched off
+          (owner, 29 Dec 2026). */}
+      {box?.around && (
+        <div
+          aria-hidden
+          data-slot="guide-around"
+          className={cn('pointer-events-none fixed z-[60] rounded-xl', DIMMED)}
+          style={box.around}
+        />
+      )}
       {!alone && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-[60] rounded-xl shadow-[0_0_0_200vmax_rgb(0_0_0/0.45)] ring-3 ring-amber-400 dark:ring-amber-300"
+          className={cn(
+            'pointer-events-none fixed z-[60] rounded-xl ring-3 ring-amber-400 dark:ring-amber-300',
+            !box.around && DIMMED,
+          )}
           style={{
             left: left - PAD,
             top: top - PAD,
@@ -253,7 +302,7 @@ export function GuideCard({
                 </Button>
               )}
               {next && (
-                <Button size="sm" onClick={onNext}>
+                <Button size="sm" onClick={onNext} disabled={nextOff}>
                   {next}
                   <ArrowRight className="rtl:rotate-180" data-icon="inline-end" />
                 </Button>

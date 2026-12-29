@@ -30,7 +30,7 @@ import { openWeekStep, setWeek, useWeekPlace } from '@/lib/onboarding/first-week
 import { cn } from '@/lib/utils';
 import { getFirstWeek } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { GuideCard, canLight, useTargetBox } from './spotlight';
+import { GuideCard, canLight, find, useTargetBox } from './spotlight';
 import { useFirstWeekOn } from './use-first-week-on';
 
 /** How often what is done is read again on the page of the step being done. */
@@ -80,7 +80,11 @@ function useLitStop(stops: readonly WeekStop[], from: number, home: boolean): Li
     const here = (stop: WeekStop, i: number) => i >= from && !stop.under === home;
     const first = stops.findIndex(here);
     const look = () => {
-      const ahead = stops.findIndex((stop, i) => here(stop, i) && canLight(stop.target));
+      // A button that can't be pressed yet isn't pointed at.
+      const works = (stop: WeekStop) => !stop.press || !find(stop.target)?.matches(':disabled');
+      const ahead = stops.findIndex(
+        (stop, i) => here(stop, i) && canLight(stop.target) && works(stop),
+      );
       waited = ahead === first ? 0 : waited + LOOK_MS;
       const late = waited >= WAIT_MS;
       const stand = stops[first]?.instead;
@@ -103,6 +107,21 @@ function useLitStop(stops: readonly WeekStop[], from: number, home: boolean): Li
     };
   }, [stops, from, home]);
   return lit;
+}
+
+/** Whether the box pointed at has something in it. */
+function useFilled(selector: string | null): boolean {
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    if (!selector) return;
+    const look = () => {
+      const el = find(selector);
+      setFilled(el instanceof HTMLTextAreaElement && el.value.trim() !== '');
+    };
+    const timer = setInterval(look, LOOK_MS);
+    return () => clearInterval(timer);
+  }, [selector]);
+  return filled;
 }
 
 /** A new brand's first week over every page: its bar, and the step's cards on the step's page. */
@@ -368,11 +387,14 @@ function Coach({
     };
   }, [pressTarget, field]);
 
+  const filled = useFilled(stop?.fill ? target : null);
+
   if (!stop || lit === null || !box) return null;
   return createPortal(
     <GuideCard
       key={stop.key}
       box={box}
+      beside={stop.beside}
       progress={`${lit + 1} / ${stops.length}`}
       title={words(stop.key, 'title')}
       body={
@@ -386,6 +408,7 @@ function Coach({
       back={stop.press ? t('skipStop') : null}
       onBack={() => onPast(lit, 'skip')}
       next={stop.press ? null : lit + 1 === stops.length ? t('gotIt') : t('nextStop')}
+      nextOff={stop.fill && !filled}
       onNext={() => onPast(lit, 'next')}
     />,
     document.body,

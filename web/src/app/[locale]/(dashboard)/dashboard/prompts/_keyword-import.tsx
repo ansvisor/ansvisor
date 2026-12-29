@@ -291,13 +291,16 @@ export function KeywordImportDialog({
               value={pasted}
               onChange={(e) => onPaste(e.target.value)}
               rows={6}
-              placeholder={t('pastePlaceholder')}
+              // Empty, with the caret in it: example words in grey read as a list
+              // already there, and a click seemed to do nothing (owner, 29 Dec 2026).
+              autoFocus
               aria-label={t('modePaste')}
               aria-describedby={pasteHintId}
               className="block w-full rounded-lg border bg-transparent p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <p id={pasteHintId} className="text-xs text-muted-foreground">
-              {t('pasteHint')}
+              {t('pasteHint')}{' '}
+              {t('pasteExample', { words: t('pastePlaceholder').split('\n').join(' · ') })}
             </p>
           </div>
         )}

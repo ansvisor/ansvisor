@@ -20998,6 +20998,7 @@
         "dropHint": "CSV, TSV, TXT o XLSX, fino a 50.000 parole chiave. Le colonne Keyword e Volume vengono trovate automaticamente.",
         "pastePlaceholder": "scarpe da corsa\nscarpe da trail\nscarpe per piedi piatti",
         "pasteHint": "Una parola chiave per riga. Vanno bene anche le virgole.",
+        "pasteExample": "Per esempio: {words}.",
         "unreadable": "Impossibile leggere questo file. Salvalo come CSV o XLSX e riprova.",
         "noKeywords": "Nessuna parola chiave trovata. Controlla che il file abbia una colonna Keyword o Query.",
         "summary": "{count, plural, one {# parola chiave pronta da raggruppare} other {# parole chiave pronte da raggruppare}}",

@@ -21002,6 +21002,7 @@
         "dropHint": "CSV, TSV, TXT oder XLSX, bis zu 50.000 Keywords. Eine Keyword- und eine Volumen-Spalte werden automatisch erkannt.",
         "pastePlaceholder": "laufschuhe\ntrailschuhe\nschuhe für plattfüße",
         "pasteHint": "Ein Keyword pro Zeile. Kommas funktionieren auch.",
+        "pasteExample": "Zum Beispiel: {words}.",
         "unreadable": "Diese Datei konnte nicht gelesen werden. Speichern Sie sie als CSV oder XLSX und versuchen Sie es erneut.",
         "noKeywords": "Keine Keywords gefunden. Prüfen Sie, ob die Datei eine Spalte „Keyword“ oder „Query“ hat.",
         "summary": "{count, plural, one {# Keyword} other {# Keywords}} bereit zum Gruppieren",

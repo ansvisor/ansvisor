@@ -126,6 +126,10 @@ export interface WeekStop {
   press?: true;
   /** The one button in it whose press goes on, or Enter in its field, when not any part of it. */
   pressOn?: string;
+  /** A box to fill in: Next waits for something in it. */
+  fill?: true;
+  /** Its card to a side of it, off the rest of its window, where there is room. */
+  beside?: true;
   /** On a page under the step's own (one audit's result), not on that page itself. */
   under?: true;
   /** Lit under other words when the target isn't there: an example, say. */
@@ -158,7 +162,7 @@ export const WEEK_PLACES: Readonly<
     // Opens the window for them.
     href: `${SUGGESTIONS}?keywords=1`,
     stops: [
-      { key: 'write', target: `${KEYWORDS_WINDOW} textarea` },
+      { key: 'write', target: `${KEYWORDS_WINDOW} textarea`, fill: true, beside: true },
       { key: 'group', target: '[data-action="suggestions.groupKeywords"]', press: true },
       { key: 'prompts', target: '[data-action="suggestions.writeKeywordGroups"]', press: true },
     ],

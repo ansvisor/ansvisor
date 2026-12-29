@@ -21000,6 +21000,7 @@
         "dropHint": "CSV, TSV, TXT ou XLSX, até 50.000 palavras-chave. As colunas Keyword e Volume são encontradas automaticamente.",
         "pastePlaceholder": "tênis de corrida\ntênis de trilha\ntênis para pé chato",
         "pasteHint": "Uma palavra-chave por linha. Vírgulas também funcionam.",
+        "pasteExample": "Por exemplo: {words}.",
         "unreadable": "Não foi possível ler este arquivo. Salve-o como CSV ou XLSX e tente de novo.",
         "noKeywords": "Nenhuma palavra-chave encontrada. Verifique se o arquivo tem uma coluna Keyword ou Query.",
         "summary": "{count, plural, one {# palavra-chave pronta para agrupar} other {# palavras-chave prontas para agrupar}}",

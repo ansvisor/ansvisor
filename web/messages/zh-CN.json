@@ -20946,6 +20946,7 @@
         "dropHint": "支持 CSV、TSV、TXT 或 XLSX，最多 50,000 个关键词。会自动识别关键词列和搜索量列。",
         "pastePlaceholder": "跑步鞋\n越野跑鞋\n扁平足跑鞋",
         "pasteHint": "每行一个关键词，也可以用逗号分隔。",
+        "pasteExample": "例如：{words}",
         "unreadable": "无法读取此文件。请另存为 CSV 或 XLSX 后重试。",
         "noKeywords": "未找到关键词。请检查文件中是否有 Keyword 或 Query 列。",
         "summary": "已准备好对 {count, plural, other {# 个关键词}}分组",
