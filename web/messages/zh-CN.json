@@ -29746,6 +29746,47 @@
         "hint": "可选：Google 产品 Feed（XML）或商店导出的 CSV，每天读取。之后也可以在“设置 › 集成 › 产品目录”中添加。",
         "add": "添加 Feed 并开始追踪",
         "skip": "跳过并开始追踪"
+      },
+      "copy": {
+        "label": "复制以下品牌的设置<optional>（可选）</optional>",
+        "about": "复制另一个品牌的设置",
+        "tip": "仅列出您可以打开的品牌，源品牌不会有任何变化。连接、密钥、品牌信息、结果、内容和成员不会被复制。保存之前，您可以在后续步骤中查看所有复制的内容。",
+        "none": "从头开始",
+        "search": "搜索品牌",
+        "noBrand": "未找到品牌",
+        "loading": "正在读取其设置…",
+        "failed": "暂时无法读取该品牌的设置。请重新选择，或从头开始。",
+        "what": "要复制的内容",
+        "part": {
+          "topics": "主题",
+          "competitors": "竞争对手",
+          "markets": "平台和国家/地区",
+          "rules": "内容规则",
+          "alerts": "提醒",
+          "columns": "表格列",
+          "prompts": "Prompt"
+        },
+        "amount": {
+          "topics": "{count, plural, other {# 个主题}}",
+          "competitors": "{count, plural, other {# 个竞争对手}}",
+          "markets": "{platforms, plural, other {# 个平台}} · {countries, plural, other {# 个国家/地区}}",
+          "rules": "{count, plural, other {# 条规则}}",
+          "prompts": "{count, plural, other {# 个 Prompt}}",
+          "none": "没有可复制的内容"
+        },
+        "marketsTip": "其主要国家/地区会变为您在下方选择的国家/地区。每多一个国家/地区，每个 Prompt 会多占用一个位置。",
+        "rulesTip": "内容规则、可信来源和 Prompt 建议规则。品牌自有术语不会被复制。",
+        "promptsTip": "您可以在 Prompt 步骤查看每个 Prompt，并取消勾选不需要的。已暂停的 Prompt 不包含在内。",
+        "promptsMaxTip": "您可以在 Prompt 步骤查看前 {count} 个 Prompt，并取消勾选不需要的。已暂停的 Prompt 不包含在内。",
+        "was": "原文：{text}",
+        "topicsNote": "复制自{brand}，旧名称已换成此品牌的名称。请取消勾选不需要的内容。",
+        "promptsFit": "您的套餐可容纳这 {count, plural, other {# 个 Prompt}}中的 {fit} 个，因此已勾选 {fit} 个。多勾选的会以等待状态保存。",
+        "promptsAll": "复制自{brand}，全部都在您的套餐范围内。请取消勾选不需要的。",
+        "noTopic": "无主题",
+        "selfLeftOut": "{name}就是此品牌，因此未包含。",
+        "alsoTitle": "同时从{brand}复制",
+        "alsoMarkets": "这些 Prompt 将在 {platforms, plural, other {# 个平台}}上跟踪，国家/地区：{countries}。",
+        "applyFailed": "部分内容未能复制。您可以在“设置”中进行设置：{what}。"
       }
     },
     "description": "管理您在各 AI 平台上追踪的所有品牌。",

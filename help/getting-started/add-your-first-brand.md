@@ -1,11 +1,11 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [two step setup, short setup, see your prompt ideas, first questions, pick questions, start picking, compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
+keywords: [copy setup, copy a brand, same settings as another brand, brand template, two step setup, short setup, see your prompt ideas, first questions, pick questions, start picking, compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-29
-last_checked: 2026-12-29
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -203,3 +203,11 @@ To add another brand, admins and managers pick **Add Brand** in the brand switch
 When your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.
 
 Admins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands.
+
+## Copy the setup of another brand
+
+With **Add Brand**, **Copy the setup of** at the top starts the new brand from one of your other brands. Only brands you can open are listed. Pick one, then tick what to take: topics, competitors, platforms and countries, content rules, alerts and table columns. **Prompts** is off at first.
+
+The next steps open filled in. The old brand's name and website are replaced with the new one's, and **Was:** shows what changed. If the prompts don't all fit your plan, the page says how many do, and ticks those. A copied prompt takes one place for each country. Nothing is tracked before you finish.
+
+A competitor that is the new brand itself is left out. Connections, keys, brand facts, results, content and members are never copied, and the brand you copy from doesn't change. Prompts stay in the language they were written in.

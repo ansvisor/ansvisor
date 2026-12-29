@@ -29798,6 +29798,47 @@
         "hint": "Optioneel: een Google-productfeed (XML) of een CSV-export van uw winkel, elke dag gelezen. U kunt hem ook later toevoegen via Instellingen › Integraties › Productcatalogus.",
         "add": "Feed toevoegen en starten met volgen",
         "skip": "Overslaan en starten met volgen"
+      },
+      "copy": {
+        "label": "Instellingen kopiëren van <optional>(optioneel)</optional>",
+        "about": "De instellingen van een ander merk kopiëren",
+        "tip": "Alleen merken die u kunt openen staan in de lijst, en het merk waarvan u kopieert verandert nooit. Verbindingen, sleutels, merkfeiten, resultaten, content en leden worden niet gekopieerd. U ziet alles wat is gekopieerd in de volgende stappen, voordat het wordt opgeslagen.",
+        "none": "Helemaal opnieuw beginnen",
+        "search": "Merken zoeken",
+        "noBrand": "Geen merk gevonden",
+        "loading": "De instellingen worden gelezen…",
+        "failed": "De instellingen van dat merk kunnen nu niet worden gelezen. Kies het opnieuw of begin helemaal opnieuw.",
+        "what": "Wat kopiëren",
+        "part": {
+          "topics": "Onderwerpen",
+          "competitors": "Concurrenten",
+          "markets": "Platformen en landen",
+          "rules": "Contentregels",
+          "alerts": "Meldingen",
+          "columns": "Tabelkolommen",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# onderwerp} other {# onderwerpen}}",
+          "competitors": "{count, plural, one {# concurrent} other {# concurrenten}}",
+          "markets": "{platforms, plural, one {# platform} other {# platformen}} · {countries, plural, one {# land} other {# landen}}",
+          "rules": "{count, plural, one {# regel} other {# regels}}",
+          "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+          "none": "Niets te kopiëren"
+        },
+        "marketsTip": "Het hoofdland wordt het land dat u hieronder kiest. Elk extra land gebruikt per prompt één promptlocatie meer.",
+        "rulesTip": "Contentregels, vertrouwde bronnen en regels voor promptsuggesties. De eigen termen van het merk blijven achter.",
+        "promptsTip": "U ziet elke prompt in de stap Prompts en vinkt uit wat u niet wilt. Gepauzeerde prompts worden overgeslagen.",
+        "promptsMaxTip": "U ziet de eerste {count} prompts in de stap Prompts en vinkt uit wat u niet wilt. Gepauzeerde prompts worden overgeslagen.",
+        "was": "Was: {text}",
+        "topicsNote": "Gekopieerd van {brand}, met de naam van dit merk in plaats van de oude. Vink uit wat u niet wilt.",
+        "promptsFit": "Uw abonnement heeft ruimte voor {fit} van deze {count, plural, one {# prompt} other {# prompts}}, dus zijn er {fit} aangevinkt. Wat u extra aanvinkt, wordt wachtend opgeslagen.",
+        "promptsAll": "Gekopieerd van {brand}, en ze passen allemaal in uw abonnement. Vink uit wat u niet wilt.",
+        "noTopic": "Geen onderwerp",
+        "selfLeftOut": "{name} is weggelaten, want het is dit merk zelf.",
+        "alsoTitle": "Ook gekopieerd van {brand}",
+        "alsoMarkets": "De prompts worden gevolgd op {platforms, plural, one {# platform} other {# platformen}}, in {countries}.",
+        "applyFailed": "Niet alles kon worden gekopieerd. U kunt het instellen bij Instellingen: {what}."
       }
     },
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",

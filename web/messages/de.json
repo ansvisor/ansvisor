@@ -29802,6 +29802,47 @@
         "hint": "Optional: ein Google-Produkt-Feed (XML) oder ein CSV-Export Ihres Shops, täglich gelesen. Sie können ihn auch später unter Einstellungen › Integrationen › Produktkatalog hinzufügen.",
         "add": "Feed hinzufügen & Tracking starten",
         "skip": "Überspringen & Tracking starten"
+      },
+      "copy": {
+        "label": "Einrichtung übernehmen von <optional>(optional)</optional>",
+        "about": "Einrichtung einer anderen Marke übernehmen",
+        "tip": "Es werden nur Marken gezeigt, die Sie öffnen können, und die Quelle ändert sich nie. Verbindungen, Schlüssel, Markenfakten, Ergebnisse, Inhalte und Mitglieder werden nicht kopiert. Alles Kopierte sehen Sie in den nächsten Schritten, bevor es gespeichert wird.",
+        "none": "Neu beginnen",
+        "search": "Marken suchen",
+        "noBrand": "Keine Marke gefunden",
+        "loading": "Einrichtung wird gelesen…",
+        "failed": "Die Einrichtung dieser Marke kann gerade nicht gelesen werden. Wählen Sie sie erneut oder beginnen Sie neu.",
+        "what": "Was kopiert wird",
+        "part": {
+          "topics": "Themen",
+          "competitors": "Wettbewerber",
+          "markets": "Plattformen und Länder",
+          "rules": "Inhaltsregeln",
+          "alerts": "Benachrichtigungen",
+          "columns": "Tabellenspalten",
+          "prompts": "Prompts"
+        },
+        "amount": {
+          "topics": "{count, plural, one {# Thema} other {# Themen}}",
+          "competitors": "{count, plural, one {# Wettbewerber} other {# Wettbewerber}}",
+          "markets": "{platforms, plural, one {# Plattform} other {# Plattformen}} · {countries, plural, one {# Land} other {# Länder}}",
+          "rules": "{count, plural, one {# Regel} other {# Regeln}}",
+          "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+          "none": "Nichts zu kopieren"
+        },
+        "marketsTip": "Das Hauptland wird das Land, das Sie unten wählen. Jedes weitere Land belegt pro Prompt einen Prompt-Standort mehr.",
+        "rulesTip": "Inhaltsregeln, vertrauenswürdige Quellen und Regeln für Prompt-Vorschläge. Die eigenen Begriffe der Marke bleiben zurück.",
+        "promptsTip": "Sie sehen jeden Prompt im Schritt Prompts und wählen ab, was Sie nicht möchten. Pausierte Prompts werden ausgelassen.",
+        "promptsMaxTip": "Sie sehen die ersten {count} Prompts im Schritt Prompts und wählen ab, was Sie nicht möchten. Pausierte Prompts werden ausgelassen.",
+        "was": "Vorher: {text}",
+        "topicsNote": "Von {brand} übernommen, mit dem Namen dieser Marke anstelle des alten. Wählen Sie ab, was Sie nicht möchten.",
+        "promptsFit": "Ihr Plan hat Platz für {fit} dieser {count, plural, one {# Prompt} other {# Prompts}}, daher sind {fit} ausgewählt. Weitere werden wartend gespeichert.",
+        "promptsAll": "Von {brand} übernommen, und alle passen in Ihren Plan. Wählen Sie ab, was Sie nicht möchten.",
+        "noTopic": "Kein Thema",
+        "selfLeftOut": "{name} wurde ausgelassen, da es diese Marke selbst ist.",
+        "alsoTitle": "Außerdem von {brand} übernommen",
+        "alsoMarkets": "Die Prompts werden auf {platforms, plural, one {# Plattform} other {# Plattformen}} verfolgt, in {countries}.",
+        "applyFailed": "Nicht alles konnte kopiert werden. Sie können es in den Einstellungen festlegen: {what}."
       }
     },
     "description": "Verwalten Sie alle Marken, die Sie auf KI-Plattformen beobachten.",
