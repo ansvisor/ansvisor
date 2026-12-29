@@ -182,7 +182,11 @@ function Week({ brandId }: { brandId: string }) {
             const current = each === step && !allDone;
             const ticked = done.has(each);
             return (
-              <li key={each} className={current ? 'shrink-0' : 'min-w-7'}>
+              <li
+                key={each}
+                // On a narrow bar only the one they are on: a later one would be cut off.
+                className={cn(current || allDone ? 'shrink-0' : 'hidden min-w-7 @2xl:block')}
+              >
                 <button
                   type="button"
                   data-week-step={each}
