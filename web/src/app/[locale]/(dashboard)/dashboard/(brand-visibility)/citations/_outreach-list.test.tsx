@@ -20,6 +20,7 @@ const site = (over: Partial<CitationOutreachRow> = {}): CitationOutreachRow => (
   domain: 'reviews.example',
   category: 'review',
   answers: 1234,
+  presentAnswers: 56,
   lastSeen: '2026-10-19T08:00:00+00:00',
   competitors: ['Rival One', 'Rival Two', 'Rival Three', 'Rival Four', 'Rival Five'],
   pages: [
@@ -54,6 +55,9 @@ async function render(props: {
         <OutreachListTab
           loading={props.loading ?? false}
           outreach={props.outreach}
+          rows={props.outreach?.rows ?? []}
+          scope="all"
+          onScopeChange={() => {}}
           failed={props.failed ?? false}
           onRetry={onRetry}
           page={1}
@@ -84,7 +88,7 @@ afterEach(() => {
 
 describe('OutreachListTab', () => {
   it('lists each site with its pages, prompts and competitors, the rest counted', async () => {
-    await render({ outreach: { rows: [site()], total: 1, stores: 0 } });
+    await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 0 } });
 
     const headers = [...container.querySelectorAll('th')].map((th) => th.textContent);
     expect(headers).toEqual([
@@ -114,7 +118,7 @@ describe('OutreachListTab', () => {
 
     expect(cells[2].textContent).toBe('best tool for teamstool alternatives+1 more');
     expect(cells[3].textContent).toBe('Rival OneRival TwoRival Three+2 more');
-    expect(cells[4].textContent).toBe('1,234Oct 19, 2026');
+    expect(cells[4].textContent).toBe('1,23456 answers with youOct 19, 2026');
   });
 
   it('counts nothing more when every page, prompt and competitor is shown', async () => {
@@ -130,6 +134,7 @@ describe('OutreachListTab', () => {
           }),
         ],
         total: 1,
+        neverTotal: 0,
         stores: 0,
       },
     });
@@ -138,29 +143,29 @@ describe('OutreachListTab', () => {
   });
 
   it('says when it shows the top sites of more', async () => {
-    await render({ outreach: { rows: [site()], total: 340, stores: 0 } });
+    await render({ outreach: { rows: [site()], total: 340, neverTotal: 0, stores: 0 } });
     expect(container.textContent).toContain('Top 1 of 340 sites');
   });
 
   it('says when no site is left for the filters', async () => {
-    await render({ outreach: { rows: [], total: 0, stores: 0 } });
+    await render({ outreach: { rows: [], total: 0, neverTotal: 0, stores: 0 } });
     expect(container.textContent).toContain('No outreach sites for these filters');
     expect(container.querySelector('table')).toBeNull();
   });
 
   it('says how many stores and company sites it left out, why behind an (i)', async () => {
-    await render({ outreach: { rows: [site()], total: 1, stores: 4 } });
+    await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 4 } });
     const note = container.querySelector('[data-outreach-stores]')!;
     expect(note.textContent).toMatch(/^Stores and company sites left out: 4Stores, marketplaces/);
     expect(note.querySelector('button')!.getAttribute('aria-label')).toBe("Why they're left out");
 
     // Said with an empty list too: every site may have been a store.
-    await render({ outreach: { rows: [], total: 0, stores: 2 } });
+    await render({ outreach: { rows: [], total: 0, neverTotal: 0, stores: 2 } });
     expect(container.querySelector('[data-outreach-stores]')!.textContent).toMatch(
       /^Stores and company sites left out: 2/,
     );
 
-    await render({ outreach: { rows: [site()], total: 1, stores: 0 } });
+    await render({ outreach: { rows: [site()], total: 1, neverTotal: 0, stores: 0 } });
     expect(container.querySelector('[data-outreach-stores]')).toBeNull();
   });
 

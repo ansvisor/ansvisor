@@ -610,6 +610,21 @@ export interface CitationGapDomain {
   strength: number;
 }
 
+/**
+ * A third-party site cited where a competitor is named and the brand isn't in
+ * the answer, whether or not other answers cite it with the brand in them.
+ */
+export interface CitationGapSite {
+  domain: string;
+  category: SourceCategory;
+  /** Answers citing it with a competitor (the one picked) and without the brand. */
+  gapAnswers: number;
+  /** Answers citing it with the brand in them (and the competitor picked). */
+  presentAnswers: number;
+  /** The competitors those answers name (top few). */
+  competitors: string[];
+}
+
 /** A domain that feeds a specific competitor's AI visibility. */
 export interface CompetitorSourceDomain {
   domain: string;
@@ -627,7 +642,12 @@ export interface CitationGapCompetitor {
 }
 
 export interface CitationGaps {
-  /** Outreach list: domains citing ≥1 competitor and never citing/mentioning us. */
+  /** Competitor Gaps' lists: every such site, and each competitor's (100 at most). */
+  sites: CitationGapSite[];
+  sitesByCompetitor: Record<string, CitationGapSite[]>;
+  /** Each competitor's sites in all. */
+  siteTotals: Record<string, number>;
+  /** The Gap source class: domains citing ≥1 competitor and never citing/mentioning us. */
   gapDomains: CitationGapDomain[];
   /** Per-competitor source map, keyed by competitor id. */
   byCompetitor: Record<string, CompetitorSourceDomain[]>;
@@ -708,12 +728,16 @@ export async function getCitationGaps(
     competitor_names: string[] | null;
     our_answer_count: number;
     total_answers: number;
+    /** Since 00767. */
+    present_answers?: number | null;
   }
   interface CompSourceRow {
     competitor_id: string;
     domain: string;
     answers_feeding: number;
     strength: number;
+    /** Since 00767. */
+    gap_answers?: number;
   }
   /** citation_gaps_daily_json (00723): both lists, strongest first. */
   interface GapsJson {
@@ -726,6 +750,20 @@ export async function getCitationGaps(
       competitor_names: string[];
     }[];
     sources: (CompSourceRow & { appears_in_ours: boolean })[];
+    /** Since 00767: the sites cited where the brand is too, beside the rest. */
+    wide?: {
+      domain: string;
+      competitor_answers: number;
+      present_answers: number;
+      competitor_names: string[];
+    }[];
+    missing?: {
+      competitor_id: string;
+      domain: string;
+      gap_answers: number;
+      present_answers: number;
+      total_sites: number;
+    }[];
   }
 
   // Daily rollups (00203) unless the filters need the raw rows, as on the
@@ -741,11 +779,17 @@ export async function getCitationGaps(
       };
   const lowVisibilityOf = (ours: number, total: number) =>
     total > 0 && ours / total < GAP_LOW_VISIBILITY_RATIO;
-  const competitorsWith = (byCompetitor: Record<string, CompetitorSourceDomain[]>) =>
+  // The competitor with the most sites to win first.
+  const competitorsWith = (
+    byCompetitor: Record<string, CompetitorSourceDomain[]>,
+    siteTotals: Record<string, number>,
+  ) =>
     competitorList
       .filter((c) => byCompetitor[c.id]?.length)
       .map((c) => ({ id: c.id, name: competitorNameById.get(c.id) ?? c.name }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(
+        (a, b) => (siteTotals[b.id] ?? 0) - (siteTotals[a.id] ?? 0) || a.name.localeCompare(b.name),
+      );
 
   // Both lists in one read (00723), ranked and cut in the database. The row
   // functions below send every site, which PostgREST cuts at 1000: they stay
@@ -770,9 +814,30 @@ export async function getCitationGaps(
           strength: Number(row.strength),
         });
       }
+      const sitesByCompetitor: Record<string, CitationGapSite[]> = {};
+      const siteTotals: Record<string, number> = {};
+      for (const row of read?.missing ?? []) {
+        (sitesByCompetitor[row.competitor_id] ??= []).push({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          gapAnswers: Number(row.gap_answers),
+          presentAnswers: Number(row.present_answers),
+          competitors: [competitorNameById.get(row.competitor_id) ?? 'Competitor'],
+        });
+        siteTotals[row.competitor_id] = Number(row.total_sites);
+      }
       const totalAnswers = Number(read?.total_answers ?? 0);
       const ourAnswerCount = Number(read?.our_answer_count ?? 0);
       return {
+        sites: (read?.wide ?? []).map((row) => ({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          gapAnswers: Number(row.competitor_answers),
+          presentAnswers: Number(row.present_answers),
+          competitors: row.competitor_names,
+        })),
+        sitesByCompetitor,
+        siteTotals,
         gapDomains: (read?.gaps ?? []).map((row) => ({
           domain: row.domain,
           category: classifyDomain(row.domain, classifyCtx),
@@ -781,7 +846,7 @@ export async function getCitationGaps(
           strength: Number(row.strength),
         })),
         byCompetitor,
-        competitors: competitorsWith(byCompetitor),
+        competitors: competitorsWith(byCompetitor, siteTotals),
         ourAnswerCount,
         totalAnswers,
         lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
@@ -853,10 +918,50 @@ export async function getCitationGaps(
       .slice(0, GAP_MAX_ROWS);
   }
 
+  // The wider lists. citation_*_daily has no such counts, and is read only
+  // until 00723 is applied: the sites it can tell are those never beside us.
+  const bySites = (a: CitationGapSite, b: CitationGapSite) =>
+    b.gapAnswers - a.gapAnswers ||
+    a.presentAnswers - b.presentAnswers ||
+    a.domain.localeCompare(b.domain);
+  const sites = domainRows
+    .filter((r) => Number(r.competitor_answers) >= GAP_MIN_COMPETITOR_ANSWERS)
+    .filter((r) => !r.appears_in_ours || r.present_answers != null)
+    .map((r) => ({
+      domain: r.domain,
+      category: categoryOf(r.domain),
+      gapAnswers: Number(r.competitor_answers),
+      presentAnswers: Number(r.present_answers ?? 0),
+      competitors: (r.competitor_names ?? []).slice(0, GAP_MAX_COMPETITOR_CHIPS),
+    }))
+    .sort(bySites)
+    .slice(0, GAP_MAX_ROWS);
+  const sitesByCompetitor: Record<string, CitationGapSite[]> = {};
+  for (const row of (compRes.data as CompSourceRow[] | null) ?? []) {
+    const gapAnswers =
+      row.gap_answers ?? (appearsInOurs.get(row.domain) ? 0 : Number(row.answers_feeding));
+    if (gapAnswers < GAP_MIN_COMPETITOR_ANSWERS) continue;
+    (sitesByCompetitor[row.competitor_id] ??= []).push({
+      domain: row.domain,
+      category: categoryOf(row.domain),
+      gapAnswers: Number(gapAnswers),
+      presentAnswers: Number(row.answers_feeding) - Number(gapAnswers),
+      competitors: [competitorNameById.get(row.competitor_id) ?? 'Competitor'],
+    });
+  }
+  const siteTotals: Record<string, number> = {};
+  for (const [competitorId, list] of Object.entries(sitesByCompetitor)) {
+    siteTotals[competitorId] = list.length;
+    sitesByCompetitor[competitorId] = list.sort(bySites).slice(0, GAP_MAX_ROWS);
+  }
+
   return {
+    sites,
+    sitesByCompetitor,
+    siteTotals,
     gapDomains,
     byCompetitor,
-    competitors: competitorsWith(byCompetitor),
+    competitors: competitorsWith(byCompetitor, siteTotals),
     ourAnswerCount,
     totalAnswers,
     lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
@@ -881,13 +986,15 @@ export interface CitationOutreachPrompt {
 
 /**
  * A third-party site AI answers cite when they name a competitor and leave
- * the brand out, and never where the brand is (Competitor Gaps' rule).
+ * the brand out (Competitor Gaps' rule).
  */
 export interface CitationOutreachRow {
   domain: string;
   category: SourceCategory;
   /** Answers citing it that name a competitor and not the brand. */
   answers: number;
+  /** Answers citing it with the brand in them; 0 for a site never beside it. */
+  presentAnswers: number;
   /** When one of those answers was last given; null when none is left to read. */
   lastSeen: string | null;
   /** The competitors those answers name. */
@@ -904,11 +1011,14 @@ export interface CitationOutreach {
   rows: CitationOutreachRow[];
   /** Sites that qualify in all, stores left out; the list stops at OUTREACH_MAX_ROWS. */
   total: number;
+  /** Those of them in no answer the brand is in. */
+  neverTotal: number;
   /** Stores, marketplaces and companies' own sites left out of the list (stores.ts). */
   stores: number;
 }
 
-const OUTREACH_MAX_ROWS = 200;
+/** Of each list: every site, and those never cited where the brand is. */
+const OUTREACH_MAX_ROWS = 100;
 
 interface OutreachDbRow {
   domain: string;
@@ -920,6 +1030,9 @@ interface OutreachDbRow {
   prompts: unknown;
   prompt_count: number;
   total_domains: number;
+  /** Since 00767; before it, every site listed was in no answer with the brand. */
+  present_answers?: number;
+  never_domains?: number;
 }
 
 /** The function's jsonb lists, read defensively: an entry without its key is dropped. */
@@ -949,9 +1062,9 @@ function outreachPrompts(value: unknown): CitationOutreachPrompt[] {
 
 /**
  * The Citations Outreach list: the third-party sites AI answers cite next to
- * a competitor and never next to the brand, with their pages, the prompts
+ * a competitor and without the brand, with their pages, the prompts
  * they were cited on, the competitors named, the answers and when last seen
- * (citation_outreach, 00601). Only what the answers cite: no contact details.
+ * (citation_outreach, 00767). Only what the answers cite: no contact details.
  *
  * The sites are Competitor Gaps' (the same rule and daily rollups), over the
  * same whole UTC days as the other tabs; a single-prompt filter, or 24h before
@@ -1008,6 +1121,7 @@ export async function getCitationOutreach(
     domain: row.domain,
     category: classifyDomain(row.domain, classifyCtx),
     answers: Number(row.answers),
+    presentAnswers: Number(row.present_answers ?? 0),
     lastSeen: row.last_seen ?? null,
     competitors: row.competitors ?? [],
     pages: outreachPages(row.pages),
@@ -1030,7 +1144,15 @@ export async function getCitationOutreach(
   // Only the sites read can be checked: the total leaves out the stores among them.
   const total = Math.max(rows.length, Number(dbRows[0]?.total_domains ?? 0) - stores);
 
-  return { rows, total, stores };
+  const never = (list: CitationOutreachRow[]) => list.filter((row) => row.presentAnswers === 0);
+  const neverRows = never(rows).length;
+  const neverTotal = Math.max(
+    neverRows,
+    Number(dbRows[0]?.never_domains ?? dbRows[0]?.total_domains ?? 0) -
+      (never(listed).length - neverRows),
+  );
+
+  return { rows, total, neverTotal, stores };
 }
 
 // ─── YouTube (#3535) ──────────────────────────────────────────────────────────
