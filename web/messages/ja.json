@@ -11557,6 +11557,7 @@
       "notCharged": "この監査はプランの監査回数に含まれていません。",
       "guide": "Ansvisor を許可する方法"
     },
+    "runningNote": "通常は1分以内です。遅いサイトでは2～3分かかることがあります。このページを離れて、あとで戻ってもかまいません。",
     "takingLongerThanExpected": "この監査には通常より時間がかかっています。",
     "checkAgain": "再確認",
     "scoreChange": "{date}以降 {change}",
@@ -17761,6 +17762,11 @@
         "draftDetailPage": "コンテンツエージェントが、ブリーフ、お客様のルール、ページタイプに基づいて{page}への変更を提案します。",
         "review": "内容を確認",
         "reviewDetail": "執筆中にエディターが開きます。準備完了にすると、サイト監査スコアの無料見積もりが表示されます。公開はされません。"
+      },
+      "stages": {
+        "page": "{page}を読み込んでいます。1分ほどかかることがあります。",
+        "draft": "下書きを準備しています…",
+        "agent": "エージェントが開始しています。まもなくエディターが開きます。"
       },
       "usage": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の約<b>{estimate}</b>を消費 · 現在まで{used}使用済み",
       "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み",

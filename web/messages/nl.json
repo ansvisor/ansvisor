@@ -11564,6 +11564,7 @@
       "notCharged": "Deze audit is niet afgetrokken van de audits in uw abonnement.",
       "guide": "Zo laat u Ansvisor toe"
     },
+    "runningNote": "Meestal minder dan een minuut. Een trage site kan twee tot drie minuten duren; u kunt deze pagina verlaten en later terugkomen.",
     "takingLongerThanExpected": "Deze audit duurt langer dan verwacht.",
     "checkAgain": "Opnieuw controleren",
     "scoreChange": "{change} sinds {date}",
@@ -17768,6 +17769,11 @@
         "draftDetailPage": "De Content Agent stelt op basis van de briefing wijzigingen voor aan {page}, volgens uw regels en die van het paginatype.",
         "review": "U controleert het",
         "reviewDetail": "De editor opent terwijl er wordt geschreven. Wanneer u de tekst als gereed markeert, ontvangt u een gratis schatting van de Site Audit-score. Er wordt niets gepubliceerd."
+      },
+      "stages": {
+        "page": "{page} wordt gelezen. Dit kan een minuut duren.",
+        "draft": "Het concept wordt voorbereid…",
+        "agent": "De agent start. De editor opent zo."
       },
       "usage": "Verbruikt ongeveer <b>{estimate}</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
       "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",

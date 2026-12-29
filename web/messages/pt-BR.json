@@ -11566,6 +11566,7 @@
       "notCharged": "Esta Auditoria não foi descontada das auditorias do seu plano.",
       "guide": "Como permitir o Ansvisor"
     },
+    "runningNote": "Normalmente menos de um minuto. Um site lento pode levar dois ou três; você pode sair desta página e voltar depois.",
     "takingLongerThanExpected": "Esta Auditoria está demorando mais do que o esperado.",
     "checkAgain": "Verificar novamente",
     "scoreChange": "{change} desde {date}",
@@ -17770,6 +17771,11 @@
         "draftDetailPage": "O agente de Conteúdo sugere alterações em {page} a partir do briefing, seguindo suas regras e as do tipo de página.",
         "review": "Você revisa",
         "reviewDetail": "O editor abre enquanto o texto é escrito. Ao marcá-lo como pronto, você recebe uma estimativa gratuita da sua pontuação na Auditoria do site. Nada é publicado."
+      },
+      "stages": {
+        "page": "Lendo {page}. Isso pode levar um minuto.",
+        "draft": "Preparando o rascunho…",
+        "agent": "O agente está começando. O editor abre em instantes."
       },
       "usage": "Usa cerca de <b>{estimate}</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
       "usageSmall": "Usa menos de <b>1%</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",

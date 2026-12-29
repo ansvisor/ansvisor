@@ -11564,6 +11564,7 @@
       "notCharged": "Questo audit non è stato scalato dagli audit del tuo piano.",
       "guide": "Come consentire l'accesso ad Ansvisor"
     },
+    "runningNote": "Di solito meno di un minuto. Un sito lento può richiederne due o tre; puoi lasciare questa pagina e tornare più tardi.",
     "takingLongerThanExpected": "Questo Audit sta richiedendo più tempo del previsto.",
     "checkAgain": "Verifica di nuovo",
     "scoreChange": "{change} dal {date}",
@@ -17768,6 +17769,11 @@
         "draftDetailPage": "L'Agente Contenuti suggerisce modifiche a {page} a partire dal brief, in base alle tue regole e a quelle del tipo di pagina.",
         "review": "Revisiona la bozza",
         "reviewDetail": "L'editor si apre mentre scrive. Quando lo segni come pronto, ricevi una stima gratuita del suo punteggio Site Audit. Nulla viene pubblicato."
+      },
+      "stages": {
+        "page": "Lettura di {page}. Può richiedere un minuto.",
+        "draft": "Preparazione della bozza…",
+        "agent": "L’agente sta iniziando. L’editor si apre tra un attimo."
       },
       "usage": "Utilizza circa il <b>{estimate}</b> del tuo {trial, select, yes {credito IA di prova} other {utilizzo mensile dell'IA}} · {used} utilizzato finora",
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",

@@ -11556,6 +11556,7 @@
       "notCharged": "Bu denetim planınızdaki denetimlerden düşülmedi.",
       "guide": "Ansvisor'a nasıl izin verilir"
     },
+    "runningNote": "Genellikle bir dakikadan kısa sürer. Yavaş bir site iki üç dakika sürebilir; bu sayfadan ayrılıp sonra dönebilirsiniz.",
     "takingLongerThanExpected": "Bu Denetim beklenenden uzun sürüyor.",
     "checkAgain": "Tekrar kontrol et",
     "scoreChange": "{date} tarihinden beri {change}",
@@ -17760,6 +17761,11 @@
         "draftDetailPage": "İçerik Ajanı, sizin kurallarınıza ve sayfa türünün kurallarına göre {page} için brief'ten değişiklikler önerir.",
         "review": "Siz inceleyin",
         "reviewDetail": "Editör, yazı yazılırken açılır. Hazır olarak işaretlediğinizde Site Denetimi puanının ücretsiz bir tahminini alırsınız. Hiçbir şey yayımlanmaz."
+      },
+      "stages": {
+        "page": "{page} okunuyor. Bu bir dakika sürebilir.",
+        "draft": "Taslak hazırlanıyor…",
+        "agent": "Ajan başlıyor. Editör birazdan açılır."
       },
       "usage": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} yaklaşık <b>{estimate}</b> kadarını harcar · Şimdiye kadar {used} kullanıldı",
       "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı",

@@ -11512,6 +11512,7 @@
       "notCharged": "此次审核未计入您套餐的审核次数。",
       "guide": "如何允许 Ansvisor 访问"
     },
+    "runningNote": "通常不到一分钟。较慢的网站可能需要两三分钟；您可以离开此页面，稍后再回来。",
     "takingLongerThanExpected": "此审计耗时超出预期。",
     "checkAgain": "重新检查",
     "scoreChange": "自 {date} 以来 {change}",
@@ -17716,6 +17717,11 @@
         "draftDetailPage": "内容 Agent 将根据大纲，结合您的规则和该页面类型的规范对 {page} 提出修改建议。",
         "review": "由您审核",
         "reviewDetail": "编辑器会在撰写过程中打开。标记为就绪后,您可以免费获得其站点审核得分的估算。不会发布任何内容。"
+      },
+      "stages": {
+        "page": "正在读取 {page}，可能需要一分钟。",
+        "draft": "正在准备草稿…",
+        "agent": "代理正在启动，编辑器即将打开。"
       },
       "usage": "大约消耗 <b>{estimate}</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
       "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",

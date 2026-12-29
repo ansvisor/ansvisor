@@ -220,6 +220,20 @@ describe('printing the report (#3628)', () => {
     expect(document.title).toBe('Ansvisor');
   });
 
+  it('says how long it usually takes and how long it has been running', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const createdAt = new Date(Date.now() - 75_000).toISOString();
+      getAudit.mockResolvedValue({ ...audit, status: 'running', signals: [], createdAt });
+      await render();
+      expect(container.textContent).toContain('A slow site can take two or three minutes');
+      await act(async () => vi.advanceTimersByTime(1000));
+      expect(container.querySelector('[data-slot="audit-elapsed"]')!.textContent).toBe('1:16');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('has nothing to print while the audit runs', async () => {
     getAudit.mockResolvedValue({ ...audit, status: 'running', signals: [] });
     await render();
