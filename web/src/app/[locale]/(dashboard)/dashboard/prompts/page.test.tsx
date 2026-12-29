@@ -9,6 +9,7 @@ import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Prompt } from '@/types';
 import type { FirstRun } from '@/hooks/use-first-run';
+import type { RunProgress } from '@/lib/run-progress';
 
 /** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
 function openSearch(root: ParentNode): HTMLInputElement {
@@ -99,6 +100,8 @@ vi.mock('@/lib/actions/volumes', () => volumes);
 const filterOptions = vi.hoisted(() => ({ regions: [] as string[] }));
 const visibilityReads = vi.hoisted(() => ({
   getBrandFilterOptions: vi.fn(async () => ({ regions: filterOptions.regions })),
+  // The day's run while it goes on: none unless a test says so.
+  getRunProgress: vi.fn(async (): Promise<RunProgress | null> => null),
 }));
 vi.mock('@/lib/visibility-reads', () => visibilityReads);
 // The brand's topics, as the Add Prompt dialog reads them: one unless a test says none.
@@ -2343,6 +2346,70 @@ describe('Track now', () => {
     expect(trackNowButton()?.getAttribute('aria-label')).toBe('Track 2 prompts now');
     // Not Analyze: that is the volume analysis.
     expect(line('waiting')?.textContent).not.toContain('Analyze');
+  });
+
+  describe("while the day's run goes on", () => {
+    const going = (p1: string[]): RunProgress => ({
+      platforms: [
+        { id: 'chatgpt-web', label: 'ChatGPT', total: 1250, done: 982 },
+        { id: 'gemini-web', label: 'Gemini', total: 1250, done: 970 },
+      ],
+      prompts: 1250,
+      answered: 982,
+      rows: {
+        p1: { due: ['chatgpt-web', 'gemini-web'], in: p1 },
+        p2: { due: ['chatgpt-web', 'gemini-web'], in: [] },
+      },
+    });
+    const strip = () => container.querySelector('[data-slot="today-run"]');
+    const cells = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-today]')].map((el) => el.textContent);
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+    afterEach(() => {
+      vi.useRealTimers();
+      visibilityReads.getRunProgress.mockReset().mockResolvedValue(null);
+    });
+    const pass = async (ms: number) => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    };
+
+    it('counts its answers, says where each row is, and offers no Track now', async () => {
+      visibilityReads.getRunProgress.mockResolvedValue(going(['chatgpt-web']));
+      await render(false);
+      await pass(100);
+      expect(strip()?.textContent).toContain("Today's answers are arriving · 1,952 of 2,500.");
+      expect(container.querySelector('[data-track-now="daily"]')?.textContent).toBe(
+        'Daily tracking is running · 982 of 1,250 prompts answered',
+      );
+      expect(line('waiting')).toBeNull();
+      expect(cells()).toEqual(expect.arrayContaining(['1 of 2 in', 'Next']));
+      expect(visibilityReads.getRunProgress).toHaveBeenLastCalledWith(
+        'b1',
+        expect.arrayContaining(['p1', 'p2']),
+      );
+    });
+
+    it('lights the row that got its last answer, and reads the table again at the end', async () => {
+      visibilityReads.getRunProgress.mockResolvedValue(going(['chatgpt-web']));
+      await render(false);
+      await pass(100);
+      expect(container.querySelector('[data-just-in]')).toBeNull();
+      visibilityReads.getRunProgress.mockResolvedValue(going(['chatgpt-web', 'gemini-web']));
+      await pass(20_000);
+      expect(cells()).toContain('Updated');
+      expect(container.querySelectorAll('[data-just-in]')).toHaveLength(1);
+
+      const reads = actions.getPromptsPageData.mock.calls.length;
+      visibilityReads.getRunProgress.mockResolvedValue(null);
+      await pass(20_000);
+      expect(actions.getPromptsPageData.mock.calls.length).toBe(reads + 1);
+      expect(strip()).toBeNull();
+      expect(cells()).toEqual([]);
+      expect(line('waiting')).not.toBeNull();
+    });
   });
 
   it('says nothing of it while the first run asks them', async () => {

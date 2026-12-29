@@ -191,8 +191,10 @@ import {
   type PromptLeader,
 } from '@/lib/first-results';
 import { useJustIn } from '@/hooks/use-just-in';
+import { useRunProgress } from '@/hooks/use-run-progress';
 import { fillDone, fillProgress, platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
+import { TodayRunStrip } from '@/components/first-run/today-run-strip';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
@@ -259,7 +261,7 @@ import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
-import { TrackNowLine, useTrackNow } from './_track-now';
+import { TrackNowLine, useTrackNow, DailyRunLine } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
 import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
@@ -327,6 +329,8 @@ import { WhileOpen } from '@/components/ui/while-open';
 import { WindowedTableBody } from '@/components/ui/windowed-table-body';
 import { PromptsTableLoading } from './_table-loading';
 import { TableWidths, useTableWidths } from './_table-widths';
+import type { RunProgress } from '@/lib/run-progress';
+import { TODAY_COLUMN, TodayCell } from './_today-cell';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
@@ -2236,6 +2240,16 @@ export default function PromptsPage() {
   // banner, and the rows that just got theirs lit for a moment.
   const answeredIds = useMemo(() => new Set(Object.keys(visibility)), [visibility]);
   const justIn = useJustIn(answeredIds, filling);
+  // The day's run while it goes on (after the first one, which has its own
+  // strip): its answers counted above the table, a Today column for the rows
+  // in view, each lit when its last answer lands. The rows keep their scores
+  // and order until it ends; then they're read again.
+  const [rowsInView, setRowsInView] = useState<string[]>([]);
+  const { progress: runProgress, lit: runLit } = useRunProgress(activeBrandId, {
+    enabled: promptDataWanted && !firstRun,
+    promptIds: rowsInView,
+    onEnd: () => void loadData(undefined, { quiet: true }),
+  });
   const firstRunPlatforms = useMemo(
     () =>
       firstRun && !firstRun.queued && !server ? platformFill(allPrompts, positions) : undefined,
@@ -2711,7 +2725,8 @@ export default function PromptsPage() {
               {firstRun && promptCount > 0 && !focus && (
                 <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
               )}
-              {newAnswersPlatforms && !focus && (
+              {runProgress && promptCount > 0 && !focus && <TodayRunStrip progress={runProgress} />}
+              {newAnswersPlatforms && !runProgress && !focus && (
                 <FirstRunEmptyState
                   run={{
                     queued: false,
@@ -2791,7 +2806,10 @@ export default function PromptsPage() {
                     )}
                     {planEnded(usageState) && <PlanEndedLine planHref={planHref} />}
                     {/* Not while the first run asks them: their answers are coming. */}
-                    {!loading && canManage && !firstRun && (
+                    {!loading && runProgress && (
+                      <DailyRunLine answered={runProgress.answered} prompts={runProgress.prompts} />
+                    )}
+                    {!loading && canManage && !firstRun && !runProgress && (
                       <TrackNowLine
                         count={trackNow.noAnswers.size}
                         answered={trackNow.answeredCount}
@@ -2809,7 +2827,9 @@ export default function PromptsPage() {
                 onRivalChange={changeRival}
                 moves={promptMoves}
                 movesPeriod={movesPeriod}
-                justIn={justIn}
+                justIn={runProgress ? runLit : justIn}
+                runRows={runProgress?.rows ?? null}
+                onRowsInView={setRowsInView}
                 trackNow={
                   canManage
                     ? {
@@ -3500,6 +3520,8 @@ function AllPromptsTab({
   moves = null,
   movesPeriod = 'day',
   justIn,
+  runRows = null,
+  onRowsInView,
   statusFilter,
   onStatusFilterChange,
   onSwap,
@@ -3591,6 +3613,10 @@ function AllPromptsTab({
   movesPeriod?: LostPeriod;
   /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
   justIn?: ReadonlySet<string>;
+  /** While the day's run goes on: the rows' platforms that are in, for the Today column. */
+  runRows?: RunProgress['rows'] | null;
+  /** Told the rows the table shows, on its page. */
+  onRowsInView?: (ids: string[]) => void;
   trackNow?: {
     /** The active prompts with no answers yet. */
     noAnswers: ReadonlySet<string>;
@@ -4892,6 +4918,10 @@ function AllPromptsTab({
   // A large brand's page holds just the rows on screen; the Board shows the
   // first BOARD_SERVER_ROWS, with a note to narrow them.
   const shownRows = server ? filtered : filtered.slice(promptsPager.start, promptsPager.end);
+  const shownRowIds = layout === 'table' ? shownRows.map((p) => p.id).join(',') : '';
+  useEffect(() => {
+    onRowsInView?.(shownRowIds ? shownRowIds.split(',') : []);
+  }, [onRowsInView, shownRowIds]);
   const tableQuery: ServerTableQuery = {
     page: board ? 0 : promptsPager.page,
     pageSize: board ? BOARD_SERVER_ROWS : pageSize,
@@ -5992,12 +6022,14 @@ function AllPromptsTab({
             aria-rowcount={pageRows.length + 1}
             // Set widths: read from the rows drawn, the columns moved as it scrolled.
             className="table-fixed"
-            style={{ minWidth: tableWidths.minWidth }}
+            style={{ minWidth: tableWidths.minWidth + (runRows ? TODAY_COLUMN : 0) }}
           >
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}
-            <TableWidths widths={tableWidths.widths} />
+            <TableWidths
+              widths={runRows ? [TODAY_COLUMN, ...tableWidths.widths] : tableWidths.widths}
+            />
             <TableHeader>
               <TableRow>
                 <TableHead className="group/head ps-6">
@@ -6024,6 +6056,9 @@ function AllPromptsTab({
                     </span>
                   )}
                 </TableHead>
+                {runRows && (
+                  <ColHead tooltip={tPrompts('today.hint')}>{tPrompts('today.title')}</ColHead>
+                )}
                 {columns.map((id) => {
                   const loc = parseLocationColumn(id);
                   return loc ? (
@@ -6055,8 +6090,8 @@ function AllPromptsTab({
             <WindowedTableBody
               items={pageRows}
               itemKey={promptId}
-              layoutKey={`${focus}|${columns.join(',')}`}
-              colSpan={columns.length + 2}
+              layoutKey={`${focus}|${runRows !== null}|${columns.join(',')}`}
+              colSpan={columns.length + (runRows ? 3 : 2)}
               fixedColumns
             >
               {(p) => {
@@ -6524,6 +6559,11 @@ function AllPromptsTab({
                         </div>
                       )}
                     </TableCell>
+                    {runRows && (
+                      <TableCell>
+                        <TodayCell row={runRows[p.id]} />
+                      </TableCell>
+                    )}
                     {columns.map((id) => {
                       const loc = parseLocationColumn(id);
                       if (!loc) return cells[id as PromptColumnId];

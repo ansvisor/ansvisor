@@ -10,6 +10,8 @@ import type {
   RepeatGap,
   RepeatGaps,
 } from '@/lib/data-health';
+import type { RunProgress } from '@/lib/run-progress';
+import { getRunProgress } from '@/lib/visibility-reads';
 import { DataHealthCard } from './_data-health';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -22,6 +24,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 vi.mock('@/lib/visibility-reads', () => ({
   getDataHealth: vi.fn(),
   getRepeatGaps: vi.fn(async () => ({ gaps: [], noOverview: [] })),
+  getRunProgress: vi.fn(async (): Promise<RunProgress | null> => null),
 }));
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
@@ -345,5 +348,22 @@ describe('DataHealthCard', () => {
       expect(container.textContent).toContain('98% of expected answers received');
       expect(container.querySelector('[data-testid="repeat-gaps"]')).toBeNull();
     });
+  });
+});
+
+describe('while a run goes on', () => {
+  it('shows how far it is above the table', async () => {
+    vi.mocked(getRunProgress).mockResolvedValueOnce({
+      platforms: [{ id: 'chatgpt-web', label: 'ChatGPT', total: 1250, done: 982 }],
+      prompts: 1250,
+      answered: 982,
+      rows: {},
+    });
+    await render(async () => health);
+    const strip = container.querySelector(
+      '[data-testid="data-health-card"] [data-slot="today-run"]',
+    );
+    expect(strip?.textContent).toContain("Today's answers are arriving · 982 of 1,250.");
+    expect(strip?.textContent).toContain('982/1,250');
   });
 });

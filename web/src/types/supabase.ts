@@ -11325,6 +11325,18 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: Json
       }
+      tracking_run_progress: {
+        Args: {
+          p_brand_id: string
+          p_known_cities?: string[]
+          p_platform_models?: Json
+          p_prompt_ids?: string[]
+          p_since: string
+          p_started_at: string
+          p_weekday: number
+        }
+        Returns: Json
+      }
       brand_tracked_platforms: {
         Args: { p_brand_id: string }
         Returns: string[]

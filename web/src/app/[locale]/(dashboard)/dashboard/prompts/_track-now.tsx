@@ -252,3 +252,21 @@ export function TrackNowLine({
     </>
   );
 }
+
+/**
+ * In the same place while the day's run goes on: "Daily tracking is running
+ * · 982 of 1,250 prompts answered". No Track now: the run asks them all.
+ */
+export function DailyRunLine({ answered, prompts }: { answered: number; prompts: number }) {
+  const t = useTranslations('prompts.today');
+  const format = useFormatter();
+  return (
+    <p
+      data-track-now="daily"
+      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+    >
+      <Loader2 aria-hidden className="h-3 w-3 shrink-0 animate-spin" />
+      {t('line', { answered: format.number(answered), total: format.number(prompts) })}
+    </p>
+  );
+}

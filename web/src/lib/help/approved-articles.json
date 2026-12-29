@@ -3622,7 +3622,7 @@
         },
         {
           "heading": "Favorite sites on the Outreach list",
-          "text": "Click the star beside a site to add it to your favorites; click it again to take it off. **Favorites**, beside **All** and **Never with you**, lists only the starred sites, and the export says **yes** for them in its **favorite** column.\n\nFavorites belong to the brand, so your whole team sees the same stars. Admins and Managers change them. A starred site shows while it is on the list for your filters; its star stays when it leaves and is there when it comes back."
+          "text": "Click the star beside a site to add it to your favorites; click it again to take it off. **Favorites**, beside **All** and **Never with you**, lists only the starred sites, and the export marks them in its **favorite** column.\n\nFavorites belong to the brand, so your whole team sees the same stars. Admins and Managers change them. A starred site shows while it is on the list for your filters; its star stays when it leaves and is there when it comes back."
         },
         {
           "heading": "Stores left out of the Outreach list",
@@ -6838,7 +6838,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
@@ -6879,6 +6879,10 @@
         {
           "heading": "New answers as they arrive",
           "text": "While the prompts you tracked with **Track now** get their answers, a line above the table says **New answers are arriving**, with how many of them are in. Under it, the same bar as a new brand's first run has one segment per platform, and each fills as that platform answers those prompts. The line goes away once every platform has answered them all."
+        },
+        {
+          "heading": "While the daily run goes on",
+          "text": "While your prompts get their daily answers, a line above the table says **Today's answers are arriving**, with how many are in and a bar per platform. The line under the filters counts the prompts: *982 of 1,250 prompts answered*. **Track now** steps aside, as the run asks them all.\n\nA **Today** column joins the table for that time. Each circle is an AI platform and turns gold when its answer is in: **Next**, then *1 of 3 in*, then **Updated**. A row lights up when its last answer lands. The rows keep their order and scores until the run ends, then the new scores show and the column goes. A dash marks a prompt the run doesn't ask, such as a paused one."
         },
         {
           "heading": "Once a day",
@@ -9402,6 +9406,10 @@
         {
           "heading": "Data health",
           "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, those **Caught up** the same day, the **Missing** and the **Last answer**. Its header sums it up: \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, without the places a platform never answers from. The day a prompt is added counts only if it was asked that day: one waiting for the night's run isn't missing. A day with no answer counts as not tracked, never as not mentioned. Today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick."
+        },
+        {
+          "heading": "Data health while the daily run goes on",
+          "text": "While the day's run goes on, a line in **Data health** says **Today's answers are arriving**, with how many are in and a bar per platform. They join the table when the run ends."
         },
         {
           "heading": "Prompts a platform keeps leaving empty",

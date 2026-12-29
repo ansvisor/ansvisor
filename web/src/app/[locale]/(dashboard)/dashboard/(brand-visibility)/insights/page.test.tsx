@@ -54,6 +54,7 @@ vi.mock('@/lib/visibility-reads', () => ({
     percent: null,
   }),
   getRepeatGaps: async () => ({ gaps: [], noOverview: [] }),
+  getRunProgress: async () => null,
   // The first times in AI have their own tests: none here.
   getFirstTimes: async () => ({ times: null, closed: false, open: false }),
 }));

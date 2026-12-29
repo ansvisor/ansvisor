@@ -1170,7 +1170,9 @@
     "ready": "첫 번째 결과가 준비되었습니다",
     "moreArriving": "새 답변이 도착하고 있습니다",
     "moreQueued": "차례가 되는 대로 추적이 시작됩니다",
-    "updates": "추적이 완료되면 이곳의 수치가 업데이트됩니다."
+    "updates": "추적이 완료되면 이곳의 수치가 업데이트됩니다.",
+    "todayArriving": "오늘의 답변이 들어오고 있습니다 · {current} / {total}.",
+    "todayNote": "점수는 추적이 끝나면 업데이트됩니다."
   },
   "managersOnly": {
     "suggestPrompts": "관리자 또는 매니저에게 프롬프트 추천 생성을 요청하세요.",
@@ -21570,6 +21572,14 @@
           "text": "스폰서 AI 답변에 노출되세요."
         }
       }
+    },
+    "today": {
+      "title": "오늘",
+      "hint": "각 원은 AI 플랫폼입니다. 오늘의 답변이 도착하면 금색으로 바뀝니다. 점수는 추적이 끝나면 업데이트됩니다.",
+      "waiting": "대기 중",
+      "arriving": "{done}/{total} 도착",
+      "done": "업데이트됨",
+      "line": "일일 추적 진행 중 · Prompt {total}개 중 {answered}개 답변 완료"
     },
     "trackNow": {
       "answered": "Prompt {active, plural, other {#개}} 중 {answered}개 답변 완료",

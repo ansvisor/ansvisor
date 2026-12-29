@@ -166,6 +166,10 @@ Expected is today's tracked prompts × their locations × the days since each wa
 
 **Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick.
 
+## Data health while the daily run goes on
+
+While the day's run goes on, a line in **Data health** says **Today's answers are arriving**, with how many are in and a bar per platform. They join the table when the run ends.
+
 ## Prompts a platform keeps leaving empty
 
 Under the Data health table, **Prompts a platform keeps leaving empty** lists each prompt that the same platform gave no answer on 2 or more of the last 7 days, even after Ansvisor asked again. Each row shows the platform, the empty days and why, for example "platform didn't answer", "no answer came back" or "answered from another country". The (i) explains the list. Five show first; **Show all** shows the rest.
