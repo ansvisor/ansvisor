@@ -23685,6 +23685,8 @@
       "openDomain": "{domain} openen in een nieuw tabblad",
       "openPage": "Geciteerde pagina openen in een nieuw tabblad",
       "openPageTitle": "Geciteerde pagina openen",
+      "siteOnly": "Alleen het siteadres",
+      "siteOnlyHint": "Sommige platforms, zoals Google AI Mode, noemen de site zonder de pagina. Citaties van alle pagina's die zo worden vermeld, tellen hier mee.",
       "loadFailedTitle": "Kan vermeldingsgegevens niet laden",
       "loadFailedBody": "Probeer het opnieuw.",
       "retry": "Opnieuw proberen",

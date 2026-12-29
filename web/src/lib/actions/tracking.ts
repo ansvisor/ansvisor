@@ -42,7 +42,7 @@ import {
   normalizeDomain,
   type SourceCategory,
 } from '@/lib/citations/classify';
-import { normalizeCitationUrl } from '@/lib/citations/normalize';
+import { citedTitle, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { getTopicById } from '@/lib/actions/topic';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { getOrgLocationUsage } from '@/lib/prompt-locations';
@@ -2299,7 +2299,7 @@ export async function getPromptDetail(
         url: normalizedUrl,
         domain: host,
         category,
-        title: cite.title || '',
+        title: citedTitle(cite.url, cite.title),
         totalCitations: 0,
         resultsCiting: new Set<string>(),
         models: new Set<string>(),
@@ -2307,7 +2307,7 @@ export async function getPromptDetail(
       urlAgg.totalCitations += 1;
       urlAgg.resultsCiting.add(result.id);
       if (modelKey) urlAgg.models.add(modelKey);
-      if (!urlAgg.title && cite.title) urlAgg.title = cite.title;
+      urlAgg.title ||= citedTitle(cite.url, cite.title);
       urlMap.set(normalizedUrl, urlAgg);
     }
   }

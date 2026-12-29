@@ -23679,6 +23679,8 @@
       "openDomain": "Otwórz {domain} w nowej karcie",
       "openPage": "Otwórz cytowaną stronę w nowej karcie",
       "openPageTitle": "Otwórz cytowaną stronę",
+      "siteOnly": "Tylko adres witryny",
+      "siteOnlyHint": "Niektóre platformy, na przykład Google AI Mode, podają witrynę bez strony. Cytowania wszystkich stron podanych w ten sposób są liczone tutaj.",
       "loadFailedTitle": "Nie udało się załadować danych o cytowaniach",
       "loadFailedBody": "Spróbuj ponownie.",
       "retry": "Spróbuj ponownie",

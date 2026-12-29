@@ -23677,6 +23677,8 @@
       "openDomain": "{domain} alan adını yeni sekmede aç",
       "openPage": "Atıf yapılan sayfayı yeni sekmede aç",
       "openPageTitle": "Atıf yapılan sayfayı aç",
+      "siteOnly": "Yalnız site adresi",
+      "siteOnlyHint": "Google AI Mode gibi bazı platformlar sayfayı belirtmeden yalnız siteyi verir. Sitenin bu şekilde verilen tüm sayfalarının atıfları burada sayılır.",
       "loadFailedTitle": "Atıf verileri yüklenemedi",
       "loadFailedBody": "Lütfen tekrar deneyin.",
       "retry": "Tekrar dene",
