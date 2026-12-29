@@ -175,6 +175,10 @@ export default function NewBrandPage() {
       .catch(() => setPitchRoom(null));
   }, [isPitch]);
   useEffect(() => BRAND_ADD.started(), []);
+  // Each step from its top: the page keeps the scroll of the one before it.
+  useEffect(() => {
+    document.querySelector('main[data-slot="dashboard-main"]')?.scrollTo?.({ top: 0 });
+  }, [step]);
 
   // Step 1: the brand and its market
   const [brandName, setBrandName] = useState('');

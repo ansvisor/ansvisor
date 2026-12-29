@@ -262,7 +262,7 @@ import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
-import { TrackNowLine, useTrackNow, DailyRunLine } from './_track-now';
+import { TrackNowLine, askedAtOnce, useTrackNow, DailyRunLine } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
 import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
@@ -2216,11 +2216,17 @@ export default function PromptsPage() {
         : new Set(allPrompts.filter((p) => p.isActive).map((p) => p.id)),
     [allPrompts, server, withoutAnswers, activeBrandId],
   );
+  const nowMs = now.getTime();
+  const atOnce = useMemo(
+    () => (server ? undefined : askedAtOnce(allPrompts, activeBrand?.createdAt, nowMs)),
+    [server, allPrompts, activeBrand?.createdAt, nowMs],
+  );
   const trackNow = useTrackNow({
     brandId: activeBrandId,
     ids: canManage && withoutAnswers?.brandId === activeBrandId ? withoutAnswers.ids : null,
     activeIds: activePromptIds,
-    now: now.getTime(),
+    atOnce,
+    now: nowMs,
   });
 
   // While the brand's first run, or a Track now run, brings answers in, they

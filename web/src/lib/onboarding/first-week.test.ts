@@ -92,6 +92,9 @@ describe('the first week', () => {
     expect(onWeekPage('audit', '/dashboard/audit/a1')).toBe(true);
     expect(onStepHome('audit', '/dashboard/audit/a1')).toBe(false);
     expect(onWeekPage('audit', '/dashboard/audits')).toBe(false);
+    // The team's page has another address with the new Chat on.
+    expect(onWeekPage('team', '/dashboard/settings/roles-access')).toBe(true);
+    expect(onWeekPage('plan', '/dashboard/settings/roles-access')).toBe(false);
   });
 
   it('has words for every card in English', () => {

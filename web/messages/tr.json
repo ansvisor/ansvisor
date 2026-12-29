@@ -36087,7 +36087,7 @@
         },
         "count": {
           "title": "Kaç tane seçtiğiniz burada",
-          "body": "25’e gelince ilk cevaplarınız toplanır. Seçmeye devam edin."
+          "body": "Eklediğiniz her soru AI’a hemen sorulur. 25 soru iyi bir başlangıç; seçmeye devam edin."
         },
         "more": {
           "title": "Daha fazla fikir mi lazım?",
@@ -36168,6 +36168,54 @@
         "bulk": {
           "title": "Birçok sayfayı birlikte denetleyin",
           "body": "“{issues}” sekmesinde sayfaları işaretleyip hepsini birlikte başlatın. En üstteki kutu listenin tamamını seçer."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "ChatGPT neler soruyor?",
+          "body": "ChatGPT cevap verirken kendi aramalarını yapar ve takip soruları önerir. Bu menüden “{fanout}” ya da “{followUps}” kaynağını seçin. İlk cevaplarınız gelince dolarlar."
+        },
+        "pick": {
+          "title": "Size uyanları takibe alın",
+          "body": "ChatGPT’den gelen bir sorunun yanındaki + düğmesine basın. Birini takibe alınca bu adım tamamlanır."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Search Console’u bağlayın",
+          "body": "Hangi Google aramalarının size ziyaretçi getirdiğini görün. Karta basıp Google ile giriş yapın."
+        },
+        "analytics": {
+          "title": "Sonra Google Analytics",
+          "body": "AI’ın size kaç ziyaret ve ne kadar gelir getirdiğini görün."
+        },
+        "catalog": {
+          "title": "Online mağazanız mı var?",
+          "body": "AI’ın hangi ürünlerinizi önerdiğini görmek için ürün kataloğunuzu ekleyin. Online satış yapmıyorsanız devam edin."
+        },
+        "visits": {
+          "title": "AI’dan gelen ziyaretleri sayın",
+          "body": "“{traffic}” sayfasını açıp kısa kodu sitenize ekleyin. ChatGPT ve diğer AI’lardan gelenlerin hangi sayfalara girdiğini gösterir."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Planınız burada",
+          "body": "Planınızı ve ne kadarını kullandığınızı görürsünüz."
+        },
+        "choose": {
+          "title": "Size uyanı seçin",
+          "body": "Prompt, platform ve marka sayılarını karşılaştırın. Plan değiştirince verileriniz aynen kalır."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Bir ekip arkadaşınızı davet edin",
+          "body": "“{invite}” düğmesine basın. Kimin neyi göreceğini siz seçersiniz."
+        },
+        "form": {
+          "title": "Adres, rol ve markalar",
+          "body": "E-posta adresini yazın, bir rol seçin ve gönderin. Davet gidince bu adım tamamlanır."
         }
       }
     },

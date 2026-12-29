@@ -36072,7 +36072,7 @@
         },
         "count": {
           "title": "How many you’ve picked is here",
-          "body": "At 25, we collect your first answers. Keep picking."
+          "body": "AI is asked each question as soon as you add it. 25 is a good start; keep picking."
         },
         "more": {
           "title": "Want more ideas?",
@@ -36153,6 +36153,54 @@
         "bulk": {
           "title": "Audit many pages at once",
           "body": "Under {issues}, tick the pages and start them together. The box at the top ticks the whole list."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "What does ChatGPT ask?",
+          "body": "When it answers, ChatGPT runs its own searches and suggests follow-up questions. Pick “{fanout}” or “{followUps}” in this menu. They fill up once your first answers are in."
+        },
+        "pick": {
+          "title": "Track the ones that fit",
+          "body": "Press + on a question that came from ChatGPT. This step is done once you track one."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Connect Search Console",
+          "body": "See which Google searches already bring you visitors. Press the card and sign in with Google."
+        },
+        "analytics": {
+          "title": "Then Google Analytics",
+          "body": "See how many visits and how much revenue AI brings you."
+        },
+        "catalog": {
+          "title": "Do you run an online store?",
+          "body": "Add your product catalog to see which of your products AI recommends. If you don’t sell online, go on."
+        },
+        "visits": {
+          "title": "Count the visits from AI",
+          "body": "Open “{traffic}” and add its short code to your site. It shows which pages people from ChatGPT and other AI land on."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Your plan is here",
+          "body": "Your plan, and how much of it you have used."
+        },
+        "choose": {
+          "title": "Pick the one that fits",
+          "body": "Compare prompts, platforms and brands. Your data stays as it is when you change plans."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Invite a teammate",
+          "body": "Press “{invite}”. You can choose what each person sees."
+        },
+        "form": {
+          "title": "Address, role and brands",
+          "body": "Write their e-mail address, pick a role and send it. This step is done once the invitation is sent."
         }
       }
     },

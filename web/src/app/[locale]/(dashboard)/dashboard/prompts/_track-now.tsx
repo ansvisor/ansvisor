@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { trackPromptsNow } from '@/lib/track-now';
+import { FIRST_PROMPTS, isNewBrand } from '@/lib/onboarding/first-prompts';
 import { loadTrackingJob, saveTrackingJob } from '@/lib/tracking-job-store';
 
 /**
@@ -43,6 +44,24 @@ interface Asked {
 
 const NONE: ReadonlySet<string> = new Set();
 
+/**
+ * A new brand's prompts just added: the server asks AI its first ones within
+ * a minute (server/src/lib/first-picks.js), so until TRACK_NOW_ARRIVING_MS
+ * their answers are on the way, not waiting for the daily run. None once the
+ * brand is no longer new or tracks more than its first prompts.
+ */
+export function askedAtOnce(
+  prompts: readonly { id: string; createdAt: string; isActive: boolean }[],
+  brandCreatedAt: string | undefined,
+  now: number,
+): ReadonlySet<string> {
+  const active = prompts.filter((p) => p.isActive);
+  if (!isNewBrand(brandCreatedAt, now) || active.length > FIRST_PROMPTS) return NONE;
+  return new Set(
+    active.filter((p) => now - Date.parse(p.createdAt) < TRACK_NOW_ARRIVING_MS).map((p) => p.id),
+  );
+}
+
 /** A Track now run saved in this browser within the last half hour, as Asked. */
 function restoredAsk(): Asked | null {
   const job = typeof window === 'undefined' ? null : loadTrackingJob();
@@ -64,11 +83,14 @@ export function useTrackNow({
   brandId,
   ids: withoutAnswers,
   activeIds,
+  atOnce = NONE,
   now,
 }: {
   brandId: string | null;
   ids: readonly string[] | null;
   activeIds: ReadonlySet<string>;
+  /** Added just now and asked by the server itself (askedAtOnce). */
+  atOnce?: ReadonlySet<string>;
   now: number;
 }) {
   const t = useTranslations('prompts.trackNow');
@@ -87,16 +109,19 @@ export function useTrackNow({
     // Unread, the line says nothing: a failed read isn't "no answers".
     if (!brandId || !withoutAnswers) return [];
     const done = asked?.brandId === brandId ? asked.ids : null;
-    return withoutAnswers.filter((id) => activeIds.has(id) && !done?.has(id));
-  }, [brandId, withoutAnswers, asked, activeIds]);
+    return withoutAnswers.filter((id) => activeIds.has(id) && !done?.has(id) && !atOnce.has(id));
+  }, [brandId, withoutAnswers, asked, activeIds, atOnce]);
   const noAnswers = useMemo(() => new Set(ids), [ids]);
   // Asked for and still without answers, for a while: their rows say
   // "Arriving now", and the table is read again until they're in.
   const arriving = useMemo(() => {
-    if (!brandId || !withoutAnswers || asked?.brandId !== brandId) return NONE;
-    if (now - asked.at > TRACK_NOW_ARRIVING_MS) return NONE;
-    return new Set(withoutAnswers.filter((id) => asked.ids.has(id) && activeIds.has(id)));
-  }, [brandId, withoutAnswers, asked, activeIds, now]);
+    if (!brandId || !withoutAnswers) return NONE;
+    const here =
+      asked?.brandId === brandId && now - asked.at <= TRACK_NOW_ARRIVING_MS ? asked.ids : NONE;
+    return new Set(
+      withoutAnswers.filter((id) => activeIds.has(id) && (here.has(id) || atOnce.has(id))),
+    );
+  }, [brandId, withoutAnswers, asked, activeIds, atOnce, now]);
   const settling = asked?.brandId === brandId && now - asked.at < TRACK_NOW_SETTLE_MS;
   // Every prompt asked for here, answered or not, for as long as they are
   // said to be arriving: the platforms' bar counts their answers in.

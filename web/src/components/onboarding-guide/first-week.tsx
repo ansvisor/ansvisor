@@ -16,6 +16,7 @@ import { useWalk } from '@/lib/guide-walk';
 import {
   OPEN_KEYWORDS_EVENT,
   SEEN_STEPS,
+  TEAM_WITH_ROLES,
   WEEK_PLACES,
   firstWeekDone,
   firstWeekSteps,
@@ -151,7 +152,9 @@ function useFilled(selector: string | null): boolean {
 export function FirstWeek() {
   const on = useFirstWeekOn();
   const brandId = useBrandStore((s) => s.activeBrandId);
-  return on && brandId ? <Week key={brandId} brandId={brandId} /> : null;
+  // Not while another brand is being added: its Continue would leave that setup.
+  const adding = usePathname() === '/dashboard/brands/new';
+  return on && brandId && !adding ? <Week key={brandId} brandId={brandId} /> : null;
 }
 
 function Week({ brandId }: { brandId: string }) {
@@ -195,9 +198,7 @@ function Week({ brandId }: { brandId: string }) {
   }, [read, kept, doneNow, next, reading, brandId]);
 
   const hrefOf = (each: FirstWeekStep) =>
-    each === 'team' && !settings.includes('team')
-      ? '/dashboard/settings/roles-access'
-      : WEEK_PLACES[each].href;
+    each === 'team' && !settings.includes('team') ? TEAM_WITH_ROLES : WEEK_PLACES[each].href;
   const open = (each: FirstWeekStep, how: string) => {
     track('first_week', { step: each, how });
     openWeekStep(brandId, each);
@@ -371,6 +372,9 @@ function Coach({
   const tTabs = useTranslations('brandVisibility.tabs');
   const tContent = useTranslations('content');
   const tAudit = useTranslations('audit');
+  const tFrom = useTranslations('prompts.suggestions.from');
+  const tNav = useTranslations('nav');
+  const tSettings = useTranslations('settings');
   const found = useLitStop(stops, at, home);
   const lit = found?.at ?? null;
   const own = lit === null ? null : stops[lit];
@@ -389,8 +393,12 @@ function Coach({
         run: tAudit('runAudit'),
         pages: tAudit('lists.pages'),
         issues: tAudit('lists.issues'),
+        fanout: tFrom('fanout'),
+        followUps: tFrom('follow_up'),
+        traffic: tNav('traffic'),
+        invite: tSettings('team_inviteMember'),
       }),
-    [t, tTabs, tContent, tAudit, step],
+    [t, tTabs, tContent, tAudit, tFrom, tNav, tSettings, step],
   );
 
   // What it asks to press, pressed by the person: on to the next.

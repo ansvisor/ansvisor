@@ -36099,7 +36099,7 @@
         },
         "count": {
           "title": "Hier sehen Sie, wie viele Sie gewählt haben",
-          "body": "Bei 25 sammeln wir Ihre ersten Antworten. Wählen Sie weiter."
+          "body": "Jede Frage wird der KI gestellt, sobald Sie sie hinzufügen. 25 sind ein guter Anfang; wählen Sie weiter."
         },
         "more": {
           "title": "Mehr Ideen?",
@@ -36180,6 +36180,54 @@
         "bulk": {
           "title": "Viele Seiten auf einmal prüfen",
           "body": "Markieren Sie unter {issues} die Seiten und starten Sie sie zusammen. Das oberste Kästchen markiert die ganze Liste."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "Was fragt ChatGPT?",
+          "body": "Beim Antworten sucht ChatGPT selbst im Web und schlägt Folgefragen vor. Wählen Sie in diesem Menü „{fanout}“ oder „{followUps}“. Sie füllen sich, sobald Ihre ersten Antworten da sind."
+        },
+        "pick": {
+          "title": "Tracken Sie, was passt",
+          "body": "Klicken Sie bei einer Frage von ChatGPT auf +. Dieser Schritt ist erledigt, sobald Sie eine tracken."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Search Console verbinden",
+          "body": "Sehen Sie, welche Google-Suchen Ihnen schon Besucher bringen. Klicken Sie auf die Karte und melden Sie sich bei Google an."
+        },
+        "analytics": {
+          "title": "Dann Google Analytics",
+          "body": "Sehen Sie, wie viele Besuche und wie viel Umsatz Ihnen die KI bringt."
+        },
+        "catalog": {
+          "title": "Haben Sie einen Onlineshop?",
+          "body": "Fügen Sie Ihren Produktkatalog hinzu und sehen Sie, welche Ihrer Produkte die KI empfiehlt. Verkaufen Sie nicht online, gehen Sie weiter."
+        },
+        "visits": {
+          "title": "Besuche von der KI zählen",
+          "body": "Öffnen Sie „{traffic}“ und fügen Sie den kurzen Code in Ihre Website ein. Er zeigt, auf welchen Seiten Besucher von ChatGPT und anderer KI landen."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Ihr Tarif steht hier",
+          "body": "Ihr Tarif und wie viel Sie davon genutzt haben."
+        },
+        "choose": {
+          "title": "Wählen Sie den passenden",
+          "body": "Vergleichen Sie Prompts, Plattformen und Marken. Ihre Daten bleiben beim Tarifwechsel erhalten."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Laden Sie jemanden ins Team ein",
+          "body": "Klicken Sie auf „{invite}“. Sie bestimmen, was jede Person sieht."
+        },
+        "form": {
+          "title": "Adresse, Rolle und Marken",
+          "body": "Geben Sie die E-Mail-Adresse ein, wählen Sie eine Rolle und senden Sie die Einladung. Danach ist dieser Schritt erledigt."
         }
       }
     },
