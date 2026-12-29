@@ -943,7 +943,7 @@ function BrandsCard({ account }: { account: AccountDetail }) {
             <TableHeader>
               <TableRow>
                 <TableHead>{t('columns.brand')}</TableHead>
-                <TableHead>{t('columns.status')}</TableHead>
+                <TableHead className="text-end">{t('columns.prompts')}</TableHead>
                 <TableHead className="text-end">{t('columns.answers')}</TableHead>
                 <TableHead className="text-end">{t('columns.aiUses')}</TableHead>
                 <TableHead className="text-end">{t('columns.content')}</TableHead>
@@ -962,20 +962,36 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                   className={brand.id === null ? 'text-muted-foreground' : undefined}
                 >
                   <TableCell className={brand.id === null ? 'italic' : 'font-medium'}>
-                    {brand.name ?? t('notTied')}
-                  </TableCell>
-                  <TableCell>
+                    <span className="block">{brand.name ?? t('notTied')}</span>
                     {brand.id !== null && (
-                      <DotBadge
-                        tone={brand.stoppedAt ? 'red' : brand.active ? 'green' : 'muted'}
-                        data-slot="staff-brand-state"
-                      >
-                        {brand.stoppedAt ? t('stopped') : brand.active ? t('running') : t('paused')}
-                      </DotBadge>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground">
+                        <DotBadge
+                          tone={brand.stoppedAt ? 'red' : brand.active ? 'green' : 'muted'}
+                          data-slot="staff-brand-state"
+                        >
+                          {brand.stoppedAt
+                            ? t('stopped')
+                            : brand.active
+                              ? t('running')
+                              : t('paused')}
+                        </DotBadge>
+                        {brand.stoppedAt && formatDate(brand.stoppedAt)}
+                      </span>
                     )}
+                  </TableCell>
+                  <TableCell className="text-end" data-slot="staff-brand-prompts">
+                    {brand.id !== null && <Count value={brand.prompts} />}
                   </TableCell>
                   <TableCell className="text-end">
                     <Count value={brand.usage.answers} />
+                    {brand.lastAnswerAt && (
+                      <span
+                        className="block whitespace-nowrap text-xs text-muted-foreground"
+                        data-slot="staff-brand-last-answer"
+                      >
+                        {t('lastAnswer', { date: formatDate(brand.lastAnswerAt) })}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="text-end">
                     <Count value={brand.usage.aiUses} />
@@ -1006,6 +1022,11 @@ function BrandsCard({ account }: { account: AccountDetail }) {
               ))}
             </TableBody>
           </Table>
+        )}
+        {account.brands.some((b) => !b.active && b.usage.answers > 0) && (
+          <p className="mt-3 text-xs text-muted-foreground" data-slot="staff-brands-note">
+            {t('stoppedNote', { days: USAGE_DAYS })}
+          </p>
         )}
       </CardContent>
       <Dialog open={pending !== null} onOpenChange={(open) => !open && !busy && setPending(null)}>

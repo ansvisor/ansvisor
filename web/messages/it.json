@@ -30798,6 +30798,7 @@
       "plan": "Piano",
       "status": "Stato",
       "brands": "Brand",
+      "prompts": "Prompt monitorati",
       "answers": "Risposte IA",
       "aiUses": "Utilizzi IA",
       "estCost": "Costo stimato",
@@ -30954,7 +30955,7 @@
       "empty": "Ancora nessun brand.",
       "columns": {
         "brand": "Brand",
-        "status": "Stato",
+        "prompts": "Prompt monitorati",
         "answers": "Risposte IA",
         "aiUses": "Utilizzi IA",
         "content": "Bozze di contenuto",
@@ -30965,6 +30966,8 @@
       "paused": "In pausa dal cliente",
       "notTied": "Non legato a un brand (Chat, brief)",
       "stopped": "Fermato da Ansvisor",
+      "lastAnswer": "ultima: {date}",
+      "stoppedNote": "Un brand fermato o in pausa ora non costa nulla. Le sue cifre sono ciò che ha usato negli ultimi {days} giorni, prima di fermarsi.",
       "actionsLabel": "Ferma o riattiva",
       "stop": "Ferma",
       "start": "Riattiva",
@@ -31109,7 +31112,7 @@
       "platformsHint": "Vengono proposte ai nuovi prompt. Un prompt mantiene le sue piattaforme: quella rimossa qui non viene più interrogata dalla prossima esecuzione; quella aggiunta va scelta per quel prompt.",
       "rows": {
         "maxBrands": "Brand",
-        "maxPrompts": "Prompt",
+        "maxPrompts": "Prompt monitorati",
         "maxPlatforms": "Piattaforme IA",
         "maxTeamMembers": "Membri del team",
         "maxDomainsPerBrand": "Domini per brand"

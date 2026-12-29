@@ -30802,6 +30802,7 @@
       "plan": "Forfait",
       "status": "Statut",
       "brands": "Marques",
+      "prompts": "Prompts suivis",
       "answers": "Réponses IA",
       "aiUses": "Utilisations IA",
       "estCost": "Coût est.",
@@ -30958,7 +30959,7 @@
       "empty": "Aucune marque pour l'instant.",
       "columns": {
         "brand": "Marque",
-        "status": "Statut",
+        "prompts": "Prompts suivis",
         "answers": "Réponses IA",
         "aiUses": "Utilisations IA",
         "content": "Brouillons de contenu",
@@ -30969,6 +30970,8 @@
       "paused": "Mise en pause par le client",
       "notTied": "Non liée à une marque (Chat, briefs)",
       "stopped": "Arrêtée par Ansvisor",
+      "lastAnswer": "dernière : {date}",
+      "stoppedNote": "Une marque arrêtée ou en pause ne coûte plus rien. Ses chiffres sont ce qu’elle a utilisé ces {days} derniers jours, avant son arrêt.",
       "actionsLabel": "Arrêter ou relancer",
       "stop": "Arrêter",
       "start": "Relancer",
@@ -31113,7 +31116,7 @@
       "platformsHint": "Elles sont proposées aux nouveaux prompts. Un prompt garde ses plateformes : une plateforme retirée ici n’est plus interrogée dès la prochaine exécution ; une plateforme ajoutée doit être choisie pour ce prompt.",
       "rows": {
         "maxBrands": "Marques",
-        "maxPrompts": "Prompts",
+        "maxPrompts": "Prompts suivis",
         "maxPlatforms": "Plateformes d'IA",
         "maxTeamMembers": "Membres de l'équipe",
         "maxDomainsPerBrand": "Domaines par marque"
