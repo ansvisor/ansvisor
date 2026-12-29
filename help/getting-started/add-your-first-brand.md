@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [two step setup, short setup, see your prompt ideas, first questions, pick questions, start picking, compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-27
-last_checked: 2026-12-27
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -101,7 +101,7 @@ The middle of the bar sums up the step you're on:
 
 - On **Brand**, why **Continue** waits, such as **Add your brand name and website to continue**, then **Ready: next, pick your topics**.
 - On **Topics**, how many you picked, such as **5 of 10 topics selected**.
-- On **Prompts**, your ticked prompts against your plan's room, such as **15 of 25 prompts ticked**, and how many AI platforms ask them. The **(i)** beside it names the platforms and the answers a day they make, such as **15 prompts × 3 platforms: 45 answers a day**.
+- On **Prompts**, your ticked prompts against your plan's room, such as **15 of 50 prompts ticked**, and how many AI platforms ask them. The **(i)** beside it names the platforms and the answers a day they make, such as **15 prompts × 3 platforms: 45 answers a day**.
 - On **Competitors**, how many you picked; the **(i)** says when tracking starts.
 
 What topics and prompts are sits behind the **(i)** beside the Topics title.
@@ -156,7 +156,7 @@ Each prompt shows its stage beside it. Above the list, a sentence introduces the
 
 ## Your prompt count
 
-The bar under the prompt list counts your ticked prompts against your plan's room, such as **12 of 25 prompts ticked**. The count turns amber once you tick more than there is room for, and a note above the list says how many will be saved as waiting. With **Add Brand**, a line above the list counts them instead, such as **12 of 20 prompts ticked**. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**.
+The bar under the prompt list counts your ticked prompts against your plan's room, such as **12 of 50 prompts ticked**. The count turns amber once you tick more than there is room for, and a note above the list says how many will be saved as waiting. With **Add Brand**, a line above the list counts them instead, such as **12 of 20 prompts ticked**. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**.
 
 ## Tick or untick every prompt at once
 
@@ -191,7 +191,7 @@ Whenever your workspace has an active plan or free trial but no brand of its own
 
 ## Your plan during setup
 
-The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. On a free trial without a card, click **7-day free trial**, or the (i) in it, to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner.
+The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. On a free trial without a card, click **7-day free trial**, or the (i) in it, to see its limits, such as 50 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner.
 ## A brand set up before choosing a plan
 
 If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Explore a sample brand first →** under the plans keeps your brand saved until you pick a plan.

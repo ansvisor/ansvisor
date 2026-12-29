@@ -596,7 +596,6 @@
     "keepTrial": "Denemede kal",
     "extendNote": "Kart Stripe tarafından saklanır · {date} öncesinde ücret alınmaz",
     "extensionUsed": "Denemeniz zaten uzatıldı.",
-    "limitHowExtend": "Ücretsiz denemeniz en fazla {prompts} Prompt takip eder. Kart ekleyerek {days} gün daha ücretsiz, en fazla {extended} Prompt takip edin.",
     "result": {
       "started": "Planınız başladı. Limitleri açıldı.",
       "saved": "Kart kaydedildi. Planınız, denemeniz bitince başlar.",

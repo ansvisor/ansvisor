@@ -19,7 +19,7 @@ describe('planFactMismatches', () => {
           'Growth covers four brands with 250 prompts on five AI platforms.',
           'Five AI platforms included on Growth.',
           'Enterprise starts at $1,999 a month with 3,000 prompt locations.',
-          'It starts as Growth’s trial: until you add a card, it tracks up to 25 prompts for one brand on three engines.',
+          'It starts as Growth’s trial: until you add a card, it tracks up to 50 prompts for one brand on three engines.',
           'The trial lasts 7 days and needs no card.',
         ].join('\n'),
       ),
@@ -54,13 +54,13 @@ describe('planFactMismatches', () => {
       said(
         [
           'Start your 14-day free trial.',
-          'The free trial covers 50 prompts on ChatGPT and Gemini.',
+          'The free trial covers 25 prompts on ChatGPT and Gemini.',
           'The free trial requires a credit card.',
         ].join('\n'),
       ),
     ).toEqual([
       'trial.days 14→7',
-      'trial.promptLocations 50→25',
+      'trial.promptLocations 25→50',
       'trial.withoutCard trial requires a credit card→starts without a card',
     ]);
   });

@@ -596,7 +596,6 @@
     "keepTrial": "Zostań",
     "extendNote": "Karta zapisana przez Stripe · bez obciążenia przed {date}",
     "extensionUsed": "Twój okres próbny został już przedłużony.",
-    "limitHowExtend": "Twój bezpłatny okres próbny śledzi do {prompts} Promptów. Dodaj kartę, aby śledzić do {extended}, bezpłatnie przez kolejne {days} dni.",
     "result": {
       "started": "Twój plan został uruchomiony. Jego limity są odblokowane.",
       "saved": "Karta zapisana. Twój plan zacznie się po zakończeniu okresu próbnego.",

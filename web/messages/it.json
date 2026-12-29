@@ -596,7 +596,6 @@
     "keepTrial": "Resta in prova",
     "extendNote": "Carta salvata da Stripe · nessun addebito prima del {date}",
     "extensionUsed": "La tua prova è già stata estesa.",
-    "limitHowExtend": "La tua prova gratuita monitora fino a {prompts} Prompt. Aggiungi una carta per monitorarne fino a {extended}, gratis per altri {days} giorni.",
     "result": {
       "started": "Il tuo piano è iniziato. I suoi limiti sono sbloccati.",
       "saved": "Carta salvata. Il tuo piano inizia al termine della tua prova.",

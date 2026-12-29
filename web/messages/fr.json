@@ -596,7 +596,6 @@
     "keepTrial": "Garder l'essai",
     "extendNote": "Carte enregistrée par Stripe · aucun débit avant le {date}",
     "extensionUsed": "Votre essai a déjà été prolongé.",
-    "limitHowExtend": "Votre essai gratuit suit jusqu'à {prompts} Prompts. Ajoutez une carte pour en suivre jusqu'à {extended}, gratuitement pendant {days} jours de plus.",
     "result": {
       "started": "Votre forfait a démarré. Ses limites sont débloquées.",
       "saved": "Carte enregistrée. Votre forfait démarre à la fin de votre essai.",

@@ -596,7 +596,6 @@
     "keepTrial": "체험 유지",
     "extendNote": "카드는 Stripe가 보관 · {date} 전에는 결제 없음",
     "extensionUsed": "체험이 이미 연장되었습니다.",
-    "limitHowExtend": "무료 체험은 Prompt를 최대 {prompts}개까지 추적합니다. 카드를 추가하면 {days}일 더 무료로 최대 {extended}개까지 추적할 수 있습니다.",
     "result": {
       "started": "플랜이 시작되었습니다. 한도가 열렸습니다.",
       "saved": "카드가 저장되었습니다. 체험이 끝나면 플랜이 시작됩니다.",
