@@ -5,6 +5,7 @@ import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
 
 import type { VisibilityTrendPoint } from '@/lib/actions/tracking';
 import { axisDays } from '@/lib/chart-axis';
+import { loneDot } from '@/lib/chart-dot';
 
 export function VisibilityTrendChartView({
   width,
@@ -74,7 +75,7 @@ export function VisibilityTrendChartView({
         fill="url(#compTopic)"
         name={t('competitorsAvg')}
         strokeDasharray="4 4"
-        dot={false}
+        dot={loneDot(data, 'competitors', '#94a3b8')}
       />
 
       <Area
@@ -84,7 +85,7 @@ export function VisibilityTrendChartView({
         strokeWidth={2}
         fill="url(#brandTopic)"
         name={t('brand')}
-        dot={false}
+        dot={loneDot(data, 'score', '#6366f1')}
         activeDot={{ r: 4 }}
       />
     </AreaChart>

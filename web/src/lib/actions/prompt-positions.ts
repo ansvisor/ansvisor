@@ -121,7 +121,7 @@ export async function getPromptPositions(
 
   const { data: prompt } = await supabase
     .from('prompts')
-    .select('id, text, topic_id, category, is_active, prompt_set_id')
+    .select('id, text, topic_id, category, is_active, prompt_set_id, platforms')
     .eq('id', promptId)
     .maybeSingle();
   if (!prompt) return null;
@@ -233,6 +233,7 @@ export async function getPromptPositions(
     };
   });
 
+  const asked = new Set<string>((prompt.platforms as string[] | null) ?? []);
   const window = { from: opts.from, to };
   const { summary, platforms: rowsByPlatform } = summarizePositions(
     answers,
@@ -251,10 +252,14 @@ export async function getPromptPositions(
     planId: plan.id,
     window,
     summary,
-    platforms: rowsByPlatform.map((p) => ({
-      ...p,
-      latestQuote: p.latest ? (quotes.get(p.id) ?? null) : null,
-    })),
+    // The platforms this prompt is asked on, or has answers from; the locked
+    // ones say what unlocks them.
+    platforms: rowsByPlatform
+      .filter((p) => p.access.state === 'locked' || p.runs > 0 || asked.has(p.id))
+      .map((p) => ({
+        ...p,
+        latestQuote: p.latest ? (quotes.get(p.id) ?? null) : null,
+      })),
     improving: improving.get(promptId) ?? null,
     // Newest answer first, so a tie goes to the page cited most recently.
     citedPage: brandCitedPage(

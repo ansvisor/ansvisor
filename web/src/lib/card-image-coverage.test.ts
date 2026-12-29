@@ -30,6 +30,7 @@ const PART_OF: Record<string, string> = {
   '(brand-visibility)/mentions/_brand-shape-chart.tsx':
     '(brand-visibility)/mentions/_brand-shape.tsx',
   '(brand-visibility)/mentions/_trend-chart.tsx': '(brand-visibility)/mentions/_trend-card.tsx',
+  '(brand-visibility)/citations/_competitor-gaps.tsx': '(brand-visibility)/citations/page.tsx',
   '(brand-visibility)/citations/_decay-tab.tsx': '(brand-visibility)/citations/page.tsx',
   '(brand-visibility)/citations/_domains-table.tsx': '(brand-visibility)/citations/page.tsx',
   '(brand-visibility)/citations/_google-vs-ai-tab.tsx': '(brand-visibility)/citations/page.tsx',

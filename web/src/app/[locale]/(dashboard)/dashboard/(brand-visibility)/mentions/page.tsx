@@ -18,6 +18,7 @@ import {
   type MentionsFilters,
   type MentionsTab,
 } from '@/lib/mentions-filters';
+import { mentionsPlatformOptions } from '@/lib/brand-visibility';
 import { POSITION_PLATFORMS } from '@/lib/prompt-positions';
 import { formatRegionDisplay } from '@/lib/region';
 import { writeUrlParams } from '@/lib/url-state';
@@ -82,6 +83,10 @@ export default function MentionsPage() {
   const regions = useMemo(
     () => [...(filterOptions?.regions ?? [])].sort((a, b) => a.localeCompare(b)),
     [filterOptions],
+  );
+  const platforms = useMemo(
+    () => mentionsPlatformOptions(filterOptions, filters.platform),
+    [filterOptions, filters.platform],
   );
   const topics = useMemo<Topic[]>(() => keptTopics ?? [], [keptTopics]);
   const competitors = useMemo<Competitor[]>(() => keptCompetitors ?? [], [keptCompetitors]);
@@ -185,6 +190,7 @@ export default function MentionsPage() {
             <MentionsFilterBar
               filters={filters}
               onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+              platforms={platforms}
               regions={regions}
               topics={topics}
               searchPlaceholder={
