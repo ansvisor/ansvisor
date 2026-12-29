@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -36,13 +36,15 @@ function TipLines({ text }: { text: string | string[] }) {
 export function InfoTip({
   label,
   text,
-  side,
+  content,
   className,
 }: {
   label: string;
   text: string | string[];
-  /** Where the tooltip opens; above by default. */
-  side?: 'top' | 'right' | 'bottom' | 'left';
+  /** Where the tooltip opens and how it looks, when not above the (i) as usual. */
+  content?: Omit<ComponentProps<typeof TooltipContent>, 'children' | 'className'> & {
+    className?: string;
+  };
   className?: string;
 }) {
   const id = useId();
@@ -68,7 +70,7 @@ export function InfoTip({
         >
           <Info className="h-3.5 w-3.5" aria-hidden />
         </TooltipTrigger>
-        <TooltipContent side={side} className="max-w-72">
+        <TooltipContent {...content} className={cn('max-w-72', content?.className)}>
           <TipLines text={text} />
         </TooltipContent>
       </Tooltip>
