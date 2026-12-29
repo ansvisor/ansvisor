@@ -2524,6 +2524,7 @@ export type Database = {
           marketplace_item_id: string | null
           mpn: string | null
           price: number | null
+          price_changed_at: string | null
           product_id: string
           removed_at: string | null
           sale_price: number | null
@@ -2548,6 +2549,7 @@ export type Database = {
           marketplace_item_id?: string | null
           mpn?: string | null
           price?: number | null
+          price_changed_at?: string | null
           product_id: string
           removed_at?: string | null
           sale_price?: number | null
@@ -2572,6 +2574,7 @@ export type Database = {
           marketplace_item_id?: string | null
           mpn?: string | null
           price?: number | null
+          price_changed_at?: string | null
           product_id?: string
           removed_at?: string | null
           sale_price?: number | null
@@ -13012,6 +13015,16 @@ export type Database = {
           p_platforms?: string[]
           p_regions?: string[]
           p_to?: string
+        }
+        Returns: Json
+      }
+      shopping_price_differences: {
+        Args: {
+          p_brand_id: string
+          p_chatgpt_regions?: string[]
+          p_from: string
+          p_platforms?: string[]
+          p_regions?: string[]
         }
         Returns: Json
       }

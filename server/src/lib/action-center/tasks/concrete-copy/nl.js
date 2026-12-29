@@ -903,4 +903,13 @@ export default {
     'Verlaag de biedingen of pauzeer de zoektermen twee weken, en volg uw verkopen',
   'review_paid_overlap.doneWhen':
     'U hebt besloten de uitgaven voor {paidPrompt} te behouden, te verlagen of te pauzeren.',
+  'check_product_prices.title': 'Controleer de prijs van {products}',
+  'check_product_prices.where': 'Je winkel en productfeed',
+  'check_product_prices.how.product': '{product}: AI toont {shown}, je catalogus zegt {price}',
+  'check_product_prices.how.page':
+    'Open de productpagina en controleer of de getoonde prijs en die in de gestructureerde data gelijk zijn aan je catalogus',
+  'check_product_prices.how.feed':
+    'Controleer dezelfde prijs in je productfeed of merchantaccount en laat die opnieuw inlezen als hij oud is',
+  'check_product_prices.doneWhen':
+    'De productpagina, de gestructureerde data en je feed geven dezelfde prijs voor {products}.',
 };

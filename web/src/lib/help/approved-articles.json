@@ -596,7 +596,9 @@
         "perplexity",
         "google ads",
         "ad spend",
-        "paid overlap"
+        "paid overlap",
+        "wrong price",
+        "product feed"
       ],
       "synonyms": [
         "steps",
@@ -605,7 +607,7 @@
         "task checks"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -650,6 +652,10 @@
         {
           "heading": "Tasks for a paid overlap action",
           "text": "When AI already names you near the top for a prompt and your **Google Ads** spend on its searches is rising, the task names the prompt, the spend in the last 30 days next to the 30 before, the clicks and the search terms. You decide whether to keep, lower or pause the spend."
+        },
+        {
+          "heading": "Tasks for prices AI shows wrong",
+          "text": "When AI answers send shoppers to your own product pages with a price that isn't your catalog's, on 3 of the last 7 days, the task names up to three products with both prices. Check that the product page, its structured data and your product feed give the same price, then mark the task done. Ansvisor doesn't change your store or your feed. **Visibility › Products › Shelf** lists every such product."
         },
         {
           "heading": "The language tasks are written in",
@@ -9545,7 +9551,10 @@
         "readiness",
         "categories",
         "shopping cards",
-        "chatgpt shopping"
+        "chatgpt shopping",
+        "wrong price",
+        "price differs",
+        "catalog price"
       ],
       "synonyms": [
         "which of my products AI recommends",
@@ -9556,7 +9565,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -9568,7 +9577,7 @@
         },
         {
           "heading": "Its views",
-          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
+          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, prices that differ from your catalog, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
         },
         {
           "heading": "Colors listed separately",
@@ -9581,6 +9590,10 @@
         {
           "heading": "Reading a shelf",
           "text": "Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. When a marketplace or reseller sells one, its shop says **not your site**; when shops other than yours sell all of them, the shelf adds **your site isn't here**: shoppers who pick them buy elsewhere. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. When the answer names your brand but shows none of your products, it says **Named in the answer, not on the shelf**: AI knows you, so your product pages are what to work on. A photo that can't load shows a bag and the product's first letter."
+        },
+        {
+          "heading": "Prices that differ from your catalog",
+          "text": "On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days whatever the range. Each row shows both prices, the answer, your product page and how many days it was seen.\n\n- Only cards that link to your own site count, never a reseller's or a marketplace's.\n- Prices are compared in the same currency and country, with your sale price when one is on.\n- A price within 1% counts as the same, and so does a price any of the product's variants has.\n- An answer given before your price last changed is skipped.\n\nWhen a price differs on 3 of the 7 days, Action Center can suggest checking your product page and feed. AI platforms read prices in their own time, so an answer can stay behind after you fix it."
         },
         {
           "heading": "Shelves of ideas, and what's counted",

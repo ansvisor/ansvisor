@@ -2818,6 +2818,10 @@
         "title": "Sterke AI-conversies op {targets}",
         "description": "Deze pagina's zetten AI-verkeer om in belangrijke gebeurtenissen, ruim boven het gemiddelde van uw site."
       },
+      "answer_price_mismatch": {
+        "title": "AI toont een andere prijs dan je catalogus op {targets}",
+        "description": "AI-antwoorden stuurden kopers op meerdere dagen van de afgelopen week naar deze pagina's met een prijs die niet die in je catalogus is."
+      },
       "paid_overlap": {
         "title": "Google-advertentie-uitgaven stijgen voor {targets} waar AI u al voor kiest",
         "description": "AI kiest u al in de antwoorden op deze koopprompts, en wat u aan Google betaalt voor de bijbehorende zoektermen is gestegen ten opzichte van de voorgaande 30 dagen."
@@ -4621,6 +4625,12 @@
         "description": "Deze bronnen worden geciteerd wanneer antwoorden uw merk bespreken, en kunnen naar uw eigen pagina's verwijzen.",
         "goal": "Zet vermeldingen van derden om in referenties naar uw assets."
       },
+      "fix_answer_prices": {
+        "title": "Corrigeer de prijs die AI toont voor {targets}",
+        "titleGeneric": "Corrigeer de prijzen die AI verkeerd toont",
+        "description": "AI-antwoorden stuurden kopers op meerdere dagen van de afgelopen week naar deze pagina's met een prijs die niet die in je catalogus is.",
+        "goal": "Kopers vinden de prijs die ze te zien kregen."
+      },
       "review_paid_overlap": {
         "title": "Beoordeel de Google-advertenties voor {targets} waar AI u al voor kiest",
         "titleGeneric": "Beoordeel Google-advertenties waar AI u al kiest",
@@ -5097,6 +5107,8 @@
       "prioritize_targets_target": "Prioriteer {targets} op basis van impact",
       "review_link_plan": "Beoordeel de toe te voegen links",
       "review_link_plan_target": "Beoordeel de links die moeten worden toegevoegd aan {targets}",
+      "check_product_prices": "Controleer de prijzen van de producten op de pagina en in je feed",
+      "check_product_prices_target": "Controleer de prijzen op {targets} en in je feed",
       "review_paid_overlap": "Beoordeel de Google-advertenties voor deze zoektermen",
       "review_paid_overlap_target": "Beoordeel de Google-advertenties voor {targets}",
       "define_validation_baseline": "Leg de nulmeting vast om tegen af te zetten",
@@ -5211,6 +5223,7 @@
       "strengthen_entity_content": "De pagina beschrijft het merk zoals het profiel dat doet, na opnieuw ophalen",
       "add_internal_links": "De pagina's die ernaar moeten linken doen dat, opnieuw opgehaald",
       "review_link_plan": "Elke link en de bijbehorende ankertekst is goedgekeurd of gewijzigd: u bevestigt dit",
+      "check_product_prices": "De pagina, de gestructureerde data en je feed tonen dezelfde prijs: jij bevestigt het",
       "review_paid_overlap": "De advertentie voor elke zoekterm is behouden, verlaagd of onderbroken in Google Ads: u bevestigt dit",
       "improve_cta_path": "De call-to-action staat live op de pagina: u bevestigt dit",
       "publish_content": "De pagina is gepubliceerd op het adres en reageert wanneer deze wordt opgehaald",
@@ -24665,6 +24678,26 @@
       "partLabel": "{destination}: {cards}, {percent}",
       "unclassified": "{count, plural, one {# kaart heeft geen verkoperslink en is} other {# kaarten hebben geen verkoperslink en zijn}} niet opgenomen in de verdeling.",
       "empty": "Geen kaarten voor uw producten linken naar een verkoper in deze periode."
+    },
+    "priceDifferences": {
+      "title": "Prijzen die afwijken van je catalogus",
+      "description": "Je producten waarvan de prijs in een AI-antwoord niet die in je catalogus is, in de laatste {days} dagen.",
+      "infoLabel": "Hoe prijzen worden vergeleken",
+      "info": "Alleen kaarten die naar je eigen site leiden tellen mee, niet die van wederverkopers of marktplaatsen. Prijzen worden vergeleken in dezelfde valuta en hetzelfde land, met je actieprijs als die er is. Verschillen van 1% of minder tellen niet. Antwoorden van vóór je laatste prijswijziging worden overgeslagen.",
+      "higher": "{amount} hoger · {percent}",
+      "lower": "{amount} lager · {percent}",
+      "inAnswer": "In het AI-antwoord",
+      "inCatalog": "In je catalogus",
+      "sale": "actieprijs",
+      "openAnswer": "Antwoord openen",
+      "openAnswerLabel": "Open het antwoord dat {product} toont",
+      "openPage": "Productpagina",
+      "openPageLabel": "Open {product} op je site in een nieuw tabblad",
+      "days": "op {count, plural, one {# dag} other {# dagen}} van de laatste {days}",
+      "empty": "Prijzen in AI-antwoorden komen overeen met je catalogus.",
+      "nothingCompared": "Geen AI-antwoord toonde een vergelijkbare prijs in de laatste {days} dagen.",
+      "failed": "De prijzen konden nu niet worden gelezen.",
+      "more": "{count, plural, one {Nog # product wijkt af.} other {Nog # producten wijken af.}}"
     },
     "resellerPrices": {
       "title": "Wederverkopers die goedkoper zijn dan u",

@@ -60,6 +60,8 @@ const TEMPLATES = Object.freeze({
   review_link_plan: { check: 'manual' },
   // In the person's own Google Ads account: they confirm it.
   review_paid_overlap: { check: 'manual' },
+  // On the person's own store and feed: they confirm it (#4232).
+  check_product_prices: { check: 'manual' },
 });
 
 /** The task ids with a check, for the tests. */

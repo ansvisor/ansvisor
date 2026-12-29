@@ -2818,6 +2818,10 @@
         "title": "{targets}의 높은 AI 전환율",
         "description": "이 페이지들은 AI 트래픽을 사이트 평균보다 훨씬 높은 비율로 주요 이벤트로 전환하고 있습니다."
       },
+      "answer_price_mismatch": {
+        "title": "{targets}에서 AI가 카탈로그와 다른 가격을 표시",
+        "description": "지난 한 주 중 여러 날, AI 답변이 카탈로그와 다른 가격으로 구매자를 이 페이지로 보냈습니다."
+      },
       "paid_overlap": {
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 지출 증가",
         "description": "AI가 이러한 구매 관련 프롬프트의 답변에서 이미 귀하를 추천하고 있으며, 해당 검색어에 대해 Google에 지불하는 비용이 지난 30일 대비 증가했습니다."
@@ -4596,6 +4600,12 @@
         "description": "이러한 출처는 답변에서 귀하의 브랜드를 다룰 때 인용되며, 귀하의 페이지를 직접 참조하도록 유도할 수 있습니다.",
         "goal": "서드파티 언급을 내 애셋으로 연결되는 인용으로 전환하세요."
       },
+      "fix_answer_prices": {
+        "title": "AI가 {targets}에 표시하는 가격 바로잡기",
+        "titleGeneric": "AI가 잘못 표시하는 가격 바로잡기",
+        "description": "지난 한 주 중 여러 날, AI 답변이 카탈로그와 다른 가격으로 구매자를 이 페이지로 보냈습니다.",
+        "goal": "구매자가 안내받은 가격을 그대로 보게 됩니다."
+      },
       "review_paid_overlap": {
         "title": "AI가 이미 귀하를 추천하는 {targets}의 Google 광고 검토",
         "titleGeneric": "AI가 이미 귀하를 추천하는 검색어의 Google 광고 검토",
@@ -5072,6 +5082,8 @@
       "prioritize_targets_target": "영향도에 따라 {targets}의 우선순위 지정",
       "review_link_plan": "추가할 링크 검토",
       "review_link_plan_target": "{targets}에 추가할 링크 검토",
+      "check_product_prices": "페이지와 피드에서 제품 가격 확인하기",
+      "check_product_prices_target": "{targets}와 피드에서 가격 확인하기",
       "review_paid_overlap": "해당 검색어의 Google 광고 검토",
       "review_paid_overlap_target": "{targets}의 Google 광고 검토",
       "define_validation_baseline": "측정 기준이 될 기준선 기록",
@@ -5186,6 +5198,7 @@
       "strengthen_entity_content": "페이지가 프로필 내용대로 브랜드를 설명하고 있으며, 다시 가져왔을 때 확인되는 경우",
       "add_internal_links": "해당 페이지로 연결되어야 하는 페이지들의 링크가 연결되고 다시 가져와졌을 때",
       "review_link_plan": "각 링크와 앵커 텍스트가 승인되거나 변경되어 직접 확인했을 때",
+      "check_product_prices": "페이지, 구조화된 데이터, 피드가 같은 가격을 표시함: 직접 확인합니다",
       "review_paid_overlap": "Google Ads에서 각 검색어의 광고가 유지, 감액 또는 일시중지됨: 확인 완료",
       "improve_cta_path": "페이지에 콜투액션(CTA)이 적용되어 직접 확인했을 때",
       "publish_content": "페이지가 해당 주소에 게시되고 가져왔을 때 정상 응답할 때",
@@ -24640,6 +24653,26 @@
       "partLabel": "{destination}: {cards}, {percent}",
       "unclassified": "{count, plural, other {#개의 카드}}에 판매처 링크가 없어 분류에서 제외되었습니다.",
       "empty": "이 기간에는 판매처로 연결되는 제품 카드가 없습니다."
+    },
+    "priceDifferences": {
+      "title": "카탈로그와 다른 가격",
+      "description": "최근 {days}일간 AI 답변의 가격이 카탈로그와 다른 제품입니다.",
+      "infoLabel": "가격 비교 방법",
+      "info": "자사 사이트로 연결되는 카드만 포함하며, 리셀러나 마켓플레이스 카드는 제외합니다. 같은 통화와 국가의 가격을 비교하고, 할인 중이면 할인가를 사용합니다. 1% 이하의 차이는 세지 않습니다. 가격이 마지막으로 바뀌기 전의 답변은 건너뜁니다.",
+      "higher": "{amount} 높음 · {percent}",
+      "lower": "{amount} 낮음 · {percent}",
+      "inAnswer": "AI 답변 가격",
+      "inCatalog": "카탈로그 가격",
+      "sale": "할인가",
+      "openAnswer": "답변 열기",
+      "openAnswerLabel": "{product}을(를) 보여 준 답변 열기",
+      "openPage": "제품 페이지",
+      "openPageLabel": "새 탭에서 내 사이트의 {product} 열기",
+      "days": "최근 {days}일 중 {count, plural, other {#일}}",
+      "empty": "AI 답변의 가격이 카탈로그와 일치합니다.",
+      "nothingCompared": "최근 {days}일간 비교할 가격을 보여 준 AI 답변이 없습니다.",
+      "failed": "지금은 가격을 읽을 수 없습니다.",
+      "more": "{count, plural, other {제품 #개가 더 다릅니다.}}"
     },
     "resellerPrices": {
       "title": "내 스토어보다 저렴한 리셀러",

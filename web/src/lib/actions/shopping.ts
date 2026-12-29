@@ -34,6 +34,11 @@ import {
 } from '@/lib/shopping/product-detail';
 import { priceText } from '@/lib/shopping/price';
 import {
+  PRICE_DIFFERENCE_DAYS,
+  toPriceDifferences,
+  type PriceDifferences,
+} from '@/lib/shopping/price-differences';
+import {
   CARD_MAX_ROWS,
   PRODUCTS_TABLE_MAX,
   readCatalogProducts,
@@ -350,6 +355,29 @@ export async function getResellerPriceAlerts(
       priceCurrency: row.price_currency,
     })),
   );
+}
+
+/**
+ * The brand's products whose latest price in AI answers differs from its
+ * catalog's (#4232), over the last PRICE_DIFFERENCE_DAYS whatever the page's
+ * range, for its platform, region and ChatGPT market. The rule is
+ * `shopping_price_differences` (00786).
+ */
+export async function getShoppingPriceDifferences(
+  brandId: string,
+  filters: ShoppingFilters,
+): Promise<PriceDifferences> {
+  const supabase = await dbClient();
+  const { p_platforms, p_regions, p_chatgpt_regions } = windowArgs(brandId, filters);
+  const { data, error } = await supabase.rpc('shopping_price_differences', {
+    p_brand_id: brandId,
+    p_from: daysAgoIso(PRICE_DIFFERENCE_DAYS),
+    p_platforms,
+    p_regions,
+    p_chatgpt_regions,
+  });
+  if (error) throw new Error(error.message);
+  return toPriceDifferences(data);
 }
 
 /**

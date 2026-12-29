@@ -91,6 +91,8 @@ export type ActionKind =
   | 'fix_canonical_tags'
   // Google ads on prompts AI already picks the brand for (F15, Ads Phase 1 P4).
   | 'review_paid_overlap'
+  // Products AI shows at another price than the catalog's (F16, #4232).
+  | 'fix_answer_prices'
   | 'fix_content_gaps'
   | 'fix_outdated_content'
   | 'fix_entity_signals'
@@ -342,6 +344,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'fix_structured_data',
   'fix_canonical_tags',
   'review_paid_overlap',
+  'fix_answer_prices',
   'fix_content_gaps',
   'fix_outdated_content',
   'fix_entity_signals',

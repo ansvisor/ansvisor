@@ -2818,6 +2818,10 @@
         "title": "Starke KI-Conversions auf {targets}",
         "description": "Diese Seiten wandeln KI-Traffic weit über dem Durchschnitt Ihrer Website in wichtige Ereignisse um."
       },
+      "answer_price_mismatch": {
+        "title": "KI zeigt auf {targets} einen anderen Preis als Ihr Katalog",
+        "description": "KI-Antworten schickten Käufer an mehreren Tagen der letzten Woche mit einem Preis auf diese Seiten, der nicht dem in Ihrem Katalog entspricht."
+      },
       "paid_overlap": {
         "title": "Steigende Google-Werbeausgaben für {targets}, wofür die KI Sie bereits auswählt",
         "description": "Die KI wählt Sie bereits in den Antworten auf diese Kauf-Prompts aus, und Ihre Ausgaben bei Google für deren Suchbegriffe sind im Vergleich zu den 30 Tagen zuvor gestiegen."
@@ -4625,6 +4629,12 @@
         "description": "Diese Quellen werden zitiert, wenn Antworten Ihre Marke erwähnen, und könnten auf Ihre eigenen Seiten verweisen.",
         "goal": "Verwandeln Sie Erwähnungen Dritter in Verweise auf Ihre Ressourcen."
       },
+      "fix_answer_prices": {
+        "title": "Den Preis korrigieren, den KI für {targets} zeigt",
+        "titleGeneric": "Preise korrigieren, die KI falsch zeigt",
+        "description": "KI-Antworten schickten Käufer an mehreren Tagen der letzten Woche mit einem Preis auf diese Seiten, der nicht dem in Ihrem Katalog entspricht.",
+        "goal": "Käufer finden den Preis, der ihnen gezeigt wurde."
+      },
       "review_paid_overlap": {
         "title": "Überprüfen Sie die Google Ads für {targets}, wofür die KI Sie bereits auswählt",
         "titleGeneric": "Überprüfen Sie Google Ads, bei denen die KI Sie bereits auswählt",
@@ -5101,6 +5111,8 @@
       "prioritize_targets_target": "{targets} nach Auswirkung priorisieren",
       "review_link_plan": "Hinzuzufügende Links prüfen",
       "review_link_plan_target": "Auf {targets} hinzuzufügende Links prüfen",
+      "check_product_prices": "Preise der Produkte auf der Seite und im Feed prüfen",
+      "check_product_prices_target": "Preise auf {targets} und im Feed prüfen",
       "review_paid_overlap": "Überprüfen Sie die Google Ads für diese Suchbegriffe",
       "review_paid_overlap_target": "Überprüfen Sie die Google Ads für {targets}",
       "define_validation_baseline": "Ausgangsbasis für Messungen erfassen",
@@ -5215,6 +5227,7 @@
       "strengthen_entity_content": "Die Seite beschreibt die Marke beim erneuten Abruf so wie in ihrem Profil",
       "add_internal_links": "Die Seiten, die darauf verlinken sollen, tun dies; erneut abgerufen",
       "review_link_plan": "Jeder Link und sein Ankertext ist genehmigt oder geändert: Sie bestätigen es",
+      "check_product_prices": "Seite, strukturierte Daten und Feed zeigen denselben Preis: Sie bestätigen es",
       "review_paid_overlap": "Die Anzeige jedes Suchbegriffs wird in Google Ads beibehalten, reduziert oder pausiert: Sie bestätigen dies",
       "improve_cta_path": "Der Call-to-Action ist live auf der Seite: Sie bestätigen es",
       "publish_content": "Die Seite ist unter ihrer Adresse veröffentlicht und antwortet beim Abruf",
@@ -24669,6 +24682,26 @@
       "partLabel": "{destination}: {cards}, {percent}",
       "unclassified": "{count, plural, one {# Karte hat keinen Händler-Link und ist} other {# Karten haben keinen Händler-Link und sind}} nicht in der Aufteilung enthalten.",
       "empty": "In diesem Zeitraum verlinken keine Karten für Ihre Produkte zu einem Händler."
+    },
+    "priceDifferences": {
+      "title": "Preise, die vom Katalog abweichen",
+      "description": "Ihre Produkte, deren Preis in einer KI-Antwort in den letzten {days} Tagen nicht dem in Ihrem Katalog entsprach.",
+      "infoLabel": "So werden Preise verglichen",
+      "info": "Nur Karten, die zu Ihrer eigenen Website führen, zählen, nicht die von Händlern oder Marktplätzen. Verglichen wird in derselben Währung und demselben Land, bei einem Angebot mit Ihrem Angebotspreis. Abweichungen bis 1 % zählen nicht. Antworten vor Ihrer letzten Preisänderung werden übersprungen.",
+      "higher": "{amount} höher · {percent}",
+      "lower": "{amount} niedriger · {percent}",
+      "inAnswer": "In der KI-Antwort",
+      "inCatalog": "In Ihrem Katalog",
+      "sale": "Angebotspreis",
+      "openAnswer": "Antwort öffnen",
+      "openAnswerLabel": "Antwort öffnen, die {product} zeigt",
+      "openPage": "Produktseite",
+      "openPageLabel": "{product} auf Ihrer Website in neuem Tab öffnen",
+      "days": "an {count, plural, one {# Tag} other {# Tagen}} der letzten {days}",
+      "empty": "Die Preise in KI-Antworten stimmen mit Ihrem Katalog überein.",
+      "nothingCompared": "In den letzten {days} Tagen zeigte keine KI-Antwort einen vergleichbaren Preis.",
+      "failed": "Die Preise konnten gerade nicht gelesen werden.",
+      "more": "{count, plural, one {# weiteres Produkt weicht ab.} other {# weitere Produkte weichen ab.}}"
     },
     "resellerPrices": {
       "title": "Wiederverkäufer günstiger als Sie",

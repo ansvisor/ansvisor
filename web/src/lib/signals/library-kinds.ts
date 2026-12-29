@@ -52,6 +52,8 @@ export const LIBRARY_SIGNAL_KINDS = {
   product_pages_to_optimize: { stateKey: 'opportunity', positive: false },
   // Google spend rising where AI already picks the brand (Ads Phase 1 P4).
   paid_overlap: { stateKey: 'opportunity', positive: false },
+  // Products AI answers show at another price than the catalog's (#4232).
+  answer_price_mismatch: { stateKey: 'issue', positive: false },
   broken_citation_target: { stateKey: 'issue', positive: false },
   cited_page_uncrawled: { stateKey: 'issue', positive: false },
   crawler_blocked: { stateKey: 'issue', positive: false },

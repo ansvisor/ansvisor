@@ -908,4 +908,13 @@ export default {
     'Bajar las pujas o pausar los términos durante dos semanas, y seguir sus ventas',
   'review_paid_overlap.doneWhen':
     'Ha decidido mantener, reducir o pausar el gasto en {paidPrompt}.',
+  'check_product_prices.title': 'Revisa el precio de {products}',
+  'check_product_prices.where': 'Tu tienda y tu feed de productos',
+  'check_product_prices.how.product': '{product}: la IA muestra {shown}, tu catálogo dice {price}',
+  'check_product_prices.how.page':
+    'Abre la página del producto y comprueba que el precio visible y el de sus datos estructurados son los de tu catálogo',
+  'check_product_prices.how.feed':
+    'Comprueba el mismo precio en tu feed de productos o cuenta de comerciante, y pide que se lea de nuevo si es antiguo',
+  'check_product_prices.doneWhen':
+    'La página del producto, sus datos estructurados y tu feed dan el mismo precio para {products}.',
 };

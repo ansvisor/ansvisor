@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Products tab
 route: /dashboard/shopping
-keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
+keywords: [product visibility, target countries, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping, wrong price, price differs, catalog price]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-30
+last_checked: 2026-12-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -23,7 +23,7 @@ When the brand's site is an online store but Shopping mode is off, the tab says 
 
 A second row of tabs holds its views, as on the Mentions tab:
 
-- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.
+- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, prices that differ from your catalog, and each shopping question's latest shelf, with **Why not you?** where you're missing.
 - **Categories**: each category of your catalog, its shelf share and its rival.
 - **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.
 - **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
@@ -46,6 +46,17 @@ Ansvisor never guesses a country, and your score doesn't change. Products from a
 ## Reading a shelf
 
 Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. When a marketplace or reseller sells one, its shop says **not your site**; when shops other than yours sell all of them, the shelf adds **your site isn't here**: shoppers who pick them buy elsewhere. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. When the answer names your brand but shows none of your products, it says **Named in the answer, not on the shelf**: AI knows you, so your product pages are what to work on. A photo that can't load shows a bag and the product's first letter.
+
+## Prices that differ from your catalog
+
+On **Shelf**, once a catalog is connected, **Prices that differ from your catalog** lists your products whose latest price in an AI answer isn't yours, over the last 7 days whatever the range. Each row shows both prices, the answer, your product page and how many days it was seen.
+
+- Only cards that link to your own site count, never a reseller's or a marketplace's.
+- Prices are compared in the same currency and country, with your sale price when one is on.
+- A price within 1% counts as the same, and so does a price any of the product's variants has.
+- An answer given before your price last changed is skipped.
+
+When a price differs on 3 of the 7 days, Action Center can suggest checking your product page and feed. AI platforms read prices in their own time, so an answer can stay behind after you fix it.
 
 ## Shelves of ideas, and what's counted
 

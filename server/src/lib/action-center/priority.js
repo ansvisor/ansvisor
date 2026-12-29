@@ -103,6 +103,7 @@ const KIND_CHANGE = {
   content_gap: 'issue',
   audit_low_score: 'issue',
   cited_page_uncrawled: 'issue',
+  answer_price_mismatch: 'issue',
   // Ground to win.
   page_opportunity: 'opportunity',
   ai_landing_page_winner: 'opportunity',
