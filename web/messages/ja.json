@@ -5703,7 +5703,7 @@
   },
   "cardImage": {
     "answer": "Chatの回答より",
-    "figures": "主要な数値",
+    "figures": "主要な指標",
     "label": "画像として保存",
     "png": "PNG をダウンロード",
     "copy": "画像をコピー",
@@ -13092,6 +13092,7 @@
       "firstMeasurementHint": "比較できる回答が前の期間にあると、変化が表示されます。"
     },
     "kpi": {
+      "railHint": "右にスクロールして続きを表示",
       "notNamedYet": "まだ言及なし",
       "notNamedSub": "AIの回答で言及されると表示されます",
       "showAll": "{count} 個の指標をすべて表示",
@@ -13694,7 +13695,7 @@
       "change": "{score}/100、{change}"
     },
     "firstMeasurement": {
-      "title": "初回の計測 · 競合と並べて",
+      "title": "初回の計測",
       "subtitle": "最初のトラッキング回答による可視性スコア",
       "rank": "#{rank} / {count}",
       "behind": "{name}のスコアが{value}上回っています",
@@ -23069,6 +23070,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{prompts, plural, other {#件}}のPromptへの回答{responses, plural, other {#件}}で、{brand}は合計{mentions, plural, other {#回}}登場しました",
       "sectionLabel": "言及一覧テーブル",
       "tableLabel": "貴社ブランドに言及している回答",
       "sentiment": "センチメント",

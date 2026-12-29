@@ -9,7 +9,7 @@
  * a code block, and nothing is ever set as raw HTML.
  */
 import { brandQuoteNames, competitorQuoteNames } from '@/lib/answer-quote';
-import { nameSegmenter, type MentionKind } from '@/lib/mention-match';
+import { namesAny, nameSegmenter, type MentionKind } from '@/lib/mention-match';
 
 /** The names an answer is marked by: the brand's and the competitors'. */
 export interface HighlightNames {
@@ -64,8 +64,16 @@ export function remarkHighlightNames({
   names: HighlightNames;
   className: Record<MentionKind, string>;
 }) {
-  const segment = nameSegmenter(names);
+  const full = nameSegmenter(names);
+  const withStems = nameSegmenter(names, { stems: true });
+  let segment = full;
   const active = hasHighlightNames(names);
+
+  /** Whether a text node gives one of the brand's names in full. */
+  const namesBrand = (node: MdNode): boolean =>
+    !SKIPPED.has(node.type) &&
+    ((node.type === 'text' && !!node.value && namesAny(node.value, names.brand)) ||
+      (node.children ?? []).some(namesBrand));
 
   const walk = (node: MdNode): void => {
     if (!node.children || SKIPPED.has(node.type)) return;
@@ -103,7 +111,10 @@ export function remarkHighlightNames({
 
   return function attacher() {
     return (tree: MdNode) => {
-      if (active) walk(tree);
+      if (!active) return;
+      // Named only by its site's first part ("Acme" for acme.com): mark that.
+      segment = namesBrand(tree) ? full : withStems;
+      walk(tree);
     };
   };
 }

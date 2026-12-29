@@ -5689,7 +5689,7 @@
   },
   "cardImage": {
     "answer": "From a Chat answer",
-    "figures": "Key figures",
+    "figures": "Key metrics",
     "label": "Save as a picture",
     "png": "Download PNG",
     "copy": "Copy image",
@@ -13078,6 +13078,7 @@
       "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
+      "railHint": "Scroll right to see more",
       "notNamedYet": "Not named yet",
       "notNamedSub": "Shows once AI answers name you",
       "showAll": "Show all {count} metrics",
@@ -13680,7 +13681,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "First measurement · next to your competitors",
+      "title": "First measurement",
       "subtitle": "Visibility score from the first tracking answers",
       "rank": "#{rank} / {count}",
       "behind": "{name} scores {value} more",
@@ -23055,6 +23056,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} is named {mentions, plural, one {# time} other {# times}} in {responses, plural, one {# answer} other {# answers}} to {prompts, plural, one {# prompt} other {# prompts}}",
       "sectionLabel": "Mentions table",
       "tableLabel": "Answers that mention your brand",
       "sentiment": "Sentiment",

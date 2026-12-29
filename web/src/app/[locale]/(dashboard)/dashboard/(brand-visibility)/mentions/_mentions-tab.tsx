@@ -307,7 +307,14 @@ export function MentionsListTab({
       />
       {loaded?.status === 'ok' && loaded.list && (
         <span className="ms-auto text-xs text-muted-foreground tabular-nums">
-          {t('summary', { responses: loaded.list.total, prompts: loaded.list.prompts })}
+          {loaded.list.occurrences && loaded.list.brandTerms[0]
+            ? t('summaryNamed', {
+                brand: loaded.list.brandTerms[0],
+                mentions: loaded.list.occurrences,
+                responses: loaded.list.total,
+                prompts: loaded.list.prompts,
+              })
+            : t('summary', { responses: loaded.list.total, prompts: loaded.list.prompts })}
         </span>
       )}
       {shownRows.length > 0 && (

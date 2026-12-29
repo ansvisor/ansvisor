@@ -5658,7 +5658,7 @@
   },
   "cardImage": {
     "answer": "来自 Chat 的回答",
-    "figures": "关键数据",
+    "figures": "关键指标",
     "label": "保存为图片",
     "png": "下载 PNG",
     "copy": "复制图片",
@@ -13047,6 +13047,7 @@
       "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
+      "railHint": "向右滑动查看更多",
       "notNamedYet": "尚未被提及",
       "notNamedSub": "AI 回答提及您后显示",
       "showAll": "显示全部 {count} 项指标",
@@ -13649,7 +13650,7 @@
       "change": "{score}/100，{change}"
     },
     "firstMeasurement": {
-      "title": "首次测量 · 与竞争对手并列",
+      "title": "首次测量",
       "subtitle": "来自首批跟踪回答的可见度分数",
       "rank": "#{rank} / {count}",
       "behind": "{name} 的分数高出 {value}",
@@ -23024,6 +23025,7 @@
       }
     },
     "table": {
+      "summaryNamed": "在针对 {prompts, plural, other {# 个}} Prompt 的 {responses, plural, other {# 条}}回答中,{brand} 共出现 {mentions, plural, other {# 次}}",
       "sectionLabel": "提及表格",
       "tableLabel": "提及您品牌的回答",
       "sentiment": "情感倾向",

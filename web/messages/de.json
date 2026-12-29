@@ -5714,7 +5714,7 @@
   },
   "cardImage": {
     "answer": "Aus einer Chat-Antwort",
-    "figures": "Kennzahlen",
+    "figures": "Wichtigste Kennzahlen",
     "label": "Als Bild speichern",
     "png": "PNG herunterladen",
     "copy": "Bild kopieren",
@@ -13103,6 +13103,7 @@
       "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
+      "railHint": "Für mehr nach rechts scrollen",
       "notNamedYet": "Noch nicht genannt",
       "notNamedSub": "Erscheint, sobald KI-Antworten Sie nennen",
       "showAll": "Alle {count} Kennzahlen anzeigen",
@@ -13705,7 +13706,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Erste Messung · neben Ihren Wettbewerbern",
+      "title": "Erste Messung",
       "subtitle": "Sichtbarkeitswert aus den ersten Tracking-Antworten",
       "rank": "#{rank} / {count}",
       "behind": "{name} erzielt {value} mehr",
@@ -23080,6 +23081,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} wird {mentions, plural, one {#-mal} other {#-mal}} genannt, in {responses, plural, one {# Antwort} other {# Antworten}} auf {prompts, plural, one {# Prompt} other {# Prompts}}",
       "sectionLabel": "Tabelle der Erwähnungen",
       "tableLabel": "Antworten, die Ihre Marke erwähnen",
       "sentiment": "Sentiment",

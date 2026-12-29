@@ -5685,7 +5685,7 @@
   },
   "cardImage": {
     "answer": "채팅 답변에서",
-    "figures": "주요 수치",
+    "figures": "주요 지표",
     "label": "이미지로 저장",
     "png": "PNG 다운로드",
     "copy": "이미지 복사",
@@ -13074,6 +13074,7 @@
       "firstMeasurementHint": "이전 기간에 비교할 답변이 있으면 변화가 표시됩니다."
     },
     "kpi": {
+      "railHint": "오른쪽으로 스크롤해 더 보기",
       "notNamedYet": "아직 언급 없음",
       "notNamedSub": "AI 답변에 언급되면 표시됩니다",
       "showAll": "지표 {count}개 모두 보기",
@@ -13676,7 +13677,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "첫 측정 · 경쟁사와 나란히",
+      "title": "첫 측정",
       "subtitle": "첫 추적 답변의 가시성 점수",
       "rank": "#{rank} / {count}",
       "behind": "{name}의 점수가 {value} 더 높습니다",
@@ -23051,6 +23052,7 @@
       }
     },
     "table": {
+      "summaryNamed": "Prompt {prompts, plural, other {#개}}에 대한 답변 {responses, plural, other {#개}}에서 {brand}이(가) 총 {mentions, plural, other {#번}} 언급되었습니다",
       "sectionLabel": "언급 표",
       "tableLabel": "귀사 브랜드를 언급한 답변",
       "sentiment": "감정",

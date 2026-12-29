@@ -41,7 +41,7 @@ Each comes with a suggested **Redirect to**: a **Similar page**, **The page abov
 
 ## Google Search: 28 days or more
 
-Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key figures** on **Overview**. The other tabs keep the range you picked.
+Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key metrics** on **Overview**. The other tabs keep the range you picked.
 
 ## Is AI taking Google clicks?
 
@@ -53,4 +53,4 @@ With Search Console connected, **Is AI taking Google clicks?** lists pages whose
 
 ## Your brand's own name in Google searches
 
-Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key figures**. Longer searches that contain the name, such as "acme pricing", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand.
+Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key metrics**. Longer searches that contain the name, such as "acme pricing", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand.

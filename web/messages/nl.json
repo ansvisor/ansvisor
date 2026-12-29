@@ -5710,7 +5710,7 @@
   },
   "cardImage": {
     "answer": "Uit een Chat-antwoord",
-    "figures": "Kerncijfers",
+    "figures": "Belangrijkste statistieken",
     "label": "Opslaan als afbeelding",
     "png": "PNG downloaden",
     "copy": "Afbeelding kopiëren",
@@ -13099,6 +13099,7 @@
       "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
+      "railHint": "Scrol naar rechts voor meer",
       "notNamedYet": "Nog niet genoemd",
       "notNamedSub": "Verschijnt zodra AI-antwoorden je noemen",
       "showAll": "Alle {count} statistieken tonen",
@@ -13701,7 +13702,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Eerste meting · naast uw concurrenten",
+      "title": "Eerste meting",
       "subtitle": "Zichtbaarheidsscore uit de eerste trackingantwoorden",
       "rank": "#{rank} / {count}",
       "behind": "{name} scoort {value} hoger",
@@ -23076,6 +23077,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} wordt {mentions, plural, one {# keer} other {# keer}} genoemd in {responses, plural, one {# antwoord} other {# antwoorden}} op {prompts, plural, one {# prompt} other {# prompts}}",
       "sectionLabel": "Tabel met vermeldingen",
       "tableLabel": "Antwoorden waarin uw merk wordt genoemd",
       "sentiment": "Sentiment",

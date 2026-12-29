@@ -116,6 +116,14 @@ describe('remarkHighlightNames', () => {
     expect(html).toContain(`<a href="https://acme.com/crema">${brand('Acme')} shop</a>`);
   });
 
+  it('marks a site’s first part in an answer that never gives its full name', () => {
+    const names = { brand: ['acme.com'], competitors: [] };
+    expect(render('Look at **Acme** first.', names)).toContain(brand('Acme'));
+    expect(render('Acme of all\n\nSee acme.com.', names)).toBe(
+      `<p>Acme of all</p>\n<p>See ${brand('acme.com')}.</p>`,
+    );
+  });
+
   it('never marks inside code', () => {
     const html = render('Use `Acme` here.\n\n```\nCrema\n```', names);
     expect(html).toContain('<code>Acme</code>');

@@ -5708,7 +5708,7 @@
   },
   "cardImage": {
     "answer": "De una respuesta del Chat",
-    "figures": "Cifras clave",
+    "figures": "Métricas clave",
     "label": "Guardar como imagen",
     "png": "Descargar PNG",
     "copy": "Copiar imagen",
@@ -13097,6 +13097,7 @@
       "firstMeasurementHint": "Los cambios aparecen cuando un periodo anterior tiene respuestas para comparar."
     },
     "kpi": {
+      "railHint": "Desplácese a la derecha para ver más",
       "notNamedYet": "Aún sin mencionar",
       "notNamedSub": "Aparece cuando las respuestas de IA le mencionen",
       "showAll": "Mostrar las {count} métricas",
@@ -13699,7 +13700,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Primera medición · junto a sus competidores",
+      "title": "Primera medición",
       "subtitle": "Puntuación de visibilidad de las primeras respuestas de seguimiento",
       "rank": "#{rank} / {count}",
       "behind": "{name} obtiene {value} más",
@@ -23074,6 +23075,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} aparece {mentions, plural, one {# vez} many {# veces} other {# veces}} en {responses, plural, one {# respuesta} many {# respuestas} other {# respuestas}} a {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}",
       "sectionLabel": "Tabla de menciones",
       "tableLabel": "Respuestas que mencionan su marca",
       "sentiment": "Sentimiento",
