@@ -47,16 +47,26 @@ import {
   StatusBadge,
 } from './_decay-tab';
 
-const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+export const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-function Stat({ value, label, tone }: { value: string; label: string; tone?: 'down' }) {
+export function Stat({
+  value,
+  label,
+  tone,
+}: {
+  value: string;
+  label: string;
+  tone?: 'down' | 'up';
+}) {
   return (
     <div className="rounded-lg bg-muted/60 px-3 py-2">
       <p
         className={
           tone === 'down'
             ? 'text-base font-semibold text-red-700 tabular-nums dark:text-red-400'
-            : 'text-base font-semibold tabular-nums'
+            : tone === 'up'
+              ? 'text-base font-semibold text-emerald-700 tabular-nums dark:text-emerald-400'
+              : 'text-base font-semibold tabular-nums'
         }
       >
         {value}

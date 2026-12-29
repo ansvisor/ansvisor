@@ -108,6 +108,7 @@
       "peakWeekCitations": "Citations in the peak week",
       "lastCited": "Last cited",
       "latestWeekCitations": "Citations in the latest week",
+      "previousWeekCitations": "Citations in the week before",
       "decline": "Decline (%)",
       "days": "Days in decline",
       "group": "Group",
@@ -23962,8 +23963,33 @@
         "communitiesEmpty": "No Reddit community cited for these filters"
       }
     },
+    "change": {
+      "tab": "Change",
+      "rising": "Rising",
+      "falling": "Falling",
+      "readError": "Couldn't load the rising pages",
+      "summary": "{pages, plural, one {# page} other {# pages}} gained citations · {yours} yours",
+      "summaryNone": "No page gained citations",
+      "method": "A page is listed when its citations at least doubled in the last 7 tracking days, against the 7 before them. It needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't show as a rise, and citations are also compared per answer. New: first cited in this period. Recovering: rising, but still below its best earlier week. Read from the citations Ansvisor already stores.",
+      "promptFilterBody": "Clear the prompt filter to see which pages gained citations.",
+      "empty": "No page's citations doubled in the last week",
+      "emptyBody": "A page is listed here once AI cites it at least twice as much as the week before, and at least 5 times.",
+      "times": "{times}×",
+      "firstTime": "first time",
+      "fromNone": "none the week before",
+      "columns": {
+        "now": "Last 7 days",
+        "prev": "7 days before",
+        "gained": "Gained"
+      },
+      "drawer": {
+        "chart": "Daily citations, last {days} days. The last 7 tracking days are green; a day without a run is dashed.",
+        "whereTitle": "Where it rose",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# platform} other {# platforms}}",
+        "readError": "Couldn't load where the page rose"
+      }
+    },
     "decay": {
-      "tab": "Decay",
       "readError": "Couldn't load the citation decay",
       "filter": {
         "all": "All pages",
@@ -23977,7 +24003,10 @@
       },
       "status": {
         "stopped": "Stopped",
-        "fading": "Fading"
+        "fading": "Fading",
+        "new": "New",
+        "rising": "Rising",
+        "recovering": "Recovering"
       },
       "summary": "{pages, plural, one {# page} other {# pages}} lost citations · {yours} yours · {lost, plural, one {# citation} other {# citations}} a week fewer",
       "summaryNone": "No page lost citations",
@@ -23986,10 +24015,10 @@
         "widened": "Showing the last 28 days: a shorter period is too short to see a fall.",
         "capped": "Showing the last 90 days."
       },
-      "promptFilter": "Decay looks at all prompts",
+      "promptFilter": "This list looks at all prompts",
       "promptFilterBody": "Clear the prompt filter to see which pages lost citations.",
       "notEnoughDays": "Not enough tracking days yet",
-      "notEnoughDaysBody": "Decay compares two weeks of tracking. Check back after 14 days of tracking, or pick a longer period.",
+      "notEnoughDaysBody": "This list compares two weeks of tracking. Check back after 14 days of tracking, or pick a longer period.",
       "empty": "No page lost its citations in this period",
       "emptyBody": "Every page AI cited at least 5 times in a week is still cited at half that rate or more. Try 90 days to look further back.",
       "columns": {
@@ -33874,7 +33903,7 @@
         "title": "Look at a longer period",
         "s1": "Pick 30 or 90 days, or <b>{allTime}</b>, at the right of the tabs.",
         "s2": "Press <b>{custom}</b> and set <b>{dateFrom}</b> and <b>{dateTo}</b> for a campaign or a season.",
-        "s3": "The tables count those days; <b>{decay}</b> needs some weeks to show a fall.",
+        "s3": "The tables count those days; <b>{citeChange}</b> needs some weeks to show a fall.",
         "why": "A long range shows the pages AI returns to, not one day's pick."
       },
       "vTopUrls": {
@@ -33915,7 +33944,7 @@
       },
       "decay": {
         "title": "Catch pages that lose citations",
-        "s1": "Open <b>{decay}</b>.",
+        "s1": "Open <b>{citeChange}</b>, then <b>{falling}</b>.",
         "s2": "Choose <b>{yours}</b>.",
         "s3": "Click a page to see where it stopped, and who is cited there now.",
         "why": "You can refresh a page before it disappears from the answers."

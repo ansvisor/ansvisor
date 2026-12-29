@@ -108,6 +108,7 @@
       "peakWeekCitations": "Citas en la mejor semana",
       "lastCited": "Última cita",
       "latestWeekCitations": "Citas en la última semana",
+      "previousWeekCitations": "Citas en la semana anterior",
       "decline": "Caída (%)",
       "days": "Días de caída",
       "group": "Grupo",
@@ -23981,8 +23982,33 @@
         "communitiesEmpty": "No hay comunidades de Reddit citadas con estos filtros"
       }
     },
+    "change": {
+      "tab": "Cambios",
+      "rising": "En alza",
+      "falling": "En baja",
+      "readError": "No se pudieron cargar las páginas en alza",
+      "summary": "{pages, plural, one {# página ganó} other {# páginas ganaron}} citas · {yours} tuyas",
+      "summaryNone": "Ninguna página ganó citas",
+      "method": "Una página aparece cuando sus citas al menos se duplicaron en los últimos 7 días de seguimiento frente a los 7 anteriores. Necesita al menos 5 citas en 3 días. Solo cuentan los prompts consultados en ambas semanas, así que añadir prompts no parece un alza, y las citas se comparan también por respuesta. Nueva: citada por primera vez en este periodo. Recuperándose: sube, pero sigue por debajo de su mejor semana anterior. Se lee de las citas que Ansvisor ya guarda.",
+      "promptFilterBody": "Quita el filtro de prompt para ver qué páginas ganaron citas.",
+      "empty": "Ninguna página duplicó sus citas en la última semana",
+      "emptyBody": "Una página aparece aquí cuando la IA la cita al menos el doble que la semana anterior y al menos 5 veces.",
+      "times": "{times}×",
+      "firstTime": "por primera vez",
+      "fromNone": "ninguna la semana anterior",
+      "columns": {
+        "now": "Últimos 7 días",
+        "prev": "7 días anteriores",
+        "gained": "Aumento"
+      },
+      "drawer": {
+        "chart": "Citas diarias, últimos {days} días. Los últimos 7 días de seguimiento en verde; un día sin ejecución, discontinuo.",
+        "whereTitle": "Dónde subió",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# plataforma} other {# plataformas}}",
+        "readError": "No se pudo cargar dónde subió la página"
+      }
+    },
     "decay": {
-      "tab": "Declive",
       "readError": "No se pudo cargar el declive de citas",
       "filter": {
         "all": "Todas las páginas",
@@ -23996,7 +24022,10 @@
       },
       "status": {
         "stopped": "Detenida",
-        "fading": "En descenso"
+        "fading": "En descenso",
+        "new": "Nueva",
+        "rising": "En alza",
+        "recovering": "Recuperándose"
       },
       "summary": "{pages, plural, one {# página perdió} other {# páginas perdieron}} citas · {yours} tuyas · {lost, plural, one {# cita} other {# citas}} menos por semana",
       "summaryNone": "Ninguna página perdió citas",
@@ -24005,10 +24034,10 @@
         "widened": "Mostrando los últimos 28 días: un periodo más corto no basta para ver una caída.",
         "capped": "Mostrando los últimos 90 días."
       },
-      "promptFilter": "El declive mira todos los prompts",
+      "promptFilter": "Esta lista mira todos los prompts",
       "promptFilterBody": "Quita el filtro de prompt para ver qué páginas perdieron citas.",
       "notEnoughDays": "Aún no hay suficientes días de seguimiento",
-      "notEnoughDaysBody": "El declive compara dos semanas de seguimiento. Vuelve tras 14 días de seguimiento o elige un periodo más largo.",
+      "notEnoughDaysBody": "Esta lista compara dos semanas de seguimiento. Vuelve tras 14 días de seguimiento o elige un periodo más largo.",
       "empty": "Ninguna página perdió citas en este periodo",
       "emptyBody": "Toda página que la IA citó al menos 5 veces en una semana sigue citada a la mitad de ese ritmo o más. Prueba 90 días para mirar más atrás.",
       "columns": {
@@ -33895,7 +33924,7 @@
         "title": "Mire un periodo más largo",
         "s1": "Elija 30 o 90 días, o <b>{allTime}</b>, a la derecha de las pestañas.",
         "s2": "Pulse <b>{custom}</b> y rellene <b>{dateFrom}</b> y <b>{dateTo}</b> para una campaña o una temporada.",
-        "s3": "Las tablas cuentan esos días; <b>{decay}</b> necesita unas semanas para mostrar una caída.",
+        "s3": "Las tablas cuentan esos días; <b>{citeChange}</b> necesita unas semanas para mostrar una caída.",
         "why": "Un periodo largo muestra las páginas a las que la IA vuelve, no la elección de un día."
       },
       "vTopUrls": {
@@ -33936,7 +33965,7 @@
       },
       "decay": {
         "title": "Detecte las páginas que pierden citas",
-        "s1": "Abra <b>{decay}</b>.",
+        "s1": "Abra <b>{citeChange}</b> y luego <b>{falling}</b>.",
         "s2": "Elija <b>{yours}</b>.",
         "s3": "Haga clic en una página para ver cuándo dejó de citarse y a quién se cita ahora.",
         "why": "Puede actualizar una página antes de que desaparezca de las respuestas."

@@ -108,6 +108,7 @@
       "peakWeekCitations": "峰值周的引用",
       "lastCited": "最后引用",
       "latestWeekCitations": "最近一周的引用",
+      "previousWeekCitations": "前一周的引用",
       "decline": "下降 (%)",
       "days": "下降天数",
       "group": "分组",
@@ -23931,8 +23932,33 @@
         "communitiesEmpty": "在这些筛选条件下没有被引用的 Reddit 社区"
       }
     },
+    "change": {
+      "tab": "变化",
+      "rising": "上升",
+      "falling": "下降",
+      "readError": "无法加载上升的页面",
+      "summary": "{pages} 个页面引用增加 · 其中我的 {yours} 个",
+      "summaryNone": "没有页面引用增加",
+      "method": "当页面在最近 7 个追踪日的引用达到之前 7 天的两倍或更多时，会列在这里。需要在 3 天内至少有 5 次引用。只计算两周都询问过的提示词，因此添加提示词不会显示为上升；引用也按每个回答比较。新增：在该期间首次被引用。恢复中：正在上升，但仍低于之前最好的一周。数据来自 Ansvisor 已保存的引用。",
+      "promptFilterBody": "清除提示词筛选，查看哪些页面引用增加。",
+      "empty": "最近一周没有页面的引用翻倍",
+      "emptyBody": "当 AI 对某个页面的引用达到前一周的两倍以上且至少 5 次时，会列在这里。",
+      "times": "{times} 倍",
+      "firstTime": "首次",
+      "fromNone": "前一周没有",
+      "columns": {
+        "now": "最近 7 天",
+        "prev": "之前 7 天",
+        "gained": "增加"
+      },
+      "drawer": {
+        "chart": "每日引用，最近 {days} 天。最近 7 个追踪日为绿色；无运行的日期为虚线。",
+        "whereTitle": "在哪里上升",
+        "whereSummary": "{prompts, plural, other {# 个提示词}} · {platforms, plural, other {# 个平台}}",
+        "readError": "无法加载页面在哪里上升"
+      }
+    },
     "decay": {
-      "tab": "衰减",
       "readError": "无法加载引用衰减",
       "filter": {
         "all": "全部页面",
@@ -23946,7 +23972,10 @@
       },
       "status": {
         "stopped": "已停止",
-        "fading": "减弱中"
+        "fading": "减弱中",
+        "new": "新增",
+        "rising": "上升中",
+        "recovering": "恢复中"
       },
       "summary": "{pages} 个页面引用减少 · 其中我的 {yours} 个 · 每周少 {lost} 次引用",
       "summaryNone": "没有页面失去引用",
@@ -23955,10 +23984,10 @@
         "widened": "显示最近 28 天：更短的期间不足以看出下降。",
         "capped": "显示最近 90 天。"
       },
-      "promptFilter": "衰减查看全部提示词",
+      "promptFilter": "此列表查看全部提示词",
       "promptFilterBody": "清除提示词筛选，查看哪些页面失去了引用。",
       "notEnoughDays": "追踪天数还不够",
-      "notEnoughDaysBody": "衰减比较两周的追踪数据。追踪 14 天后再来查看，或选择更长的期间。",
+      "notEnoughDaysBody": "此列表比较两周的追踪数据。追踪 14 天后再来查看，或选择更长的期间。",
       "empty": "此期间没有页面失去引用",
       "emptyBody": "每个在一周内被 AI 引用至少 5 次的页面，仍以至少一半的频率被引用。选择 90 天可查看更早的数据。",
       "columns": {
@@ -33845,7 +33874,7 @@
         "title": "查看更长的时段",
         "s1": "在标签页右侧选择 30 天、90 天或<b>{allTime}</b>。",
         "s2": "如需查看某次营销活动或季节，点击<b>{custom}</b>并设置<b>{dateFrom}</b>和<b>{dateTo}</b>。",
-        "s3": "表格会统计这段日期；<b>{decay}</b>需要几周的数据才能显示下降。",
+        "s3": "表格会统计这段日期；<b>{citeChange}</b>需要几周的数据才能显示下降。",
         "why": "较长的范围能显示 AI 反复使用的页面，而不是某一天的选择。"
       },
       "vTopUrls": {
@@ -33886,7 +33915,7 @@
       },
       "decay": {
         "title": "发现引用减少的页面",
-        "s1": "打开<b>{decay}</b>。",
+        "s1": "打开<b>{citeChange}</b>，然后选择<b>{falling}</b>。",
         "s2": "选择<b>{yours}</b>。",
         "s3": "点击某个页面，查看它在哪里不再被引用，以及现在被引用的是谁。",
         "why": "您可以在页面从回答中消失之前更新它。"

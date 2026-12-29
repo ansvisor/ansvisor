@@ -41,6 +41,7 @@ import {
 import {
   compareDecay,
   dailySeries,
+  DECAY_MIN_PEAK_CITATIONS,
   DECAY_WINDOW_DAYS,
   decayDayWindow,
   fillDays,
@@ -50,6 +51,7 @@ import {
   type DecayResult,
   type DecayWindow,
 } from '@/lib/citations/decay';
+import { pageRise, type RiseResult } from '@/lib/citations/rise';
 import {
   compareGoogleVsAi,
   googleVsAiTotals,
@@ -2112,6 +2114,192 @@ export async function getCitationDecayDetail(
     prompts: new Set(pairs.map((p) => p.promptId)).size,
     platforms: new Set(pairs.map((p) => p.model)).size,
     stillCited: pairs.filter((p) => p.now > 0).length,
+  };
+}
+
+// ─── Citation rise ────────────────────────────────────────────────────────────
+
+export interface CitationRisePage extends RiseResult {
+  url: string;
+  /** The stored addresses counted as this page, for its details. */
+  urlIds: number[];
+  domain: string;
+  title: string | null;
+  owner: CitationDecayOwner;
+  /** The competitor's name, for owner 'competitor'. */
+  competitor: string | null;
+  /** Daily citations over the last 30 days of the period; null where no run. */
+  daily: (number | null)[];
+  /** Where in `daily` the latest week starts. */
+  nowIndex: number;
+}
+
+export interface CitationRise {
+  /** As in CitationDecay. */
+  status: CitationDecay['status'];
+  window: DecayWindow;
+  /** The two weeks compared; null without enough tracking days. */
+  weeks: { prevFrom: string; nowFrom: string } | null;
+  pages: CitationRisePage[];
+  totals: { pages: number; yours: number };
+}
+
+/**
+ * Citations › Change › Rising: the pages cited at least twice as much in the
+ * latest 7 tracking days as in the 7 before, over the prompts asked in both.
+ * Read through citation_url_rise (00782), as the member: the function checks
+ * the brand is theirs. The rule (lib/citations/rise.ts) runs here. No fetching
+ * and no model.
+ */
+export async function getCitationRise(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationRise> {
+  const window = decayDayWindow(filters);
+  const empty = (status: CitationRise['status']): CitationRise => ({
+    status,
+    window,
+    weeks: null,
+    pages: [],
+    totals: { pages: 0, yours: 0 },
+  });
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter');
+
+  const supabase = await dbClient();
+  const [ownerOf, res] = await Promise.all([
+    decayOwnership(supabase, brandId),
+    supabase.rpc('citation_url_rise', {
+      p_brand_id: brandId,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_min_citations: DECAY_MIN_PEAK_CITATIONS,
+      p_limit: DECAY_URL_LIMIT,
+    }),
+  ]);
+  if (res.error) throw new Error(res.error.message);
+  const data = res.data as unknown as {
+    days: DecayDay[];
+    prev_from: string | null;
+    now_from: string | null;
+    prev_answers: number;
+    now_answers: number;
+    urls: {
+      url: string;
+      url_ids: number[];
+      domain: string;
+      title: string | null;
+      days: string[];
+      counts: number[];
+    }[];
+  } | null;
+  if (!data?.prev_from || !data.now_from) return empty('notEnoughDays');
+
+  const weeks = { prevFrom: data.prev_from, nowFrom: data.now_from };
+  const days = fillDays(window.dayFrom, window.dayTo, data.days ?? []);
+  const tracked = days.filter((d) => d.answers > 0).map((d) => d.day);
+  const nowIndex = days.slice(-30).findIndex((d) => d.day >= weeks.nowFrom);
+
+  const pages: CitationRisePage[] = [];
+  for (const row of data.urls ?? []) {
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const rise = pageRise(tracked, cited, {
+      ...weeks,
+      prevAnswers: data.prev_answers,
+      nowAnswers: data.now_answers,
+    });
+    if (!rise) continue;
+    const domain = normalizeDomain(row.domain);
+    pages.push({
+      ...rise,
+      url: row.url,
+      urlIds: row.url_ids ?? [],
+      domain,
+      title: citedTitle(row.url, row.title),
+      ...ownerOf(domain),
+      daily: dailySeries(days, cited),
+      nowIndex,
+    });
+  }
+  pages.sort((a, b) => b.now - b.prev - (a.now - a.prev));
+
+  return {
+    status: 'ok',
+    window,
+    weeks,
+    pages,
+    totals: { pages: pages.length, yours: pages.filter((p) => p.owner === 'you').length },
+  };
+}
+
+/** One prompt on one platform in a rising page's drawer. */
+export interface CitationRisePair {
+  promptId: string;
+  promptText: string;
+  /** The model the answers were stored under (prompt_results.model_used). */
+  model: string;
+  prev: number;
+  now: number;
+}
+
+export interface CitationRiseDetail {
+  /** The most citations gained first. */
+  pairs: CitationRisePair[];
+  /** Prompts and platforms citing the page in the latest week. */
+  prompts: number;
+  platforms: number;
+}
+
+/**
+ * A rising page's drawer: its citations per prompt and platform in the two
+ * weeks the list compared (`weeks`), over the same prompts. Read through
+ * citation_url_rise_detail (00782) as the member; the function checks the
+ * brand is theirs.
+ */
+export async function getCitationRiseDetail(
+  brandId: string,
+  urlIds: number[],
+  weeks: { prevFrom: string; nowFrom: string },
+  filters: CitationsFilters,
+): Promise<CitationRiseDetail> {
+  const ids = (Array.isArray(urlIds) ? urlIds : []).filter((id) => Number.isSafeInteger(id));
+  const isDay = (day: unknown) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
+  if (ids.length === 0 || !isDay(weeks?.prevFrom) || !isDay(weeks?.nowFrom)) {
+    return { pairs: [], prompts: 0, platforms: 0 };
+  }
+  const supabase = await dbClient();
+  const res = await supabase.rpc('citation_url_rise_detail', {
+    p_brand_id: brandId,
+    p_url_ids: ids.slice(0, 500),
+    p_prev_from: weeks.prevFrom,
+    p_now_from: weeks.nowFrom,
+    p_day_to: decayDayWindow(filters).dayTo,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+  });
+  if (res.error) throw new Error(res.error.message);
+  const rows = (res.data ?? []) as unknown as {
+    prompt_id: string;
+    prompt_text: string | null;
+    model: string | null;
+    prev: number;
+    now: number;
+  }[];
+  const pairs = rows.map((r) => ({
+    promptId: r.prompt_id,
+    promptText: r.prompt_text ?? '',
+    model: r.model ?? '',
+    prev: r.prev,
+    now: r.now,
+  }));
+  const citing = pairs.filter((p) => p.now > 0);
+  return {
+    pairs,
+    prompts: new Set(citing.map((p) => p.promptId)).size,
+    platforms: new Set(citing.map((p) => p.model)).size,
   };
 }
 

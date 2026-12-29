@@ -316,7 +316,8 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     beat(3, title(PAGE), rows(['@q3', '=ChatGPT'], ['@q1', '=Gemini'])),
   ],
   decay: [
-    beat(1, keys('sources', '*!decay')),
+    beat(1, keys('sources', '*!citeChange')),
+    beat(1, keys('*!falling')),
     beat(2, keys('*!yours'), rows([PAGE, '-8'], [PAGE_3, '-3'])),
     beat(3, rows([`*${PAGE}`, '-8'], [PAGE_3, '-3'])),
     beat(3, title(PAGE), trend(true), rows(['=northbound.example/espresso', '~isNew'])),
@@ -893,7 +894,7 @@ export const DRAWN_CLIPS: Readonly<Record<string, readonly DrawnBeat[]>> = {
     ),
     beat(
       3,
-      keys('sources', '!urls', 'decay'),
+      keys('sources', '!urls', 'citeChange'),
       rows(['=beanreview.example/top', '=88'], [PAGE, '=49']),
     ),
   ],

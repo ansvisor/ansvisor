@@ -108,6 +108,7 @@
       "peakWeekCitations": "Citaten in de piekweek",
       "lastCited": "Laatst geciteerd",
       "latestWeekCitations": "Citaten in de laatste week",
+      "previousWeekCitations": "Citaten in de week ervoor",
       "decline": "Daling (%)",
       "days": "Dagen in daling",
       "group": "Groep",
@@ -23983,8 +23984,33 @@
         "communitiesEmpty": "Geen Reddit-community geciteerd met deze filters"
       }
     },
+    "change": {
+      "tab": "Verandering",
+      "rising": "Stijgend",
+      "falling": "Dalend",
+      "readError": "De stijgende pagina's konden niet worden geladen",
+      "summary": "{pages, plural, one {# pagina kreeg} other {# pagina's kregen}} meer citaties · {yours} eigen",
+      "summaryNone": "Geen pagina kreeg meer citaties",
+      "method": "Een pagina verschijnt als haar citaties in de laatste 7 trackingdagen minstens verdubbelden ten opzichte van de 7 ervoor. Daarvoor zijn minstens 5 citaties op 3 dagen nodig. Alleen prompts die in beide weken zijn gesteld tellen mee, dus toegevoegde prompts lijken geen stijging, en citaties worden ook per antwoord vergeleken. Nieuw: voor het eerst geciteerd in deze periode. Herstellend: stijgt, maar nog onder de beste eerdere week. Gelezen uit de citaties die Ansvisor al opslaat.",
+      "promptFilterBody": "Haal het promptfilter weg om te zien welke pagina's citaties wonnen.",
+      "empty": "Van geen pagina verdubbelden de citaties in de laatste week",
+      "emptyBody": "Een pagina verschijnt hier zodra AI haar minstens twee keer zo vaak citeert als de week ervoor, en minstens 5 keer.",
+      "times": "{times}×",
+      "firstTime": "eerste keer",
+      "fromNone": "geen in de week ervoor",
+      "columns": {
+        "now": "Laatste 7 dagen",
+        "prev": "7 dagen ervoor",
+        "gained": "Toename"
+      },
+      "drawer": {
+        "chart": "Citaties per dag, laatste {days} dagen. De laatste 7 trackingdagen zijn groen; een dag zonder run is gestreept.",
+        "whereTitle": "Waar het steeg",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# platform} other {# platforms}}",
+        "readError": "Kon niet laden waar de pagina steeg"
+      }
+    },
     "decay": {
-      "tab": "Daling",
       "readError": "De citatiedaling kon niet worden geladen",
       "filter": {
         "all": "Alle pagina's",
@@ -23998,7 +24024,10 @@
       },
       "status": {
         "stopped": "Gestopt",
-        "fading": "Dalend"
+        "fading": "Dalend",
+        "new": "Nieuw",
+        "rising": "Stijgend",
+        "recovering": "Herstellend"
       },
       "summary": "{pages, plural, one {# pagina verloor} other {# pagina's verloren}} citaties · {yours} eigen · {lost, plural, one {# citatie} other {# citaties}} minder per week",
       "summaryNone": "Geen pagina verloor citaties",
@@ -24007,10 +24036,10 @@
         "widened": "De laatste 28 dagen: een kortere periode is te kort om een daling te zien.",
         "capped": "De laatste 90 dagen."
       },
-      "promptFilter": "Daling kijkt naar alle prompts",
+      "promptFilter": "Deze lijst kijkt naar alle prompts",
       "promptFilterBody": "Haal het promptfilter weg om te zien welke pagina's citaties verloren.",
       "notEnoughDays": "Nog niet genoeg trackingdagen",
-      "notEnoughDaysBody": "Daling vergelijkt twee weken tracking. Kijk opnieuw na 14 dagen tracking of kies een langere periode.",
+      "notEnoughDaysBody": "Deze lijst vergelijkt twee weken tracking. Kijk opnieuw na 14 dagen tracking of kies een langere periode.",
       "empty": "Geen pagina verloor citaties in deze periode",
       "emptyBody": "Elke pagina die AI in een week minstens 5 keer citeerde, wordt nog op minstens de helft van dat tempo geciteerd. Probeer 90 dagen om verder terug te kijken.",
       "columns": {
@@ -33897,7 +33926,7 @@
         "title": "Een langere periode bekijken",
         "s1": "Kies rechts van de tabbladen 30 of 90 dagen, of <b>{allTime}</b>.",
         "s2": "Klik op <b>{custom}</b> en stel <b>{dateFrom}</b> en <b>{dateTo}</b> in voor een campagne of seizoen.",
-        "s3": "De tabellen tellen die dagen. <b>{decay}</b> heeft een paar weken nodig om een daling te tonen.",
+        "s3": "De tabellen tellen die dagen. <b>{citeChange}</b> heeft een paar weken nodig om een daling te tonen.",
         "why": "Een lange periode toont de pagina’s waar AI naar terugkeert, niet de keuze van één dag."
       },
       "vTopUrls": {
@@ -33938,7 +33967,7 @@
       },
       "decay": {
         "title": "Pagina’s opsporen die citaties verliezen",
-        "s1": "Open de weergave <b>{decay}</b>.",
+        "s1": "Open <b>{citeChange}</b> en daarna <b>{falling}</b>.",
         "s2": "Kies <b>{yours}</b>.",
         "s3": "Klik op een pagina om te zien waar ze niet meer wordt geciteerd en wie daar nu wordt geciteerd.",
         "why": "Zo kunt u een pagina vernieuwen voordat ze uit de antwoorden verdwijnt."
