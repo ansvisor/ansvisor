@@ -72,6 +72,7 @@ vi.mock('@/lib/actions/competitor', () => ({
   getCompetitorTimeline: vi.fn(),
   getMergedCompetitors: reads.getMergedCompetitors,
 }));
+vi.mock('@/lib/actions/first-week', () => ({ getFirstWeek: vi.fn() }));
 vi.mock('@/lib/actions/insights-answers', () => ({ getInsightsAnswers: vi.fn() }));
 vi.mock('@/lib/actions/change-alerts', () => ({ getBrandChanges: reads.getBrandChanges }));
 vi.mock('@/lib/actions/rival-alerts', () => ({ getRivalSignals: vi.fn() }));

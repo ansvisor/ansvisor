@@ -6,8 +6,10 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useRouter } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { GUIDE_PLACES, setGuide, type GuideStep } from '@/lib/onboarding/guide';
+import { setWeek } from '@/lib/onboarding/first-week';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useHasFirstWeek } from './use-first-week-on';
 
 /**
  * Starts the guide from outside setup: Chat Home's welcome card, Today's
@@ -20,10 +22,18 @@ export function useStartGuide(): { start: (from: string) => Promise<void>; start
   const { canManage } = useUserRole();
   const { isDemo } = useDemoBrand();
   const brandId = useBrandStore((s) => s.activeBrandId);
+  const hasWeek = useHasFirstWeek();
   const [starting, setStarting] = useState(false);
 
   const start = async (from: string) => {
     if (!brandId || starting) return;
+    // A new brand's tour is its first week: its bar is back, at the step it was on.
+    if (hasWeek) {
+      track('onboarding_guide_started', { from, step: 'first_week' });
+      setWeek(brandId, { off: false, quiet: false, stop: 0 });
+      router.push(GUIDE_PLACES.find.path!);
+      return;
+    }
     setStarting(true);
     const tracking =
       canManage && !isDemo ? await getTrackingWindow(brandId).catch(() => null) : null;

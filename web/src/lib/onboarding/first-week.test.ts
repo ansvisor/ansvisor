@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import {
+  FIRST_WEEK_STEPS,
+  firstWeekDone,
+  firstWeekRecordKey,
+  firstWeekSteps,
+  inFirstWeek,
+  nextOpenStep,
+  onWeekPage,
+  type FirstWeekFacts,
+} from './first-week';
+
+const NOTHING: FirstWeekFacts = {
+  tracked: 0,
+  keywords: false,
+  explored: false,
+  optimized: false,
+  created: false,
+  faq: false,
+  audited: false,
+  gsc: false,
+  ga: false,
+  visits: false,
+  catalog: true,
+  team: false,
+  marked: [],
+};
+const TRIAL = { onTrial: true };
+
+describe('the first week', () => {
+  it('lasts seven days from the brand being added', () => {
+    const now = Date.parse('2026-12-29T12:00:00Z');
+    expect(inFirstWeek('2026-12-23T12:00:00Z', now)).toBe(true);
+    expect(inFirstWeek('2026-12-22T11:00:00Z', now)).toBe(false);
+    expect(inFirstWeek(undefined, now)).toBe(false);
+  });
+
+  it("leaves the plan and the team to an admin, and the plan out where there's none", () => {
+    expect(firstWeekSteps({ canAdmin: true, isCloud: true })).toHaveLength(10);
+    expect(firstWeekSteps({ canAdmin: true, isCloud: false })).not.toContain('plan');
+    expect(firstWeekSteps({ canAdmin: false, isCloud: true })).toEqual(
+      FIRST_WEEK_STEPS.filter((step) => step !== 'plan' && step !== 'team'),
+    );
+  });
+
+  it('ticks what the data shows', () => {
+    expect([...firstWeekDone(NOTHING, [], TRIAL)]).toEqual([]);
+    // 25 tracked: a keyword list is no longer asked for.
+    expect(firstWeekDone({ ...NOTHING, tracked: 25 }, [], TRIAL)).toEqual(
+      new Set(['keywords', 'suggestions']),
+    );
+    expect(firstWeekDone({ ...NOTHING, optimized: true, created: true }, [], TRIAL)).toEqual(
+      new Set(),
+    );
+    expect(
+      firstWeekDone({ ...NOTHING, optimized: true, created: true, faq: true }, [], TRIAL),
+    ).toEqual(new Set(['content']));
+    const connected = { ...NOTHING, gsc: true, ga: true, visits: true };
+    expect(firstWeekDone(connected, [], TRIAL)).toEqual(new Set(['connect']));
+    expect(firstWeekDone({ ...connected, catalog: false }, [], TRIAL)).toEqual(new Set());
+    expect(firstWeekDone(NOTHING, [], { onTrial: false })).toEqual(new Set(['plan']));
+  });
+
+  it('ticks a mark only where the data shows nothing or the step can be skipped', () => {
+    const marked = { ...NOTHING, marked: ['tracked', 'audit'] as FirstWeekFacts['marked'] };
+    expect(firstWeekDone(marked, ['connect', 'content'], TRIAL)).toEqual(
+      new Set(['tracked', 'connect']),
+    );
+  });
+
+  it('keeps marks under keys the table takes', () => {
+    for (const step of FIRST_WEEK_STEPS) expect(firstWeekRecordKey(step)).toMatch(/^[a-z_]{1,40}$/);
+  });
+
+  it('goes to the next open step, then back to one left open', () => {
+    const steps = firstWeekSteps({ canAdmin: true, isCloud: true });
+    expect(nextOpenStep(steps, new Set(), null)).toBe('keywords');
+    expect(nextOpenStep(steps, new Set(['suggestions']), 'keywords')).toBe('tracked');
+    expect(nextOpenStep(steps, new Set(steps.slice(1)), 'team')).toBe('keywords');
+    expect(nextOpenStep(steps, new Set(steps), 'team')).toBeNull();
+    expect(nextOpenStep(steps, new Set(steps.slice(1)), 'keywords')).toBeNull();
+  });
+
+  it("knows a step's page, its address's query left out", () => {
+    expect(onWeekPage('keywords', '/dashboard/prompts/suggestions')).toBe(true);
+    expect(onWeekPage('tracked', '/dashboard/prompts')).toBe(true);
+    expect(onWeekPage('content', '/dashboard/content/faqs')).toBe(false);
+  });
+});

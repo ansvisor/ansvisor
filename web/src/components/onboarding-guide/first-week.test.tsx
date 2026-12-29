@@ -1,0 +1,250 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../messages/en.json';
+import { OPEN_KEYWORDS_EVENT, openWeekStep, setWeek } from '@/lib/onboarding/first-week';
+import type { FirstWeekFacts } from '@/lib/onboarding/first-week';
+import type { Brand } from '@/types';
+import { useBrandStore } from '@/stores/use-brand-store';
+
+/** A new brand's first week: its bar over every page, and the cards of the step being done. */
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const nav = vi.hoisted(() => ({ path: '', push: vi.fn() }));
+vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => nav.path,
+  useRouter: () => ({ push: nav.push }),
+}));
+const reads = vi.hoisted(() => ({ getFirstWeek: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => reads);
+const mark = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/first-week', () => ({ markFirstWeekStep: mark }));
+vi.mock('@/components/settings/settings-nav', () => ({ useSettingsNav: () => [] }));
+const who = vi.hoisted(() => ({ role: 'admin', canManage: true, canAdmin: true }));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => who }));
+vi.mock('@/components/providers/plan-provider', () => ({
+  usePlanContext: () => ({ isCloud: true, noCardTrial: true, trialCardSaved: false }),
+}));
+vi.mock('@/components/providers/upgrade-gate', () => ({
+  useUpgradeGate: () => ({ isLocked: false }),
+}));
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
+
+const { FACTS_POLL_MS, FirstWeek } = await import('./first-week');
+const { FirstWeekWelcome, NoKeywordList } = await import('./first-week-welcome');
+
+const NOTHING: FirstWeekFacts = {
+  tracked: 0,
+  keywords: false,
+  explored: false,
+  optimized: false,
+  created: false,
+  faq: false,
+  audited: false,
+  gsc: false,
+  ga: false,
+  visits: false,
+  catalog: true,
+  team: false,
+  marked: [],
+};
+const SUGGESTIONS = '/dashboard/prompts/suggestions';
+const TRACKED = '/dashboard/prompts/tracked';
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  nav.push.mockReset();
+  mark.mockReset().mockResolvedValue({ ok: true });
+  reads.getFirstWeek.mockReset().mockResolvedValue(NOTHING);
+  who.canManage = true;
+  setWeek('b1', { off: false, step: null, stop: 0, quiet: false, marked: [] });
+  useBrandStore.setState({
+    activeBrandId: 'b1',
+    loaded: true,
+    brands: [{ id: 'b1', createdAt: new Date().toISOString() } as Brand],
+  });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 10,
+    top: 10,
+    right: 50,
+    bottom: 30,
+    width: 40,
+    height: 20,
+  } as DOMRect);
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  document.body.innerHTML = '';
+  window.history.replaceState(null, '', '/');
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+/** In parts: what one look finds, the next draws beside. */
+async function wait(ms = 900) {
+  for (let left = ms; left > 0; left -= 300)
+    await act(async () => vi.advanceTimersByTimeAsync(Math.min(left, 300)));
+}
+async function show(path: string, page = '', more: React.ReactNode = null) {
+  nav.path = path;
+  document.querySelector('main')?.remove();
+  const main = document.createElement('main');
+  main.innerHTML = page;
+  document.body.appendChild(main);
+  await act(async () =>
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <FirstWeek key={path} />
+        {more}
+      </NextIntlClientProvider>,
+    ),
+  );
+  await wait();
+}
+const bar = () => document.querySelector('[data-slot="first-week"]');
+const card = () => document.querySelector('[data-slot="onboarding-guide"]');
+const current = () => bar()?.querySelector('[aria-current="step"]')?.getAttribute('data-week-step');
+const ticked = () =>
+  [...bar()!.querySelectorAll('[data-done]')].map((el) => el.getAttribute('data-week-step'));
+const press = (label: string) =>
+  act(async () =>
+    [...document.querySelectorAll('button')].find((b) => b.textContent === label)!.click(),
+  );
+
+describe('FirstWeek', () => {
+  it('shows ten steps to a new brand, the first one next', async () => {
+    await show('/dashboard/insights');
+    expect(bar()!.querySelectorAll('[data-week-step]')).toHaveLength(10);
+    expect(current()).toBe('keywords');
+    expect(card()).toBeNull();
+    await press('Continue');
+    expect(nav.push).toHaveBeenCalledWith(`${SUGGESTIONS}?keywords=1`);
+  });
+
+  it("is not there for an older brand, the demo, or someone who can't do the steps", async () => {
+    const brand = (more: Partial<Brand>) =>
+      useBrandStore.setState({
+        brands: [{ id: 'b1', createdAt: new Date().toISOString(), ...more } as Brand],
+      });
+    brand({ createdAt: '2026-01-01T00:00:00Z' });
+    await show('/dashboard/insights');
+    expect(bar()).toBeNull();
+    brand({ isDemo: true });
+    await show('/dashboard/content');
+    expect(bar()).toBeNull();
+    brand({});
+    who.canManage = false;
+    await show('/dashboard/audit');
+    expect(bar()).toBeNull();
+    expect(reads.getFirstWeek).not.toHaveBeenCalled();
+  });
+
+  it('ticks what the brand has done, and goes past it', async () => {
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25, audited: true });
+    await show('/dashboard/insights');
+    expect(ticked()).toEqual(['keywords', 'suggestions', 'audit']);
+    expect(current()).toBe('tracked');
+  });
+
+  it('lights one real button at a time, and pressing it goes on', async () => {
+    openWeekStep('b1', 'suggestions');
+    await show(
+      SUGGESTIONS,
+      '<button data-guide="pick">+</button><p data-slot="first-prompts"></p>',
+    );
+    expect(card()!.textContent).toContain('Press here: +');
+    await press('+');
+    await wait();
+    expect(card()!.textContent).toContain('How many you’ve picked is here');
+    // The last one isn't on the page: nothing is lit, and the bar still leads on.
+    await press('Next');
+    await wait();
+    expect(card()).toBeNull();
+    expect(bar()!.textContent).toContain('Next step');
+  });
+
+  it('waits for a part, then goes to a later one that is there', async () => {
+    openWeekStep('b1', 'tracked');
+    await show(TRACKED, '<button data-guide="positions">See</button>');
+    expect(card()).toBeNull();
+    await wait(3_500);
+    expect(card()!.textContent).toContain('Every row is one question');
+  });
+
+  it('marks a step that was gone through, for the whole team, and moves to the next', async () => {
+    openWeekStep('b1', 'overview');
+    setWeek('b1', { stop: 2 });
+    await show('/dashboard/insights', '<div data-slot="rivals-card"></div>');
+    await press('Got it');
+    expect(mark).toHaveBeenCalledWith('b1', 'overview', 'done');
+    expect(ticked()).toContain('overview');
+    expect(current()).toBe('explore');
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('moves on by itself once the step is done', async () => {
+    openWeekStep('b1', 'suggestions');
+    await show(SUGGESTIONS);
+    expect(current()).toBe('suggestions');
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25 });
+    await wait(FACTS_POLL_MS);
+    expect(current()).toBe('tracked');
+  });
+
+  it('stays on a done step opened again to look at', async () => {
+    reads.getFirstWeek.mockResolvedValue({ ...NOTHING, tracked: 25 });
+    openWeekStep('b1', 'suggestions');
+    await show(SUGGESTIONS);
+    await wait(FACTS_POLL_MS);
+    expect(current()).toBe('suggestions');
+  });
+
+  it('is put away by the ×, and its cards alone by Close', async () => {
+    openWeekStep('b1', 'suggestions');
+    await show(SUGGESTIONS, '<button data-guide="pick">+</button>');
+    await press('Close');
+    await wait();
+    expect(card()).toBeNull();
+    expect(bar()).not.toBeNull();
+    await act(async () =>
+      document.querySelector<HTMLElement>('[aria-label="Hide the first week"]')!.click(),
+    );
+    expect(bar()).toBeNull();
+  });
+});
+
+describe('the welcome', () => {
+  it('says what the week holds, once, and starts it with the keywords', async () => {
+    window.history.replaceState(null, '', `${SUGGESTIONS}?welcome=1`);
+    const asked = vi.fn();
+    window.addEventListener(OPEN_KEYWORDS_EVENT, asked);
+    await show(SUGGESTIONS, '', <FirstWeekWelcome brandId="b1" />);
+    const welcome = document.querySelector('[data-slot="first-week-welcome"]')!;
+    expect(welcome.textContent).toContain('10 small steps');
+    await press('Start day 1');
+    expect(asked).toHaveBeenCalledOnce();
+    expect(window.location.search).toBe('');
+    expect(current()).toBe('keywords');
+    window.removeEventListener(OPEN_KEYWORDS_EVENT, asked);
+  });
+
+  it('lets someone without a keyword list go on to the suggestions', async () => {
+    const leave = vi.fn();
+    openWeekStep('b1', 'keywords');
+    await show(SUGGESTIONS, '', <NoKeywordList brandId="b1" onLeave={leave} />);
+    await press('I have no keyword list, let me pick from ready suggestions');
+    expect(leave).toHaveBeenCalledOnce();
+    expect(mark).toHaveBeenCalledWith('b1', 'keywords', 'skipped');
+    expect(ticked()).toContain('keywords');
+    expect(current()).toBe('suggestions');
+  });
+});

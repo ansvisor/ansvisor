@@ -21360,17 +21360,6 @@
         "promptsAdd": "+ ile ekleyin, her gün takip edelim.",
         "topicsHint": "Henüz takip etmediğiniz konular. Birini ekleyin, kendi promptlarıyla gelsin."
       },
-      "welcome": {
-        "title": "Alıcılarınızın yapay zekâya sorduğu {count} soru",
-        "body": "Takip etmek için en fazla {max} tanesini seçin. Bunları yapay zekâya her gün sorar, rakiplerinize göre nerede olduğunuzu gösteririz.",
-        "bodyNoLimit": "Takip etmek istediklerinizi seçin. Bunları yapay zekâya her gün sorar, rakiplerinize göre nerede olduğunuzu gösteririz.",
-        "step1": "Sizin için önemli soruları + ile seçin",
-        "step2": "Her gün şu platformlara sorarız: {platforms}",
-        "step2Any": "Yapay zekâ platformlarına her gün sorarız",
-        "step3": "Kimin önerildiğini ve ne yapmanız gerektiğini görün",
-        "showMe": "Göster",
-        "lookAround": "Kendim bakacağım"
-      },
       "googleKeyword": {
         "searches": "{searches}/ay",
         "tooltip": "{country} içinde Google’da ayda yaklaşık {searches} kez “{keyword}” aranıyor. Yapay zekâ platformları kendi sayılarını paylaşmıyor."
@@ -35936,6 +35925,110 @@
       "upNext": "Sıradaki",
       "notHere": "Bu, sayfanızda henüz yok. Verinize, planınıza ya da rolünüze bağlı olabilir.",
       "openDraft": "Bu adım açık bir taslakta yapılır. Önce taslaklarınızdan birini açın."
+    }
+  },
+  "firstWeek": {
+    "label": "İlk haftanız",
+    "continue": "Devam et",
+    "next": "Sıradaki adım",
+    "finish": "Bitir",
+    "hide": "İlk haftayı gizle",
+    "close": "Kapat",
+    "skipStop": "Atla",
+    "nextStop": "İleri",
+    "gotIt": "Anladım",
+    "nameDone": "{name}, tamamlandı",
+    "noKeywordList": "Anahtar kelime listem yok, hazır prompt önerilerinden seçeyim",
+    "names": {
+      "keywords": "Kelimeler",
+      "suggestions": "Öneriler",
+      "tracked": "Takip Edilenler",
+      "overview": "Genel Bakış",
+      "explore": "Keşfet",
+      "content": "İçerik",
+      "audit": "Denetim",
+      "connect": "Bağlantılar",
+      "plan": "Plan",
+      "team": "Ekip"
+    },
+    "welcome": {
+      "title": "İlk haftanız hazır",
+      "body": "{count} küçük adım, çoğu 10 dakikadan kısa. Sıradaki adım hep en üstteki çubukta durur.",
+      "pick": {
+        "when": "1. gün",
+        "title": "Seçin ve takip edin",
+        "body": "Kelimelerinizi ekleyin, size uygun soruları seçin. Cevapları her gün biz toplarız."
+      },
+      "read": {
+        "when": "2 – 3. gün",
+        "title": "Okuyun ve genişletin",
+        "body": "Nerede öneriliyorsunuz? ChatGPT başka neler soruyor?"
+      },
+      "act": {
+        "when": "4 – 7. gün",
+        "title": "Harekete geçin",
+        "body": "İçerik yazın, sitenizi denetleyin, sonucu ölçmek için verilerinizi bağlayın."
+      },
+      "after": "2. haftadan sonra yapılacakları kendi veriniz belirler.",
+      "start": "1. günü başlat"
+    },
+    "stops": {
+      "keywords": {
+        "write": {
+          "title": "Kelimelerinizi yazın ya da yapıştırın",
+          "body": "Her satıra bir kelime. Listeniz bir dosyadaysa dosya yüklemeyi seçin."
+        },
+        "group": {
+          "title": "Sonra buraya basın",
+          "body": "Kelimeleri konularına göre gruplarız. Siz eklemeden hiçbir şey takip edilmez."
+        },
+        "prompts": {
+          "title": "Gruplar uygunsa buraya basın",
+          "body": "Öneriler bir iki dakikada listenize gelir."
+        }
+      },
+      "suggestions": {
+        "pick": {
+          "title": "Buraya basın: +",
+          "body": "+ düğmesine bastığınız soru hemen takibe alınır."
+        },
+        "count": {
+          "title": "Kaç tane seçtiğiniz burada",
+          "body": "25’e gelince ilk cevaplarınız toplanır. Seçmeye devam edin."
+        },
+        "more": {
+          "title": "Daha fazla fikir mi lazım?",
+          "body": "Verilerinizden, konularınızdan ya da kelimelerinizden yeni önerileri buradan yazdırın."
+        }
+      },
+      "tracked": {
+        "filter": {
+          "title": "Filtrelerle daraltın",
+          "body": "Örneğin yalnızca hiç çıkmadığınız promptları görün."
+        },
+        "open": {
+          "title": "Her satır bir soru",
+          "body": "Cevaplardaki yerinizi görmek için bu düğmeye basın."
+        },
+        "answer": {
+          "title": "AI’ın gerçek cevabı",
+          "body": "Tam metni buradan açın: kimin adı geçiyor, AI hangi sayfalara dayanmış."
+        }
+      },
+      "overview": {
+        "score": {
+          "title": "Buradan başlayın",
+          "body": "Tüm promptlarınızın toplamı: AI cevaplarında ne kadar görünürsünüz."
+        },
+        "tabs": {
+          "title": "Her sekme bir soruyu cevaplar",
+          "body": "{overview}: AI cevaplarında marka görünürlüğümüz nasıl?\n{mentions}: Markamızdan nasıl bahsediliyor?\n{citations}: Kullanıcılar hangi URL’lere yönlendiriliyor?"
+        },
+        "down": {
+          "title": "Aşağı kaydırıp detaylı inceleyin",
+          "body": "Rakipleriniz, platformlar ve konular bu sayfada. Dilediğiniz zaman dönüp bakın."
+        }
+      }
     }
   },
   "onboardingGuide": {

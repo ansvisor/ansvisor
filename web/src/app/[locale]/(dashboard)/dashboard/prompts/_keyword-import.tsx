@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Check, FileUp, Layers, ListChecks, Loader2, Square, X } from 'lucide-react';
+import { NoKeywordList } from '@/components/onboarding-guide/first-week-welcome';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -390,6 +391,7 @@ export function KeywordImportDialog({
           )}
         </div>
 
+        {step !== 'add' && <NoKeywordList brandId={brandId} onLeave={close} />}
         <DialogFooter>
           <Button
             variant="outline"
