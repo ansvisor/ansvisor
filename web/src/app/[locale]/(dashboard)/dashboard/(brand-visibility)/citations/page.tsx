@@ -28,6 +28,8 @@ import { viewRows } from '@/lib/chat/page-view';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { formatWindowBound } from '../insights/kpi-format';
 import { formatRegionDisplay } from '@/lib/region';
+import { isSiteAddress } from '@/lib/citations/normalize';
+import { InfoTip } from '@/components/settings/info-tip';
 import { Link } from '@/i18n/navigation';
 import {
   CitationsFilterBar,
@@ -305,6 +307,9 @@ const UrlsTable = memo(function UrlsTable({
                       >
                         <ExternalLink className="h-3 w-3" />
                       </a>
+                      {isSiteAddress(row.url) && (
+                        <InfoTip label={t('siteOnly')} text={t('siteOnlyHint')} />
+                      )}
                     </div>
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <span className="truncate text-[11px] text-muted-foreground">
@@ -375,15 +380,18 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab =
-  | 'domains'
-  | 'urls'
-  | 'gaps'
-  | 'outreach'
-  | 'youtube'
-  | 'social'
-  | 'decay'
-  | 'googleVsAi';
+/** Top Sources' lists; the open one is kept in the address (?list=). */
+const SOURCE_TABS = [
+  'domains',
+  'urls',
+  'gaps',
+  'outreach',
+  'youtube',
+  'social',
+  'decay',
+  'googleVsAi',
+] as const;
+type SourceTab = (typeof SOURCE_TABS)[number];
 
 /** The tab's own tabs (owner, 26 Dec 2026): the sources table first, the figures beside it. */
 const CITATIONS_VIEWS = ['sources', 'summary'] as const;
@@ -452,6 +460,12 @@ export default function CitationsPage() {
 
   const [filters, setFilters] = useState<UIFilters>(DEFAULT_FILTERS);
   const [view, setView] = useState<CitationsView>('sources');
+  // The pages AI cites first: the URLs say more at a glance than their domains.
+  const [sourceTab, setSourceTab] = useState<SourceTab>('urls');
+  // These three read their own lists, from the first time each is opened.
+  const [outreachOpened, setOutreachOpened] = useState(false);
+  const [youtubeOpened, setYoutubeOpened] = useState(false);
+  const [socialOpened, setSocialOpened] = useState(false);
   // Read after mount (window isn't available during the server render); the
   // loads below wait for it so a linked view doesn't load the defaults first.
   const [urlRead, setUrlRead] = useState(false);
@@ -462,6 +476,11 @@ export default function CitationsPage() {
     setFilters(filtersFromUrl());
     setQuery(readUrlParam('q'));
     setView(readUrlChoice('tab', CITATIONS_VIEWS, 'sources'));
+    const list = readUrlChoice('list', SOURCE_TABS, 'urls');
+    setSourceTab(list);
+    setOutreachOpened(list === 'outreach');
+    setYoutubeOpened(list === 'youtube');
+    setSocialOpened(list === 'social');
     setUrlRead(true);
   }, []);
 
@@ -469,8 +488,8 @@ export default function CitationsPage() {
     if (urlRead) writeFiltersToUrl(filters, query);
   }, [urlRead, filters, query]);
   useEffect(() => {
-    if (urlRead) writeUrlParams({ tab: view }, { tab: 'sources' });
-  }, [urlRead, view]);
+    if (urlRead) writeUrlParams({ tab: view, list: sourceTab }, { tab: 'sources', list: 'urls' });
+  }, [urlRead, view, sourceTab]);
   const [data, setData] = useState<CitationsOverview | null>(null);
   // Whether the brand has any citations at all, as last checked.
   const [checked, setChecked] = useState<{ brandId: string; has: boolean } | null>(null);
@@ -577,9 +596,6 @@ export default function CitationsPage() {
       : hasCitationsKey
         ? (cache.get<boolean>(hasCitationsKey) ?? null)
         : null;
-
-  // The pages AI cites first: the URLs say more at a glance than their domains.
-  const [sourceTab, setSourceTab] = useState<SourceTab>('urls');
 
   // Shared scoping filters (date / platform / region / topic / prompt). The
   // domain-list flags below don't apply to Competitor Gaps, so keeping them out
@@ -803,7 +819,6 @@ export default function CitationsPage() {
   // opened, then again when the shared scoping filters change (the source
   // scope doesn't apply to it, as to Competitor Gaps). A list read before
   // for the same brand and filters shows at once and is read again quietly.
-  const [outreachOpened, setOutreachOpened] = useState(false);
   const [outreach, setOutreach] = useState<CitationOutreach | null>(null);
   const [outreachLoading, setOutreachLoading] = useState(false);
   const [outreachFailed, setOutreachFailed] = useState(false);
@@ -844,7 +859,6 @@ export default function CitationsPage() {
 
   // Citations › YouTube (#3535): read once its tab is first opened, then
   // again when the shared scoping filters change, as the Outreach list.
-  const [youtubeOpened, setYoutubeOpened] = useState(false);
   const [youtube, setYoutube] = useState<CitationYoutube | null>(null);
   const [youtubeLoading, setYoutubeLoading] = useState(false);
   const [youtubeFailed, setYoutubeFailed] = useState(false);
@@ -923,7 +937,6 @@ export default function CitationsPage() {
     [socialChannels],
   );
   const socialChannelsKey = JSON.stringify(socialChannelMap);
-  const [socialOpened, setSocialOpened] = useState(false);
   const [social, setSocial] = useState<CitationSocial | null>(null);
   const [socialLoading, setSocialLoading] = useState(false);
   const [socialFailed, setSocialFailed] = useState(false);

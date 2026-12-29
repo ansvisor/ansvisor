@@ -16,7 +16,7 @@ import { classifyArticleType } from '@/lib/citations/article-type';
 import { readSiteRoles } from '@/lib/citations/site-roles';
 import { isStoreSite } from '@/lib/citations/stores';
 import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scope';
-import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/normalize';
+import { citationUrlMatchKey, citedTitle, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
 import { competitorDomainRows, mergedCompetitorDomains } from '@/lib/competitor-merge';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
@@ -503,12 +503,12 @@ export async function getCitationsOverview(
         url: row.url,
         domain: row.domain,
         category,
-        title: row.title ?? '',
+        title: citedTitle(row.url, row.title),
         models: (row.models ?? []).slice().sort(),
         totalCitations: Number(row.total_citations),
         resultsCiting,
         usagePct: usagePct(resultsCiting),
-        articleType: classifyArticleType(row.url, row.title ?? undefined),
+        articleType: classifyArticleType(row.url, citedTitle(row.url, row.title)),
       };
     });
 
@@ -1044,7 +1044,7 @@ function outreachPages(value: unknown): CitationOutreachPage[] {
     return [
       {
         url: page.url,
-        title: typeof page.title === 'string' ? page.title : '',
+        title: citedTitle(page.url, typeof page.title === 'string' ? page.title : ''),
         answers: Number(page.answers ?? 0),
       },
     ];
@@ -1223,7 +1223,7 @@ export async function getCitationYoutube(
   const { videos, pages } = groupYoutubeUrls(
     urlRows.map((row) => ({
       url: row.url,
-      title: row.title,
+      title: citedTitle(row.url, row.title),
       totalCitations: Number(row.total_citations),
       resultsCiting: Number(row.results_citing),
       models: row.models ?? [],
@@ -1499,7 +1499,7 @@ export async function getCitationSocial(
     urlRows.map((row) => ({
       url: row.url,
       domain: normalizeDomain(row.domain || row.url),
-      title: row.title,
+      title: citedTitle(row.url, row.title),
       totalCitations: Number(row.total_citations),
       resultsCiting: Number(row.results_citing),
       models: row.models ?? [],
@@ -1839,7 +1839,7 @@ export async function getCitationDecay(
       ...decay,
       url: row.url,
       domain,
-      title: row.title,
+      title: citedTitle(row.url, row.title),
       ...ownerOf(domain),
       daily: dailySeries(days, cited),
       peakIndex: days.slice(-30).findIndex((d) => d.day === decay.peakDay),
@@ -1960,7 +1960,7 @@ export async function getCitationDecayDetail(
         return {
           url: u.url,
           domain,
-          title: u.title,
+          title: citedTitle(u.url, u.title),
           citations: u.citations,
           ...ownerOf(domain),
         };
@@ -2228,7 +2228,7 @@ export async function getCitationUrlDetail(
   for (const row of ((candidateRows ?? []) as CandidateRow[]).slice().sort((a, b) => a.id - b.id)) {
     if (normalizeCitationUrl(row.url) !== targetUrl) continue;
     urlIds.push(row.id);
-    if (!title && row.title) title = row.title;
+    title ||= citedTitle(row.url, row.title);
   }
 
   const topicPromptIds = await resolveTopicPromptIds(supabase, filters);
