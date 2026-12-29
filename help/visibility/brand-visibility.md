@@ -166,7 +166,9 @@ Expected is today's tracked prompts × their locations × the days since each wa
 
 **Last 24 hours** counts the last finished run, plus prompts tracked after it once their answers arrive. Data health follows the date range, region and topic you pick.
 
-While the daily run goes on, a line above the table shows its answers so far, per platform. They join the table when it ends.
+## Data health while the daily run goes on
+
+While the day's run goes on, a line in **Data health** says **Today's answers are arriving**, with how many are in and a bar per platform. They join the table when the run ends.
 
 ## Prompts a platform keeps leaving empty
 
