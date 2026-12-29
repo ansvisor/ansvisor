@@ -1039,10 +1039,21 @@ export async function getTrackingWindow(brandId: string): Promise<TrackingWindow
   const active = activeResp.data?.[0];
   // Answers that came after the last full run, outside any run (Track now, a
   // single prompt), join its window: otherwise 24h shows none of them until
-  // the next daily run. Not while a full run is streaming in: the window
-  // stays frozen on the last completed one then.
-  const newest = (newestResp.data?.[0]?.created_at as string | undefined) ?? undefined;
-  const window = withOutOfRunAnswers({ anchored, runDays }, newest, Boolean(active));
+  // the next daily run. While a full run is streaming in, only those from
+  // before it started: its own wait for it to finish.
+  const runStartedAt = active ? (active.started_at as string) : null;
+  let newest = (newestResp.data?.[0]?.created_at as string | undefined) ?? undefined;
+  if (runStartedAt && anchored && newest) {
+    const { data } = await supabase
+      .from('prompt_results')
+      .select('created_at')
+      .eq('brand_id', brandId)
+      .lt('created_at', runStartedAt)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    newest = (data?.[0]?.created_at as string | undefined) ?? undefined;
+  }
+  const window = withOutOfRunAnswers({ anchored, runDays }, newest, runStartedAt);
   return {
     anchored: window.anchored,
     runDays: window.runDays,
