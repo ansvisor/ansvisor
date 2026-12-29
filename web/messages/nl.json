@@ -13498,7 +13498,6 @@
       "show": "Tonen",
       "open": "Openen",
       "openLabel": "{step}: bewijs openen",
-      "line": "Uw eerste keren in AI: {reached}/{total}",
       "next": "Volgende: {step}",
       "leaves": "Deze kaart verdwijnt vanzelf op {date}.",
       "loadFailed": "Kon uw eerste keren in AI niet laden",
@@ -13600,8 +13599,13 @@
         "openVisits": "Bezoeken openen"
       }
     },
+    "highlights": {
+      "title": "Hoogtepunten",
+      "hide": "Hoogtepunten verbergen",
+      "show": "Hoogtepunten tonen",
+      "saveFailed": "Kon uw keuze niet opslaan"
+    },
     "valueCards": {
-      "hiddenLine": "Verborgen: {cards}",
       "show": "Tonen",
       "hideFailed": "Kaart kon niet worden verborgen",
       "showFailed": "Kaarten konden niet worden getoond"
@@ -13622,7 +13626,6 @@
     "changeAlerts": {
       "label": "Sterke veranderingen",
       "title": "Sterke veranderingen",
-      "held": "aangehouden over de laatste 3 of 7 dagen vs. de 28 dagen ervoor",
       "infoLabel": "Over sterke veranderingen",
       "info": "Eén keer per dag gecontroleerd na de laatste run van het merk. Elk AI-platform wordt afzonderlijk vergeleken, dus één afwijkende dag verschijnt hier nooit. Alleen prompts die in beide periodes zijn gesteld tellen mee, dus prompts toevoegen of pauzeren verschijnt niet als verandering. Een verandering blijft 7 dagen staan. Drempels stelt u in via Instellingen › Meldingen.",
       "settings": "Meldingsinstellingen",

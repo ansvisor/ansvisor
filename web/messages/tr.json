@@ -13490,7 +13490,6 @@
       "show": "Göster",
       "open": "Aç",
       "openLabel": "{step}: kanıtı aç",
-      "line": "AI’da ilkleriniz: {reached}/{total}",
       "next": "Sırada: {step}",
       "leaves": "Bu kart kendiliğinden kalkacak: {date}.",
       "loadFailed": "AI’daki ilkleriniz yüklenemedi",
@@ -13592,8 +13591,13 @@
         "openVisits": "Ziyaretleri aç"
       }
     },
+    "highlights": {
+      "title": "Öne çıkanlar",
+      "hide": "Öne çıkanları gizle",
+      "show": "Öne çıkanları göster",
+      "saveFailed": "Seçiminiz kaydedilemedi"
+    },
     "valueCards": {
-      "hiddenLine": "Gizlendi: {cards}",
       "show": "Göster",
       "hideFailed": "Kart gizlenemedi",
       "showFailed": "Kartlar gösterilemedi"
@@ -13614,7 +13618,6 @@
     "changeAlerts": {
       "label": "Keskin değişimler",
       "title": "Keskin değişimler",
-      "held": "son 3 veya 7 gündür süren (önceki 28 güne göre)",
       "infoLabel": "Keskin değişimler hakkında",
       "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Yalnızca iki dönemde de sorulan prompt'lar sayılır; bu yüzden prompt eklemeniz veya duraklatmanız değişim olarak görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
       "settings": "Uyarı ayarları",

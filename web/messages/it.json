@@ -13498,7 +13498,6 @@
       "show": "Mostra",
       "open": "Apri",
       "openLabel": "{step}: apri la prova",
-      "line": "Le tue prime volte nell’IA: {reached}/{total}",
       "next": "Prossimo passo: {step}",
       "leaves": "Questa scheda scomparirà da sola: {date}.",
       "loadFailed": "Impossibile caricare le tue prime volte nell’IA",
@@ -13600,8 +13599,13 @@
         "openVisits": "Apri visite"
       }
     },
+    "highlights": {
+      "title": "In evidenza",
+      "hide": "Nascondi la sezione In evidenza",
+      "show": "Mostra la sezione In evidenza",
+      "saveFailed": "Impossibile salvare la tua scelta"
+    },
     "valueCards": {
-      "hiddenLine": "Nascoste: {cards}",
       "show": "Mostra",
       "hideFailed": "Impossibile nascondere la scheda",
       "showFailed": "Impossibile mostrare le schede"
@@ -13622,7 +13626,6 @@
     "changeAlerts": {
       "label": "Variazioni nette",
       "title": "Variazioni nette",
-      "held": "mantenute negli ultimi 3 o 7 giorni rispetto ai 28 giorni precedenti",
       "infoLabel": "Informazioni sulle variazioni nette",
       "info": "Verificate una volta al giorno dopo l’ultima esecuzione del brand. Ogni piattaforma IA è confrontata separatamente, quindi un singolo giorno anomalo non compare mai qui. Contano solo i prompt eseguiti in entrambi i periodi, quindi aggiungere prompt o metterli in pausa non risulta come una variazione. Una variazione resta elencata per 7 giorni. Le soglie si impostano in Impostazioni › Notifiche.",
       "settings": "Impostazioni avvisi",

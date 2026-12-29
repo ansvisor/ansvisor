@@ -13502,7 +13502,6 @@
       "show": "Anzeigen",
       "open": "Öffnen",
       "openLabel": "{step}: Nachweis öffnen",
-      "line": "Ihre ersten Male in KI: {reached}/{total}",
       "next": "Als Nächstes: {step}",
       "leaves": "Diese Karte verschwindet am {date} von selbst.",
       "loadFailed": "Ihre ersten Male in KI konnten nicht geladen werden",
@@ -13604,8 +13603,13 @@
         "openVisits": "Besuche öffnen"
       }
     },
+    "highlights": {
+      "title": "Highlights",
+      "hide": "Highlights ausblenden",
+      "show": "Highlights anzeigen",
+      "saveFailed": "Ihre Auswahl konnte nicht gespeichert werden"
+    },
     "valueCards": {
-      "hiddenLine": "Ausgeblendet: {cards}",
       "show": "Anzeigen",
       "hideFailed": "Karte konnte nicht ausgeblendet werden",
       "showFailed": "Karten konnten nicht angezeigt werden"
@@ -13626,7 +13630,6 @@
     "changeAlerts": {
       "label": "Starke Veränderungen",
       "title": "Starke Veränderungen",
-      "held": "über die letzten 3 oder 7 Tage anhaltend, im Vergleich zu den 28 Tagen davor",
       "infoLabel": "Über starke Veränderungen",
       "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Es zählen nur Prompts, die in beiden Zeiträumen gestellt wurden. Wenn Sie Prompts hinzufügen oder pausieren, erscheint das also nicht als Veränderung. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
       "settings": "Benachrichtigungseinstellungen",

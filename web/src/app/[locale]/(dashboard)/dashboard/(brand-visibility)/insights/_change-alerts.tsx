@@ -23,9 +23,6 @@ import {
 } from '@/lib/change-alerts';
 import type { PlatformTableRow } from '@/lib/insights-summary';
 
-/** Rows shown before "Show N more": the best rise and the biggest fall. */
-const SHOWN = 2;
-
 const SETTINGS_HREF = '/dashboard/settings/notifications#change-alerts';
 const answersHref = (platform: string) =>
   `/dashboard/prompts?platform=${encodeURIComponent(platform)}`;
@@ -65,17 +62,52 @@ function dismissAll(brandId: string, alerts: readonly ChangeAlert[]): Record<str
   return next;
 }
 
+export interface ShownChangeAlerts {
+  ordered: ChangeAlert[];
+  /** Good and bad news among them. */
+  up: number;
+  down: number;
+  close: (alert: ChangeAlert) => void;
+  /** Hides every listed change for a week at once, as × does one by one. */
+  closeAll: () => void;
+}
+
+/** The changes to show from the page's read, less those the person closed; none while it reads. */
+export function useChangeAlerts(
+  brandId: string,
+  result: BrandChangesResult | undefined,
+): ShownChangeAlerts {
+  const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
+  const balanced = useMemo(
+    () =>
+      balanceChangeAlerts(
+        result?.ok ? pickChangeAlerts(result.alerts, dismissed, Date.parse(result.now)) : [],
+      ),
+    [result, dismissed],
+  );
+  const close = (alert: ChangeAlert) => {
+    const next = { ...readDismissed(brandId), [alert.id]: Date.now() };
+    writeDismissed(brandId, next);
+    setDismissed(next);
+  };
+  return {
+    ...balanced,
+    close,
+    closeAll: () => setDismissed(dismissAll(brandId, balanced.ordered)),
+  };
+}
+
 /**
- * "Sharp changes" on Visibility › Overview (change alerts, 00691): the
+ * "Sharp changes" in Visibility › Overview's Highlights (change alerts, 00691): the
  * brand's and its competitors' moves the daily check found in the last 7
  * days, each held over the last 3 or 7 days against the 28 days before. Each
  * line states the change and links to its evidence (the platform's answers,
  * or the competitor side by side); it suggests no action (owner rule: no
  * actions from a short-lived change). × hides a line for 7 days in this
- * browser. The page reads the changes beside its figures (`result`); nothing
- * shows while it reads, on a failed read, or with nothing to say.
+ * browser. Nothing shows while the page reads the changes, on a failed read,
+ * or with nothing to say.
  *
- * Balanced (owner, 25 Dec 2026): the header counts the rises and falls, the
+ * Balanced (owner, 25 Dec 2026): the Highlights heading counts the rises and falls, the
  * best rise comes first and the biggest fall under it. With no rise, the
  * first line is the platform that held steadiest on the page's period (from
  * `platforms`, the By AI platform rows). A fall gets "See why", which puts
@@ -83,13 +115,14 @@ function dismissAll(brandId: string, alerts: readonly ChangeAlert[]): Record<str
  * platform; a rise keeps its evidence link.
  */
 export function ChangeAlerts({
-  brandId,
-  result,
+  alerts,
+  lead: room,
   platforms,
   rangeLabel,
 }: {
-  brandId: string;
-  result: BrandChangesResult | undefined;
+  alerts: ShownChangeAlerts;
+  /** Lines shown before "Show N more". */
+  lead: number;
   /** The page's By AI platform rows, for the steady line; null while they load. */
   platforms?: readonly PlatformTableRow[] | null;
   /** The page's period as a phrase ("last 7 days"). */
@@ -98,70 +131,25 @@ export function ChangeAlerts({
   const t = useTranslations('insights.changeAlerts');
   const f = useFormatter();
   const { canManage } = useUserRole();
-  const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
   const [all, setAll] = useState(false);
+  const { ordered, up, close } = alerts;
 
-  const alerts = useMemo(
-    () => (result?.ok ? pickChangeAlerts(result.alerts, dismissed, Date.parse(result.now)) : null),
-    [result, dismissed],
-  );
+  if (ordered.length === 0) return null;
 
-  if (!alerts || alerts.length === 0) return null;
-
-  const { ordered, up, down } = balanceChangeAlerts(alerts);
-  const steady = up === 0 ? steadiestPlatform(platforms) : null;
+  const steady = up === 0 && room > 0 ? steadiestPlatform(platforms) : null;
   // The steady line takes the rise's place among the first lines.
-  const lead = steady ? SHOWN - 1 : SHOWN;
+  const lead = steady ? room - 1 : room;
   const hidden = ordered.slice(lead);
   const moreUp = hidden.filter((alert) => !isBadNews(alert)).length;
   const moreDown = hidden.length - moreUp;
-
-  const close = (alert: ChangeAlert) => {
-    const next = { ...readDismissed(brandId), [alert.id]: Date.now() };
-    writeDismissed(brandId, next);
-    setDismissed(next);
-  };
-  // Hides every listed change for a week at once, as × does one by one.
-  const closeAll = () => {
-    setDismissed(dismissAll(brandId, ordered));
-    setAll(false);
-  };
   const shown = all ? ordered : ordered.slice(0, lead);
 
   return (
-    <section aria-label={t('label')} className="space-y-2" data-change-alerts="">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-          <span className="font-medium text-foreground">{t('title')}</span>
-          <span>· {t('held')}</span>
-          <InfoTip label={t('infoLabel')} text={t('info')} />
-        </span>
-        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span data-change-alerts-counts="">
-            {t.rich('counts', {
-              up,
-              down,
-              rise: (chunks) => (
-                <span className="text-green-700 dark:text-green-400">{chunks}</span>
-              ),
-              fall: (chunks) => <span className="text-red-700 dark:text-red-400">{chunks}</span>,
-            })}
-          </span>
-          {canManage && (
-            <Link
-              href={SETTINGS_HREF}
-              data-action="insights.changeAlerts.settings"
-              className="underline-offset-4 hover:text-foreground hover:underline"
-            >
-              {t('settings')}
-            </Link>
-          )}
-        </span>
-      </div>
+    <section aria-label={t('label')} className="divide-y" data-change-alerts="">
       {steady && (
         <div
           data-change-alert-steady=""
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-4 py-2.5 text-sm"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-sm"
         >
           <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
           <p className="min-w-0 flex-[1_1_14rem] break-words">
@@ -181,31 +169,51 @@ export function ChangeAlerts({
       {shown.map((alert) => (
         <ChangeLine key={alert.id} alert={alert} onClose={close} />
       ))}
-      {hidden.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <button
-            type="button"
-            data-action={all ? 'insights.changeAlerts.fewer' : 'insights.changeAlerts.more'}
-            aria-expanded={all}
-            className="underline underline-offset-2 hover:text-foreground"
-            onClick={() => setAll(!all)}
-          >
-            {all
-              ? t('fewer')
-              : moreUp > 0 && moreDown > 0
-                ? t('moreBoth', { up: moreUp, down: moreDown })
-                : t(moreUp > 0 ? 'moreUp' : 'moreDown', { count: hidden.length })}
-          </button>
-          <button
-            type="button"
-            data-action="insights.changeAlerts.closeAll"
-            className="underline underline-offset-2 hover:text-foreground"
-            onClick={closeAll}
-          >
-            {t('closeAll')}
-          </button>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-muted-foreground">
+        {hidden.length > 0 && (
+          <>
+            <button
+              type="button"
+              data-action={all ? 'insights.changeAlerts.fewer' : 'insights.changeAlerts.more'}
+              aria-expanded={all}
+              className="underline underline-offset-2 hover:text-foreground"
+              onClick={() => setAll(!all)}
+            >
+              {all
+                ? t('fewer')
+                : moreUp > 0 && moreDown > 0
+                  ? t('moreBoth', { up: moreUp, down: moreDown })
+                  : t(moreUp > 0 ? 'moreUp' : 'moreDown', { count: hidden.length })}
+            </button>
+            <button
+              type="button"
+              data-action="insights.changeAlerts.closeAll"
+              className="underline underline-offset-2 hover:text-foreground"
+              onClick={() => {
+                alerts.closeAll();
+                setAll(false);
+              }}
+            >
+              {t('closeAll')}
+            </button>
+          </>
+        )}
+        <span className="ms-auto inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5">
+            {t('title')}
+            <InfoTip label={t('infoLabel')} text={t('info')} />
+          </span>
+          {canManage && (
+            <Link
+              href={SETTINGS_HREF}
+              data-action="insights.changeAlerts.settings"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t('settings')}
+            </Link>
+          )}
+        </span>
+      </div>
     </section>
   );
 }
@@ -252,7 +260,7 @@ function ChangeLine({
   return (
     <div
       data-change-alert={alert.id}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-4 py-2.5 text-sm"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-sm"
     >
       <span
         aria-hidden="true"

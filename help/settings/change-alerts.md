@@ -4,8 +4,8 @@ route: /dashboard/settings/notifications
 keywords: [change alerts, see why, compare a competitor, took your place, changed prompt list, same prompts compared, changes in the weekly summary, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
 synonyms: [tell me when visibility drops, competitor alert, ranking drop e-mail, anomaly alert, sudden change warning]
 plan: starter
-updated: 2026-12-28
-last_checked: 2026-12-28
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -28,7 +28,7 @@ The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. 
 
 ## Where changes show
 
-**Visibility › Overview** lists the week's changes under **Sharp changes**. The header counts them, for example **3 up · 19 down**: up is good news for you, such as your score rising or a competitor losing ground. The best rise comes first and the biggest fall under it. With no rise, the first line names the platform that held steadiest, for example **Held at 18/100 on ChatGPT**. A change that is bad news for you gets **See why**; the others keep **See answers** or **Compare**. **×** hides a line for a week; **Hide all for a week** hides every line. **Show 1 more up · 18 more down** lists the rest; **Show fewer** folds it back. The e-mail and the weekly and monthly summaries also put the best rise and the biggest fall first. Ansvisor suggests no task from these changes: check the answers first.
+**Visibility › Overview** lists the week's changes in its **Highlights** card, under the summary line. The heading counts them, with a competitor that passed you, for example **3 up · 19 down**: up is good news for you, such as a competitor losing ground. The best rise comes first and the biggest fall under it. With no rise, the first line names the platform that held steadiest, for example **Held at 18/100 on ChatGPT**. A change that is bad news for you gets **See why**; the others keep **See answers** or **Compare**. **×** hides a line for a week; **Hide all for a week** hides every line. **Show 1 more up · 18 more down** lists the rest; **Show fewer** folds it back. The e-mail and the weekly and monthly summaries also put the best rise and the biggest fall first. Ansvisor suggests no task from these changes: check the answers first.
 
 ## See why and Compare
 

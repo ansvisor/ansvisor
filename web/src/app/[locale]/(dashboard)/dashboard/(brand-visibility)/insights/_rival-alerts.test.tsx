@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { RivalSignalsResult } from '@/lib/actions/rival-alerts';
 import type { RivalSignal } from '@/lib/rival-alerts';
-import { RivalAlerts } from './_rival-alerts';
+import { Highlights } from './_highlights';
 
 (
   globalThis as typeof globalThis & {
@@ -16,6 +16,9 @@ import { RivalAlerts } from './_rival-alerts';
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
 }));
+vi.mock('@/lib/actions/user-brand-state', () => ({ hideCard: vi.fn(), showCard: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({ readUserBrandState: async () => null }));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage: true }) }));
 
 const day = (d: number) => new Date(Date.UTC(2026, 11, d, 3, 30)).toISOString();
 const RUNS = [13, 14, 15, 16, 17, 18, 19, 20].map(day);
@@ -66,7 +69,7 @@ async function render(read: RivalSignalsResult) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <RivalAlerts brandId="b1" result={read} />
+        <Highlights brandId="b1" rivals={read} changes={{ ok: false }} />
       </NextIntlClientProvider>,
     );
   });
@@ -138,11 +141,11 @@ describe('RivalAlerts', () => {
 
   it('shows nothing on a failed read', async () => {
     await render({ ok: false });
-    expect(container.textContent).toBe('');
+    expect(container.querySelector('[data-rival-alerts]')).toBeNull();
   });
 
   it('shows nothing for a pass seen on one day only', async () => {
     await render({ ok: true, now: NOW, runs: RUNS, signals: [pass({ detectedAt: day(20) })] });
-    expect(container.textContent).toBe('');
+    expect(container.querySelector('[data-rival-alerts]')).toBeNull();
   });
 });

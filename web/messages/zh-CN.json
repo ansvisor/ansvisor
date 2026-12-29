@@ -13446,7 +13446,6 @@
       "show": "显示",
       "open": "打开",
       "openLabel": "{step}：打开证据",
-      "line": "您在 AI 中的首次：{reached}/{total}",
       "next": "下一项：{step}",
       "leaves": "此卡片将于 {date} 自动消失。",
       "loadFailed": "无法加载您在 AI 中的首次",
@@ -13548,8 +13547,13 @@
         "openVisits": "打开访问"
       }
     },
+    "highlights": {
+      "title": "要点",
+      "hide": "隐藏要点",
+      "show": "显示要点",
+      "saveFailed": "无法保存您的选择"
+    },
     "valueCards": {
-      "hiddenLine": "已隐藏：{cards}",
       "show": "显示",
       "hideFailed": "无法隐藏卡片",
       "showFailed": "无法显示卡片"
@@ -13570,7 +13574,6 @@
     "changeAlerts": {
       "label": "显著变化",
       "title": "显著变化",
-      "held": "在最近 3 天或 7 天持续，与之前 28 天相比",
       "infoLabel": "关于显著变化",
       "info": "每天在品牌最后一次运行后检查一次。每个 AI 平台单独比较，因此某一天的异常不会显示在这里。只统计两个时段都提问过的提示词，因此添加或暂停提示词不会显示为变化。每项变化会列出 7 天。阈值在“设置 › 通知”中设置。",
       "settings": "提醒设置",
