@@ -155,6 +155,8 @@ import { useExploreDemo, usePreloadDemo } from '@/hooks/use-explore-demo';
 import { wantsDemoAhead } from '@/lib/demo/demo-ahead';
 import { OnboardingFrame } from '@/components/onboarding/onboarding-frame';
 import {
+  SETUP_TOPICS_MAX,
+  addTopicChoice,
   keepTopicPrompts,
   pickedCount,
   promptRoom,
@@ -1186,27 +1188,23 @@ export default function OnboardingPage() {
       const next = new Set(prev);
       if (next.has(topic)) {
         next.delete(topic);
-      } else if (next.size < 10) {
+      } else if (next.size < SETUP_TOPICS_MAX) {
         next.add(topic);
       }
       return next;
     });
   };
 
+  // What Continue takes along: the ticks, and a topic still sitting in the
+  // field. Someone who typed theirs and never pressed "+" isn't stuck.
+  const chosenTopics = addTopicChoice(suggestedTopics, selectedTopics, customTopic);
+  const topicsFull = selectedTopics.size >= SETUP_TOPICS_MAX;
+
   const addCustomTopic = () => {
-    const trimmed = customTopic.trim();
-    if (trimmed && !suggestedTopics.includes(trimmed)) {
-      setSuggestedTopics((prev) => [...prev, trimmed]);
-      setSelectedTopics((prev) => {
-        if (prev.size < 10) {
-          const next = new Set(prev);
-          next.add(trimmed);
-          return next;
-        }
-        return prev;
-      });
-      setCustomTopic('');
-    }
+    if (!customTopic.trim() || topicsFull) return;
+    setSuggestedTopics(chosenTopics.listed);
+    setSelectedTopics(chosenTopics.selected);
+    setCustomTopic('');
   };
 
   // ── Step 3 → Step 4: generate prompts from topics ──
@@ -1217,7 +1215,8 @@ export default function OnboardingPage() {
     setLoadingPrompts(true);
     setTopicSaveError(false);
     setPromptGenError(null);
-    const topicNames = Array.from(selectedTopics);
+    addCustomTopic();
+    const topicNames = Array.from(chosenTopics.selected);
     // Back on Topics, then Continue (owner, 12 Dec 2026): the prompts made
     // already stay as they are, ticks and prompts typed in with them, and
     // only topics with none yet get new ones. Writing them all again lost
@@ -2098,9 +2097,9 @@ export default function OnboardingPage() {
           summary={
             <span data-slot="setup-topic-count">
               {tBar.rich('topicsSelected', {
-                count: selectedTopics.size,
+                count: chosenTopics.selected.size,
                 // A file may bring more than setup's own ten.
-                max: Math.max(10, selectedTopics.size),
+                max: Math.max(SETUP_TOPICS_MAX, chosenTopics.selected.size),
                 b: bold,
               })}
             </span>
@@ -2108,7 +2107,7 @@ export default function OnboardingPage() {
           action={
             <Button
               className={SETUP_ACTION_CLASS}
-              disabled={selectedTopics.size === 0 || loadingPrompts || loadingTopics}
+              disabled={chosenTopics.selected.size === 0 || loadingPrompts || loadingTopics}
               onClick={handleGeneratePrompts}
             >
               {loadingPrompts ? (
@@ -2118,7 +2117,7 @@ export default function OnboardingPage() {
                 </>
               ) : (
                 <>
-                  {tSetup('setup.continueTopics', { count: selectedTopics.size })}
+                  {tSetup('setup.continueTopics', { count: chosenTopics.selected.size })}
                   <ArrowRight data-icon="inline-end" />
                 </>
               )}
@@ -2197,9 +2196,10 @@ export default function OnboardingPage() {
                       <button
                         key={topic}
                         onClick={() => toggleTopic(topic)}
+                        disabled={topicsFull && !isSelected}
                         aria-pressed={isSelected}
                         className={cn(
-                          'flex items-center gap-3 w-full rounded-lg border bg-card px-4 py-3 text-start text-sm shadow-xs transition-colors',
+                          'flex items-center gap-3 w-full rounded-lg border bg-card disabled:opacity-50 px-4 py-3 text-start text-sm shadow-xs transition-colors',
                           isSelected
                             ? 'border-primary ring-1 ring-primary'
                             : 'border-foreground/15 text-muted-foreground hover:border-foreground/30',
@@ -2236,7 +2236,7 @@ export default function OnboardingPage() {
                     variant="outline"
                     className="h-9"
                     onClick={addCustomTopic}
-                    disabled={!customTopic.trim()}
+                    disabled={!customTopic.trim() || topicsFull}
                     aria-label={tSetup('setup.addTopic')}
                   >
                     <Plus className="h-4 w-4" aria-hidden />

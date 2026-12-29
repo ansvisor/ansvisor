@@ -603,6 +603,33 @@ describe('going back to Topics', () => {
     expect(prompts).not.toContainEqual(['Beans', 'Beans question 1']);
   });
 
+  it('takes along a topic typed and never added, and stops at ten', async () => {
+    await render();
+    const type = async (text: string) => {
+      const input = document.querySelector<HTMLInputElement>(
+        '[placeholder="Add custom topic..."]',
+      )!;
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      await act(async () => {
+        set.call(input, text);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+    for (let i = 1; i <= 7; i++) await enter('Add custom topic...', `Own ${i}`);
+    await type('Gifts');
+    expect(button('Continue with 10 topics')).toBeTruthy();
+    await enter('Add custom topic...', 'Gifts');
+    await type('Eleventh');
+    expect(document.querySelector<HTMLButtonElement>('[aria-label="Add topic"]')!.disabled).toBe(
+      true,
+    );
+    await act(async () => button(/^Own 1$/)!.click());
+    await type('Gifts wrapped');
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(createTopics.mock.lastCall![1]).toContain('Gifts wrapped');
+    expect(createTopics.mock.lastCall![1]).toHaveLength(10);
+  });
+
   it("brings another tool's prompts, topics and competitors to the steps (#3841)", async () => {
     await render();
     await act(async () => button('Upload')!.click());

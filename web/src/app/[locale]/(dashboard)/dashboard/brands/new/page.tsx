@@ -26,6 +26,8 @@ import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
+  SETUP_TOPICS_MAX,
+  addTopicChoice,
   canPickMore,
   clearPicks,
   keepTopicPrompts,
@@ -471,27 +473,23 @@ export default function NewBrandPage() {
       const next = new Set(prev);
       if (next.has(topic)) {
         next.delete(topic);
-      } else if (next.size < 10) {
+      } else if (next.size < SETUP_TOPICS_MAX) {
         next.add(topic);
       }
       return next;
     });
   };
 
+  // What Continue takes along: the ticks, and a topic still sitting in the
+  // field. Someone who typed theirs and never pressed "+" isn't stuck.
+  const chosenTopics = addTopicChoice(suggestedTopics, selectedTopics, customTopic);
+  const topicsFull = selectedTopics.size >= SETUP_TOPICS_MAX;
+
   const addCustomTopic = () => {
-    const trimmed = customTopic.trim();
-    if (trimmed && !suggestedTopics.includes(trimmed)) {
-      setSuggestedTopics((prev) => [...prev, trimmed]);
-      setSelectedTopics((prev) => {
-        if (prev.size < 10) {
-          const next = new Set(prev);
-          next.add(trimmed);
-          return next;
-        }
-        return prev;
-      });
-      setCustomTopic('');
-    }
+    if (!customTopic.trim() || topicsFull) return;
+    setSuggestedTopics(chosenTopics.listed);
+    setSelectedTopics(chosenTopics.selected);
+    setCustomTopic('');
   };
 
   // ── Step 3 → Step 4: generate prompts from topics ──
@@ -500,7 +498,8 @@ export default function NewBrandPage() {
     if (!createdBrand) return;
     setLoadingPrompts(true);
     try {
-      const topicNames = Array.from(selectedTopics);
+      addCustomTopic();
+      const topicNames = Array.from(chosenTopics.selected);
       // Back on Topics, then Continue (owner, 12 Dec 2026): as on sign-up,
       // the prompts made already stay, ticks and prompts typed in with them,
       // and only topics with none yet get new ones; the same topics saved
@@ -1092,8 +1091,9 @@ export default function NewBrandPage() {
                       <button
                         key={topic}
                         onClick={() => toggleTopic(topic)}
+                        disabled={topicsFull && !isSelected}
                         className={cn(
-                          'flex items-center gap-3 w-full rounded-lg border px-4 py-3 text-start text-sm transition-colors',
+                          'flex items-center gap-3 w-full rounded-lg border disabled:opacity-50 px-4 py-3 text-start text-sm transition-colors',
                           isSelected
                             ? 'border-primary bg-primary/5'
                             : 'border-border hover:border-muted-foreground/30',
@@ -1127,7 +1127,7 @@ export default function NewBrandPage() {
                       size="sm"
                       variant="outline"
                       onClick={addCustomTopic}
-                      disabled={!customTopic.trim()}
+                      disabled={!customTopic.trim() || topicsFull}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -1137,7 +1137,7 @@ export default function NewBrandPage() {
 
               <Button
                 className="w-full"
-                disabled={selectedTopics.size === 0 || loadingPrompts || loadingTopics}
+                disabled={chosenTopics.selected.size === 0 || loadingPrompts || loadingTopics}
                 onClick={handleGeneratePrompts}
               >
                 {loadingPrompts ? (
