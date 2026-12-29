@@ -5,15 +5,16 @@ import { useSearchParams } from 'next/navigation';
 import { EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMenuLayout } from '@/components/providers/menu-layout-provider';
-import { dashboardNav } from '@/config/dashboard';
+import { dashboardNav, type NavItem } from '@/config/dashboard';
 import { usePathname } from '@/i18n/navigation';
 import {
   activeChildHref,
   CHAT_HREF,
+  getDashboardNavGroupLabel,
   getDashboardNavLabel,
   isNavItemActive,
 } from '@/lib/dashboard-navigation';
-import { childRowId, showRow } from '@/lib/menu-layout';
+import { childRowId, groupKey, showRow } from '@/lib/menu-layout';
 
 /** On a page the person hid from their own menu: that it is, and a button that puts it back. */
 export function HiddenPageNote() {
@@ -23,20 +24,24 @@ export function HiddenPageNote() {
   const search = useSearchParams().toString();
   const { layout, change } = useMenuLayout();
   if (layout.hidden.length === 0) return null;
-  const item = dashboardNav
-    .flatMap((group) => group.items)
-    .find((each) => each.href !== CHAT_HREF && isNavItemActive(each, pathname));
-  if (!item) return null;
+  const isHere = (each: NavItem) => each.href !== CHAT_HREF && isNavItemActive(each, pathname);
+  const group = dashboardNav.find((each) => each.items.some(isHere));
+  const item = group?.items.find(isHere);
+  if (!group || !item) return null;
   const current = activeChildHref(item.children ?? [], pathname, search);
   const child = item.children?.find((each) => each.href === current);
-  const rows = [item.href, ...(child ? [childRowId(item, child)] : [])].filter((row) =>
-    layout.hidden.includes(row),
+  const rows = [groupKey(group), item.href, ...(child ? [childRowId(item, child)] : [])].filter(
+    (row) => layout.hidden.includes(row),
   );
   if (rows.length === 0) return null;
-  const label = getDashboardNavLabel(
-    child && rows.includes(childRowId(item, child)) ? child.title : item.title,
-    tNav,
-  );
+  // Its group hidden, everything in it comes back: that is what the toast names.
+  const label =
+    group.title && rows.includes(groupKey(group))
+      ? getDashboardNavGroupLabel(group.title, tNav)
+      : getDashboardNavLabel(
+          child && rows.includes(childRowId(item, child)) ? child.title : item.title,
+          tNav,
+        );
   return (
     <div
       data-slot="hidden-page-note"

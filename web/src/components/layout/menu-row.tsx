@@ -20,7 +20,8 @@ const rowsShown = (group: string) =>
  * A row of the sidebar with its two controls, shown while the pointer or the
  * keyboard is on it: the grip moves it within its group (dragged, or with the
  * arrow keys), the eye takes it off the person's own menu. They lie over the
- * row's end, so nothing moves as they come.
+ * row's end, so nothing moves as they come. With a `heading` it is a titled
+ * group: the controls are the heading's, and move or hide all under it.
  */
 export function MenuRow({
   id,
@@ -29,6 +30,7 @@ export function MenuRow({
   label,
   chevron = false,
   off = false,
+  heading,
   children,
 }: {
   id: string;
@@ -40,6 +42,7 @@ export function MenuRow({
   chevron?: boolean;
   /** Icons alone: no controls. */
   off?: boolean;
+  heading?: ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations('nav.arrange');
@@ -126,49 +129,58 @@ export function MenuRow({
     moveTo(to);
   };
 
+  const tools = !off && (
+    <span
+      data-slot="menu-row-tools"
+      className={cn(
+        'absolute top-1/2 flex -translate-y-1/2 items-center rounded-md bg-sidebar-accent opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100',
+        chevron ? 'end-7' : 'end-1',
+      )}
+    >
+      <button
+        ref={grip}
+        type="button"
+        data-action="menu.move"
+        title={t('move')}
+        aria-label={t('moveRow', { label })}
+        onPointerDown={drag}
+        onKeyDown={onArrow}
+        className={cn(TOOL, 'cursor-grab touch-none active:cursor-grabbing')}
+      >
+        <GripVertical className="size-3.5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        data-action="menu.hide"
+        title={t('hide')}
+        aria-label={t('hideRow', { label })}
+        onClick={() => change(hideRow(layout, id), t('hiddenNow', { label }))}
+        className={TOOL}
+      >
+        <EyeOff className="size-3.5" aria-hidden />
+      </button>
+    </span>
+  );
+
   return (
     <div
       data-menu-row={id}
       data-menu-group={group}
       className={cn(
-        'group/row relative rounded-md data-[dragging]:opacity-60',
+        'relative rounded-md data-[dragging]:opacity-60',
+        !heading && 'group/row',
         'data-[drop]:before:absolute data-[drop]:before:inset-x-1 data-[drop]:before:z-10 data-[drop]:before:h-0.5 data-[drop]:before:rounded-full data-[drop]:before:bg-gold',
         'data-[drop=before]:before:-top-px data-[drop=after]:before:-bottom-px',
       )}
     >
-      {children}
-      {!off && (
-        <span
-          data-slot="menu-row-tools"
-          className={cn(
-            'absolute top-1/2 flex -translate-y-1/2 items-center rounded-md bg-sidebar-accent opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100',
-            chevron ? 'end-7' : 'end-1',
-          )}
-        >
-          <button
-            ref={grip}
-            type="button"
-            data-action="menu.move"
-            title={t('move')}
-            aria-label={t('moveRow', { label })}
-            onPointerDown={drag}
-            onKeyDown={onArrow}
-            className={cn(TOOL, 'cursor-grab touch-none active:cursor-grabbing')}
-          >
-            <GripVertical className="size-3.5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            data-action="menu.hide"
-            title={t('hide')}
-            aria-label={t('hideRow', { label })}
-            onClick={() => change(hideRow(layout, id), t('hiddenNow', { label }))}
-            className={TOOL}
-          >
-            <EyeOff className="size-3.5" aria-hidden />
-          </button>
-        </span>
+      {heading && (
+        <div className="group/row relative">
+          {heading}
+          {tools}
+        </div>
       )}
+      {children}
+      {!heading && tools}
     </div>
   );
 }

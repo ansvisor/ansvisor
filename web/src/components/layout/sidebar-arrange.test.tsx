@@ -239,6 +239,40 @@ describe("a person's own menu", () => {
     expect(container.querySelector('[data-slot="menu-row-tools"]')).toBeNull();
   });
 
+  const titles = () =>
+    [...container.querySelectorAll('[data-nav-group]')].map((el) =>
+      el.getAttribute('data-nav-group'),
+    );
+
+  it('moves a titled group with all it holds, and keeps the focus on it', async () => {
+    await render();
+    const grip = () => tool('Execution', 'move');
+    grip().focus();
+    await act(async () =>
+      grip().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })),
+    );
+    expect(titles()).toEqual(['Execution', 'Analytics']);
+    expect(kept().order.sections).toEqual(['Execution', 'Analytics']);
+    expect(row('Execution')!.querySelector('[data-menu-row="/dashboard/content"]')).not.toBeNull();
+    expect(document.activeElement).toBe(grip());
+  });
+
+  it('hides a titled group with all it holds; its pages open from the Hidden list', async () => {
+    await render();
+    await click(tool('Analytics', 'hide'));
+    expect(titles()).toEqual(['Execution']);
+    expect(row('/dashboard/insights')).toBeNull();
+    const button = container.querySelector('[data-action="menu.hidden"]')!;
+    expect(button.textContent).toBe('Hidden1');
+    await click(button);
+    const list = container.querySelector('[data-slot="hidden-rows"] ul')!;
+    expect(list.querySelector('a[href="/dashboard/insights"]')).not.toBeNull();
+    // On one of its pages: the note puts the whole group back.
+    await click(container.querySelector('[data-slot="hidden-page-note"] button')!);
+    expect(titles()).toEqual(['Analytics', 'Execution']);
+    expect(kept()).toEqual(EMPTY_LAYOUT);
+  });
+
   it('is the same on the phone, with its Hidden list', async () => {
     await render(
       {
