@@ -13276,7 +13276,7 @@
       "empty": "W tym okresie nie ma jeszcze śledzonych Promptów na żadnej platformie AI.",
       "emptyPaused": "Śledzenie tej marki jest wstrzymane, więc w tym okresie nie oczekuje się odpowiedzi.",
       "loadFailed": "Nie udało się wczytać kondycji danych",
-      "footnote": "Oczekiwane = dzisiaj śledzone Prompty × lokalizacje × dni od dodania każdego Promptu. Dzień bez odpowiedzi liczy się jako nieśledzony, nigdy jako bez wzmianki.",
+      "footnote": "Oczekiwane = dzisiaj śledzone Prompty × lokalizacje × dni od dodania każdego Promptu. Dzień dodania Promptu liczy się tylko wtedy, gdy był tego dnia śledzony. Dzień bez odpowiedzi liczy się jako nieśledzony, nigdy jako bez wzmianki.",
       "pausedNote": "Prompt wstrzymany na jakiś czas może w te dni pokazywać się jako brakujący. Dzisiejsze odpowiedzi liczą się w miarę napływania, nigdy jako brakujące.",
       "runNote": "Ostatnie 24 godziny liczą ostatnie zakończone uruchomienie i prompty śledzone po nim: odpowiedź, która nie dotarła, liczy się jako brakująca.",
       "scopePrompts": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",

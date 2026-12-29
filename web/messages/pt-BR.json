@@ -13284,7 +13284,7 @@
       "empty": "Ainda não há Prompts monitorados em nenhuma plataforma de IA neste período.",
       "emptyPaused": "O rastreamento desta marca está pausado, então nenhuma resposta é esperada neste período.",
       "loadFailed": "Não foi possível carregar a saúde dos dados",
-      "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
+      "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. O dia em que um Prompt é adicionado só conta se ele foi monitorado nesse dia. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
       "pausedNote": "Um Prompt pausado por um tempo pode aparecer como faltando nesses dias. As respostas de hoje contam conforme chegam, nunca como faltando.",
       "runNote": "As últimas 24 horas contam a última execução concluída e os prompts monitorados depois dela: uma resposta que não chegou conta como faltante.",
       "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
