@@ -20990,6 +20990,7 @@
         "dropHint": "CSV, TSV, TXT lub XLSX, do 50 000 słów kluczowych. Kolumny Keyword i Volume są wykrywane automatycznie.",
         "pastePlaceholder": "buty do biegania\nbuty trailowe\nbuty na płaskostopie",
         "pasteHint": "Jedno słowo kluczowe w wierszu. Przecinki też działają.",
+        "pasteExample": "Na przykład: {words}.",
         "unreadable": "Nie udało się odczytać tego pliku. Zapisz go jako CSV lub XLSX i spróbuj ponownie.",
         "noKeywords": "Nie znaleziono słów kluczowych. Sprawdź, czy plik ma kolumnę Keyword lub Query.",
         "summary": "{count, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} gotowych do grupowania",

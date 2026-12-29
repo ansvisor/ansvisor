@@ -20994,6 +20994,7 @@
         "dropHint": "CSV, TSV, TXT o XLSX, hasta 50 000 palabras clave. Las columnas de palabra clave y de volumen se detectan solas.",
         "pastePlaceholder": "zapatillas para correr\nzapatillas de trail\nzapatillas para pies planos",
         "pasteHint": "Una palabra clave por línea. También sirven las comas.",
+        "pasteExample": "Por ejemplo: {words}.",
         "unreadable": "No se pudo leer este archivo. Guárdalo como CSV o XLSX e inténtalo de nuevo.",
         "noKeywords": "No se encontraron palabras clave. Comprueba que el archivo tenga una columna Keyword o Query.",
         "summary": "{count, plural, one {# palabra clave lista} other {# palabras clave listas}} para agrupar",

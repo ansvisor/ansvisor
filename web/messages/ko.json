@@ -20971,6 +20971,7 @@
         "dropHint": "CSV, TSV, TXT, XLSX 지원, 최대 50,000개 키워드. 키워드 열과 검색량 열은 자동으로 찾습니다.",
         "pastePlaceholder": "러닝화\n트레일 러닝화\n평발 운동화",
         "pasteHint": "한 줄에 키워드 하나씩 입력하세요. 쉼표로 구분해도 됩니다.",
+        "pasteExample": "예: {words}",
         "unreadable": "이 파일을 읽을 수 없습니다. CSV 또는 XLSX로 저장한 뒤 다시 시도하세요.",
         "noKeywords": "키워드를 찾지 못했습니다. 파일에 Keyword 또는 Query 열이 있는지 확인하세요.",
         "summary": "{count, plural, other {# 개 키워드를 그룹으로 묶을 준비가 됐습니다}}",

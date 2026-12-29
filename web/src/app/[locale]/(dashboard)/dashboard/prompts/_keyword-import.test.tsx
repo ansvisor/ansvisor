@@ -190,11 +190,17 @@ describe('KeywordImportDialog', () => {
   it('says how to paste several keywords, and still does once there is text', async () => {
     await render();
     const area = dialog().querySelector('textarea')!;
-    expect(area.placeholder.split('\n')).toHaveLength(3);
+    // Empty and ready to type in: grey example words read as a list already
+    // there, and people took the box for a dead one (owner, 29 Dec 2026).
+    expect(area.placeholder).toBe('');
+    expect(document.activeElement).toBe(area);
+    expect(document.body.textContent).toContain(
+      'For example: running shoes · trail shoes · shoes for flat feet.',
+    );
     const hint = () => document.getElementById(area.getAttribute('aria-describedby')!)?.textContent;
-    expect(hint()).toBe('One keyword per line. Commas work too.');
+    expect(hint()).toContain('One keyword per line. Commas work too.');
     paste('running shoes, trail shoes, flat feet');
-    expect(hint()).toBe('One keyword per line. Commas work too.');
+    expect(hint()).toContain('One keyword per line. Commas work too.');
     expect(dialog().textContent).toContain('3 keywords ready to group');
     await act(async () => button('Group keywords').click());
     expect(actions.sendKeywordImportChunk).toHaveBeenCalledWith('imp1', 0, [

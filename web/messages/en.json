@@ -20975,6 +20975,7 @@
         "dropHint": "CSV, TSV, TXT or XLSX, up to 50,000 keywords. A Keyword column and a Volume column are found by themselves.",
         "pastePlaceholder": "running shoes\ntrail shoes\nshoes for flat feet",
         "pasteHint": "One keyword per line. Commas work too.",
+        "pasteExample": "For example: {words}.",
         "unreadable": "This file couldn't be read. Save it as CSV or XLSX and try again.",
         "noKeywords": "No keywords found. Check the file has a Keyword or Query column.",
         "summary": "{count, plural, one {# keyword} other {# keywords}} ready to group",

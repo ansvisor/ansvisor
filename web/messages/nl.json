@@ -20996,6 +20996,7 @@
         "dropHint": "CSV, TSV, TXT of XLSX, tot 50.000 zoekwoorden. Een kolom Keyword en een kolom Volume worden automatisch gevonden.",
         "pastePlaceholder": "hardloopschoenen\ntrailschoenen\nschoenen voor platvoeten",
         "pasteHint": "Eén zoekwoord per regel. Komma’s werken ook.",
+        "pasteExample": "Bijvoorbeeld: {words}.",
         "unreadable": "Dit bestand kon niet worden gelezen. Sla het op als CSV of XLSX en probeer het opnieuw.",
         "noKeywords": "Geen zoekwoorden gevonden. Controleer of het bestand een kolom Keyword of Query heeft.",
         "summary": "{count, plural, one {# zoekwoord} other {# zoekwoorden}} klaar om te groeperen",

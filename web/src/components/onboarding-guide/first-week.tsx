@@ -373,6 +373,7 @@ function Coach({
     <GuideCard
       key={stop.key}
       box={box}
+      beside={stop.beside}
       progress={`${lit + 1} / ${stops.length}`}
       title={words(stop.key, 'title')}
       body={
