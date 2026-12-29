@@ -13492,7 +13492,6 @@
       "show": "Pokaż",
       "open": "Otwórz",
       "openLabel": "{step}: otwórz dowód",
-      "line": "Twoje pierwsze razy w AI: {reached}/{total}",
       "next": "Następne: {step}",
       "leaves": "Ta karta zniknie sama: {date}.",
       "loadFailed": "Nie udało się załadować Twoich pierwszych razów w AI",
@@ -13594,8 +13593,13 @@
         "openVisits": "Otwórz wizyty"
       }
     },
+    "highlights": {
+      "title": "Najważniejsze",
+      "hide": "Ukryj najważniejsze",
+      "show": "Pokaż najważniejsze",
+      "saveFailed": "Nie udało się zapisać Twojego wyboru"
+    },
     "valueCards": {
-      "hiddenLine": "Ukryte: {cards}",
       "show": "Pokaż",
       "hideFailed": "Nie udało się ukryć karty",
       "showFailed": "Nie udało się pokazać kart"
@@ -13616,7 +13620,6 @@
     "changeAlerts": {
       "label": "Gwałtowne zmiany",
       "title": "Gwałtowne zmiany",
-      "held": "utrzymujące się w ostatnich 3 lub 7 dniach w porównaniu z 28 dniami wcześniej",
       "infoLabel": "O gwałtownych zmianach",
       "info": "Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki. Każda platforma AI jest porównywana osobno, więc jeden nietypowy dzień nigdy się tu nie pojawi. Liczą się tylko prompty zadawane w obu okresach, więc dodanie lub wstrzymanie promptów nie jest pokazywane jako zmiana. Zmiana jest widoczna przez 7 dni. Progi ustawisz w Ustawienia › Powiadomienia.",
       "settings": "Ustawienia alertów",

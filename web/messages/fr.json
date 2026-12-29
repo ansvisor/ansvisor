@@ -13502,7 +13502,6 @@
       "show": "Afficher",
       "open": "Ouvrir",
       "openLabel": "{step} : ouvrir la preuve",
-      "line": "Vos premières fois dans l’IA : {reached}/{total}",
       "next": "Ensuite : {step}",
       "leaves": "Cette carte disparaîtra d’elle-même : {date}.",
       "loadFailed": "Impossible de charger vos premières fois dans l’IA",
@@ -13604,8 +13603,13 @@
         "openVisits": "Ouvrir les visites"
       }
     },
+    "highlights": {
+      "title": "À retenir",
+      "hide": "Masquer les points à retenir",
+      "show": "Afficher les points à retenir",
+      "saveFailed": "Impossible d’enregistrer votre choix"
+    },
     "valueCards": {
-      "hiddenLine": "Masquées : {cards}",
       "show": "Afficher",
       "hideFailed": "Impossible de masquer la carte",
       "showFailed": "Impossible d'afficher les cartes"
@@ -13626,7 +13630,6 @@
     "changeAlerts": {
       "label": "Changements marqués",
       "title": "Changements marqués",
-      "held": "maintenus sur les 3 ou 7 derniers jours par rapport aux 28 jours précédents",
       "infoLabel": "À propos des changements marqués",
       "info": "Vérifié une fois par jour après la dernière exécution de la marque. Chaque plateforme d'IA est comparée séparément, donc un jour atypique n'apparaît jamais ici. Seuls les prompts posés sur les deux périodes comptent : ajouter des prompts ou les mettre en pause n'apparaît donc pas comme un changement. Un changement reste listé 7 jours. Les seuils se règlent dans Paramètres › Notifications.",
       "settings": "Paramètres des alertes",

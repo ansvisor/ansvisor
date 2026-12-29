@@ -151,8 +151,12 @@ vi.mock('./_leaderboard', () => ({
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
 vi.mock('./_rival-alerts', () => ({
-  RivalAlerts: ({ result }: { result?: { ok: boolean } }) =>
-    result?.ok ? <div>RIVAL ALERTS</div> : null,
+  useRivalAlerts: (_: string, result?: { ok: boolean }) => ({
+    passed: result?.ok ? {} : null,
+    overtook: null,
+  }),
+  RivalAlerts: ({ alerts }: { alerts: { passed: object | null } }) =>
+    alerts.passed ? <div>RIVAL ALERTS</div> : null,
 }));
 vi.mock('./_value-cards', () => ({
   ValueCards: () => (
@@ -316,7 +320,7 @@ beforeEach(() => {
   useMenuStateStore.setState({ read: null });
   alerts.getBrandChanges.mockReset().mockResolvedValue({ ok: false });
   alerts.getRivalSignals.mockReset().mockResolvedValue({ ok: false });
-  window.localStorage.removeItem('ansvisor:room:overview-alerts:b1');
+  window.localStorage.removeItem('ansvisor:room:overview-highlights:b1');
   actions.getInsightsData.mockReset();
   // By default a section read again fails again.
   actions.getInsightsSections.mockReset();
@@ -378,11 +382,11 @@ describe('the Overview tab while it loads', () => {
     await act(async () => answer(insights()));
     expect(container.querySelector('[data-testid="overview-skeleton"]')).toBeNull();
     expect(container.textContent).toContain('KPI CARDS');
-    // Plan v3 items 4 and 5: the month's work, then what we earned you, above the metric cards.
+    // Plan v3 items 4 and 5: the month's work, then what we earned you, under the figures (owner, 29 Dec 2026).
     const text = container.textContent ?? '';
     expect(text.indexOf('THIS MONTH')).toBeGreaterThan(-1);
     expect(text.indexOf('THIS MONTH')).toBeLessThan(text.indexOf('EARNED'));
-    expect(text.indexOf('EARNED')).toBeLessThan(text.indexOf('KPI CARDS'));
+    expect(text.indexOf('THIS MONTH')).toBeGreaterThan(text.indexOf('KPI CARDS'));
   });
 
   it('sends its reads side by side: the figures, the filters’ choices and topics, the Opportunities card', async () => {
@@ -415,7 +419,7 @@ describe('the Overview tab while it loads', () => {
   it('keeps the alerts’ last height free while they are still being read', async () => {
     const room = () =>
       container.querySelector<HTMLElement>('[aria-hidden][style*="height: 132px"]');
-    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    window.localStorage.setItem('ansvisor:room:overview-highlights:b1', '132');
     let answer: (read: { ok: boolean }) => void = () => {};
     alerts.getRivalSignals.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     actions.getInsightsData.mockResolvedValue(insights());
@@ -428,7 +432,7 @@ describe('the Overview tab while it loads', () => {
   });
 
   it('keeps no room for alerts whose read failed', async () => {
-    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    window.localStorage.setItem('ansvisor:room:overview-highlights:b1', '132');
     alerts.getRivalSignals.mockRejectedValue(new Error('timeout'));
     actions.getInsightsData.mockResolvedValue(insights());
     await render();

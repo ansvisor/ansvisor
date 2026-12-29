@@ -13477,7 +13477,6 @@
       "show": "Show",
       "open": "Open",
       "openLabel": "{step}: open the proof",
-      "line": "Your first times in AI: {reached}/{total}",
       "next": "Next: {step}",
       "leaves": "This card goes away by itself on {date}.",
       "loadFailed": "Couldn't load your first times in AI",
@@ -13579,8 +13578,13 @@
         "openVisits": "Open visits"
       }
     },
+    "highlights": {
+      "title": "Highlights",
+      "hide": "Hide highlights",
+      "show": "Show highlights",
+      "saveFailed": "Couldn't save your choice"
+    },
     "valueCards": {
-      "hiddenLine": "Hidden: {cards}",
       "show": "Show",
       "hideFailed": "Couldn't hide the card",
       "showFailed": "Couldn't show the cards"
@@ -13601,7 +13605,6 @@
     "changeAlerts": {
       "label": "Sharp changes",
       "title": "Sharp changes",
-      "held": "held over the last 3 or 7 days vs the 28 days before",
       "infoLabel": "About sharp changes",
       "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. Only prompts asked in both periods count, so adding or pausing prompts doesn't show as a change. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
       "settings": "Alert settings",

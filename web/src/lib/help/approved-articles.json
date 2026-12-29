@@ -2311,7 +2311,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
@@ -2479,7 +2479,7 @@
         },
         {
           "heading": "Why one sharp change happened",
-          "text": "**See why** on a line of **Sharp changes** in **Visibility › Overview** asks about that change only: its brand or competitor, metric, AI platform and days, with the values on the line. You can also type it, such as \"Why did Rival's Visibility rise on Gemini in the last 3 days vs the 28 days before?\". The card shows the competitor's figures, not yours, the prompts they rose most on, and where they took your place, or that they didn't."
+          "text": "**See why** on a change in the **Highlights** card of **Visibility › Overview** asks about that change only: its brand or competitor, metric, AI platform and days, with the values on the line. You can also type it, such as \"Why did Rival's Visibility rise on Gemini in the last 3 days vs the 28 days before?\". The card shows the competitor's figures, not yours, the prompts they rose most on, and where they took your place, or that they didn't."
         },
         {
           "heading": "When there is little to compare",
@@ -9277,6 +9277,8 @@
         "chosen first",
         "who does ai name first",
         "prompts where a rival is first",
+        "highlights",
+        "hide highlights",
         "rival alerts",
         "competitor passed you",
         "you overtook",
@@ -9384,8 +9386,12 @@
           "text": "When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **What won and lost you points** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before."
         },
         {
+          "heading": "Highlights",
+          "text": "**Highlights**, under the filters, keeps what stands out in one card: the summary line, then up to two lines about a competitor that passed you and the week's sharp changes. **Show more** at the card's foot lists the rest. The heading counts what went up and down, a competitor that passed you among the falls. The eye icon on the heading hides the card or shows it again; the heading and its counts stay. It stays as you leave it, per brand, on all devices. Your teammates see their own choice."
+        },
+        {
           "heading": "What to do first",
-          "text": "Under the filters, a dark card with a gold dot shows what to do first. It starts as one line: your Visibility score and rank, what moved, and **Ask why in Chat** on its right. **Show suggestions** opens your next goal and **Do these first**; **Hide suggestions** (the eye icon) folds it back into one line. It stays as you leave it, open or one line, per brand, on all devices."
+          "text": "The top of the **Highlights** card shows what to do first. It starts as one line: your Visibility score and rank, what moved, and **Ask why in Chat** on its right. **Show suggestions** opens your next goal and **Do these first**; **Hide suggestions** (the arrow at its corner) folds it back into one line. It stays as you leave it, open or one line, per brand, on all devices."
         },
         {
           "heading": "Your next goal and first moves",
@@ -9405,7 +9411,7 @@
         },
         {
           "heading": "A brand's first days",
-          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under **Highlights**, above the key metric cards.\n- In the trend's place, **First measurement** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",

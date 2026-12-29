@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { hideCard, showCard } from '@/lib/actions/user-brand-state';
 import { getThisMonthWork, readUserBrandState } from '@/lib/visibility-reads';
 import { brandDayNumber, inValueCardsEarlyDays, sinceCreated } from '@/lib/insights-value-cards';
 import { VALUE_CARD_KEYS, VALUE_CARD_OPEN_KEYS, isCardHidden } from '@/lib/user-brand-state';
 import { EarnedCard } from './_earned-card';
+import { SectionHeading } from './_section-heading';
 import { ThisMonthCard } from './_this-month-card';
 
 type ValueCard = keyof typeof VALUE_CARD_KEYS;
@@ -83,8 +83,8 @@ function remember(brandId: string, startHidden: boolean, hidden: Hidden) {
  * the page is wide enough: "Ansvisor this month for you" and "What we earned
  * you". Each can be hidden with the icon at its corner, for the person on the
  * brand (user_brand_state.hidden, VALUE_CARD_KEYS), so it holds on every
- * device; a line in their place names what is hidden, with Show to bring it
- * back. Until the server answers, the last answer known in this browser
+ * device; a heading in their place names what is hidden, with an eye to bring
+ * it back. Until the server answers, the last answer known in this browser
  * stands, so a hidden card doesn't flash in. A change shows at once and goes
  * back, with a toast, when it doesn't save. With startHidden (at the top, past
  * a brand's first days) both start as that line, and Show keeps a card open
@@ -187,22 +187,12 @@ export function ValueCards({
         </div>
       )}
       {gone.length > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-2 text-sm text-muted-foreground">
-          {/* The whole line, wrapped between words: cut on one line on a
-              narrow page (owner, 24 Dec 2026). */}
-          <span data-slot="value-cards-hidden" className="min-w-0 break-words">
-            {t('hiddenLine', { cards: gone.map((card) => titles[card]).join(' · ') })}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="shrink-0 rounded-full"
-            onClick={() => void change(gone, false)}
-          >
-            {t('show')}
-          </Button>
-        </div>
+        <SectionHeading
+          title={gone.map((card) => titles[card]).join(' · ')}
+          hidden
+          label={t('show')}
+          onToggle={() => void change(gone, false)}
+        />
       )}
     </div>
   );

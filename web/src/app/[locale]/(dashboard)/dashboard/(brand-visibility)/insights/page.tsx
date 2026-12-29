@@ -112,9 +112,7 @@ import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
 import { ValueCards, useValueCardsEarly } from './_value-cards';
-import { RivalAlerts } from './_rival-alerts';
-import { ChangeAlerts } from './_change-alerts';
-import { KeptRoom } from './_kept-room';
+import { Highlights } from './_highlights';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
 // The alerts' reads: a failed one is an answer too, so the page stops keeping room for it.
@@ -1325,64 +1323,38 @@ export default function InsightsPage() {
                 {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
                   summary line (VIS-006) as "Since yesterday", and up to three moves, from
                   what the page already read. Folded, as it starts, the summary line alone. */}
-                <FirstMovesBand
+                <Highlights
+                  key={`highlights-${brand.id}`}
                   brandId={brand.id}
-                  period={sincePeriod(filters.datePreset)}
+                  rivals={rivalSignals}
+                  changes={brandChanges}
+                  platforms={platformRows}
                   rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
-                  filtered={Boolean(
-                    filters.topic || filters.region || filters.model || filters.stage,
-                  )}
-                  trend={rateTrend}
-                  competitors={competitorData}
-                  comparison={comparison}
-                  platformChanges={platformChanges}
-                  answers={summary?.totalResults}
-                  platforms={platforms}
-                  topics={topicCompetitors}
-                  opportunities={opportunities ?? null}
-                  handled={handledSuggestions}
-                  onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
-                  hidden={firstMoves.hidden}
-                  onHide={firstMoves.hide}
-                  onShow={firstMoves.show}
-                  stale={stale}
-                  firstDays={firstDays}
-                />
-
-                <KeptRoom
-                  key={`alerts-${brand.id}`}
-                  name="overview-alerts"
-                  brandId={brand.id}
-                  waiting={!rivalSignals || !brandChanges}
-                  className="space-y-6 empty:hidden"
                 >
-                  {/* A competitor that passed you, or one you overtook, by name (Plan v3 item 6). */}
-                  <RivalAlerts brandId={brand.id} result={rivalSignals} />
-
-                  {/* The brand's and its competitors' sharp changes of the week (change alerts, 00691). */}
-                  <ChangeAlerts
+                  <FirstMovesBand
                     brandId={brand.id}
-                    result={brandChanges}
-                    platforms={platformRows}
+                    period={sincePeriod(filters.datePreset)}
                     rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+                    filtered={Boolean(
+                      filters.topic || filters.region || filters.model || filters.stage,
+                    )}
+                    trend={rateTrend}
+                    competitors={competitorData}
+                    comparison={comparison}
+                    platformChanges={platformChanges}
+                    answers={summary?.totalResults}
+                    platforms={platforms}
+                    topics={topicCompetitors}
+                    opportunities={opportunities ?? null}
+                    handled={handledSuggestions}
+                    onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
+                    hidden={firstMoves.hidden}
+                    onHide={firstMoves.hide}
+                    onShow={firstMoves.show}
+                    stale={stale}
+                    firstDays={firstDays}
                   />
-                </KeptRoom>
-
-                {firstTimesCard}
-
-                {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
-                  (item 5), below the summary strip and above the metric cards; two
-                  columns once the page is wide enough; each can be hidden. Past a brand's first
-                  days they start as one hidden line, with Show (the owner, 21 Dec 2026). */}
-                {earlyDay === null && (
-                  <ValueCards
-                    key={`value-cards-${brand.id}`}
-                    brandId={brand.id}
-                    brandName={brand.name}
-                    createdAt={brand.createdAt}
-                    startHidden
-                  />
-                )}
+                </Highlights>
 
                 {/* In a brand's first days, the comparison comes first (item 8). */}
                 {firstDays && comparisonRow}
@@ -1420,6 +1392,23 @@ export default function InsightsPage() {
                 </div>
 
                 {!firstDays && comparisonRow}
+
+                {/* Your first times in AI, then the value cards: under the figures. */}
+                {firstTimesCard}
+
+                {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
+                  (item 5), under the metric cards and the trend (the owner, 29 Dec
+                  2026); two columns once the page is wide enough; each can be hidden. Past a
+                  brand's first days they start as one heading (the owner, 21 Dec 2026). */}
+                {earlyDay === null && (
+                  <ValueCards
+                    key={`value-cards-${brand.id}`}
+                    brandId={brand.id}
+                    brandName={brand.name}
+                    createdAt={brand.createdAt}
+                    startHidden
+                  />
+                )}
 
                 {/* You vs. rivals, per metric and AI platform (owner's mockup, 21 Dec 2026). */}
                 {!firstDays && competitorData && competitorData.brands.length > 1 && (

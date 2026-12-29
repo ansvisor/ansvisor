@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [first times in AI, first AI bot, first mention, first citation, first AI visit, milestones, timeline]
 synonyms: [when did AI first mention me, first visitor from ChatGPT, when did AI start citing us, new site progress, early results]
 plan: all
-updated: 2026-12-26
-last_checked: 2026-12-26
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -23,4 +23,4 @@ The dates come from data Ansvisor stored, and count only what happened after you
 **Not yet** means nothing was seen so far; the button opens the next useful thing. **Not connected** means Ansvisor can't see it: connect your site logs for AI bots, or add the tracking snippet or Google Analytics for visits. Only admins and managers can connect a source. The AI bot report comes with a higher plan on some plans, and the step says so.
 
 ## How long the card stays
-The card shows for a brand's first 30 days. After that, while something is missing, it is one line, and **Show** opens it. The eye icon folds the card to that line, for you on this brand only. Once all four are reached, it goes away by itself 7 days after the last one.
+The card shows for a brand's first 30 days. After that, while something is missing, only its heading shows, with how many of the four you reached and what comes next. The eye icon on the heading opens or hides the card, for you on this brand only. The card sits under the key metric cards and the trend. Once all four are reached, it goes away by itself 7 days after the last one.

@@ -13496,7 +13496,6 @@
       "show": "Mostrar",
       "open": "Abrir",
       "openLabel": "{step}: abrir la prueba",
-      "line": "Sus primeras veces en la IA: {reached}/{total}",
       "next": "Siguiente: {step}",
       "leaves": "Esta tarjeta desaparecerá sola: {date}.",
       "loadFailed": "No se pudieron cargar sus primeras veces en la IA",
@@ -13598,8 +13597,13 @@
         "openVisits": "Abrir visitas"
       }
     },
+    "highlights": {
+      "title": "Lo más destacado",
+      "hide": "Ocultar lo más destacado",
+      "show": "Mostrar lo más destacado",
+      "saveFailed": "No se pudo guardar su elección"
+    },
     "valueCards": {
-      "hiddenLine": "Ocultas: {cards}",
       "show": "Mostrar",
       "hideFailed": "No se pudo ocultar la tarjeta",
       "showFailed": "No se pudieron mostrar las tarjetas"
@@ -13620,7 +13624,6 @@
     "changeAlerts": {
       "label": "Cambios bruscos",
       "title": "Cambios bruscos",
-      "held": "mantenidos en los últimos 3 o 7 días frente a los 28 días anteriores",
       "infoLabel": "Sobre los cambios bruscos",
       "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Solo cuentan los prompts consultados en ambos periodos, así que añadir o pausar prompts no aparece como un cambio. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
       "settings": "Configuración de alertas",

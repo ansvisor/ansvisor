@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, EyeOff, Loader2 } from 'lucide-react';
+import { ArrowRight, ChevronUp, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
@@ -122,7 +122,8 @@ export function useFirstMovesHidden(brandId: string | undefined): {
  * summary line alone; one column below 1100 px. It is the shared dark goal
  * card, as on Competitors and in the Playbook (the owner's mockup, 5 Dec 2026).
  *
- * Hide (an icon at its top-end corner) folds the whole band, the goal too,
+ * It is the first part of the Highlights card (_highlights.tsx), so it has no
+ * frame of its own. Hide (an icon at its top-end corner) folds the whole band, the goal too,
  * into the summary line as it was before the band, with Show suggestions at
  * its end to bring it back (the owner, 1 Dec 2026). It starts folded, until
  * the person opens it (the owner, 12 Dec 2026: more elegant).
@@ -260,7 +261,10 @@ export function FirstMovesBand({
   // Figures that are old: the whole line, dated, on the dark card, and nothing to aim at.
   if (stale) {
     return (
-      <GoalCard data-slot="first-moves-stale" className="px-3.5 py-2.5 sm:px-3.5 sm:py-2.5">
+      <GoalCard
+        data-slot="first-moves-stale"
+        className="rounded-none border-0 px-4 py-2.5 sm:px-4 sm:py-2.5"
+      >
         <SummaryLine
           full
           trend={trend}
@@ -276,14 +280,17 @@ export function FirstMovesBand({
 
   // Nothing to aim at and nothing to do: the summary line, as a card of its own.
   if (!goal && moves.length === 0) {
-    return summaryLine('rounded-xl border bg-card px-3.5 py-2.5');
+    return summaryLine('px-4 py-2.5');
   }
 
   // Folded (how it starts): the summary line as it was before the band, and Show
   // suggestions, on the same dark goal card as the band, only narrower (the owner, 5 Dec 2026).
   if (hidden) {
     return (
-      <GoalCard data-slot="first-moves-hidden" className="px-3.5 py-2.5 sm:px-3.5 sm:py-2.5">
+      <GoalCard
+        data-slot="first-moves-hidden"
+        className="rounded-none border-0 px-4 py-2.5 sm:px-4 sm:py-2.5"
+      >
         <SummaryLine
           full
           trend={trend}
@@ -598,7 +605,7 @@ export function FirstMovesBand({
       aria-label={t('label')}
       data-slot="first-moves"
       className={cn(
-        'grid p-0 sm:p-0',
+        'grid rounded-none border-0 p-0 sm:p-0',
         moves.length > 0 && 'min-[1100px]:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]',
       )}
     >
@@ -618,7 +625,7 @@ export function FirstMovesBand({
                 onHide();
               }}
             >
-              <EyeOff className="h-3.5 w-3.5" aria-hidden />
+              <ChevronUp className="h-4 w-4" aria-hidden />
             </Button>
           </HeaderIconAction>
         </div>

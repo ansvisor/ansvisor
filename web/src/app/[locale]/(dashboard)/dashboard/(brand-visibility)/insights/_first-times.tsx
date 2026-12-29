@@ -42,7 +42,7 @@ import { FIRST_TIMES_CLOSED, FIRST_TIMES_OPEN } from '@/lib/user-brand-state';
 import { cn } from '@/lib/utils';
 import { getFirstTimes } from '@/lib/visibility-reads';
 import { FirstTimeSheet, firstTimePlatform, useFirstTimeDay } from './_first-time-sheet';
-import { HideCardButton } from './_hide-card-button';
+import { SectionHeading } from './_section-heading';
 import { TrafficSetupDialog } from './_traffic-setup-dialog';
 
 const BOTS_HREF = '/dashboard/traffic?tab=bots';
@@ -127,7 +127,8 @@ function remember(brandId: string, shape: FirstTimesShape) {
  * next useful thing, and a source that isn't connected says so. The whole
  * card for a brand's first 30 days, one line after while something is
  * missing, nothing a week after all four are reached (lib/first-times.ts);
- * Hide folds it to the line and Show opens it, for the person on the brand.
+ * the eye on its heading folds it to that heading and opens it, for the
+ * person on the brand.
  *
  * While it reads, the room it took last time is kept. Where none was, as on
  * an older brand's first visit, an answer that comes after the page is shown
@@ -168,11 +169,7 @@ export function FirstTimesCard({
   if (!read) {
     if (expected === 'none') return null;
     if (failed) return <ReadError compact title={t('loadFailed')} onRetry={reload} />;
-    return expected === 'line' ? (
-      <Skeleton className="h-[46px] w-full rounded-xl" />
-    ) : (
-      <CardSkeleton />
-    );
+    return expected === 'line' ? <Skeleton className="h-7 w-full" /> : <CardSkeleton />;
   }
   if (!times || shown === 'none') return null;
 
@@ -192,18 +189,28 @@ export function FirstTimesCard({
     }
   };
 
-  return shown === 'line' ? (
-    <Line times={times} onShow={() => void change(true)} />
-  ) : (
-    <Card
-      brandId={brandId}
-      brandName={brandName}
-      times={times}
-      now={now}
-      arriving={arriving}
-      onHide={() => void change(false)}
-      onConnected={reload}
-    />
+  return (
+    <section
+      aria-label={t('label')}
+      data-first-times={shown === 'line' ? 'line' : 'card'}
+      className="space-y-1.5"
+    >
+      <Heading
+        times={times}
+        hidden={shown === 'line'}
+        onToggle={() => void change(shown === 'line')}
+      />
+      {shown !== 'line' && (
+        <Card
+          brandId={brandId}
+          brandName={brandName}
+          times={times}
+          now={now}
+          arriving={arriving}
+          onConnected={reload}
+        />
+      )}
+    </section>
   );
 }
 
@@ -213,30 +220,30 @@ function useBotsInPlan(): boolean {
   return (PLANS[planId] ?? PLANS.starter).limits.maxBotEventsPerMonth !== 0;
 }
 
-function Line({ times, onShow }: { times: FirstTimes; onShow: () => void }) {
+function Heading({
+  times,
+  hidden,
+  onToggle,
+}: {
+  times: FirstTimes;
+  hidden: boolean;
+  onToggle: () => void;
+}) {
   const t = useTranslations('insights.firstTimes');
   const next = nextFirstTime(times, useBotsInPlan());
   return (
-    <section
-      aria-label={t('label')}
-      data-first-times="line"
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card px-4 py-2 text-sm"
-    >
-      <p className="min-w-0 flex-[1_1_14rem]">
-        <span className="font-medium">
-          {t('line', { reached: reachedCount(times), total: FIRST_TIME_KINDS.length })}
-        </span>
-        {next && (
-          <span className="text-muted-foreground">
-            {' '}
-            · {t('next', { step: t(`steps.${next}`) })}
-          </span>
-        )}
-      </p>
-      <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={onShow}>
-        {t('show')}
-      </Button>
-    </section>
+    <SectionHeading
+      title={t('label')}
+      detail={[
+        t('ring', { reached: reachedCount(times), total: FIRST_TIME_KINDS.length }),
+        next && t('next', { step: t(`steps.${next}`) }),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      hidden={hidden}
+      label={t(hidden ? 'show' : 'hide')}
+      onToggle={onToggle}
+    />
   );
 }
 
@@ -307,7 +314,6 @@ function Card({
   times,
   now,
   arriving,
-  onHide,
   onConnected,
 }: {
   brandId: string;
@@ -315,7 +321,6 @@ function Card({
   times: FirstTimes;
   now: number;
   arriving: boolean;
-  onHide: () => void;
   onConnected: () => void;
 }) {
   const t = useTranslations('insights.firstTimes');
@@ -341,7 +346,7 @@ function Card({
       : null;
 
   return (
-    <section aria-label={t('label')} data-first-times="card" data-card="box" className={FRAME}>
+    <div data-card="box" className={FRAME}>
       <div className="flex items-start gap-3.5">
         <Ring reached={reached} total={total} label={t('ring', { reached, total })} />
         <div className="min-w-0 flex-1 pt-0.5">
@@ -355,7 +360,6 @@ function Card({
         <div className="flex shrink-0 items-center gap-1">
           {/* Its days are its own, whatever the page's range. */}
           {reached > 0 && <CardImage card="first-times-in-ai" title={title} range="" />}
-          <HideCardButton label={t('hide')} onHide={onHide} />
         </div>
       </div>
       <ol className={GRID}>
@@ -391,7 +395,7 @@ function Card({
         onOpenChange={setSetupOpen}
         onConnected={onConnected}
       />
-    </section>
+    </div>
   );
 }
 

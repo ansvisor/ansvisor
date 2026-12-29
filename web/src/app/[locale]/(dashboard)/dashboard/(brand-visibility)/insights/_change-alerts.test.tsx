@@ -6,7 +6,7 @@ import messages from '../../../../../../../messages/en.json';
 import type { BrandChangesResult } from '@/lib/actions/change-alerts';
 import type { ChangeAlert } from '@/lib/change-alerts';
 import type { PlatformTableRow } from '@/lib/insights-summary';
-import { ChangeAlerts } from './_change-alerts';
+import { Highlights } from './_highlights';
 
 (
   globalThis as typeof globalThis & {
@@ -17,6 +17,8 @@ import { ChangeAlerts } from './_change-alerts';
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
 }));
+vi.mock('@/lib/actions/user-brand-state', () => ({ hideCard: vi.fn(), showCard: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({ readUserBrandState: async () => null }));
 const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 // Chat beside the page: null where the side panel isn't.
@@ -78,7 +80,13 @@ async function render(read: BrandChangesResult, platforms?: PlatformTableRow[]) 
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <ChangeAlerts brandId="b1" result={read} platforms={platforms} rangeLabel="last 7 days" />
+        <Highlights
+          brandId="b1"
+          rivals={{ ok: false }}
+          changes={read}
+          platforms={platforms}
+          rangeLabel="last 7 days"
+        />
       </NextIntlClientProvider>,
     );
   });
@@ -154,7 +162,7 @@ describe('ChangeAlerts', () => {
         el.getAttribute('data-change-alert'),
       );
     expect(ids()).toEqual(['up2', 'down4']);
-    expect(container.querySelector('[data-change-alerts-counts]')!.textContent).toBe(
+    expect(container.querySelector('[data-slot="highlights-counts"]')!.textContent).toBe(
       '2 up · 4 down',
     );
     const more = container.querySelector<HTMLButtonElement>(
@@ -175,7 +183,7 @@ describe('ChangeAlerts', () => {
   it('counts one way alone in Show more', async () => {
     const alerts = [1, 2, 3, 4].map((i) => change({ id: `x${i}`, change: 10 + i }));
     await render({ ok: true, now: NOW, alerts });
-    expect(container.querySelector('[data-change-alerts-counts]')!.textContent).toBe(
+    expect(container.querySelector('[data-slot="highlights-counts"]')!.textContent).toBe(
       '4 up · 0 down',
     );
     expect(container.querySelector('[data-action="insights.changeAlerts.more"]')!.textContent).toBe(

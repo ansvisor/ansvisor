@@ -182,7 +182,7 @@ describe('FirstTimesCard', () => {
   it('is one line for an older brand, opened with Show and kept so', async () => {
     window.localStorage.setItem(`ansvisor:first-times:${BRAND}`, 'line');
     await show(read(ago(90), { mention: MENTION }), ago(90));
-    expect(container.textContent).toContain('Your first times in AI: 1/4 · Next: First AI bot');
+    expect(container.textContent).toContain('Your first times in AI · 1/4 · Next: First AI bot');
     await click(button('Show'));
     expect(state.hideCard).toHaveBeenCalledWith(BRAND, 'first-times-open', null);
     expect(container.querySelector('[data-first-times="card"]')).not.toBeNull();
