@@ -24034,7 +24034,7 @@
       },
       "summary": "{pages, plural, one {# pagina ha perso} other {# pagine hanno perso}} citazioni · {yours} tue · {lost, plural, one {# citazione} other {# citazioni}} in meno a settimana",
       "summaryNone": "Nessuna pagina ha perso citazioni",
-      "method": "Una pagina compare quando le sue citazioni sono scese della metà o più rispetto alla sua settimana migliore nel periodo. Quella settimana deve avere almeno 5 citazioni in 3 giorni. Le citazioni sono confrontate per risposta, quindi prompt aggiunti o rimossi o un monitoraggio saltato non contano come calo, e i giorni senza monitoraggio vengono ignorati. Le pagine citate per la prima volta negli ultimi 14 giorni di monitoraggio sono nuove e non vengono valutate. Interrotta: nessuna citazione negli ultimi 7 giorni di monitoraggio. Letto dalle citazioni che Ansvisor già salva.",
+      "method": "Una pagina compare quando le sue citazioni sono scese della metà o più rispetto alla sua settimana migliore nel periodo. Quella settimana deve avere almeno 5 citazioni in 3 giorni. Le citazioni sono confrontate per risposta, quindi prompt aggiunti o rimossi o un monitoraggio saltato non contano come calo, e i giorni senza monitoraggio vengono ignorati. Nemmeno una piattaforma che cita meno pagine in ogni risposta conta come calo. Le pagine citate per la prima volta negli ultimi 14 giorni di monitoraggio sono nuove e non vengono valutate. Interrotta: nessuna citazione negli ultimi 7 giorni di monitoraggio. Letto dalle citazioni che Ansvisor già salva.",
       "window": {
         "widened": "Mostrati gli ultimi 28 giorni: un periodo più breve non basta per vedere un calo.",
         "capped": "Mostrati gli ultimi 90 giorni."

@@ -24038,7 +24038,7 @@
       },
       "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit Zitationsverlust · {yours} eigene · {lost, plural, one {# Zitation} other {# Zitationen}} weniger pro Woche",
       "summaryNone": "Keine Seite hat Zitationen verloren",
-      "method": "Eine Seite erscheint, wenn ihre Zitationen gegenüber ihrer besten Woche im Zeitraum um die Hälfte oder mehr gefallen sind. Diese Woche braucht mindestens 5 Zitationen an 3 Tagen. Verglichen wird pro Antwort, daher zählen hinzugefügte oder entfernte Prompts oder ein ausgefallener Lauf nicht als Rückgang; Tage ohne Tracking-Lauf werden übersprungen. Seiten, die erst in den letzten 14 Tracking-Tagen zitiert wurden, sind neu und werden nicht bewertet. Gestoppt heißt: in den letzten 7 Tracking-Tagen nicht zitiert. Gelesen aus den Zitationen, die Ansvisor bereits speichert.",
+      "method": "Eine Seite erscheint, wenn ihre Zitationen gegenüber ihrer besten Woche im Zeitraum um die Hälfte oder mehr gefallen sind. Diese Woche braucht mindestens 5 Zitationen an 3 Tagen. Verglichen wird pro Antwort, daher zählen hinzugefügte oder entfernte Prompts oder ein ausgefallener Lauf nicht als Rückgang; Tage ohne Tracking-Lauf werden übersprungen. Zitiert eine Plattform in jeder Antwort weniger Seiten, gilt auch das nicht als Rückgang. Seiten, die erst in den letzten 14 Tracking-Tagen zitiert wurden, sind neu und werden nicht bewertet. Gestoppt heißt: in den letzten 7 Tracking-Tagen nicht zitiert. Gelesen aus den Zitationen, die Ansvisor bereits speichert.",
       "window": {
         "widened": "Die letzten 28 Tage: Ein kürzerer Zeitraum reicht nicht, um einen Rückgang zu sehen.",
         "capped": "Die letzten 90 Tage."

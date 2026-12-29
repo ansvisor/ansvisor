@@ -31,6 +31,18 @@ describe('pageDecay (server copy)', () => {
     });
   });
 
+  it('is no loss when the platform only cites fewer pages', () => {
+    const { days, cited } = period([...Array(21).fill(6), ...Array(7).fill(2)]);
+    const at = (share) =>
+      new Map([...cited].map(([day, n]) => [day, day >= dayAt(21) ? n : n * share]));
+    expect(pageDecay(days, cited, RULE)?.status).toBe('fading');
+    expect(pageDecay(days, cited, RULE, at(1 / 3))).toBeNull();
+    expect(pageDecay(days, cited, RULE, at(0.8))).toMatchObject({
+      peakCitations: 42,
+      nowCitations: 14,
+    });
+  });
+
   it('finds a page that stopped being cited', () => {
     const { days, cited } = period([
       1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 4, 3, 2, 3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

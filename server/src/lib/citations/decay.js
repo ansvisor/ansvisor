@@ -60,43 +60,50 @@ export function fillDays(from, to, answers) {
  * @returns {{ status: 'stopped'|'fading', peakDay: string, peakCitations: number,
  *   nowCitations: number, lastCited: string, decline: number, days: number } | null}
  */
-export function pageDecay(days, cited, rule) {
+export function pageDecay(days, cited, rule, levels = cited) {
   const w = rule.windowDays;
   const tracked = days.filter((d) => d.answers > 0).sort((a, b) => a.day.localeCompare(b.day));
   const n = tracked.length;
   if (n < 2 * w) return null;
 
   const cites = tracked.map((d) => Math.max(0, cited.get(d.day) ?? 0));
+  const level = tracked.map((d) => Math.max(0, levels.get(d.day) ?? 0));
   const answers = tracked.map((d) => d.answers);
   const firstCited = cites.findIndex((x) => x > 0);
   if (firstCited < 0 || firstCited >= n - rule.newPageDays) return null;
 
   const windowAt = (start) => {
     let citations = 0;
+    let atLevel = 0;
     let total = 0;
     let citedDays = 0;
     for (let i = start; i < start + w; i += 1) {
       citations += cites[i];
+      atLevel += level[i];
       total += answers[i];
       if (cites[i] > 0) citedDays += 1;
     }
-    return { start, citations, answers: total, citedDays };
+    return { start, citations, level: atLevel, answers: total, citedDays };
   };
-  const rate = (x) => (x.answers > 0 ? x.citations / x.answers : 0);
+  const rate = (citations, x) => (x.answers > 0 ? citations / x.answers : 0);
 
   const now = windowAt(n - w);
   let peak = null;
   for (let start = 0; start + w <= n - w; start += 1) {
     const x = windowAt(start);
-    if (x.citations < rule.minPeakCitations || x.citedDays < rule.minPeakDays) continue;
-    if (!peak || rate(x) >= rate(peak)) peak = x;
+    if (x.level < rule.minPeakCitations || x.citedDays < rule.minPeakDays) continue;
+    if (!peak || rate(x.level, x) >= rate(peak.level, peak)) peak = x;
   }
   if (!peak) return null;
 
   // The smaller fall of the two: added prompts lower the rate alone.
-  const decline =
-    rate(peak) > 0 ? Math.min(1 - rate(now) / rate(peak), 1 - now.citations / peak.citations) : 0;
-  if (decline < rule.minDecline) return null;
+  const fall = (from) =>
+    from > 0
+      ? Math.min(1 - rate(now.citations, now) / rate(from, peak), 1 - now.citations / from)
+      : 0;
+  // Judged at the platforms' level of the latest window; shown as counted.
+  if (fall(peak.level) < rule.minDecline) return null;
+  const decline = fall(peak.citations);
 
   let peakIndex = peak.start;
   for (let i = peak.start; i < peak.start + w; i += 1) {
