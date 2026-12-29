@@ -24000,7 +24000,7 @@
       },
       "summary": "{pages, plural, one {# página perdió} other {# páginas perdieron}} citas · {yours} tuyas · {lost, plural, one {# cita} other {# citas}} menos por semana",
       "summaryNone": "Ninguna página perdió citas",
-      "method": "Una página aparece cuando sus citas cayeron a la mitad o más respecto a su mejor semana del periodo. Esa semana necesita al menos 5 citas en 3 días. Las citas se comparan por respuesta, así que menos prompts o una ejecución perdida no cuentan como caída, y se omiten los días sin seguimiento. Las páginas citadas por primera vez en los últimos 14 días de seguimiento son nuevas y no se evalúan. Detenida: sin citas en los últimos 7 días de seguimiento. Se lee de las citas que Ansvisor ya guarda.",
+      "method": "Una página aparece cuando sus citas cayeron a la mitad o más respecto a su mejor semana del periodo. Esa semana necesita al menos 5 citas en 3 días. Las citas se comparan por respuesta, así que añadir o quitar prompts o una ejecución perdida no cuentan como caída, y se omiten los días sin seguimiento. Las páginas citadas por primera vez en los últimos 14 días de seguimiento son nuevas y no se evalúan. Detenida: sin citas en los últimos 7 días de seguimiento. Se lee de las citas que Ansvisor ya guarda.",
       "window": {
         "widened": "Mostrando los últimos 28 días: un periodo más corto no basta para ver una caída.",
         "capped": "Mostrando los últimos 90 días."

@@ -154,7 +154,7 @@ The **Decay** tab lists the cited pages whose citations fell over the period. **
 - **Decline**: how far it fell from its best week, and in how many days.
 - **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
 
-A page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
+A page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
 
 ## A decaying page's details
 

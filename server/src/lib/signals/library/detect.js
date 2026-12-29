@@ -34,6 +34,7 @@ import { chooseProductPages } from '../../action-center/product-page-groups.js';
 import { pageKey } from '../../audit/history.js';
 import { siteTypeOf } from '../../content-page-types.js';
 import { ownDomainMatcher } from '../../response-parser.js';
+import { citedPageKey } from '../../citations/page-url.js';
 import { decayRule, fillDays as fillDecayDays, pageDecay } from '../../citations/decay.js';
 import { mergedCompetitorDomains } from '../../competitor-aliases.js';
 import { readSourceRules, sourceAllowed } from '../../content-rules.js';
@@ -880,9 +881,10 @@ const FAMILIES = [
       // "Lost" is Citations › Decay's Stopped (#3648): a page cited 5 times on
       // 3 days in a week, then not once in the last 7 tracking days. The
       // week-on-week read keeps only "slipping", for pages not already lost.
-      const lost = new Set(stopped.map((p) => p.url));
+      const lost = new Set(stopped.map((p) => citedPageKey(p.url)));
       const slipping = urls.filter(
-        (u) => !lost.has(u.url) && c.classifyOwnedPage(u, t) === 'page_citation_slipping',
+        (u) =>
+          !lost.has(citedPageKey(u.url)) && c.classifyOwnedPage(u, t) === 'page_citation_slipping',
       );
       const found = [];
       if (slipping.length > 0) {

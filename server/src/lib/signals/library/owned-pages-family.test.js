@@ -38,7 +38,8 @@ function reads() {
     if (name === 'ae_owned_citations') {
       return {
         data: [
-          { url: LOST, prev_citations: 9, cur_citations: 0 },
+          // The other read may show the same page with www and a closing slash.
+          { url: 'https://www.acme.example/guides/boots/', prev_citations: 9, cur_citations: 0 },
           { url: SLIPPING, prev_citations: 10, cur_citations: 4 },
         ],
         error: null,

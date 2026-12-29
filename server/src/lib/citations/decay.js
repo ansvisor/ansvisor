@@ -10,7 +10,8 @@
  *   - Rates are compared, citations ÷ answers, in windows of `windowDays`
  *     tracking days. The peak is the best window ending before the latest
  *     one starts, with `minPeakCitations` on `minPeakDays` days.
- *   - The page decayed when it lost `minDecline` of the peak rate. A page
+ *   - The page decayed when it lost `minDecline` of the peak, both of its rate
+ *     and of its count, so prompts added since can't fake a fall. A page
  *     first cited in the last `newPageDays` tracking days isn't judged.
  *   - "stopped": no citation in the latest window; otherwise "fading".
  */
@@ -92,7 +93,9 @@ export function pageDecay(days, cited, rule) {
   }
   if (!peak) return null;
 
-  const decline = rate(peak) > 0 ? 1 - rate(now) / rate(peak) : 0;
+  // The smaller fall of the two: added prompts lower the rate alone.
+  const decline =
+    rate(peak) > 0 ? Math.min(1 - rate(now) / rate(peak), 1 - now.citations / peak.citations) : 0;
   if (decline < rule.minDecline) return null;
 
   let peakIndex = peak.start;

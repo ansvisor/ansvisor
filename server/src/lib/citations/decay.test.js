@@ -62,6 +62,16 @@ describe('pageDecay (server copy)', () => {
     expect(pageDecay(days, cited, RULE)).toBeNull();
   });
 
+  it('does not take added prompts for a fall', () => {
+    // 3 a day all along; the answers go from 20 to 160 a day in the last week.
+    const { days, cited } = period(Array(28).fill(3), 20);
+    const grown = days.map((d, i) => (i >= 21 ? { ...d, answers: 160 } : d));
+    expect(pageDecay(grown, cited, RULE)).toBeNull();
+    // A page that did stop is still found.
+    const gone = new Map([...cited].filter(([day]) => day < dayAt(21)));
+    expect(pageDecay(grown, gone, RULE)?.status).toBe('stopped');
+  });
+
   it('needs 5 citations on 3 days, and leaves new pages and short periods alone', () => {
     const twoDays = period([3, 0, 0, 3, 0, 0, 0, ...Array(14).fill(0)]);
     expect(pageDecay(twoDays.days, twoDays.cited, RULE)).toBeNull();

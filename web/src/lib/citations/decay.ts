@@ -12,8 +12,11 @@
  *   - The peak is the window with the highest rate that has at least
  *     DECAY_MIN_PEAK_CITATIONS citations on DECAY_MIN_PEAK_DAYS days, and
  *     ends before the latest window begins.
- *   - "Now" is the latest window. The decline is 1 − now ÷ peak; a page
- *     decayed when it fell by DECAY_MIN_DECLINE or more.
+ *   - "Now" is the latest window. The decline is 1 − now ÷ peak, by rate and
+ *     by count, and the smaller of the two is the page's: prompts added since
+ *     the peak bring answers that never cited the page, which lowers its rate
+ *     while the prompts that cited it still do. A page decayed when it fell
+ *     by DECAY_MIN_DECLINE or more.
  *   - A page first cited in the latest DECAY_NEW_PAGE_DAYS tracking days is
  *     new: it has no normal yet, so it isn't judged.
  *
@@ -54,7 +57,7 @@ export interface DecayResult {
   nowCitations: number;
   /** The last day the page was cited. */
   lastCited: string;
-  /** 0–1: how much of the peak rate is gone. */
+  /** 0–1: how much of the peak is gone, by rate or by count, the smaller. */
   decline: number;
   /**
    * Calendar days from the peak day to the last citation (stopped) or to the
@@ -125,7 +128,8 @@ export function pageDecay(days: DecayDay[], cited: Map<string, number>): DecayRe
   if (!peak) return null;
 
   const peakRate = rate(peak);
-  const decline = peakRate > 0 ? 1 - rate(now) / peakRate : 0;
+  const decline =
+    peakRate > 0 ? Math.min(1 - rate(now) / peakRate, 1 - now.citations / peak.citations) : 0;
   if (decline < DECAY_MIN_DECLINE) return null;
 
   let peakIndex = peak.start;
