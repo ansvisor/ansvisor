@@ -20,6 +20,7 @@ import { catalogItems } from '../lib/keyword-catalog.js';
 import { MAX_REMOVED, listKeywords, removeKeywords } from '../lib/keyword-list.js';
 import { MAX_PER_PICK, MAX_PICKS, pickedGroups } from '../lib/keyword-picks.js';
 import { writePrompts } from '../lib/prompt-writing.js';
+import { backToReady, begin, claimRound, returnRound } from '../lib/keyword-import-start.js';
 import {
   brandImports,
   countWaiting,
@@ -160,24 +161,6 @@ async function readImport(id, userId) {
 
 const dayAgo = () => new Date(Date.now() - 24 * HOUR_MS).toISOString();
 
-/** Counts a round toward the brand's day: its id; null past ROUNDS_PER_DAY. */
-async function claimRound(imp) {
-  const { count, error } = await supabaseAdmin
-    .from('keyword_import_rounds')
-    .select('id', { count: 'exact', head: true })
-    .eq('brand_id', imp.brand_id)
-    .gte('started_at', dayAgo());
-  if (error) throw error;
-  if ((count ?? 0) >= ROUNDS_PER_DAY) return null;
-  const { data, error: insertError } = await supabaseAdmin
-    .from('keyword_import_rounds')
-    .insert({ import_id: imp.id, brand_id: imp.brand_id })
-    .select('id')
-    .single();
-  if (insertError) throw insertError;
-  return data.id;
-}
-
 /** Whether the brand may send one more list to be grouped today. */
 async function importsLeft(brandId) {
   const { count, error } = await supabaseAdmin
@@ -187,22 +170,6 @@ async function importsLeft(brandId) {
     .gte('created_at', dayAgo());
   if (error) throw error;
   return (count ?? 0) < IMPORTS_PER_DAY;
-}
-
-/**
- * Moves the import from one status to the next as its work starts; false
- * when another click moved it first, so no work runs twice.
- */
-async function begin(imp, from, to) {
-  const startedAt = new Date().toISOString();
-  const { data, error } = await supabaseAdmin
-    .from('keyword_imports')
-    .update({ status: to, work_started_at: startedAt, stop_reason: null, updated_at: startedAt })
-    .eq('id', imp.id)
-    .eq('status', from)
-    .select('id');
-  if (error) throw error;
-  return (data ?? []).length > 0;
 }
 
 const fail = (req, res, error, label) => {
@@ -436,18 +403,15 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
         .json({ error: `${ROUNDS_PER_DAY} rounds a day`, code: 'rounds_per_day' });
     if (!(await begin(imp, 'ready', 'writing'))) {
       // Another click started it first: this one's round is given back.
-      await supabaseAdmin.from('keyword_import_rounds').delete().eq('id', round);
+      await returnRound(round);
       return res.status(409).json({ error: 'Already running', code: 'running' });
     }
     try {
       await startRound(req, imp, { ...work, length: parsed.data.length });
     } catch (error) {
       // Nothing is written this month, or writing is off: as if it wasn't asked.
-      await supabaseAdmin.from('keyword_import_rounds').delete().eq('id', round);
-      await supabaseAdmin
-        .from('keyword_imports')
-        .update({ status: 'ready', work_started_at: null })
-        .eq('id', imp.id);
+      await returnRound(round);
+      await backToReady(imp);
       throw error;
     }
     return res.status(202).json({ ok: true });

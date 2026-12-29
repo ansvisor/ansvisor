@@ -181,6 +181,8 @@ export function suggestionOrigin(row: {
       });
     case 'llm':
     case 'heuristic':
+      // The person's own list, given to the Playbook's prompt fill (00785).
+      if ((s.sourceData as { own?: unknown } | null)?.own === true) return { source: 'import' };
       return validPromptOrigin({ source: 'agents', detail: googleKeywordSourceData(s)?.keyword });
     default:
       return null;

@@ -8,6 +8,7 @@ import { generateObject } from 'ai';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { resolveModel } from './ai-provider.js';
+import { isDataForSeoConfigured } from './dataforseo.js';
 import { getLanguageName } from './languages.js';
 import { getOrgPlan, reserveRelevanceAllowance, settleRelevanceUsage } from './plan-guard.js';
 import { withRetry } from './retry.js';
@@ -266,6 +267,11 @@ export const SUGGESTION_SOURCES = [
 ];
 /** The sources a model writes a list from alone, and the source their rows keep. */
 export const DATA_ONLY_SOURCES = { gap: 'gap', gsc: 'gsc', ga: 'ga', follow_up: 'chatgpt' };
+/**
+ * The brand's topics alone, each prompt with the Google search behind it (a
+ * prompt fill's keywords, prompt-fill.js). Not one of Find New Prompts' own.
+ */
+export const KEYWORDS_SOURCE = 'keywords';
 /** ChatGPT's fan-out searches, brought in as ChatGPT searched them (fanout-suggestions.js). */
 export const FANOUT_SOURCE = 'fanout';
 /** The refusal of a list from one data source when it has nothing to write from. */
@@ -601,7 +607,8 @@ async function generateSuggestions(
   // One data source alone (owner, 2026-12-24): only its candidates are read,
   // and every suggestion is asked to come from them.
   const only = Object.hasOwn(DATA_ONLY_SOURCES, source) ? source : null;
-  const skip = (from) => catalogOnly || (only !== null && only !== from);
+  const plain = source === KEYWORDS_SOURCE;
+  const skip = (from) => catalogOnly || plain || (only !== null && only !== from);
   ctx.waitingTexts = waitingTexts.slice(0, WAITING_SHOWN);
   const langName = getLanguageName(language || ctx.brand.language);
 
@@ -650,7 +657,7 @@ async function generateSuggestions(
   const trackedTexts = await brandPromptTexts(brandId, log);
   const [catalogCandidates, productCandidates] = picked
     ? [picked.categories, picked.products]
-    : only
+    : only || plain
       ? [[], []]
       : await Promise.all([
           getCatalogSuggestionCandidates(brandId, { plan }),
@@ -1373,7 +1380,9 @@ export async function refreshBrandSuggestions(
     });
   }
   // The brand's first list also names the Google searches behind its prompts.
-  const keywords = await namesKeywords(brandId);
+  // So does a list written from keywords.
+  const keywords =
+    source === KEYWORDS_SOURCE ? isDataForSeoConfigured() : await namesKeywords(brandId);
   const {
     suggestions,
     brand,

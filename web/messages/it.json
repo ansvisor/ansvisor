@@ -31967,8 +31967,7 @@
       "connect_hubspot": "Collega HubSpot",
       "see_integrations": "Vedi altre opzioni",
       "add_prompts": "Aggiungi i prompt suggeriti",
-      "review_first": "Controllali prima",
-      "add_prompts_count": "{count, plural, one {Aggiungi # prompt suggerito} other {Aggiungi # prompt suggeriti}}",
+      "review_first": "Vedi i suggerimenti",
       "add_competitors": "Aggiungi i concorrenti suggeriti",
       "choose": "Scegli",
       "open_shelf": "Apri gli scaffali",
@@ -31999,7 +31998,7 @@
       "connect_hubspot": "Collega",
       "see_integrations": "Vedi",
       "add_prompts": "Aggiungi",
-      "review_first": "Rivedi",
+      "review_first": "Suggerimenti",
       "add_competitors": "Aggiungi",
       "choose": "Scegli",
       "open_shelf": "Apri",
@@ -32061,7 +32060,6 @@
       "default": "La nostra scelta da cui iniziare. Quando arriveranno i dati di ricerca dei tuoi prompt, consiglieremo in base a quelli."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# suggerimento di prompt pronto} other {# suggerimenti di prompt pronti}}",
       "backToPlaybook": "Torna al mio playbook",
       "inProgress": "In corso",
       "seeSteps": "Vedi i passi di questo percorso",
@@ -32089,9 +32087,6 @@
       "assignedTo": "Assegnato a {name}",
       "unassignDone": "Ora nessuno ha questo passo",
       "assignFailed": "Impossibile assegnare il passo. Riprova.",
-      "promptsAdded": "{count, plural, one {# prompt aggiunto} other {# prompt aggiunti}}",
-      "promptsAddFailed": "Impossibile aggiungere i prompt. Riprova.",
-      "promptsNoneLeft": "Questi suggerimenti sono già stati aggiunti o ignorati.",
       "connectAbout": "Collega qui. Il passaggio si spunta da solo appena la connessione è attiva.",
       "started": "Playbook avviato",
       "startFailed": "Non è stato possibile avviare il playbook. Riprova.",
@@ -32140,6 +32135,104 @@
         "name": "Più iscrizioni dall'IA",
         "about": "Fatti citare in più risposte dell'IA sulle app come la tua, poi trasforma le visite in iscrizioni.",
         "measure": "Misurato da: iscrizioni dalle visite IA"
+      }
+    },
+    "fill": {
+      "title": "Riempi {count, plural, one {il tuo # posto libero} other {i tuoi # posti liberi}}",
+      "about": "Ti suggeriamo come dividerli in base a dove nascono i tuoi prompt. Cambia i numeri come vuoi; il totale resta lo stesso.",
+      "tomorrow": "Domani",
+      "tomorrowNote": "I fan-out e le domande di follow-up nascono dalle risposte ai tuoi prompt, quindi li scriviamo dopo il prossimo monitoraggio giornaliero. I loro posti sono tenuti da parte, non bloccati: puoi usarli per qualsiasi cosa.",
+      "sources": {
+        "catalog": {
+          "name": "I tuoi prodotti",
+          "about": "Domande che i clienti fanno sulle tue categorie e sui tuoi prodotti"
+        },
+        "keywords": {
+          "name": "Parole chiave e argomenti",
+          "about": "Cosa cercano le persone su Google intorno ai tuoi argomenti"
+        },
+        "own": {
+          "name": "La tua lista",
+          "about": "Prompt che incolli o carichi nel prossimo passaggio"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Ricerche che portano già persone sul tuo sito"
+        },
+        "fanout": {
+          "name": "Fan-out di ChatGPT",
+          "about": "Ricerche che ChatGPT fa mentre risponde ai tuoi prompt"
+        },
+        "follow_up": {
+          "name": "Domande di follow-up",
+          "about": "Ciò a cui ChatGPT si offre di rispondere dopo"
+        }
+      },
+      "closed": {
+        "catalog": "Nessun prodotto ancora collegato",
+        "keywords": "Ancora nessun argomento da cui scrivere",
+        "own": "Niente da aggiungere ora",
+        "gsc": "Non collegata, o ancora senza ricerche da usare",
+        "fanout": "Ancora nessun fan-out da usare",
+        "follow_up": "Ancora nessuna domanda di follow-up da usare"
+      },
+      "less": "Meno da {source}",
+      "more": "Più da {source}",
+      "reset": "Torna alla nostra divisione",
+      "next": "Avanti",
+      "back": "Indietro",
+      "splitFoot": "Rivedi ogni prompt prima che venga monitorato.",
+      "noFreeTitle": "Nessun posto libero",
+      "noFree": "Tutti i posti per i prompt del tuo piano sono in uso. Metti in pausa un prompt per fare spazio a un altro.",
+      "loading": "Apertura…",
+      "loadFailed": "Impossibile aprire i tuoi posti liberi",
+      "retry": "Riprova",
+      "startFailed": "Impossibile iniziare. Riprova.",
+      "busy": "Una lista per questo brand è già in fase di scrittura.",
+      "ownTitle": "La tua lista",
+      "ownAbout": "Incolla fino a {count, plural, one {# prompt} other {# prompt}}, uno per riga. I posti che lasci vanno a parole chiave e argomenti.",
+      "ownPlaceholder": "migliori scarpe da corsa per piedi piatti\nquali scarpe da corsa durano di più",
+      "ownFile": "Carica un file",
+      "ownBadFile": "Impossibile leggere i prompt da questo file. Usa un file .xlsx, .csv o .txt con un prompt per riga.",
+      "ownCount": "{count, plural, one {# prompt} other {# prompt}}",
+      "ownOver": "{count, plural, one {# prompt} other {# prompt}}: usiamo i primi {used}",
+      "ownSkip": "Salta",
+      "writingTitle": "Stiamo scrivendo la tua lista",
+      "writingAbout": "Ci vogliono alcuni minuti. Puoi chiudere questa finestra: la lista ti aspetta nel Playbook.",
+      "written": "{count} di {total}",
+      "found": "{count, plural, one {# prompt} other {# prompt}}",
+      "state": {
+        "waiting": "In attesa",
+        "empty": "Nessun risultato",
+        "limit": "Limite mensile raggiunto",
+        "failed": "Scrittura non riuscita"
+      },
+      "reviewTitle": "{count, plural, one {Rivedi # prompt} other {Rivedi # prompt}}",
+      "reviewAbout": "Togli la spunta a quelli che non vuoi. Vengono monitorati solo quelli spuntati.",
+      "all": "Tutti",
+      "restStay": "Gli altri restano in Suggerimenti.",
+      "overFree": "{count, plural, one {Hai # posto libero} other {Hai # posti liberi}}: gli altri attendono un posto.",
+      "track": "Monitora {count}",
+      "again": "Nuova divisione",
+      "tracked": "{count, plural, one {Ora # prompt è monitorato} other {Ora # prompt sono monitorati}}",
+      "trackFailed": "Impossibile monitorare i prompt. Riprova.",
+      "laterNote": "{count, plural, one {Arriva ancora # prompt} other {Arrivano altri # prompt}} dopo il prossimo monitoraggio giornaliero.",
+      "freeNote": "{count, plural, one {# posto resta libero} other {# posti restano liberi}}: non abbiamo trovato altre buone domande, e una debole occuperebbe solo spazio.",
+      "limitNote": "Hai raggiunto il limite mensile del tuo piano per la scrittura dei prompt.",
+      "failedNote": "Non è stato possibile scrivere alcuni prompt. Avvia una nuova divisione per riprovare.",
+      "nothingTitle": "Niente da rivedere",
+      "nothing": "Hai già deciso su tutti i prompt dell’ultima lista.",
+      "note": {
+        "free": "{count, plural, one {# posto libero} other {# posti liberi}}",
+        "writing": "Stiamo scrivendo la tua lista",
+        "ready": "{count, plural, one {# prompt pronto da rivedere} other {# prompt pronti da rivedere}}",
+        "tomorrow": "{count, plural, one {# prompt arriva domani} other {# prompt arrivano domani}}"
+      },
+      "button": {
+        "fill": "Riempi",
+        "writing": "Vedi",
+        "ready": "Rivedi",
+        "tomorrow": "Cambia"
       }
     }
   },

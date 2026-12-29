@@ -97,7 +97,7 @@ describe('getPlaybookFor', () => {
     ]);
     expect(read!.phases[0].steps.find((s) => s.key === 'prompts')?.progress).toEqual({
       value: 142,
-      target: 200,
+      target: 250,
     });
   });
 

@@ -31965,8 +31965,7 @@
       "connect_hubspot": "Conectar HubSpot",
       "see_integrations": "Ver otras opciones",
       "add_prompts": "Añadir los prompts sugeridos",
-      "review_first": "Revisarlos primero",
-      "add_prompts_count": "{count, plural, one {Añadir # prompt sugerido} other {Añadir # prompts sugeridos}}",
+      "review_first": "Ver las sugerencias",
       "add_competitors": "Añadir los competidores sugeridos",
       "choose": "Elegir",
       "open_shelf": "Abrir los estantes",
@@ -31997,7 +31996,7 @@
       "connect_hubspot": "Conectar",
       "see_integrations": "Ver",
       "add_prompts": "Añadir",
-      "review_first": "Revisar",
+      "review_first": "Sugerencias",
       "add_competitors": "Añadir",
       "choose": "Elegir",
       "open_shelf": "Abrir",
@@ -32059,7 +32058,6 @@
       "default": "Nuestra elección para empezar. Cuando lleguen los datos de búsqueda de sus prompts, recomendaremos a partir de ellos."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# sugerencia de prompt lista} other {# sugerencias de prompts listas}}",
       "backToPlaybook": "Volver a mi playbook",
       "inProgress": "En curso",
       "seeSteps": "Ver los pasos de esta ruta",
@@ -32087,9 +32085,6 @@
       "assignedTo": "Asignado a {name}",
       "unassignDone": "Ahora nadie tiene este paso",
       "assignFailed": "No se pudo asignar el paso. Inténtelo de nuevo.",
-      "promptsAdded": "{count, plural, one {# prompt añadido} other {# prompts añadidos}}",
-      "promptsAddFailed": "No se pudieron añadir los prompts. Inténtelo de nuevo.",
-      "promptsNoneLeft": "Estas sugerencias ya se añadieron o se descartaron.",
       "connectAbout": "Conéctalo aquí. El paso se marca solo en cuanto la conexión esté lista.",
       "started": "Playbook iniciado",
       "startFailed": "No se pudo iniciar el playbook. Inténtelo de nuevo.",
@@ -32138,6 +32133,104 @@
         "name": "Más registros desde la IA",
         "about": "Aparece en más respuestas de IA sobre apps como la tuya y convierte las visitas en registros.",
         "measure": "Medido por: registros de visitas desde la IA"
+      }
+    },
+    "fill": {
+      "title": "Llene {count, plural, one {su # hueco libre} other {sus # huecos libres}}",
+      "about": "Le sugerimos cómo repartirlos según de dónde vienen sus prompts. Cambie los números como quiera; el total no cambia.",
+      "tomorrow": "Mañana",
+      "tomorrowNote": "Los fan-outs y las preguntas de seguimiento salen de las respuestas a sus propios prompts, así que los escribimos después del próximo seguimiento diario. Sus huecos quedan guardados, no bloqueados: puede usarlos para lo que quiera.",
+      "sources": {
+        "catalog": {
+          "name": "Sus productos",
+          "about": "Preguntas que hacen los compradores sobre sus categorías y productos"
+        },
+        "keywords": {
+          "name": "Palabras clave y temas",
+          "about": "Lo que la gente busca en Google sobre sus temas"
+        },
+        "own": {
+          "name": "Su propia lista",
+          "about": "Prompts que pega o sube en el siguiente paso"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Búsquedas que ya llevan gente a su sitio"
+        },
+        "fanout": {
+          "name": "Fan-outs de ChatGPT",
+          "about": "Búsquedas que hace ChatGPT mientras responde a sus prompts"
+        },
+        "follow_up": {
+          "name": "Preguntas de seguimiento",
+          "about": "Lo que ChatGPT se ofrece a responder después"
+        }
+      },
+      "closed": {
+        "catalog": "Aún no hay productos conectados",
+        "keywords": "Aún no hay temas a partir de los que escribir",
+        "own": "Nada que añadir ahora",
+        "gsc": "Sin conectar, o aún sin búsquedas que usar",
+        "fanout": "Aún no hay fan-outs que usar",
+        "follow_up": "Aún no hay preguntas de seguimiento que usar"
+      },
+      "less": "Menos de {source}",
+      "more": "Más de {source}",
+      "reset": "Volver a nuestro reparto",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "splitFoot": "Usted revisa cada prompt antes de que empiece su seguimiento.",
+      "noFreeTitle": "No hay huecos libres",
+      "noFree": "Todos los huecos para prompts de su plan están en uso. Pause un prompt para dejar sitio a otro.",
+      "loading": "Abriendo…",
+      "loadFailed": "No se pudieron abrir sus huecos libres",
+      "retry": "Intentar de nuevo",
+      "startFailed": "No se pudo empezar. Inténtelo de nuevo.",
+      "busy": "Ya se está escribiendo una lista para esta marca.",
+      "ownTitle": "Su propia lista",
+      "ownAbout": "Pegue hasta {count, plural, one {# prompt} other {# prompts}}, uno por línea. Los huecos que deje pasan a palabras clave y temas.",
+      "ownPlaceholder": "mejores zapatillas de correr para pies planos\nqué zapatillas de correr duran más",
+      "ownFile": "Subir un archivo",
+      "ownBadFile": "No se pudieron leer prompts de este archivo. Use un archivo .xlsx, .csv o .txt con un prompt en cada fila.",
+      "ownCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "ownOver": "{count, plural, one {# prompt} other {# prompts}}: usamos los primeros {used}",
+      "ownSkip": "Omitir",
+      "writingTitle": "Escribiendo su lista",
+      "writingAbout": "Tarda unos minutos. Puede cerrar esta ventana: la lista le espera en el Playbook.",
+      "written": "{count} de {total}",
+      "found": "{count, plural, one {# prompt} other {# prompts}}",
+      "state": {
+        "waiting": "En espera",
+        "empty": "No se encontró nada",
+        "limit": "Límite mensual alcanzado",
+        "failed": "No se pudo escribir"
+      },
+      "reviewTitle": "{count, plural, one {Revise # prompt} other {Revise # prompts}}",
+      "reviewAbout": "Desmarque los que no quiera. Solo se siguen los marcados.",
+      "all": "Todos",
+      "restStay": "Los demás se quedan en Sugerencias.",
+      "overFree": "{count, plural, one {Tiene # hueco libre} other {Tiene # huecos libres}}: el resto espera un hueco.",
+      "track": "Seguir {count}",
+      "again": "Nuevo reparto",
+      "tracked": "{count, plural, one {Ahora se sigue # prompt} other {Ahora se siguen # prompts}}",
+      "trackFailed": "No se pudo iniciar el seguimiento de los prompts. Inténtelo de nuevo.",
+      "laterNote": "{count, plural, one {Llega # prompt más} other {Llegan # prompts más}} después del próximo seguimiento diario.",
+      "freeNote": "{count, plural, one {# hueco queda libre} other {# huecos quedan libres}}: no encontramos más preguntas buenas, y una floja solo ocuparía el espacio.",
+      "limitNote": "Se alcanzó el límite mensual de su plan para escribir prompts.",
+      "failedNote": "Algunos prompts no se pudieron escribir. Empiece un nuevo reparto para volver a intentarlo.",
+      "nothingTitle": "Nada que revisar",
+      "nothing": "Ya se decidió sobre todos los prompts de la última lista.",
+      "note": {
+        "free": "{count, plural, one {# hueco libre} other {# huecos libres}}",
+        "writing": "Se está escribiendo su lista",
+        "ready": "{count, plural, one {# prompt listo para revisar} other {# prompts listos para revisar}}",
+        "tomorrow": "{count, plural, one {Mañana llega # prompt} other {Mañana llegan # prompts}}"
+      },
+      "button": {
+        "fill": "Llenar",
+        "writing": "Ver",
+        "ready": "Revisar",
+        "tomorrow": "Cambiar"
       }
     }
   },

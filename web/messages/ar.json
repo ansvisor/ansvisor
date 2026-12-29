@@ -31952,8 +31952,7 @@
       "connect_hubspot": "ربط HubSpot",
       "see_integrations": "عرض طرق أخرى",
       "add_prompts": "إضافة الـ Prompts المقترحة",
-      "review_first": "مراجعتها أولًا",
-      "add_prompts_count": "{count, plural, zero {إضافة # من الـ Prompts المقترحة} one {إضافة Prompt مقترح واحد} two {إضافة Promptين مقترحين} few {إضافة # Prompts مقترحة} many {إضافة # Prompt مقترحًا} other {إضافة # Prompt مقترح}}",
+      "review_first": "عرض الاقتراحات",
       "add_competitors": "إضافة المنافسين المقترحين",
       "choose": "اختيار",
       "open_shelf": "فتح الرفوف",
@@ -31984,7 +31983,7 @@
       "connect_hubspot": "ربط",
       "see_integrations": "عرض",
       "add_prompts": "إضافة",
-      "review_first": "مراجعة",
+      "review_first": "الاقتراحات",
       "add_competitors": "إضافة",
       "choose": "اختيار",
       "open_shelf": "فتح",
@@ -32046,7 +32045,6 @@
       "default": "اختيارنا للبدء. عندما تصل بيانات بحث Prompts الخاصة بك، سنوصي بناءً عليها."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, zero {لا توجد اقتراحات} one {اقتراح واحد جاهز} two {اقتراحان جاهزان} few {# اقتراحات جاهزة} many {# اقتراحًا جاهزًا} other {# اقتراح جاهز}}",
       "backToPlaybook": "العودة إلى الـ playbook الخاص بي",
       "inProgress": "قيد التنفيذ",
       "seeSteps": "عرض خطوات هذا المسار",
@@ -32074,9 +32072,6 @@
       "assignedTo": "مسندة إلى {name}",
       "unassignDone": "لم تعد الخطوة مسندة لأحد",
       "assignFailed": "تعذّر إسناد الخطوة. حاول مرة أخرى.",
-      "promptsAdded": "{count, plural, zero {لم تتم إضافة أي Prompt} one {تمت إضافة Prompt واحد} two {تمت إضافة Promptين} few {تمت إضافة # Prompts} many {تمت إضافة # Prompt} other {تمت إضافة # Prompt}}",
-      "promptsAddFailed": "تعذّرت إضافة الـ Prompts. حاول مرة أخرى.",
-      "promptsNoneLeft": "تمت إضافة هذه الاقتراحات أو تجاهلها من قبل.",
       "connectAbout": "اربط من هنا. تكتمل الخطوة تلقائيًا بمجرد اكتمال الربط.",
       "started": "بدأ Playbook",
       "startFailed": "تعذّر بدء Playbook. حاول مرة أخرى.",
@@ -32125,6 +32120,104 @@
         "name": "تسجيلات أكثر من الذكاء الاصطناعي",
         "about": "احصل على ذكر في إجابات ذكاء اصطناعي أكثر عن تطبيقات مثل تطبيقك، ثم حوّل الزيارات إلى تسجيلات.",
         "measure": "يُقاس بـ: التسجيلات من زيارات الذكاء الاصطناعي"
+      }
+    },
+    "fill": {
+      "title": "{count, plural, zero {املأ أماكنك الشاغرة (#)} one {املأ مكانك الشاغر} two {املأ مكانيك الشاغرين} few {املأ # أماكن شاغرة} many {املأ # مكانًا شاغرًا} other {املأ # مكان شاغر}}",
+      "about": "نقترح عليك طريقة لتوزيعها على مصادر الـ Prompts. غيّر الأرقام كما تشاء، ويبقى المجموع كما هو.",
+      "tomorrow": "غدًا",
+      "tomorrowNote": "تأتي عمليات fan-out وأسئلة المتابعة من إجابات الـ Prompts الخاصة بك، لذلك نكتبها بعد التشغيل اليومي التالي. أماكنها محفوظة وليست مقفلة، ويمكنك استخدامها لأي شيء.",
+      "sources": {
+        "catalog": {
+          "name": "منتجاتك",
+          "about": "أسئلة يطرحها المتسوقون عن فئاتك ومنتجاتك"
+        },
+        "keywords": {
+          "name": "الكلمات المفتاحية والمواضيع",
+          "about": "ما يبحث عنه الناس في Google حول مواضيعك"
+        },
+        "own": {
+          "name": "قائمتك الخاصة",
+          "about": "الـ Prompts التي تلصقها أو ترفعها في الخطوة التالية"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "عمليات البحث التي تجلب الناس إلى موقعك بالفعل"
+        },
+        "fanout": {
+          "name": "عمليات fan-out من ChatGPT",
+          "about": "عمليات البحث التي يجريها ChatGPT أثناء الإجابة عن الـ Prompts الخاصة بك"
+        },
+        "follow_up": {
+          "name": "أسئلة المتابعة",
+          "about": "ما يعرض ChatGPT الإجابة عنه بعد ذلك"
+        }
+      },
+      "closed": {
+        "catalog": "لا توجد منتجات مرتبطة بعد",
+        "keywords": "لا توجد مواضيع للكتابة منها بعد",
+        "own": "لا يوجد ما يمكن إضافته الآن",
+        "gsc": "غير مرتبط، أو لا توجد عمليات بحث يمكن استخدامها بعد",
+        "fanout": "لا توجد عمليات fan-out يمكن استخدامها بعد",
+        "follow_up": "لا توجد أسئلة متابعة يمكن استخدامها بعد"
+      },
+      "less": "عدد أقل من {source}",
+      "more": "عدد أكبر من {source}",
+      "reset": "العودة إلى توزيعنا",
+      "next": "التالي",
+      "back": "رجوع",
+      "splitFoot": "تراجع كل Prompt قبل بدء تتبعه.",
+      "noFreeTitle": "لا توجد أماكن شاغرة",
+      "noFree": "كل أماكن الـ Prompts في خطتك مستخدمة. أوقف أحد الـ Prompts مؤقتًا لإفساح مكان لآخر.",
+      "loading": "جارٍ الفتح…",
+      "loadFailed": "تعذّر فتح أماكنك الشاغرة",
+      "retry": "حاول مرة أخرى",
+      "startFailed": "تعذّر البدء. حاول مرة أخرى.",
+      "busy": "تجري بالفعل كتابة قائمة لهذه العلامة التجارية.",
+      "ownTitle": "قائمتك الخاصة",
+      "ownAbout": "الصق ما يصل إلى {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنين من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}، واحد في كل سطر. الأماكن التي تتركها تذهب إلى الكلمات المفتاحية والمواضيع.",
+      "ownPlaceholder": "ما أفضل حذاء جري للقدم المسطحة\nأي أحذية الجري تدوم أطول",
+      "ownFile": "رفع ملف",
+      "ownBadFile": "تعذّرت قراءة الـ Prompts من هذا الملف. استخدم ملف .xlsx أو .csv أو .txt يحتوي على Prompt واحد في كل صف.",
+      "ownCount": "{count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
+      "ownOver": "{count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}: نستخدم أول {used}",
+      "ownSkip": "تخطٍّ",
+      "writingTitle": "جارٍ كتابة قائمتك",
+      "writingAbout": "يستغرق هذا بضع دقائق. يمكنك إغلاق هذه النافذة، وستنتظرك القائمة في Playbook.",
+      "written": "{count} من {total}",
+      "found": "{count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
+      "state": {
+        "waiting": "قيد الانتظار",
+        "empty": "لم يُعثر على شيء",
+        "limit": "تم بلوغ الحد الشهري",
+        "failed": "تعذّرت الكتابة"
+      },
+      "reviewTitle": "{count, plural, zero {راجع # Prompt} one {راجع Prompt واحدًا} two {راجع اثنين من الـ Prompts} few {راجع # Prompts} many {راجع # Prompt} other {راجع # Prompt}}",
+      "reviewAbout": "ألغِ تحديد ما لا تريده. لا نتتبع إلا ما هو محدد.",
+      "all": "الكل",
+      "restStay": "يبقى الباقي في الاقتراحات.",
+      "overFree": "{count, plural, zero {لا توجد لديك أماكن شاغرة} one {لديك مكان شاغر واحد} two {لديك مكانان شاغران} few {لديك # أماكن شاغرة} many {لديك # مكانًا شاغرًا} other {لديك # مكان شاغر}}، والباقي ينتظر مكانًا.",
+      "track": "تتبّع {count}",
+      "again": "توزيع جديد",
+      "tracked": "{count, plural, zero {# Prompt قيد التتبع الآن} one {Prompt واحد قيد التتبع الآن} two {اثنان من الـ Prompts قيد التتبع الآن} few {# Prompts قيد التتبع الآن} many {# Prompt قيد التتبع الآن} other {# Prompt قيد التتبع الآن}}",
+      "trackFailed": "تعذّر تتبع الـ Prompts. حاول مرة أخرى.",
+      "laterNote": "{count, plural, zero {يصل # Prompt إضافي} one {يصل Prompt إضافي واحد} two {يصل اثنان إضافيان من الـ Prompts} few {تصل # Prompts إضافية} many {يصل # Prompt إضافيًا} other {يصل # Prompt إضافي}} بعد التشغيل اليومي التالي.",
+      "freeNote": "{count, plural, zero {لا يبقى أي مكان شاغرًا} one {يبقى مكان واحد شاغرًا} two {يبقى مكانان شاغرين} few {تبقى # أماكن شاغرة} many {يبقى # مكانًا شاغرًا} other {يبقى # مكان شاغرًا}}: لم نجد المزيد من الأسئلة الجيدة، والسؤال الضعيف لن يفعل سوى ملء المكان.",
+      "limitNote": "تم بلوغ الحد الشهري لكتابة الـ Prompts في خطتك.",
+      "failedNote": "تعذّرت كتابة بعض الـ Prompts. ابدأ توزيعًا جديدًا للمحاولة مرة أخرى.",
+      "nothingTitle": "لا يوجد ما تراجعه",
+      "nothing": "تم اتخاذ قرار بشأن كل الـ Prompts في القائمة الأخيرة.",
+      "note": {
+        "free": "{count, plural, zero {لا أماكن شاغرة} one {مكان شاغر واحد} two {مكانان شاغران} few {# أماكن شاغرة} many {# مكانًا شاغرًا} other {# مكان شاغر}}",
+        "writing": "تجري كتابة قائمتك",
+        "ready": "{count, plural, zero {# Prompt جاهز للمراجعة} one {Prompt واحد جاهز للمراجعة} two {اثنان من الـ Prompts جاهزان للمراجعة} few {# Prompts جاهزة للمراجعة} many {# Prompt جاهزًا للمراجعة} other {# Prompt جاهز للمراجعة}}",
+        "tomorrow": "{count, plural, zero {# Prompt يصل غدًا} one {Prompt واحد يصل غدًا} two {اثنان من الـ Prompts يصلان غدًا} few {# Prompts تصل غدًا} many {# Prompt يصل غدًا} other {# Prompt يصل غدًا}}"
+      },
+      "button": {
+        "fill": "املأ",
+        "writing": "عرض",
+        "ready": "مراجعة",
+        "tomorrow": "تغيير"
       }
     }
   },

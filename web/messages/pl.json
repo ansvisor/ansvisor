@@ -31961,8 +31961,7 @@
       "connect_hubspot": "Połącz HubSpot",
       "see_integrations": "Zobacz inne sposoby",
       "add_prompts": "Dodaj sugerowane prompty",
-      "review_first": "Najpierw je przejrzyj",
-      "add_prompts_count": "{count, plural, one {Dodaj # sugerowany prompt} few {Dodaj # sugerowane prompty} many {Dodaj # sugerowanych promptów} other {Dodaj # sugerowanego promptu}}",
+      "review_first": "Zobacz sugestie",
       "add_competitors": "Dodaj sugerowanych konkurentów",
       "choose": "Wybierz",
       "open_shelf": "Otwórz półki",
@@ -31993,7 +31992,7 @@
       "connect_hubspot": "Połącz",
       "see_integrations": "Zobacz",
       "add_prompts": "Dodaj",
-      "review_first": "Przejrzyj",
+      "review_first": "Sugestie",
       "add_competitors": "Dodaj",
       "choose": "Wybierz",
       "open_shelf": "Otwórz",
@@ -32055,7 +32054,6 @@
       "default": "Nasz wybór na start. Gdy pojawią się dane wyszukiwań dla Twoich promptów, będziemy polecać na ich podstawie."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# sugestia promptu gotowa} few {# sugestie promptów gotowe} many {# sugestii promptów gotowych} other {# sugestii promptów gotowych}}",
       "backToPlaybook": "Wróć do mojego playbooka",
       "inProgress": "W toku",
       "seeSteps": "Zobacz kroki tej ścieżki",
@@ -32083,9 +32081,6 @@
       "assignedTo": "Przypisano do: {name}",
       "unassignDone": "Nikt nie ma już tego kroku",
       "assignFailed": "Nie udało się przypisać kroku. Spróbuj ponownie.",
-      "promptsAdded": "{count, plural, one {Dodano # prompt} few {Dodano # prompty} many {Dodano # promptów} other {Dodano # promptu}}",
-      "promptsAddFailed": "Nie udało się dodać promptów. Spróbuj ponownie.",
-      "promptsNoneLeft": "Te sugestie zostały już dodane lub odrzucone.",
       "connectAbout": "Połącz tutaj. Krok odhaczy się sam, gdy połączenie będzie gotowe.",
       "started": "Playbook rozpoczęty",
       "startFailed": "Nie udało się rozpocząć playbooka. Spróbuj ponownie.",
@@ -32134,6 +32129,104 @@
         "name": "Więcej rejestracji z AI",
         "about": "Pojawiaj się w większej liczbie odpowiedzi AI o aplikacjach takich jak Twoja, a wizyty zamieniaj w rejestracje.",
         "measure": "Mierzone: rejestracje z wizyt z AI"
+      }
+    },
+    "fill": {
+      "title": "{count, plural, one {Wypełnij # wolne miejsce} few {Wypełnij # wolne miejsca} many {Wypełnij # wolnych miejsc} other {Wypełnij # wolnego miejsca}}",
+      "about": "Podpowiadamy, jak podzielić je między źródła promptów. Zmieniaj liczby, jak chcesz. Suma pozostaje ta sama.",
+      "tomorrow": "Jutro",
+      "tomorrowNote": "Fan-outy i pytania uzupełniające pochodzą z odpowiedzi na Twoje własne prompty, dlatego piszemy je po następnym codziennym uruchomieniu. Trzymamy dla nich miejsca, ale ich nie blokujemy: możesz je wykorzystać na cokolwiek.",
+      "sources": {
+        "catalog": {
+          "name": "Twoje produkty",
+          "about": "Pytania kupujących o Twoje kategorie i produkty"
+        },
+        "keywords": {
+          "name": "Słowa kluczowe i tematy",
+          "about": "Czego ludzie szukają w Google wokół Twoich tematów"
+        },
+        "own": {
+          "name": "Twoja własna lista",
+          "about": "Prompty, które wkleisz lub prześlesz w następnym kroku"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Wyszukiwania, które już sprowadzają ludzi na Twoją stronę"
+        },
+        "fanout": {
+          "name": "Fan-outy ChatGPT",
+          "about": "Wyszukiwania, które ChatGPT wykonuje, odpowiadając na Twoje prompty"
+        },
+        "follow_up": {
+          "name": "Pytania uzupełniające",
+          "about": "Na co ChatGPT proponuje odpowiedzieć w następnej kolejności"
+        }
+      },
+      "closed": {
+        "catalog": "Nie ma jeszcze połączonych produktów",
+        "keywords": "Nie ma jeszcze tematów, na podstawie których można pisać",
+        "own": "Teraz nie ma nic do dodania",
+        "gsc": "Brak połączenia lub wyszukiwań do wykorzystania",
+        "fanout": "Nie ma jeszcze fan-outów do wykorzystania",
+        "follow_up": "Nie ma jeszcze pytań uzupełniających do wykorzystania"
+      },
+      "less": "Mniej ze źródła: {source}",
+      "more": "Więcej ze źródła: {source}",
+      "reset": "Wróć do naszego podziału",
+      "next": "Dalej",
+      "back": "Wstecz",
+      "splitFoot": "Przejrzysz każdy prompt, zanim zaczniemy go śledzić.",
+      "noFreeTitle": "Brak wolnych miejsc",
+      "noFree": "Wszystkie miejsca na prompty w Twoim planie są zajęte. Wstrzymaj jeden prompt, aby zrobić miejsce na inny.",
+      "loading": "Otwieranie…",
+      "loadFailed": "Nie udało się otworzyć wolnych miejsc",
+      "retry": "Spróbuj ponownie",
+      "startFailed": "Nie udało się rozpocząć. Spróbuj ponownie.",
+      "busy": "Lista dla tej marki już powstaje.",
+      "ownTitle": "Twoja własna lista",
+      "ownAbout": "Wklej maksymalnie {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}, po jednym w wierszu. Niewykorzystane miejsca przejdą na słowa kluczowe i tematy.",
+      "ownPlaceholder": "jakie buty do biegania są najlepsze na płaskostopie\nktóre buty do biegania są najtrwalsze",
+      "ownFile": "Prześlij plik",
+      "ownBadFile": "Nie udało się odczytać promptów z tego pliku. Użyj pliku .xlsx, .csv lub .txt z jednym promptem w każdym wierszu.",
+      "ownCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "ownOver": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}: użyjemy pierwszych {used}",
+      "ownSkip": "Pomiń",
+      "writingTitle": "Piszemy Twoją listę",
+      "writingAbout": "To potrwa kilka minut. Możesz zamknąć to okno: lista będzie czekać w Playbooku.",
+      "written": "{count} z {total}",
+      "found": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "state": {
+        "waiting": "Czeka",
+        "empty": "Nic nie znaleziono",
+        "limit": "Osiągnięto limit miesięczny",
+        "failed": "Nie udało się napisać"
+      },
+      "reviewTitle": "{count, plural, one {Przejrzyj # prompt} few {Przejrzyj # prompty} many {Przejrzyj # promptów} other {Przejrzyj # promptu}}",
+      "reviewAbout": "Odznacz te, których nie chcesz. Śledzimy tylko zaznaczone.",
+      "all": "Wszystkie",
+      "restStay": "Pozostałe zostaną w Sugestiach.",
+      "overFree": "{count, plural, one {Masz # wolne miejsce} few {Masz # wolne miejsca} many {Masz # wolnych miejsc} other {Masz # wolnego miejsca}}: reszta poczeka na miejsce.",
+      "track": "Śledź {count}",
+      "again": "Nowy podział",
+      "tracked": "{count, plural, one {# prompt jest teraz śledzony} few {# prompty są teraz śledzone} many {# promptów jest teraz śledzonych} other {# promptu jest teraz śledzone}}",
+      "trackFailed": "Nie udało się rozpocząć śledzenia promptów. Spróbuj ponownie.",
+      "laterNote": "{count, plural, one {Jeszcze # prompt pojawi się} few {Jeszcze # prompty pojawią się} many {Jeszcze # promptów pojawi się} other {Jeszcze # promptu pojawi się}} po następnym codziennym uruchomieniu.",
+      "freeNote": "{count, plural, one {# miejsce pozostaje wolne} few {# miejsca pozostają wolne} many {# miejsc pozostaje wolnych} other {# miejsca pozostaje wolne}}: nie znaleźliśmy więcej dobrych pytań, a słabe tylko zajęłyby miejsce.",
+      "limitNote": "Osiągnięto miesięczny limit pisania promptów w Twoim planie.",
+      "failedNote": "Niektórych promptów nie udało się napisać. Zacznij nowy podział, aby spróbować ponownie.",
+      "nothingTitle": "Nie ma nic do przejrzenia",
+      "nothing": "Decyzje o wszystkich promptach z ostatniej listy już zapadły.",
+      "note": {
+        "free": "{count, plural, one {# wolne miejsce} few {# wolne miejsca} many {# wolnych miejsc} other {# wolnego miejsca}}",
+        "writing": "Twoja lista powstaje",
+        "ready": "{count, plural, one {# prompt gotowy do przejrzenia} few {# prompty gotowe do przejrzenia} many {# promptów gotowych do przejrzenia} other {# promptu gotowe do przejrzenia}}",
+        "tomorrow": "{count, plural, one {# prompt pojawi się jutro} few {# prompty pojawią się jutro} many {# promptów pojawi się jutro} other {# promptu pojawi się jutro}}"
+      },
+      "button": {
+        "fill": "Wypełnij",
+        "writing": "Zobacz",
+        "ready": "Przejrzyj",
+        "tomorrow": "Zmień"
       }
     }
   },

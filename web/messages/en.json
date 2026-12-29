@@ -31944,7 +31944,7 @@
       "connect_hubspot": "Connect HubSpot",
       "see_integrations": "See other ways",
       "add_prompts": "Add suggested prompts",
-      "review_first": "Review them first",
+      "review_first": "See the suggestions",
       "add_competitors": "Add suggested competitors",
       "choose": "Choose",
       "open_shelf": "Open the shelves",
@@ -31962,8 +31962,7 @@
       "see_lists": "See the lists",
       "see_pages": "See the pages",
       "see_differences": "See the differences",
-      "open_sources": "Open the sources",
-      "add_prompts_count": "{count, plural, one {Add # suggested prompt} other {Add # suggested prompts}}"
+      "open_sources": "Open the sources"
     },
     "actionsShort": {
       "track_topics": "Add",
@@ -31976,7 +31975,7 @@
       "connect_hubspot": "Connect",
       "see_integrations": "See",
       "add_prompts": "Add",
-      "review_first": "Review",
+      "review_first": "Suggestions",
       "add_competitors": "Add",
       "choose": "Choose",
       "open_shelf": "Open",
@@ -32038,7 +32037,6 @@
       "default": "Our pick to start with. Once your prompts' search data is in, we recommend from it."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# prompt suggestion ready} other {# prompt suggestions ready}}",
       "backToPlaybook": "Back to my playbook",
       "inProgress": "In progress",
       "seeSteps": "See this route’s steps",
@@ -32086,9 +32084,6 @@
       "assignedTo": "Assigned to {name}",
       "unassignDone": "No one has this step now",
       "assignFailed": "Couldn’t assign the step. Try again.",
-      "promptsAdded": "{count, plural, one {# prompt added} other {# prompts added}}",
-      "promptsAddFailed": "Couldn’t add the prompts. Try again.",
-      "promptsNoneLeft": "These suggestions were already added or dismissed.",
       "connectAbout": "Connect here. The step ticks itself once the connection is in.",
       "firstVisit": "· first AI visit {date}",
       "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes.",
@@ -32117,6 +32112,104 @@
         "name": "More sign-ups from AI",
         "about": "Get named in more AI answers about apps like yours, then turn the visits into sign-ups.",
         "measure": "Measured by: sign-ups from AI visits"
+      }
+    },
+    "fill": {
+      "title": "Fill your {count, plural, one {# free slot} other {# free slots}}",
+      "about": "We suggest how to split them over where your prompts come from. Change the numbers as you like; the total stays the same.",
+      "tomorrow": "Tomorrow",
+      "tomorrowNote": "Fan-outs and follow-up questions come from your own prompts’ answers, so we write them after the next daily run. Their slots are kept, not locked: you can use them for anything.",
+      "sources": {
+        "catalog": {
+          "name": "Your products",
+          "about": "Questions shoppers ask about your categories and products"
+        },
+        "keywords": {
+          "name": "Keywords and topics",
+          "about": "What people search on Google around your topics"
+        },
+        "own": {
+          "name": "Your own list",
+          "about": "Prompts you paste or upload in the next step"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Searches that already bring people to your site"
+        },
+        "fanout": {
+          "name": "ChatGPT fan-outs",
+          "about": "Searches ChatGPT runs while it answers your prompts"
+        },
+        "follow_up": {
+          "name": "Follow-up questions",
+          "about": "What ChatGPT offers to answer next"
+        }
+      },
+      "closed": {
+        "catalog": "No products connected yet",
+        "keywords": "No topics to write from yet",
+        "own": "Nothing to add now",
+        "gsc": "Not connected, or no searches to use yet",
+        "fanout": "No fan-outs to use yet",
+        "follow_up": "No follow-up questions to use yet"
+      },
+      "less": "Fewer from {source}",
+      "more": "More from {source}",
+      "reset": "Back to our split",
+      "next": "Next",
+      "back": "Back",
+      "splitFoot": "You review every prompt before it is tracked.",
+      "noFreeTitle": "No free slots",
+      "noFree": "Every prompt slot of your plan is in use. Pause a prompt to make room for another.",
+      "loading": "Opening…",
+      "loadFailed": "Couldn’t open your free slots",
+      "retry": "Try again",
+      "startFailed": "Couldn’t start. Try again.",
+      "busy": "A list is already being written for this brand.",
+      "ownTitle": "Your own list",
+      "ownAbout": "Paste up to {count, plural, one {# prompt} other {# prompts}}, one on each line. Slots you leave go to keywords and topics.",
+      "ownPlaceholder": "best running shoes for flat feet\nwhich running shoes last longest",
+      "ownFile": "Upload a file",
+      "ownBadFile": "Couldn’t read prompts from this file. Use an .xlsx, .csv or .txt file with one prompt in each row.",
+      "ownCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "ownOver": "{count, plural, one {# prompt} other {# prompts}}: we use the first {used}",
+      "ownSkip": "Skip",
+      "writingTitle": "Writing your list",
+      "writingAbout": "This takes a few minutes. You can close this window: the list waits for you on the Playbook.",
+      "written": "{count} of {total}",
+      "found": "{count, plural, one {# prompt} other {# prompts}}",
+      "state": {
+        "waiting": "Waiting",
+        "empty": "Nothing found",
+        "limit": "Monthly limit reached",
+        "failed": "Couldn’t be written"
+      },
+      "reviewTitle": "{count, plural, one {Review # prompt} other {Review # prompts}}",
+      "reviewAbout": "Untick the ones you don’t want. Only the ticked ones are tracked.",
+      "all": "All",
+      "restStay": "The others stay in Suggestions.",
+      "overFree": "{count, plural, one {You have # free slot} other {You have # free slots}}: the rest wait for a spot.",
+      "track": "Track {count}",
+      "again": "New split",
+      "tracked": "{count, plural, one {# prompt is now tracked} other {# prompts are now tracked}}",
+      "trackFailed": "Couldn’t track the prompts. Try again.",
+      "laterNote": "{count, plural, one {# more prompt comes} other {# more prompts come}} after the next daily run.",
+      "freeNote": "{count, plural, one {# slot stays free} other {# slots stay free}}: we found no more good questions, and a weak one would only fill the space.",
+      "limitNote": "Your plan’s monthly limit for writing prompts is reached.",
+      "failedNote": "Some prompts couldn’t be written. Start a new split to try again.",
+      "nothingTitle": "Nothing to review",
+      "nothing": "Every prompt of the last list has been decided on.",
+      "note": {
+        "free": "{count, plural, one {# free slot} other {# free slots}}",
+        "writing": "Your list is being written",
+        "ready": "{count, plural, one {# prompt ready to review} other {# prompts ready to review}}",
+        "tomorrow": "{count, plural, one {# prompt comes tomorrow} other {# prompts come tomorrow}}"
+      },
+      "button": {
+        "fill": "Fill",
+        "writing": "See",
+        "ready": "Review",
+        "tomorrow": "Change"
       }
     }
   },

@@ -31971,8 +31971,7 @@
       "connect_hubspot": "HubSpot verbinden",
       "see_integrations": "Andere Wege ansehen",
       "add_prompts": "Vorgeschlagene Prompts hinzufügen",
-      "review_first": "Erst prüfen",
-      "add_prompts_count": "{count, plural, one {# vorgeschlagenen Prompt hinzufügen} other {# vorgeschlagene Prompts hinzufügen}}",
+      "review_first": "Vorschläge ansehen",
       "add_competitors": "Vorgeschlagene Mitbewerber hinzufügen",
       "choose": "Auswählen",
       "open_shelf": "Regale öffnen",
@@ -32003,7 +32002,7 @@
       "connect_hubspot": "Verbinden",
       "see_integrations": "Ansehen",
       "add_prompts": "Hinzufügen",
-      "review_first": "Prüfen",
+      "review_first": "Vorschläge",
       "add_competitors": "Hinzufügen",
       "choose": "Wählen",
       "open_shelf": "Öffnen",
@@ -32065,7 +32064,6 @@
       "default": "Unsere Empfehlung für den Start. Sobald die Suchdaten Ihrer Prompts vorliegen, empfehlen wir auf deren Basis."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# Prompt-Vorschlag bereit} other {# Prompt-Vorschläge bereit}}",
       "backToPlaybook": "Zurück zu meinem Playbook",
       "inProgress": "Läuft",
       "seeSteps": "Schritte dieses Wegs ansehen",
@@ -32093,9 +32091,6 @@
       "assignedTo": "Zugewiesen an {name}",
       "unassignDone": "Niemand hat diesen Schritt mehr",
       "assignFailed": "Der Schritt konnte nicht zugewiesen werden. Versuchen Sie es erneut.",
-      "promptsAdded": "{count, plural, one {# Prompt hinzugefügt} other {# Prompts hinzugefügt}}",
-      "promptsAddFailed": "Die Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",
-      "promptsNoneLeft": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen.",
       "connectAbout": "Hier verbinden. Der Schritt hakt sich selbst ab, sobald die Verbindung steht.",
       "started": "Playbook gestartet",
       "startFailed": "Das Playbook konnte nicht gestartet werden. Versuchen Sie es erneut.",
@@ -32144,6 +32139,104 @@
         "name": "Mehr Anmeldungen aus KI",
         "about": "Werden Sie in mehr KI-Antworten zu Apps wie Ihrer genannt und machen Sie aus den Besuchen Anmeldungen.",
         "measure": "Gemessen an: Anmeldungen aus KI-Besuchen"
+      }
+    },
+    "fill": {
+      "title": "{count, plural, one {Ihren # freien Slot füllen} other {Ihre # freien Slots füllen}}",
+      "about": "Wir schlagen vor, wie Sie die Slots auf die Quellen Ihrer Prompts verteilen. Ändern Sie die Zahlen nach Wunsch, die Summe bleibt gleich.",
+      "tomorrow": "Morgen",
+      "tomorrowNote": "Fan-outs und Folgefragen stammen aus den Antworten auf Ihre eigenen Prompts. Deshalb schreiben wir sie nach dem nächsten täglichen Durchlauf. Ihre Slots sind reserviert, aber nicht gesperrt: Sie können sie für alles nutzen.",
+      "sources": {
+        "catalog": {
+          "name": "Ihre Produkte",
+          "about": "Fragen, die Käufer zu Ihren Kategorien und Produkten stellen"
+        },
+        "keywords": {
+          "name": "Keywords und Themen",
+          "about": "Wonach Menschen bei Google rund um Ihre Themen suchen"
+        },
+        "own": {
+          "name": "Ihre eigene Liste",
+          "about": "Prompts, die Sie im nächsten Schritt einfügen oder hochladen"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Suchanfragen, die schon Besucher auf Ihre Website bringen"
+        },
+        "fanout": {
+          "name": "ChatGPT-Fan-outs",
+          "about": "Suchen, die ChatGPT beim Beantworten Ihrer Prompts ausführt"
+        },
+        "follow_up": {
+          "name": "Folgefragen",
+          "about": "Was ChatGPT als Nächstes zu beantworten anbietet"
+        }
+      },
+      "closed": {
+        "catalog": "Noch keine Produkte verbunden",
+        "keywords": "Noch keine Themen als Grundlage",
+        "own": "Gerade nichts hinzuzufügen",
+        "gsc": "Nicht verbunden oder noch keine nutzbaren Suchanfragen",
+        "fanout": "Noch keine nutzbaren Fan-outs",
+        "follow_up": "Noch keine nutzbaren Folgefragen"
+      },
+      "less": "Weniger aus {source}",
+      "more": "Mehr aus {source}",
+      "reset": "Zurück zu unserer Aufteilung",
+      "next": "Weiter",
+      "back": "Zurück",
+      "splitFoot": "Sie prüfen jeden Prompt, bevor er getrackt wird.",
+      "noFreeTitle": "Keine freien Slots",
+      "noFree": "Alle Prompt-Slots Ihres Tarifs sind belegt. Pausieren Sie einen Prompt, um Platz für einen anderen zu schaffen.",
+      "loading": "Wird geöffnet…",
+      "loadFailed": "Ihre freien Slots konnten nicht geöffnet werden",
+      "retry": "Erneut versuchen",
+      "startFailed": "Der Start ist fehlgeschlagen. Versuchen Sie es erneut.",
+      "busy": "Für diese Marke wird bereits eine Liste geschrieben.",
+      "ownTitle": "Ihre eigene Liste",
+      "ownAbout": "Fügen Sie bis zu {count, plural, one {# Prompt} other {# Prompts}} ein, einen pro Zeile. Slots, die Sie frei lassen, gehen an Keywords und Themen.",
+      "ownPlaceholder": "beste laufschuhe für plattfüße\nwelche laufschuhe halten am längsten",
+      "ownFile": "Datei hochladen",
+      "ownBadFile": "Aus dieser Datei konnten keine Prompts gelesen werden. Verwenden Sie eine .xlsx-, .csv- oder .txt-Datei mit einem Prompt pro Zeile.",
+      "ownCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "ownOver": "{count, plural, one {# Prompt} other {# Prompts}}: Wir verwenden die ersten {used}",
+      "ownSkip": "Überspringen",
+      "writingTitle": "Ihre Liste wird geschrieben",
+      "writingAbout": "Das dauert einige Minuten. Sie können dieses Fenster schließen: Die Liste wartet im Playbook auf Sie.",
+      "written": "{count} von {total}",
+      "found": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "state": {
+        "waiting": "Wartet",
+        "empty": "Nichts gefunden",
+        "limit": "Monatslimit erreicht",
+        "failed": "Konnte nicht geschrieben werden"
+      },
+      "reviewTitle": "{count, plural, one {# Prompt prüfen} other {# Prompts prüfen}}",
+      "reviewAbout": "Entfernen Sie die Haken bei Prompts, die Sie nicht möchten. Nur angehakte werden getrackt.",
+      "all": "Alle",
+      "restStay": "Die anderen bleiben in den Vorschlägen.",
+      "overFree": "{count, plural, one {Sie haben # freien Slot} other {Sie haben # freie Slots}}: Die übrigen warten auf einen freien Platz.",
+      "track": "{count} tracken",
+      "again": "Neue Aufteilung",
+      "tracked": "{count, plural, one {# Prompt wird jetzt getrackt} other {# Prompts werden jetzt getrackt}}",
+      "trackFailed": "Die Prompts konnten nicht getrackt werden. Versuchen Sie es erneut.",
+      "laterNote": "{count, plural, one {# weiterer Prompt kommt} other {# weitere Prompts kommen}} nach dem nächsten täglichen Durchlauf.",
+      "freeNote": "{count, plural, one {# Slot bleibt frei} other {# Slots bleiben frei}}: Wir haben keine weiteren guten Fragen gefunden, und eine schwache würde nur den Platz füllen.",
+      "limitNote": "Das Monatslimit Ihres Tarifs für das Schreiben von Prompts ist erreicht.",
+      "failedNote": "Einige Prompts konnten nicht geschrieben werden. Starten Sie eine neue Aufteilung, um es erneut zu versuchen.",
+      "nothingTitle": "Nichts zu prüfen",
+      "nothing": "Über alle Prompts der letzten Liste ist entschieden.",
+      "note": {
+        "free": "{count, plural, one {# freier Slot} other {# freie Slots}}",
+        "writing": "Ihre Liste wird geschrieben",
+        "ready": "{count, plural, one {# Prompt zur Prüfung bereit} other {# Prompts zur Prüfung bereit}}",
+        "tomorrow": "{count, plural, one {# Prompt kommt morgen} other {# Prompts kommen morgen}}"
+      },
+      "button": {
+        "fill": "Füllen",
+        "writing": "Ansehen",
+        "ready": "Prüfen",
+        "tomorrow": "Ändern"
       }
     }
   },

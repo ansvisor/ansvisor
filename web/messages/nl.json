@@ -31967,8 +31967,7 @@
       "connect_hubspot": "HubSpot koppelen",
       "see_integrations": "Andere manieren bekijken",
       "add_prompts": "Voorgestelde prompts toevoegen",
-      "review_first": "Eerst bekijken",
-      "add_prompts_count": "{count, plural, one {# voorgesteld prompt toevoegen} other {# voorgestelde prompts toevoegen}}",
+      "review_first": "Suggesties bekijken",
       "add_competitors": "Voorgestelde concurrenten toevoegen",
       "choose": "Kiezen",
       "open_shelf": "De schappen openen",
@@ -31999,7 +31998,7 @@
       "connect_hubspot": "Koppelen",
       "see_integrations": "Bekijken",
       "add_prompts": "Toevoegen",
-      "review_first": "Controleren",
+      "review_first": "Suggesties",
       "add_competitors": "Toevoegen",
       "choose": "Kiezen",
       "open_shelf": "Openen",
@@ -32061,7 +32060,6 @@
       "default": "Onze keuze om mee te beginnen. Zodra de zoekdata van uw prompts binnen is, adviseren we op basis daarvan."
     },
     "page": {
-      "promptSuggestionsReady": "{count, plural, one {# promptsuggestie klaar} other {# promptsuggesties klaar}}",
       "backToPlaybook": "Terug naar mijn playbook",
       "inProgress": "Bezig",
       "seeSteps": "Stappen van deze route bekijken",
@@ -32089,9 +32087,6 @@
       "assignedTo": "Toegewezen aan {name}",
       "unassignDone": "Niemand heeft deze stap nu",
       "assignFailed": "De stap kon niet worden toegewezen. Probeer het opnieuw.",
-      "promptsAdded": "{count, plural, one {# prompt toegevoegd} other {# prompts toegevoegd}}",
-      "promptsAddFailed": "De prompts konden niet worden toegevoegd. Probeer het opnieuw.",
-      "promptsNoneLeft": "Deze suggesties zijn al toegevoegd of genegeerd.",
       "connectAbout": "Koppel het hier. De stap vinkt zichzelf af zodra de koppeling er is.",
       "started": "Playbook gestart",
       "startFailed": "De playbook kon niet worden gestart. Probeer het opnieuw.",
@@ -32140,6 +32135,104 @@
         "name": "Meer aanmeldingen uit AI",
         "about": "Word in meer AI-antwoorden over apps zoals de uwe genoemd en maak van de bezoeken aanmeldingen.",
         "measure": "Gemeten aan: aanmeldingen uit AI-bezoeken"
+      }
+    },
+    "fill": {
+      "title": "Vul uw {count, plural, one {# vrije slot} other {# vrije slots}}",
+      "about": "Wij stellen voor hoe u ze verdeelt over de bronnen van uw prompts. Pas de aantallen aan zoals u wilt, het totaal blijft gelijk.",
+      "tomorrow": "Morgen",
+      "tomorrowNote": "Fan-outs en vervolgvragen komen uit de antwoorden op uw eigen prompts, dus schrijven we ze na de volgende dagelijkse run. Hun slots zijn gereserveerd, niet vergrendeld: u kunt ze overal voor gebruiken.",
+      "sources": {
+        "catalog": {
+          "name": "Uw producten",
+          "about": "Vragen die kopers stellen over uw categorieën en producten"
+        },
+        "keywords": {
+          "name": "Zoekwoorden en onderwerpen",
+          "about": "Wat mensen op Google zoeken rond uw onderwerpen"
+        },
+        "own": {
+          "name": "Uw eigen lijst",
+          "about": "Prompts die u in de volgende stap plakt of uploadt"
+        },
+        "gsc": {
+          "name": "Search Console",
+          "about": "Zoekopdrachten die al mensen naar uw site brengen"
+        },
+        "fanout": {
+          "name": "ChatGPT-fan-outs",
+          "about": "Zoekopdrachten die ChatGPT uitvoert terwijl het uw prompts beantwoordt"
+        },
+        "follow_up": {
+          "name": "Vervolgvragen",
+          "about": "Wat ChatGPT aanbiedt om hierna te beantwoorden"
+        }
+      },
+      "closed": {
+        "catalog": "Nog geen producten gekoppeld",
+        "keywords": "Nog geen onderwerpen om uit te schrijven",
+        "own": "Nu niets toe te voegen",
+        "gsc": "Niet gekoppeld, of nog geen bruikbare zoekopdrachten",
+        "fanout": "Nog geen bruikbare fan-outs",
+        "follow_up": "Nog geen bruikbare vervolgvragen"
+      },
+      "less": "Minder uit {source}",
+      "more": "Meer uit {source}",
+      "reset": "Terug naar onze verdeling",
+      "next": "Volgende",
+      "back": "Terug",
+      "splitFoot": "U bekijkt elke prompt voordat die wordt gevolgd.",
+      "noFreeTitle": "Geen vrije slots",
+      "noFree": "Alle promptslots van uw abonnement zijn in gebruik. Pauzeer een prompt om ruimte te maken voor een andere.",
+      "loading": "Openen…",
+      "loadFailed": "Uw vrije slots konden niet worden geopend",
+      "retry": "Opnieuw proberen",
+      "startFailed": "Starten is niet gelukt. Probeer het opnieuw.",
+      "busy": "Er wordt al een lijst voor dit merk geschreven.",
+      "ownTitle": "Uw eigen lijst",
+      "ownAbout": "Plak maximaal {count, plural, one {# prompt} other {# prompts}}, één per regel. Slots die u overlaat, gaan naar zoekwoorden en onderwerpen.",
+      "ownPlaceholder": "beste hardloopschoenen voor platvoeten\nwelke hardloopschoenen gaan het langst mee",
+      "ownFile": "Bestand uploaden",
+      "ownBadFile": "Uit dit bestand konden geen prompts worden gelezen. Gebruik een .xlsx-, .csv- of .txt-bestand met één prompt per rij.",
+      "ownCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "ownOver": "{count, plural, one {# prompt} other {# prompts}}: we gebruiken de eerste {used}",
+      "ownSkip": "Overslaan",
+      "writingTitle": "Uw lijst wordt geschreven",
+      "writingAbout": "Dit duurt een paar minuten. U kunt dit venster sluiten: de lijst wacht op u in het Playbook.",
+      "written": "{count} van {total}",
+      "found": "{count, plural, one {# prompt} other {# prompts}}",
+      "state": {
+        "waiting": "Wacht",
+        "empty": "Niets gevonden",
+        "limit": "Maandlimiet bereikt",
+        "failed": "Schrijven is niet gelukt"
+      },
+      "reviewTitle": "{count, plural, one {# prompt bekijken} other {# prompts bekijken}}",
+      "reviewAbout": "Vink uit wat u niet wilt. Alleen de aangevinkte prompts worden gevolgd.",
+      "all": "Alle",
+      "restStay": "De andere blijven in Suggesties.",
+      "overFree": "{count, plural, one {U hebt # vrij slot} other {U hebt # vrije slots}}: de rest wacht op een plek.",
+      "track": "{count} volgen",
+      "again": "Nieuwe verdeling",
+      "tracked": "{count, plural, one {# prompt wordt nu gevolgd} other {# prompts worden nu gevolgd}}",
+      "trackFailed": "De prompts konden niet worden gevolgd. Probeer het opnieuw.",
+      "laterNote": "{count, plural, one {Er komt nog # prompt} other {Er komen nog # prompts}} na de volgende dagelijkse run.",
+      "freeNote": "{count, plural, one {# slot blijft vrij} other {# slots blijven vrij}}: we vonden geen goede vragen meer, en een zwakke zou alleen de ruimte vullen.",
+      "limitNote": "De maandlimiet van uw abonnement voor het schrijven van prompts is bereikt.",
+      "failedNote": "Sommige prompts konden niet worden geschreven. Start een nieuwe verdeling om het opnieuw te proberen.",
+      "nothingTitle": "Niets te bekijken",
+      "nothing": "Over alle prompts van de laatste lijst is beslist.",
+      "note": {
+        "free": "{count, plural, one {# vrij slot} other {# vrije slots}}",
+        "writing": "Uw lijst wordt geschreven",
+        "ready": "{count, plural, one {# prompt klaar om te bekijken} other {# prompts klaar om te bekijken}}",
+        "tomorrow": "{count, plural, one {# prompt komt morgen} other {# prompts komen morgen}}"
+      },
+      "button": {
+        "fill": "Vullen",
+        "writing": "Bekijken",
+        "ready": "Nakijken",
+        "tomorrow": "Wijzigen"
       }
     }
   },

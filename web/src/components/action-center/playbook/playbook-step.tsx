@@ -15,10 +15,10 @@ import { cn } from '@/lib/utils';
 import { oneMainButton, playbookColumnOf } from '@/lib/playbooks/board';
 import {
   AddCompetitorsButton,
-  AddPromptsButton,
+  FillPromptsButton,
   ConnectButton,
   EditorButton,
-  PromptSuggestionsNote,
+  PromptFillNote,
   StepAssignPicker,
   useActionLabel,
   useAssigneeName,
@@ -255,8 +255,11 @@ export function PlaybookStepRow({
         ) : null
       }
     >
-      {!complete && actions.some((action) => action.kind === 'add_prompts') && (
-        <PromptSuggestionsNote className="block ps-14 pe-3 pb-2.5 text-[13px] font-medium text-foreground/80" />
+      {!complete && canManage && (
+        <PromptFillNote
+          step={step}
+          className="block ps-14 pe-3 pb-2.5 text-[13px] font-medium text-foreground/80"
+        />
       )}
     </ActionRow>
   );
@@ -295,7 +298,7 @@ export function StepButton({
   if (action.kind === 'assign') return <StepAssignPicker step={step} />;
   const link = <StepLink action={action} agentsOn={agentsOn} onOpen={onOpen} short={short} />;
   if (action.kind === 'add_prompts')
-    return <AddPromptsButton primary={!!action.primary} fallback={link} short={short} />;
+    return <FillPromptsButton step={step} primary={!!action.primary} fallback={link} />;
   if (action.kind === 'add_competitors')
     return <AddCompetitorsButton primary={!!action.primary} fallback={link} short={short} />;
   if (action.kind === 'connect')
