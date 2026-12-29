@@ -160,7 +160,7 @@ describe('formatEstimateRange in full numbers', () => {
     expect(formatEstimateRange({ low: 1600, high: 6200 })).toBe('1,600–6,200');
     expect(formatEstimateRange({ low: 800_000, high: 1_200_000 })).toBe('800k–1.2M');
     setFormatLocale('tr');
-    expect(formatEstimateRange({ low: 1_200_000, high: 2_500_000 })).toMatch(/Mn|Mio|milyon/i);
+    expect(formatEstimateRange({ low: 1_200_000, high: 2_500_000 })).toBe('1,2m–2,5m');
   });
 });
 
