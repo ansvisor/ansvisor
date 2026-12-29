@@ -99,7 +99,7 @@ const TAB_SOURCES: Record<string, TabSource> = {
     name: 'the Site Audit page’s tabs (TabsTrigger values)',
     reachable: () => {
       const page = read(join(DASHBOARD, 'audit/page.tsx'));
-      return [...page.matchAll(/<TabsTrigger value="(\w+)"/g)].map(([, value]) =>
+      return [...page.matchAll(/<TabsTrigger\s+value="(\w+)"/g)].map(([, value]) =>
         value === 'overview' ? '/dashboard/audit' : `/dashboard/audit?tab=${value}`,
       );
     },
