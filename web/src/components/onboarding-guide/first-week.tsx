@@ -222,6 +222,11 @@ function Week({ brandId }: { brandId: string }) {
             );
           })}
         </ol>
+        {step && !allDone && (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums @2xl:hidden">
+            {steps.indexOf(step) + 1} / {steps.length}
+          </span>
+        )}
         <Button size="sm" className="shrink-0" onClick={() => (allDone ? hide('finish') : goOn())}>
           {allDone ? t('finish') : onPage ? t('next') : t('continue')}
           {!allDone && <ArrowRight className="rtl:rotate-180" data-icon="inline-end" />}
