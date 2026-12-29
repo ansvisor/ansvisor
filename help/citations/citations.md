@@ -152,7 +152,7 @@ It needs 14 days of tracking. With 24h or 7d it reads the last 28 days.
 
 ## Rising pages
 
-**Rising** lists the pages whose citations at least doubled in the last 7 tracking days, against the 7 before them. A page needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't look like a rise.
+**Rising** lists the pages whose citations at least doubled in the last 7 tracking days, against the 7 before them. A page needs at least 5 citations on 3 days. Only prompts asked in both weeks count, so adding prompts doesn't look like a rise. When a platform starts citing more pages in every answer, that isn't one either.
 
 - **New**: first cited in this period.
 - **Rising**: cited more than the week before.

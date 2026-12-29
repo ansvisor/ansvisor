@@ -23998,7 +23998,7 @@
       "readError": "Die steigenden Seiten konnten nicht geladen werden",
       "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit mehr Zitationen · {yours} eigene",
       "summaryNone": "Keine Seite hat Zitationen gewonnen",
-      "method": "Eine Seite erscheint, wenn sich ihre Zitationen in den letzten 7 Tracking-Tagen gegenüber den 7 davor mindestens verdoppelt haben. Nötig sind mindestens 5 Zitationen an 3 Tagen. Es zählen nur Prompts, die in beiden Wochen gestellt wurden; neue Prompts wirken also nicht wie ein Anstieg. Verglichen wird auch pro Antwort. Neu: in diesem Zeitraum erstmals zitiert. Erholt sich: steigt, liegt aber noch unter der besten früheren Woche. Gelesen aus den Zitationen, die Ansvisor bereits speichert.",
+      "method": "Eine Seite erscheint, wenn sich ihre Zitationen in den letzten 7 Tracking-Tagen gegenüber den 7 davor mindestens verdoppelt haben. Nötig sind mindestens 5 Zitationen an 3 Tagen. Es zählen nur Prompts, die in beiden Wochen gestellt wurden; neue Prompts wirken also nicht wie ein Anstieg. Zitiert eine Plattform in jeder Antwort mehr Seiten, gilt auch das nicht als Anstieg. Neu: in diesem Zeitraum erstmals zitiert. Erholt sich: steigt, liegt aber noch unter der besten früheren Woche. Gelesen aus den Zitationen, die Ansvisor bereits speichert.",
       "promptFilterBody": "Entferne den Prompt-Filter, um zu sehen, welche Seiten Zitationen gewonnen haben.",
       "empty": "Bei keiner Seite haben sich die Zitationen in der letzten Woche verdoppelt",
       "emptyBody": "Eine Seite erscheint hier, sobald KI sie mindestens doppelt so oft wie in der Vorwoche und mindestens 5-mal zitiert.",

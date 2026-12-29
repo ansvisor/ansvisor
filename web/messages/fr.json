@@ -23998,7 +23998,7 @@
       "readError": "Impossible de charger les pages en hausse",
       "summary": "{pages, plural, one {# page a gagné} other {# pages ont gagné}} des citations · {yours} à vous",
       "summaryNone": "Aucune page n'a gagné de citations",
-      "method": "Une page apparaît quand ses citations ont au moins doublé sur les 7 derniers jours de suivi par rapport aux 7 précédents. Il faut au moins 5 citations sur 3 jours. Seuls comptent les prompts posés les deux semaines : ajouter des prompts ne passe pas pour une hausse, et les citations sont aussi comparées par réponse. Nouvelle : citée pour la première fois sur la période. En reprise : en hausse, mais encore sous sa meilleure semaine précédente. Lu à partir des citations déjà enregistrées par Ansvisor.",
+      "method": "Une page apparaît quand ses citations ont au moins doublé sur les 7 derniers jours de suivi par rapport aux 7 précédents. Il faut au moins 5 citations sur 3 jours. Seuls comptent les prompts posés les deux semaines : ajouter des prompts ne passe pas pour une hausse, pas plus qu'une plateforme qui cite davantage de pages dans chaque réponse. Nouvelle : citée pour la première fois sur la période. En reprise : en hausse, mais encore sous sa meilleure semaine précédente. Lu à partir des citations déjà enregistrées par Ansvisor.",
       "promptFilterBody": "Retirez le filtre de prompt pour voir les pages qui ont gagné des citations.",
       "empty": "Aucune page n'a doublé ses citations la dernière semaine",
       "emptyBody": "Une page apparaît ici dès que l'IA la cite au moins deux fois plus que la semaine précédente, et au moins 5 fois.",

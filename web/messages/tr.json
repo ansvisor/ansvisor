@@ -23986,7 +23986,7 @@
       "readError": "Yükselen sayfalar yüklenemedi",
       "summary": "{pages} sayfa atıf kazandı · {yours} tanesi sizin",
       "summaryNone": "Atıf kazanan sayfa yok",
-      "method": "Bir sayfa, atıfları son 7 takip gününde önceki 7 güne göre en az iki katına çıktığında listelenir. 3 günde en az 5 atıf olmalı. Yalnız iki haftada da sorulan promptlar sayılır; prompt eklemek yükseliş gibi görünmez. Atıflar cevap başına da karşılaştırılır. Yeni: bu dönemde ilk kez atıf aldı. Toparlıyor: artıyor, ama daha önceki en iyi haftasının altında. Ansvisor'ın zaten sakladığı atıflardan okunur.",
+      "method": "Bir sayfa, atıfları son 7 takip gününde önceki 7 güne göre en az iki katına çıktığında listelenir. 3 günde en az 5 atıf olmalı. Yalnız iki haftada da sorulan promptlar sayılır; prompt eklemek yükseliş gibi görünmez. Bir platformun her cevapta daha çok sayfaya atıf vermesi de yükseliş sayılmaz. Yeni: bu dönemde ilk kez atıf aldı. Toparlıyor: artıyor, ama daha önceki en iyi haftasının altında. Ansvisor'ın zaten sakladığı atıflardan okunur.",
       "promptFilterBody": "Atıf kazanan sayfaları görmek için prompt filtresini kaldırın.",
       "empty": "Son haftada atıfı iki katına çıkan sayfa yok",
       "emptyBody": "AI bir sayfaya önceki haftanın en az iki katı ve en az 5 kez atıf yaptığında sayfa burada listelenir.",

@@ -43,3 +43,25 @@ describe('00782 citation rise', () => {
     expect(SQL).toMatch(/where a\.in_now and a\.in_prev group by/);
   });
 });
+
+describe('00783 a platform that cites more is no rise', () => {
+  const name = readdirSync(dir).find((each) => each.startsWith('00783_'))!;
+  const NEXT = readFileSync(`${dir}/${name}`, 'utf8')
+    .replace(/--[^\n]*/g, '')
+    .replace(/\s+/g, ' ');
+
+  it('changes the list only, still for the brand’s own people', () => {
+    expect(NEXT.match(/create or replace function public\.\w+/g)).toEqual([
+      'create or replace function public.citation_url_rise',
+    ]);
+    expect(NEXT).toMatch(/not public\.can_access_brand\(p_brand_id\) then return null;/);
+    expect(NEXT).toMatch(/revoke execute on function [^;]* from public, anon;/);
+    expect(NEXT).toMatch(/where a\.in_now and a\.in_prev/);
+  });
+
+  it('weighs each page by its platforms’ own citations in the two weeks', () => {
+    expect(NEXT).toMatch(/having sum\(a\.level\) >= greatest\(p_min_citations, 1\)/);
+    // Not a whole-number division, which would make every share 0 or 1.
+    expect(NEXT).toMatch(/least\(1, coalesce\([^/]*::numeric \/ nullif/);
+  });
+});

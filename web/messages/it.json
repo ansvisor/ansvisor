@@ -23994,7 +23994,7 @@
       "readError": "Impossibile caricare le pagine in crescita",
       "summary": "{pages, plural, one {# pagina ha guadagnato} other {# pagine hanno guadagnato}} citazioni · {yours} tue",
       "summaryNone": "Nessuna pagina ha guadagnato citazioni",
-      "method": "Una pagina compare quando le sue citazioni sono almeno raddoppiate negli ultimi 7 giorni di monitoraggio rispetto ai 7 precedenti. Servono almeno 5 citazioni in 3 giorni. Contano solo i prompt chiesti in entrambe le settimane, quindi aggiungere prompt non sembra una crescita, e le citazioni sono confrontate anche per risposta. Nuova: citata per la prima volta nel periodo. In ripresa: cresce, ma è ancora sotto la sua migliore settimana precedente. Letto dalle citazioni che Ansvisor già salva.",
+      "method": "Una pagina compare quando le sue citazioni sono almeno raddoppiate negli ultimi 7 giorni di monitoraggio rispetto ai 7 precedenti. Servono almeno 5 citazioni in 3 giorni. Contano solo i prompt chiesti in entrambe le settimane, quindi aggiungere prompt non sembra una crescita, e nemmeno una piattaforma che cita più pagine in ogni risposta. Nuova: citata per la prima volta nel periodo. In ripresa: cresce, ma è ancora sotto la sua migliore settimana precedente. Letto dalle citazioni che Ansvisor già salva.",
       "promptFilterBody": "Rimuovi il filtro prompt per vedere quali pagine hanno guadagnato citazioni.",
       "empty": "Nessuna pagina ha raddoppiato le citazioni nell'ultima settimana",
       "emptyBody": "Una pagina compare qui quando l'IA la cita almeno il doppio della settimana prima, e almeno 5 volte.",

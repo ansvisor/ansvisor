@@ -9,8 +9,11 @@ import { DECAY_MIN_PEAK_CITATIONS, DECAY_MIN_PEAK_DAYS, DECAY_WINDOW_DAYS } from
  *     falling again still looked like rising.)
  *   - Only prompts asked in both weeks count, which the read sees to
  *     (citation_url_rise): prompts added in between bring citations of their own.
- *   - A page rose when its citations grew RISE_MIN_GROWTH times or more, both
- *     as a count and per answer, with at least 5 citations on 3 days now.
+ *   - A platform may start citing more pages in every answer (ChatGPT went from
+ *     about 3 to 12 in a day). The read (00783) also counts the page's citations
+ *     now at each platform's level of the week before: the page's `level`.
+ *   - A page rose when its level is RISE_MIN_GROWTH times its citations of the
+ *     week before or more, and at least 5, on 3 days now.
  *
  * It is 'new' when nothing cited it earlier in the period, 'recovering' when
  * it was cited clearly more in an earlier week of the period, else 'rising'.
@@ -35,9 +38,6 @@ export interface RiseWeeks {
   /** The first days of the two weeks, 'YYYY-MM-DD'. */
   prevFrom: string;
   nowFrom: string;
-  /** The answers compared in each. */
-  prevAnswers: number;
-  nowAnswers: number;
 }
 
 /**
@@ -45,11 +45,13 @@ export interface RiseWeeks {
  *
  * @param trackedDays the period's days with answers, oldest first
  * @param cited the page's citations by day
+ * @param level its citations now, at the platforms' level of the week before
  */
 export function pageRise(
   trackedDays: string[],
   cited: Map<string, number>,
   weeks: RiseWeeks,
+  level: number,
 ): RiseResult | null {
   let now = 0;
   let nowDays = 0;
@@ -64,10 +66,8 @@ export function pageRise(
       if (day >= weeks.prevFrom) prev += count;
     }
   }
-  if (now < DECAY_MIN_PEAK_CITATIONS || nowDays < DECAY_MIN_PEAK_DAYS) return null;
-  if (now < RISE_MIN_GROWTH * prev) return null;
-  // The same, per answer: now ÷ answers against prev ÷ answers.
-  if (now * weeks.prevAnswers < RISE_MIN_GROWTH * prev * weeks.nowAnswers) return null;
+  if (level < DECAY_MIN_PEAK_CITATIONS || nowDays < DECAY_MIN_PEAK_DAYS) return null;
+  if (level < RISE_MIN_GROWTH * prev) return null;
   if (before === 0) return { status: 'new', now, prev };
 
   const earlier = trackedDays.filter((day) => day < weeks.nowFrom);
