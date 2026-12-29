@@ -23758,6 +23758,8 @@
         "pagesLoading": "Reading the pages…",
         "pagesFailed": "Couldn't read the pages.",
         "noPages": "No pages to show here.",
+        "showing": "First {shown} of {total} pages",
+        "siteOnly": "The answer gave only the site, not the page",
         "lead": "When AI names {competitor} and not {brand}, it relies on these sites most.",
         "leadAny": "When AI names a competitor and not {brand}, it relies on these sites most.",
         "ask": "AI cites {domain} in {count, plural, one {# answer that names} other {# answers that name}} {competitor} and not {brand}. Which prompts are these, and what should I do first on this site?",

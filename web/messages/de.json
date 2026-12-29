@@ -23783,6 +23783,8 @@
         "pagesLoading": "Seiten werden gelesen…",
         "pagesFailed": "Die Seiten konnten nicht gelesen werden.",
         "noPages": "Hier gibt es keine Seiten.",
+        "showing": "Die ersten {shown} von {total} Seiten",
+        "siteOnly": "Die Antwort nannte nur die Website, nicht die Seite",
         "lead": "Wenn KI {competitor} und nicht {brand} nennt, stützt sie sich am meisten auf diese Websites.",
         "leadAny": "Wenn KI einen Wettbewerber und nicht {brand} nennt, stützt sie sich am meisten auf diese Websites.",
         "ask": "KI zitiert {domain} in {count, plural, one {# Antwort, die {competitor} und nicht {brand} nennt} other {# Antworten, die {competitor} und nicht {brand} nennen}}. Welche Prompts sind das, und was sollte ich auf dieser Website zuerst tun?",

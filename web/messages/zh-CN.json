@@ -23727,6 +23727,8 @@
         "pagesLoading": "正在读取页面…",
         "pagesFailed": "无法读取页面。",
         "noPages": "此处没有可显示的页面。",
+        "showing": "共 {total} 个页面，显示前 {shown} 个",
+        "siteOnly": "回答只给出了网站，没有给出具体页面",
         "lead": "当 AI 提及 {competitor} 而未提及 {brand} 时,最依赖这些网站。",
         "leadAny": "当 AI 提及竞争对手而未提及 {brand} 时,最依赖这些网站。",
         "ask": "AI 在 {count, plural, other {# 条}}提及 {competitor} 但未提及 {brand} 的回答中引用了 {domain}。这些是哪些 Prompt?我应该先在这个网站上做什么?",

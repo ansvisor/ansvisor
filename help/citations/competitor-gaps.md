@@ -26,17 +26,17 @@ A site is listed from two answers without you.
 
 ## The pages on a site
 
-Click a site to open the pages AI cites on it, each with a link to that exact page. On YouTube each video is one row, however its address was written. Each page says whether you're in the answers that cite it:
+Click a site to open the pages AI cites on it, each linked to that exact page. A page or a video is one row, however its address was written. Rows with only a site's address come last: the answer didn't name the page. Each page says whether you're in the answers that cite it:
 
 - **You're missing**: a competitor is named in them and you never are;
 - **Sometimes there**: you're in some of them;
 - **You're there**: you're in all of them.
 
-This is read from the answers, not from the text on the page or in the video. Click the prompt count to see the prompts behind a page.
+This is read from the answers, not from the page or video itself. Click the prompt count to see its prompts.
 
 **Pages**, at the right above the table, lists the pages of every site shown in one list, up to 100 of each kind. Pick **You're missing** to see where to start.
 
-One answer can cite two pages of a site, so the pages can add up to more than the site's number.
+One answer can cite two pages, so they can add up to more than the site's number.
 
 ## All competitors
 

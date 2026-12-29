@@ -23771,6 +23771,8 @@
         "pagesLoading": "Adresler okunuyor…",
         "pagesFailed": "Adresler okunamadı.",
         "noPages": "Burada gösterilecek adres yok.",
+        "showing": "{total} adresten ilk {shown} tanesi",
+        "siteOnly": "Cevap yalnız siteyi gösterdi, sayfayı vermedi",
         "lead": "Yapay zekâ {competitor} markasını anıp {brand} markasını anmadığında en çok bu sitelere dayanıyor.",
         "leadAny": "Yapay zekâ bir rakibi anıp {brand} markasını anmadığında en çok bu sitelere dayanıyor.",
         "ask": "Yapay zekâ, {competitor} markasını anıp {brand} markasını anmayan {count, plural, one {# yanıtta} other {# yanıtta}} {domain} sitesine atıf yapıyor. Bunlar hangi Prompt'lar ve bu sitede önce ne yapmalıyım?",

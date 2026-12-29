@@ -23754,6 +23754,8 @@
         "pagesLoading": "페이지를 읽는 중…",
         "pagesFailed": "페이지를 읽지 못했습니다.",
         "noPages": "표시할 페이지가 없습니다.",
+        "showing": "페이지 {total}개 중 처음 {shown}개",
+        "siteOnly": "답변에 사이트만 있고 페이지는 없습니다",
         "lead": "AI가 {competitor}은(는) 언급하고 {brand}은(는) 언급하지 않을 때 가장 많이 의존하는 사이트입니다.",
         "leadAny": "AI가 경쟁사는 언급하고 {brand}은(는) 언급하지 않을 때 가장 많이 의존하는 사이트입니다.",
         "ask": "AI가 {competitor}은(는) 언급하고 {brand}은(는) 언급하지 않은 답변 {count, plural, other {#개}}에서 {domain}을(를) 인용합니다. 어떤 Prompt이고, 이 사이트에서 먼저 무엇을 해야 하나요?",
