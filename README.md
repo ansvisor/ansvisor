@@ -397,17 +397,65 @@ Set `IS_CLOUD=false` (default) in `server/.env` and `NEXT_PUBLIC_IS_CLOUD=false`
 
 ## Project Structure
 
+```mermaid
+flowchart LR
+  subgraph Clients
+    B["Browser"]
+    AI["API & MCP clients"]
+  end
+
+  subgraph App["Ansvisor"]
+    W["web/ (Next.js App Router)<br/>Dashboard UI, /api/v1, /api/mcp"]
+    S["server/ (Express API)<br/>Tracking jobs, audits, cron"]
+    DB[("supabase/<br/>Postgres, RLS, Auth")]
+    C["Daily tracking cron<br/>(web/src/app/api/cron or server/)"]
+  end
+
+  subgraph External
+    E["AI answer engines"]
+    H["Outgoing webhooks"]
+  end
+
+  B --> W
+  AI -->|"/api/v1, /api/mcp"| W
+  W -->|"HTTP (NEXT_PUBLIC_API_URL)"| S
+  W -->|"Auth, RLS & service role"| DB
+  S -->|"Service role & jobs"| DB
+  C -->|"CRON_SECRET"| S
+  S -->|"Tracked prompts"| E
+  E -.->|"Callbacks / results"| S
+  S -.->|"JSON events (X-Webhook-Secret)"| H
+```
+
+For a deeper walkthrough of request paths, tracking schedules, and data boundaries, see [Architecture](docs/concepts/architecture.mdx) and [Data flows and residency](docs/self-host/data-flows.mdx).
+
 ```
 ansvisor/
-├── web/                 # Next.js 16 frontend (TypeScript)
-├── server/              # Express backend (Node.js ESM)
-├── supabase/            # Database migrations and config
-├── scripts/             # Version management tooling
-├── deploy/helm/         # Helm chart for Kubernetes
-├── docker-compose.yml   # Containerized deployment
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-└── LICENSE
+├── web/                 # Next.js 16 frontend, dashboard UI, /api/v1, /api/mcp, /api/oauth, /api/cron
+├── server/              # Express backend (Node.js ESM): API routes, tracking jobs, cron, webhooks, connectors
+├── supabase/            # Postgres migrations, consolidated schema.sql, seed.sql and CLI config
+├── docs/                # Mintlify documentation site (docs.ansvisor.com)
+├── help/                # Product help articles that Chat answers from (one file per feature/task)
+├── whats-new/           # Short release notes surfaced in Chat Home and monthly summaries
+├── skills/              # Ready-made agent skills for Chat and external AI coding tools
+├── integrations/        # Companion apps, relays, extensions, CLI, n8n, BI templates and API collections
+├── packages/            # Standalone packages (e.g. @ansvisor/audit offline HTML audit CLI/library)
+├── builder-kit/         # AI search kit generator (prompts, rules and checklists for site builders)
+├── datasets/            # Open sample dataset (CSV) for exploring AI visibility data
+├── prompts/             # Community prompt library YAML files grouped by industry
+├── scripts/             # Quickstart, link checker, version management and release scripts
+├── deploy/              # Deployment manifests (Helm chart for Kubernetes in deploy/helm/)
+├── .devcontainer/       # Dev Container / GitHub Codespaces setup
+├── .github/             # CI/CD workflows, issue/PR templates, Dependabot and README assets
+├── docker-compose.yml   # Local containerized setup for web and server
+├── render.yaml          # Render Blueprint for self-hosted web and server deployments
+├── package.json         # Root scripts for version checking and bumping
+├── CLAUDE.md            # Repository engineering rules distilled from production incidents
+├── CONNECTORS.md        # Guide for adding store and marketplace catalog connectors
+├── CONTRIBUTING.md      # Development setup, conventions and pull request guidelines
+├── CHANGELOG.md         # Release history
+├── SECURITY.md          # Private vulnerability reporting policy
+└── LICENSE              # MIT license
 ```
 
 ## Tech Stack
