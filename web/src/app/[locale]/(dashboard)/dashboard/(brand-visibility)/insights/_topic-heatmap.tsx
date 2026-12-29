@@ -10,16 +10,21 @@ import { numberFormat } from '@/lib/number-format';
 import { HEAT_PILL, amberHeat } from '@/lib/heat-pill';
 import { topicHeatmap, type TopicCompetitors } from '@/lib/insights-topics';
 import { TONE_TEXT } from './kpi-format';
+import { useRowsBeside } from './_rows-beside';
 
-/** Rows shown before "Show all". */
+/** Rows shown before "Show all", at least: more when the card beside is taller. */
 const VISIBLE_ROWS = 6;
+/** The height of "Show all" with its margin. */
+const SHOW_ALL_HEIGHT = 32;
 
 /**
  * "Topics vs competitors" (VIS-010), as in the v2 mockup: a row per topic,
  * a column for you and each competitor on the trend (pinned, or the
  * strongest four), each cell the topic's Visibility score as an amber pill,
  * stronger the higher it is (the same pills as You vs. rivals, owner 21 Dec
- * 2026), and the gap to the topic's leader. A cell opens the topic.
+ * 2026), and the gap to the topic's leader. A cell opens the topic. The card
+ * is as tall as the one beside it, and shows the topics that fit there (owner,
+ * 29 Dec 2026).
  */
 export function TopicHeatmap({
   topics,
@@ -46,11 +51,12 @@ export function TopicHeatmap({
     topics,
     columns.map((c) => c.key),
   );
-  const shown = expanded ? rows : rows.slice(0, VISIBLE_ROWS);
+  const { card, body, fit } = useRowsBeside(rows.length, VISIBLE_ROWS, SHOW_ALL_HEIGHT);
+  const visible = expanded ? rows.length : fit;
   // Against the best score of every row, so folding doesn't shift the pills.
   const max = Math.max(0, ...rows.flatMap((r) => r.scores));
   return (
-    <Card className={className}>
+    <Card ref={card} className={cn('self-stretch', className)}>
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
@@ -87,9 +93,16 @@ export function TopicHeatmap({
               </th>
             </tr>
           </thead>
-          <tbody>
-            {shown.map((row) => (
-              <tr key={row.topicId} className="border-b last:border-b-0">
+          <tbody ref={body}>
+            {rows.map((row, place) => (
+              <tr
+                key={row.topicId}
+                hidden={place >= visible}
+                className={cn(
+                  'border-b',
+                  place === Math.min(visible, rows.length) - 1 && 'border-b-0',
+                )}
+              >
                 <td className="py-1.5 pe-3 font-medium" title={row.name}>
                   {/* The whole name, broken between words: one line cut a
                       long topic to "AI visibility softwa…" on a narrow card. */}
@@ -141,7 +154,7 @@ export function TopicHeatmap({
             ))}
           </tbody>
         </table>
-        {rows.length > VISIBLE_ROWS && (
+        {rows.length > fit && (
           <button
             type="button"
             onClick={() => setExpandedFor(expanded ? null : topics)}

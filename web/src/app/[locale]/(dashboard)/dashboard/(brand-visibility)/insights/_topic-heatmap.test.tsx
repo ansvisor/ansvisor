@@ -114,4 +114,74 @@ describe('TopicHeatmap', () => {
     const strengths = cells.map((c) => Number(/(\d+)%/.exec(c.style.backgroundColor)?.[1]));
     expect(Math.max(...strengths)).toBe(60);
   });
+
+  describe('beside a taller card', () => {
+    const many = Array.from({ length: 24 }, (_, i) => ({
+      ...topics[0],
+      topicId: `m${i}`,
+      name: `Topic ${i}`,
+    }));
+    const box = (top: number, height: number) => ({ top, height, bottom: top + height }) as DOMRect;
+    const shownRows = () =>
+      [...container.querySelectorAll<HTMLTableRowElement>('tbody tr')].filter((r) => !r.hidden);
+    /** The table starts 100px down its card; a row is 40px. */
+    const place = (besideTop: number, besideHeight: number) => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.dataset.beside !== undefined) return box(besideTop, besideHeight);
+        if (this.tagName === 'TBODY') return box(100, 0);
+        if (this.tagName === 'TR') {
+          const rows = [...this.parentElement!.children] as HTMLTableRowElement[];
+          const before = rows.slice(0, rows.indexOf(this as HTMLTableRowElement));
+          return box(100 + 40 * before.filter((r) => !r.hidden).length, this.hidden ? 0 : 40);
+        }
+        return box(0, 0);
+      });
+    };
+    const render = (list: TopicCompetitors[]) =>
+      act(() =>
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <div data-beside="" />
+            <TopicHeatmap topics={list} columns={[{ key: 'you', name: 'Hoka' }]} />
+          </NextIntlClientProvider>,
+        ),
+      );
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('shows the topics that fit down to its bottom, and Show all the rest', () => {
+      place(0, 700);
+      render(many);
+      // 700 less 32 for the button: 14 rows of 40 under the 100 above them.
+      expect(shownRows()).toHaveLength(14);
+      const all = [...container.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Show all 24',
+      )!;
+      act(() => all.click());
+      expect(shownRows()).toHaveLength(24);
+    });
+
+    it('needs no button when every topic fits, and keeps six under each other', () => {
+      place(0, 700);
+      render(many.slice(0, 15));
+      expect(shownRows()).toHaveLength(15);
+      expect(container.textContent).not.toContain('Show all');
+
+      act(() => root.render(null));
+      place(-900, 700);
+      render(many);
+      expect(shownRows()).toHaveLength(6);
+    });
+  });
 });

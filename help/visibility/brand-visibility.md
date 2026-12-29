@@ -206,7 +206,7 @@ Prompts whose intent hasn't been read yet have no stage; the card counts them. W
 
 ## Topics you win and lose
 
-**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, each a gold pill that grows stronger the higher the score, as in **You vs. rivals**. The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics you win and lose** has one row per topic, with your score and the score of each competitor on the trend, each a gold pill that grows stronger the higher the score, as in **You vs. rivals**. The last column, **Gap to leader**, shows how far you trail the topic's leader, or **Lead** when you lead. Click a topic to open its page. The card is as tall as **Share of funnel** beside it and shows the topics that fit; **Show all** opens the rest.
 
 The **AI model** choice at the top right of this card and of **Share of funnel** is the page's own filter: pick ChatGPT there and the whole tab shows ChatGPT, with the card still in front of you.
 
