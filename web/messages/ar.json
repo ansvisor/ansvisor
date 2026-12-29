@@ -26940,7 +26940,6 @@
         "slots": "تتبع إضافي لـ {platform}",
         "slotsCount": "{slots} slots",
         "remove": "إزالة {item}",
-        "discount": "خصم الكمية {percent}% على التتبع الإضافي، مشمول في الأسعار أعلاه.",
         "discountDrops": "ينخفض خصم الكمية من {from}% إلى {to}%، لذلك ترتفع الأسعار أعلاه.",
         "brands": "{count, plural, zero {# علامة تجارية} one {علامة تجارية واحدة} two {علامتان تجاريتان} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}} · {price} لكل واحدة",
         "total": "الإجمالي {interval, select, year {السنوي} other {الشهري}} اعتبارًا من التجديد التالي <b>{price}</b>",

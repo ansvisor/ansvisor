@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ExternalLink, Info } from 'lucide-react';
+import { ExternalLink, Info, Undo2 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -9,7 +9,7 @@ import { platformLabel } from '@/config/platform-labels';
 import { CONTACT_SALES_URL } from '@/config/plans';
 import { SELF_SERVE_MAX_SLOTS, STANDARD_SLOT_PLATFORMS } from '@/config/tracking-slots';
 import { formatNumber } from '@/lib/format';
-import { SLOT_DISCOUNT_STEPS, slotDiscount, type SlotDiscount } from '@/lib/billing/slot-discount';
+import { SLOT_DISCOUNT_STEPS, slotDiscount } from '@/lib/billing/slot-discount';
 import type { PlanSlotsView } from '@/lib/actions/plan-add-ons';
 import { cn } from '@/lib/utils';
 import { formatPackPrice } from './add-ons-card';
@@ -44,7 +44,7 @@ export function slotDiscounts(view: PlanSlotsView, units: SlotUnits, interval: '
 /**
  * How far the step bar under "Buy extra slots" is filled, 0–100, for a
  * monthly slots list price in cents. Each stretch between two steps ($0,
- * $500, $1k, $2k, $4k, and as far again past the last) takes an equal part of
+ * $1k, $3k, $6k, and as far again past the last) takes an equal part of
  * the bar, so the steps sit at even marks. Display only: the discount itself
  * is slotDiscount's.
  */
@@ -60,16 +60,13 @@ export function stepBarFill(monthlyCents: number): number {
   return 100;
 }
 
-/** A price after the volume discount's rate, in cents. */
-export const discounted = (cents: number, discount: SlotDiscount) =>
-  Math.round(cents * (1 - discount.percentOff / 100));
-
 /**
  * Settings › Billing › Buy extra tracking credits (00564, mockup E): extra
  * slots per platform, in units of 100, on the plan's period. Above the
  * table, the marginal volume discount the pick reaches and what the next
- * step needs; each row's price per 100 and cost show it taken off. The cart
- * below (Your add-ons) charges them with the rest. Enterprise's slots come
+ * step needs; rows show list prices, and the cart (Your add-ons) takes the
+ * discount off. Picking moves nothing: the columns are fixed, Undo has its
+ * place in the row, and the discount's sentence keeps two lines. Enterprise's slots come
  * with its contract: no prices, a way to reach us, and only the slots it
  * holds, to lower.
  */
@@ -140,7 +137,7 @@ export function PlanSlotsCard({
                 : 'bg-muted/40',
             )}
           >
-            <p>
+            <p className="min-h-10 tabular-nums">
               {picked.percentOff > 0
                 ? t.rich('discount.reached', {
                     percent: picked.percentOff,
@@ -152,15 +149,17 @@ export function PlanSlotsCard({
                 : t('discount.list', { list: money(picked.listCents), interval })}{' '}
               <span className="inline-flex items-center gap-1.5">
                 <span>
-                  {picked.next
-                    ? t.rich('discount.next', {
-                        more: money(picked.next.remainingCents),
-                        percent: picked.next.step.percent,
-                        from: money(picked.next.step.fromCents * months),
-                        interval,
-                        b: (chunks) => <strong>{chunks}</strong>,
-                      })
-                    : t('discount.top')}
+                  {picked.percentOff < now.percentOff
+                    ? t('discount.drops', { from: now.percentOff, to: picked.percentOff })
+                    : picked.next
+                      ? t.rich('discount.next', {
+                          more: money(picked.next.remainingCents),
+                          percent: picked.next.step.percent,
+                          from: money(picked.next.step.fromCents * months),
+                          interval,
+                          b: (chunks) => <strong>{chunks}</strong>,
+                        })
+                      : t('discount.top')}
                 </span>
                 <InfoTip
                   label={t('discount.how')}
@@ -178,11 +177,6 @@ export function PlanSlotsCard({
                 />
               </span>
             </p>
-            {picked.percentOff < now.percentOff && (
-              <p className="font-medium text-amber-800 dark:text-amber-300">
-                {t('discount.drops', { from: now.percentOff, to: picked.percentOff })}
-              </p>
-            )}
 
             {/* The steps as a bar, filled to the extra tracking picked. Each
               step's rate applies to the part of the price above it. */}
@@ -245,7 +239,14 @@ export function PlanSlotsCard({
 
         {groups.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-sm">
+            <table className="w-full min-w-[620px] table-fixed text-sm">
+              <colgroup>
+                <col />
+                <col className="w-24" />
+                <col className="w-48" />
+                <col className="w-28" />
+                <col className="w-28" />
+              </colgroup>
               <thead>
                 <tr className="border-b text-start text-xs text-muted-foreground">
                   <th className="py-2 pe-2 text-start font-medium">{t('columns.platform')}</th>
@@ -305,7 +306,7 @@ export function PlanSlotsCard({
                               ? formatNumber(platform.included)
                               : '—'}
                         </td>
-                        <td className="py-2 pe-2">
+                        <td className="py-2 pe-2 whitespace-nowrap">
                           <div
                             className={cn(
                               'inline-flex items-center rounded-lg border',
@@ -351,34 +352,29 @@ export function PlanSlotsCard({
                               +
                             </button>
                           </div>
-                          {changed && (
-                            <div className="mt-0.5 text-[11px] text-muted-foreground">
-                              {t('was', {
-                                slots: formatNumber(platform.units * platform.unitSlots),
-                              })}{' '}
-                              ·{' '}
-                              <button
-                                type="button"
-                                onClick={() => onUnits(platform.id, platform.units)}
-                                className="underline underline-offset-2 hover:text-foreground"
-                              >
-                                {t('undo')}
-                              </button>
-                            </div>
-                          )}
+                          {/* Always in its place, seen once there is something to undo. */}
+                          <button
+                            type="button"
+                            aria-label={`${t('undo')} (${t('was', {
+                              slots: formatNumber(platform.units * platform.unitSlots),
+                            })})`}
+                            title={`${t('undo')} (${t('was', {
+                              slots: formatNumber(platform.units * platform.unitSlots),
+                            })})`}
+                            onClick={() => onUnits(platform.id, platform.units)}
+                            className={cn(
+                              'ms-1 inline-flex h-7 w-7 items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground',
+                              !changed && 'invisible',
+                            )}
+                          >
+                            <Undo2 className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+                          </button>
                         </td>
                         <td className="py-2 pe-2 text-end tabular-nums">
-                          {picked.percentOff > 0 && (
-                            <span className="text-xs text-muted-foreground line-through">
-                              {money(platform.unitCents)}
-                            </span>
-                          )}{' '}
-                          {money(discounted(platform.unitCents, picked))}
+                          {money(platform.unitCents)}
                         </td>
                         <td className="py-2 text-end tabular-nums">
-                          {pickedUnits
-                            ? money(discounted(platform.unitCents * pickedUnits, picked))
-                            : '—'}
+                          {pickedUnits ? money(platform.unitCents * pickedUnits) : '—'}
                         </td>
                       </tr>
                     );

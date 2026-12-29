@@ -26949,7 +26949,6 @@
         "slots": "Dodatkowe śledzenie {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Usuń: {item}",
-        "discount": "Rabat ilościowy {percent}% na dodatkowe śledzenie, uwzględniony w cenach powyżej.",
         "discountDrops": "Twój rabat ilościowy spada z {from}% do {to}%, więc ceny powyżej wzrosną.",
         "brands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}} · {price} za sztukę",
         "total": "{interval, select, year {Suma roczna} other {Suma miesięczna}} od następnego odnowienia: <b>{price}</b>",

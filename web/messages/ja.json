@@ -26948,7 +26948,6 @@
         "slots": "{platform}の追加トラッキング",
         "slotsCount": "{slots} slots",
         "remove": "{item}を削除",
-        "discount": "追加トラッキングにボリューム割引{percent}%が上記の価格に適用されています。",
         "discountDrops": "ボリューム割引が{from}%から{to}%に下がるため、上記の価格が上がります。",
         "brands": "{count, plural, other {#ブランド}} · 各{price}",
         "total": "次回更新からの{interval, select, year {年額} other {月額}}合計 <b>{price}</b>",

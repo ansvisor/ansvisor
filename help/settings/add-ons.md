@@ -18,7 +18,7 @@ sources: [web/src/components/ai-usage/content-pack.tsx, web/src/components/ai-us
 
 A slot tracks one prompt in one location on one platform, every day. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Click **+** or **−** to add or remove 100 slots.
 
-Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
+Prices per 100 slots a month: $20 on the standard platforms, $60 on ChatGPT Ads and Meta AI, $80 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period. Slots you already pay for keep their price until you change how many you have.
 
 If you go below what a platform uses, the newest prompt locations past your slots wait for a slot.
 
@@ -34,7 +34,7 @@ Meta AI is tracked as a signed-out visitor sees it, in every country but China a
 
 ## Volume discount
 
-The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. A bar with marks at $500, $1k, $2k and $4k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan.
+The more slots you add, the less each costs: 2% off the part of your monthly slots price above $1,000, 3% above $3,000 and 5% above $6,000. A bar with marks at $1k, $3k and $6k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan.
 
 ## Add more to your plan (Growth)
 

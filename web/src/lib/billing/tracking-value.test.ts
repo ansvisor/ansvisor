@@ -43,10 +43,10 @@ describe('trackingValue', () => {
   });
 
   it('takes the volume discount off the slots', () => {
-    // 10 × $60 = $600 of slots: 5% off the $100 above $500 → $595.
-    const value = trackingValue(growth(), { 'claude-web': 10 })!;
-    expect(value.answersPerMonth).toBe(67_500);
-    expect(value.centsPer1000).toBe(Math.round(((24_900 + 59_500) / 67_500) * 1000));
+    // 20 × $60 = $1,200 of slots: 2% off the $200 above $1,000, 0.33% → $1,196.04.
+    const value = trackingValue(growth(), { 'claude-web': 20 })!;
+    expect(value.answersPerMonth).toBe(97_500);
+    expect(value.centsPer1000).toBe(Math.round(((24_900 + 119_604) / 97_500) * 1000));
   });
 
   it('spreads a yearly price over twelve months', () => {

@@ -1,5 +1,6 @@
 /**
- * Tracking slots per platform (owner's decision, 26–27 Nov 2026).
+ * Tracking slots per platform (owner's decision, 26–27 Nov 2026; prices of
+ * 29 Dec 2026, 00771).
  *
  * A slot is one prompt tracked in one location on one platform, every day.
  * A plan includes slots on its standard platforms; a workspace buys more on
@@ -39,19 +40,19 @@ export interface SlotPlatform {
 }
 
 export const SLOT_PLATFORMS: readonly SlotPlatform[] = [
-  { id: 'chatgpt-web', stripeId: 'chatgpt_web', group: 'standard', centsPer100: 1500 },
-  { id: 'gemini-web', stripeId: 'gemini_web', group: 'standard', centsPer100: 1500 },
-  { id: 'google-aio', stripeId: 'google_aio', group: 'standard', centsPer100: 1500 },
-  { id: 'google-aimode', stripeId: 'google_aimode', group: 'standard', centsPer100: 1500 },
-  { id: 'copilot-web', stripeId: 'copilot_web', group: 'standard', centsPer100: 1500 },
-  { id: 'naver-web', stripeId: 'naver_web', group: 'standard', centsPer100: 1500 },
-  { id: 'wenxin-web', stripeId: 'wenxin_web', group: 'standard', centsPer100: 1500 },
-  { id: 'chatgpt-ads', stripeId: 'chatgpt_ads', group: 'mid', centsPer100: 4500 },
-  { id: 'meta-ai-web', stripeId: 'meta_ai_web', group: 'mid', centsPer100: 4500 },
-  { id: 'perplexity-web', stripeId: 'perplexity_web', group: 'signed_in', centsPer100: 6000 },
-  { id: 'claude-web', stripeId: 'claude_web', group: 'signed_in', centsPer100: 6000 },
-  { id: 'grok-web', stripeId: 'grok_web', group: 'signed_in', centsPer100: 6000 },
-  { id: 'copilot-app', stripeId: 'copilot_app', group: 'signed_in', centsPer100: 6000 },
+  { id: 'chatgpt-web', stripeId: 'chatgpt_web', group: 'standard', centsPer100: 2000 },
+  { id: 'gemini-web', stripeId: 'gemini_web', group: 'standard', centsPer100: 2000 },
+  { id: 'google-aio', stripeId: 'google_aio', group: 'standard', centsPer100: 2000 },
+  { id: 'google-aimode', stripeId: 'google_aimode', group: 'standard', centsPer100: 2000 },
+  { id: 'copilot-web', stripeId: 'copilot_web', group: 'standard', centsPer100: 2000 },
+  { id: 'naver-web', stripeId: 'naver_web', group: 'standard', centsPer100: 2000 },
+  { id: 'wenxin-web', stripeId: 'wenxin_web', group: 'standard', centsPer100: 2000 },
+  { id: 'chatgpt-ads', stripeId: 'chatgpt_ads', group: 'mid', centsPer100: 6000 },
+  { id: 'meta-ai-web', stripeId: 'meta_ai_web', group: 'mid', centsPer100: 6000 },
+  { id: 'perplexity-web', stripeId: 'perplexity_web', group: 'signed_in', centsPer100: 8000 },
+  { id: 'claude-web', stripeId: 'claude_web', group: 'signed_in', centsPer100: 8000 },
+  { id: 'grok-web', stripeId: 'grok_web', group: 'signed_in', centsPer100: 8000 },
+  { id: 'copilot-app', stripeId: 'copilot_app', group: 'signed_in', centsPer100: 8000 },
 ];
 
 /**
@@ -79,10 +80,10 @@ export function slotPlatformFromStripe(stripeId: string): SlotPlatform | null {
   return BY_STRIPE_ID.get(stripeId) ?? null;
 }
 
-/** The Stripe price's lookup key: `addon_slots_chatgpt_web_month`. */
+/** The Stripe price's lookup key: `addon_slots_chatgpt_web_month_v2` (v2: the prices of 00771). */
 export function slotLookupKey(platformId: string, interval: SlotInterval): string | null {
   const platform = slotPlatform(platformId);
-  return platform ? `addon_slots_${platform.stripeId}_${interval}` : null;
+  return platform ? `addon_slots_${platform.stripeId}_${interval}_v2` : null;
 }
 
 /** List price of 100 slots for one interval, in cents (yearly = 10 × monthly). */

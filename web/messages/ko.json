@@ -26930,7 +26930,6 @@
         "slots": "{platform} 추가 추적",
         "slotsCount": "{slots} slots",
         "remove": "{item} 제거",
-        "discount": "추가 추적에 볼륨 할인 {percent}%가 위 가격에 반영되어 있습니다.",
         "discountDrops": "볼륨 할인이 {from}%에서 {to}%로 낮아져 위 가격이 올라갑니다.",
         "brands": "{count, plural, other {브랜드 #개}} · 개당 {price}",
         "total": "다음 갱신부터 {interval, select, year {연간} other {월간}} 합계 <b>{price}</b>",

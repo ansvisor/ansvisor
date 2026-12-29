@@ -26903,7 +26903,6 @@
         "slots": "{platform} 额外追踪",
         "slotsCount": "{slots} 个 slots",
         "remove": "移除 {item}",
-        "discount": "额外追踪享 {percent}% 批量折扣,已计入上方价格。",
         "discountDrops": "您的批量折扣将从 {from}% 降至 {to}%,因此上方价格将上涨。",
         "brands": "{count, plural, other {# 个品牌}} · 每个 {price}",
         "total": "{interval, select, year {年度} other {月度}}总计（自下次续订起）<b>{price}</b>",

@@ -26934,7 +26934,6 @@
         "slots": "{platform} extra tracking",
         "slotsCount": "{slots} slots",
         "remove": "Remove {item}",
-        "discount": "Volume discount {percent}% on extra tracking, in the prices above.",
         "discountDrops": "Your volume discount drops from {from}% to {to}%, so the prices above go up.",
         "brands": "{count, plural, one {# brand} other {# brands}} · {price} each",
         "total": "{interval, select, year {Yearly} other {Monthly}} total from the next renewal <b>{price}</b>",
