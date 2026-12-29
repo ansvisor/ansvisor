@@ -178,6 +178,9 @@ describe('the menu', () => {
     expect(link('/dashboard/reports')?.closest('nav')).not.toBeNull();
   });
 
+  /** The rows at the foot, top to bottom. */
+  const foot = () => [...container.querySelectorAll('[data-menu-group="foot"] > [data-nav-item]')];
+
   it('shows Guide in gold, then Chat, Integrations and MCP at the foot', async () => {
     await render();
     const guide = link('/dashboard/guide');
@@ -185,20 +188,21 @@ describe('the menu', () => {
     expect(guide?.closest('nav')).toBeNull();
     expect(guide?.className).toContain('bg-gold/15');
     expect(chat?.className).not.toContain('bg-gold/15');
-    expect(guide?.nextElementSibling).toBe(chat);
     const integrations = container.querySelector(
       'a[data-nav-foot][href="/dashboard/settings/integrations"]',
     );
-    expect(chat?.nextElementSibling).toBe(integrations);
-    expect(integrations?.nextElementSibling).toBe(
+    expect(foot()).toEqual([
+      guide,
+      chat,
+      integrations,
       container.querySelector('[data-action="connect-ai-apps.open"]'),
-    );
+    ]);
   });
 
   it('leaves Chat off the foot when it is off the menu', async () => {
     await render({ hidden: ['agent'] });
     expect(link('/dashboard/chat')).toBeNull();
-    expect(link('/dashboard/guide')?.nextElementSibling).toBe(
+    expect(foot()[1]).toBe(
       container.querySelector('a[data-nav-foot][href="/dashboard/settings/integrations"]'),
     );
   });

@@ -16,6 +16,9 @@ import { StaffProvider } from '@/components/providers/staff-provider';
 import { contractPlanOf } from '@/lib/agency-plans';
 import { isChatStaff } from '@/lib/chat/staff';
 import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
+import { MenuLayoutProvider } from '@/components/providers/menu-layout-provider';
+import { HiddenPageNote } from '@/components/layout/hidden-page-note';
+import { EMPTY_LAYOUT, normalizeMenuLayout, type MenuLayout } from '@/lib/menu-layout';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
@@ -124,6 +127,26 @@ async function readNoEmailChoices(
     return !error && Array.isArray(data) && data.length === 0;
   } catch {
     return false;
+  }
+}
+
+/**
+ * How the person arranged their own left menu (00779), read on its own so a
+ * database without the column yet leaves the menu as it comes.
+ */
+async function readMenuLayout(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+): Promise<MenuLayout> {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('menu_layout')
+      .eq('id', userId)
+      .maybeSingle();
+    return (!error && normalizeMenuLayout(data?.menu_layout)) || EMPTY_LAYOUT;
+  } catch {
+    return EMPTY_LAYOUT;
   }
 }
 
@@ -237,6 +260,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const idleTimeoutRead = readIdleTimeout(supabase, profile.organization_id);
   // No e-mail choice saved yet (#3817): the Pick the e-mails card.
   const noEmailChoicesRead = readNoEmailChoices(supabase, user.id);
+  const menuLayoutRead = readMenuLayout(supabase, user.id);
 
   const [
     { data: org, error: orgError },
@@ -443,6 +467,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // plan that lost it leaves the stored limit unused.
   const idleTimeoutStored = await idleTimeoutRead;
   const noEmailChoices = await noEmailChoicesRead;
+  const menuLayout = await menuLayoutRead;
   const idleTimeout =
     idleTimeoutStored !== null && org && hasFeature(planFromOrgRow(org), 'idle_sign_out')
       ? idleTimeoutStored
@@ -531,94 +556,98 @@ export default async function DashboardLayout({ children }: { children: React.Re
                       {/* Connect AI apps' window, opened from the menu item under Chat. */}
                       <ConnectAiAppsDialog />
                       <MenuAccessProvider hidden={menu.hidden} canManageMenus={menu.canManageMenus}>
-                        <AiUsageProvider>
-                          {/* The Get more window, for every limit on the page (CHAT-18 §B item 6). */}
-                          <GetMoreProvider>
-                            <ChatPanelProvider
-                              setup={chatPanel}
-                              tour={{
-                                chatId: tour?.tour_chat_id ?? null,
-                                topic: isTourTopic(tourTopic) ? tourTopic : null,
-                                finished: Boolean(tour?.tour_finished_at),
-                              }}
-                            >
-                              <div
-                                data-slot="dashboard-shell"
-                                className="flex h-screen overflow-hidden"
+                        <MenuLayoutProvider initial={menuLayout}>
+                          <AiUsageProvider>
+                            {/* The Get more window, for every limit on the page (CHAT-18 §B item 6). */}
+                            <GetMoreProvider>
+                              <ChatPanelProvider
+                                setup={chatPanel}
+                                tour={{
+                                  chatId: tour?.tour_chat_id ?? null,
+                                  topic: isTourTopic(tourTopic) ? tourTopic : null,
+                                  finished: Boolean(tour?.tour_finished_at),
+                                }}
                               >
-                                {/* Desktop sidebar */}
-                                <div className="relative hidden md:flex md:flex-shrink-0">
-                                  <SidebarErrorBoundary>
-                                    <ExtensionsProvider
-                                      ids={extensionIds}
-                                      messages={extensionMessages}
-                                    >
-                                      {/* Ansvisor staff: the account menu links the staff pages. */}
-                                      <StaffProvider staff={staff}>
-                                        <Sidebar initialCollapsed={sidebarCollapsed} />
-                                      </StaffProvider>
-                                    </ExtensionsProvider>
-                                  </SidebarErrorBoundary>
-                                </div>
+                                <div
+                                  data-slot="dashboard-shell"
+                                  className="flex h-screen overflow-hidden"
+                                >
+                                  {/* Desktop sidebar */}
+                                  <div className="relative hidden md:flex md:flex-shrink-0">
+                                    <SidebarErrorBoundary>
+                                      <ExtensionsProvider
+                                        ids={extensionIds}
+                                        messages={extensionMessages}
+                                      >
+                                        {/* Ansvisor staff: the account menu links the staff pages. */}
+                                        <StaffProvider staff={staff}>
+                                          <Sidebar initialCollapsed={sidebarCollapsed} />
+                                        </StaffProvider>
+                                      </ExtensionsProvider>
+                                    </SidebarErrorBoundary>
+                                  </div>
 
-                                {/* Main area, beside Chat's side panel when it is open */}
-                                <ChatPanelPage className="flex flex-1 flex-col overflow-hidden">
-                                  {/* The phone's menu bar: it hides as the page scrolls down. */}
-                                  <MobileTopBar>
-                                    <ExtensionsProvider
-                                      ids={extensionIds}
-                                      messages={extensionMessages}
-                                    >
-                                      <StaffProvider staff={staff}>
-                                        <MobileNav />
-                                      </StaffProvider>
-                                    </ExtensionsProvider>
-                                  </MobileTopBar>
-                                  <ReadOnlyBanner />
-                                  <PlanEndsBanner />
-                                  <NoCardTrialBanner />
-                                  <DemoBanner />
-                                  <PausedBrandBanner />
-                                  <PitchBrandBanner />
-                                  {/* A new brand's first week, one step at a time. */}
-                                  <FirstWeek />
-                                  {/* No e-mail choice saved: their optional e-mails are off (#3817). */}
-                                  <PickEmailsCard userId={user.id} show={noEmailChoices} />
-                                  {/* The only scroll of a page. Relative: what a page places
+                                  {/* Main area, beside Chat's side panel when it is open */}
+                                  <ChatPanelPage className="flex flex-1 flex-col overflow-hidden">
+                                    {/* The phone's menu bar: it hides as the page scrolls down. */}
+                                    <MobileTopBar>
+                                      <ExtensionsProvider
+                                        ids={extensionIds}
+                                        messages={extensionMessages}
+                                      >
+                                        <StaffProvider staff={staff}>
+                                          <MobileNav />
+                                        </StaffProvider>
+                                      </ExtensionsProvider>
+                                    </MobileTopBar>
+                                    <ReadOnlyBanner />
+                                    <PlanEndsBanner />
+                                    <NoCardTrialBanner />
+                                    <DemoBanner />
+                                    <PausedBrandBanner />
+                                    <PitchBrandBanner />
+                                    {/* A page the person hid from their own menu. */}
+                                    <HiddenPageNote />
+                                    {/* A new brand's first week, one step at a time. */}
+                                    <FirstWeek />
+                                    {/* No e-mail choice saved: their optional e-mails are off (#3817). */}
+                                    <PickEmailsCard userId={user.id} show={noEmailChoices} />
+                                    {/* The only scroll of a page. Relative: what a page places
                                   absolutely with nothing positioned around it (a
                                   screen-reader label, sr-only) is placed and clipped here.
                                   Placed on the page instead, it made the window taller than
                                   the shell, and the window scrolled past it (2026-11-14). */}
-                                  <main
-                                    data-slot="dashboard-main"
-                                    className="page-scroll relative flex-1 overflow-y-auto bg-background p-6"
-                                  >
-                                    <ExtensionsProvider
-                                      ids={extensionIds}
-                                      messages={extensionMessages}
+                                    <main
+                                      data-slot="dashboard-main"
+                                      className="page-scroll relative flex-1 overflow-y-auto bg-background p-6"
                                     >
-                                      <BrandGuard>
-                                        {/* The plan or trial ended: a data page is one card. */}
-                                        <TrackingStoppedGate>{children}</TrackingStoppedGate>
-                                      </BrandGuard>
-                                    </ExtensionsProvider>
-                                  </main>
-                                  <TrackingJobHandoff />
-                                  <FirstRunReady />
-                                  {/* Share the first finding with a teammate (#3809). */}
-                                  <InviteNudge />
-                                  {/* The guided start's card or bar, for a brand it was started on. */}
-                                  <OnboardingGuide />
-                                  {/* A Guide topic done together on the page. */}
-                                  <GuideWalkHost />
-                                  {/* A catalog read this browser started, said when it's done. */}
-                                  <CatalogReadFinished />
-                                </ChatPanelPage>
-                              </div>
-                              {chatPanel.enabled && <ChatSidePanelSlot />}
-                            </ChatPanelProvider>
-                          </GetMoreProvider>
-                        </AiUsageProvider>
+                                      <ExtensionsProvider
+                                        ids={extensionIds}
+                                        messages={extensionMessages}
+                                      >
+                                        <BrandGuard>
+                                          {/* The plan or trial ended: a data page is one card. */}
+                                          <TrackingStoppedGate>{children}</TrackingStoppedGate>
+                                        </BrandGuard>
+                                      </ExtensionsProvider>
+                                    </main>
+                                    <TrackingJobHandoff />
+                                    <FirstRunReady />
+                                    {/* Share the first finding with a teammate (#3809). */}
+                                    <InviteNudge />
+                                    {/* The guided start's card or bar, for a brand it was started on. */}
+                                    <OnboardingGuide />
+                                    {/* A Guide topic done together on the page. */}
+                                    <GuideWalkHost />
+                                    {/* A catalog read this browser started, said when it's done. */}
+                                    <CatalogReadFinished />
+                                  </ChatPanelPage>
+                                </div>
+                                {chatPanel.enabled && <ChatSidePanelSlot />}
+                              </ChatPanelProvider>
+                            </GetMoreProvider>
+                          </AiUsageProvider>
+                        </MenuLayoutProvider>
                       </MenuAccessProvider>
                     </UpgradeDialogProvider>
                   </DemoBrandProvider>

@@ -8,12 +8,11 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
-import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
+import { childRowId, FOOT_GROUP, groupKey } from '@/lib/menu-layout';
 import { saveChatMenuOpen } from '@/lib/actions/chat-prefs';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
-  CHAT_FOOT_ITEM,
   CHAT_HREF,
   childLinkHref,
   dashboardNavBadge,
@@ -47,8 +46,10 @@ import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { NavIcon } from '@/components/layout/nav-icon';
-import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
-import { FootNavLink, IntegrationsNavLink } from '@/components/layout/foot-nav-link';
+import { FootRow } from '@/components/layout/foot-row';
+import { HiddenRows } from '@/components/layout/hidden-rows';
+import { MenuRow } from '@/components/layout/menu-row';
+import { areaHref, useArrangedMenu } from '@/components/layout/use-arranged-menu';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
@@ -283,12 +284,24 @@ export function Sidebar({
     isCloud,
   });
   const setChatSlot = useChatRailStore((s) => s.setSlot);
-  const visibleNav = visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)
+  const allowedNav = visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => !(showModes && item.href === CHAT_HREF)),
     }))
     .filter((group) => group.items.length > 0);
+  // As the person arranged it: their order, and without what they hid.
+  const menu = useArrangedMenu({
+    groups: allowedNav,
+    childrenOf: (item) => visibleNavChildren(item, hiddenSections, childGates),
+    chat: showModes,
+    mcp: showsConnectAiApps(hiddenSections),
+    chatAgentic,
+  });
+  const visibleNav = menu.groups;
+  // Every row of a group in the menu's own order, hidden ones too: what a move is counted in.
+  const rowsOf = (key: string) =>
+    allowedNav.find((group) => groupKey(group) === key)?.items.map((item) => item.href) ?? [];
   // The menu's dots and the Action Center's count.
   const dots = useMenuDots(nav, compact);
   // Each area's pages show under it while it is open (owner, 2026-12-16): the
@@ -561,49 +574,58 @@ export function Sidebar({
               {onSettings ? (
                 <SidebarSettingsMenu compact={compact} prefetchOnIntent={prefetchOnIntent} />
               ) : (
-                visibleNav.map((group, i) => (
+                visibleNav.map((shown, i) => (
                   <div
                     key={i}
                     // The guided start points at it (lib/onboarding/guide).
-                    data-guide={group.title === 'Execution' ? 'execution' : undefined}
+                    data-guide={shown.title === 'Execution' ? 'execution' : undefined}
                     className="mb-4"
                   >
                     {/* A titled group's label. Groups don't fold: the menu is short,
                 every area one line. Icons alone (compact) have no titles. */}
-                    {group.title && !compact && (
+                    {shown.title && !compact && (
                       <div
-                        data-nav-group={group.title}
+                        data-nav-group={shown.title}
                         className={cn(
                           'px-2',
                           NAV_GROUP_TITLE,
-                          !getDashboardNavGroupHint(group.title, t) && 'mb-1',
+                          !getDashboardNavGroupHint(shown.title, t) && 'mb-1',
                         )}
                       >
-                        {getDashboardNavGroupLabel(group.title, t)}
+                        {getDashboardNavGroupLabel(shown.title, t)}
                       </div>
                     )}
                     {/* What the group helps a team do, on a quieter line under the title. */}
-                    {group.title && !compact && getDashboardNavGroupHint(group.title, t) && (
+                    {shown.title && !compact && getDashboardNavGroupHint(shown.title, t) && (
                       <div
-                        data-nav-group-hint={group.title}
+                        data-nav-group-hint={shown.title}
                         className={cn('mb-1.5 px-2', NAV_GROUP_HINT)}
                       >
-                        {getDashboardNavGroupHint(group.title, t)}
+                        {getDashboardNavGroupHint(shown.title, t)}
                       </div>
                     )}
                     {/* A group with no title has no header to set it apart, so it
                 carries a rule instead — without one its items read as the tail
                 of the group above. The first group needs neither: nothing
                 precedes it. */}
-                    {!group.title && i > 0 && <Separator className="mb-2" />}
-                    {group.title && compact && i > 0 && <Separator className="my-2" />}
+                    {!shown.title && i > 0 && <Separator className="mb-2" />}
+                    {shown.title && compact && i > 0 && <Separator className="my-2" />}
                     <nav id={`nav-group-${i}`} className="space-y-0.5">
-                      {group.items.map((item) => {
+                      {shown.items.map((item) => {
                         const href = navItemHref(item, chatAgentic);
                         const isActive = isNavItemActive(item, pathname, href);
                         const label = getDashboardNavLabel(item.title, t);
                         // The entries this person's menu shows (menu access).
-                        const children = visibleNavChildren(item, hiddenSections, childGates);
+                        const allChildren = visibleNavChildren(item, hiddenSections, childGates);
+                        const children = menu.pagesOf(item);
+                        const group = groupKey(shown);
+                        const row = {
+                          id: item.href,
+                          group,
+                          rows: rowsOf(group),
+                          label,
+                          off: compact,
+                        };
 
                         // Chat's own badge: "Set up" when the org has no provider key for
                         // it (cloud only, never with the new Chat on).
@@ -616,43 +638,44 @@ export function Sidebar({
 
                         if (isLocked) {
                           return (
-                            <span
-                              key={item.href}
-                              className={cn(
-                                'flex cursor-not-allowed items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground/50',
-                                compact && 'justify-center',
-                              )}
-                              title={
-                                compact
-                                  ? `${label} (${requiredPlanFor(item.requiredFeature!)})`
-                                  : undefined
-                              }
-                            >
-                              <item.icon className="h-4 w-4 shrink-0" />
-                              {!compact && (
-                                <>
-                                  <span className="flex-1 truncate">{label}</span>
-                                  <Badge
-                                    variant="outline"
-                                    className="ms-auto h-5 shrink-0 gap-0.5 px-1.5 text-[10px] font-normal"
-                                  >
-                                    <Crown className="h-2.5 w-2.5" />
-                                    {requiredPlanFor(item.requiredFeature!)}
-                                  </Badge>
-                                </>
-                              )}
-                              {compact && (
-                                <Lock className="absolute end-1 top-1 h-2.5 w-2.5 text-muted-foreground/40" />
-                              )}
-                            </span>
+                            <MenuRow key={item.href} {...row}>
+                              <span
+                                className={cn(
+                                  'flex cursor-not-allowed items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground/50',
+                                  compact && 'justify-center',
+                                )}
+                                title={
+                                  compact
+                                    ? `${label} (${requiredPlanFor(item.requiredFeature!)})`
+                                    : undefined
+                                }
+                              >
+                                <item.icon className="h-4 w-4 shrink-0" />
+                                {!compact && (
+                                  <>
+                                    <span className="flex-1 truncate">{label}</span>
+                                    <Badge
+                                      variant="outline"
+                                      className="ms-auto h-5 shrink-0 gap-0.5 px-1.5 text-[10px] font-normal"
+                                    >
+                                      <Crown className="h-2.5 w-2.5" />
+                                      {requiredPlanFor(item.requiredFeature!)}
+                                    </Badge>
+                                  </>
+                                )}
+                                {compact && (
+                                  <Lock className="absolute end-1 top-1 h-2.5 w-2.5 text-muted-foreground/40" />
+                                )}
+                              </span>
+                            </MenuRow>
                           );
                         }
 
                         const ownSection = menuSectionOf(item.href);
                         const linkHref =
-                          children.length > 0 && ownSection && hiddenSections.has(ownSection)
-                            ? children[0].href
-                            : href;
+                          allChildren.length > 0 && ownSection && hiddenSections.has(ownSection)
+                            ? (children[0] ?? allChildren[0]).href
+                            : areaHref(href, allChildren, children);
                         // Its pages, shown under it while it is open (not as icons alone).
                         const hasPages = !compact && children.length > 0;
                         const pagesOpen = hasPages && isAreaOpen(item.href);
@@ -736,7 +759,6 @@ export function Sidebar({
                         const visibilityTab = brandVisibilityTabOf(linkHref);
                         const link = visibilityTab ? (
                           <BrandVisibilityTabLink
-                            key={item.href}
                             tab={visibilityTab}
                             {...prefetchOnIntent(linkHref)}
                             {...linkProps}
@@ -745,7 +767,6 @@ export function Sidebar({
                           </BrandVisibilityTabLink>
                         ) : (
                           <Link
-                            key={item.href}
                             href={`${linkHref}${carry}`}
                             {...prefetchOnIntent(`${linkHref}${carry}`)}
                             {...linkProps}
@@ -753,11 +774,17 @@ export function Sidebar({
                             {content}
                           </Link>
                         );
-                        if (!hasPages) return link;
+                        if (!hasPages) {
+                          return (
+                            <MenuRow key={item.href} {...row}>
+                              {link}
+                            </MenuRow>
+                          );
+                        }
                         const pagesId = `nav-pages-${item.href.replace(/\W+/g, '-')}`;
                         return (
                           <div key={item.href}>
-                            <div className="relative">
+                            <MenuRow {...row} chevron>
                               {link}
                               <button
                                 type="button"
@@ -775,7 +802,7 @@ export function Sidebar({
                                   )}
                                 />
                               </button>
-                            </div>
+                            </MenuRow>
                             {pagesOpen && (
                               <ul
                                 id={pagesId}
@@ -810,23 +837,30 @@ export function Sidebar({
                                   const childHref = `${childLinkHref(child, pathname)}${carry}`;
                                   return (
                                     <li key={child.href}>
-                                      {tab ? (
-                                        <BrandVisibilityTabLink
-                                          tab={tab}
-                                          {...prefetchOnIntent(child.href)}
-                                          {...childProps}
-                                        >
-                                          {childBody}
-                                        </BrandVisibilityTabLink>
-                                      ) : (
-                                        <Link
-                                          href={childHref}
-                                          {...prefetchOnIntent(childHref)}
-                                          {...childProps}
-                                        >
-                                          {childBody}
-                                        </Link>
-                                      )}
+                                      <MenuRow
+                                        id={childRowId(item, child)}
+                                        group={item.href}
+                                        rows={allChildren.map((each) => childRowId(item, each))}
+                                        label={getDashboardNavLabel(child.title, t)}
+                                      >
+                                        {tab ? (
+                                          <BrandVisibilityTabLink
+                                            tab={tab}
+                                            {...prefetchOnIntent(child.href)}
+                                            {...childProps}
+                                          >
+                                            {childBody}
+                                          </BrandVisibilityTabLink>
+                                        ) : (
+                                          <Link
+                                            href={childHref}
+                                            {...prefetchOnIntent(childHref)}
+                                            {...childProps}
+                                          >
+                                            {childBody}
+                                          </Link>
+                                        )}
+                                      </MenuRow>
                                     </li>
                                   );
                                 })}
@@ -856,11 +890,21 @@ export function Sidebar({
               </Link>
             </p>
           )}
-          <FootNavLink item={GUIDE_NAV_ITEM} compact={compact} highlight />
-          {showModes && <FootNavLink item={CHAT_FOOT_ITEM} compact={compact} />}
-          <IntegrationsNavLink compact={compact} />
-          {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
-          {showsConnectAiApps(hiddenSections) && <ConnectAiAppsItem compact={compact} />}
+          {/* What the person hid, one press away. */}
+          {!compact && !onChat && !onSettings && <HiddenRows rows={menu.hidden} />}
+          {/* Off the viewer's menu (menu access), only MCP's button goes: it still works. */}
+          {menu.foot.map((row) => (
+            <MenuRow
+              key={row.id}
+              id={row.id}
+              group={FOOT_GROUP}
+              rows={menu.footIds}
+              label={row.label}
+              off={compact}
+            >
+              <FootRow id={row.id} compact={compact} />
+            </MenuRow>
+          ))}
           {/* Collapse, theme and pin, side by side: as icons alone too, where the
               first two are narrower, so the rows above stay where they are as
               the menu opens (FOOT_ROW). Named for screen readers only: the owner asked for no

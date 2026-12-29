@@ -472,8 +472,9 @@ describe('MenuAccessSection: the preview', () => {
         // Each tab by its name in the menu.
         .map(
           (child) =>
-            (messages.nav as Record<string, string>)[dashboardNavLabelKeys[child.title]] ??
-            child.title,
+            (messages.nav as unknown as Record<string, string>)[
+              dashboardNavLabelKeys[child.title]
+            ] ?? child.title,
         )
         .join(' · '),
     );

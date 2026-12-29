@@ -66,6 +66,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   // Overview's first times in AI (00713, #3849): a read that keeps each date it finds, once.
   'first-times.ts:getFirstTimes':
     "a read: the database keeps the day of each first time it finds in the brand's own stored data; nothing that runs or costs",
+  'menu-layout.ts:saveMenuLayout':
+    "the person's own profile: how they arranged their own left menu (00779), nothing that costs",
   'kpi-pins.ts:saveKpiPins':
     "the person's own profile: the metric cards they keep in Visibility's row (00586), nothing that costs",
   'ui-language.ts:setUiLanguage':

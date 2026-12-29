@@ -6,15 +6,14 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
-import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
-import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
-import { FootNavLink, IntegrationsNavLink } from '@/components/layout/foot-nav-link';
+import { FootRow } from '@/components/layout/foot-row';
+import { HiddenRows } from '@/components/layout/hidden-rows';
+import { areaHref, useArrangedMenu } from '@/components/layout/use-arranged-menu';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
-  CHAT_FOOT_ITEM,
   CHAT_HREF,
   childLinkHref,
   dashboardNavBadge,
@@ -114,7 +113,7 @@ export function MobileNav() {
     chatAgentic && (pathname === CHAT_AGENTIC_HREF || pathname.startsWith(`${CHAT_AGENTIC_HREF}/`));
   const onSettings = !onChat && isSettingsPath(pathname);
   const mode = onChat ? 'chat' : onSettings ? null : 'workspace';
-  const shownNav = nav
+  const allowedNav = nav
     .map((group) => ({
       ...group,
       items: group.items.filter(
@@ -124,6 +123,15 @@ export function MobileNav() {
       ),
     }))
     .filter((group) => group.items.length > 0);
+  // As the person arranged it on the sidebar; here they put back what they hid.
+  const menu = useArrangedMenu({
+    groups: allowedNav,
+    childrenOf: (item) => visibleNavChildren(item, hiddenSections, childGates),
+    chat: showModes,
+    mcp: connectAiApps,
+    chatAgentic,
+  });
+  const shownNav = menu.groups;
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   // Hydration guard — see sidebar.tsx for the rationale; the two
@@ -216,7 +224,8 @@ export function MobileNav() {
                       const isActive = isNavItemActive(item, pathname, href);
                       const label = getDashboardNavLabel(item.title, t);
                       // The entries this person's menu shows (menu access).
-                      const children = visibleNavChildren(item, hiddenSections, childGates);
+                      const allChildren = visibleNavChildren(item, hiddenSections, childGates);
+                      const children = menu.pagesOf(item);
 
                       // Chat's own badge: "Set up" when the org has no provider key for
                       // it (cloud only, never with the new Chat on).
@@ -248,9 +257,9 @@ export function MobileNav() {
                       // as the desktop menu does (Visibility with Overview off → Mentions).
                       const ownSection = menuSectionOf(item.href);
                       const linkHref =
-                        children.length > 0 && ownSection && hiddenSections.has(ownSection)
-                          ? children[0].href
-                          : href;
+                        allChildren.length > 0 && ownSection && hiddenSections.has(ownSection)
+                          ? (children[0] ?? allChildren[0]).href
+                          : areaHref(href, allChildren, children);
 
                       // Every submenu shows here: an item's own dot is for one
                       // without (AI Referral Traffic), or Visibility's, in words too.
@@ -371,29 +380,17 @@ export function MobileNav() {
         {/* Connect AI apps under the menu, as the sidebar has it: it opens its
             window, and this menu closes behind it. */}
         <div className="space-y-1 p-2">
-          <FootNavLink
-            item={GUIDE_NAV_ITEM}
-            highlight
-            onNavigate={() => setOpen(false)}
-            className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-          />
-          {showModes && (
-            <FootNavLink
-              item={CHAT_FOOT_ITEM}
+          {!onSettings && (
+            <HiddenRows rows={menu.hidden} mobile onNavigate={() => setOpen(false)} />
+          )}
+          {menu.foot.map((row) => (
+            <FootRow
+              key={row.id}
+              id={row.id}
               onNavigate={() => setOpen(false)}
               className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
             />
-          )}
-          <IntegrationsNavLink
-            onNavigate={() => setOpen(false)}
-            className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-          />
-          {connectAiApps && (
-            <ConnectAiAppsItem
-              onOpen={() => setOpen(false)}
-              className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-            />
-          )}
+          ))}
           {/* The theme at the foot of the menu, as the sidebar has it (the
                 owner, 23 Dec 2026), not beside the sheet's close button. */}
           <div className="flex justify-end" data-slot="mobile-nav-foot-buttons">

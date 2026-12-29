@@ -1042,7 +1042,7 @@ describe('Sidebar', () => {
   it('keeps the rows at its foot in place as it opens: the same heights as icons alone', async () => {
     const parts = () => {
       const buttons = container.querySelector('[data-slot="sidebar-foot-buttons"]')!;
-      const rows = [...buttons.parentElement!.children].filter((el) => el !== buttons);
+      const rows = [...container.querySelectorAll('[data-menu-group="foot"] > [data-nav-item]')];
       return {
         rows: rows.map((el) => [el.getAttribute('href'), el.className.includes('min-h-8')]),
         stacked: buttons.outerHTML.includes('flex-col'),
@@ -1094,8 +1094,10 @@ describe('Sidebar', () => {
     it('sits between Chat and MCP, with its own icon and no tooltip', async () => {
       await renderIn('en', messages);
       expect(row()!.textContent).toBe('Integrations');
-      expect(row()!.previousElementSibling?.getAttribute('href')).toBe('/dashboard/chat');
-      expect(row()!.nextElementSibling?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+      const foot = [...container.querySelectorAll('[data-menu-group="foot"] > [data-nav-item]')];
+      const at = foot.indexOf(row()!);
+      expect(foot[at - 1]?.getAttribute('href')).toBe('/dashboard/chat');
+      expect(foot[at + 1]?.getAttribute('data-action')).toBe('connect-ai-apps.open');
       expect(row()!.querySelector('svg.lucide-blocks')).not.toBeNull();
       expect(row()!.getAttribute('title')).toBeNull();
       expect(row()!.getAttribute('aria-current')).toBeNull();
