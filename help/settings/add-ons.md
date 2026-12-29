@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, content pack, add pack, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
 synonyms: [several content packs, more site audits, extra audits, buy more content, more content briefs, more opportunities, content limit reached, buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
 plan: starter
-updated: 2026-12-28
-last_checked: 2026-12-28
+updated: 2026-12-29
+last_checked: 2026-12-29
 owner: Cihan
 app_version: 0.5.0
 approved: true
@@ -46,9 +46,20 @@ On a yearly plan, slots and brands show yearly prices, with 2 months free.
 
 ## Content packs
 
-A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.
+A content pack is for making more content this billing month. It was called an AI usage top-up. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.
 
 Each size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this.
+
+## What a content pack does with your data
+
+You can export your data any time. A pack pays for turning it into pages, in four steps:
+
+1. **Signals**: Ansvisor finds the questions where a competitor is ahead and you aren't named.
+2. **Brief**: the page builds on the pages AI cites and the searches it runs to answer.
+3. **Rules**: it's written with your brand facts and quality rules, and the editor shows the rules still open.
+4. **Results**: Ansvisor follows the page's citations and suggests an update when they stop.
+
+Cited pages come from every AI platform you track. Searches come from the platforms that share them, today mostly ChatGPT. No tool can promise that AI cites a page.
 
 ## How many packs you can buy
 

@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Pakiet treści",
-    "line": "Nie byle jakie treści. Treści oparte na danych z wyszukiwania AI.",
-    "source": "Punktem wyjścia są pytania, które zadają Twoi kupujący i których szuka ChatGPT.",
+    "line": "Dane może wyeksportować każdy. My zamieniamy je w treści, które AI może cytować.",
+    "source": "Punktem wyjścia są pytania, które Twoi kupujący zadają AI, i odpowiedzi, które dostają.",
+    "steps": {
+      "signals": {
+        "title": "Sygnały",
+        "text": "Znajduje pytania, w których konkurent jest z przodu, a Ty nie jesteś wymieniany."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "Opiera się na stronach, które AI cytuje, i na wyszukiwaniach, które wykonuje, by odpowiedzieć."
+      },
+      "rules": {
+        "title": "Reguły",
+        "text": "Pisze z użyciem faktów o Twojej marce i reguł jakości oraz pokazuje, co jest jeszcze otwarte."
+      },
+      "results": {
+        "title": "Wyniki",
+        "text": "Śledzi cytowania Twojej strony i proponuje aktualizację, gdy ustaną."
+      },
+      "info": "Skąd to pochodzi",
+      "infoText": "Cytowane strony pochodzą ze wszystkich platform AI, które śledzisz. Wyszukiwania pochodzą z platform, które je udostępniają, dziś głównie z ChatGPT."
+    },
     "label": "Pakiety treści",
     "sizes": {
       "small": "Mały",

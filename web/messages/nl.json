@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Contentpakket",
-    "line": "Niet zomaar content. Content op basis van AI-zoekdata.",
-    "source": "Begint bij de vragen die uw kopers stellen en waar ChatGPT naar zoekt.",
+    "line": "Iedereen kan de data exporteren. Wij maken er content van die AI kan citeren.",
+    "source": "Begint bij de vragen die uw kopers aan AI stellen en de antwoorden die ze krijgen.",
+    "steps": {
+      "signals": {
+        "title": "Signalen",
+        "text": "Vindt de vragen waarbij een concurrent voorligt en u niet wordt genoemd."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Bouwt voort op de pagina's die AI citeert en de zoekopdrachten die het voor een antwoord uitvoert."
+      },
+      "rules": {
+        "title": "Regels",
+        "text": "Schrijft met uw merkfeiten en kwaliteitsregels en laat zien wat nog openstaat."
+      },
+      "results": {
+        "title": "Resultaten",
+        "text": "Volgt de citaties van uw pagina en stelt een update voor als ze stoppen."
+      },
+      "info": "Waar dit vandaan komt",
+      "infoText": "Geciteerde pagina's komen van alle AI-platforms die u volgt. Zoekopdrachten komen van de platforms die ze delen, op dit moment vooral ChatGPT."
+    },
     "label": "Contentpakketten",
     "sizes": {
       "small": "Klein",

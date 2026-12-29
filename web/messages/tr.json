@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "İçerik paketi",
-    "line": "Herhangi bir içerik değil. AI arama verisiyle üretin.",
-    "source": "Alıcılarınızın sorduğu ve ChatGPT'nin arattığı sorulardan yola çıkar.",
+    "line": "Veriyi herkes indirebilir. Biz onu yapay zekânın kaynak gösterebileceği içeriğe çeviririz.",
+    "source": "Alıcılarınızın yapay zekâya sorduğu sorulardan ve aldıkları cevaplardan yola çıkar.",
+    "steps": {
+      "signals": {
+        "title": "Sinyal",
+        "text": "Rakibin önde olduğu, sizin anılmadığınız soruları bulur."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "Yapay zekânın kaynak gösterdiği sayfaları ve cevap verirken yaptığı aramaları temel alır."
+      },
+      "rules": {
+        "title": "Kurallar",
+        "text": "Marka bilginiz ve kalite kurallarınızla yazar, açık kalanı gösterir."
+      },
+      "results": {
+        "title": "Sonuç",
+        "text": "Sayfanızın atıflarını izler, atıf kesilirse güncelleme önerir."
+      },
+      "info": "Bunlar nereden geliyor",
+      "infoText": "Kaynak gösterilen sayfalar, takip ettiğiniz tüm yapay zekâ platformlarından gelir. Aramalar ise bunları paylaşan platformlardan, bugün en çok ChatGPT'den gelir."
+    },
     "label": "İçerik paketleri",
     "sizes": {
       "small": "Küçük",
