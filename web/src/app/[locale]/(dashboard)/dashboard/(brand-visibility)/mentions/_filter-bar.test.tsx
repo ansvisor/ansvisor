@@ -44,6 +44,7 @@ function Harness({
         onChange(patch);
         setFilters((prev) => ({ ...prev, ...patch }));
       }}
+      platforms={[{ value: 'chatgpt-web', label: 'ChatGPT' }]}
       regions={regions}
       topics={topics}
       searchPlaceholder={searchPlaceholder}

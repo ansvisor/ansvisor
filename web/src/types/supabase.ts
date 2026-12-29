@@ -11279,6 +11279,10 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: Json
       }
+      brand_tracked_platforms: {
+        Args: { p_brand_id: string }
+        Returns: string[]
+      }
       brand_repeat_gaps: {
         Args: {
           p_brand_id: string

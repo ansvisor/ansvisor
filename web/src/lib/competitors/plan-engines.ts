@@ -36,7 +36,14 @@ export function planEngineKeys(
   return keys;
 }
 
-/** A breakdown row; `noAnswers` for an engine of the plan with none in the period. */
+/** The engines of platforms, by provider: the ones the brand's active prompts are asked on. */
+export function trackedEngineKeys(platforms: readonly string[]): Set<AIProviderKey> {
+  return new Set(
+    platforms.filter((id) => !NOT_AN_ENGINE.has(id)).map((id) => resolveAIProvider('', id)),
+  );
+}
+
+/** A breakdown row; `noAnswers` for an engine the brand tracks with none in the period. */
 export interface PlanBreakdownRow extends HeadToHeadPlatformRow {
   provider: AIProviderKey;
   noAnswers?: boolean;
@@ -44,19 +51,21 @@ export interface PlanBreakdownRow extends HeadToHeadPlatformRow {
 
 /**
  * The plan's engines in the breakdown, by name: those with answers, then
- * those without; and the names of engines left out, not in the plan. With
- * no plan (null) every row stays, as before.
+ * those the brand tracks (`tracked`) without any yet; and the names of
+ * engines left out, not in the plan. An engine no prompt is asked on isn't
+ * listed until one is; with `tracked` unknown (null), only those with answers
+ * are. With no plan (null) every row with answers stays.
  */
 export function breakdownForPlan(
   rows: readonly HeadToHeadPlatformRow[],
   plan: ReadonlySet<AIProviderKey> | null,
+  tracked: ReadonlySet<AIProviderKey> | null,
 ): { rows: PlanBreakdownRow[]; notInPlan: string[] } {
   const withKey = rows.map((row) => ({ ...row, provider: resolveAIProvider('', row.platform) }));
-  if (!plan) return { rows: withKey, notInPlan: [] };
-  const kept = withKey.filter((row) => plan.has(row.provider));
+  const kept = plan ? withKey.filter((row) => plan.has(row.provider)) : withKey;
   const seen = new Set(kept.map((row) => row.provider));
-  const empty: PlanBreakdownRow[] = [...plan]
-    .filter((key) => !seen.has(key))
+  const empty: PlanBreakdownRow[] = [...(tracked ?? [])]
+    .filter((key) => !seen.has(key) && (!plan || plan.has(key)))
     .map((provider) => ({
       platform: getAIProviderDisplayName(provider),
       provider,
@@ -67,7 +76,7 @@ export function breakdownForPlan(
     }))
     .sort((a, b) => a.platform.localeCompare(b.platform));
   const notInPlan = [
-    ...new Set(withKey.filter((row) => !plan.has(row.provider)).map((row) => row.platform)),
+    ...new Set(withKey.filter((row) => plan && !plan.has(row.provider)).map((row) => row.platform)),
   ].sort((a, b) => a.localeCompare(b));
   return { rows: [...kept, ...empty], notInPlan };
 }

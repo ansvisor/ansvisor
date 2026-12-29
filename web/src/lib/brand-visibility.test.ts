@@ -12,6 +12,7 @@ import {
   inTabBar,
   isEcommerceBrand,
   mentionsPlatformOf,
+  mentionsPlatformOptions,
   OVERVIEW_DEFAULT_RANGE,
   readSharedFilters,
   tabBarTabOf,
@@ -309,5 +310,24 @@ describe('the tab bar', () => {
     expect(tabBarTabOf('lost')).toBe('overview');
     expect(tabBarTabOf('mentions')).toBe('mentions');
     expect(tabBarTabOf(null)).toBeNull();
+  });
+});
+
+describe("Mentions' platform choices", () => {
+  const ids = (...args: Parameters<typeof mentionsPlatformOptions>) =>
+    mentionsPlatformOptions(...args).map((option) => option.value);
+
+  it('are the tracked platforms and those with answers, not every one there is', () => {
+    expect(
+      ids({ models: ['gemini-web'], platforms: ['google-aimode', 'chatgpt-web'] }, ''),
+    ).toEqual(['chatgpt-web', 'gemini-web', 'google-aimode']);
+  });
+
+  it("keep a link's choice, and need no tracked platforms to list the answered ones", () => {
+    expect(ids(undefined, '')).toEqual([]);
+    expect(ids({ models: ['chatgpt-web'], platforms: null }, 'grok-web')).toEqual([
+      'chatgpt-web',
+      'grok-web',
+    ]);
   });
 });
