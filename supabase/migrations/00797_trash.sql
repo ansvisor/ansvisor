@@ -84,12 +84,12 @@ grant execute on function public.can_use_trash(uuid, text) to authenticated, ser
 
 drop policy if exists "trash_items: admin/manager select" on public.trash_items;
 create policy "trash_items: admin/manager select" on public.trash_items
-  for select to authenticated using (public.can_use_trash(brand_id, kind));
+  for select to authenticated using (public.can_access_brand(brand_id) and public.can_use_trash(brand_id, kind));
 
 -- Delete now. trash_rows go with it; no one reads those but the functions.
 drop policy if exists "trash_items: admin/manager delete" on public.trash_items;
 create policy "trash_items: admin/manager delete" on public.trash_items
-  for delete to authenticated using (public.can_use_trash(brand_id, kind));
+  for delete to authenticated using (public.can_access_brand(brand_id) and public.can_use_trash(brand_id, kind));
 
 -- Copies what deleting these rows of p_table would take along, table by
 -- table, 200 rows to a piece. Work under way at a provider is left out.
