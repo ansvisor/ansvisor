@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
-import { MANAGER_ROLES, allowRole, assertBrandAccess } from '../lib/access.js';
+import { MANAGER_ROLES, allowRole, assertBrandAccess, assertRole } from '../lib/access.js';
 import { deleteBrand } from '../lib/brand-delete.js';
 import { detailText, recordActivity } from '../lib/activity-log.js';
 import { RECOUNT_DAYS, startBrandRecount } from '../lib/brand-recount.js';
 import { startShoppingCardRematch } from '../lib/shopping-card-rematch.js';
+import { siteLanguage } from '../lib/site-language.js';
 import { applySiteTypeDetection } from '../lib/site-type-detect.js';
 import { checkTrackingSnippet } from '../lib/tracking-snippet-check.js';
-import { snippetCheckLimiter } from '../middleware/rate-limiter.js';
+import { siteLanguageLimiter, snippetCheckLimiter } from '../middleware/rate-limiter.js';
 
 const router = Router();
 
@@ -77,6 +78,28 @@ router.delete('/:id', async (req, res) => {
     req.log.error({ err: error }, 'delete brand error');
     return res.status(error.status || 500).json({
       error: error.status ? error.message : 'Failed to delete the brand.',
+    });
+  }
+});
+
+/**
+ * GET /api/brands/site-language?website=
+ * The language a website's home page declares, for setup to start the market
+ * on before the brand is made. Admins and managers, who may add a brand.
+ * Returns { language }: a tag (tr, pt-BR), or null when it can't be told.
+ */
+router.get('/site-language', siteLanguageLimiter, async (req, res) => {
+  try {
+    const website = req.query.website;
+    if (typeof website !== 'string' || !website.trim() || website.length > 300) {
+      return res.status(400).json({ error: 'A website is required.' });
+    }
+    await assertRole(req.user.id, MANAGER_ROLES, 'Only admins and managers can add a brand.');
+    return res.json({ language: await siteLanguage(website) });
+  } catch (error) {
+    if (!error.status) req.log.error({ err: error }, 'site language error');
+    return res.status(error.status || 500).json({
+      error: error.status ? error.message : 'Failed to read the site.',
     });
   }
 });

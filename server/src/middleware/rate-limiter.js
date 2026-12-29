@@ -377,6 +377,19 @@ export const snippetCheckLimiter = rateLimit({
   },
 });
 
+// Setup's look at a website's language: one read of its home page each.
+export const siteLanguageLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+
 export const brandFactsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,

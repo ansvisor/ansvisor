@@ -1,4 +1,4 @@
-import { ALL_LANGUAGE_CODES } from '@/config/markets';
+import { ALL_COUNTRY_CODES, ALL_LANGUAGE_CODES } from '@/config/markets';
 import type { LanguageCode, RegionCode } from '@/config/prompt-options';
 
 /**
@@ -69,7 +69,7 @@ const REGION_LANGUAGES: Readonly<Record<RegionCode, LanguageCode>> = {
 };
 
 /** The host of what was typed in the website field: no scheme, path, port or trailing dot. */
-function hostOf(website: string): string {
+export function hostOf(website: string): string {
   return website
     .trim()
     .toLowerCase()
@@ -111,4 +111,29 @@ export function mainLanguageOf(region: string): string {
 export function marketFromDomain(website: string): DomainMarket | null {
   const region = regionFromDomain(website);
   return region ? { region, language: languageForRegion(region) } : null;
+}
+
+/** A market from any country the app tracks, as a site's own language names it. */
+export interface SiteMarket {
+  region: string;
+  language: string;
+}
+
+/**
+ * The market a site's declared language points at (tr, tr-TR, pt-BR), for an
+ * address with no country ending. Null for plain or American English: that is
+ * where the step starts, and what site builders write when nobody chose.
+ */
+export function marketFromLanguage(tag: string | null): SiteMarket | null {
+  if (!tag) return null;
+  try {
+    const own = new Intl.Locale(tag);
+    const { language: base, region = '' } = own.maximize();
+    const language = base === 'nb' || base === 'nn' ? 'no' : base;
+    if (language === 'en' && region === 'US') return null;
+    if (!ALL_LANGUAGE_CODES.includes(language) || !ALL_COUNTRY_CODES.includes(region)) return null;
+    return { region, language };
+  } catch {
+    return null;
+  }
 }

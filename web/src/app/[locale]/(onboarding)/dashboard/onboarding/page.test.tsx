@@ -237,6 +237,7 @@ const setup = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/ai-brand-setup', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/ai-brand-setup')>()),
+  readSiteLanguage: async () => null,
   ...setup,
 }));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn(), setPersonProperties: vi.fn() }));

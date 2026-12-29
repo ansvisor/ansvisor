@@ -352,6 +352,23 @@ export interface DetectSiteTypeResult {
 }
 
 /**
+ * GET /api/brands/site-language
+ *
+ * The language the website's home page declares (tr, pt-BR); null when it
+ * can't be told or the read fails: the market step then keeps its start.
+ */
+export async function readSiteLanguage(host: string): Promise<string | null> {
+  const authorization = await getAuthHeader();
+  const res = await fetch(
+    `${API_BASE}/api/brands/site-language?website=${encodeURIComponent(host)}`,
+    { headers: { Authorization: authorization } },
+  );
+  if (!res.ok) return null;
+  const { language } = await res.json();
+  return typeof language === 'string' ? language : null;
+}
+
+/**
  * POST /api/brands/:id/detect-site-type
  *
  * The brand's kind of site, read from its home page right after it is made

@@ -83,9 +83,9 @@ There's no separate industry field: put your industry in the description.
 
 ## Your market: country and language
 
-Under the website, pick the country and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
+Under the website, pick the country and language your audience uses. Both lists can be searched. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
-It follows your website's ending: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Picking a country brings its main language; one you pick yourself stays.
+It follows your website's ending: a .com.tr site picks Türkiye and Turkish; for .com it reads your home page's language, and keeps the United States and English when it can't tell. Picking a country brings its main language; one you pick yourself stays.
 
 Your choice decides:
 
