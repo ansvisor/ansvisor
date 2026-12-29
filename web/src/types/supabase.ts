@@ -11325,6 +11325,10 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: Json
       }
+      brand_tracked_platforms: {
+        Args: { p_brand_id: string }
+        Returns: string[]
+      }
       brand_repeat_gaps: {
         Args: {
           p_brand_id: string
@@ -12461,6 +12465,20 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: Json
+      }
+      mentions_occurrences: {
+        Args: {
+          p_brand_id: string
+          p_competitor_id?: string
+          p_date_from: string
+          p_date_to?: string
+          p_platform?: string
+          p_region?: string
+          p_search?: string
+          p_sentiment?: string
+          p_topic_id?: string
+        }
+        Returns: number
       }
       mentions_perception: {
         Args: {

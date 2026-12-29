@@ -23,6 +23,7 @@ import type { TrafficTrendPoint } from '@/lib/actions/traffic';
 import type { GoogleTrendPoint } from '@/lib/traffic-google-trend';
 import { axisDays } from '@/lib/chart-axis';
 import { formatTrafficBucketDate, getColor } from './_chart-labels';
+import { loneDot } from '@/lib/chart-dot';
 
 // ─── Auto-sizing wrapper ─────────────────────────────────────────────────────
 
@@ -221,7 +222,7 @@ export function ReferralTrendChart({
               stroke={getColor(key)}
               strokeWidth={2}
               fill={`url(#grad-${key})`}
-              dot={false}
+              dot={loneDot(data, key, getColor(key))}
               activeDot={{ r: 3 }}
             />
           ))}
@@ -364,7 +365,7 @@ export function GoogleTrendChart({
             name="ai"
             stroke={AI_LINE}
             strokeWidth={2}
-            dot={false}
+            dot={loneDot(points, 'ai', AI_LINE)}
             activeDot={{ r: 3 }}
           />
           {hasGoogle && (
@@ -374,7 +375,7 @@ export function GoogleTrendChart({
               name="google"
               stroke={GOOGLE_LINE}
               strokeWidth={2}
-              dot={false}
+              dot={loneDot(points, 'google', GOOGLE_LINE)}
               activeDot={{ r: 3 }}
             />
           )}

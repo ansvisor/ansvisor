@@ -20,17 +20,17 @@ describe('tracking slots', () => {
     expect(slotPlatform('deepseek-web')).toBeNull();
   });
 
-  it('prices 100 slots by group: $15, $45, $60 a month', () => {
-    expect(slotUnitCents('chatgpt-web', 'month')).toBe(1500);
-    expect(slotUnitCents('meta-ai-web', 'month')).toBe(4500);
-    expect(slotUnitCents('perplexity-web', 'month')).toBe(6000);
-    expect(slotUnitCents('copilot-app', 'year')).toBe(60000);
+  it('prices 100 slots by group: $20, $60, $80 a month', () => {
+    expect(slotUnitCents('chatgpt-web', 'month')).toBe(2000);
+    expect(slotUnitCents('meta-ai-web', 'month')).toBe(6000);
+    expect(slotUnitCents('perplexity-web', 'month')).toBe(8000);
+    expect(slotUnitCents('copilot-app', 'year')).toBe(80000);
     expect(slotUnitCents('chatgpt-shopping', 'month')).toBeNull();
   });
 
   it('names the Stripe lookup keys with underscores', () => {
-    expect(slotLookupKey('chatgpt-web', 'month')).toBe('addon_slots_chatgpt_web_month');
-    expect(slotLookupKey('meta-ai-web', 'year')).toBe('addon_slots_meta_ai_web_year');
+    expect(slotLookupKey('chatgpt-web', 'month')).toBe('addon_slots_chatgpt_web_month_v2');
+    expect(slotLookupKey('meta-ai-web', 'year')).toBe('addon_slots_meta_ai_web_year_v2');
     expect(slotLookupKey('deepseek-web', 'month')).toBeNull();
     for (const p of SLOT_PLATFORMS) {
       expect(p.stripeId).toBe(p.id.replaceAll('-', '_'));

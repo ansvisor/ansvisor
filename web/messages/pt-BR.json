@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Pacote de conteúdo",
-    "line": "Não é um conteúdo qualquer. É conteúdo criado com dados de busca em IA.",
-    "source": "Parte das perguntas que seus compradores fazem e que o ChatGPT pesquisa.",
+    "line": "Qualquer um pode exportar os dados. Nós os transformamos em conteúdo que a IA pode citar.",
+    "source": "Parte das perguntas que seus compradores fazem à IA e das respostas que recebem.",
+    "steps": {
+      "signals": {
+        "title": "Sinais",
+        "text": "Encontra as perguntas em que um concorrente está à frente e você não é mencionado."
+      },
+      "brief": {
+        "title": "Briefing",
+        "text": "Baseia-se nas páginas que a IA cita e nas buscas que ela faz para responder."
+      },
+      "rules": {
+        "title": "Regras",
+        "text": "Escreve com os fatos da sua marca e suas regras de qualidade, e mostra o que ainda falta."
+      },
+      "results": {
+        "title": "Resultados",
+        "text": "Acompanha as citações da sua página e sugere uma atualização quando elas param."
+      },
+      "info": "De onde vem isto",
+      "infoText": "As páginas citadas vêm de todas as plataformas de IA que você acompanha. As buscas vêm das plataformas que as compartilham, hoje principalmente o ChatGPT."
+    },
     "label": "Pacotes de conteúdo",
     "sizes": {
       "small": "Pequeno",
@@ -5692,7 +5712,7 @@
   },
   "cardImage": {
     "answer": "De uma resposta do Chat",
-    "figures": "Números principais",
+    "figures": "Métricas principais",
     "label": "Salvar como imagem",
     "png": "Baixar PNG",
     "copy": "Copiar imagem",
@@ -13081,6 +13101,7 @@
       "firstMeasurementHint": "As variações aparecem quando um período anterior tem respostas para comparar."
     },
     "kpi": {
+      "railHint": "Role para a direita para ver mais",
       "notNamedYet": "Ainda não citado",
       "notNamedSub": "Aparece quando as respostas de IA citarem você",
       "showAll": "Mostrar todas as {count} métricas",
@@ -13683,7 +13704,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Primeira medição · ao lado dos seus concorrentes",
+      "title": "Primeira medição",
       "subtitle": "Pontuação de visibilidade das primeiras respostas monitoradas",
       "rank": "#{rank} / {count}",
       "behind": "{name} tem {value} a mais",
@@ -23058,6 +23079,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} aparece {mentions, plural, one {# vez} many {# vezes} other {# vezes}} em {responses, plural, one {# resposta} many {# respostas} other {# respostas}} a {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}",
       "sectionLabel": "Tabela de menções",
       "tableLabel": "Respostas que mencionam sua marca",
       "sentiment": "Sentimento",
@@ -26824,6 +26846,10 @@
     "planAddOns": {
       "title": "Adicione mais ao seu plano",
       "slots": {
+        "contactTitle": "Mais rastreamento",
+        "contact": "Precisa de mais slots ou de outra plataforma? Diga quantos: nós os incluímos no seu contrato.",
+        "max": "Até {max} slots extras por plataforma aqui. Precisa de mais? Faremos uma proposta.",
+        "contactUs": "Fale conosco",
         "title": "Compre slots extras",
         "description": "O plano {plan} inclui {included} slots em cada plataforma padrão. Escolha slots extras em qualquer plataforma; você pode reduzir qualquer um deles até 0.",
         "descriptionNone": "Escolha slots extras em qualquer plataforma; você pode reduzir qualquer um deles até 0.",
@@ -26942,7 +26968,7 @@
         "trial": "Os complementos podem ser comprados depois que seu plano começar.",
         "no_plan": "Os complementos podem ser comprados enquanto seu plano estiver ativo.",
         "ending": "Seu plano está programado para terminar. Mantenha seu plano para alterar os complementos.",
-        "contact_sales": "Este nível é vendido pela nossa equipe de vendas.",
+        "contact_sales": "Para esse volume de rastreamento, fale conosco: faremos uma proposta.",
         "unavailable": "Este complemento não pode ser comprado no momento.",
         "below_usage": "Você usa {prompts} locais de Prompts e {brands} marcas; os novos limites são {limitPrompts} e {limitBrands}. Pause Prompts ou remova marcas primeiro.",
         "payment_failed": "O pagamento não foi concluído.",
@@ -26959,7 +26985,6 @@
         "slots": "Monitoramento extra de {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Remover {item}",
-        "discount": "Desconto por volume de {percent}% no monitoramento extra, já incluído nos preços acima.",
         "discountDrops": "Seu desconto por volume cai de {from}% para {to}%, então os preços acima aumentam.",
         "brands": "{count, plural, one {# marca} other {# marcas}} · {price} cada",
         "total": "Total {interval, select, year {anual} other {mensal}} a partir da próxima renovação <b>{price}</b>",

@@ -40,7 +40,6 @@ import {
 import { formatDate, formatPackPrice } from './add-ons-card';
 import {
   currentSlotUnits,
-  discounted,
   PlanSlotsCard,
   slotDiscounts,
   slotUnitsChanged,
@@ -201,10 +200,13 @@ function PlanAddOnsBody({
     brands < addOns.current.extraBrands ||
     (slotsView?.platforms ?? []).some((p) => (slotUnits[p.id] ?? 0) < p.units);
   const limits = { prompts: addOns.base.prompts + units, brands: addOns.base.brands + brands };
+  // Never past what this plan buys by itself (the server refuses more too).
+  const slotsWithin = (platform: string, next: number) =>
+    Math.min(slotsView?.platforms.find((p) => p.id === platform)?.maxUnits ?? 0, Math.max(0, next));
   const setSlots = (platform: string, next: number) =>
-    setSlotUnits((u) => ({ ...u, [platform]: Math.max(0, next) }));
+    setSlotUnits((u) => ({ ...u, [platform]: slotsWithin(platform, next) }));
   const stepSlots = (platform: string, delta: number) =>
-    setSlotUnits((u) => ({ ...u, [platform]: Math.max(0, (u[platform] ?? 0) + delta) }));
+    setSlotUnits((u) => ({ ...u, [platform]: slotsWithin(platform, (u[platform] ?? 0) + delta) }));
 
   function undoAll() {
     setUnits(addOns.current.trackingUnits);
@@ -564,9 +566,10 @@ function PlanAddOnsBody({
                         t('cart.slotsCount', { slots })
                       )
                     }
-                    price={per(discounted(p.unitCents * picked, discounts!.picked))}
+                    price={per(p.unitCents * picked)}
                     onFewer={slotsOpen ? () => stepSlots(p.id, -1) : undefined}
                     onMore={slotsOpen ? () => stepSlots(p.id, 1) : undefined}
+                    moreDisabled={picked >= p.maxUnits}
                     onRemove={slotsOpen ? () => setSlots(p.id, 0) : undefined}
                     names={{
                       fewer: t('slots.fewer', { platform: label }),
@@ -586,9 +589,10 @@ function PlanAddOnsBody({
                   })}
                 </li>
               ) : discounts && slotLines.length > 0 && discounts.picked.percentOff > 0 ? (
-                <li className="px-3 py-1.5 text-xs text-muted-foreground">
-                  {t('cart.discount', { percent: discounts.picked.percentOff })}
-                </li>
+                <CartLine
+                  label={t('dialog.volumeDiscount', { percent: discounts.picked.percentOff })}
+                  price={`−${per(discounts.picked.discountCents)}`}
+                />
               ) : null}
               {showTiers && units > 0 && (
                 <CartLine

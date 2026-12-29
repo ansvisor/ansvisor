@@ -229,6 +229,7 @@ export function CardImageRow({
   range,
   stale,
   className,
+  hint,
   children,
 }: {
   card: string;
@@ -237,6 +238,8 @@ export function CardImageRow({
   stale?: boolean;
   /** The space between what is inside. */
   className?: string;
+  /** A few words beside the title, on screen only. */
+  hint?: string;
   children: ReactNode;
 }) {
   const t = useTranslations('cardImage');
@@ -247,6 +250,7 @@ export function CardImageRow({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-medium text-muted-foreground" data-card-image="skip">
           {t('figures')}
+          {hint && <span className="font-normal"> · {hint}</span>}
         </h2>
         <CardImage card={card} title={title ?? t('figures')} range={range} stale={stale} />
       </div>

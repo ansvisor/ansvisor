@@ -78,7 +78,7 @@ describe('publicPlanFacts', () => {
     expect(facts.answerEnginesCount).toBe(SLOT_PLATFORMS.length - 1);
     expect(facts.answerEngines).not.toContain('ChatGPT with ads');
     expect(facts.slots.unit).toBe(100);
-    expect(facts.slots.prices[0]).toEqual({ engine: 'ChatGPT', usdPerMonth: 15 });
+    expect(facts.slots.prices[0]).toEqual({ engine: 'ChatGPT', usdPerMonth: 20 });
   });
 
   it('gives nothing the pricing page doesn’t: no AI budgets, daily cap or Stripe ids', () => {

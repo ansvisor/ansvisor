@@ -57,6 +57,7 @@ const VIEW: PlanAddOnsView = {
 
 const SLOTS: NonNullable<PlanAddOnsView['slots']> = {
   state: 'open',
+  contactSales: false,
   platforms: [
     {
       id: 'chatgpt-web',
@@ -65,6 +66,7 @@ const SLOTS: NonNullable<PlanAddOnsView['slots']> = {
       unitSlots: 100,
       included: 250,
       units: 0,
+      maxUnits: 20,
       inUse: 120,
     },
     {
@@ -74,9 +76,17 @@ const SLOTS: NonNullable<PlanAddOnsView['slots']> = {
       unitSlots: 100,
       included: 0,
       units: 0,
+      maxUnits: 20,
       inUse: 0,
     },
   ],
+};
+
+/** Enterprise: no price, nothing to buy; what it holds can be lowered. */
+const CONTRACT_SLOTS: typeof SLOTS = {
+  ...SLOTS,
+  contactSales: true,
+  platforms: SLOTS.platforms.map((p) => ({ ...p, unitCents: 0, maxUnits: 0 })),
 };
 
 const SLOTS_PRICE = { listCents: 0, percentOff: 0, discountCents: 0, next: null };
@@ -137,7 +147,7 @@ describe('the add-ons card', () => {
   it('shows the top-ups as content packs, each with what it is enough for, none picked', async () => {
     await render();
     const text = container.textContent ?? '';
-    expect(text).toContain('Not just any content. Content built on AI search data.');
+    expect(text).toContain('Anyone can export the data. We turn it into content AI can cite.');
     const packs = [
       ...document.querySelectorAll(
         '[role="group"][aria-label="Content packs"] [data-slot="content-pack-size"]',
@@ -459,26 +469,30 @@ describe('the add-ons card', () => {
     expect(text()).toContain('In your plan');
     // The Extra slots header explains a slot on hover, from an (i) button.
     expect(document.querySelector('th button[aria-label="What is a slot?"]')).not.toBeNull();
-    expect(text()).toContain('Extra tracking: $0 a month. Add $500 more a month for 5% off');
+    expect(text()).toContain('Extra tracking: $0 a month. Add $1,000 more a month for 2% off');
 
     const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
-    for (let i = 0; i < 9; i++) await click(more);
-    // $540: 5% of the $40 above $500 is $2, 0.37%.
-    expect(text()).toContain('0.37% off your extra tracking: $2 off $540 a month.');
-    expect(text()).toContain('Add $460 more a month for 10% off the part above $1,000.');
+    for (let i = 0; i < 20; i++) await click(more);
+    // $1,200: 2% of the $200 above $1,000 is $4, 0.33%.
+    expect(text()).toContain('0.33% off your extra tracking: $3.96 off $1,200 a month.');
+    expect(text()).toContain('Add $1,800 more a month for 3% off the part above $3,000.');
+    // Rows keep the list price; the discount is a line of the cart.
+    const row = document.querySelector('tr[data-platform="claude-web"]')!.textContent ?? '';
+    expect(row).toContain('$60$1,200');
     // The cart: what the plan will have, and the monthly total.
     const cart = document.querySelector('[data-slot="add-ons-cart"]')!.textContent ?? '';
     expect(cart).toContain('Growth planAlready in your subscription · no change$249/mo');
-    expect(cart).toContain('Claude extra tracking900 slots');
-    expect(cart).toContain('$538/mo');
-    expect(cart).toContain('Monthly total from the next renewal $787/mo');
+    expect(cart).toContain('Claude extra tracking2,000 slots');
+    expect(cart).toContain('$1,200/mo');
+    expect(cart).toContain('Volume discount (0.33%)−$3.96/mo');
+    expect(cart).toContain('Monthly total from the next renewal $1,445.04/mo');
 
     api.preview.mockResolvedValue({
       ok: true,
       changed: true,
       limits: { prompts: 200, brands: 4 },
-      slots: { 'chatgpt-web': 250, 'claude-web': 900 },
-      slotsPrice: { listCents: 54000, percentOff: 0.37, discountCents: 200, next: null },
+      slots: { 'chatgpt-web': 250, 'claude-web': 2000 },
+      slotsPrice: { listCents: 120000, percentOff: 0.33, discountCents: 396, next: null },
       slotsWaiting: [],
       dueTodayCents: 30000,
       totalCents: 78700,
@@ -491,14 +505,14 @@ describe('the add-ons card', () => {
       trackingUnits: 0,
       extraBrands: 0,
       packs: {},
-      slots: { 'chatgpt-web': 0, 'claude-web': 9 },
+      slots: { 'chatgpt-web': 0, 'claude-web': 20 },
     });
     const dialog = document.body.textContent ?? '';
-    expect(dialog).toContain('Claude slots900 (+900 added)');
+    expect(dialog).toContain('Claude slots2,000 (+2,000 added)');
     expect(dialog).toContain('The rest of this period for slots, extra tracking and brands.');
     expect(dialog).not.toContain('a content pack in full');
     expect(dialog).not.toContain('leave a credit for your next invoices');
-    expect(dialog).toContain('Volume discount (0.37%)−$2 a month');
+    expect(dialog).toContain('Volume discount (0.33%)−$3.96 a month');
   });
 
   it('shows the volume discount as a step bar, filled to the extra tracking picked, with the next step', async () => {
@@ -513,29 +527,28 @@ describe('the add-ons card', () => {
     expect(fill()).toBe('0%');
     expect(steps()).toEqual([
       ['$0base', null],
-      ['$5005% off', null],
-      ['$1,00010% off', null],
-      ['$2,00015% off', null],
-      ['$4,00020% off', null],
+      ['$1,0002% off', null],
+      ['$3,0003% off', null],
+      ['$6,0005% off', null],
     ]);
     expect(container.textContent).toContain(
-      'Add $500 more a month for 5% off the part above $500.',
+      'Add $1,000 more a month for 2% off the part above $1,000.',
     );
 
     const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
-    for (let i = 0; i < 9; i++) await click(more);
-    // $540 a month: the first stretch full, then $40 of the $500 to the next step.
-    expect(fill()).toBe('21.6%');
-    expect(steps()[1]).toEqual(['$5005% off', 'step']);
+    for (let i = 0; i < 20; i++) await click(more);
+    // $1,200 a month: the first stretch full, then $200 of the $2,000 to the next step.
+    expect(fill()).toBe('27.5%');
+    expect(steps()[1]).toEqual(['$1,0002% off', 'step']);
     expect(container.textContent).toContain(
-      'Add $460 more a month for 10% off the part above $1,000.',
+      'Add $1,800 more a month for 3% off the part above $3,000.',
     );
     // How the steps work, on the (i) beside it, a step a sentence.
     const how = document.querySelector<HTMLElement>(
       'button[aria-label="How the volume discount works"]',
     )!;
     expect(document.getElementById(how.getAttribute('aria-describedby')!)!.textContent).toBe(
-      'Each step takes its rate off the part above it: 5% off above $500/mo. 10% off above $1,000/mo. 15% off above $2,000/mo. 20% off above $4,000/mo.',
+      'Each step takes its rate off the part above it: 2% off above $1,000/mo. 3% off above $3,000/mo. 5% off above $6,000/mo.',
     );
   });
 
@@ -603,7 +616,9 @@ describe('the add-ons card', () => {
       document.querySelector<HTMLElement>('[aria-label="Remove Claude extra tracking"]')!,
     );
     expect(cart()).not.toContain('Claude extra tracking');
-    expect(container.textContent).toContain('was 300');
+    expect(document.querySelector('[aria-label="Undo (was 300)"]')!.className).not.toContain(
+      'invisible',
+    );
     await click(byText('Undo all changes'));
     expect(cart()).toContain('Claude extra tracking300 slots');
   });
@@ -618,17 +633,58 @@ describe('the add-ons card', () => {
     expect(container.querySelector('[aria-label="Extra tracking tiers"]')).not.toBeNull();
   });
 
-  it('lets Enterprise buy slots, extra brands and top-ups, not the retired tiers', async () => {
-    await render({ state: 'enterprise', planId: 'enterprise', slots: SLOTS, tiers: [] });
+  it('sends Enterprise to us for slots, and sells it extra brands and top-ups', async () => {
+    await render({ state: 'enterprise', planId: 'enterprise', slots: CONTRACT_SLOTS, tiers: [] });
     const text = container.textContent ?? '';
-    expect(text).toContain('Buy extra slots');
+    expect(text).toContain('More tracking');
+    expect(text).toContain('Need more slots or another platform?');
     expect(text).toContain('Enterprise plan');
     expect(text).toContain('Extra brands');
     expect(text).toContain('Content pack');
     expect(container.querySelector('[aria-label="Extra tracking tiers"]')).toBeNull();
-    expect(text).not.toContain('Your contract sets');
-    await click(document.querySelector<HTMLElement>('[aria-label="100 more ChatGPT slots"]')!);
-    expect(byText('Review and pay')?.hasAttribute('disabled')).toBe(false);
+    // No slot prices, discount steps or steppers anywhere.
+    const card = container.querySelector('[data-slot="plan-slots"]')!;
+    expect(card.textContent).not.toContain('$');
+    expect(card.querySelector('table')).toBeNull();
+    expect(card.querySelector('[data-slot="slots-discount"]')).toBeNull();
+    expect(card.querySelector('[data-slot="slots-contact"] a')?.getAttribute('href')).toBe(
+      'https://www.ansvisor.com/contact-us',
+    );
+  });
+
+  it('lets Enterprise lower the slots it holds, never raise them', async () => {
+    const [chatgpt, claude] = CONTRACT_SLOTS.platforms;
+    await render({
+      state: 'enterprise',
+      planId: 'enterprise',
+      slots: {
+        ...CONTRACT_SLOTS,
+        platforms: [chatgpt, { ...claude, unitCents: 6000, units: 3, maxUnits: 3 }],
+      },
+      tiers: [],
+    });
+    const rows = [...container.querySelectorAll('tr[data-platform]')];
+    expect(rows.map((r) => r.getAttribute('data-platform'))).toEqual(['claude-web']);
+    const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
+    expect(more.hasAttribute('disabled')).toBe(true);
+    await click(document.querySelector<HTMLElement>('[aria-label="100 fewer Claude slots"]')!);
+    expect(more.hasAttribute('disabled')).toBe(false);
+    expect(document.querySelector('[aria-label="Undo (was 300)"]')!.className).not.toContain(
+      'invisible',
+    );
+  });
+
+  it('stops at 2,000 extra slots a platform and says how to get more', async () => {
+    await render({
+      slots: { ...SLOTS, platforms: [{ ...SLOTS.platforms[1], units: 19 }] },
+    });
+    const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
+    await click(more);
+    expect(more.hasAttribute('disabled')).toBe(true);
+    expect(container.textContent).toContain('Up to 2,000 extra slots on each platform here.');
+    expect(document.querySelector('[data-slot="add-ons-cart"]')!.textContent).toContain(
+      '2,000 slots',
+    );
   });
 
   it('lets Enterprise buy an extra brand with no slots on sale', async () => {
@@ -761,12 +817,12 @@ describe('stepBarFill', () => {
   it('gives each stretch between two steps an equal part of the bar', async () => {
     const { stepBarFill } = await import('./plan-slots-section');
     expect(stepBarFill(0)).toBe(0);
-    expect(stepBarFill(25_000)).toBe(10);
-    expect(stepBarFill(50_000)).toBe(20);
-    expect(stepBarFill(75_000)).toBe(30);
-    expect(stepBarFill(300_000)).toBe(70);
-    expect(stepBarFill(400_000)).toBe(80);
-    expect(stepBarFill(800_000)).toBe(100);
+    expect(stepBarFill(50_000)).toBe(12.5);
+    expect(stepBarFill(100_000)).toBe(25);
+    expect(stepBarFill(200_000)).toBe(37.5);
+    expect(stepBarFill(450_000)).toBe(62.5);
+    expect(stepBarFill(600_000)).toBe(75);
+    expect(stepBarFill(1_200_000)).toBe(100);
     expect(stepBarFill(5_000_000)).toBe(100);
   });
 });

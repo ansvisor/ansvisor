@@ -1395,7 +1395,7 @@
         },
         {
           "heading": "Google Search: 28 days or more",
-          "text": "Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key figures** on **Overview**. The other tabs keep the range you picked."
+          "text": "Google reports searches about two days late, so a day or a week would be nearly empty. With 24h, 7d or a shorter custom range, the **Google Search** tab reads the last 28 days Google has reported instead, and says **Showing the last 28 days** on top. Its exports and card pictures use the same days, and so does the number of untracked searches under **Key metrics** on **Overview**. The other tabs keep the range you picked."
         },
         {
           "heading": "Is AI taking Google clicks?",
@@ -1407,7 +1407,7 @@
         },
         {
           "heading": "Your brand's own name in Google searches",
-          "text": "Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key figures**. Longer searches that contain the name, such as \"acme pricing\", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand."
+          "text": "Searches that are only your brand's name or web address are left out of the list, its export and the count under **Key metrics**. Longer searches that contain the name, such as \"acme pricing\", stay. Misspellings stay too, because a near name can belong to someone else. To leave one out, add it to **Other names** in **Settings › General**; answers that use it then count as naming your brand."
         }
       ]
     },
@@ -3929,7 +3929,7 @@
         },
         {
           "heading": "Scores and Platform Breakdown",
-          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives how much one scores more than the other.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
+          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives how much one scores more than the other.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your prompts are asked on, with **No answers in this period** for one without answers yet; a platform you start tracking joins the list. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
         },
         {
           "heading": "Where they win and where you win",
@@ -5613,7 +5613,7 @@
         },
         {
           "heading": "What AI associates with your brand",
-          "text": "The first card lists the words and phrases that appear next to your brand, ranked by the number of responses they appear in, each with its change from the previous period. Hover over a count to see its share of the responses naming you."
+          "text": "The first card lists the words and phrases that appear next to your brand, ranked by the number of responses they appear in, each with its change from the previous period. Filler words, the prompt's own words and the titles of cited pages are left out, and general words such as *large* or *high* count only in a phrase. Hover over a count to see its share of the responses naming you."
         },
         {
           "heading": "Brand shape and Brand × attribute",
@@ -5752,7 +5752,7 @@
         },
         {
           "heading": "Filters",
-          "text": "All three views share the same filters, for the brand active in the sidebar. The date range, at the right of Visibility's tabs, offers 24h, 7d, 30d (the default), 90d or Custom; a custom range's **From** and **To** appear in the filter bar, and it is read as whole UTC days. In the filter bar, each filter is a button showing its choice, such as **Platform: All**. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them."
+          "text": "All three views share the same filters, for the brand active in the sidebar. The date range, at the right of Visibility's tabs, offers 24h, 7d, 30d (the default), 90d or Custom; a custom range's **From** and **To** appear in the filter bar, and it is read as whole UTC days. In the filter bar, each filter is a button showing its choice, such as **Platform: All**. **Platform** picks one of the AI platforms you track, or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them."
         },
         {
           "heading": "Search",
@@ -5776,7 +5776,7 @@
         },
         {
           "heading": "Answers view",
-          "text": "The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel."
+          "text": "The **Answers** view lists every answer that names your brand, 100 per page. The line at the right says how many times they name it, in how many answers and prompts, under your filters. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel."
         },
         {
           "heading": "When sentiment is off for a brand",
@@ -7454,15 +7454,19 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
-          "text": "**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys the same slots, extra brands and content packs, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
+          "text": "**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view after **Plans**. Links to add-ons from elsewhere in the app open it. On Growth, it adds slots, extra brands and content packs, picked together and paid once. Enterprise buys extra brands and content packs at the same prices, and gets more slots with its contract; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
         },
         {
           "heading": "Slots",
-          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). The table lists them under **Included in your plan**, the rest under **Add a platform**. Click **+** or **−** to add or remove 100 slots.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
+          "text": "A slot tracks one prompt in one location on one platform, every day. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Click **+** or **−** to add or remove 100 slots.\n\nPrices per 100 slots a month: $20 on the standard platforms, $60 on ChatGPT Ads and Meta AI, $80 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period. Slots you already pay for keep their price until you change how many you have.\n\nIf you go below what a platform uses, the newest prompt locations past your slots wait for a slot."
+        },
+        {
+          "heading": "More slots than you can buy here",
+          "text": "On Growth, you can add up to 2,000 extra slots on each platform. For more, click **Contact us** under the table and we make you an offer.\n\nOn Enterprise, slots come with your contract: the card shows **Contact us** instead of prices. You can still lower slots you bought before."
         },
         {
           "heading": "Meta AI slots",
@@ -7470,7 +7474,7 @@
         },
         {
           "heading": "Volume discount",
-          "text": "The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. A bar with marks at $500, $1k, $2k and $4k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan."
+          "text": "The more slots you add, the less each costs: 2% off the part of your monthly slots price above $1,000, 3% above $3,000 and 5% above $6,000. A bar with marks at $1k, $3k and $6k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan."
         },
         {
           "heading": "Add more to your plan (Growth)",
@@ -7478,7 +7482,11 @@
         },
         {
           "heading": "Content packs",
-          "text": "A content pack is for making more content this period, built on AI search data: the questions your buyers ask and ChatGPT searches for. It was called an AI usage top-up; what it adds and costs is the same. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.\n\nEach size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this."
+          "text": "A content pack is for making more content this billing month. It was called an AI usage top-up. **Small**, **Medium** and **Large** add 5x, 10x and 20x AI usage, with content opportunities, briefs and 100, 200 or 400 Site Audits. A plan with unlimited audits isn't shown those.\n\nEach size says roughly what it is enough for: new pages, optimized pages **or** pages with FAQs, not all of them. They share one pack, and longer pages and Chat use more of it. Every 3 pages with FAQs also use one of the pack's content opportunities. The **(i)** under the sizes says this."
+        },
+        {
+          "heading": "What a content pack does with your data",
+          "text": "You can export your data any time. A pack pays for turning it into pages, in four steps:\n\n1. **Signals**: Ansvisor finds the questions where a competitor is ahead and you aren't named.\n2. **Brief**: the page builds on the pages AI cites and the searches it runs to answer.\n3. **Rules**: it's written with your brand facts and quality rules, and the editor shows the rules still open.\n4. **Results**: Ansvisor follows the page's citations and suggests an update when they stop.\n\nCited pages come from every AI platform you track. Searches come from the platforms that share them, today mostly ChatGPT. No tool can promise that AI cites a page."
         },
         {
           "heading": "How many packs you can buy",
@@ -9337,7 +9345,7 @@
         },
         {
           "heading": "A brand's first days",
-          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",
@@ -9345,7 +9353,7 @@
         },
         {
           "heading": "The cards' row and pins",
-          "text": "All twelve cards sit on one row, each with a filled daily line. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. The row opens with your pinned cards, at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** is always last and can't be pinned. Point at a card and click its pin to move it to the front, or to send it back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
+          "text": "All twelve cards sit on one row, each with a filled daily line. **Scroll right to see more** shows while cards wait at the end. A thin line on each card's top shows its change: green better, orange worse, yellow held. As many as fit show at once; the round black arrows at the row's ends slide to the rest. Your pinned cards come first: at the start, Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations, then Share of voice, Avg. position, Coverage, Citation rate, Citation share and Named first. **Net sentiment** stays last. Click a card's pin to move it to the front, or back to its place. Up to five cards are pinned; pinning one more sends the oldest back, and one always stays. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",

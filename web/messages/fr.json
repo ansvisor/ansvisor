@@ -327,8 +327,28 @@
   },
   "contentPack": {
     "title": "Pack de contenu",
-    "line": "Pas n'importe quel contenu. Du contenu fondé sur les données de recherche IA.",
-    "source": "Il part des questions que vos acheteurs posent et que ChatGPT recherche.",
+    "line": "Tout le monde peut exporter les données. Nous en faisons du contenu que l'IA peut citer.",
+    "source": "Il part des questions que vos acheteurs posent à l'IA et des réponses qu'ils reçoivent.",
+    "steps": {
+      "signals": {
+        "title": "Signaux",
+        "text": "Trouve les questions où un concurrent est devant et où vous n'êtes pas cité."
+      },
+      "brief": {
+        "title": "Brief",
+        "text": "S'appuie sur les pages que l'IA cite et sur les recherches qu'elle lance pour répondre."
+      },
+      "rules": {
+        "title": "Règles",
+        "text": "Rédige avec vos informations de marque et vos règles de qualité, et montre ce qui reste ouvert."
+      },
+      "results": {
+        "title": "Résultats",
+        "text": "Suit les citations de votre page et propose une mise à jour quand elles s'arrêtent."
+      },
+      "info": "D'où cela vient",
+      "infoText": "Les pages citées viennent de toutes les plateformes d'IA que vous suivez. Les recherches viennent des plateformes qui les partagent, aujourd'hui surtout ChatGPT."
+    },
     "label": "Packs de contenu",
     "sizes": {
       "small": "Petit",
@@ -5694,7 +5714,7 @@
   },
   "cardImage": {
     "answer": "Extrait d'une réponse du Chat",
-    "figures": "Chiffres clés",
+    "figures": "Indicateurs clés",
     "label": "Enregistrer en image",
     "png": "Télécharger en PNG",
     "copy": "Copier l’image",
@@ -13083,6 +13103,7 @@
       "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
+      "railHint": "Faites défiler vers la droite pour en voir plus",
       "notNamedYet": "Pas encore cité",
       "notNamedSub": "S’affiche dès que les réponses IA vous citent",
       "showAll": "Afficher les {count} indicateurs",
@@ -13685,7 +13706,7 @@
       "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
-      "title": "Première mesure · face à vos concurrents",
+      "title": "Première mesure",
       "subtitle": "Score de visibilité issu des premières réponses suivies",
       "rank": "#{rank} / {count}",
       "behind": "{name} obtient {value} de plus",
@@ -23060,6 +23081,7 @@
       }
     },
     "table": {
+      "summaryNamed": "{brand} est cité {mentions, plural, one {# fois} many {# fois} other {# fois}} dans {responses, plural, one {# réponse} many {# réponses} other {# réponses}} à {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}",
       "sectionLabel": "Tableau des mentions",
       "tableLabel": "Réponses qui mentionnent votre marque",
       "sentiment": "Sentiment",
@@ -26826,6 +26848,10 @@
     "planAddOns": {
       "title": "Ajoutez des options à votre forfait",
       "slots": {
+        "contactTitle": "Plus de suivi",
+        "contact": "Besoin de plus de slots ou d'une autre plateforme ? Dites-nous combien : nous les ajoutons à votre contrat.",
+        "max": "Jusqu'à {max} slots supplémentaires par plateforme ici. Besoin de plus ? Nous vous ferons une offre.",
+        "contactUs": "Nous contacter",
         "title": "Acheter des slots supplémentaires",
         "description": "{plan} inclut {included} slots sur chaque plateforme standard. Choisissez des slots supplémentaires sur n'importe quelle plateforme ; vous pouvez les réduire, jusqu'à 0.",
         "descriptionNone": "Choisissez des slots supplémentaires sur n'importe quelle plateforme ; vous pouvez les réduire, jusqu'à 0.",
@@ -26944,7 +26970,7 @@
         "trial": "Les modules complémentaires peuvent être achetés une fois votre plan démarré.",
         "no_plan": "Les modules complémentaires peuvent être achetés tant que votre plan est actif.",
         "ending": "Votre plan est sur le point de se terminer. Conservez votre plan pour modifier ses modules complémentaires.",
-        "contact_sales": "Ce palier est vendu par notre équipe commerciale.",
+        "contact_sales": "Pour un tel volume de suivi, contactez-nous : nous vous ferons une offre.",
         "unavailable": "Ce module complémentaire ne peut pas être acheté pour le moment.",
         "below_usage": "Vous utilisez {prompts} emplacements de Prompts et {brands} marques ; les nouvelles limites sont de {limitPrompts} et {limitBrands}. Mettez d'abord des Prompts en pause ou supprimez des marques.",
         "payment_failed": "Le paiement n'a pas abouti.",
@@ -26961,7 +26987,6 @@
         "slots": "Suivi supplémentaire {platform}",
         "slotsCount": "{slots} slots",
         "remove": "Retirer {item}",
-        "discount": "Remise sur volume de {percent} % sur le suivi supplémentaire, incluse dans les prix ci-dessus.",
         "discountDrops": "Votre remise sur volume passe de {from} % à {to} %, les prix ci-dessus augmentent donc.",
         "brands": "{count, plural, one {# marque} other {# marques}} · {price} chacune",
         "total": "Total {interval, select, year {annuel} other {mensuel}} à partir du prochain renouvellement : <b>{price}</b>",
