@@ -24002,7 +24002,7 @@
       },
       "summary": "{pages, plural, one {# pagina verloor} other {# pagina's verloren}} citaties · {yours} eigen · {lost, plural, one {# citatie} other {# citaties}} minder per week",
       "summaryNone": "Geen pagina verloor citaties",
-      "method": "Een pagina verschijnt als haar citaties met de helft of meer zijn gedaald ten opzichte van haar beste week in de periode. Die week heeft minstens 5 citaties op 3 dagen nodig. Citaties worden per antwoord vergeleken, dus minder prompts of een gemiste run tellen niet als daling, en dagen zonder trackingrun worden overgeslagen. Pagina's die pas in de laatste 14 trackingdagen voor het eerst werden geciteerd, zijn nieuw en worden niet beoordeeld. Gestopt: niet geciteerd in de laatste 7 trackingdagen. Gelezen uit de citaties die Ansvisor al opslaat.",
+      "method": "Een pagina verschijnt als haar citaties met de helft of meer zijn gedaald ten opzichte van haar beste week in de periode. Die week heeft minstens 5 citaties op 3 dagen nodig. Citaties worden per antwoord vergeleken, dus toegevoegde of verwijderde prompts of een gemiste run tellen niet als daling, en dagen zonder trackingrun worden overgeslagen. Pagina's die pas in de laatste 14 trackingdagen voor het eerst werden geciteerd, zijn nieuw en worden niet beoordeeld. Gestopt: niet geciteerd in de laatste 7 trackingdagen. Gelezen uit de citaties die Ansvisor al opslaat.",
       "window": {
         "widened": "De laatste 28 dagen: een kortere periode is te kort om een daling te zien.",
         "capped": "De laatste 90 dagen."

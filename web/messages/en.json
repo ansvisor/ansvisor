@@ -23981,7 +23981,7 @@
       },
       "summary": "{pages, plural, one {# page} other {# pages}} lost citations · {yours} yours · {lost, plural, one {# citation} other {# citations}} a week fewer",
       "summaryNone": "No page lost citations",
-      "method": "A page is listed when its citations fell by half or more from its best week in the period. That week needs at least 5 citations on 3 days. Citations are compared per answer, so fewer prompts or a missed run don't count as a fall, and days without a tracking run are skipped. Pages first cited in the last 14 tracking days are new and aren't judged. Stopped means not cited in the last 7 tracking days. Read from the citations Ansvisor already stores.",
+      "method": "A page is listed when its citations fell by half or more from its best week in the period. That week needs at least 5 citations on 3 days. Citations are compared per answer, so adding or removing prompts, or a missed run, don't count as a fall, and days without a tracking run are skipped. Pages first cited in the last 14 tracking days are new and aren't judged. Stopped means not cited in the last 7 tracking days. Read from the citations Ansvisor already stores.",
       "window": {
         "widened": "Showing the last 28 days: a shorter period is too short to see a fall.",
         "capped": "Showing the last 90 days."

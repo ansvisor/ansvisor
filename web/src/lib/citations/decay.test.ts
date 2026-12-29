@@ -152,6 +152,16 @@ describe('pageDecay', () => {
     expect(pageDecay(days, cited)).toBeNull();
   });
 
+  it('does not take added prompts for a fall', () => {
+    // 3 a day all along; the answers go from 20 to 160 a day in the last week.
+    const { days, cited } = period(Array(28).fill(3), 20);
+    const grown = days.map((d, i) => (i >= 21 ? { ...d, answers: 160 } : d));
+    expect(pageDecay(grown, cited)).toBeNull();
+    // A page that did stop is still found.
+    const gone = new Map([...cited].filter(([day]) => day < dayAt(21)));
+    expect(pageDecay(grown, gone)?.status).toBe('stopped');
+  });
+
   it('compares rates, so fewer answers is not a decline', () => {
     const peak = period([...Array(7).fill(4), ...Array(14).fill(4)], 20);
     const days = peak.days.map((d, i) => (i >= 14 ? { ...d, answers: 5 } : d));

@@ -23994,7 +23994,7 @@
       },
       "summary": "{pages} sayfa atıf kaybetti · {yours} tanesi sizin · haftada {lost} atıf daha az",
       "summaryNone": "Atıf kaybeden sayfa yok",
-      "method": "Bir sayfa, atıfları dönemdeki en iyi haftasına göre yarı yarıya veya daha fazla düştüğünde listelenir. O haftada 3 günde en az 5 atıf olmalı. Atıflar cevap başına karşılaştırılır; daha az prompt veya kaçan bir tur düşüş sayılmaz, takip turu olmayan günler atlanır. İlk kez son 14 takip gününde atıf alan sayfalar yenidir ve değerlendirilmez. Durdu: son 7 takip gününde hiç atıf yok. Ansvisor'ın zaten sakladığı atıflardan okunur.",
+      "method": "Bir sayfa, atıfları dönemdeki en iyi haftasına göre yarı yarıya veya daha fazla düştüğünde listelenir. O haftada 3 günde en az 5 atıf olmalı. Atıflar cevap başına karşılaştırılır; prompt eklemek, silmek veya kaçan bir tur düşüş sayılmaz, takip turu olmayan günler atlanır. İlk kez son 14 takip gününde atıf alan sayfalar yenidir ve değerlendirilmez. Durdu: son 7 takip gününde hiç atıf yok. Ansvisor'ın zaten sakladığı atıflardan okunur.",
       "window": {
         "widened": "Son 28 gün gösteriliyor: daha kısa bir dönem düşüşü görmeye yetmez.",
         "capped": "Son 90 gün gösteriliyor."

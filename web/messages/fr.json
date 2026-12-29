@@ -24006,7 +24006,7 @@
       },
       "summary": "{pages, plural, one {# page a perdu} other {# pages ont perdu}} des citations · {yours} à vous · {lost, plural, one {# citation} other {# citations}} de moins par semaine",
       "summaryNone": "Aucune page n'a perdu de citations",
-      "method": "Une page apparaît quand ses citations ont baissé de moitié ou plus par rapport à sa meilleure semaine de la période. Cette semaine doit compter au moins 5 citations sur 3 jours. Les citations sont comparées par réponse : moins de prompts ou un suivi manqué ne comptent pas comme une baisse, et les jours sans suivi sont ignorés. Les pages citées pour la première fois dans les 14 derniers jours de suivi sont nouvelles et ne sont pas jugées. Arrêtée : aucune citation sur les 7 derniers jours de suivi. Lu à partir des citations déjà enregistrées par Ansvisor.",
+      "method": "Une page apparaît quand ses citations ont baissé de moitié ou plus par rapport à sa meilleure semaine de la période. Cette semaine doit compter au moins 5 citations sur 3 jours. Les citations sont comparées par réponse : des prompts ajoutés ou retirés, ou un suivi manqué, ne comptent pas comme une baisse, et les jours sans suivi sont ignorés. Les pages citées pour la première fois dans les 14 derniers jours de suivi sont nouvelles et ne sont pas jugées. Arrêtée : aucune citation sur les 7 derniers jours de suivi. Lu à partir des citations déjà enregistrées par Ansvisor.",
       "window": {
         "widened": "Affichage des 28 derniers jours : une période plus courte ne suffit pas pour voir une baisse.",
         "capped": "Affichage des 90 derniers jours."

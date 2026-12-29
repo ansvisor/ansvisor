@@ -4,7 +4,7 @@ route: /dashboard/action-center/signals
 keywords: [signals, stopped being cited, pages stopped being cited, citations slipping, filters stay in view, scroll the list, what changed, visibility drop, lost citation, signal status, signal code, find signal by number, being watched, collecting data, early findings, added prompts, same prompts]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-12-28
+updated: 2026-12-29
 last_checked: 2026-12-27
 owner: Cihan
 app_version: 0.5.0
@@ -58,7 +58,7 @@ The nightly pass also watches AI Traffic & Revenue and raises these signals:
 
 ## Your pages' citations
 
-- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.
+- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. A page's addresses count together, with or without the tags AI platforms add. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.
 - **Citations slipping on …**: your page is cited less than the week before, by 30% or more.
 
 ## Source signals

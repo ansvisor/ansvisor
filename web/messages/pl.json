@@ -23996,7 +23996,7 @@
       },
       "summary": "Stron, które straciły cytowania: {pages} · Twoich: {yours} · cytowań mniej tygodniowo: {lost}",
       "summaryNone": "Żadna strona nie straciła cytowań",
-      "method": "Strona pojawia się, gdy jej cytowania spadły o połowę lub więcej względem jej najlepszego tygodnia w okresie. Ten tydzień musi mieć co najmniej 5 cytowań w 3 dni. Cytowania porównuje się na odpowiedź, więc mniej promptów lub pominięte śledzenie nie liczą się jako spadek, a dni bez śledzenia są pomijane. Strony cytowane po raz pierwszy w ostatnich 14 dniach śledzenia są nowe i nie są oceniane. Zatrzymana: brak cytowań w ostatnich 7 dniach śledzenia. Odczytywane z cytowań, które Ansvisor już przechowuje.",
+      "method": "Strona pojawia się, gdy jej cytowania spadły o połowę lub więcej względem jej najlepszego tygodnia w okresie. Ten tydzień musi mieć co najmniej 5 cytowań w 3 dni. Cytowania porównuje się na odpowiedź, więc dodane lub usunięte prompty ani pominięte śledzenie nie liczą się jako spadek, a dni bez śledzenia są pomijane. Strony cytowane po raz pierwszy w ostatnich 14 dniach śledzenia są nowe i nie są oceniane. Zatrzymana: brak cytowań w ostatnich 7 dniach śledzenia. Odczytywane z cytowań, które Ansvisor już przechowuje.",
       "window": {
         "widened": "Pokazujemy ostatnie 28 dni: krótszy okres nie wystarczy, by zobaczyć spadek.",
         "capped": "Pokazujemy ostatnie 90 dni."

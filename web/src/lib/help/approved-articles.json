@@ -429,7 +429,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "sections": [
         {
           "heading": null,
@@ -461,7 +461,7 @@
         },
         {
           "heading": "Your pages' citations",
-          "text": "- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.\n- **Citations slipping on …**: your page is cited less than the week before, by 30% or more."
+          "text": "- **Stopped being cited: …**: your page was cited at least 5 times on 3 days in a week over the last 30 days, then not once in the last 7 tracking days. It's the **Stopped** status of Citations › Decay. A page's addresses count together, with or without the tags AI platforms add. The signal names the pages AI answers to the same prompts cite now. It feeds **Recover previously cited pages**.\n- **Citations slipping on …**: your page is cited less than the week before, by 30% or more."
         },
         {
           "heading": "Source signals",
@@ -3638,7 +3638,7 @@
         },
         {
           "heading": "The Decay tab",
-          "text": "The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:\n\n- **Peak**: the day the page was cited most, and its citations that week.\n- **Last cited**: the last day an answer cited it.\n- **Last 30 days**: its daily citations; a dashed day had no tracking run.\n- **Decline**: how far it fell from its best week, and in how many days.\n- **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.\n\nA page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days."
+          "text": "The **Decay** tab lists the cited pages whose citations fell over the period. **All pages**, **Yours** and **Competitors** narrow the list. Each row shows:\n\n- **Peak**: the day the page was cited most, and its citations that week.\n- **Last cited**: the last day an answer cited it.\n- **Last 30 days**: its daily citations; a dashed day had no tracking run.\n- **Decline**: how far it fell from its best week, and in how many days.\n- **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.\n\nA page counts after 5 citations on 3 days in a week. Adding or removing prompts doesn't count as a fall. Addresses of one page count together, whatever tags AI platforms add. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days."
         },
         {
           "heading": "A decaying page's details",
