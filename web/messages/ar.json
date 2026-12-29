@@ -21002,7 +21002,7 @@
         "doneToast": "كُتب {count, plural, zero {# موجّه} one {موجّه واحد} two {موجّهان} few {# موجّهات} many {# موجّه} other {# موجّه}} من كلماتك المفتاحية",
         "runningTitle": "جارٍ العمل على {file}",
         "pastedList": "قائمتك",
-        "stepWriting": "جارٍ كتابة موجّهات: اكتملت {written} من {groups} مجموعة. يمكنك مغادرة هذه الصفحة.",
+        "stepWriting": "جارٍ كتابة موجّهات: اكتملت {written} من {groups} مجموعة.",
         "doneTitle": "كُتب {count, plural, zero {# موجّه} one {موجّه واحد} two {موجّهان} few {# موجّهات} many {# موجّه} other {# موجّه}} لـ{groups, plural, zero {# مجموعة كلمات مفتاحية} one {مجموعة كلمات مفتاحية واحدة} two {مجموعتا كلمات مفتاحية} few {# مجموعات كلمات مفتاحية} many {# مجموعة كلمات مفتاحية} other {# مجموعة كلمات مفتاحية}}",
         "doneDetail": "{keywords, plural, zero {# كلمة مفتاحية} one {كلمة مفتاحية واحدة} two {كلمتان مفتاحيتان} few {# كلمات مفتاحية} many {# كلمة مفتاحية} other {# كلمة مفتاحية}} في {groups, plural, zero {# مجموعة} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}}",
         "stop": "إيقاف",

@@ -21021,7 +21021,7 @@
         "doneToast": "{count, plural, one {# prompt rédigé} other {# prompts rédigés}} à partir de vos mots-clés",
         "runningTitle": "Traitement de {file}",
         "pastedList": "votre liste",
-        "stepWriting": "Rédaction des prompts : {written} groupes sur {groups} terminés. Vous pouvez quitter cette page.",
+        "stepWriting": "Rédaction des prompts : {written} groupes sur {groups} terminés.",
         "doneTitle": "{count, plural, one {# prompt rédigé} other {# prompts rédigés}} pour {groups, plural, one {# groupe de mots-clés} other {# groupes de mots-clés}}",
         "doneDetail": "{keywords, plural, one {# mot-clé} other {# mots-clés}} dans {groups, plural, one {# groupe} other {# groupes}}",
         "stop": "Arrêter",

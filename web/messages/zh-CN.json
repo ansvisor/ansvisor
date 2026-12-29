@@ -20965,7 +20965,7 @@
         "doneToast": "已根据你的关键词撰写 {count, plural, other {# 条 提示词}}",
         "runningTitle": "正在处理 {file}",
         "pastedList": "你的列表",
-        "stepWriting": "正在撰写 提示词：{groups} 组中已完成 {written} 组。你可以离开此页面。",
+        "stepWriting": "正在撰写 提示词：{groups} 组中已完成 {written} 组。",
         "doneTitle": "已为 {groups, plural, other {# 个关键词组}}撰写 {count, plural, other {# 条 提示词}}",
         "doneDetail": "{keywords, plural, other {# 个关键词}}，分为 {groups, plural, other {# 组}}",
         "stop": "停止",

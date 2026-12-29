@@ -21011,7 +21011,7 @@
         "doneToast": "{count, plural, one {# prompt napisany} few {# prompty napisane} many {# promptów napisanych} other {# prompty napisane}} na podstawie Twoich słów kluczowych",
         "runningTitle": "Przetwarzanie: {file}",
         "pastedList": "Twoja lista",
-        "stepWriting": "Pisanie promptów: gotowe {written} z {groups} grup. Możesz opuścić tę stronę.",
+        "stepWriting": "Pisanie promptów: gotowe {written} z {groups} grup.",
         "doneTitle": "{count, plural, one {# prompt napisany} few {# prompty napisane} many {# promptów napisanych} other {# prompty napisane}} dla {groups, plural, one {# grupy słów kluczowych} few {# grup słów kluczowych} many {# grup słów kluczowych} other {# grup słów kluczowych}}",
         "doneDetail": "{keywords, plural, one {# słowo kluczowe} few {# słowa kluczowe} many {# słów kluczowych} other {# słowa kluczowe}} w {groups, plural, one {# grupie} few {# grupach} many {# grupach} other {# grupach}}",
         "stop": "Zatrzymaj",

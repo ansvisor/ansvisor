@@ -20996,7 +20996,7 @@
         "doneToast": "{count, plural, one {# prompt} other {# prompts}} written from your keywords",
         "runningTitle": "Working on {file}",
         "pastedList": "your list",
-        "stepWriting": "Writing prompts: {written} of {groups} groups done. You can leave this page.",
+        "stepWriting": "Writing prompts: {written} of {groups} groups done.",
         "doneTitle": "{count, plural, one {# prompt} other {# prompts}} written for {groups, plural, one {# keyword group} other {# keyword groups}}",
         "doneDetail": "{keywords, plural, one {# keyword} other {# keywords}} in {groups, plural, one {# group} other {# groups}}",
         "stop": "Stop",

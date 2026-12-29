@@ -20992,7 +20992,7 @@
         "doneToast": "키워드로 {count, plural, other {# 개 프롬프트}}를 작성했습니다",
         "runningTitle": "{file} 처리 중",
         "pastedList": "붙여넣은 목록",
-        "stepWriting": "프롬프트 작성 중: {groups}개 그룹 중 {written}개 완료. 이 페이지를 떠나도 됩니다.",
+        "stepWriting": "프롬프트 작성 중: {groups}개 그룹 중 {written}개 완료.",
         "doneTitle": "키워드 그룹 {groups, plural, other {# 개}}에 대해 프롬프트 {count, plural, other {# 개}}를 작성했습니다",
         "doneDetail": "그룹 {groups, plural, other {# 개}}에 키워드 {keywords, plural, other {# 개}}",
         "stop": "중지",

@@ -21010,7 +21010,7 @@
         "doneToast": "キーワードから {count, plural, other {# 件の プロンプト}}を作成しました",
         "runningTitle": "{file} を処理中",
         "pastedList": "貼り付けたリスト",
-        "stepWriting": "プロンプト を作成中: {groups} グループ中 {written} 件完了。このページを離れても問題ありません。",
+        "stepWriting": "プロンプト を作成中: {groups} グループ中 {written} 件完了。",
         "doneTitle": "{groups, plural, other {# 件のキーワードグループ}}に対して {count, plural, other {# 件の プロンプト}}を作成しました",
         "doneDetail": "{groups, plural, other {# グループ}}に{keywords, plural, other {# 件のキーワード}}",
         "stop": "停止",

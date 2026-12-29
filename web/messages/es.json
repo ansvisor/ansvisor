@@ -21015,7 +21015,7 @@
         "doneToast": "{count, plural, one {# prompt escrito} other {# prompts escritos}} a partir de tus palabras clave",
         "runningTitle": "Procesando {file}",
         "pastedList": "tu lista",
-        "stepWriting": "Escribiendo prompts: {written} de {groups} grupos listos. Puedes salir de esta página.",
+        "stepWriting": "Escribiendo prompts: {written} de {groups} grupos listos.",
         "doneTitle": "{count, plural, one {# prompt escrito} other {# prompts escritos}} para {groups, plural, one {# grupo de palabras clave} other {# grupos de palabras clave}}",
         "doneDetail": "{keywords, plural, one {# palabra clave} other {# palabras clave}} en {groups, plural, one {# grupo} other {# grupos}}",
         "stop": "Detener",
