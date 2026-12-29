@@ -108,15 +108,15 @@ export interface NavGroup {
 
 /**
  * The left menu (the owner's decisions of 2026-11-17, from the mockup,
- * replacing 2026-11-11's order): analytics before execution. Chat first, in
- * no group. ANALYTICS, with Visibility first (the result, owner 2026-12-06),
- * then Prompts (the way in, where a brand with no answers lands:
- * config/home.ts), Competitors, AI Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
- * the Action Center first, as a group of its own tabs (Actions, which
- * holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at its
- * own address so its menu section, links and Chat's routes stay, only with
- * the new Chat on and a plan with agents), then Content and Site Audit. Reports closes ANALYTICS, under
- * Dashboards (owner, 2026-12-27; before, the foot of the menu).
+ * replacing 2026-11-11's order). Chat first, in no group. EXECUTION before
+ * ANALYTICS (owner, 2026-12-29): what to do, then the numbers behind it.
+ * EXECUTION: the Action Center first, as a group of its own tabs (Actions,
+ * which holds Today, Playbook and All, owner 2026-12-27; Signals; Agents, at
+ * its own address so its menu section, links and Chat's routes stay, only
+ * with the new Chat on and a plan with agents), then Content and Site Audit.
+ * ANALYTICS: Prompts (the way in, where a brand with no answers lands:
+ * config/home.ts), Visibility, Competitors, AI Referral Traffic, Ads (only
+ * with ADS_ENABLED), Reports and Dashboards.
  *
  * The brands page has no item here: the brand switcher above the menu opens
  * it ("Show My All Brands") and the selected brand's settings.
@@ -135,97 +135,6 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/agent',
         icon: Sparkles,
         requiredFeature: 'ai_agent',
-      },
-    ],
-  },
-  {
-    title: 'Analytics',
-    items: [
-      // Brand Visibility (the owner's mockup): one page with its tabs, a
-      // group like Prompts and Content. Each tab keeps its page's address
-      // (Mentions & Sentiment, Citations and Product Visibility were items
-      // of their own), so every link to them still opens them and each
-      // stays a menu section of its own (menu access). Lost prompts left the
-      // menu and the tabs (owner, 2026-12-21): Overview's Lost/Won card opens
-      // it. Products is Product
-      // Visibility (ECOM-spec), for brands that sell online on a plan with
-      // it (owner, 2026-11-06), as its tab.
-      {
-        title: 'Visibility',
-        href: '/dashboard/insights',
-        icon: BarChart3,
-        requiredFeature: 'basic_insights',
-        children: [
-          { title: 'Overview', href: '/dashboard/insights' },
-          { title: 'Mentions', href: '/dashboard/mentions', icon: MessageCircleMore },
-          { title: 'Citations', href: '/dashboard/citations', icon: Quote },
-          {
-            title: 'Products',
-            href: '/dashboard/shopping',
-            icon: ShoppingBag,
-            sectionTitle: 'Product Visibility',
-            requiredFeature: 'shopping_analytics',
-            requiresBrandPref: 'ecommerce',
-          },
-        ],
-      },
-      // Prompts after Visibility (owner, 2026-12-06): the result first, then
-      // what is measured. A brand with no answers still lands on Tracked
-      // Prompts (config/home.ts).
-      {
-        title: 'Prompts',
-        href: '/dashboard/prompts',
-        icon: Globe,
-        children: [
-          { title: 'Tracked Prompts', href: '/dashboard/prompts/tracked' },
-          { title: 'Prompt Suggestions', href: '/dashboard/prompts/suggestions' },
-          // Was the Topics page (/dashboard/topics, which redirects here).
-          { title: 'Topics', href: '/dashboard/prompts/topics' },
-          { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
-          // Volumes (/dashboard/prompts/insights) was removed on 2026-12-14:
-          // users see a Demand level on Tracked instead, and its address opens Tracked.
-        ],
-      },
-      // The head-to-head with each competitor, after Visibility and Prompts;
-      // Visibility's Leaderboard still opens it.
-      {
-        title: 'Competitors',
-        href: '/dashboard/competitors',
-        icon: Users,
-        requiredFeature: 'competitor_tracking',
-      },
-      {
-        title: 'AI Referral Traffic',
-        href: '/dashboard/traffic',
-        icon: LineChart,
-        requiredFeature: 'advanced_analytics',
-      },
-      // Ads (ADS-01): earn the AI answer, pay for it, or both. Last of
-      // Analytics, after AI Referral Traffic, new. Only with ADS_ENABLED on,
-      // while it is in development (owner, 2026-11-10). No requiredFeature:
-      // Starter opens the page and sees what Growth adds there (DECISIONS J),
-      // so the item isn't locked here.
-      {
-        title: 'Ads',
-        href: '/dashboard/ads',
-        icon: Megaphone,
-        requiresAds: true,
-        newPill: true,
-      },
-      // Dashboards (#3643): a brand's own views built from the cards above.
-      // After the areas they draw on, every plan.
-      {
-        title: 'Dashboards',
-        href: '/dashboard/dashboards',
-        icon: LayoutDashboard,
-      },
-      // Reports right under Dashboards (owner, 2026-12-27): both are for
-      // showing results to someone else. Brand Visibility's header also opens
-      // it, on each of its tabs.
-      {
-        title: 'Reports',
-        href: '/dashboard/reports',
-        icon: FileBarChart,
       },
     ],
   },
@@ -301,6 +210,96 @@ export const dashboardNav: NavGroup[] = [
             currentOn: ['/dashboard/audit?tab=opportunities'],
           },
         ],
+      },
+    ],
+  },
+  {
+    title: 'Analytics',
+    items: [
+      // Prompts, then Visibility (owner, 2026-12-29; the other way round since
+      // 2026-12-06): what is asked, then where the brand stands in the answers.
+      {
+        title: 'Prompts',
+        href: '/dashboard/prompts',
+        icon: Globe,
+        children: [
+          { title: 'Tracked Prompts', href: '/dashboard/prompts/tracked' },
+          { title: 'Prompt Suggestions', href: '/dashboard/prompts/suggestions' },
+          // Was the Topics page (/dashboard/topics, which redirects here).
+          { title: 'Topics', href: '/dashboard/prompts/topics' },
+          { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
+          // Volumes (/dashboard/prompts/insights) was removed on 2026-12-14:
+          // users see a Demand level on Tracked instead, and its address opens Tracked.
+        ],
+      },
+      // Brand Visibility (the owner's mockup): one page with its tabs, a
+      // group like Prompts and Content. Each tab keeps its page's address
+      // (Mentions & Sentiment, Citations and Product Visibility were items
+      // of their own), so every link to them still opens them and each
+      // stays a menu section of its own (menu access). Lost prompts left the
+      // menu and the tabs (owner, 2026-12-21): Overview's Lost/Won card opens
+      // it. Products is Product
+      // Visibility (ECOM-spec), for brands that sell online on a plan with
+      // it (owner, 2026-11-06), as its tab.
+      {
+        title: 'Visibility',
+        href: '/dashboard/insights',
+        icon: BarChart3,
+        requiredFeature: 'basic_insights',
+        children: [
+          { title: 'Overview', href: '/dashboard/insights' },
+          { title: 'Mentions', href: '/dashboard/mentions', icon: MessageCircleMore },
+          { title: 'Citations', href: '/dashboard/citations', icon: Quote },
+          {
+            title: 'Products',
+            href: '/dashboard/shopping',
+            icon: ShoppingBag,
+            sectionTitle: 'Product Visibility',
+            requiredFeature: 'shopping_analytics',
+            requiresBrandPref: 'ecommerce',
+          },
+        ],
+      },
+      // The head-to-head with each competitor, after Visibility and Prompts;
+      // Visibility's Leaderboard still opens it.
+      {
+        title: 'Competitors',
+        href: '/dashboard/competitors',
+        icon: Users,
+        requiredFeature: 'competitor_tracking',
+      },
+      {
+        title: 'AI Referral Traffic',
+        href: '/dashboard/traffic',
+        icon: LineChart,
+        requiredFeature: 'advanced_analytics',
+      },
+      // Ads (ADS-01): earn the AI answer, pay for it, or both. Last of
+      // Analytics, after AI Referral Traffic, new. Only with ADS_ENABLED on,
+      // while it is in development (owner, 2026-11-10). No requiredFeature:
+      // Starter opens the page and sees what Growth adds there (DECISIONS J),
+      // so the item isn't locked here.
+      {
+        title: 'Ads',
+        href: '/dashboard/ads',
+        icon: Megaphone,
+        requiresAds: true,
+        newPill: true,
+      },
+      // Reports beside Dashboards (owner, 2026-12-27): both are for
+      // showing results to someone else. Brand Visibility's header also opens
+      // it, on each of its tabs.
+      {
+        title: 'Reports',
+        href: '/dashboard/reports',
+        icon: FileBarChart,
+      },
+      // Dashboards (#3643): a brand's own views built from the cards above.
+      // Last, after the areas they draw on, every plan.
+      {
+        title: 'Dashboards',
+        href: '/dashboard/dashboards',
+        icon: LayoutDashboard,
       },
     ],
   },

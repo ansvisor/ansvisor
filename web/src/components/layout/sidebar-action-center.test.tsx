@@ -136,7 +136,7 @@ const groupHeader = (title: string) =>
   container.querySelector<HTMLElement>(`[data-nav-group="${title}"]`);
 
 describe('the menu', () => {
-  it('is ANALYTICS with Visibility first, EXECUTION with the Action Center first, and MCP at its foot, Chat the switch above', async () => {
+  it('is EXECUTION with the Action Center first, ANALYTICS with Prompts first, and Guide last at its foot, Chat the switch above', async () => {
     await render();
     // With the new Chat on, Chat is a mode beside the logo, not a row (the redesign).
     expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
@@ -144,24 +144,24 @@ describe('the menu', () => {
     );
     // Visibility, the area shown, with its pages open under it (owner, 2026-12-16).
     expect(rows()).toEqual([
-      '# Analytics & Data',
-      'Visibility',
-      'Overview',
-      'Mentions',
-      'Citations',
-      'Prompts',
-      'Competitors',
-      'AI Traffic & Revenue',
-      'Dashboards',
-      'Reports',
       '# Execution',
       'Action Center',
       'Content',
       'Audit',
-      'Guide',
+      '# Analytics & Data',
+      'Prompts',
+      'Visibility',
+      'Overview',
+      'Mentions',
+      'Citations',
+      'Competitors',
+      'AI Traffic & Revenue',
+      'Reports',
+      'Dashboards',
       'Chat',
       'Integrations',
       'MCP',
+      'Guide',
     ]);
     expect(container.textContent).not.toContain('More');
     // Agent Center is no item of its own: Agents is the Action Center's tab (ActionCenterTabs).
@@ -170,18 +170,18 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center/today')).toBeNull();
   });
 
-  it('shows Reports under Dashboards, closing ANALYTICS', async () => {
+  it('shows Dashboards under Reports, closing ANALYTICS', async () => {
     await render();
     const all = rows();
-    expect(all.indexOf('Reports')).toBe(all.indexOf('Dashboards') + 1);
-    expect(all.indexOf('# Execution')).toBe(all.indexOf('Reports') + 1);
+    expect(all.indexOf('Dashboards')).toBe(all.indexOf('Reports') + 1);
+    expect(all.indexOf('Chat')).toBe(all.indexOf('Dashboards') + 1);
     expect(link('/dashboard/reports')?.closest('nav')).not.toBeNull();
   });
 
   /** The rows at the foot, top to bottom. */
   const foot = () => [...container.querySelectorAll('[data-menu-group="foot"] > [data-nav-item]')];
 
-  it('shows Guide in gold, then Chat, Integrations and MCP at the foot', async () => {
+  it('shows Chat, Integrations and MCP at the foot, then Guide in gold', async () => {
     await render();
     const guide = link('/dashboard/guide');
     const chat = container.querySelector('a[data-nav-foot][href="/dashboard/chat"]');
@@ -192,27 +192,27 @@ describe('the menu', () => {
       'a[data-nav-foot][href="/dashboard/settings/integrations"]',
     );
     expect(foot()).toEqual([
-      guide,
       chat,
       integrations,
       container.querySelector('[data-action="connect-ai-apps.open"]'),
+      guide,
     ]);
   });
 
   it('leaves Chat off the foot when it is off the menu', async () => {
     await render({ hidden: ['agent'] });
     expect(link('/dashboard/chat')).toBeNull();
-    expect(foot()[1]).toBe(
+    expect(foot()[0]).toBe(
       container.querySelector('a[data-nav-foot][href="/dashboard/settings/integrations"]'),
     );
   });
 
-  it('keeps Ads after AI Traffic & Revenue, Dashboards and Reports after it, with its New pill, only with Ads on', async () => {
+  it('keeps Ads after AI Traffic & Revenue, Reports and Dashboards after it, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
     expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
-    expect(all.indexOf('Dashboards')).toBe(all.indexOf('Ads') + 1);
-    expect(all.indexOf('Reports')).toBe(all.indexOf('Dashboards') + 1);
+    expect(all.indexOf('Reports')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('Dashboards')).toBe(all.indexOf('Reports') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
     );
@@ -306,7 +306,7 @@ describe('the menu', () => {
     expect(link('/dashboard/prompts')?.textContent).toBe('Prompts');
   });
 
-  it('moves between the links with the up and down arrows, to MCP at the foot', async () => {
+  it('moves between the links with the up and down arrows, to Guide at the foot', async () => {
     await render();
     const press = (key: string) =>
       act(async () => {
@@ -314,20 +314,22 @@ describe('the menu', () => {
           new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
         );
       });
-    link('/dashboard/action-center')!.focus();
+    link('/dashboard/audit')!.focus();
     await press('ArrowDown');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/prompts');
+    await press('ArrowUp');
+    await press('ArrowUp');
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/content');
-    await press('ArrowUp');
-    await press('ArrowUp');
-    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/reports');
     container.querySelector<HTMLElement>('a[data-nav-foot][href="/dashboard/chat"]')!.focus();
     await press('ArrowDown');
     expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/settings/integrations');
     await press('ArrowDown');
     expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+    await press('ArrowDown');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/guide');
     // The last stays where it is.
     await press('ArrowDown');
-    expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/guide');
   });
 
   it('collapses to icons, the Action Center one link, and opens on hover', async () => {
@@ -353,7 +355,7 @@ describe('the menu', () => {
     expect(link('/dashboard/action-center/today')).toBeNull();
   });
 
-  it('lists the icons alone in the same order, Analytics before Execution', async () => {
+  it('lists the icons alone in the same order, Execution before Analytics', async () => {
     useSidebarStore.setState({ isCollapsed: true });
     await render();
     expect(groupHeader('Analytics')).toBeNull();
@@ -361,18 +363,18 @@ describe('the menu', () => {
       (a) => a.getAttribute('href'),
     );
     expect(icons).toEqual([
-      '/dashboard/insights',
-      '/dashboard/prompts',
-      '/dashboard/competitors',
-      '/dashboard/traffic',
-      '/dashboard/dashboards',
-      '/dashboard/reports',
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',
-      '/dashboard/guide',
+      '/dashboard/prompts',
+      '/dashboard/insights',
+      '/dashboard/competitors',
+      '/dashboard/traffic',
+      '/dashboard/reports',
+      '/dashboard/dashboards',
       '/dashboard/chat',
       '/dashboard/settings/integrations',
+      '/dashboard/guide',
     ]);
   });
 
@@ -399,16 +401,16 @@ describe('the mobile menu', () => {
     // The menu's items, top to bottom, as the sidebar lists them.
     const items = [
       '/dashboard/chat',
-      '/dashboard/insights',
-      '/dashboard/prompts',
-      '/dashboard/competitors',
-      '/dashboard/traffic',
-      '/dashboard/ads',
-      '/dashboard/dashboards',
-      '/dashboard/reports',
       '/dashboard/action-center',
       '/dashboard/content',
       '/dashboard/audit',
+      '/dashboard/prompts',
+      '/dashboard/insights',
+      '/dashboard/competitors',
+      '/dashboard/traffic',
+      '/dashboard/ads',
+      '/dashboard/reports',
+      '/dashboard/dashboards',
       '/dashboard/guide',
     ];
     const positions = items.map(at);

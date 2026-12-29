@@ -337,11 +337,11 @@ describe('MobileNav', () => {
     expect(document.body.textContent).not.toContain('Soon');
   });
 
-  it('has Guide first at its foot, whatever menu access hides', async () => {
+  it('has Guide last of its foot’s rows, whatever menu access hides', async () => {
     await open(['reports']);
     const guide = link('/dashboard/guide');
     expect(guide?.closest('nav')).toBeNull();
-    expect(guide?.parentElement?.firstElementChild).toBe(guide);
+    expect(guide?.nextElementSibling?.getAttribute('data-slot')).toBe('mobile-nav-foot-buttons');
   });
 
   it('has Integrations right above MCP at its foot, and closes when it is picked', async () => {

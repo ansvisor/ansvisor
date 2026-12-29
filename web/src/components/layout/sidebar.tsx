@@ -177,7 +177,7 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
 const noSubscription = () => () => {};
 
 export function Sidebar({
-  initialCollapsed = true,
+  initialCollapsed = false,
 }: {
   /** The pinned state the browser keeps, as its cookie told the server (sidebar-cookie). */
   initialCollapsed?: boolean;

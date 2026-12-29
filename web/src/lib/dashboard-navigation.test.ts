@@ -129,24 +129,26 @@ describe('shouldShowDashboardNavItem', () => {
 });
 
 // Ads (ADS-01 §9 item 1, owner A1): under Analytics, after AI Referral
-// Traffic and before Execution, with an outlined "New" pill; only with
+// Traffic, with an outlined "New" pill; only with
 // ADS_ENABLED on. Nothing else on the menu moves.
 describe('the Ads item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
 
-  it('follows AI Referral Traffic in Analytics, before Execution', () => {
+  it('follows AI Referral Traffic in Analytics, after Execution', () => {
     expect(analytics.map((item) => item.title)).toEqual([
-      'Visibility',
       'Prompts',
+      'Visibility',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
-      'Dashboards',
       'Reports',
+      'Dashboards',
     ]);
     const hrefs = dashboardNav.flatMap((group) => group.items.map((item) => item.href));
     expect(hrefs.indexOf('/dashboard/ads')).toBe(hrefs.indexOf('/dashboard/traffic') + 1);
-    expect(hrefs.indexOf('/dashboard/ads')).toBeLessThan(hrefs.indexOf('/dashboard/action-center'));
+    expect(hrefs.indexOf('/dashboard/ads')).toBeGreaterThan(
+      hrefs.indexOf('/dashboard/action-center'),
+    );
   });
 
   it('is new, behind Ads’ flag, and locked by no plan on the menu (its page shows the lock)', () => {
@@ -284,14 +286,14 @@ describe('the Visibility group', () => {
 // Off the menu since #506 (only Brand Visibility's Leaderboard and Getting
 // started opened it), back on it under Brand Visibility, then under Reports;
 // back in Analytics, right after Visibility (the owner's mockup, 2026-11-17),
-// then after Prompts once Visibility led Analytics (owner, 2026-12-06).
+// as it is again with Prompts first (owner, 2026-12-29).
 describe('the Competitors item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
   const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
   const index = (title: string) => analytics.findIndex((item) => item.title === title);
 
-  it('sits right after Prompts in Analytics, gated by competitor tracking, with no badge', () => {
-    expect(index('Competitors')).toBe(index('Prompts') + 1);
+  it('sits right after Visibility in Analytics, gated by competitor tracking, with no badge', () => {
+    expect(index('Competitors')).toBe(index('Visibility') + 1);
     expect(execution.map((item) => item.title)).not.toContain('Competitors');
     const item = analytics[index('Competitors')];
     expect(item).toMatchObject({
@@ -302,9 +304,9 @@ describe('the Competitors item', () => {
     expect(item.children).toBeUndefined();
   });
 
-  it('puts Visibility first, right above Prompts (owner, 2026-12-06)', () => {
-    expect(index('Visibility')).toBe(0);
-    expect(index('Prompts')).toBe(index('Visibility') + 1);
+  it('puts Prompts first, right above Visibility (owner, 2026-12-29)', () => {
+    expect(index('Prompts')).toBe(0);
+    expect(index('Visibility')).toBe(1);
   });
 
   it('reads Competitors from the nav namespace', () => {
@@ -461,31 +463,31 @@ describe('navItemHref', () => {
 /**
  * The simplified menu (SIMPLE_NAV), while it is built: the owner's menu of
  * 2026-11-11, every item but the Action Center reused from dashboardNav,
- * analytics before execution since 2026-11-17.
+ * execution before analytics since 2026-12-29.
  */
 describe('the simplified menu', () => {
   // The Action Center: first in Execution (the owner's mockup, 2026-11-17).
-  const actionCenter = dashboardNav[2].items[0];
+  const actionCenter = dashboardNav[1].items[0];
   const tabs = actionCenter.children ?? [];
 
-  it('runs Chat, ANALYTICS, then EXECUTION with the Action Center first', () => {
+  it('runs Chat, EXECUTION with the Action Center first, then ANALYTICS', () => {
     expect(dashboardNav.map((group) => group.title ?? null)).toEqual([
       null,
-      'Analytics',
       'Execution',
+      'Analytics',
     ]);
     expect(dashboardNav.map((group) => group.items.map((item) => item.href))).toEqual([
       ['/dashboard/agent'],
+      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit'],
       [
-        '/dashboard/insights',
         '/dashboard/prompts',
+        '/dashboard/insights',
         '/dashboard/competitors',
         '/dashboard/traffic',
         '/dashboard/ads',
-        '/dashboard/dashboards',
         '/dashboard/reports',
+        '/dashboard/dashboards',
       ],
-      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit'],
     ]);
   });
 
@@ -516,7 +518,7 @@ describe('the simplified menu', () => {
       if (item.href === '/dashboard/action-center') continue;
       expect(classic).toContain(item);
     }
-    const ads = dashboardNav[1].items.find((item) => item.href === '/dashboard/ads')!;
+    const ads = dashboardNav[2].items.find((item) => item.href === '/dashboard/ads')!;
     expect(ads).toMatchObject({ href: '/dashboard/ads', requiresAds: true, newPill: true });
   });
 
@@ -599,11 +601,11 @@ describe('visibleNavGroups', () => {
       .flatMap((group) => group.items)
       .filter((item) => shouldShowDashboardNavItem(item, prefs, new Set(['content']), true, all));
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
-    expect(items(['content'])[2]).toEqual(['Execution', ['Action Center', 'Site Audit']]);
+    expect(items(['content'])[1]).toEqual(['Execution', ['Action Center', 'Site Audit']]);
   });
 
   it('drops a group whose items are all off, title and all', () => {
-    expect(items(['agent']).map(([title]) => title)).toEqual(['Analytics', 'Execution']);
+    expect(items(['agent']).map(([title]) => title)).toEqual(['Execution', 'Analytics']);
   });
 });
 
@@ -616,13 +618,13 @@ describe('the Connect AI apps line', () => {
   });
 });
 
-// Dashboards (#3643): a brand's own views, before Reports, which closes Analytics; on every plan.
+// Dashboards (#3643): a brand's own views, closing Analytics after Reports; on every plan.
 describe('the Dashboards item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
 
-  it('sits above Reports, last of Analytics, on every plan, with its own label', () => {
-    expect(analytics.at(-1)?.title).toBe('Reports');
-    expect(analytics.at(-2)).toEqual({
+  it('sits under Reports, last of Analytics, on every plan, with its own label', () => {
+    expect(analytics.at(-2)?.title).toBe('Reports');
+    expect(analytics.at(-1)).toEqual({
       title: 'Dashboards',
       href: '/dashboard/dashboards',
       icon: LayoutDashboard,

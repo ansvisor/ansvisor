@@ -68,16 +68,16 @@ const css = readFileSync(join(__dirname, '../../app/globals.css'), 'utf8');
 /** The menu's main items, in order, and their icons' motions. */
 const MAIN_ITEMS = [
   ['Chat', 'twinkle'],
-  ['Visibility', 'bars'],
-  ['Prompts', 'turn'],
-  ['Competitors', 'nudge'],
-  ['AI Referral Traffic', 'draw'],
-  ['Ads', 'call'],
-  ['Dashboards', 'lift'],
-  ['Reports', 'lift'],
   ['Action Center', 'pulse'],
   ['Content', 'write'],
   ['Site Audit', 'swing'],
+  ['Prompts', 'turn'],
+  ['Visibility', 'bars'],
+  ['Competitors', 'nudge'],
+  ['AI Referral Traffic', 'draw'],
+  ['Ads', 'call'],
+  ['Reports', 'lift'],
+  ['Dashboards', 'lift'],
 ];
 
 let container: HTMLDivElement;
@@ -100,10 +100,10 @@ async function render() {
 /** On the sidebar, Connect AI apps (a window, not a page of the menu's config) sits at its foot. */
 const ON_MENU = [
   ...MAIN_ITEMS.map(([, motion]) => motion),
-  // The foot: Guide, Integrations and MCP; Chat too while it is a mode, not a row.
-  'lift',
+  // The foot: Integrations, MCP and Guide; Chat too while it is a mode, not a row.
   'lift',
   'plug',
+  'lift',
 ];
 
 /** Each main item's icon's motion, in menu order (null: an icon with none). */

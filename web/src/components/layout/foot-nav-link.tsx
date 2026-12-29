@@ -14,8 +14,8 @@ import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
 import { cn } from '@/lib/utils';
 
 /**
- * A link at the menu's foot, above Connect AI apps (MCP): Guide, Chat and
- * Integrations. It looks and hovers like the Connect AI apps button beside it,
+ * A link at the menu's foot, beside Connect AI apps (MCP): Chat,
+ * Integrations and Guide. It looks and hovers like the Connect AI apps button beside it,
  * and the arrow keys reach it as a link. `highlight` sets it apart in the
  * logo's gold: Guide (owner, 27 Dec 2026), where someone new finds how things
  * work.

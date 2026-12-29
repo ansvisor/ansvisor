@@ -67,26 +67,26 @@ const menu = () => items().map((item) => item.querySelector('span.truncate')?.te
 const classes = (el: Element | null) => (el?.getAttribute('class') ?? '').split(/\s+/);
 
 describe('DashboardPreview', () => {
-  it('shows the menu the wizard leads to: ANALYTICS, EXECUTION, with Workspace and Chat on top', async () => {
+  it('shows the menu the wizard leads to: EXECUTION, ANALYTICS, with Workspace and Chat on top', async () => {
     await render(true, true);
     expect(menu()).toEqual([
-      'Visibility',
-      'Prompts',
-      'Competitors',
-      'AI Traffic & Revenue',
-      'Ads',
-      'Dashboards',
-      'Reports',
       'Action Center',
       'Content',
       'Audit',
+      'Prompts',
+      'Visibility',
+      'Competitors',
+      'AI Traffic & Revenue',
+      'Ads',
+      'Reports',
+      'Dashboards',
     ]);
     // The new Chat is a mode beside the logo, as on the real menu, not an item.
     expect(container.querySelector('aside [data-preview-modes]')).not.toBeNull();
     const titles = [...container.querySelectorAll('aside [data-nav-group]')].map(
       (title) => title.textContent,
     );
-    expect(titles).toEqual(['Analytics & Data', 'Execution']);
+    expect(titles).toEqual(['Execution', 'Analytics & Data']);
     expect(menu()).not.toContain('Agent Center');
   });
 
@@ -127,10 +127,10 @@ describe('DashboardPreview', () => {
     const title = container.querySelector('aside [data-nav-group]');
     expect(classes(title)).toEqual(expect.arrayContaining(NAV_GROUP_TITLE.split(' ')));
     const hint = container.querySelector('aside [data-nav-group-hint]');
-    expect(hint?.textContent).toBe('Track · measure · discover');
+    expect(hint?.textContent).toBe('Act · improve · win');
     expect(classes(hint)).toEqual(expect.arrayContaining(NAV_GROUP_HINT.split(' ')));
     expect(container.querySelector('aside [data-preview-foot]')?.textContent).toBe(
-      'GuideChatIntegrationsMCP',
+      'ChatIntegrationsMCPGuide',
     );
   });
 

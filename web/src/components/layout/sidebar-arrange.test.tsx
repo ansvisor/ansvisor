@@ -149,7 +149,7 @@ describe("a person's own menu", () => {
     await click(tool('/dashboard/settings/integrations', 'hide'));
     expect(names('Analytics')).not.toContain('Reports');
     expect(names('/dashboard/insights')).toEqual(['Overview', 'Mentions']);
-    expect(names('foot')).toEqual(['Guide', 'Chat', 'MCP']);
+    expect(names('foot')).toEqual(['Chat', 'MCP', 'Guide']);
     expect(kept().hidden).toHaveLength(3);
     const button = container.querySelector('[data-action="menu.hidden"]')!;
     expect(button.textContent).toBe('Hidden3');
@@ -185,9 +185,9 @@ describe("a person's own menu", () => {
       grip().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })),
     );
     expect(names('Analytics').slice(0, 3)).toEqual([
-      'Visibility',
-      'AI Traffic & Revenue',
       'Prompts',
+      'AI Traffic & Revenue',
+      'Visibility',
     ]);
     expect(document.activeElement).toBe(grip());
   });
@@ -199,19 +199,19 @@ describe("a person's own menu", () => {
       el.getBoundingClientRect = () => ({ top: i * 30, height: 30 }) as DOMRect;
     });
     const drag = async (end: () => void) => {
-      const grip = tool('/dashboard/guide', 'move');
+      const grip = tool('/dashboard/chat', 'move');
       await act(async () => {
         grip.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
         document.dispatchEvent(new MouseEvent('pointermove', { clientY: 80 }));
       });
-      expect(row('/dashboard/settings/integrations')!.dataset.drop).toBe('after');
+      expect(row('connect-ai-apps')!.dataset.drop).toBe('after');
       await act(async () => end());
       expect(container.querySelector('[data-drop], [data-dragging]')).toBeNull();
     };
     await drag(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
     expect(saveMenuLayout).not.toHaveBeenCalled();
     await drag(() => document.dispatchEvent(new MouseEvent('pointerup')));
-    expect(names('foot')).toEqual(['Chat', 'Integrations', 'Guide', 'MCP']);
+    expect(names('foot')).toEqual(['Integrations', 'MCP', 'Chat', 'Guide']);
   });
 
   it('sends only the latest of the changes made while a save is on its way', async () => {
@@ -247,7 +247,7 @@ describe("a person's own menu", () => {
     const note = container.querySelector('[data-slot="hidden-page-note"]')!;
     expect(note.textContent).toContain('hidden from your menu');
     await click(note.querySelector('button')!);
-    expect(names('Analytics')[0]).toBe('Visibility');
+    expect(names('Analytics')[1]).toBe('Visibility');
     expect(container.querySelector('[data-slot="hidden-page-note"]')).toBeNull();
   });
 
@@ -266,14 +266,14 @@ describe("a person's own menu", () => {
 
   it('moves a titled group with all it holds, and keeps the focus on it', async () => {
     await render();
-    const grip = () => tool('Execution', 'move');
+    const grip = () => tool('Analytics', 'move');
     grip().focus();
     await act(async () =>
       grip().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })),
     );
-    expect(titles()).toEqual(['Execution', 'Analytics']);
-    expect(kept().order.sections).toEqual(['Execution', 'Analytics']);
-    expect(row('Execution')!.querySelector('[data-menu-row="/dashboard/content"]')).not.toBeNull();
+    expect(titles()).toEqual(['Analytics', 'Execution']);
+    expect(kept().order.sections).toEqual(['Analytics', 'Execution']);
+    expect(row('Analytics')!.querySelector('[data-menu-row="/dashboard/prompts"]')).not.toBeNull();
     expect(document.activeElement).toBe(grip());
   });
 
@@ -289,7 +289,7 @@ describe("a person's own menu", () => {
     expect(list.querySelector('a[href="/dashboard/insights"]')).not.toBeNull();
     // On one of its pages: the note puts the whole group back.
     await click(container.querySelector('[data-slot="hidden-page-note"] button')!);
-    expect(titles()).toEqual(['Analytics', 'Execution']);
+    expect(titles()).toEqual(['Execution', 'Analytics']);
     expect(kept()).toEqual(EMPTY_LAYOUT);
   });
 
@@ -304,7 +304,7 @@ describe("a person's own menu", () => {
     await click(container.querySelector('[aria-label="Toggle navigation menu"]')!);
     const nav = document.querySelector('[data-slot="sheet-content"]')!;
     const links = [...nav.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
-    expect(links[0]).toBe('/dashboard/reports');
+    expect(links.indexOf('/dashboard/reports')).toBeLessThan(links.indexOf('/dashboard/insights'));
     expect(links).not.toContain('/dashboard/prompts');
     expect(nav.querySelector('[data-action="menu.hidden"]')!.textContent).toBe('Hidden1');
   });
