@@ -8,6 +8,7 @@ import {
   pickAll,
   pickedCount,
   promptRoom,
+  addTopicChoice,
   sameTopics,
   tipLimit,
   topicsWithoutPrompts,
@@ -303,6 +304,26 @@ describe('pickOrigin', () => {
     expect(pickOrigin({ text: 'a', picked: true }, 'CRM')).toEqual({
       source: 'setup',
       detail: 'CRM',
+    });
+  });
+});
+
+describe('addTopicChoice', () => {
+  it('ticks a typed topic, the listed one when it is there already', () => {
+    const add = (typed: string, ticked: string[] = []) => {
+      const { listed, selected } = addTopicChoice(['Beans', 'Brewing'], new Set(ticked), typed);
+      return [listed, [...selected]];
+    };
+    expect(add(' Gifts ')).toEqual([['Beans', 'Brewing', 'Gifts'], ['Gifts']]);
+    expect(add('beans')).toEqual([['Beans', 'Brewing'], ['Beans']]);
+    expect(add('  ', ['Beans'])).toEqual([['Beans', 'Brewing'], ['Beans']]);
+  });
+
+  it('leaves the list as it is with no room left', () => {
+    const ten = Array.from({ length: 10 }, (_, i) => `T${i}`);
+    expect(addTopicChoice(ten, new Set(ten), 'More')).toEqual({
+      listed: ten,
+      selected: new Set(ten),
     });
   });
 });

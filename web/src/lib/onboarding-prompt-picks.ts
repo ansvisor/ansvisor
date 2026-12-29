@@ -117,6 +117,28 @@ export function pickedCount(groups: TopicPromptPicks[]): number {
   return groups.reduce((sum, group) => sum + group.prompts.filter((p) => p.picked).length, 0);
 }
 
+/** How many topics are ticked by hand in setup; another tool's file may bring more. */
+export const SETUP_TOPICS_MAX = 10;
+
+/**
+ * A typed topic, ticked on the step's list. One already listed, in whatever
+ * case, is ticked instead of added twice. With no room left nothing changes.
+ */
+export function addTopicChoice(
+  listed: string[],
+  selected: ReadonlySet<string>,
+  typed: string,
+): { listed: string[]; selected: Set<string> } {
+  const name = typed.trim();
+  const same = listed.find((topic) => topic.toLowerCase() === name.toLowerCase());
+  const next = new Set(selected);
+  if (!name || (selected.size >= SETUP_TOPICS_MAX && !(same && selected.has(same)))) {
+    return { listed, selected: next };
+  }
+  next.add(same ?? name);
+  return { listed: same ? listed : [...listed, name], selected: next };
+}
+
 /**
  * Whether the topics are the ones saved already, in any order: Back on
  * Topics, then Continue, saves them again only when they changed. Null:

@@ -110,7 +110,7 @@ What topics and prompts are sits behind the **(i)** beside the Topics title.
 
 On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.
 
-Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 6 topics** moves on.
+Uncheck any that don't apply. Add your own with **+**, up to 10 topics; one still in the field goes along when you continue. **Continue with 6 topics** moves on.
 
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.
 
