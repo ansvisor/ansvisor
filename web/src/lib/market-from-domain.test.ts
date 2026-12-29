@@ -4,6 +4,7 @@ import { LANGUAGES, REGIONS } from '@/config/prompt-options';
 import {
   DEFAULT_MARKET,
   languageForRegion,
+  mainLanguageOf,
   marketFromDomain,
   regionFromDomain,
 } from './market-from-domain';
@@ -45,5 +46,18 @@ describe('the target market a website names', () => {
     for (const { code } of REGIONS) {
       expect(languages).toContain(languageForRegion(code));
     }
+  });
+
+  it('knows the main language of the countries the step only lists', () => {
+    expect(['BR', 'IN', 'PT', 'PL', 'AR', 'AT', 'VN'].map(mainLanguageOf)).toEqual([
+      'pt',
+      'en',
+      'pt',
+      'pl',
+      'es',
+      'de',
+      'vi',
+    ]);
+    expect(mainLanguageOf('nowhere')).toBe('en');
   });
 });

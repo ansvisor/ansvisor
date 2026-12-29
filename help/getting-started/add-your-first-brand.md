@@ -85,7 +85,7 @@ There's no separate industry field: put your industry in the description.
 
 Under the website, pick the country and language your audience uses. Search either list for any of 200+ countries or any language. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
 
-With **Add Brand**, the market follows your website's ending as you type it, in its main language: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Once you pick one yourself, it stays.
+It follows your website's ending: a .com.tr site picks Türkiye and Turkish; .com keeps the United States and English. Picking a country brings its main language; one you pick yourself stays.
 
 Your choice decides:
 

@@ -40,7 +40,7 @@ import {
   type WrittenTopicPrompts,
 } from '@/lib/onboarding-prompt-picks';
 import { getFaviconUrl } from '@/lib/favicon';
-import { DEFAULT_MARKET, marketFromDomain } from '@/lib/market-from-domain';
+import { useTargetMarket } from '@/hooks/use-target-market';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
@@ -178,11 +178,8 @@ export default function NewBrandPage() {
   const [brandName, setBrandName] = useState('');
   const [website, setWebsite] = useState('');
   const [description, setDescription] = useState('');
-  const [region, setRegion] = useState<string>(DEFAULT_MARKET.region);
+  const { region, language, pickRegion, pickLanguage } = useTargetMarket(website);
   const [usState, setUsState] = useState('');
-  const [language, setLanguage] = useState<string>(DEFAULT_MARKET.language);
-  // Once the person picks a region or language, the website no longer sets them.
-  const marketChosen = useRef(false);
 
   // Intermediate state
   const [createdBrand, setCreatedBrand] = useState<Brand | null>(null);
@@ -332,21 +329,6 @@ export default function NewBrandPage() {
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '')
     .trim();
-
-  // ── The market the website's country ending names, as it is typed ──
-
-  const changeWebsite = (value: string) => {
-    setWebsite(value);
-    if (marketChosen.current) return;
-    const typed = value
-      .replace(/^https?:\/\//, '')
-      .replace(/\/.*$/, '')
-      .trim();
-    const market = marketFromDomain(typed) ?? DEFAULT_MARKET;
-    setRegion(market.region);
-    setLanguage(market.language);
-    if (market.region !== 'US') setUsState('');
-  };
 
   // ── Step 1 → Step 3 transition: create brand ──
 
@@ -906,7 +888,7 @@ export default function NewBrandPage() {
                   value={website}
                   onChange={(e) => {
                     setPitchRefused(null);
-                    changeWebsite(e.target.value);
+                    setWebsite(e.target.value);
                   }}
                   className="rounded-s-none"
                   aria-invalid={pitchRefused ? true : undefined}
@@ -932,8 +914,7 @@ export default function NewBrandPage() {
                 options={countryOptions(locale, region)}
                 value={region}
                 onChange={(v) => {
-                  marketChosen.current = true;
-                  setRegion(v);
+                  pickRegion(v);
                   if (v !== 'US') setUsState('');
                 }}
                 searchPlaceholder={tMarket('searchCountries')}
@@ -975,10 +956,7 @@ export default function NewBrandPage() {
                 id="language"
                 options={languageOptions(locale, language)}
                 value={language}
-                onChange={(v) => {
-                  marketChosen.current = true;
-                  setLanguage(v);
-                }}
+                onChange={pickLanguage}
                 searchPlaceholder={tMarket('searchLanguages')}
                 emptyText={tMarket('empty')}
                 aria-label={t('step2.language')}
