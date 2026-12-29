@@ -1,7 +1,7 @@
 ---
 title: Hide and move menu rows
 route: /dashboard
-keywords: [hide menu item, move menu item, reorder menu, rearrange sidebar, customize menu, hidden pages, put back in the menu, left menu order, drag menu, clean up the menu]
+keywords: [hide menu group, move menu group, hide analytics, hide execution, hide menu item, move menu item, reorder menu, rearrange sidebar, customize menu, hidden pages, put back in the menu, left menu order, drag menu, clean up the menu]
 synonyms: [remove from sidebar, sort the menu, personalize the navigation, menu too long, where did my page go, missing menu item]
 plan: all
 updated: 2026-12-29
@@ -17,6 +17,10 @@ Arrange the left menu the way you work. Your changes are only yours: teammates k
 ## Move a row
 
 Rest the pointer on a row. Drag the grip at its end up or down; a gold line shows where the row will stand. You can also move to the grip with **Tab** and use the up and down arrow keys. A row moves within its own group: an area among the areas of its group, a page among its area's pages, and the rows at the bottom among themselves.
+
+## Move or hide a whole group
+
+Rest the pointer on a group's title, such as **Analytics & Data**. The same grip and eye are there: they move the group above or below the other one, or hide it with everything in it. **Hidden** then lists the group with its pages, which still open from there; its eye brings the whole group back.
 
 ## Hide a row
 

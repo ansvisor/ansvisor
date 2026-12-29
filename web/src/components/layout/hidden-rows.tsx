@@ -55,8 +55,8 @@ export function HiddenRows({
       </button>
       {open && (
         <div id={listId} className="mt-1 mb-1 rounded-lg border border-dashed p-1">
-          <ul className="max-h-48 overflow-y-auto">
-            {rows.map(({ id, href, label, area, Icon }) => {
+          <ul className="max-h-64 overflow-y-auto">
+            {rows.map(({ id, href, label, area, Icon, pages }) => {
               const body = (
                 <>
                   <Icon className="size-4 shrink-0" aria-hidden />
@@ -67,41 +67,70 @@ export function HiddenRows({
                 </>
               );
               return (
-                <li key={id} className="flex items-center">
-                  {href ? (
-                    <Link
-                      href={href}
-                      prefetch={false}
-                      data-nav-item="link"
-                      onClick={onNavigate}
-                      className={cn(row, size, 'flex-1 gap-2')}
-                    >
-                      {body}
-                    </Link>
-                  ) : (
-                    // MCP is a window, not a page.
+                <li key={id}>
+                  <div className="flex items-center">
+                    {pages ? (
+                      // A group: what it holds is listed under it.
+                      <div
+                        className={cn(size, 'flex min-w-0 flex-1 items-center gap-2 font-medium')}
+                      >
+                        {body}
+                      </div>
+                    ) : href ? (
+                      <Link
+                        href={href}
+                        prefetch={false}
+                        data-nav-item="link"
+                        onClick={onNavigate}
+                        className={cn(row, size, 'flex-1 gap-2')}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      // MCP is a window, not a page.
+                      <button
+                        type="button"
+                        data-nav-item="link"
+                        onClick={() => {
+                          onNavigate?.();
+                          openMcp(true);
+                        }}
+                        className={cn(row, size, 'flex-1 gap-2')}
+                      >
+                        {body}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      data-nav-item="link"
-                      onClick={() => {
-                        onNavigate?.();
-                        openMcp(true);
-                      }}
-                      className={cn(row, size, 'flex-1 gap-2')}
+                      data-action="menu.show"
+                      title={t('show')}
+                      aria-label={t('showRow', { label })}
+                      onClick={() => change(showRow(layout, id), t('shownNow', { label }))}
+                      className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
-                      {body}
+                      <Eye className="size-4" aria-hidden />
                     </button>
+                  </div>
+                  {pages && pages.length > 0 && (
+                    <ul className="ms-4 border-s ps-1">
+                      {pages.map((page) => (
+                        <li key={page.id}>
+                          <Link
+                            href={page.href!}
+                            prefetch={false}
+                            data-nav-item="link"
+                            onClick={onNavigate}
+                            className={cn(row, size, 'gap-2')}
+                          >
+                            <page.Icon className="size-4 shrink-0" aria-hidden />
+                            <span className="min-w-0 truncate" title={page.label}>
+                              {page.label}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                  <button
-                    type="button"
-                    data-action="menu.show"
-                    title={t('show')}
-                    aria-label={t('showRow', { label })}
-                    onClick={() => change(showRow(layout, id), t('shownNow', { label }))}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                  >
-                    <Eye className="size-4" aria-hidden />
-                  </button>
                 </li>
               );
             })}

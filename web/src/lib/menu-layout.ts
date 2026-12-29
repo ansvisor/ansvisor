@@ -2,7 +2,8 @@ import type { NavChild, NavGroup, NavItem } from '@/config/dashboard';
 
 /**
  * How a person arranged their own left menu (profiles.menu_layout, 00779):
- * the rows they moved, within their group, and the rows they hid. It comes
+ * the rows they moved, within their group, and the rows they hid. A titled
+ * group moves among the groups and hides as a row does, with all it holds. It comes
  * after menu access: it never shows a row the person may not see, and a
  * hidden row's page still opens from a link, the command palette or the
  * menu's own Hidden list.
@@ -20,6 +21,9 @@ export const EMPTY_LAYOUT: MenuLayout = { order: {}, hidden: [] };
 
 /** The rows at the menu's foot: Guide, Chat, Integrations and MCP. */
 export const FOOT_GROUP = 'foot';
+
+/** The menu's titled groups (Analytics, Execution), as rows of the menu itself. */
+export const SECTIONS = 'sections';
 
 /** The database takes 8 KB; the real menu needs far less. */
 const MAX_ROWS = 60;
@@ -112,7 +116,7 @@ export function arrange<T>(
 
 /** The menu's groups as the person arranged them; one with every row hidden is left out. */
 export function arrangeGroups(groups: readonly NavGroup[], layout: MenuLayout): NavGroup[] {
-  return groups
+  return arrange(groups, groupKey, layout, SECTIONS)
     .map((group) => ({
       ...group,
       items: arrange(group.items, (item) => item.href, layout, groupKey(group)),

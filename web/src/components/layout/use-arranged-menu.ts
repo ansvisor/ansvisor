@@ -2,28 +2,31 @@
 
 import type { ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plug } from 'lucide-react';
+import { Folder, Plug } from 'lucide-react';
 import type { NavChild, NavGroup, NavItem } from '@/config/dashboard';
 import { useMenuLayout } from '@/components/providers/menu-layout-provider';
 import {
   CHAT_FOOT_ITEM,
+  getDashboardNavGroupLabel,
   getDashboardNavLabel,
   INTEGRATIONS_FOOT_ITEM,
   navItemHref,
 } from '@/lib/dashboard-navigation';
 import { GUIDE_NAV_ITEM } from '@/lib/guide-nav';
 import { CONNECT_AI_APPS_SECTION } from '@/lib/menu-access';
-import { arrange, arrangeGroups, childRowId, FOOT_GROUP } from '@/lib/menu-layout';
+import { arrange, arrangeGroups, childRowId, FOOT_GROUP, groupKey } from '@/lib/menu-layout';
 
 /** A row of the menu, as the Hidden list and the foot draw it. */
 export interface ArrangedRow {
   id: string;
-  /** Null for MCP, which opens a window. */
+  /** Null for MCP, which opens a window, and for a group. */
   href: string | null;
   label: string;
   /** For an area's page: the area's name. */
   area?: string;
   Icon: ComponentType<{ className?: string }>;
+  /** For a titled group: the pages it holds, which open from the list too. */
+  pages?: ArrangedRow[];
 }
 
 /**
@@ -63,12 +66,28 @@ export function useArrangedMenu({
       ? [{ id: CONNECT_AI_APPS_SECTION, href: null, label: tMcp('menuLabel'), Icon: Plug }]
       : []),
   ];
-  const hidden = [
+  const areaRow = (item: NavItem): ArrangedRow => ({
+    id: item.href,
+    href: navItemHref(item, chatAgentic),
+    label: getDashboardNavLabel(item.title, t),
+    Icon: item.icon,
+  });
+  const isHidden = (row: ArrangedRow) => layout.hidden.includes(row.id);
+  const hidden: ArrangedRow[] = [
+    ...groups
+      .filter((group) => group.title)
+      .map((group) => ({
+        id: groupKey(group),
+        href: null,
+        label: getDashboardNavGroupLabel(group.title!, t),
+        Icon: Folder,
+        pages: group.items.map(areaRow).filter((row) => !isHidden(row)),
+      })),
     ...groups.flatMap((group) =>
       group.items.flatMap((item) => {
         const label = getDashboardNavLabel(item.title, t);
         return [
-          { id: item.href, href: navItemHref(item, chatAgentic), label, Icon: item.icon },
+          areaRow(item),
           ...childrenOf(item).map((child) => ({
             id: childRowId(item, child),
             href: child.href,
@@ -80,7 +99,7 @@ export function useArrangedMenu({
       }),
     ),
     ...foot,
-  ].filter((row) => layout.hidden.includes(row.id)) as ArrangedRow[];
+  ].filter(isHidden);
   return {
     groups: arrangeGroups(groups, layout),
     pagesOf: (item: NavItem) =>
