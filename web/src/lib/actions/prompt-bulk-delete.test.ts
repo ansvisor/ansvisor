@@ -6,9 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * the 8-second timeout on big brands. The page calls it in turn.
  */
 
-let deleted: string[][] = [];
+let trashed: string[] = [];
 let visible: Set<string>;
 let failWith: string | null = null;
+let failAt = 'p1';
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/actions/volumes', () => ({ getPromptVolumes: vi.fn() }));
@@ -18,17 +19,22 @@ vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     from: () => ({
-      delete: () => ({
-        in: (_column: string, ids: string[]) => ({
-          select: async () => {
-            if (failWith) return { data: null, error: { message: failWith } };
-            deleted.push(ids);
-            // RLS leaves out the prompts the caller can't see.
-            return { data: ids.filter((id) => visible.has(id)).map((id) => ({ id })), error: null };
-          },
+      select: () => ({
+        in: async (_column: string, ids: string[]) => ({
+          data: ids.filter((id) => visible.has(id)).map((id) => ({ id })),
+          error: null,
         }),
       }),
     }),
+    // trash_put (00797): null for a prompt the caller can't delete.
+    rpc: async (fn: string, { p_kind, p_item }: { p_kind: string; p_item: string }) => {
+      if (failWith && p_item === failAt) return { data: null, error: { message: failWith } };
+      if (fn !== 'trash_put' || p_kind !== 'prompt' || !visible.has(p_item)) {
+        return { data: null, error: null };
+      }
+      trashed.push(p_item);
+      return { data: `trash-${p_item}`, error: null };
+    },
   })),
 }));
 
@@ -37,23 +43,24 @@ const { PROMPT_DELETE_BATCH } = await import('@/lib/prompt-bulk-actions');
 
 describe('deletePrompts', () => {
   beforeEach(() => {
-    deleted = [];
+    trashed = [];
+    failAt = 'p1';
     visible = new Set(['p1', 'p2', 'p3', 'p4']);
     failWith = null;
   });
 
-  it('deletes one batch and returns the ids RLS let through', async () => {
+  it('moves one batch to the trash and returns the ids the caller could delete', async () => {
     visible.delete('p2');
     const result = await deletePrompts(['p1', 'p2', 'p3']);
     expect(result).toEqual({ deletedIds: ['p1', 'p3'] });
-    expect(deleted).toEqual([['p1', 'p2', 'p3']]);
+    expect(trashed).toEqual(['p1', 'p3']);
   });
 
   it('refuses more than a batch in one call, and deletes nothing', async () => {
     const ids = Array.from({ length: PROMPT_DELETE_BATCH + 1 }, (_, i) => `p${i + 1}`);
     const result = await deletePrompts(ids);
     expect(result).toEqual({ error: `At most ${PROMPT_DELETE_BATCH} prompts per call.` });
-    expect(deleted).toEqual([]);
+    expect(trashed).toEqual([]);
   });
 
   it('returns a database error as a value', async () => {
@@ -62,8 +69,15 @@ describe('deletePrompts', () => {
     expect(result).toEqual({ error: 'canceling statement due to statement timeout' });
   });
 
+  it('keeps the ones moved before a failure, and stops there', async () => {
+    failWith = 'canceling statement due to statement timeout';
+    failAt = 'p2';
+    expect(await deletePrompts(['p1', 'p2', 'p3'])).toEqual({ deletedIds: ['p1'] });
+    expect(trashed).toEqual(['p1']);
+  });
+
   it('makes no call for an empty list', async () => {
     expect(await deletePrompts([])).toEqual({ deletedIds: [] });
-    expect(deleted).toEqual([]);
+    expect(trashed).toEqual([]);
   });
 });

@@ -268,6 +268,7 @@ import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
 import type { PromptVolume, Prompt, Topic } from '@/types';
 import { toast } from 'sonner';
+import { useTrashUndo } from '@/hooks/use-trash-undo';
 import {
   getContentUsage,
   getGenerationJobStatus,
@@ -1144,6 +1145,7 @@ function EditPromptDialog({
   const { allowedScraperIds, allowedModelIds, visibleScrapers, visibleModels } =
     useAllowedEngines(shoppingEnabled);
   const tTags = useTranslations('prompts.tags');
+  const saidDeleted = useTrashUndo();
   const tErrors = useTranslations('prompts.errors');
   const t = useTranslations('prompts.editDialog');
   const tForm = useTranslations('prompts.form');
@@ -1242,7 +1244,7 @@ function EditPromptDialog({
     try {
       await deletePrompt(prompt.id);
       onClose();
-      toast.success(t('deleted'));
+      saidDeleted(t('deleted'), { kind: 'prompt', itemId: prompt.id }, onChanged);
       onChanged();
     } catch {
       setError(t('deleteFailed'));

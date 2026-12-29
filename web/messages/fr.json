@@ -14233,7 +14233,7 @@
       "counting": "Comptage des prompts dans cette thématique…",
       "prompts": "{count, plural, =0 {Aucun prompt dans cette thématique.} one {# prompt est dans cette thématique. Il n'est pas supprimé : il conserve son suivi et ses résultats, et est déplacé vers les prompts sans thématique.} other {# prompts sont dans cette thématique. Ils ne sont pas supprimés : ils conservent leur suivi et leurs résultats, et sont déplacés vers les prompts sans thématique.}}",
       "promptsKept": "Ses prompts ne sont pas supprimés : ils conservent leur suivi et leurs résultats, et sont déplacés vers les prompts sans thématique.",
-      "undoHint": "Vous pouvez annuler pendant 10 secondes.",
+      "undoHint": "Vous pouvez le restaurer depuis Paramètres › Corbeille pendant 30 jours.",
       "keep": "Conserver",
       "confirm": "Supprimer le sujet",
       "deleted": "Sujet supprimé",
@@ -14805,7 +14805,7 @@
         "delete": "Supprimer",
         "archived": "Archivé : {title}",
         "restored": "Restauré : {title}",
-        "deleted": "Supprimé : {title}",
+        "deleted": "Déplacé dans la corbeille : {title}",
         "undo": "Annuler",
         "failed": "Impossible d'enregistrer cette modification. Réessayez.",
         "forbidden": "Seuls les administrateurs et les gestionnaires peuvent archiver ou supprimer du Contenu.",
@@ -14993,7 +14993,7 @@
       },
       "deleteDialog": {
         "title": "Supprimer « {title} » ?",
-        "description": "Cet élément sera définitivement supprimé de la bibliothèque, ainsi que ses versions et suggestions. La tâche du Centre d'actions à laquelle il a été envoyé sera conservée. Cette action est irréversible.",
+        "description": "Il va dans la corbeille avec ses versions et suggestions, puis est supprimé définitivement après 30 jours. La tâche du Centre d’actions sous laquelle il a été envoyé reste.",
         "cancel": "Annuler",
         "confirm": "Supprimer"
       },
@@ -22677,7 +22677,7 @@
       "title": "Modifier le Prompt",
       "description": "Les modifications s'appliquent dès le prochain suivi ; les résultats passés restent liés à ce Prompt.",
       "active": "Actif — inclus dans les suivis",
-      "confirmDelete": "Supprimer ce Prompt et son historique de suivi ?",
+      "confirmDelete": "Supprimer ce prompt ? Il reste 30 jours dans la corbeille avec son historique.",
       "keep": "Le garder",
       "save": "Enregistrer les modifications",
       "updated": "Prompt mis à jour.",
@@ -22776,11 +22776,11 @@
       "competitionBars": "Concurrence {index} sur 100"
     },
     "deleteDialog": {
-      "titleOne": "Supprimer le Prompt et son historique ?",
-      "titleMany": "Supprimer {count} Prompts et leur historique ?",
-      "bodyOne": "« {text} » et ses résultats de suivi seront supprimés.",
-      "bodyMany": "Ces Prompts et leurs résultats de suivi seront supprimés.",
-      "undoHint": "Vous pouvez annuler pendant 10 secondes.",
+      "titleOne": "Supprimer ce prompt ?",
+      "titleMany": "Supprimer {count} prompts ?",
+      "bodyOne": "« {text} » n’est plus suivi dès maintenant et va dans la corbeille avec son historique.",
+      "bodyMany": "Ils ne sont plus suivis dès maintenant et vont dans la corbeille avec leur historique.",
+      "undoHint": "Vous pouvez restaurer depuis Paramètres › Corbeille pendant 30 jours.",
       "keepThem": "Les garder"
     },
     "bulkBar": {
@@ -29702,6 +29702,63 @@
         "self": "Cette entrée est celle par laquelle vous êtes connecté. La retirer vous verrouillerait.",
         "not_found": "Cette adresse n’est plus dans la liste."
       }
+    },
+    "trash": {
+      "title": "Corbeille",
+      "tip": "Ce qui est dans la corbeille n’apparaît nulle part ailleurs : ni dans les listes, les décomptes, les scores, les exports, l’API, MCP ou le Chat. Rien n’y est suivi ni compté dans votre forfait.",
+      "description": "Les prompts, sujets et contenus supprimés restent ici {days} jours, puis sont supprimés définitivement.",
+      "managersOnly": "Seuls les administrateurs et les managers peuvent voir et restaurer ce qui a été supprimé.",
+      "loading": "Chargement de la corbeille",
+      "loadFailed": "La corbeille n’a pas pu être chargée.",
+      "retry": "Réessayer",
+      "empty": "La corbeille est vide",
+      "emptyHint": "Quand vous supprimez un prompt, un sujet ou un contenu, il attend ici {days} jours.",
+      "allBrands": "Toutes les marques",
+      "brand": "Marque",
+      "kinds": "Afficher",
+      "tabs": {
+        "all": "Tout",
+        "prompt": "Prompts",
+        "topic": "Sujets",
+        "content": "Contenus"
+      },
+      "search": "Rechercher dans la corbeille",
+      "closeSearch": "Fermer la recherche",
+      "noMatch": "Rien dans la corbeille ne correspond.",
+      "columns": {
+        "item": "Supprimé",
+        "deleted": "Supprimé par",
+        "left": "Temps restant",
+        "actions": "Actions"
+      },
+      "pickAll": "Tout sélectionner",
+      "pick": "Sélectionner {title}",
+      "picked": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+      "clearPicked": "Effacer la sélection",
+      "restore": "Restaurer",
+      "deleteNow": "Supprimer",
+      "deleteNowItem": "Supprimer définitivement {title}",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Sujet",
+        "content": "Contenu"
+      },
+      "topicPrompts": "{count, plural, =0 {n’avait aucun prompt} one {avait # prompt} other {avait # prompts}}",
+      "untitled": "Sans titre",
+      "formerMember": "Ancien membre",
+      "daysLeft": "{count, plural, one {# jour} other {# jours}}",
+      "capped": "{count, plural, one {Le dernier élément supprimé est affiché.} other {Les # derniers éléments supprimés sont affichés.}}",
+      "restored": "{count, plural, one {# élément restauré} other {# éléments restaurés}}",
+      "restoredWaiting": "{count, plural, one {Un prompt attend une place : votre forfait n’en a plus pour le suivre.} other {# prompts attendent une place : votre forfait n’en a plus pour les suivre.}}",
+      "restoredNoTopic": "{count, plural, one {Un prompt n’a plus de sujet, car son sujet a été supprimé.} other {# prompts n’ont plus de sujet, car leurs sujets ont été supprimés.}}",
+      "restoreFailed": "{count, plural, one {# élément n’a pas pu être restauré.} other {# éléments n’ont pas pu être restaurés.}}",
+      "deletedNow": "{count, plural, one {# élément supprimé définitivement} other {# éléments supprimés définitivement}}",
+      "deleteFailed": "{count, plural, one {# élément n’a pas pu être supprimé.} other {# éléments n’ont pas pu être supprimés.}}",
+      "confirmTitle": "{count, plural, one {Supprimer définitivement ?} other {Supprimer définitivement # éléments ?}}",
+      "confirmOne": "« {title} » et tout ce qui est conservé avec sont supprimés maintenant. Cette action est irréversible.",
+      "confirmMany": "Les éléments et tout ce qui est conservé avec sont supprimés maintenant. Cette action est irréversible.",
+      "keep": "Conserver",
+      "undo": "Annuler"
     }
   },
   "brands": {

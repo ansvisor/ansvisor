@@ -4358,6 +4358,9 @@
       "title": "Manage drafts in the Content Library",
       "route": "/dashboard/content/library",
       "keywords": [
+        "deleted draft",
+        "trash",
+        "restore a draft",
         "content library",
         "drafts",
         "draft status",
@@ -4378,7 +4381,7 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -4410,7 +4413,7 @@
         },
         {
           "heading": "The row menu",
-          "text": "- **Status**: set the draft to In progress, In review, Ready or Published. Ready works like the editor's Mark ready, and Published, not offered for archived drafts, asks for the page's live address. Moving a ready or published draft back to In progress or In review opens its task again. A published one also opens the action's Publish task again and stops its Live page being measured for the action.\n- **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.\n- **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.\n- **Send to Archive** or **Restore**.\n- **Delete**: the draft leaves the Library for good, with its versions and suggestions. An Action Center task it was sent as stays.\n\nSend to CMS, archiving and deleting are for admins and managers."
+          "text": "- **Status**: set the draft to In progress, In review, Ready or Published. Ready works like the editor's Mark ready, and Published, not offered for archived drafts, asks for the page's live address. Moving a ready or published draft back to In progress or In review opens its task again. A published one also opens the action's Publish task again and stops its Live page being measured for the action.\n- **Export Word**, **Export Excel**, **Export CSV**, **Export HTML** or **Export Markdown** for that draft.\n- **Send to CMS**: send the draft to your CMS, except an archived one. Admins and managers can tick several rows to send up to 25 at once.\n- **Send to Archive** or **Restore**.\n- **Delete**: the draft moves to **Settings › Trash** for 30 days, or until you click **Undo**. Its Action Center task stays.\n\nSend to CMS, archiving and deleting are for admins and managers."
         },
         {
           "heading": "Export the list",
@@ -6632,6 +6635,8 @@
       "title": "Topics tab for prompts grouped by theme",
       "route": "/dashboard/prompts/topics",
       "keywords": [
+        "trash",
+        "restore a topic",
         "topics",
         "topic",
         "add topic",
@@ -6656,7 +6661,7 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-25",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -6704,7 +6709,7 @@
         },
         {
           "heading": "Delete a topic",
-          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic."
+          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic. After that, **Settings › Trash** keeps it for 30 days: **Restore** gives it back the prompts that still have no topic."
         },
         {
           "heading": "Use topics for planning",
@@ -6717,6 +6722,9 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "deleted prompt",
+        "trash",
+        "restore a prompt",
         "how the score is made up",
         "why is my score low",
         "score breakdown",
@@ -6886,7 +6894,7 @@
         "bulk topic"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -7079,6 +7087,10 @@
         {
           "heading": "Open a prompt or act on it",
           "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Change topic…**, **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts. **source** and **source_detail** say where each prompt came from."
+        },
+        {
+          "heading": "Delete a prompt",
+          "text": "Admins and managers delete one prompt from its row's **…** menu, or several ticked at once. **Undo** in the message keeps them for 10 seconds. After that they stop being tracked and move, with their history, to **Settings › Trash**, where you can restore them for 30 days."
         }
       ]
     },

@@ -14229,7 +14229,7 @@
       "counting": "Conteggio dei Prompts in questo argomento…",
       "prompts": "{count, plural, =0 {Nessun Prompt presente in questo argomento.} one {# Prompt presente in questo argomento. Non verrà eliminato: manterrà il monitoraggio e i risultati e sarà spostato tra i Prompts senza argomento.} other {# Prompts presenti in questo argomento. Non verranno eliminati: manterranno il monitoraggio e i risultati e saranno spostati tra i Prompts senza argomento.}}",
       "promptsKept": "I relativi Prompts non vengono eliminati: mantengono il monitoraggio e i risultati e vengono spostati tra i Prompts senza argomento.",
-      "undoHint": "È possibile annullare l'operazione per 10 secondi.",
+      "undoHint": "Può ripristinarlo da Impostazioni › Cestino per 30 giorni.",
       "keep": "Mantieni",
       "confirm": "Elimina argomento",
       "deleted": "Argomento eliminato",
@@ -14801,7 +14801,7 @@
         "delete": "Elimina",
         "archived": "Archiviato: {title}",
         "restored": "Ripristinato: {title}",
-        "deleted": "Eliminato: {title}",
+        "deleted": "Spostato nel Cestino: {title}",
         "undo": "Annulla",
         "failed": "Impossibile salvare. Riprova.",
         "forbidden": "Solo gli amministratori e i gestori possono archiviare o eliminare i contenuti.",
@@ -14989,7 +14989,7 @@
       },
       "deleteDialog": {
         "title": "Eliminare “{title}”?",
-        "description": "Verrà rimosso definitivamente dalla Libreria, insieme alle relative versioni e suggerimenti. L'attività del Centro azioni a cui è stato inviato rimarrà invariata. Questa azione non può essere annullata.",
+        "description": "Va nel Cestino con le sue versioni e i suoi suggerimenti e viene eliminato per sempre dopo 30 giorni. L’attività del Centro azioni con cui è stato inviato resta.",
         "cancel": "Annulla",
         "confirm": "Elimina"
       },
@@ -22673,7 +22673,7 @@
       "title": "Modifica Prompt",
       "description": "Le modifiche valgono dal prossimo monitoraggio; i risultati passati restano associati a questo Prompt.",
       "active": "Attivo — incluso nei monitoraggi",
-      "confirmDelete": "Eliminare questo Prompt e la sua cronologia di monitoraggio?",
+      "confirmDelete": "Eliminare questo prompt? Resta nel Cestino con la sua cronologia per 30 giorni.",
       "keep": "Mantienilo",
       "save": "Salva modifiche",
       "updated": "Prompt aggiornato.",
@@ -22772,11 +22772,11 @@
       "competitionBars": "Concorrenza {index} su 100"
     },
     "deleteDialog": {
-      "titleOne": "Eliminare il Prompt e la sua cronologia?",
-      "titleMany": "Eliminare {count} Prompt e la loro cronologia?",
-      "bodyOne": "«{text}» e i suoi risultati di monitoraggio verranno rimossi.",
-      "bodyMany": "Questi Prompt e i loro risultati di monitoraggio verranno rimossi.",
-      "undoHint": "Puoi annullare per 10 secondi.",
+      "titleOne": "Eliminare questo prompt?",
+      "titleMany": "Eliminare {count} prompt?",
+      "bodyOne": "“{text}” non viene più monitorato da subito e va nel Cestino con la sua cronologia.",
+      "bodyMany": "Non vengono più monitorati da subito e vanno nel Cestino con la loro cronologia.",
+      "undoHint": "Può ripristinare da Impostazioni › Cestino per 30 giorni.",
       "keepThem": "Mantienili"
     },
     "bulkBar": {
@@ -29698,6 +29698,63 @@
         "self": "Questa voce è quella con cui sei connesso. Rimuoverla ti bloccherebbe fuori.",
         "not_found": "Questo indirizzo non è più nell’elenco."
       }
+    },
+    "trash": {
+      "title": "Cestino",
+      "tip": "Ciò che è nel Cestino non appare altrove: né in elenchi, conteggi, punteggi, esportazioni, API, MCP o Chat. Non viene monitorato e non conta nel suo piano.",
+      "description": "I prompt, gli argomenti e i contenuti eliminati restano qui {days} giorni, poi vengono eliminati per sempre.",
+      "managersOnly": "Solo amministratori e manager possono vedere e ripristinare ciò che è stato eliminato.",
+      "loading": "Caricamento del Cestino",
+      "loadFailed": "Impossibile caricare il Cestino.",
+      "retry": "Riprova",
+      "empty": "Il Cestino è vuoto",
+      "emptyHint": "Quando elimina un prompt, un argomento o un contenuto, resta qui {days} giorni.",
+      "allBrands": "Tutti i brand",
+      "brand": "Brand",
+      "kinds": "Mostra",
+      "tabs": {
+        "all": "Tutto",
+        "prompt": "Prompt",
+        "topic": "Argomenti",
+        "content": "Contenuti"
+      },
+      "search": "Cerca nel Cestino",
+      "closeSearch": "Chiudi ricerca",
+      "noMatch": "Niente nel Cestino corrisponde.",
+      "columns": {
+        "item": "Eliminato",
+        "deleted": "Eliminato da",
+        "left": "Tempo rimasto",
+        "actions": "Azioni"
+      },
+      "pickAll": "Seleziona tutto",
+      "pick": "Seleziona {title}",
+      "picked": "{count, plural, one {# selezionato} other {# selezionati}}",
+      "clearPicked": "Annulla selezione",
+      "restore": "Ripristina",
+      "deleteNow": "Elimina ora",
+      "deleteNowItem": "Elimina {title} per sempre",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Argomento",
+        "content": "Contenuto"
+      },
+      "topicPrompts": "{count, plural, =0 {non aveva prompt} one {aveva # prompt} other {aveva # prompt}}",
+      "untitled": "Senza titolo",
+      "formerMember": "Ex membro",
+      "daysLeft": "{count, plural, one {# giorno} other {# giorni}}",
+      "capped": "{count, plural, one {È mostrato l’ultimo elemento eliminato.} other {Sono mostrati gli ultimi # elementi eliminati.}}",
+      "restored": "{count, plural, one {# elemento ripristinato} other {# elementi ripristinati}}",
+      "restoredWaiting": "{count, plural, one {Un prompt attende un posto: il suo piano non ha spazio per monitorarlo.} other {# prompt attendono un posto: il suo piano non ha spazio per monitorarli.}}",
+      "restoredNoTopic": "{count, plural, one {Un prompt ora è senza argomento, perché il suo argomento è stato eliminato.} other {# prompt ora sono senza argomento, perché i loro argomenti sono stati eliminati.}}",
+      "restoreFailed": "{count, plural, one {Impossibile ripristinare # elemento.} other {Impossibile ripristinare # elementi.}}",
+      "deletedNow": "{count, plural, one {# elemento eliminato per sempre} other {# elementi eliminati per sempre}}",
+      "deleteFailed": "{count, plural, one {Impossibile eliminare # elemento.} other {Impossibile eliminare # elementi.}}",
+      "confirmTitle": "{count, plural, one {Eliminare per sempre?} other {Eliminare # elementi per sempre?}}",
+      "confirmOne": "“{title}” e tutto ciò che è conservato con esso vengono eliminati ora. L’operazione non si può annullare.",
+      "confirmMany": "Gli elementi e tutto ciò che è conservato con essi vengono eliminati ora. L’operazione non si può annullare.",
+      "keep": "Mantieni",
+      "undo": "Annulla"
     }
   },
   "brands": {

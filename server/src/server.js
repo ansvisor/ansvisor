@@ -70,6 +70,7 @@ import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.
 import internalLogStreamsRoutes from './routes/internal-log-streams.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
+import { purgeTrash } from './lib/trash.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
 import {
   createJob,
@@ -513,6 +514,11 @@ async function runDailyTracking() {
   // Content Editor versions past their 90 days (CE-018).
   pruneContentVersions().catch((err) => {
     logger.error({ err }, '[content-history] daily prune failed');
+  });
+
+  // Trash past its 30 days (#4240).
+  purgeTrash().catch((err) => {
+    logger.error({ err }, '[trash] daily purge failed');
   });
 
   // Site Audit's kept AI verdicts no audit has read for 180 days (00430).

@@ -14221,7 +14221,7 @@
       "counting": "Bu konudaki Prompt'lar sayılıyor…",
       "prompts": "{count, plural, =0 {Bu konuda hiç prompt yok.} one {Bu konuda # prompt var. Silinmez: takibi ve sonuçları korunur, konusuz Prompt'lara taşınır.} other {Bu konuda # prompt var. Silinmezler: takipleri ve sonuçları korunur, konusuz Prompt'lara taşınırlar.}}",
       "promptsKept": "Prompt'ları silinmez: takipleri ve sonuçları korunur, konusuz Prompt'lara taşınırlar.",
-      "undoHint": "10 saniye boyunca geri alabilirsiniz.",
+      "undoHint": "30 gün boyunca Ayarlar › Çöp kutusu'ndan geri alabilirsiniz.",
       "keep": "Koru",
       "confirm": "Konuyu sil",
       "deleted": "Konu silindi",
@@ -14793,7 +14793,7 @@
         "delete": "Sil",
         "archived": "Arşivlendi: {title}",
         "restored": "Geri yüklendi: {title}",
-        "deleted": "Silindi: {title}",
+        "deleted": "Çöp kutusuna taşındı: {title}",
         "undo": "Geri Al",
         "failed": "Kaydedilemedi. Tekrar deneyin.",
         "forbidden": "Yalnızca yöneticiler ve müdürler içeriği arşivleyebilir veya silebilir.",
@@ -14981,7 +14981,7 @@
       },
       "deleteDialog": {
         "title": "\"{title}\" silinsin mi?",
-        "description": "Sürümleri ve önerileriyle birlikte Kütüphane'den tamamen kaldırılır. Gönderildiği Aksiyon Merkezi görevi kalır. Bu işlem geri alınamaz.",
+        "description": "Sürümleri ve önerileriyle çöp kutusuna taşınır, 30 gün sonra kalıcı olarak silinir. Gönderildiği Aksiyon Merkezi görevi kalır.",
         "cancel": "İptal",
         "confirm": "Sil"
       },
@@ -22665,7 +22665,7 @@
       "title": "Prompt'u düzenle",
       "description": "Değişiklikler bir sonraki takip çalıştırmasından itibaren geçerli olur; geçmiş sonuçlar bu Prompt'a bağlı kalır.",
       "active": "Aktif — takip çalıştırmalarına dahil",
-      "confirmDelete": "Bu Prompt ve takip geçmişi silinsin mi?",
+      "confirmDelete": "Bu prompt silinsin mi? Geçmişiyle 30 gün çöp kutusunda kalır.",
       "keep": "Kalsın",
       "save": "Değişiklikleri kaydet",
       "updated": "Prompt güncellendi.",
@@ -22764,11 +22764,11 @@
       "competitionBars": "Rekabet 100 üzerinden {index}"
     },
     "deleteDialog": {
-      "titleOne": "Prompt ve geçmişi silinsin mi?",
-      "titleMany": "{count} Prompt ve geçmişleri silinsin mi?",
-      "bodyOne": "“{text}” ve takip sonuçları kaldırılacak.",
-      "bodyMany": "Bu Prompt'lar ve takip sonuçları kaldırılacak.",
-      "undoHint": "10 saniye içinde geri alabilirsiniz.",
+      "titleOne": "Bu prompt silinsin mi?",
+      "titleMany": "{count} prompt silinsin mi?",
+      "bodyOne": "“{text}” hemen takipten çıkar ve geçmişiyle çöp kutusuna taşınır.",
+      "bodyMany": "Prompt'lar hemen takipten çıkar ve geçmişleriyle çöp kutusuna taşınır.",
+      "undoHint": "30 gün boyunca Ayarlar › Çöp kutusu'ndan geri alabilirsiniz.",
       "keepThem": "Kalsınlar"
     },
     "bulkBar": {
@@ -29690,6 +29690,63 @@
         "self": "Bu kayıt, bağlandığınız kayıt. Kaldırırsanız dışarıda kalırsınız.",
         "not_found": "Bu adres artık listede değil."
       }
+    },
+    "trash": {
+      "title": "Çöp kutusu",
+      "tip": "Çöp kutusundakiler başka hiçbir yerde görünmez: listeler, sayılar, puanlar, dışa aktarmalar, API, MCP ve Sohbet. Takip edilmez ve planınızdan sayılmaz.",
+      "description": "Silinen prompt, konu ve içerikler {days} gün burada kalır, sonra kalıcı olarak silinir.",
+      "managersOnly": "Silinenleri yalnızca adminler ve yöneticiler görebilir ve geri alabilir.",
+      "loading": "Çöp kutusu yükleniyor",
+      "loadFailed": "Çöp kutusu yüklenemedi.",
+      "retry": "Yeniden dene",
+      "empty": "Çöp kutusu boş",
+      "emptyHint": "Bir prompt, konu ya da içerik sildiğinizde {days} gün burada bekler.",
+      "allBrands": "Tüm markalar",
+      "brand": "Marka",
+      "kinds": "Göster",
+      "tabs": {
+        "all": "Tümü",
+        "prompt": "Prompt'lar",
+        "topic": "Konular",
+        "content": "İçerikler"
+      },
+      "search": "Çöp kutusunda ara",
+      "closeSearch": "Aramayı kapat",
+      "noMatch": "Çöp kutusunda eşleşen bir şey yok.",
+      "columns": {
+        "item": "Silinen",
+        "deleted": "Silen",
+        "left": "Kalan",
+        "actions": "İşlemler"
+      },
+      "pickAll": "Tümünü seç",
+      "pick": "{title} öğesini seç",
+      "picked": "{count, plural, one {# öğe seçildi} other {# öğe seçildi}}",
+      "clearPicked": "Seçimi temizle",
+      "restore": "Geri al",
+      "deleteNow": "Kalıcı sil",
+      "deleteNowItem": "{title} öğesini kalıcı sil",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Konu",
+        "content": "İçerik"
+      },
+      "topicPrompts": "{count, plural, =0 {prompt'u yoktu} one {# prompt'u vardı} other {# prompt'u vardı}}",
+      "untitled": "Adsız",
+      "formerMember": "Eski üye",
+      "daysLeft": "{count, plural, one {# gün} other {# gün}}",
+      "capped": "{count, plural, one {Son silinen öğe gösteriliyor.} other {Son silinen # öğe gösteriliyor.}}",
+      "restored": "{count, plural, one {# öğe geri alındı} other {# öğe geri alındı}}",
+      "restoredWaiting": "{count, plural, one {Bir prompt yer bekliyor: planınızda takip edecek yer yok.} other {# prompt yer bekliyor: planınızda takip edecek yer yok.}}",
+      "restoredNoTopic": "{count, plural, one {Bir prompt, konusu silindiği için konusuz geldi.} other {# prompt, konuları silindiği için konusuz geldi.}}",
+      "restoreFailed": "{count, plural, one {# öğe geri alınamadı.} other {# öğe geri alınamadı.}}",
+      "deletedNow": "{count, plural, one {# öğe kalıcı olarak silindi} other {# öğe kalıcı olarak silindi}}",
+      "deleteFailed": "{count, plural, one {# öğe silinemedi.} other {# öğe silinemedi.}}",
+      "confirmTitle": "{count, plural, one {Kalıcı olarak silinsin mi?} other {# öğe kalıcı olarak silinsin mi?}}",
+      "confirmOne": "“{title}” ve onunla saklanan her şey hemen silinir. Bu işlem geri alınamaz.",
+      "confirmMany": "Seçilenler ve onlarla saklanan her şey hemen silinir. Bu işlem geri alınamaz.",
+      "keep": "Kalsın",
+      "undo": "Geri al"
     }
   },
   "brands": {

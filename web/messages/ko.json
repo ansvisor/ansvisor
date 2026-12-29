@@ -14204,7 +14204,7 @@
       "counting": "이 토픽의 Prompt 수를 계산하는 중…",
       "prompts": "{count, plural, =0 {이 토픽에 Prompt가 없습니다.} other {이 토픽에 #개의 Prompt가 있습니다. 삭제되지 않으며 추적 및 결과가 유지된 채 토픽 없는 Prompt로 이동합니다.}}",
       "promptsKept": "해당 Prompts는 삭제되지 않으며, 추적 및 결과가 유지된 채 토픽 없는 Prompt로 이동합니다.",
-      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "undoHint": "30일 동안 설정 › 휴지통에서 복원할 수 있습니다.",
       "keep": "유지하기",
       "confirm": "주제 삭제",
       "deleted": "주제가 삭제되었습니다",
@@ -14776,7 +14776,7 @@
         "delete": "삭제",
         "archived": "보관됨: {title}",
         "restored": "복원됨: {title}",
-        "deleted": "삭제됨: {title}",
+        "deleted": "휴지통으로 이동함: {title}",
         "undo": "실행 취소",
         "failed": "저장하지 못했습니다. 다시 시도해 주세요.",
         "forbidden": "관리자와 매니저만 콘텐츠를 보관하거나 삭제할 수 있습니다.",
@@ -14964,7 +14964,7 @@
       },
       "deleteDialog": {
         "title": "\"{title}\" 항목을 삭제하시겠습니까?",
-        "description": "버전 및 제안과 함께 라이브러리에서 완전히 삭제됩니다. 전송된 Action Center 작업은 그대로 유지됩니다. 이 작업은 취소할 수 없습니다.",
+        "description": "버전 및 제안과 함께 휴지통으로 이동하며 30일 후 영구 삭제됩니다. 액션 센터로 보낸 작업은 남습니다.",
         "cancel": "취소",
         "confirm": "삭제"
       },
@@ -22648,7 +22648,7 @@
       "title": "Prompt 편집",
       "description": "변경 사항은 다음 추적 실행부터 적용되며, 지난 결과는 이 Prompt에 그대로 남습니다.",
       "active": "활성 — 추적 실행에 포함",
-      "confirmDelete": "이 Prompt와 추적 기록을 삭제할까요?",
+      "confirmDelete": "이 프롬프트를 삭제할까요? 기록과 함께 30일 동안 휴지통에 보관됩니다.",
       "keep": "유지",
       "save": "변경 사항 저장",
       "updated": "Prompt를 업데이트했습니다.",
@@ -22747,11 +22747,11 @@
       "competitionBars": "경쟁도 {index}/100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt와 기록을 삭제할까요?",
-      "titleMany": "Prompt {count}개와 기록을 삭제할까요?",
-      "bodyOne": "“{text}”와 추적 결과가 삭제됩니다.",
-      "bodyMany": "이 Prompt들과 추적 결과가 삭제됩니다.",
-      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "titleOne": "이 프롬프트를 삭제할까요?",
+      "titleMany": "프롬프트 {count}개를 삭제할까요?",
+      "bodyOne": "“{text}”의 추적이 바로 중지되고 기록과 함께 휴지통으로 이동합니다.",
+      "bodyMany": "추적이 바로 중지되고 기록과 함께 휴지통으로 이동합니다.",
+      "undoHint": "30일 동안 설정 › 휴지통에서 복원할 수 있습니다.",
       "keepThem": "유지"
     },
     "bulkBar": {
@@ -29673,6 +29673,63 @@
         "self": "이 항목은 지금 연결에 사용 중인 항목입니다. 제거하면 접속이 차단됩니다.",
         "not_found": "이 주소는 더 이상 목록에 없습니다."
       }
+    },
+    "trash": {
+      "title": "휴지통",
+      "tip": "휴지통에 있는 항목은 목록, 개수, 점수, 내보내기, API, MCP, 채팅 등 다른 어디에도 표시되지 않습니다. 추적되지 않으며 요금제에도 포함되지 않습니다.",
+      "description": "삭제한 프롬프트, 주제, 콘텐츠는 {days}일 동안 여기에 보관된 후 영구 삭제됩니다.",
+      "managersOnly": "삭제된 항목은 관리자와 매니저만 보고 복원할 수 있습니다.",
+      "loading": "휴지통을 불러오는 중",
+      "loadFailed": "휴지통을 불러오지 못했습니다.",
+      "retry": "다시 시도",
+      "empty": "휴지통이 비어 있습니다",
+      "emptyHint": "프롬프트, 주제 또는 콘텐츠를 삭제하면 여기에서 {days}일 동안 보관됩니다.",
+      "allBrands": "모든 브랜드",
+      "brand": "브랜드",
+      "kinds": "표시",
+      "tabs": {
+        "all": "전체",
+        "prompt": "프롬프트",
+        "topic": "주제",
+        "content": "콘텐츠"
+      },
+      "search": "휴지통 검색",
+      "closeSearch": "검색 닫기",
+      "noMatch": "휴지통에 일치하는 항목이 없습니다.",
+      "columns": {
+        "item": "삭제된 항목",
+        "deleted": "삭제한 사람",
+        "left": "남은 기간",
+        "actions": "작업"
+      },
+      "pickAll": "모두 선택",
+      "pick": "{title} 선택",
+      "picked": "{count, plural, other {#개 선택됨}}",
+      "clearPicked": "선택 해제",
+      "restore": "복원",
+      "deleteNow": "영구 삭제",
+      "deleteNowItem": "{title} 영구 삭제",
+      "kind": {
+        "prompt": "프롬프트",
+        "topic": "주제",
+        "content": "콘텐츠"
+      },
+      "topicPrompts": "{count, plural, =0 {프롬프트 없었음} other {프롬프트 #개 있었음}}",
+      "untitled": "제목 없음",
+      "formerMember": "이전 구성원",
+      "daysLeft": "{count, plural, other {#일}}",
+      "capped": "{count, plural, other {최근 삭제된 #개 항목을 표시합니다.}}",
+      "restored": "{count, plural, other {#개 항목을 복원했습니다}}",
+      "restoredWaiting": "{count, plural, other {프롬프트 #개가 자리를 기다리고 있습니다. 요금제에 추적할 자리가 없습니다.}}",
+      "restoredNoTopic": "{count, plural, other {주제가 삭제되어 프롬프트 #개에 이제 주제가 없습니다.}}",
+      "restoreFailed": "{count, plural, other {#개 항목을 복원하지 못했습니다.}}",
+      "deletedNow": "{count, plural, other {#개 항목을 영구 삭제했습니다}}",
+      "deleteFailed": "{count, plural, other {#개 항목을 삭제하지 못했습니다.}}",
+      "confirmTitle": "{count, plural, other {#개 항목을 영구 삭제할까요?}}",
+      "confirmOne": "“{title}” 및 함께 보관된 모든 내용이 지금 삭제됩니다. 되돌릴 수 없습니다.",
+      "confirmMany": "선택한 항목 및 함께 보관된 모든 내용이 지금 삭제됩니다. 되돌릴 수 없습니다.",
+      "keep": "유지",
+      "undo": "실행 취소"
     }
   },
   "brands": {

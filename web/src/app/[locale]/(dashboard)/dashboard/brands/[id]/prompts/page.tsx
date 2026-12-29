@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { useTrashUndo } from '@/hooks/use-trash-undo';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plus, Sparkles, Save, X, Play, Search, Lock, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -105,6 +106,8 @@ export default function PromptsPage() {
   // the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tEdit = useTranslations('prompts.editDialog');
+  const saidDeleted = useTrashUndo();
   const serverError = useServerErrorText();
   // Prompts go under topics: with none, adding a prompt asks for a topic first,
   // on this brand's own Topics page (the active brand may be another).
@@ -545,12 +548,13 @@ export default function PromptsPage() {
       removePromptLocal(promptId);
       try {
         await deletePrompt(promptId);
+        saidDeleted(tEdit('deleted'), { kind: 'prompt', itemId: promptId }, loadData);
       } catch {
         toast.error('Failed to delete prompt');
         await loadData();
       }
     },
-    [removePromptLocal, loadData],
+    [removePromptLocal, loadData, saidDeleted, tEdit],
   );
 
   const openAnalyzeDialog = useCallback(async () => {
