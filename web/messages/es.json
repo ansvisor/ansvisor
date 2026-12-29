@@ -21924,7 +21924,8 @@
         "metric": "Métrica",
         "location": "Ubicación",
         "add": "Añadir",
-        "locationLimit": "{count} columnas de ubicación como máximo."
+        "locationLimit": "{count} columnas de ubicación como máximo.",
+        "ofView": "Arrastre o use las flechas para reordenar. Son las columnas de la vista «{name}»: sus cambios se conservan cuando la actualiza."
       },
       "tips": {
         "stage": "La etapa del embudo del prompt, según su intención: TOFU (Aprender), MOFU (Comparar) o BOFU (Elegir). Pase el cursor sobre un código para ver sus preguntas. Hasta que se analice su volumen, un prompt añadido desde una sugerencia muestra la etapa para la que se escribió; los demás, un guion.",
@@ -36449,5 +36450,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Vistas",
+    "hint": "Abra los filtros que guardó",
+    "opened": "Vista: {name}",
+    "more": "Opciones de {name}",
+    "loading": "Leyendo sus vistas…",
+    "unavailable": "Ahora no se pueden leer sus vistas. Cierre esto e inténtelo de nuevo.",
+    "empty": "Aún no hay vistas",
+    "emptyHint": "Elija sus filtros y use Guardar vista para ponerles un nombre. Se abren de nuevo con un clic.",
+    "allPrompts": "Todos los prompts",
+    "mine": "Suyas",
+    "shared": "Todos en {brand}",
+    "sharedHint": "Solo los administradores y gestores pueden cambiar o eliminar una vista compartida.",
+    "columns": "{count, plural, one {# columna} other {# columnas}}",
+    "rename": "Cambiar nombre",
+    "share": "Compartir",
+    "unshare": "Dejar de compartir",
+    "delete": "Eliminar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "confirm": "¿Eliminar «{name}»?",
+    "confirmShared": "¿Eliminar «{name}» para todos en {brand}?",
+    "changed": "Vista cambiada",
+    "update": "Actualizar",
+    "saveNew": "Guardar como nueva",
+    "undo": "Deshacer",
+    "gone": "Ya no existe, así que se ha omitido: {what}.",
+    "removed": "Eliminado",
+    "saveView": "Guardar vista",
+    "saveTitle": "Guardar vista",
+    "name": "Nombre",
+    "placeholder": "Por ejemplo: Tarde en preguntas de compra",
+    "holds": "Lo que conserva la vista",
+    "keepColumns": "Conservar mis columnas",
+    "shareWith": "Compartir con todos en {brand}",
+    "shareHint": "Todos pueden abrirla; solo los administradores y gestores pueden cambiarla o eliminarla. Sin compartir, solo la ve usted.",
+    "location": "Ubicación",
+    "search": "Búsqueda",
+    "sort": "Orden",
+    "forbidden": "Solo los administradores y gestores pueden cambiar una vista compartida.",
+    "full": "Puede conservar {count} vistas aquí. Elimine una para guardar otra.",
+    "failed": "No se pudo guardar. Inténtelo de nuevo."
   }
 }

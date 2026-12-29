@@ -21918,7 +21918,8 @@
         "metric": "Metrik",
         "location": "Konum",
         "add": "Ekle",
-        "locationLimit": "En fazla {count} konum sütunu."
+        "locationLimit": "En fazla {count} konum sütunu.",
+        "ofView": "Sırayı değiştirmek için sürükleyin ya da okları kullanın. Bunlar “{name}” görünümünün sütunları: değişiklikleriniz görünümü güncellediğinizde saklanır."
       },
       "tips": {
         "stage": "Prompt'un niyetine göre huni aşaması: TOFU (Öğren), MOFU (Karşılaştır) veya BOFU (Seç). Kodun üstüne gelince hangi sorular olduğu görünür. Hacmi analiz edilene kadar bir öneriden eklenen prompt yazıldığı aşamayı, diğerleri çizgi gösterir.",
@@ -36443,5 +36444,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Görünümler",
+    "hint": "Kaydettiğiniz filtreleri açın",
+    "opened": "Görünüm: {name}",
+    "more": "{name} için seçenekler",
+    "loading": "Görünümleriniz okunuyor…",
+    "unavailable": "Görünümleriniz şu anda okunamıyor. Kapatıp yeniden deneyin.",
+    "empty": "Henüz görünüm yok",
+    "emptyHint": "Filtrelerinizi seçin, sonra Görünümü kaydet ile bir ad verin. Bir daha tek tıkla açılır.",
+    "allPrompts": "Tüm prompt'lar",
+    "mine": "Sizin",
+    "shared": "{brand} markasındaki herkesin",
+    "sharedHint": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir ya da silebilir.",
+    "columns": "{count, plural, one {# sütun} other {# sütun}}",
+    "rename": "Yeniden adlandır",
+    "share": "Paylaş",
+    "unshare": "Paylaşmayı bırak",
+    "delete": "Sil",
+    "cancel": "Vazgeç",
+    "save": "Kaydet",
+    "confirm": "“{name}” silinsin mi?",
+    "confirmShared": "“{name}”, {brand} markasındaki herkes için silinsin mi?",
+    "changed": "Görünüm değişti",
+    "update": "Güncelle",
+    "saveNew": "Yeni olarak kaydet",
+    "undo": "Geri al",
+    "gone": "Artık olmadığı için çıkarıldı: {what}.",
+    "removed": "Kaldırılmış",
+    "saveView": "Görünümü kaydet",
+    "saveTitle": "Görünümü kaydet",
+    "name": "Ad",
+    "placeholder": "Örneğin: Geç kaldığımız satın alma soruları",
+    "holds": "Görünümün sakladıkları",
+    "keepColumns": "Sütunlarımı da sakla",
+    "shareWith": "{brand} markasındaki herkesle paylaş",
+    "shareHint": "Herkes açabilir; yalnızca adminler ve yöneticiler değiştirebilir ya da silebilir. Paylaşmazsanız yalnızca siz görürsünüz.",
+    "location": "Konum",
+    "search": "Arama",
+    "sort": "Sıralama",
+    "forbidden": "Paylaşılan bir görünümü yalnızca adminler ve yöneticiler değiştirebilir.",
+    "full": "Burada {count} görünüm saklayabilirsiniz. Yenisini kaydetmek için birini silin.",
+    "failed": "Kaydedilemedi. Yeniden deneyin."
   }
 }

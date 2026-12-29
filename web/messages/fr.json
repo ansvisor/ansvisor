@@ -21930,7 +21930,8 @@
         "metric": "Métrique",
         "location": "Lieu",
         "add": "Ajouter",
-        "locationLimit": "{count} colonnes de lieu au maximum."
+        "locationLimit": "{count} colonnes de lieu au maximum.",
+        "ofView": "Faites glisser ou utilisez les flèches pour réordonner. Ce sont les colonnes de la vue « {name} » : vos changements sont gardés quand vous la mettez à jour."
       },
       "tips": {
         "stage": "L'étape du tunnel du prompt, selon son intention : TOFU (Apprendre), MOFU (Comparer) ou BOFU (Choisir). Survolez un code pour voir ses questions. Tant que son volume n'est pas analysé, un prompt ajouté depuis une suggestion affiche l'étape pour laquelle il a été écrit ; les autres, un tiret.",
@@ -36455,5 +36456,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Vues",
+    "hint": "Ouvrir les filtres enregistrés",
+    "opened": "Vue : {name}",
+    "more": "Options de {name}",
+    "loading": "Lecture de vos vues…",
+    "unavailable": "Vos vues ne peuvent pas être lues pour le moment. Fermez ce menu et réessayez.",
+    "empty": "Aucune vue pour l’instant",
+    "emptyHint": "Choisissez vos filtres, puis Enregistrer la vue pour leur donner un nom. Ils se rouvrent en un clic.",
+    "allPrompts": "Tous les prompts",
+    "mine": "Les vôtres",
+    "shared": "Tout le monde sur {brand}",
+    "sharedHint": "Seuls les admins et les managers peuvent modifier ou supprimer une vue partagée.",
+    "columns": "{count, plural, one {# colonne} other {# colonnes}}",
+    "rename": "Renommer",
+    "share": "Partager",
+    "unshare": "Ne plus partager",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "confirm": "Supprimer « {name} » ?",
+    "confirmShared": "Supprimer « {name} » pour tout le monde sur {brand} ?",
+    "changed": "Vue modifiée",
+    "update": "Mettre à jour",
+    "saveNew": "Enregistrer comme nouvelle",
+    "undo": "Annuler les changements",
+    "gone": "N’existe plus, donc laissé de côté : {what}.",
+    "removed": "Supprimé",
+    "saveView": "Enregistrer la vue",
+    "saveTitle": "Enregistrer la vue",
+    "name": "Nom",
+    "placeholder": "Par exemple : En retard sur les questions d’achat",
+    "holds": "Ce que la vue garde",
+    "keepColumns": "Garder mes colonnes",
+    "shareWith": "Partager avec tout le monde sur {brand}",
+    "shareHint": "Tout le monde peut l’ouvrir ; seuls les admins et les managers peuvent la modifier ou la supprimer. Non partagée, vous seul la voyez.",
+    "location": "Lieu",
+    "search": "Recherche",
+    "sort": "Tri",
+    "forbidden": "Seuls les admins et les managers peuvent modifier une vue partagée.",
+    "full": "Vous pouvez garder {count} vues ici. Supprimez-en une pour en enregistrer une autre.",
+    "failed": "Enregistrement impossible. Réessayez."
   }
 }

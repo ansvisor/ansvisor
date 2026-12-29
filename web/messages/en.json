@@ -21905,7 +21905,8 @@
         "metric": "Metric",
         "location": "Location",
         "add": "Add",
-        "locationLimit": "{count} location columns at most."
+        "locationLimit": "{count} location columns at most.",
+        "ofView": "Drag, or use the arrows, to reorder. These are the columns of the view “{name}”: your changes are kept once you update it."
       },
       "tips": {
         "stage": "The prompt's funnel stage, by its intent: TOFU (Learn), MOFU (Compare) or BOFU (Choose). Hover a code for its questions. Until its volume is analyzed, a prompt added from a suggestion shows the stage it was written for; others show a dash.",
@@ -36428,5 +36429,48 @@
         }
       }
     }
+  },
+  "savedViews": {
+    "label": "Views",
+    "hint": "Open filters you saved",
+    "opened": "View: {name}",
+    "more": "Options for {name}",
+    "loading": "Reading your views…",
+    "unavailable": "Your views can't be read right now. Close this and try again.",
+    "empty": "No views yet",
+    "emptyHint": "Pick your filters, then choose Save view to give them a name. They open again in one click.",
+    "allPrompts": "All prompts",
+    "mine": "Yours",
+    "shared": "Everyone on {brand}",
+    "sharedHint": "Only admins and managers can change or delete a shared view.",
+    "columns": "{count, plural, one {# column} other {# columns}}",
+    "rename": "Rename",
+    "share": "Share",
+    "unshare": "Stop sharing",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "confirm": "Delete “{name}”?",
+    "confirmShared": "Delete “{name}” for everyone on {brand}?",
+    "changed": "View changed",
+    "update": "Update",
+    "saveNew": "Save as new",
+    "undo": "Undo",
+    "gone": "No longer here, so left out: {what}.",
+    "removed": "Removed",
+    "saveView": "Save view",
+    "saveTitle": "Save view",
+    "name": "Name",
+    "placeholder": "Such as: Late on buying questions",
+    "holds": "What the view keeps",
+    "keepColumns": "Keep my columns",
+    "shareWith": "Share with everyone on {brand}",
+    "shareHint": "Everyone can open it; only admins and managers can change or delete it. Unshared, only you see it.",
+    "location": "Location",
+    "search": "Search",
+    "sort": "Sort",
+    "forbidden": "Only admins and managers can change a shared view.",
+    "full": "You can keep {count} views here. Delete one to save another.",
+    "failed": "Couldn't save that. Try again."
   }
 }

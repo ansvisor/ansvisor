@@ -9658,6 +9658,50 @@ export type Database = {
           },
         ]
       }
+      saved_views: {
+        Row: {
+          brand_id: string
+          config: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          page: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          brand_id: string
+          config: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          page: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          brand_id?: string
+          config?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          page?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_views_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sent_pulses: {
         Row: {
           brand_id: string
