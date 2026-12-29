@@ -32144,6 +32144,7 @@
     "fill": {
       "title": "Remplir {count, plural, one {votre # slot libre} other {vos # slots libres}}",
       "about": "Nous vous proposons une répartition entre les sources de vos Prompts. Modifiez les nombres comme vous voulez, le total reste le même.",
+      "capped": "Vous avez {free} slots libres et une liste en remplit jusqu’à {count}.",
       "tomorrow": "Demain",
       "tomorrowNote": "Les fan-outs et les questions de suivi viennent des réponses à vos propres Prompts : nous les rédigeons donc après la prochaine analyse quotidienne. Leurs slots sont réservés, pas bloqués : vous pouvez les utiliser pour autre chose.",
       "sources": {

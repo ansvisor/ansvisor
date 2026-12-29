@@ -32140,6 +32140,7 @@
     "fill": {
       "title": "Riempi {count, plural, one {il tuo # posto libero} other {i tuoi # posti liberi}}",
       "about": "Ti suggeriamo come dividerli in base a dove nascono i tuoi prompt. Cambia i numeri come vuoi; il totale resta lo stesso.",
+      "capped": "Hai {free} posti liberi e un elenco ne riempie fino a {count}.",
       "tomorrow": "Domani",
       "tomorrowNote": "I fan-out e le domande di follow-up nascono dalle risposte ai tuoi prompt, quindi li scriviamo dopo il prossimo monitoraggio giornaliero. I loro posti sono tenuti da parte, non bloccati: puoi usarli per qualsiasi cosa.",
       "sources": {

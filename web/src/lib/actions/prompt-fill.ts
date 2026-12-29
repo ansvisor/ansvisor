@@ -71,15 +71,16 @@ async function freeSlots(brandId: string): Promise<number | null> {
     : Math.max(0, promptLocationLimit - promptLocationsUsed);
 }
 
-export type FillSplitRead = { ok: true; split: FillSplit } | { ok: false };
+/** `free`: every free slot, which can be more than one list fills (split.total). */
+export type FillSplitRead = { ok: true; split: FillSplit; free: number } | { ok: false };
 
 /** The split to start from. No AI: it reads what each source has. */
 export async function getPromptFillSplit(brandId: string): Promise<FillSplitRead> {
   const free = await freeSlots(brandId);
   if (free === null) return { ok: false };
-  if (free === 0) return { ok: true, split: { total: 0, sources: [] } };
+  if (free === 0) return { ok: true, split: { total: 0, sources: [] }, free };
   const read = await callFills<FillSplit>(`${encodeURIComponent(brandId)}/plan?free=${free}`);
-  return read.ok ? { ok: true, split: read.data } : { ok: false };
+  return read.ok ? { ok: true, split: read.data, free } : { ok: false };
 }
 
 /** The brand's latest fill; null without one. */

@@ -32133,6 +32133,7 @@
     "fill": {
       "title": "{count, plural, other {空きslot #件}}を埋める",
       "about": "Promptの取得元ごとの配分をおすすめします。数は自由に変えられ、合計は変わりません。",
+      "capped": "空きslotは{free}件あります。1 つのリストで埋められるのは最大 {count} 件です。",
       "tomorrow": "明日",
       "tomorrowNote": "fan-outとフォローアップ質問は、追跡中のPromptの回答から得られるため、次の日次実行の後に作成します。その分のslotは確保されますが、固定はされません。ほかの用途にも使えます。",
       "sources": {

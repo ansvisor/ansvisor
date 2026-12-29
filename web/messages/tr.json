@@ -32132,6 +32132,7 @@
     "fill": {
       "title": "{count, plural, one {# boş hakkınızı doldurun} other {# boş hakkınızı doldurun}}",
       "about": "Haklarınızı prompt kaynaklarına nasıl bölebileceğinizi öneriyoruz. Sayıları istediğiniz gibi değiştirin, toplam aynı kalır.",
+      "capped": "{free} boş hakkınız var, bir liste en fazla {count} tanesini doldurur.",
       "tomorrow": "Yarın",
       "tomorrowNote": "Fan-out’lar ve takip soruları kendi promptlarınızın cevaplarından gelir. Bu yüzden onları bir sonraki günlük çalışmadan sonra yazarız. Bu haklar ayrılır ama kilitlenmez, istediğiniz şey için kullanabilirsiniz.",
       "sources": {
