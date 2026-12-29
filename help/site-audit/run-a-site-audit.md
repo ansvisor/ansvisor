@@ -21,7 +21,7 @@ You can audit any page: your own, or a competitor's page to see what it does bet
 
 ## While it runs
 
-The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again.
+The report opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. Under it, a clock shows how long it has been running. An audit usually takes under a minute; a slow site can take two or three, and you can leave the page and come back. If it is still running after three minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again.
 
 ## Other ways to start an audit
 

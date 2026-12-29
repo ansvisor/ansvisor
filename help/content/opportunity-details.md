@@ -42,7 +42,7 @@ An opportunity built for a group of prompts also shows:
 
 ## Write this
 
-**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. Then:
+**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. When it works on a page you have, it reads that page first: a line says so, and it can take a minute. Then:
 
 1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.
 2. It writes the page from the brief, by your rules and the page type's. On a page you have, it suggests changes instead.

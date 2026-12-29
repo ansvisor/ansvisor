@@ -11569,6 +11569,7 @@
       "notCharged": "Dieses Audit wurde nicht auf die Audits Ihres Plans angerechnet.",
       "guide": "So lassen Sie Ansvisor zu"
     },
+    "runningNote": "Meist unter einer Minute. Bei einer langsamen Website können es zwei bis drei Minuten sein; Sie können diese Seite verlassen und später zurückkommen.",
     "takingLongerThanExpected": "Dieses Audit dauert länger als erwartet.",
     "checkAgain": "Erneut prüfen",
     "scoreChange": "{change} seit {date}",
@@ -17773,6 +17774,11 @@
         "draftDetailPage": "Der Inhalte-Agent schlägt Änderungen an {page} basierend auf dem Briefing, Ihren Regeln und denen des Seitentyps vor.",
         "review": "Sie überprüfen es",
         "reviewDetail": "Der Editor öffnet sich, während geschrieben wird. Sobald Sie ihn als fertig markieren, erhalten Sie eine kostenlose Schätzung des Site-Audit-Scores. Es wird nichts veröffentlicht."
+      },
+      "stages": {
+        "page": "{page} wird gelesen. Das kann eine Minute dauern.",
+        "draft": "Der Entwurf wird vorbereitet…",
+        "agent": "Der Agent startet. Der Editor öffnet sich gleich."
       },
       "usage": "Verbraucht etwa <b>{estimate}</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
       "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",

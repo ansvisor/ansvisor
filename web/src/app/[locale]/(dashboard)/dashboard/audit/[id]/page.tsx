@@ -49,6 +49,30 @@ import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 
+/** How long a running audit is waited for before the page says it takes longer: a slow site needs over two minutes. */
+const RUNNING_MS = 180_000;
+
+/** How long an audit takes, and how long this one has been running: a slow site takes minutes. */
+function RunningNote({ since }: { since: string | null }) {
+  const t = useTranslations('audit');
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds =
+    since && now !== null ? Math.max(0, Math.round((now - Date.parse(since)) / 1000)) : null;
+  return (
+    <div className="max-w-md text-xs text-muted-foreground">
+      <p>{t('runningNote')}</p>
+      {/* Its line is kept while the time isn't known, so nothing moves. */}
+      <p data-slot="audit-elapsed" className="mt-1 min-h-4 tabular-nums">
+        {seconds !== null && `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}
+      </p>
+    </div>
+  );
+}
+
 export default function AuditDetailPage() {
   const params = useParams();
   const id = params.id as string;
@@ -89,7 +113,7 @@ export default function AuditDetailPage() {
       setAudit(result);
       setLoading(false);
 
-      const deadline = Date.now() + 120_000;
+      const deadline = Date.now() + RUNNING_MS;
 
       while (!cancelled() && result.status === 'running' && Date.now() < deadline) {
         await new Promise((resolve) => {
@@ -141,7 +165,7 @@ export default function AuditDetailPage() {
     };
   }, [loadAndPoll]);
 
-  // Advance the running-state stage label so the ~30s wait reads as progress.
+  // Advance the running-state stage label so the wait reads as progress.
   const isRunning = !audit || audit.status === 'running';
   useEffect(() => {
     if (!isRunning) return;
@@ -408,7 +432,7 @@ export default function AuditDetailPage() {
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
             <div className="text-sm font-medium">{t('stages.fetch')}</div>
-            <div className="text-xs text-muted-foreground">~30s</div>
+            <RunningNote since={null} />
           </CardContent>
         </Card>
       ) : error ? (
@@ -437,7 +461,7 @@ export default function AuditDetailPage() {
             <div className="text-sm font-medium">
               {[t('stages.fetch'), t('stages.analyze'), t('stages.recommend')][stage]}
             </div>
-            <div className="text-xs text-muted-foreground">~30s</div>
+            <RunningNote since={audit.createdAt} />
           </CardContent>
         </Card>
       ) : audit && audit.status === 'failed' ? (

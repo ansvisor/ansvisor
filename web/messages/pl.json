@@ -11559,6 +11559,7 @@
       "notCharged": "Ten audyt nie został odliczony od audytów w Twoim planie.",
       "guide": "Jak wpuścić Ansvisor"
     },
+    "runningNote": "Zwykle krócej niż minutę. Przy wolnej stronie może to potrwać dwie lub trzy minuty; możesz opuścić tę stronę i wrócić później.",
     "takingLongerThanExpected": "Ten audyt trwa dłużej niż zwykle.",
     "checkAgain": "Sprawdź ponownie",
     "scoreChange": "{change} od {date}",
@@ -17763,6 +17764,11 @@
         "draftDetailPage": "Agent treści proponuje zmiany w {page} na podstawie briefu, zgodnie z Twoimi regułami i typem strony.",
         "review": "Weryfikujesz treść",
         "reviewDetail": "Edytor otwiera się w trakcie pisania. Gdy oznaczysz tekst jako gotowy, otrzymasz bezpłatną ocenę jego wyniku w Site Audit. Nic nie zostanie opublikowane."
+      },
+      "stages": {
+        "page": "Czytamy {page}. Może to potrwać minutę.",
+        "draft": "Przygotowujemy szkic…",
+        "agent": "Agent zaczyna pracę. Edytor zaraz się otworzy."
       },
       "usage": "Zużywa około <b>{estimate}</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
       "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",

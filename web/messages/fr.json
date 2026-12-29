@@ -11569,6 +11569,7 @@
       "notCharged": "Cet audit n'a pas été décompté des audits de votre forfait.",
       "guide": "Comment autoriser Ansvisor"
     },
+    "runningNote": "En général moins d’une minute. Un site lent peut prendre deux ou trois minutes ; vous pouvez quitter cette page et y revenir.",
     "takingLongerThanExpected": "Cet audit prend plus de temps que prévu.",
     "checkAgain": "Vérifier à nouveau",
     "scoreChange": "{change} depuis le {date}",
@@ -17773,6 +17774,11 @@
         "draftDetailPage": "L'Agent de Contenu suggère des modifications pour {page} à partir du brief, selon vos règles et celles du type de page.",
         "review": "Vous vérifiez le résultat",
         "reviewDetail": "L'éditeur s'ouvre pendant la rédaction. Lorsque vous le marquez comme prêt, vous obtenez une estimation gratuite de son score Site Audit. Rien n'est publié."
+      },
+      "stages": {
+        "page": "Lecture de {page}. Cela peut prendre une minute.",
+        "draft": "Préparation du brouillon…",
+        "agent": "L’agent démarre. L’éditeur s’ouvre dans un instant."
       },
       "usage": "Utilise environ <b>{estimate}</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici",
       "usageSmall": "Utilise moins de <b>1%</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici",

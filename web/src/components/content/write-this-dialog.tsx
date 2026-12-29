@@ -21,7 +21,7 @@ import { useRuleDescriber } from '@/lib/content/agent-write';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
 import type { SiteType } from '@/lib/content/page-types';
-import { startWriteThis } from '@/lib/content/start-write-this';
+import { startWriteThis, type WriteThisStage } from '@/lib/content/start-write-this';
 import {
   similarPages,
   writeThisNewPage,
@@ -63,6 +63,7 @@ export function WriteThisDialog({
   // The Language rule's default for the agent: the brand's language.
   const language = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.language);
   const [starting, setStarting] = useState(false);
+  const [stage, setStage] = useState<WriteThisStage>('draft');
   // The similar page picked to expand, for the opportunity it was picked on.
   const [picked, setPicked] = useState<{ id: string; page: WriteThisPage } | null>(null);
   // A new page on the topic instead of the brand's page, for the opportunity it was picked on.
@@ -89,6 +90,7 @@ export function WriteThisDialog({
 
   const write = async () => {
     if (!opportunity || !start || !brandId) return;
+    setStage('draft');
     setStarting(true);
     const outcome = await startWriteThis({
       opportunity,
@@ -97,6 +99,7 @@ export function WriteThisDialog({
       describeRule,
       expand,
       newPage,
+      onStage: setStage,
     });
     if (outcome.kind === 'draftFailed') {
       toast.error(serverError(outcome.error, tStart('failed')));
@@ -147,6 +150,7 @@ export function WriteThisDialog({
       }
       ready={start !== null}
       starting={starting}
+      stage={stage}
       onOpenChange={close}
       onConfirm={() => void write()}
     />
@@ -172,6 +176,7 @@ export function WriteThisConfirm({
   onExpandChange,
   ready = true,
   starting,
+  stage = 'draft',
   onOpenChange,
   onConfirm,
 }: {
@@ -195,6 +200,8 @@ export function WriteThisConfirm({
   /** False while there is nothing to write yet. */
   ready?: boolean;
   starting: boolean;
+  /** What it is at while it starts, said in the usage line's place. */
+  stage?: WriteThisStage;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
@@ -305,7 +312,18 @@ export function WriteThisConfirm({
             </div>
           </div>
         )}
-        {estimate !== undefined && usage && (
+        {starting && (
+          <p
+            role="status"
+            data-slot="write-this-stage"
+            className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-foreground [overflow-wrap:anywhere]"
+          >
+            {stage === 'page' && page
+              ? t('stages.page', { page: pagePath(page) })
+              : t(stage === 'agent' ? 'stages.agent' : 'stages.draft')}
+          </p>
+        )}
+        {!starting && estimate !== undefined && usage && (
           <p
             className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
             data-guide="write-this-usage"

@@ -133,6 +133,26 @@ describe('WriteThisDialog', () => {
     expect(text).toContain('Uses about 3% of your monthly AI usage · 41.2% used so far');
   });
 
+  it('says what it is at while it starts: the live page read first', async () => {
+    let read!: (value: unknown) => void;
+    importContentPage.mockReturnValue(new Promise((resolve) => (read = resolve)));
+    let agent!: (value: unknown) => void;
+    startAgentWriting.mockReturnValue(new Promise((resolve) => (agent = resolve)));
+    await render(
+      opportunity({
+        decision: 'optimize',
+        sourceData: { targetPages: [{ url: 'https://acme.example/plans', title: null }] },
+      } as unknown as Partial<ContentOpportunity>),
+    );
+    const stage = () => document.querySelector('[data-slot="write-this-stage"]')?.textContent;
+    expect(stage()).toBeUndefined();
+    await click(button('Write this'));
+    expect(stage()).toBe('Reading /plans. This can take a minute.');
+    await act(async () => read({ page: { html: '<p>Plans</p>', author: null } }));
+    expect(stage()).toBe('The agent is starting. The editor opens in a moment.');
+    await act(async () => agent({ started: true }));
+  });
+
   it('says a trial’s credit, a sliver as under 1%, and nothing where AI isn’t metered', async () => {
     usage = { ...STARTER, trial: true, estimates: { writeThis: 0.6 } };
     await render(opportunity());
