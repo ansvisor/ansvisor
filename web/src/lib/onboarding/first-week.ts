@@ -172,7 +172,8 @@ export const WEEK_PLACES: Readonly<
   suggestions: {
     href: SUGGESTIONS,
     stops: [
-      { key: 'pick', target: '[data-guide="pick"]', press: true },
+      // Beside it: under it, the card would cover the next questions' +.
+      { key: 'pick', target: '[data-guide="pick"]', press: true, beside: true },
       { key: 'count', target: '[data-slot="first-prompts"]' },
       { key: 'more', target: '[data-action="suggestions.findPrompts"]' },
     ],
@@ -190,10 +191,26 @@ export const WEEK_PLACES: Readonly<
     stops: [
       { key: 'score', target: 'main [data-slot="card"]:has([data-slot="kpi-label"])' },
       { key: 'tabs', target: '[data-guide="visibility-tabs"]' },
-      { key: 'down', target: '[data-slot="rivals-card"], [data-testid="moves-card"]' },
+      {
+        key: 'down',
+        // On a new brand's page, before there is a trend to show.
+        target:
+          '[data-slot="rivals-card"], [data-testid="moves-card"], [data-slot="first-measurement"]',
+      },
     ],
   },
-  explore: { href: SUGGESTIONS, stops: [] },
+  explore: {
+    href: SUGGESTIONS,
+    stops: [
+      {
+        key: 'find',
+        target: '[data-action="suggestions.findPrompts"]:not(:disabled)',
+        press: true,
+        go: true,
+      },
+      { key: 'pick', target: '[data-guide="pick"]', press: true, beside: true },
+    ],
+  },
   content: {
     href: '/dashboard/content',
     stops: [
@@ -249,15 +266,42 @@ export const WEEK_PLACES: Readonly<
       },
     ],
   },
-  connect: { href: '/dashboard/settings/integrations', stops: [] },
-  plan: { href: '/dashboard/settings/billing', stops: [] },
-  team: { href: '/dashboard/settings/team', stops: [] },
+  connect: {
+    href: '/dashboard/settings/integrations',
+    stops: [
+      { key: 'search', target: '[data-integration-tile="google-search-console"]' },
+      { key: 'analytics', target: '[data-integration-tile="google-analytics"]' },
+      { key: 'catalog', target: '[data-integration-tile="product-catalog"]' },
+      { key: 'visits', target: '[data-menu-row="/dashboard/traffic"]', beside: true },
+    ],
+  },
+  plan: {
+    href: '/dashboard/settings/billing',
+    stops: [
+      { key: 'now', target: '[data-slot="plan-summary"]' },
+      { key: 'choose', target: '[data-guide="plan-cards"]' },
+    ],
+  },
+  team: {
+    href: '/dashboard/settings/team',
+    stops: [
+      { key: 'invite', target: '[data-guide="invite"]:not(:disabled)', press: true, go: true },
+      { key: 'form', target: '[data-guide="invite-form"]', beside: true },
+    ],
+  },
 };
+
+/** Where the team is with the new Chat on. */
+export const TEAM_WITH_ROLES = '/dashboard/settings/roles-access';
 
 /** Whether the page on screen is the step's own: `/dashboard/prompts` alone opens on Tracked. */
 export function onStepHome(step: FirstWeekStep, pathname: string): boolean {
   const path = WEEK_PLACES[step].href.split('?')[0];
-  return pathname === path || (path === TRACKED && pathname === '/dashboard/prompts');
+  return (
+    pathname === path ||
+    (path === TRACKED && pathname === '/dashboard/prompts') ||
+    (step === 'team' && pathname === TEAM_WITH_ROLES)
+  );
 }
 
 /** Or one under it that its stops go through: an audit's result. */

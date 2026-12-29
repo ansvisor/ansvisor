@@ -36096,7 +36096,7 @@
         },
         "count": {
           "title": "Hier ziet u hoeveel u er koos",
-          "body": "Bij 25 verzamelen we uw eerste antwoorden. Blijf kiezen."
+          "body": "Elke vraag wordt meteen aan AI gesteld zodra u die toevoegt. 25 is een goed begin; blijf kiezen."
         },
         "more": {
           "title": "Meer ideeën nodig?",
@@ -36177,6 +36177,54 @@
         "bulk": {
           "title": "Controleer veel pagina’s tegelijk",
           "body": "Vink onder {issues} de pagina’s aan en start ze samen. Het bovenste vakje vinkt de hele lijst aan."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "Wat vraagt ChatGPT?",
+          "body": "Bij het antwoorden zoekt ChatGPT zelf op het web en stelt het vervolgvragen voor. Kies ‘{fanout}’ of ‘{followUps}’ in dit menu. Ze vullen zich zodra uw eerste antwoorden binnen zijn."
+        },
+        "pick": {
+          "title": "Volg de vragen die passen",
+          "body": "Klik op + bij een vraag die van ChatGPT komt. Deze stap is klaar zodra u er een volgt."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Verbind Search Console",
+          "body": "Zie welke zoekopdrachten in Google u al bezoekers brengen. Klik op de kaart en log in met Google."
+        },
+        "analytics": {
+          "title": "Daarna Google Analytics",
+          "body": "Zie hoeveel bezoeken en omzet AI u brengt."
+        },
+        "catalog": {
+          "title": "Hebt u een webwinkel?",
+          "body": "Voeg uw productcatalogus toe om te zien welke producten AI aanbeveelt. Verkoopt u niet online, ga dan verder."
+        },
+        "visits": {
+          "title": "Tel de bezoeken via AI",
+          "body": "Open ‘{traffic}’ en zet de korte code op uw site. Die toont op welke pagina’s mensen vanuit ChatGPT en andere AI terechtkomen."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Uw abonnement staat hier",
+          "body": "Uw abonnement en hoeveel u ervan hebt gebruikt."
+        },
+        "choose": {
+          "title": "Kies wat bij u past",
+          "body": "Vergelijk Prompts, platforms en merken. Uw gegevens blijven staan als u van abonnement wisselt."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Nodig een collega uit",
+          "body": "Klik op ‘{invite}’. U kiest wat iedereen ziet."
+        },
+        "form": {
+          "title": "Adres, rol en merken",
+          "body": "Vul het e-mailadres in, kies een rol en verstuur. Deze stap is klaar zodra de uitnodiging is verstuurd."
         }
       }
     },

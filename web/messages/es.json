@@ -36094,7 +36094,7 @@
         },
         "count": {
           "title": "Aquí ve cuántas ha elegido",
-          "body": "Al llegar a 25, recogemos sus primeras respuestas. Siga eligiendo."
+          "body": "Preguntamos a la IA cada pregunta en cuanto la añade. 25 es un buen comienzo; siga eligiendo."
         },
         "more": {
           "title": "¿Quiere más ideas?",
@@ -36175,6 +36175,54 @@
         "bulk": {
           "title": "Audita muchas páginas a la vez",
           "body": "En {issues}, marca las páginas y lánzalas juntas. La casilla de arriba marca toda la lista."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "¿Qué pregunta ChatGPT?",
+          "body": "Al responder, ChatGPT hace sus propias búsquedas y sugiere preguntas de seguimiento. Elija «{fanout}» o «{followUps}» en este menú. Se llenan cuando llegan sus primeras respuestas."
+        },
+        "pick": {
+          "title": "Monitorice las que encajen",
+          "body": "Pulse + en una pregunta que venga de ChatGPT. Este paso termina cuando monitoriza una."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Conecte Search Console",
+          "body": "Vea qué búsquedas de Google ya le traen visitas. Pulse la tarjeta e inicie sesión con Google."
+        },
+        "analytics": {
+          "title": "Después, Google Analytics",
+          "body": "Vea cuántas visitas y cuántos ingresos le trae la IA."
+        },
+        "catalog": {
+          "title": "¿Tiene una tienda online?",
+          "body": "Añada su catálogo de productos para ver cuáles recomienda la IA. Si no vende online, continúe."
+        },
+        "visits": {
+          "title": "Cuente las visitas de la IA",
+          "body": "Abra «{traffic}» y añada su código corto a su sitio. Muestra a qué páginas llega la gente desde ChatGPT y otras IA."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Su plan está aquí",
+          "body": "Su plan y cuánto ha usado."
+        },
+        "choose": {
+          "title": "Elija el que le encaje",
+          "body": "Compare Prompts, plataformas y marcas. Sus datos se mantienen al cambiar de plan."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Invite a alguien de su equipo",
+          "body": "Pulse «{invite}». Usted elige qué ve cada persona."
+        },
+        "form": {
+          "title": "Dirección, rol y marcas",
+          "body": "Escriba su correo electrónico, elija un rol y envíe la invitación. Con eso termina este paso."
         }
       }
     },

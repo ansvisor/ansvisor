@@ -36090,7 +36090,7 @@
         },
         "count": {
           "title": "Tu widać, ile wybrano",
-          "body": "Przy 25 zbieramy pierwsze odpowiedzi. Wybieraj dalej."
+          "body": "Każde pytanie zadajemy AI zaraz po dodaniu. 25 to dobry początek; wybieraj dalej."
         },
         "more": {
           "title": "Potrzebujesz więcej pomysłów?",
@@ -36171,6 +36171,54 @@
         "bulk": {
           "title": "Sprawdź wiele stron naraz",
           "body": "W zakładce {issues} zaznacz strony i uruchom je razem. Pole u góry zaznacza całą listę."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "O co pyta ChatGPT?",
+          "body": "Odpowiadając, ChatGPT sam szuka w sieci i podsuwa kolejne pytania. Wybierz w tym menu „{fanout}” lub „{followUps}”. Zapełnią się, gdy nadejdą pierwsze odpowiedzi."
+        },
+        "pick": {
+          "title": "Śledź te, które pasują",
+          "body": "Naciśnij + przy pytaniu z ChatGPT. Ten krok jest gotowy, gdy śledzisz jedno z nich."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Połącz Search Console",
+          "body": "Zobacz, które wyszukiwania w Google już przyprowadzają gości. Naciśnij kartę i zaloguj się przez Google."
+        },
+        "analytics": {
+          "title": "Potem Google Analytics",
+          "body": "Zobacz, ile wizyt i przychodu przynosi Ci AI."
+        },
+        "catalog": {
+          "title": "Prowadzisz sklep internetowy?",
+          "body": "Dodaj katalog produktów, aby zobaczyć, które z nich poleca AI. Jeśli nie sprzedajesz online, przejdź dalej."
+        },
+        "visits": {
+          "title": "Licz wizyty z AI",
+          "body": "Otwórz „{traffic}” i dodaj krótki kod do swojej strony. Pokaże, na które strony trafiają osoby z ChatGPT i innych AI."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Tu jest Twój plan",
+          "body": "Twój plan i to, ile z niego wykorzystano."
+        },
+        "choose": {
+          "title": "Wybierz pasujący",
+          "body": "Porównaj Prompty, platformy i marki. Po zmianie planu Twoje dane zostają bez zmian."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Zaproś kogoś z zespołu",
+          "body": "Naciśnij „{invite}”. Ty decydujesz, co widzi każda osoba."
+        },
+        "form": {
+          "title": "Adres, rola i marki",
+          "body": "Wpisz adres e-mail, wybierz rolę i wyślij. Ten krok jest gotowy po wysłaniu zaproszenia."
         }
       }
     },

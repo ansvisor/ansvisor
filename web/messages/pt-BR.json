@@ -36098,7 +36098,7 @@
         },
         "count": {
           "title": "Veja aqui quantas você escolheu",
-          "body": "Com 25, coletamos suas primeiras respostas. Continue escolhendo."
+          "body": "Cada pergunta é feita à IA assim que você a adiciona. 25 é um bom começo; continue escolhendo."
         },
         "more": {
           "title": "Quer mais ideias?",
@@ -36179,6 +36179,54 @@
         "bulk": {
           "title": "Audite muitas páginas de uma vez",
           "body": "Em {issues}, marque as páginas e inicie todas juntas. A caixa do topo marca a lista inteira."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "O que o ChatGPT pergunta?",
+          "body": "Ao responder, o ChatGPT faz as próprias buscas e sugere perguntas de acompanhamento. Escolha “{fanout}” ou “{followUps}” neste menu. Eles se enchem quando chegam suas primeiras respostas."
+        },
+        "pick": {
+          "title": "Monitore as que combinam",
+          "body": "Clique em + em uma pergunta vinda do ChatGPT. Esta etapa termina quando você monitora uma."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Conecte o Search Console",
+          "body": "Veja quais buscas no Google já trazem visitantes. Clique no cartão e entre com o Google."
+        },
+        "analytics": {
+          "title": "Depois, o Google Analytics",
+          "body": "Veja quantas visitas e quanta receita a IA traz para você."
+        },
+        "catalog": {
+          "title": "Você tem uma loja online?",
+          "body": "Adicione seu catálogo de produtos para ver quais a IA recomenda. Se você não vende online, siga em frente."
+        },
+        "visits": {
+          "title": "Conte as visitas vindas da IA",
+          "body": "Abra “{traffic}” e adicione o código curto ao seu site. Ele mostra em quais páginas chegam as pessoas vindas do ChatGPT e de outras IAs."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Seu plano está aqui",
+          "body": "Seu plano e quanto dele você já usou."
+        },
+        "choose": {
+          "title": "Escolha o que combina com você",
+          "body": "Compare Prompts, plataformas e marcas. Seus dados continuam como estão quando você muda de plano."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Convide alguém da equipe",
+          "body": "Clique em “{invite}”. Você escolhe o que cada pessoa vê."
+        },
+        "form": {
+          "title": "Endereço, função e marcas",
+          "body": "Digite o e-mail, escolha uma função e envie. Esta etapa termina quando o convite é enviado."
         }
       }
     },

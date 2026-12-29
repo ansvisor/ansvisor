@@ -36096,7 +36096,7 @@
         },
         "count": {
           "title": "Qui vedi quante ne hai scelte",
-          "body": "A 25 raccogliamo le tue prime risposte. Continua a scegliere."
+          "body": "Ogni domanda viene posta all’IA appena la aggiungi. 25 è un buon inizio; continua a scegliere."
         },
         "more": {
           "title": "Vuoi altre idee?",
@@ -36177,6 +36177,54 @@
         "bulk": {
           "title": "Analizza molte pagine insieme",
           "body": "In {issues}, seleziona le pagine e avviale insieme. La casella in alto seleziona tutta la lista."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "Che cosa chiede ChatGPT?",
+          "body": "Quando risponde, ChatGPT fa le proprie ricerche e suggerisce domande di approfondimento. Scegli “{fanout}” o “{followUps}” in questo menu. Si riempiono quando arrivano le tue prime risposte."
+        },
+        "pick": {
+          "title": "Monitora quelle adatte",
+          "body": "Premi + su una domanda arrivata da ChatGPT. Questo passaggio è completo quando ne monitori una."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Collega Search Console",
+          "body": "Scopri quali ricerche su Google ti portano già visitatori. Premi la scheda e accedi con Google."
+        },
+        "analytics": {
+          "title": "Poi Google Analytics",
+          "body": "Scopri quante visite e quanti ricavi ti porta l’IA."
+        },
+        "catalog": {
+          "title": "Hai un negozio online?",
+          "body": "Aggiungi il catalogo prodotti per vedere quali tuoi prodotti consiglia l’IA. Se non vendi online, vai avanti."
+        },
+        "visits": {
+          "title": "Conta le visite dall’IA",
+          "body": "Apri “{traffic}” e aggiungi il breve codice al tuo sito. Mostra su quali pagine arrivano le persone da ChatGPT e da altre IA."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Il tuo piano è qui",
+          "body": "Il tuo piano e quanto ne hai usato."
+        },
+        "choose": {
+          "title": "Scegli quello adatto",
+          "body": "Confronta Prompt, piattaforme e brand. I tuoi dati restano come sono se cambi piano."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Invita una persona del team",
+          "body": "Premi “{invite}”. Scegli tu che cosa vede ogni persona."
+        },
+        "form": {
+          "title": "Indirizzo, ruolo e brand",
+          "body": "Scrivi l’indirizzo e-mail, scegli un ruolo e invia. Il passaggio è completo quando l’invito è partito."
         }
       }
     },

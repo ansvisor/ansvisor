@@ -16,7 +16,7 @@ A new brand's first seven days are ten small steps in a bar at the top of every 
 
 ## How a step works
 
-On the pages of the first four steps, **Content** and **Audit**, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Next** and **Back** on the card move between them; **Next** may open a window for you, but tracks, writes or audits nothing by itself. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished.
+On each step's page, one real button is lit at a time, with a short card beside it. Press the button and the next one lights up. **Next** and **Back** on the card move between them; **Next** may open a window for you, but tracks, writes or audits nothing by itself. **Close** puts the cards away and keeps the bar; press the step in the bar to see them again. **Next step** goes on, also when a step isn't finished.
 
 ## Keywords and suggestions
 
@@ -30,6 +30,14 @@ On **Suggestions**, press **+** on the questions that fit you. AI is asked each 
 
 **Audit** starts at the address field: enter a page and press **Run Audit**. Next come the result's score and what to fix, then how to tick many pages and audit them together. With no result yet, or when the page can't be read, you see one marked **Example**.
 
+## Explore, Connect, Plan and Team
+
+**Explore** opens **Find New Prompts**, where you pick the questions ChatGPT itself searched or suggested, then press **+** on one.
+
+**Connect** shows the cards for Search Console, Google Analytics and the product catalog, and the page with the AI traffic code. Leave out what you don't use and go on with **Next step**.
+
+**Plan** shows what you have used and the plans side by side. **Team** opens the invitation, where you pick a role and the brands a person sees.
+
 ## If you already have a prompt list
 
 Over your first suggestions, **Add my list** opens **Add prompt** on **Bulk import**. Paste one prompt per line or upload an Excel or CSV file. They count toward your first 25.
@@ -40,7 +48,7 @@ A step is ticked once your brand's data shows it, wherever and by whomever on yo
 
 ## Who sees it
 
-Admins and Managers see the bar. **Plan** and **Team** are for Admins. Seven days after the brand was added, the bar goes away by itself.
+Admins and Managers see the bar. It stays away while you add another brand. **Plan** and **Team** are for Admins. Seven days after the brand was added, the bar goes away by itself.
 
 ## Hide it or bring it back
 

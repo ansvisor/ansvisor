@@ -349,6 +349,55 @@ describe('FirstWeek', () => {
     expect(nav.push).toHaveBeenCalledWith(`${AUDIT}?tab=issues`);
   });
 
+  it("ends Overview's cards on a new brand's first measurement", async () => {
+    setWeek('b1', { step: 'overview', stop: 2 });
+    await show('/dashboard/insights', '<div data-slot="first-measurement"></div>');
+    expect(card()!.textContent).toContain('Scroll down for the detail');
+  });
+
+  it("opens the menu of ChatGPT's own questions, then lights a + to press", async () => {
+    setWeek('b1', { step: 'explore', stop: 0 });
+    const menu = vi.fn();
+    await show(
+      SUGGESTIONS,
+      '<button data-action="suggestions.findPrompts">Find</button><button data-guide="pick">+</button>',
+    );
+    document
+      .querySelector('[data-action="suggestions.findPrompts"]')!
+      .addEventListener('click', menu);
+    expect(card()!.textContent).toContain('“ChatGPT fan-outs” or “ChatGPT follow-ups”');
+    await press('Next');
+    await wait();
+    expect(menu).toHaveBeenCalled();
+    expect(card()!.textContent).toContain('Track the ones that fit');
+  });
+
+  it('shows what to connect, the plans and the invitation on their own pages', async () => {
+    setWeek('b1', { step: 'connect', stop: 0 });
+    await show(
+      '/dashboard/settings/integrations',
+      '<button data-integration-tile="google-search-console">Search Console</button>',
+    );
+    expect(card()!.textContent).toContain('Connect Search Console');
+
+    setWeek('b1', { step: 'plan', stop: 0 });
+    await show('/dashboard/settings/billing', '<section data-slot="plan-summary"></section>');
+    expect(card()!.textContent).toContain('Your plan is here');
+
+    // Where the team is with the new Chat on.
+    setWeek('b1', { step: 'team', stop: 0 });
+    await show(
+      '/dashboard/settings/roles-access',
+      '<button data-guide="invite">Invite member</button>',
+    );
+    expect(card()!.textContent).toContain('Press “Invite member”');
+  });
+
+  it('is not over the page that adds another brand', async () => {
+    await show('/dashboard/brands/new');
+    expect(bar()).toBeNull();
+  });
+
   it('is put away by the ×, and its cards alone by Close', async () => {
     openWeekStep('b1', 'suggestions');
     await show(SUGGESTIONS, '<button data-guide="pick">+</button>');

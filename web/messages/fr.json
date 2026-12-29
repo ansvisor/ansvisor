@@ -36100,7 +36100,7 @@
         },
         "count": {
           "title": "Votre nombre de choix est ici",
-          "body": "À 25, nous collectons vos premières réponses. Continuez à choisir."
+          "body": "Chaque question est posée à l’IA dès que vous l’ajoutez. 25 est un bon début ; continuez à choisir."
         },
         "more": {
           "title": "Besoin d’autres idées ?",
@@ -36181,6 +36181,54 @@
         "bulk": {
           "title": "Auditez plusieurs pages à la fois",
           "body": "Dans {issues}, cochez les pages et lancez-les ensemble. La case du haut coche toute la liste."
+        }
+      },
+      "explore": {
+        "find": {
+          "title": "Que demande ChatGPT ?",
+          "body": "Pour répondre, ChatGPT lance ses propres recherches et suggère des questions de suivi. Choisissez « {fanout} » ou « {followUps} » dans ce menu. Ils se remplissent dès vos premières réponses."
+        },
+        "pick": {
+          "title": "Suivez celles qui vous vont",
+          "body": "Appuyez sur + à côté d’une question venue de ChatGPT. Cette étape est terminée dès que vous en suivez une."
+        }
+      },
+      "connect": {
+        "search": {
+          "title": "Connectez Search Console",
+          "body": "Voyez quelles recherches Google vous amènent déjà des visiteurs. Cliquez sur la carte et connectez-vous avec Google."
+        },
+        "analytics": {
+          "title": "Puis Google Analytics",
+          "body": "Voyez combien de visites et de revenus l’IA vous apporte."
+        },
+        "catalog": {
+          "title": "Vous avez une boutique en ligne ?",
+          "body": "Ajoutez votre catalogue de produits pour voir lesquels l’IA recommande. Si vous ne vendez pas en ligne, continuez."
+        },
+        "visits": {
+          "title": "Comptez les visites venues de l’IA",
+          "body": "Ouvrez « {traffic} » et ajoutez son court code à votre site. Il montre sur quelles pages arrivent les visiteurs de ChatGPT et des autres IA."
+        }
+      },
+      "plan": {
+        "now": {
+          "title": "Votre forfait est ici",
+          "body": "Votre forfait et ce que vous en avez utilisé."
+        },
+        "choose": {
+          "title": "Choisissez celui qui vous va",
+          "body": "Comparez les Prompts, les plateformes et les marques. Vos données restent en place si vous changez de forfait."
+        }
+      },
+      "team": {
+        "invite": {
+          "title": "Invitez un collègue",
+          "body": "Cliquez sur « {invite} ». Vous choisissez ce que chaque personne voit."
+        },
+        "form": {
+          "title": "Adresse, rôle et marques",
+          "body": "Saisissez son adresse e-mail, choisissez un rôle et envoyez. Cette étape est terminée une fois l’invitation envoyée."
         }
       }
     },

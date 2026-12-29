@@ -1223,7 +1223,7 @@ function InviteDialog({
     >
       <DialogTrigger
         render={
-          <Button disabled={!canInvite}>
+          <Button disabled={!canInvite} data-guide="invite">
             <UserPlus className="me-1.5 h-4 w-4" />
             {t('team_inviteMember')}
           </Button>
