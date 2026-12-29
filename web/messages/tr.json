@@ -36098,7 +36098,7 @@
         },
         "open": {
           "title": "Bir sonucu açın",
-          "body": "Denetlenen sayfalar {pages} sekmesinde. Ayrıntılarını görmek için birine basın."
+          "body": "Denetlediğiniz adresler “{pages}” sekmesinde. Ayrıntılarını görmek için birine basın."
         },
         "example": {
           "title": "Sonuç böyle görünür",
@@ -36106,7 +36106,7 @@
         },
         "score": {
           "title": "Sayfanın puanı",
-          "body": "Geçenler, dikkat isteyenler ve kalanlar burada sayılır."
+          "body": "Kaç kontrolün geçtiği, kaçının dikkat istediği ve kaçının başarısız olduğu burada yazar."
         },
         "fixes": {
           "title": "Ayrıntılar aşağıda",
@@ -36114,7 +36114,7 @@
         },
         "bulk": {
           "title": "Birçok sayfayı birlikte denetleyin",
-          "body": "{issues} sekmesinde sayfaları işaretleyip hepsini birlikte başlatın. En üstteki kutu listenin tamamını seçer."
+          "body": "“{issues}” sekmesinde sayfaları işaretleyip hepsini birlikte başlatın. En üstteki kutu listenin tamamını seçer."
         }
       }
     },
