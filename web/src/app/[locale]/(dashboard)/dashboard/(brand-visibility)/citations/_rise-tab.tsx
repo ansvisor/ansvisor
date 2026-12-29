@@ -75,16 +75,17 @@ export function RiseTab({
   const { cache } = useBrandVisibilityShell();
   const key = readKey('citationRise', brandId, picked(filters));
 
-  const [read, setRead] = useState<{ key: string; rise: CitationRise | null; failed: boolean }>(
-    () => ({ key, rise: cache.get<CitationRise>(key) ?? null, failed: false }),
-  );
+  const [read, setRead] = useState<{ key: string; rise: CitationRise | null; failed: boolean }>({
+    key: '',
+    rise: null,
+    failed: false,
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!brandId) return;
     let cancelled = false;
-    const kept = cache.get<CitationRise>(key) ?? null;
-    setRead({ key, rise: kept, failed: false });
+    const kept = cache.get<CitationRise>(key);
     getCitationRise(brandId, filters)
       .then((res) => {
         cache.set(key, res);
@@ -101,7 +102,8 @@ export function RiseTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandId, key, attempt, cache]);
 
-  const rise = read.key === key ? read.rise : null;
+  // Until the read is back, the list kept from before.
+  const rise = read.key === key ? read.rise : (cache.get<CitationRise>(key) ?? null);
   useEffect(() => {
     onLoaded?.(rise);
   }, [rise, onLoaded]);
@@ -117,7 +119,10 @@ export function RiseTab({
           compact
           className="border-0 shadow-none"
           title={t('readError')}
-          onRetry={() => setAttempt((n) => n + 1)}
+          onRetry={() => {
+            setRead({ key: '', rise: null, failed: false });
+            setAttempt((n) => n + 1);
+          }}
         />
       </div>
     );

@@ -1711,6 +1711,17 @@ describe('CitationsPage: Change', () => {
     expect(drawer.textContent).toContain('2 → 11');
   });
 
+  it('says a failed read of the rising pages with Retry, and reads them again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationRise.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the rising pages");
+    await act(async () => button('Retry')!.click());
+    expect(getCitationRise).toHaveBeenCalledTimes(2);
+    expect(container.querySelectorAll('[data-rise-page]')).toHaveLength(2);
+  });
+
   it('reads Falling when it opens, and lists the pages that lost citations', async () => {
     getCitationsOverview.mockResolvedValue(overview(7));
     await render('all');

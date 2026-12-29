@@ -81,8 +81,7 @@ export function RiseDrawer({
   useEffect(() => {
     if (!open || !brandId) return;
     let cancelled = false;
-    const kept = cache.get<CitationRiseDetail>(key) ?? null;
-    setRead({ key, detail: kept, failed: false });
+    const kept = cache.get<CitationRiseDetail>(key);
     getCitationRiseDetail(brandId, open.page.urlIds, open.weeks, filters)
       .then((res) => {
         cache.set(key, res);
@@ -98,7 +97,8 @@ export function RiseDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandId, key, attempt, cache]);
 
-  const detail = read.key === key ? read.detail : null;
+  // Until the read is back, the details kept from before.
+  const detail = read.key === key ? read.detail : (cache.get<CitationRiseDetail>(key) ?? null);
   const failed = read.key === key && read.failed;
 
   return (
@@ -178,7 +178,10 @@ export function RiseDrawer({
                       compact
                       className="border-0 shadow-none"
                       title={t('drawer.readError')}
-                      onRetry={() => setAttempt((n) => n + 1)}
+                      onRetry={() => {
+                        setRead({ key: '', detail: null, failed: false });
+                        setAttempt((n) => n + 1);
+                      }}
                     />
                   ) : !detail ? (
                     <div className="flex items-center justify-center py-10" role="status">
