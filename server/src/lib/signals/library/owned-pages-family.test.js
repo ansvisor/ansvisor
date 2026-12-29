@@ -51,7 +51,7 @@ function reads() {
         data: {
           days: Array.from({ length: 30 }, (_, i) => ({ day: dayAt(i), answers: 20 })),
           urls: [
-            { url: LOST, days: stoppedDays, counts: stoppedDays.map(() => 3) },
+            { url: LOST, url_ids: [7, 8], days: stoppedDays, counts: stoppedDays.map(() => 3) },
             // A competitor's page that stopped too: not the brand's, no signal.
             { url: THEIRS, days: stoppedDays, counts: stoppedDays.map(() => 3) },
           ],
@@ -60,7 +60,7 @@ function reads() {
       };
     }
     if (name === 'citation_url_decay_detail') {
-      expect(params.p_url).toBe(LOST);
+      expect(params).toMatchObject({ p_url: LOST, p_url_ids: [7, 8] });
       return {
         data: {
           pairs: [

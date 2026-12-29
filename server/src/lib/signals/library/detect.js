@@ -157,7 +157,14 @@ async function stoppedOwnedPages(ctx) {
     const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
     const decay = pageDecay(days, cited, rule);
     if (decay?.status === 'stopped') {
-      stopped.push({ url: row.url, ...decay, citedInstead: [], prompts: [], platforms: [] });
+      stopped.push({
+        url: row.url,
+        urlIds: row.url_ids ?? [],
+        ...decay,
+        citedInstead: [],
+        prompts: [],
+        platforms: [],
+      });
     }
   }
   stopped.sort((a, b) => b.peakCitations - a.peakCitations || a.url.localeCompare(b.url));
@@ -169,6 +176,7 @@ async function stoppedOwnedPages(ctx) {
       p_day_from: dayFrom,
       p_day_to: dayTo,
       p_recent_days: t.decayWindowDays,
+      ...(page.urlIds.length > 0 ? { p_url_ids: page.urlIds } : {}),
     });
     const counts = new Map();
     for (const rep of detail?.replacements ?? []) {

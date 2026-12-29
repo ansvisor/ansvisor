@@ -11656,6 +11656,7 @@ export type Database = {
           p_recent_days?: number
           p_regions?: string[]
           p_url: string
+          p_url_ids?: number[]
         }
         Returns: Json
       }
