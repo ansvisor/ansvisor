@@ -8103,7 +8103,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "sections": [
         {
           "heading": null,
@@ -8111,7 +8111,7 @@
         },
         {
           "heading": "Areas and their pages",
-          "text": "The left menu lists the areas under **Execution** (act, improve and win) and **Analytics & Data** (track, measure and discover). In light mode the titles are dark and bold; a short grey line under each title says what it is for. **Chat**, **Integrations**, **MCP** and, in gold, **Guide** sit at the bottom.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
+          "text": "The left menu lists the areas under **Execution** (act, improve and win) and **Analytics & Data** (track, measure and discover). Point at the small **(i)** beside a title to see what it is for; on a phone, tap it. **Chat**, **Integrations**, **MCP** and, in gold, **Guide** sit at the bottom.\n\n**Visibility**, **Prompts**, **Action Center**, **Content** and **Site Audit** have pages, listed under the area in the menu and as the tabs at the top of its page, such as **Mentions** and **Citations** under **Visibility**, or **Pages** and **Issues** under **Site Audit**. Click the area to open its first page. The area you're in opens by itself; the arrow at the right of an area opens or closes its pages, and the menu remembers your choice on this browser. With the menu narrowed to icons, only the areas show. A page off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",

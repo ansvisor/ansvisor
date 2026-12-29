@@ -55,7 +55,8 @@ import {
 import { Crown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
-import { NAV_ACTIVE, NAV_GROUP_TITLE } from './nav-item-classes';
+import { NavGroupHeading } from './nav-group-heading';
+import { NAV_ACTIVE } from './nav-item-classes';
 
 /** Settings' menu reads nothing ahead here: a touch has no hover. */
 const noPrefetch = () => ({
@@ -197,25 +198,12 @@ export function MobileNav() {
               {shownNav.map((group, groupIndex) => (
                 <div key={group.title ?? `group-${groupIndex}`} className="mb-4">
                   {group.title && (
-                    <div
-                      data-nav-group={group.title}
-                      className={cn(
-                        'px-3',
-                        NAV_GROUP_TITLE,
-                        !getDashboardNavGroupHint(group.title, t) && 'mb-1',
-                      )}
-                    >
-                      {getDashboardNavGroupLabel(group.title, t)}
-                    </div>
-                  )}
-                  {/* What the group helps a team do, as the sidebar shows it. */}
-                  {group.title && getDashboardNavGroupHint(group.title, t) && (
-                    <div
-                      data-nav-group-hint={group.title}
-                      className="mb-1.5 px-3 text-[11px] leading-4 text-muted-foreground"
-                    >
-                      {getDashboardNavGroupHint(group.title, t)}
-                    </div>
+                    <NavGroupHeading
+                      group={group.title}
+                      label={getDashboardNavGroupLabel(group.title, t)}
+                      hint={getDashboardNavGroupHint(group.title, t)}
+                      className="px-3"
+                    />
                   )}
                   {!group.title && groupIndex > 0 && <Separator className="mb-2" />}
                   <nav className="space-y-0.5">

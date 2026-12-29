@@ -3,12 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
-import {
-  NAV_ACTIVE,
-  NAV_GROUP_HINT,
-  NAV_GROUP_TITLE,
-  NAV_ITEM,
-} from '@/components/layout/nav-item-classes';
+import { NAV_ACTIVE, NAV_GROUP_TITLE, NAV_ITEM } from '@/components/layout/nav-item-classes';
 
 /**
  * The dashboard drawn behind the onboarding wizard: its menu is the one the
@@ -113,7 +108,7 @@ describe('DashboardPreview', () => {
     expect(classes(marked[0])).toEqual(expect.arrayContaining(NAV_ACTIVE.split(' ')));
   });
 
-  it('draws the menu with the real sidebar’s width, item, title and hint classes', async () => {
+  it('draws the menu with the real sidebar’s width, item and title classes', async () => {
     await render(true);
     const aside = container.querySelector('aside');
     expect(classes(aside)).toEqual(
@@ -126,9 +121,9 @@ describe('DashboardPreview', () => {
     }
     const title = container.querySelector('aside [data-nav-group]');
     expect(classes(title)).toEqual(expect.arrayContaining(NAV_GROUP_TITLE.split(' ')));
-    const hint = container.querySelector('aside [data-nav-group-hint]');
-    expect(hint?.textContent).toBe('Act · improve · win');
-    expect(classes(hint)).toEqual(expect.arrayContaining(NAV_GROUP_HINT.split(' ')));
+    // The (i) as a picture: nothing in the preview can be pressed.
+    expect(title?.parentElement?.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('aside [data-action="menu.aboutGroup"]')).toBeNull();
     expect(container.querySelector('aside [data-preview-foot]')?.textContent).toBe(
       'ChatIntegrationsMCPGuide',
     );

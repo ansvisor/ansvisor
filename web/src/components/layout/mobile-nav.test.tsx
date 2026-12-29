@@ -209,9 +209,15 @@ describe('MobileNav', () => {
       expect(document.querySelector('[data-nav-group="Analytics"]')?.textContent).toBe(
         'Analytics & Data',
       );
-      expect(document.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
-        'Track · measure · discover',
-      );
+      // A phone has no hover: a tap on the (i) opens a small box, never a line in the menu.
+      const hint = () => document.querySelector('[data-nav-group-hint="Analytics"]');
+      expect(hint()).toBeNull();
+      const about = document.querySelector<HTMLButtonElement>(
+        'button[aria-label="About Analytics & Data"]',
+      )!;
+      await act(async () => about.click());
+      expect(hint()?.textContent).toBe('Track · measure · discover');
+      expect(hint()?.closest('nav')).toBeNull();
     });
 
     it('marks Chat as the mode on Chat', async () => {

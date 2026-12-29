@@ -1287,6 +1287,7 @@
     "execution": "Execution",
     "analyticsHint": "Track · measure · discover",
     "executionHint": "Act · improve · win",
+    "aboutGroup": "About {name}",
     "actions": "Actions",
     "signals": "Signals",
     "agents": "Agents",

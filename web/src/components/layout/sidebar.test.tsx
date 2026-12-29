@@ -1002,22 +1002,27 @@ describe('Sidebar', () => {
       stored.set('ansvisor.sidebar.contentOpen', '0');
       await renderSidebar();
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
-      expect(title.tagName).toBe('DIV');
+      expect(title.tagName).toBe('SPAN');
       expect(title.textContent).toBe('Analytics & Data');
-      // Under each title, a quieter line says what the group helps a team do.
-      expect(container.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
-        'Track · measure · discover',
-      );
-      expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
-        'Act · improve · win',
-      );
-      // Near-black and semibold in light mode (option D), gold in dark; the hint stays grey.
+      // Beside each title, an (i) says what the group helps a team do; no line under it.
+      const hint = (group: string) => document.querySelector(`[data-nav-group-hint="${group}"]`);
+      expect(hint('Analytics')).toBeNull();
+      for (const [group, name, words] of [
+        ['Analytics', 'Analytics & Data', 'Track · measure · discover'],
+        ['Execution', 'Execution', 'Act · improve · win'],
+      ]) {
+        const about = container.querySelector<HTMLElement>(`button[aria-label="About ${name}"]`)!;
+        await act(async () => about.click());
+        expect(hint(group)?.textContent).toBe(words);
+        expect(container.contains(hint(group))).toBe(false);
+        await act(async () => about.click());
+      }
+      // As written, not in capitals (owner, 30 Dec 2026).
+      expect(title.className).not.toContain('uppercase');
+      // Near-black and semibold in light mode (option D), gold in dark.
       expect(title.className).toContain('text-foreground');
       expect(title.className).toContain('font-semibold');
       expect(title.className).toContain('dark:text-gold');
-      expect(container.querySelector('[data-nav-group-hint="Analytics"]')!.className).toContain(
-        'text-muted-foreground',
-      );
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();

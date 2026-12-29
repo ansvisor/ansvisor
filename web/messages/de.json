@@ -1287,6 +1287,7 @@
     "execution": "Ausführung",
     "analyticsHint": "Verfolgen · messen · entdecken",
     "executionHint": "Handeln · verbessern · gewinnen",
+    "aboutGroup": "Über {name}",
     "actions": "Aktionen",
     "signals": "Signale",
     "agents": "Agenten",
