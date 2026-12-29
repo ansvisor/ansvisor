@@ -34,6 +34,7 @@ import { numberFormat } from '@/lib/number-format';
 import { formatNumber } from '@/lib/format';
 import { dayLabel } from './kpi-format';
 import { axisDays } from '@/lib/chart-axis';
+import { loneDot } from '@/lib/chart-dot';
 
 // ─── Adaptive Y-axis ─────────────────────────────────────────────────────────
 // Visibility scores are theoretically 0–100 but realistic values for most
@@ -227,7 +228,7 @@ export function TrendChart({ data }: { data: VisibilityTrendPoint[] }) {
             stroke="#6366f1"
             strokeWidth={2}
             fill="url(#gradScore)"
-            dot={false}
+            dot={loneDot(data, 'score', '#6366f1')}
             activeDot={{ r: 4 }}
           />
           {hasCompetitors && (
@@ -238,7 +239,7 @@ export function TrendChart({ data }: { data: VisibilityTrendPoint[] }) {
               stroke="#94a3b8"
               strokeWidth={2}
               fill="url(#gradCompetitors)"
-              dot={false}
+              dot={loneDot(data, 'competitors', '#94a3b8')}
               activeDot={{ r: 4 }}
               strokeDasharray="4 4"
             />
