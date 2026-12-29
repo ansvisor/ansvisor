@@ -286,7 +286,7 @@ export function GuideCard({
         </div>
         <h2 className="mt-2 text-base font-semibold">{title}</h2>
         <div className="mt-1 text-muted-foreground">{body}</div>
-        {(back || next) && (
+        {(back || other || next) && (
           <div className="mt-3 flex items-center justify-between gap-2">
             {back ? (
               <Button size="sm" variant="ghost" className="-ms-2" onClick={onBack}>

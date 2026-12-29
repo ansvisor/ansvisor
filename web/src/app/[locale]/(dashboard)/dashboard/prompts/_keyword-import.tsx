@@ -213,7 +213,11 @@ export function KeywordImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="sm:max-w-xl" data-slot="keyword-import-dialog">
+      <DialogContent
+        // On a low screen it scrolls: its × and Group were off the screen.
+        className="max-h-[calc(100dvh-1rem)] overflow-y-auto sm:max-w-xl"
+        data-slot="keyword-import-dialog"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
             {t('title')}
@@ -305,32 +309,45 @@ export function KeywordImportDialog({
           </div>
         )}
 
-        {unreadable && <p className="text-sm text-destructive">{t('unreadable')}</p>}
-        {read && keywords.length === 0 && !unreadable && (
-          <p className="text-sm text-destructive">{t('noKeywords')}</p>
-        )}
-        {read && keywords.length > 0 && (
-          <div className="rounded-lg border p-3 text-sm" data-slot="keyword-import-summary">
-            <p className="font-medium">{t('summary', { count: keywords.length })}</p>
-            <p className="text-xs text-muted-foreground">
-              {t('summaryRows', {
-                rows: formatNumber(read.rows),
-                repeated: read.repeated,
-                skipped: read.skipped,
-              })}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {read.volumeHeader
-                ? t('volumeColumn', { column: read.volumeHeader })
-                : t('noVolumeColumn')}
-            </p>
-            {read.truncated > 0 && (
-              <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-                {t('truncated', { count: read.truncated })}
-              </p>
-            )}
+        {/* Always there, and as tall empty as full: coming up at the first letter it
+            made the window grow and jump (owner, 29 Dec 2026). */}
+        <div
+          className="grid items-center rounded-lg border p-3 text-sm *:col-start-1 *:row-start-1"
+          data-slot="keyword-import-summary"
+        >
+          {/* Keeps the room of a full one, also where its lines wrap. */}
+          <div aria-hidden className="invisible">
+            <p className="font-medium">{t('summary', { count: 1 })}</p>
+            <p className="text-xs">{t('summaryRows', { rows: '1', repeated: 0, skipped: 0 })}</p>
+            <p className="text-xs">{t('noVolumeColumn')}</p>
           </div>
-        )}
+          {unreadable || (read && keywords.length === 0) ? (
+            <p className="text-destructive">{t(unreadable ? 'unreadable' : 'noKeywords')}</p>
+          ) : !read ? (
+            <p className="text-xs text-muted-foreground">{t('summaryEmpty')}</p>
+          ) : (
+            <div data-slot="keyword-import-read">
+              <p className="font-medium">{t('summary', { count: keywords.length })}</p>
+              <p className="text-xs text-muted-foreground">
+                {t('summaryRows', {
+                  rows: formatNumber(read.rows),
+                  repeated: read.repeated,
+                  skipped: read.skipped,
+                })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {read.volumeHeader
+                  ? t('volumeColumn', { column: read.volumeHeader })
+                  : t('noVolumeColumn')}
+              </p>
+              {read.truncated > 0 && (
+                <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                  {t('truncated', { count: read.truncated })}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="space-y-2 text-sm">
           <div className="flex flex-wrap items-center gap-2">

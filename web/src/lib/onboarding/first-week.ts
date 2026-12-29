@@ -124,6 +124,8 @@ export interface WeekStop {
   target: string;
   /** Pressing it goes on; otherwise the person presses Next. */
   press?: true;
+  /** Next presses it for them: nothing is tracked, written or run by it. */
+  go?: true;
   /** The one button in it whose press goes on, or Enter in its field, when not any part of it. */
   pressOn?: string;
   /** A box to fill in: Next waits for something in it. */
@@ -163,7 +165,7 @@ export const WEEK_PLACES: Readonly<
     href: `${SUGGESTIONS}?keywords=1`,
     stops: [
       { key: 'write', target: `${KEYWORDS_WINDOW} textarea`, fill: true, beside: true },
-      { key: 'group', target: '[data-action="suggestions.groupKeywords"]', press: true },
+      { key: 'group', target: '[data-action="suggestions.groupKeywords"]', press: true, go: true },
       { key: 'prompts', target: '[data-action="suggestions.writeKeywordGroups"]', press: true },
     ],
   },
@@ -179,7 +181,7 @@ export const WEEK_PLACES: Readonly<
     href: TRACKED,
     stops: [
       { key: 'filter', target: '[data-filter-line]' },
-      { key: 'open', target: '[data-guide="positions"]', press: true },
+      { key: 'open', target: '[data-guide="positions"]', press: true, go: true },
       { key: 'answer', target: '[data-guide="answers"]' },
     ],
   },
@@ -200,6 +202,7 @@ export const WEEK_PLACES: Readonly<
         key: 'open',
         target: '[data-guide="opportunity"], [data-action="content.board.open"]',
         press: true,
+        go: true,
       },
       // In the opportunity's own panel.
       { key: 'brief', target: '[data-guide="opportunity-brief"]' },
@@ -223,6 +226,7 @@ export const WEEK_PLACES: Readonly<
         target:
           '[data-guide="audit-result"], [data-tab="pages"]:not([aria-selected="true"]):not([data-empty])',
         press: true,
+        go: true,
         pressOn: '[data-guide="audit-result"]',
         instead: { key: 'example', target: '[data-guide="audit-run"]:not([data-busy])' },
       },
