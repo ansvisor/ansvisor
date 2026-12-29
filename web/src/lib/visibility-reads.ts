@@ -82,6 +82,8 @@ export const VISIBILITY_READS = [
   // Citations › Citation position (#3646).
   'citationPosition',
   // Citations › Outreach list.
+  // The pages of Competitor Gaps' sites, read when a site or the page list opens.
+  'citationGapPages',
   'citationOutreach',
   // Citations › YouTube (#3535): the videos, and one video's prompts.
   'citationYoutube',
@@ -190,6 +192,7 @@ export const getCitationClassTrend =
   via<typeof citations.getCitationClassTrend>('citationClassTrend');
 export const getCitationPositionSummary =
   via<typeof citations.getCitationPositionSummary>('citationPosition');
+export const getCitationGapPages = via<typeof citations.getCitationGapPages>('citationGapPages');
 export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =

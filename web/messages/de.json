@@ -55,6 +55,7 @@
       "custom": "ausgewählter Zeitraum"
     },
     "columns": {
+      "youInAnswers": "Sie in den Antworten",
       "prompt": "Prompt",
       "topic": "Thema",
       "category": "Kategorie",
@@ -23710,7 +23711,6 @@
         "addCompetitor": "Als Wettbewerber hinzufügen",
         "sourceType": "Quellentyp",
         "competitorAnswers": "Wettbewerber ja, Sie nicht",
-        "whichCompetitors": "Welche Wettbewerber",
         "alsoCitesUs": "Sie sind auch dabei"
       },
       "openDomain": "{domain} in neuem Tab öffnen",
@@ -23727,7 +23727,7 @@
       "showAll": "Alle Daten anzeigen",
       "noMatch": "Keine Zitierungen entsprechen Ihren Filtern",
       "noMatchBody": "Erweitern Sie den Zeitraum oder entfernen Sie Filter.",
-      "gapMethodology": "Zählt je Website die Antworten, die sie zitieren und einen Wettbewerber nennen, Sie aber nicht, und daneben die Antworten, in denen Sie vorkommen. Eine Website erscheint ab 2 Antworten ohne Sie.",
+      "gapMethodology": "Zählt je Website die Antworten, die sie zitieren und einen Wettbewerber nennen, Sie aber nicht, und daneben die Antworten, in denen Sie vorkommen. Eine Website erscheint ab 2 Antworten ohne Sie. Öffnen Sie eine Website, um ihre Seiten zu sehen. Ob Sie dabei sind, richtet sich nach den Antworten, die die Seite zitieren, nicht nach ihrem Text.",
       "strengthTitle": "Stärke {pct} %",
       "noGaps": "Keine Lücken-Domains für diese Filter",
       "noGapsBody": "Keine Website wird in 2 oder mehr Antworten zitiert, die einen Wettbewerber und nicht Sie nennen, oder es gibt noch nicht genug Daten.",
@@ -23748,12 +23748,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
       "gaps": {
+        "rowsLabel": "Anzeigen",
+        "rows": {
+          "sites": "Websites",
+          "pages": "Seiten"
+        },
+        "allPages": "Alle Seiten",
+        "status": {
+          "missing": "Sie fehlen",
+          "sometimes": "Manchmal dabei",
+          "present": "Sie sind dabei"
+        },
+        "columns": {
+          "site": "Website und ihre Seiten",
+          "page": "Seite",
+          "status": "Sie in den Antworten",
+          "prompts": "Prompts"
+        },
+        "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+        "promptAnswers": "ohne Sie: {missing} · mit Ihnen: {present}",
+        "morePrompts": "{count, plural, one {# weiterer Prompt} other {# weitere Prompts}}",
+        "pagesLoading": "Seiten werden gelesen…",
+        "pagesFailed": "Die Seiten konnten nicht gelesen werden.",
+        "noPages": "Hier gibt es keine Seiten.",
         "lead": "Wenn KI {competitor} und nicht {brand} nennt, stützt sie sich am meisten auf diese Websites.",
         "leadAny": "Wenn KI einen Wettbewerber und nicht {brand} nennt, stützt sie sich am meisten auf diese Websites.",
         "ask": "KI zitiert {domain} in {count, plural, one {# Antwort, die {competitor} und nicht {brand} nennt} other {# Antworten, die {competitor} und nicht {brand} nennen}}. Welche Prompts sind das, und was sollte ich auf dieser Website zuerst tun?",
         "askAny": "KI zitiert {domain} in {count, plural, one {# Antwort, die einen Wettbewerber und nicht {brand} nennt} other {# Antworten, die einen Wettbewerber und nicht {brand} nennen}}. Welche Prompts sind das, und was sollte ich auf dieser Website zuerst tun?",
         "stepHint": "Öffnet den Chat mit der fertigen Frage",
         "steps": {
+          "video": "Video zu diesem Thema drehen",
+          "featurePage": "Auf dieser Seite genannt werden",
           "reply": "In einem Thread antworten",
           "post": "Zu diesem Thema posten",
           "feature": "Hier erwähnt werden",

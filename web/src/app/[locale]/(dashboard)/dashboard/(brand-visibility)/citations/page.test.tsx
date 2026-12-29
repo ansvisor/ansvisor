@@ -28,6 +28,7 @@ vi.mock('@/lib/integrations-client', () => ({
 const {
   getCitationsOverview,
   getBrandFilterOptions,
+  getCitationGapPages,
   getCitationGaps,
   getCitationOutreach,
   getCitationYoutube,
@@ -63,6 +64,7 @@ const {
   getCitationPositionSummary: vi.fn(async (): Promise<unknown> => null),
   getCitationsOverview: vi.fn(),
   getBrandFilterOptions: vi.fn(),
+  getCitationGapPages: vi.fn(),
   getCitationGaps: vi.fn(),
   getCitationOutreach: vi.fn(),
   getTopics: vi.fn(async (): Promise<unknown[]> => []),
@@ -70,6 +72,7 @@ const {
 }));
 vi.mock('@/lib/visibility-reads', () => ({
   getCitationsOverview,
+  getCitationGapPages,
   getCitationGaps,
   getCitationOutreach,
   getCitationYoutube,
@@ -496,6 +499,120 @@ describe('CitationsPage: filtered exports', () => {
           ['rival.example', 'Forum', 2, 7, 'Rival'],
         ],
       }),
+    );
+  });
+});
+
+const gapPage = (path: string, gapAnswers: number, presentAnswers: number) => ({
+  domain: 'youtube.com',
+  category: 'social' as const,
+  url: `https://www.youtube.com/watch?v=${path}`,
+  title: `Video ${path}`,
+  gapAnswers,
+  presentAnswers,
+  prompts: [{ id: 'p1', text: 'best tool for teams', gapAnswers, presentAnswers }],
+  promptCount: 1,
+});
+
+describe('CitationsPage: Competitor Gaps, page by page', () => {
+  const PAGES = {
+    pages: [gapPage('aaa', 4, 0), gapPage('bbb', 2, 1), gapPage('ccc', 0, 3)],
+    totals: { missing: 1, sometimes: 1, present: 1 },
+  };
+  const open = async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationGaps.mockResolvedValue({
+      ...noGaps,
+      competitors: [{ id: 'rival', name: 'Rival' }],
+      siteTotals: { rival: 2 },
+      sites: [gapSite('youtube.com', 6, 4)],
+      sitesByCompetitor: { rival: [gapSite('youtube.com', 6, 4), gapSite('forum.example', 2, 0)] },
+    });
+    await render('all');
+    await act(async () =>
+      [...document.querySelectorAll('button')]
+        .find((b) => b.textContent === 'Competitor Gaps')!
+        .click(),
+    );
+  };
+  const pages = () =>
+    [...container.querySelectorAll('[data-gap-page]')].map((el) => [
+      el.getAttribute('data-gap-page')!.slice(-3),
+      el.querySelector('[data-gap-status]')!.textContent,
+    ]);
+  const siteButton = () =>
+    container.querySelector<HTMLButtonElement>('[data-gap-site="youtube.com"] button')!;
+  const chip = (label: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')].find((b) =>
+      b.textContent!.startsWith(label),
+    )!;
+
+  it('opens a site to its pages, each linked to itself and saying if the brand is there', async () => {
+    getCitationGapPages.mockReset().mockResolvedValue(PAGES);
+    await open();
+    expect(getCitationGapPages).not.toHaveBeenCalled();
+    // No link to a site's home page: that isn't what AI cites.
+    expect(container.querySelector('a[href="https://youtube.com"]')).toBeNull();
+    await act(async () => siteButton().click());
+    expect(getCitationGapPages).toHaveBeenCalledWith(
+      'b1',
+      expect.anything(),
+      ['youtube.com'],
+      'rival',
+    );
+    expect(pages()).toEqual([
+      ['aaa', "You're missing"],
+      ['bbb', 'Sometimes there'],
+      ['ccc', "You're there"],
+    ]);
+    expect(container.querySelector('[data-gap-page] a')!.getAttribute('href')).toBe(
+      'https://www.youtube.com/watch?v=aaa',
+    );
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-gap-page] button[aria-expanded]')!.click(),
+    );
+    expect(container.textContent).toContain('best tool for teams');
+    // Closed and opened again without a second read.
+    await act(async () => siteButton().click());
+    expect(pages()).toEqual([]);
+    await act(async () => siteButton().click());
+    expect(getCitationGapPages).toHaveBeenCalledTimes(1);
+  });
+
+  it('says when the pages could not be read, and reads them again', async () => {
+    getCitationGapPages.mockReset().mockRejectedValueOnce(new Error('timeout'));
+    await open();
+    await act(async () => siteButton().click());
+    expect(container.textContent).toContain("Couldn't read the pages.");
+    getCitationGapPages.mockResolvedValueOnce(PAGES);
+    await act(async () =>
+      [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry')!.click(),
+    );
+    expect(pages()).toHaveLength(3);
+  });
+
+  it('lists the pages of every site shown, filtered by whether the brand is there', async () => {
+    getCitationGapPages.mockReset().mockResolvedValue(PAGES);
+    await open();
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-gap-rows="pages"]')!.click(),
+    );
+    expect(getCitationGapPages).toHaveBeenCalledWith(
+      'b1',
+      expect.anything(),
+      ['youtube.com', 'forum.example'],
+      'rival',
+    );
+    expect(pages()).toHaveLength(3);
+    await act(async () => chip("You're missing").click());
+    expect(pages()).toEqual([['aaa', "You're missing"]]);
+    // All competitors reads for any of them.
+    await act(async () => chip('All competitors').click());
+    expect(getCitationGapPages).toHaveBeenLastCalledWith(
+      'b1',
+      expect.anything(),
+      ['youtube.com'],
+      null,
     );
   });
 });

@@ -55,6 +55,7 @@
       "custom": "datas selecionadas"
     },
     "columns": {
+      "youInAnswers": "Você nas respostas",
       "prompt": "Prompt",
       "topic": "Tópico",
       "category": "Categoria",
@@ -23708,7 +23709,6 @@
         "addCompetitor": "Adicionar como concorrente",
         "sourceType": "Tipo de fonte",
         "competitorAnswers": "Concorrente sim, você não",
-        "whichCompetitors": "Quais concorrentes",
         "alsoCitesUs": "Você também aparece"
       },
       "openDomain": "Abrir {domain} em uma nova aba",
@@ -23725,7 +23725,7 @@
       "showAll": "Mostrar todos os dados",
       "noMatch": "Nenhuma citação corresponde aos seus filtros",
       "noMatchBody": "Tente ampliar o intervalo de datas ou remover filtros.",
-      "gapMethodology": "Conta, para cada site, as respostas que o citam e mencionam um concorrente, mas não você, e ao lado as respostas em que você aparece. Um site entra na lista a partir de 2 respostas sem você.",
+      "gapMethodology": "Conta, para cada site, as respostas que o citam e mencionam um concorrente, mas não você, e ao lado as respostas em que você aparece. Um site entra na lista a partir de 2 respostas sem você. Abra um site para ver suas páginas. Sua presença é medida nas respostas que citam a página, não no texto dela.",
       "strengthTitle": "Força {pct}%",
       "noGaps": "Nenhum domínio com lacuna para estes filtros",
       "noGapsBody": "Nenhum site é citado em 2 ou mais respostas que mencionam um concorrente e não você, ou ainda não há dados suficientes.",
@@ -23746,12 +23746,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "Social",
       "gaps": {
+        "rowsLabel": "Mostrar",
+        "rows": {
+          "sites": "Sites",
+          "pages": "Páginas"
+        },
+        "allPages": "Todas as páginas",
+        "status": {
+          "missing": "Você não aparece",
+          "sometimes": "Às vezes aparece",
+          "present": "Você aparece"
+        },
+        "columns": {
+          "site": "Site e suas páginas",
+          "page": "Página",
+          "status": "Você nas respostas",
+          "prompts": "Prompts"
+        },
+        "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "promptAnswers": "sem você: {missing} · com você: {present}",
+        "morePrompts": "{count, plural, one {mais # prompt} other {mais # prompts}}",
+        "pagesLoading": "Lendo as páginas…",
+        "pagesFailed": "Não foi possível ler as páginas.",
+        "noPages": "Nenhuma página para mostrar aqui.",
         "lead": "Quando a IA menciona {competitor} e não {brand}, ela se apoia mais nestes sites.",
         "leadAny": "Quando a IA menciona um concorrente e não {brand}, ela se apoia mais nestes sites.",
         "ask": "A IA cita {domain} em {count, plural, one {# resposta que menciona} many {# respostas que mencionam} other {# respostas que mencionam}} {competitor} e não {brand}. Quais são esses Prompts e o que devo fazer primeiro neste site?",
         "askAny": "A IA cita {domain} em {count, plural, one {# resposta que menciona} many {# respostas que mencionam} other {# respostas que mencionam}} um concorrente e não {brand}. Quais são esses Prompts e o que devo fazer primeiro neste site?",
         "stepHint": "Abre o Chat com a pergunta pronta",
         "steps": {
+          "video": "Faça um vídeo sobre este tema",
+          "featurePage": "Apareça nesta página",
           "reply": "Responda em um tópico",
           "post": "Publique sobre este tema",
           "feature": "Apareça neste site",

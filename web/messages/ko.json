@@ -55,6 +55,7 @@
       "custom": "선택한 날짜"
     },
     "columns": {
+      "youInAnswers": "답변 속 내 브랜드",
       "prompt": "Prompt",
       "topic": "토픽",
       "category": "카테고리",
@@ -23681,7 +23682,6 @@
         "addCompetitor": "경쟁사로 추가",
         "sourceType": "소스 유형",
         "competitorAnswers": "경쟁사만 언급",
-        "whichCompetitors": "해당 경쟁사",
         "alsoCitesUs": "회원님도 있음"
       },
       "openDomain": "{domain}을(를) 새 탭에서 열기",
@@ -23698,7 +23698,7 @@
       "showAll": "모든 데이터 보기",
       "noMatch": "필터와 일치하는 인용이 없습니다",
       "noMatchBody": "날짜 범위를 넓히거나 필터를 제거해 보세요.",
-      "gapMethodology": "사이트마다 그 사이트를 인용하면서 경쟁사는 언급하고 회원님은 언급하지 않은 답변 수와, 회원님이 포함된 답변 수를 나란히 보여 줍니다. 회원님이 없는 답변이 2개 이상인 사이트가 표시됩니다.",
+      "gapMethodology": "사이트마다 그 사이트를 인용하면서 경쟁사는 언급하고 회원님은 언급하지 않은 답변 수와, 회원님이 포함된 답변 수를 나란히 보여 줍니다. 회원님이 없는 답변이 2개 이상인 사이트가 표시됩니다. 사이트를 열면 페이지가 보입니다. 언급 여부는 페이지 본문이 아니라 그 페이지를 인용한 답변을 기준으로 합니다.",
       "strengthTitle": "강도 {pct}%",
       "noGaps": "이 필터에 해당하는 격차 도메인이 없습니다",
       "noGapsBody": "경쟁사는 언급하고 회원님은 언급하지 않은 답변 2개 이상에서 인용된 사이트가 없거나 아직 데이터가 부족합니다.",
@@ -23719,12 +23719,37 @@
       "tabYoutube": "YouTube",
       "tabSocial": "소셜",
       "gaps": {
+        "rowsLabel": "표시",
+        "rows": {
+          "sites": "사이트",
+          "pages": "페이지"
+        },
+        "allPages": "모든 페이지",
+        "status": {
+          "missing": "언급 없음",
+          "sometimes": "가끔 언급",
+          "present": "언급됨"
+        },
+        "columns": {
+          "site": "사이트와 페이지",
+          "page": "페이지",
+          "status": "답변 속 내 브랜드",
+          "prompts": "프롬프트"
+        },
+        "promptCount": "{count, plural, other {프롬프트 #개}}",
+        "promptAnswers": "내 브랜드 없음: {missing} · 있음: {present}",
+        "morePrompts": "{count, plural, other {프롬프트 #개 더}}",
+        "pagesLoading": "페이지를 읽는 중…",
+        "pagesFailed": "페이지를 읽지 못했습니다.",
+        "noPages": "표시할 페이지가 없습니다.",
         "lead": "AI가 {competitor}은(는) 언급하고 {brand}은(는) 언급하지 않을 때 가장 많이 의존하는 사이트입니다.",
         "leadAny": "AI가 경쟁사는 언급하고 {brand}은(는) 언급하지 않을 때 가장 많이 의존하는 사이트입니다.",
         "ask": "AI가 {competitor}은(는) 언급하고 {brand}은(는) 언급하지 않은 답변 {count, plural, other {#개}}에서 {domain}을(를) 인용합니다. 어떤 Prompt이고, 이 사이트에서 먼저 무엇을 해야 하나요?",
         "askAny": "AI가 경쟁사는 언급하고 {brand}은(는) 언급하지 않은 답변 {count, plural, other {#개}}에서 {domain}을(를) 인용합니다. 어떤 Prompt이고, 이 사이트에서 먼저 무엇을 해야 하나요?",
         "stepHint": "질문이 입력된 상태로 Chat을 엽니다",
         "steps": {
+          "video": "이 주제로 영상 만들기",
+          "featurePage": "이 페이지에 소개되기",
           "reply": "스레드에 답글 달기",
           "post": "이 주제로 게시하기",
           "feature": "이 사이트에 소개되기",
