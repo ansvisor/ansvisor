@@ -138,7 +138,6 @@ describe('the Ads item', () => {
     expect(analytics.map((item) => item.title)).toEqual([
       'Prompts',
       'Visibility',
-      'Customer Simulation',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
@@ -296,9 +295,8 @@ describe('the Competitors item', () => {
   const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
   const index = (title: string) => analytics.findIndex((item) => item.title === title);
 
-  it('sits after Visibility and Customer Simulation in Analytics, gated by competitor tracking, with no badge', () => {
-    expect(index('Customer Simulation')).toBe(index('Visibility') + 1);
-    expect(index('Competitors')).toBe(index('Visibility') + 2);
+  it('sits right after Visibility in Analytics, gated by competitor tracking, with no badge', () => {
+    expect(index('Competitors')).toBe(index('Visibility') + 1);
     expect(execution.map((item) => item.title)).not.toContain('Competitors');
     const item = analytics[index('Competitors')];
     expect(item).toMatchObject({
@@ -483,11 +481,15 @@ describe('the simplified menu', () => {
     ]);
     expect(dashboardNav.map((group) => group.items.map((item) => item.href))).toEqual([
       ['/dashboard/agent'],
-      ['/dashboard/action-center', '/dashboard/content', '/dashboard/audit'],
+      [
+        '/dashboard/action-center',
+        '/dashboard/content',
+        '/dashboard/audit',
+        '/dashboard/simulation',
+      ],
       [
         '/dashboard/prompts',
         '/dashboard/insights',
-        '/dashboard/simulation',
         '/dashboard/competitors',
         '/dashboard/traffic',
         '/dashboard/ads',
@@ -607,7 +609,10 @@ describe('visibleNavGroups', () => {
       .flatMap((group) => group.items)
       .filter((item) => shouldShowDashboardNavItem(item, prefs, new Set(['content']), true, all));
     expect(shown.flatMap((group) => group.items)).toEqual(expected);
-    expect(items(['content'])[1]).toEqual(['Execution', ['Action Center', 'Site Audit']]);
+    expect(items(['content'])[1]).toEqual([
+      'Execution',
+      ['Action Center', 'Site Audit', 'Customer Simulation'],
+    ]);
   });
 
   it('drops a group whose items are all off, title and all', () => {
