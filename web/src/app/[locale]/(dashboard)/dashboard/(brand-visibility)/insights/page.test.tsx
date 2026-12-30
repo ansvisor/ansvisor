@@ -35,6 +35,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getTopics: actions.getTopics,
   // The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
   getOpenActionCountsByKpi: async () => ({}),
+  getVisibilityGoal: async () => ({ goal: null, scoreTarget: null }),
   readUserBrandState: (...args: unknown[]) => userState.readUserBrandState(...args),
   // The cards' other reads, each with tests of its own: they answer nothing here.
   getBrandChanges: () => alerts.getBrandChanges(),

@@ -247,7 +247,24 @@
       "moreBrands": "Y {count, plural, one {# marca más} many {# marcas más} other {# marcas más}} con novedades esta semana, en Ansvisor.",
       "button": "Abrir esta semana →",
       "why": "Cada lunes: visibilidad, tráfico de IA, acciones, Centro de acciones y borradores en un solo resumen. Active o desactive cada sección aquí:",
-      "revenueNoCurrency": "{amount} (moneda aún desconocida)"
+      "revenueNoCurrency": "{amount} (moneda aún desconocida)",
+      "goal": {
+        "line": "{goal} antes del {date}: ahora {now}, {start} al inicio. {status}.",
+        "open": "Ver el objetivo",
+        "rank": "#{rank}",
+        "percent": "{value} %",
+        "label": {
+          "ai_visibility": "Objetivo: puntuación de visibilidad {target}",
+          "leaderboard_rank": "Objetivo: {target} en la clasificación",
+          "share_of_voice": "Objetivo: {target} de share of voice"
+        },
+        "status": {
+          "on_track": "En camino",
+          "behind": "Por detrás",
+          "reached": "Alcanzado",
+          "ended": "Plazo terminado"
+        }
+      }
     },
     "changeAlerts": {
       "subject": "{brand}: {count, plural, one {# cambio brusco} many {# cambios bruscos} other {# cambios bruscos}} en las respuestas de la IA",

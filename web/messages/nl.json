@@ -857,7 +857,8 @@
       "changeScim": "Voor het wijzigen van SCIM is een abonnement nodig",
       "editProductFaq": "Product-FAQ's wijzigen vereist een abonnement",
       "faqs": "FAQ's wijzigen vereist een abonnement",
-      "writeNotes": "Notities schrijven vereist een abonnement"
+      "writeNotes": "Notities schrijven vereist een abonnement",
+      "setGoal": "Een doel instellen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -14190,6 +14191,62 @@
       "deleteFailed": "De notitie kon niet worden verwijderd. Probeer het opnieuw.",
       "editLabel": "{title} bewerken",
       "deleteLabel": "{title} verwijderen"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Doel: zichtbaarheidsscore {target}",
+        "leaderboard_rank": "Doel: {target} op de ranglijst",
+        "share_of_voice": "Doel: {target} share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Zichtbaarheidsscore",
+        "leaderboard_rank": "Plaats op de ranglijst",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {laatste dag} one {nog # dag} other {nog # dagen}}",
+      "ended": "· afgelopen op {date}",
+      "start": "Start",
+      "now": "nu <b>{value}</b>",
+      "result": "resultaat <b>{value}</b>",
+      "status": {
+        "on_track": "Op schema",
+        "behind": "Achter",
+        "reached": "Bereikt",
+        "ended": "Tijd om",
+        "early": "Te vroeg",
+        "few": "Te weinig antwoorden",
+        "hold": "In de wacht"
+      },
+      "tip": {
+        "on_track": "De verandering tot nu toe houdt een gelijkmatig tempo naar het doel bij. Dit is geen voorspelling.",
+        "behind": "De verandering tot nu toe blijft achter bij een gelijkmatig tempo naar het doel. Dit is geen voorspelling.",
+        "reached": "Het laatste gemiddelde over 7 dagen haalt het doel.",
+        "ended": "De dag van het doel is voorbij. Dit is het gemiddelde van de laatste 7 dagen.",
+        "early": "De eerste twee weken geven de twee gemiddelden over 7 dagen om te vergelijken. Tot dan valt er niets te beoordelen.",
+        "few": "Te weinig dezelfde Prompts kregen zowel aan het begin als in de laatste 7 dagen een antwoord om te vergelijken.",
+        "hold": "Het merk staat op pauze, dus er wordt niets nieuws gemeten. Het doel gaat verder zodra het volgen verdergaat."
+      },
+      "basis": "{count, plural, one {Beide zijn gemiddelden over 7 dagen over dezelfde # Prompt, los van de filters.} other {Beide zijn gemiddelden over 7 dagen over dezelfde # Prompts, los van de filters.}}",
+      "set": "Doel instellen",
+      "setDate": "Datum bij doel zetten",
+      "again": "Nieuw doel",
+      "edit": "Doel bewerken",
+      "title": "Doel instellen",
+      "editTitle": "Doel bewerken",
+      "hint": "Eén doel per merk. Het streefcijfer van dezelfde KPI in het actiecentrum verandert mee.",
+      "measure": "Maatstaf",
+      "target": "Streefcijfer",
+      "endsOn": "Bereiken vóór",
+      "badTarget": "Gebruik een getal boven 0, tot en met 100.",
+      "badRank": "Gebruik een heel getal, zoals 3.",
+      "twoWeeks": "Een doel loopt minstens twee weken.",
+      "remove": "Verwijderen",
+      "saved": "Doel opgeslagen.",
+      "removed": "Doel verwijderd.",
+      "saveFailed": "Het doel kon niet worden opgeslagen. Probeer het opnieuw.",
+      "removeFailed": "Het doel kon niet worden verwijderd. Probeer het opnieuw."
     }
   },
   "topics": {
@@ -25095,6 +25152,7 @@
     },
     "sections": {
       "kpis": "KPI's",
+      "goal": "Doel",
       "trend": "Trend",
       "notes": "Notities",
       "shareOfVoice": "Share of Voice",
@@ -25232,7 +25290,8 @@
     "citationEvidenceDescription": "De URL's die in deze periode het vaakst zijn geciteerd in AI-antwoorden, en via welke gevolgde prompts ze naar voren kwamen.",
     "newCount": "+{count} nieuw",
     "notes": "Notities",
-    "notesHint": "Wat er in deze periode buiten de gevolgde antwoorden gebeurde, zoals het team het noteerde. Context, geen gemeten oorzaak."
+    "notesHint": "Wat er in deze periode buiten de gevolgde antwoorden gebeurde, zoals het team het noteerde. Context, geen gemeten oorzaak.",
+    "goal": "Doel"
   },
   "reportShare": {
     "title": "Dit rapport delen",

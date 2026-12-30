@@ -24,6 +24,7 @@ export type ReportTemplateId =
 
 export type ReportSection =
   | 'kpis'
+  | 'goal'
   | 'trend'
   | 'notes'
   | 'shareOfVoice'
@@ -50,10 +51,12 @@ export type ReportSection =
  * with consent to mark contacts. `aiRevenue` (growth plan item 17) is what
  * AI visits bought, from Google Analytics: left out for a brand without
  * Analytics data or purchases from AI. `notes` (#4234) are what the team wrote
- * on the period's days: left out when there are none.
+ * on the period's days: left out when there are none. `goal` (#4235) is the
+ * brand's goal with a date as it stood on the period's last day.
  */
 export const ALL_REPORT_SECTIONS: ReportSection[] = [
   'kpis',
+  'goal',
   'trend',
   'notes',
   'shareOfVoice',
@@ -82,13 +85,14 @@ export interface ReportTemplateDef {
 export const REPORT_TEMPLATES: ReportTemplateDef[] = [
   {
     id: 'weekly_visibility',
-    sections: ['kpis', 'trend', 'notes', 'shareOfVoice'],
+    sections: ['kpis', 'goal', 'trend', 'notes', 'shareOfVoice'],
     defaultPreset: '7d',
   },
   {
     id: 'executive_summary',
     sections: [
       'kpis',
+      'goal',
       'trend',
       'notes',
       'shareOfVoice',

@@ -47,6 +47,9 @@ vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('./tracking', async (original) => ({ ...(await original<object>()), ...reads }));
 
+const readBrandGoal = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/visibility-goal-read', () => ({ readBrandGoal }));
+
 const { createReport } = await import('./reports');
 
 const EMPTY = {
@@ -229,5 +232,20 @@ describe('createReport', () => {
       payload: { visibilityTrend: [{ date: '2026-12-28', score: 22.6, competitors: null }] },
     });
     expect(db.inserted[0].payload).not.toHaveProperty('missingSections');
+  });
+
+  it('keeps the goal as it stood on the last day, and doesn’t write the summary from it', async () => {
+    const goal = { metric: 'ai_visibility', target: 50, status: 'on_track' };
+    readBrandGoal.mockResolvedValue({ goal, scoreTarget: 50 });
+    const period = { dateFrom: '2026-12-22', dateTo: '2026-12-28' };
+    await createReport('b1', { ...period, sections: ['kpis', 'goal'] });
+    expect(readBrandGoal).toHaveBeenCalledWith('b1', '2026-12-28');
+    expect((db.inserted[0] as { payload: object }).payload).toMatchObject({ goal });
+    const sent = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string).snapshot;
+    expect(sent).not.toHaveProperty('goal');
+
+    readBrandGoal.mockResolvedValue({ goal: null, scoreTarget: null });
+    await createReport('b1', { ...period, sections: ['kpis', 'goal'] });
+    expect((db.inserted[1] as { payload: object }).payload).not.toHaveProperty('goal');
   });
 });

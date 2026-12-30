@@ -857,7 +857,8 @@
       "changeScim": "SCIMを変更するにはプランが必要です",
       "editProductFaq": "商品FAQの変更にはプランが必要です",
       "faqs": "FAQの変更にはプランが必要です",
-      "writeNotes": "メモを書くにはプランが必要です"
+      "writeNotes": "メモを書くにはプランが必要です",
+      "setGoal": "目標を設定するにはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -14183,6 +14184,62 @@
       "deleteFailed": "メモを削除できませんでした。もう一度お試しください。",
       "editLabel": "{title} を編集",
       "deleteLabel": "{title} を削除"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "目標：可視性スコア {target}",
+        "leaderboard_rank": "目標：リーダーボード {target}",
+        "share_of_voice": "目標：シェアオブボイス {target}"
+      },
+      "metric": {
+        "ai_visibility": "可視性スコア",
+        "leaderboard_rank": "リーダーボードの順位",
+        "share_of_voice": "シェアオブボイス"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {最終日} other {残り # 日}}",
+      "ended": "· {date} に終了",
+      "start": "開始時",
+      "now": "現在 <b>{value}</b>",
+      "result": "結果 <b>{value}</b>",
+      "status": {
+        "on_track": "順調",
+        "behind": "遅れ",
+        "reached": "達成",
+        "ended": "期限終了",
+        "early": "まだ早い",
+        "few": "回答不足",
+        "hold": "保留中"
+      },
+      "tip": {
+        "on_track": "これまでの変化は、目標までの均等なペースに追いついています。予測ではありません。",
+        "behind": "これまでの変化は、目標までの均等なペースに届いていません。予測ではありません。",
+        "reached": "直近 7 日間の平均が目標に達しています。",
+        "ended": "目標の期日を過ぎました。これは最後の 7 日間の平均です。",
+        "early": "最初の 2 週間で、比べる 2 つの 7 日間平均がそろいます。それまでは判断できません。",
+        "few": "開始時と直近 7 日間の両方で回答があった同じ Prompt が少なすぎて、比べられません。",
+        "hold": "ブランドが一時停止中のため、新しい計測はありません。追跡を再開すると目標も続きます。"
+      },
+      "basis": "{count, plural, other {どちらも同じ # 件の Prompt の 7 日間平均で、フィルターには左右されません。}}",
+      "set": "目標を設定",
+      "setDate": "目標に期日を設定",
+      "again": "新しい目標",
+      "edit": "目標を編集",
+      "title": "目標を設定",
+      "editTitle": "目標を編集",
+      "hint": "目標はブランドごとに 1 つです。アクションセンターの同じ KPI の目標値も一緒に変わります。",
+      "measure": "指標",
+      "target": "目標値",
+      "endsOn": "期日",
+      "badTarget": "0 より大きく 100 以下の数字を入力してください。",
+      "badRank": "3 のような整数を入力してください。",
+      "twoWeeks": "目標の期間は 2 週間以上です。",
+      "remove": "削除",
+      "saved": "目標を保存しました。",
+      "removed": "目標を削除しました。",
+      "saveFailed": "目標を保存できませんでした。もう一度お試しください。",
+      "removeFailed": "目標を削除できませんでした。もう一度お試しください。"
     }
   },
   "topics": {
@@ -25088,6 +25145,7 @@
     },
     "sections": {
       "kpis": "KPI",
+      "goal": "目標",
       "trend": "トレンド",
       "notes": "メモ",
       "shareOfVoice": "Share of Voice",
@@ -25225,7 +25283,8 @@
     "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。",
     "newCount": "新規 +{count}",
     "notes": "メモ",
-    "notesHint": "この期間に、追跡している回答以外で起きたことをチームが書いたものです。背景情報であり、測定された原因ではありません。"
+    "notesHint": "この期間に、追跡している回答以外で起きたことをチームが書いたものです。背景情報であり、測定された原因ではありません。",
+    "goal": "目標"
   },
   "reportShare": {
     "title": "このレポートを共有",

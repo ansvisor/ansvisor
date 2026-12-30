@@ -857,7 +857,8 @@
       "changeScim": "Changing SCIM needs a plan",
       "editProductFaq": "Changing product FAQs needs a plan",
       "faqs": "Changing FAQs needs a plan",
-      "writeNotes": "Writing notes needs a plan"
+      "writeNotes": "Writing notes needs a plan",
+      "setGoal": "Setting a goal needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -14169,6 +14170,62 @@
       "deleteFailed": "The note couldn’t be deleted. Try again.",
       "editLabel": "Edit {title}",
       "deleteLabel": "Delete {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Goal: Visibility score {target}",
+        "leaderboard_rank": "Goal: {target} on the leaderboard",
+        "share_of_voice": "Goal: {target} share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Visibility score",
+        "leaderboard_rank": "Leaderboard rank",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {last day} one {# day left} other {# days left}}",
+      "ended": "· ended {date}",
+      "start": "Start",
+      "now": "now <b>{value}</b>",
+      "result": "result <b>{value}</b>",
+      "status": {
+        "on_track": "On track",
+        "behind": "Behind",
+        "reached": "Reached",
+        "ended": "Time’s up",
+        "early": "Too early",
+        "few": "Too few answers",
+        "hold": "On hold"
+      },
+      "tip": {
+        "on_track": "The change so far keeps up with an even pace to the goal. It isn’t a forecast.",
+        "behind": "The change so far is short of an even pace to the goal. It isn’t a forecast.",
+        "reached": "The latest 7-day average meets the goal.",
+        "ended": "The goal’s day passed. This is the average of its last 7 days.",
+        "early": "The first two weeks give the two 7-day averages to compare. Until then there is nothing to judge.",
+        "few": "Too few of the same prompts were answered both at the start and in the last 7 days to compare them.",
+        "hold": "The brand is paused, so nothing new is measured. The goal goes on when tracking does."
+      },
+      "basis": "{count, plural, one {Both are 7-day averages over the same # prompt, whatever the filters.} other {Both are 7-day averages over the same # prompts, whatever the filters.}}",
+      "set": "Set a goal",
+      "setDate": "Date the goal",
+      "again": "New goal",
+      "edit": "Edit goal",
+      "title": "Set a goal",
+      "editTitle": "Edit goal",
+      "hint": "One goal per brand. The same KPI’s target in the Action Center changes with it.",
+      "measure": "Measure",
+      "target": "Target",
+      "endsOn": "Reach it by",
+      "badTarget": "Use a number above 0, up to 100.",
+      "badRank": "Use a whole number, such as 3.",
+      "twoWeeks": "A goal runs for at least two weeks.",
+      "remove": "Remove",
+      "saved": "Goal saved.",
+      "removed": "Goal removed.",
+      "saveFailed": "The goal couldn’t be saved. Try again.",
+      "removeFailed": "The goal couldn’t be removed. Try again."
     }
   },
   "topics": {
@@ -25074,6 +25131,7 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Goal",
       "trend": "Trend",
       "notes": "Notes",
       "shareOfVoice": "Share of Voice",
@@ -25211,7 +25269,8 @@
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
     "newCount": "+{count} new",
     "notes": "Notes",
-    "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause."
+    "notesHint": "What happened outside the tracked answers in this period, as the team noted it. Context, not a measured cause.",
+    "goal": "Goal"
   },
   "reportShare": {
     "title": "Share this report",

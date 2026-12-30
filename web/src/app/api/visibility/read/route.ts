@@ -29,6 +29,7 @@ import { getInsightsAnswers } from '@/lib/actions/insights-answers';
 import { getBrandChanges } from '@/lib/actions/change-alerts';
 import { getRivalSignals } from '@/lib/actions/rival-alerts';
 import { getThisMonthWork } from '@/lib/actions/insights-this-month';
+import { getVisibilityGoal } from '@/lib/actions/visibility-goal';
 import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
 import { getBusinessHubCard } from '@/lib/actions/business-hub';
 import { getLocationQuota } from '@/lib/actions/prompt';
@@ -119,6 +120,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   insightsRivalSignals: getRivalSignals,
   insightsThisMonth: getThisMonthWork,
   insightsOpenActions: getOpenActionCountsByKpi,
+  insightsGoal: getVisibilityGoal,
   insightsBusinessHub: getBusinessHubCard,
   insightsLocationQuota: getLocationQuota,
   insightsUserState: readUserBrandState,

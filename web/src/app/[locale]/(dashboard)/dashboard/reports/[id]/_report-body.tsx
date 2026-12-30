@@ -14,6 +14,7 @@ const TrendChart = dynamic(
     loading: () => <Skeleton className="h-48 w-full" />,
   },
 );
+import { TrendGoal } from '../../(brand-visibility)/insights/_trend-goal';
 import { type Report } from '@/lib/actions/reports';
 import { reportLook, type ReportBranding } from '@/lib/white-label/kit';
 import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
@@ -272,6 +273,16 @@ export function ReportBody({
               {t('kpiCitationsNote')}
             </p>
           </CardImageRow>
+        )}
+        {payload.goal && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t('goal')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <TrendGoal goal={payload.goal} inCard />
+            </CardContent>
+          </Card>
         )}
         {payload.visibilityTrend && payload.visibilityTrend.length > 0 && (
           <Card>

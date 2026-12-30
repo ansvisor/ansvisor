@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { VisibilityRateTrendData } from '@/lib/actions/tracking';
 import { TREND_VIEW_KEY } from '@/lib/insights-trend-daily';
+import type { BrandGoal } from '@/lib/visibility-goal-read';
 import type { BrandNote } from '@/lib/brand-notes';
 import type { CompletedAction, TrendMarkerData } from '@/lib/insights-trend';
 
@@ -26,6 +27,11 @@ const person = vi.hoisted(() => ({ canManage: false }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => person }));
 const noteActions = vi.hoisted(() => ({ saveBrandNote: vi.fn(), deleteBrandNote: vi.fn() }));
 vi.mock('@/lib/actions/brand-notes', () => noteActions);
+const goalActions = vi.hoisted(() => ({
+  saveVisibilityGoal: vi.fn(),
+  removeVisibilityGoal: vi.fn(),
+}));
+vi.mock('@/lib/actions/visibility-goal', () => goalActions);
 vi.mock('@/components/providers/upgrade-gate', () => ({
   useUpgradeGate: () => ({ guard: (fn: () => void) => fn }),
 }));
@@ -81,6 +87,8 @@ const render = (
   lowSample = true,
   markers: TrendMarkerData | null = null,
   onNotesChange?: (notes: BrandNote[]) => void,
+  goal: BrandGoal | null = null,
+  onGoalChange?: () => void,
 ) =>
   act(() =>
     root.render(
@@ -93,6 +101,8 @@ const render = (
           answers={640}
           onPinnedChange={() => {}}
           onNotesChange={onNotesChange}
+          goal={goal}
+          onGoalChange={onGoalChange}
         />
       </NextIntlClientProvider>,
     ),
@@ -288,5 +298,63 @@ describe('your own notes (#4234)', () => {
     expect(toast.success).toHaveBeenCalledWith(
       'Note saved. Its day is outside the date range, so the chart doesn’t show it.',
     );
+  });
+});
+
+describe('the goal with a date', () => {
+  const goal: BrandGoal = {
+    scoreTarget: 50,
+    goal: {
+      metric: 'ai_visibility',
+      target: 50,
+      startsOn: '2026-12-01',
+      endsOn: '2027-03-31',
+      status: 'behind',
+      start: 38,
+      now: 39.5,
+      prompts: 42,
+      daysLeft: 91,
+      over: false,
+    },
+  };
+  const row = () => container.querySelector('[data-slot="trend-goal"]');
+
+  it('shows start, now, target, days left and the status, and no second goal line in the list', () => {
+    render(true, { promptsAdded: [], goal: 50, actionsCompleted: [] }, undefined, goal);
+    for (const part of ['Visibility score 50', '91 days left', '38', '39.5', 'Behind']) {
+      expect(row()?.textContent).toContain(part);
+    }
+    expect(container.textContent).not.toContain(messages.insights.trend.goalLegend);
+    // Read only without onGoalChange, or for an analyst.
+    expect(row()?.querySelector(`[aria-label="${messages.insights.goal.edit}"]`)).toBeNull();
+  });
+
+  it('offers to date the KPI’s target, and saves it', async () => {
+    person.canManage = true;
+    goalActions.saveVisibilityGoal.mockResolvedValue(undefined);
+    const changed = vi.fn();
+    render(true, null, undefined, { goal: null, scoreTarget: 50 }, changed);
+    expect(row()).toBeNull();
+    act(() => button(messages.insights.goal.setDate).click());
+    const form = document.querySelector('[role="dialog"] form')!;
+    expect(form.querySelector<HTMLInputElement>('#trend-goal-target')?.value).toBe('50');
+    await act(async () => form.querySelector<HTMLButtonElement>('[type="submit"]')!.click());
+    expect(goalActions.saveVisibilityGoal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        brandId: 'b1',
+        metric: 'ai_visibility',
+        target: 50,
+        restart: false,
+      }),
+    );
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the result once the day passed, and offers a new goal', () => {
+    person.canManage = true;
+    const over = { ...goal.goal!, over: true, status: 'ended' as const, daysLeft: 0 };
+    render(true, null, undefined, { ...goal, goal: over }, vi.fn());
+    expect(row()?.textContent).toContain(messages.insights.goal.status.ended);
+    expect(button(messages.insights.goal.again)).toBeTruthy();
   });
 });

@@ -857,7 +857,8 @@
       "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich",
       "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan",
       "faqs": "Das Ändern von FAQs erfordert einen Plan",
-      "writeNotes": "Das Schreiben von Notizen erfordert einen Plan"
+      "writeNotes": "Das Schreiben von Notizen erfordert einen Plan",
+      "setGoal": "Das Setzen eines Ziels erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -14194,6 +14195,62 @@
       "deleteFailed": "Die Notiz konnte nicht gelöscht werden. Versuchen Sie es erneut.",
       "editLabel": "{title} bearbeiten",
       "deleteLabel": "{title} löschen"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Ziel: Sichtbarkeitswert {target}",
+        "leaderboard_rank": "Ziel: {target} in der Rangliste",
+        "share_of_voice": "Ziel: {target} Share of Voice"
+      },
+      "metric": {
+        "ai_visibility": "Sichtbarkeitswert",
+        "leaderboard_rank": "Platz in der Rangliste",
+        "share_of_voice": "Share of Voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value} %",
+      "until": "· {date} · {count, plural, =0 {letzter Tag} one {noch # Tag} other {noch # Tage}}",
+      "ended": "· endete am {date}",
+      "start": "Start",
+      "now": "jetzt <b>{value}</b>",
+      "result": "Ergebnis <b>{value}</b>",
+      "status": {
+        "on_track": "Im Plan",
+        "behind": "Im Rückstand",
+        "reached": "Erreicht",
+        "ended": "Zeit abgelaufen",
+        "early": "Noch zu früh",
+        "few": "Zu wenige Antworten",
+        "hold": "Pausiert"
+      },
+      "tip": {
+        "on_track": "Die bisherige Veränderung hält mit einem gleichmäßigen Tempo zum Ziel Schritt. Das ist keine Prognose.",
+        "behind": "Die bisherige Veränderung liegt unter einem gleichmäßigen Tempo zum Ziel. Das ist keine Prognose.",
+        "reached": "Der letzte 7-Tage-Durchschnitt erreicht das Ziel.",
+        "ended": "Der Zieltag ist vorbei. Das ist der Durchschnitt der letzten 7 Tage davor.",
+        "early": "Die ersten zwei Wochen liefern die beiden 7-Tage-Durchschnitte zum Vergleichen. Vorher gibt es nichts zu beurteilen.",
+        "few": "Zu wenige derselben Prompts wurden sowohl am Anfang als auch in den letzten 7 Tagen beantwortet, um sie zu vergleichen.",
+        "hold": "Die Marke ist pausiert, daher wird nichts Neues gemessen. Das Ziel läuft mit dem Tracking weiter."
+      },
+      "basis": "{count, plural, one {Beides sind 7-Tage-Durchschnitte über denselben # Prompt, unabhängig von den Filtern.} other {Beides sind 7-Tage-Durchschnitte über dieselben # Prompts, unabhängig von den Filtern.}}",
+      "set": "Ziel setzen",
+      "setDate": "Ziel terminieren",
+      "again": "Neues Ziel",
+      "edit": "Ziel bearbeiten",
+      "title": "Ziel setzen",
+      "editTitle": "Ziel bearbeiten",
+      "hint": "Ein Ziel pro Marke. Der Zielwert derselben KPI im Aktionszentrum ändert sich mit.",
+      "measure": "Messgröße",
+      "target": "Zielwert",
+      "endsOn": "Erreichen bis",
+      "badTarget": "Verwenden Sie eine Zahl über 0 bis 100.",
+      "badRank": "Verwenden Sie eine ganze Zahl, zum Beispiel 3.",
+      "twoWeeks": "Ein Ziel läuft mindestens zwei Wochen.",
+      "remove": "Entfernen",
+      "saved": "Ziel gespeichert.",
+      "removed": "Ziel entfernt.",
+      "saveFailed": "Das Ziel konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "removeFailed": "Das Ziel konnte nicht entfernt werden. Versuchen Sie es erneut."
     }
   },
   "topics": {
@@ -25099,6 +25156,7 @@
     },
     "sections": {
       "kpis": "KPIs",
+      "goal": "Ziel",
       "trend": "Trend",
       "notes": "Notizen",
       "shareOfVoice": "Share of Voice",
@@ -25236,7 +25294,8 @@
     "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind.",
     "newCount": "+{count} neu",
     "notes": "Notizen",
-    "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache."
+    "notesHint": "Was in diesem Zeitraum außerhalb der erfassten Antworten passiert ist, wie es das Team notiert hat. Kontext, keine gemessene Ursache.",
+    "goal": "Ziel"
   },
   "reportShare": {
     "title": "Diesen Bericht teilen",

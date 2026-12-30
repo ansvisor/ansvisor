@@ -44,6 +44,7 @@ import {
   getInsightsData,
   getInsightsSections,
   getOpenActionCountsByKpi,
+  getVisibilityGoal,
   getRivalSignals,
   getTopics,
 } from '@/lib/visibility-reads';
@@ -558,6 +559,15 @@ export default function InsightsPage() {
   // show: coming after them, they pushed the whole page down.
   const rivalSignals = useBrandRead('rivalSignals', brandId, readRivalSignals);
   const brandChanges = useBrandRead('brandChanges', brandId, readBrandChanges);
+  // The brand's goal with a date (#4235): the whole brand's, whatever the
+  // filters; read again once it is changed, or a run brings answers in.
+  const [goalVersion, setGoalVersion] = useState(0);
+  const brandGoal = useBrandRead(
+    'visibilityGoal',
+    brandId,
+    getVisibilityGoal,
+    refreshes + goalVersion,
+  );
   // Another brand's last run is not this one's: forget it until the read says.
   const [runWindowBrand, setRunWindowBrand] = useState(brandId);
   if (runWindowBrand !== brandId) {
@@ -1241,6 +1251,8 @@ export default function InsightsPage() {
           answers={summary?.totalResults}
           onPinnedChange={(pinned) => setRateTrend((current) => current && { ...current, pinned })}
           onNotesChange={handleNotesChange}
+          goal={brandGoal ?? null}
+          onGoalChange={() => setGoalVersion((n) => n + 1)}
         />
       )}
 

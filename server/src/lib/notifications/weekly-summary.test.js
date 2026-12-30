@@ -129,11 +129,17 @@ vi.mock('./change-alerts-summary.js', () => ({
     changeReads.byBrand[what.brandId] ?? null
   ),
 }));
+// Each brand's goal with a date (visibility-goal.js).
+const goals = vi.hoisted(() => ({ byBrand: {}, asked: [] }));
+vi.mock('../visibility-goal.js', () => ({
+  readGoal: async (brandId, day) => (goals.asked.push([brandId, day]), goals.byBrand[brandId]),
+}));
 const sendEmail = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../email.js', () => ({ sendEmail }));
 
-const { BRANDS_LISTED, isoWeek, renderWeeklySummary, rivalsLine, sendWeeklySummaries } =
+const { BRANDS_LISTED, goalLine, isoWeek, renderWeeklySummary, rivalsLine, sendWeeklySummaries } =
   await import('./weekly-summary.js');
+const { translator } = await import('../i18n.js');
 const { sendDueActions } = await import('./actions-digest.js');
 const { sendDraftsReview } = await import('./drafts-review.js');
 const { revenueOf } = await import('./ai-revenue-week.js');
@@ -236,6 +242,8 @@ beforeEach(() => {
   proven.asked = [];
   claims.taken = new Set();
   claims.asked = [];
+  goals.byBrand = {};
+  goals.asked = [];
   setupLines.byBrand = {};
   setupLines.asked = [];
   setupLines.kept = [];
@@ -1003,5 +1011,53 @@ describe('the daily e-mails beside the summary', () => {
       'daily:2026-11-23:b1',
       'daily:2026-11-23:b1',
     ]);
+  });
+});
+
+describe('the goal with a date (#4235)', () => {
+  const GOAL = {
+    metric: 'ai_visibility',
+    target: 50,
+    startsOn: '2026-10-01',
+    endsOn: '2027-03-31',
+    start: 38,
+    now: 43.9,
+    status: 'on_track',
+  };
+  const t = translator('en');
+  const line = (over) => goalLine({ ...GOAL, ...over }, t, String, 'en');
+
+  it('says by when, from where, where now and how the pace compares', () => {
+    expect(line().text).toMatch(
+      /Visibility score 50 by Mar 31: now 43\.9, 38 at the start\. On track\.$/,
+    );
+    expect(line({ metric: 'leaderboard_rank', target: 3, start: 5, now: 4 }).text).toContain(
+      'now #4, #5 at the start',
+    );
+    expect(line().link.url).toBe('https://app.ansvisor.test/dashboard/insights');
+  });
+
+  it('says nothing before it can be judged, or while the brand is paused', () => {
+    expect(goalLine(null, t, String, 'en')).toBeNull();
+    for (const status of ['early', 'few', 'hold']) expect(line({ status })).toBeNull();
+    expect(line({ status: 'ended', now: null, start: null })).toBeNull();
+  });
+
+  it('goes to those who get the visibility score, as of last Sunday', async () => {
+    db.brands = [{ id: 'b1', ...ACME, is_active: true }];
+    team.byBrand = {
+      b1: map([
+        ['u1', { pulse: 'weekly', traffic: 'off' }],
+        ['u2', { pulse: 'off', traffic: 'weekly' }],
+      ]),
+    };
+    reads.metrics = { b1: pulse() };
+    reads.traffic = { b1: { visits: 20, prevVisits: 10, change: 100 } };
+    goals.byBrand = { b1: GOAL };
+    await sendWeeklySummaries(MONDAY);
+    expect(goals.asked).toEqual([['b1', '2026-11-22']]);
+    const html = (id) => sendEmail.mock.calls.find(([m]) => m.to === `${id}@acme.test`)[0].html;
+    expect(html('u1')).toContain('now 43.9, 38 at the start');
+    expect(html('u2')).not.toContain('at the start');
   });
 });

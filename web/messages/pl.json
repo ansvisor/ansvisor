@@ -857,7 +857,8 @@
       "changeScim": "Zmiana SCIM wymaga planu",
       "editProductFaq": "Zmiana FAQ produktów wymaga planu",
       "faqs": "Zmiana FAQ wymaga planu",
-      "writeNotes": "Dodawanie notatek wymaga planu"
+      "writeNotes": "Dodawanie notatek wymaga planu",
+      "setGoal": "Ustawienie celu wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -14184,6 +14185,62 @@
       "deleteFailed": "Nie udało się usunąć notatki. Spróbuj ponownie.",
       "editLabel": "Edytuj: {title}",
       "deleteLabel": "Usuń: {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "Cel: wynik widoczności {target}",
+        "leaderboard_rank": "Cel: {target} w rankingu",
+        "share_of_voice": "Cel: {target} share of voice"
+      },
+      "metric": {
+        "ai_visibility": "Wynik widoczności",
+        "leaderboard_rank": "Miejsce w rankingu",
+        "share_of_voice": "Share of voice"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {ostatni dzień} one {pozostał # dzień} few {pozostały # dni} many {pozostało # dni} other {pozostało # dnia}}",
+      "ended": "· zakończony {date}",
+      "start": "Początek",
+      "now": "teraz <b>{value}</b>",
+      "result": "wynik <b>{value}</b>",
+      "status": {
+        "on_track": "Zgodnie z planem",
+        "behind": "Opóźniony",
+        "reached": "Osiągnięty",
+        "ended": "Czas minął",
+        "early": "Za wcześnie",
+        "few": "Za mało odpowiedzi",
+        "hold": "Wstrzymany"
+      },
+      "tip": {
+        "on_track": "Dotychczasowa zmiana dotrzymuje równego tempa do celu. To nie jest prognoza.",
+        "behind": "Dotychczasowa zmiana nie nadąża za równym tempem do celu. To nie jest prognoza.",
+        "reached": "Ostatnia średnia z 7 dni spełnia cel.",
+        "ended": "Dzień celu minął. To średnia z jego ostatnich 7 dni.",
+        "early": "Pierwsze dwa tygodnie dają dwie średnie z 7 dni do porównania. Do tego czasu nie ma czego oceniać.",
+        "few": "Zbyt mało tych samych Promptów miało odpowiedzi zarówno na początku, jak i w ostatnich 7 dniach, by je porównać.",
+        "hold": "Marka jest wstrzymana, więc nic nowego nie jest mierzone. Cel ruszy dalej wraz ze śledzeniem."
+      },
+      "basis": "{count, plural, one {Obie wartości to średnie z 7 dni dla tego samego # Prompta, niezależnie od filtrów.} few {Obie wartości to średnie z 7 dni dla tych samych # Promptów, niezależnie od filtrów.} many {Obie wartości to średnie z 7 dni dla tych samych # Promptów, niezależnie od filtrów.} other {Obie wartości to średnie z 7 dni dla tych samych # Prompta, niezależnie od filtrów.}}",
+      "set": "Ustaw cel",
+      "setDate": "Dodaj datę celu",
+      "again": "Nowy cel",
+      "edit": "Edytuj cel",
+      "title": "Ustaw cel",
+      "editTitle": "Edytuj cel",
+      "hint": "Jeden cel na markę. Razem z nim zmienia się cel tego samego KPI w Centrum działań.",
+      "measure": "Miara",
+      "target": "Wartość docelowa",
+      "endsOn": "Osiągnąć do",
+      "badTarget": "Podaj liczbę większą od 0, maksymalnie 100.",
+      "badRank": "Podaj liczbę całkowitą, np. 3.",
+      "twoWeeks": "Cel trwa co najmniej dwa tygodnie.",
+      "remove": "Usuń",
+      "saved": "Cel zapisany.",
+      "removed": "Cel usunięty.",
+      "saveFailed": "Nie udało się zapisać celu. Spróbuj ponownie.",
+      "removeFailed": "Nie udało się usunąć celu. Spróbuj ponownie."
     }
   },
   "topics": {
@@ -25089,6 +25146,7 @@
     },
     "sections": {
       "kpis": "KPI",
+      "goal": "Cel",
       "trend": "Trend",
       "notes": "Notatki",
       "shareOfVoice": "Share of Voice",
@@ -25226,7 +25284,8 @@
     "citationEvidenceDescription": "Adresy URL najczęściej cytowane w odpowiedziach AI w tym okresie oraz monitorowane Prompty, w których się pojawiły.",
     "newCount": "+{count} nowych",
     "notes": "Notatki",
-    "notesHint": "Co wydarzyło się w tym okresie poza śledzonymi odpowiedziami, według notatek zespołu. To kontekst, a nie zmierzona przyczyna."
+    "notesHint": "Co wydarzyło się w tym okresie poza śledzonymi odpowiedziami, według notatek zespołu. To kontekst, a nie zmierzona przyczyna.",
+    "goal": "Cel"
   },
   "reportShare": {
     "title": "Udostępnij ten raport",

@@ -857,7 +857,8 @@
       "changeScim": "更改 SCIM 需要订阅套餐",
       "editProductFaq": "更改产品 FAQ 需要有效方案",
       "faqs": "更改 FAQ 需要有效方案",
-      "writeNotes": "撰写备注需要订阅方案"
+      "writeNotes": "撰写备注需要订阅方案",
+      "setGoal": "设定目标需要订阅方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -14138,6 +14139,62 @@
       "deleteFailed": "无法删除备注，请重试。",
       "editLabel": "编辑 {title}",
       "deleteLabel": "删除 {title}"
+    },
+    "goal": {
+      "label": {
+        "ai_visibility": "目标：可见度得分 {target}",
+        "leaderboard_rank": "目标：排行榜 {target}",
+        "share_of_voice": "目标：声量份额 {target}"
+      },
+      "metric": {
+        "ai_visibility": "可见度得分",
+        "leaderboard_rank": "排行榜名次",
+        "share_of_voice": "声量份额"
+      },
+      "rank": "#{rank}",
+      "percent": "{value}%",
+      "until": "· {date} · {count, plural, =0 {最后一天} other {还剩 # 天}}",
+      "ended": "· 已于 {date} 结束",
+      "start": "起点",
+      "now": "当前 <b>{value}</b>",
+      "result": "结果 <b>{value}</b>",
+      "status": {
+        "on_track": "进展顺利",
+        "behind": "落后",
+        "reached": "已达成",
+        "ended": "已到期",
+        "early": "为时尚早",
+        "few": "回答太少",
+        "hold": "已暂停"
+      },
+      "tip": {
+        "on_track": "目前的变化跟得上匀速达成目标的节奏。这不是预测。",
+        "behind": "目前的变化落后于匀速达成目标的节奏。这不是预测。",
+        "reached": "最近 7 天的平均值已达到目标。",
+        "ended": "目标日期已过。这是最后 7 天的平均值。",
+        "early": "前两周会得出可比较的两个 7 天平均值，在此之前无法判断。",
+        "few": "起始阶段和最近 7 天都有回答的相同 Prompt 太少，无法比较。",
+        "hold": "该品牌已暂停，不会产生新的数据。恢复跟踪后目标会继续。"
+      },
+      "basis": "{count, plural, other {两者都是相同 # 个 Prompt 的 7 天平均值，不受筛选条件影响。}}",
+      "set": "设定目标",
+      "setDate": "为目标设定日期",
+      "again": "新目标",
+      "edit": "编辑目标",
+      "title": "设定目标",
+      "editTitle": "编辑目标",
+      "hint": "每个品牌一个目标。Action Center 中同一 KPI 的目标值会随之更改。",
+      "measure": "衡量指标",
+      "target": "目标值",
+      "endsOn": "截止日期",
+      "badTarget": "请输入大于 0 且不超过 100 的数字。",
+      "badRank": "请输入整数，例如 3。",
+      "twoWeeks": "目标至少持续两周。",
+      "remove": "移除",
+      "saved": "目标已保存。",
+      "removed": "目标已移除。",
+      "saveFailed": "无法保存目标，请重试。",
+      "removeFailed": "无法移除目标，请重试。"
     }
   },
   "topics": {
@@ -25043,6 +25100,7 @@
     },
     "sections": {
       "kpis": "KPI",
+      "goal": "目标",
       "trend": "趋势",
       "notes": "备注",
       "shareOfVoice": "声量份额",
@@ -25180,7 +25238,8 @@
     "citationEvidenceDescription": "在此期间 AI 回答最常引用的 URL，以及浮现这些引用的受跟踪 Prompts。",
     "newCount": "新增 {count}",
     "notes": "备注",
-    "notesHint": "团队记录的、本期内在被跟踪回答之外发生的事。仅供参考，并非经过衡量的原因。"
+    "notesHint": "团队记录的、本期内在被跟踪回答之外发生的事。仅供参考，并非经过衡量的原因。",
+    "goal": "目标"
   },
   "reportShare": {
     "title": "分享此报告",
