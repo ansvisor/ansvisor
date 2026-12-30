@@ -23974,21 +23974,24 @@
         "who": "Kim seçildi?",
         "you": "sizi seçti",
         "why": "{count, plural, one {# agent} other {# agent}} sizi neden seçmedi?",
-        "headline": "{all} kararın {own} tanesinde sizi seçtiler."
+        "headline": "{all} kararın {own} tanesinde sizi seçtiler.",
+        "none": "{all} kararın hiçbirinde sizi seçmediler."
       },
       "mofu": {
         "question": "Agentların kaçı sizi kısa listesine aldı?",
         "who": "Kim kısa listeye girdi?",
         "you": "sizi kısa listesine aldı",
         "why": "{count, plural, one {# agent} other {# agent}} sizi neden kısa listesine almadı?",
-        "headline": "{all} kararın {own} tanesinde kısa listeye girdiniz."
+        "headline": "{all} kararın {own} tanesinde kısa listeye girdiniz.",
+        "none": "{all} kararın hiçbirinde kısa listeye girmediniz."
       },
       "tofu": {
         "question": "Agentların kaçının aklında kaldınız?",
         "who": "Kim akılda kaldı?",
         "you": "sizi aklında tuttu",
         "why": "{count, plural, one {# agentın} other {# agentın}} aklında neden kalmadınız?",
-        "headline": "{all} kararın {own} tanesinde akılda kaldınız."
+        "headline": "{all} kararın {own} tanesinde akılda kaldınız.",
+        "none": "{all} kararın hiçbirinde akılda kalmadınız."
       },
       "tableHelp": "Nedenini görmek için bir sayıya basın.",
       "questionColumn": "Prompt",
@@ -24090,7 +24093,10 @@
         "best": "Yanıtlarda bunların hepsi sizde var yazsaydı ve AI sizi önerseydi",
         "bestHelp": "Bu bir denemedir, söz değildir: yanıtı AI yazar. Fiyat hesaba katılmaz, çünkü etkisi tutara bağlıdır.",
         "check": "Yanıtlarda yazmayanlar sayfanızda var mı? Yoksa ve doğruysa ekleyin."
-      }
+      },
+      "readBy": "{agents} agent, {prompts} promptu {platforms} AI platformunda inceledi.",
+      "byAgents": "Bu kararları {count} farklı agent verdi.",
+      "rivalTimes": "En güçlü rakip: {name}, {times} kez."
     },
     "people": {
       "general": "Genel",

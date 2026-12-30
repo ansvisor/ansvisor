@@ -23986,21 +23986,24 @@
         "who": "Wer wurde gewählt?",
         "you": "haben sich für Sie entschieden",
         "why": "Warum sich {count, plural, one {# Agent nicht für Sie entschieden hat} other {# Agenten nicht für Sie entschieden haben}}",
-        "headline": "Sie wurden in {own} von {all} Entscheidungen gewählt."
+        "headline": "Sie wurden in {own} von {all} Entscheidungen gewählt.",
+        "none": "In {all} Entscheidungen hat Sie kein Agent gewählt."
       },
       "mofu": {
         "question": "Wie viele Agenten haben Sie in die engere Wahl genommen?",
         "who": "Wer kam in die engere Wahl?",
         "you": "haben Sie in die engere Wahl genommen",
         "why": "Warum {count, plural, one {# Agent Sie nicht in die engere Wahl nahm} other {# Agenten Sie nicht in die engere Wahl nahmen}}",
-        "headline": "Sie kamen in {own} von {all} Entscheidungen in die engere Wahl."
+        "headline": "Sie kamen in {own} von {all} Entscheidungen in die engere Wahl.",
+        "none": "In {all} Entscheidungen kamen Sie nie in die engere Wahl."
       },
       "tofu": {
         "question": "Wie vielen Agenten sind Sie im Gedächtnis geblieben?",
         "who": "Wer blieb im Gedächtnis?",
         "you": "erinnern sich an Sie",
         "why": "Warum sich {count, plural, one {# Agent nicht an Sie erinnert} other {# Agenten nicht an Sie erinnern}}",
-        "headline": "Sie blieben in {own} von {all} Entscheidungen im Gedächtnis."
+        "headline": "Sie blieben in {own} von {all} Entscheidungen im Gedächtnis.",
+        "none": "In {all} Entscheidungen blieben Sie nie im Gedächtnis."
       },
       "tableHelp": "Klicken Sie auf eine Zahl, um den Grund zu sehen.",
       "questionColumn": "Prompt",
@@ -24102,7 +24105,10 @@
         "best": "Wenn die Antworten sagten, dass Sie all das haben, und die KI Sie empfähle",
         "bestHelp": "Das ist ein Versuch, kein Versprechen: Die Antworten schreibt die KI. Ein Preis zählt nicht mit, weil seine Wirkung vom Betrag abhängt.",
         "check": "Steht das Ausgelassene auf Ihrer Seite? Wenn nicht, ergänzen Sie es, sofern es stimmt."
-      }
+      },
+      "readBy": "{agents, plural, one {# Agent} other {# Agenten}} haben {prompts, plural, one {# prompt} other {# prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}} gelesen.",
+      "byAgents": "{count, plural, one {Alle diese Entscheidungen traf ein Agent.} other {Diese Entscheidungen trafen # verschiedene Agenten.}}",
+      "rivalTimes": "Stärkster Mitbewerber: {name}, {times}-mal."
     },
     "people": {
       "general": "Allgemein",

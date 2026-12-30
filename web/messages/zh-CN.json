@@ -23930,21 +23930,24 @@
         "who": "谁被选中？",
         "you": "选择了您",
         "why": "{count, plural, other {# 个智能体}}没有选择您的原因",
-        "headline": "在 {all} 次决定中，有 {own} 次选择了您。"
+        "headline": "在 {all} 次决定中，有 {own} 次选择了您。",
+        "none": "在 {all} 次决定中，没有一次选择您。"
       },
       "mofu": {
         "question": "有多少智能体把您列入候选名单？",
         "who": "谁进入了候选名单？",
         "you": "把您列入候选名单",
         "why": "{count, plural, other {# 个智能体}}没有把您列入候选名单的原因",
-        "headline": "在 {all} 次决定中，有 {own} 次把您列入候选名单。"
+        "headline": "在 {all} 次决定中，有 {own} 次把您列入候选名单。",
+        "none": "在 {all} 次决定中，没有一次把您列入候选名单。"
       },
       "tofu": {
         "question": "有多少智能体记住了您？",
         "who": "谁被记住了？",
         "you": "记住了您",
         "why": "{count, plural, other {# 个智能体}}没有记住您的原因",
-        "headline": "在 {all} 次决定中，有 {own} 次记住了您。"
+        "headline": "在 {all} 次决定中，有 {own} 次记住了您。",
+        "none": "在 {all} 次决定中，没有一次记住您。"
       },
       "tableHelp": "点击数字可查看原因。",
       "questionColumn": "Prompt",
@@ -24046,7 +24049,10 @@
         "best": "如果回答说您具备以上全部，并且 AI 推荐您",
         "bestHelp": "这是一次尝试，不是承诺：回答由 AI 撰写。价格未计入，因为其影响取决于金额。",
         "check": "没有提到的内容，您的页面上有吗？如果没有，且内容属实，请补充。"
-      }
+      },
+      "readBy": "{agents} 个智能体在 {platforms} 个 AI 平台上阅读了 {prompts} 个 Prompt。",
+      "byAgents": "这些决定来自 {count} 个不同的智能体。",
+      "rivalTimes": "最强竞争对手：{name}，{times} 次。"
     },
     "people": {
       "general": "通用",

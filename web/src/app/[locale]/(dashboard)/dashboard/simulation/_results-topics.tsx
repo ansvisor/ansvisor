@@ -21,7 +21,15 @@ import {
   type TopicSummary,
 } from '@/lib/simulation/results';
 import { wordedReason } from '@/lib/simulation/words';
-import { Line, ResultCard, ShareBars, ShareButton, TableOrList, usePercent } from './_result-parts';
+import {
+  Line,
+  PromptScope,
+  ResultCard,
+  ShareBars,
+  ShareButton,
+  TableOrList,
+  usePercent,
+} from './_result-parts';
 
 /** Each topic's average on each platform. A topic opens to its prompts. */
 export function TopicsView({
@@ -233,6 +241,7 @@ export function TopicView({
                   <TableRow key={q.key}>
                     <TableCell className="break-words whitespace-normal">
                       <bdi>{q.text}</bdi>
+                      <PromptScope topic={null} regions={q.regions} />
                     </TableCell>
                     {platforms.map((id) => (
                       <TableCell key={id} className="text-end tabular-nums">
@@ -251,6 +260,7 @@ export function TopicView({
                 <li key={q.key} className="space-y-2 py-3 first:pt-0 last:pb-0">
                   <p className="font-medium break-words">
                     <bdi>{q.text}</bdi>
+                    <PromptScope topic={null} regions={q.regions} />
                   </p>
                   {platforms.map((id) => (
                     <Line key={id} label={platformLabel(id)}>

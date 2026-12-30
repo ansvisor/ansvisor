@@ -1,8 +1,9 @@
-import { type ReactNode } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { Fragment, type ReactNode } from 'react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { CardImage } from '@/components/card-image';
 import { InfoTip } from '@/components/settings/info-tip';
-import type { ResultNeed } from '@/lib/simulation/results';
+import { regionLabel } from '@/lib/region';
+import type { ResultNeed, ResultRow } from '@/lib/simulation/results';
 import { cn } from '@/lib/utils';
 
 /** Shares are percents, 0-100. */
@@ -150,5 +151,30 @@ export function Line({ label, children }: { label: ReactNode; children: ReactNod
       <span className="min-w-0 break-words text-muted-foreground">{label}</span>
       <span className="shrink-0 text-end tabular-nums">{children}</span>
     </div>
+  );
+}
+
+/** A prompt's topic and countries, in one small line. `more` goes after them. */
+export function PromptScope({
+  topic,
+  regions,
+  more = [],
+}: Pick<ResultRow, 'topic' | 'regions'> & { more?: string[] }) {
+  const locale = useLocale();
+  const words = [
+    ...(topic ? [topic.name] : []),
+    ...regions.map((id) => regionLabel(id, locale)),
+    ...more,
+  ];
+  if (!words.length) return null;
+  return (
+    <span className="block text-[13px] font-normal break-words text-muted-foreground">
+      {words.map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' · '}
+          <bdi>{word}</bdi>
+        </Fragment>
+      ))}
+    </span>
   );
 }

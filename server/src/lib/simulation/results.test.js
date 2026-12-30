@@ -153,6 +153,7 @@ describe('readResults', () => {
     expect(await readResults(BRAND, { db })).toEqual({
       run: null,
       rows: [],
+      stages: [],
       topics: [],
       personas: [],
     });

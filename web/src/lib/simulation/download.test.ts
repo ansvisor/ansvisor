@@ -25,6 +25,7 @@ const pair = (
       ...common,
       promptKey: id,
       topic: { id: 't1', name: 'Shoes' },
+      regions: ['US'],
       rival: { name: 'Rival Inc', share: 60 },
       reason: null,
       page: {

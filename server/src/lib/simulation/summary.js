@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { onSite } from './answer-body.js';
 import { changed, isAmount, optionsOf } from './changes.js';
 import { brandShares, keptBrands, simulate } from './engine.js';
@@ -58,6 +59,13 @@ function bestShare(input, stage, ownId, k) {
   return brandShares(simulate({ ...input, answers }, k), stage, k)[ownId] ?? 0;
 }
 
+/** Who read: the same customers read every prompt of their audience, so it tells them apart. */
+const audienceKey = ({ needs, personas }) =>
+  createHash('sha256')
+    .update(JSON.stringify([needs, personas]))
+    .digest('hex')
+    .slice(0, 12);
+
 /**
  * @param {object} prediction
  * @param {object} prediction.input - simulate()'s
@@ -71,6 +79,11 @@ export function summaryOf({ input, answers, decisions, stage, ownId }, k) {
       input.answers.flat().flatMap((b) => (b.name ? [[b.id, b.name]] : [])),
     ),
     why: explain(decisions, stage, ownId, k),
+    audience: audienceKey(input),
+    // Those who ended up with the brand, by their number.
+    chose: decisions
+      .filter((d) => keptBrands(d, stage, k).includes(ownId))
+      .map((d) => d.customer.index),
     personas: input.personas.map((p) => {
       const theirs = decisions.filter((d) => d.customer.personaId === p.id);
       return {
@@ -133,6 +146,43 @@ function addedUp(reasons) {
 }
 
 const reasonsOf = (list, needs) => list.map((r) => ({ ...worded(r, needs), count: r.count }));
+
+/**
+ * Each stage in counts: how many customers read, how many decisions they made,
+ * how many of those went to the brand and how many different customers made
+ * them. Only the decisions made count: a prompt a platform didn't answer has
+ * none.
+ */
+export function stagesOf(rows, brand, names) {
+  return grouped(rows, (r) => r.stage).map((of) => {
+    const readers = new Map();
+    const rivals = {};
+    for (const { customers, shares, summary } of of) {
+      const { audience, chose } = summary;
+      if (!readers.has(audience)) readers.set(audience, { count: customers, chose: new Set() });
+      for (const index of chose) readers.get(audience).chose.add(index);
+      for (const [id, share] of Object.entries(shares)) {
+        if (id !== brand.id) rivals[id] = (rivals[id] ?? 0) + (share * customers) / 100;
+      }
+    }
+    const sum = (list) => list.reduce((total, n) => total + n, 0);
+    const groups = [...readers.values()];
+    const [rival] = Object.entries(rivals)
+      .map(([id, times]) => ({ id, times: Math.round(times) }))
+      .filter((r) => r.times > 0)
+      .sort((a, b) => b.times - a.times || (a.id < b.id ? -1 : 1));
+    return {
+      stage: of[0].stage,
+      agents: sum(groups.map((g) => g.count)),
+      prompts: new Set(of.map((r) => r.prompt_id ?? r.prompt_text)).size,
+      platforms: new Set(of.map((r) => r.platform)).size,
+      decisions: sum(of.map((r) => r.customers)),
+      own: sum(of.map((r) => r.summary.chose.length)),
+      ownAgents: sum(groups.map((g) => g.chose.size)),
+      rival: rival ? { name: names.get(rival.id) ?? rival.id, times: rival.times } : null,
+    };
+  });
+}
 
 /** Each topic at each stage: whom the customers ended up with on average, and why not the brand. */
 export function topicsOf(rows, brand, names) {

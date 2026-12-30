@@ -23986,21 +23986,24 @@
         "who": "Qui a été choisi ?",
         "you": "vous ont choisi",
         "why": "Pourquoi {count, plural, one {# agent ne vous a pas choisi} many {# d’agents ne vous ont pas choisi} other {# agents ne vous ont pas choisi}}",
-        "headline": "Vous avez été choisi dans {own} décisions sur {all}."
+        "headline": "Vous avez été choisi dans {own} décisions sur {all}.",
+        "none": "Aucun agent ne vous a choisi sur {all} décisions."
       },
       "mofu": {
         "question": "Combien d’agents vous ont présélectionné ?",
         "who": "Qui a été présélectionné ?",
         "you": "vous ont présélectionné",
         "why": "Pourquoi {count, plural, one {# agent ne vous a pas présélectionné} many {# d’agents ne vous ont pas présélectionné} other {# agents ne vous ont pas présélectionné}}",
-        "headline": "Vous avez été présélectionné dans {own} décisions sur {all}."
+        "headline": "Vous avez été présélectionné dans {own} décisions sur {all}.",
+        "none": "Aucun agent ne vous a présélectionné sur {all} décisions."
       },
       "tofu": {
         "question": "Combien d’agents se souviennent de vous ?",
         "who": "De qui se souvient-on ?",
         "you": "se souviennent de vous",
         "why": "Pourquoi {count, plural, one {# agent ne se souvient pas de vous} many {# d’agents ne se souviennent pas de vous} other {# agents ne se souviennent pas de vous}}",
-        "headline": "Vous avez été retenu dans {own} décisions sur {all}."
+        "headline": "Vous avez été retenu dans {own} décisions sur {all}.",
+        "none": "Aucun agent ne vous a retenu sur {all} décisions."
       },
       "tableHelp": "Cliquez sur un nombre pour voir pourquoi.",
       "questionColumn": "Prompt",
@@ -24102,7 +24105,10 @@
         "best": "Si les réponses disaient que vous avez tout cela et que l’IA vous recommandait",
         "bestHelp": "C’est un essai, pas une promesse : c’est l’IA qui écrit les réponses. Le prix n’est pas compté, car son effet dépend du montant.",
         "check": "Ce qui manque figure-t-il sur votre page ? Sinon, ajoutez-le, à condition que ce soit vrai."
-      }
+      },
+      "readBy": "{agents, plural, one {# agent} other {# agents}} ont lu {prompts, plural, one {# prompt} other {# prompts}} sur {platforms, plural, one {# plateforme d’IA} other {# plateformes d’IA}}.",
+      "byAgents": "{count, plural, one {Toutes ces décisions viennent d’un seul agent.} other {Ces décisions viennent de # agents différents.}}",
+      "rivalTimes": "Concurrent le plus fort : {name}, {times} fois."
     },
     "people": {
       "general": "Général",

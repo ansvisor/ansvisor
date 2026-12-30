@@ -124,6 +124,30 @@ describe('the own page of a prediction', () => {
   });
 });
 
+describe('a stage in counts', () => {
+  it('adds up the decisions made, and counts an agent once', async () => {
+    const { rows, stages } = await read(
+      row('x', [[rival, own()]]),
+      row('y', [[rival, own()]], { platform: 'gemini-web' }),
+      row('z', [[rival]]),
+    );
+    const [bofu] = stages;
+    expect(bofu).toMatchObject({ agents: 100, prompts: 3, platforms: 2, decisions: 300 });
+    expect(bofu.own).toBe(rows[0].share + rows[1].share);
+    // The same customers read the same answer twice.
+    expect(bofu.ownAgents).toBe(rows[0].share);
+    expect(bofu.rival.name).toBe('ACME');
+    expect(bofu.own + bofu.rival.times).toBeLessThanOrEqual(300);
+  });
+
+  it('takes the readers of another audience for other people', async () => {
+    const other = NEEDS.map((n) => ({ ...n, label: `Other ${n.label}` }));
+    const { stages } = await read(row('x', [[own()]]), row('y', [[own()]], { needs: other }));
+    expect(stages[0].agents).toBe(200);
+    expect(stages[0].ownAgents).toBe(stages[0].own);
+  });
+});
+
 describe('topics and personas', () => {
   it("averages a topic's prompts and adds up its reasons", async () => {
     const { rows, topics } = await read(

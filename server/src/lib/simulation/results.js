@@ -2,7 +2,7 @@ import supabaseAdmin from '../../config/supabase.js';
 import { ENGINE_VERSION, keptBrands, simulate } from './engine.js';
 import { explain, factsOf, reasonOf } from './explain.js';
 import { peopleOf } from './people.js';
-import { pageOf, personasOf, topicsOf, worded } from './summary.js';
+import { pageOf, personasOf, stagesOf, topicsOf, worded } from './summary.js';
 import { readTries } from './tries.js';
 
 /**
@@ -62,7 +62,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       .maybeSingle(),
     'run',
   );
-  if (!run) return { run: null, rows: [], topics: [], personas: [] };
+  if (!run) return { run: null, rows: [], stages: [], topics: [], personas: [] };
 
   const rows = [];
   for (let from = 0; ; from += PAGE) {
@@ -70,7 +70,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
       await db
         .from('simulation_predictions')
         .select(
-          'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name)',
+          'id, prompt_id, prompt_text, topic_id, platform, stage, shares, range_low, range_high, customers, needs:audience->needs, summary, topics(name), prompts(regions)',
         )
         .eq('brand_id', brand.id)
         .eq('run_id', run.id)
@@ -105,6 +105,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
         promptKey: r.prompt_id ?? r.prompt_text,
         text: r.prompt_text,
         topic: r.topics ? { id: r.topic_id, name: r.topics.name } : null,
+        regions: r.prompts?.regions ?? [],
         platform: r.platform,
         stage: r.stage,
         share: r.shares[brand.id] ?? 0,
@@ -115,6 +116,7 @@ export async function readResults(brand, { db = supabaseAdmin } = {}) {
         page: pageOf(r.summary, r.needs),
       };
     }),
+    stages: stagesOf(rows, brand, names),
     topics: topicsOf(rows, brand, names),
     personas: personasOf(rows),
   };

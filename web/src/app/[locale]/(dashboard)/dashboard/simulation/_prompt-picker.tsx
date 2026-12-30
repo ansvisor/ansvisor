@@ -15,6 +15,7 @@ import { platformLabel } from '@/config/platform-labels';
 import { promptsOf, type ResultRow } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { Choice } from './_choice';
+import { PromptScope } from './_result-parts';
 
 /** Any prompt of the run, on any platform it has a result on. */
 export function PromptPicker({
@@ -72,7 +73,7 @@ export function PromptPicker({
       <Select items={items} value={String(at)} onValueChange={(next) => next && go(Number(next))}>
         <SelectTrigger
           aria-label={position}
-          className="min-h-9 w-full data-[size=default]:h-auto text-start font-medium whitespace-normal *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:block *:data-[slot=select-value]:break-words"
+          className="min-h-9 w-full pe-3 data-[size=default]:h-auto text-start font-medium whitespace-normal *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:block *:data-[slot=select-value]:break-words"
         >
           <SelectValue />
         </SelectTrigger>
@@ -84,6 +85,7 @@ export function PromptPicker({
           ))}
         </SelectContent>
       </Select>
+      <PromptScope topic={row.topic} regions={row.regions} more={[t(`stages.${row.stage}`)]} />
       <div className="flex flex-wrap gap-2">
         {platforms.map((id) => (
           <Choice

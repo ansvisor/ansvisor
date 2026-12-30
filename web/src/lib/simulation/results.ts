@@ -15,6 +15,8 @@ export interface ResultRow {
   promptKey: string;
   text: string;
   topic: { id: string; name: string } | null;
+  /** The countries the prompt is tracked in. */
+  regions: string[];
   platform: string;
   stage: ResultStage;
   /** Percent of the customers. */
@@ -45,6 +47,20 @@ export interface OwnPage {
   best: number;
 }
 
+/** A stage in counts, over all its prompts and platforms. */
+export interface StageSummary {
+  stage: ResultStage;
+  agents: number;
+  prompts: number;
+  platforms: number;
+  /** Made: a prompt a platform didn't answer has none. */
+  decisions: number;
+  /** Those that went to the brand, and the different agents who made them. */
+  own: number;
+  ownAgents: number;
+  rival: { name: string; times: number } | null;
+}
+
 /** A topic's average at one stage; `topicId` is null for the prompts without one. */
 export interface TopicSummary {
   stage: ResultStage;
@@ -69,6 +85,7 @@ export interface PersonaSummary {
 export interface SimulationResults {
   run: { id: string; fromDay: string; toDay: string; finishedAt: string; customers: number } | null;
   rows: ResultRow[];
+  stages: StageSummary[];
   topics: TopicSummary[];
   personas: PersonaSummary[];
 }
@@ -222,6 +239,8 @@ export function groupPeople(customers: readonly CustomerPath[], stage: ResultSta
 export interface QuestionResult {
   key: string;
   text: string;
+  topic: ResultRow['topic'];
+  regions: string[];
   byPlatform: Map<string, ResultRow>;
   /** The competitor with the highest share on any one platform. */
   rival: { name: string; share: number; platform: string } | null;
@@ -246,7 +265,14 @@ export function groupResults(rows: ResultRow[]): TopicResult[] {
   for (const row of rows) {
     let question = questions.get(row.promptKey);
     if (!question) {
-      question = { key: row.promptKey, text: row.text, byPlatform: new Map(), rival: null };
+      question = {
+        key: row.promptKey,
+        text: row.text,
+        topic: row.topic,
+        regions: row.regions,
+        byPlatform: new Map(),
+        rival: null,
+      };
       questions.set(row.promptKey, question);
       const id = row.topic?.id ?? '';
       if (!topics.has(id)) topics.set(id, { topic: row.topic, questions: [] });

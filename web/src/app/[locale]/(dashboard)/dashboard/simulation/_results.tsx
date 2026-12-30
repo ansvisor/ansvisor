@@ -12,6 +12,7 @@ import {
   type ResultPlace,
   type ResultView,
   type SimulationResults,
+  type StageSummary,
 } from '@/lib/simulation/results';
 import { orderPlatforms } from '@/lib/simulation/setup';
 import { cn } from '@/lib/utils';
@@ -87,9 +88,7 @@ export function ResultsView({
   const topic = topics.find((g) => (g.topic?.id ?? '') === place.topic);
   const summary = topic && topicOf(place.topic!);
   const open = (id: string) => go({ open: id });
-  // Each agent decides once for each result.
-  const decisions = shown.length * run.customers;
-  const own = Math.round(shown.reduce((sum, r) => sum + (r.share * run.customers) / 100, 0));
+  const headline = results.stages.find((one) => one.stage === stage);
   const count = (id: (typeof stages)[number]) =>
     new Set(rows.filter((r) => r.stage === id).map((r) => r.promptKey)).size;
 
@@ -157,15 +156,7 @@ export function ResultsView({
               ))}
               <InfoTip label={t('stageHelpLabel')} text={t('stageHelp')} />
             </div>
-            <p className="flex items-center gap-1.5 text-base font-medium">
-              <span>
-                {t(`${stage}.headline`, {
-                  own: format.number(own),
-                  all: format.number(decisions),
-                })}
-              </span>
-              <InfoTip label={t(`${stage}.question`)} text={t('headlineHelp')} />
-            </p>
+            {headline && <Headline summary={headline} />}
             {place.view === 'prompts' && (
               <PromptsView
                 stage={stage}
@@ -202,5 +193,33 @@ export function ResultsView({
         )}
       </div>
     </CardImageScope>
+  );
+}
+
+/** What the stage comes to, in counts: percentages stay in the tables. */
+function Headline({
+  summary: { stage, agents, prompts, platforms, decisions, own, ownAgents, rival },
+}: {
+  summary: StageSummary;
+}) {
+  const t = useTranslations('simulation.results');
+  const format = useFormatter();
+  const all = format.number(decisions);
+  return (
+    <div className="space-y-0.5 text-sm">
+      <p className="text-muted-foreground">{t('readBy', { agents, prompts, platforms })}</p>
+      <p className="flex items-center gap-1.5 text-base font-medium">
+        <span>
+          {own
+            ? t(`${stage}.headline`, { own: format.number(own), all })
+            : t(`${stage}.none`, { all })}
+        </span>
+        <InfoTip label={t(`${stage}.question`)} text={t('headlineHelp')} />
+      </p>
+      <p className="break-words text-muted-foreground">
+        {own > 0 && `${t('byAgents', { count: ownAgents })} `}
+        {rival && t('rivalTimes', { name: rival.name, times: format.number(rival.times) })}
+      </p>
+    </div>
   );
 }

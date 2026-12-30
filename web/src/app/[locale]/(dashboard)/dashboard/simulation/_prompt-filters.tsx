@@ -45,7 +45,7 @@ function FilterSelect({
         value={value || ALL}
         onValueChange={(next) => onChange(!next || next === ALL ? '' : next)}
       >
-        <SelectTrigger className="w-full text-foreground" aria-label={label}>
+        <SelectTrigger className="w-full pe-3 text-foreground" aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

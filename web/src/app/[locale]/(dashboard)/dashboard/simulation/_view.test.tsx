@@ -94,12 +94,13 @@ const run = (over: Partial<SimulationRun> = {}): SimulationRun => ({
   ...over,
 });
 
-const NO_RESULTS: SimulationResults = { run: null, rows: [], topics: [], personas: [] };
+const NO_RESULTS: SimulationResults = { run: null, rows: [], stages: [], topics: [], personas: [] };
 const row = (id: string, over: Partial<ResultRow> = {}): ResultRow => ({
   id,
   promptKey: 'q1',
   text: 'Best trail shoes?',
   topic: { id: 't1', name: 'Shoes' },
+  regions: ['US'],
   platform: 'chatgpt-web',
   stage: 'bofu',
   share: 20,
@@ -128,6 +129,7 @@ const results = (rows: ResultRow[], more: Partial<SimulationResults> = {}): Simu
     customers: 100,
   },
   rows,
+  stages: [],
   topics: [],
   personas: [],
   ...more,
@@ -431,26 +433,57 @@ const cells = () =>
   );
 
 it('shows each prompt on each platform, a stage at a time, the weakest first', async () => {
-  await show({ role: 'analyst', outcome: results(ROWS) });
+  await show({
+    role: 'analyst',
+    outcome: results(ROWS, {
+      stages: [
+        {
+          stage: 'bofu',
+          agents: 100,
+          prompts: 2,
+          platforms: 2,
+          decisions: 300,
+          own: 60,
+          ownAgents: 41,
+          rival: { name: 'Rival Inc', times: 95 },
+        },
+        {
+          stage: 'tofu',
+          agents: 100,
+          prompts: 1,
+          platforms: 1,
+          decisions: 100,
+          own: 0,
+          ownAgents: 0,
+          rival: null,
+        },
+      ],
+    }),
+  });
   expect(text()).toContain('Not tested yet');
   expect(text()).toContain('not a sales forecast');
-  // 20 + 40 + 0 of three times a hundred.
+  expect(text()).toContain('100 agents read 2 prompts on 2 AI platforms.');
   expect(text()).toContain('You were chosen in 60 of 300 decisions.');
+  expect(text()).toContain(
+    'Those decisions came from 41 different agents. Strongest competitor: Rival Inc, 95 times.',
+  );
   expect(cells()).toEqual([
-    ['Cheap shoes?', '0%', '–', 'None'],
-    ['Best trail shoes?', '20%', '40%', 'Other, 50% on Gemini'],
+    ['Cheap shoes?Shoes · United States', '0%', '–', 'None'],
+    ['Best trail shoes?Shoes · United States', '20%', '40%', 'Other, 50% on Gemini'],
   ]);
   // The same where the card is too narrow for a table, its numbers in its picture too.
   expect(container.querySelectorAll('ul button[data-card-image="keep"]')).toHaveLength(3);
   expect(
     [...container.querySelectorAll('section ul > li')].slice(0, 2).map((li) => li.textContent),
   ).toEqual([
-    'Cheap shoes?ChatGPT0%Strongest competitor: None',
-    'Best trail shoes?ChatGPT20%Gemini40%Strongest competitor: Other, 50% on Gemini',
+    'Cheap shoes?Shoes · United StatesChatGPT0%Strongest competitor: None',
+    'Best trail shoes?Shoes · United StatesChatGPT20%Gemini40%Strongest competitor: Other, 50% on Gemini',
   ]);
   await press('Learn');
   expect(text()).toContain('How many agents remember you?');
   expect(text()).toContain('What is drop?');
+  expect(text()).toContain('No agent remembered you in 100 decisions.');
+  expect(text()).not.toContain('different agents');
   // Everyone reads them; only who sets it up gets that tab.
   expect(button('Set-up')).toBeUndefined();
 });
@@ -490,7 +523,12 @@ it('opens a topic to its prompts, and comes back to it', async () => {
   await press('Open');
   expect(text()).toContain('Who was chosen?');
   expect(text()).toContain("The answer didn't name you25%");
-  expect(cells()[0]).toEqual(['Best trail shoes?', '20%', '40%', 'shop.example/trail']);
+  expect(cells()[0]).toEqual([
+    'Best trail shoes?United States',
+    '20%',
+    '40%',
+    'shop.example/trail',
+  ]);
   await press('20%');
   expect(actions.getSimulationPrediction).toHaveBeenCalledWith('b1', 'x1');
   await press('Back');

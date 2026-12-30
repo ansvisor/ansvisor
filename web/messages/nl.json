@@ -23982,21 +23982,24 @@
         "who": "Wie werd gekozen?",
         "you": "kozen u",
         "why": "Waarom {count, plural, one {# agent u niet koos} other {# agents u niet kozen}}",
-        "headline": "U werd gekozen in {own} van {all} beslissingen."
+        "headline": "U werd gekozen in {own} van {all} beslissingen.",
+        "none": "Geen enkele agent koos u in {all} beslissingen."
       },
       "mofu": {
         "question": "Hoeveel agents zetten u op hun shortlist?",
         "who": "Wie haalde de shortlist?",
         "you": "zetten u op hun shortlist",
         "why": "Waarom {count, plural, one {# agent u niet op de shortlist zette} other {# agents u niet op hun shortlist zetten}}",
-        "headline": "U kwam op de shortlist in {own} van {all} beslissingen."
+        "headline": "U kwam op de shortlist in {own} van {all} beslissingen.",
+        "none": "U kwam in {all} beslissingen nooit op de shortlist."
       },
       "tofu": {
         "question": "Hoeveel agents onthouden u?",
         "who": "Wie wordt onthouden?",
         "you": "onthouden u",
         "why": "Waarom {count, plural, one {# agent u niet onthoudt} other {# agents u niet onthouden}}",
-        "headline": "U werd onthouden in {own} van {all} beslissingen."
+        "headline": "U werd onthouden in {own} van {all} beslissingen.",
+        "none": "Geen enkele agent onthield u in {all} beslissingen."
       },
       "tableHelp": "Klik op een getal om te zien waarom.",
       "questionColumn": "Prompt",
@@ -24098,7 +24101,10 @@
         "best": "Als de antwoorden zeiden dat u dit allemaal hebt en de AI u aanraadde",
         "bestHelp": "Dit is een proef, geen belofte: de AI schrijft de antwoorden. Een prijs telt niet mee, omdat het effect van het bedrag afhangt.",
         "check": "Staat wat ontbreekt op uw pagina? Zo niet, voeg het toe, mits het klopt."
-      }
+      },
+      "readBy": "{agents, plural, one {# agent} other {# agents}} lazen {prompts, plural, one {# prompt} other {# prompts}} op {platforms, plural, one {# AI-platform} other {# AI-platforms}}.",
+      "byAgents": "{count, plural, one {Eén agent nam al die beslissingen.} other {Die beslissingen kwamen van # verschillende agents.}}",
+      "rivalTimes": "Sterkste concurrent: {name}, {times} keer."
     },
     "people": {
       "general": "Algemeen",

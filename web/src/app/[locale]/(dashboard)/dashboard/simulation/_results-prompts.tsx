@@ -29,7 +29,14 @@ import {
 } from '@/lib/simulation/results';
 import { wordedReason } from '@/lib/simulation/words';
 import { Choice } from './_choice';
-import { Line, ResultCard, ShareButton, TableOrList, usePercent } from './_result-parts';
+import {
+  Line,
+  PromptScope,
+  ResultCard,
+  ShareButton,
+  TableOrList,
+  usePercent,
+} from './_result-parts';
 
 const SORTS: PromptSort[] = ['weakest', 'strongest', 'name'];
 const LAYOUTS = ['table', 'detailed'] as const;
@@ -92,6 +99,7 @@ export function PromptsView({
           <TableRow key={q.key}>
             <TableCell className="break-words whitespace-normal">
               <bdi>{q.text}</bdi>
+              <PromptScope topic={q.topic} regions={q.regions} />
             </TableCell>
             {platforms.map((id) => {
               const row = q.byPlatform.get(id);
@@ -113,6 +121,7 @@ export function PromptsView({
         <li key={q.key} className="space-y-2 py-3 first:pt-0 last:pb-0">
           <p className="font-medium break-words">
             <bdi>{q.text}</bdi>
+            <PromptScope topic={q.topic} regions={q.regions} />
           </p>
           {platforms.map((id) => {
             const row = q.byPlatform.get(id);
@@ -137,6 +146,7 @@ export function PromptsView({
         <li key={q.key} className="space-y-2">
           <p className="font-medium break-words">
             <bdi>{q.text}</bdi>
+            <PromptScope topic={q.topic} regions={q.regions} />
           </p>
           <ul className="divide-y rounded-lg border">
             {platforms.map((id) => {
@@ -188,7 +198,7 @@ export function PromptsView({
         data-card-image="skip"
       >
         <Select items={sorts} value={sort} onValueChange={(next) => next && setSort(next)}>
-          <SelectTrigger aria-label={t('sort.label')}>
+          <SelectTrigger className="pe-3" aria-label={t('sort.label')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

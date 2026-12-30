@@ -23961,21 +23961,24 @@
         "who": "Who was chosen?",
         "you": "chose you",
         "why": "Why {count, plural, one {# agent} other {# agents}} didn't choose you",
-        "headline": "You were chosen in {own} of {all} decisions."
+        "headline": "You were chosen in {own} of {all} decisions.",
+        "none": "No agent chose you in {all} decisions."
       },
       "mofu": {
         "question": "How many agents put you on their shortlist?",
         "who": "Who made the shortlist?",
         "you": "put you on their shortlist",
         "why": "Why {count, plural, one {# agent} other {# agents}} left you off their shortlist",
-        "headline": "You made the shortlist in {own} of {all} decisions."
+        "headline": "You made the shortlist in {own} of {all} decisions.",
+        "none": "No agent put you on its shortlist in {all} decisions."
       },
       "tofu": {
         "question": "How many agents remember you?",
         "who": "Who is remembered?",
         "you": "remember you",
         "why": "Why {count, plural, one {# agent doesn't} other {# agents don't}} remember you",
-        "headline": "You were remembered in {own} of {all} decisions."
+        "headline": "You were remembered in {own} of {all} decisions.",
+        "none": "No agent remembered you in {all} decisions."
       },
       "tableHelp": "Press a number to see why.",
       "questionColumn": "Prompt",
@@ -24077,7 +24080,10 @@
         "best": "If the answers said you have all of this and AI recommended you",
         "bestHelp": "This is a try, not a promise: AI writes the answers. A price isn't counted, as its effect depends on the amount.",
         "check": "Is what's left out on your page? If not, add it, as long as it's true."
-      }
+      },
+      "readBy": "{agents, plural, one {# agent} other {# agents}} read {prompts, plural, one {# prompt} other {# prompts}} on {platforms, plural, one {# AI platform} other {# AI platforms}}.",
+      "byAgents": "{count, plural, one {One agent made all of those decisions.} other {Those decisions came from # different agents.}}",
+      "rivalTimes": "Strongest competitor: {name}, {times} times."
     },
     "people": {
       "general": "General",

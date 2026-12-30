@@ -23980,21 +23980,24 @@
         "who": "¿A quién eligieron?",
         "you": "le eligieron",
         "why": "Por qué {count, plural, one {# agente no le eligió} many {# de agentes no le eligieron} other {# agentes no le eligieron}}",
-        "headline": "Le eligieron en {own} de {all} decisiones."
+        "headline": "Le eligieron en {own} de {all} decisiones.",
+        "none": "Ningún agente le eligió en {all} decisiones."
       },
       "mofu": {
         "question": "¿Cuántos agentes le incluyeron en su lista corta?",
         "who": "¿Quién entró en la lista corta?",
         "you": "le incluyeron en su lista corta",
         "why": "Por qué {count, plural, one {# agente no le incluyó} many {# de agentes no le incluyeron} other {# agentes no le incluyeron}} en su lista corta",
-        "headline": "Entró en la lista corta en {own} de {all} decisiones."
+        "headline": "Entró en la lista corta en {own} de {all} decisiones.",
+        "none": "No entró en la lista corta en ninguna de {all} decisiones."
       },
       "tofu": {
         "question": "¿Cuántos agentes le recuerdan?",
         "who": "¿A quién recuerdan?",
         "you": "le recuerdan",
         "why": "Por qué {count, plural, one {# agente no le recuerda} many {# de agentes no le recuerdan} other {# agentes no le recuerdan}}",
-        "headline": "Le recordaron en {own} de {all} decisiones."
+        "headline": "Le recordaron en {own} de {all} decisiones.",
+        "none": "Ningún agente le recordó en {all} decisiones."
       },
       "tableHelp": "Pulse un número para ver el motivo.",
       "questionColumn": "Prompt",
@@ -24096,7 +24099,10 @@
         "best": "Si las respuestas dijeran que tiene todo esto y la IA le recomendara",
         "bestHelp": "Es una prueba, no una promesa: las respuestas las escribe la IA. El precio no cuenta, porque su efecto depende del importe.",
         "check": "¿Está en su página lo que falta? Si no, añádalo, siempre que sea cierto."
-      }
+      },
+      "readBy": "{agents, plural, one {# agente} other {# agentes}} leyeron {prompts, plural, one {# prompt} other {# prompts}} en {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}.",
+      "byAgents": "{count, plural, one {Todas esas decisiones son de un solo agente.} other {Esas decisiones son de # agentes distintos.}}",
+      "rivalTimes": "Competidor más fuerte: {name}, {times} veces."
     },
     "people": {
       "general": "General",

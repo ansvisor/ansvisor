@@ -46,7 +46,7 @@ What matters to them is a fixed list, worked out from your prompts. Changes coun
 The page shows how many answers have been read, and you can leave it: the simulation goes on without you. If it stops halfway, the page says why. Start it again and it goes on from where it was.
 
 ## Reading the results
-**Results** opens on the latest finished simulation. Each number is the percent of agents for a prompt on an AI platform. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.
+**Results** opens on the latest finished simulation. The lines on top count decisions: each agent decides once for every prompt on every AI platform. The tables show the percent of agents. **Choose (BOFU)** counts who chose you, **Compare (MOFU)** who put you on their shortlist, and **Learn (TOFU)** who remember you. In the last two an agent can keep several brands.
 
 Look at them in four ways:
 
@@ -55,7 +55,7 @@ Look at them in four ways:
 - **Personas** shows which kind of customer picks you, and what stopped the others.
 - **Your pages** shows what the answers did with your site.
 
-**Strongest competitor** names the competitor with the highest number. **Not tested yet** means the results have not been compared with real visits.
+**Not tested yet** means the results have not been compared with real visits.
 
 ## Your pages in the answers
 **Your pages** has a card for each prompt. Pick an AI platform to see:

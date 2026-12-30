@@ -23976,21 +23976,24 @@
         "who": "Kto został wybrany?",
         "you": "wybrało Twoją markę",
         "why": "Dlaczego {count, plural, one {# agent nie wybrał} few {# agentów nie wybrało} many {# agentów nie wybrało} other {# agenta nie wybrało}} Twojej marki",
-        "headline": "Wybrano Cię w {own} z {all} decyzji."
+        "headline": "Wybrano Cię w {own} z {all} decyzji.",
+        "none": "Żaden agent nie wybrał Cię w {all} decyzjach."
       },
       "mofu": {
         "question": "Ilu agentów wpisało Twoją markę na krótką listę?",
         "who": "Kto trafił na krótką listę?",
         "you": "wpisało Twoją markę na krótką listę",
         "why": "Dlaczego {count, plural, one {# agent nie wpisał} few {# agentów nie wpisało} many {# agentów nie wpisało} other {# agenta nie wpisało}} Twojej marki na krótką listę",
-        "headline": "Trafiłeś na krótką listę w {own} z {all} decyzji."
+        "headline": "Trafiłeś na krótką listę w {own} z {all} decyzji.",
+        "none": "Żaden agent nie dodał Cię do krótkiej listy w {all} decyzjach."
       },
       "tofu": {
         "question": "Ilu agentów pamięta Twoją markę?",
         "who": "Kto został zapamiętany?",
         "you": "pamięta Twoją markę",
         "why": "Dlaczego {count, plural, one {# agent nie pamięta} few {# agentów nie pamięta} many {# agentów nie pamięta} other {# agenta nie pamięta}} Twojej marki",
-        "headline": "Zapamiętano Cię w {own} z {all} decyzji."
+        "headline": "Zapamiętano Cię w {own} z {all} decyzji.",
+        "none": "Żaden agent nie zapamiętał Cię w {all} decyzjach."
       },
       "tableHelp": "Kliknij liczbę, aby zobaczyć powód.",
       "questionColumn": "Prompt",
@@ -24092,7 +24095,10 @@
         "best": "Gdyby odpowiedzi mówiły, że masz to wszystko, a AI Cię polecała",
         "bestHelp": "To próba, a nie obietnica: odpowiedzi pisze AI. Cena się nie liczy, bo jej wpływ zależy od kwoty.",
         "check": "Czy to, czego brakuje, jest na Twojej stronie? Jeśli nie, dodaj to, o ile to prawda."
-      }
+      },
+      "readBy": "Liczba agentów: {agents}, promptów: {prompts}, platform AI: {platforms}.",
+      "byAgents": "Liczba różnych agentów, którzy podjęli te decyzje: {count}.",
+      "rivalTimes": "Najsilniejszy konkurent: {name} (decyzje: {times})."
     },
     "people": {
       "general": "Ogólni",
