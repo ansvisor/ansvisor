@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * A brand's own notes on the visibility trend (#4234, brand_notes, 00789):
+ * A brand's own notes on the visibility trend (#4234, brand_notes, 00800):
  * what happened outside Ansvisor on a day, such as a new site or a campaign.
  * Their limits are the table's.
  */

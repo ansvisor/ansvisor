@@ -96,7 +96,7 @@ export const SKIPPED = {
   brand_favorite_sites:
     "Sites an Admin or a Manager starred on the Outreach list (00772): a star is a person's click, refused on a demo brand.",
   brand_notes:
-    "Notes an Admin or a Manager writes on the visibility trend (00789): a person's own words, refused on a demo brand, so it has none.",
+    "Notes an Admin or a Manager writes on the visibility trend (00800): a person's own words, refused on a demo brand, so it has none.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
   sentiment_overrides:
