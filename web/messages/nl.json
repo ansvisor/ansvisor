@@ -14229,7 +14229,7 @@
       "counting": "Prompts in dit onderwerp tellen…",
       "prompts": "{count, plural, =0 {Er zijn geen prompts in dit onderwerp.} one {# prompt bevindt zich in dit onderwerp. Deze wordt niet verwijderd: de tracking en resultaten blijven behouden en de prompt wordt verplaatst naar prompts zonder onderwerp.} other {# prompts bevinden zich in dit onderwerp. Ze worden niet verwijderd: de tracking en resultaten blijven behouden en ze worden verplaatst naar prompts zonder onderwerp.}}",
       "promptsKept": "De prompts worden niet verwijderd: ze behouden hun tracking en resultaten en worden verplaatst naar prompts zonder onderwerp.",
-      "undoHint": "U kunt dit 10 seconden lang ongedaan maken.",
+      "undoHint": "U kunt het 30 dagen lang herstellen via Instellingen › Prullenbak.",
       "keep": "Behouden",
       "confirm": "Onderwerp verwijderen",
       "deleted": "Onderwerp verwijderd",
@@ -14801,7 +14801,7 @@
         "delete": "Verwijderen",
         "archived": "Gearchiveerd: {title}",
         "restored": "Hersteld: {title}",
-        "deleted": "Verwijderd: {title}",
+        "deleted": "Verplaatst naar prullenbak: {title}",
         "undo": "Ongedaan maken",
         "failed": "Opslaan is mislukt. Probeer het opnieuw.",
         "forbidden": "Alleen beheerders en managers kunnen inhoud archiveren of verwijderen.",
@@ -14989,7 +14989,7 @@
       },
       "deleteDialog": {
         "title": "“{title}” verwijderen?",
-        "description": "Het wordt definitief verwijderd uit de bibliotheek, inclusief versies en suggesties. Een Action Center-taak waar het als concept naartoe is gestuurd, blijft behouden. Dit kan niet ongedaan worden gemaakt.",
+        "description": "Het gaat met de versies en suggesties naar de prullenbak en wordt na 30 dagen definitief verwijderd. Een taak in het Action Center waarvoor het is verstuurd, blijft.",
         "cancel": "Annuleren",
         "confirm": "Verwijderen"
       },
@@ -21880,7 +21880,8 @@
       "failed": "{count, plural, one {Kan de prompt niet verwijderen.} other {Kan de prompts niet verwijderen.}}",
       "stopped": "{deleted} van {total} prompts verwijderd",
       "stoppedDescription": "Het verwijderen is gestopt vanwege een fout. {kept, plural, one {De andere prompt staat} other {De andere # prompts staan}} weer in de lijst, zodat u het opnieuw kunt proberen.",
-      "notDeleted": "{kept} van {total} {total, plural, one {prompt} other {prompts}} kon niet worden verwijderd."
+      "notDeleted": "{kept} van {total} {total, plural, one {prompt} other {prompts}} kon niet worden verwijderd.",
+      "tooLong": "Een prompt met een heel lange geschiedenis kon niet op tijd naar de prullenbak worden verplaatst en is dus niet verwijderd. Pauzeer de prompt om het volgen nu te stoppen, of probeer het later opnieuw."
     },
     "columns": {
       "added": "Toegevoegd",
@@ -22674,7 +22675,7 @@
       "title": "Prompt bewerken",
       "description": "Wijzigingen gelden vanaf de volgende trackingrun; eerdere resultaten blijven aan deze Prompt gekoppeld.",
       "active": "Actief — opgenomen in trackingruns",
-      "confirmDelete": "Deze Prompt en zijn trackinggeschiedenis verwijderen?",
+      "confirmDelete": "Deze prompt verwijderen? Hij blijft met zijn geschiedenis 30 dagen in de prullenbak.",
       "keep": "Behouden",
       "save": "Wijzigingen opslaan",
       "updated": "Prompt bijgewerkt.",
@@ -22773,11 +22774,11 @@
       "competitionBars": "Concurrentie {index} van 100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt en geschiedenis verwijderen?",
-      "titleMany": "{count} Prompts en hun geschiedenis verwijderen?",
-      "bodyOne": "“{text}” en de trackingresultaten ervan worden verwijderd.",
-      "bodyMany": "Deze Prompts en hun trackingresultaten worden verwijderd.",
-      "undoHint": "U kunt 10 seconden ongedaan maken.",
+      "titleOne": "Deze prompt verwijderen?",
+      "titleMany": "{count} prompts verwijderen?",
+      "bodyOne": "“{text}” wordt meteen niet meer gevolgd en gaat met de geschiedenis naar de prullenbak.",
+      "bodyMany": "Ze worden meteen niet meer gevolgd en gaan met hun geschiedenis naar de prullenbak.",
+      "undoHint": "U kunt dit 30 dagen lang herstellen via Instellingen › Prullenbak.",
       "keepThem": "Behouden"
     },
     "bulkBar": {
@@ -29758,6 +29759,65 @@
         "self": "Die vermelding is degene waarmee u bent verbonden. Als u die verwijdert, sluit u uzelf buiten.",
         "not_found": "Dat adres staat niet meer in de lijst."
       }
+    },
+    "trash": {
+      "title": "Prullenbak",
+      "tip": "Wat in de prullenbak ligt, staat nergens anders: niet in lijsten, aantallen, scores, exports, de API, MCP of Chat. Het wordt niet gevolgd en telt niet mee voor uw abonnement.",
+      "description": "Verwijderde prompts, onderwerpen en content blijven hier {days} dagen en worden dan definitief verwijderd.",
+      "managersOnly": "Alleen beheerders en managers kunnen zien en herstellen wat is verwijderd.",
+      "loading": "Prullenbak wordt geladen",
+      "loadFailed": "De prullenbak kon niet worden geladen.",
+      "retry": "Opnieuw proberen",
+      "empty": "De prullenbak is leeg",
+      "emptyHint": "Als u een prompt, onderwerp of content verwijdert, wacht het hier {days} dagen.",
+      "allBrands": "Alle merken",
+      "brand": "Merk",
+      "kinds": "Tonen",
+      "tabs": {
+        "all": "Alles",
+        "prompt": "Prompts",
+        "topic": "Onderwerpen",
+        "content": "Content"
+      },
+      "search": "Zoeken in prullenbak",
+      "closeSearch": "Zoeken sluiten",
+      "noMatch": "Niets in de prullenbak komt overeen.",
+      "columns": {
+        "item": "Verwijderd",
+        "deleted": "Verwijderd door",
+        "left": "Resterend",
+        "actions": "Acties"
+      },
+      "pickAll": "Alles selecteren",
+      "pick": "{title} selecteren",
+      "picked": "{count, plural, one {# geselecteerd} other {# geselecteerd}}",
+      "clearPicked": "Selectie wissen",
+      "restore": "Herstellen",
+      "deleteNow": "Nu verwijderen",
+      "deleteNowItem": "{title} definitief verwijderen",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Onderwerp",
+        "content": "Content"
+      },
+      "topicPrompts": "{count, plural, =0 {had geen prompts} one {had # prompt} other {had # prompts}}",
+      "untitled": "Zonder titel",
+      "formerMember": "Voormalig lid",
+      "daysLeft": "{count, plural, one {# dag} other {# dagen}}",
+      "capped": "{count, plural, one {Het laatst verwijderde item wordt getoond.} other {De laatste # verwijderde items worden getoond.}}",
+      "restored": "{count, plural, one {# item hersteld} other {# items hersteld}}",
+      "restoredWaiting": "{count, plural, one {Een prompt wacht op een plek: uw abonnement heeft geen ruimte om die te volgen.} other {# prompts wachten op een plek: uw abonnement heeft geen ruimte om ze te volgen.}}",
+      "restoredNoTopic": "{count, plural, one {Een prompt heeft nu geen onderwerp, want dat is verwijderd.} other {# prompts hebben nu geen onderwerp, want die zijn verwijderd.}}",
+      "restoreFailed": "{count, plural, one {# item kon niet worden hersteld.} other {# items konden niet worden hersteld.}}",
+      "restoreRole": "Met je rol kun je dit verwijderen, maar niet herstellen. Vraag een beheerder om het te herstellen.",
+      "restoreTooLong": "De geschiedenis is heel lang en het herstellen duurde te lang. Het staat nog in de prullenbak; probeer het later opnieuw.",
+      "deletedNow": "{count, plural, one {# item definitief verwijderd} other {# items definitief verwijderd}}",
+      "deleteFailed": "{count, plural, one {# item kon niet worden verwijderd.} other {# items konden niet worden verwijderd.}}",
+      "confirmTitle": "{count, plural, one {Definitief verwijderen?} other {# items definitief verwijderen?}}",
+      "confirmOne": "“{title}” en alles wat erbij hoort wordt nu verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "confirmMany": "De items en alles wat erbij hoort worden nu verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "keep": "Behouden",
+      "undo": "Ongedaan maken"
     }
   },
   "brands": {

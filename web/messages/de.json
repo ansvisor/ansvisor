@@ -14233,7 +14233,7 @@
       "counting": "Prompts in diesem Thema werden gezählt…",
       "prompts": "{count, plural, =0 {Keine Prompts in diesem Thema.} one {# Prompt befindet sich in diesem Thema. Er wird nicht gelöscht: Tracking und Ergebnisse bleiben erhalten, und er wird zu den Prompts ohne Thema verschoben.} other {# Prompts befinden sich in diesem Thema. Sie werden nicht gelöscht: Tracking und Ergebnisse bleiben erhalten, und sie werden zu den Prompts ohne Thema verschoben.}}",
       "promptsKept": "Die zugehörigen Prompts werden nicht gelöscht: Tracking und Ergebnisse bleiben erhalten, und sie werden zu den Prompts ohne Thema verschoben.",
-      "undoHint": "Sie können dies 10 Sekunden lang rückgängig machen.",
+      "undoHint": "Sie können es 30 Tage lang unter Einstellungen › Papierkorb wiederherstellen.",
       "keep": "Behalten",
       "confirm": "Thema löschen",
       "deleted": "Thema gelöscht",
@@ -14805,7 +14805,7 @@
         "delete": "Löschen",
         "archived": "Archiviert: {title}",
         "restored": "Wiederhergestellt: {title}",
-        "deleted": "Gelöscht: {title}",
+        "deleted": "In den Papierkorb verschoben: {title}",
         "undo": "Rückgängig machen",
         "failed": "Konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
         "forbidden": "Nur Admins und Manager können Inhalte archivieren oder löschen.",
@@ -14993,7 +14993,7 @@
       },
       "deleteDialog": {
         "title": "„{title}“ löschen?",
-        "description": "Wird dauerhaft aus der Bibliothek entfernt, zusammen mit allen Versionen und Vorschlägen. Eine Aufgabe im Aktionszentrum, als die es gesendet wurde, bleibt bestehen. Dies kann nicht rückgängig gemacht werden.",
+        "description": "Der Inhalt kommt mit seinen Versionen und Vorschlägen in den Papierkorb und wird nach 30 Tagen endgültig gelöscht. Eine Aufgabe im Action Center, als die er gesendet wurde, bleibt.",
         "cancel": "Abbrechen",
         "confirm": "Löschen"
       },
@@ -21884,7 +21884,8 @@
       "failed": "{count, plural, one {Der Prompt konnte nicht gelöscht werden.} other {Die Prompts konnten nicht gelöscht werden.}}",
       "stopped": "{deleted} von {total} Prompts gelöscht",
       "stoppedDescription": "Löschen aufgrund eines Fehlers gestoppt. {kept, plural, one {Der andere Prompt befindet sich} other {Die anderen # Prompts befinden sich}} wieder in der Liste, sodass Sie es erneut versuchen können.",
-      "notDeleted": "{kept} von {total} {total, plural, one {Prompt konnte} other {Prompts konnten}} nicht gelöscht werden."
+      "notDeleted": "{kept} von {total} {total, plural, one {Prompt konnte} other {Prompts konnten}} nicht gelöscht werden.",
+      "tooLong": "Ein Prompt mit sehr langem Verlauf brauchte zu lange, um in den Papierkorb verschoben zu werden, und wurde nicht gelöscht. Pausieren Sie ihn, um das Tracking sofort zu stoppen, oder versuchen Sie es später erneut."
     },
     "columns": {
       "added": "Hinzugefügt",
@@ -22678,7 +22679,7 @@
       "title": "Prompt bearbeiten",
       "description": "Änderungen gelten ab dem nächsten Tracking-Lauf; frühere Ergebnisse bleiben diesem Prompt zugeordnet.",
       "active": "Aktiv — in Tracking-Läufen enthalten",
-      "confirmDelete": "Diesen Prompt und seinen Tracking-Verlauf löschen?",
+      "confirmDelete": "Diesen Prompt löschen? Er bleibt mit seinem Verlauf 30 Tage im Papierkorb.",
       "keep": "Behalten",
       "save": "Änderungen speichern",
       "updated": "Prompt aktualisiert.",
@@ -22777,11 +22778,11 @@
       "competitionBars": "Wettbewerb {index} von 100"
     },
     "deleteDialog": {
-      "titleOne": "Prompt und Verlauf löschen?",
-      "titleMany": "{count} Prompts und ihren Verlauf löschen?",
-      "bodyOne": "„{text}“ und seine Tracking-Ergebnisse werden entfernt.",
-      "bodyMany": "Diese Prompts und ihre Tracking-Ergebnisse werden entfernt.",
-      "undoHint": "Sie können 10 Sekunden lang rückgängig machen.",
+      "titleOne": "Diesen Prompt löschen?",
+      "titleMany": "{count} Prompts löschen?",
+      "bodyOne": "„{text}“ wird sofort nicht mehr verfolgt und kommt mit seinem Verlauf in den Papierkorb.",
+      "bodyMany": "Sie werden sofort nicht mehr verfolgt und kommen mit ihrem Verlauf in den Papierkorb.",
+      "undoHint": "Sie können dies 30 Tage lang unter Einstellungen › Papierkorb wiederherstellen.",
       "keepThem": "Behalten"
     },
     "bulkBar": {
@@ -29762,6 +29763,65 @@
         "self": "Dieser Eintrag ist der, über den Sie verbunden sind. Beim Entfernen wären Sie ausgesperrt.",
         "not_found": "Diese Adresse steht nicht mehr in der Liste."
       }
+    },
+    "trash": {
+      "title": "Papierkorb",
+      "tip": "Was im Papierkorb liegt, erscheint nirgendwo sonst: nicht in Listen, Zahlen, Bewertungen, Exporten, der API, MCP oder im Chat. Es wird nicht verfolgt und zählt nicht zu Ihrem Plan.",
+      "description": "Gelöschte Prompts, Themen und Inhalte bleiben {days} Tage hier und werden dann endgültig gelöscht.",
+      "managersOnly": "Nur Admins und Manager können Gelöschtes sehen und wiederherstellen.",
+      "loading": "Papierkorb wird geladen",
+      "loadFailed": "Der Papierkorb konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Der Papierkorb ist leer",
+      "emptyHint": "Wenn Sie einen Prompt, ein Thema oder Inhalte löschen, warten sie hier {days} Tage.",
+      "allBrands": "Alle Marken",
+      "brand": "Marke",
+      "kinds": "Anzeigen",
+      "tabs": {
+        "all": "Alle",
+        "prompt": "Prompts",
+        "topic": "Themen",
+        "content": "Inhalte"
+      },
+      "search": "Papierkorb durchsuchen",
+      "closeSearch": "Suche schließen",
+      "noMatch": "Nichts im Papierkorb passt dazu.",
+      "columns": {
+        "item": "Gelöscht",
+        "deleted": "Gelöscht von",
+        "left": "Verbleibend",
+        "actions": "Aktionen"
+      },
+      "pickAll": "Alle auswählen",
+      "pick": "{title} auswählen",
+      "picked": "{count, plural, one {# ausgewählt} other {# ausgewählt}}",
+      "clearPicked": "Auswahl aufheben",
+      "restore": "Wiederherstellen",
+      "deleteNow": "Endgültig löschen",
+      "deleteNowItem": "{title} endgültig löschen",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Thema",
+        "content": "Inhalt"
+      },
+      "topicPrompts": "{count, plural, =0 {hatte keine Prompts} one {hatte # Prompt} other {hatte # Prompts}}",
+      "untitled": "Ohne Titel",
+      "formerMember": "Ehemaliges Mitglied",
+      "daysLeft": "{count, plural, one {# Tag} other {# Tage}}",
+      "capped": "{count, plural, one {Das zuletzt gelöschte Element wird angezeigt.} other {Die # zuletzt gelöschten Elemente werden angezeigt.}}",
+      "restored": "{count, plural, one {# Element wiederhergestellt} other {# Elemente wiederhergestellt}}",
+      "restoredWaiting": "{count, plural, one {Ein Prompt wartet auf einen Platz: Ihr Plan hat keinen Platz, ihn zu verfolgen.} other {# Prompts warten auf einen Platz: Ihr Plan hat keinen Platz, sie zu verfolgen.}}",
+      "restoredNoTopic": "{count, plural, one {Ein Prompt hat jetzt kein Thema, da sein Thema gelöscht wurde.} other {# Prompts haben jetzt kein Thema, da ihre Themen gelöscht wurden.}}",
+      "restoreFailed": "{count, plural, one {# Element konnte nicht wiederhergestellt werden.} other {# Elemente konnten nicht wiederhergestellt werden.}}",
+      "restoreRole": "Mit Ihrer Rolle können Sie es löschen, aber nicht wiederherstellen. Bitten Sie einen Admin darum.",
+      "restoreTooLong": "Der Verlauf ist sehr lang und die Wiederherstellung hat zu lange gedauert. Es liegt noch im Papierkorb; versuchen Sie es später erneut.",
+      "deletedNow": "{count, plural, one {# Element endgültig gelöscht} other {# Elemente endgültig gelöscht}}",
+      "deleteFailed": "{count, plural, one {# Element konnte nicht gelöscht werden.} other {# Elemente konnten nicht gelöscht werden.}}",
+      "confirmTitle": "{count, plural, one {Endgültig löschen?} other {# Elemente endgültig löschen?}}",
+      "confirmOne": "„{title}“ und alles, was dazu gehört, wird jetzt gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "confirmMany": "Die Elemente und alles, was dazu gehört, werden jetzt gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "keep": "Behalten",
+      "undo": "Rückgängig"
     }
   },
   "brands": {

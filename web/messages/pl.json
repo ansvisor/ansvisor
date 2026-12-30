@@ -14223,7 +14223,7 @@
       "counting": "Liczenie promptów w tym temacie…",
       "prompts": "{count, plural, =0 {W tym temacie nie ma żadnych promptów.} one {# prompt znajduje się w tym temacie. Nie zostanie usunięty: zachowa historię śledzenia oraz wyniki i zostanie przeniesiony do promptów bez tematu.} few {# prompty znajdują się w tym temacie. Nie zostaną usunięte: zachowają historię śledzenia oraz wyniki i zostaną przeniesione do promptów bez tematu.} many {# promptów znajduje się w tym temacie. Nie zostaną usunięte: zachowają historię śledzenia oraz wyniki i zostaną przeniesione do promptów bez tematu.} other {# prompta znajduje się w tym temacie. Nie zostanie usunięty: zachowa historię śledzenia oraz wyniki i zostanie przeniesiony do promptów bez tematu.}}",
       "promptsKept": "Jego prompty nie zostaną usunięte: zachowają historię śledzenia oraz wyniki i zostaną przeniesione do promptów bez tematu.",
-      "undoHint": "Możesz cofnąć tę akcję przez 10 sekund.",
+      "undoHint": "Przez 30 dni możesz go przywrócić w Ustawienia › Kosz.",
       "keep": "Zachowaj",
       "confirm": "Usuń temat",
       "deleted": "Temat usunięty",
@@ -14795,7 +14795,7 @@
         "delete": "Usuń",
         "archived": "Zarchiwizowano: {title}",
         "restored": "Przywrócono: {title}",
-        "deleted": "Usunięto: {title}",
+        "deleted": "Przeniesiono do kosza: {title}",
         "undo": "Cofnij",
         "failed": "Nie udało się tego zapisać. Spróbuj ponownie.",
         "forbidden": "Tylko Administratorzy i Menedżerowie mogą archiwizować lub usuwać treści.",
@@ -14983,7 +14983,7 @@
       },
       "deleteDialog": {
         "title": "Usunąć „{title}”?",
-        "description": "Zostanie bezpowrotnie usunięty z Biblioteki wraz z wersjami i sugestiami. Zadanie w Action Center, jako które został wysłany, pozostanie. Tej operacji nie można cofnąć.",
+        "description": "Trafia do kosza razem z wersjami i sugestiami, a po 30 dniach jest usuwana na stałe. Zadanie w Centrum działań, jako które ją wysłano, zostaje.",
         "cancel": "Anuluj",
         "confirm": "Usuń"
       },
@@ -21874,7 +21874,8 @@
       "failed": "{count, plural, one {Nie udało się usunąć prompta.} few {Nie udało się usunąć promptów.} many {Nie udało się usunąć promptów.} other {Nie udało się usunąć prompta.}}",
       "stopped": "Usunięto {deleted} z {total} promptów",
       "stoppedDescription": "Usuwanie zostało przerwane z powodu błędu. {kept, plural, one {Pozostały prompt powrócił} few {Pozostałe # prompty powróciły} many {Pozostałych # promptów powróciło} other {Pozostałe # prompta powróciło}} na listę, więc możesz spróbować ponownie.",
-      "notDeleted": "Nie udało się usunąć {kept} z {total} {total, plural, one {prompta} few {promptów} many {promptów} other {prompta}}."
+      "notDeleted": "Nie udało się usunąć {kept} z {total} {total, plural, one {prompta} few {promptów} many {promptów} other {prompta}}.",
+      "tooLong": "Przeniesienie do kosza promptu z bardzo długą historią trwało zbyt długo, więc nie został usunięty. Wstrzymaj go, aby od razu zatrzymać śledzenie, lub spróbuj ponownie później."
     },
     "columns": {
       "added": "Dodano",
@@ -22668,7 +22669,7 @@
       "title": "Edytuj Prompt",
       "description": "Zmiany obowiązują od następnego uruchomienia śledzenia; dotychczasowe wyniki pozostają przypisane do tego Promptu.",
       "active": "Aktywny — uwzględniany w uruchomieniach śledzenia",
-      "confirmDelete": "Usunąć ten Prompt i jego historię śledzenia?",
+      "confirmDelete": "Usunąć ten prompt? Zostanie w koszu razem z historią przez 30 dni.",
       "keep": "Zachowaj",
       "save": "Zapisz zmiany",
       "updated": "Prompt zaktualizowany.",
@@ -22767,11 +22768,11 @@
       "competitionBars": "Konkurencja {index} na 100"
     },
     "deleteDialog": {
-      "titleOne": "Usunąć Prompt i jego historię?",
-      "titleMany": "Usunąć {count} Promptów i ich historię?",
-      "bodyOne": "„{text}” i jego wyniki śledzenia zostaną usunięte.",
-      "bodyMany": "Te Prompty i ich wyniki śledzenia zostaną usunięte.",
-      "undoHint": "Możesz cofnąć w ciągu 10 sekund.",
+      "titleOne": "Usunąć ten prompt?",
+      "titleMany": "Usunąć prompty ({count})?",
+      "bodyOne": "„{text}” od razu przestaje być śledzony i trafia do kosza razem z historią.",
+      "bodyMany": "Od razu przestają być śledzone i trafiają do kosza razem z historią.",
+      "undoHint": "Przez 30 dni możesz to przywrócić w Ustawienia › Kosz.",
       "keepThem": "Zachowaj"
     },
     "bulkBar": {
@@ -29752,6 +29753,65 @@
         "self": "Ten wpis to ten, przez który się łączysz. Usunięcie go zablokowałoby Ci dostęp.",
         "not_found": "Tego adresu nie ma już na liście."
       }
+    },
+    "trash": {
+      "title": "Kosz",
+      "tip": "To, co jest w koszu, nie pojawia się nigdzie indziej: ani na listach, w liczbach, wynikach, eksportach, API, MCP, ani na czacie. Nie jest śledzone i nie liczy się do planu.",
+      "description": "Usunięte prompty, tematy i treści zostają tu przez {days} dni, a potem są usuwane na stałe.",
+      "managersOnly": "Tylko administratorzy i menedżerowie mogą zobaczyć i przywrócić to, co usunięto.",
+      "loading": "Wczytywanie kosza",
+      "loadFailed": "Nie udało się wczytać kosza.",
+      "retry": "Spróbuj ponownie",
+      "empty": "Kosz jest pusty",
+      "emptyHint": "Gdy usuniesz prompt, temat lub treść, czeka tu przez {days} dni.",
+      "allBrands": "Wszystkie marki",
+      "brand": "Marka",
+      "kinds": "Pokaż",
+      "tabs": {
+        "all": "Wszystko",
+        "prompt": "Prompty",
+        "topic": "Tematy",
+        "content": "Treści"
+      },
+      "search": "Szukaj w koszu",
+      "closeSearch": "Zamknij wyszukiwanie",
+      "noMatch": "Nic w koszu nie pasuje.",
+      "columns": {
+        "item": "Usunięte",
+        "deleted": "Kto usunął",
+        "left": "Pozostało",
+        "actions": "Działania"
+      },
+      "pickAll": "Zaznacz wszystko",
+      "pick": "Zaznacz: {title}",
+      "picked": "{count, plural, one {Zaznaczono #} few {Zaznaczono #} many {Zaznaczono #} other {Zaznaczono #}}",
+      "clearPicked": "Wyczyść zaznaczenie",
+      "restore": "Przywróć",
+      "deleteNow": "Usuń na stałe",
+      "deleteNowItem": "Usuń na stałe: {title}",
+      "kind": {
+        "prompt": "Prompt",
+        "topic": "Temat",
+        "content": "Treść"
+      },
+      "topicPrompts": "{count, plural, =0 {bez promptów} one {miał # prompt} few {miał # prompty} many {miał # promptów} other {miał # promptu}}",
+      "untitled": "Bez tytułu",
+      "formerMember": "Były członek",
+      "daysLeft": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "capped": "{count, plural, one {Pokazano ostatnio usunięty element.} few {Pokazano # ostatnio usunięte elementy.} many {Pokazano # ostatnio usuniętych elementów.} other {Pokazano # ostatnio usuniętego elementu.}}",
+      "restored": "{count, plural, one {Przywrócono # element} few {Przywrócono # elementy} many {Przywrócono # elementów} other {Przywrócono # elementu}}",
+      "restoredWaiting": "{count, plural, one {Jeden prompt czeka na miejsce: w planie nie ma miejsca, by go śledzić.} few {# prompty czekają na miejsce: w planie nie ma miejsca, by je śledzić.} many {# promptów czeka na miejsce: w planie nie ma miejsca, by je śledzić.} other {# promptu czeka na miejsce: w planie nie ma miejsca, by je śledzić.}}",
+      "restoredNoTopic": "{count, plural, one {Jeden prompt nie ma teraz tematu, bo jego temat usunięto.} few {# prompty nie mają teraz tematu, bo ich tematy usunięto.} many {# promptów nie ma teraz tematu, bo ich tematy usunięto.} other {# promptu nie ma teraz tematu, bo ich tematy usunięto.}}",
+      "restoreFailed": "{count, plural, one {Nie udało się przywrócić # elementu.} few {Nie udało się przywrócić # elementów.} many {Nie udało się przywrócić # elementów.} other {Nie udało się przywrócić # elementu.}}",
+      "restoreRole": "Twoja rola pozwala to usunąć, ale nie przywrócić. Poproś administratora o przywrócenie.",
+      "restoreTooLong": "Historia jest bardzo długa i przywracanie trwało zbyt długo. Element nadal jest w koszu; spróbuj ponownie później.",
+      "deletedNow": "{count, plural, one {Usunięto na stałe # element} few {Usunięto na stałe # elementy} many {Usunięto na stałe # elementów} other {Usunięto na stałe # elementu}}",
+      "deleteFailed": "{count, plural, one {Nie udało się usunąć # elementu.} few {Nie udało się usunąć # elementów.} many {Nie udało się usunąć # elementów.} other {Nie udało się usunąć # elementu.}}",
+      "confirmTitle": "{count, plural, one {Usunąć na stałe?} few {Usunąć na stałe # elementy?} many {Usunąć na stałe # elementów?} other {Usunąć na stałe # elementu?}}",
+      "confirmOne": "„{title}” i wszystko, co z tym przechowywano, zostanie teraz usunięte. Tego nie można cofnąć.",
+      "confirmMany": "Elementy i wszystko, co z nimi przechowywano, zostaną teraz usunięte. Tego nie można cofnąć.",
+      "keep": "Zachowaj",
+      "undo": "Cofnij"
     }
   },
   "brands": {

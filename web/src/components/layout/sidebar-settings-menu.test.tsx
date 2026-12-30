@@ -161,6 +161,7 @@ describe('the sidebar on Settings', () => {
       ['/dashboard/settings/ai-providers', 'AI Providers'],
       ['/dashboard/settings/content', 'Content'],
       ['/dashboard/settings/white-label', 'White label'],
+      ['/dashboard/settings/trash', 'Trash'],
       ['/dashboard/settings/chat', 'Chat'],
       ['/dashboard/settings/api-keys', 'MCP & API Keys'],
     ]);
