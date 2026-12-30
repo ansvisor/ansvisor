@@ -47,8 +47,13 @@ export type NoteInput = z.input<typeof noteInput>;
 /** The notes as the table gives them (NOTE_COLUMNS); rows that aren't notes are left out. */
 export function parseBrandNotes(rows: unknown): BrandNote[] {
   if (!Array.isArray(rows)) return [];
-  return (rows as Record<string, unknown>[]).flatMap((r) => {
-    if (typeof r.id !== 'string' || typeof r.day !== 'string' || typeof r.title !== 'string') {
+  return (rows as (Record<string, unknown> | null)[]).flatMap((r) => {
+    if (
+      !r ||
+      typeof r.id !== 'string' ||
+      typeof r.day !== 'string' ||
+      typeof r.title !== 'string'
+    ) {
       return [];
     }
     return [
